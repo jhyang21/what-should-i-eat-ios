@@ -138,8 +138,9 @@ def trim_ends(text):
 
 
 def fold(text):
-    """Spec custom entries step 1: case-fold, NFKD, drop Mn marks and Cf format characters, trim, one space inside."""
-    text = unicodedata.normalize("NFKD", text.casefold())
+    """Spec custom entries step 1: case-fold, NFKD, case-fold again, drop Mn marks and Cf format characters, trim, one
+    space inside."""
+    text = unicodedata.normalize("NFKD", text.casefold()).casefold()
     text = "".join(ch for ch in text if unicodedata.category(ch) not in ("Mn", "Cf"))
     return trim(text)
 

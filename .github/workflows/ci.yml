@@ -18,8 +18,8 @@ permissions:
   contents: read
 
 jobs:
-  # The Foundation-only targets (DishCatalogue, DishEngine, the two CLIs and
-  # their tests). Package.swift leaves every other target out on Linux.
+  # The Foundation-only targets (DishCatalogue, DishEngine, WSIESim,
+  # TourAudit, the three CLIs and their tests). Package.swift leaves every other target out on Linux.
   linux:
     runs-on: ubuntu-latest
     container: swift:6.2.4
@@ -39,6 +39,14 @@ jobs:
 
       - name: Test
         run: swift test
+
+      # Drafts as approved; exits 1 on any fault count (engine-spec section 7).
+      - name: Draft safety sweep
+        run: swift run -c release wsie-safety --dishes Catalogue/dishes --as-approved
+
+      # The bundled catalogue.json bytes against every gate in the file.
+      - name: Bundle safety gates
+        run: swift run -c release wsie-safety --gates safety-gates.json
 
   # Fails if a tracked file names a sibling product, a person or a local
   # user path. The public repo must never carry them.
@@ -60,6 +68,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -I -B scripts/ci/test_engine_only.py
 
+      # The entry fold's Unicode tables are generated from Python's
+      # unicodedata; Python 3.13 has the Unicode version they pin (15.1.0,
+      # set in the script). Kept last: it changes the job's Python.
+      - name: Python for the Unicode tables
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Unicode tables match their generator
+        if: ${{ !cancelled() }}
+        run: python -I -B scripts/gen-unicode-tables.py --check
+
   # Design rules on every pull request, UI change or not: generated tokens,
   # contrast and glyph catalog are current; the design lint (tokens only in
   # views, diet claims, gallery Debug-only, every gallery page on the tour);
@@ -72,13 +93,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Tokens and contrast are current
-        run: python3 scripts/gen_tokens.py --check
+        run: python3 -I -B scripts/gen_tokens.py --check
 
       - name: Glyph catalog is current
-        run: python3 scripts/gen_glyph_assets.py --check
+        run: python3 -I -B scripts/gen_glyph_assets.py --check
 
       - name: Design lint
-        run: python3 scripts/lint_design.py
+        run: python3 -I -B scripts/lint_design.py
 
       # Pillow for the contact-sheet tests; the runner's Python is
       # externally managed (PEP 668), so it goes in a venv.
@@ -239,6 +260,13 @@ jobs:
           python3 -I -B "$fixtures/recompute_diet_truth_table.py" "$table" "$catalogue/enums.json" "$catalogue/synonyms.json"
           python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
           python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
+
+      # The mutant runner's selection and its stale-mutant check; the mutant
+      # run itself is local (docs/engine-spec.md, "Fault injection").
+      - name: Mutant runner
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: python3 -I -B scripts/test_safety_mutants.py
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).

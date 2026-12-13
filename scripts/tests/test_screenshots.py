@@ -586,8 +586,8 @@ class ScreenshotTrigger(unittest.TestCase):
         self.assertIn("pull_request:", trigger)
         design = ci.split("\n  design:\n", 1)[1].split("\n  # ", 1)[0]
         self.assertNotIn("\n    if:", design)
-        self.assertIn("run: python3 scripts/gen_tokens.py --check", design)
-        self.assertIn("run: python3 scripts/gen_glyph_assets.py --check", design)
+        self.assertIn("run: python3 -I -B scripts/gen_tokens.py --check", design)
+        self.assertIn("run: python3 -I -B scripts/gen_glyph_assets.py --check", design)
 
 
 if __name__ == "__main__":

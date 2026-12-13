@@ -89,6 +89,7 @@ TRACKED = ["App/Info.plist", "docs/PLAN.md", "Packages/WSIEKit/Sources/DishEngin
 GATE = """
 *.md
 !App/**
+!Packages/WSIEKit/Catalogue/**
 !Packages/WSIEKit/Sources/**
 !.github/**
 !scripts/ci/**
@@ -644,7 +645,7 @@ class GateTests(unittest.TestCase):
     """gate_faults(): the not-an-input list against what the macos job reads."""
 
     def faults(self, gate=GATE, dirs=("App", "docs", "supabase", ".github", "scripts/ci",
-                                      eo.PACKAGE_DIR,
+                                      eo.PACKAGE_DIR, f"{eo.PACKAGE_DIR}/Catalogue",
                                       f"{eo.PACKAGE_DIR}/Sources"),
                **changed):
         files = {**GATE_FILES, **changed}
@@ -738,8 +739,11 @@ class RepoTests(unittest.TestCase):
                              ("supabase/functions/wsie_nearby/index.ts", True),
                              ("supabase/contract.json", False), ("deno.lock", True),
                              ("scripts/swiftw.cmd", True), ("scripts/ci/select-xcode.sh", False),
-                             ("Packages/WSIEKit/Catalogue/dishes/a.json", True),
-                             ("Packages/WSIEKit/Tests/Fixtures/diet-truth-table.json", True),
+                             ("Packages/WSIEKit/Catalogue/dishes/a.json", False),
+                             ("Packages/WSIEKit/Catalogue/README.md", False),
+                             ("Packages/WSIEKit/Catalogue/tools/dish_check.py", True),
+                             ("Packages/WSIEKit/Tests/Fixtures/diet-truth-table.json", False),
+                             ("Packages/WSIEKit/Tests/Fixtures/lint_diet_truth_table.py", True),
                              ("Packages/WSIEKit/Tests/DishEngineTests/README.md", False),
                              ("App/Info.plist", False), ("project.yml", False),
                              ("Gemfile.lock", False), ("Config/Debug.xcconfig", False),

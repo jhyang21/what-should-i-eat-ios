@@ -58,8 +58,14 @@ deno.lock
 scripts/**
 !scripts/ci/**
 
-# Catalogue data and tools, and the diet truth table: the `catalogue` job
-# checks them. Package.swift declares no resources, and no Swift file reads
-# them; the tests keep both true. Tests/Fixtures/ is no target's folder.
-Packages/WSIEKit/Catalogue/**
-Packages/WSIEKit/Tests/Fixtures/**
+# Catalogue data and the diet truth table are inputs: the macos job runs
+# the WSIEKit-Package tests, and the engine's tests read Catalogue/ (its
+# README too) and Tests/Fixtures/ through #filePath (SOURCE_TREE_READERS in
+# scripts/ci/engine_only.py). CU109 passed on Linux and failed on macOS on
+# such data. Only the review notes and the Python tools, which no Swift file
+# reads, stay off; the `catalogue` job checks them.
+!Packages/WSIEKit/Catalogue/**
+Packages/WSIEKit/Catalogue/reviews/**
+Packages/WSIEKit/Catalogue/tools/**
+Packages/WSIEKit/Tests/Fixtures/*.py
+Packages/WSIEKit/Tests/Fixtures/tools/**

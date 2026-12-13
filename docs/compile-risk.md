@@ -227,7 +227,50 @@ Contract notes (not compile risks)
   (`YelpEdgeProvider.search`, `noteEnforced`). A gateway 401 has another
   body: it neither drops the key nor counts as enforce.
 
-## 3. WSIEDesign, the gallery and the screenshot tour (Phase 6)
+## 3. Dish engine (branch `engine`)
+
+The engine targets, their tests and both CLIs compile and pass on Windows
+and on Linux (`swift:6.2` in Docker). These parts have not been compiled on
+macOS or iOS:
+
+1. `Packages/WSIEKit/Package.swift:37` — the gate changed from
+   `#if !os(Linux)` to `#if os(macOS)`, so Windows skips the Apple-only
+   targets. xcodebuild evaluates the manifest on macOS, so the full graph
+   should still appear there.
+2. `Packages/WSIEKit/Package.swift:24` — `resources: [.copy("Resources/catalogue.json")]`
+   and `Bundle.module` in `Sources/DishCatalogue/Catalogue.swift:20`. They
+   work in the SwiftPM build on Windows and Linux; not yet checked inside
+   the app bundle that XcodeGen builds.
+3. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift:5` — `@_spi(Simulation)`
+   on a public struct and method, used by `wsie-sim`. Compiles with
+   SwiftPM 6.2; not yet checked with library evolution or in an Xcode build.
+4. `Packages/WSIEKit/Tests/DishCatalogueTests/ShippingTests.swift:10`, `:27`
+   and `:50` read `Package.swift` and `project.yml` through `#filePath` and list
+   `Bundle.module.bundleURL` (`Sources/DishCatalogue/Catalogue.swift:32`).
+   Checked with SwiftPM on Windows and Linux. Not yet run in the iOS
+   simulator by xcodebuild, where the bundle layout differs and the test
+   reads the source tree from the host; the test skips `Info.plist`,
+   `PkgInfo`, `CodeResources` and `_CodeSignature` for that layout.
+5. Typed restriction entries through storage (for the owner of the data
+   layer, PR #5; not engine code). Apple's Foundation drops a leading
+   U+FEFF when it decodes text: `String(bytes:encoding:)` does (on Windows
+   too) and `JSONSerialization` does on macOS; treat `String(data:encoding:)`
+   and `String(contentsOf:encoding:)` the same until a test shows otherwise.
+   That made the truth table's CU109 entry (`"\u{FEFF}peanuts"`) reach the engine as
+   `"peanuts"` on macOS (CI run 49066773685). DishCatalogue now reads JSON
+   through `JSONValue`, which keeps every scalar
+   (`Sources/DishCatalogue/JSONValue.swift`, `JSONValueTextTests`), and
+   `BannedTextCallTests` keeps those calls out of DishCatalogue, DishEngine
+   and WSIESim. The data layer must give the same promise: a custom entry
+   saved and loaded through GRDB, `Codable` or any other store comes back
+   scalar for scalar, a leading U+FEFF and other Cf scalars included (the
+   engine's fold drops Cf itself; storage must not do it first). Add a test
+   in WSIEData, run on Apple, that round-trips `"\u{FEFF}peanuts"`,
+   `"pea\u{200B}nuts"` and `"\u{1E9E}"` and compares `unicodeScalars`, not
+   `==` (String `==` compares canonical equivalents, so it would pass a
+   changed text).
+
+## 4. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
 All of it has compiled and run in CI (last: screenshots run 49052112064,
 whose tour showed `WSIEScrollPage`'s status-bar backdrop: no text under the

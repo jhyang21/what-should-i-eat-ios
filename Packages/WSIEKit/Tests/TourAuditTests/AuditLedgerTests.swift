@@ -371,7 +371,10 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
                            identifier: "")
     }
     #expect(!above(heading))
-    #expect(!above(rect(24, 62.9, 286, 120)))
+    // A row that does not hold the heading: float noise above the top is not
+    // above it; one pixel (1/3 pt at 3x) is.
+    #expect(!above(rect(24, 62.995, 286, 20)))
+    #expect(above(rect(24, 63 - 1.0 / 3, 286, 20)))
     // Containers hold the heading, whatever their type.
     #expect(!above(rect(0, 0, 390, 844)))
     #expect(!above(rect(16, 40, 302, 200)))
@@ -436,8 +439,10 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
 
 @Test func clearTopMovesOnlyByMoreThanFloatNoise() {
     #expect(!ClearTop.moved(77.99999999999989, 78))
-    #expect(ClearTop.moved(78, 79))
-    #expect(ClearTop.moved(79, 78))
+    #expect(!ClearTop.moved(78, 78.005))
+    // One pixel at 3x is a move, either way.
+    #expect(ClearTop.moved(78, 78 + 1.0 / 3))
+    #expect(ClearTop.moved(78 + 1.0 / 3, 78))
 }
 
 @Test func missingBaselineEntryIsStale() {

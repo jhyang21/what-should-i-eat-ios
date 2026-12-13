@@ -87,9 +87,11 @@ public struct AuditScreen: Sendable {
     /// text 152.33333333333331 (screenshots run 49092293282). Single
     /// precision is off by under 0.005 pt below y 65536; a layout moves
     /// edges by a pixel or more (1/3 pt at 3x). Users: `holds` (nesting,
-    /// showing whole, the clear-top container rule) and the tour's rest test
-    /// (two reads of the end line that agree to it show a page at rest).
-    /// Owner: design module. Goes when every frame reads at one precision.
+    /// showing whole, the clear-top container rule), `ClearTop` (an element
+    /// above the clear top, and two reads of it that disagree) and the tour's
+    /// rest test (two reads of the end line that agree to it show a page at
+    /// rest). Owner: design module. Goes when every frame reads at one
+    /// precision.
     public static let frameNoise: CGFloat = 0.01
 
     /// True when `outer` holds `inner`: every edge of `inner` on or inside
@@ -123,17 +125,12 @@ public struct AuditScreen: Sendable {
 /// breaks (DesignDoc.md, section 9). Reads only `origin` and `size`, like
 /// `AuditFinding.showsWhole`.
 public enum ClearTop {
-    /// Two reads in one run agree to float noise (77.99999999999989 pt both
-    /// times in screenshots run 48923844138). Half a point is far above that
-    /// noise but not under every layout change: edges sit on pixels (1/3 pt
-    /// at 3x), so a move of one pixel alone would pass. Owner: design module.
-    /// Goes when the tour reads the status bar's height from the system
-    /// instead of the heading.
-    public static let tolerance: CGFloat = 0.5
-
-    /// True when two reads of the clear top in one run disagree.
+    /// True when two reads of the clear top in one run disagree by more than
+    /// `AuditScreen.frameNoise`. Reads agree to float noise
+    /// (77.99999999999989 pt both times in screenshots run 48923844138), and
+    /// edges sit on pixels (1/3 pt at 3x), so a move of one pixel fails.
     public static func moved(_ first: CGFloat, _ second: CGFloat) -> Bool {
-        abs(first - second) > tolerance
+        abs(first - second) > AuditScreen.frameNoise
     }
 
     /// True when an element with this frame shows on screen, starts above
@@ -164,7 +161,7 @@ public enum ClearTop {
         }
         return f.size.width > 0 && f.size.height > 0 && !AuditScreen.holds(f, h)
             && f.origin.y + f.size.height > windowTop
-            && f.origin.y < top - tolerance
+            && f.origin.y < top - AuditScreen.frameNoise
     }
 }
 

@@ -523,7 +523,7 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     findings in run 49080437047 sat on such a key). Frames nested one in
     another, or equal, count as one element (`AuditScreen.separate`), so a
     combined cell and the text inside it are not copies. Every frame test
-    (nesting, showing whole, the clear-top container rule, the tour's rest
+    (nesting, showing whole, the clear-top rules, the tour's rest
     test) allows `AuditScreen.frameNoise`, since one snapshot gives frames
     at two precisions (`frameNoiseHoldsOnEveryFramePath`). The fix is an
     identifier or a label of its own: the gallery shows a pressed copy
@@ -593,7 +593,8 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     heading is the first element below the status bar and stays put, and
     the tour holds it to that (`ClearTop`): it fails when an element starts
     above the heading without holding it, such as a navigation bar or a
-    banner, or when the two reads differ by more than half a point. The
+    banner, or when the two reads differ by more than
+    `AuditScreen.frameNoise`, so a move of one pixel (1/3 pt at 3x) fails. The
     same check runs on the first screen of every state, with the state's
     ready element in place of the index heading, so a page with a bar over
     its first heading fails there and not only on the index. An element
@@ -841,9 +842,14 @@ These rules are enforced by checks, not by review.
   screen after a drag is shot while the page still moves (gallery-chips
   at AX3 was shot 6 pt short of where it came to rest, run 49092293282); a
   page still moving after `maxRestReads` reads fails the tour, and the
-  scroll log gives each step's wait. The `coveredEnd`
-  gallery page lays the bar over its end line on purpose, and the tour
-  fails unless the check reports it.
+  scroll log gives each step's wait. Screenshots run 49098849350 waited
+  534 s over 205 steps (mean 2.6 s, median 1.4 s, longest 17.5 s): 1.2
+  min in large light, 1.4 in large dark, 0.9 in small default and 5.4
+  across the two AX3 shards. gallery-longPlaces took 277 s of it, up to
+  17.5 s a step at AX3. The tour accepts that wait so no screen is shot
+  while the page moves. The `coveredEnd` gallery page
+  lays the bar over its end line on purpose, and the tour fails unless the
+  check reports it.
   The lint fails if a gallery page has no tour line. New screen states add
   one line there.
 - **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
