@@ -409,15 +409,17 @@ def pipefail_under_sh(text):
     defaults, else the runner's default. That is sh in a container and pwsh
     on a windows- runner; every other runner (ubuntu-, macos- and the macOS
     target expression) is taken to run bash, which holds for non-Windows
-    runners only. What the parser cannot read fails too: a file with no
-    jobs, or a pipefail line it did not place in a step."""
+    runners only. What the parser cannot read fails too: a file where it
+    read no job, or a pipefail line it did not place in a step."""
     text = "\n" + text
     at = re.search(r"\njobs: *(?:#.*)?\n", text)
-    if not at:
+    jobs = at and list(re.finditer(r"^  ([\w-]+): *(?:#[^\n]*)?\n(.*?)(?=" + JOB + r"|\Z)",
+                                   text[at.end():], re.S | re.M))
+    if not jobs:
         return ["(no jobs found)"]
     top = shell_in(text[:at.start()] + "\n", "")
     out, placed = [], 0
-    for job in re.finditer(r"^  ([\w-]+): *(?:#[^\n]*)?\n(.*?)(?=" + JOB + r"|\Z)", text[at.end():], re.S | re.M):
+    for job in jobs:
         body = "\n" + job.group(2)
         runner = re.search(r"\n    runs-on: *['\"]?(\S*)", body)
         base = ("sh" if re.search(r"\n    container:", body) else
@@ -495,6 +497,7 @@ class WorkflowTests(unittest.TestCase):
             # What it cannot read fails rather than passes.
             (sh.replace("    steps:\n", "    stepz:\n"), ["(1 pipefail line(s) outside any step the check could read)"]),
             ("name: x\n", ["(no jobs found)"]),
+            ("jobs:\n    shard:\n      steps: []\n", ["(no jobs found)"]),     # a jobs: key, but no job read
         ]
         for text, want in cases:
             self.assertEqual(pipefail_under_sh(text), want, text)
