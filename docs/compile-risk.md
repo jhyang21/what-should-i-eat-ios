@@ -229,21 +229,10 @@ Contract notes (not compile risks)
 
 ## 3. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
-All of it has compiled and run in CI (last: screenshots run 49000989956, whose
-tour built the per-screen snapshot, the `ElementType` keys and the map card
-shell, with the AX3 job at 42 min and the map card checked at AX3); git
-history names the run that proved each part.
-
-### Open (compile)
-
-1. `Components/ScrollPage.swift:26-39` — `WSIEScrollPage`:
-   `.contentMargins(.bottom, _)` on the `ScrollView` (it compiled before on
-   the pinned layout's scroll view), and the status-bar backdrop
-   `WSIEColor.background.ignoresSafeArea(edges: .top).frame(height: 0)` in
-   a top overlay, written from memory. Runtime check: in the tour's
-   screenshots no text shows under the clock once a page scrolls (states,
-   places and longPlaces at AX3), and the heading still starts at the clear
-   top.
+All of it has compiled and run in CI (last: screenshots run 49052112064,
+whose tour showed `WSIEScrollPage`'s status-bar backdrop: no text under the
+clock on any scrolled page, in all four configurations, and the heading
+still at the clear top); git history names the run that proved each part.
 
 ### Runtime checks the compiler will not make
 

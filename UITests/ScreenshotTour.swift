@@ -146,7 +146,8 @@ final class ScreenshotTour: XCTestCase {
         do {
             for element in Self.elements(in: try app.snapshot())
             where element.identifier != TourID.galleryIndex
-                && ClearTop.sitsAbove(element.frame, heading: frame, windowTop: windowTop) {
+                && ClearTop.sitsAbove(element.frame, heading: frame, windowTop: windowTop,
+                                      layout: element.elementType == .other && element.label.isEmpty) {
                 XCTFail("\(element.elementType) '\(element.label)' at y \(element.frame.minY) sits above \(TourID.galleryIndex) (y \(top)), so the heading no longer marks where the status bar ends; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)")
             }
         } catch {

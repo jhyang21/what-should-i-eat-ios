@@ -101,18 +101,30 @@ public enum ClearTop {
     }
 
     /// True when an element with this frame shows on screen, starts above
-    /// the heading's top and does not hold the heading, so the heading is not
+    /// the heading's top, shares some of its columns and does not hold the
+    /// heading, so the heading is not
     /// the first thing below the status bar (a navigation bar or a banner,
     /// say). An element whose frame holds the heading's is a container
     /// whatever its type: iOS 26 puts a full-window 'Toolbar' in every
     /// page's tree (screenshots run 49000989956), so the tour judges by
     /// geometry, not by a list of container types. Frames that end above
     /// `windowTop` are scrolled off screen.
-    public static func sitsAbove(_ f: CGRect, heading h: CGRect, windowTop: CGFloat) -> Bool {
+    ///
+    /// `layout` is true for an element of type Other with no label: layout
+    /// or decoration that carries nothing to read, which never counts. A
+    /// bar shows its content as text, buttons or images, or as one labelled
+    /// Other when its children are combined, and those count. Run
+    /// 49052112064 flagged three Other elements on the index: the
+    /// status-bar backdrop (y 0 to 62 on the large phone, no label), the
+    /// scroll indicator's thumb (no label) and the scroll indicator
+    /// itself, labelled but beside the heading (x 407), not above it.
+    public static func sitsAbove(_ f: CGRect, heading h: CGRect, windowTop: CGFloat, layout: Bool) -> Bool {
+        if layout { return false }
+        let sharesColumns = f.origin.x < h.origin.x + h.size.width && h.origin.x < f.origin.x + f.size.width
         let holds = f.origin.x <= h.origin.x && f.origin.y <= h.origin.y
             && f.origin.x + f.size.width >= h.origin.x + h.size.width
             && f.origin.y + f.size.height >= h.origin.y + h.size.height
-        return f.size.width > 0 && f.size.height > 0 && !holds
+        return f.size.width > 0 && f.size.height > 0 && sharesColumns && !holds
             && f.origin.y + f.size.height > windowTop
             && f.origin.y < h.origin.y - tolerance
     }

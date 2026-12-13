@@ -567,7 +567,13 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     banner, or when the two reads differ by more than half a point. An
     element whose frame holds the heading's is a container whatever its
     type: iOS 26 puts a full-window `Toolbar` in every page's tree (run
-    49000989956), so a list of container types cannot stay complete. A
+    49000989956), so a list of container types cannot stay complete. Two
+    more cases never count, both from run 49052112064: an element of type
+    Other with no label, which is layout or decoration such as the
+    status-bar backdrop (section 2, Scrolling), and an element that
+    shares no column with the heading, such as the scroll indicator at
+    the right edge. A bar's content shows as text, buttons, images or one
+    labelled Other, and those count. A
     screen with a bar above its first heading needs its own probe. Where a
     drag stops varies by a few points, and findings on cut or covered
     elements came and went with it (runs 48893677803 and 48915843364);

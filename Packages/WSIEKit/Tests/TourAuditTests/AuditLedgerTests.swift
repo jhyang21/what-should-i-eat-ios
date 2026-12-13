@@ -344,7 +344,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
 @Test func clearTopHeadingMustBeFirstBelowTheStatusBar() {
     // The small phone right after launch: the heading at 63 pt.
     let heading = rect(24, 63, 286, 120)
-    let above = { (frame: CGRect) in ClearTop.sitsAbove(frame, heading: heading, windowTop: 0) }
+    let above = { (frame: CGRect) in ClearTop.sitsAbove(frame, heading: heading, windowTop: 0, layout: false) }
     #expect(!above(heading))
     #expect(!above(rect(24, 62.9, 286, 120)))
     // Containers hold the heading, whatever their type.
@@ -358,6 +358,24 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(!above(rect(24, -120, 342, 49)))
     #expect(!above(rect(24, 20, 342, 0)))
     #expect(!above(rect(24, 20, 0, 30)))
+}
+
+@Test func clearTopIgnoresLayoutAndElementsBesideTheHeading() {
+    // The large phone's index in run 49052112064: the heading at 78 pt.
+    let heading = rect(24, 78, 263.3, 36)
+    let above = { (frame: CGRect, layout: Bool) in
+        ClearTop.sitsAbove(frame, heading: heading, windowTop: 0, layout: layout)
+    }
+    // The status-bar backdrop: unlabelled Other. A labelled bar of the same
+    // frame (children combined) still counts.
+    #expect(!above(rect(0, 0, 440, 62), true))
+    #expect(above(rect(0, 0, 440, 62), false))
+    // The scroll indicator (labelled) and its thumb sit beside the heading.
+    #expect(!above(rect(407, 62, 30, 832), false))
+    #expect(!above(rect(434, 65, 3, 683), false))
+    // Sharing one column is enough; touching the edge is not.
+    #expect(above(rect(287, 62, 30, 20), false))
+    #expect(!above(rect(287.3, 62, 30, 20), false))
 }
 
 @Test func clearTopMovesOnlyByMoreThanFloatNoise() {
