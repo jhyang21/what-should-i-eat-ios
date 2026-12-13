@@ -1,10 +1,10 @@
 # Engine paths. A DRAFT pull request whose changed files all match this list
-# skips the `macos` job in ci.yml, to iterate fast. Marking it ready starts
-# the full run, and every non-draft pull request, push to main and manual run
-# takes the full path, so nothing merges without macOS. The base commit's copy
-# of this list decides (scripts/ci/engine_only.py), so an edit here applies
-# from the next pull request on; its tests check the list against
-# Packages/WSIEKit/Package.swift.
+# skips the `macos` job in ci.yml, to iterate fast. Marking it ready starts a
+# run that skips `macos` only when it already passed on the same Apple build
+# inputs (.github/not-apple-inputs.txt), so nothing merges without macOS.
+# The base commit's copy of this list decides (scripts/ci/engine_only.py), so
+# an edit here applies from the next pull request on; its tests check the
+# list against Packages/WSIEKit/Package.swift.
 #
 # One pattern per line, from the repo root. `**` crosses folders, `*` and `?`
 # do not. A pattern with no slash matches a file name at any depth. A leading
