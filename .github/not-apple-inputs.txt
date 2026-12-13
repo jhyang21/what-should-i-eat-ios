@@ -35,6 +35,7 @@
 !Packages/WSIEKit/Sources/**
 !Packages/WSIEKit/Tests/**
 
+# Nothing builds from docs/.
 docs/**
 
 # Design sources. Nothing the macos job runs reads them. The generators

@@ -1,15 +1,21 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
+import io
 import sys
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "screenshots"))
+SCRIPTS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SCRIPTS / "screenshots"))
+sys.path.insert(0, str(SCRIPTS))
 
 import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
+import watch_tour  # noqa: E402
+import gen_glyph_assets  # noqa: E402
+import gen_tokens  # noqa: E402
 
 RT26 = "com.apple.CoreSimulator.SimRuntime.iOS-26-2"
 RT27 = "com.apple.CoreSimulator.SimRuntime.iOS-27-1"
@@ -235,6 +241,169 @@ class ContactSheet(unittest.TestCase):
             _, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
         self.assertIn("small-ax3: no screenshots for gallery-index", problems)
         self.assertIn("small-ax3: no audit log for gallery-index", problems)
+
+
+class WatchTour(unittest.TestCase):
+    """A fake xcodebuild prints step lines, then goes quiet or ends."""
+
+    def run_fake(self, script, limit=1.5):
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "tour.log"
+            status = watch_tour.watch([sys.executable, "-I", "-c", script], log, "small-default",
+                                      limit=limit, out=out, states={"gallery-questions"})
+            return status, out.getvalue(), log.read_text(encoding="utf-8")
+
+    STEPS = ("import sys, time\n"
+             "def say(line):\n"
+             "    print(line, flush=True)\n"
+             "say('    t =     1.06s Open com.example.app')\n"
+             "say('    t =     1.06s     Launch com.example.app')\n"
+             "say('    t =   399.40s gallery-questions')\n"
+             "say('    t =   399.40s     Open com.example.app')\n")
+
+    def test_silence_stops_the_run_and_names_the_state(self):
+        status, out, log = self.run_fake(self.STEPS + "time.sleep(60)\n")
+        self.assertEqual(status, 1)
+        message = ("::error::small-default: the simulator did not answer for 1.5 s during "
+                   "'gallery-questions', so the tour stopped there (DesignDoc.md, section 9).")
+        self.assertIn(message, out)
+        self.assertIn(message, log)
+        self.assertIn("     Open com.example.app", log)
+
+    def test_silence_before_the_first_step_counts(self):
+        status, out, _ = self.run_fake("import time\ntime.sleep(60)\n")
+        self.assertEqual(status, 1)
+        self.assertIn("before the test runner's first step", out)
+
+    def test_steps_in_time_pass_and_keep_the_exit_status(self):
+        # Four 0.5 s gaps: each is under the 1.5 s limit, their sum is not.
+        script = (self.STEPS + "for _ in range(3):\n"
+                  "    time.sleep(0.5)\n    say('    t =   400.00s     Tap')\n"
+                  "time.sleep(0.5)\nsys.exit(65)\n")
+        status, out, _ = self.run_fake(script)
+        self.assertEqual(status, 65)
+        self.assertNotIn("::error::", out)
+
+    def test_quiet_after_the_test_case_ends(self):
+        # xcodebuild writes the result bundle after the test case, with no steps.
+        script = (self.STEPS + "say(\"Test Case '-[UITests.ScreenshotTour testTour]' failed (2888.526 seconds).\")\n"
+                  "time.sleep(2.5)\n")
+        status, out, _ = self.run_fake(script)
+        self.assertEqual(status, 0)
+        self.assertNotIn("::error::", out)
+
+    def test_the_limit_sits_far_above_the_wait_for_the_first_step(self):
+        # DesignDoc.md, section 9: 65 s from xcodebuild's start to the first
+        # step line. The logs in TourLogReplay start at the test case, so
+        # they do not show this wait.
+        self.assertGreaterEqual(watch_tour.SILENCE_LIMIT, 4 * 65)
+
+    def test_main_runs_the_command_after_the_marker(self):
+        with tempfile.TemporaryDirectory() as folder:
+            status = watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--",
+                                      sys.executable, "-I", "-c", "raise SystemExit(3)"])
+        self.assertEqual(status, 3)
+
+
+class TourLogReplay(unittest.TestCase):
+    """Real tour logs, step and Test Case lines only, replayed through the
+    silence rule on the clock their `t =` times give."""
+
+    FIXTURES = SCRIPTS / "tests" / "fixtures"
+
+    def lines(self, name):
+        return (self.FIXTURES / name).read_text(encoding="utf-8").splitlines(keepends=True)
+
+    def replay(self, lines):
+        """The watchdog's message, or None, and the longest gap between steps."""
+        silence = watch_tour.Silence(watch_tour.tour_state_names(), watch_tour.SILENCE_LIMIT, 0.0)
+        longest = 0.0
+        for line in lines:
+            # A line with no time ("nans", or a Test Case line) counts as
+            # coming at the last step's time.
+            match = watch_tour.STEP.match(line)
+            now = float(match.group(1)) if match and match.group(1) != "nan" else silence.last
+            deadline = silence.deadline()
+            if deadline is not None and now > deadline:
+                return watch_tour.message("small-default", silence), longest
+            longest = max(longest, now - silence.last)
+            silence.feed(line, now)
+        return None, longest
+
+    def test_a_passing_run_passes(self):
+        # Run 49068666906, small default: every state, then "passed".
+        found, longest = self.replay(self.lines("tour-pass-49068666906.log"))
+        self.assertIsNone(found)
+        self.assertLess(longest, watch_tour.SILENCE_LIMIT / 4)
+
+    def test_the_hung_run_stops_in_the_state_it_hung_in(self):
+        # Run 49073425243, small default: the launch for gallery-questions
+        # hung until XCTest gave up 2461 s later.
+        found, _ = self.replay(self.lines("tour-hang-49073425243.log"))
+        self.assertEqual(found, "::error::small-default: the simulator did not answer for "
+                                f"{watch_tour.SILENCE_LIMIT:g} s during 'gallery-questions', so the tour "
+                                "stopped there (DesignDoc.md, section 9).")
+
+    def test_a_hang_before_the_first_state_says_so(self):
+        lines = self.lines("tour-hang-49073425243.log")
+        first = next(i for i, line in enumerate(lines) if line.strip().endswith("s gallery-index"))
+        found, _ = self.replay(lines[:first] + ["    t =    23.00s     Launch com.immform.whatshouldieat\n",
+                                                "    t =  9999.00s Tear Down\n"])
+        # The last top-level step before the first state, not a nested one.
+        self.assertIn("before the first tour state, at 'Terminate com.immform.whatshouldieat:17041', so", found)
+
+    def test_a_hang_after_the_last_state_says_so(self):
+        # After the states the tour launches the app once more to read the
+        # clear top again, outside any state.
+        lines = self.lines("tour-pass-49068666906.log")
+        last = max(i for i, line in enumerate(lines) if line.strip().endswith("s gallery-coveredEnd"))
+        after = next(i for i in range(last + 1, len(lines)) if watch_tour.STEP.match(lines[i]).group(2) == " ")
+        found, _ = self.replay(lines[:after + 1] + ["    t =  9999.00s Tear Down\n"])
+        self.assertIn("after tour state 'gallery-coveredEnd', at 'Open com.immform.whatshouldieat', so", found)
+
+    def test_the_log_names_its_states_as_the_registry_does(self):
+        matches = map(watch_tour.STEP.match, self.lines("tour-pass-49068666906.log"))
+        tops = {match.group(3).strip() for match in matches if match and match.group(2) == " "}
+        toured = {step for step in tops if step.startswith("gallery-")}
+        self.assertTrue(toured)
+        # A renamed or removed gallery page lands here: rename it in both
+        # fixture logs, or drop its lines.
+        self.assertLessEqual(toured, watch_tour.tour_state_names())
+
+
+class ScreenshotTrigger(unittest.TestCase):
+    """screenshots.yml leaves out design sources that reach the app only
+    through generated files; this holds it to that."""
+
+    ROOT = SCRIPTS.parent
+    WORKFLOWS = ROOT / ".github" / "workflows"
+
+    def triggers(self):
+        text = (self.WORKFLOWS / "screenshots.yml").read_text(encoding="utf-8")
+        paths = text.split("    paths:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
+        return [line.strip()[3:-1] for line in paths.splitlines() if line.strip().startswith('- "')]
+
+    def covered(self, path, patterns):
+        rel = path.relative_to(self.ROOT).as_posix()
+        return any(rel.startswith(p[:-2]) if p.endswith("/**") else rel == p for p in patterns)
+
+    def test_generated_design_files_start_the_tour(self):
+        patterns = self.triggers()
+        outputs = [gen_tokens.SWIFT_OUT, gen_tokens.AUDIT_OUT, gen_glyph_assets.CATALOG, gen_glyph_assets.SWIFT_OUT]
+        for path in outputs:
+            self.assertTrue(self.covered(path, patterns), path)
+        self.assertEqual([p for p in patterns if p.startswith("design/")], ["design/fonts/**"])
+
+    def test_ci_checks_the_generated_files_on_every_pull_request(self):
+        ci = (self.WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+        trigger = ci.split("on:\n", 1)[1].split("\njobs:", 1)[0]
+        self.assertNotIn("paths", trigger)
+        self.assertIn("pull_request:", trigger)
+        design = ci.split("\n  design:\n", 1)[1].split("\n  # ", 1)[0]
+        self.assertNotIn("\n    if:", design)
+        self.assertIn("run: python3 scripts/gen_tokens.py --check", design)
+        self.assertIn("run: python3 scripts/gen_glyph_assets.py --check", design)
 
 
 if __name__ == "__main__":

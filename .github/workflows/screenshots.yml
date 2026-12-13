@@ -21,11 +21,16 @@ on:
       - "Packages/WSIEKit/Sources/WSIEFeatures/**"
       - "Packages/WSIEKit/Package.swift"
       - "Packages/WSIEKit/Sources/TourAudit/**"
-      - "design/tokens.json"
+      # The app bundles the fonts. design/tokens.json and design/glyphs/
+      # reach the app only through generated files in the folders above,
+      # and ci.yml's design job fails when those are stale
+      # (scripts/tests/test_screenshots.py, ScreenshotTrigger).
       - "design/fonts/**"
-      - "design/glyphs/**"
       - "project.yml"
       - "Config/**"
+      # watch_tour.py also reads scripts/lint_design.py; ci.yml's design job
+      # tests that pair on every pull request, so lint changes alone do not
+      # start the tour.
       - "scripts/screenshots/**"
       - ".github/workflows/screenshots.yml"
       - ".github/workflows/macos-target.yml"

@@ -34,6 +34,8 @@ XCODE=$(xcodebuild -version | awk 'NR == 1 { print $2 }')
 NAME="$CONFIG${SHARD:+-$SHARD}"
 BASELINE="$TOUR_OUT/$CONFIG/baseline${SHARD:+.$SHARD}.json"
 
+# watch_tour.py copies the output to the log and stops the run
+# when the simulator stops answering (DesignDoc.md, section 9).
 status=0
 TEST_RUNNER_WSIE_TOUR_XCODE="$XCODE" \
 TEST_RUNNER_WSIE_TOUR_OUT="$TOUR_OUT" \
@@ -41,6 +43,7 @@ TEST_RUNNER_WSIE_TOUR_CONFIG="$CONFIG" \
 TEST_RUNNER_WSIE_TOUR_TEXT_SIZE="${TEXT_SIZE:-}" \
 TEST_RUNNER_WSIE_TOUR_ONLY="${ONLY:-}" \
 TEST_RUNNER_WSIE_TOUR_SHARD="${SHARD:-}" \
+python3 -I -B scripts/screenshots/watch_tour.py --name "$NAME" --log "build/logs/tour-$NAME.log" -- \
 xcodebuild test-without-building \
   -project WhatShouldIEat.xcodeproj \
   -scheme WhatShouldIEat \
@@ -48,7 +51,7 @@ xcodebuild test-without-building \
   -derivedDataPath "$DERIVED_DATA" \
   -resultBundlePath "build/results/tour-$NAME.xcresult" \
   -only-testing:WhatShouldIEatUITests/ScreenshotTour/testTour \
-  2>&1 | tee "build/logs/tour-$NAME.log" || status=$?
+  || status=$?
 
 # A skipped tour (the variables did not reach the runner) passes in
 # xcodebuild but writes nothing. Treat that as a failure. The baseline file,

@@ -632,6 +632,24 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     the service can return (`PlaceFilters.maximumLimit`; the lint checks
     the two match), while Nearby shows up to three (sections 2 and 3). The
     tour times the audit on it and sees two-digit numbers there.
+  - **A simulator that stops answering** stops the tour well before the
+    step limit. XCTest prints a step line for every step;
+    `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
+    when no step line comes for `SILENCE_LIMIT` seconds before the test
+    case ends, stops that xcodebuild (nothing else) and fails with "the
+    simulator did not answer" and the tour state it was in; outside a state
+    it names the last step and the state before it, if any. The uploads
+    still run. The limit
+    is set only there, at more than four times the longest normal silence:
+    65 s from xcodebuild's start to the first step line, and 25.6 s between
+    steps, during an audit call (run 49068666906). Run 49073425243 waited
+    2461 s on one app launch. XCTest's own time allowance cannot do this:
+    it covers the whole tour, one test, and its message cannot name the
+    state. `scripts/tests/test_screenshots.py` replays both runs' logs
+    through the rule. Owner: design module. Raise the limit only with a
+    passing run whose step log shows a longer normal silence, never to let
+    a hang pass. A hung run is not retried; the next run tells a hang from
+    a fault.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
