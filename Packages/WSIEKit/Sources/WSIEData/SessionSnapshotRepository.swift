@@ -7,6 +7,9 @@ public struct SessionSnapshot: Sendable, Equatable {
     public let data: Data
     /// The store clock when `data` was saved.
     public let savedAt: Date
+    /// The store's epoch when this was read: the restored session saves
+    /// with it.
+    public let epoch: SessionSnapshotRepository.Epoch
 }
 
 /// One snapshot at most, replaced whole on each save.
@@ -19,16 +22,45 @@ public struct SessionSnapshot: Sendable, Equatable {
 /// transactions, which also empty the `-wal` (`AppDatabase.erase`). Start
 /// over is not an erase: making it one would bump the erase count and
 /// force a truncating checkpoint on every new session.
+///
+/// A session can be live during an erase (Settings is a sheet over
+/// Decide), so the store fences saves itself, not the callers: each save
+/// carries the `Epoch` its session read at start, and a save after
+/// "Delete everything" throws `SaveError.staleEpoch` and writes nothing.
+/// "Reset taste" and "Forget this dish" do not move the epoch: they clear
+/// the snapshot, but the live session is still the user's and its next
+/// save is expected.
 public struct SessionSnapshotRepository: Sendable {
+    /// The store's count of "Delete everything" runs (`settings.wipe_seq`)
+    /// as a session read it. Only this layer makes one, so a caller cannot
+    /// save with a count it did not read.
+    public struct Epoch: Sendable, Equatable {
+        let wipeSeq: Int64
+    }
+
+    public enum SaveError: Error, Equatable {
+        /// "Delete everything" ran after the session read its epoch.
+        case staleEpoch
+    }
+
     let database: AppDatabase
     let clock: WallClock
 
+    /// The epoch a new session saves with. Read it when the session starts;
+    /// a restored session takes `SessionSnapshot.epoch` instead.
+    public func epoch() throws -> Epoch {
+        try database.read { db in try Self.epoch(db) }
+    }
+
     /// Replaces the snapshot with `data`, stamped with the store clock.
-    /// Throws for empty bytes (the table's CHECK), so a snapshot that loads
-    /// is never empty.
-    public func save(_ data: Data) throws {
+    /// Throws `SaveError.staleEpoch`, writing nothing, if "Delete
+    /// everything" ran since `epoch` was read; the check and the write are
+    /// one transaction. Throws for empty bytes (the table's CHECK), so a
+    /// snapshot that loads is never empty.
+    public func save(_ data: Data, epoch: Epoch) throws {
         let time = clock.now().timeIntervalSince1970
         try database.write { db in
+            guard try Self.epoch(db) == epoch else { throw SaveError.staleEpoch }
             try db.execute(
                 sql: """
                     INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, ?, ?)
@@ -38,11 +70,13 @@ public struct SessionSnapshotRepository: Sendable {
         }
     }
 
-    /// The snapshot last saved, or nil.
+    /// The snapshot last saved, with the store's epoch read in the same
+    /// transaction, or nil.
     public func load() throws -> SessionSnapshot? {
         try database.read { db in
-            try Row.fetchOne(db, sql: "SELECT data, saved_at FROM session_snapshot WHERE id = 1").map { row in
-                SessionSnapshot(data: row["data"], savedAt: Columns.date(row, "saved_at"))
+            let epoch = try Self.epoch(db)
+            return try Row.fetchOne(db, sql: "SELECT data, saved_at FROM session_snapshot WHERE id = 1").map { row in
+                SessionSnapshot(data: row["data"], savedAt: Columns.date(row, "saved_at"), epoch: epoch)
             }
         }
     }
@@ -56,5 +90,12 @@ public struct SessionSnapshotRepository: Sendable {
 
     static func clear(_ db: Database) throws {
         try db.execute(sql: "DELETE FROM session_snapshot")
+    }
+
+    static func epoch(_ db: Database) throws -> Epoch {
+        guard let wipeSeq = try Int64.fetchOne(db, sql: "SELECT wipe_seq FROM settings WHERE id = 1") else {
+            throw MissingRow(table: "settings", key: "wipe_seq")
+        }
+        return Epoch(wipeSeq: wipeSeq)
     }
 }

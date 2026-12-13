@@ -54,7 +54,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Screen | Owner | Entry points | Exits |
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
-| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet; "Nothing to avoid" → card goes for good |
+| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet; "Nothing to avoid" → card goes until Delete everything (G5) |
 | Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
 | No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
@@ -86,7 +86,10 @@ only way one area learns another area wrote to the store.
   path a relaunch uses. A revealed dish then never breaks a restriction the
   user just added (D4).
 - On `tasteErased`, A drops the saved snapshot and, if a session is live,
-  keeps it on screen but starts the next one from the new log.
+  keeps it on screen but starts the next one from the new log. The store
+  already cleared the snapshot in the erase. After Reset taste or Forget
+  dish the live session saves again on its next act; after Delete
+  everything its saves throw `.staleEpoch` (2.5).
 
 ---
 
@@ -331,7 +334,22 @@ context reached the same step in 0 of 60 sessions; step 2's in 60 of 60.
 No encoded `Session`, context, history or restriction text is kept. Saved
 on each user act (debounced) and on `.background`; restored when younger
 than D5's window; cleared by Start over and inside the Reset taste,
-Forget dish and Delete everything transactions (G4). Tests:
+Forget dish and Delete everything transactions (G4).
+
+Epoch: the model reads `sessionSnapshot.epoch()` when a session starts,
+or takes `SessionSnapshot.epoch` when a relaunch restores one, keeps it
+in memory with the session (not in the bytes), and passes it to every
+`save`. A rebuild inside a running app (a restriction change) keeps the
+epoch it had, so Delete everything's own restriction change cannot give
+a pre-wipe session a fresh one. A save after Delete everything throws
+`SaveError.staleEpoch` and writes nothing; A drops the error, and the
+live session stays on screen unsaved. Reset taste and Forget dish do not
+move the epoch.
+
+Residue: Start over (`clear()`) and each save are plain writes, so the
+bytes they remove or replace, a typed Nearby origin included, stay in
+the `-wal` until the next erase or the next open. Only the three erase
+paths empty it at once. Tests:
 `DecideRebuildTests` (A), the D4 cases (7.2) plus "nothing changed:
 same step and dish for 60 seeds with a full history".
 
@@ -613,7 +631,7 @@ the row says otherwise.
 | D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
 | D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; dish-only row on failure | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
-| D11 | First launch: an inline card on Decide, not a modal, shown until answered once | a vegetarian must not get a steak first; a modal blocks the one job | — |
+| D11 | First launch: an inline card on Decide, not a modal, shown until answered once per install state; Delete everything resets it | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |
 | D13 | One install id, the data layer's; G9 removes `InstallID.loadOrCreate(in:)` | two ids would let telemetry from before a wipe join up with after | — |
 | D14 | Engine calls on the main actor; guard is a release `wsie-sim` gate (2.3) | worst named step 4.35 ms, under 5 ms | — |
@@ -689,10 +707,10 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | # | Layer | Gap | Addition | Blocks |
 |---|---|---|---|---|
 | G1 | DishEngine | No way to make an alternative the primary; DesignDoc says a tile "swaps it with the main dish" | `SessionAction.choose(dishId)` and `Session.choosing(_:) -> Session?` for any dish the session may show: a shown alternative swaps slots with the primary; another showable dish (such as the `closest` of `.noStrictImprovement`) becomes primary with alternatives recomputed; nil for the current primary, an unknown id or a dish the session may not show. A held-back dish may be chosen; engine-spec section 3's rule becomes "never the engine's own pick". Reason and contrasts recomputed, replayed like other acts; no interim app-side focus (D16) | A (lands before A starts) |
-| G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | `settings.telemetry_queue BLOB` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) plus one pending batch of `batchSize` (50); `DataTelemetryQueueStoreTests` (S) builds that largest queue with every field set and the longest dish id and fails if it does not fit | shell |
+| G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | one-row table `telemetry_queue (data BLOB)` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Empty bytes: nil or empty `Data` removes the row, so an empty queue reads back nil; the table refuses `X''`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) plus one pending batch of `batchSize` (50); `DataTelemetryQueueStoreTests` (S) builds that largest queue with every field set and the longest dish id and fails if it does not fit | shell |
 | G3 | WSIEServices + edge | No lookup of a place by `PlaceRef`; `RestaurantProvider` only searches | `protocol PlaceLookup { func place(_ ref: PlaceRef) async throws -> Place? }`; Apple by place id (`MKMapItemRequest`, compile risk); Yelp through an id mode on `wsie_nearby` with the same field allow-list, limits and attest; a fixture lookup over `PlaceFixtures`; answers go in `PlaceCache` only (D9) | shell (2a: protocol, fixture), C (2b: live lookups) |
-| G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL)` in v1, `SessionSnapshotRepository.save(_:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish` and `deleteEverything` | shell, A |
-| G5 | WSIEData | No first-launch flag | `settings.intro_done INTEGER` in v1, `introDone()` / `setIntroDone()` | shell, A |
+| G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish` and `deleteEverything`. Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing (2.5). Residue: Start over and saves leave old bytes in the `-wal` until the next erase or open (2.5) | shell, A |
+| G5 | WSIEData | No first-launch flag | `settings.intro_done INTEGER` in v1, `introDone()` / `setIntroDone()`; `deleteEverything` sets it back to 0, so the card shows again (D11) | shell, A |
 | G6 | WSIEServices | `FixtureProvider.Outcome` has no "never answers", so the loading state cannot be held for the tour | `case waitsUntilCancelled` | shell |
 | G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEProviderAttribution` takes them as views | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |

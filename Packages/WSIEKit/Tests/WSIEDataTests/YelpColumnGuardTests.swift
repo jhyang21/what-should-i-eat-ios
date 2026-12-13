@@ -12,10 +12,13 @@ struct YelpColumnGuardTests {
     /// The whole schema, column by column. Updating this list is a review
     /// step: a new column must not hold provider content.
     static let expected: [String: [String]] = [
-        // `telemetry_queue` is bytes the telemetry client encodes from its
-        // own events (a place's source name at most; no place id or content).
         "settings": ["id", "install_id", "telemetry_enabled", "previous_opener",
-                     "erase_seq", "taste_reset_seq", "activity_days", "telemetry_queue", "intro_done"],
+                     "erase_seq", "taste_reset_seq", "activity_days", "wipe_seq", "intro_done"],
+        // Bytes the telemetry client encodes from its own events: a place's
+        // source name at most, no place id or content (`TelemetryEvent` has
+        // no field for one; `TelemetryTests` in WSIEServices holds the keys
+        // sent).
+        "telemetry_queue": ["id", "data"],
         // Bytes the features layer encodes; `SnapshotPrivacyTests`, owed by
         // that layer, will hold them free of place content. A new column
         // must not hold place content taken from these bytes.

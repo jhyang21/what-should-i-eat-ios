@@ -13,20 +13,22 @@ struct SessionSnapshotRepositoryTests {
     @Test("the bytes come back unchanged, stamped with the store clock")
     func roundTripsOpaqueBytes() throws {
         let store = try Fixture.store()
-        try store.sessionSnapshot.save(Fixture.everyByte)
-        #expect(try store.sessionSnapshot.load() == SessionSnapshot(data: Fixture.everyByte, savedAt: Fixture.start))
+        try store.sessionSnapshot.saveNow(Fixture.everyByte)
+        #expect(try store.sessionSnapshot.load() == SessionSnapshot(
+            data: Fixture.everyByte, savedAt: Fixture.start, epoch: store.sessionSnapshot.epoch()))
     }
 
     @Test("a save replaces the one row")
     func saveReplaces() throws {
         let clock = TestClock()
         let store = try Fixture.store(clock: clock)
-        try store.sessionSnapshot.save(Data("first".utf8))
+        try store.sessionSnapshot.saveNow(Data("first".utf8))
         clock.advance(seconds: 90)
-        try store.sessionSnapshot.save(Data("second".utf8))
+        try store.sessionSnapshot.saveNow(Data("second".utf8))
         #expect(try store.database.rowCount("session_snapshot") == 1)
-        #expect(try store.sessionSnapshot.load() ==
-            SessionSnapshot(data: Data("second".utf8), savedAt: Fixture.start.addingTimeInterval(90)))
+        #expect(try store.sessionSnapshot.load() == SessionSnapshot(
+            data: Data("second".utf8), savedAt: Fixture.start.addingTimeInterval(90),
+            epoch: store.sessionSnapshot.epoch()))
         #expect(throws: (any Error).self) {
             try store.database.write { db in
                 try db.execute(sql: "INSERT INTO session_snapshot (id, data, saved_at) VALUES (2, X'01', 0)")
@@ -37,15 +39,77 @@ struct SessionSnapshotRepositoryTests {
     @Test("empty bytes are refused and the snapshot before stays")
     func emptyRefused() throws {
         let store = try Fixture.store()
-        try store.sessionSnapshot.save(Data("kept".utf8))
-        #expect(throws: (any Error).self) { try store.sessionSnapshot.save(Data()) }
+        try store.sessionSnapshot.saveNow(Data("kept".utf8))
+        #expect(throws: (any Error).self) { try store.sessionSnapshot.saveNow(Data()) }
         #expect(try store.sessionSnapshot.load()?.data == Data("kept".utf8))
+    }
+
+    /// The CHECK itself, by raw SQL: an empty `Data` argument may bind as
+    /// NULL on one platform and as a zero-length BLOB on another (it is the
+    /// latter on the Windows stand-in), so only `X''` reaches the CHECK on
+    /// every platform. The telemetry queue's table has the same CHECK.
+    @Test("a zero-length BLOB is refused by the table itself")
+    func zeroLengthBlobRefused() throws {
+        let store = try Fixture.store()
+        for sql in [
+            "INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, X'', 0)",
+            "INSERT INTO telemetry_queue (id, data) VALUES (1, X'')",
+        ] {
+            #expect(throws: (any Error).self, "\(sql)") {
+                try store.database.write { db in try db.execute(sql: sql) }
+            }
+        }
+        #expect(try store.database.rowCount("session_snapshot") == 0)
+        #expect(try store.database.rowCount("telemetry_queue") == 0)
+    }
+
+    @Test("a session live during Delete everything never saves again; one started after it does")
+    func deleteEverythingFencesTheLiveSession() throws {
+        let store = try Fixture.store()
+        let live = try store.sessionSnapshot.epoch()
+        try store.sessionSnapshot.save(Data("before".utf8), epoch: live)
+        try store.deleteEverything()
+        #expect(throws: SessionSnapshotRepository.SaveError.staleEpoch) {
+            try store.sessionSnapshot.save(Data("typed origin".utf8), epoch: live)
+        }
+        #expect(try store.sessionSnapshot.load() == nil)
+        let next = try store.sessionSnapshot.epoch()
+        #expect(next != live)
+        try store.sessionSnapshot.save(Data("after".utf8), epoch: next)
+        #expect(try store.sessionSnapshot.load()?.data == Data("after".utf8))
+    }
+
+    @Test("Reset taste and Forget dish clear the snapshot but the live session's next save succeeds")
+    func tasteErasesKeepTheEpoch() throws {
+        let paths: [(String, (DataStore) throws -> Void)] = [
+            ("reset taste", { try $0.resetTaste() }),
+            ("forget dish", { try $0.events.forgetDish("ramen") }),
+        ]
+        for (name, path) in paths {
+            let store = try Fixture.store()
+            let live = try store.sessionSnapshot.epoch()
+            try store.sessionSnapshot.save(Data("before".utf8), epoch: live)
+            try path(store)
+            #expect(try store.sessionSnapshot.load() == nil, "\(name) kept the snapshot")
+            try store.sessionSnapshot.save(Data("next act".utf8), epoch: live)
+            #expect(try store.sessionSnapshot.load()?.data == Data("next act".utf8), "\(name)")
+        }
+    }
+
+    @Test("a restored snapshot carries the epoch it saves with")
+    func loadCarriesTheEpoch() throws {
+        let store = try Fixture.store()
+        try store.deleteEverything()
+        try store.sessionSnapshot.saveNow(Data("s".utf8))
+        let restored = try #require(try store.sessionSnapshot.load())
+        #expect(restored.epoch == (try store.sessionSnapshot.epoch()))
+        try store.sessionSnapshot.save(Data("t".utf8), epoch: restored.epoch)
     }
 
     @Test("clear removes it")
     func clear() throws {
         let store = try Fixture.store()
-        try store.sessionSnapshot.save(Data("s".utf8))
+        try store.sessionSnapshot.saveNow(Data("s".utf8))
         try store.sessionSnapshot.clear()
         #expect(try store.sessionSnapshot.load() == nil)
     }
@@ -64,7 +128,7 @@ struct SessionSnapshotRepositoryTests {
     static func storeWithSnapshot() throws -> DataStore {
         let store = try Fixture.store()
         try store.events.record(.rejected, dishId: "ramen", sessionId: "s1", mode: .guided)
-        try store.sessionSnapshot.save(Data("snapshot".utf8))
+        try store.sessionSnapshot.saveNow(Data("snapshot".utf8))
         return store
     }
 

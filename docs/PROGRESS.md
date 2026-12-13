@@ -255,10 +255,13 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   rows (history entry, saved meal, confirmation). The settings table lost
   `adaptable_opt_in` with the engine's opt-in (v1 has not shipped).
 - 2026-12-13: Schema v1 (not shipped) gains what the app shell needs from
-  the store. `settings.telemetry_queue` keeps the telemetry client's queue
-  as bytes; `SettingsRepository.setTelemetryQueue` throws `.tooLarge` past
-  `telemetryQueueMaxBytes` (256 KiB) and keeps the bytes before, and stores
-  empty bytes as nil. `settings.intro_done` is the first-launch flag.
+  the store. The one-row `telemetry_queue` table keeps the telemetry
+  client's queue as bytes (its own table, so the busy settings row is not
+  rewritten with up to 256 KiB on each small change);
+  `SettingsRepository.setTelemetryQueue` throws `.tooLarge` past
+  `telemetryQueueMaxBytes` (256 KiB) and keeps the bytes before, and
+  removes the row for empty bytes. `settings.intro_done` is the
+  first-launch flag.
   `session_snapshot` is one row of bytes the features layer encodes, with
   the store clock's `saved_at`; empty bytes are refused. The data layer
   never reads either set of bytes, and its API is plain `Data`, so it does
@@ -271,7 +274,13 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   the card leads to are gone); the telemetry switch still keeps its value.
   Privacy: the snapshot may hold place text the user typed; plain save and
   clear leave the old bytes in the `-wal` until the next erase or open, and
-  the three erase paths are the removal guarantee. Owed checks: Phase 8
+  the three erase paths are the removal guarantee. A session can be live
+  during an erase (Settings is a sheet over Decide), so the store fences
+  saves: `settings.wipe_seq` goes up only in "Delete everything", each
+  save carries the epoch its session read at start (or restored with the
+  snapshot), and a stale one throws `.staleEpoch` and writes nothing.
+  Reset taste and Forget dish keep the epoch: the live session is still
+  the user's. App spec 2.5 holds the caller's side. Owed checks: Phase 8
   (app shell) owes the queue adapter and `DataTelemetryQueueStoreTests`,
   which proves the client's largest queue fits the bound; the features
   layer owes `SnapshotPrivacyTests`, which proves no place content goes

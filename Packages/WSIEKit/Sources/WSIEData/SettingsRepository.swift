@@ -1,13 +1,13 @@
 import Foundation
 import GRDB
 
-/// The one settings row: install id, telemetry switch and queue, the
-/// first-launch flag, the engine's pacing memory and the erase count at the
-/// last "Reset taste".
+/// The one settings row (install id, telemetry switch, first-launch flag,
+/// the engine's pacing memory, the erase count at the last "Reset taste"),
+/// and the telemetry queue in its own one-row table.
 public struct SettingsRepository: Sendable {
     /// The most bytes `setTelemetryQueue` keeps: 256 KiB. A bug that grows
     /// the queue without end must not grow the file with it; the row is
-    /// rewritten on every flush.
+    /// replaced on every flush.
     ///
     /// Owner: WSIEData. Its check is owed by Phase 8 (app shell):
     /// `DataTelemetryQueueStoreTests` will encode the telemetry client's
@@ -66,21 +66,29 @@ public struct SettingsRepository: Sendable {
     /// layer never decodes them.
     public func telemetryQueue() throws -> Data? {
         try database.read { db in
-            try Data.fetchOne(db, sql: "SELECT telemetry_queue FROM settings WHERE id = 1")
+            try Data.fetchOne(db, sql: "SELECT data FROM telemetry_queue WHERE id = 1")
         }
     }
 
-    /// Replaces the stored queue; nil or empty bytes clear it (GRDB may
-    /// bind empty bytes as NULL, so empty is stored as nil everywhere).
-    /// Throws `TelemetryQueueError.tooLarge` past `telemetryQueueMaxBytes`
-    /// and keeps the bytes stored before.
+    /// Replaces the stored queue; nil or empty bytes remove it, so an empty
+    /// queue is no row (GRDB may bind empty bytes as NULL, and the table
+    /// refuses them). Throws `TelemetryQueueError.tooLarge` past
+    /// `telemetryQueueMaxBytes` and keeps the bytes stored before.
     public func setTelemetryQueue(_ data: Data?) throws {
         if let data, data.count > Self.telemetryQueueMaxBytes {
             throw TelemetryQueueError.tooLarge(bytes: data.count)
         }
-        let stored = data?.isEmpty == false ? data : nil
         try database.write { db in
-            try db.execute(sql: "UPDATE settings SET telemetry_queue = ? WHERE id = 1", arguments: [stored])
+            guard let data, !data.isEmpty else {
+                try db.execute(sql: "DELETE FROM telemetry_queue")
+                return
+            }
+            try db.execute(
+                sql: """
+                    INSERT INTO telemetry_queue (id, data) VALUES (1, ?)
+                    ON CONFLICT (id) DO UPDATE SET data = excluded.data
+                    """,
+                arguments: [data])
         }
     }
 

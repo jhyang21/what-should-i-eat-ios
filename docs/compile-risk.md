@@ -310,24 +310,18 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
    entry once someone reads GRDB's `String` binding or a test on Apple
    shows it. Preset ids do not lean on it: `RestrictionRepository.save`
    accepts only catalogue-id text (`TextShape.isCatalogueId`).
-2. The BLOB code has run only on the stand-in, given BLOB support
-   copied from GRDB 7.11.1's `Data.swift` (read; not compiled here):
-   `Data.fetchOne` and a `Data` argument in
-   `Sources/WSIEData/SettingsRepository.swift:69-83`, and a `Data`
-   argument and a `Row` subscript to `Data` in
-   `Sources/WSIEData/SessionSnapshotRepository.swift:37-45`.
-   The source binds empty bytes through `withUnsafeBytes`, so they may
-   store as NULL; the schema refuses an empty snapshot and the repository
-   stores an empty queue as nil, so neither result is relied on. Owner:
-   the data-layer owner. Delete this entry once the WSIEData tests pass
-   on the iOS simulator in CI.
 
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
 WSIEData tests passed on the iOS 27.2 simulator (Xcode 27.2): 73 in run
-48668009366, 86 in run 48677351194, 97 in run 49149475897. The second run
-also compiled `Database.totalChangesCount` and the `#filePath` read of
-`shipped-migrations`; the third ran `UserTextTests`, so typed text
-(a leading U+FEFF, decomposed accents, mathematical bold capitals) comes
-back from a file through real GRDB scalar for scalar. No GRDB call behaved
-differently from the Windows stand-in.
+48668009366, 86 in run 48677351194, 97 in run 49149475897, 112 in run
+49173049821. The second run also compiled `Database.totalChangesCount` and
+the `#filePath` read of `shipped-migrations`; the third ran
+`UserTextTests`, so typed text (a leading U+FEFF, decomposed accents,
+mathematical bold capitals) comes back from a file through real GRDB
+scalar for scalar; the fourth compiled the BLOB code (`Data` arguments,
+`Data.fetchOne`, a `Row` subscript to `Data`). No GRDB call behaved
+differently from the Windows stand-in. Not known: whether GRDB on Apple
+binds an empty `Data` as NULL or as a zero-length BLOB (the stand-in does
+the latter). Nothing relies on it: the repositories never write empty
+bytes as data, and both BLOB tables refuse `X''`, tested by raw SQL.

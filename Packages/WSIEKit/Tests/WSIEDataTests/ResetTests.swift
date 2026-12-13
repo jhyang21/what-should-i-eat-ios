@@ -20,7 +20,7 @@ struct ResetTests {
         try store.settings.setTelemetryEnabled(false)
         try store.settings.setTelemetryQueue(Data("queue".utf8))
         try store.settings.setIntroDone()
-        try store.sessionSnapshot.save(Data("snapshot".utf8))
+        try store.sessionSnapshot.saveNow(Data("snapshot".utf8))
         _ = try store.settings.installId()
         return store
     }
@@ -136,18 +136,38 @@ struct EraseTests {
         }
     }
 
-    @Test("a session snapshot leaves the disk on each erase path")
+    /// Size of the large values: 16 pages at SQLite's default 4 KiB, so
+    /// the marker sits on an overflow page, and `secure_delete` must zero
+    /// those too. The tests check it is more than a page.
+    static let largeValueBytes = 64 * 1024
+
+    @Test("a session snapshot larger than a page leaves the disk on each erase path")
     func snapshotLeavesDisk() throws {
         // The snapshot may hold a typed Nearby origin, so it is user text.
+        // Saved twice, so the replaced copy's pages must go too.
         for (name, path) in SessionSnapshotRepositoryTests.erasePaths {
             let file = try TemporaryDatabaseFile()
             let marker = "marker-\(UUID().uuidString)"
             let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
-            try store.sessionSnapshot.save(Data(marker.utf8))
+            #expect(Self.largeValueBytes > (try store.database.pageSize()))
+            try store.sessionSnapshot.saveNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-1"))
+            try store.sessionSnapshot.saveNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-2"))
             #expect(!file.filesContaining(marker).isEmpty, "the marker never reached the disk")
             try path(store)
             #expect(file.filesContaining(marker) == [], "\(name) left the snapshot on disk")
         }
+    }
+
+    @Test("a full telemetry queue leaves the disk on Delete everything")
+    func telemetryQueueLeavesDisk() throws {
+        // Queued events would link the new install id to the old one.
+        let file = try TemporaryDatabaseFile()
+        let marker = "marker-\(UUID().uuidString)"
+        let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
+        try store.settings.setTelemetryQueue(Fixture.bytes(SettingsRepository.telemetryQueueMaxBytes, around: marker))
+        #expect(!file.filesContaining(marker).isEmpty, "the marker never reached the disk")
+        try store.deleteEverything()
+        #expect(file.filesContaining(marker) == [])
     }
 
     @Test("Removing a history entry")
