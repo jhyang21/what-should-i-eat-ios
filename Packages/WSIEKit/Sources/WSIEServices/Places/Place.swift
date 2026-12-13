@@ -93,8 +93,8 @@ public struct Place: Sendable, Hashable, Identifiable {
         return copy
     }
 
-    /// This place as a lookup by id answers it (`PlaceLookup`): no origin,
-    /// so no distance.
+    /// The same place with no distance, as a lookup by id answers it
+    /// (`PlaceLookup`): there is no origin to measure from.
     func withoutDistance() -> Place {
         var copy = self
         copy.distanceMeters = nil

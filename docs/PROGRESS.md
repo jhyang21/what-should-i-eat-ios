@@ -183,10 +183,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   uses one to its right in the manifest's layer line, or when a `.target`
   is neither a layer nor one that stands apart (TourAudit, WSIESim).
 - 2026-12-13: services PR 2a (app spec 6.3). `PlaceLookup` finds a saved
-  place by ref; every lookup answers without a distance (a lookup by id
-  has no origin, and neither Apple's place-id request nor Yelp's details
-  call gives one) and answers nil for a place without a stable id (its id
-  was made up and is never saved). `NoPlaceLookup` answers nil (owner
+  place by ref; its doc comment holds the rules the live lookups in PR 2b
+  must match. `NoPlaceLookup` answers nil (owner
   services; live app until PR 2b, then previews only). `FixturePlaceLookup`
   answers from `PlaceFixtures` or throws one `ProviderFailure`
   (`meals-offline`). Answers kept by ref in `PlaceCache` come with the live

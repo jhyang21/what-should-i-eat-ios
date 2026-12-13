@@ -139,8 +139,7 @@ SERVICES_DATA_FORBIDDEN = [name for name in data_public_types() if name not in S
 
 # Source rules: (folder, pattern, allowed, message). `folder` is a path
 # prefix or a tuple of them. Each Swift file under the folder fails on a
-# code line (comments removed) that matches. Each
-# `allowed` entry is (file, text, why): with text None the file is exempt;
+# code line (comments removed) that matches. Each `allowed` entry is (file, text, why): with text None the file is exempt;
 # otherwise that text is removed from the file's lines before matching.
 # Every entry needs its reason.
 SOURCE_RULES = [
@@ -185,8 +184,10 @@ SOURCE_RULES = [
         "uses the data layer beyond " + ", ".join(SERVICES_DATA_ALLOWED) + " or imports GRDB; services opens no database",
     ),
     (
-        # App state lives in the data layer, so a wipe clears all of it and
-        # the install id has one source (app spec D13). UserDefaults is also
+        # User state and ids live in the data layer, so a wipe clears all
+        # of it and the install id has one source (app spec D13). The one
+        # other store is the App Attest key id in the Keychain
+        # (AppAttestClient.swift), which this rule does not match. UserDefaults is also
         # a required-reason API, and App/PrivacyInfo.xcprivacy declares
         # none. @AppStorage and the iCloud key-value store are the same kind
         # of second store.
@@ -337,7 +338,7 @@ SOURCE_MUST_PASS = [
     ("Packages/WSIEKit/Sources/WSIEFeatures/X.swift", "let store = try DataStore.onDisk(config: config)"),
     ("Packages/WSIEKit/Sources/WSIEServices/X.swift", "// UserDefaults in a comment"),
     ("Packages/WSIEKit/Sources/WSIEServices/X.swift", "let s = settings.userDefaultsLike"),
-    ("Tests/X.swift", "let d = UserDefaults.standard"),
+    ("Packages/WSIEKit/Tests/WSIEServicesTests/X.swift", "let d = UserDefaults.standard"),
     ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
     ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
     ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),
