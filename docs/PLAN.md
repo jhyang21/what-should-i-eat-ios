@@ -56,7 +56,7 @@ Reference patterns from the owner's other app repos live in the gitignored
 ## Feedback loop
 
 1. **Local, seconds:** `swift test` in WSL (toolchain installed with `swiftly`) for the engine; `deno test` for edge functions.
-2. **CI, minutes:** one push per layer or feature. Every macOS job uploads a `diagnostics` artifact; fix all errors from one run in one commit.
+2. **CI, minutes:** one push per layer or feature. Every macOS job uploads a `diagnostics` artifact; fix all errors from one run in one commit. A draft pull request that changes only files on `.github/engine-paths.txt` (the Foundation-only targets, catalogue data, docs) skips the `macos` job, so engine work can iterate on the Linux jobs alone. Marking the pull request ready starts the full run, and a non-draft pull request, the push to `main` and manual runs always run everything, so nothing merges without macOS.
 3. **Seeing the UI:** an XCUITest tour. Launch argument `-uitest-fixture <name>` builds an in-memory database, fixed clock, fixture restaurants and a fake location. Each named state saves a PNG and the accessibility tree and runs `performAccessibilityAudit()`. Matrix: large iPhone light + dark, small iPhone default + AX3 text. I download the PNGs with `gh run download` and inspect every state.
 
 ## Phases and exit criteria
@@ -71,7 +71,7 @@ Reference patterns from the owner's other app repos live in the gitignored
 | 5 ∥ 6 | Data layer ∥ Design module + component gallery + screenshot workflow | Kit tests green; gallery tour passes audit; PNGs inspected |
 | 7 | Services | Coordinator table test green over {Yelp ok, empty, 5xx, 429, timeout, malformed, no key} × {Apple ok, empty, failed} × {location states} × {online, offline}; a Yelp answer empty after the whole ladder falls to the next provider (recorded as `empty`, not a failure), and `.empty` only when no provider found a place; geocoder "no match" and "could not look up" are separate states |
 | 8 | App shell, navigation, fixtures, tour registry (serial, one owner) | Tour runs on empty screens |
-| 9 ∥ | Features, one branch each: decide + reveal · nearby + map · meals (saved + history) · restrictions + settings | Each state passes the tour with 0 unwaived audit issues |
+| 9 ∥ | Features, one branch each: decide + reveal · nearby + map · meals (saved + history) · restrictions + settings | Each state passes the tour with no audit finding outside the baseline; the baseline only shrinks |
 | 10 | Hardening: failure-mode tours, privacy manifest, purpose strings, icon, Yelp display rules check, version | Full matrix green |
 | 11 | TestFlight build → **Checkpoint 2: the owner's phone pass**, with an allergen spot-check sheet | Build state VALID in App Store Connect |
 
