@@ -1,0 +1,52 @@
+# Not Apple build inputs. Every tracked path is an input of the `macos` job
+# in ci.yml (the Apple build and its tests) unless it matches this list. The
+# input key hashes the inputs; when `macos` already passed on a tree with
+# the same key, a pull request or a push to main skips it, and the job
+# summary links the run that vouched (scripts/ci/engine_only.py). .github/
+# and scripts/ci/ are always inputs, whatever this list says. On a pull
+# request the base commit's copy of this list decides, so an edit here
+# applies from the next pull request on.
+#
+# Fail closed: list a path only when nothing the macos job runs can read it.
+# Each entry says why. scripts/ci/test_engine_only.py fails when
+# project.yml, Package.swift, the macos job, fastlane/ or a Swift file that
+# reads the source tree names a listed path, or a source folder holds one.
+#
+# One pattern per line, from the repo root. `**` crosses folders, `*` and `?`
+# do not. A pattern with no slash matches a file name at any depth. A leading
+# `!` takes paths back out; the last pattern that matches a path wins, so
+# keep the order.
+
+# Prose and Python. No build step runs Python, and nothing bundles Markdown
+# outside the source folders.
+*.md
+*.py
+# The source folders: project.yml takes every file in App/, AppTests/ and
+# UITests/ into the app or its tests, and SwiftPM looks at every file in a
+# target folder. .github/ is always an input.
+!.github/**
+!App/**
+!AppTests/**
+!UITests/**
+!Packages/WSIEKit/Sources/**
+!Packages/WSIEKit/Tests/**
+
+docs/**
+
+# Edge functions; the `deno` job checks them. ContractTests.swift reads
+# contract.json from the source tree, so it stays an input.
+supabase/**
+!supabase/contract.json
+deno.json
+deno.lock
+
+# Generators and checks run by hand or by Linux jobs. scripts/ci/ is always
+# an input (the macos job runs select-xcode.sh).
+scripts/**
+!scripts/ci/**
+
+# Catalogue data and tools, and the diet truth table: the `catalogue` job
+# checks them. Package.swift declares no resources, and no Swift file reads
+# them; the tests keep both true. Tests/Fixtures/ is no target's folder.
+Packages/WSIEKit/Catalogue/**
+Packages/WSIEKit/Tests/Fixtures/**

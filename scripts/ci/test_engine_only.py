@@ -3,7 +3,9 @@
 Package.swift. Run: python3 -I -B scripts/ci/test_engine_only.py"""
 
 import importlib.util
+import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -60,20 +62,20 @@ class PatternTests(unittest.TestCase):
               "scripts/ci/engine_only.py", "App/README.md", "App/Sub/x.md",
               "docsx/a.md.txt", "README.mdx"]
         for path in yes:
-            self.assertTrue(eo.is_engine_path(path, p), path)
+            self.assertTrue(eo.on_list(path, p), path)
         for path in no:
-            self.assertFalse(eo.is_engine_path(path, p), path)
+            self.assertFalse(eo.on_list(path, p), path)
 
     def test_single_star_stays_in_one_folder(self):
         p = eo.parse_list("Packages/*/x.txt")
-        self.assertTrue(eo.is_engine_path("Packages/A/x.txt", p))
-        self.assertFalse(eo.is_engine_path("Packages/A/B/x.txt", p))
+        self.assertTrue(eo.on_list("Packages/A/x.txt", p))
+        self.assertFalse(eo.on_list("Packages/A/B/x.txt", p))
 
     def test_last_match_wins(self):
         p = eo.parse_list("docs/**\n!docs/secret/**\ndocs/secret/ok.md")
-        self.assertTrue(eo.is_engine_path("docs/a.md", p))
-        self.assertFalse(eo.is_engine_path("docs/secret/b.md", p))
-        self.assertTrue(eo.is_engine_path("docs/secret/ok.md", p))
+        self.assertTrue(eo.on_list("docs/a.md", p))
+        self.assertFalse(eo.on_list("docs/secret/b.md", p))
+        self.assertTrue(eo.on_list("docs/secret/ok.md", p))
 
     def test_bad_lists(self):
         for text in ["", "# only a comment", "!App/**", "/rooted", "dir/"]:
@@ -83,13 +85,56 @@ class PatternTests(unittest.TestCase):
 
 SHA = "a" * 40
 TRACKED = ["App/Info.plist", "docs/PLAN.md", "Packages/WSIEKit/Sources/DishEngine/A.swift"]
+GATE = """
+*.md
+!App/**
+!Packages/WSIEKit/Sources/**
+!.github/**
+!scripts/ci/**
+docs/**
+supabase/**
+!supabase/contract.json
+"""
+TREE = [("100644", "1" * 40, "App/Info.plist"), ("100644", "2" * 40, "docs/PLAN.md"),
+        ("100644", "3" * 40, "supabase/contract.json"), ("100644", "4" * 40, "supabase/f.ts")]
+VOUCHER = eo.Voucher("https://github.com/o/r/actions/runs/7", "2026-12-12T00:00:00Z")
+
+
+class FakeIO:
+    """What decide() reads; each attribute can be swapped for a test."""
+
+    def __init__(self, files=(), live=("true", SHA), text=LIST, gate=GATE,
+                 entries=TREE, voucher=None):
+        self.files, self.live_state, self.text = list(files), live, text
+        self.gate, self.tree, self.found = gate, entries, voucher
+        self.asked = []
+
+    def live(self):
+        return self.live_state
+
+    def changed(self):
+        return self.files
+
+    def engine_list(self):
+        return self.text
+
+    def tracked(self):
+        return TRACKED + self.files
+
+    def gate_list(self):
+        return self.gate
+
+    def entries(self):
+        return self.tree
+
+    def voucher(self, key, patterns):
+        self.asked.append(key)
+        return self.found
 
 
 class DecideTests(unittest.TestCase):
-    def run_decide(self, files, event="pull_request", draft="true", text=LIST,
-                   live=("true", SHA)):
-        return eo.decide(event, draft, SHA, lambda: live, lambda: files, lambda: text,
-                         lambda: TRACKED + files)
+    def run_decide(self, files=(), event="pull_request", draft="true", **kw):
+        return eo.decide(event, draft, SHA, FakeIO(files, **kw))
 
     def test_draft_engine_only(self):
         ok, note = self.run_decide(["Packages/WSIEKit/Sources/DishEngine/A.swift", "docs/PLAN.md"])
@@ -97,20 +142,23 @@ class DecideTests(unittest.TestCase):
         self.assertIn("macOS skipped: draft, engine-only. The full run happens when "
                       "the PR is marked ready.", note)
 
-    def test_ready_or_unknown_draft_state_runs_everything(self):
+    def test_ready_or_unknown_draft_state_only_skips_on_a_voucher(self):
         for draft in ["false", "", "True", "1"]:
             ok, note = self.run_decide(["docs/PLAN.md"], draft=draft)
             self.assertFalse(ok, draft)
-            self.assertIn("ready for review", note)
+            self.assertIn("no run in the last 7 days", note)
+            self.assertNotIn("draft fast path", note)
+            ok, note = self.run_decide(["docs/PLAN.md"], draft=draft, voucher=VOUCHER)
+            self.assertTrue(ok, draft)
+            self.assertIn(VOUCHER.url, note)
 
-    def test_stale_event_data_runs_everything(self):
+    def test_stale_event_data_leaves_the_fast_path(self):
         for live, why in [(("false", SHA), "no longer a draft"),
                           (("true", "b" * 40), "head is not the commit")]:
             ok, note = self.run_decide(["docs/PLAN.md"], live=live)
             self.assertFalse(ok, live)
             self.assertIn(why, note)
-        ok, note = eo.decide("pull_request", "true", "", lambda: ("true", ""),
-                             lambda: ["docs/PLAN.md"], lambda: LIST, lambda: TRACKED)
+        ok, note = eo.decide("pull_request", "true", "", FakeIO(["docs/PLAN.md"], live=("true", "")))
         self.assertFalse(ok)  # no head SHA in the event
         self.assertIn("head is not the commit", note)
 
@@ -119,17 +167,18 @@ class DecideTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("App/A.swift", note)
         self.assertNotIn("docs/PLAN.md", note)
+        self.assertIn("Not the draft fast path", note)
 
     def test_ci_files_never_judge_themselves(self):
         # The pull request's own list sends App/ and itself down the fast path.
         widened = LIST + ".github/**\nscripts/**\nApp/**\n"
-        for path in [eo.LIST_FILE, ".github/workflows/ci.yml", "scripts/ci/engine_only.py",
-                     "scripts/ci/test_engine_only.py"]:
+        for path in [eo.LIST_FILE, eo.NOT_INPUT_FILE, ".github/workflows/ci.yml",
+                     "scripts/ci/engine_only.py", "scripts/ci/test_engine_only.py"]:
             ok, note = self.run_decide([path, "App/A.swift"], text=widened)
             self.assertFalse(ok, path)
             self.assertIn("CI files", note)
 
-    def test_case_clashes_run_everything(self):
+    def test_case_clashes_leave_the_fast_path(self):
         # macOS folds app/ into App/, which the list sends to the full path.
         ok, note = self.run_decide(["app/a/Info.md", "app/b/Info.md"])
         self.assertFalse(ok)
@@ -138,31 +187,179 @@ class DecideTests(unittest.TestCase):
         self.assertFalse(ok)  # next to A.swift
         self.assertTrue(self.run_decide(["docs/NEW.md"])[0])
 
-    def test_other_events_run_everything(self):
-        for event in ["push", "workflow_dispatch", ""]:
-            ok, _ = self.run_decide(["docs/PLAN.md"], event=event)
+    def test_manual_and_unknown_events_run_everything(self):
+        for event in ["workflow_dispatch", "", "schedule"]:
+            io = FakeIO(["docs/PLAN.md"], voucher=VOUCHER)
+            ok, note = eo.decide(event, "true", SHA, io)
             self.assertFalse(ok, event)
+            self.assertIn("always runs everything", note)
+            self.assertEqual(io.asked, [])
 
-    def test_empty_diff_runs_everything(self):
-        self.assertFalse(self.run_decide([])[0])
+    def test_push_skips_only_on_a_voucher(self):
+        ok, note = self.run_decide(event="push", draft="")
+        self.assertFalse(ok)
+        self.assertIn("no run in the last 7 days", note)
+        ok, note = self.run_decide(event="push", draft="", voucher=VOUCHER)
+        self.assertTrue(ok)
+        self.assertIn(f"macOS skipped: {VOUCHER.url} passed `macos`", note)
+
+    def test_the_key_ignores_listed_files_only(self):
+        keys = []
+        for tree in [TREE,
+                     TREE[:1] + [("100644", "9" * 40, "docs/PLAN.md")] + TREE[2:],
+                     TREE + [("100644", "8" * 40, "supabase/new.ts")]]:
+            io = FakeIO(entries=tree)
+            eo.decide("push", "", SHA, io)
+            keys += io.asked
+        self.assertEqual(len(set(keys)), 1, keys)  # docs and supabase edits
+        for changed in [TREE[:2] + [("100644", "9" * 40, "supabase/contract.json")] + TREE[3:],
+                        [("100644", "9" * 40, "App/Info.plist")] + TREE[1:],
+                        [("100755", "1" * 40, "App/Info.plist")] + TREE[1:],
+                        TREE + [("100644", "8" * 40, "App/new.md")]]:
+            io = FakeIO(entries=changed)
+            eo.decide("push", "", SHA, io)
+            self.assertNotEqual(io.asked, keys[:1], changed)
+
+    def test_draft_off_the_fast_path_can_still_be_vouched(self):
+        ok, note = self.run_decide(["App/A.swift"], voucher=VOUCHER)
+        self.assertTrue(ok)
+        self.assertIn("Not the draft fast path", note)
+
+    def test_empty_diff_leaves_the_fast_path(self):
+        ok, note = self.run_decide([])
+        self.assertFalse(ok)
+        self.assertIn("no changed file", note)
 
     def test_errors_run_everything(self):
-        def broken():
+        def broken(*_):
             raise subprocess.CalledProcessError(1, "git")
-        works = (lambda: ("true", SHA), lambda: ["docs/a.md"], lambda: LIST, lambda: TRACKED)
-        for n in range(4):
-            calls = list(works)
-            calls[n] = broken
-            ok, note = eo.decide("pull_request", "true", SHA, *calls)
-            self.assertFalse(ok, n)
+        for name in ["live", "changed", "engine_list", "gate_list", "entries",
+                     "voucher"]:
+            io = FakeIO(["docs/a.md", "App/x.swift"], voucher=VOUCHER)
+            setattr(io, name, broken)
+            ok, note = eo.decide("pull_request", "true", SHA, io)
+            self.assertFalse(ok, name)
             self.assertIn("could not decide", note)
         self.assertFalse(self.run_decide(["docs/PLAN.md"], text="")[0])
         self.assertFalse(self.run_decide(["docs/a\n::warning::x.md"])[0])
+        self.assertFalse(self.run_decide(event="push", gate="", voucher=VOUCHER)[0])
+        link = [("120000", "5" * 40, "docs/link")]
+        self.assertFalse(self.run_decide(event="push", entries=TREE + link, voucher=VOUCHER)[0])
 
     def test_long_lists_are_cut(self):
         files = [f"x/{i}.swift" for i in range(eo.SHOWN_FILES + 5)]
         _, note = self.run_decide(files)
         self.assertIn("and 5 more", note)
+
+
+class InputKeyTests(unittest.TestCase):
+    def key(self, entries, gate=GATE):
+        return eo.input_key(entries, eo.parse_list(gate))
+
+    def test_paths_that_are_always_inputs(self):
+        widened = GATE + ".github/**\nscripts/**\n**\n"
+        base = self.key(TREE, widened)
+        for path in [".github/macos.env", "scripts/ci/select-xcode.sh", "docs/a\tb.md"]:
+            self.assertNotEqual(self.key(TREE + [("100644", "7" * 40, path)], widened), base,
+                                path)
+        self.assertEqual(self.key(TREE + [("100644", "7" * 40, "scripts/gen.py")], widened),
+                         base)
+
+    def test_case_clashes_are_inputs(self):
+        tree = TREE + [("100644", "7" * 40, "docs/a.md")]
+        clash = tree + [("100644", "6" * 40, "Docs/b.md")]
+        self.assertNotEqual(self.key(tree), self.key(clash))
+
+
+NOW = eo.parse_time("2026-12-12T12:00:00Z")
+KEY = eo.input_key(TREE, eo.parse_list(GATE))
+HEAD, BASE, T = "c" * 40, "d" * 40, "e" * 40
+REPO_NAME = "o/r"
+
+
+def artifact(n=1, made="2026-12-12T11:00:00Z", **kw):
+    return {"id": n, "name": eo.RECORD_PREFIX + KEY, "expired": False, "created_at": made,
+            "size_in_bytes": 300, "workflow_run": {"id": 100 + n}, **kw}
+
+
+def run(n=1, **kw):
+    return {"id": 100 + n, "path": eo.WORKFLOW, "event": "pull_request", "head_sha": HEAD,
+            "repository": {"full_name": REPO_NAME}, "head_repository": {"full_name": REPO_NAME},
+            "html_url": f"https://github.com/o/r/actions/runs/{100 + n}", **kw}
+
+
+def macos_job(conclusion="success", done="2026-12-12T10:59:00Z"):
+    return {"name": "macos", "conclusion": conclusion, "completed_at": done}
+
+
+class VoucherTests(unittest.TestCase):
+    """find_voucher() with the API, the record and git injected."""
+
+    def find(self, artifacts=None, runs=None, jobs=None, record=None, tree=T, entries=TREE,
+             now=NOW):
+        artifacts = [artifact()] if artifacts is None else artifacts
+        runs = runs or {101: run()}
+        jobs = jobs or {101: [{"name": "linux", "conclusion": "success",
+                               "completed_at": "2026-12-12T12:00:00Z"}, macos_job()]}
+        record = record or {"event": "pull_request", "head": HEAD, "base": BASE, "tree": T}
+
+        def api(path):
+            if path.startswith("actions/artifacts?"):
+                self.assertIn(f"name={eo.RECORD_PREFIX}{KEY}", path)
+                return {"artifacts": artifacts}
+            number = int(path.split("/")[2].split("?")[0])
+            return {"jobs": jobs[number]} if "/jobs" in path else runs[number]
+
+        return eo.find_voucher(KEY, eo.parse_list(GATE), REPO_NAME, api, lambda a: record,
+                               lambda r: tree, lambda t: entries if t == T else [], now)
+
+    def test_a_good_record_vouches(self):
+        found = self.find()
+        self.assertEqual(found, eo.Voucher("https://github.com/o/r/actions/runs/101",
+                                           "2026-12-12T11:00:00Z"))
+
+    def test_push_and_manual_records(self):
+        for event in ["push", "workflow_dispatch"]:
+            self.assertIsNotNone(self.find(runs={101: run(event=event)},
+                                           record={"event": event, "head": HEAD, "tree": T}))
+
+    def test_records_that_do_not_count(self):
+        cases = {
+            "none": dict(artifacts=[]),
+            "expired": dict(artifacts=[artifact(expired=True)]),
+            "too old": dict(now=NOW + eo.MAX_AGE + eo.timedelta(hours=2)),
+            "other workflow": dict(runs={101: run(path=".github/workflows/x.yml")}),
+            "fork": dict(runs={101: run(head_repository={"full_name": "x/r"})}),
+            "no head repo": dict(runs={101: run(head_repository=None)}),
+            "other repo": dict(runs={101: run(repository={"full_name": "x/r"})}),
+            "schedule": dict(runs={101: run(event="schedule")},
+                             record={"event": "schedule", "head": HEAD, "tree": T}),
+            "macos failed": dict(jobs={101: [macos_job("failure")]}),
+            "macos skipped": dict(jobs={101: [macos_job("skipped")]}),
+            "no macos": dict(jobs={101: [{"name": "linux", "conclusion": "success",
+                                          "completed_at": "2026-12-12T10:00:00Z"}]}),
+            "made during macos": dict(jobs={101: [macos_job(done="2026-12-12T11:00:01Z")]}),
+            "other head": dict(record={"event": "pull_request", "head": "f" * 40,
+                                       "base": BASE, "tree": T}),
+            "other event": dict(record={"event": "push", "head": HEAD, "tree": T}),
+            "conflict": dict(tree=None),
+            "other tree": dict(tree="f" * 40),
+            # The record's tree, rebuilt here, hashes to another key.
+            "other key": dict(entries=TREE[1:]),
+        }
+        for why, kw in cases.items():
+            self.assertIsNone(self.find(**kw), why)
+
+    def test_newest_good_record_wins_and_bad_ones_are_passed_over(self):
+        artifacts = [artifact(1, "2026-12-12T09:00:00Z"), artifact(2, "2026-12-12T11:00:00Z")]
+        runs = {101: run(1), 102: run(2, event="schedule")}
+        jobs = {101: [macos_job(done="2026-12-12T08:00:00Z")], 102: [macos_job()]}
+        found = self.find(artifacts=artifacts, runs=runs, jobs=jobs)
+        self.assertEqual(found.url, "https://github.com/o/r/actions/runs/101")
+
+    def test_lookup_errors_raise(self):
+        with self.assertRaises(KeyError):
+            self.find(runs={999: run()})
 
 
 class CaseClashTests(unittest.TestCase):
@@ -174,13 +371,15 @@ class CaseClashTests(unittest.TestCase):
 
 
 class GitTests(unittest.TestCase):
-    """changed_files() and tracked_files() on a real merge commit, as
-    actions/checkout leaves it."""
+    """The git side on a real repo: merge commits as actions/checkout leaves
+    them, the CI-change check, and a record from `vouch` checked as
+    `changes` checks it."""
 
     def git(self, *args):
-        subprocess.run(["git", "-C", self.dir, *args], check=True, capture_output=True,
-                       env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
-                            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
+        return subprocess.run(
+            ["git", "-C", self.dir, *args], check=True, capture_output=True, text=True,
+            env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                 "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}).stdout.strip()
 
     def write(self, path, text="x\n"):
         full = Path(self.dir, path)
@@ -195,18 +394,24 @@ class GitTests(unittest.TestCase):
         self.write("App/main.swift")
         self.write("docs/a.md")
         self.write(eo.LIST_FILE, LIST)
+        self.write(eo.NOT_INPUT_FILE, GATE)
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
-        self.old_repo = eo.REPO
+        self.old_repo, self.old_env = eo.REPO, dict(os.environ)
         eo.REPO = Path(self.dir)
+        os.environ["GITHUB_EVENT_NAME"] = "pull_request"
 
     def tearDown(self):
         eo.REPO = self.old_repo
+        os.environ.clear()
+        os.environ.update(self.old_env)
         self.tmp.cleanup()
 
-    def decide(self):
-        return eo.decide("pull_request", "true", SHA, lambda: ("true", SHA),
-                         eo.changed_files, eo.base_list, eo.tracked_files)
+    def decide(self, voucher=None):
+        io = eo.GitHubIO()
+        io.live = lambda: ("true", SHA)
+        io.voucher = lambda key, patterns: voucher
+        return eo.decide("pull_request", "true", SHA, io)
 
     def merge(self, change, stage=True):
         self.git("checkout", "-q", "-b", "pr")
@@ -228,15 +433,17 @@ class GitTests(unittest.TestCase):
         self.assertEqual(sorted(eo.changed_files()), ["App/main.swift", "docs/b.md", "docs/main.swift"])
         self.assertFalse(self.decide()[0])  # the rename leaves App/
 
-    def test_the_base_list_decides(self):
+    def test_the_base_lists_decide(self):
         def change():
             self.write(eo.LIST_FILE, LIST + "App/**\n.github/**\n")
+            self.write(eo.NOT_INPUT_FILE, GATE + "App/**\n")
             self.write("App/main.swift", "broken\n")
         self.merge(change)
-        self.assertEqual(eo.base_list(), LIST)
+        self.assertEqual(eo.GitHubIO().engine_list(), LIST)
+        self.assertEqual(eo.GitHubIO().gate_list(), GATE)
         self.assertIn("CI files", self.decide()[1])
         old, eo.ALWAYS_FULL = eo.ALWAYS_FULL, ()
-        try:  # the base list alone also stops it
+        try:  # the base list alone also stops the fast path
             ok, note = self.decide()
         finally:
             eo.ALWAYS_FULL = old
@@ -261,11 +468,80 @@ class GitTests(unittest.TestCase):
         ok, note = self.decide()
         self.assertFalse(ok)
         self.assertIn("differs only by case", note)
+        before = eo.input_key(eo.tree_entries("HEAD^1"), eo.parse_list(GATE))
+        self.assertNotEqual(eo.input_key(eo.tree_entries("HEAD"), eo.parse_list(GATE)), before)
 
     def test_not_a_merge_commit_runs_everything(self):
         with self.assertRaises(subprocess.CalledProcessError):
             eo.changed_files()
         self.assertFalse(self.decide()[0])
+
+    def vouch(self, event):
+        out = tempfile.TemporaryDirectory()  # outside the repo: `git add -A`
+        self.addCleanup(out.cleanup)
+        self.output = Path(out.name, "github-output")
+        os.environ.update(GITHUB_EVENT_NAME=event, RUNNER_TEMP=out.name,
+                          GITHUB_OUTPUT=str(self.output))
+        self.assertEqual(eo.run_vouch(), 0)
+        return json.loads(Path(out.name, "macos-pass", eo.RECORD_FILE).read_text())
+
+    def test_a_pull_request_record_rebuilds_to_its_tree(self):
+        self.merge(lambda: (self.write("App/main.swift", "y\n"), self.write("docs/d.md")))
+        record = self.vouch("pull_request")
+        self.assertEqual(record["head"], self.git("rev-parse", "pr"))
+        self.assertEqual(record["base"], self.git("rev-parse", "HEAD^1"))
+        self.assertEqual(eo.tested_tree(record), self.git("rev-parse", "HEAD^{tree}"))
+        self.assertEqual(record["tree"], self.git("rev-parse", "HEAD^{tree}"))
+        patterns = eo.parse_list(GATE)
+        self.assertEqual(eo.input_key(eo.tree_entries(record["tree"]), patterns), record["key"])
+        output = self.output.read_text()
+        self.assertIn(f"name={eo.RECORD_PREFIX}{record['key']}", output)
+        # A later docs-only commit has the same key; an App change does not.
+        self.write("docs/e.md")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "docs")
+        self.assertEqual(eo.input_key(eo.tree_entries("HEAD"), patterns), record["key"])
+        self.write("App/main.swift", "z\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "app")
+        self.assertNotEqual(eo.input_key(eo.tree_entries("HEAD"), patterns), record["key"])
+
+    def test_a_push_record_and_bad_records(self):
+        record = self.vouch("push")
+        self.assertIsNone(record["base"])
+        self.assertEqual(eo.tested_tree(record), self.git("rev-parse", "HEAD^{tree}"))
+        for bad in [{"event": "push", "head": "--upload-pack=x"},
+                    {"event": "pull_request", "head": record["head"], "base": "HEAD"},
+                    {"event": "push"}]:
+            with self.assertRaises(ValueError, msg=bad):
+                eo.tested_tree(bad)
+
+    def test_a_conflicted_merge_rebuilds_to_nothing(self):
+        self.git("checkout", "-q", "-b", "pr")
+        self.write("App/main.swift", "pr\n")
+        self.git("commit", "-q", "-am", "pr")
+        self.git("checkout", "-q", "base")
+        self.write("App/main.swift", "base\n")
+        self.git("commit", "-q", "-am", "base")
+        os.environ["GITHUB_EVENT_NAME"] = "push"  # the base is HEAD's own history
+        record = {"event": "pull_request", "head": self.git("rev-parse", "pr"),
+                  "base": self.git("rev-parse", "base")}
+        self.assertIsNone(eo.tested_tree(record))
+        record["head"] = self.git("rev-parse", "base~1")
+        self.assertIsNotNone(eo.tested_tree(record))
+
+    def test_a_base_outside_our_history_rebuilds_to_nothing(self):
+        # The run that wrote the record picks the base: one off to the side
+        # could make the merge any tree at all.
+        self.merge(lambda: self.write("App/main.swift", "y\n"))
+        record = self.vouch("pull_request")
+        self.git("checkout", "-q", "-b", "side", "pr")
+        self.write("App/main.swift", "broken\n")
+        self.git("commit", "-q", "-am", "side")
+        side = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "base")
+        self.assertIsNotNone(eo.tested_tree(record))
+        self.assertIsNone(eo.tested_tree({**record, "base": side}))
 
 
 class PackageTests(unittest.TestCase):
@@ -325,37 +601,143 @@ class PackageTests(unittest.TestCase):
         self.assertTrue(all("does not exist" in f for f in faults))
 
 
+GATE_FILES = {
+    "project.yml": "targets:\n  App:\n    sources:\n      - path: App\n"
+                   "    settings:\n      INFOPLIST_FILE: App/Info.plist  # docs/x.md\n",
+    eo.WORKFLOW: "jobs:\n  linux:\n    run: cat docs/a.md\n  macos:\n    steps:\n"
+                 "      - run: xcodegen generate\n  vouch:\n    run: x\n",
+    f"{eo.PACKAGE_DIR}/Package.swift": '.target(name: "DishEngine")',
+    "fastlane/Fastfile": "lane :beta do\nend\n",
+    "App/A.swift": "let a = 1",
+}
+GATE_TARGETS = [eo.Target("DishEngine", "Sources/DishEngine", False)]
+
+
+class GateTests(unittest.TestCase):
+    """gate_faults(): the not-an-input list against what the macos job reads."""
+
+    def faults(self, gate=GATE, dirs=("App", "docs", "supabase", ".github", "scripts/ci",
+                                      eo.PACKAGE_DIR,
+                                      f"{eo.PACKAGE_DIR}/Sources"),
+               **changed):
+        files = {**GATE_FILES, **changed}
+        return eo.gate_faults(eo.parse_list(gate), files, GATE_TARGETS,
+                              lambda d: d in dirs, lambda f: False)
+
+    def test_clean(self):
+        # The linux job and a YAML comment may name listed paths.
+        self.assertEqual(self.faults(), [])
+
+    def test_ci_paths_cannot_be_listed(self):
+        for line in [".github/**", "scripts/**", "*.yml", "**"]:
+            self.assertTrue(any("always an input" in f for f in self.faults(GATE + line)), line)
+
+    def test_readers_naming_listed_paths(self):
+        cases = {
+            "project.yml": GATE_FILES["project.yml"] + "      - path: docs/fonts\n",
+            eo.WORKFLOW: GATE_FILES[eo.WORKFLOW].replace("xcodegen generate",
+                                                         "cat supabase/f.ts"),
+            "fastlane/Fastfile": "lane :x do\n  sh('cat ../docs/notes.md')\nend\n",
+            f"{eo.PACKAGE_DIR}/Package.swift":
+                '.target(name: "DishEngine", resources: [.copy("../../docs/a.json")])',
+        }
+        for reader, text in cases.items():
+            faults = self.faults(**{reader: text})
+            self.assertTrue(any(reader in f or "reads docs/" in f for f in faults),
+                            (reader, faults))
+
+    def test_source_folders_must_not_hold_listed_files(self):
+        for line in ["*.png", "App/**", "**/*.json", f"{eo.PACKAGE_DIR}/Sources/**"]:
+            faults = self.faults(GATE + line)
+            self.assertTrue(any("the Apple build reads" in f for f in faults), line)
+
+    def test_swift_that_reads_the_source_tree(self):
+        faults = self.faults(**{"App/B.swift": "let here = #filePath"})
+        self.assertTrue(any("App/B.swift reads the source tree" in f for f in faults))
+        reader = next(iter(eo.SOURCE_TREE_READERS))
+        faults = self.faults(GATE + "!supabase/contract.json\nsupabase/**\n",
+                             **{reader: "let here = #filePath"})
+        self.assertTrue(any("supabase/contract.json" in f for f in faults), faults)
+
+    def test_listed_folders_must_exist(self):
+        faults = self.faults(GATE + "gone/**\n")
+        self.assertTrue(any("gone, which does not exist" in f for f in faults))
+
+
 class RepoTests(unittest.TestCase):
-    """The real list against the real Package.swift: the list cannot rot."""
+    """The real lists against the real repo: they cannot rot."""
+
+    def read(self, path):
+        return (eo.REPO / path).read_text(encoding="utf-8")
 
     def test_real_list_matches_package(self):
         repo = eo.REPO
-        p = eo.parse_list((repo / eo.LIST_FILE).read_text(encoding="utf-8"))
-        targets = eo.parse_targets((repo / eo.PACKAGE_DIR / "Package.swift").read_text(encoding="utf-8"))
+        p = eo.parse_list(self.read(eo.LIST_FILE))
+        targets = eo.parse_targets(self.read(f"{eo.PACKAGE_DIR}/Package.swift"))
         self.assertTrue(any(t.conditional for t in targets), "no #if targets found")
         self.assertEqual(eo.check_list(p, targets, lambda d: (repo / d).is_dir()), [])
 
     def test_real_list_sends_ci_files_to_the_full_path(self):
-        p = eo.parse_list((eo.REPO / eo.LIST_FILE).read_text(encoding="utf-8"))
+        p = eo.parse_list(self.read(eo.LIST_FILE))
         for path in [".github/workflows/ci.yml", ".github/engine-paths.txt",
                      ".github/macos.env", "Packages/WSIEKit/Package.swift",
                      "project.yml", "scripts/ci/engine_only.py", "App/Info.plist",
                      "Config/Debug.xcconfig", "App/README.md",
                      "Packages/WSIEKit/Sources/WSIEFeatures/README.md"]:
-            self.assertFalse(eo.is_engine_path(path, p), path)
+            self.assertFalse(eo.on_list(path, p), path)
         for path in ["README.md", "docs/PLAN.md", "Packages/WSIEKit/Catalogue/README.md",
                      "Packages/WSIEKit/Sources/DishEngine/README.md"]:
-            self.assertTrue(eo.is_engine_path(path, p), path)
+            self.assertTrue(eo.on_list(path, p), path)
 
-    def test_ci_runs_the_base_script_on_ready_events(self):
-        ci = (eo.REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        self.assertIn("git show HEAD^1:scripts/ci/engine_only.py", ci)
-        self.assertIn("ready_for_review", ci)
-        for line in ["PR_DRAFT: ${{ github.event.pull_request.draft }}",
+    def test_real_gate_list(self):
+        files = {path: self.read(path) for path in eo.tracked_files()
+                 if path in ("project.yml", eo.WORKFLOW, f"{eo.PACKAGE_DIR}/Package.swift")
+                 or path.startswith("fastlane/")
+                 or (path.endswith(".swift") and path.startswith(eo.SWIFT_ROOTS))}
+        patterns = eo.parse_list(self.read(eo.NOT_INPUT_FILE))
+        targets = eo.parse_targets(files[f"{eo.PACKAGE_DIR}/Package.swift"])
+        self.assertEqual(eo.gate_faults(patterns, files, targets,
+                                        lambda d: (eo.REPO / d).is_dir(),
+                                        lambda f: (eo.REPO / f).is_file()), [])
+        for path, listed in [("docs/PLAN.md", True), ("README.md", True),
+                             ("supabase/functions/wsie_nearby/index.ts", True),
+                             ("supabase/contract.json", False), ("deno.lock", True),
+                             ("scripts/swiftw.cmd", True), ("scripts/ci/select-xcode.sh", False),
+                             ("Packages/WSIEKit/Catalogue/dishes/a.json", True),
+                             ("Packages/WSIEKit/Tests/Fixtures/diet-truth-table.json", True),
+                             ("Packages/WSIEKit/Tests/DishEngineTests/README.md", False),
+                             ("App/Info.plist", False), ("project.yml", False),
+                             ("Gemfile.lock", False), ("Config/Debug.xcconfig", False),
+                             ("fastlane/Fastfile", False), ("Packages/WSIEKit/Package.swift", False),
+                             ("Packages/WSIEKit/Package.resolved", False)]:
+            self.assertEqual(eo.on_list(path, patterns), listed, path)
+
+    def test_contract_test_reads_what_the_table_says(self):
+        reader, reads = next(iter(eo.SOURCE_TREE_READERS.items()))
+        text = self.read(reader)
+        self.assertIn('"supabase/contract.json"', text)
+        self.assertIn('"Sources/WSIEServices"', text)
+        self.assertTrue((eo.REPO / reads[0]).is_file())
+
+    def test_ci_wires_the_gate(self):
+        ci = self.read(eo.WORKFLOW)
+        for line in ['if [ "$GITHUB_EVENT_NAME" = pull_request ]; then judge=HEAD^1; fi',
+                     'git show "$judge:scripts/ci/engine_only.py"',
+                     "if: ${{ github.event_name != 'workflow_dispatch' }}",
+                     "ready_for_review", "fetch-depth: 0", "actions: read",
+                     "PR_DRAFT: ${{ github.event.pull_request.draft }}",
                      "PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}",
                      "PR_NUMBER: ${{ github.event.pull_request.number }}",
-                     "GH_TOKEN: ${{ github.token }}", "pull-requests: read"]:
+                     "GH_TOKEN: ${{ github.token }}", "pull-requests: read",
+                     "needs.changes.outputs.skip_macos != 'true'",
+                     "skip_macos: ${{ steps.decide.outputs.skip_macos }}",
+                     "if: ${{ needs.macos.result == 'success' }}",
+                     "run: python3 -I -B scripts/ci/engine_only.py vouch",
+                     f"retention-days: {eo.MAX_AGE.days}"]:
             self.assertIn(line, ci)
+        vouch = re.search(r"^  vouch:\n(.*?)(?=^  \S|\Z)", ci, re.M | re.S).group(1)
+        self.assertIn("needs: macos", vouch)
+        self.assertNotIn("permissions", vouch)  # the workflow's contents: read
 
 
 if __name__ == "__main__":

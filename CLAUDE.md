@@ -84,7 +84,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 1. Local tests green (`scripts\swiftw.cmd test`, `deno test`).
 2. `/simplify` pass by an agent that did not write the code.
 3. Blind review by a fresh agent (diff and description only).
-4. CI green on the ready PR, with the `macos` job succeeded (not skipped) on the final commit; screenshot workflow green for UI changes.
+4. CI green on the ready PR, with the `macos` job succeeded on the final tree (in this run or the run that vouched for it), or the change has no Apple build input; screenshot workflow green for UI changes.
 5. Screenshots inspected; the PR body lists each state viewed.
 6. `docs/compile-risk.md` updated.
 

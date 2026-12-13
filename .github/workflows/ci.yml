@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    # ready_for_review: marking a draft ready starts the full run (the
-    # changes job below). converted_to_draft is left out on purpose: it would
-    # start a draft run that cancels a full one in progress.
+    # ready_for_review: marking a draft ready starts a run without the draft
+    # fast path (the changes job below). converted_to_draft is left out on
+    # purpose: it would start a draft run that cancels a full one in progress.
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
@@ -54,40 +54,47 @@ jobs:
           python3 scripts/ci/check-hygiene.py --self-test
           python3 scripts/ci/check-hygiene.py
 
-      # Also checks .github/engine-paths.txt against Package.swift.
-      - name: Engine path rule tests
+      # Also checks both path lists against Package.swift, project.yml and
+      # the macos job.
+      - name: macOS gate tests
         if: ${{ !cancelled() }}
         run: python3 -I -B scripts/ci/test_engine_only.py
 
-  # A fast path for iteration, not for merging: a DRAFT pull request whose
-  # changed files all match .github/engine-paths.txt skips the macos job.
-  # A pull request marked ready, any non-draft one, push to main and manual
-  # runs always run everything, so nothing merges without a full macOS run
-  # on its final code (GitHub does not merge drafts). Any error here also
-  # runs everything: macos runs unless this job says `true`. The rules are in
-  # scripts/ci/engine_only.py; the job summary says which way it went.
+  # Decides whether macos can tell us anything new. It skips when macos
+  # already passed on the same Apple build inputs (.github/not-apple-inputs.txt
+  # lists what is not one; .github/ and scripts/ci/ always are; the `vouch`
+  # job keeps the record), and for a DRAFT pull request whose changed files
+  # all match .github/engine-paths.txt. A manual run always runs everything.
+  # Any error here also runs everything: macos runs unless this job says
+  # `true`. The rules are in scripts/ci/engine_only.py; the job summary says
+  # which way it went and links the run that vouched.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # pull-requests: read for the live draft state and head SHA.
+    # pull-requests: read for the live draft state and head SHA; actions:
+    # read for the records and the runs that wrote them.
     permissions:
       contents: read
       pull-requests: read
+      actions: read
     outputs:
-      engine_only: ${{ steps.decide.outputs.engine_only }}
+      skip_macos: ${{ steps.decide.outputs.skip_macos }}
     steps:
       # On a pull request HEAD is GitHub's merge commit; its first parent is
-      # the base, so HEAD^1..HEAD is what the pull request changes.
+      # the base, so HEAD^1..HEAD is what the pull request changes. Full
+      # history: a record's commits are merged again here to check it.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
-      # The base commit's script and list decide, so a pull request cannot
-      # judge itself with its own copies. A base without them fails this
-      # step, and macos runs.
+      # On a pull request the base commit's script and lists decide, so a
+      # pull request cannot judge itself with its own copies; on a push to
+      # main, the pushed commit's. A base without them fails this step, and
+      # macos runs. A manual run skips the step, so macos runs.
       - name: Decide
         id: decide
+        if: ${{ github.event_name != 'workflow_dispatch' }}
         continue-on-error: true
         env:
           PR_DRAFT: ${{ github.event.pull_request.draft }}
@@ -95,7 +102,9 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          git show HEAD^1:scripts/ci/engine_only.py > "$RUNNER_TEMP/engine_only.py"
+          judge=HEAD
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then judge=HEAD^1; fi
+          git show "$judge:scripts/ci/engine_only.py" > "$RUNNER_TEMP/engine_only.py"
           python3 -I -B "$RUNNER_TEMP/engine_only.py" decide
 
   # The wsie_ edge functions (supabase/). Tests inject every dependency, so
@@ -208,11 +217,11 @@ jobs:
   target:
     uses: ./.github/workflows/macos-target.yml
 
-  # Skipped for an engine-only draft (see `changes`). GitHub counts a job
-  # skipped by its `if` as passed.
+  # Skipped when `changes` says so. GitHub counts a job skipped by its `if`
+  # as passed.
   macos:
     needs: [target, changes]
-    if: ${{ !cancelled() && needs.target.result == 'success' && needs.changes.outputs.engine_only != 'true' }}
+    if: ${{ !cancelled() && needs.target.result == 'success' && needs.changes.outputs.skip_macos != 'true' }}
     runs-on: ${{ needs.target.outputs.runner }}
     timeout-minutes: 45
     env:
@@ -265,6 +274,14 @@ jobs:
           echo "Selected simulator: $NAME, $RUNTIME ($UDID)"
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "Simulator: $NAME, $RUNTIME" >> "$GITHUB_STEP_SUMMARY"
+
+      # Boots the simulator while the app builds, so the first test step does
+      # not wait about four minutes for it. The test steps wait for the boot
+      # to finish, so a failed boot still fails them.
+      - name: Boot the simulator in the background
+        run: |
+          mkdir -p build/logs
+          nohup xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > build/logs/simulator-boot.log 2>&1 &
 
       - name: Build app and tests (unsigned)
         run: |
@@ -333,3 +350,34 @@ jobs:
             build/diagnostics
             build/logs
           if-no-files-found: warn
+
+  # Records that macos passed on this tree, so a later run with the same
+  # Apple build inputs can skip it (see `changes`). A job of its own that
+  # starts after macos ends: code that macos ran cannot write the record,
+  # and `changes` only trusts a record made after macos finished. The record
+  # lives as long as engine_only.py's MAX_AGE. A failure here costs a later
+  # run its skip, nothing more, so it does not fail the run.
+  vouch:
+    needs: macos
+    if: ${{ needs.macos.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Record
+        id: record
+        run: python3 -I -B scripts/ci/engine_only.py vouch
+
+      - name: Upload the record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.record.outputs.name }}
+          path: ${{ steps.record.outputs.path }}
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: error
