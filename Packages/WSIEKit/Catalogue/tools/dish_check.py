@@ -2862,7 +2862,8 @@ def enum_errors(e, syn_file):
         out.append("crossContactNotice must hold {class}")
     presets = {p["id"]: p for p in e["restrictions"]}
     for p in e["restrictions"]:
-        used = set(p["excludes"]) | {c for pair in p.get("excludesTogether", []) for c in pair}
+        used = (set(p["excludes"]) | {c for pair in p.get("excludesTogether", []) for c in pair}
+                | {n["class"] for n in p.get("notices", [])})
         if not used <= ids:
             out.append(f"restriction {p['id']}: unknown class {', '.join(sorted(used - ids))}")
         if any(len(pair) != 2 for pair in p.get("excludesTogether", [])):
@@ -2886,7 +2887,10 @@ def enum_errors(e, syn_file):
             out.append(f"attribute {a}: missing")
         elif not attrs[a]["min"] <= top <= attrs[a]["max"]:
             out.append(f"attribute {a}: the scale must reach {top}")
+    cuisine_ids = {c["id"] for c in e["cuisines"]}
     for cu, cs in e["cuisineMayContain"].items():
+        if cu not in cuisine_ids:
+            out.append(f"cuisineMayContain {cu}: unknown cuisine")
         if not set(cs) <= ids:
             out.append(f"cuisineMayContain {cu}: unknown class")
     for c in e["allergenClasses"]:
@@ -2913,6 +2917,17 @@ def enum_errors(e, syn_file):
         if t in seen:
             out.append(f"synonym {t!r}: listed twice")
         seen.add(t)
+    # every term's classes, ingredients and preset exist, and it yields at least one; the engine's loader refuses the
+    # same faults (Vocabulary.referenceErrors), so this reports them before a build does
+    for x in synonyms:
+        t = x["term"]
+        out += [f"synonym {t!r}: unknown class {c}" for c in sorted(set(x["classes"]) - ids)]
+        out += [f"synonym {t!r}: unknown ingredient {i}" for i in sorted(set(x["ingredients"]) - set(INGS))]
+        # "preset": null is no preset, as in the engine's loader
+        if x.get("preset") is not None and x["preset"] not in presets:
+            out.append(f"synonym {t!r}: unknown preset {x['preset']}")
+        if not (x["classes"] or x["ingredients"] or x.get("preset") is not None):
+            out.append(f"synonym {t!r}: names no class, ingredient or preset")
     syn = {s["term"]: set(s["classes"]) for s in synonyms}
     for t, need in GENERIC_TERMS.items():
         lack = need - syn.get(t, set())
@@ -3127,6 +3142,8 @@ def vocab_file_bad():
     ("coverage.json: (file): cannot read", lambda v: v.pop("coverage.json")),
     ("classImplies pork: unknown class red_meat", lambda v: v["enums.json"]["classImplies"].update(pork=["red_meat"])),
     ("restriction vegan: unknown class red_meat", lambda v: _preset(v, "vegan")["excludes"].append("red_meat")),
+    ("restriction vegan: unknown class rennett",
+     lambda v: _preset(v, "vegan")["notices"].append({"class": "rennett", "text": "Often made with animal rennet."})),
     ("restriction vegetarian: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "vegetarian"))),
     ("restriction nut_free: an allergy never asks without", lambda v: _preset(v, "nut_free").update(adaptableAllowed=True)),
     # a new ask must state its rules; the checker hard-codes no ask id
@@ -3159,6 +3176,8 @@ def vocab_file_bad():
      match0({"in": "proteins", "values": ["beef", "pork", "chicken", "duck", "turkey", "lamb", "goat"], "hit": 1,
              "miss": 0})),
     ("cuisineMayContain american: unknown class", lambda v: v["enums.json"]["cuisineMayContain"].update(american=["x"])),
+    ("cuisineMayContain atlantean: unknown cuisine",
+     lambda v: v["enums.json"]["cuisineMayContain"].update(atlantean=["peanut"])),
     ("crossContactNotice must hold {class}", lambda v: v["enums.json"].update(crossContactNotice="Shared fryer.")),
     ("coverage floorPresets: unknown restriction gluten_free",
      lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "gluten_free"))),
@@ -3793,6 +3812,18 @@ def self_test():
               fs=lambda syn: [s.update(classes=[]) for s in syn if s["term"] == "finings"])
     enum_case("synonym 'animal products': must map to exactly animal_product",
               fs=lambda syn: [s["classes"].append("animal_fining") for s in syn if s["term"] == "animal products"])
+    enum_case("synonym 'nuts': unknown class meet", fs=lambda syn: [s["classes"].append("meet") for s in syn if s["term"] == "nuts"])
+    enum_case("synonym 'coriander': unknown ingredient cilantroo",
+              fs=lambda syn: [s.update(ingredients=["cilantroo"]) for s in syn if s["term"] == "coriander"])
+    enum_case("synonym 'nuts': unknown preset veganish", fs=lambda syn: [s.update(preset="veganish") for s in syn if s["term"] == "nuts"])
+    enum_case("synonym 'zz': names no class, ingredient or preset",
+              fs=lambda syn: syn.append({"term": "zz", "ingredients": [], "classes": []}))
+    enum_case("synonym 'zz': names no class, ingredient or preset",
+              fs=lambda syn: syn.append({"term": "zz", "ingredients": [], "classes": [], "preset": None}))
+    null_preset = copy.deepcopy(VOCAB["synonyms.json"])
+    null_preset["synonyms"].append({"term": "zz", "ingredients": [], "classes": [], "preset": None})
+    if any("unknown preset" in g for g in enum_errors(copy.deepcopy(E), null_preset)):
+        failures.append("enum fixture: a synonym with \"preset\": null was read as naming a preset")
     for term, want in (("Peanut", "store the term folded, 'peanut'"), ("jalapeño", "store the term folded, 'jalapeno'"),
                        ("weißwurst", "store the term folded, 'weisswurst'"), ("tree  nut", "store the term folded"),
                        ("x", "under 2 characters"), ("nuts", "listed twice")):
@@ -3828,6 +3859,9 @@ def self_test():
             ("separator '-': occurs inside 'jell-o'", lambda syn: syn["separators"].insert(4, "-")),
             ("separator '-': occurs inside '-free'", lambda syn: syn["separators"].insert(4, "-"))):
         enum_case(want, fw=fw)
+    # a separator word carries exactly one space at each end: no other whitespace, none doubled
+    for sep in (" and\u00a0", " and  ", "\tand ", "\u3000and "):
+        enum_case(f"separator {sep!r}: one ASCII punctuation", fw=lambda syn, sep=sep: syn["separators"].insert(0, sep))
     enum_case("synonym 'and': equals a bare wrapper or separator word",
               fs=lambda syn: syn.append(dict(syn[0], term="and")))
     enum_case("synonym 'free': equals a bare wrapper or separator word",

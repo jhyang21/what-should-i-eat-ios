@@ -20,8 +20,17 @@ run the mutants on the files you changed:
 
 and the full set once before the pull request.
 
-Run it from any folder. It edits files in place and always restores them;
-do not edit the package while it runs.
+Run it from any folder. It edits files in place and restores them; do not
+edit, stage or commit the package while it runs. While a mutant is applied
+the file Packages/WSIEKit/.safety-mutant.lock (gitignored) holds its id and
+the file's original text. A killed run (TerminateProcess on Windows runs no
+cleanup) leaves the lock behind; the next run refuses to start until
+
+    python -I scripts/safety-mutants.py --restore
+
+writes the original back. CI fails on a committed mutant: the catalogue
+job's test_safety_mutants.py checks every find text in the tree
+(test_shipped_mutants_are_not_stale).
 """
 
 import argparse
@@ -62,6 +71,26 @@ def run_tests(skips):
 
 
 PKG_DIR = "Packages/WSIEKit"
+LOCK = os.path.join(PKG, ".safety-mutant.lock")
+
+
+def write_lock(lock, m, original):
+    """Records the applied mutant and its file's original text."""
+    with open(lock, "w", encoding="utf-8", newline="") as f:
+        json.dump({"id": m["id"], "file": m["file"], "original": original}, f)
+
+
+def restore(lock, pkg):
+    """Writes back the file a killed run left mutated and removes the lock;
+    returns the mutant id, or None when there is no lock."""
+    if not os.path.exists(lock):
+        return None
+    with open(lock, encoding="utf-8", newline="") as f:
+        held = json.load(f)
+    with open(os.path.join(pkg, held["file"]), "w", encoding="utf-8", newline="") as f:
+        f.write(held["original"])
+    os.remove(lock)
+    return held["id"]
 
 
 def package_path(path):
@@ -81,7 +110,7 @@ def check_spec(spec):
     ids = [m["id"] for m in spec["mutants"]]
     if len(ids) != len(set(ids)):
         problems.append("duplicate mutant ids")
-    # Only a test that states a safety rule may catch a mutant; each skip
+    # Only a test that states a spec rule may catch a mutant; each skip
     # says why it fails that test.
     unexplained = [s for s in spec["skip"] + spec["skipForData"] if not spec.get("skipReasons", {}).get(s)]
     if unexplained:
@@ -148,7 +177,14 @@ def main():
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--touching", nargs="*")
     ap.add_argument("--out")
+    ap.add_argument("--restore", action="store_true")
     args = ap.parse_args()
+    if args.restore:
+        held = restore(LOCK, PKG)
+        print(f"restored {held}" if held else "no mutant is applied")
+        return
+    if os.path.exists(LOCK):
+        sys.exit(f"{LOCK} exists: a killed run left a mutant applied; run with --restore first")
     spec = json.load(open(os.path.join(PKG, "safety-mutants.json"), encoding="utf-8"))
     problems = check_spec(spec)
     if problems:
@@ -186,13 +222,13 @@ def main():
             sys.exit(f"{m['id']}: find text changed in {m['file']} during the run")
         skips = spec["skip"] + (spec["skipForData"] if m["file"].startswith("Catalogue/") else [])
         started = time.time()
+        write_lock(LOCK, m, original)
         try:
             with open(path, "w", encoding="utf-8", newline="") as f:
                 f.write(original.replace(find, replace))
             code, failed, crash, compiled, out = run_tests(skips)
         finally:
-            with open(path, "w", encoding="utf-8", newline="") as f:
-                f.write(original)
+            restore(LOCK, PKG)
         if not compiled:
             result = "does not compile"
         elif crash:

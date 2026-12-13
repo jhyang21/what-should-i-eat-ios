@@ -66,7 +66,7 @@ func refined(_ r: RefineResult) -> Session? {
                 case let .noStrictImprovement(closest):
                     none += 1
                     #expect(better.isEmpty)
-                    if let c = closest { #expect(c.id != rec.primary.dish.id) }
+                    if let c = closest { #expect(c.dish.id != rec.primary.dish.id) }
                 }
             }
         }
@@ -89,7 +89,7 @@ func refined(_ r: RefineResult) -> Session? {
             return
         }
         let c = try! #require(closest)
-        #expect(c.attr["rich"] == floor)
+        #expect(c.dish.attr["rich"] == floor)
     }
 
     @Test func onlyTheLatestDirectionIsHard() {

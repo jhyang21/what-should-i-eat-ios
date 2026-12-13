@@ -6,8 +6,9 @@ import Foundation
 /// combination it draws custom entries and a feedback history, then drives
 /// sessions down every public path: guided answers with undo, "skip the
 /// rest" part way, save and restore, every refinement, and instant mode.
-/// Each dish shown is checked against the oracle, its "Ask without" entry
-/// too, and every recommendation against the held-back rule.
+/// Each dish shown, the closest dish of a refinement that finds nothing
+/// strictly better too, is checked against the oracle with its "Ask
+/// without" entry and its notices, and against the held-back rule.
 ///
 /// The coverage metrics make an empty or one-sided catalogue fail: every
 /// dish is swept, every preset both passes and fails some dish, and every
@@ -23,7 +24,7 @@ extension Simulator {
     /// sweep.
     static let faultMetrics = ["safety.violations", "safety.filterDisagreements",
                                "safety.falseNoDishes", "safety.restoreMismatches", "safety.askMismatches",
-                               "safety.heldBackViolations"]
+                               "safety.noticeMismatches", "safety.heldBackViolations"]
 
     /// The fault counts above 0 or missing; any entry fails the run.
     public static func safetyFaults(_ metrics: [String: Double]) -> [String] {
@@ -52,9 +53,6 @@ extension Simulator {
             // Lists: each part peels alone; a peeled preset word is a miss.
             "peanut and shellfish allergy", "gluten free & vegan", "no pork, durian", "PB&J", "no vegan",
         ]
-        // The oracle lower-cases where the spec case-folds; no entry may hold
-        // a letter where the two differ.
-        precondition(customs.allSatisfy(Oracle.readable), "a sweep entry the oracle cannot fold")
         let ids = byId.keys.sorted()
         let kinds = HistoryEvent.Kind.allCases
         var t = RefineTally()
@@ -143,6 +141,7 @@ extension Simulator {
         metrics["safety.filterDisagreements"] = Double(disagree)
         metrics["safety.restoreMismatches"] = Double(restoreMismatches)
         metrics["safety.askMismatches"] = Double(t.askMismatches)
+        metrics["safety.noticeMismatches"] = Double(t.noticeMismatches)
         metrics["safety.heldBackViolations"] = Double(t.heldBackViolations)
         metrics["coverage.dishes"] = Double(ids.count)
         metrics["coverage.combosSkipped"] = Double((1 << presets.count) - combos)

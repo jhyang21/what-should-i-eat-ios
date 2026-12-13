@@ -15,7 +15,7 @@ enum SimFixture {
                                                    dishesIn: packageRoot.appendingPathComponent("Tests/Fixtures/dishes"))
 
     static func safety(_ c: Catalogue, seed: UInt64 = 42) -> [String: Double] {
-        var sim = Simulator(catalogue: c, config: .default, seed: seed)
+        var sim = Simulator(catalogue: c, seed: seed)
         sim.runSafety()
         return sim.metrics
     }

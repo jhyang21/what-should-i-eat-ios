@@ -14,12 +14,26 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var tau: Double = 1
 
     // Prior (spec section 3).
+    /// The popularity the prior reads for a dish below it, so a dish
+    /// authored at popularity 0 stays rare instead of gone: the hard
+    /// filter, not the prior, decides what is never shown.
+    public var popularityFloor: Double = 1e-3
     public var alpha: Double = 0.5
     public var wDow: Double = 0.3
+    /// dow(d) = share·slot(brunch) + (1 − share)·[price ≥ `dowTreatMinPrice`].
+    public var dowBrunchShare: Double = 0.5
+    public var dowTreatMinPrice: Int = 3
     public var wWeather: Double = 0.5
     public var lambdaRep: Double = 1.5
-    /// Weight of the 12-hour penalty for dishes shown and
-    /// not acted on.
+    /// Time constant, in days, of the decay in rep(d).
+    public var repDecayDays: Double = 10
+    /// A family repeat costs this share of a same-dish repeat.
+    public var familyRepShare: Double = 0.5
+    /// rep(d) × (1 − this) for a favourite.
+    public var favouriteRepSoftening: Double = 0.6
+    /// Time constant, in hours, of the passed-over penalty.
+    public var shownDecayHours: Double = 12
+    /// Weight of the penalty for dishes shown and not acted on.
     public var lambdaShown: Double = 0.5
     public var slotFloor: Double = 0.05
     public var slotBlendMinutes: Int = 45
@@ -34,6 +48,9 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var openerRepeatFactor: Double = 0.7
     public var cuisineGroups: Int = 4
     public var cuisineMinMass: Double = 0.03
+    /// A plan whose EIG (bits) is at most this splits nothing and is never
+    /// asked; it absorbs rounding of a zero gain.
+    public var minQuestionGain: Double = 1e-9
 
     // Stop rule.
     public var minQuestions: Int = 2
@@ -55,6 +72,13 @@ public struct EngineConfig: Sendable, Hashable, Codable {
     public var wildcardMinMatch: Double = 0.5
     public var citeMinMatch: Double = 0.6
     public var citeMax: Int = 2
+    /// The context factor a reason cites is the one with the highest score:
+    /// favourite, then the meal slot (fit × `reasonSlotScale`, cited only
+    /// at fit ≥ `reasonSlotMinFit`), then "not had in a while".
+    public var reasonFavouriteScore: Double = 1.0
+    public var reasonSlotScale: Double = 0.9
+    public var reasonSlotMinFit: Double = 0.6
+    public var reasonWhileScore: Double = 0.7
     /// The smallest attribute gap a contrast line names;
     /// smaller gaps read "Same feel".
     public var contrastMinDelta: Int = 2
@@ -89,6 +113,9 @@ public struct EngineConfig: Sendable, Hashable, Codable {
         "confirmedEaten": 1.0, "saved": 0.8, "directions": 0.7, "accepted": 0.5, "rejected": -0.6, "impression": 0,
     ]
     public var n0: Double = 3
+    /// An attribute value within this many points of its minimum is the
+    /// "low" learning bucket, within it of the maximum "high", else "mid".
+    public var attributeBucketWidth: Int = 1
     /// Weight of an impression in the θ̂ denominators; other events count 1.
     public var impressionWeight: Double = 0.1
     /// personal(d) takes the mean θ̂ within each feature group, then the

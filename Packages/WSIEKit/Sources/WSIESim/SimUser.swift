@@ -65,9 +65,9 @@ extension Dish {
     /// A copy with some fields changed, through JSON so every other field
     /// stays as authored.
     private func editing(_ change: (inout [String: Any]) -> Void) -> Dish {
-        var o = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(self)) as! [String: Any]
+        var o = try! JSONValue.parse(JSONEncoder().encode(self)).plain as! [String: Any]
         change(&o)
-        return try! JSONDecoder().decode(Dish.self, from: JSONSerialization.data(withJSONObject: o))
+        return try! JSONDecoder().decode(Dish.self, from: Data(JSONValue(plain: o).serialized().utf8))
     }
 
     func replacingAttr(_ attr: [String: Int]) -> Dish {

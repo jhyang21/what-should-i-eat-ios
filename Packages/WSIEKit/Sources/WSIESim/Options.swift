@@ -72,7 +72,7 @@ public struct SimOptions: Sendable {
             case "--users": o.users = try number(Int.self, min: 1)
             case "--catalogue": o.catalogueDir = try value()
             case "--dishes":
-                while i + 1 < args.count, !args[i + 1].hasPrefix("--") {
+                while i + 1 < args.count, !UnicodeText.hasPrefix(args[i + 1], "--") {
                     i += 1
                     o.dishPaths.append(args[i])
                 }

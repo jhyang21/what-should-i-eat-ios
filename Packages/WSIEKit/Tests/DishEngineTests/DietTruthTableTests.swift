@@ -20,7 +20,10 @@ import Testing
     nonisolated(unsafe) static let table: Object = {
         let url = Fixture.packageRoot.appendingPathComponent("Tests/Fixtures/diet-truth-table.json")
         // A missing or broken table cannot be judged row by row; fail loudly.
-        return try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object
+        // Read through JSONValue, not JSONSerialization: the table holds exact
+        // text (CU109's custom entry starts with U+FEFF) that every platform
+        // must see unchanged.
+        return try! JSONValue.parse(Data(contentsOf: url)).plain as! Object
     }()
 
     static var rows: [Object] { table["rows"] as! [Object] }
@@ -58,7 +61,7 @@ import Testing
         var o = filler
         for (k, v) in table["dishDefaults"] as! Object { o[k] = v }
         for (k, v) in row["dish"] as! Object { o[k] = v }
-        return try JSONDecoder().decode(Dish.self, from: JSONSerialization.data(withJSONObject: o))
+        return try JSONDecoder().decode(Dish.self, from: Data(JSONValue(plain: o).serialized().utf8))
     }
 
     static func json(_ x: Any?) -> String {
@@ -177,6 +180,15 @@ import Testing
             }
         }
         #expect(judged > 400 && shipped > 200, "judged \(judged), with shipped words \(shipped)")
+    }
+
+    /// The harness hands the engine each entry exactly as the table writes
+    /// it. CU109 tests a format character at the start of an entry; a JSON
+    /// reader that drops a leading U+FEFF would test a different entry.
+    @Test func entriesReachTheEngineUnchanged() throws {
+        let row = try #require(Self.rows.first { $0["id"] as? String == "CU109" })
+        let custom = try #require((row["session"] as? Object)?["custom"] as? [String])
+        #expect(custom.map { Array($0.unicodeScalars) } == [["\u{FEFF}", "p", "e", "a", "n", "u", "t", "s"]])
     }
 
     /// The table's ingredients are the shipped ones, so a row reads the same

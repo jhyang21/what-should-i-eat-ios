@@ -62,7 +62,13 @@ if let p = options.configPath {
 }
 
 let users = options.users
-var sim = Simulator(catalogue: catalogue, config: config, seed: options.seed)
+var sim: Simulator
+do {
+    sim = try Simulator(catalogue: catalogue, config: config, seed: options.seed)
+} catch {
+    print("wsie-sim: \(error)")
+    exit(2)
+}
 let started = Date()
 sim.runGuided(users: options.quick ? users / 10 : users)
 sim.runInstant(users: options.quick ? 20 : 200)

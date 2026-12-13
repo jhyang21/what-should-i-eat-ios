@@ -27,7 +27,7 @@ public enum Timing {
             k += 1
         }
         dishes.sort { $0.id < $1.id }
-        let engine = Engine(catalogue: Catalogue(vocabulary: catalogue.vocabulary, dishes: dishes), config: EngineConfig())
+        let engine = Engine(catalogue: Catalogue(vocabulary: catalogue.vocabulary, dishes: dishes))
         var times: [Double] = []
         for s in 0..<sessions {
             let ctx = SessionContext(now: Date(timeIntervalSince1970: Double(20_454 * 86_400 + s * 3_517)),

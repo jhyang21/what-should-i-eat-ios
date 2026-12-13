@@ -263,8 +263,48 @@ public enum JSONValue: Sendable, Hashable {
                     throw fail("bad escape")
                 }
             }
-            guard let s = String(bytes: out, encoding: .utf8) else { throw fail("invalid UTF-8") }
+            // Not String(bytes:encoding:): Foundation drops a leading U+FEFF
+            // there. A round trip finds bytes that are not UTF-8.
+            let s = String(decoding: out, as: UTF8.self)
+            guard s.utf8.elementsEqual(out) else { throw fail("invalid UTF-8") }
             return s
+        }
+    }
+
+    // MARK: Plain values
+
+    /// The value as plain Swift values: `[String: Any]`, `[Any]`, `String`,
+    /// `Bool`, `Int` (a number with no point or exponent), `Double` or
+    /// `NSNull`. Every string keeps its scalars as written, which
+    /// `JSONSerialization` does not promise (it can drop a string's leading
+    /// U+FEFF), so test tables that hold exact text read through this.
+    package var plain: Any {
+        switch self {
+        case .null: return NSNull()
+        case let .bool(b): return b
+        case let .number(raw): return int ?? Double(raw)!
+        case let .string(s): return s
+        case let .array(a): return a.map(\.plain)
+        case let .object(pairs):
+            var o: [String: Any] = [:]
+            for (k, v) in pairs { o[k] = v.plain }
+            return o
+        }
+    }
+
+    /// The reverse of `plain`, object keys sorted. Throws on any other type.
+    package init(plain x: Any) throws {
+        switch x {
+        case is NSNull: self = .null
+        case let b as Bool where type(of: x) == Bool.self: self = .bool(b)
+        case let i as Int where type(of: x) == Int.self: self = .number(String(i))
+        case let d as Double where type(of: x) == Double.self && d.isFinite: self = .number("\(d)")
+        case let s as String: self = .string(s)
+        case let a as [Any]: self = try .array(a.map { try JSONValue(plain: $0) })
+        case let o as [String: Any]:
+            self = try .object(o.keys.sorted().map { ($0, try JSONValue(plain: o[$0]!)) })
+        default:
+            throw ParseError(offset: 0, reason: "no JSON form for a \(type(of: x))")
         }
     }
 

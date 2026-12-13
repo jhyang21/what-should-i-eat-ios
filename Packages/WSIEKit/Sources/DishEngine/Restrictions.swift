@@ -91,54 +91,27 @@ struct EntryLookup: Sendable {
         for s in v.synonyms { syn[Array(s.term.unicodeScalars)] = s }
         synonyms = syn
         wrappers = Peels(prefixes: v.wrappers.prefixes, suffixes: v.wrappers.suffixes)
-        let words = v.separators.filter { $0.hasPrefix(" ") }.map { $0.trimmingCharacters(in: [" "]) }
+        // A separator with a leading space is a word ("and", "or"):
+        // White_Space cut off both ends, as the oracle cuts it.
+        let words = v.separators.map { Array($0.unicodeScalars) }.filter { $0.first == " " }.map { w in
+            UnicodeText.text(w.drop(while: UnicodeText.isWhiteSpace).reversed().drop(while: UnicodeText.isWhiteSpace).reversed())
+        }
         listPeels = Peels(prefixes: v.wrappers.prefixes + words, suffixes: v.wrappers.suffixes + words)
         separators = v.separators.map { Array($0.unicodeScalars) }
-        let suffixWords = v.wrappers.suffixes.map { $0.hasPrefix("-") ? String($0.dropFirst()) : $0 }
+        let suffixWords = v.wrappers.suffixes.map {
+            $0.unicodeScalars.first == "-" ? UnicodeText.text($0.unicodeScalars.dropFirst()) : $0
+        }
         lone = Set((v.wrappers.prefixes + words + suffixWords).map { Array($0.unicodeScalars) })
     }
 
     // MARK: Step 1, the fold
-
-    static func isWhiteSpace(_ u: Unicode.Scalar) -> Bool { u.properties.isWhitespace }
-
-    static func isPunctuation(_ u: Unicode.Scalar) -> Bool {
-        switch u.properties.generalCategory {
-        case .connectorPunctuation, .dashPunctuation, .openPunctuation, .closePunctuation,
-             .initialPunctuation, .finalPunctuation, .otherPunctuation:
-            return true
-        default:
-            return false
-        }
-    }
-
-    /// Full case folding (CaseFolding.txt statuses C and F) of one scalar.
-    /// Swift exposes no folding table, so this derives it from the
-    /// runtime's case mappings: the first of lower(u), lower(upper(u)) and
-    /// upper(u) that folding leaves alone. Where that differs from
-    /// CaseFolding.txt (a precomposed lower-case letter with no one-scalar
-    /// fold, such as U+01F0), the NFKD and mark steps of `fold` give the
-    /// same text. `EntryFoldTests` holds the edge cases to Python's fold.
-    static func caseFold(_ u: Unicode.Scalar) -> Text {
-        let p = u.properties
-        if !p.changesWhenCaseFolded { return [u] }
-        func lower(_ s: String) -> Text { s.unicodeScalars.flatMap { $0.properties.lowercaseMapping.unicodeScalars } }
-        let upper = p.uppercaseMapping
-        for c in [Array(p.lowercaseMapping.unicodeScalars), lower(upper), Array(upper.unicodeScalars)]
-        where c.allSatisfy({ !$0.properties.changesWhenCaseFolded }) {
-            return c
-        }
-        // A capital whose lower-case form folds further (U+1E9E to "ss").
-        let l = Array(p.lowercaseMapping.unicodeScalars)
-        return l == [u] ? l : l.flatMap(caseFold)
-    }
 
     /// White_Space trimmed at both ends; each inner run becomes one space.
     static func squeeze(_ t: ArraySlice<Unicode.Scalar>) -> Text {
         var out: Text = []
         var gap = false
         for u in t {
-            if isWhiteSpace(u) {
+            if UnicodeText.isWhiteSpace(u) {
                 gap = !out.isEmpty
             } else {
                 if gap { out.append(" ") }
@@ -152,7 +125,7 @@ struct EntryLookup: Sendable {
     /// The trim: White_Space and punctuation off both ends, each scalar
     /// tested alone, then the squeeze.
     static func trim(_ t: ArraySlice<Unicode.Scalar>) -> Text {
-        func edge(_ u: Unicode.Scalar) -> Bool { isWhiteSpace(u) || isPunctuation(u) }
+        func edge(_ u: Unicode.Scalar) -> Bool { UnicodeText.isWhiteSpace(u) || UnicodeText.isPunctuation(u) }
         var s = t.startIndex
         var e = t.endIndex
         while s < e && edge(t[s]) { s += 1 }
@@ -160,13 +133,11 @@ struct EntryLookup: Sendable {
         return squeeze(t[s..<e])
     }
 
-    /// Case fold, NFKD, drop nonspacing marks and format characters, trim.
+    /// Case fold, NFKD, drop nonspacing marks and format characters, trim:
+    /// all from the pinned tables in `UnicodeText`.
     static func fold<S: Sequence>(_ s: S) -> Text where S.Element == Unicode.Scalar {
-        var folded = String.UnicodeScalarView()
-        for u in s { folded.append(contentsOf: caseFold(u)) }
-        let kept: Text = String(folded).decomposedStringWithCompatibilityMapping.unicodeScalars.filter {
-            let g = $0.properties.generalCategory
-            return g != .nonspacingMark && g != .format
+        let kept = UnicodeText.decompose(UnicodeText.caseFold(s)).filter {
+            !UnicodeText.isNonspacingMark($0) && !UnicodeText.isFormat($0)
         }
         return trim(kept[...])
     }
@@ -220,7 +191,7 @@ struct EntryLookup: Sendable {
         for c in sep {
             if c == " " {
                 var j = i
-                while j < t.count && isWhiteSpace(t[j]) { j += 1 }
+                while j < t.count && UnicodeText.isWhiteSpace(t[j]) { j += 1 }
                 if j == i { return nil }
                 i = j
             } else if i < t.count, (("A"..."Z").contains(t[i]) ? Unicode.Scalar(t[i].value + 32)! : t[i]) == c {
@@ -253,12 +224,12 @@ struct EntryLookup: Sendable {
     /// Steps 0 to 3: one result per kept part, each run of short parts
     /// joined, or one result for the whole entry.
     func results(_ typed: String) -> [Result] {
-        let t: Text = typed.unicodeScalars.filter { $0.properties.generalCategory != .format }
+        let t: Text = typed.unicodeScalars.filter { !UnicodeText.isFormat($0) }
         func shown(_ r: Range<Int>) -> Text {
             var s = r.lowerBound
             var e = r.upperBound
-            while s < e && Self.isWhiteSpace(t[s]) { s += 1 }
-            while e > s && Self.isWhiteSpace(t[e - 1]) { e -= 1 }
+            while s < e && UnicodeText.isWhiteSpace(t[s]) { s += 1 }
+            while e > s && UnicodeText.isWhiteSpace(t[e - 1]) { e -= 1 }
             return Array(t[s..<e])
         }
         let whole = resolve(t[...], wrappers)
@@ -295,13 +266,13 @@ struct EntryLookup: Sendable {
     }
 
     static func missNotice(_ shown: Text) -> String {
-        missTemplate.replacingOccurrences(of: "{entry}", with: String(String.UnicodeScalarView(shown)))
+        UnicodeText.filling(missTemplate, "{entry}", with: UnicodeText.text(shown))
     }
 
     /// `Engine.checkEntry`: steps 0 to 4, one part per result.
     func check(_ typed: String) -> [EntryPart] {
         results(typed).map { r in
-            let text = String(String.UnicodeScalarView(r.shown))
+            let text = UnicodeText.text(r.shown)
             if let hit = r.hit { return EntryPart(text: text, check: .recognised(term: hit.term)) }
             if !r.isActive { return EntryPart(text: text, check: .rejected) }
             return EntryPart(text: text, check: .notRecognised(notice: Self.missNotice(r.shown)))
@@ -410,7 +381,7 @@ public struct HardFilter: Sendable {
         let template = core.vocabulary.crossContactNotice
         for c in core.vocabulary.allergenClasses {
             let bit = diet.mask([c.id])
-            if bit & named != 0 { cross.append((bit, template.replacingOccurrences(of: "{class}", with: c.sentenceLabel))) }
+            if bit & named != 0 { cross.append((bit, UnicodeText.filling(template, "{class}", with: c.sentenceLabel))) }
         }
         self.items = items
         unknownPresets = unknown
@@ -476,7 +447,7 @@ public struct HardFilter: Sendable {
         var labels: [String] = []
         for n in f where !labels.contains(items[n].label) { labels.append(items[n].label) }
         let presets = core.diet.presets.map(\.id).filter(labels.contains)
-        return (presets + labels.filter { $0.hasPrefix(Self.customLabel) }, askIndex(i, failing: f, core))
+        return (presets + labels.filter { UnicodeText.hasPrefix($0, Self.customLabel) }, askIndex(i, failing: f, core))
     }
 
     /// The notices of shown dish `i`: preset notices for each class that

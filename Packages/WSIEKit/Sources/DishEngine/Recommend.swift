@@ -94,9 +94,16 @@ enum Recommender {
         return Array(chosen.dropFirst())
     }
 
-    /// Posterior mass of the primary and its diverse alternatives.
-    static func diverseMass(_ post: Posterior, admitted: Set<String>, core: CatalogueIndex) -> Double {
-        guard let first = post.ranked().first(where: { !core.isHeld[post.indices[$0]] }) else { return 0 }
+    /// Positions in `post`, most likely first, of the dishes that may lead
+    /// a recommendation: none held back. The stop rules and the primary
+    /// both read this one ranking, so a dish that cannot be shown never
+    /// decides when to stop.
+    static func showable(_ post: Posterior, core: CatalogueIndex) -> [Int] {
+        post.ranked().filter { !core.isHeld[post.indices[$0]] }
+    }
+
+    /// Posterior mass of the primary at position `first` and its diverse alternatives.
+    static func diverseMass(_ post: Posterior, first: Int, admitted: Set<String>, core: CatalogueIndex) -> Double {
         let alts = diverse(post, first: first, count: core.config.alternatives, admitted: admitted, core: core) { _ in true }
         var m = post.p[first]
         for i in alts { m += post.p[post.indices.firstIndex(of: i)!] }
@@ -125,7 +132,7 @@ enum Recommender {
         let s = input.base
         let core = s.core
         let c = core.config
-        let open = post.ranked().filter { input.allowed($0) && !core.isHeld[post.indices[$0]] }
+        let open = showable(post, core: core).filter(input.allowed)
         guard let first = input.primaryPosition ?? open.first else { return nil }
         let primary = post.indices[first]
         var alts = diverse(post, first: first, count: c.alternatives, admitted: core.admitted(input.answers),
@@ -200,7 +207,7 @@ enum Recommender {
         }
         scored.sort { $0.c != $1.c ? $0.c > $1.c : $0.order < $1.order }
         var said: Set<String> = []
-        let cited = scored.filter { said.insert($0.rec.phrase!.lowercased()).inserted }
+        let cited = scored.filter { said.insert(UnicodeText.caseFold($0.rec.phrase!)).inserted }
             .prefix(c.citeMax).sorted { $0.order < $1.order }
         let phrases = cited.compactMap(\.rec.phrase)
         let context = contextPhrases(i, input, max: input.mode == .instant ? 2 : 1)
@@ -217,7 +224,7 @@ enum Recommender {
             Citation(questionId: core.questions[$0.rec.question].id,
                      optionId: core.questions[$0.rec.question].question.options[$0.rec.chosen].id, match: $0.m)
         }
-        return (capitalized(text) + ".", cites)
+        return (UnicodeText.capitalizedASCII(text) + ".", cites)
     }
 
     /// Context factors by strength: favourite, slot fit, not had in a while.
@@ -227,18 +234,18 @@ enum Recommender {
         let t = c.text
         let h = s.prior.history
         var out: [(Double, Int, String)] = []
-        if h.isFavourite(i, c) { out.append((1.0, 0, t.favourite)) }
+        if h.isFavourite(i, c) { out.append((c.reasonFavouriteScore, 0, t.favourite)) }
         let fit = s.prior.slotFit[i]
         let slot = s.prior.dominantSlot
-        if fit >= 0.6 {
+        if fit >= c.reasonSlotMinFit {
             let day = t.weekdays.indices.contains(s.prior.time.weekday - 1) ? t.weekdays[s.prior.time.weekday - 1] : ""
             if let tmpl = t.slotWithDay[slot], !day.isEmpty {
-                out.append((fit * 0.9, 1, tmpl.replacingOccurrences(of: "{day}", with: day)))
+                out.append((fit * c.reasonSlotScale, 1, UnicodeText.filling(tmpl, "{day}", with: day)))
             } else if let p = t.slot[slot] {
-                out.append((fit * 0.9, 1, p))
+                out.append((fit * c.reasonSlotScale, 1, p))
             }
         }
-        if let days = h.lastTakenDays[i], days >= c.whileDays { out.append((0.7, 2, t.notInAWhile)) }
+        if let days = h.lastTakenDays[i], days >= c.whileDays { out.append((c.reasonWhileScore, 2, t.notInAWhile)) }
         out.sort { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 < $1.1 }
         return out.prefix(max).map(\.2)
     }
@@ -260,10 +267,5 @@ enum Recommender {
         let cj = core.dishes[j].cuisines.first ?? ""
         if ci != cj, let label = core.cuisineLabel[ci] { return head + ", " + label }
         return head
-    }
-
-    static func capitalized(_ s: String) -> String {
-        guard let f = s.first else { return s }
-        return f.uppercased() + s.dropFirst()
     }
 }

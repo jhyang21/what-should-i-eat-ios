@@ -108,10 +108,10 @@ struct PriorModel: Sendable {
             var fit = 0.0
             for (s, w) in slotWeights { fit += w * (d.slots[s] ?? 0) }
             fits.append(fit)
-            var x = DMath.log(Swift.max(d.popularity, 1e-3))
+            var x = DMath.log(Swift.max(d.popularity, c.popularityFloor))
             x += c.alpha * DMath.log(Double(Swift.max(d.availability, 1)) / 5)
             x += DMath.log(Swift.max(fit, c.slotFloor))
-            x += c.wDow * PriorModel.dow(d, t)
+            x += c.wDow * PriorModel.dow(d, t, c)
             if let s = season, let f = d.seasons?[s], f > 0 { x += DMath.log(f) }
             x += PriorModel.weather(d, context.temperatureC, c)
             x += taste.personal(i)
@@ -170,16 +170,19 @@ struct PriorModel: Sendable {
         return nil
     }
 
-    /// Weekend boost: brunch dishes and dishes at price 3 or more.
-    static func dow(_ d: Dish, _ t: LocalTime) -> Double {
+    /// Weekend boost: brunch dishes and dishes at a treat price.
+    static func dow(_ d: Dish, _ t: LocalTime, _ c: EngineConfig) -> Double {
         guard t.isWeekend else { return 0 }
-        return 0.5 * (d.slots["brunch"] ?? 0) + 0.5 * ((d.attr["price"] ?? 0) >= 3 ? 1 : 0)
+        let treat = (d.attr["price"] ?? 0) >= c.dowTreatMinPrice ? 1.0 : 0
+        return c.dowBrunchShare * (d.slots["brunch"] ?? 0) + (1 - c.dowBrunchShare) * treat
     }
 
     static func weather(_ d: Dish, _ tempC: Double?, _ c: EngineConfig) -> Double {
-        guard let tc = tempC else { return 0 }
+        // Lint requires `temp`; an unlinted dish without it gets no weather
+        // term, the same as a dish at the middle of the scale.
+        guard let tc = tempC, let temp = d.attr["temp"] else { return 0 }
         let cold = Swift.min(1, Swift.max(-1, (15 - tc) / 15))
-        return c.wWeather * (Double(d.attr["temp"] ?? 2) / 4 - 0.5) * cold
+        return c.wWeather * (Double(temp) / 4 - 0.5) * cold
     }
 
     /// rep(d): recent meals of the dish, half for its family, plus a
@@ -187,16 +190,16 @@ struct PriorModel: Sendable {
     static func repetition(_ i: Int, _ h: HistorySummary, _ core: CatalogueIndex) -> Double {
         let c = core.config
         let fav = h.isFavourite(i, c) ? 1.0 : 0.0
-        let soften = 1 - 0.6 * fav
+        let soften = 1 - c.favouriteRepSoftening * fav
         var r = 0.0
         if let days = h.lastTakenDays[i] {
-            r += c.lambdaRep * DMath.exp(-days / 10) * soften
+            r += c.lambdaRep * DMath.exp(-days / c.repDecayDays) * soften
         }
         if let other = h.familyTakes[core.dishes[i].family]?.first(where: { $0.dish != i }) {
-            r += 0.5 * c.lambdaRep * DMath.exp(-other.days / 10) * soften
+            r += c.familyRepShare * c.lambdaRep * DMath.exp(-other.days / c.repDecayDays) * soften
         }
         if let hours = h.unactedShownHours[i] {
-            r += c.lambdaShown * DMath.exp(-hours / 12)
+            r += c.lambdaShown * DMath.exp(-hours / c.shownDecayHours)
         }
         return r
     }

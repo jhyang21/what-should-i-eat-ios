@@ -67,6 +67,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -I -B scripts/ci/test_engine_only.py
 
+      # The entry fold's Unicode tables are generated from Python's
+      # unicodedata; Python 3.13 has the Unicode version they pin (15.1.0,
+      # set in the script). Kept last: it changes the job's Python.
+      - name: Python for the Unicode tables
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Unicode tables match their generator
+        if: ${{ !cancelled() }}
+        run: python -I -B scripts/gen-unicode-tables.py --check
+
   # A fast path for iteration, not for merging: a DRAFT pull request whose
   # changed files all match .github/engine-paths.txt skips the macos job.
   # A pull request marked ready, any non-draft one, push to main and manual

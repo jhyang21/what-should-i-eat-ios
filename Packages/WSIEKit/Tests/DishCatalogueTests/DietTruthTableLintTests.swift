@@ -19,7 +19,10 @@ import Testing
     // Read once and never written: safe to share across tests.
     nonisolated(unsafe) static let table: Object = {
         let url = Paths.fixtures.appendingPathComponent("diet-truth-table.json")
-        return try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object
+        // Read through JSONValue, not JSONSerialization: the table holds exact
+        // text (CU109's custom entry starts with U+FEFF) that every platform
+        // must see unchanged.
+        return try! JSONValue.parse(Data(contentsOf: url)).plain as! Object
     }()
 
     /// `dish_check.py` LINT_TEMPLATE: the fields a row does not set.
@@ -54,7 +57,7 @@ import Testing
         var o = template
         for k in dietFields { if let v = dish[k] { o[k] = v } }
         if o["claims"] == nil { o["claims"] = claims(o) }
-        let value = try JSONValue.parse(JSONSerialization.data(withJSONObject: o))
+        let value = try JSONValue(plain: o)
         let cuisine = (o["cuisines"] as? [String])?.first ?? ""
         return Set(Paths.linter.checkDish(value, cuisine: cuisine, ship: false).map(\.rule))
     }

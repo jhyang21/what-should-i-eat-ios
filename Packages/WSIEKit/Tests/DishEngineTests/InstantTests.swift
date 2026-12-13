@@ -11,7 +11,7 @@ func instantPick(_ engine: Engine, _ ctx: SessionContext) -> Recommendation? {
     let engine = Engine(catalogue: Fixture.catalogue)
     var idx: CatalogueIndex { engine.core }
 
-    @Test func twentyPicksKeepTheHardRules() {
+    @Test func twentyPicksKeepTheRepeatRules() {
         for user in UInt64(0)..<5 {
             var now = instant(day: 7, hour: 7)
             var history: [HistoryEvent] = []
@@ -100,6 +100,26 @@ func instantPick(_ engine: Engine, _ ctx: SessionContext) -> Recommendation? {
         let three = Engine(catalogue: Fixture.catalogue(ids.prefix(3).map { src.with(id: $0) }))
         let r3 = instantPick(three, SessionContext(now: now, timeZone: Fixture.utc, history: shown(Array(ids.prefix(3))), seed: 1))
         #expect(r3 != nil)
+    }
+
+    /// The relaxed rules are the repeat rules only. Diet restrictions act
+    /// before the prior (D′ = hardFilter(D)), so no relaxing reaches them:
+    /// with the only vegetarian dish just shown, instant shows it again
+    /// rather than a dish vegetarian rules out.
+    @Test func relaxingNeverReachesDietRestrictions() {
+        let veg = Fixture.dish("oatmeal").with(id: "veg-dish")
+        let meat = Fixture.dish("pad-thai")
+        let toy = Engine(catalogue: Fixture.catalogue([veg] + ["m-a", "m-b", "m-c"].map { meat.with(id: $0) }))
+        let r = RestrictionSettings(presets: ["vegetarian"])
+        #expect(HardFilter(r, core: toy.core).allows(toy.core.indexById["veg-dish"]!, toy.core))
+        #expect(!HardFilter(r, core: toy.core).allows(toy.core.indexById["m-a"]!, toy.core))
+        let now = instant(day: 8, hour: 12)
+        let history = [HistoryEvent(dishId: "veg-dish", type: .impression, timestamp: now.addingTimeInterval(-3600))]
+        for seed in UInt64(0)..<20 {
+            let rec = instantPick(toy, SessionContext(restrictions: r, now: now, timeZone: Fixture.utc, history: history, seed: seed))
+            #expect(rec?.primary.dish.id == "veg-dish")
+            #expect(rec?.alternatives.isEmpty == true)
+        }
     }
 
     @Test func reasonsComeFromContextOnly() {

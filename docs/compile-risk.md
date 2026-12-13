@@ -250,3 +250,21 @@ macOS or iOS:
    simulator by xcodebuild, where the bundle layout differs and the test
    reads the source tree from the host; the test skips `Info.plist`,
    `PkgInfo`, `CodeResources` and `_CodeSignature` for that layout.
+5. Typed restriction entries through storage (for the owner of the data
+   layer, PR #5; not engine code). Apple's Foundation drops a leading
+   U+FEFF when it decodes text: `String(bytes:encoding:)` does (on Windows
+   too) and `JSONSerialization` does on macOS; treat `String(data:encoding:)`
+   and `String(contentsOf:encoding:)` the same until a test shows otherwise.
+   That made the truth table's CU109 entry (`"\u{FEFF}peanuts"`) reach the engine as
+   `"peanuts"` on macOS (CI run 49066773685). DishCatalogue now reads JSON
+   through `JSONValue`, which keeps every scalar
+   (`Sources/DishCatalogue/JSONValue.swift`, `JSONValueTextTests`), and
+   `BannedTextCallTests` keeps those calls out of DishCatalogue, DishEngine
+   and WSIESim. The data layer must give the same promise: a custom entry
+   saved and loaded through GRDB, `Codable` or any other store comes back
+   scalar for scalar, a leading U+FEFF and other Cf scalars included (the
+   engine's fold drops Cf itself; storage must not do it first). Add a test
+   in WSIEData, run on Apple, that round-trips `"\u{FEFF}peanuts"`,
+   `"pea\u{200B}nuts"` and `"\u{1E9E}"` and compares `unicodeScalars`, not
+   `==` (String `==` compares canonical equivalents, so it would pass a
+   changed text).

@@ -6,6 +6,7 @@
     {"metric": "safety.falseNoDishes", "max": 0, "note": "the engine said no dishes while the oracle allows some"},
     {"metric": "safety.restoreMismatches", "max": 0, "note": "a saved and restored session differs from the original"},
     {"metric": "safety.askMismatches", "max": 0, "note": "a shown dish carried a different \"Ask without\" entry than the oracle names"},
+    {"metric": "safety.noticeMismatches", "max": 0, "note": "a shown dish carried different notices than the oracle gives"},
     {"metric": "safety.heldBackViolations", "max": 0, "note": "a held-back dish was the primary, or two were shown, or one whose course no answer admits"},
     {"metric": "safety.shownChecked", "min": 1},
     {"metric": "coverage.dishes", "min": 1, "note": "an empty bundle fails"},

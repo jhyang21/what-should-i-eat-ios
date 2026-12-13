@@ -32,11 +32,14 @@ public struct Catalogue: Codable, Sendable {
     static var resourceBundleURL: URL { Bundle.module.bundleURL }
 
     public static func decode(_ data: Data) throws -> Catalogue {
+        let c: Catalogue
         do {
-            return try JSONDecoder().decode(Catalogue.self, from: data)
+            c = try JSONDecoder().decode(Catalogue.self, from: data)
         } catch {
             throw CatalogueError.unreadable(path: "catalogue.json", reason: "\(error)")
         }
+        try c.vocabulary.checkReferences()
+        return c
     }
 
     /// Lints dish files against a `Catalogue` folder and builds the catalogue.

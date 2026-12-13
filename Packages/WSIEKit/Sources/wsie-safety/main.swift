@@ -31,7 +31,7 @@ do {
     exit(2)
 }
 
-var sim = Simulator(catalogue: loaded.catalogue, config: .default, seed: options.seed)
+var sim = Simulator(catalogue: loaded.catalogue, seed: options.seed)
 let started = Date()
 sim.runSafety()
 let seconds = Date().timeIntervalSince(started)

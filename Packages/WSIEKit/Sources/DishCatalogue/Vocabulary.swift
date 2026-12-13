@@ -421,12 +421,61 @@ extension Vocabulary {
         }
     }
 
+    /// Every id one vocabulary record names that no record defines: a class
+    /// in a restriction, notice, ingredient, cuisine default, implication or
+    /// synonym; an ingredient or preset in a synonym; and a synonym that
+    /// yields nothing. `DietModel.mask` reads an unknown class as no class,
+    /// so one typo would make a rule or a typed entry filter nothing; any
+    /// error here is a load error (spec section 1).
+    func referenceErrors() -> [String] {
+        let classIds = Set(allergenClasses.map(\.id))
+        let ingredientIds = Set(ingredients.map(\.id))
+        let presetIds = Set(restrictions.map(\.id))
+        let cuisineIds = Set(cuisines.map(\.id))
+        var out: [String] = []
+        func classes(_ xs: [String], _ place: @autoclosure () -> String) {
+            for c in xs where !classIds.contains(c) { out.append("\(place()): unknown class \"\(c)\"") }
+        }
+        for r in restrictions {
+            classes(r.excludes, "restriction \(r.id) excludes")
+            classes(r.excludesTogether.flatMap { $0 }, "restriction \(r.id) excludesTogether")
+            classes(r.notices.map(\.className), "restriction \(r.id) notices")
+        }
+        for i in ingredients {
+            classes(i.classes, "ingredient \(i.id) classes")
+            classes(i.mayContain, "ingredient \(i.id) mayContain")
+        }
+        for (k, xs) in cuisineMayContain.sorted(by: { $0.key < $1.key }) {
+            if !cuisineIds.contains(k) { out.append("cuisineMayContain: unknown cuisine \"\(k)\"") }
+            classes(xs, "cuisineMayContain \(k)")
+        }
+        for (k, xs) in classImplies.sorted(by: { $0.key < $1.key }) {
+            classes([k] + xs, "classImplies \(k)")
+        }
+        for s in synonyms {
+            let place = "synonym \"\(s.term)\""
+            classes(s.classes, place)
+            for i in s.ingredients where !ingredientIds.contains(i) { out.append("\(place): unknown ingredient \"\(i)\"") }
+            if let p = s.preset, !presetIds.contains(p) { out.append("\(place): unknown preset \"\(p)\"") }
+            if s.classes.isEmpty && s.ingredients.isEmpty && s.preset == nil {
+                out.append("\(place): names no class, ingredient or preset")
+            }
+        }
+        return out
+    }
+
+    /// Throws when `referenceErrors()` finds any.
+    func checkReferences() throws {
+        let errors = referenceErrors()
+        if !errors.isEmpty { throw CatalogueError.badReferences(errors: errors) }
+    }
+
     /// Reads the four engine vocabulary files from a `Catalogue` folder.
     public static func load(directory dir: URL) throws -> Vocabulary {
         let e = try read(EnumsFile.self, dir, "enums.json")
         let q = try read(QuestionsFile.self, dir, "questions.json")
         let syn = try read(SynonymsFile.self, dir, "synonyms.json")
-        return Vocabulary(
+        let v = Vocabulary(
             cuisines: e.cuisines, cuisineFamilies: e.cuisineFamilies, cuisineMayContain: e.cuisineMayContain,
             courses: e.courses, formats: e.formats, slots: e.slots, textures: e.textures, proteins: e.proteins,
             seasons: e.seasons, attributes: e.attributes, allergenClasses: e.allergenClasses,
@@ -441,6 +490,8 @@ extension Vocabulary {
             customDisclosure: e.customDisclosure,
             classImplies: e.classImplies
         )
+        try v.checkReferences()
+        return v
     }
 }
 
@@ -466,9 +517,11 @@ public enum CatalogueError: Error, CustomStringConvertible, Sendable {
     case unreadable(path: String, reason: String)
     case lintFailed(errors: [String])
     case missingResource
+    case badReferences(errors: [String])
 
     public var description: String {
         switch self {
+        case let .badReferences(errors): return "vocabulary names unknown ids:\n" + errors.joined(separator: "\n")
         case let .unreadable(path, reason): return "cannot read \(path): \(reason)"
         case let .lintFailed(errors): return "catalogue lint failed:\n" + errors.joined(separator: "\n")
         case .missingResource: return "catalogue.json is missing from the DishCatalogue resources"

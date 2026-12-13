@@ -29,7 +29,7 @@ import Testing
     }
 
     static func run(_ c: Catalogue, users: Int) -> [String: Double] {
-        var sim = Simulator(catalogue: c, config: .default, seed: 42)
+        var sim = Simulator(catalogue: c, seed: 42)
         sim.runGuided(users: users)
         sim.runInstant(users: users / 10)
         return sim.metrics
@@ -57,7 +57,7 @@ import Testing
     static let expected = "efca988ef34ae510"
 
     @Test func quickTraceMatchesThePinnedHash() {
-        var sim = Simulator(catalogue: SimFixture.catalogue, config: .default, seed: 42)
+        var sim = Simulator(catalogue: SimFixture.catalogue, seed: 42)
         sim.runGuided(users: 200)
         sim.runInstant(users: 20)
         sim.runLearning(users: 20)

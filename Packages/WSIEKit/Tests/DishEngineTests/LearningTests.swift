@@ -97,6 +97,11 @@ func taste(_ events: [HistoryEvent], now: Date, index: CatalogueIndex = Fixture.
         let lone = taste([HistoryEvent(dishId: d.id, type: .rejected, timestamp: now)], now: now)
         for m in mates { #expect(lone.personal(i(m.id)) > -0.05) }
         #expect(lone.personal(i(d.id)) < -0.1)
+        // The 0.3 weight scales the rejection's feature term in the numerator
+        // and its count in the denominator; the dish term takes it whole.
+        let key = "cuisine:" + d.cuisines[0]
+        #expect(abs(lone.feature[key]! - 0.3 * -0.6 / (3 + 0.3)) < 1e-12)
+        #expect(abs(lone.dish[i(d.id)]! - -0.6 / (3 + 1)) < 1e-12)
     }
 
     @Test func impressionsAloneTeachNothingPositive() {

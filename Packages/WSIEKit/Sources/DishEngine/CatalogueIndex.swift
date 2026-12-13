@@ -52,7 +52,7 @@ final class CatalogueIndex: Sendable {
         askProfiles = ds.map { diet.askProfiles(of: $0) }
         attributes = v.attributes
         features = ds.map { SimilarityFeatures($0, attributes: v.attributes) }
-        featureKeys = ds.map { CatalogueIndex.featureKeys($0, attributes: v.attributes) }
+        featureKeys = ds.map { CatalogueIndex.featureKeys($0, attributes: v.attributes, bucketWidth: config.attributeBucketWidth) }
         var ingName: [String: String] = [:]
         for ing in v.ingredients { ingName[ing.id] = ing.name }
         searchText = ds.map { d in

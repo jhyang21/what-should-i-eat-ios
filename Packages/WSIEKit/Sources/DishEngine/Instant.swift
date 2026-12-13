@@ -15,9 +15,10 @@ enum Instant {
 
     /// Draws the primary from the top `instantTop` dishes of the tempered
     /// prior that are not held back (spec section 3).
-    /// Hard rules: none of the last `instantRecentDishes` dishes shown, no
+    /// Repeat rules: none of the last `instantRecentDishes` dishes shown, no
     /// family shown within `instantFamilyHours`. When they leave nothing,
-    /// the family rule goes first, then the recent-dish rule.
+    /// the family rule goes first, then the recent-dish rule. Diet
+    /// restrictions are not among them: `post` holds only filtered dishes.
     static func pick(_ post: Posterior, _ base: SessionBase) -> InstantPick? {
         let core = base.core
         let c = core.config

@@ -26,6 +26,30 @@ extension PriorModel {
 }
 
 @Suite struct PriorTests {
+    /// New York, 2026: clocks jump 02:00 → 03:00 on 8 March (07:00 UTC)
+    /// and fall back 02:00 → 01:00 on 1 November (06:00 UTC). Slots and
+    /// weekdays read the local clock; ages read elapsed seconds.
+    @Test func daylightSavingChangesReadTheLocalClock() throws {
+        let ny = try #require(TimeZone(identifier: "America/New_York"))
+        let beforeJump = LocalTime(instant(day: 8, month: 3, hour: 6, minute: 59), ny)
+        let afterJump = LocalTime(instant(day: 8, month: 3, hour: 7), ny)
+        #expect(beforeJump.minuteOfDay == 1 * 60 + 59)
+        #expect(afterJump.minuteOfDay == 3 * 60)
+        #expect(beforeJump.dayNumber == afterJump.dayNumber && afterJump.day == 8 && afterJump.weekday == 1)
+
+        let firstOneThirty = instant(day: 1, month: 11, hour: 5, minute: 30)
+        let secondOneThirty = instant(day: 1, month: 11, hour: 6, minute: 30)
+        let a = LocalTime(firstOneThirty, ny)
+        let b = LocalTime(secondOneThirty, ny)
+        #expect(a == b && a.minuteOfDay == 90 && a.isWeekend)
+        // The same local time gives the same prior, though an hour passed.
+        #expect(prior(firstOneThirty, zone: ny).logPrior == prior(secondOneThirty, zone: ny).logPrior)
+        // A dish passed over at the first 01:30 is one hour old at the second.
+        let shown = HistoryEvent(dishId: "pad-thai", type: .impression, timestamp: firstOneThirty)
+        let h = HistorySummary([shown], now: secondOneThirty, core: Fixture.index)
+        #expect(h.unactedShownHours[Fixture.index.indexById["pad-thai"]!] == 1)
+    }
+
     @Test func tuesdayBreakfastTopTen() {
         let now = instant(hour: 7, minute: 30)
         #expect(LocalTime(now, Fixture.utc).weekday == 3)
@@ -70,8 +94,8 @@ extension PriorModel {
         let gapSaturday = saturday.lp("eggs-benedict") - saturday.lp("oatmeal")
         #expect(gapSaturday > gapWeekday + 0.3)
         let eb = Fixture.dish("eggs-benedict")
-        #expect(PriorModel.dow(eb, LocalTime(instant(day: 12, hour: 10), Fixture.utc)) == 1)
-        #expect(PriorModel.dow(eb, LocalTime(instant(day: 9, hour: 10), Fixture.utc)) == 0)
+        #expect(PriorModel.dow(eb, LocalTime(instant(day: 12, hour: 10), Fixture.utc), .default) == 1)
+        #expect(PriorModel.dow(eb, LocalTime(instant(day: 9, hour: 10), Fixture.utc), .default) == 0)
     }
 
     @Test func recentMealPenaltyAndFamily() {

@@ -108,6 +108,21 @@ class CheckSpecTests(unittest.TestCase):
                 return f.read()
         self.assertEqual(sm.stale(spec, read), [])
 
+    def test_lock_restores_a_killed_run(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as pkg:
+            os.makedirs(os.path.join(pkg, "Sources"))
+            src = os.path.join(pkg, "Sources", "x.swift")
+            with open(src, "w", encoding="utf-8", newline="") as f:
+                f.write("mutated\r\n")
+            lock = os.path.join(pkg, ".safety-mutant.lock")
+            self.assertIsNone(sm.restore(lock, pkg))
+            sm.write_lock(lock, {"id": "m1", "file": "Sources/x.swift"}, "original\r\n")
+            self.assertEqual(sm.restore(lock, pkg), "m1")
+            with open(src, encoding="utf-8", newline="") as f:
+                self.assertEqual(f.read(), "original\r\n")
+            self.assertFalse(os.path.exists(lock))
+
     def test_duplicate_ids(self):
         bad = dict(SPEC, mutants=SPEC["mutants"] + SPEC["mutants"][:1])
         self.assertIn("duplicate mutant ids", sm.check_spec(bad))

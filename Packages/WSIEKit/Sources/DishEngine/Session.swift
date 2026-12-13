@@ -6,7 +6,14 @@ import Foundation
 public struct Engine: Sendable {
     let core: CatalogueIndex
 
-    public init(catalogue: Catalogue, config: EngineConfig = .default) {
+    /// With the default config, which `EngineConfigTests` validates.
+    public init(catalogue: Catalogue) {
+        core = CatalogueIndex(catalogue, config: .default)
+    }
+
+    /// Throws `EngineConfigError` when `config` fails `validate()`.
+    public init(catalogue: Catalogue, config: EngineConfig) throws {
+        try config.validate(attributes: Set(catalogue.vocabulary.attributes.map(\.id)))
         core = CatalogueIndex(catalogue, config: config)
     }
 
@@ -93,8 +100,10 @@ public struct Refinement: Sendable, Hashable, Codable {
 public enum RefineResult: Sendable {
     case refined(Session)
     /// No remaining dish is strictly better on that attribute. The session
-    /// is unchanged; `closest` is the best dish that comes nearest.
-    case noStrictImprovement(closest: Dish?)
+    /// is unchanged; `closest` is the shown dish that comes nearest, built
+    /// like every other pick (ask, notices, reason, contrast with the
+    /// refined dish) and never a held-back course.
+    case noStrictImprovement(closest: DishPick?)
 }
 
 /// One user action. A session is its context plus these, in order.
@@ -287,13 +296,16 @@ struct SessionState: Sendable {
             return
         }
         if !finished && post.indices.count > 1 && asked.count < c.questionCap {
+            // A plan that splits nothing is dropped, so with none left the
+            // engine recommends, even before `minQuestions`.
             let plans = Planner.candidates(self, post, core: core, previousOpener: base.context.previousOpener)
             var rng = SplitMix64(seed: SplitMix64.derive(base.context.seed, UInt64(100 + asked.count)))
-            if let best = Planner.choose(plans, rng: &rng, tieBand: c.tieBand),
-               asked.count < c.minQuestions || !shouldStop(post, best: best, core: core) {
-                pending = best
-                let q = core.questions[best.question]
-                step = .ask(AskedQuestion(question: q.question, options: best.options.map { q.question.options[$0] },
+            if let topScore = plans.map(\.score).max(),
+               asked.count < c.minQuestions || !shouldStop(post, topScore: topScore, core: core),
+               let next = Planner.choose(plans, rng: &rng, tieBand: c.tieBand) {
+                pending = next
+                let q = core.questions[next.question]
+                step = .ask(AskedQuestion(question: q.question, options: next.options.map { q.question.options[$0] },
                                           number: asked.count + 1))
                 return
             }
@@ -301,14 +313,17 @@ struct SessionState: Sendable {
         step = recommendation(post, base).map(Step.recommend) ?? none
     }
 
-    func shouldStop(_ post: Posterior, best: QuestionPlan, core: CatalogueIndex) -> Bool {
+    /// The stop rules (spec section 3, "Stop"), on the showable ranking.
+    /// `topScore` is the best plan's score, whichever plan the RNG would ask.
+    func shouldStop(_ post: Posterior, topScore: Double, core: CatalogueIndex) -> Bool {
         let c = core.config
-        if best.score < c.stopMinScore { return true }
-        let r = post.ranked()
-        let p1 = post.p[r[0]]
+        if topScore < c.stopMinScore { return true }
+        let r = Recommender.showable(post, core: core)
+        guard let top = r.first else { return true }
+        let p1 = post.p[top]
         let p2 = r.count > 1 ? post.p[r[1]] : 0
         if p1 >= c.stopTopMass && (p2 == 0 || p1 / p2 >= c.stopTopRatio) { return true }
-        return Recommender.diverseMass(post, admitted: core.admitted(asked), core: core) >= c.stopDiverseMass
+        return Recommender.diverseMass(post, first: top, admitted: core.admitted(asked), core: core) >= c.stopDiverseMass
     }
 
     /// Nil when no dish that is not held back is left to lead with.
@@ -412,13 +427,15 @@ struct SessionState: Sendable {
                 if sim > c.moreLikeMaxSimilarity { next.excluded[i] = true }
             }
             next.excluded[star] = true
-            next.reasonOverride = c.text.moreLike.replacingOccurrences(of: "{dish}", with: name)
+            next.reasonOverride = UnicodeText.filling(c.text.moreLike, "{dish}", with: name)
         case .lighter, .cheaper, .lessSpicy, .warmer:
             guard let axis = c.refineAxes[op.kind.rawValue] else { return .failure(RefineFailure(closest: nil)) }
             let ref = core.attr(star, axis.attribute)
             let rule = StrictBetter(attribute: axis.attribute, reference: ref, lower: axis.lower)
             next.strict = nil
-            var others = next.candidates(base).filter { $0 != star }
+            // A held-back course is never the primary, so it can neither
+            // satisfy the refinement nor stand in for it.
+            var others = next.candidates(base).filter { $0 != star && !core.isHeld[$0] }
             if !others.contains(where: { rule.passes(core.attr($0, axis.attribute)) }) {
                 let post = Posterior(logw: logw, candidates: others)
                 others.sort { a, b in
@@ -429,7 +446,12 @@ struct SessionState: Sendable {
                     let pb = post.p[post.indices.firstIndex(of: b)!]
                     return pa != pb ? pa > pb : a < b
                 }
-                return .failure(RefineFailure(closest: others.first.map { core.dishes[$0] }))
+                let input = Recommender.Input(
+                    post: post, base: base, answers: asked, indifferent: indifferent, mode: mode,
+                    allowed: { _ in true }, primaryReason: nil, primaryPosition: nil)
+                return .failure(RefineFailure(closest: others.first.map {
+                    Recommender.pick($0, input, contrastTo: star, wildcard: false, reasonOverride: nil)
+                }))
             }
             let eps = c.refineEpsilon
             for i in next.logw.indices where next.logw[i].isFinite {
@@ -444,9 +466,8 @@ struct SessionState: Sendable {
             next.strict = rule
             let words = c.text.contrast[axis.attribute] ?? []
             let word = words.count == 2 ? words[axis.lower ? 0 : 1] : ""
-            next.reasonOverride = c.text.refined
-                .replacingOccurrences(of: "{word}", with: word)
-                .replacingOccurrences(of: "{dish}", with: name)
+            next.reasonOverride = UnicodeText.filling(UnicodeText.filling(c.text.refined, "{word}", with: word),
+                                                      "{dish}", with: name)
         }
         next.advance(base)
         return .success(next)
@@ -454,5 +475,5 @@ struct SessionState: Sendable {
 }
 
 struct RefineFailure: Error {
-    let closest: Dish?
+    let closest: DishPick?
 }

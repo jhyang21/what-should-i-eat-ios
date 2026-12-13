@@ -107,12 +107,12 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         }
     }
 
-    @Test func stopsAtTheCap() {
+    @Test func stopsAtTheCap() throws {
         var c = EngineConfig()
         c.stopTopMass = 2
         c.stopDiverseMass = 2
         c.stopMinScore = 0
-        let e = Engine(catalogue: Fixture.catalogue, config: c)
+        let e = try Engine(catalogue: Fixture.catalogue, config: c)
         for seed in UInt64(0)..<10 {
             let (s, asked) = run(e, context(seed: seed), pick: randomPick(seed))
             #expect(asked.count == 6)
@@ -120,10 +120,10 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         }
     }
 
-    @Test func asksAtLeastTwoEvenWhenTheStopRuleHolds() {
+    @Test func asksAtLeastTwoEvenWhenTheStopRuleHolds() throws {
         var c = EngineConfig()
         c.stopMinScore = 1_000
-        let (_, asked) = run(Engine(catalogue: Fixture.catalogue, config: c), context(), pick: randomPick(1))
+        let (_, asked) = run(try Engine(catalogue: Fixture.catalogue, config: c), context(), pick: randomPick(1))
         #expect(asked.count == 2)
     }
 
@@ -172,12 +172,12 @@ func toyIndex(_ dishes: [Dish], config: EngineConfig = .default) -> CatalogueInd
         #expect(wrong.actions == s1.actions)
     }
 
-    @Test func openerRepeatIsDamped() {
+    @Test func openerRepeatIsDamped() throws {
         let (_, plain) = run(engine, context(), pick: randomPick(3))
         let opener = plain[0].question.id
         var c = EngineConfig()
         c.openerRepeatFactor = 0
-        let (_, damped) = run(Engine(catalogue: Fixture.catalogue, config: c), context(opener: opener), pick: randomPick(3))
+        let (_, damped) = run(try Engine(catalogue: Fixture.catalogue, config: c), context(opener: opener), pick: randomPick(3))
         #expect(damped[0].question.id != opener)
     }
 

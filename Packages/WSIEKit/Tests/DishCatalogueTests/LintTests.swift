@@ -329,6 +329,15 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(TextMatch.normalize("  Jalapeño-Cheddar  Bites! ") == "jalapeno cheddar bites")
         #expect(TextMatch.normalize("ＣＡＦＥ") == "cafe")
     }
+
+    /// The id shapes, scalar by scalar: a mark after a hyphen or underscore
+    /// never hides a doubled one.
+    @Test func idShapes() {
+        for s in ["pad-thai", "a1", "b-2-c"] { #expect(CatalogueLinter.isSlug(s), "\(s)") }
+        for s in ["", "-a", "a-", "a--b", "a-\u{301}-b", "A", "é"] { #expect(!CatalogueLinter.isSlug(s), "\(s)") }
+        for s in ["tree_nut", "a1", "b_2_c"] { #expect(CatalogueLinter.isSnake(s), "\(s)") }
+        for s in ["", "_a", "1a", "a_", "a__b", "a_\u{301}_b", "a-b"] { #expect(!CatalogueLinter.isSnake(s), "\(s)") }
+    }
 }
 
 @Suite struct CatalogueLoadTests {

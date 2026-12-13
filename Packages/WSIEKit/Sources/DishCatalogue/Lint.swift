@@ -151,7 +151,7 @@ public struct CatalogueLinter: Sendable {
 
     /// The words that name a base ingredient: its name and its id as words.
     static func compositeWords(_ i: Ingredient) -> [String] {
-        [TextMatch.normalize(i.name), i.id.replacingOccurrences(of: "_", with: " ")]
+        [TextMatch.normalize(i.name), UnicodeText.filling(i.id, "_", with: " ")]
     }
 
     /// The classes ingredient `i` contains or may contain.
@@ -235,7 +235,7 @@ public struct CatalogueLinter: Sendable {
         for (k, x) in u.enumerated() where x == "h" {
             for scheme in ["http://", "https://"] {
                 let p = Array(scheme.unicodeScalars)
-                if k + p.count < u.count, Array(u[k..<(k + p.count)]) == p, !u[k + p.count].properties.isWhitespace {
+                if k + p.count < u.count, Array(u[k..<(k + p.count)]) == p, !Self.isSpace(u[k + p.count]) {
                     return true
                 }
             }
@@ -312,12 +312,12 @@ public struct CatalogueLinter: Sendable {
     /// The files the lint reads from a dish folder: `.json`, no leading `_`
     /// (`_allocation.json` is read on its own).
     static func isFolderFile(_ name: String) -> Bool {
-        name.hasSuffix(".json") && !name.hasPrefix("_")
+        UnicodeText.hasSuffix(name, ".json") && !UnicodeText.hasPrefix(name, "_")
     }
 
     /// A `<cuisine>.missing.json` report of ingredients the vocabulary lacks.
     static func isMissingReport(_ name: String) -> Bool {
-        name.hasSuffix(".missing.json")
+        UnicodeText.hasSuffix(name, ".missing.json")
     }
 
     /// The one rule for which files in a dish folder hold dishes.
@@ -421,26 +421,41 @@ public struct CatalogueLinter: Sendable {
 
     static func isSlug(_ s: String) -> Bool {
         // ^[a-z0-9]+(-[a-z0-9]+)*$
-        guard !s.isEmpty, !s.hasPrefix("-"), !s.hasSuffix("-"), !s.contains("--") else { return false }
-        return s.unicodeScalars.allSatisfy { ($0 >= "a" && $0 <= "z") || ($0 >= "0" && $0 <= "9") || $0 == "-" }
+        let u = Array(s.unicodeScalars)
+        guard let f = u.first, let l = u.last, f != "-", l != "-", !doubled(u, "-") else { return false }
+        return u.allSatisfy { ($0 >= "a" && $0 <= "z") || ($0 >= "0" && $0 <= "9") || $0 == "-" }
     }
 
     static func isSnake(_ s: String) -> Bool {
         // ^[a-z][a-z0-9]*(_[a-z0-9]+)*$
-        guard let f = s.unicodeScalars.first, f >= "a" && f <= "z", !s.hasSuffix("_"), !s.contains("__") else { return false }
-        return s.unicodeScalars.allSatisfy { ($0 >= "a" && $0 <= "z") || ($0 >= "0" && $0 <= "9") || $0 == "_" }
+        let u = Array(s.unicodeScalars)
+        guard let f = u.first, f >= "a" && f <= "z", u.last != "_", !doubled(u, "_") else { return false }
+        return u.allSatisfy { ($0 >= "a" && $0 <= "z") || ($0 >= "0" && $0 <= "9") || $0 == "_" }
+    }
+
+    /// Whether `c` stands twice in a row, scalar by scalar.
+    static func doubled(_ u: [Unicode.Scalar], _ c: Unicode.Scalar) -> Bool {
+        zip(u, u.dropFirst()).contains { $0 == c && $1 == c }
     }
 
     static func isHex(_ s: String, _ counts: ClosedRange<Int>) -> Bool {
         counts.contains(s.utf8.count) && s.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
     }
 
-    static func wordCount(_ s: String) -> Int {
-        s.split(whereSeparator: { $0.isWhitespace }).count
+    /// Python's `str.isspace`, which `split()`, `strip()` and `\\s` use:
+    /// White_Space and the separators U+001C to U+001F.
+    static func isSpace(_ u: Unicode.Scalar) -> Bool {
+        UnicodeText.isWhiteSpace(u) || (0x1C...0x1F).contains(u.value)
     }
 
+    /// Python `len(s.split())`.
+    static func wordCount(_ s: String) -> Int {
+        s.unicodeScalars.split(whereSeparator: isSpace).count
+    }
+
+    /// Python `not s.strip()`.
     static func isBlank(_ s: String) -> Bool {
-        s.allSatisfy(\.isWhitespace)
+        s.unicodeScalars.allSatisfy(isSpace)
     }
 
     /// Python `re.search(r"[a-z]-free\b", fold(x))`.
@@ -454,7 +469,7 @@ public struct CatalogueLinter: Sendable {
             let end = i + pat.count
             if end == u.count { return true }
             let next = u[end]
-            if !(next.properties.isAlphabetic || next.properties.numericType != nil || next == "_") { return true }
+            if !(UnicodeText.isAlphanumeric(next) || next == "_") { return true }
         }
         return false
     }
@@ -476,8 +491,8 @@ public struct CatalogueLinter: Sendable {
     /// Python's repr of a string: single quotes unless the text holds one
     /// and no double quote.
     static func q(_ s: String) -> String {
-        if s.contains("'") && !s.contains("\"") { return "\"" + s + "\"" }
-        return "'" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'") + "'"
+        if s.unicodeScalars.contains("'") && !s.unicodeScalars.contains("\"") { return "\"" + s + "\"" }
+        return "'" + UnicodeText.filling(UnicodeText.filling(s, "\\", with: "\\\\"), "'", with: "\\'") + "'"
     }
 
     static func pyList(_ xs: [String]) -> String {
@@ -832,7 +847,7 @@ public struct CatalogueLinter: Sendable {
                 err("search", "search.alt must be a list of 1-to-4-word terms")
             }
             let fb = srch?["fallback"]?.string
-            if fb == nil || Self.isBlank(fb!) || fb! != fb!.lowercased() {
+            if fb == nil || Self.isBlank(fb!) || fb! != UnicodeText.lowercase(fb!) {
                 err("search", "search.fallback must be a lower-case cuisine or category")
             }
             stexts = [t, fb].compactMap { $0 } + (alt ?? [])
@@ -1115,7 +1130,7 @@ public struct CatalogueLinter: Sendable {
     func twinErrors(_ did: String, ings: [String], so: [String], eq: [String],
                     profile: ([String]) -> DietProfile) -> [String] {
         var out: [String] = []
-        let same = did.replacingOccurrences(of: "-", with: "_")
+        let same = UnicodeText.filling(did, "-", with: "_")
         if let x = ingredientById[same], !x.statesDish {
             out.append("ingredient \(same) has this dish's id; set its dish to {\"id\": \"\(did)\"}, or to null when it "
                 + "names something else")

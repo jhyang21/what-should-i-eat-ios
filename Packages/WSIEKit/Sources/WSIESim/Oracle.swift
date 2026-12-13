@@ -6,10 +6,23 @@ import Foundation
 /// ("Diet and allergen model", "Ask without", "Custom free-text entries"),
 /// written with plain strings and sets. It shares no code with the engine's
 /// filter, so the sweep checks the engine against a second reading.
+///
+/// The boundary: the oracle calls nothing in DishEngine and keeps its own
+/// algorithm for every step (fold order, trim, peel, cut, lookup, verdict).
+/// For character data it reads DishCatalogue's `UnicodeText` (case
+/// folding, NFKD, the Mn, Cf, P and White_Space tables, scalar-level text
+/// replacement): the pinned Unicode data of spec section 1, so no result
+/// depends on the runtime's Unicode version. A fault in that data is
+/// caught by `UnicodeTextTests`, which check it against Python, not by the
+/// sweep.
 struct Oracle {
     let classes: [String]
     let ingredientNames: [String: String]
     let presets: [String: Restriction]
+    /// The presets in `enums.json` order, for notices.
+    let presetOrder: [Restriction]
+    let allergenClasses: [AllergenClassInfo]
+    let crossContactNotice: String
     let synonyms: [String: Synonym]
     let prefixes: [String]
     let suffixes: [String]
@@ -34,6 +47,9 @@ struct Oracle {
         var ps: [String: Restriction] = [:]
         for r in v.restrictions { ps[r.id] = r }
         presets = ps
+        presetOrder = v.restrictions
+        allergenClasses = v.allergenClasses
+        crossContactNotice = v.crossContactNotice
         var syn: [String: Synonym] = [:]
         for s in v.synonyms { syn[s.term] = s }
         synonyms = syn
@@ -98,34 +114,28 @@ struct Oracle {
 
     // MARK: Custom entries
 
-    /// Whether `fold` reads `typed` as the spec does: lower-casing stands in
-    /// for case folding, so no letter may be one the two treat differently
-    /// ("ß"). The sweep checks its entries with this before it starts.
-    static func readable(_ typed: String) -> Bool {
-        typed.lowercased().unicodeScalars.allSatisfy { !$0.properties.changesWhenCaseFolded }
-    }
+    static func isEdge(_ u: Unicode.Scalar) -> Bool { UnicodeText.isWhiteSpace(u) || UnicodeText.isPunctuation(u) }
 
-    static func isEdge(_ u: Unicode.Scalar) -> Bool {
-        if u.properties.isWhitespace { return true }
-        switch u.properties.generalCategory {
-        case .connectorPunctuation, .dashPunctuation, .openPunctuation, .closePunctuation,
-             .initialPunctuation, .finalPunctuation, .otherPunctuation:
-            return true
-        default:
-            return false
-        }
-    }
-
-    /// Lower-case, NFKD, marks and format characters out, punctuation and
+    /// Case fold, NFKD, marks and format characters out, punctuation and
     /// White_Space off the ends, inner White_Space runs as one space.
     static func fold(_ s: String) -> String {
-        var scalars = Array(s.lowercased().decomposedStringWithCompatibilityMapping.unicodeScalars.filter {
-            $0.properties.generalCategory != .nonspacingMark && $0.properties.generalCategory != .format
-        })
+        var scalars = UnicodeText.decompose(UnicodeText.caseFold(s.unicodeScalars)).filter {
+            !UnicodeText.isNonspacingMark($0) && !UnicodeText.isFormat($0)
+        }
         while let f = scalars.first, isEdge(f) { scalars.removeFirst() }
         while let l = scalars.last, isEdge(l) { scalars.removeLast() }
-        return scalars.split(whereSeparator: { $0.properties.isWhitespace })
-            .map { String(String.UnicodeScalarView($0)) }.joined(separator: " ")
+        return scalars.split(whereSeparator: UnicodeText.isWhiteSpace)
+            .map { UnicodeText.text($0) }.joined(separator: " ")
+    }
+
+    /// The separators that are words (" and "), White_Space off both ends.
+    var separatorWords: [String] {
+        separators.filter { $0.unicodeScalars.first == " " }.map { w in
+            var s = Array(w.unicodeScalars)
+            while let f = s.first, UnicodeText.isWhiteSpace(f) { s.removeFirst() }
+            while let l = s.last, UnicodeText.isWhiteSpace(l) { s.removeLast() }
+            return UnicodeText.text(s)
+        }
     }
 
     /// One wrapper off `t`: the longest prefix and a space, else the longest
@@ -139,7 +149,7 @@ struct Oracle {
             }
         }
         for s in suffixes.sorted(by: { $0.unicodeScalars.count > $1.unicodeScalars.count }) {
-            let tail = Array((s.hasPrefix("-") ? s : " " + s).unicodeScalars)
+            let tail = Array((s.unicodeScalars.first == "-" ? s : " " + s).unicodeScalars)
             if ts.count > tail.count && Array(ts.suffix(tail.count)) == tail {
                 return fold(String(String.UnicodeScalarView(ts.dropLast(tail.count))))
             }
@@ -149,15 +159,17 @@ struct Oracle {
 
     enum Result {
         case hit(Synonym)
-        case miss(needle: String)
+        /// `shown` is the result's range of the entry as typed, White_Space
+        /// trimmed at both ends: the X of the miss notice.
+        case miss(needle: String, shown: String)
         case rejected
     }
 
     /// Steps 1, 2 and 4 on one text: the term hit, or nil and the peeled text.
     func lookup(_ typed: String, listWords: Bool) -> (Synonym?, String) {
-        let words = separators.filter { $0.hasPrefix(" ") }.map { $0.trimmingCharacters(in: .whitespaces) }
-        let pre = prefixes + (listWords ? words : [])
-        let suf = suffixes + (listWords ? words : [])
+        let words = listWords ? separatorWords : []
+        let pre = prefixes + words
+        let suf = suffixes + words
         var t = Self.fold(typed)
         var peeled = false
         while true {
@@ -170,14 +182,20 @@ struct Oracle {
 
     /// Steps 0 to 4: the results of one entry.
     func results(_ entry: String) -> [Result] {
-        let typed = Array(entry.unicodeScalars.filter { $0.properties.generalCategory != .format })
-        func text(_ a: Int, _ b: Int) -> String { String(String.UnicodeScalarView(typed[a..<b])) }
-        func result(_ x: (Synonym?, String)) -> Result {
+        let typed = Array(entry.unicodeScalars.filter { !UnicodeText.isFormat($0) })
+        func text(_ a: Int, _ b: Int) -> String { UnicodeText.text(typed[a..<b]) }
+        func trimmed(_ a: Int, _ b: Int) -> String {
+            var a = a, b = b
+            while a < b && UnicodeText.isWhiteSpace(typed[a]) { a += 1 }
+            while b > a && UnicodeText.isWhiteSpace(typed[b - 1]) { b -= 1 }
+            return text(a, b)
+        }
+        func result(_ x: (Synonym?, String), _ a: Int, _ b: Int) -> Result {
             if let s = x.0 { return .hit(s) }
-            return x.1.unicodeScalars.count >= 3 ? .miss(needle: x.1) : .rejected
+            return x.1.unicodeScalars.count >= 3 ? .miss(needle: x.1, shown: trimmed(a, b)) : .rejected
         }
         let whole = lookup(text(0, typed.count), listWords: false)
-        if whole.0 != nil { return [result(whole)] }
+        if whole.0 != nil { return [result(whole, 0, typed.count)] }
         // The cut: where a separator matches, a part ends.
         var parts: [(Int, Int)] = []
         var start = 0
@@ -190,9 +208,9 @@ struct Oracle {
                 for c in sep.unicodeScalars where ok {
                     if c == " " {
                         let k = j
-                        while j < typed.count && typed[j].properties.isWhitespace { j += 1 }
+                        while j < typed.count && UnicodeText.isWhiteSpace(typed[j]) { j += 1 }
                         ok = j > k
-                    } else if j < typed.count && typed[j].isASCII && String(typed[j]).lowercased() == String(c) {
+                    } else if j < typed.count && typed[j].isASCII && UnicodeText.caseFold([typed[j]]) == [c] {
                         j += 1
                     } else {
                         ok = false
@@ -209,26 +227,27 @@ struct Oracle {
             }
         }
         parts.append((start, typed.count))
-        let words = separators.filter { $0.hasPrefix(" ") }.map { $0.trimmingCharacters(in: .whitespaces) }
-        let lone = Set(prefixes + words + suffixes.map { $0.hasPrefix("-") ? String($0.dropFirst()) : $0 })
+        let lone = Set(prefixes + separatorWords + suffixes.map {
+            $0.unicodeScalars.first == "-" ? UnicodeText.text($0.unicodeScalars.dropFirst()) : $0
+        })
         let kept = parts.filter { p in
             let f = Self.fold(text(p.0, p.1))
             return !f.isEmpty && !lone.contains(f)
         }
-        if kept.isEmpty { return [result(whole)] }
+        if kept.isEmpty { return [result(whole, 0, typed.count)] }
         let looked = kept.map { lookup(text($0.0, $0.1), listWords: true) }
         func short(_ n: Int) -> Bool { looked[n].0 == nil && looked[n].1.unicodeScalars.count < 3 }
         var out: [Result] = []
         var n = 0
         while n < kept.count {
             if !short(n) {
-                out.append(result(looked[n]))
+                out.append(result(looked[n], kept[n].0, kept[n].1))
                 n += 1
                 continue
             }
             var m = n
             while m + 1 < kept.count && short(m + 1) { m += 1 }
-            out.append(result(lookup(text(kept[n].0, kept[m].1), listWords: true)))
+            out.append(result(lookup(text(kept[n].0, kept[m].1), listWords: true), kept[n].0, kept[m].1))
             n = m + 1
         }
         return out
@@ -253,7 +272,7 @@ struct Oracle {
             return true
         case let .hit(s):
             return !s.ingredients.contains(where: carried.contains) && passes(s.classes, [], allergy: true, st)
-        case let .miss(needle):
+        case let .miss(needle, _):
             // Scalar by scalar, as the spec says: String matching compares
             // whole characters, so a mark after the needle would hide it.
             let n = Array(needle.unicodeScalars)
@@ -298,6 +317,42 @@ struct Oracle {
               })
         else { return nil }
         return .some(k)
+    }
+
+    /// The notices a shown dish carries (spec section 1, "Notices and
+    /// disclosures"): restriction notices for every class not absent, then
+    /// cross-contact notices for the classes an active preset names that
+    /// the dish lists in `crossContact`, then one miss notice per distinct
+    /// shown text, compared scalar by scalar.
+    func notices(_ id: String, _ r: RestrictionSettings) -> [String] {
+        guard let d = dishes[id], let st = statuses[id] else { return [] }
+        var active = Set(r.presets)
+        var misses: [String] = []
+        for typed in r.custom {
+            for x in results(typed) {
+                switch x {
+                case let .hit(s): if let p = s.preset { active.insert(p) }
+                case let .miss(_, shown): misses.append(shown)
+                case .rejected: break
+                }
+            }
+        }
+        let on = presetOrder.filter { active.contains($0.id) }
+        var out: [String] = []
+        for p in on {
+            for n in p.notices where st[n.className] != "absent" && !out.contains(n.text) { out.append(n.text) }
+        }
+        let named = Set(on.flatMap { $0.excludes + $0.excludesTogether.flatMap { $0 } })
+        let cross = Set(d.crossContact)
+        for c in allergenClasses where named.contains(c.id) && cross.contains(c.id) {
+            out.append(UnicodeText.filling(crossContactNotice, "{class}", with: c.sentenceLabel))
+        }
+        var quoted: [[Unicode.Scalar]] = []
+        for m in misses where !quoted.contains(Array(m.unicodeScalars)) {
+            quoted.append(Array(m.unicodeScalars))
+            out.append("We can't check '\(m)'. Confirm with the restaurant.")
+        }
+        return out
     }
 
     /// Whether the dish may be shown under these settings.

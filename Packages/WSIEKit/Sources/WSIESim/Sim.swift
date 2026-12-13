@@ -19,8 +19,18 @@ public struct Simulator {
     public internal(set) var trace: [String] = []
     public internal(set) var metrics: [String: Double] = [:]
 
-    public init(catalogue: Catalogue, config: EngineConfig, seed: UInt64) {
-        engine = Engine(catalogue: catalogue, config: config)
+    /// With the default engine config.
+    public init(catalogue: Catalogue, seed: UInt64) {
+        self.init(catalogue, engine: Engine(catalogue: catalogue), seed: seed)
+    }
+
+    /// Throws `EngineConfigError` for a config the engine cannot take.
+    public init(catalogue: Catalogue, config: EngineConfig, seed: UInt64) throws {
+        self.init(catalogue, engine: try Engine(catalogue: catalogue, config: config), seed: seed)
+    }
+
+    init(_ catalogue: Catalogue, engine: Engine, seed: UInt64) {
+        self.engine = engine
         vocabulary = catalogue.vocabulary
         oracle = Oracle(catalogue.vocabulary, dishes: catalogue.dishes)
         families = catalogue.vocabulary.cuisineFamilyMap
@@ -117,6 +127,8 @@ public struct Simulator {
         var checks = 0
         /// A shown dish whose "Ask without" entry differs from the oracle's.
         var askMismatches = 0
+        /// A shown dish whose notices differ from the oracle's.
+        var noticeMismatches = 0
         /// A held-back dish shown as the primary, more than one held-back
         /// alternative, or one whose course no answer admits.
         var heldBackViolations = 0
@@ -138,13 +150,17 @@ public struct Simulator {
         (.lighter, "rich", true), (.cheaper, "price", true), (.lessSpicy, "spice", true), (.warmer, "temp", false),
     ]
 
+    /// One shown dish against the oracle: allowed, its ask and its notices.
+    func checkPick(_ pick: DishPick, _ r: RestrictionSettings, _ t: inout RefineTally) {
+        t.checks += 1
+        if !oracle.allows(pick.dish.id, r) { t.violations += 1 }
+        if pick.ask != oracle.askEntry(pick.dish.id, r) { t.askMismatches += 1 }
+        if pick.notices != oracle.notices(pick.dish.id, r) { t.noticeMismatches += 1 }
+    }
+
     func checkShown(_ s: Session, _ r: RestrictionSettings, _ t: inout RefineTally) {
         guard case let .recommend(rec) = s.nextStep else { return }
-        for pick in [rec.primary] + rec.alternatives {
-            t.checks += 1
-            if !oracle.allows(pick.dish.id, r) { t.violations += 1 }
-            if pick.ask != oracle.askEntry(pick.dish.id, r) { t.askMismatches += 1 }
-        }
+        for pick in [rec.primary] + rec.alternatives { checkPick(pick, r, &t) }
         let held = rec.alternatives.map(\.dish.course).filter(heldBack.contains)
         let admitted = admitted(s)
         if heldBack.contains(rec.primary.dish.course) || held.count > engine.config.heldBackAlternatives || !held.allSatisfy(admitted.contains) {
@@ -156,7 +172,9 @@ public struct Simulator {
     func refineAll(_ s: Session, _ r: RestrictionSettings, _ t: inout RefineTally) {
         guard case let .recommend(rec) = s.nextStep else { return }
         let star = rec.primary.dish
-        let allowed = byId.keys.sorted().filter { oracle.allows($0, r) }
+        // A held-back course is never the primary, so it cannot be the
+        // refined pick or the closest one.
+        let allowed = byId.keys.sorted().filter { oracle.allows($0, r) && !heldBack.contains(byId[$0]!.course) }
         for (op, attr, lower) in Simulator.directional {
             let x = star.attr[attr] ?? 0
             let better = allowed.contains { id in
@@ -171,8 +189,11 @@ public struct Simulator {
                     let y = nr.primary.dish.attr[attr] ?? 0
                     if lower ? y < x : y > x { t.strict += 1 }
                 }
-            case .noStrictImprovement:
-                break
+            case let .noStrictImprovement(closest):
+                if let c = closest {
+                    checkPick(c, r, &t)
+                    if heldBack.contains(c.dish.course) { t.heldBackViolations += 1 }
+                }
             }
         }
         if case let .refined(n) = s.refining(.moreLike) { checkShown(n, r, &t) }
@@ -231,7 +252,7 @@ public struct Simulator {
                 }
             }
             for p in [rec.primary] + rec.alternatives {
-                let phrases = p.citations.compactMap { citedPhrase($0)?.lowercased() }
+                let phrases = p.citations.compactMap { citedPhrase($0).map(UnicodeText.caseFold) }
                 if Set(phrases).count < phrases.count { repeatedPhrases += 1 }
                 for c in p.citations {
                     cites += 1
