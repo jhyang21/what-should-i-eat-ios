@@ -28,9 +28,9 @@ on:
       - "design/fonts/**"
       - "project.yml"
       - "Config/**"
-      # watch_tour.py also reads scripts/lint_design.py; ci.yml's design job
-      # tests that pair on every pull request, so lint changes alone do not
-      # start the tour.
+      # watch_tour.py and contact_sheet.py also read scripts/lint_design.py;
+      # ci.yml's design job tests them together on every pull request, so
+      # lint changes alone do not start the tour.
       - "scripts/screenshots/**"
       - ".github/workflows/screenshots.yml"
       - ".github/workflows/macos-target.yml"
@@ -77,10 +77,12 @@ jobs:
           # AX3. UIContentSizeCategory raw values run AccessibilityM (AX1),
           # L (AX2), XL (AX3), XXL (AX4), XXXL (AX5).
           # AX3 is the longest tour, so it runs as shards: `shard: k-of-n`
-          # visits the registry states whose position mod n is k - 1
-          # (TourAudit/TourShard.swift). These rows are the one place the
-          # shard count lives; to add a shard, add a row and change every
-          # row's n.
+          # visits the states a split by measured seconds gives shard k
+          # (UITests/TourWeights.json, TourAudit/TourShard.swift). These rows
+          # are the one place the shard count lives; to add a shard, add a
+          # row and change every row's n. The design lint fails when the
+          # heaviest predicted shard breaks the 30-minute rule
+          # (DesignDoc.md, section 10, Workflow).
           - { device: small, config: small-ax3, appearance: light, text_size: UICTContentSizeCategoryAccessibilityXL, shard: 1-of-2 }
           - { device: small, config: small-ax3, appearance: light, text_size: UICTContentSizeCategoryAccessibilityXL, shard: 2-of-2 }
     env:
@@ -132,9 +134,10 @@ jobs:
       # A step limit below the job limit leaves time for the uploads, so a
       # hung tour still leaves its screens and logs (run 48675867887 hit the
       # job limit and uploaded nothing). Small AX3 in one job took 44 min
-      # 42 s in run 48923844138, so it runs as shards (matrix, above). When
-      # a tour step passes 30 minutes, add a shard; never raise this limit
-      # instead.
+      # 42 s in run 48923844138, so it runs as shards (matrix, above). A
+      # step should stay under 30 minutes (TOUR_STEP_BUDGET in
+      # scripts/lint_design.py); when one does not, add a shard, never
+      # raise this limit.
       - name: Tour ${{ matrix.config }} ${{ matrix.shard }}
         timeout-minutes: 55
         run: bash scripts/screenshots/run_tour.sh

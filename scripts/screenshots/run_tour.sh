@@ -33,9 +33,11 @@ XCODE=$(xcodebuild -version | awk 'NR == 1 { print $2 }')
 # Names carry the shard, as the tour's own files do.
 NAME="$CONFIG${SHARD:+-$SHARD}"
 BASELINE="$TOUR_OUT/$CONFIG/baseline${SHARD:+.$SHARD}.json"
+TIMING="$TOUR_OUT/$CONFIG/timing${SHARD:+.$SHARD}.json"
 
-# watch_tour.py copies the output to the log and stops the run
-# when the simulator stops answering (DesignDoc.md, section 9).
+# watch_tour.py copies the output to the log, stops the run when the
+# simulator stops answering (DesignDoc.md, section 9), and writes the run's
+# seconds for the contact sheet (section 10, Workflow).
 status=0
 TEST_RUNNER_WSIE_TOUR_XCODE="$XCODE" \
 TEST_RUNNER_WSIE_TOUR_OUT="$TOUR_OUT" \
@@ -43,7 +45,7 @@ TEST_RUNNER_WSIE_TOUR_CONFIG="$CONFIG" \
 TEST_RUNNER_WSIE_TOUR_TEXT_SIZE="${TEXT_SIZE:-}" \
 TEST_RUNNER_WSIE_TOUR_ONLY="${ONLY:-}" \
 TEST_RUNNER_WSIE_TOUR_SHARD="${SHARD:-}" \
-python3 -I -B scripts/screenshots/watch_tour.py --name "$NAME" --log "build/logs/tour-$NAME.log" -- \
+python3 -I -B scripts/screenshots/watch_tour.py --name "$NAME" --log "build/logs/tour-$NAME.log" --timing "$TIMING" -- \
 xcodebuild test-without-building \
   -project WhatShouldIEat.xcodeproj \
   -scheme WhatShouldIEat \

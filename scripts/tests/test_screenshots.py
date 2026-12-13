@@ -1,6 +1,7 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
 import io
+import re
 import sys
 import json
 import tempfile
@@ -235,6 +236,83 @@ class ContactSheet(unittest.TestCase):
     def test_committed_baseline_is_read(self):
         self.assertTrue(contact_sheet.COMMITTED_BASELINE.is_file())
 
+    WEIGHTS = {"config": "small-ax3", "run": 1, "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}}
+    ORDER = ["gallery-a", "gallery-b", "gallery-c"]
+
+    def times(self, **changes):
+        """Two small-ax3 shards that took their weights (the split gives
+        gallery-a to 1-of-2, b and c to 2-of-2) and a whole large-light run."""
+        timings = {("small-ax3", "1-of-2"): {"seconds": 160.0, "states": {"gallery-a": 100.0}},
+                   ("small-ax3", "2-of-2"): {"seconds": 150.0, "states": {"gallery-b": 50.0, "gallery-c": 40.0}},
+                   ("large-light", None): {"seconds": 500.0, "states": {"gallery-a": 10.0, "gallery-b": 400.0}}}
+        for key, change in changes.items():
+            config, _, tag = key.partition("_")
+            timings[(config.replace("small", "small-ax3").replace("large", "large-light"), tag or None)].update(change)
+        return contact_sheet.tour_time(timings, self.WEIGHTS, self.ORDER)
+
+    def test_times_on_their_weights_give_no_warning(self):
+        lines, warnings, problems = self.times()
+        self.assertEqual((warnings, problems), ([], []))
+        self.assertIn("| small-ax3 1-of-2 | 2.7 min | 1.7 min | 60 s |", lines)
+        self.assertLess(lines.index("| large-light | 8.3 min | 6.8 min | 90 s |"),
+                        lines.index("| small-ax3 1-of-2 | 2.7 min | 1.7 min | 60 s |"))
+
+    def test_a_job_past_the_rule_warns(self):
+        budget = contact_sheet.TOUR_STEP_BUDGET
+        _, warnings, _ = self.times(**{"large": {"seconds": float(budget)}})
+        self.assertTrue(all("minute rule" not in w for w in warnings), warnings)
+        lines, warnings, problems = self.times(**{"large": {"seconds": budget + 1.0}})
+        self.assertEqual(problems, [])
+        self.assertTrue(any(w.startswith("large-light: the tour took 30.0 min, over the 30-minute rule") for w in warnings),
+                        warnings)
+        self.assertIn("Warnings:", lines)
+
+    def test_time_outside_the_states_past_the_allowance_warns(self):
+        overhead = contact_sheet.TOUR_OVERHEAD
+        _, warnings, _ = self.times(**{"small_1-of-2": {"seconds": 100.0 + overhead}})
+        self.assertEqual(warnings, [])
+        _, warnings, _ = self.times(**{"small_1-of-2": {"seconds": 101.0 + overhead}})
+        self.assertEqual(warnings, [f"small-ax3 1-of-2: {overhead + 1} s outside the tour states, over the {overhead} s "
+                                    "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats"])
+
+    def test_a_state_far_from_its_weight_warns_in_the_weighed_configuration_only(self):
+        factor = contact_sheet.STALE_WEIGHT_FACTOR
+        for measured, warned in ((100.0 * factor, False), (100.0 * factor + 1, True),
+                                 (100.0 / factor, False), (100.0 / factor - 1, True)):
+            with self.subTest(measured=measured):
+                _, warnings, _ = self.times(**{"small_1-of-2": {"states": {"gallery-a": measured}, "seconds": 10000.0}})
+                stale = [w for w in warnings if "apart" in w]
+                self.assertEqual(bool(stale), warned, warnings)
+        _, warnings, _ = self.times(**{"small_1-of-2": {"states": {"gallery-a": 1000.0}, "seconds": 10000.0}})
+        self.assertIn(f"small-ax3 1-of-2: gallery-a took 1000 s against a weight of 100 s, more than {factor}x apart; "
+                      "if that holds, copy TourWeights.proposed.json over UITests/TourWeights.json", warnings)
+
+    def test_a_shard_off_the_predicted_split_is_a_problem(self):
+        _, _, problems = self.times(**{"small_1-of-2": {"states": {"gallery-a": 100.0, "gallery-c": 40.0}}})
+        self.assertEqual(problems, ["small-ax3 1-of-2 visited gallery-c, which split_tour in scripts/lint_design.py "
+                                    "gives another shard; make it and TourShard.split agree"])
+
+    def test_timing_reaches_the_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)), [], ["### Tour time", ""])
+        self.assertIn("### Tour time", summary)
+
+    def test_timing_files_are_read_per_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            for name in ("timing.1-of-2.json", "timing.2-of-2.json", "timing.x.json"):
+                (Path(tmp) / "small-ax3" / name).write_text('{"seconds": 1, "states": {}}', encoding="utf-8")
+            (Path(tmp) / "large-light" / "timing.json").write_text('{"seconds": 2, "states": {}}', encoding="utf-8")
+            found = contact_sheet.read_timings(Path(tmp))
+        self.assertEqual(set(found), {("small-ax3", "1-of-2"), ("small-ax3", "2-of-2"), ("large-light", None)})
+
+    def test_proposed_weights_take_the_measured_seconds(self):
+        timings = {("small-ax3", "1-of-2"): {"seconds": 1, "states": {"gallery-a": 120.4, "gallery-b": 0.2}},
+                   ("large-light", None): {"seconds": 1, "states": {"gallery-c": 900.0}}}
+        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 7), {
+            "config": "small-ax3", "run": 7, "seconds": {"gallery-a": 120, "gallery-b": 1, "gallery-c": 40}})
+
     def test_missing_state_is_a_problem(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp), skip=("small-ax3", "gallery-index"))
@@ -247,12 +325,17 @@ class WatchTour(unittest.TestCase):
     """A fake xcodebuild prints step lines, then goes quiet or ends."""
 
     def run_fake(self, script, limit=1.5):
+        status, out, log, _ = self.run_timed(script, limit)
+        return status, out, log
+
+    def run_timed(self, script, limit=1.5):
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as folder:
-            log = Path(folder) / "tour.log"
+            log, timing = Path(folder) / "tour.log", Path(folder) / "small-default" / "timing.json"
             status = watch_tour.watch([sys.executable, "-I", "-c", script], log, "small-default",
-                                      limit=limit, out=out, states={"gallery-questions"})
-            return status, out.getvalue(), log.read_text(encoding="utf-8")
+                                      limit=limit, out=out, states={"gallery-questions"}, timing=timing)
+            return (status, out.getvalue(), log.read_text(encoding="utf-8"),
+                    json.loads(timing.read_text(encoding="utf-8")))
 
     STEPS = ("import sys, time\n"
              "def say(line):\n"
@@ -292,6 +375,18 @@ class WatchTour(unittest.TestCase):
         status, out, _ = self.run_fake(script)
         self.assertEqual(status, 0)
         self.assertNotIn("::error::", out)
+
+    def test_the_run_writes_its_seconds_however_it_ends(self):
+        ended = self.STEPS + "say('    t =   410.50s Open com.example.app')\n"
+        status, _, _, timing = self.run_timed(ended)
+        self.assertEqual(status, 0)
+        self.assertEqual(timing["states"], {"gallery-questions": 11.1})
+        self.assertIsInstance(timing["seconds"], float)
+        # Stopped for silence: the open state runs to the last step line.
+        status, _, _, timing = self.run_timed(self.STEPS + "say('    t =   405.00s     Tap')\ntime.sleep(60)\n")
+        self.assertEqual(status, 1)
+        self.assertEqual(timing["states"], {"gallery-questions": 5.6})
+        self.assertGreaterEqual(timing["seconds"], 1.5)
 
     def test_the_limit_sits_far_above_the_wait_for_the_first_step(self):
         # DesignDoc.md, section 9: 65 s from xcodebuild's start to the first
@@ -361,6 +456,31 @@ class TourLogReplay(unittest.TestCase):
         after = next(i for i in range(last + 1, len(lines)) if watch_tour.STEP.match(lines[i]).group(2) == " ")
         found, _ = self.replay(lines[:after + 1] + ["    t =  9999.00s Tear Down\n"])
         self.assertIn("after tour state 'gallery-coveredEnd', at 'Open com.immform.whatshouldieat', so", found)
+
+    def test_state_times_follow_the_top_level_steps(self):
+        times = watch_tour.StateTimes({"gallery-a", "gallery-b"})
+        for line in ("    t =     2.00s Open app\n", "    t =    10.00s gallery-a\n", "    t =    15.00s     Tap\n",
+                     "    t =     nans     Tap\n", "    t =    30.00s gallery-b\n", "    t =    45.25s Open app\n",
+                     "    t =    50.00s     Launch app\n", "Test Case '-[T testTour]' passed (51.0 seconds).\n"):
+            times.feed(line)
+        self.assertEqual(times.finish(), {"gallery-a": 20.0, "gallery-b": 15.2})
+
+    def test_a_state_cut_off_after_a_nans_line_ends_at_the_last_real_time(self):
+        times = watch_tour.StateTimes({"gallery-a"})
+        for line in ("    t =    10.00s gallery-a\n", "    t =    12.50s     Tap\n", "    t =     nans     Tap\n"):
+            times.feed(line)
+        self.assertEqual(times.finish(), {"gallery-a": 2.5})
+
+    def test_state_times_of_a_passing_run_cover_every_state(self):
+        times = watch_tour.StateTimes(watch_tour.tour_state_names())
+        lines = self.lines("tour-pass-49068666906.log")
+        for line in lines:
+            times.feed(line)
+        seconds = times.finish()
+        self.assertEqual(set(seconds), watch_tour.tour_state_names())
+        self.assertTrue(all(value > 0 for value in seconds.values()), seconds)
+        case = next(float(m.group(1)) for m in map(re.compile(r"passed \(([\d.]+) seconds\)").search, lines) if m)
+        self.assertLess(sum(seconds.values()), case)
 
     def test_the_log_names_its_states_as_the_registry_does(self):
         matches = map(watch_tour.STEP.match, self.lines("tour-pass-49068666906.log"))

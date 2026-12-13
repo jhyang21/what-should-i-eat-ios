@@ -2,12 +2,13 @@ import Foundation
 
 /// One part of the tour when a configuration runs as several jobs
 /// (`shard: k-of-n` in the screenshots.yml matrix, which the tour gets as
-/// `WSIE_TOUR_SHARD`): the states whose position in the registry, mod n, is
-/// k - 1. Every state lands in exactly one shard, so a state's screens, logs
-/// and baseline entries stay in one job. The files a shard writes for its
-/// whole configuration carry `tag` ("baseline.1-of-2.json"), and the
-/// contact sheet fails when a configuration lacks one of its n (DesignDoc.md,
-/// section 10, Workflow).
+/// `WSIE_TOUR_SHARD`). States are split by their measured seconds
+/// (`TourWeights`), so one slow state does not drag a fixed set of others
+/// past the 30-minute rule with it. Every state lands in exactly one shard,
+/// so a state's screens, logs and baseline entries stay in one job. The
+/// files a shard writes for its whole configuration carry `tag`
+/// ("baseline.1-of-2.json"), and the contact sheet fails when a
+/// configuration lacks one of its n (DesignDoc.md, section 10, Workflow).
 public struct TourShard: Sendable, Equatable {
     /// 1 to `count`.
     public let index: Int
@@ -29,10 +30,52 @@ public struct TourShard: Sendable, Equatable {
         return TourShard(index: index, count: count)
     }
 
-    /// The items whose position mod `count` is `index` - 1, in order.
-    public func pick<Item>(_ items: [Item]) -> [Item] {
-        items.indices.filter { $0 % count == index - 1 }.map { items[$0] }
+    /// The items this shard gets under `split`, in their order.
+    public func pick<Item>(_ items: [Item], weight: (Item) throws -> Int) rethrows -> [Item] {
+        try Self.split(items.map(weight), count: count)[index - 1].map { items[$0] }
+    }
+
+    /// For each of `count` shards, the positions in `weights` it gets, in
+    /// ascending order. Heaviest first, ties in position order, each goes to
+    /// the shard with the least weight so far, ties to the lower shard.
+    /// scripts/lint_design.py predicts the same split (`split_tour`); both
+    /// test against Tests/TourAuditTests/tour-shard-cases.json.
+    static func split(_ weights: [Int], count: Int) -> [[Int]] {
+        let order = weights.indices.sorted { weights[$0] != weights[$1] ? weights[$0] > weights[$1] : $0 < $1 }
+        var loads = Array(repeating: 0, count: count)
+        var shards = Array(repeating: [Int](), count: count)
+        for position in order {
+            let lightest = loads.indices.dropFirst().reduce(0) { loads[$1] < loads[$0] ? $1 : $0 }
+            shards[lightest].append(position)
+            loads[lightest] += weights[position]
+        }
+        return shards.map { $0.sorted() }
     }
 
     public var tag: String { "\(index)-of-\(count)" }
+}
+
+/// Measured seconds per tour state (`UITests/TourWeights.json`), which
+/// `TourShard` splits by. The contact sheet writes a refreshed copy from
+/// each run, and the design lint checks every state has one and the
+/// heaviest shard fits the 30-minute rule (DesignDoc.md, section 10).
+public struct TourWeights: Decodable, Sendable {
+    public let seconds: [String: Int]
+
+    public struct Missing: Error, CustomStringConvertible {
+        public let description: String
+    }
+
+    public static func decode(_ data: Data) throws -> TourWeights {
+        try JSONDecoder().decode(TourWeights.self, from: data)
+    }
+
+    /// Throws for a state with no weight: a guess would put it in a shard
+    /// the design lint never checked.
+    public func weight(of state: String) throws -> Int {
+        guard let value = seconds[state] else {
+            throw Missing(description: "TourWeights.json has no weight for '\(state)'")
+        }
+        return value
+    }
 }

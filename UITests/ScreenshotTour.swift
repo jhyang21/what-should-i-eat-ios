@@ -83,17 +83,24 @@ final class ScreenshotTour: XCTestCase {
         let only = env["WSIE_TOUR_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
 
         let shard: TourShard?
+        let mine: [TourState]
         do {
             shard = try TourShard.parse(env["WSIE_TOUR_SHARD"] ?? "")
+            if let shard {
+                let weights = try TourWeights.decode(AuditTypes.bundled("TourWeights"))
+                mine = try shard.pick(TourRegistry.states) { try weights.weight(of: $0.name) }
+            } else {
+                mine = TourRegistry.states
+            }
         } catch {
             XCTFail("\(error)")
             return
         }
         let named = { (state: TourState) in only?.contains(state.name) ?? true }
         XCTAssertTrue(TourRegistry.states.contains(where: named), "WSIE_TOUR_ONLY matched no state")
-        // Shard by registry position, then filter, so a state's shard does
-        // not depend on WSIE_TOUR_ONLY. A shard may then have nothing to visit.
-        let states = (shard?.pick(TourRegistry.states) ?? TourRegistry.states).filter(named)
+        // Shard first, then filter, so a state's shard does not depend on
+        // WSIE_TOUR_ONLY. A shard may then have nothing to visit.
+        let states = mine.filter(named)
         let tagged = { (stem: String, ext: String) in
             folder.appendingPathComponent(shard.map { "\(stem).\($0.tag).\(ext)" } ?? "\(stem).\(ext)")
         }

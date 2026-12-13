@@ -457,7 +457,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
 }
 
 /// The repository root, from this file's path.
-private let root = URL(fileURLWithPath: #filePath)
+let root = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     .deletingLastPathComponent().deletingLastPathComponent()
 

@@ -31,7 +31,8 @@ var targets: [Target] = [
     .executableTarget(name: "wsie-sim", dependencies: ["DishCatalogue", "DishEngine"]),
     .testTarget(name: "DishCatalogueTests", dependencies: ["DishCatalogue"]),
     .testTarget(name: "DishEngineTests", dependencies: ["DishEngine", "DishCatalogue"]),
-    .testTarget(name: "TourAuditTests", dependencies: ["TourAudit"]),
+    // The split cases are data the design lint's tests read too, not a resource.
+    .testTarget(name: "TourAuditTests", dependencies: ["TourAudit"], exclude: ["tour-shard-cases.json"]),
 ]
 
 #if os(macOS)

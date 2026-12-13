@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import TourAudit
 
@@ -8,7 +9,7 @@ import Testing
             var seen: [Int] = []
             for index in 1...count {
                 let shard = try #require(try TourShard.parse("\(index)-of-\(count)"))
-                let picked = shard.pick(states)
+                let picked = shard.pick(states) { ($0 * 7) % 5 + 1 }
                 #expect(picked == picked.sorted(), "a shard keeps registry order")
                 seen += picked
             }
@@ -17,10 +18,49 @@ import Testing
     }
 }
 
-@Test func shardsSplitByPositionModCount() throws {
+/// The cases scripts/lint_design.py's `split_tour` also runs, so the split
+/// the lint predicts is the split the tour takes.
+@Test func splitMatchesTheSharedCases() throws {
+    struct Case: Decodable {
+        let name: String
+        let weights: [Int]
+        let count: Int
+        let shards: [[Int]]
+    }
+    struct Cases: Decodable { let cases: [Case] }
+    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("tour-shard-cases.json")
+    let cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: url)).cases
+    #expect(!cases.isEmpty)
+    for item in cases {
+        #expect(TourShard.split(item.weights, count: item.count) == item.shards, "\(item.name)")
+    }
+}
+
+@Test func noShardPassesTheAverageByMoreThanTheHeaviestItem() {
+    let weights = [1151, 164, 141, 120, 119, 109, 95, 93, 88, 78, 59, 54, 50, 44, 18]
+    for count in 1...5 {
+        let loads = TourShard.split(weights, count: count).map { $0.reduce(0) { $0 + weights[$1] } }
+        let total = weights.reduce(0, +)
+        #expect(loads.allSatisfy { $0 * count <= total + count * (weights.max() ?? 0) }, "\(count) shards: \(loads)")
+    }
+}
+
+@Test func pickHandsOverItsShardOfTheSplit() throws {
     let shard = try #require(try TourShard.parse("2-of-3"))
-    #expect(shard.pick(Array("abcdefg")) == ["b", "e"])
+    #expect(shard.pick(Array("abcdefg")) { Int($0.asciiValue ?? 0) - 96 } == ["c", "f"])
     #expect(shard.tag == "2-of-3")
+}
+
+@Test func aMissingWeightStopsTheSplit() throws {
+    let weights = try TourWeights.decode(Data(#"{"config": "small-ax3", "run": 1, "seconds": {"a": 3}}"#.utf8))
+    let shard = try #require(try TourShard.parse("1-of-2"))
+    #expect(throws: TourWeights.Missing.self) { try shard.pick(["a", "b"]) { try weights.weight(of: $0) } }
+    #expect(try weights.weight(of: "a") == 3)
+}
+
+@Test func shippedWeightsDecode() throws {
+    let url = root.appendingPathComponent("UITests/TourWeights.json")
+    #expect(try !TourWeights.decode(Data(contentsOf: url)).seconds.isEmpty)
 }
 
 @Test func emptyShardMeansTheWholeTour() throws {

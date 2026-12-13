@@ -18,16 +18,33 @@ A configuration that ran as shards (TourAudit/TourShard.swift) arrives as
 one folder whose whole-configuration files carry the shard,
 `baseline.1-of-2.json` and so on; the shards' artifacts merge into it.
 
+Each job's `timing.json` (watch_tour.py) gives its tour's seconds, in all
+and per state. The summary lists them and warns (DesignDoc.md, section 10,
+Workflow) when a job passes the 30-minute rule, spends more than the
+overhead allowance outside its states, or measures a state far from its
+weight in UITests/TourWeights.json. OUT also gets
+`TourWeights.proposed.json`, that file with this run's seconds, to copy
+over it.
+
 Needs Pillow. Exits 1 if a configuration is missing a state another one
 has, an audit log is missing or reports issues, a shard's baseline is
-missing, or a waiver went unused in every shard, so the summary job fails
-the same way the tour does.
+missing, a waiver went unused in every shard, or a shard visited a state
+the design lint's predicted split gives another shard, so the summary job
+fails the same way the tour does. Time only warns: runner speed varies run
+to run, and the design lint already holds the weights to the rule.
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from lint_design import (  # noqa: E402
+    STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS, minutes, split_tour, tour_state_order,
+)
 
 COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
 
@@ -35,6 +52,7 @@ CONFIG_ORDER = ["large-light", "large-dark", "small-default", "small-ax3"]
 SHOT = re.compile(r"^(?P<state>.+)-(?P<screen>\d{2})\.png$")
 # `<stem>.json` from a whole run, `<stem>.<k>-of-<n>.json` from shard k of n.
 BASELINE_FILE = re.compile(r"^baseline(?:\.(?P<index>\d+)-of-(?P<count>\d+))?\.json$")
+TIMING_FILE = re.compile(r"^timing(?:\.(?P<tag>\d+-of-\d+))?\.json$")
 UNUSED_WAIVERS_FILE = re.compile(r"^unused-waivers\.(?P<index>\d+)-of-(?P<count>\d+)\.txt$")
 CELL_WIDTH = 280
 GAP = 12
@@ -129,9 +147,9 @@ def shard_problems(shots):
     return problems
 
 
-def summarize(table, audits, reported, calls, problems=()):
+def summarize(table, audits, reported, calls, problems=(), timing=()):
     """Markdown summary and the list of problems, starting from `problems`
-    (shard_problems)."""
+    (shard_problems, tour_time); `timing` is tour_time's lines."""
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
     problems = list(problems)
@@ -164,6 +182,7 @@ def summarize(table, audits, reported, calls, problems=()):
     lines.append("")
     lines += measured_outside_table(audits, reported)
     lines += call_table(states, calls)
+    lines += timing
     if problems:
         lines += ["### Problems", "", *[f"- {p}" for p in problems], ""]
     return "\n".join(lines), problems
@@ -231,6 +250,80 @@ def call_table(states, calls):
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
     return lines
+
+
+def read_timings(shots):
+    """{(config, shard tag or None): {"seconds": the tour in all, "states":
+    {state: seconds}}} from each job's timing file (watch_tour.py)."""
+    found = {}
+    for path in sorted(shots.glob("*/timing*.json")):
+        match = TIMING_FILE.match(path.name)
+        if match:
+            found[(path.parent.name, match["tag"])] = json.loads(path.read_text(encoding="utf-8"))
+    return found
+
+
+def tour_time(timings, weights, order):
+    """Markdown lines with each job's time, the warnings, and the problems.
+    Warnings: a job past TOUR_STEP_BUDGET or with more than TOUR_OVERHEAD
+    outside its states, and a state measured more than STALE_WEIGHT_FACTOR
+    from its weight in the configuration the weights come from. A problem: a
+    shard that visited a state split_tour gives another shard, since the
+    design lint would then check a split the tour does not take."""
+    seconds = weights["seconds"]
+    lines = ["### Tour time", "",
+             f"Each job's tour step, its states and the time outside them (DesignDoc.md, section 10, Workflow). "
+             f"Rule: under {TOUR_STEP_BUDGET // 60} min; outside allowance: {TOUR_OVERHEAD} s.", "",
+             "| Job | Tour | States | Outside |", "|---|---|---|---|"]
+    warnings, problems = [], []
+    order_of = {config: index for index, config in enumerate(CONFIG_ORDER)}
+    for (config, tag), timing in sorted(timings.items(), key=lambda i: (order_of.get(i[0][0], len(order_of)), i[0][0], i[0][1] or "")):
+        job = f"{config} {tag}" if tag else config
+        inside = sum(timing["states"].values())
+        outside = timing["seconds"] - inside
+        lines.append(f"| {job} | {minutes(timing['seconds'])} min | {minutes(inside)} min | {outside:.0f} s |")
+        if timing["seconds"] > TOUR_STEP_BUDGET:
+            warnings.append(f"{job}: the tour took {minutes(timing['seconds'])} min, over the "
+                            f"{TOUR_STEP_BUDGET // 60}-minute rule; unless the runner was slow, copy "
+                            "TourWeights.proposed.json over UITests/TourWeights.json, and the design lint then "
+                            "says whether to add a shard")
+        if outside > TOUR_OVERHEAD:
+            warnings.append(f"{job}: {outside:.0f} s outside the tour states, over the {TOUR_OVERHEAD} s "
+                            "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats")
+        if config != weights["config"]:
+            continue
+        for state, measured in timing["states"].items():
+            weight = seconds.get(state)
+            if weight and not weight / STALE_WEIGHT_FACTOR <= measured <= weight * STALE_WEIGHT_FACTOR:
+                warnings.append(f"{job}: {state} took {measured:.0f} s against a weight of {weight} s, more than "
+                                f"{STALE_WEIGHT_FACTOR}x apart; if that holds, copy TourWeights.proposed.json over "
+                                "UITests/TourWeights.json")
+        if tag and all(state in seconds for state in order):
+            index, count = map(int, tag.split("-of-"))
+            given = {order[p] for p in split_tour([seconds[state] for state in order], count)[index - 1]}
+            stray = sorted(set(timing["states"]) - given)
+            if stray:
+                problems.append(f"{job} visited {', '.join(stray)}, which split_tour in scripts/lint_design.py "
+                                "gives another shard; make it and TourShard.split agree")
+    if not timings:
+        lines.append("| (no timing files) | | | |")
+    lines.append("")
+    if warnings:
+        lines += ["Warnings:", "", *[f"- {w}" for w in warnings], ""]
+    return lines, warnings, problems
+
+
+def proposed_weights(timings, weights, run):
+    """UITests/TourWeights.json with the seconds this run measured in the
+    configuration it names, to whole seconds; a state the run did not visit
+    keeps its weight. `run` is this run's id, None outside Actions (the
+    design lint refuses that, so a local run cannot be copied in)."""
+    seconds = dict(weights["seconds"])
+    for (config, _), timing in sorted(timings.items(), key=lambda i: (i[0][0], i[0][1] or "")):
+        if config == weights["config"]:
+            for state, measured in timing["states"].items():
+                seconds[state] = max(1, round(measured))
+    return {"config": weights["config"], "run": run, "seconds": seconds}
 
 
 BASELINE_KEY = ("state", "type", "element", "identifier", "label")
@@ -307,15 +400,23 @@ def main():
     if not table:
         print(f"error: no configuration folders in {shots}", file=sys.stderr)
         return 1
-    summary, problems = summarize(table, audits, reported, calls, shard_problems(shots))
+    weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
+    timings = read_timings(shots)
+    timing, warnings, split_problems = tour_time(timings, weights, tour_state_order())
+    summary, problems = summarize(table, audits, reported, calls, [*shard_problems(shots), *split_problems], timing)
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")
+    run = int(os.environ["GITHUB_RUN_ID"]) if os.environ.get("GITHUB_RUN_ID") else None
+    proposed = json.dumps(proposed_weights(timings, weights, run), indent=2) + "\n"
+    (out / "TourWeights.proposed.json").write_text(proposed, encoding="utf-8")
     states = sorted({state for per_config in table.values() for state in per_config})
     for state in states:
         sheet(state, table).save(out / f"contact-{state}.png", optimize=True)
     (out / "summary.md").write_text(summary, encoding="utf-8")
     print(summary)
+    for warning in warnings:
+        print(f"::warning::{warning}", file=sys.stderr)
     for problem in problems:
         print(f"::error::{problem}", file=sys.stderr)
     return 1 if problems else 0

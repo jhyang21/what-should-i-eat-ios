@@ -675,6 +675,8 @@ SOURCE_TREE_READERS = {
         ["supabase/contract.json", f"{PACKAGE_DIR}/Sources/WSIEServices/Probe.swift"],
     f"{PACKAGE_DIR}/Tests/TourAuditTests/AuditLedgerTests.swift":
         ["UITests/AuditWaivers.json", "UITests/AuditBaseline.json"],
+    f"{PACKAGE_DIR}/Tests/TourAuditTests/TourShardTests.swift":
+        ["UITests/TourWeights.json", f"{PACKAGE_DIR}/Tests/TourAuditTests/tour-shard-cases.json"],
 }
 SWIFT_ROOTS = ("App/", "AppTests/", "UITests/", f"{PACKAGE_DIR}/")
 # Names tried inside every source folder (a project.yml `- path:` source or

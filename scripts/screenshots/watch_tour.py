@@ -9,10 +9,17 @@ started, names the tour state it was in (the tour runs each state as a
 top-level activity named after it), and exits 1 well before the step limit,
 so the job's uploads still run.
 
-    python3 watch_tour.py --name small-default --log build/logs/x.log -- xcodebuild ...
+With --timing it also writes the run's seconds, in all and per tour state,
+which the contact sheet compares with UITests/TourWeights.json
+(DesignDoc.md, section 10, Workflow).
+
+    python3 watch_tour.py --name small-default --log build/logs/x.log \
+        --timing build/tour/small-default/timing.json -- xcodebuild ...
 """
 
 import argparse
+import json
+import math
 import queue
 import re
 import subprocess
@@ -75,15 +82,64 @@ class Silence:
         return "before the test runner's first step"
 
 
+class StateTimes:
+    """Seconds per tour state on the test runner's clock (`t =`): a state
+    runs from its own top-level step to the next top-level step. A state
+    still open when the output ends runs to the last step line."""
+
+    def __init__(self, states):
+        self.states, self.seconds, self.open, self.latest = states, {}, None, None
+
+    def feed(self, line):
+        match = STEP.match(line)
+        if not match:
+            return
+        try:
+            at = float(match.group(1))
+        except ValueError:
+            return
+        if not math.isfinite(at):
+            return
+        self.latest = at
+        if match.group(2) == " ":
+            self.close(at)
+            step = match.group(3).strip()
+            if step in self.states:
+                self.open = (step, at)
+
+    def close(self, at):
+        if self.open:
+            state, start = self.open
+            self.seconds[state] = round(self.seconds.get(state, 0) + at - start, 1)
+            self.open = None
+
+    def finish(self):
+        if self.latest is not None:
+            self.close(self.latest)
+        return self.seconds
+
+
 def message(name, silence):
     return (f"::error::{name}: the simulator did not answer for {silence.limit:g} s "
             f"{silence.where()}, so the tour stopped there (DesignDoc.md, section 9).")
 
 
-def watch(command, log, name, limit=SILENCE_LIMIT, out=sys.stdout, states=None):
+def watch(command, log, name, limit=SILENCE_LIMIT, out=sys.stdout, states=None, timing=None):
     """Run `command` and return its exit status, or 1 after stopping it for
-    silence."""
-    silence = Silence(tour_state_names() if states is None else states, limit, time.monotonic())
+    silence. With `timing`, write the run's seconds there however it ends."""
+    states = tour_state_names() if states is None else states
+    started = time.monotonic()
+    times = StateTimes(states)
+    try:
+        return follow(command, log, name, limit, out, Silence(states, limit, started), times)
+    finally:
+        if timing:
+            Path(timing).parent.mkdir(parents=True, exist_ok=True)
+            Path(timing).write_text(json.dumps({"seconds": round(time.monotonic() - started, 1),
+                                                "states": times.finish()}, indent=2) + "\n", encoding="utf-8")
+
+
+def follow(command, log, name, limit, out, silence, times):
     proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
     lines = queue.Queue()
@@ -112,6 +168,7 @@ def watch(command, log, name, limit=SILENCE_LIMIT, out=sys.stdout, states=None):
             out.flush()
             sink.write(line)
             silence.feed(line, time.monotonic())
+            times.feed(line)
 
 
 def stop(proc):
@@ -128,12 +185,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--name", required=True, help="the configuration, with its shard")
     parser.add_argument("--log", required=True, help="file that gets a copy of the output")
+    parser.add_argument("--timing", help="file that gets the run's seconds, in all and per tour state")
     parser.add_argument("command", nargs=argparse.REMAINDER, help="-- then the command")
     args = parser.parse_args(argv)
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
         parser.error("no command after --")
-    return watch(command, args.log, args.name)
+    return watch(command, args.log, args.name, timing=args.timing)
 
 
 if __name__ == "__main__":

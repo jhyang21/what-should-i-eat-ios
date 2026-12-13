@@ -1,0 +1,177 @@
+{
+  "cases": [
+    {
+      "name": "ties go to the lower shard, in position order",
+      "weights": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "count": 2,
+      "shards": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "heaviest first, each to the lightest shard",
+      "weights": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "count": 3,
+      "shards": [
+        [
+          0,
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "more shards than items leaves some empty",
+      "weights": [
+        3
+      ],
+      "count": 3,
+      "shards": [
+        [
+          0
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "name": "no items",
+      "weights": [],
+      "count": 2,
+      "shards": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "one shard takes everything",
+      "weights": [
+        4,
+        1,
+        9
+      ],
+      "count": 1,
+      "shards": [
+        [
+          0,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "the tour weights of run 49080437047, two shards",
+      "weights": [
+        54,
+        93,
+        109,
+        164,
+        59,
+        44,
+        120,
+        95,
+        78,
+        50,
+        141,
+        1151,
+        119,
+        88,
+        18
+      ],
+      "count": 2,
+      "shards": [
+        [
+          5,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14
+        ]
+      ]
+    },
+    {
+      "name": "the tour weights of run 49080437047, three shards",
+      "weights": [
+        54,
+        93,
+        109,
+        164,
+        59,
+        44,
+        120,
+        95,
+        78,
+        50,
+        141,
+        1151,
+        119,
+        88,
+        18
+      ],
+      "count": 3,
+      "shards": [
+        [
+          11
+        ],
+        [
+          0,
+          3,
+          4,
+          5,
+          7,
+          12,
+          13
+        ],
+        [
+          1,
+          2,
+          6,
+          8,
+          9,
+          10,
+          14
+        ]
+      ]
+    }
+  ]
+}

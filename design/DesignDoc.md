@@ -793,15 +793,57 @@ These rules are enforced by checks, not by review.
   per configuration, and uploads the PNGs and one contact sheet per state.
   AX3, the longest tour (44 min 42 s in one job, run 48923844138), runs as
   shards: the matrix rows `shard: 1-of-2` and `2-of-2` are the one place
-  the count lives, and shard k visits the registry states whose position
-  mod n is k - 1 (`TourAudit/TourShard.swift`; its test checks every state
-  lands in exactly one shard, and a malformed value fails the tour). A
-  shard tags its whole-configuration files (`baseline.1-of-2.json`), and
+  the count lives.
+  - *The rule.* No tour step should pass 30 minutes
+    (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
+    the contact sheet both read). The fix is another shard row; never
+    raise the 55-minute step limit instead.
+  - *The split.* `UITests/TourWeights.json` gives each tour state its
+    measured seconds at small-ax3, the one sharded configuration. The
+    heaviest state goes first, ties in registry order, each to the shard
+    with the least weight so far, ties to the lower shard
+    (`TourAudit/TourShard.swift`). A fixed rule such as position mod n
+    lets one slow state drag others over the line: with mod 3,
+    gallery-longPlaces (1151 s) and its share of the others come to
+    1400 s, against 1195 s for the heaviest of two weighted shards (the
+    weights of run 49080437047). A state with no weight fails the tour rather than
+    getting a guess. `split_tour` in the lint predicts the same split, and
+    both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
+  - *The lint (every pull request).* Every registry state has a whole
+    number of seconds, only the weighed configuration runs as shards, its
+    rows are shards 1 to n of one n, and the heaviest predicted shard plus
+    `TOUR_OVERHEAD` stays under the rule. When it does not, the lint names
+    the shard, or the one state that breaks the rule alone, since no shard
+    count fixes that; split the state. The check is deterministic, so a
+    slow runner cannot fail it.
+  - *The run.* `watch_tour.py` writes each job's seconds, in all and per
+    state (`timing.json`, shard-tagged). The contact sheet lists them,
+    writes `TourWeights.proposed.json` (the committed file with this
+    run's seconds) to the `contact-sheets` artifact, and warns, never
+    fails, since runner speed varies run to run (small-default's states
+    took 759 s in run 49068666906 and 874 s in run 49080437047). It warns when a job passes the rule, when
+    a job spends more than `TOUR_OVERHEAD` outside its states, and when a
+    state's seconds and its weight differ more than
+    `STALE_WEIGHT_FACTOR` either way. To refresh the weights, copy the
+    proposed file over the committed one; the lint then says whether a
+    shard is needed. It fails when a shard visited a state the lint's
+    split gives another shard, since the lint would then check a split
+    the tour does not take.
+  - *`TOUR_OVERHEAD` = 420 s.* The time a step spends outside its
+    states: starting xcodebuild and the app, the second clear-top read
+    and writing the result bundle. The five jobs of run 49080437047
+    measured 74 to 373 s; the allowance is the largest, rounded up to the
+    minute. Owner: design module. Raise it when the contact sheet warns
+    about it on two runs.
+  - *`STALE_WEIGHT_FACTOR` = 2.* Between two small-default runs
+    (49068666906 and 49080437047) no state's seconds differed more than
+    1.44 times, so a factor of 2 is past runner noise. Owner: design
+    module. Raise it if the warning fires on runs where the states did
+    not change; lower it if a real change hides under it.
+  A shard tags its whole-configuration files (`baseline.1-of-2.json`), and
   the contact sheet fails when a configuration lacks one of its n
   baselines, so a lost shard is an error, not a short proposed baseline;
-  it also calls a waiver unused only when every shard left it unused. Add
-  a shard when any shard's tour step passes 30 minutes; never raise the
-  55-minute step limit instead.
+  it also calls a waiver unused only when every shard left it unused.
   The `contact-sheets` artifact also holds `AuditBaseline.json`, every
   configuration's findings merged in the shape of the committed file, with
   the reasons the committed file gives and an empty reason on each new

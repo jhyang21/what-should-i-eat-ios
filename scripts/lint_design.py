@@ -50,8 +50,10 @@ single spaces or a configuration screenshots.yml lacks, or repeats; when the
 audit policy (Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift)
 records a probe on an Xcode that .github/macos.env no longer names, its
 copy of the line-limited identifiers drifts from WSIELineLimitID, or a
-timeout names a state, type or configuration the tour lacks; and when the
-gallery's longest place list differs from PlaceFilters.maximumLimit.
+timeout names a state, type or configuration the tour lacks; when the
+gallery's longest place list differs from PlaceFilters.maximumLimit; and
+when UITests/TourWeights.json misses a tour state or weighs an unknown one,
+or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -93,6 +95,21 @@ GALLERY_SAMPLES = GALLERY_DIR / "GallerySamples.swift"
 MACOS_ENV = ROOT / ".github" / "macos.env"
 SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
 TOKENS = ROOT / "design" / "tokens.json"
+TOUR_WEIGHTS = ROOT / "UITests" / "TourWeights.json"
+# The longest a tour step may run before its configuration needs another
+# shard: the 30-minute rule (DesignDoc.md, section 10, Workflow), well
+# inside the step's 55-minute limit in screenshots.yml. check_tour_time
+# holds the predicted split to it, and contact_sheet.py warns when a run
+# passes it.
+TOUR_STEP_BUDGET = 30 * 60
+# Seconds a tour step spends outside its states: starting xcodebuild and the
+# app, the second clear-top read and writing the result bundle. The evidence,
+# owner and change condition are in DesignDoc.md, section 10, Workflow.
+TOUR_OVERHEAD = 420
+# contact_sheet.py warns when a state's measured seconds and its weight
+# differ by more than this factor either way, so stale weights are seen.
+# The evidence, owner and change condition are in DesignDoc.md, section 10.
+STALE_WEIGHT_FACTOR = 2
 WAIVER_FIELDS = ("identifier", "configs", "reason")
 BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs", "reason")
 # The design owner reviews the list once it passes this many entries
@@ -762,6 +779,114 @@ def tour_configs():
     return {config: "Accessibility" in size for config, size in rows}
 
 
+def tour_shards(workflow=None):
+    """{config: [k for each `shard: k-of-n` row]} and {config: n} from the
+    screenshots.yml matrix; a configuration with no shard rows runs whole
+    and is in neither."""
+    workflow = SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8") if workflow is None else workflow
+    indexes, counts = {}, {}
+    for row in re.findall(r"\{[^{}\n]*\bconfig:[^{}\n]*\}", workflow):
+        config = re.search(r"\bconfig:\s*([\w-]+)", row).group(1)
+        shard = re.search(r"\bshard:\s*(\d+)-of-(\d+)", row)
+        if shard:
+            indexes.setdefault(config, []).append(int(shard.group(1)))
+            counts.setdefault(config, set()).add(int(shard.group(2)))
+    return indexes, counts
+
+
+def tour_state_order(registry=None):
+    """The TourRegistry.states names in array order, which the shard split
+    breaks ties by."""
+    registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
+    array = re.search(r"static let states:\s*\[TourState\]\s*=\s*\[\n(.*?)^\s*\]\s*$", registry, re.S | re.M)
+    if not array:
+        return []
+    found = re.findall(r"\bname:\s*\"([\w-]+)\"|\.gallery\(\s*\"(\w+)\"", array.group(1))
+    return [name or f"gallery-{page}" for name, page in found]
+
+
+def split_tour(weights, count):
+    """For each of `count` shards, the positions in `weights` it gets, in
+    ascending order: TourShard.split in TourAudit, which the tour runs.
+    Heaviest first, ties in position order, each goes to the shard with the
+    least weight so far, ties to the lower shard. Both test against
+    Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json."""
+    loads, shards = [0] * count, [[] for _ in range(count)]
+    for position in sorted(range(len(weights)), key=lambda p: (-weights[p], p)):
+        lightest = min(range(count), key=lambda k: (loads[k], k))
+        shards[lightest].append(position)
+        loads[lightest] += weights[position]
+    return [sorted(shard) for shard in shards]
+
+
+def check_tour_time(weights=None, order=None, names=None, configs=None, shards=None):
+    """UITests/TourWeights.json gives every tour state a whole number of
+    seconds, measured in a configuration screenshots.yml runs; only that
+    configuration runs as shards, its matrix rows are shards 1 to n of one
+    n; and the heaviest shard the split predicts, plus TOUR_OVERHEAD, stays
+    under TOUR_STEP_BUDGET. Deterministic, so a slow runner cannot fail it;
+    contact_sheet.py compares the weights with each run and warns."""
+    if weights is None:
+        weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
+    order = tour_state_order() if order is None else order
+    names = tour_state_names() if names is None else names
+    configs = tour_configs() if configs is None else configs
+    indexes, counts = tour_shards() if shards is None else shards
+    where = "TourWeights.json"
+    problems = []
+    if set(order) != names or len(order) != len(names):
+        problems.append("TourRegistry.swift: the states array does not read as one line per state, so the "
+                        "shard split cannot be predicted; keep one `name:` or `.gallery(` line per state")
+    unknown = sorted(set(weights) - {"config", "run", "seconds"})
+    if unknown:
+        problems.append(f"{where}: unknown field {', '.join(unknown)}")
+    config, run, seconds = weights.get("config"), weights.get("run"), weights.get("seconds")
+    if config not in configs:
+        problems.append(f"{where}: config '{config}' is not a configuration screenshots.yml runs")
+    if type(run) is not int:
+        problems.append(f"{where}: run must be the id of the run the seconds come from")
+    if not isinstance(seconds, dict):
+        return problems + [f"{where}: seconds must map each tour state to its seconds"]
+    for state in order:
+        if state not in seconds:
+            problems.append(f"{where} has no weight for '{state}'; add an estimate, and copy the measured value "
+                            "from the next run's TourWeights.proposed.json")
+    for state, value in seconds.items():
+        if state not in names:
+            problems.append(f"{where} weighs '{state}', which TourRegistry.swift lacks")
+        if type(value) is not int or value < 1:
+            problems.append(f"{where}: the weight of '{state}' must be a whole number of seconds, at least 1")
+    for sharded in sorted(counts):
+        if sharded != config:
+            problems.append(f"screenshots.yml: {sharded} runs as shards, but {where} measures {config}; "
+                            "the split needs weights from the configuration it splits")
+        if len(counts[sharded]) != 1 or sorted(indexes[sharded]) != list(range(1, max(counts[sharded]) + 1)):
+            problems.append(f"screenshots.yml: the {sharded} rows must be shards 1-of-n to n-of-n of one n")
+    if problems:
+        return problems
+    count = max(counts.get(config, {1}))
+    values = [seconds[state] for state in order]
+    loads = [sum(values[p] for p in shard) for shard in split_tour(values, count)]
+    heaviest = max(range(count), key=lambda k: loads[k])
+    if loads[heaviest] + TOUR_OVERHEAD > TOUR_STEP_BUDGET:
+        alone = [state for state in order if seconds[state] + TOUR_OVERHEAD > TOUR_STEP_BUDGET]
+        budget = f"over the {TOUR_STEP_BUDGET // 60}-minute rule (DesignDoc.md, section 10, Workflow)"
+        if alone:
+            problems += [f"{where}: {state} alone is predicted at {minutes(seconds[state] + TOUR_OVERHEAD)} min with "
+                         f"the {TOUR_OVERHEAD} s overhead allowance, {budget}; no shard count fixes that, so split "
+                         "the state" for state in alone]
+        else:
+            tag = f"{heaviest + 1}-of-{count}" if count > 1 else "the whole tour"
+            problems.append(f"{where}: {config} {tag} is predicted at {minutes(loads[heaviest] + TOUR_OVERHEAD)} min "
+                            f"with the {TOUR_OVERHEAD} s overhead allowance, {budget}; add a shard row to "
+                            "screenshots.yml")
+    return problems
+
+
+def minutes(seconds):
+    return f"{seconds / 60:.1f}"
+
+
 LINE_LIMIT_CALL = re.compile(r"\.wsieLineLimit\s*\([^()]*\bid\s*:\s*\.(\w+)")
 
 
@@ -1219,13 +1344,13 @@ def main():
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
     for message in [*check_ui_imports(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
-                    *check_long_list(), *check_color_pairs(files=files)]:
+                    *check_long_list(), *check_color_pairs(files=files), *check_tour_time()]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline and policy well formed")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline and policy well formed; tour weights fit the time rule")
     return 0
 
 

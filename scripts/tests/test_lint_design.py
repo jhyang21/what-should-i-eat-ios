@@ -1,5 +1,6 @@
 """Tests for scripts/lint_design.py. Run: python -m unittest discover -s scripts/tests"""
 
+import json
 import sys
 import tempfile
 import unittest
@@ -789,6 +790,108 @@ class ColorPairs(unittest.TestCase):
     def test_allow_comment_skips_a_line(self):
         source = "struct A: View { var body: some View { Text(x).wsieText(s, color: WSIEColor.accentText) // design-lint: allow r\n } }\n"
         self.assertEqual(self.check(source), [])
+
+
+class TourTime(unittest.TestCase):
+    """UITests/TourWeights.json and the predicted shard split
+    (check_tour_time)."""
+
+    ORDER = ["gallery-a", "gallery-b", "gallery-c"]
+    CONFIGS = {"small-ax3": True, "large-light": False}
+
+    def check(self, seconds=None, shards=({"small-ax3": [1, 2]}, {"small-ax3": {2}}), **fields):
+        weights = {"config": "small-ax3", "run": 1,
+                   "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40} if seconds is None else seconds,
+                   **fields}
+        return lint_design.check_tour_time(weights, self.ORDER, set(self.ORDER), self.CONFIGS, shards)
+
+    def test_shipped_weights_fit(self):
+        self.assertEqual(lint_design.check_tour_time(), [])
+
+    def test_well_formed_weights_pass(self):
+        self.assertEqual(self.check(), [])
+
+    def test_the_split_matches_the_shared_cases(self):
+        # TourShard.split runs the same file (TourAuditTests).
+        path = lint_design.ROOT / "Packages" / "WSIEKit" / "Tests" / "TourAuditTests" / "tour-shard-cases.json"
+        cases = json.loads(path.read_text(encoding="utf-8"))["cases"]
+        self.assertTrue(cases)
+        for case in cases:
+            with self.subTest(case["name"]):
+                self.assertEqual(lint_design.split_tour(case["weights"], case["count"]), case["shards"])
+
+    def test_registry_order_is_read_from_the_states_array(self):
+        registry = ("struct TourState {\n    let name: String\n}\n"
+                    "enum TourRegistry {\n    static let states: [TourState] = [\n"
+                    "        TourState(\n            name: \"gallery-index\",\n            launchArguments: [x],\n"
+                    "        ),\n        .gallery(\"type\", check: y),\n        .gallery(\"colors\"),\n    ]\n}\n"
+                    ".gallery(\"stray\")\n")
+        self.assertEqual(lint_design.tour_state_order(registry), ["gallery-index", "gallery-type", "gallery-colors"])
+
+    def test_matrix_shards_are_read_per_row(self):
+        workflow = ("          - { device: large, config: large-light, appearance: light, text_size: \"\" }\n"
+                    "          - { device: small, config: small-ax3, text_size: X, shard: 1-of-2 }\n"
+                    "          - { device: small, config: small-ax3, text_size: X, shard: 2-of-2 }\n")
+        self.assertEqual(lint_design.tour_shards(workflow), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
+
+    def test_weights_must_cover_the_registry_exactly(self):
+        problems = self.check({"gallery-a": 100, "gallery-b": 50, "gallery-z": 40})
+        self.assertIn("TourWeights.json has no weight for 'gallery-c'; add an estimate, and copy the measured "
+                      "value from the next run's TourWeights.proposed.json", problems)
+        self.assertIn("TourWeights.json weighs 'gallery-z', which TourRegistry.swift lacks", problems)
+
+    def test_weights_are_whole_positive_seconds(self):
+        for bad in (0, 1.5, True, "40"):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.check({"gallery-a": 100, "gallery-b": 50, "gallery-c": bad}), [
+                    "TourWeights.json: the weight of 'gallery-c' must be a whole number of seconds, at least 1"])
+
+    def test_the_file_names_a_run_and_a_known_configuration(self):
+        self.assertEqual(self.check(run=None), ["TourWeights.json: run must be the id of the run the seconds come from"])
+        self.assertIn("TourWeights.json: config 'medium' is not a configuration screenshots.yml runs",
+                      self.check(config="medium", shards=({}, {})))
+        self.assertEqual(self.check(extra=1), ["TourWeights.json: unknown field extra"])
+
+    def test_only_the_weighed_configuration_runs_as_shards(self):
+        shards = ({"small-ax3": [1, 2], "large-light": [1, 2]}, {"small-ax3": {2}, "large-light": {2}})
+        self.assertEqual(self.check(shards=shards), [
+            "screenshots.yml: large-light runs as shards, but TourWeights.json measures small-ax3; "
+            "the split needs weights from the configuration it splits"])
+
+    def test_shard_rows_are_one_to_n(self):
+        for shards in (({"small-ax3": [1, 3]}, {"small-ax3": {3}}), ({"small-ax3": [1, 2]}, {"small-ax3": {2, 3}}),
+                       ({"small-ax3": [1, 1, 2]}, {"small-ax3": {2}})):
+            with self.subTest(shards=shards):
+                self.assertEqual(self.check(shards=shards), [
+                    "screenshots.yml: the small-ax3 rows must be shards 1-of-n to n-of-n of one n"])
+
+    def test_the_heaviest_shard_must_fit_the_rule(self):
+        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        # Two shards: a alone, b and c together.
+        self.assertEqual(self.check({"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}), [])
+        problems = self.check({"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 481})
+        self.assertEqual(len(problems), 1)
+        self.assertRegex(problems[0], r"^TourWeights.json: small-ax3 2-of-2 is predicted at [\d.]+ min with the "
+                                      r"\d+ s overhead allowance, over the 30-minute rule .*; add a shard row")
+
+    def test_a_state_too_long_for_any_shard_is_named(self):
+        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        problems = self.check({"gallery-a": budget + 1, "gallery-b": 50, "gallery-c": 40})
+        self.assertEqual(len(problems), 1)
+        self.assertRegex(problems[0], r"^TourWeights.json: gallery-a alone is predicted .* no shard count fixes "
+                                      r"that, so split the state$")
+
+    def test_a_configuration_that_runs_whole_is_held_to_the_rule_whole(self):
+        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        self.assertEqual(self.check({"gallery-a": budget - 90, "gallery-b": 50, "gallery-c": 40}, shards=({}, {})), [])
+        self.assertRegex(self.check({"gallery-a": budget - 89, "gallery-b": 50, "gallery-c": 40}, shards=({}, {}))[0],
+                         r"small-ax3 the whole tour is predicted")
+
+    def test_an_unreadable_registry_is_reported(self):
+        problems = lint_design.check_tour_time({"config": "small-ax3", "run": 1, "seconds": {}}, [],
+                                               {"gallery-a"}, self.CONFIGS, ({}, {}))
+        self.assertIn("TourRegistry.swift: the states array does not read as one line per state, so the shard split "
+                      "cannot be predicted; keep one `name:` or `.gallery(` line per state", problems)
 
 
 if __name__ == "__main__":
