@@ -277,6 +277,15 @@ confirm with the restaurant." The design lint fails on "safe", "free from",
 "allergy-friendly" or "<x>-free" in any string literal in WSIEDesign,
 WSIEFeatures or the app.
 
+The "Ask without" line under an *adaptable* dish (docs/engine-spec.md,
+"Ask without") comes only from `WSIEDietCopy`:
+`askWithout(item:sometimes:)` gives "Usually made with bacon. Ask for it
+without." ("Sometimes made with" when the item is a `sometimes` id), and
+`askVersion(restriction:)` gives "Ask for the vegan version." The item and
+restriction names come from the engine. The design lint fails on "made
+with" or "ask for" in a string literal anywhere but `Diet.swift`, so a
+feature cannot build the line itself.
+
 ### Scrolling
 
 Every screen that scrolls vertically scrolls through `WSIEScrollPage`: a
@@ -788,7 +797,8 @@ These rules are enforced by checks, not by review.
     each of those pairs in `views`, so a child's color on a parent's fill
     is checked like the parent's own;
   - a figure and its unit joined by a plain space in copy (section 6);
-  - diet claim words in copy (section 2, Diet note);
+  - diet claim words in copy, and "Ask without" words outside `Diet.swift`
+    (section 2, Diet note);
   - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
     or a gallery name outside a `#if DEBUG` block.
 

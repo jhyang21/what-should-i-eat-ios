@@ -153,6 +153,17 @@ import Testing
         #expect(WSIEDietCopy.sentence(subject: "Subject") == "Subject in the typical recipe; confirm with the restaurant.")
     }
 
+    @Test func askWithoutReadsAsTheEngineSpecSays() {
+        // docs/engine-spec.md, "Ask without".
+        #expect(WSIEDietCopy.askWithout(item: "bacon", sometimes: false) == "Usually made with bacon. Ask for it without.")
+        #expect(WSIEDietCopy.askWithout(item: "fish sauce", sometimes: true)
+            == "Sometimes made with fish sauce. Ask for it without.")
+    }
+
+    @Test func askVersionNamesTheRestriction() {
+        #expect(WSIEDietCopy.askVersion(restriction: "vegan") == "Ask for the vegan version.")
+    }
+
     @Test func phraseMatchesTheRule() {
         // CLAUDE.md, Diet safety.
         #expect(WSIEDietCopy.phrase == "typical recipe; confirm with the restaurant")

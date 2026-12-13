@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// The fixed framing of every diet line (DesignDoc.md, Diet note; CLAUDE.md,
-/// Diet safety), and nothing else. Diet facts and class-specific notices
-/// come from catalogue data through the engine as finished strings; this
-/// type never states one. Components add the framing, so no diet line can
-/// ship without "typical recipe; confirm with the restaurant".
+/// Diet safety), and the two "Ask without" lines (docs/engine-spec.md, "Ask
+/// without"). Diet facts and class-specific notices come from catalogue data
+/// through the engine as finished strings; this type never states one.
+/// Components add the framing, so no diet line can ship without "typical
+/// recipe; confirm with the restaurant". The design lint fails on the ask
+/// lines' words in any other file's string literals.
 public nonisolated enum WSIEDietCopy {
     /// The phrase every diet line carries.
     public static let phrase = "typical recipe; confirm with the restaurant"
@@ -23,6 +25,22 @@ public nonisolated enum WSIEDietCopy {
     /// A finished notice from the catalogue, then the framing.
     public static func framed(notice: String) -> String {
         "\(notice) \(standalone)"
+    }
+
+    /// The ask line for a `leave_off` entry: "Usually made with bacon. Ask
+    /// for it without." `sometimes` when the item is one of the dish's
+    /// `sometimes` ids, so the recipe may not have it at all.
+    /// - Parameter item: the item's name in its mid-sentence form ("bacon",
+    ///   "Sichuan pepper"). This type does not change its case.
+    public static func askWithout(item: String, sometimes: Bool) -> String {
+        "\(sometimes ? "Sometimes" : "Usually") made with \(item). Ask for it without."
+    }
+
+    /// The ask line for a `kitchen_version` entry: "Ask for the vegan version."
+    /// - Parameter restriction: the restriction's name in its mid-sentence
+    ///   form ("vegan"). This type does not change its case.
+    public static func askVersion(restriction: String) -> String {
+        "Ask for the \(restriction) version."
     }
 }
 

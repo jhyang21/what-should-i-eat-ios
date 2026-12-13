@@ -25,8 +25,10 @@ Fails (exit 1) when a view file:
     backgrounds hold no text; use minHeight),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
-    from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), or
-    joins a figure to its unit with a plain space ("6 min"; use U+00A0),
+    from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), that
+    builds an "Ask without" line ("made with", "ask for") outside
+    Components/Diet.swift (use WSIEDietCopy), or joins a figure to its unit
+    with a plain space ("6 min"; use U+00A0),
   - scrolls vertically (a `ScrollView` that is not horizontal only, a
     `List` or a `Form`) outside WSIEScrollPage (Components/ScrollPage.swift),
     which puts a solid backdrop over the status bar (DesignDoc.md, section 2,
@@ -81,6 +83,7 @@ MOTION_FILE = DESIGN_DIR / "Motion.swift"
 # The files that may build motion: the named motions and transitions, the
 # press sink, and the reveal's staged timeline (DesignDoc.md, section 4).
 PRESS_FILE = DESIGN_DIR / "Components" / "PressStyle.swift"
+DIET_FILE = DESIGN_DIR / "Components" / "Diet.swift"
 MOTION_FILES = {MOTION_FILE, PRESS_FILE, DESIGN_DIR / "RevealTimeline.swift"}
 TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
 SCROLL_PAGE_FILE = DESIGN_DIR / "Components" / "ScrollPage.swift"
@@ -212,6 +215,10 @@ SPLIT_UNIT = re.compile(r"(?:\d|\))[ ](?:mi|km|m|ft|min|mins|h|hr|hrs|s|ms)\b")
 # Run on string literal contents only. Diet lines come from catalogue data
 # and always say "typical recipe; confirm with the restaurant".
 DIET_CLAIM = re.compile(r"\bsafe\b|\bfree\s+from\b|\ballergy[-\s]friendly\b|\b\w+-free\b", re.I)
+
+# Run on string literal contents only, outside DIET_FILE. The "Ask without"
+# lines come only from WSIEDietCopy (docs/engine-spec.md, "Ask without").
+ASK_COPY = re.compile(r"\bmade\s+with\b|\bask\s+for\b", re.I)
 
 # The same names the ci.yml step "Release build has no gallery" searches for.
 GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*")
@@ -635,6 +642,10 @@ def lint_file(path, others=()):
         for claim in DIET_CLAIM.finditer(text):
             report(start + claim.start(), f"diet claim \"{claim.group(0)}\" in copy; diet lines come from the catalogue "
                           "and say \"typical recipe; confirm with the restaurant\"")
+        if path != DIET_FILE:
+            for ask in ASK_COPY.finditer(text):
+                report(start + ask.start(), f"\"{ask.group(0)}\" in copy; the \"Ask without\" lines come only from "
+                                            "WSIEDietCopy.askWithout(item:sometimes:) and .askVersion(restriction:)")
         for split in SPLIT_UNIT.finditer(text):
             report(start + split.start(), f"figure and unit \"{split.group(0)}\" joined by a plain space; "
                                           "use a non-breaking space (\\u{00A0}) so they stay on one line")

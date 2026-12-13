@@ -55,6 +55,8 @@ class Flags(unittest.TestCase):
         'Text("Safe for you")',
         'Text("Free from nuts")',
         'Text("Peanut-free")',
+        'Text("Ask for the vegan version.")',
+        'let line = "Sometimes made with " + item',
         'Text("Allergy friendly")',
         "let v = WSIEComponentGallery(route: r)",
         "#if DEBUG\n#else\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
@@ -258,6 +260,16 @@ class Exemptions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "ScrollPage.swift"
             path.write_text("ScrollView { rows }\n", encoding="utf-8")
+            self.assertNotEqual(lint_design.lint_file(path), [])
+
+    def test_diet_file_may_build_the_ask_lines(self):
+        self.assertIn("made with", lint_design.DIET_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(lint_design.lint_file(lint_design.DIET_FILE), [])
+
+    def test_ask_lines_stay_in_diet_swift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Diet.swift"
+            path.write_text('let line = "Ask for the vegan version."\n', encoding="utf-8")
             self.assertNotEqual(lint_design.lint_file(path), [])
 
     def test_typography_file_may_set_fonts(self):
