@@ -7,10 +7,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 0 | Repo + the owner's batch | In progress | Repo created 2026-12-10. the owner's batch not done (see below). |
 | 1 | Scaffold | Merged, upload pending | PR #1 merged 2026-12-10 (CI green: linux, hygiene, macos). Runner and Xcode are set in `.github/macos.env`. Blank TestFlight upload waits on the owner's batch; the first run needs `create_profile=true` once. |
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc and glyph spec feed Phase 6. |
-| 3 | Engine + catalogue | In progress | Catalogue merged (PR #9, 1d3103d): 470 dishes, all approved; lint, coverage and the obvious-facts checks pass in CI; open questions are a plain list in `Packages/WSIEKit/Catalogue/reviews/backlog.md`. Diet rules: truth table merged (PR #4, 51b4c2f) on the catalogue's Ask-without model, with the typed-entry rules; two blind passes. Engine (`engine`): runs on the final catalogue (1bf8647); 51 of 51 safety mutants caught; the bundle safety gates run in CI; left: typed-entry lookup ported from the spec with a Swift test over every truth-table row, simplify, blind review, PR. Merge order: engine, PR #5. The next-engine research track is stopped (2026-12-10); its state is in `research/engine-next/STATUS.md` on `engine-next-harness` and it ships nothing. |
+| 3 | Engine + catalogue | In progress | Catalogue merged (PR #9, 1d3103d): 470 dishes, all approved; lint, coverage and the obvious-facts checks pass in CI; open questions are a plain list in `Packages/WSIEKit/Catalogue/reviews/backlog.md`. Diet rules: truth table merged (PR #4, 51b4c2f) on the catalogue's Ask-without model, with the typed-entry rules; two blind passes. Engine: draft PR #27 (typed-entry lookup, Ask without, a Swift test over every truth-table row, 62 of 62 safety mutants caught locally). Two blind reviews (2026-12-12), no High; fixes in progress: one showable ranking for stop rules, primary and alternatives; load errors on unknown vocabulary references; a pinned, generated Unicode table so text folding does not depend on the platform (the macOS run failed one truth-table row on a leading U+FEFF). Left: push, macOS green, second blind pass, merge. Merge order: engine, PR #5. The next-engine research track is stopped (2026-12-10); its state is in `research/engine-next/STATUS.md` on `engine-next-harness` and it ships nothing. |
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
 | 5 | Data layer | Draft PR #5 | Stacked on `engine`; retarget after the engine merges. |
-| 6 | Design module + tour | Draft PR #3 | Second blind review (2026-12-12) found the audit let a finding on a partly hidden element pass unjudged and the baseline key too loose; fixes pushed (6ffa952): such a finding is owed until a whole screen judges it, key = state + type + element + id + label, every baseline entry has a reason (37 down to 26), place row stacks at accessibility sizes. Left: tour runs on the fixes, sheets inspected, third blind pass, merge. The small-AX3 tour runs as two shards (index mod n, `TourShard`); add a shard when one passes 30 min. |
+| 6 | Design module + tour | Draft PR #3 | Second blind review (2026-12-12) found the audit let a finding on a partly hidden element pass unjudged and the baseline key too loose; fixes pushed (6ffa952): such a finding is owed until a whole screen judges it, key = state + type + element + id + label, every baseline entry has a reason (37 down to 26), place row stacks at accessibility sizes. Since then: one shared scroll container with a status-bar backdrop and a lint for it, a clear-top check, a per-type rule for contrast findings measured under a bar, and the small-AX3 tour split in two shards. Tour green on 21afe90 in all four configurations, sheets inspected; e77c78a failed small-default, under diagnosis. Left: green tour on the tip, third blind pass, merge. |
 | 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type follows PR #5. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Not started | |
 | 9 | Features | Not started | |
@@ -141,11 +141,6 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   per-install Yelp shares derive from `WSIE_YELP_DAILY_CAP` in one place.
 - 2026-12-11: gateway key goes on the `apikey` header only, never as a
   bearer token; `verify_jwt` stays on. The smoke run checks it first.
-- 2026-12-11: the tour audit ratchets contrast and clipped text against
-  a committed baseline (`UITests/AuditBaseline.json`) instead of reporting
-  them: a new finding fails, a gone one is flagged stale. A finding with no
-  element always fails. Policy and ledger live in the `TourAudit` target,
-  tested on every platform.
 - 2026-12-11 (owner): the catalogue promises a dish's obvious ingredients
   and nothing about kitchen practice (frying fat, stock in rice, brand of
   base, sides). Kitchen practice does not block a diet claim; the user
@@ -154,3 +149,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   obvious facts, not a human check.
 - 2026-12-11: Nearby shows up to 3 places and 3 pins in v1; the 20-row
   gallery page is a stress page for the row component.
+- 2026-12-12: CI runs `macos` only when it can tell us something new. PR #10
+  (1393438): a draft PR that changes only engine paths skips it. PR #28
+  (4ac050f): a PR or push skips it when a trusted run passed `macos` on the
+  same Apple build inputs within 7 days; the summary links that run. Any
+  error means a full run. XcodeGen is pinned in `.github/macos.env`. Replay
+  of 99 runs: 29 skipped, 375 of 1284 macOS minutes.
