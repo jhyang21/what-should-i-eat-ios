@@ -22,7 +22,8 @@ plus the raw xcodebuild logs.
 
 `.github/macos.env` is the one place that picks the macOS runner and Xcode
 for every workflow: `MACOS_RUNNER=xcode-27`, `XCODE_VERSION=27.2` (exact).
-`macos-target.yml` reads the runner label for `ci.yml` and `testflight.yml`;
+`macos-target.yml` reads the runner label for `ci.yml`, `screenshots.yml`
+and `testflight.yml`;
 `scripts/ci/select-xcode.sh` reads the Xcode values on the runner. The
 deployment target stays iOS 26.0.
 
@@ -251,7 +252,54 @@ macOS or iOS:
    reads the source tree from the host; the test skips `Info.plist`,
    `PkgInfo`, `CodeResources` and `_CodeSignature` for that layout.
 
-## 4. WSIEData (branch `data-layer`)
+## 4. WSIEDesign, the gallery and the screenshot tour (Phase 6)
+
+All of it has compiled and run in CI (last: screenshots run 49052112064,
+whose tour showed `WSIEScrollPage`'s status-bar backdrop: no text under the
+clock on any scrolled page, in all four configurations, and the heading
+still at the clear top); git history names the run that proved each part.
+
+### Foundation-only targets on Apple
+
+On Apple platforms Foundation gives `CGRect` without CoreGraphics'
+additions; Windows and Linux Foundation have them, so code that uses one
+builds locally and fails on macOS. Three have bitten. The design lint
+(`check_foundation_geometry`) checks every WSIEKit file that imports none
+of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
+
+- `CGRect(x:y:width:height:)` (CI runs 48902027779 and 49098849391,
+  `TourAuditTests`). Linted; build the rect from origin and size.
+- `minX`, `maxY` and the other edge properties, and `width` and `height`
+  (CI run 48901655245). The edges are linted; `width` and `height` are
+  not, since CGSize has fields of those names. Read `origin` and `size`.
+- `==` on `CGRect` (CI run 49000989862). Not linted: compare fields, as
+  `AuditLedgerTests.same` does.
+
+### Runtime checks the compiler will not make
+
+1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
+   `DynamicProperty`. The reveal page draws both timelines from data, so
+   the tour does not prove that the wrapper reads a live value; a run
+   with Reduce Motion on would.
+2. `Motion.swift:108,148,266` — `withoutWSIEAnimation`,
+   `WSIEContentTransitionModifier` and `WSIEFadeTransition` compile, but no
+   view uses them yet; a feature screen that uses them is the runtime proof.
+3. **Line height.** `lineSpacing` comes from each font's `hhea` metrics.
+   If text looks too loose or tight in the tour, compare one paragraph
+   against `design/directions/a/`.
+4. **Tracking and line spacing are fixed points** and do not scale with
+   Dynamic Type. The largest is 1 pt. Every element the textClipped audit
+   flagged in run 48723806209 has nonzero tracking, though none is
+   clipped in the PNGs (TourAudit/AuditPolicy.swift, textClipped reason).
+5. **Glyph SVGs.** Asset-catalog SVG import with "Preserve Vector Data"
+   may not support group `opacity`. If a glyph renders wrong on the
+   gallery glyph page, bake opacity into fills in `design/glyphs/`.
+6. **Bold Text.** `WSIEBoldText` (`Typography.swift:86`) swaps each face
+   one step heavier when `legibilityWeight == .bold`, on the belief that
+   `Font.custom` does not follow Bold Text by itself. Check one tour run
+   with Bold Text on; if the text doubles in weight, remove the swap.
+
+## 5. WSIEData (branch `data-layer`)
 
 1. `Sources/WSIEData/UserText.swift:29` refuses text holding U+0000
    (`TextHoldsNull`), on the belief that GRDB, like the stand-in, binds

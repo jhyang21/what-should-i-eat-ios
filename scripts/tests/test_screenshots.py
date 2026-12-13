@@ -1,0 +1,594 @@
+"""Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
+
+import io
+import re
+import sys
+import json
+import tempfile
+import unittest
+from unittest import mock
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SCRIPTS / "screenshots"))
+sys.path.insert(0, str(SCRIPTS))
+
+import contact_sheet  # noqa: E402
+import pick_simulator  # noqa: E402
+import watch_tour  # noqa: E402
+import gen_glyph_assets  # noqa: E402
+import gen_tokens  # noqa: E402
+
+RT26 = "com.apple.CoreSimulator.SimRuntime.iOS-26-2"
+RT27 = "com.apple.CoreSimulator.SimRuntime.iOS-27-1"
+RT18 = "com.apple.CoreSimulator.SimRuntime.iOS-18-6"
+
+
+def device(name, kind, available=True):
+    return {"name": name, "udid": f"udid-{name}", "isAvailable": available, "deviceTypeIdentifier": kind}
+
+
+def profile(width, height, scale):
+    return {"mainScreenWidth": width, "mainScreenHeight": height, "mainScreenScale": scale}
+
+
+PROFILES = {
+    "big": profile(1320, 2868, 3),    # 440 x 956 pt
+    "mid": profile(1206, 2622, 3),    # 402 x 874 pt
+    "small": profile(750, 1334, 2),   # 375 x 667 pt
+    "pad": profile(2048, 2732, 2),
+}
+
+
+class PickSimulator(unittest.TestCase):
+    def listing(self):
+        return {"devices": {
+            RT18: [device("iPhone Old", "small")],
+            RT26: [device("iPhone A", "mid")],
+            RT27: [
+                device("iPhone Big", "big"),
+                device("iPhone Mid", "mid"),
+                device("iPhone Small", "small"),
+                device("iPhone Gone", "small", available=False),
+                device("iPad Pro", "pad"),
+            ],
+        }}
+
+    def test_large_and_small_use_the_newest_runtime(self):
+        large, version = pick_simulator.choose(self.listing(), PROFILES, "large")
+        small, _ = pick_simulator.choose(self.listing(), PROFILES, "small")
+        self.assertEqual(large["name"], "iPhone Big")
+        self.assertEqual(small["name"], "iPhone Small")
+        self.assertEqual(version, "27.1")
+
+    def test_ipads_and_unavailable_devices_are_skipped(self):
+        listing = self.listing()
+        listing["devices"][RT27] = [device("iPad Pro", "pad"), device("iPhone Gone", "small", available=False)]
+        with self.assertRaises(pick_simulator.PickError):
+            pick_simulator.choose(listing, PROFILES, "large")
+
+    def test_runtimes_below_the_target_are_ignored(self):
+        listing = {"devices": {RT18: [device("iPhone Old", "small")]}}
+        with self.assertRaises(pick_simulator.PickError):
+            pick_simulator.choose(listing, PROFILES, "small")
+
+    def test_missing_screen_size_fails_loudly(self):
+        with self.assertRaises(pick_simulator.PickError) as caught:
+            pick_simulator.choose(self.listing(), {"big": PROFILES["big"]}, "large")
+        self.assertIn("iPhone Mid", str(caught.exception))
+
+    def test_nested_capability_keys_are_read(self):
+        plists = {"capabilities.plist": {"capabilities": {"ScreenDimensionsCapability": {
+            "main-screen-width": 1206, "main-screen-height": 2622, "main-screen-scale": 3}}}}
+        self.assertEqual(pick_simulator.screen_points(plists), (402.0, 874.0))
+
+    def test_missing_size_names_the_keys_it_saw(self):
+        with self.assertRaises(pick_simulator.PickError) as caught:
+            pick_simulator.choose(self.listing(), {**PROFILES, "mid": {"profile.plist": {"modelIdentifier": "x"}}}, "large")
+        self.assertIn("profile.plist.modelIdentifier", str(caught.exception))
+
+    def test_runtime_versions_parse(self):
+        self.assertEqual(pick_simulator.ios_version(RT26), (26, 2, 0))
+        self.assertEqual(pick_simulator.ios_version(RT26 + "-1"), (26, 2, 1))
+        self.assertIsNone(pick_simulator.ios_version("com.apple.CoreSimulator.SimRuntime.watchOS-12-0"))
+
+
+class ContactSheet(unittest.TestCase):
+    def make_shots(self, root, audit_text="no issues", reported_text="none", skip=None):
+        for config in ("small-ax3", "large-light"):
+            folder = root / config
+            folder.mkdir(parents=True)
+            for state in ("gallery-chips", "gallery-index"):
+                if (config, state) == skip:
+                    continue
+                for screen in (1, 2):
+                    (folder / f"{state}-{screen:02d}.png").write_bytes(b"")
+                (folder / f"{state}.audit.txt").write_text(audit_text + "\n", encoding="utf-8")
+                (folder / f"{state}.reported.txt").write_text(reported_text + "\n", encoding="utf-8")
+                (folder / f"{state}.calls.tsv").write_text(
+                    "screen\ttype\tseconds\tresult\n"
+                    f"{state}-01\tcontrast\t2.5\tran\n{state}-02\tcontrast\t{1.0 if config == 'large-light' else 4.0}\t"
+                    f"{'did not run' if state == 'gallery-chips' else 'ran'}\n{state}-01\ttrait\t0.5\tran\n",
+                    encoding="utf-8")
+            (folder / "baseline.json").write_text(json.dumps({"findings": [
+                {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
+                 "label": "one", "configs": [config], "reason": ""},
+                {"state": "gallery-index", "type": "textClipped", "element": "staticText", "identifier": "x",
+                 "label": config, "configs": [config], "reason": ""},
+            ]}), encoding="utf-8")
+
+    def summarize(self, root, *rest):
+        """contact_sheet.summarize on a scan of `root`, with its counts
+        measured outside the clear part, as main passes them."""
+        table, audits, reported, calls = contact_sheet.scan(root)
+        return contact_sheet.summarize(table, audits, reported, calls,
+                                       contact_sheet.measured_outside(audits, reported), *rest)
+
+    def test_configs_keep_the_fixed_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            table, audits, reported, calls = contact_sheet.scan(Path(tmp))
+        self.assertEqual(list(table), ["large-light", "small-ax3"])
+        # The summary's tables take their columns from the table; the counts
+        # come from the logs, so both must name the same configurations.
+        self.assertEqual((list(audits), list(reported), list(calls)), (list(table),) * 3)
+        self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, True), ("contrast", 4.0, True), ("trait", 0.5, True)])
+        self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
+
+    def test_config_rank_keeps_the_fixed_order_then_names(self):
+        configs = ["aaa-other", *reversed(contact_sheet.CONFIG_ORDER)]
+        self.assertEqual(sorted(configs, key=contact_sheet.config_rank), [*contact_sheet.CONFIG_ORDER, "aaa-other"])
+
+    def test_clean_run_has_no_problems(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, problems = self.summarize(Path(tmp))
+        self.assertEqual(problems, [])
+        self.assertIn("| gallery-chips | 2 screens, audit ok | 2 screens, audit ok |", summary)
+
+    def test_audit_issues_are_problems(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), audit_text="gallery-chips-01: Contrast failed\ngallery-chips-02: Hit region too small")
+            _, problems = self.summarize(Path(tmp))
+        self.assertTrue(any("2 audit issue(s)" in p for p in problems), problems)
+
+    def test_reported_findings_show_but_do_not_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), reported_text="gallery-chips-01: [contrast] Contrast nearly passed")
+            summary, problems = self.summarize(Path(tmp))
+        self.assertEqual(problems, [])
+        self.assertIn("| gallery-chips | 2 screens, audit ok, 1 reported | 2 screens, audit ok, 1 reported |", summary)
+
+    def test_call_table_shows_slowest_call_and_calls_that_did_not_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = self.summarize(Path(tmp))
+        self.assertIn("| State | contrast | trait |", summary)
+        self.assertIn("| gallery-chips | 4.0 s, 2 did not run | 0.5 s |", summary)
+        self.assertIn("| gallery-index | 4.0 s | 0.5 s |", summary)
+
+    def test_baselines_merge_across_configs(self):
+        committed = [{"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
+                      "label": "one", "configs": ["large-light"], "reason": "kept"},
+                     {"state": "gallery-chips", "type": "contrast", "element": "button", "identifier": "",
+                      "label": "one", "configs": ["large-light"], "reason": "another element"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            merged = contact_sheet.proposed_baseline(Path(tmp), committed)
+        entry = {"type": "textClipped", "element": "staticText", "identifier": "x"}
+        self.assertEqual(merged["findings"], [
+            {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "", "label": "one",
+             "configs": ["large-light", "small-ax3"], "reason": "kept"},
+            {"state": "gallery-index", **entry, "label": "large-light", "configs": ["large-light"], "reason": ""},
+            {"state": "gallery-index", **entry, "label": "small-ax3", "configs": ["small-ax3"], "reason": ""},
+        ])
+
+    def test_measured_outside_is_counted_per_type_and_config(self):
+        line = "gallery-chips-01: [contrast] Contrast failed | staticText 'One' frame=(1, 2, 3, 4) measured={}"
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), reported_text=line.format("outside") + "\n" + line.format("whole"))
+            summary, problems = self.summarize(Path(tmp))
+        self.assertEqual(problems, [])
+        # Two states per configuration, one outside tag each.
+        self.assertIn("| contrast | 2 | 2 |", summary)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = self.summarize(Path(tmp))
+        self.assertIn("### Measured outside the clear part", summary)
+        self.assertIn("None in any configuration.", summary)
+
+    def shard(self, root, tags):
+        """small-ax3 as shards, one baseline per tag ("1-of-2")."""
+        folder = root / "small-ax3"
+        (folder / "baseline.json").unlink()
+        for tag in tags:
+            (folder / f"baseline.{tag}.json").write_text(json.dumps({"findings": [
+                {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
+                 "label": tag, "configs": ["small-ax3"], "reason": ""}]}), encoding="utf-8")
+
+    def test_complete_shards_have_no_problems_and_merge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            self.shard(Path(tmp), ["1-of-2", "2-of-2"])
+            problems = contact_sheet.shard_problems(Path(tmp))
+            labels = {e["label"] for e in contact_sheet.proposed_baseline(Path(tmp), [])["findings"]
+                      if e["configs"] == ["small-ax3"]}
+        self.assertEqual(problems, [])
+        self.assertEqual(labels, {"1-of-2", "2-of-2"})
+
+    def test_a_lost_shard_is_a_problem(self):
+        cases = [(["1-of-3", "3-of-3"], "small-ax3: no baseline from shard(s) 2-of-3"),
+                 (["1-of-2", "2-of-3"], "small-ax3: shard baselines of different counts [2, 3]"),
+                 ([], "small-ax3: no baseline file, so the tour or one of its shards did not finish")]
+        for files, problem in cases:
+            with self.subTest(files=files), tempfile.TemporaryDirectory() as tmp:
+                self.make_shots(Path(tmp))
+                self.shard(Path(tmp), files)
+                self.assertEqual(contact_sheet.shard_problems(Path(tmp)), [problem])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            (Path(tmp) / "small-ax3" / "baseline.1-of-1.json").write_text('{"findings": []}', encoding="utf-8")
+            self.assertEqual(contact_sheet.shard_problems(Path(tmp)), ["small-ax3: both baseline.json and shard baselines"])
+
+    def test_main_fails_a_run_over_its_ceiling(self):
+        line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured=outside | y"
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp) / "shots", reported_text=line)
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
+                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", out), \
+                    mock.patch("sys.stderr", err), \
+                    mock.patch.object(contact_sheet, "measured_outside_ceilings",
+                                      return_value={"large-light": 1, "small-ax3": 2}):
+                status = contact_sheet.main()
+        self.assertEqual(status, 1)
+        self.assertIn("::error::large-light: 2 finding(s) measured outside the clear part, over the ceiling of 1",
+                      err.getvalue())
+        # The summary's table shows the same counts the ceilings judged.
+        self.assertIn("| contrast | 2 | 2 |", out.getvalue())
+
+    def test_measured_outside_counts_meet_their_ceilings(self):
+        counts = {"contrast": {"large-light": 3, "small-ax3": 1}, "other": {"large-light": 1}}
+        configs = ["large-light", "small-ax3", "small-default"]
+        warnings, problems = contact_sheet.outside_ceilings(counts, configs,
+                                                            {"large-light": 4, "small-ax3": 2, "small-default": 0})
+        # All types count; at the ceiling passes, under it warns, 0 of 0 passes.
+        self.assertEqual(problems, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("small-ax3: 1 finding(s)", warnings[0])
+        warnings, problems = contact_sheet.outside_ceilings(counts, configs, {"large-light": 3, "small-ax3": 1})
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("large-light: 4 finding(s) measured outside the clear part, over the ceiling of 3", problems[0])
+        self.assertIn("gives small-default no ceiling", problems[1])
+
+    def test_shard_problems_reach_the_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, problems = self.summarize(Path(tmp), ["lost"])
+        self.assertEqual(problems, ["lost"])
+        self.assertIn("- lost", summary)
+
+    def test_committed_baseline_is_read(self):
+        self.assertTrue(contact_sheet.COMMITTED_BASELINE.is_file())
+
+    WEIGHTS = {"config": "small-ax3", "run": 1, "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}}
+    ORDER = ["gallery-a", "gallery-b", "gallery-c"]
+
+    def times(self, **changes):
+        """Two small-ax3 shards that took their weights (the split gives
+        gallery-a to 1-of-2, b and c to 2-of-2) and a whole large-light run."""
+        timings = {("small-ax3", "1-of-2"): {"seconds": 160.0, "states": {"gallery-a": 100.0}},
+                   ("small-ax3", "2-of-2"): {"seconds": 150.0, "states": {"gallery-b": 50.0, "gallery-c": 40.0}},
+                   ("large-light", None): {"seconds": 500.0, "states": {"gallery-a": 10.0, "gallery-b": 400.0}}}
+        for key, change in changes.items():
+            config, _, tag = key.partition("_")
+            timings[(config.replace("small", "small-ax3").replace("large", "large-light"), tag or None)].update(change)
+        return contact_sheet.tour_time(timings, self.WEIGHTS, self.ORDER)
+
+    def test_times_on_their_weights_give_no_warning(self):
+        lines, warnings, problems = self.times()
+        self.assertEqual((warnings, problems), ([], []))
+        self.assertIn("| small-ax3 1-of-2 | 2.7 min | 1.7 min | 60 s |", lines)
+        self.assertLess(lines.index("| large-light | 8.3 min | 6.8 min | 90 s |"),
+                        lines.index("| small-ax3 1-of-2 | 2.7 min | 1.7 min | 60 s |"))
+
+    def test_a_job_past_the_rule_warns(self):
+        budget = contact_sheet.TOUR_STEP_BUDGET
+        _, warnings, _ = self.times(**{"large": {"seconds": float(budget)}})
+        self.assertTrue(all("minute rule" not in w for w in warnings), warnings)
+        lines, warnings, problems = self.times(**{"large": {"seconds": budget + 1.0}})
+        self.assertEqual(problems, [])
+        self.assertTrue(any(w.startswith("large-light: the tour took 30.0 min, over the 30-minute rule") for w in warnings),
+                        warnings)
+        self.assertIn("Warnings:", lines)
+
+    def test_time_outside_the_states_past_the_allowance_warns(self):
+        overhead = contact_sheet.TOUR_OVERHEAD
+        _, warnings, _ = self.times(**{"small_1-of-2": {"seconds": 100.0 + overhead}})
+        self.assertEqual(warnings, [])
+        _, warnings, _ = self.times(**{"small_1-of-2": {"seconds": 101.0 + overhead}})
+        self.assertEqual(warnings, [f"small-ax3 1-of-2: {overhead + 1} s outside the tour states, over the {overhead} s "
+                                    "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats"])
+
+    def test_a_state_far_from_its_weight_warns_in_the_weighed_configuration_only(self):
+        factor = contact_sheet.STALE_WEIGHT_FACTOR
+        for measured, warned in ((100.0 * factor, False), (100.0 * factor + 1, True),
+                                 (100.0 / factor, False), (100.0 / factor - 1, True)):
+            with self.subTest(measured=measured):
+                _, warnings, _ = self.times(**{"small_1-of-2": {"states": {"gallery-a": measured}, "seconds": 10000.0}})
+                stale = [w for w in warnings if "apart" in w]
+                self.assertEqual(bool(stale), warned, warnings)
+        _, warnings, _ = self.times(**{"small_1-of-2": {"states": {"gallery-a": 1000.0}, "seconds": 10000.0}})
+        self.assertIn(f"small-ax3 1-of-2: gallery-a took 1000 s against a weight of 100 s, more than {factor}x apart; "
+                      "if that holds, copy TourWeights.proposed.json over UITests/TourWeights.json", warnings)
+
+    def test_a_shard_off_the_predicted_split_is_a_problem(self):
+        _, _, problems = self.times(**{"small_1-of-2": {"states": {"gallery-a": 100.0, "gallery-c": 40.0}}})
+        self.assertEqual(problems, ["small-ax3 1-of-2 visited gallery-c, which split_tour in scripts/lint_design.py "
+                                    "gives another shard; make it and TourShard.split agree"])
+
+    def test_a_folder_with_whole_and_shard_timings_sorts_and_proposes(self):
+        timings = {("small-ax3", "1-of-2"): {"seconds": 100.0, "states": {"gallery-a": 90.0}},
+                   ("small-ax3", None): {"seconds": 100.0, "states": {"gallery-a": 90.0}}}
+        lines, _, _ = contact_sheet.tour_time(timings, self.WEIGHTS, self.ORDER)
+        self.assertLess(lines.index("| small-ax3 | 1.7 min | 1.5 min | 10 s |"),
+                        lines.index("| small-ax3 1-of-2 | 1.7 min | 1.5 min | 10 s |"))
+        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 1)["seconds"]["gallery-a"], 90)
+
+    def test_timing_reaches_the_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = self.summarize(Path(tmp), [], ["### Tour time", ""])
+        self.assertIn("### Tour time", summary)
+
+    def test_timing_files_are_read_per_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            for name in ("timing.1-of-2.json", "timing.2-of-2.json", "timing.x.json"):
+                (Path(tmp) / "small-ax3" / name).write_text('{"seconds": 1, "states": {}}', encoding="utf-8")
+            (Path(tmp) / "large-light" / "timing.json").write_text('{"seconds": 2, "states": {}}', encoding="utf-8")
+            found = contact_sheet.read_timings(Path(tmp))
+        self.assertEqual(set(found), {("small-ax3", "1-of-2"), ("small-ax3", "2-of-2"), ("large-light", None)})
+
+    def test_proposed_weights_take_the_measured_seconds(self):
+        timings = {("small-ax3", "1-of-2"): {"seconds": 1, "states": {"gallery-a": 120.4, "gallery-b": 0.2}},
+                   ("large-light", None): {"seconds": 1, "states": {"gallery-c": 900.0}}}
+        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 7), {
+            "config": "small-ax3", "run": 7, "seconds": {"gallery-a": 120, "gallery-b": 1, "gallery-c": 40}})
+
+    def test_missing_state_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), skip=("small-ax3", "gallery-index"))
+            _, problems = self.summarize(Path(tmp))
+        self.assertIn("small-ax3: no screenshots for gallery-index", problems)
+        self.assertIn("small-ax3: no audit log for gallery-index", problems)
+
+
+class WatchTour(unittest.TestCase):
+    """A fake xcodebuild prints step lines, then goes quiet or ends."""
+
+    def run_fake(self, script, limit=1.5):
+        status, out, log, _ = self.run_timed(script, limit)
+        return status, out, log
+
+    def run_timed(self, script, limit=1.5):
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder:
+            log, timing = Path(folder) / "tour.log", Path(folder) / "small-default" / "timing.json"
+            status = watch_tour.watch([sys.executable, "-I", "-c", script], log, "small-default",
+                                      limit=limit, out=out, states={"gallery-questions"}, timing=timing)
+            return (status, out.getvalue(), log.read_text(encoding="utf-8"),
+                    json.loads(timing.read_text(encoding="utf-8")))
+
+    STEPS = ("import sys, time\n"
+             "def say(line):\n"
+             "    print(line, flush=True)\n"
+             "say('    t =     1.06s Open com.example.app')\n"
+             "say('    t =     1.06s     Launch com.example.app')\n"
+             "say('    t =   399.40s gallery-questions')\n"
+             "say('    t =   399.40s     Open com.example.app')\n")
+
+    def test_silence_stops_the_run_and_names_the_state(self):
+        status, out, log = self.run_fake(self.STEPS + "time.sleep(60)\n")
+        self.assertEqual(status, 1)
+        message = ("::error::small-default: the simulator did not answer for 1.5 s during "
+                   "'gallery-questions', so the tour stopped there (DesignDoc.md, section 9).")
+        self.assertIn(message, out)
+        self.assertIn(message, log)
+        self.assertIn("     Open com.example.app", log)
+
+    def test_silence_before_the_first_step_counts(self):
+        status, out, _ = self.run_fake("import time\ntime.sleep(60)\n")
+        self.assertEqual(status, 1)
+        self.assertIn("before the test runner's first step", out)
+
+    def test_steps_in_time_pass_and_keep_the_exit_status(self):
+        # Four 0.5 s gaps: each is under the 1.5 s limit, their sum is not.
+        script = (self.STEPS + "for _ in range(3):\n"
+                  "    time.sleep(0.5)\n    say('    t =   400.00s     Tap')\n"
+                  "time.sleep(0.5)\nsys.exit(65)\n")
+        status, out, _ = self.run_fake(script)
+        self.assertEqual(status, 65)
+        self.assertNotIn("::error::", out)
+
+    def test_quiet_after_the_test_case_ends(self):
+        # xcodebuild writes the result bundle after the test case, with no steps.
+        script = (self.STEPS + "say(\"Test Case '-[UITests.ScreenshotTour testTour]' failed (2888.526 seconds).\")\n"
+                  "time.sleep(2.5)\n")
+        status, out, _ = self.run_fake(script)
+        self.assertEqual(status, 0)
+        self.assertNotIn("::error::", out)
+
+    def test_a_skipped_test_case_ends_the_watch(self):
+        # The line XCTest printed for a skip in run 49080437058.
+        script = (self.STEPS + "say(\"Test Case '-[WhatShouldIEatUITests.ScreenshotTour testTour]' skipped "
+                  "(0.262 seconds).\")\ntime.sleep(2.5)\n")
+        status, out, _ = self.run_fake(script)
+        self.assertEqual(status, 0)
+        self.assertNotIn("::error::", out)
+
+    def test_output_from_the_grace_period_reaches_stdout_and_the_log(self):
+        # xcodebuild prints the result bundle's path after SIGTERM. Here the
+        # stop lets the fake run on: it prints that line after the silence
+        # ran out, then ends, as xcodebuild does in its grace period.
+        script = self.STEPS + "time.sleep(3)\nsay('Result bundle written to path: x.xcresult')\n"
+        with mock.patch.object(watch_tour, "stop", lambda proc: proc.wait()):
+            status, out, log = self.run_fake(script)
+        self.assertEqual(status, 1)
+        for text in (out, log):
+            self.assertIn("x.xcresult", text)
+            self.assertLess(text.index("x.xcresult"), text.index("did not answer"))
+
+    def test_the_run_writes_its_seconds_however_it_ends(self):
+        ended = self.STEPS + "say('    t =   410.50s Open com.example.app')\n"
+        status, _, _, timing = self.run_timed(ended)
+        self.assertEqual(status, 0)
+        self.assertEqual(timing["states"], {"gallery-questions": 11.1})
+        self.assertIsInstance(timing["seconds"], float)
+        # Stopped for silence: the open state runs to the last step line.
+        status, _, _, timing = self.run_timed(self.STEPS + "say('    t =   405.00s     Tap')\ntime.sleep(60)\n")
+        self.assertEqual(status, 1)
+        self.assertEqual(timing["states"], {"gallery-questions": 5.6})
+        self.assertGreaterEqual(timing["seconds"], 1.5)
+
+    def test_the_limit_sits_far_above_the_wait_for_the_first_step(self):
+        # DesignDoc.md, section 9: 65 s from xcodebuild's start to the first
+        # step line. The logs in TourLogReplay start at the test case, so
+        # they do not show this wait.
+        self.assertGreaterEqual(watch_tour.SILENCE_LIMIT, 4 * 65)
+
+    def test_main_runs_the_command_after_the_marker(self):
+        with tempfile.TemporaryDirectory() as folder:
+            status = watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--",
+                                      sys.executable, "-I", "-c", "raise SystemExit(3)"])
+        self.assertEqual(status, 3)
+
+
+class TourLogReplay(unittest.TestCase):
+    """Real tour logs, step and Test Case lines only, replayed through the
+    silence rule on the clock their `t =` times give."""
+
+    FIXTURES = SCRIPTS / "tests" / "fixtures"
+
+    def lines(self, name):
+        return (self.FIXTURES / name).read_text(encoding="utf-8").splitlines(keepends=True)
+
+    def replay(self, lines):
+        """The watchdog's message, or None, and the longest gap between steps."""
+        silence = watch_tour.Silence(watch_tour.tour_state_names(), watch_tour.SILENCE_LIMIT, 0.0)
+        longest = 0.0
+        for line in lines:
+            # A line with no time ("nans", or a Test Case line) counts as
+            # coming at the last step's time.
+            match = watch_tour.STEP.match(line)
+            now = float(match.group(1)) if match and match.group(1) != "nan" else silence.last
+            deadline = silence.deadline()
+            if deadline is not None and now > deadline:
+                return watch_tour.message("small-default", silence), longest
+            longest = max(longest, now - silence.last)
+            silence.feed(line, now)
+        return None, longest
+
+    def test_a_passing_run_passes(self):
+        # Run 49068666906, small default: every state, then "passed".
+        found, longest = self.replay(self.lines("tour-pass-49068666906.log"))
+        self.assertIsNone(found)
+        self.assertLess(longest, watch_tour.SILENCE_LIMIT / 4)
+
+    def test_the_hung_run_stops_in_the_state_it_hung_in(self):
+        # Run 49073425243, small default: the launch for gallery-questions
+        # hung until XCTest gave up 2461 s later.
+        found, _ = self.replay(self.lines("tour-hang-49073425243.log"))
+        self.assertEqual(found, "::error::small-default: the simulator did not answer for "
+                                f"{watch_tour.SILENCE_LIMIT:g} s during 'gallery-questions', so the tour "
+                                "stopped there (DesignDoc.md, section 9).")
+
+    def test_a_hang_before_the_first_state_says_so(self):
+        lines = self.lines("tour-hang-49073425243.log")
+        first = next(i for i, line in enumerate(lines) if line.strip().endswith("s gallery-index"))
+        found, _ = self.replay(lines[:first] + ["    t =    23.00s     Launch com.immform.whatshouldieat\n",
+                                                "    t =  9999.00s Tear Down\n"])
+        # The last top-level step before the first state, not a nested one.
+        self.assertIn("before the first tour state, at 'Terminate com.immform.whatshouldieat:17041', so", found)
+
+    def test_a_hang_after_the_last_state_says_so(self):
+        # After the states the tour launches the app once more to read the
+        # clear top again, outside any state.
+        lines = self.lines("tour-pass-49068666906.log")
+        last = max(i for i, line in enumerate(lines) if line.strip().endswith("s gallery-coveredEnd"))
+        after = next(i for i in range(last + 1, len(lines)) if watch_tour.STEP.match(lines[i]).group(2) == " ")
+        found, _ = self.replay(lines[:after + 1] + ["    t =  9999.00s Tear Down\n"])
+        self.assertIn("after tour state 'gallery-coveredEnd', at 'Open com.immform.whatshouldieat', so", found)
+
+    def test_state_times_follow_the_top_level_steps(self):
+        times = watch_tour.StateTimes({"gallery-a", "gallery-b"})
+        for line in ("    t =     2.00s Open app\n", "    t =    10.00s gallery-a\n", "    t =    15.00s     Tap\n",
+                     "    t =     nans     Tap\n", "    t =    30.00s gallery-b\n", "    t =    45.25s Open app\n",
+                     "    t =    50.00s     Launch app\n", "Test Case '-[T testTour]' passed (51.0 seconds).\n"):
+            times.feed(line)
+        self.assertEqual(times.finish(), {"gallery-a": 20.0, "gallery-b": 15.2})
+
+    def test_a_state_cut_off_after_a_nans_line_ends_at_the_last_real_time(self):
+        times = watch_tour.StateTimes({"gallery-a"})
+        for line in ("    t =    10.00s gallery-a\n", "    t =    12.50s     Tap\n", "    t =     nans     Tap\n"):
+            times.feed(line)
+        self.assertEqual(times.finish(), {"gallery-a": 2.5})
+
+    def test_state_times_of_a_passing_run_cover_every_state(self):
+        times = watch_tour.StateTimes(watch_tour.tour_state_names())
+        lines = self.lines("tour-pass-49068666906.log")
+        for line in lines:
+            times.feed(line)
+        seconds = times.finish()
+        self.assertEqual(set(seconds), watch_tour.tour_state_names())
+        self.assertTrue(all(value > 0 for value in seconds.values()), seconds)
+        case = next(float(m.group(1)) for m in map(re.compile(r"passed \(([\d.]+) seconds\)").search, lines) if m)
+        self.assertLess(sum(seconds.values()), case)
+
+    def test_the_log_names_its_states_as_the_registry_does(self):
+        matches = map(watch_tour.STEP.match, self.lines("tour-pass-49068666906.log"))
+        tops = {match.group(3).strip() for match in matches if match and match.group(2) == " "}
+        toured = {step for step in tops if step.startswith("gallery-")}
+        self.assertTrue(toured)
+        # A renamed or removed gallery page lands here: rename it in both
+        # fixture logs, or drop its lines.
+        self.assertLessEqual(toured, watch_tour.tour_state_names())
+
+
+class ScreenshotTrigger(unittest.TestCase):
+    """screenshots.yml leaves out design sources that reach the app only
+    through generated files; this holds it to that."""
+
+    ROOT = SCRIPTS.parent
+    WORKFLOWS = ROOT / ".github" / "workflows"
+
+    def triggers(self):
+        text = (self.WORKFLOWS / "screenshots.yml").read_text(encoding="utf-8")
+        paths = text.split("    paths:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
+        return [line.strip()[3:-1] for line in paths.splitlines() if line.strip().startswith('- "')]
+
+    def covered(self, path, patterns):
+        rel = path.relative_to(self.ROOT).as_posix()
+        return any(rel.startswith(p[:-2]) if p.endswith("/**") else rel == p for p in patterns)
+
+    def test_generated_design_files_start_the_tour(self):
+        patterns = self.triggers()
+        outputs = [gen_tokens.SWIFT_OUT, gen_tokens.AUDIT_OUT, gen_glyph_assets.CATALOG, gen_glyph_assets.SWIFT_OUT]
+        for path in outputs:
+            self.assertTrue(self.covered(path, patterns), path)
+        self.assertEqual([p for p in patterns if p.startswith("design/")], ["design/fonts/**"])
+
+    def test_ci_checks_the_generated_files_on_every_pull_request(self):
+        ci = (self.WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+        trigger = ci.split("on:\n", 1)[1].split("\njobs:", 1)[0]
+        self.assertNotIn("paths", trigger)
+        self.assertIn("pull_request:", trigger)
+        design = ci.split("\n  design:\n", 1)[1].split("\n  # ", 1)[0]
+        self.assertNotIn("\n    if:", design)
+        self.assertIn("run: python3 -I -B scripts/gen_tokens.py --check", design)
+        self.assertIn("run: python3 -I -B scripts/gen_glyph_assets.py --check", design)
+
+
+if __name__ == "__main__":
+    unittest.main()

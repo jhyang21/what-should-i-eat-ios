@@ -1,0 +1,21 @@
+{
+  "config": "small-ax3",
+  "run": 49080437047,
+  "seconds": {
+    "gallery-index": 54,
+    "gallery-type": 93,
+    "gallery-colors": 109,
+    "gallery-glyphs": 164,
+    "gallery-buttons": 59,
+    "gallery-chips": 44,
+    "gallery-questions": 120,
+    "gallery-dish": 95,
+    "gallery-reveal": 78,
+    "gallery-diet": 50,
+    "gallery-places": 141,
+    "gallery-longPlaces": 1151,
+    "gallery-states": 119,
+    "gallery-map": 88,
+    "gallery-coveredEnd": 18
+  }
+}

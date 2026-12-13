@@ -1,0 +1,265 @@
+[
+  {
+    "dish": "Pad kra pao",
+    "cuisine": "thai",
+    "map": {
+      "vessel": "rice_plate",
+      "toppings": [
+        "minced_chicken",
+        "fried_egg",
+        "basil"
+      ],
+      "placemat": "thai"
+    }
+  },
+  {
+    "dish": "Pho bo",
+    "cuisine": "vietnamese",
+    "map": {
+      "vessel": "noodle_soup_bowl",
+      "fill": "clear",
+      "toppings": [
+        "beef_slices",
+        "bean_sprouts",
+        "lime"
+      ],
+      "placemat": "vietnamese"
+    }
+  },
+  {
+    "dish": "Tonkotsu ramen",
+    "cuisine": "japanese",
+    "map": {
+      "vessel": "noodle_soup_bowl",
+      "fill": "creamy",
+      "toppings": [
+        "chashu",
+        "soft_egg",
+        "nori"
+      ],
+      "placemat": "japanese"
+    }
+  },
+  {
+    "dish": "Bibimbap",
+    "cuisine": "korean",
+    "map": {
+      "vessel": "rice_bowl",
+      "toppings": [
+        "fried_egg",
+        "kimchi",
+        "sesame"
+      ],
+      "placemat": "korean"
+    }
+  },
+  {
+    "dish": "Tacos al pastor",
+    "cuisine": "mexican",
+    "map": {
+      "vessel": "taco",
+      "toppings": [
+        "pulled_pork",
+        "red_onion",
+        "cilantro"
+      ],
+      "placemat": "mexican"
+    }
+  },
+  {
+    "dish": "Cheeseburger",
+    "cuisine": "american",
+    "map": {
+      "vessel": "burger",
+      "toppings": [
+        "melted_cheese",
+        "tomato",
+        "bacon"
+      ],
+      "placemat": "american"
+    }
+  },
+  {
+    "dish": "Margherita slice",
+    "cuisine": "italian",
+    "map": {
+      "vessel": "slice",
+      "toppings": [
+        "tomato",
+        "basil"
+      ],
+      "placemat": "italian"
+    }
+  },
+  {
+    "dish": "Spaghetti and meatballs",
+    "cuisine": "italian",
+    "map": {
+      "vessel": "noodle_plate",
+      "fill": "red",
+      "toppings": [
+        "meatballs",
+        "basil",
+        "cheese_shreds"
+      ],
+      "placemat": "italian"
+    }
+  },
+  {
+    "dish": "Doro wat",
+    "cuisine": "ethiopian",
+    "map": {
+      "vessel": "flatbread",
+      "fill": "injera",
+      "toppings": [
+        "stew",
+        "soft_egg",
+        "cabbage_slaw"
+      ],
+      "placemat": "ethiopian"
+    }
+  },
+  {
+    "dish": "Chicken shawarma",
+    "cuisine": "middle_eastern",
+    "map": {
+      "vessel": "wrap",
+      "toppings": [
+        "chicken_pieces",
+        "white_drizzle",
+        "tomato"
+      ],
+      "placemat": "middle_eastern"
+    }
+  },
+  {
+    "dish": "Banh mi",
+    "cuisine": "vietnamese",
+    "map": {
+      "vessel": "sandwich",
+      "toppings": [
+        "pulled_pork",
+        "carrot",
+        "cilantro"
+      ],
+      "placemat": "vietnamese"
+    }
+  },
+  {
+    "dish": "Xiao long bao",
+    "cuisine": "chinese",
+    "map": {
+      "vessel": "steamer",
+      "toppings": [
+        "scallion"
+      ],
+      "placemat": "chinese"
+    }
+  },
+  {
+    "dish": "Gumbo",
+    "cuisine": "cajun_creole",
+    "map": {
+      "vessel": "soup_bowl",
+      "fill": "brown",
+      "toppings": [
+        "shrimp",
+        "sausage",
+        "scallion"
+      ],
+      "placemat": "cajun_creole"
+    }
+  },
+  {
+    "dish": "Greek salad",
+    "cuisine": "greek",
+    "map": {
+      "vessel": "salad_bowl",
+      "toppings": [
+        "feta",
+        "tomato",
+        "olives"
+      ],
+      "placemat": "greek"
+    }
+  },
+  {
+    "dish": "Halo-halo",
+    "cuisine": "filipino",
+    "map": {
+      "vessel": "cup",
+      "fill": "ube",
+      "toppings": [
+        "ice_cream",
+        "mango",
+        "boba"
+      ],
+      "placemat": "filipino"
+    }
+  },
+  {
+    "dish": "Pupusas",
+    "cuisine": "salvadoran",
+    "map": {
+      "vessel": "flatbread",
+      "fill": "pupusa",
+      "toppings": [
+        "cabbage_slaw",
+        "salsa"
+      ],
+      "placemat": "salvadoran"
+    }
+  },
+  {
+    "dish": "Lomo saltado",
+    "cuisine": "peruvian",
+    "map": {
+      "vessel": "rice_plate",
+      "toppings": [
+        "beef_chunks",
+        "fries",
+        "red_onion"
+      ],
+      "placemat": "peruvian"
+    }
+  },
+  {
+    "dish": "Poke bowl",
+    "cuisine": "hawaiian",
+    "map": {
+      "vessel": "rice_bowl",
+      "toppings": [
+        "tuna",
+        "avocado",
+        "sesame"
+      ],
+      "placemat": "hawaiian"
+    }
+  },
+  {
+    "dish": "Tapas",
+    "cuisine": "spanish",
+    "map": {
+      "vessel": "board",
+      "toppings": [
+        "calamari",
+        "olives",
+        "sausage"
+      ],
+      "placemat": "spanish"
+    }
+  },
+  {
+    "dish": "Ropa vieja",
+    "cuisine": "cuban",
+    "map": {
+      "vessel": "rice_plate",
+      "toppings": [
+        "pulled_pork",
+        "beans",
+        "plantain"
+      ],
+      "placemat": "cuban"
+    }
+  }
+]

@@ -21,7 +21,8 @@ permissions:
   contents: read
 
 jobs:
-  # The runner label comes from .github/macos.env, shared with ci.yml.
+  # The runner label comes from .github/macos.env, shared with ci.yml and
+  # screenshots.yml.
   target:
     uses: ./.github/workflows/macos-target.yml
 
