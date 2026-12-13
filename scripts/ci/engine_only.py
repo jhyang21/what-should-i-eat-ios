@@ -1,87 +1,56 @@
 #!/usr/bin/env python3
-"""Decide whether a pull request touches only engine paths.
+"""Decide whether a pull request may skip the `macos` job in ci.yml.
 
-The list of engine paths is .github/engine-paths.txt (its header gives the
-pattern rules). A pull request whose changed files all match it skips the
-`macos` job in ci.yml. Anything else takes the full path: a push, a manual
-run, a file off the list, an empty diff, or any error at all.
+The fast path is for iteration, not for merging. Only a DRAFT pull request
+whose changed files all match .github/engine-paths.txt (its header gives the
+pattern rules) skips `macos`. A pull request marked ready for review, any
+non-draft pull request, a push and a manual run take the full path, so
+nothing reaches main without a full macOS run on its final code (GitHub does
+not merge drafts). Any error or doubt also means the full path.
 
-Two kinds of engine change still take the full path, because only the
-macOS build can catch what they break:
-- a change to the interface of the Foundation-only libraries, which the
-  macOS-only targets and the app import. When a file under
-  Packages/WSIEKit/Sources/ changed, compare_interfaces() builds the package
-  at base and at head in the `linux` job's Swift image, dumps the symbol
-  graph of each library (`package` access and up) and compares them, leaving
-  out where each declaration sits and its doc comment. A library source with
-  `#if` takes the full path: the Linux build cannot see the other branch;
-- an added code line under Sources/ or Tests/ that names a CoreGraphics type
-  (CG_TYPE). Foundation on Linux and Windows supplies CGRect, CGFloat and
-  their operators; Foundation on Apple platforms does not.
+A pull request must not judge itself, so ci.yml runs the base commit's copy
+of this script, which reads the base commit's list. A base without them
+fails the step, and the full path runs. Even on a draft, these also take the
+full path, so a draft's green tick still means what it says:
+- a change under ALWAYS_FULL (the list, this script, the workflows);
+- a changed path that, or whose folder, differs only by case from another
+  tracked path: the macOS checkout folds case, so such a file can land in a
+  folder that the list sends to the full path.
 
-  python3 -I -B scripts/ci/engine_only.py decide
+  python3 -I -B "$RUNNER_TEMP/engine_only.py" decide
 
-`decide` writes `engine_only=true|false` to $GITHUB_OUTPUT and a note to
-$GITHUB_STEP_SUMMARY (stdout when they are unset) and always exits 0. On a
+`decide` reads GITHUB_EVENT_NAME and PR_DRAFT (`true` on a draft pull
+request), runs git in GITHUB_WORKSPACE, writes `engine_only=true|false` to
+$GITHUB_OUTPUT and a note to $GITHUB_STEP_SUMMARY, and always exits 0. On a
 pull request, actions/checkout puts HEAD on GitHub's merge commit, so
-HEAD^1..HEAD is exactly what the pull request changes (fetch-depth: 2).
+HEAD^1 is the base and HEAD^1..HEAD is exactly what the pull request
+changes (fetch-depth: 2).
 
-check_list() finds a fault if a target that Package.swift declares outside every `#if`
-(the Foundation-only ones the `linux` job builds) is neither on the list
-nor taken out by name (`!folder/**`, for one that the app or its tests
-link), if the list reaches into a target declared inside an `#if`, or if it
-names a folder that does not exist. scripts/ci/test_engine_only.py runs it
-on the real list and Package.swift.
+check_list() finds a fault if a target that Package.swift declares outside
+every `#if` (the Foundation-only ones the `linux` job builds) is neither on
+the list nor taken out by name (`!folder/**`, for one that the app or its
+tests link), if the list reaches into a target declared inside an `#if`, or
+if it names a folder that does not exist. scripts/ci/test_engine_only.py
+runs it on the real list and Package.swift.
 """
 
-import io
-import json
 import os
 import re
 import subprocess
 import sys
-import tarfile
-import tempfile
-import time
-from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+# CI runs a copy of this script from outside the checkout (ci.yml).
+REPO = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2])
 LIST_FILE = ".github/engine-paths.txt"
-CI_FILE = ".github/workflows/ci.yml"  # its `linux` job names the Swift image
 PACKAGE_DIR = "Packages/WSIEKit"
-SHOWN_FILES = 30  # files listed in the job summary; the rest are counted
-SOURCES_DIR = f"{PACKAGE_DIR}/Sources/"
-TESTS_DIR = f"{PACKAGE_DIR}/Tests/"
-
-# An added code line naming one of these compiles on Linux but may not on
-# macOS without `import CoreGraphics`.
-CG_TYPE = re.compile(r"\bCG[A-Z]\w+")
-
-# The interface dump. A hosted runner takes about a minute; the limit allows
-# for a cold image pull. Owner: this script; raise it only if healthy runs
-# hit it. The `changes` job's timeout-minutes must stay above it.
-DUMP_TIMEOUT = 600  # seconds, the pull and both dumps together
-# A line starting with one of these hides declarations from the Linux build.
-CONDITIONAL_COMPILE = re.compile(r"^\s*#(?:if|elseif|else)\b", re.M)
-# Where a declaration sits and what its doc comment says: not interface, so a
-# moved or re-commented declaration is no change.
-UNSTABLE_SYMBOL_KEYS = ("location", "docComment")
-# Runs in the Swift image with the package at /pkg and writes one symbol graph
-# per module named in "$@" to /out. `package` and up, because the macOS-only
-# targets live in the same package and may use `package` declarations.
-DUMP_SCRIPT = r"""
-set -eu
-swift build --scratch-path /tmp/build
-bin=$(swift build --scratch-path /tmp/build --show-bin-path)
-triple=$(swiftc -print-target-info | sed -n 's/^ *"triple": *"\([^"]*\)".*/\1/p' | head -n 1)
-for module in "$@"; do
-  swift-symbolgraph-extract -module-name "$module" -target "$triple" \
-    -I "$bin/Modules" -I "$bin" -minimum-access-level package \
-    -include-spi-symbols -omit-extension-block-symbols -output-dir /out
-done
-"""
+# Files listed in the job summary; the rest are counted. It only trims the
+# summary. Owner: this script.
+SHOWN_FILES = 30
+# Changes here always take the full path, whatever the list says.
+ALWAYS_FULL = (".github/", "scripts/ci/")
+SKIPPED = "macOS skipped: draft, engine-only. The full run happens when the PR is marked ready."
 
 
 # --- Patterns ---------------------------------------------------------------
@@ -157,263 +126,68 @@ def changed_files() -> list[str]:
     return [p for p in out.split("\0") if p]
 
 
-def code_diff(paths: list[str]) -> str:
-    # Bytes, so a lone CR stays inside its line; a file that is not UTF-8
-    # raises, which means the full run.
-    return subprocess.run(
-        ["git", "--literal-pathspecs", "diff", "--no-renames", "--no-color",
-         "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "-U0",
-         "HEAD^1", "HEAD", "--", *paths],
-        cwd=REPO, check=True, capture_output=True).stdout.decode("utf-8")
+def base_list() -> str:
+    return git("show", f"HEAD^1:{LIST_FILE}")
 
 
-def code_part(line: str) -> str:
-    """A Swift line without its comments and string literals. When in doubt
-    (a multi-line string delimiter) the rest of the line stays as code."""
-    out = []
-    i = 0
-    while i < len(line):
-        if line.startswith('"""', i):
-            out.append(line[i:])
-            break
-        c = line[i]
-        if c == '"':
-            j = i + 1
-            while j < len(line) and line[j] != '"':
-                j += 2 if line[j] == "\\" else 1
-            if j >= len(line):  # unclosed: keep it as code
-                out.append(line[i:])
-                break
-            out.append('""')
-            i = j + 1
-        elif line.startswith("//", i):
-            break
-        elif line.startswith("/*", i):
-            end = line.find("*/", i + 2)
-            if end == -1:
-                break
-            out.append(" ")
-            i = end + 2
-        else:
-            out.append(c)
-            i += 1
-    return "".join(out)
+def tracked_files() -> list[str]:
+    out = git("ls-tree", "-r", "-z", "--name-only", "HEAD")
+    return [p for p in out.split("\0") if p]
 
 
-HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
-FILE_HEADER = ("diff --git ", "index ", "--- ", "+++ ", "new file mode ",
-               "deleted file mode ", "old mode ", "new mode ")
+def case_clashes(changed: list[str], tracked: list[str]) -> list[str]:
+    """Changed paths that, or whose folders, differ only by case from another
+    tracked path or folder."""
+    spellings: dict[str, set[str]] = {}
+    for path in tracked:
+        parts = path.split("/")
+        for n in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:n])
+            spellings.setdefault(prefix.lower(), set()).add(prefix)
+    clashes = []
+    for path in changed:
+        parts = path.split("/")
+        if any(len(spellings.get("/".join(parts[:n]).lower(), ())) > 1
+               for n in range(1, len(parts) + 1)):
+            clashes.append(path)
+    return clashes
 
 
-def cg_lines(diff: str) -> list[str]:
-    """Added code lines that name a CoreGraphics type, as `path: line`.
-    Raises ValueError on anything in the diff it cannot read."""
-    found = []
-    path = "?"
-    old_left = new_left = 0
-    lines = diff.split("\n")  # not splitlines(): a form feed is no line break
-    if lines[-1] == "":
-        lines.pop()
-    for raw in lines:
-        if old_left or new_left:
-            sign, text = raw[:1], raw[1:]
-            if sign == "-" and old_left:
-                old_left -= 1
-            elif sign == "+" and new_left:
-                new_left -= 1
-            elif sign == " " and old_left and new_left:
-                old_left -= 1
-                new_left -= 1
-                continue
-            elif raw.startswith("\\"):
-                continue
-            else:
-                raise ValueError(f"unexpected line in a hunk of {path}: {raw[:60]!r}")
-            if sign == "+" and CG_TYPE.search(code_part(text)):
-                found.append(f"{path}: {text.strip()}")
-            continue
-        if raw.startswith("\\"):
-            continue
-        m = HUNK.match(raw)
-        if m:
-            old_left = 1 if m.group(1) is None else int(m.group(1))
-            new_left = 1 if m.group(2) is None else int(m.group(2))
-        elif raw.startswith("diff --git "):
-            if '"' in raw:
-                raise ValueError(f"quoted path in {raw[:80]!r}")
-            path = raw.rsplit(" b/", 1)[-1]
-        elif raw.startswith("Binary files ") or raw.startswith("GIT binary patch"):
-            raise ValueError(f"binary change in {path}")
-        elif not raw.startswith(FILE_HEADER):
-            raise ValueError(f"unexpected line in the diff of {path}: {raw[:60]!r}")
-    if old_left or new_left:
-        raise ValueError(f"the diff of {path} ends inside a hunk")
-    return found
-
-
-# --- Public interface -------------------------------------------------------
-
-def swift_image(ci_text: str) -> str:
-    """The `container:` of the `linux` job in ci.yml."""
-    job = re.search(r"^  linux:[ \t]*\n((?:(?:    .*)?\n)*)", ci_text, re.M)
-    image = job and re.search(r"^    container:[ \t]*(\S+)[ \t]*$", job.group(1), re.M)
-    if not image or not re.fullmatch(r"[\w./-]+:[\w.-]+", image.group(1)):
-        raise ValueError(f"cannot read the `linux` job's container image in {CI_FILE}")
-    return image.group(1)
-
-
-def libraries() -> list["Target"]:
-    """The Foundation-only libraries: what the macOS-only targets import."""
-    targets = parse_targets((REPO / PACKAGE_DIR / "Package.swift").read_text(encoding="utf-8"))
-    found = [t for t in targets if t.kind == "target" and not t.conditional]
-    if not found:
-        raise ValueError("Package.swift declares no library target outside an #if")
-    return found
-
-
-def check_no_conditional_code(package: Path, targets: list["Target"]) -> None:
-    for t in targets:
-        for source in sorted((package / t.folder).rglob("*.swift")):
-            if CONDITIONAL_COMPILE.search(source.read_text(encoding="utf-8")):
-                raise ValueError(f"{t.folder}/{source.name} uses #if, so the Linux "
-                                 "build cannot show its whole interface")
-
-
-def export_package(rev: str, dest: Path) -> Path:
-    data = subprocess.run(["git", "archive", "--format=tar", rev, "--", PACKAGE_DIR],
-                          cwd=REPO, check=True, capture_output=True).stdout
-    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
-        tar.extractall(dest, filter="data")
-    return dest / PACKAGE_DIR
-
-
-def docker_dump(image: str, jobs: list[tuple[Path, Path]], modules: list[str]) -> None:
-    """Dump each (package, output folder) pair, one after the other, with the
-    package always at /pkg. Output goes to the job log."""
-    deadline = time.monotonic() + DUMP_TIMEOUT
-    subprocess.run(["docker", "pull", "--quiet", image], check=True, timeout=DUMP_TIMEOUT)
-    for tree, out in jobs:
-        print(f"::group::Interface dump into {out.name}", flush=True)
-        subprocess.run(["docker", "run", "--rm", "-v", f"{tree}:/pkg", "-v", f"{out}:/out",
-                        "-w", "/pkg", image, "bash", "-c", DUMP_SCRIPT, "dump", *modules],
-                       check=True, timeout=max(1.0, deadline - time.monotonic()))
-        print("::endgroup::", flush=True)
-
-
-def canonical(value) -> str:
-    return json.dumps(value, sort_keys=True, ensure_ascii=False)
-
-
-def normalise(graph: dict) -> dict:
-    """A symbol graph as sorted, comparable strings, without UNSTABLE_SYMBOL_KEYS."""
-    symbols = [canonical({k: v for k, v in s.items() if k not in UNSTABLE_SYMBOL_KEYS})
-               for s in graph["symbols"]]
-    return {"module": canonical(graph["module"]),
-            "symbols": sorted(symbols),
-            "relationships": sorted(canonical(r) for r in graph["relationships"])}
-
-
-def load_graphs(folder: Path, modules: list[str]) -> dict[str, dict]:
-    """File name to normalised graph. Extension graphs (Module@Other) count too."""
-    graphs = {p.name: normalise(json.loads(p.read_text(encoding="utf-8")))
-              for p in sorted(folder.glob("*.symbols.json"))}
-    missing = [m for m in modules if f"{m}.symbols.json" not in graphs]
-    if missing:
-        raise ValueError(f"no symbol graph for {', '.join(missing)}")
-    return graphs
-
-
-def describe_symbol(text: str) -> str:
-    s = json.loads(text)
-    decl = "".join(f["spelling"] for f in s.get("declarationFragments", []))
-    return f"{s['kind']['displayName']} {'.'.join(s['pathComponents'])}: {decl}"
-
-
-def interface_changes(base: dict[str, dict], head: dict[str, dict]) -> list[str]:
-    """What differs between two load_graphs() results, one line per change."""
-    changes = []
-    for name in sorted(base.keys() | head.keys()):
-        module = name.removesuffix(".symbols.json")
-        if name not in head or name not in base:
-            changes.append(f"{module}: symbol graph {'added' if name in head else 'removed'}")
-            continue
-        old, new = base[name], head[name]
-        if old["module"] != new["module"]:
-            changes.append(f"{module}: module record changed")
-        paths = {}
-        for text in old["symbols"] + new["symbols"]:
-            s = json.loads(text)
-            paths[s["identifier"]["precise"]] = ".".join(s["pathComponents"])
-
-        def relationship(text: str) -> str:
-            r = json.loads(text)
-            target = paths.get(r["target"]) or r.get("targetFallback") or r["target"]
-            return f"{paths.get(r['source'], r['source'])} {r['kind']} {target}"
-
-        for key, describe in (("symbols", describe_symbol), ("relationships", relationship)):
-            before, after = Counter(old[key]), Counter(new[key])
-            changes += [f"{module}: - {describe(t)}" for t in sorted((before - after).elements())]
-            changes += [f"{module}: + {describe(t)}" for t in sorted((after - before).elements())]
-    return changes
-
-
-def compare_interfaces(dump=docker_dump) -> list[str]:
-    """Interface changes of the Foundation-only libraries from HEAD^1 to HEAD."""
-    image = swift_image((REPO / CI_FILE).read_text(encoding="utf-8"))
-    targets = libraries()
-    modules = [t.name for t in targets]
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        jobs = []
-        for name, rev in (("base", "HEAD^1"), ("head", "HEAD")):
-            out = Path(tmp, f"{name}-graphs")
-            out.mkdir()
-            package = export_package(rev, Path(tmp, name))
-            check_no_conditional_code(package, targets)
-            jobs.append((package, out))
-        dump(image, jobs, modules)
-        base, head = (load_graphs(out, modules) for _, out in jobs)
-        return interface_changes(base, head)
-
-
-# --- Deciding, continued ------------------------------------------------------
-
-def decide(event: str, read_files, read_diff, list_text: str, compare) -> tuple[bool, str]:
-    """(engine_only, Markdown note). Never raises. compare() returns the
-    interface changes; it runs only when an engine source changed."""
+def decide(event: str, draft: str, read_files, read_list, read_tracked) -> tuple[bool, str]:
+    """(engine_only, Markdown note). Never raises."""
     try:
         if event != "pull_request":
             return False, f"Full run: `{event}` always runs everything."
-        patterns = parse_list(list_text)
+        if draft != "true":
+            return False, ("Full run: the pull request is ready for review. Only a "
+                           "draft that changes engine paths alone skips macOS.")
+        patterns = parse_list(read_list())
         files = read_files()
         if not files:
             return False, "Full run: the diff lists no changed file."
+        odd = [f for f in files if any(ord(c) < 32 or ord(c) == 127 for c in f)]
+        if odd:
+            return False, f"Full run: {len(odd)} changed paths hold a control character."
+        own = [f for f in files if f.startswith(ALWAYS_FULL)]
+        if own:
+            return False, (
+                f"Full run: {len(own)} changed files are CI files that decide this "
+                "run, so they never take the fast path.\n\n" + bullet_list(own))
         outside = [f for f in files if not is_engine_path(f, patterns)]
         if outside:
             return False, (
                 f"Full run: {len(outside)} of {len(files)} changed files are not "
                 f"on `{LIST_FILE}`.\n\n" + bullet_list(outside))
-        code = [f for f in files if f.startswith((SOURCES_DIR, TESTS_DIR))]
-        cg = cg_lines(read_diff(code)) if code else []
-        if cg:
+        clashes = case_clashes(files, read_tracked())
+        if clashes:
             return False, (
-                f"Full run: {len(cg)} added engine lines name a CoreGraphics type, "
-                "which Foundation on Linux supplies and Apple's does not.\n\n"
-                + bullet_list(cg))
-        interface = "no engine source changed"
-        if any(f.startswith(SOURCES_DIR) for f in files):
-            changes = compare()
-            if changes:
-                return False, (
-                    f"Full run: the interface of the engine libraries changed "
-                    f"({len(changes)} differences), and the macOS-only targets "
-                    "and the app use it.\n\n" + bullet_list(changes))
-            interface = "the engine libraries' interface is the same at base and head"
+                f"Full run: {len(clashes)} changed paths differ only by case from "
+                "another tracked path, and the macOS checkout folds case.\n\n"
+                + bullet_list(clashes))
         return True, (
-                f"**Engine-only pull request.** All {len(files)} changed files "
-                f"match `{LIST_FILE}`, no added line names a CoreGraphics type, "
-                f"and {interface}. So the `macos` job is skipped (GitHub counts "
-                "a job skipped by its `if` as passed). The other jobs ran as "
-                "usual; the push to main runs everything.\n\n" + bullet_list(files))
+            f"**{SKIPPED}**\n\nAll {len(files)} changed files match `{LIST_FILE}`. "
+            "The other jobs ran as usual. GitHub counts a job skipped by its `if` "
+            "as passed.\n\n" + bullet_list(files))
     except Exception as error:  # noqa: BLE001 — any doubt means the full path
         return False, f"Full run: could not decide ({type(error).__name__}: {error})."
 
@@ -435,19 +209,15 @@ def write(env_name: str, text: str) -> None:
 
 
 def run_decide() -> int:
-    try:
-        list_text = (REPO / LIST_FILE).read_text(encoding="utf-8")
-    except OSError as error:
-        list_text = ""
-        print(f"::warning::cannot read {LIST_FILE}: {error}")
     engine_only, note = decide(os.environ.get("GITHUB_EVENT_NAME", ""),
-                               changed_files, code_diff, list_text, compare_interfaces)
+                               os.environ.get("PR_DRAFT", ""),
+                               changed_files, base_list, tracked_files)
     write("GITHUB_OUTPUT", f"engine_only={'true' if engine_only else 'false'}\n")
     write("GITHUB_STEP_SUMMARY", "## macOS job\n\n" + note + "\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
-        print(note)  # the job log keeps the reason too
+        print(note.split("\n", 1)[0])  # no file names: they could hold `::` commands
     if engine_only:
-        print("::notice title=macos skipped::Engine-only pull request; see the job summary.")
+        print(f"::notice title=macos skipped::{SKIPPED}")
     return 0
 
 
@@ -456,7 +226,6 @@ def run_decide() -> int:
 @dataclass(frozen=True)
 class Target:
     name: str
-    kind: str          # target, testTarget, executableTarget, ...
     folder: str        # relative to the package folder
     conditional: bool  # declared inside an `#if`
 
@@ -554,7 +323,7 @@ def parse_targets(package_swift: str) -> list[Target]:
         if "name" not in named:
             raise ValueError(f"cannot read the name of .{kind}( at offset {m.start()}")
         folder = named.get("path") or f"{DEFAULT_ROOT.get(kind, 'Sources')}/{named['name']}"
-        targets.append(Target(named["name"], kind, folder.rstrip("/"), if_depth_at(src, m.start()) > 0))
+        targets.append(Target(named["name"], folder.rstrip("/"), if_depth_at(src, m.start()) > 0))
     if not any(not t.conditional for t in targets):
         raise ValueError("Package.swift declares no target outside an #if")
     return targets

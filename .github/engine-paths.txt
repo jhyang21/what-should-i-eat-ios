@@ -1,7 +1,10 @@
-# Engine paths. A pull request whose changed files all match this list skips
-# the `macos` job in ci.yml; every other pull request, every push to main and
-# every manual run takes the full path. scripts/ci/engine_only.py decides,
-# and its tests check this list against Packages/WSIEKit/Package.swift.
+# Engine paths. A DRAFT pull request whose changed files all match this list
+# skips the `macos` job in ci.yml, to iterate fast. Marking it ready starts
+# the full run, and every non-draft pull request, push to main and manual run
+# takes the full path, so nothing merges without macOS. The base commit's copy
+# of this list decides (scripts/ci/engine_only.py), so an edit here applies
+# from the next pull request on; its tests check the list against
+# Packages/WSIEKit/Package.swift.
 #
 # One pattern per line, from the repo root. `**` crosses folders, `*` and `?`
 # do not. A pattern with no slash matches a file name at any depth. A leading
@@ -23,9 +26,7 @@ docs/**
 # The Foundation-only targets: those Package.swift declares outside any `#if`.
 # The `linux` job builds and tests them. Each such target must be listed
 # here, or taken out by name (`!Packages/WSIEKit/Sources/Name/**`) with the
-# reason when the app or its tests link it. A change here that alters the
-# libraries' interface or names a CoreGraphics type still takes the full path
-# (engine_only.py).
+# reason when the app or its tests link it.
 Packages/WSIEKit/Sources/DishCatalogue/**
 Packages/WSIEKit/Sources/DishEngine/**
 Packages/WSIEKit/Sources/catalogue-lint/**
