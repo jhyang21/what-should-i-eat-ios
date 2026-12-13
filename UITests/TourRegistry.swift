@@ -28,6 +28,26 @@ struct TourState {
             endLineIsCovered: endLineIsCovered
         )
     }
+
+    /// A feature fixture (docs/app-spec.md, 4.2). `name` is the fixture's
+    /// name in WSIEFeatures and the state's; `ready` is an id of its area's
+    /// `TourID` enum. Every fixture state also checks it has a way forward
+    /// (`TourChecks.wayForward`, 5).
+    static func fixture(
+        _ name: String,
+        ready: String,
+        check: (@MainActor (XCUIApplication) -> Void)? = nil
+    ) -> TourState {
+        TourState(
+            name: name,
+            launchArguments: [TourID.fixtureArgument, name],
+            readyIdentifier: ready,
+            check: { app in
+                TourChecks.wayForward(app, state: name)
+                check?(app)
+            }
+        )
+    }
 }
 
 /// Strings shared with the app. The UI test target cannot import
@@ -47,11 +67,11 @@ enum TourID {
 /// new line here (CLAUDE.md, Design: every new screen state gets a tour
 /// entry and passes the accessibility audit).
 ///
-/// Only gallery pages are tied to this list by a check (`check_tour` in
-/// scripts/lint_design.py). Feature screens (WSIEFeatures) have no fixture
-/// list yet, so nothing fails when one has no line here. Owner: phase 8 of
-/// docs/PLAN.md (app shell, fixtures, tour registry), which adds the
-/// fixture list and extends `check_tour` to it.
+/// `check_tour` in scripts/lint_design.py ties this list to the gallery
+/// pages and to the feature fixtures: every fixture has a `.fixture` line
+/// and every line names a fixture, unless the state waits on a gap and is
+/// listed in TourPending.json. Groups by area; a new state goes at the end
+/// of its group (docs/app-spec.md, 3.3).
 @MainActor
 enum TourRegistry {
     static let states: [TourState] = [
@@ -75,6 +95,44 @@ enum TourRegistry {
         .gallery("states"),
         .gallery("map"),
         .gallery("coveredEnd", endLineIsCovered: true),
+        // Shell
+        .fixture("shell-launch-failure", ready: TourID.Shell.launchFailure),
+        // Decide (branch A)
+        .fixture("decide-home", ready: TourID.Decide.home),
+        .fixture("decide-questions", ready: TourID.Decide.question),
+        .fixture("reveal-guided", ready: TourID.Decide.reveal),
+        .fixture("reveal-instant", ready: TourID.Decide.reveal),
+        .fixture("reveal-restricted", ready: TourID.Decide.reveal),
+        .fixture("reveal-refined", ready: TourID.Decide.reveal),
+        .fixture("reveal-no-improvement", ready: TourID.Decide.reveal),
+        .fixture("reveal-long-names", ready: TourID.Decide.reveal),
+        .fixture("decide-no-dishes", ready: TourID.Decide.noDishes),
+        .fixture("decide-no-dishes-restrictions", ready: TourID.Decide.noDishes),
+        // Nearby (branch B)
+        .fixture("nearby-yelp", ready: TourID.Nearby.results),
+        .fixture("nearby-yelp-down", ready: TourID.Nearby.results),
+        .fixture("nearby-fallback-rung", ready: TourID.Nearby.results),
+        .fixture("nearby-location-ask", ready: TourID.Nearby.asking),
+        .fixture("nearby-location-denied", ready: TourID.Nearby.locationNeeded),
+        .fixture("nearby-type-place", ready: TourID.Nearby.typePlace),
+        .fixture("nearby-place-not-found", ready: TourID.Nearby.locationNeeded),
+        .fixture("nearby-place-lookup-failed", ready: TourID.Nearby.locationNeeded),
+        .fixture("nearby-offline", ready: TourID.Nearby.offline),
+        .fixture("nearby-empty", ready: TourID.Nearby.empty),
+        .fixture("nearby-provider-down", ready: TourID.Nearby.providerDown),
+        .fixture("nearby-refined", ready: TourID.Nearby.results),
+        .fixture("nearby-long-names", ready: TourID.Nearby.results),
+        // Meals (branch C)
+        .fixture("meals-saved", ready: TourID.Meals.saved),
+        .fixture("meals-saved-empty", ready: TourID.Meals.saved),
+        .fixture("meals-history", ready: TourID.Meals.history),
+        .fixture("meals-history-empty", ready: TourID.Meals.history),
+        // Settings (branch D)
+        .fixture("settings-home", ready: TourID.Settings.home),
+        .fixture("settings-restrictions", ready: TourID.Settings.restrictions),
+        .fixture("settings-restrictions-not-recognised", ready: TourID.Settings.restrictions),
+        .fixture("settings-reset-confirm", ready: TourID.Settings.confirm),
+        .fixture("settings-acknowledgements", ready: TourID.Settings.acknowledgements),
     ]
 }
 
@@ -88,6 +146,14 @@ enum TourChecks {
 
     /// The type page prints "All 4 fonts loaded" only when UIKit can load
     /// every Bricolage face; otherwise it names the missing ones.
+    /// Every feature state leaves a way forward: at least one enabled
+    /// button on screen (docs/app-spec.md, 5). A screen behind a sheet is
+    /// out of the tree (`behindPresentation`), so its buttons do not count.
+    static func wayForward(_ app: XCUIApplication, state: String) {
+        let enabled = app.buttons.allElementsBoundByIndex.contains { $0.isEnabled }
+        XCTAssertTrue(enabled, "\(state): no enabled button, so the screen has no way forward")
+    }
+
     static func fontsLoaded(_ app: XCUIApplication) {
         let status = app.staticTexts[TourID.fonts]
         XCTAssertTrue(status.waitForExistence(timeout: statusTimeout), "font status line missing")

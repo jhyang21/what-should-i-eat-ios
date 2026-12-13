@@ -58,6 +58,7 @@ class Flags(unittest.TestCase):
         'Text("Allergy friendly")',
         "let v = WSIEComponentGallery(route: r)",
         "#if DEBUG\n#else\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
+        "let fixture = FeatureFixtures.named(name)",
         "x.lineLimit(2)",
         "x.truncationMode(.middle)",
         'Text("0.3 mi · 6 min walk")',
@@ -173,6 +174,7 @@ class Passes(unittest.TestCase):
         'Text("Typical recipe; confirm with the restaurant.")',
         "// safe in a comment is not copy",
         "#if DEBUG\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
+        "#if DEBUG\nlet fixture = FeatureFixtures.named(name)\n#endif",
         ".transition(.wsieChipChange)",
         "Text(count, format: .number).wsieContentTransition(.number)",
         "store.transition(to: .next)",
@@ -1090,6 +1092,143 @@ class TourMatrix(unittest.TestCase):
             self.assertEqual(lint_design.main(), 1)
 
 
+class FeatureTour(unittest.TestCase):
+    """Feature fixtures against the tour's .fixture lines and the areas'
+    copied ids (check_feature_tour)."""
+
+    REGISTRY = 'static let end = "tour.end"\n.fixture("decide-home", ready: TourID.Decide.home),\n'
+
+    def tree(self, tmp, decide_ids='static let home = "decide.home"', tour_ids=None, end="tour.end"):
+        """A WSIEFeatures and a UITests/Areas folder with one id per area."""
+        features, areas = Path(tmp) / "features", Path(tmp) / "areas"
+        for area, (folder, file_name, enum) in lint_design.AREA_IDS.items():
+            ids = decide_ids if area == "decide" else f'static let one = "{area}.one"'
+            (features / folder).mkdir(parents=True, exist_ok=True)
+            (features / folder / file_name).write_text(f"enum {enum} {{\n    {ids}\n}}\n", encoding="utf-8")
+            copied = tour_ids if area == "decide" and tour_ids is not None else ids
+            areas.mkdir(exist_ok=True)
+            (areas / f"{folder}Tour.swift").write_text(
+                f"extension TourID {{\n    enum {folder} {{\n        {copied}\n    }}\n}}\n", encoding="utf-8")
+        (features / "Shell" / "PlaceholderScreen.swift").write_text(
+            f'enum FeatureTourID {{\n    static let end = "{end}"\n}}\n', encoding="utf-8")
+        return features, areas
+
+    def check(self, registry=None, fixtures=None, pending=(), **tree):
+        with tempfile.TemporaryDirectory() as tmp:
+            features, areas = self.tree(tmp, **tree)
+            return lint_design.check_feature_tour(
+                self.REGISTRY if registry is None else registry,
+                {"decide-home": ["DecideFixtures.swift"]} if fixtures is None else fixtures,
+                set(pending), features, areas)
+
+    def test_shipped_tree_is_clean(self):
+        self.assertEqual(lint_design.check_feature_tour(), [])
+
+    def test_a_matching_tree_passes(self):
+        self.assertEqual(self.check(), [])
+
+    def test_fixture_names_are_read_from_fixture_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "A").mkdir()
+            (Path(tmp) / "A" / "AFixtures.swift").write_text(
+                'decide("decide-home", wanted: "home")\nlet id = "00000000-0000"\n', encoding="utf-8")
+            self.assertEqual(lint_design.feature_fixtures(Path(tmp)), {"decide-home": ["AFixtures.swift"]})
+
+    def test_every_fixture_has_one_line_and_one_name(self):
+        fixtures = {"decide-home": ["DecideFixtures.swift"], "decide-other": ["A.swift", "B.swift"]}
+        self.assertEqual(self.check(fixtures=fixtures), [
+            "A.swift, B.swift: fixture decide-other is named 2 times",
+            "TourRegistry.swift: fixture 'decide-other' has no .fixture(\"decide-other\", ...) line",
+        ])
+        self.assertEqual(self.check(registry=self.REGISTRY * 2),
+                         ['TourRegistry.swift: .fixture("decide-home") is listed twice'])
+
+    def test_every_line_names_a_fixture(self):
+        self.assertEqual(self.check(fixtures={}),
+                         ['TourRegistry.swift: .fixture("decide-home") names no fixture in a *Fixtures.swift'])
+
+    def test_a_pending_state_has_no_fixture(self):
+        self.assertEqual(self.check(pending={"decide-home"}),
+                         ["TourPending.json: decide-home has a fixture; register it and take it off the list"])
+
+    def test_a_line_reads_name_then_ready_id(self):
+        registry = 'static let end = "tour.end"\n.fixture("decide-home", ready: "decide.home"),\n'
+        problems = self.check(registry=registry)
+        self.assertIn("TourRegistry.swift: every .fixture( line reads .fixture(\"<name>\", ready: TourID.<Area>.<id>",
+                      problems)
+
+    def test_the_state_and_its_ready_id_share_an_area(self):
+        registry = 'static let end = "tour.end"\n.fixture("meals-home", ready: TourID.Decide.home),\n'
+        self.assertEqual(self.check(registry=registry, fixtures={"meals-home": ["MealsFixtures.swift"]}),
+                         ["TourRegistry.swift: meals-home waits for a decide id, so it must start with decide- or reveal-"])
+        registry = 'static let end = "tour.end"\n.fixture("decide-home", ready: TourID.Map.home),\n'
+        self.assertEqual(self.check(registry=registry), [
+            "TourRegistry.swift: decide-home waits for TourID.Map, which is no area's; "
+            "areas are Shell, Decide, Nearby, Meals, Settings"])
+        registry = 'static let end = "tour.end"\n.fixture("decide-home", ready: TourID.Decide.away),\n'
+        self.assertEqual(self.check(registry=registry), [
+            "TourRegistry.swift: decide-home waits for TourID.Decide.away, which UITests/Areas/DecideTour.swift "
+            "does not declare"])
+
+    def test_copied_ids_equal_the_areas(self):
+        self.assertEqual(self.check(tour_ids='static let home = "decide.house"'), [
+            "UITests/Areas/DecideTour.swift: TourID.Decide [('home', 'decide.house')] must equal "
+            "DecideID [('home', 'decide.home')]"])
+
+    def test_feature_end_equals_the_tours(self):
+        self.assertEqual(self.check(end="feature.end"),
+                         ["PlaceholderScreen.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
+
+
+class FeatureRules(unittest.TestCase):
+    """docs/app-spec.md, section 5, and the presentation rule of 4.1, over
+    WSIEFeatures and App (check_feature_rules)."""
+
+    def check(self, code, folder="Meals"):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            (features / folder).mkdir(parents=True)
+            (features / folder / "View.swift").write_text(code, encoding="utf-8")
+            with mock.patch.object(lint_design, "FEATURES_DIR", features):
+                return lint_design.check_feature_rules((features,))
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_feature_rules(), [])
+
+    def test_the_rules_skip_debug_code_only(self):
+        code = "#if DEBUG\nlet a = GeoPoint(0, 0)\n#else\nlet b = GeoPoint(0, 0)\n#endif\n#if os(iOS)\nlet c = GeoPoint(0, 0)\n#endif"
+        self.assertEqual([problem.split(": ", 1)[0] for problem in self.check(code)], ["View.swift:4", "View.swift:7"])
+
+    def test_diet_lists_reach_the_screen_through_the_diet_views(self):
+        for code in ("WSIEDietNoticeRow(notice: pick.notices[0])",
+                     "ForEach(pick.notices, id: \\.self) { notice in\n    WSIEDietNoticeRow(notice: notice)\n}",
+                     "#if DEBUG\nlet seen = pick.disclosures.isEmpty\n#endif"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
+        problems = self.check("Text(pick.notices.joined())\nForEach(pick.disclosures, id: \\.self) { Text($0) }")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in problems], ["View.swift:1", "View.swift:2"])
+        self.assertIn(".notices reaches the screen only through WSIEDietNoticeRow or WSIEDietNote", problems[0])
+
+    def test_a_diet_pass_only_under_decide(self):
+        code = "WSIEDietNote(.pass, subject: subject)"
+        self.assertEqual(self.check(code, folder="Decide"), [])
+        self.assertEqual(self.check(code, folder="Nearby"), [
+            "View.swift:1: WSIEDietNote(.pass only under WSIEFeatures/Decide/; places are suggestions, not a diet pass"])
+
+    def test_no_made_up_location_outside_debug(self):
+        self.assertEqual(self.check("#if DEBUG\nlet here = GeoPoint(0, 0)\n#endif"), [])
+        self.assertEqual(self.check("let here = GeoPoint(0, 0)"), [
+            "View.swift:1: GeoPoint( outside #if DEBUG; the app never makes up a location (docs/app-spec.md, 5)"])
+
+    def test_a_presenting_view_leaves_the_tree_behind_it(self):
+        good = "Screen()\n    .behindPresentation(model.sheet != nil)\n    .sheet(item: $model.sheet) { _ in Text(\"\") }"
+        self.assertEqual(self.check(good), [])
+        self.assertEqual(self.check("MealsArea.sheet(deps: deps)"), [])
+        problems = self.check("Screen()\n    .padding()\n    .fullScreenCover(item: $route) { _ in Text(\"\") }")
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith("View.swift:3: .fullScreenCover needs .behindPresentation("), problems)
+
+
 class TourPending(unittest.TestCase):
     """UITests/TourPending.json, planned states that wait on a gap
     (check_tour_pending)."""
@@ -1120,7 +1259,7 @@ class TourPending(unittest.TestCase):
                 self.assertEqual(self.check(entry), ["TourPending.json: entry 1 needs exactly name, area, gap, each a "
                                                      "string"])
         self.assertEqual(self.check({**self.ENTRY, "area": "map"}),
-                         ["TourPending.json: nearby-loading names area 'map'; areas are decide, nearby, meals, settings"])
+                         ["TourPending.json: nearby-loading names area 'map'; areas are shell, decide, nearby, meals, settings"])
         self.assertEqual(self.check({**self.ENTRY, "area": "meals"}),
                          ["TourPending.json: nearby-loading must start with meals-, as meals states do"])
         self.assertEqual(self.check({**self.ENTRY, "gap": "gap 6"}),

@@ -2,11 +2,12 @@ import SwiftUI
 
 @main
 struct WhatShouldIEatApp: App {
-    @State private var environment = AppEnvironment()
+    /// Built once, when the app starts (docs/app-spec.md, 2.1).
+    @State private var launch = Launch.atStart()
 
     var body: some Scene {
         WindowGroup {
-            RootView(environment: environment)
+            RootView(launch: $launch)
         }
     }
 }

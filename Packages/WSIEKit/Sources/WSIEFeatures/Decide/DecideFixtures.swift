@@ -1,0 +1,159 @@
+#if DEBUG
+import DishCatalogue
+import DishEngine
+import SwiftUI
+
+/// Decide's named states (docs/app-spec.md, 4.2). Each drives the real
+/// engine over the bundled catalogue to its state, so catalogue or engine
+/// drift fails `FixtureTests` rather than the tour.
+///
+/// `decide-first-launch` waits on G5 (the intro flag) and is listed in
+/// `UITests/TourPending.json` until data PR 1 lands.
+enum DecideFixtures {
+    static let all: [FeatureFixture] = [
+        decide("decide-home", wanted: "home", drive: { _ in }, reached: {
+            if case .home(firstLaunch: false) = $0.state { true } else { false }
+        }),
+        decide("decide-questions", wanted: "asking", drive: { model in
+            model.show(try model.newSession(), canUndo: false)
+        }, reached: {
+            if case .asking = $0.state { true } else { false }
+        }),
+        decide("reveal-guided", wanted: "revealed, guided", drive: { model in
+            model.show(try guided(model), canUndo: true)
+        }, reached: { revealed($0, mode: .guided) }),
+        decide("reveal-instant", wanted: "revealed, instant", drive: { model in
+            model.show(try model.newSession().recommendNow(), canUndo: true)
+        }, reached: { revealed($0, mode: .instant) }),
+        decide(
+            "reveal-restricted", wanted: "revealed with notices and disclosures",
+            restrictions: { _ in RestrictionSettings(presets: ["vegetarian", "gluten_free"], custom: ["durian"]) },
+            drive: { model in
+                model.show(try model.newSession().recommendNow(), canUndo: true)
+            },
+            reached: {
+                guard case let .revealed(reveal) = $0.state else { return false }
+                return !reveal.recommendation.primary.notices.isEmpty && !reveal.recommendation.disclosures.isEmpty
+            }
+        ),
+        decide("reveal-refined", wanted: "revealed after Lighter", drive: { model in
+            guard case let .refined(session) = try guided(model).refining(.lighter) else { return }
+            model.show(session, canUndo: true)
+        }, reached: {
+            revealed($0, mode: .guided) && $0.session?.actions.last == .refine(.lighter)
+        }),
+        decide("reveal-no-improvement", wanted: "revealed with no strict improvement", drive: { model in
+            let session = try guided(model)
+            model.show(session, canUndo: true)
+            for kind in Refinement.Kind.allCases {
+                if case let .noStrictImprovement(closest) = session.refining(Refinement(kind)),
+                   case var .revealed(reveal) = model.state {
+                    reveal.notice = .noStrictImprovement(closest: closest)
+                    model.state = .revealed(reveal)
+                    return
+                }
+            }
+        }, reached: {
+            guard case let .revealed(reveal) = $0.state, case .noStrictImprovement = reveal.notice else { return false }
+            return true
+        }),
+        decide("reveal-long-names", wanted: "revealed over the longest names", longNames: true, drive: { model in
+            model.show(try model.newSession().recommendNow(), canUndo: true)
+        }, reached: { revealed($0, mode: .instant) }),
+        decide("decide-no-dishes", wanted: "noDishes(canUndo)", restrictions: allPresets, drive: { model in
+            // Answers never empty the filter (only restrictions take a dish
+            // out for good), so "Not this" runs out the dishes the presets
+            // leave. Bounded by the catalogue size.
+            var session = try model.newSession().recommendNow()
+            for _ in model.deps.catalogue.dishes {
+                guard case .recommend = session.nextStep, case let .refined(next) = session.refining(.notThis)
+                else { break }
+                session = next
+            }
+            model.show(session, canUndo: true)
+        }, reached: {
+            if case .noDishes(_, canUndo: true) = $0.state { true } else { false }
+        }),
+        decide("decide-no-dishes-restrictions", wanted: "noDishes", drive: { model in
+            // Every preset, then each pick's first ingredient as a custom
+            // entry until no dish is left: the list follows the catalogue.
+            var settings = allPresets(model.deps.catalogue)
+            for _ in model.deps.catalogue.dishes {
+                try model.deps.store.restrictions.save(settings)
+                guard case let .recommend(pick) = try model.newSession().recommendNow().nextStep,
+                      let next = pick.primary.dish.ingredients
+                          .map({ $0.replacingOccurrences(of: "_", with: " ") })
+                          .first(where: { !settings.custom.contains($0) })
+                else { break }
+                settings.custom.append(next)
+            }
+            model.show(try model.newSession(), canUndo: false)
+        }, reached: {
+            if case .noDishes(_, canUndo: false) = $0.state { true } else { false }
+        }),
+    ]
+
+    /// Every preset the catalogue offers.
+    private static func allPresets(_ catalogue: Catalogue) -> RestrictionSettings {
+        RestrictionSettings(presets: catalogue.vocabulary.restrictions.map(\.id))
+    }
+
+    /// How many questions `guided` answers. Owner: branch A; three cites
+    /// enough answers in the reason to show its longest form.
+    private static let guidedAnswers = 3
+
+    /// Questions answered with their first option three times, then
+    /// "Just tell me" if the engine still asks: a guided pick whose reason
+    /// cites the answers.
+    private static func guided(_ model: DecideModel) throws -> Session {
+        var session = try model.newSession()
+        for _ in 0..<guidedAnswers {
+            guard case let .ask(asked) = session.nextStep, let first = asked.options.first else { break }
+            session = session.answering(asked.answer(first.id))
+        }
+        if case .ask = session.nextStep { session = session.recommendNow() }
+        return session
+    }
+
+    /// The bundled vocabulary over the 12 dishes with the longest names,
+    /// ties by id. Owner: branch A; 12 is enough for one reveal and its
+    /// two alternatives to all be long.
+    private static func longestNames(_ bundled: Catalogue) -> Catalogue {
+        let dishes = bundled.dishes
+            .sorted { ($0.name.count, $1.id) > ($1.name.count, $0.id) }
+            .prefix(12)
+        return Catalogue(vocabulary: bundled.vocabulary, dishes: Array(dishes))
+    }
+
+    private static func revealed(_ model: DecideModel, mode: SessionMode) -> Bool {
+        guard case let .revealed(reveal) = model.state else { return false }
+        return reveal.recommendation.mode == mode
+    }
+
+    /// A Decide fixture: fixture dependencies with `restrictions` saved,
+    /// a model `drive` brings to its state, then the root scene over it.
+    /// Called with labels only, no trailing closures, so no argument can
+    /// land on the wrong closure parameter.
+    private static func decide(
+        _ name: String,
+        wanted: String,
+        restrictions: @escaping (Catalogue) -> RestrictionSettings = { _ in RestrictionSettings() },
+        longNames: Bool = false,
+        drive: @escaping (DecideModel) throws -> Void,
+        reached: @escaping (DecideModel) -> Bool
+    ) -> FeatureFixture {
+        FeatureFixture(name) {
+            var parts = FixtureParts()
+            if longNames { parts.catalogue = longestNames(try Catalogue.bundled()) }
+            let deps = try FeatureDependencies.fixture(parts)
+            try deps.store.restrictions.save(restrictions(deps.catalogue))
+            let router = AppRouter()
+            let events = StoreEvents()
+            let model = DecideModel(deps: deps, router: router, events: events, state: .home(firstLaunch: false))
+            try drive(model)
+            guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
+            return AnyView(RootScene(shell: AppShell(deps: deps, router: router, events: events, decide: model)))
+        }
+    }
+}
+#endif

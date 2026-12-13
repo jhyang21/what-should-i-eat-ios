@@ -110,14 +110,13 @@ Open (run-time only; CI cannot prove them):
    small value is safe. Owner: Phase 8 (app shell). Removed when the key is
    in `project.yml` and the screenshot tour shows the prompt.
 2. App Attest needs the
-   `com.apple.developer.devicecheck.appattest-environment` entitlement
-   (not added), set to `production`: `wsie_nearby` accepts only production
-   keys (supabase/README.md, "App Attest"). Without it the client sends no
-   headers, which the server's grace mode accepts.
-3. The app shell must call `AppAttestClient.prepare(installID:)` once at
-   launch (`Attest/AppAttestClient.swift:64`). Registration never runs on
-   a search; until `prepare` finishes, searches go without headers. Owner:
-   Phase 8. Removed when the composition root calls it.
+   `com.apple.developer.devicecheck.appattest-environment` entitlement,
+   set to `production`: `wsie_nearby` accepts only production keys
+   (supabase/README.md, "App Attest"). Without it the client sends no
+   headers, which the server's grace mode accepts. The app shell adds it
+   (section 6, entry 16); this entry goes when that one does.
+3. (Removed: the composition root calls `prepare(installID:)` after the
+   first frame and after a wipe, `App/AppEnvironment.swift`.)
 4. `Attest/AppAttestClient.swift:36` — `rejectionBackoff` is 24 h after
    any refused registration or assertion; while it holds the client sends
    no headers. Owner: services. Removal condition: in the release before
@@ -320,3 +319,75 @@ also compiled `Database.totalChangesCount` and the `#filePath` read of
 (a leading U+FEFF, decomposed accents, mathematical bold capitals) comes
 back from a file through real GRDB scalar for scalar. No GRDB call behaved
 differently from the Windows stand-in.
+
+## 6. App shell (phase 8, branch `app-shell`)
+
+Nothing in `Packages/WSIEKit/Sources/WSIEFeatures/` past the module stub,
+`App/AppEnvironment.swift`, `App/RootView.swift`, `UITests/Areas/`,
+`UITests/NavigationTests.swift` or `WSIEFeaturesTests/Shell/` has met a
+compiler yet. The SwiftUI and SDK calls below are written from memory.
+Paths under `Shell/` and the area folders are in
+`Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app shell. Delete each
+entry once the `macos` job builds it (or, for run-time entries, once the
+named check passes).
+
+Compile:
+
+1. `Shell/RootScene.swift:15` — `@Bindable var router = shell.router`
+   inside `body`, then `.sheet(item: $router.sheet)` (`:18`) and
+   `.fullScreenCover(item: $router.nearby)` (`:22`); `AppSheet` and
+   `NearbyRoute` are `Identifiable` (`Shell/Routes.swift`).
+2. `Nearby/NearbyArea.swift:25`, `Settings/SettingsArea.swift:40` —
+   `.sheet(item: $model.sheet)` on an `@State var model` holding an
+   `@Observable` class (the `$model.sheet` binding).
+3. `Shell/RootScene.swift:28-51` — `#if DEBUG` inside a `@ViewBuilder`
+   function, around an `if let` that yields `AnyView` in one branch and an
+   area view in the other. `App/RootView.swift:21` puts `#if DEBUG` around
+   a `case` of a `switch` in `body`, and `:43` around an enum case.
+4. `Shell/AppShell.swift:51-52` — `@ObservationIgnored private(set) var`
+   of a generic nested struct (`FixtureContent<Route>`) in an
+   `@Observable` class; `:73`, `:79` wrap `some View` in `AnyView`.
+5. `Shell/BehindPresentation.swift:10` — `accessibilityHidden(_:)` as the
+   whole body of a `View` extension method returning `some View`.
+6. `Meals/MealsArea.swift:26` — `.task(id:)` keyed on an `Int` from an
+   `@Observable` class.
+7. `App/RootView.swift:9`, `:16` — `@Environment(\.scenePhase)` and the
+   two-argument `.onChange(of:) { _, phase in }`.
+8. `App/AppEnvironment.swift:72-74` — a local `var` closure captured by
+   the closure handed to `AppShell(deps:rebuildAfterWipe:)`, then set to a
+   `[weak self, deps]` closure once every stored property holds a value.
+   Swift 6 may object to capturing a mutable local in an escaping
+   closure, or to `self` before `shell` is set.
+9. `App/AppEnvironment.swift:84` — `Task.detached(priority: .utility)`
+   capturing the store, the attestor (`any AppAttesting`), the install id
+   and the telemetry actor; each must be `Sendable`.
+10. `App/AppEnvironment.swift:130` — `#if targetEnvironment(simulator)`
+    picks `NoAppAttest()` over `AppAttestClient(config:transport:)`.
+11. `App/AppEnvironment.swift:53` — `UInt64.random(in: .min ... .max)` as
+    the live seed.
+12. `Shell/FixtureDependencies.swift:18` —
+    `Date("2026-12-15T12:30:00-05:00", strategy: .iso8601)`.
+13. `UITests/TourRegistry.swift:153` —
+    `app.buttons.allElementsBoundByIndex.contains { $0.isEnabled }`.
+
+Run time (CI builds them but cannot prove them until the tour runs):
+
+14. Fixture states shown in a sheet or the cover present them at launch:
+    `shell.present` and `shell.openNearby` set the route before
+    `RootScene` appears. A sheet set before the first frame may not
+    present. `settings-acknowledgements` and `nearby-type-place` set a
+    second sheet on top of the first at launch, which SwiftUI may drop.
+    Removed when the full tour shows every such state.
+15. `.behindPresentation` hides the screen under a sheet from the
+    accessibility tree, so the tour finds one `tour.end` and the clear-top
+    check reads the sheet alone. If XCUITest still sees the hidden screen,
+    the clear-top check fails on sheet states. Removed with 14.
+16. `project.yml` — the App Attest entitlement
+    (`com.apple.developer.devicecheck.appattest-environment: production`)
+    written by XcodeGen into `Config/WhatShouldIEat.entitlements`. The App
+    ID needs the App Attest capability, or the TestFlight profile refuses
+    the entitlement. Removed when a TestFlight run signs with it.
+17. `.github/workflows/ci.yml` "Release build has no gallery or fixtures"
+    needs the name `FeatureFixtures` in the Debug app's binary (Swift type
+    metadata). If the Debug search finds none, the step fails loudly;
+    then search a symbol the binary keeps.

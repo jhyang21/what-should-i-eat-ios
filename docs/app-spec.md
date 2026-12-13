@@ -129,7 +129,7 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 7 | attestor: `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator | `WSIEServices/Attest/` | grace mode; never throws |
 | 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `CoreLocationService()`, `MapKitGeocoder()`, `PlaceCache()`, and the `PlaceLookup` (G3): `NoPlaceLookup()` until PR 2b swaps in the live lookup over that cache | `WSIEServices/Places/`, `Location/` | — |
 | 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:)` | `Places/RestaurantSearchCoordinator.swift` | — |
-| 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: store.settings.telemetryEnabled(), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2 | — |
+| 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: store.settings.telemetryEnabled(), store: DataTelemetryQueueStore(store))`; until G2 lands, `InMemoryTelemetryQueueStore()` (the queue does not survive a relaunch) | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2 | — |
 | 11 | `FeatureDependencies`, `AppRouter`, `StoreEvents`, flow models | WSIEFeatures | — |
 
 The adapter sits in `WSIEFeatures/Shell/`: the lowest target that sees
@@ -139,12 +139,21 @@ both WSIEData and WSIEServices, so its G2 bound test can run. Steps 1 and
 After the first frame, one detached task runs, in order:
 `store.events.pruneExpired()` (PROGRESS: phase 8 owes the caller),
 `attestor.prepare(installID:)` (Services owes "launch-time attest"),
-`telemetry.flush()`. On `scenePhase == .background`: save the session
-snapshot (2.5), then `telemetry.flush()`.
+`telemetry.flush()`. The task starts once per launch, from the root
+view's first `.task`. On `scenePhase == .background`: save the session
+snapshot (2.5; G4), then `telemetry.flush()`.
+
+`App/RootView.swift` decides the launch before building anything: with
+the gallery or a fixture argument (DEBUG only) it builds no live object;
+otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
+screen, whose "Try again" calls `live()` again.
 
 "Delete everything" changes the install ID; steps 5, 8 (Yelp), 9 and 10
 hold it, so `rebuildAfterWipe()` (**new**) turns the old telemetry client
-off (`setEnabled(false)` clears its queue) and rebuilds them.
+off (`setEnabled(false)` clears its queue) and rebuilds them. It also
+calls `attestor.prepare(installID:)` with the new id: the attestor keys
+its registration by install id, and without the call searches go without
+attest headers until the next launch.
 
 ### 2.2 One model per flow
 
@@ -344,8 +353,9 @@ same step and dish for 60 seeds with a full history".
 ```
 Packages/WSIEKit/Sources/WSIEFeatures/
   Shell/        S  FeatureDependencies, AppRouter, Routes, StoreEvents,
-                   DataTelemetryQueueStore, RootScene (switches on router
-                   state), FeatureFixtures (the list)
+                   DataTelemetryQueueStore, AppShell, RootScene (switches
+                   on router state), BehindPresentation, LaunchFailureView,
+                   FeatureFixtures (the list), ShellFixtures
   Decide/       A  DecideModel, SessionStart, Decide*View, Reveal*View, DecideArea.swift, DecideFixtures.swift
   Nearby/       B  NearbyModel, Nearby*View, NearbyArea.swift, NearbyFixtures.swift
   Meals/        C  MealsModel, Meals*View, MealsArea.swift, MealsFixtures.swift
@@ -356,6 +366,8 @@ UITests/
   TourRegistry.swift      S  (one line per state, all areas; see 3.3)
   Areas/DecideTour.swift  A  TourID.Decide ids and check closures
   Areas/NearbyTour.swift  B  …and so on for C and D
+  Areas/ShellTour.swift   S  TourID.Shell (launch failure, unknown fixture)
+  NavigationTests.swift   S  opens and closes every sheet and the cover (6.1)
 App/                      S  AppEnvironment, RootView
 ```
 
@@ -393,9 +405,9 @@ shell PR and the branch merges `main`.
   `WSIEFeatures/<Area>/<Area>IDs.swift`. The lint check that ties `TourID`
   to the design ids is extended to these pairs (phase 8).
 - **Weights and baseline.** `TourWeights.json` and `AuditBaseline.json`
-  stay single files. State names start with the area (`decide-`,
-  `reveal-`, `nearby-`, `meals-`, `settings-`); with sorted keys each
-  area's lines sit together and merge cleanly.
+  stay single files. State names start with the area (`shell-`,
+  `decide-`, `reveal-`, `nearby-`, `meals-`, `settings-`); with sorted
+  keys each area's lines sit together and merge cleanly.
 
 State names use hyphens (the lint takes `[\w-]+`, so a dotted name is
 skipped) and equal their fixture names. engine-spec ("Custom free-text
@@ -404,10 +416,15 @@ entries", step 7) names `restrictions.customNotRecognised`; it becomes
 
 ### 3.4 Lint, test and workflow changes the shell makes in phase 8
 
-1. `check_tour` (now gallery only, `scripts/lint_design.py:762`): every
-   `.fixture("x")` line names a fixture in some `*Fixtures.swift`, every
-   fixture has a state, names are unique; `.fixture(` lines count as
-   states in `tour_state_names` and `tour_state_order`.
+1. `check_feature_tour` (`scripts/lint_design.py`, beside `check_tour`):
+   every `.fixture("x", ready: TourID.<Area>.<id>)` line names a fixture
+   in some `*Fixtures.swift`, every fixture has one line, names are
+   unique, no pending state has a fixture, the state's prefix matches the
+   area of its ready id, the id is declared, each `TourID.<Area>` equals
+   its `<Area>ID` enum, and `FeatureTourID.end` equals `TourID.end`;
+   `.fixture(` lines count as states in `tour_state_names` and
+   `tour_state_order`. `check_feature_rules` holds the lint rows of
+   section 5 and the `behindPresentation` rule (4.1).
 2. `TourState.fixture(_:ready:check:)` helper beside `.gallery(_:)` in
    `UITests/TourRegistry.swift`.
 3. Per-configuration weights (4.3, D3).
@@ -443,7 +460,19 @@ starts from these and each fixture changes only what its row says:
 The root reads `-uitest-fixture <name>`: `gallery` goes to
 `WSIEGalleryRoute` (`App/RootView.swift`), other names to
 `FeatureFixtures`, an unknown name to a "No fixture named …" screen that
-fails the tour on its ready id. All fixture code is `#if DEBUG`.
+fails the tour on its ready id. All fixture code is `#if DEBUG`; the lint
+holds `FeatureFixtures` to `#if DEBUG`, and the CI step "Release build has
+no gallery or fixtures" proves it on the binaries.
+
+A state that people see in a sheet or the cover is screenshotted there.
+Its fixture builds the model, checks the state, then sets the route on a
+fixture `AppShell` (`shell.present(_:fixture:)` or
+`shell.openNearby(_:fixture:)`) and returns `RootScene(shell:)`, so the
+sheet height, safe areas and large text are those of the real
+presentation. Every view that presents a sheet or cover applies
+`.behindPresentation(_:)` before it (the lint checks this), which takes
+the screen underneath out of the accessibility tree: the tour then sees
+one `tour.end` and the clear-top check reads the sheet alone.
 
 ### 4.2 Named fixtures (= tour states)
 
@@ -453,6 +482,7 @@ screen length. The phase 8 run replaces every estimate with a measure.
 
 | Name | Area | Builds (beyond 4.1) | Model state reached | Est. s |
 |---|---|---|---|---|
+| shell-launch-failure | S | `AppEnvironment.live()` threw (D7) | launch failure screen with "Try again" | 40 |
 | decide-first-launch | A | empty store | `.home(firstLaunch: true)` | 60 |
 | decide-home | A | intro done | `.home(firstLaunch: false)` | 50 |
 | decide-questions | A | guided, seed walks one of each question form | `.asking` ×3, one screenshot each | 150 |
@@ -462,8 +492,8 @@ screen length. The phase 8 run replaces every estimate with a measure.
 | reveal-refined | A | then `.lighter` | `.revealed`, contrast reason, Undo | 90 |
 | reveal-no-improvement | A | a refine that has none | `.revealed` with `notice` | 70 |
 | reveal-long-names | A | engine over `Catalogue(vocabulary:dishes:)` holding the 12 longest names | `.revealed` | 150 |
-| decide-no-dishes | A | answers that empty the filter | `.noDishes(canUndo: true)` | 60 |
-| decide-no-dishes-restrictions | A | restrictions that pass no dish | `.noDishes(canUndo: false)` | 60 |
+| decide-no-dishes | A | every preset, then "Not this" until no dish is left | `.noDishes(canUndo: true)` | 60 |
+| decide-no-dishes-restrictions | A | every preset, then each pick's first ingredient as a custom entry until no dish passes | `.noDishes(canUndo: false)` | 60 |
 | nearby-yelp | B | defaults | `.shown(.results)`, source yelp | 90 |
 | nearby-yelp-down | B | Yelp `.failure(.unavailable)` | `.results`, source apple, `isFallback` | 90 |
 | nearby-fallback-rung | B | Yelp places on rung 2 | `.results`, `rung > 0` | 70 |
@@ -489,7 +519,18 @@ screen length. The phase 8 run replaces every estimate with a measure.
 | settings-reset-confirm | D | Reset tapped | confirmation | 50 |
 | settings-acknowledgements | D | — | Acknowledgements | 60 |
 
-35 states, about 2,770 s at small-ax3 before measuring.
+Answers alone never reach `.noDishes`: only restrictions take a dish out
+for good, and "Not this" takes out the rest. Both recipes follow the
+bundled catalogue, and `FixtureTests` runs each by name, so a catalogue
+change that breaks one fails there, not as a wrong screenshot.
+
+36 states, about 2,810 s at small-ax3 before measuring. Three wait on a
+gap and are listed in `UITests/TourPending.json`, not registered:
+`decide-first-launch` (G5), `nearby-loading` (G6), `meals-offline` (G3).
+Until the first full tour measures them, the other 33 carry seeded
+seconds in `TourWeights.json` under `estimates` (owner: app shell;
+removed by the first full tour on the shell branch); `tour-complete`
+fails while any estimate is left.
 
 ### 4.3 Tour time against the 30-minute rule
 
@@ -500,7 +541,7 @@ states.
 
 | Configuration | Gallery now | Feature states (est.) | Total | Shards needed |
 |---|---|---|---|---|
-| small-ax3 | 2,383 s | 2,770 s | 5,153 s | 4 (1,288 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
+| small-ax3 | 2,383 s | 2,810 s | 5,193 s | 4 (1,288 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
 | small default | 759–874 s | ~1,660 s (0.6 of AX3) | ~2,530 s | 2 |
 | large light | ~870 s | ~1,660 s | ~2,530 s | 2 |
 | large dark | ~870 s | ~1,660 s | ~2,530 s | 2 |
@@ -536,7 +577,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
 | Every dish has art | none | dish-art coverage check (design, G10) |
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
-| Every state has a way forward | none | `FixtureTests`: every error/empty fixture's screen holds at least one enabled button (S) |
+| Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
 
 ---
@@ -548,7 +589,8 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 Phase 8 is done when all of these hold on `main`:
 
 1. The app launches with no fixture to the real Decide home, built by
-   `AppEnvironment.live()` (2.1), on the simulator in CI.
+   `AppEnvironment.live()` (2.1), on the simulator in CI
+   (`UITests/LaunchTests.swift` waits for `decide.home`).
 2. Every state in 4.2 is registered and shows its area's placeholder: the
    area's real model type in the named state, a heading naming the
    state, and its ready id as the first element below the status bar.
@@ -556,7 +598,8 @@ Phase 8 is done when all of these hold on `main`:
    baseline entry, and has a measured weight per configuration; the shard
    split meets the 30-minute rule in every configuration (lint).
 4. The changes in 3.4 pass, and `tour-complete` passed on the shell PR.
-5. One UI test opens and closes every sheet and the Nearby cover.
+5. One UI test opens and closes every sheet and the Nearby cover
+   (`UITests/NavigationTests.swift`).
 6. The launch work runs: `pruneExpired`, attest `prepare`, telemetry
    flush, the G2 adapter with its bound test, `KnownDishIDs` from the
    catalogue, one shared `YelpEdgeProvider`, the data layer's install id.
@@ -627,8 +670,8 @@ the row says otherwise.
 ### 7.1 D2: the check that makes it true
 
 - `scripts/screenshots/tour_scope.py` (**new**) maps the head branch to an
-  area (`decide` → `decide-`, `reveal-`; `nearby`, `meals`, `settings` →
-  their own prefix; `TOUR_AREAS` in `lint_design.py`). The branch is the
+  area (`decide` → `decide-`, `reveal-`; `shell`, `nearby`, `meals`,
+  `settings` → their own prefix; `TOUR_AREAS` in `lint_design.py`). The branch is the
   area's name, or the name, a slash and anything. On a draft PR only, it
   prints that area's registered states plus `gallery-index` as `ONLY`,
   one job per configuration with no shard. A manual run with states tours

@@ -56,7 +56,10 @@ when UITests/TourWeights.json misses a tour state or weighs an unknown one,
 or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time);
 when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
 when an entry of UITests/TourPending.json is malformed or names a registered
-state (check_tour_pending).
+state (check_tour_pending); when a feature fixture and the tour's
+.fixture lines or the areas' copied ids disagree (check_feature_tour); and
+when feature code breaks a rule of docs/app-spec.md, section 5
+(check_feature_rules).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -110,9 +113,25 @@ MATRIX_FIELDS = {"device": ("large", "small"), "config": None, "appearance": ("l
 # while any is listed.
 TOUR_PENDING = ROOT / "UITests" / "TourPending.json"
 PENDING_FIELDS = ("name", "area", "gap")
+FEATURES_DIR = SOURCES / "WSIEFeatures"
+TOUR_AREAS_DIR = ROOT / "UITests" / "Areas"
+# Each area: its folder in WSIEFeatures, the file and enum of its ids there,
+# and its enum under TourID in UITests/Areas/<Area>Tour.swift (app-spec 3.3).
+AREA_IDS = {
+    "shell": ("Shell", "LaunchFailureView.swift", "ShellID"),
+    "decide": ("Decide", "DecideIDs.swift", "DecideID"),
+    "nearby": ("Nearby", "NearbyIDs.swift", "NearbyID"),
+    "meals": ("Meals", "MealsIDs.swift", "MealsID"),
+    "settings": ("Settings", "SettingsIDs.swift", "SettingsID"),
+}
+# A feature fixture: `<helper>("<area-prefix>-...", ...)` in a *Fixtures.swift.
+FIXTURE_NAME = re.compile(r"\b\w+\(\s*\"([a-z]+-[a-z0-9-]+)\"")
+TOUR_FIXTURE = re.compile(r"\.fixture\(\s*\"([\w-]+)\"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)")
 # Area: the prefixes of its tour state names (docs/app-spec.md, 3.3 and 7.1).
+# The shell's own screens (the launch failure screen, D7) are an area too.
 # A draft pull request from the branch named for an area tours only these.
 TOUR_AREAS = {
+    "shell": ("shell-",),
     "decide": ("decide-", "reveal-"),
     "nearby": ("nearby-",),
     "meals": ("meals-",),
@@ -234,8 +253,9 @@ SPLIT_UNIT = re.compile(r"(?:\d|\))[ ](?:mi|km|m|ft|min|mins|h|hr|hrs|s|ms)\b")
 # and always say "typical recipe; confirm with the restaurant".
 DIET_CLAIM = re.compile(r"\bsafe\b|\bfree\s+from\b|\ballergy[-\s]friendly\b|\b\w+-free\b", re.I)
 
-# The same names the ci.yml step "Release build has no gallery" searches for.
-GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*")
+# The same names the ci.yml step "Release build has no gallery or fixtures"
+# searches for.
+GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*|\bFeatureFixtures\b")
 
 # Only Motion.swift may do these.
 MOTION_ONLY = [
@@ -666,7 +686,8 @@ def lint_file(path, others=()):
         in_debug = debug_flags(code)
         for match in GALLERY_SYMBOL.finditer(code):
             if not in_debug[line_of(code, match.start()) - 1]:
-                report(match.start(), f"{match.group(0)} outside #if DEBUG; the gallery must not reach Release")
+                report(match.start(), f"{match.group(0)} outside #if DEBUG; the gallery and the fixtures must not "
+                                          "reach Release")
     return sorted(set(problems))
 
 
@@ -783,8 +804,7 @@ def toured_pages(registry):
 def check_tour():
     """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
     registry, and the identifiers the tour copies match the app's. Feature
-    screen states are not checked yet: phase 8 (docs/PLAN.md) adds their
-    fixture list, and this check with it."""
+    states are check_feature_tour's."""
     problems = []
     route = GALLERY_ROUTE.read_text(encoding="utf-8")
     registry = TOUR_REGISTRY.read_text(encoding="utf-8")
@@ -826,6 +846,153 @@ def check_tour():
     tour_page_id = re.search(r"readyIdentifier:\s*\"([^\"\\]*)\\\(page\)", registry)
     if not page_id or not tour_page_id or page_id.group(1) != tour_page_id.group(1):
         problems.append("TourRegistry.swift: gallery readyIdentifier prefix must match WSIEGalleryID.page")
+    return problems
+
+
+def feature_fixtures(features_dir=None):
+    """{fixture name: [files naming it]} from every *Fixtures.swift in
+    WSIEFeatures (each area owns its list, app-spec 3.3)."""
+    features_dir = FEATURES_DIR if features_dir is None else features_dir
+    found = {}
+    for path in sorted(features_dir.rglob("*Fixtures.swift")):
+        for name in FIXTURE_NAME.findall(path.read_text(encoding="utf-8")):
+            found.setdefault(name, []).append(path.name)
+    return found
+
+
+def enum_constants(text, enum):
+    """{name: value} of `static let name = "value"` lines in `enum <enum>`'s
+    braces, or None when the enum is not there."""
+    match = re.search(rf"\benum\s+{enum}\b[^{{]*\{{(.*?)^\s*\}}", text, re.S | re.M)
+    if not match:
+        return None
+    return dict(re.findall(r"static\s+let\s+(\w+)\s*=\s*\"([^\"]*)\"", match.group(1)))
+
+
+def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=None, areas_dir=None):
+    """The feature half of check_tour (docs/app-spec.md, 3.3 and 3.4):
+    every `.fixture("x", ready: TourID.<Area>.<id>)` line in TourRegistry.swift
+    names a fixture of some *Fixtures.swift; every fixture has one line and
+    one name; a state starts with its area's prefix and waits for an id of
+    that area's TourID enum; each `TourID.<Area>` in UITests/Areas equals its
+    area's ids in WSIEFeatures; and `FeatureTourID.end` equals `TourID.end`."""
+    registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
+    fixtures = feature_fixtures(features_dir) if fixtures is None else fixtures
+    pending = {entry["name"] for entry in tour_pending()} if pending is None else pending
+    features_dir = FEATURES_DIR if features_dir is None else features_dir
+    areas_dir = TOUR_AREAS_DIR if areas_dir is None else areas_dir
+    problems = []
+    lines = TOUR_FIXTURE.findall(registry)
+    if len(lines) != registry.count(".fixture("):
+        problems.append("TourRegistry.swift: every .fixture( line reads .fixture(\"<name>\", ready: TourID.<Area>.<id>")
+    toured = [name for name, _, _ in lines]
+    for name, files in sorted(fixtures.items()):
+        if len(files) > 1:
+            problems.append(f"{', '.join(files)}: fixture {name} is named {len(files)} times")
+        if name not in toured:
+            problems.append(f"TourRegistry.swift: fixture '{name}' has no .fixture(\"{name}\", ...) line")
+        if name in pending:
+            problems.append(f"TourPending.json: {name} has a fixture; register it and take it off the list")
+    for name in sorted({name for name in toured if toured.count(name) > 1}):
+        problems.append(f"TourRegistry.swift: .fixture(\"{name}\") is listed twice")
+    enums = {AREA_IDS[area][0]: area for area in AREA_IDS}
+    tour_ids = {}
+    for area, (folder, _, _) in AREA_IDS.items():
+        path = areas_dir / f"{folder}Tour.swift"
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        tour_ids[folder] = enum_constants(text, folder)
+    for name, enum, ident in lines:
+        if name not in fixtures:
+            problems.append(f"TourRegistry.swift: .fixture(\"{name}\") names no fixture in a *Fixtures.swift")
+        area = enums.get(enum)
+        if area is None:
+            problems.append(f"TourRegistry.swift: {name} waits for TourID.{enum}, which is no area's; "
+                            f"areas are {', '.join(enums)}")
+            continue
+        if not name.startswith(TOUR_AREAS[area]):
+            problems.append(f"TourRegistry.swift: {name} waits for a {area} id, so it must start with "
+                            f"{' or '.join(TOUR_AREAS[area])}")
+        if ident not in (tour_ids[enum] or {}):
+            problems.append(f"TourRegistry.swift: {name} waits for TourID.{enum}.{ident}, which "
+                            f"UITests/Areas/{enum}Tour.swift does not declare")
+    for area, (folder, file_name, enum) in AREA_IDS.items():
+        source = features_dir / folder / file_name
+        app_ids = enum_constants(source.read_text(encoding="utf-8"), enum) if source.exists() else None
+        if app_ids is None:
+            problems.append(f"WSIEFeatures/{folder}/{file_name}: enum {enum} not found")
+        elif tour_ids[folder] is None:
+            problems.append(f"UITests/Areas/{folder}Tour.swift: extension TourID {{ enum {folder} }} not found")
+        elif app_ids != tour_ids[folder]:
+            problems.append(f"UITests/Areas/{folder}Tour.swift: TourID.{folder} {sorted(tour_ids[folder].items())} "
+                            f"must equal {enum} {sorted(app_ids.items())}")
+    placeholder = features_dir / "Shell" / "PlaceholderScreen.swift"
+    feature_end = enum_constants(placeholder.read_text(encoding="utf-8"), "FeatureTourID") if placeholder.exists() else None
+    tour_end = string_constant(registry, "end")
+    if not feature_end or feature_end.get("end") != tour_end:
+        problems.append(f"PlaceholderScreen.swift: FeatureTourID.end must equal TourID.end ({tour_end!r})")
+    return problems
+
+
+DIET_LIST = re.compile(r"\.(notices|disclosures)\b")
+DIET_VIEWS = ("WSIEDietNoticeRow", "WSIEDietNote")
+DIET_PASS = re.compile(r"\bWSIEDietNote\(\s*(?:WSIEDietNote\.Status)?\.pass\b")
+GEO_POINT = re.compile(r"\bGeoPoint\(")
+# A modifier, not a member call such as `MealsArea.sheet(`.
+PRESENTATION = re.compile(r"(?<!\w)\.(sheet|fullScreenCover)\(")
+
+
+def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
+    """The shell's rules from docs/app-spec.md, section 5, over WSIEFeatures
+    and App, outside `#if DEBUG`:
+    - an engine pick's `.notices` and `.disclosures` reach the screen only
+      through WSIEDietNoticeRow or WSIEDietNote: as their argument, or as
+      the list of a ForEach whose body builds one;
+    - `WSIEDietNote(.pass` only under WSIEFeatures/Decide/ (places are
+      suggestions, never a diet pass);
+    - no `GeoPoint(` (no default location).
+    And everywhere: a view that presents a sheet or cover applies
+    `.behindPresentation(` earlier in the same chain, so the screen under it
+    leaves the accessibility tree (app-spec 4.1)."""
+    problems = []
+    for root in roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+            in_debug = debug_flags(code)
+            where = shown(path)
+
+            def shipped(index):
+                return not in_debug[line_of(code, index) - 1]
+
+            for match in DIET_LIST.finditer(code):
+                if not shipped(match.start()):
+                    continue
+                _, call, _ = context_at(code, match.start())
+                if call in DIET_VIEWS:
+                    continue
+                if call == "ForEach":
+                    opener = code.rfind("ForEach", 0, match.start()) + len("ForEach")
+                    after = opener + 1 + len(argument_after(code, opener + 1, whole_call=True)) + 1
+                    body = re.match(r"\s*\{", code[after:])
+                    if body:
+                        start = after + body.end()
+                        if any(f"{view}(" in argument_after(code, start, whole_call=True) for view in DIET_VIEWS):
+                            continue
+                problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} reaches the screen only "
+                                f"through {' or '.join(DIET_VIEWS)}, which add the framing (docs/app-spec.md, 5)")
+            if FEATURES_DIR / "Decide" not in path.parents:
+                for match in DIET_PASS.finditer(code):
+                    if shipped(match.start()):
+                        problems.append(f"{where}:{line_of(code, match.start())}: WSIEDietNote(.pass only under "
+                                        "WSIEFeatures/Decide/; places are suggestions, not a diet pass")
+            for match in GEO_POINT.finditer(code):
+                if shipped(match.start()):
+                    problems.append(f"{where}:{line_of(code, match.start())}: GeoPoint( outside #if DEBUG; the app "
+                                    "never makes up a location (docs/app-spec.md, 5)")
+            for match in PRESENTATION.finditer(code):
+                if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
+                    problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "
+                                    ".behindPresentation( earlier in its chain, so the screen under it leaves the "
+                                    "accessibility tree (docs/app-spec.md, 4.1)")
     return problems
 
 
@@ -941,8 +1108,9 @@ def tour_state_order(registry=None):
     array = re.search(r"static let states:\s*\[TourState\]\s*=\s*\[\n(.*?)^\s*\]\s*$", registry, re.S | re.M)
     if not array:
         return []
-    found = re.findall(r"\bname:\s*\"([\w-]+)\"|\.gallery\(\s*\"(\w+)\"", array.group(1))
-    return [name or f"gallery-{page}" for name, page in found]
+    found = re.findall(r"\bname:\s*\"([\w-]+)\"|\.gallery\(\s*\"(\w+)\"|\.fixture\(\s*\"([\w-]+)\"",
+                       array.group(1))
+    return [name or fixture or f"gallery-{page}" for name, page, fixture in found]
 
 
 def split_tour(weights, count):
@@ -1164,11 +1332,13 @@ def check_waivers(waivers=None, identifiers=None, configs=None, called=None, sta
 
 
 def tour_state_names(registry=None):
-    """The TourState names in TourRegistry.swift: `name: "..."` lines and
-    `.gallery("<page>")` lines, which name gallery-<page>."""
+    """The TourState names in TourRegistry.swift: `name: "..."` lines,
+    `.gallery("<page>")` lines, which name gallery-<page>, and
+    `.fixture("<name>"` lines."""
     registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
     named = re.findall(r"^\s*name:\s*\"([\w-]+)\"", registry, re.M)
-    return set(named) | {f"gallery-{page}" for page in toured_pages(registry)}
+    fixtures = re.findall(r"^\s*\.fixture\(\s*\"([\w-]+)\"", registry, re.M)
+    return set(named) | set(fixtures) | {f"gallery-{page}" for page in toured_pages(registry)}
 
 
 def xcode_version(macos_env=None):
@@ -1614,7 +1784,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_tour_pending()]:
         print(message)

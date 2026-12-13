@@ -574,12 +574,15 @@ class TourLogReplay(unittest.TestCase):
         self.assertEqual(times.finish(), {"gallery-a": 2.5})
 
     def test_state_times_of_a_passing_run_cover_every_state(self):
+        # The recorded run predates the feature states, so it covers every
+        # gallery state.
+        gallery = {name for name in watch_tour.tour_state_names() if name.startswith("gallery-")}
         times = watch_tour.StateTimes(watch_tour.tour_state_names())
         lines = self.lines("tour-pass-49068666906.log")
         for line in lines:
             times.feed(line)
         seconds = times.finish()
-        self.assertEqual(set(seconds), watch_tour.tour_state_names())
+        self.assertEqual(set(seconds), gallery)
         self.assertTrue(all(value > 0 for value in seconds.values()), seconds)
         case = next(float(m.group(1)) for m in map(re.compile(r"passed \(([\d.]+) seconds\)").search, lines) if m)
         self.assertLess(sum(seconds.values()), case)
@@ -704,7 +707,7 @@ class TourScope(unittest.TestCase):
                 self.assertEqual(out.getvalue(), "", "no output reaches the tour job")
 
     def test_area_prefixes_cover_the_area_branches_of_the_spec(self):
-        self.assertEqual(sorted(tour_scope.TOUR_AREAS), ["decide", "meals", "nearby", "settings"])
+        self.assertEqual(sorted(tour_scope.TOUR_AREAS), ["decide", "meals", "nearby", "settings", "shell"])
         self.assertEqual(tour_scope.TOUR_AREAS["decide"], ("decide-", "reveal-"))
 
 

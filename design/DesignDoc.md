@@ -178,7 +178,7 @@ above it.
 |---|---|
 | Revealed | As above. |
 | Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
-| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer or a restriction. |
+| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer. When restrictions alone pass no dish, "Edit restrictions" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
 
 ### Alternative tile
 
@@ -305,10 +305,11 @@ most one secondary. Never a dead end; every state has a way forward.
 
 | State | Title | Body | Actions |
 |---|---|---|---|
-| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over" |
+| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over"; "Edit restrictions" when restrictions alone pass no dish (D10) |
 | Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
 | Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
-| No places found | No Thai basil chicken nearby. | Try somewhere close by that does Thai. | "Show Thai places"; "Another dish" |
+| Dish not nearby, cuisine found | No Thai basil chicken nearby. | Here are Thai places close by. | (Shows the cuisine's places below; the search already walked down to the cuisine) |
+| No places found | No Thai basil chicken nearby. | Nothing close by matched. | "Type another place"; "Another dish" |
 | Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
 | No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
 
@@ -325,7 +326,9 @@ empty states.
 4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
 5. **Meals.** Saved and History in one screen with a segmented control.
    History rows ask "Did you eat it?" with Yes / No text buttons.
-6. **Settings.** Restrictions, Reset taste, data switch, acknowledgements.
+6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
+   (under the data switch, behind a confirmation; `docs/app-spec.md`,
+   D6), acknowledgements.
 
 ## 4. Motion
 
@@ -861,7 +864,8 @@ These rules are enforced by checks, not by review.
   place the count lives.
   - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
     run's states and jobs. A draft pull request from an area's branch
-    (`decide`, `nearby`, `meals`, `settings`, or one of them and a slash)
+    (`shell`, `decide`, `nearby`, `meals`, `settings`, or one of them and
+    a slash)
     tours that area's states and gallery-index, one job per configuration;
     a manual run with states tours those the same way; anything else,
     marking a pull request ready included, runs every row on every state.

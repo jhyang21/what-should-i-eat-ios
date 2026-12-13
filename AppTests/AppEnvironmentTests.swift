@@ -3,8 +3,10 @@ import Testing
 
 @MainActor
 struct AppEnvironmentTests {
-    @Test func compositionRootBuilds() {
-        let environment = AppEnvironment()
-        _ = RootView(environment: environment)
+    /// The live build order (docs/app-spec.md, 2.1) runs to the end in the
+    /// simulator: the bundled catalogue loads and the store opens.
+    @Test func compositionRootBuilds() throws {
+        let environment = try AppEnvironment.live()
+        _ = RootView(launch: .constant(.running(environment)))
     }
 }
