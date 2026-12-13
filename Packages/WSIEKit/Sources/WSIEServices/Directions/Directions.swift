@@ -2,6 +2,7 @@ import Foundation
 
 #if canImport(UIKit)
 import UIKit
+import WSIEData
 #endif
 
 /// How the person will get there.

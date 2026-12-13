@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WSIEData
 @testable import WSIEServices
 
 /// Yelp's display and storage terms, held by types. Each test fails if the
@@ -84,9 +85,9 @@ struct YelpTermsTests {
         #expect(hit.places.map(\.distanceMeters) != PlaceFixtures.yelp.map(\.distanceMeters))
     }
 
-    @Test func aDistanceThatCannotBeMeasuredAgainIsAMiss() async {
+    @Test func aDistanceThatCannotBeMeasuredAgainIsAMiss() async throws {
         let cache = PlaceCache(clock: FixedElapsedClock())
-        let noPoint = Place(ref: PlaceRef(source: .yelp, id: "no-point"), name: "No Point", distanceMeters: 400)
+        let noPoint = try Place(ref: PlaceRef(source: .yelp, id: "no-point"), name: "No Point", distanceMeters: 400)
         let answer = ProviderResult(places: [noPoint], matchedTerm: "pho", rung: 0, attribution: .yelpDefault)
         await cache.store(answer, for: Self.query(), source: .yelp)
 
@@ -99,13 +100,13 @@ struct YelpTermsTests {
         let filters = PlaceFilters.default.refined(.closer)
         #expect(filters.sort == .distance)
         let origin = TestValues.origin
-        func place(_ id: String, north offset: Double) -> Place {
+        func place(_ id: String, north offset: Double) throws -> Place {
             let point = GeoPoint(latitude: origin.latitude + offset, longitude: origin.longitude)
-            return Place(ref: PlaceRef(source: .yelp, id: id), name: id,
+            return try Place(ref: PlaceRef(source: .yelp, id: id), name: id,
                          distanceMeters: origin.distance(to: point).rounded(), coordinate: point)
         }
         // About 33 m south and 66 m north of the stored point.
-        let answer = [place("south", north: -0.0003), place("north", north: 0.0006)]
+        let answer = try [place("south", north: -0.0003), place("north", north: 0.0006)]
         let cache = PlaceCache(clock: FixedElapsedClock())
         await cache.store(ProviderResult(places: answer, matchedTerm: "pho", rung: 0, attribution: .yelpDefault),
                           for: Self.query(filters: filters), source: .yelp)
@@ -119,9 +120,9 @@ struct YelpTermsTests {
 
     // MARK: Never mix Yelp ratings with others
 
-    @Test func aRatingCarriesThePlacesOwnSource() {
-        let yelp = Place(ref: PlaceRef(source: .yelp, id: "y"), name: "Y", rating: 4, reviewCount: 10)
-        let other = Place(ref: PlaceRef(source: PlaceSource("other"), id: "o"), name: "O", rating: 4)
+    @Test func aRatingCarriesThePlacesOwnSource() throws {
+        let yelp = try Place(ref: PlaceRef(source: .yelp, id: "y"), name: "Y", rating: 4, reviewCount: 10)
+        let other = try Place(ref: PlaceRef(source: PlaceSource("other"), id: "o"), name: "O", rating: 4)
         #expect(yelp.rating?.source == .yelp)
         #expect(other.rating?.source == PlaceSource("other"))
         #expect(yelp.rating != other.rating)
@@ -144,13 +145,21 @@ struct YelpTermsTests {
         #expect(apple.places.allSatisfy { $0.rating == nil })
     }
 
+    /// The fixture lists drop an entry `PlaceRef` refuses; this catches a
+    /// blank id in either list. The counts are the entries written in
+    /// `PlaceFixtures`; change them with the lists.
+    @Test func fixturesKeepEveryEntry() {
+        #expect(PlaceFixtures.yelp.count == 3)
+        #expect(PlaceFixtures.apple.count == 3)
+    }
+
     @Test func appleFixturesCarryNoRatings() {
         #expect(PlaceFixtures.apple.allSatisfy { $0.rating == nil && $0.source == .apple })
         #expect(PlaceFixtures.yelp.allSatisfy { $0.rating?.source == .yelp })
     }
 
-    @Test func badProviderValuesAreDroppedNotShown() {
-        let place = Place(
+    @Test func badProviderValuesAreDroppedNotShown() throws {
+        let place = try Place(
             ref: PlaceRef(source: .yelp, id: "x"), name: "X",
             distanceMeters: -4, coordinate: GeoPoint(latitude: 91, longitude: 0),
             rating: .nan, priceLevel: 7

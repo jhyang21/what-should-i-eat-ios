@@ -2,6 +2,7 @@ import Foundation
 import MapKit
 import Synchronization
 import Testing
+import WSIEData
 @testable import WSIEServices
 
 struct DishSearchTests {
@@ -207,6 +208,16 @@ struct AppleSearchProviderTests {
         }
         let result = try await AppleSearchProvider(local: local).search(query())
         #expect(result.places.map { $0.savableRef != nil } == [true, false, true])
+    }
+
+    /// A place ID that is only spaces counts as none: the place still shows,
+    /// under a synthetic ID, and cannot be saved.
+    @Test func aBlankPlaceIDCountsAsNone() async throws {
+        let local = StubLocalSearch { _ in [Self.hit("Blank", dLat: 0.001, id: " \u{3000}")] }
+        let result = try await AppleSearchProvider(local: local).search(query())
+        let place = try #require(result.places.first)
+        #expect(place.savableRef == nil)
+        #expect(place.ref.id.hasPrefix("local:"))
     }
 
     @Test func priceAndHoursComeBackUnapplied() async throws {

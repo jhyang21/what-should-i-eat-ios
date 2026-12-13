@@ -1,9 +1,10 @@
 import Foundation
 import Testing
+import WSIEData
 @testable import WSIEServices
 
-@Test func moduleLinksToTheEngineOnly() {
-    #expect(WSIEServicesModule.dependsOn == ["DishEngine"])
+@Test func moduleLinksToTheEngineAndTheDataLayer() {
+    #expect(WSIEServicesModule.dependsOn == ["DishEngine", "WSIEData"])
 }
 
 struct EdgeConfigTests {
@@ -57,10 +58,11 @@ struct DirectionsTests {
         #expect(query(DirectionsLink.url(for: PlaceFixtures.apple[2]))["destination-place-id"] == nil)
     }
 
-    @Test func anAddressServesWhenThereIsNoPoint() {
-        let place = Place(ref: PlaceRef(source: .yelp, id: "x"), name: "X", address: "1 Test St, Springfield")
+    @Test func anAddressServesWhenThereIsNoPoint() throws {
+        let place = try Place(ref: PlaceRef(source: .yelp, id: "x"), name: "X", address: "1 Test St, Springfield")
         #expect(query(DirectionsLink.url(for: place))["destination"] == "1 Test St, Springfield")
-        #expect(DirectionsLink.url(for: Place(ref: PlaceRef(source: .yelp, id: "y"), name: "Y")) == nil)
+        let bare = try Place(ref: PlaceRef(source: .yelp, id: "y"), name: "Y")
+        #expect(DirectionsLink.url(for: bare) == nil)
     }
 
     @Test func theFakeOpenerRecords() async throws {

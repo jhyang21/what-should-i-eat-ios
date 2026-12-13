@@ -11,7 +11,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
 | 5 | Data layer | Draft PR #5, review done | Main merged in; stored user text is kept scalar for scalar, preset ids must have the catalogue id shape, the engine's banned text calls apply to the store. Third blind review (2026-12-13): merge, two Mediums (SQL collation rule too narrow, shipped-migrations freeze empty) fixed in 09bddf6 with CI green (102 data tests). Left: merge main after PR #3, CI on the ready PR, merge. Then the services `PlaceRef` swap. Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
 | 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
-| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type follows PR #5. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
+| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type on branch `placeref-swap`. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Not started | |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
@@ -166,9 +166,13 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   store stays for tests and previews only. Until then a relaunch starts
   with an empty queue.
 - 2026-12-10: `PlaceRef`/`PlaceSource` belong to WSIEData (`data-layer`).
-  Services keeps an identical copy in `Places/PlaceRef.swift` until the
-  data layer's `PlaceRef {source: PlaceSource, id}` lands; then that file
-  is deleted and WSIEServices depends on WSIEData.
+- 2026-12-13: services uses the data layer's `PlaceRef`; its copy is gone
+  and WSIEServices depends on WSIEData (for these two types only; it opens
+  no database). `PlaceRef` refuses a blank source or id, so the providers
+  drop a Yelp row with a blank id and treat a blank Apple place ID as none
+  (synthetic id, not savable). Nothing counts a dropped row: telemetry has
+  no event type for it. `ModuleDependencyTests` (WSIEFeaturesTests) fails
+  when a module's `dependsOn` and its Package.swift `dependencies:` differ.
 - 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
   later additions; `enums.json` is the source).
 - 2026-12-10: allergen round a1 rulings. Evidence standard is the typical

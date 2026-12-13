@@ -1,6 +1,7 @@
 import CoreLocation
 import Foundation
 import MapKit
+import WSIEData
 
 /// One Apple Maps search hit as a plain value. MapKit objects never leave
 /// the main actor.
@@ -101,17 +102,21 @@ public struct AppleSearchProvider: RestaurantProvider {
         for hit in hits where hit.coordinate.isValid {
             let distance = query.origin.distance(to: hit.coordinate)
             guard distance <= maxDistance else { continue }
-            let stableID = hit.placeID.flatMap { $0.isEmpty ? nil : $0 }
-            let id = stableID ?? Self.syntheticID(name: hit.name, at: hit.coordinate)
-            guard seen.insert(id).inserted else { continue }
+            // A blank place ID (by `PlaceRef`'s rule) counts as none.
+            let stableRef = hit.placeID.flatMap { try? PlaceRef(source: .apple, id: $0) }
+            // A synthetic ID starts with "local:", so it is never blank.
+            guard let ref = stableRef
+                ?? (try? PlaceRef(source: .apple, id: Self.syntheticID(name: hit.name, at: hit.coordinate))),
+                seen.insert(ref.id).inserted
+            else { continue }
             places.append(Place(
-                ref: PlaceRef(source: .apple, id: id),
+                ref: ref,
                 name: hit.name,
                 distanceMeters: distance.rounded(),
                 coordinate: hit.coordinate,
                 address: hit.address,
                 link: hit.website,
-                hasStableID: stableID != nil
+                hasStableID: stableRef != nil
             ))
         }
         if query.filters.sort == .distance { places = places.sortedByDistance() }

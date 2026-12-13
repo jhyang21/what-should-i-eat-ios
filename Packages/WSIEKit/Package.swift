@@ -70,7 +70,7 @@ targets += [
     ),
     .target(
         name: "WSIEServices",
-        dependencies: ["DishEngine"]
+        dependencies: ["DishEngine", "WSIEData"]
     ),
     .target(
         name: "WSIEDesign",
@@ -87,9 +87,13 @@ targets += [
     .testTarget(name: "WSIEDataTests", dependencies: [
         "WSIEData", "DishEngine", "DishCatalogue", .product(name: "GRDB", package: "GRDB.swift"),
     ], exclude: ["shipped-migrations"]),
-    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices"]),
+    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices", "WSIEData"]),
     .testTarget(name: "WSIEDesignTests", dependencies: ["WSIEDesign"]),
-    .testTarget(name: "WSIEFeaturesTests", dependencies: ["WSIEFeatures"]),
+    // Imports every layer: ModuleDependencyTests compares each `dependsOn`
+    // with this file.
+    .testTarget(name: "WSIEFeaturesTests", dependencies: [
+        "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures",
+    ]),
 ]
 #endif
 

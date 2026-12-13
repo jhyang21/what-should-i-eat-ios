@@ -1,4 +1,5 @@
 import Foundation
+import WSIEData
 
 /// What the places screen shows after a search. Every case names a provider
 /// by `PlaceSource` value, never by a case of its own, so a new provider adds

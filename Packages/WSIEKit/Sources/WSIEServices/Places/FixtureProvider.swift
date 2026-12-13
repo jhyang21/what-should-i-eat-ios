@@ -1,5 +1,6 @@
 import Foundation
 import Synchronization
+import WSIEData
 
 /// Recorded places, for tests and the UI tour. Never reaches the network.
 ///
@@ -93,7 +94,8 @@ public enum PlaceFixtures {
 
     /// The three places `wsie_nearby` returns for its own Yelp test fixture
     /// (`fixtures/yelp_search_pho.json`; the permanently closed one is
-    /// dropped there).
+    /// dropped there). An entry with a blank id would be dropped;
+    /// `fixturesKeepEveryEntry` fails if one is.
     public static let yelp: [Place] = [
         yelpPlace(
             id: "synthPho0000000000001a", name: "Pho Synthetic One", rating: 4.5, reviews: 812, price: 2,
@@ -110,8 +112,9 @@ public enum PlaceFixtures {
             distance: 1_534, lat: 37.7861, lng: -122.4102, address: "7 Placeholder Plz, San Francisco, CA 94108",
             categories: ["Vietnamese", "Sandwiches"], closed: nil
         ),
-    ]
+    ].compactMap { $0 }
 
+    /// Same rule as `yelp`.
     public static let apple: [Place] = [
         applePlace(id: "I0000000000000A01", name: "Sample Noodle House", distance: 380, lat: 37.78440, lng: -122.41580,
                    address: "10 Example St"),
@@ -119,14 +122,15 @@ public enum PlaceFixtures {
                    address: "20 Sample Ave"),
         applePlace(id: nil, name: "Test Street Cafe", distance: 990, lat: 37.79050, lng: -122.41900,
                    address: "30 Test Blvd"),
-    ]
+    ].compactMap { $0 }
 
     private static func yelpPlace(
         id: String, name: String, rating: Double, reviews: Int, price: Int?, distance: Double,
         lat: Double, lng: Double, address: String, categories: [String], closed: Bool?
-    ) -> Place {
-        Place(
-            ref: PlaceRef(source: .yelp, id: id),
+    ) -> Place? {
+        guard let ref = try? PlaceRef(source: .yelp, id: id) else { return nil }
+        return Place(
+            ref: ref,
             name: name,
             distanceMeters: distance,
             coordinate: GeoPoint(latitude: lat, longitude: lng),
@@ -142,10 +146,12 @@ public enum PlaceFixtures {
 
     private static func applePlace(
         id: String?, name: String, distance: Double, lat: Double, lng: Double, address: String
-    ) -> Place {
+    ) -> Place? {
         let point = GeoPoint(latitude: lat, longitude: lng)
+        guard let ref = try? PlaceRef(source: .apple, id: id ?? AppleSearchProvider.syntheticID(name: name, at: point))
+        else { return nil }
         return Place(
-            ref: PlaceRef(source: .apple, id: id ?? AppleSearchProvider.syntheticID(name: name, at: point)),
+            ref: ref,
             name: name,
             distanceMeters: distance,
             coordinate: point,
