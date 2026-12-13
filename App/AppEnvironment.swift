@@ -69,9 +69,9 @@ final class AppEnvironment {
         self.installID = installID
         self.telemetry = telemetry
         // 11. The rebuild closure reaches `self` weakly once `shell` is set.
-        var rebuild: () -> FeatureDependencies = { deps }
-        self.shell = AppShell(deps: deps, rebuildAfterWipe: { rebuild() })
-        rebuild = { [weak self, deps] in self?.rebuildAfterWipe(from: deps) ?? deps }
+        var rebuild: (FeatureDependencies) -> FeatureDependencies = { $0 }
+        self.shell = AppShell(deps: deps, rebuildAfterWipe: { rebuild($0) })
+        rebuild = { [weak self] current in self?.rebuildAfterWipe(from: current) ?? current }
     }
 
     /// After the first frame, in order: prune expired taste events (PROGRESS:
@@ -98,7 +98,8 @@ final class AppEnvironment {
 
     /// "Delete everything" gave the store a new install id. Turns the old
     /// telemetry client off (that clears its queue), then builds steps 5,
-    /// 8 (Yelp), 9 and 10 again and attests with the new id.
+    /// 8 (Yelp), 9 and 10 again from the shell's current dependencies and
+    /// attests with the new id.
     private func rebuildAfterWipe(from old: FeatureDependencies) -> FeatureDependencies {
         let oldTelemetry = telemetry
         installID = Self.installID(store)

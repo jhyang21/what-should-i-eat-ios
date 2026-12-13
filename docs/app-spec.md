@@ -355,6 +355,7 @@ Packages/WSIEKit/Sources/WSIEFeatures/
   Shell/        S  FeatureDependencies, AppRouter, Routes, StoreEvents,
                    DataTelemetryQueueStore, AppShell, RootScene (switches
                    on router state), BehindPresentation, LaunchFailureView,
+                   ShellIDs (ShellID, FeatureTourID), TourEndLine,
                    FeatureFixtures (the list), ShellFixtures
   Decide/       A  DecideModel, SessionStart, Decide*View, Reveal*View, DecideArea.swift, DecideFixtures.swift
   Nearby/       B  NearbyModel, Nearby*View, NearbyArea.swift, NearbyFixtures.swift
@@ -393,7 +394,7 @@ shell PR and the branch merges `main`.
 
 - **Fixtures.** Each area owns `static let all: [FeatureFixture]` in its
   `*Fixtures.swift`. `FeatureFixtures.all` (shell) is
-  `DecideFixtures.all + NearbyFixtures.all + MealsFixtures.all + SettingsFixtures.all`,
+  `ShellFixtures.all + DecideFixtures.all + NearbyFixtures.all + MealsFixtures.all + SettingsFixtures.all`,
   written once. Adding a fixture edits only the area's file.
 - **Tour states.** The shell registers every planned state (section 4) in
   phase 8. `TourRegistry.states` stays one array, one line per state (the

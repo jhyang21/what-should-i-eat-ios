@@ -43,11 +43,15 @@ public struct RootScene: View {
         if let fixture = shell.fixtureCover, fixture.route == route.id {
             fixture.view
         } else {
-            NearbyArea.cover(route: route, deps: shell.deps, router: shell.router)
+            areaCover(route)
         }
         #else
-        NearbyArea.cover(route: route, deps: shell.deps, router: shell.router)
+        areaCover(route)
         #endif
+    }
+
+    private func areaCover(_ route: NearbyRoute) -> some View {
+        NearbyArea.cover(route: route, deps: shell.deps, router: shell.router)
     }
 
     @ViewBuilder

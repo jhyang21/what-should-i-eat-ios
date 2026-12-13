@@ -163,12 +163,11 @@ enum DecideFixtures {
             if longNames { parts.catalogue = longestNames(try Catalogue.bundled()) }
             let deps = try FeatureDependencies.fixture(parts)
             try deps.store.restrictions.save(restrictions(deps.catalogue))
-            let router = AppRouter()
-            let events = StoreEvents()
-            let model = DecideModel(deps: deps, router: router, events: events, state: .home(firstLaunch: false))
+            let shell = AppShell(fixture: deps)
+            let model = shell.decide
             try drive(model)
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
-            return AnyView(RootScene(shell: AppShell(deps: deps, router: router, events: events, decide: model)))
+            return AnyView(RootScene(shell: shell))
         }
     }
 }

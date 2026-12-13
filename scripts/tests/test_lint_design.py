@@ -345,7 +345,7 @@ class Repository(unittest.TestCase):
 class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
               "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside",
-              "check_tour_pending", "check_tour_matrix")
+              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -1039,7 +1039,7 @@ class TourTime(unittest.TestCase):
         problems = lint_design.check_tour_time({"configs": {}, "estimates": {}}, [],
                                                {"gallery-a"}, self.CONFIGS, ({}, {}))
         self.assertIn("TourRegistry.swift: the states array does not read as one line per state, so the shard split "
-                      "cannot be predicted; keep one `name:` or `.gallery(` line per state", problems)
+                      "cannot be predicted; keep one `name:`, `.gallery(` or `.fixture(` line per state", problems)
 
 
 
@@ -1101,16 +1101,17 @@ class FeatureTour(unittest.TestCase):
     def tree(self, tmp, decide_ids='static let home = "decide.home"', tour_ids=None, end="tour.end"):
         """A WSIEFeatures and a UITests/Areas folder with one id per area."""
         features, areas = Path(tmp) / "features", Path(tmp) / "areas"
-        for area, (folder, file_name, enum) in lint_design.AREA_IDS.items():
+        for folder, area in lint_design.AREA_FOLDERS.items():
             ids = decide_ids if area == "decide" else f'static let one = "{area}.one"'
             (features / folder).mkdir(parents=True, exist_ok=True)
-            (features / folder / file_name).write_text(f"enum {enum} {{\n    {ids}\n}}\n", encoding="utf-8")
+            (features / folder / f"{folder}IDs.swift").write_text(f"enum {folder}ID {{\n    {ids}\n}}\n",
+                                                                  encoding="utf-8")
             copied = tour_ids if area == "decide" and tour_ids is not None else ids
             areas.mkdir(exist_ok=True)
             (areas / f"{folder}Tour.swift").write_text(
                 f"extension TourID {{\n    enum {folder} {{\n        {copied}\n    }}\n}}\n", encoding="utf-8")
-        (features / "Shell" / "PlaceholderScreen.swift").write_text(
-            f'enum FeatureTourID {{\n    static let end = "{end}"\n}}\n', encoding="utf-8")
+        with (features / "Shell" / "ShellIDs.swift").open("a", encoding="utf-8") as ids:
+            ids.write(f'enum FeatureTourID {{\n    static let end = "{end}"\n}}\n')
         return features, areas
 
     def check(self, registry=None, fixtures=None, pending=(), **tree):
@@ -1131,7 +1132,9 @@ class FeatureTour(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "A").mkdir()
             (Path(tmp) / "A" / "AFixtures.swift").write_text(
-                'decide("decide-home", wanted: "home")\nlet id = "00000000-0000"\n', encoding="utf-8")
+                'decide("decide-home", wanted: "home")\nlet id = "00000000-0000"\nText("decide-x")\n'
+                '.accessibilityIdentifier("meals-row")\ncatalogue.dish("decide-y")\nlookup("pho-ga")\n',
+                encoding="utf-8")
             self.assertEqual(lint_design.feature_fixtures(Path(tmp)), {"decide-home": ["AFixtures.swift"]})
 
     def test_every_fixture_has_one_line_and_one_name(self):
@@ -1177,7 +1180,7 @@ class FeatureTour(unittest.TestCase):
 
     def test_feature_end_equals_the_tours(self):
         self.assertEqual(self.check(end="feature.end"),
-                         ["PlaceholderScreen.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
+                         ["ShellIDs.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
 
 
 class FeatureRules(unittest.TestCase):
@@ -1202,6 +1205,8 @@ class FeatureRules(unittest.TestCase):
     def test_diet_lists_reach_the_screen_through_the_diet_views(self):
         for code in ("WSIEDietNoticeRow(notice: pick.notices[0])",
                      "ForEach(pick.notices, id: \\.self) { notice in\n    WSIEDietNoticeRow(notice: notice)\n}",
+                     "ForEach (pick.notices, id: \\.self) { WSIEDietNoticeRow(notice: $0) }",
+                     "ForEach(pick.notices, id: \\.self, content: { WSIEDietNoticeRow(notice: $0) })",
                      "#if DEBUG\nlet seen = pick.disclosures.isEmpty\n#endif"):
             with self.subTest(code=code):
                 self.assertEqual(self.check(code), [])

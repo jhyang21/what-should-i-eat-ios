@@ -40,7 +40,7 @@ enum FeatureFixtures {
 /// reaches here: `RootView` sends it to `WSIEComponentGallery` first.
 public struct FixtureRoot: View {
     /// The launch argument that names the fixture: the gallery's.
-    public static let argument = WSIEGalleryRoute.fixtureArgument
+    private static let argument = WSIEGalleryRoute.fixtureArgument
 
     private let name: String
     @State private var screen: Result<AnyView, any Error>?

@@ -83,12 +83,8 @@ final class DecideModel {
         let pick = reveal.recommendation.primary
         guard let entry = try? deps.store.history.record(dishId: pick.dish.id, sessionId: sessionId, mode: session.mode)
         else { return }
-        let search = DishSearch(
-            term: pick.search.term, alt: pick.search.alt, fallback: pick.search.fallback,
-            qualifiers: pick.search.qualifiers)
         router.openNearby(NearbyRoute(
-            dishId: pick.dish.id, dishName: pick.dish.name, search: search,
-            historyEntryId: entry.id, sessionId: sessionId, mode: session.mode))
+            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: sessionId, mode: session.mode))
     }
 
     /// The heading the placeholder shows: the state, in the words of 4.2.

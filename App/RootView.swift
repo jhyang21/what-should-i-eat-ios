@@ -19,12 +19,10 @@ struct RootView: View {
         case .failed:
             LaunchFailureView { launch = .attempt() }
         #if DEBUG
-        case let .tour(arguments):
-            if let route = WSIEGalleryRoute(arguments: arguments) {
-                WSIEComponentGallery(route: route)
-            } else if let fixture = FixtureRoot(arguments: arguments) {
-                fixture
-            }
+        case let .gallery(route):
+            WSIEComponentGallery(route: route)
+        case let .fixture(root):
+            root
         #endif
         }
     }
@@ -36,20 +34,20 @@ enum Launch {
     case running(AppEnvironment)
     case failed
     #if DEBUG
-    /// The screenshot tour's arguments: `-uitest-fixture gallery` opens the
+    /// The screenshot tour's pages: `-uitest-fixture gallery` opens the
     /// component gallery and any other name that feature fixture
     /// (docs/app-spec.md, 4.1). Nothing live is built, so a fixture never
     /// touches the store on disk.
-    case tour([String])
+    case gallery(WSIEGalleryRoute)
+    case fixture(FixtureRoot)
     #endif
 
     @MainActor
     static func atStart() -> Launch {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
-        if WSIEGalleryRoute(arguments: arguments) != nil || FixtureRoot(arguments: arguments) != nil {
-            return .tour(arguments)
-        }
+        if let route = WSIEGalleryRoute(arguments: arguments) { return .gallery(route) }
+        if let root = FixtureRoot(arguments: arguments) { return .fixture(root) }
         #endif
         return attempt()
     }

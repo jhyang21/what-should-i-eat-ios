@@ -146,8 +146,6 @@ enum TourChecks {
     /// module, raised only if a run shows the line arriving later.
     static let statusTimeout: TimeInterval = 5
 
-    /// The type page prints "All 4 fonts loaded" only when UIKit can load
-    /// every Bricolage face; otherwise it names the missing ones.
     /// Every feature state leaves a way forward: at least one enabled
     /// button on screen (docs/app-spec.md, 5). A screen behind a sheet is
     /// out of the tree (`behindPresentation`), so its buttons do not count.
@@ -156,6 +154,8 @@ enum TourChecks {
         XCTAssertTrue(enabled, "\(state): no enabled button, so the screen has no way forward")
     }
 
+    /// The type page prints "All 4 fonts loaded" only when UIKit can load
+    /// every Bricolage face; otherwise it names the missing ones.
     static func fontsLoaded(_ app: XCUIApplication) {
         let status = app.staticTexts[TourID.fonts]
         XCTAssertTrue(status.waitForExistence(timeout: statusTimeout), "font status line missing")

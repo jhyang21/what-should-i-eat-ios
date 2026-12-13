@@ -1,4 +1,5 @@
 import Observation
+import SwiftUI
 
 /// What `RootScene` shows from: the dependencies, the router, the store
 /// events and the Decide model (docs/app-spec.md, 2.1, step 11). One per
@@ -11,12 +12,15 @@ public final class AppShell {
     let router: AppRouter
     let events: StoreEvents
     private(set) var decide: DecideModel
-    @ObservationIgnored private let rebuild: () -> FeatureDependencies
+    @ObservationIgnored private let rebuild: (FeatureDependencies) -> FeatureDependencies
 
     /// - Parameter rebuildAfterWipe: the composition root's rebuild after
-    ///   "Delete everything" (steps 5, 8, 9 and 10 of 2.1). It returns the
-    ///   new dependencies.
-    public init(deps: FeatureDependencies, rebuildAfterWipe: @escaping () -> FeatureDependencies) {
+    ///   "Delete everything" (steps 5, 8, 9 and 10 of 2.1). It gets the
+    ///   current dependencies and returns the new ones.
+    public init(
+        deps: FeatureDependencies,
+        rebuildAfterWipe: @escaping (FeatureDependencies) -> FeatureDependencies
+    ) {
         let router = AppRouter()
         let events = StoreEvents()
         self.deps = deps
@@ -34,7 +38,7 @@ public final class AppShell {
     /// After "Delete everything": new dependencies, and a Decide model on
     /// them, since the old one holds the old install's telemetry.
     private func rebuildAfterWipe() {
-        deps = rebuild()
+        deps = rebuild(deps)
         decide = DecideArea.makeModel(deps: deps, router: router, events: events)
     }
 
@@ -54,18 +58,7 @@ public final class AppShell {
     /// For fixtures: a shell on `deps` whose Decide model is at home, with
     /// no rebuild after a wipe.
     convenience init(fixture deps: FeatureDependencies) {
-        self.init(deps: deps, rebuildAfterWipe: { deps })
-    }
-
-    /// For fixtures: a shell whose Decide model the fixture made, in the
-    /// state its row of 4.2 names. `decide` must use this shell's router
-    /// and events, so the fixture passes them in.
-    init(deps: FeatureDependencies, router: AppRouter, events: StoreEvents, decide: DecideModel) {
-        self.deps = deps
-        self.router = router
-        self.events = events
-        self.rebuild = { deps }
-        self.decide = decide
+        self.init(deps: deps, rebuildAfterWipe: { $0 })
     }
 
     /// Opens `sheet` over Decide with `content` in it.

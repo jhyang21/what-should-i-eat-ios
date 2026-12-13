@@ -343,10 +343,13 @@ Compile:
 3. `Shell/RootScene.swift:28-51` — `#if DEBUG` inside a `@ViewBuilder`
    function, around an `if let` that yields `AnyView` in one branch and an
    area view in the other. `App/RootView.swift:21` puts `#if DEBUG` around
-   a `case` of a `switch` in `body`, and `:43` around an enum case.
-4. `Shell/AppShell.swift:51-52` — `@ObservationIgnored private(set) var`
+   two `case`s of a `switch` in `body`, and `:36` around two enum cases;
+   `.fixture` holds a `View` value (`FixtureRoot`, with `@State`) that
+   `body` shows as is.
+4. `Shell/AppShell.swift:55-56` — `@ObservationIgnored private(set) var`
    of a generic nested struct (`FixtureContent<Route>`) in an
-   `@Observable` class; `:73`, `:79` wrap `some View` in `AnyView`.
+   `@Observable` class; `:66`, `:72` wrap `some View` in `AnyView`. The
+   file imports SwiftUI for `AnyView`.
 5. `Shell/BehindPresentation.swift:10` — `accessibilityHidden(_:)` as the
    whole body of a `View` extension method returning `some View`.
 6. `Meals/MealsArea.swift:26` — `.task(id:)` keyed on an `Int` from an
@@ -355,13 +358,13 @@ Compile:
    two-argument `.onChange(of:) { _, phase in }`.
 8. `App/AppEnvironment.swift:72-74` — a local `var` closure captured by
    the closure handed to `AppShell(deps:rebuildAfterWipe:)`, then set to a
-   `[weak self, deps]` closure once every stored property holds a value.
+   `[weak self]` closure once every stored property holds a value.
    Swift 6 may object to capturing a mutable local in an escaping
    closure, or to `self` before `shell` is set.
 9. `App/AppEnvironment.swift:84` — `Task.detached(priority: .utility)`
    capturing the store, the attestor (`any AppAttesting`), the install id
    and the telemetry actor; each must be `Sendable`.
-10. `App/AppEnvironment.swift:130` — `#if targetEnvironment(simulator)`
+10. `App/AppEnvironment.swift:131` — `#if targetEnvironment(simulator)`
     picks `NoAppAttest()` over `AppAttestClient(config:transport:)`.
 11. `App/AppEnvironment.swift:53` — `UInt64.random(in: .min ... .max)` as
     the live seed.

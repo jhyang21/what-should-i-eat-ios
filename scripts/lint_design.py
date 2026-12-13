@@ -115,18 +115,6 @@ TOUR_PENDING = ROOT / "UITests" / "TourPending.json"
 PENDING_FIELDS = ("name", "area", "gap")
 FEATURES_DIR = SOURCES / "WSIEFeatures"
 TOUR_AREAS_DIR = ROOT / "UITests" / "Areas"
-# Each area: its folder in WSIEFeatures, the file and enum of its ids there,
-# and its enum under TourID in UITests/Areas/<Area>Tour.swift (app-spec 3.3).
-AREA_IDS = {
-    "shell": ("Shell", "LaunchFailureView.swift", "ShellID"),
-    "decide": ("Decide", "DecideIDs.swift", "DecideID"),
-    "nearby": ("Nearby", "NearbyIDs.swift", "NearbyID"),
-    "meals": ("Meals", "MealsIDs.swift", "MealsID"),
-    "settings": ("Settings", "SettingsIDs.swift", "SettingsID"),
-}
-# A feature fixture: `<helper>("<area-prefix>-...", ...)` in a *Fixtures.swift.
-FIXTURE_NAME = re.compile(r"\b\w+\(\s*\"([a-z]+-[a-z0-9-]+)\"")
-TOUR_FIXTURE = re.compile(r"\.fixture\(\s*\"([\w-]+)\"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)")
 # Area: the prefixes of its tour state names (docs/app-spec.md, 3.3 and 7.1).
 # The shell's own screens (the launch failure screen, D7) are an area too.
 # A draft pull request from the branch named for an area tours only these.
@@ -137,6 +125,22 @@ TOUR_AREAS = {
     "meals": ("meals-",),
     "settings": ("settings-",),
 }
+# An area's folder in WSIEFeatures is its name capitalised; its ids are the
+# enum `<Folder>ID` in `<Folder>/<Folder>IDs.swift`, mirrored by
+# `TourID.<Folder>` in UITests/Areas/<Folder>Tour.swift (app-spec 3.3).
+# `FeatureTourID` sits beside the shell's ids.
+AREA_FOLDERS = {area.capitalize(): area for area in TOUR_AREAS}
+FEATURE_TOUR_ID_FILE = ("Shell", "ShellIDs.swift")
+# A feature fixture in a *Fixtures.swift: `FeatureFixture(` or an area's
+# own helper (a free function, lower case, not a member call) whose first
+# argument is a name with an area's prefix: `decide("decide-home", ...)`.
+# A view's `Text("decide-x")` or `.accessibilityIdentifier("meals-row")`
+# is not one.
+FIXTURE_NAME = re.compile(
+    r"(?<![\w.])(?:FeatureFixture|[a-z]\w*)\(\s*\"((?:" + "|".join(re.escape(p) for ps in TOUR_AREAS.values() for p in ps) + r")[a-z0-9-]+)\"")
+# A registry line for a feature state, and the same with its ready id.
+FIXTURE_LINE = r"\.fixture\(\s*\"([\w-]+)\""
+TOUR_FIXTURE = re.compile(FIXTURE_LINE + r"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)")
 # Per configuration, the most contrast findings a tour run may measure
 # outside the clear part; contact_sheet.py fails a run past it
 # (DesignDoc.md, section 9).
@@ -883,7 +887,7 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
     areas_dir = TOUR_AREAS_DIR if areas_dir is None else areas_dir
     problems = []
     lines = TOUR_FIXTURE.findall(registry)
-    if len(lines) != registry.count(".fixture("):
+    if len(lines) != len(re.findall(r"^\s*\.fixture\(", registry, re.M)):
         problems.append("TourRegistry.swift: every .fixture( line reads .fixture(\"<name>\", ready: TourID.<Area>.<id>")
     toured = [name for name, _, _ in lines]
     for name, files in sorted(fixtures.items()):
@@ -895,41 +899,37 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
             problems.append(f"TourPending.json: {name} has a fixture; register it and take it off the list")
     for name in sorted({name for name in toured if toured.count(name) > 1}):
         problems.append(f"TourRegistry.swift: .fixture(\"{name}\") is listed twice")
-    enums = {AREA_IDS[area][0]: area for area in AREA_IDS}
-    tour_ids = {}
-    for area, (folder, _, _) in AREA_IDS.items():
-        path = areas_dir / f"{folder}Tour.swift"
-        text = path.read_text(encoding="utf-8") if path.exists() else ""
-        tour_ids[folder] = enum_constants(text, folder)
-    for name, enum, ident in lines:
+    def constants(path, enum):
+        return enum_constants(path.read_text(encoding="utf-8"), enum) if path.exists() else None
+
+    tour_ids = {folder: constants(areas_dir / f"{folder}Tour.swift", folder) for folder in AREA_FOLDERS}
+    for name, folder, ident in lines:
         if name not in fixtures:
             problems.append(f"TourRegistry.swift: .fixture(\"{name}\") names no fixture in a *Fixtures.swift")
-        area = enums.get(enum)
+        area = AREA_FOLDERS.get(folder)
         if area is None:
-            problems.append(f"TourRegistry.swift: {name} waits for TourID.{enum}, which is no area's; "
-                            f"areas are {', '.join(enums)}")
+            problems.append(f"TourRegistry.swift: {name} waits for TourID.{folder}, which is no area's; "
+                            f"areas are {', '.join(AREA_FOLDERS)}")
             continue
         if not name.startswith(TOUR_AREAS[area]):
             problems.append(f"TourRegistry.swift: {name} waits for a {area} id, so it must start with "
                             f"{' or '.join(TOUR_AREAS[area])}")
-        if ident not in (tour_ids[enum] or {}):
-            problems.append(f"TourRegistry.swift: {name} waits for TourID.{enum}.{ident}, which "
-                            f"UITests/Areas/{enum}Tour.swift does not declare")
-    for area, (folder, file_name, enum) in AREA_IDS.items():
-        source = features_dir / folder / file_name
-        app_ids = enum_constants(source.read_text(encoding="utf-8"), enum) if source.exists() else None
+        if ident not in (tour_ids[folder] or {}):
+            problems.append(f"TourRegistry.swift: {name} waits for TourID.{folder}.{ident}, which "
+                            f"UITests/Areas/{folder}Tour.swift does not declare")
+    for folder in AREA_FOLDERS:
+        app_ids = constants(features_dir / folder / f"{folder}IDs.swift", f"{folder}ID")
         if app_ids is None:
-            problems.append(f"WSIEFeatures/{folder}/{file_name}: enum {enum} not found")
+            problems.append(f"WSIEFeatures/{folder}/{folder}IDs.swift: enum {folder}ID not found")
         elif tour_ids[folder] is None:
             problems.append(f"UITests/Areas/{folder}Tour.swift: extension TourID {{ enum {folder} }} not found")
         elif app_ids != tour_ids[folder]:
             problems.append(f"UITests/Areas/{folder}Tour.swift: TourID.{folder} {sorted(tour_ids[folder].items())} "
-                            f"must equal {enum} {sorted(app_ids.items())}")
-    placeholder = features_dir / "Shell" / "PlaceholderScreen.swift"
-    feature_end = enum_constants(placeholder.read_text(encoding="utf-8"), "FeatureTourID") if placeholder.exists() else None
+                            f"must equal {folder}ID {sorted(app_ids.items())}")
+    feature_end = constants(features_dir.joinpath(*FEATURE_TOUR_ID_FILE), "FeatureTourID")
     tour_end = string_constant(registry, "end")
     if not feature_end or feature_end.get("end") != tour_end:
-        problems.append(f"PlaceholderScreen.swift: FeatureTourID.end must equal TourID.end ({tour_end!r})")
+        problems.append(f"{FEATURE_TOUR_ID_FILE[1]}: FeatureTourID.end must equal TourID.end ({tour_end!r})")
     return problems
 
 
@@ -970,13 +970,9 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                 if call in DIET_VIEWS:
                     continue
                 if call == "ForEach":
-                    opener = code.rfind("ForEach", 0, match.start()) + len("ForEach")
-                    after = opener + 1 + len(argument_after(code, opener + 1, whole_call=True)) + 1
-                    body = re.match(r"\s*\{", code[after:])
-                    if body:
-                        start = after + body.end()
-                        if any(f"{view}(" in argument_after(code, start, whole_call=True) for view in DIET_VIEWS):
-                            continue
+                    content, _ = groups_after(code, code.rfind("ForEach", 0, match.start()) + len("ForEach"))
+                    if any(f"{view}(" in content for view in DIET_VIEWS):
+                        continue
                 problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} reaches the screen only "
                                 f"through {' or '.join(DIET_VIEWS)}, which add the framing (docs/app-spec.md, 5)")
             if FEATURES_DIR / "Decide" not in path.parents:
@@ -1108,8 +1104,7 @@ def tour_state_order(registry=None):
     array = re.search(r"static let states:\s*\[TourState\]\s*=\s*\[\n(.*?)^\s*\]\s*$", registry, re.S | re.M)
     if not array:
         return []
-    found = re.findall(r"\bname:\s*\"([\w-]+)\"|\.gallery\(\s*\"(\w+)\"|\.fixture\(\s*\"([\w-]+)\"",
-                       array.group(1))
+    found = re.findall(r"\bname:\s*\"([\w-]+)\"|\.gallery\(\s*\"(\w+)\"|" + FIXTURE_LINE, array.group(1))
     return [name or fixture or f"gallery-{page}" for name, page, fixture in found]
 
 
@@ -1147,7 +1142,7 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
     problems = []
     if set(order) != names or len(order) != len(names):
         problems.append("TourRegistry.swift: the states array does not read as one line per state, so the "
-                        "shard split cannot be predicted; keep one `name:` or `.gallery(` line per state")
+                        "shard split cannot be predicted; keep one `name:`, `.gallery(` or `.fixture(` line per state")
     unknown = sorted(set(weights) - {"configs", "estimates"})
     if unknown:
         problems.append(f"{where}: unknown field {', '.join(unknown)}")
@@ -1223,7 +1218,7 @@ def estimate_problems(estimates, weighed):
         return problems + [f"{where}: states must map each configuration to its estimated states; "
                            "with none, estimates is {}"]
     for config, listed in sorted(states.items()):
-        seconds = weighed.get(config, {}).get("seconds", {}) if isinstance(weighed.get(config), dict) else {}
+        seconds = weighed[config].get("seconds", {}) if isinstance(weighed.get(config), dict) else {}
         if not isinstance(listed, list) or not listed or len(listed) != len(set(listed)):
             problems.append(f"{where}: {config} must list its estimated states once each")
             continue
@@ -1337,7 +1332,7 @@ def tour_state_names(registry=None):
     `.fixture("<name>"` lines."""
     registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
     named = re.findall(r"^\s*name:\s*\"([\w-]+)\"", registry, re.M)
-    fixtures = re.findall(r"^\s*\.fixture\(\s*\"([\w-]+)\"", registry, re.M)
+    fixtures = re.findall(r"^\s*" + FIXTURE_LINE, registry, re.M)
     return set(named) | set(fixtures) | {f"gallery-{page}" for page in toured_pages(registry)}
 
 

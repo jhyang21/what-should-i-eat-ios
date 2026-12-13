@@ -1,3 +1,4 @@
+import DishCatalogue
 import DishEngine
 import WSIEData
 import WSIEServices
@@ -28,7 +29,7 @@ nonisolated struct NearbyRoute: Hashable, Identifiable, Sendable {
     let dishId: String
     /// For titles ("No Thai basil chicken nearby.").
     let dishName: String
-    /// Built from `DishPick.search`.
+    /// The dish's search terms and the active restrictions' diet words.
     let search: DishSearch
     /// The history entry "I'm having this" made; Directions attaches to it.
     let historyEntryId: MealHistoryEntry.ID
@@ -36,6 +37,20 @@ nonisolated struct NearbyRoute: Hashable, Identifiable, Sendable {
     let mode: SessionMode
 
     var id: MealHistoryEntry.ID { historyEntryId }
+}
+
+extension NearbyRoute {
+    /// The route "I'm having this" opens for `dish` once it has recorded
+    /// `entry` (D12). `qualifiers` are the active restrictions' diet search
+    /// words (`DishPick.search.qualifiers`); `DishSearch` takes them apart
+    /// from the dish's own terms.
+    init(dish: Dish, qualifiers: [String], entry: MealHistoryEntry, sessionId: String, mode: SessionMode) {
+        let terms = dish.search
+        self.init(
+            dishId: dish.id, dishName: dish.name,
+            search: DishSearch(term: terms.term, alt: terms.alt, fallback: terms.fallback, qualifiers: qualifiers),
+            historyEntryId: entry.id, sessionId: sessionId, mode: mode)
+    }
 }
 
 /// Sheets inside Nearby.

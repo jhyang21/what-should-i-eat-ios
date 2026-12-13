@@ -68,12 +68,13 @@ def main():
     shots = Path(sys.argv[1])
     names = tour_state_names()
     weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
-    problems = [*coverage_problems(shots, list(tour_configs()), names), *ledger_problems(weights, tour_pending())]
+    configs = list(tour_configs())
+    problems = [*coverage_problems(shots, configs, names), *ledger_problems(weights, tour_pending())]
     for problem in problems:
         print(f"::error::{problem}", file=sys.stderr)
     if problems:
         return 1
-    print(f"Full tour: {len(names)} states in each of {len(tour_configs())} configurations; "
+    print(f"Full tour: {len(names)} states in each of {len(configs)} configurations; "
           "no estimated weights; no pending states")
     return 0
 

@@ -1,15 +1,6 @@
 import SwiftUI
 import WSIEDesign
 
-/// Identifiers every feature screen shares with the screenshot tour.
-/// `UITests/TourRegistry.swift` spells the same strings in `TourID`, and
-/// `scripts/lint_design.py` checks they match.
-nonisolated enum FeatureTourID {
-    /// The last line of a screen. The tour scrolls to the bottom and checks
-    /// this line is on screen and clear of the pinned bar (DesignDoc §10).
-    static let end = "tour.end"
-}
-
 /// Phase 8's stand-in for an area's screen (docs/app-spec.md, 6.1, item 2):
 /// a heading that names the model's state, carrying the screen's ready id
 /// as the first element below the status bar, then the actions the shell
@@ -39,9 +30,7 @@ struct PlaceholderScreen<Actions: View>: View {
                 VStack(alignment: .leading, spacing: WSIESpace.s3) {
                     actions
                 }
-                Text("End of screen")
-                    .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                    .accessibilityIdentifier(FeatureTourID.end)
+                TourEndLine()
             }
             .padding(.horizontal, WSIESize.screenMargin)
             .padding(.vertical, WSIESpace.s4)
