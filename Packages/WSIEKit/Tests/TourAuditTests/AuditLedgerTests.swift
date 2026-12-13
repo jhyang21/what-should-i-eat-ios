@@ -20,8 +20,9 @@ private func key(_ label: String, element: String = "staticText", identifier: St
 }
 
 private func finding(_ type: String, _ label: String, element: String = "staticText",
-                     identifier: String = "") -> AuditFinding {
-    AuditFinding(type: type, element: key(label, element: element, identifier: identifier))
+                     identifier: String = "", measuredWhole: Bool = true) -> AuditFinding {
+    AuditFinding(type: type, element: key(label, element: element, identifier: identifier),
+                 measuredWhole: measuredWhole)
 }
 
 private func entry(state: String = "gallery-places", type: String = "contrast", _ label: String,
@@ -52,9 +53,13 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
 @Test func onlyContrastAndClippedTextAreRatcheted() {
     let ratcheted = AuditPolicy.types.filter { $0.rule != .failing }.map(\.name)
     #expect(ratcheted == ["contrast", "textClipped"])
-    if case .ratchetedUnlessCapped = AuditPolicy.rule(for: "textClipped") {} else {
+    if case .ratchetedUnlessCapped = AuditPolicy.types.first(where: { $0.name == "textClipped" })?.rule {} else {
         Issue.record("textClipped must fail on capped text")
     }
+}
+
+@Test func onlyContrastIsJudgedWhereMeasured() {
+    #expect(AuditPolicy.types.filter(\.judgedWhereMeasured).map(\.name) == ["contrast"])
 }
 
 @Test func everyTimeoutNamesAPolicyTypeAndAConfig() {
@@ -214,6 +219,29 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     }
 }
 
+@Test func contrastMeasuredOutsideTheClearPartIsOwed() {
+    // small-default gallery-longPlaces-02: 'Lotus Thai' whole before the
+    // audit, measured at y 2.7 under the clock (screenshots run 49000989956).
+    let under = finding("contrast", "Lotus Thai", measuredWhole: false)
+    let paid = ledger()
+    #expect(!failed(judgeWhole(paid, under)))
+    paid.didRun(type: "contrast", state: "gallery-places")
+    #expect(paid.finish(state: "gallery-places").isEmpty)
+    #expect(paid.observed.isEmpty)
+    // Shown whole, but the call broke off after the finding, so the screen
+    // does not pay it.
+    let timeout = AuditTimeout(state: "gallery-places", type: "contrast", configs: ["large-light"], reason: "r",
+                               owner: "o", removeWhen: "w", probedOnXcode: "27.2")
+    let brokeOff = ledger(timeouts: [timeout])
+    #expect(!failed(judgeWhole(brokeOff, under)))
+    _ = brokeOff.didNotRun(type: "contrast", state: "gallery-places")
+    #expect(brokeOff.finish(state: "gallery-places").count == 1)
+    // Measured whole: judged on the spot.
+    #expect(failed(judgeWhole(ledger(), finding("contrast", "Lotus Thai"))))
+    // Clipped text does not depend on what is behind it: judged wherever measured.
+    #expect(failed(judgeWhole(ledger(), finding("textClipped", "Lotus Thai", measuredWhole: false))))
+}
+
 @Test func onlyAWholeScreenWhereTheSameCallRanPays() {
     let timeout = AuditTimeout(state: "gallery-places", type: "contrast", configs: ["large-light"], reason: "r",
                                owner: "o", removeWhen: "w", probedOnXcode: "27.2")
@@ -221,7 +249,7 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     // The whole screen's contrast call did not run.
     let notRun = ledger(timeouts: [timeout])
     notRun.showScreen(whole: [])
-    _ = notRun.judge(AuditFinding(type: "contrast", element: lotus), state: "gallery-places")
+    _ = notRun.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")
     notRun.didRun(type: "contrast", state: "gallery-places")
     notRun.showScreen(whole: [lotus])
     _ = notRun.didNotRun(type: "contrast", state: "gallery-places")
@@ -229,14 +257,14 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     // The whole screen ran another type.
     let otherType = ledger()
     otherType.showScreen(whole: [])
-    _ = otherType.judge(AuditFinding(type: "contrast", element: lotus), state: "gallery-places")
+    _ = otherType.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")
     otherType.showScreen(whole: [lotus])
     otherType.didRun(type: "textClipped", state: "gallery-places")
     #expect(otherType.finish(state: "gallery-places").count == 1)
     // The whole screen belongs to another state.
     let otherState = ledger()
     otherState.showScreen(whole: [])
-    _ = otherState.judge(AuditFinding(type: "contrast", element: lotus), state: "gallery-places")
+    _ = otherState.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")
     otherState.showScreen(whole: [lotus])
     otherState.didRun(type: "contrast", state: "gallery-map")
     #expect(otherState.finish(state: "gallery-places").count == 1)
@@ -248,6 +276,13 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
 /// run 48902027779).
 private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> CGRect {
     CGRect(origin: CGPoint(x: x, y: y), size: CGSize(width: width, height: height))
+}
+
+/// CGRect's `==` comes from CoreGraphics, which this Foundation-only target
+/// does not import on Apple platforms (CI run 49000989862).
+private func same(_ a: CGRect, _ b: CGRect) -> Bool {
+    a.origin.x == b.origin.x && a.origin.y == b.origin.y
+        && a.size.width == b.size.width && a.size.height == b.size.height
 }
 
 @Test func wholeMeansInsideTheClearPartOfTheScreen() {
@@ -277,25 +312,48 @@ private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -
 
 @Test func clearPartEndsAtThePinnedBar() {
     let clear = rect(0, 63, 390, 781)
-    #expect(AuditFinding.clearPart(clear, above: nil) == clear)
+    #expect(same(AuditFinding.clearPart(clear, above: nil), clear))
     // gallery-dish on the small phone: the bar's top at 724.
     let open = AuditFinding.clearPart(clear, above: rect(0, 724, 390, 86))
-    #expect(open == rect(0, 63, 390, 661))
+    #expect(same(open, rect(0, 63, 390, 661)))
     // A dish name under the bar is not whole above it.
     #expect(!AuditFinding.showsWhole(rect(161, 790.67, 68, 18), in: open))
     #expect(AuditFinding.showsWhole(rect(161, 600, 68, 18), in: open))
     // A bar above the clear top leaves nothing; one below the screen, all.
     #expect(AuditFinding.clearPart(clear, above: rect(0, 20, 390, 86)).size.height == 0)
-    #expect(AuditFinding.clearPart(clear, above: rect(0, 900, 390, 86)) == clear)
+    #expect(same(AuditFinding.clearPart(clear, above: rect(0, 900, 390, 86)), clear))
+}
+
+@Test func onlyTheBarsOwnElementsShowWholeInsideIt() {
+    // gallery-dish on the small phone: the bar from 724 to 810.
+    let button = key("I'm having this", element: "button")
+    let screen = AuditScreen(clear: rect(0, 63, 390, 781), bar: rect(0, 724, 390, 86), barElements: [button])
+    #expect(screen.showsWhole(rect(24, 740, 342, 50), key: button))
+    #expect(screen.showsWhole(rect(161, 600, 68, 18), key: key("Pad kra pao")))
+    // A dish name the audit scrolled under the opaque bar is covered there,
+    // so a contrast finding on it is owed, not judged.
+    #expect(!screen.showsWhole(rect(161, 760, 68, 18), key: key("Pad kra pao")))
+    // The bar's own button outside the bar is not whole either.
+    #expect(!screen.showsWhole(rect(24, 900, 342, 50), key: button))
+    // Without a bar, nothing is the bar's.
+    let open = AuditScreen(clear: rect(0, 63, 390, 781), bar: nil, barElements: [button])
+    #expect(open.showsWhole(rect(24, 740, 342, 50), key: button))
+    #expect(!open.showsWhole(rect(24, 20, 342, 50), key: button))
 }
 
 @Test func clearTopHeadingMustBeFirstBelowTheStatusBar() {
-    // The small phone right after launch: the heading's top at 63 pt.
-    let above = { (frame: CGRect) in ClearTop.sitsAbove(frame, headingTop: 63, windowTop: 0) }
-    #expect(!above(rect(24, 63, 286, 120)))
+    // The small phone right after launch: the heading at 63 pt.
+    let heading = rect(24, 63, 286, 120)
+    let above = { (frame: CGRect) in ClearTop.sitsAbove(frame, heading: heading, windowTop: 0) }
+    #expect(!above(heading))
     #expect(!above(rect(24, 62.9, 286, 120)))
-    #expect(!above(rect(24, 191, 342, 49)))
+    // Containers hold the heading, whatever their type.
+    #expect(!above(rect(0, 0, 390, 844)))
+    #expect(!above(rect(16, 40, 302, 200)))
+    // A bar that starts above and only overlaps the heading does not hold it.
     #expect(above(rect(0, 0, 390, 107)))
+    #expect(above(rect(0, 0, 200, 844)))
+    #expect(!above(rect(24, 191, 342, 49)))
     #expect(above(rect(24, 20, 342, 30)))
     #expect(!above(rect(24, -120, 342, 49)))
     #expect(!above(rect(24, 20, 342, 0)))

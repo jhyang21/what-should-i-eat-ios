@@ -11,7 +11,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; flagged in the light configurations only, and the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
     },
     {
       "state": "gallery-chips",
@@ -51,7 +51,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; flagged in the light configurations only, and the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
     },
     {
       "state": "gallery-coveredEnd",
@@ -75,7 +75,7 @@
         "small-default",
         "small-ax3"
       ],
-      "reason": "Uncapped text that wraps in full; the PNGs show every line, on the small phone too, where the audit flags it."
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
     },
     {
       "state": "gallery-dish",
@@ -87,7 +87,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; flagged in the light configurations only, and the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
     },
     {
       "state": "gallery-dish",
@@ -113,7 +113,7 @@
         "small-default",
         "small-ax3"
       ],
-      "reason": "Uncapped text that wraps in full; the PNGs show every line, on the small phone too, where the audit flags it."
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
     },
     {
       "state": "gallery-glyphs",
@@ -127,7 +127,29 @@
         "small-default",
         "small-ax3"
       ],
-      "reason": "Uncapped text that wraps in full; the PNGs show every line, on the small phone too, where the audit flags it."
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "gallery-longPlaces",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "siam street food and noodle bar on the corner",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
+    },
+    {
+      "state": "gallery-longPlaces",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "the original family kitchen of northern and northeastern thai cooking",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
     },
     {
       "state": "gallery-map",
@@ -139,7 +161,7 @@
         "large-light",
         "large-dark"
       ],
-      "reason": "Place row text on the map card's surface (textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1, light and dark); the PNGs show it whole on the plain card."
+      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
     },
     {
       "state": "gallery-map",
@@ -150,7 +172,7 @@
       "configs": [
         "large-dark"
       ],
-      "reason": "Place row text on the map card's surface (textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1, light and dark); the PNGs show it whole on the plain card."
+      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
     },
     {
       "state": "gallery-map",
@@ -161,7 +183,18 @@
       "configs": [
         "large-dark"
       ],
-      "reason": "Place row text on the map card's surface (textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1, light and dark); the PNGs show it whole on the plain card."
+      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "map.pin",
+      "label": "2",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
     },
     {
       "state": "gallery-map",
@@ -170,10 +203,9 @@
       "identifier": "place.row.name",
       "label": "siam street food and noodle bar on the corner",
       "configs": [
-        "large-light",
-        "large-dark"
+        "small-ax3"
       ],
-      "reason": "Place row text on the map card's surface (textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1, light and dark); the PNGs show it whole on the plain card."
+      "reason": "Place name on the map card at AX3, inside the clear part: measured in the PNGs (gallery-map-02 and -03) at 16.5:1, textPrimary on the card's plain surface, as design/contrast.md gives it; nothing lies behind the card's text, so the audit is wrong here."
     },
     {
       "state": "gallery-places",
@@ -184,7 +216,29 @@
       "configs": [
         "large-dark"
       ],
-      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark; the digit is about 5 pt wide and the PNG shows it dark and whole on the light pin."
+      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
+    },
+    {
+      "state": "gallery-places",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "map.pin",
+      "label": "2",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
+    },
+    {
+      "state": "gallery-places",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "siam street food and noodle bar on the corner",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
     },
     {
       "state": "gallery-questions",
@@ -197,7 +251,7 @@
         "small-default",
         "small-ax3"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; flagged in the light configurations only, and the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
     },
     {
       "state": "gallery-questions",
@@ -210,7 +264,7 @@
         "large-dark",
         "small-default"
       ],
-      "reason": "Answer card with a placemat glyph: the finding's frame is the whole card, glyph included, and the card's text is textPrimary on surface, 16.53:1 light and 13.75:1 dark; the PNGs show the name whole."
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
     },
     {
       "state": "gallery-questions",
@@ -223,7 +277,7 @@
         "large-dark",
         "small-default"
       ],
-      "reason": "Answer card with a placemat glyph: the finding's frame is the whole card, glyph included, and the card's text is textPrimary on surface, 16.53:1 light and 13.75:1 dark; the PNGs show the name whole."
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
     },
     {
       "state": "gallery-questions",
@@ -235,7 +289,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Answer card with a placemat glyph: the finding's frame is the whole card, glyph included, and the card's text is textPrimary on surface, 16.53:1 light and 13.75:1 dark; the PNGs show the name whole."
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
     },
     {
       "state": "gallery-questions",
@@ -249,7 +303,7 @@
         "small-default",
         "small-ax3"
       ],
-      "reason": "Answer card with a placemat glyph: the finding's frame is the whole card, glyph included, and the card's text is textPrimary on surface, 16.53:1 light and 13.75:1 dark; the PNGs show the name whole."
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
     },
     {
       "state": "gallery-questions",
@@ -288,7 +342,7 @@
         "large-dark",
         "small-default"
       ],
-      "reason": "Uncapped text that wraps in full; the PNGs show every line, on the small phone too, where the audit flags it."
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
     },
     {
       "state": "gallery-reveal",
@@ -300,7 +354,7 @@
         "small-default",
         "small-ax3"
       ],
-      "reason": "Uncapped text that wraps in full; the PNGs show every line, on the small phone too, where the audit flags it."
+      "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
     },
     {
       "state": "gallery-states",
@@ -312,7 +366,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; flagged in the light configurations only, and the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
     },
     {
       "state": "gallery-states",
@@ -324,7 +378,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; flagged in the light configurations only, and the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
     }
   ]
 }

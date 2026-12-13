@@ -78,13 +78,13 @@ struct WSIEGalleryPageView: View {
 
 // MARK: - Page frame
 
-/// A scrolling gallery page on `background` with screen margins. Ends with
+/// A scrolling gallery page (`WSIEScrollPage`) with screen margins. Ends with
 /// the `tour.end` line, so every scrolling page (the index too) has one.
 struct WSIEGalleryScroll<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        ScrollView {
+        WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
                 content
                 WSIEGalleryEnd()
@@ -93,7 +93,6 @@ struct WSIEGalleryScroll<Content: View>: View {
             .padding(.vertical, WSIESpace.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(WSIEColor.background)
     }
 }
 

@@ -563,7 +563,7 @@ struct WSIEGalleryCoveredEndPage: View {
     @State private var screenHeight: CGFloat = 0
 
     var body: some View {
-        ScrollView {
+        WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
                 WSIEGalleryHeading(page: .coveredEnd)
                 Text("A test page. The bar below covers the end line, and the screenshot tour must report it.")
@@ -576,7 +576,6 @@ struct WSIEGalleryCoveredEndPage: View {
             .frame(maxWidth: .infinity, minHeight: screenHeight, alignment: .topLeading)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screenHeight = $0 }
-        .background(WSIEColor.background)
         .overlay(alignment: .bottom) {
             WSIEPinnedActionBar {
                 WSIEPrimaryButton("I'm having this") {}

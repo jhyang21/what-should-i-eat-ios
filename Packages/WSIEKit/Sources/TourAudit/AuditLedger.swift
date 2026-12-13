@@ -6,16 +6,23 @@ public struct AuditFinding: Sendable {
     public let type: String
     /// The element the finding names; nil when it names none.
     public let element: AuditElementKey?
+    /// Whether the frame the audit reports for the element, read in its
+    /// handler after the audit's own scroll, shows whole by
+    /// `AuditScreen.showsWhole`: where it measured the element
+    /// (`AuditTypePolicy.judgedWhereMeasured`).
+    public let measuredWhole: Bool
 
-    public init(type: String, element: AuditElementKey) {
+    public init(type: String, element: AuditElementKey, measuredWhole: Bool) {
         self.type = type
         self.element = element
+        self.measuredWhole = measuredWhole
     }
 
     /// A finding that names no element.
     public init(type: String) {
         self.type = type
         self.element = nil
+        self.measuredWhole = false
     }
 
     /// True when `frame` shows whole in `visible`, the part of the screen
@@ -47,6 +54,35 @@ public struct AuditFinding: Sendable {
     }
 }
 
+/// What one screen leaves uncovered, read from the element tree before the
+/// screen's audit calls. The pinned action bar is opaque: a page element
+/// under it is covered, and only the bar's own elements show whole inside
+/// it. The tour asks the same question of the frames read before the audit
+/// (which elements the screen shows whole) and of the frames read in the
+/// audit's handler (`AuditFinding.measuredWhole`), so one rule answers both.
+public struct AuditScreen: Sendable {
+    /// The clear part above the bar (`AuditFinding.clearPart`).
+    public let open: CGRect
+    /// The pinned action bar's frame, nil on a screen without one.
+    public let bar: CGRect?
+    /// The keys of the bar's own elements.
+    public let barElements: Set<AuditElementKey>
+
+    public init(clear: CGRect, bar: CGRect?, barElements: Set<AuditElementKey>) {
+        self.open = AuditFinding.clearPart(clear, above: bar)
+        self.bar = bar
+        self.barElements = barElements
+    }
+
+    /// True when the element at `frame` shows whole: in the clear part, or
+    /// for one of the bar's own elements, inside the bar.
+    public func showsWhole(_ frame: CGRect, key: AuditElementKey) -> Bool {
+        if AuditFinding.showsWhole(frame, in: open) { return true }
+        guard let bar, barElements.contains(key) else { return false }
+        return AuditFinding.showsWhole(frame, in: bar)
+    }
+}
+
 /// The tour takes the top of the clear part from the gallery index heading
 /// right after launch. That holds only while the heading is the first thing
 /// below the status bar and stays put, so the tour fails when either rule
@@ -64,14 +100,21 @@ public enum ClearTop {
         abs(first - second) > tolerance
     }
 
-    /// True when an element with this frame shows on screen and starts above
-    /// the heading's top, so the heading is not the first thing below the
-    /// status bar (a navigation bar or a banner, say). Frames that end above
+    /// True when an element with this frame shows on screen, starts above
+    /// the heading's top and does not hold the heading, so the heading is not
+    /// the first thing below the status bar (a navigation bar or a banner,
+    /// say). An element whose frame holds the heading's is a container
+    /// whatever its type: iOS 26 puts a full-window 'Toolbar' in every
+    /// page's tree (screenshots run 49000989956), so the tour judges by
+    /// geometry, not by a list of container types. Frames that end above
     /// `windowTop` are scrolled off screen.
-    public static func sitsAbove(_ frame: CGRect, headingTop: CGFloat, windowTop: CGFloat) -> Bool {
-        frame.size.width > 0 && frame.size.height > 0
-            && frame.origin.y + frame.size.height > windowTop
-            && frame.origin.y < headingTop - tolerance
+    public static func sitsAbove(_ f: CGRect, heading h: CGRect, windowTop: CGFloat) -> Bool {
+        let holds = f.origin.x <= h.origin.x && f.origin.y <= h.origin.y
+            && f.origin.x + f.size.width >= h.origin.x + h.size.width
+            && f.origin.y + f.size.height >= h.origin.y + h.size.height
+        return f.size.width > 0 && f.size.height > 0 && !holds
+            && f.origin.y + f.size.height > windowTop
+            && f.origin.y < h.origin.y - tolerance
     }
 }
 
@@ -148,14 +191,14 @@ public final class AuditLedger {
 
     /// The verdict on one finding on `state`.
     public func judge(_ finding: AuditFinding, state: String) -> AuditVerdict {
-        guard let rule = AuditPolicy.rule(for: finding.type, in: types) else {
+        guard let policy = types.first(where: { $0.name == finding.type }) else {
             return .fails("\(finding.type) is not an AuditPolicy type")
         }
-        guard case .failing = rule else {
+        guard case .failing = policy.rule else {
             guard let element = finding.element else {
                 return .fails("names no element, so nothing can match it")
             }
-            if case .ratchetedUnlessCapped = rule, !accessibilitySize,
+            if case .ratchetedUnlessCapped = policy.rule, !accessibilitySize,
                AuditPolicy.lineLimited.contains(element.identifier) {
                 guard let index = waivers.firstIndex(where: { $0.identifier == element.identifier }) else {
                     return .fails("capped text that no AuditWaivers.json entry names")
@@ -167,6 +210,10 @@ public final class AuditLedger {
             guard whole.contains(element) else {
                 owed[pair, default: []].insert(element)
                 return .reported("not whole on this screen; owed until a screen of \(state) shows it whole")
+            }
+            guard finding.measuredWhole || !policy.judgedWhereMeasured else {
+                owed[pair, default: []].insert(element)
+                return .reported("measured outside the clear part; owed until a screen of \(state) shows it whole")
             }
             return judgeAgainstBaseline(element, pair: pair)
         }

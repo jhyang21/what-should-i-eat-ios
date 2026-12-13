@@ -119,6 +119,14 @@ class Flags(unittest.TestCase):
         ".minimumScaleFactor(WSIEScale.x)",
         "Text(x).containerRelativeFrame(.vertical)",
         "VStack { Text(x) }.containerRelativeFrame([.horizontal, .vertical])",
+        # Scrolling: only WSIEScrollPage scrolls a screen vertically.
+        "ScrollView {\n    Text(x)\n}",
+        "ScrollView(.vertical) { rows }",
+        "ScrollView([.horizontal, .vertical]) { grid }",
+        "ScrollView(showsIndicators: false) { rows }",
+        "List { Text(x) }",
+        "List(items) { Text($0.name) }",
+        "Form { Toggle(isOn: $on) { Text(x) } }",
     ]
 
     def test_each_case_is_flagged(self):
@@ -133,6 +141,11 @@ class Passes(unittest.TestCase):
     CASES = [
         "x.padding(WSIESpace.s4)",
         "x.padding(.horizontal, -WSIESize.screenMargin)",
+        "WSIEScrollPage { rows }",
+        "WSIEScrollPage(bottomMargin: barHeight) { rows }",
+        "ScrollView(.horizontal) { chips }",
+        "ScrollView(.horizontal, showsIndicators: false) { chips }",
+        "ScrollView { // design-lint: allow scrolls inside a card below the map\n    rows\n}",
         "x.frame(minWidth: WSIESize.minTapTarget, maxWidth: .infinity)",
         "VStack(spacing: 0) { }",
         "Spacer(minLength: 0)",
@@ -235,6 +248,16 @@ class Exemptions(unittest.TestCase):
             path.write_text("withAnimation { flag = true }\n", encoding="utf-8")
             with mock.patch.object(lint_design, "MOTION_FILES", lint_design.MOTION_FILES | {path}):
                 self.assertNotEqual(lint_design.lint_file(path), [])
+
+    def test_scroll_page_file_may_scroll(self):
+        self.assertIn("ScrollView {", lint_design.SCROLL_PAGE_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(lint_design.lint_file(lint_design.SCROLL_PAGE_FILE), [])
+
+    def test_scroll_views_stay_in_scroll_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ScrollPage.swift"
+            path.write_text("ScrollView { rows }\n", encoding="utf-8")
+            self.assertNotEqual(lint_design.lint_file(path), [])
 
     def test_typography_file_may_set_fonts(self):
         self.assertIn(".font(", lint_design.TYPOGRAPHY_FILE.read_text(encoding="utf-8"))

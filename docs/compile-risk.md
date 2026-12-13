@@ -229,30 +229,21 @@ Contract notes (not compile risks)
 
 ## 3. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
-All of it has compiled and run in CI (last green: CI run 48923844073, screenshots run 48923844138) except the open item; git history names the run that proved each part.
+All of it has compiled and run in CI (last: screenshots run 49000989956, whose
+tour built the per-screen snapshot, the `ElementType` keys and the map card
+shell, with the AX3 job at 42 min and the map card checked at AX3); git
+history names the run that proved each part.
 
 ### Open (compile)
 
-1. `UITests/ScreenshotTour.swift:146,148,160` — `try app.snapshot()` and the
-   walk over `any XCUIElementSnapshot` (`children`, `elementType`,
-   `identifier`, `label`, `frame`), and the implicit-member array
-   `[.application, .window, .other, .scrollView]` of
-   `XCUIElement.ElementType`. Check that each `clear-top.txt` holds two
-   equal reads and that the tour reports nothing above the heading.
-2. `UITests/ScreenshotTour.swift:305-311` — a second `app.snapshot()` per
-   screen before the audit, `Self.elements(in: bar)` on a child snapshot,
-   and the snapshot's `frame` against `AuditFinding.clearPart`. Check in
-   `calls.tsv` that the extra read does not push the AX3 job past 45 min.
-3. `UITests/ScreenshotTour.swift:363-366` — `XCUIElement.ElementType` as a
-   dictionary key (it is a raw-value enum, so `Hashable`), and the cases
-   `.link`, `.textField`, `.map` and `.toggle`.
-4. `Components/States.swift:111-129` — `.safeAreaInset(edge: .bottom,
-   spacing: 0)` around a `ScrollView`, `UnevenRoundedRectangle(
-   topLeadingRadius:topTrailingRadius:style:)` with `.fill` then
-   `.ignoresSafeArea(edges: .bottom)` inside `.background { }`, and
-   `onGeometryChange` on the map's safe height. Check gallery-map at AX3:
-   pins above the card, no card text under the status bar, no map strip
-   below the card.
+1. `Components/ScrollPage.swift:26-39` — `WSIEScrollPage`:
+   `.contentMargins(.bottom, _)` on the `ScrollView` (it compiled before on
+   the pinned layout's scroll view), and the status-bar backdrop
+   `WSIEColor.background.ignoresSafeArea(edges: .top).frame(height: 0)` in
+   a top overlay, written from memory. Runtime check: in the tour's
+   screenshots no text shows under the clock once a page scrolls (states,
+   places and longPlaces at AX3), and the heading still starts at the clear
+   top.
 
 ### Runtime checks the compiler will not make
 

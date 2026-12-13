@@ -27,6 +27,11 @@ Fails (exit 1) when a view file:
   - has copy (a string literal) that makes a diet claim: "safe", "free
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), or
     joins a figure to its unit with a plain space ("6 min"; use U+00A0),
+  - scrolls vertically (a `ScrollView` that is not horizontal only, a
+    `List` or a `Form`) outside WSIEScrollPage (Components/ScrollPage.swift),
+    which puts a solid backdrop over the status bar (DesignDoc.md, section 2,
+    Scrolling); a scroll view that never reaches the status bar gives its
+    reason on the line,
   - is a gallery file with a line of code outside a `#if DEBUG` block, or
     names a gallery symbol outside a `#if DEBUG` block, so no gallery code
     reaches Release,
@@ -75,6 +80,7 @@ MOTION_FILE = DESIGN_DIR / "Motion.swift"
 PRESS_FILE = DESIGN_DIR / "Components" / "PressStyle.swift"
 MOTION_FILES = {MOTION_FILE, PRESS_FILE, DESIGN_DIR / "RevealTimeline.swift"}
 TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
+SCROLL_PAGE_FILE = DESIGN_DIR / "Components" / "ScrollPage.swift"
 GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
@@ -197,6 +203,11 @@ MOTION_ONLY = [
     (re.compile(r"\baccessibilityReduceMotion\b|\bisReduceMotionEnabled\b"),
      "Reduce Motion read outside Motion.swift; use @WSIEReduceMotion or a WSIEMotion"),
 ]
+
+# Vertical scrolling: only WSIEScrollPage builds it.
+SCROLL_CONTAINER = re.compile(r"(?<![\w.])(ScrollView|List|Form)\s*(?=[({])")
+SCROLL_MESSAGE = ("vertical scroll container outside WSIEScrollPage; use WSIEScrollPage, which keeps scrolled "
+                  "text off the status bar")
 
 # Motion modifiers: an allowlist. Outside MOTION_FILES their argument must be
 # a `.wsie*` name; the ones with no `.wsie*` form are refused there.
@@ -558,6 +569,14 @@ def lint_file(path, others=()):
                 if LABELED.match(argument) or WSIE_ARGUMENT.fullmatch(argument):
                     continue
             report(match.start(), MOTION_MESSAGE)
+
+    if path != SCROLL_PAGE_FILE:
+        for match in SCROLL_CONTAINER.finditer(code):
+            opener = match.end()
+            axes = argument_after(code, opener + 1, whole_call=True) if code[opener] == "(" else ""
+            if match.group(1) == "ScrollView" and ".horizontal" in axes and ".vertical" not in axes:
+                continue
+            report(match.start(), SCROLL_MESSAGE)
 
     for match in FRAME_CALL.finditer(code):
         argument = argument_after(code, match.end(), whole_call=True)

@@ -275,6 +275,19 @@ confirm with the restaurant." The design lint fails on "safe", "free from",
 "allergy-friendly" or "<x>-free" in any string literal in WSIEDesign,
 WSIEFeatures or the app.
 
+### Scrolling
+
+Every screen that scrolls vertically scrolls through `WSIEScrollPage`: a
+scroll view on `background` with a `background` backdrop over the status
+bar, so text scrolled up goes under a solid edge, never under the clock.
+iOS 26 alone draws only a soft fade there; text under the clock was hard to
+read, and the accessibility audit measured contrast against it (screenshots
+run 49000989956; blind review of PR 3, L5). `scripts/lint_design.py` fails
+a vertical `ScrollView`, a `List` or a `Form` anywhere else. The one other
+scroll view is the map card's, which stops below the map's peek and so
+never reaches the status bar; its line says so. Horizontal rows (refine
+chips) are not screens and may scroll on their own.
+
 ### Sheet
 
 Places, settings pickers and "Type a place". Radius `sheet` on the top
@@ -516,15 +529,45 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     any, is judged. At the state's end each unpaid finding goes through the
     baseline like any other, so a fault that is never whole on any screen
     fails unless a reviewer listed it (blind review of PR 3, H1: one name
-    flagged under the status bar on 19 AX3 screens).
+    flagged under the status bar on 19 AX3 screens). Contrast also depends
+    on what lies behind the element where the audit measured it, and the
+    handler's frame is that place: in screenshots run 49000989956 it
+    measured 30 of 34 new contrast findings under the status bar or at the
+    window's bottom edge, on text our pairs put at 15:1. So a contrast
+    finding is judged on the spot only when that frame also shows whole in
+    the clear part; otherwise it is owed the same way
+    (`AuditTypePolicy.judgedWhereMeasured`). Owner: design module. The
+    run summary's "Measured outside the clear part" table counts, per
+    type and configuration, the findings whose handler frame lay outside
+    the clear part (each such line in the audit logs carries
+    `measured=outside`). Once a tour run with the status-bar backdrop
+    (section 2, Scrolling) shows 0 in all four configurations, that commit
+    says whether the window's bottom edge or the pinned bar still needs
+    the field; if neither does, it removes the field. A real contrast fault the
+    audit only ever measures there still fails `gen_tokens.py --check` or
+    the undeclared-pair lint. Text clipping does not depend on what is
+    behind the text, so clipped-text findings are judged wherever measured.
+    Under the pinned action bar only the bar's own elements count as whole
+    (`AuditScreen`): a page element the audit scrolled under the opaque bar
+    is owed, as under the status bar. This rests on one assumption: the
+    frame the handler reads is where the audit measured the element. Each
+    finding's line in `<state>.audit.txt` gives that frame and the frames
+    read before the audit (`before=`); a contrast finding whose handler
+    frame matches neither the pre-audit frame nor any position a scroll of
+    the page could give, or a finding judged on the spot whose PNG shows
+    clear contrast where the handler frame says it was measured, would
+    show the assumption failing.
     The tour measures the clear part's top as the top of the gallery index
     heading right after launch (78 pt on the large phone, 63 pt on the
     small one, at every text size), at the start of a run and again at the
     end, and writes both reads to `clear-top.txt`. The measure assumes the
     heading is the first element below the status bar and stays put, and
-    the tour holds it to that (`ClearTop`): it fails when any element other
-    than a container starts above the heading, such as a navigation bar or
-    a banner, or when the two reads differ by more than half a point. A
+    the tour holds it to that (`ClearTop`): it fails when an element starts
+    above the heading without holding it, such as a navigation bar or a
+    banner, or when the two reads differ by more than half a point. An
+    element whose frame holds the heading's is a container whatever its
+    type: iOS 26 puts a full-window `Toolbar` in every page's tree (run
+    49000989956), so a list of container types cannot stay complete. A
     screen with a bar above its first heading needs its own probe. Where a
     drag stops varies by a few points, and findings on cut or covered
     elements came and went with it (runs 48893677803 and 48915843364);

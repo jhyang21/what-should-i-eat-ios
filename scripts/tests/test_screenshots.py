@@ -161,6 +161,20 @@ class ContactSheet(unittest.TestCase):
             {"state": "gallery-index", **entry, "label": "small-ax3", "configs": ["small-ax3"], "reason": ""},
         ])
 
+    def test_measured_outside_is_counted_per_type_and_config(self):
+        line = "gallery-chips-01: [contrast] Contrast failed | staticText 'One' frame=(1, 2, 3, 4) measured={}"
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), reported_text=line.format("outside") + "\n" + line.format("whole"))
+            summary, problems = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+        self.assertEqual(problems, [])
+        # Two states per configuration, one outside tag each.
+        self.assertIn("| contrast | 2 | 2 |", summary)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = contact_sheet.summarize(*contact_sheet.scan(Path(tmp)))
+        self.assertIn("### Measured outside the clear part", summary)
+        self.assertIn("None in any configuration.", summary)
+
     def test_committed_baseline_is_read(self):
         self.assertTrue(contact_sheet.COMMITTED_BASELINE.is_file())
 

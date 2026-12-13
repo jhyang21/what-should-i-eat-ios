@@ -119,10 +119,37 @@ def summarize(table, audits, reported, calls):
             cells.append(cell)
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
+    lines += measured_outside_table(audits, reported)
     lines += call_table(states, calls)
     if problems:
         lines += ["### Problems", "", *[f"- {p}" for p in problems], ""]
     return "\n".join(lines), problems
+
+
+MEASURED_OUTSIDE = re.compile(r"\[(\w+)\][^\n]*\bmeasured=outside\b")
+
+
+def measured_outside_table(audits, reported):
+    """Findings of a type judged where measured (AuditPolicy, judgedWhereMeasured)
+    whose frame in the audit's handler lay outside the clear part, per type and
+    configuration."""
+    counts = {}
+    for logs in (audits, reported):
+        for config, per_state in logs.items():
+            for text in per_state.values():
+                for match in MEASURED_OUTSIDE.finditer(text):
+                    row = counts.setdefault(match[1], {})
+                    row[config] = row.get(config, 0) + 1
+    configs = list(audits)
+    lines = ["### Measured outside the clear part", "",
+             "Findings judged where measured whose frame in the audit's handler lay outside the clear part "
+             "(removal rule: DesignDoc.md, section 9).", ""]
+    if not counts:
+        return lines + ["None in any configuration.", ""]
+    lines += ["| Type | " + " | ".join(configs) + " |", "|---|" + "---|" * len(configs)]
+    for type_name in sorted(counts):
+        lines.append(f"| {type_name} | " + " | ".join(str(counts[type_name].get(c, 0)) for c in configs) + " |")
+    return lines + [""]
 
 
 def call_table(states, calls):

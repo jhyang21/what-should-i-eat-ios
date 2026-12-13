@@ -130,8 +130,8 @@ final class ScreenshotTour: XCTestCase {
     /// the large phone and 63 pt on the small one, at every text size (run
     /// 48903119552), so the tour measures it at the start of a run and again
     /// at the end. The measure assumes the heading is the first element below
-    /// the status bar, so any element that starts above it fails the tour
-    /// (`ClearTop`, DesignDoc.md section 9).
+    /// the status bar, so an element that starts above it without holding it
+    /// fails the tour (`ClearTop`, DesignDoc.md section 9).
     @MainActor
     private func clearTop(extraArguments: [String]) -> CGFloat? {
         let app = XCUIApplication()
@@ -140,13 +140,13 @@ final class ScreenshotTour: XCTestCase {
         defer { app.terminate() }
         let heading = app.descendants(matching: .any)[TourID.galleryIndex]
         guard heading.waitForExistence(timeout: Self.readyTimeout) else { return nil }
-        let top = heading.frame.minY
+        let frame = heading.frame
+        let top = frame.minY
         let windowTop = app.windows.firstMatch.frame.minY
         do {
             for element in Self.elements(in: try app.snapshot())
             where element.identifier != TourID.galleryIndex
-                && ![.application, .window, .other, .scrollView].contains(element.elementType)
-                && ClearTop.sitsAbove(element.frame, headingTop: top, windowTop: windowTop) {
+                && ClearTop.sitsAbove(element.frame, heading: frame, windowTop: windowTop) {
                 XCTFail("\(element.elementType) '\(element.label)' at y \(element.frame.minY) sits above \(TourID.galleryIndex) (y \(top)), so the heading no longer marks where the status bar ends; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)")
             }
         } catch {
@@ -291,8 +291,12 @@ final class ScreenshotTour: XCTestCase {
     /// First it tells the ledger which elements the screen shows whole,
     /// read from the tree before any call: the audit scrolls the page, so a
     /// frame read in its handler is not what the screenshot shows (blind
-    /// review of PR 3, H1). Whole means inside the clear part above the
-    /// pinned action bar, or for the bar's own elements inside the bar.
+    /// review of PR 3, H1). Whole is `AuditScreen.showsWhole`; the same test
+    /// on the frame read in the handler says whether the audit measured the
+    /// element whole (`AuditFinding.measuredWhole`). Each finding's line
+    /// gives both frames, the handler's and the one read before the audit,
+    /// so a run shows whether the handler's frame is where the audit
+    /// measured (DesignDoc.md, section 9).
     /// A finding the ledger fails goes to `failed` and fails the test (the
     /// handler returns false); the others go to `reported`. Each call's time
     /// and whether it ran go to `calls`, one tab-separated line each.
@@ -301,14 +305,21 @@ final class ScreenshotTour: XCTestCase {
                        failed: inout [String], reported: inout [String], calls: inout [String]) {
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
+        var screenParts = AuditScreen(clear: clear, bar: nil, barElements: [])
+        var before: [AuditElementKey: [CGRect]] = [:]
         do {
             let tree = try app.snapshot()
             let all = Self.elements(in: tree)
             let bar = all.first { $0.identifier == TourID.pinnedActionBar }
-            let open = AuditFinding.clearPart(clear, above: bar?.frame)
-            let shown = all.filter { AuditFinding.showsWhole($0.frame, in: open) }
-                + (bar.map { bar in Self.elements(in: bar).filter { AuditFinding.showsWhole($0.frame, in: bar.frame) } } ?? [])
-            ledger.showScreen(whole: Set(shown.map { Self.key($0.elementType, identifier: $0.identifier, label: $0.label) }))
+            let barElements = bar.map { Self.elements(in: $0).map { Self.key($0) } } ?? []
+            screenParts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
+            var shown: Set<AuditElementKey> = []
+            for element in all {
+                let key = Self.key(element)
+                before[key, default: []].append(element.frame)
+                if screenParts.showsWhole(element.frame, key: key) { shown.insert(key) }
+            }
+            ledger.showScreen(whole: shown)
         } catch {
             ledger.showScreen(whole: [])
             let line = "\(screen): could not read the accessibility tree, so every finding here is owed: \(error)"
@@ -324,11 +335,23 @@ final class ScreenshotTour: XCTestCase {
             var result = "ran"
             do {
                 try app.performAccessibilityAudit(for: type) { issue in
-                    let element = issue.element.map { "\($0.elementType) '\($0.label)' id=\($0.identifier) frame=\($0.frame)" } ?? "no element"
+                    let finding: AuditFinding
+                    var element = "no element"
+                    if let found = issue.element {
+                        let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
+                        finding = AuditFinding(type: name, element: key,
+                                               measuredWhole: screenParts.showsWhole(found.frame, key: key))
+                        let earlier = before[key].map { "\($0)" } ?? "none"
+                        element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
+                        // contact_sheet.py counts the "outside" tags per type
+                        // and configuration (DesignDoc.md, section 9).
+                        if policy.judgedWhereMeasured {
+                            element += " measured=\(finding.measuredWhole ? "whole" : "outside")"
+                        }
+                    } else {
+                        finding = AuditFinding(type: name)
+                    }
                     let line = "\(screen): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
-                    let finding = issue.element.map {
-                        AuditFinding(type: name, element: Self.key($0.elementType, identifier: $0.identifier, label: $0.label))
-                    } ?? AuditFinding(type: name)
                     switch ledger.judge(finding, state: state) {
                     case .fails(let why):
                         fails.append("\(line) | \(why)")
@@ -359,6 +382,10 @@ final class ScreenshotTour: XCTestCase {
     /// How the audit baseline names an element. The type's name, since
     /// `ElementType` prints as "XCUIElementType(rawValue: 48)"; a type the
     /// tour has not met keeps its number.
+    private static func key(_ element: any XCUIElementSnapshot) -> AuditElementKey {
+        key(element.elementType, identifier: element.identifier, label: element.label)
+    }
+
     private static func key(_ type: XCUIElement.ElementType, identifier: String, label: String) -> AuditElementKey {
         let names: [XCUIElement.ElementType: String] = [
             .staticText: "staticText", .button: "button", .image: "image", .other: "other", .cell: "cell",

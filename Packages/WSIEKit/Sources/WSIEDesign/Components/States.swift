@@ -109,7 +109,7 @@ public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
         map
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                ScrollView {
+                ScrollView { // design-lint: allow scrolls inside the card, which stops below the map's peek and never reaches the status bar
                     cardBody
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
                 }
@@ -175,7 +175,7 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
 
     public var body: some View {
         let actionScrolls = WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)
-        ScrollView {
+        WSIEScrollPage(bottomMargin: actionScrolls ? 0 : barHeight) {
             VStack(spacing: WSIESpace.s6) {
                 content
                 if actionScrolls {
@@ -185,8 +185,6 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
                 }
             }
         }
-        .contentMargins(.bottom, actionScrolls ? 0 : barHeight)
-        .background(WSIEColor.background)
         .overlay(alignment: .bottom) {
             if !actionScrolls {
                 WSIEPinnedActionBar { action }

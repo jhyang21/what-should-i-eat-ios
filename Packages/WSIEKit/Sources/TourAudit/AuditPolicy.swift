@@ -45,6 +45,22 @@ public struct AuditExemption: Sendable, Equatable {
 public struct AuditTypePolicy: Sendable {
     public let name: String
     public let rule: AuditRule
+    /// True when a finding depends on what lies behind the element where the
+    /// audit measured it. The audit scrolls the page before it measures, and
+    /// in screenshots run 49000989956 it measured 30 of 34 new contrast
+    /// findings under the status bar or at the window's bottom edge ('Lotus
+    /// Thai' at y 2.7, under the clock). Such a finding is judged on the
+    /// spot only when the frame the audit reports shows whole in the clear
+    /// part; otherwise it is owed like a finding on an element the screen
+    /// does not show whole (DesignDoc.md, section 9). Owner: design module.
+    /// Removal rule: DesignDoc.md, section 9.
+    public let judgedWhereMeasured: Bool
+
+    init(name: String, rule: AuditRule, judgedWhereMeasured: Bool = false) {
+        self.name = name
+        self.rule = rule
+        self.judgedWhereMeasured = judgedWhereMeasured
+    }
 }
 
 /// An audit call that may end without running ("Audit failed to complete in
@@ -87,7 +103,7 @@ public enum AuditPolicy {
                 type fails on every finding and its baseline entries go
                 """,
             probedOnXcode: "27.2"
-        ))),
+        )), judgedWhereMeasured: true),
         AuditTypePolicy(name: "elementDetection", rule: .failing),
         AuditTypePolicy(name: "hitRegion", rule: .failing),
         AuditTypePolicy(name: "sufficientElementDescription", rule: .failing),
@@ -139,15 +155,27 @@ public enum AuditPolicy {
                 """,
             probedOnXcode: "27.2"
         ),
+        AuditTimeout(
+            state: "gallery-longPlaces",
+            type: "contrast",
+            configs: ["large-light", "large-dark"],
+            reason: """
+                In screenshots run 49000989956 the contrast call ended with "Audit failed to complete in \
+                time" after 15 s on gallery-longPlaces-02 in both large configurations, while every other \
+                screen of the state ran it in under 9 s and at AX3 every screen ran it in under 1 s. \
+                Run 48923844138 ran it there.
+                """,
+            owner: "design module",
+            removeWhen: """
+                the call runs on every screen of the state in two full tour runs in a row (the summary's \
+                "did not run" table shows 0)
+                """,
+            probedOnXcode: "27.2"
+        ),
     ]
 
     /// Every audit type name, in call order.
     public static var typeNames: [String] { types.map(\.name) }
-
-    /// The rule for a type name, nil for a name the policy lacks.
-    public static func rule(for type: String, in types: [AuditTypePolicy] = types) -> AuditRule? {
-        types.first { $0.name == type }?.rule
-    }
 
     /// One line per exemption or timeout probed on another Xcode than
     /// `running`, the Xcode the tour runs on (`xcodebuild -version`).
