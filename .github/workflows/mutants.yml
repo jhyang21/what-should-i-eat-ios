@@ -19,8 +19,9 @@ permissions:
 jobs:
   plan:
     # Forks do not run the nightly; shard and report need plan's output.
-    # The id is this repository's (jhyang21/what-should-i-eat-ios), which a
-    # rename or transfer keeps, so the nightly cannot go quiet that way.
+    # The id is this repository's (jhyang21/what-should-i-eat-ios, verified
+    # 2026-12-13), which a rename or transfer keeps, so neither stops the
+    # nightly.
     if: github.repository_id == 1491592873
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -123,8 +124,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # No shard may have uploaded; the report then names every mutant as
-      # without a result. A failed download is not that: the next step stops
+      # If no shard uploaded, the download finds nothing and the report names
+      # every mutant as without a result. A failed download is not that: the next step stops
       # the job with no verdict and the issue is left alone.
       - name: Download results
         id: download

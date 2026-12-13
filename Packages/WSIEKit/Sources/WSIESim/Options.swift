@@ -153,9 +153,7 @@ extension EngineConfig {
 
 extension JSONValue {
     /// The first object key, at any depth, that holds a scalar outside
-    /// ASCII. The `--config` merge (`EngineConfig.merged`) goes through `[String: Any]`,
-    /// whose keys compare canonically; with ASCII keys only, no two keys
-    /// merge and none is changed.
+    /// ASCII; `EngineConfig.merged` refuses a config that has one.
     package var firstNonASCIIKey: String? {
         switch self {
         case let .array(items):

@@ -20,8 +20,9 @@ form with no flags. While working, run the mutants on the files you changed:
 The full set runs each night on main (.github/workflows/mutants.yml).
 Until the nightly workflow has passed once on main, a full local run before
 the pull request is also required; the engine maintainer (a role) removes
-this sentence once it has. The nightly workflow splits the set into the shard count in
-the spec's "nightly" entry, which also holds the mutant step's time limit:
+this sentence once it has. The nightly workflow splits the set into the
+shard count in the spec's "nightly" entry, which also holds the mutant
+step's time limit:
 --nightly-plan prints both for the workflow, and --shard K keeps the K-th
 shard (every count-th mutant from the K-th, counted from 1). --shard K/N
 uses N shards instead of the spec's count. The shard is taken from the
@@ -33,8 +34,8 @@ the night runs (see nightly_runs).
 keeps the results so far: it holds the results, the seconds since the run
 started and whether the run finished, which only the last write after the
 last mutant sets (scripts/mutant-report.py reads it). A selection with no
-mutant writes a finished, empty file, so a missing file always means a run
-that did not finish.
+mutant writes a finished, empty file, so it never reads as a run that did
+not finish.
 
 Run it from any folder. It edits files in place and restores them; do not
 edit, stage or commit the package while it runs. While a mutant is applied
@@ -319,17 +320,18 @@ def main():
     if why:
         sys.exit(why)
     try:
-        mutants = select(spec, args.only, args.touching)
+        selected = select(spec, args.only, args.touching)
+        mutants = selected
         if args.shard is not None:
-            mutants = shard(mutants, *parse_shard(args.shard, spec["nightly"]["shards"]))
+            mutants = shard(selected, *parse_shard(args.shard, spec["nightly"]["shards"]))
     except ValueError as e:
         sys.exit(str(e))
     if not mutants:
         # A shard with nothing to run still writes a finished result file,
-        # so a missing file always means a run that did not finish.
+        # so an empty shard never reads as one that did not finish.
         if args.out:
             write_results(args.out, [], time.time(), True)
-        print("no mutant targets these files")
+        print(f"shard {args.shard} has no mutant" if selected else "no mutant targets these files")
         return
 
     # A killed run can leave a fault in place, and an edit can leave a

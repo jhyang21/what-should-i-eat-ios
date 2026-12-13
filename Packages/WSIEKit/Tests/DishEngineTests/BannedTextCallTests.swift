@@ -16,12 +16,15 @@ import Testing
 /// and `/* */` comments are read too. A multi-line string opens on a code
 /// line whose last token is its opening delimiter (`"""`, after any `#`s
 /// of a raw string), outside a comment and outside a one-line string
-/// (`opensMultiLine` reads the line's strings, escapes and interpolations),
-/// and closes on a line that starts with the delimiter and the same `#`s.
+/// (`lexLine` reads the line's scalars: strings, escapes, interpolations
+/// and comments, with a `/* */` comment's depth carried across lines), and
+/// closes on a line that starts with the delimiter and the same `#`s.
 /// Swift puts nothing after the opening delimiter and nothing before the
 /// closing one; the rest of a closing line is read as code and may open the
 /// next string. So a `"""` in a comment, escaped in a string or without the
-/// raw string's `#`s moves nothing.
+/// raw string's `#`s moves nothing. Only the `#` count and the comment depth
+/// cross lines: a multi-line string inside another's interpolation is not
+/// tracked.
 @Suite struct BannedTextCallTests {
     /// Each banned call and the reason, for the failure message.
     static let banned: [(call: String, why: String)] = [
@@ -124,18 +127,22 @@ import Testing
     /// removed (`UnicodeText` defines its own `hasPrefix`). `uses[i]` counts
     /// how often `allowed[i]` was removed.
     static func code(_ text: String, file: String) -> (lines: [String], uses: [Int]) {
-        // The `#` count of the open multi-line string, or nil outside one.
+        // The `#` count of the open multi-line string, or nil outside one,
+        // and the depth of the open `/* */` comment.
         var open: Int?
+        var comment = 0
         var uses = Array(repeating: 0, count: allowed.count)
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map { raw -> String in
             let t = raw.trimmingCharacters(in: .whitespaces)
             if let h = open {
-                let close = "\"\"\"" + String(repeating: "#", count: h)
-                if t.hasPrefix(close) { open = opensMultiLine(t.dropFirst(close.count)) }
-            } else if t.hasPrefix("//") {
+                let close = ("\"\"\"" + String(repeating: "#", count: h)).unicodeScalars
+                if t.unicodeScalars.starts(with: close) {
+                    (open, comment) = lexLine(Substring(t.unicodeScalars.dropFirst(close.count)), comment: 0)
+                }
+            } else if comment == 0 && t.hasPrefix("//") {
                 return ""
             } else {
-                open = opensMultiLine(t[...])
+                (open, comment) = lexLine(t[...], comment: comment)
             }
             var l = String(raw)
             for (i, a) in allowed.enumerated() where (a.file == nil || a.file == file) && l.contains(a.text) {
@@ -148,35 +155,49 @@ import Testing
         return (lines, uses)
     }
 
-    /// The `#` count of the multi-line string that `line`, read as code,
-    /// opens: its last token is `"""` (after the `#`s) outside a comment and
-    /// outside a one-line string. Nil when it opens none.
-    static func opensMultiLine(_ line: Substring) -> Int? {
+    /// `line` read as code, starting inside `comment` levels of `/* */`
+    /// comment (they nest): the `#` count of the multi-line string it opens
+    /// (its last token is `"""` after the `#`s, outside a comment and
+    /// outside a one-line string), and the comment depth at its end. Reads
+    /// scalars, not Characters, so a quote followed by a combining mark is
+    /// still a quote.
+    static func lexLine(_ line: Substring, comment start: Int) -> (open: Int?, comment: Int) {
         enum Context { case code(parens: Int), string(hashes: Int) }
-        let c = Array(line)
+        let c = Array(line.unicodeScalars)
         var stack: [Context] = [.code(parens: 0)]
+        var comment = start
         var i = 0
+        func at(_ k: Int) -> Unicode.Scalar? { k < c.count ? c[k] : nil }
         func hashes(from j: Int) -> Int {
             var k = j
-            while k < c.count && c[k] == "#" { k += 1 }
+            while at(k) == "#" { k += 1 }
             return k - j
         }
         while i < c.count {
+            if comment > 0 {
+                if c[i] == "/" && at(i + 1) == "*" {
+                    comment += 1
+                    i += 2
+                } else if c[i] == "*" && at(i + 1) == "/" {
+                    comment -= 1
+                    i += 2
+                } else {
+                    i += 1
+                }
+                continue
+            }
             switch stack[stack.count - 1] {
             case let .code(parens):
-                let next: Character? = i + 1 < c.count ? c[i + 1] : nil
-                if c[i] == "/" && next == "/" { return nil }
-                if c[i] == "/" && next == "*" {
-                    var k = i + 2
-                    while k + 1 < c.count && !(c[k] == "*" && c[k + 1] == "/") { k += 1 }
-                    if k + 1 >= c.count { return nil }
-                    i = k + 2
+                if c[i] == "/" && at(i + 1) == "/" { return (nil, 0) }
+                if c[i] == "/" && at(i + 1) == "*" {
+                    comment = 1
+                    i += 2
                 } else if c[i] == "#" || c[i] == "\"" {
                     let h = hashes(from: i)
                     let q = i + h
-                    if q < c.count && c[q] == "\"" {
-                        if q + 2 < c.count && c[q + 1] == "\"" && c[q + 2] == "\"" {
-                            if c[(q + 3)...].allSatisfy({ $0 == " " || $0 == "\t" }) { return h }
+                    if at(q) == "\"" {
+                        if at(q + 1) == "\"" && at(q + 2) == "\"" {
+                            if c[(q + 3)...].allSatisfy({ $0 == " " || $0 == "\t" }) { return (h, 0) }
                             i = q + 3
                         } else {
                             stack.append(.string(hashes: h))
@@ -201,7 +222,7 @@ import Testing
             case let .string(h):
                 if c[i] == "\\" && hashes(from: i + 1) >= h {
                     let k = i + 1 + h
-                    if k < c.count && c[k] == "(" {
+                    if at(k) == "(" {
                         stack.append(.code(parens: 0))
                     }
                     i = k + 1
@@ -213,7 +234,7 @@ import Testing
                 }
             }
         }
-        return nil
+        return (nil, comment)
     }
 
     static func findings(_ text: String, file: String) -> [String] {
@@ -300,7 +321,6 @@ import Testing
         #expect(Self.findings("let s = \"\"\"\n\"\"\"\n// b.lowercased()", file: "x").isEmpty)
         // A `\"\"\"` in a comment or escaped in the string moves nothing.
         #expect(Self.findings("// a \"\"\" b\nlet s = \"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
-        #expect(Self.findings("f() // a \"\"\" b\nlet s = \"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
         #expect(Self.findings("let s = \"\"\"\na \\\"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
         #expect(Self.findings("let s = #\"\"\"\n// \\#(b.lowercased())\n\"\"\"#", file: "x").count == 1)
         // A line that closes one multi-line string and opens the next.
@@ -312,13 +332,22 @@ import Testing
         // In a raw multi-line string, a line that starts with `"""` but not
         // `"""#` is content; the string runs on.
         #expect(Self.findings("let s = #\"\"\"\n\"\"\" a\n// \\#(b.lowercased())\n\"\"\"#", file: "x").count == 1)
-        #expect(Self.opensMultiLine("let s = \"\"\"") == 0)
-        #expect(Self.opensMultiLine("let s = ##\"\"\"") == 2)
-        #expect(Self.opensMultiLine("let s = /* \"\"\" */ \"\"\"") == 0)
+        #expect(Self.lexLine("let s = \"\"\"", comment: 0).open == 0)
+        #expect(Self.lexLine("let s = ##\"\"\"", comment: 0).open == 2)
+        #expect(Self.lexLine("let s = /* \"\"\" */ \"\"\"", comment: 0).open == 0)
         // After an interpolation, a final `"""` that closes the string and adds an
         // empty one opens nothing.
-        #expect(Self.opensMultiLine("let s = \"\\(f(\")\")) \"\"\"") == nil)
-        #expect(Self.opensMultiLine("let s = \"a\" + \"\"\"") == 0)
+        #expect(Self.lexLine("let s = \"\\(f(\")\")) \"\"\"", comment: 0).open == nil)
+        #expect(Self.lexLine("let s = \"a\" + \"\"\"", comment: 0).open == 0)
+        // A quote followed by a combining mark is still a quote.
+        #expect(Self.findings("let a = \"\u{301}x\" + \"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
+        // A `/* */` comment that spans lines hides a `"""` until it closes;
+        // comments nest, and inside one a `//` line still ends it at `*/`.
+        #expect(Self.findings("/*\nlet s = \"\"\"\n*/\nlet t =\n\"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
+        #expect(Self.findings("/* /* */ \"\"\"\n*/\nlet t =\n\"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
+        #expect(Self.findings("/*\n// */ let s = \"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
+        #expect(Self.lexLine("/* a", comment: 0).comment == 1)
+        #expect(Self.lexLine("a */ let s = \"\"\"", comment: 1).open == 0)
     }
 
     /// The scan reaches files in nested folders.

@@ -194,14 +194,15 @@ class ShardTests(unittest.TestCase):
 
     def test_an_empty_shard_still_writes_a_finished_file(self):
         """Fewer touched mutants than shards: a shard with nothing to run
-        writes a finished, empty result file, so "no file" always means "did
-        not finish". The selection is empty, so no Swift runs."""
+        writes a finished, empty result file, so it never reads as "did not
+        finish". The selection is empty, so no Swift runs."""
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "mutants-99.json")
             r = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "safety-mutants.py"),
                                 "--touching", "Sources/DishEngine/Restrictions.swift", "--shard", "99/99",
                                 "--out", out], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("shard 99/99 has no mutant", r.stdout)
             with open(out, encoding="utf-8") as f:
                 got = json.load(f)
             self.assertEqual((got["finished"], got["results"]), (True, []))
@@ -354,7 +355,7 @@ def step(text, name):
 
 
 class WorkflowTests(unittest.TestCase):
-    """Plain-text checks on mutants.yml: each guards wiring that would fail
+    """Plain-text checks on the workflows: each guards wiring that would fail
     open (green, or writing to the wrong issue) if an edit removed it."""
 
     @classmethod
