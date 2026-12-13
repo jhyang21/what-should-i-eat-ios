@@ -73,14 +73,17 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
         #expect(rec.disclosures.contains(byId["halal"]!.disclosure))
         #expect(rec.disclosures.contains(idx.vocabulary.customDisclosure))
         #expect(Set(rec.disclosures).count == rec.disclosures.count)
-        #expect(rec.notices.last == "We can't check 'dragonfruit'. Confirm with the restaurant.")
+        // The miss notice holds for every pick, last.
+        for p in [rec.primary] + rec.alternatives {
+            #expect(p.notices.last == "We can't check 'dragonfruit'. Confirm with the restaurant.")
+        }
         if let q = byId["halal"]!.searchQualifier {
             #expect(rec.primary.search.term.hasSuffix(q))
             #expect(rec.primary.search.fallback.hasSuffix(q))
         }
         // No restriction, no disclosure.
         let plain = recommendation(run(engine, context(), pick: randomPick(2)).0)!
-        #expect(plain.disclosures.isEmpty && plain.notices.isEmpty)
+        #expect(plain.disclosures.isEmpty && plain.primary.notices.isEmpty)
     }
 
     @Test func rennetNoticeFollowsThePrimary() {
@@ -95,8 +98,7 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
         s.advance(base)
         guard case let .recommend(rec) = s.step else { Issue.record("no recommendation"); return }
         #expect(rec.primary.dish.id == idx.dishes[i].id)
-        #expect(rec.notices == base.filter.notices(i, idx))
-        #expect(rec.primary.notices == rec.notices)
+        #expect(rec.primary.notices == base.filter.notices(i, idx))
     }
 
     @Test func reasonsCiteStrongAnswersAndUseTemplates() {

@@ -43,7 +43,7 @@ import Testing
             let b = Self.randomSettings(&rng)
             let both = RestrictionSettings(presets: a.presets + b.presets, custom: a.custom + b.custom)
             let meet = Self.allowed(a).intersection(Self.allowed(b))
-            if HardFilter(a, core: Self.idx).askRules.isEmpty || HardFilter(b, core: Self.idx).askRules.isEmpty {
+            if !Self.asks(a) || !Self.asks(b) {
                 strictPairs += 1
                 #expect(Self.allowed(both) == meet, "\(a) + \(b)")
             } else {
@@ -53,32 +53,43 @@ import Testing
         #expect(strictPairs > Self.trials / 2)
     }
 
+    /// Whether any active item of `r` is a preset that asks.
+    static func asks(_ r: RestrictionSettings) -> Bool {
+        HardFilter(r, core: idx).items.contains {
+            if case let .preset(rule) = $0.kind { return rule.asks }
+            return false
+        }
+    }
+
     /// A dish shows as served, or through the one entry the filter names:
-    /// with no ask, every rule passes as served; with one, the dish fails
-    /// an asking rule as served, and without the entry's items it passes
-    /// every asking rule. Allergy and other strict rules never ask.
+    /// with no ask, it fails no item; with one, every item it fails is a
+    /// preset that asks, and without the entry's items it passes them all.
+    /// Allergy presets never ask.
     @Test func asksOnlyAdmitThroughTheirEntry() {
         var rng = SplitMix64(seed: 3)
         var asked = 0
         for _ in 0..<Self.trials {
             let r = Self.randomSettings(&rng)
             let f = HardFilter(r, core: Self.idx)
-            #expect(f.askRules.allSatisfy(\.asks) && !f.strictRules.contains(where: \.asks))
             for i in Self.idx.dishes.indices where f.allows(i, Self.idx) {
-                let p = Self.idx.profiles[i]
-                #expect(f.strictRules.allSatisfy { $0.passes(p) }, "\(i) \(r)")
-                if let k = f.askIndex(i, Self.idx) {
+                let failing = f.failing(i, Self.idx)
+                if let k = f.askIndex(i, failing: failing, Self.idx) {
                     asked += 1
-                    #expect(!f.askRules.allSatisfy { $0.passes(p) }, "\(i) \(r)")
-                    #expect(f.askRules.allSatisfy { $0.passes(Self.idx.askProfiles[i][k]) }, "\(i) \(r)")
+                    for n in failing {
+                        guard case let .preset(rule) = f.items[n].kind else {
+                            Issue.record("\(i) \(r): a custom item asked")
+                            continue
+                        }
+                        #expect(rule.asks && rule.passes(Self.idx.askProfiles[i][k]), "\(i) \(r)")
+                    }
                 } else {
-                    #expect(f.askRules.allSatisfy { $0.passes(p) }, "\(i) \(r)")
+                    #expect(failing.isEmpty, "\(i) \(r)")
                 }
             }
         }
         #expect(asked > 0)
         for r in Fixture.catalogue.vocabulary.restrictions where r.allergy {
-            #expect(HardFilter(.init(presets: [r.id]), core: Self.idx).askRules.isEmpty, "\(r.id)")
+            #expect(!Self.asks(.init(presets: [r.id])), "\(r.id)")
         }
     }
 

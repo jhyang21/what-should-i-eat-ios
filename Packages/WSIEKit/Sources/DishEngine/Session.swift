@@ -12,6 +12,13 @@ public struct Engine: Sendable {
 
     public var config: EngineConfig { core.config }
 
+    /// Checks one custom entry as the user types it, without a session
+    /// (spec section 1, "Custom free-text entries", step 7): one part per
+    /// result, in order. The filter resolves entries the same way.
+    public func checkEntry(_ typed: String) -> [EntryPart] {
+        core.entries.check(typed)
+    }
+
     public func startSession(context: SessionContext) -> Session {
         let base = SessionBase(context, core: core)
         return Session(base: base, actions: [], state: SessionState.start(base))
@@ -273,7 +280,7 @@ struct SessionState: Sendable {
         let c = core.config
         pending = nil
         let post = posterior(base)
-        let none = Step.noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.unmappedNotices))
+        let none = Step.noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.missNotices))
         // Only held-back dishes left counts as empty: they are never the primary.
         if !post.indices.contains(where: { !core.isHeld[$0] }) {
             step = none

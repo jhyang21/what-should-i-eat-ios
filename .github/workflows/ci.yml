@@ -163,6 +163,13 @@ jobs:
           python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
           python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
 
+      # The mutant runner's selection and its stale-mutant check; the mutant
+      # run itself is local (docs/engine-spec.md, "Fault injection").
+      - name: Mutant runner
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: python3 -I -B scripts/test_safety_mutants.py
+
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).
   target:

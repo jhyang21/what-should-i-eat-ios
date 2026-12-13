@@ -42,16 +42,7 @@ import Testing
             "sourceKinds": "only dish_check.py reads them (rule side-source)",
             "provesSide": "a source kind field: only dish_check.py reads it (rule side-source)",
         ],
-        "synonyms.json": [
-            "version": "a file version for editors",
-            // Owed. Owner: the engine owner. Removed when the spec's
-            // custom-entry text covers the peel and the list split, and
-            // Restrictions.swift and the oracle read these from the file.
-            "wrappers": "owed: custom-entry peel and split (engine-spec section 2)",
-            "prefixes": "owed: custom-entry peel and split (engine-spec section 2)",
-            "suffixes": "owed: custom-entry peel and split (engine-spec section 2)",
-            "separators": "owed: custom-entry peel and split (engine-spec section 2)",
-        ],
+        "synonyms.json": ["version": "a file version for editors"],
         "questions.json": ["version": "a file version for editors"],
     ]
 
@@ -122,7 +113,8 @@ import Testing
                     try d.decode(Vocabulary.AsksFile.self, from: data).asks]
         }
         out["synonyms.json"] = try probe(json("synonyms.json"), keys: sections["synonyms.json"]!.keys) {
-            try d.decode(Vocabulary.SynonymsFile.self, from: $0).synonyms
+            let s = try d.decode(Vocabulary.SynonymsFile.self, from: $0)
+            return [AnyHashable(s.synonyms), s.wrappers, s.separators]
         }
         out["questions.json"] = try probe(json("questions.json"), keys: sections["questions.json"]!.keys) {
             let q = try d.decode(Vocabulary.QuestionsFile.self, from: $0)

@@ -65,6 +65,27 @@ enum SimFixture {
         let failures = Gates.check(SimFixture.safetyGates, metrics: gates)
         for k in Simulator.faultMetrics { #expect(failures.contains { $0.hasPrefix(k + " = ") }, "\(k)") }
     }
+
+    /// A custom miss matches scalar by scalar (spec section 1, custom
+    /// entries step 6), in the oracle as in the engine. U+0903 is a
+    /// spacing mark the fold keeps; it joins the "n" before it into one
+    /// character, so matching whole characters would miss "durian".
+    @Test func missMatchesScalarByScalar() throws {
+        let name = "Durian\u{0903} cake"
+        #expect(!Array(name.lowercased()).starts(with: Array("durian")), "the name no longer tells the two apart")
+        var o = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SimFixture.catalogue.dishes[0])) as! [String: Any]
+        o["name"] = name
+        let dish = try JSONDecoder().decode(Dish.self, from: JSONSerialization.data(withJSONObject: o))
+        let c = Catalogue(vocabulary: SimFixture.catalogue.vocabulary, dishes: [dish])
+        let r = RestrictionSettings(custom: ["durian"])
+        let idx = CatalogueIndex(c, config: .default)
+        #expect(!HardFilter(r, core: idx).allows(0, idx))
+        #expect(!Oracle(c.vocabulary, dishes: [dish]).allows(dish.id, r))
+        // An entry the dish does not carry passes both.
+        let other = RestrictionSettings(custom: ["mango"])
+        #expect(HardFilter(other, core: idx).allows(0, idx))
+        #expect(Oracle(c.vocabulary, dishes: [dish]).allows(dish.id, other))
+    }
 }
 
 @Suite struct GateFileTests {

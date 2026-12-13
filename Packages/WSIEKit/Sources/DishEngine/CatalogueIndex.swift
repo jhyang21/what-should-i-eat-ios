@@ -14,10 +14,12 @@ final class CatalogueIndex: Sendable {
     /// Per dish, one profile per `adaptable` entry with its items left out.
     let askProfiles: [[DietProfile]]
     let features: [SimilarityFeatures]
-    /// Folded name, aliases, ingredient names and ids, for custom substring
-    /// exclusions.
-    let searchText: [[String]]
-    let synonyms: [String: Synonym]
+    /// Per dish, the folds of its name, aliases and the names of every
+    /// listed and `sometimes` ingredient: the text a custom miss searches
+    /// (custom entries step 6).
+    let searchText: [[[Unicode.Scalar]]]
+    /// The custom-entry lookup (custom entries steps 0 to 4).
+    let entries: EntryLookup
     let cuisineFamily: [String: String]
     let cuisineLabel: [String: String]
     let attributes: [AttributeInfo]
@@ -54,17 +56,10 @@ final class CatalogueIndex: Sendable {
         var ingName: [String: String] = [:]
         for ing in v.ingredients { ingName[ing.id] = ing.name }
         searchText = ds.map { d in
-            var t = [d.name] + d.aliases
-            // `sometimes` too: an unmatched entry over-blocks, never under-blocks.
-            for i in d.ingredients + (d.sometimes ?? []) {
-                t.append(i.replacingOccurrences(of: "_", with: " "))
-                if let n = ingName[i] { t.append(n) }
-            }
-            return t.map(TextMatch.normalizeEntry)
+            let names = d.ingredients + (d.sometimes ?? [])
+            return ([d.name] + d.aliases + names.compactMap { ingName[$0] }).map { EntryLookup.fold($0.unicodeScalars) }
         }
-        var syn: [String: Synonym] = [:]
-        for s in v.synonyms { syn[TextMatch.normalizeEntry(s.term)] = s }
-        synonyms = syn
+        entries = EntryLookup(v)
         cuisineFamily = v.cuisineFamilyMap
         var labels: [String: String] = [:]
         for c in v.cuisines { labels[c.id] = c.label }

@@ -32,10 +32,6 @@ public enum TextMatch {
         return words.joined(separator: " ")
     }
 
-    /// Lower-case, fold accents, collapse spaces: the custom-entry form.
-    public static func normalizeEntry(_ s: String) -> String {
-        fold(s).split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
-    }
 
     @inline(__always)
     static func isWordByte(_ b: UInt8) -> Bool {

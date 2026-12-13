@@ -199,12 +199,9 @@ struct ReferenceDiet {
         #expect(!custom.contains("pork-dumplings"))
     }
 
-    @Test func corianderMapsToCilantro() {
-        guard case let .mapped(_, ings, _, _)? = HardFilter.resolve("Coriander", synonyms: Fixture.index.synonyms) else {
-            Issue.record("coriander did not map")
-            return
-        }
-        #expect(ings.contains("cilantro"))
+    @Test func corianderMapsToCilantro() throws {
+        let hit = try #require(Fixture.index.entries.results("Coriander").first?.hit)
+        #expect(hit.ingredients.contains("cilantro"))
         let ok = allowed(.init(custom: ["coriander"]))
         for id in ["chilaquiles", "al-pastor-tacos", "chips-and-guacamole", "banh-mi"] { #expect(!ok.contains(id)) }
         #expect(ok.contains("buttermilk-pancakes"))
@@ -212,21 +209,18 @@ struct ReferenceDiet {
 
     @Test func unmappedEntryGivesNoticeAndSubstringExclusion() {
         let f = filter(.init(custom: ["  Risotto  allergy "]))
-        #expect(f.unmappedNotices == ["We can't check 'Risotto  allergy'. Confirm with the restaurant."])
+        #expect(f.missNotices == ["We can't check 'Risotto  allergy'. Confirm with the restaurant."])
         let ok = allowed(.init(custom: ["Risotto allergy"]))
         #expect(!ok.contains("mushroom-risotto"))
         #expect(ok.count == Fixture.catalogue.dishes.count - 1)
         // Ingredient names count too: "tamarind" is an ingredient of pad thai.
-        #expect(HardFilter.resolve("tamarind", synonyms: Fixture.index.synonyms) != nil)
+        #expect(Fixture.index.entries.results("tamarind").map(\.isActive) == [true])
         #expect(!allowed(.init(custom: ["tamarind"])).contains("pad-thai"))
         #expect(filter(.init(custom: ["tamarind"])).disclosures == [Self.v.customDisclosure])
         // So do `sometimes` names: "tzatziki" maps to nothing.
         let base = Fixture.dish("chana-masala")
         let idx = CatalogueIndex(Fixture.catalogue([base.with(id: "with-tzatziki", sometimes: ["tzatziki"]), base]), config: .default)
-        guard case .unmapped? = HardFilter.resolve("tzatziki", synonyms: idx.synonyms) else {
-            Issue.record("tzatziki mapped")
-            return
-        }
+        #expect(idx.entries.results("tzatziki").map { $0.hit == nil } == [true])
         #expect(allowed(.init(custom: ["tzatziki"]), idx) == ["chana-masala"])
     }
 
@@ -265,21 +259,19 @@ struct ReferenceDiet {
             #expect(allowed(.init(presets: ["kosher"]), idx) == allowed(.init(custom: [typed]), idx))
             #expect(a.disclosures == b.disclosures)
             #expect(a.qualifiers == b.qualifiers && a.qualifiers == ["kosher"])
-            #expect(b.unmappedNotices.isEmpty)
+            #expect(b.missNotices.isEmpty)
         }
         // "vegan" typed asks like the preset.
         #expect(allowed(.init(presets: ["vegan"]), idx) == allowed(.init(custom: ["vegan"]), idx))
     }
 
-    @Test func peanutAllergyMapsToThePeanutClass() {
-        guard case let .mapped(_, ings, classes, preset)? = HardFilter.resolve("Peanut Allergy", synonyms: Fixture.index.synonyms)
-        else { Issue.record("no match"); return }
-        #expect(classes == ["peanut"] && ings.isEmpty && preset == nil)
-        // The strip rule: "no peanuts" and "peanut-free" reach the same class.
+    @Test func peanutAllergyMapsToThePeanutClass() throws {
+        let hit = try #require(Fixture.index.entries.results("Peanut Allergy").first?.hit)
+        #expect(hit.classes == ["peanut"] && hit.ingredients.isEmpty && hit.preset == nil)
+        // The peel: "no peanuts" and "peanut-free" reach the same class.
         for typed in ["no peanuts", "peanut-free", "peanut free", "PEANUT INTOLERANCE"] {
-            guard case let .mapped(_, _, cs, _)? = HardFilter.resolve(typed, synonyms: Fixture.index.synonyms)
-            else { Issue.record("\(typed) did not map"); continue }
-            #expect(cs == ["peanut"], "\(typed)")
+            let r = Fixture.index.entries.results(typed)
+            #expect(r.count == 1 && r[0].hit?.classes == ["peanut"], "\(typed)")
         }
     }
 
@@ -334,7 +326,7 @@ struct ReferenceDiet {
         #expect(f.disclosures == [d("vegan"), d("soy_free"), d("kosher"), Self.v.customDisclosure])
         #expect(filter(.init()).disclosures.isEmpty)
         #expect(!filter(.init()).isActive)
-        #expect(filter(.init(custom: ["   "])).resolutions.isEmpty)
+        #expect(filter(.init(custom: ["   "])).customRejected == ["   "])
     }
 
     @Test func unknownPresetFailsClosed() {
@@ -407,15 +399,13 @@ struct ReferenceDiet {
         }
         #expect(!filter(.init(custom: ["fish allergy"]), idx).allows(i, idx))
         let notes = [Self.crossNote("fish"), Self.crossNote("shellfish")]
-        // Kosher names shellfish alone and fish in a pair with poultry. Vegan
-        // also reads animal_product, which the shared fryer carries.
-        for (preset, extra) in [("vegetarian", []), ("vegan", [Self.crossNote("animal products")]), ("kosher", [])] {
+        // Kosher names shellfish alone and fish in a pair with poultry. The
+        // notices follow the dish's list as written: no parent class added.
+        for preset in ["vegetarian", "vegan", "kosher"] {
             let f = filter(.init(presets: [preset]), idx)
             #expect(f.allows(i, idx), "\(preset)")
-            #expect(f.notices(i, idx) == notes + extra, "\(preset)")
+            #expect(f.notices(i, idx) == notes, "\(preset)")
         }
-        // An allergy preset that fails the dish adds no notice for it.
-        #expect(filter(.init(presets: ["fish_free"]), idx).notices(i, idx).isEmpty)
         // A dish without crossContact gets no such notice.
         #expect(filter(.init(presets: ["vegetarian"]), idx).notices(idx.indexById["chana-masala"]!, idx).isEmpty)
     }
@@ -423,21 +413,36 @@ struct ReferenceDiet {
     /// A class can be both removable and on shared equipment: bacon comes
     /// off the toast, but the grill still cooks pork. The status stays
     /// adaptable. Only a rule that asks passes it, through the entry, and
-    /// then shows the ask and the shared-equipment notice.
+    /// then shows the ask and the shared-equipment notice for the class the
+    /// dish lists.
     @Test func removableClassOnSharedEquipment() {
         let base = Fixture.dish("avocado-toast")
         let idx = index([base.with(id: "grill-pork", crossContact: ["pork"])])
         #expect(idx.profiles[0].status(idx.diet.classBit["pork"]!) == .adaptable)
-        let meatPork = idx.diet.mask(["meat", "pork"])
-        #expect(idx.profiles[0].cross & meatPork == meatPork)
+        #expect(idx.profiles[0].cross == idx.diet.mask(["pork"]))
         let veg = filter(.init(presets: ["vegetarian"]), idx)
         #expect(veg.allows(0, idx))
         #expect(veg.ask(0, idx)?.note == "Most places will leave out the bacon")
-        #expect(veg.notices(0, idx) == [Self.crossNote("meat"), Self.crossNote("pork")])
+        #expect(veg.notices(0, idx) == [Self.crossNote("pork")])
         for preset in ["halal", "kosher"] {
             #expect(!filter(.init(presets: [preset]), idx).allows(0, idx), "\(preset)")
         }
         #expect(!filter(.init(custom: ["pork"]), idx).allows(0, idx))
+    }
+
+    /// An ingredient id the vocabulary lacks makes every class unknown, so
+    /// the dish fails every rule and never asks, even when the unknown id
+    /// sits in the entry: the profile with the entry left out would pass.
+    @Test func unknownIngredientInAnEntryNeverAsks() {
+        let base = Fixture.dish("avocado-toast")
+        let idx = index([base.with(id: "unknown-held", ingredients: base.ingredients + ["no_such_ingredient"],
+                                   adaptable: [.init(remove: ["bacon", "no_such_ingredient"], ask: "leave_off",
+                                                     note: "Hold it", sources: nil)])])
+        #expect(!idx.profiles[0].approved)
+        #expect(idx.askProfiles[0][0].approved)
+        let veg = filter(.init(presets: ["vegetarian"]), idx)
+        #expect(!veg.allows(0, idx))
+        #expect(veg.ask(0, idx) == nil)
     }
 
     /// `sometimes` ingredients turn up in some versions of the dish: their
@@ -465,16 +470,24 @@ struct ReferenceDiet {
         #expect(!filter(.init(presets: ["nut_free"]), idx).allows(idx.indexById["unknown"]!, idx))
     }
 
-    /// The engine closes each status set over `classImplies`, so a dish
-    /// that names only beef still fails a rule on meat or animal products.
-    @Test func statusesCloseOverClassImplies() {
+    /// Each ingredient record carries its parent classes (lint checks it);
+    /// the engine adds nothing to a dish's fields. The lint's closure helper
+    /// follows `classImplies`.
+    @Test func engineAddsNoParentClasses() {
         let base = Fixture.dish("chana-masala")
-        let idx = index([base.with(id: "may-beef", ingredients: ["chickpea", "tomato"], mayContain: ["beef"])])
-        for c in ["beef", "meat", "animal_product"] {
-            #expect(idx.profiles[0].status(idx.diet.classBit[c]!) == .mayContain, "\(c)")
+        let idx = index([base.with(id: "may-beef", ingredients: ["chickpea", "tomato"], mayContain: ["beef"],
+                                   crossContact: ["pork"])])
+        let p = idx.profiles[0]
+        #expect(p.status(idx.diet.classBit["beef"]!) == .mayContain)
+        #expect(p.status(idx.diet.classBit["pork"]!) == .crossContact)
+        for c in ["meat", "animal_product"] {
+            #expect(p.status(idx.diet.classBit[c]!) == .absent, "\(c)")
         }
-        #expect(!filter(.init(custom: ["meat"]), idx).allows(0, idx))
-        #expect(!filter(.init(presets: ["vegan"]), idx).allows(0, idx))
+        // Bacon's record names pork, meat and animal_product itself.
+        let bacon = index([base.with(id: "bacon", ingredients: ["chickpea", "bacon"])])
+        for c in ["pork", "meat", "animal_product"] {
+            #expect(bacon.profiles[0].status(bacon.diet.classBit[c]!) == .contains, "\(c)")
+        }
         let d = idx.diet
         #expect(d.closed(d.mask(["nonkosher_meat"])) == d.mask(["nonkosher_meat", "meat", "animal_product"]))
         #expect(d.closed(d.mask(["animal_rennet"])) == d.mask(["animal_rennet", "dairy", "animal_product"]))

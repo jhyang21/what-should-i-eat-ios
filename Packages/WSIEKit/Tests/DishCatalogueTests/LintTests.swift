@@ -424,20 +424,24 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         let gluten = try #require(d.classBit["gluten"])
         let pork = try #require(d.classBit["pork"])
         let fish = try #require(d.classBit["fish"])
+        let animal = try #require(d.classBit["animal_product"])
         let p = d.profile(ingredients: ["cheddar", "bacon"], mayContain: ["gluten"], cuisines: ["american"],
-                          removable: ["bacon"], approved: true)
+                          entries: [["bacon"]], approved: true)
         #expect(p.status(dairy) == .contains)
         #expect(p.status(gluten) == .mayContain)
+        // adaptable ranks first: only the bacon brings pork, though it is listed.
         #expect(p.status(pork) == .adaptable)
+        // The cheddar brings animal_product too, outside the entry.
+        #expect(p.status(animal) == .contains)
         #expect(p.status(fish) == .absent)
-        let draft = d.profile(ingredients: ["cheddar"], mayContain: [], cuisines: ["american"], removable: [], approved: false)
+        let draft = d.profile(ingredients: ["cheddar"], mayContain: [], cuisines: ["american"], entries: [], approved: false)
         #expect(draft.status(fish) == .unknown)
         #expect(draft.status(dairy) == .contains)
     }
 
     @Test func unknownIngredientFailsEveryPreset() {
         let p = Self.diet.profile(ingredients: ["brown_rice", "unicorn_meat"], mayContain: [], cuisines: ["american"],
-                                  removable: [], approved: true)
+                                  entries: [], approved: true)
         for r in Self.diet.presets { #expect(!r.passes(p), "\(r.id)") }
     }
 
@@ -446,9 +450,9 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
     @Test func adaptableFailsAndOnlyAskingRulesAsk() throws {
         let d = Self.diet
         let p = d.profile(ingredients: ["brown_rice", "bacon"], mayContain: [], cuisines: ["american"],
-                          removable: ["bacon"], approved: true)
+                          entries: [["bacon"]], approved: true)
         let gone = d.profile(ingredients: ["brown_rice"], mayContain: [], cuisines: ["american"],
-                             removable: ["bacon"], approved: true)
+                             entries: [], approved: true)
         for r in d.presets where r.excludes & (1 << UInt32(d.classBit["pork"]!)) != 0 {
             let def = try #require(d.presetById[r.id])
             #expect(!r.passes(p), "\(r.id)")

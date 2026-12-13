@@ -49,7 +49,12 @@ extension Simulator {
         let customs = vocabulary.synonyms.map(\.term).sorted() + [
             "dragonfruit", "Mushroom", "cilantro allergy", "no pork", "shellfish-free", "Kosher", "coconut",
             "tomato intolerance", "jalapeño", "bacon", "  SESAME  free ", "milk",
+            // Lists: each part peels alone; a peeled preset word is a miss.
+            "peanut and shellfish allergy", "gluten free & vegan", "no pork, durian", "PB&J", "no vegan",
         ]
+        // The oracle lower-cases where the spec case-folds; no entry may hold
+        // a letter where the two differ.
+        precondition(customs.allSatisfy(Oracle.readable), "a sweep entry the oracle cannot fold")
         let ids = byId.keys.sorted()
         let kinds = HistoryEvent.Kind.allCases
         var t = RefineTally()

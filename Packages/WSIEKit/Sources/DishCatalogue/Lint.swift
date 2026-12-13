@@ -734,14 +734,15 @@ public struct CatalogueLinter: Sendable {
         for c in Set(validMay).intersection(validCross).sorted() {
             err("cross-contact", "\(Self.q(c)) is in both mayContain and crossContact; keep it in mayContain only")
         }
-        // The data itself must be closed over classImplies, so statuses here
-        // are not closed: a gap shows as implied-class. `gone` leaves items
-        // out of ingredients and sometimes; `cuisines` are those whose
-        // defaults apply.
+        // The engine adds no classImplies closure, so the data must hold it:
+        // a gap shows as implied-class. `gone` leaves items out of
+        // ingredients and sometimes; every entry stays, as in the checker's
+        // `without`. `cuisines` are those whose defaults apply.
+        let entrySets = entries.map { Set($0) }
         func profile(without gone: [String] = [], cuisines: [String] = defaultCuisines) -> DietProfile {
             diet.profile(ingredients: ings.filter { !gone.contains($0) }, mayContain: validMay, crossContact: validCross,
-                         sometimes: so.filter { !gone.contains($0) }, cuisines: cuisines, removable: Set(removed),
-                         approved: true, strict: false, closeImplied: false)
+                         sometimes: so.filter { !gone.contains($0) }, cuisines: cuisines, entries: entrySets,
+                         approved: true, strict: false)
         }
         let full = profile()
         // Every pork is meat, every animal_rennet is dairy: each implied class

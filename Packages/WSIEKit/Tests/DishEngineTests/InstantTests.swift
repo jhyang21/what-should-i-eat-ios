@@ -123,7 +123,7 @@ func instantPick(_ engine: Engine, _ ctx: SessionContext) -> Recommendation? {
                 continue
             }
             for p in [rec.primary] + rec.alternatives { #expect(filter.allows(idx.indexById[p.dish.id]!, idx)) }
-            if !r.isEmpty { #expect(!rec.disclosures.isEmpty) }
+            if filter.isActive { #expect(!rec.disclosures.isEmpty) }
             // Refining an instant pick: "not this" never comes back.
             if let n = refined(s.refining(.notThis)), let nr = recommendation(n) {
                 #expect(nr.primary.dish.id != rec.primary.dish.id)

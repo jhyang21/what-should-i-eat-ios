@@ -7,7 +7,18 @@ named failing test, with no crash. A crash is not a catch: it ends the run,
 so it hides which check, if any, would have seen the fault. A mutant that
 does not compile is a broken mutant, not a catch.
 
-    python -I scripts/safety-mutants.py [--only ID ...] [--out results.json]
+    python -I scripts/safety-mutants.py [--only ID ...] [--touching PATH ...] [--out results.json]
+
+--touching keeps the mutants whose file is one of PATH or lies under a PATH
+folder (with or without a trailing slash); paths may start at the repo or at
+Packages/WSIEKit. --only or --touching with no value is an error, not a full
+run (an empty `git diff` must not start a two-hour run); the full set is the
+form with no flags. While working,
+run the mutants on the files you changed:
+
+    python -I scripts/safety-mutants.py --touching $(git diff --name-only main)
+
+and the full set once before the pull request.
 
 Run it from any folder. It edits files in place and always restores them;
 do not edit the package while it runs.
@@ -50,28 +61,114 @@ def run_tests(skips):
     return p.returncode, failed, crash, compiled, out
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--only", nargs="*", default=[])
-    ap.add_argument("--out")
-    args = ap.parse_args()
-    spec = json.load(open(os.path.join(PKG, "safety-mutants.json"), encoding="utf-8"))
-    mutants = [m for m in spec["mutants"] if not args.only or m["id"] in args.only]
+PKG_DIR = "Packages/WSIEKit"
+
+
+def package_path(path):
+    """`path` relative to Packages/WSIEKit, with forward slashes and no
+    trailing slash; "" for the package folder itself."""
+    p = path.replace("\\", "/").rstrip("/")
+    while p.startswith("./"):
+        p = p[2:]
+    if p in (".", PKG_DIR):
+        return ""
+    return p[len(PKG_DIR) + 1:] if p.startswith(PKG_DIR + "/") else p
+
+
+def check_spec(spec):
+    """The spec's own rules; a list of problems, empty when it is sound."""
+    problems = []
     ids = [m["id"] for m in spec["mutants"]]
     if len(ids) != len(set(ids)):
-        sys.exit("duplicate mutant ids")
+        problems.append("duplicate mutant ids")
     # Only a test that states a safety rule may catch a mutant; each skip
     # says why it fails that test.
     unexplained = [s for s in spec["skip"] + spec["skipForData"] if not spec.get("skipReasons", {}).get(s)]
     if unexplained:
-        sys.exit(f"skips without a reason in skipReasons: {unexplained}")
+        problems.append(f"skips without a reason in skipReasons: {unexplained}")
+    # A fault no test can see on today's code and data is listed with the
+    # reason, never left in the run to fail the gate or dropped silently.
+    for k, why in spec.get("equivalent", {}).items():
+        if not why:
+            problems.append(f"equivalent {k} has no reason")
+        if k in ids:
+            problems.append(f"{k} is both a mutant and equivalent")
+    return problems
 
-    # A killed run can leave a fault in place; refuse to start on top of one.
+
+def located(text, m):
+    """`m`'s find and replace in the line endings of `text`."""
+    find, replace = m["find"], m["replace"]
+    if "\r\n" in text:
+        find, replace = find.replace("\n", "\r\n"), replace.replace("\n", "\r\n")
+    return find, replace
+
+
+def stale(spec, read):
+    """Mutants whose find text is not in its file exactly once.
+
+    Checked for every mutant before the baseline, so a stale mutant stops
+    the run at once instead of reading as missed or caught. `read(file)`
+    gives a file's text."""
+    problems = []
     for m in spec["mutants"]:
-        with open(os.path.join(PKG, m["file"]), encoding="utf-8") as f:
-            text = f.read()
-        if m["replace"] in text and m["find"] not in text:
-            sys.exit(f"{m['id']} is still applied in {m['file']}; restore the file first")
+        text = read(m["file"])
+        find, replace = located(text, m)
+        n = text.count(find)
+        if n == 1:
+            continue
+        if n == 0 and replace in text:
+            problems.append(f"{m['id']} is still applied in {m['file']}; restore the file first")
+        else:
+            problems.append(f"{m['id']}: find occurs {n} times in {m['file']}")
+    return problems
+
+
+def select(spec, only=None, touching=None):
+    """The mutants to run: by id (`only`), by file (`touching`), or all when
+    both are None. A flag given with no values is an error, so an empty
+    `git diff` never turns into a full run."""
+    for flag, values in (("--only", only), ("--touching", touching)):
+        if values is not None and not values:
+            raise ValueError(f"{flag} needs at least one value; run with no flags for the full set")
+    ids = {m["id"] for m in spec["mutants"]}
+    unknown = [i for i in only or [] if i not in ids]
+    if unknown:
+        raise ValueError(f"unknown mutant ids: {unknown}")
+    paths = [package_path(p) for p in touching or []]
+
+    def touched(f):
+        return any(p == "" or f == p or f.startswith(p + "/") for p in paths)
+    return [m for m in spec["mutants"]
+            if (only is None or m["id"] in only) and (touching is None or touched(m["file"]))]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="*")
+    ap.add_argument("--touching", nargs="*")
+    ap.add_argument("--out")
+    args = ap.parse_args()
+    spec = json.load(open(os.path.join(PKG, "safety-mutants.json"), encoding="utf-8"))
+    problems = check_spec(spec)
+    if problems:
+        sys.exit("; ".join(problems))
+    try:
+        mutants = select(spec, args.only, args.touching)
+    except ValueError as e:
+        sys.exit(str(e))
+    if not mutants:
+        print("no mutant targets these files")
+        return
+
+    # A killed run can leave a fault in place, and an edit can leave a
+    # mutant's find text behind; refuse to start on either.
+    def read(file):
+        with open(os.path.join(PKG, file), encoding="utf-8", newline="") as f:
+            return f.read()
+    problems = stale(spec, read)
+    if problems:
+        sys.exit("stale mutants:\n  " + "\n  ".join(problems))
 
     code, failed, _, _, out = run_tests(spec["skip"])
     if code != 0:
@@ -84,14 +181,9 @@ def main():
         path = os.path.join(PKG, m["file"])
         with open(path, encoding="utf-8", newline="") as f:
             original = f.read()
-        find, replace = m["find"], m["replace"]
-        if "\r\n" in original:
-            find, replace = find.replace("\n", "\r\n"), replace.replace("\n", "\r\n")
-        n = original.count(find)
-        if n != 1:
-            results.append({"id": m["id"], "result": "bad mutant", "detail": f"find occurs {n} times"})
-            print(f"{m['id']}: BAD MUTANT (find occurs {n} times)")
-            continue
+        find, replace = located(original, m)
+        if original.count(find) != 1:  # a file changed during the run
+            sys.exit(f"{m['id']}: find text changed in {m['file']} during the run")
         skips = spec["skip"] + (spec["skipForData"] if m["file"].startswith("Catalogue/") else [])
         started = time.time()
         try:

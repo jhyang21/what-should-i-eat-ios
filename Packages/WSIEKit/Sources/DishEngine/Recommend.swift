@@ -35,7 +35,8 @@ public struct DishPick: Sendable, Hashable {
     /// The "Ask without" entry, when the dish passes a diet only once its
     /// items are left out (spec section 1).
     public let ask: Dish.Adaptation?
-    /// Restriction notices for this dish.
+    /// This dish's notices: restriction notices, cross-contact notices,
+    /// then custom miss notices (spec section 1, "Notices and disclosures").
     public let notices: [String]
     public let probability: Double
     public let citations: [Citation]
@@ -44,16 +45,16 @@ public struct DishPick: Sendable, Hashable {
 public struct Recommendation: Sendable, Hashable {
     public let primary: DishPick
     public let alternatives: [DishPick]
-    /// One per distinct active-restriction disclosure, in preset order.
+    /// One per distinct active-preset disclosure, in preset order, then the
+    /// custom disclosure. Notices live on each `DishPick`.
     public let disclosures: [String]
-    /// Restriction notices for the primary dish, then unmapped custom entries.
-    public let notices: [String]
     public let mode: SessionMode
 }
 
 /// Everything excluded leaves nothing to suggest.
 public struct NoDishes: Sendable, Hashable {
     public let disclosures: [String]
+    /// The custom miss notices: they hold for every dish.
     public let notices: [String]
 }
 
@@ -136,10 +137,8 @@ enum Recommender {
         }
         let primaryPick = pick(primary, input, contrastTo: nil, wildcard: false, reasonOverride: input.primaryReason)
         let altPicks = alts.map { pick($0, input, contrastTo: primary, wildcard: $0 == wildcard, reasonOverride: nil) }
-        var notices = s.filter.notices(primary, core)
-        for n in s.filter.unmappedNotices where !notices.contains(n) { notices.append(n) }
         return Recommendation(primary: primaryPick, alternatives: altPicks, disclosures: s.filter.disclosures,
-                              notices: notices, mode: input.mode)
+                              mode: input.mode)
     }
 
     /// A dish not held back, from a cuisine not taken in `wildcardDays`, matching

@@ -135,6 +135,15 @@ public struct Synonym: Codable, Sendable, Hashable {
     public let preset: String?
 }
 
+/// The wrapper words a custom entry may carry around a term ("allergic to
+/// peanuts", "dairy-free"): `synonyms.json` → `wrappers`. The engine peels
+/// them (spec section 1, "Custom free-text entries", step 2).
+public struct EntryWrappers: Codable, Sendable, Hashable {
+    public let prefixes: [String]
+    /// A suffix that starts with "-" joins the text with no space.
+    public let suffixes: [String]
+}
+
 public struct Sentinel: Codable, Sendable, Hashable {
     public let word: String
     public let require: [[String]]
@@ -321,6 +330,12 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     public var restrictions: [Restriction]
     public var ingredients: [Ingredient]
     public var synonyms: [Synonym]
+    /// `synonyms.json` → `wrappers`.
+    public var wrappers: EntryWrappers
+    /// `synonyms.json` → `separators`: where a custom entry is cut into a
+    /// list (step 3). Each is one ASCII punctuation scalar or a lower-case
+    /// word with one space on each side.
+    public var separators: [String]
     public var questions: [Question]
     /// Courses the pick leaves out until an answer admits them.
     public var heldBack: [String]
@@ -375,7 +390,11 @@ extension Vocabulary {
     }
 
     struct IngredientsFile: Decodable, Equatable { let ingredients: [Ingredient] }
-    struct SynonymsFile: Decodable, Equatable { let synonyms: [Synonym] }
+    struct SynonymsFile: Decodable, Equatable {
+        let wrappers: EntryWrappers
+        let separators: [String]
+        let synonyms: [Synonym]
+    }
     struct QuestionsFile: Decodable, Equatable {
         let heldBack: [String]
         let questions: [Question]
@@ -406,13 +425,16 @@ extension Vocabulary {
     public static func load(directory dir: URL) throws -> Vocabulary {
         let e = try read(EnumsFile.self, dir, "enums.json")
         let q = try read(QuestionsFile.self, dir, "questions.json")
+        let syn = try read(SynonymsFile.self, dir, "synonyms.json")
         return Vocabulary(
             cuisines: e.cuisines, cuisineFamilies: e.cuisineFamilies, cuisineMayContain: e.cuisineMayContain,
             courses: e.courses, formats: e.formats, slots: e.slots, textures: e.textures, proteins: e.proteins,
             seasons: e.seasons, attributes: e.attributes, allergenClasses: e.allergenClasses,
             restrictions: e.restrictions,
             ingredients: try read(IngredientsFile.self, dir, "ingredients.json").ingredients,
-            synonyms: try read(SynonymsFile.self, dir, "synonyms.json").synonyms,
+            synonyms: syn.synonyms,
+            wrappers: syn.wrappers,
+            separators: syn.separators,
             questions: q.questions,
             heldBack: q.heldBack,
             crossContactNotice: e.crossContactNotice,
