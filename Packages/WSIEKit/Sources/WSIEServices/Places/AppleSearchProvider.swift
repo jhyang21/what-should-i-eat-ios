@@ -103,7 +103,7 @@ public struct AppleSearchProvider: RestaurantProvider {
         for hit in hits where hit.coordinate.isValid && !TextShape.isBlank(hit.name) {
             let distance = query.origin.distance(to: hit.coordinate)
             guard distance <= maxDistance else { continue }
-            guard let found = Self.ref(placeID: hit.placeID, name: hit.name, at: hit.coordinate) else { continue }
+            let found = Self.ref(placeID: hit.placeID, name: hit.name, at: hit.coordinate)
             guard seen.insert(found.ref.id).inserted else { continue }
             places.append(Place(
                 ref: found.ref,
@@ -121,12 +121,12 @@ public struct AppleSearchProvider: RestaurantProvider {
 
     /// The ref for a hit: Apple's place ID, or, when that is missing or
     /// blank (by `PlaceRef`'s rule), a synthetic ID. `stable` is false for
-    /// the synthetic one. Nil never happens in practice: a synthetic ID
-    /// starts with "local:", so it is never blank.
-    static func ref(placeID: String?, name: String, at point: GeoPoint) -> (ref: PlaceRef, stable: Bool)? {
+    /// the synthetic one.
+    static func ref(placeID: String?, name: String, at point: GeoPoint) -> (ref: PlaceRef, stable: Bool) {
         if let ref = placeID.flatMap({ try? PlaceRef(source: .apple, id: $0) }) { return (ref, true) }
-        guard let ref = try? PlaceRef(source: .apple, id: syntheticID(name: name, at: point)) else { return nil }
-        return (ref, false)
+        // Cannot throw: a synthetic ID starts with "local:", so it is never
+        // blank. `aSyntheticIDIsNeverBlank` holds that.
+        return (try! PlaceRef(source: .apple, id: syntheticID(name: name, at: point)), false)
     }
 
     /// An ID for a hit Apple gave none for. Good for telling places apart in

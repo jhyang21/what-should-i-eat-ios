@@ -242,7 +242,9 @@ struct NearbyResponseBody: Decodable {
 
         /// Nil for a row with a blank id or name (`TextShape.isBlank`, the
         /// rule `PlaceRef` holds ids to): the row is dropped, and nothing
-        /// counts it (no event type for it exists).
+        /// counts it (no event type for it exists). Stricter than
+        /// `wsie_nearby`, which drops only an empty id or name: on purpose,
+        /// since every ref on the client holds to `PlaceRef`'s rule.
         var place: Place? {
             guard let ref = try? PlaceRef(source: .yelp, id: id), !TextShape.isBlank(name) else { return nil }
             return Place(

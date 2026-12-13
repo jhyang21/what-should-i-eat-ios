@@ -1,7 +1,8 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-// Layering (each target may import only the ones to its left):
+// Layering (each target may import only the ones to its left;
+// ModuleDependencyTests reads the next line):
 //   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
 // TourAudit (the screenshot tour's audit policy and bookkeeping, linked by

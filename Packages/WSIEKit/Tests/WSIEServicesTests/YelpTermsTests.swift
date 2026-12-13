@@ -145,11 +145,13 @@ struct YelpTermsTests {
         #expect(apple.places.allSatisfy { $0.rating == nil })
     }
 
-    /// The fixture lists drop an entry `PlaceRef` refuses; this catches a
-    /// blank id in either list.
+    /// The Yelp list drops an entry `PlaceRef` refuses, so this catches a
+    /// blank Yelp id. A blank Apple id is not dropped: the place shows under
+    /// a synthetic ID and cannot be saved, so the Apple list's savable
+    /// pattern is pinned instead.
     @Test func fixturesKeepEveryEntry() {
         #expect(PlaceFixtures.yelpEntries.allSatisfy { $0 != nil })
-        #expect(PlaceFixtures.appleEntries.allSatisfy { $0 != nil })
+        #expect(PlaceFixtures.apple.map { $0.savableRef != nil } == [true, true, false])
     }
 
     @Test func appleFixturesCarryNoRatings() {

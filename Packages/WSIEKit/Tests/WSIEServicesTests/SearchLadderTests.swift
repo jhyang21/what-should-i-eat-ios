@@ -210,6 +210,16 @@ struct AppleSearchProviderTests {
         #expect(result.places.map { $0.savableRef != nil } == [true, false, true])
     }
 
+    /// `AppleSearchProvider.ref` force-tries the synthetic `PlaceRef`; this
+    /// holds that it cannot throw, even for a name with nothing in it.
+    @Test func aSyntheticIDIsNeverBlank() {
+        for name in ["", " ", " \u{3000}"] {
+            let found = AppleSearchProvider.ref(placeID: nil, name: name, at: TestValues.origin)
+            #expect(!found.stable)
+            #expect(found.ref.id.hasPrefix("local:"))
+        }
+    }
+
     /// A place ID that is only spaces counts as none: the place still shows,
     /// under a synthetic ID, and cannot be saved.
     @Test func aBlankPlaceIDCountsAsNone() async throws {
