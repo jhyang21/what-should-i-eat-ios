@@ -542,12 +542,14 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     run summary's "Measured outside the clear part" table counts, per
     type and configuration, the findings whose handler frame lay outside
     the clear part (each such line in the audit logs carries
-    `measured=outside`). Once a tour run with the status-bar backdrop
-    (section 2, Scrolling) shows 0 in all four configurations, that commit
-    says whether the window's bottom edge or the pinned bar still needs
-    the field; if neither does, it removes the field. A real contrast fault the
-    audit only ever measures there still fails `gen_tokens.py --check` or
-    the undeclared-pair lint. Text clipping does not depend on what is
+    `measured=outside`). The field goes when that table shows 0 in all
+    four configurations of a tour run. The count at the top will not reach
+    0 while the audit measures text that the status-bar backdrop (section
+    2, Scrolling) hides. Run 49052112064 counted 57 (10 large light, 18
+    large dark, 13 small default, 16 small AX3): 33 under the backdrop and
+    24 at the window's bottom edge or under the pinned bar. A real contrast
+    fault the audit only ever measures outside the clear part still fails
+    `gen_tokens.py --check` or the undeclared-pair lint. Text clipping does not depend on what is
     behind the text, so clipped-text findings are judged wherever measured.
     Under the pinned action bar only the bar's own elements count as whole
     (`AuditScreen`): a page element the audit scrolled under the opaque bar
