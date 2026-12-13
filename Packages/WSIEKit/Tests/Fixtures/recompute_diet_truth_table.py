@@ -79,8 +79,9 @@ def trim(text):
 
 
 def fold(text):
-    """Case-fold, NFKD, drop nonspacing marks and format characters, trim (White_Space and punctuation), collapse."""
-    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    """Case-fold, NFKD, case-fold again, drop nonspacing marks and format characters, trim (White_Space and
+    punctuation), collapse."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold()).casefold()
     plain = "".join(ch for ch in decomposed if unicodedata.category(ch) not in ("Mn", "Cf"))
     return trim(plain)
 

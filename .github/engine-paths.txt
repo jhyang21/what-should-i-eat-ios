@@ -29,10 +29,13 @@ docs/**
 # reason when the app or its tests link it.
 Packages/WSIEKit/Sources/DishCatalogue/**
 Packages/WSIEKit/Sources/DishEngine/**
+Packages/WSIEKit/Sources/WSIESim/**
 Packages/WSIEKit/Sources/catalogue-lint/**
+Packages/WSIEKit/Sources/wsie-safety/**
 Packages/WSIEKit/Sources/wsie-sim/**
 Packages/WSIEKit/Tests/DishCatalogueTests/**
 Packages/WSIEKit/Tests/DishEngineTests/**
+Packages/WSIEKit/Tests/WSIESimTests/**
 
 # Catalogue data and the truth table; the `catalogue` job checks them.
 Packages/WSIEKit/Catalogue/**

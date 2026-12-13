@@ -1,0 +1,7 @@
+{
+  "about": "Quality gates (spec section 7): swift run -c release wsie-sim --gates quality-gates.json. The quality sim answers through the engine's own match tables and scores with its Similarity, so it is a regression trace and determinism check, not a measure of quality. Accuracy, learning lift, off-top-3 share, mean pair similarity, the question median and timing are printed, not gated. Invariants that hold by construction (instant repeats, near-duplicates, refinement, citations, the question cap) are checked in swift test. These two gates depend on the catalogue's shape and the prior, not on the sim user, so --gates runs on the bundle that ships and refuses --dishes and --as-approved.",
+  "gates": [
+    {"metric": "instant.meanDistinctPer20", "min": 15, "note": "spec: distinct dishes per 20 instant picks"},
+    {"metric": "instant.slotFitShare", "min": 0.9, "note": "spec: instant picks with slot fit >= 0.5. Instant samples the top 30 of the prior, so the share depends on catalogue size: on the 40 fixtures the top 30 is three quarters of the catalogue and must hold off-slot dishes (0.886); on the 419 drafts it is 0.984. Judged on the bundle only"}
+  ]
+}

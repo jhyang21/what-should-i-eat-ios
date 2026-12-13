@@ -673,6 +673,17 @@ def check_list(patterns: list[Pattern], targets: list[Target], folder_exists) ->
 SOURCE_TREE_READERS = {
     f"{PACKAGE_DIR}/Tests/WSIEServicesTests/ContractTests.swift":
         ["supabase/contract.json", f"{PACKAGE_DIR}/Sources/WSIEServices/Probe.swift"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/LintTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/enums.json", f"{PACKAGE_DIR}/Catalogue/README.md",
+         f"{PACKAGE_DIR}/Catalogue/dishes/american.json", f"{PACKAGE_DIR}/Tests/Fixtures/lint-cases.json",
+         f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json", f"{PACKAGE_DIR}/Package.swift",
+         "project.yml", ".github/workflows/ci.yml"],
+    f"{PACKAGE_DIR}/Tests/DishEngineTests/Support.swift":
+        [f"{PACKAGE_DIR}/Catalogue/synonyms.json", f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json",
+         f"{PACKAGE_DIR}/Sources/DishEngine/Restrictions.swift"],
+    f"{PACKAGE_DIR}/Tests/WSIESimTests/SafetyTests.swift":
+        [f"{PACKAGE_DIR}/safety-gates.json", f"{PACKAGE_DIR}/quality-gates.json",
+         f"{PACKAGE_DIR}/Catalogue/enums.json"],
 }
 SWIFT_ROOTS = ("App/", "AppTests/", "UITests/", f"{PACKAGE_DIR}/")
 # Names tried inside every source folder (a project.yml `- path:` source or
