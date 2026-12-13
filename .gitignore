@@ -17,3 +17,8 @@ __pycache__/
 # Written by scripts/safety-mutants.py while a mutant is applied.
 Packages/WSIEKit/.safety-mutant.lock
 Packages/WSIEKit/.safety-mutant.lock.tmp
+
+# Yelp's star and logo images: scripts/fetch_yelp_assets.py downloads them at
+# build time; Yelp's licence does not let this public repo hold them.
+.yelp-cache/
+Packages/WSIEKit/Sources/WSIEDesign/Resources/Yelp.xcassets/

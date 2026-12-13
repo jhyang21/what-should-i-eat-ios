@@ -408,34 +408,37 @@ struct WSIEGalleryPlaceRows: View {
                 number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
-            ) { WSIEGalleryRating(number: 1, reviewCount: "128 reviews") }
+            ) { WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
                 isNearest: false, directionsLabel: "Directions to Siam Street Food and Noodle Bar on the Corner", onDirections: {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
-            ) { WSIEGalleryRating(number: 2, reviewCount: "42 reviews") }
+            ) { WSIEGalleryRating(number: 2, rating: WSIEGallerySample.yelpRating(number: 2), reviewCount: "42 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
                 closedLabel: "Closed now",
                 isNearest: false, directionsLabel: "Directions to Lotus Thai", onDirections: {}
-            ) { WSIEGalleryRating(number: 3, reviewCount: "9 reviews") }
+            ) { WSIEGalleryRating(number: 3, rating: WSIEGallerySample.yelpRating(number: 3), reviewCount: "9 reviews") }
         }
     }
 }
 
-/// A sample row's rating line, with stand-in provider art named by row.
+/// A sample row's Yelp rating line, its images named by row.
 struct WSIEGalleryRating: View {
     let number: Int
+    let rating: Double
     let reviewCount: String
 
     var body: some View {
         WSIEProviderAttribution(reviewCount: reviewCount, link: nil, linkTitle: nil) {
-            WSIEGalleryProviderArt(label: "Rating art", identifier: WSIEGalleryID.ratingArt(row: number))
+            WSIEYelpStars(rating: rating)
+                .accessibilityIdentifier(WSIEGalleryID.ratingArt(row: number))
         } logo: {
-            WSIEGalleryProviderArt(label: "Logo", identifier: WSIEGalleryID.logo(row: number))
+            WSIEYelpLogo()
+                .accessibilityIdentifier(WSIEGalleryID.logo(row: number))
         }
     }
 }
@@ -456,26 +459,14 @@ struct WSIEGalleryLongPlacesPage: View {
                             number: number, name: name, meta: "\(number)\u{00A0}min walk · $$",
                             metaAccessibilityLabel: "\(number) minute walk, moderately priced",
                             isNearest: number == 1, directionsLabel: "Directions to \(name)", onDirections: {}
-                        ) { WSIEGalleryRating(number: number, reviewCount: "\(number) reviews") }
+                        ) {
+                            WSIEGalleryRating(number: number, rating: WSIEGallerySample.longListRating(number),
+                                              reviewCount: "\(number) reviews")
+                        }
                     }
                 }
             }
         }
-    }
-}
-
-/// Stands in for a provider's own artwork in the gallery. Real screens pass
-/// the provider's images; WSIEDesign never draws them.
-struct WSIEGalleryProviderArt: View {
-    let label: String
-    let identifier: String
-
-    var body: some View {
-        Text(label)
-            .wsieText(WSIEType.footnote)
-            .padding(.horizontal, WSIESpace.s2)
-            .background(WSIEColor.surfaceSunken, in: Capsule())
-            .accessibilityIdentifier(identifier)
     }
 }
 

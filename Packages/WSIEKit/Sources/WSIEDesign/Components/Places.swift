@@ -214,7 +214,8 @@ public struct WSIEPlaceRowSkeleton: View {
 /// The required attribution of a ratings provider, laid out as one line:
 /// its rating art, its review count, its logo, and a link to the business
 /// on the provider. A container only: the provider's own artwork comes in
-/// as views, and WSIEDesign never draws stars. Show no other rating near it.
+/// as views (WSIEYelpStars and WSIEYelpLogo for Yelp), and WSIEDesign never
+/// draws stars of its own. Show no other rating near it.
 public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
     private let reviewCount: String?
     private let link: URL?

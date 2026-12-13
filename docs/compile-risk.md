@@ -299,6 +299,27 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
    `Font.custom` does not follow Bold Text by itself. Check one tour run
    with Bold Text on; if the text doubles in weight, remove the swap.
 
+### Yelp images fetched at build time (branch `design-gaps`, not run yet)
+
+1. `project.yml:9` — `options.preGenCommand`, written from memory. Check
+   in the first macos run's "Generate Xcode project" step that the line
+   "Yelp assets: 12 image sets" prints, and that a failing command (exit 1)
+   stops `xcodegen generate`. If XcodeGen runs it but goes on after a
+   failure, `yelpImageIsInTheBundle` still fails the run; if XcodeGen
+   ignores the key, move the call into a workflow step in each of
+   ci.yml, screenshots.yml and testflight.yml before `xcodegen generate`.
+2. `scripts/fetch_yelp_assets.py:75-81,134-151` — the `Contents.json` it writes:
+   an `appearances` entry (`luminosity`, `dark`) for the logo's dark SVG,
+   and @2x/@3x PNGs with no @1x. Check the gallery's place-list pages in
+   dark mode show Yelp's dark-background logo, and that `actool` gives no
+   warning about the missing @1x.
+3. `Components/Yelp.swift:47` — `Double.formatted(.number.precision(
+   .fractionLength(0...1)))` inside a `Text` interpolation; a range for
+   `fractionLength` is from memory.
+4. `Tests/WSIEDesignTests/WSIEDesignModuleTests.swift:15` —
+   `UIImage(named:in:with:)` with WSIEDesign's `Bundle.module` through
+   `@testable import`.
+
 ## 5. WSIEData (branch `data-layer`)
 
 1. `Sources/WSIEData/UserText.swift:29` refuses text holding U+0000

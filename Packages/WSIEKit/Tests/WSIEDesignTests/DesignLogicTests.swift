@@ -319,3 +319,19 @@ import Testing
         #expect(WSIEAdaptive.revealGlyphSize(.accessibility3) < WSIEAdaptive.revealGlyphSize(.large))
     }
 }
+
+@Suite struct YelpArtTests {
+    @Test(arguments: [
+        (0.0, "yelp-stars-0"), (0.5, "yelp-stars-1"), (1.5, "yelp-stars-3"), (4.0, "yelp-stars-8"),
+        (4.3, "yelp-stars-8"), (4.49, "yelp-stars-8"), (4.5, "yelp-stars-9"), (5.0, "yelp-stars-10"),
+    ])
+    func aRatingRoundsDownToTheHalfStar(rating: Double, asset: String) {
+        #expect(WSIEYelpArt.starsAssetName(rating: rating) == asset)
+    }
+
+    @Test(arguments: [(-1.0, "yelp-stars-0"), (7.0, "yelp-stars-10"), (Double.nan, "yelp-stars-0"),
+                      (Double.infinity, "yelp-stars-10"), (-Double.infinity, "yelp-stars-0")])
+    func aRatingOutOfRangeClamps(rating: Double, asset: String) {
+        #expect(WSIEYelpArt.starsAssetName(rating: rating) == asset)
+    }
+}

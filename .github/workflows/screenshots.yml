@@ -27,6 +27,8 @@ on:
       # (scripts/tests/test_screenshots.py, ScreenshotTrigger).
       - "design/fonts/**"
       - "project.yml"
+      # project.yml runs it before XcodeGen writes the project (preGenCommand).
+      - "scripts/fetch_yelp_assets.py"
       - "Config/**"
       # watch_tour.py and contact_sheet.py also read scripts/lint_design.py;
       # ci.yml's design job tests them together on every pull request, so

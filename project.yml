@@ -3,6 +3,10 @@ options:
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+  # Yelp's star and logo images, downloaded and checked against pinned
+  # SHA-256s before every generate; Yelp's licence keeps them out of this
+  # public repo (design/DesignDoc.md, section 2, Yelp assets).
+  preGenCommand: python3 -I -B scripts/fetch_yelp_assets.py
 
 settings:
   base:

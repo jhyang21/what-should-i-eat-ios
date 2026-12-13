@@ -230,11 +230,47 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
 
 - Yelp star image for the rating (Yelp's own artwork, from the asset
   catalog, chosen by the rating in half steps). Never draw our own stars.
+  `WSIEYelpStars(rating:)` rounds a rating between steps down, so the
+  image never shows more than Yelp gave, and VoiceOver reads the rating
+  itself: "Rated 4.3 of 5 on Yelp".
 - Review count as text: "128 reviews".
-- The Yelp logo (Yelp's artwork) beside them.
+- The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) beside them. Stars and
+  logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
+  stars, and do not scale with Dynamic Type; the review count does.
 - The row or a "View on Yelp" link opens the business's Yelp URL.
 - Show no other rating anywhere near it, and never sort or rank by a blend
   of Yelp and anything else.
+
+**Yelp assets.** The images are Yelp's, and this public repo holds none
+of them. Yelp licenses its marks to API users "non-exclusive, revocable,
+non-sublicensable, non-transferable ... solely in order to comply with the
+Display Requirements" (API Terms, section 4), and a public repo would hand
+the files to anyone. So XcodeGen runs `scripts/fetch_yelp_assets.py`
+before it writes the project (`preGenCommand` in `project.yml`). The
+script downloads Yelp's two zips, checks each against a SHA-256 pinned in
+the script, and writes only the files the app shows into
+`WSIEDesign/Resources/Yelp.xcassets/`, which git ignores, as it does the
+download cache `.yelp-cache/`. The app bundle carries them, which is the
+licensed use. With no network or a changed zip the build fails and names
+the URL and the terms pages. Read the terms again before you change a pin.
+
+| What | Source |
+|---|---|
+| Stars, iOS `medium_20`, @2x and @3x, 11 half steps | `https://terms.yelp.com/wp-content/uploads/2024/08/ReviewRibbon_v2.zip` |
+| Logo, light and dark background, SVG | `https://s3-media0.fl.yelpcdn.com/assets/srv0/yelp_large_assets/3946379ffa69/assets/img/cookbook/yelp_logos.zip` |
+
+Terms read on 2026-12-13: the Display Requirements
+(https://terms.yelp.com/developers/display_requirements/: "Generic or
+unbranded stars are not permitted"; stars beside the review count; "Make
+the Yelp logo link to yelp.com or the business's Yelp page wherever and
+whenever you use it"), the API Terms
+(https://terms.yelp.com/developers/api_terms/, last updated 2026-09-22)
+and the brand page (https://www.yelp.com/brand: "This is not a trademark
+license"). The Fusion display page that older guides cite
+(docs.developer.yelp.com/docs/fusion-display-requirements) returned 404.
+`yelpImageIsInTheBundle` (WSIEDesignTests) fails when a build skipped the
+fetch; `scripts/tests/test_fetch_yelp_assets.py` holds the script to the
+pins, the member table and the git ignores.
 
 **Rating line, Apple source**: no stars, no count. The sheet header says
 "From Apple Maps". Apple and Yelp places never share one list.
@@ -473,6 +509,8 @@ Haptics setting turns them all off; there is no in-app switch.
 
 - Every color role and placemat has a dark value; `Color` tokens switch on
   their own. Glyph inks do not change.
+- Yelp's logo switches to Yelp's dark-background version; Yelp's stars have
+  no dark version and stay as Yelp drew them (section 2, Yelp assets).
 - Shadows use near-black at higher opacity in dark mode; they read as
   depth, not glow.
 - In dark mode saffron is 9.9:1 on the page, so the primary button needs no
@@ -536,8 +574,8 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     test) allows `AuditScreen.frameNoise`, since one snapshot gives frames
     at two precisions (`frameNoiseHoldsOnEveryFramePath`). The fix is an
     identifier or a label of its own: the gallery shows a pressed copy
-    with `gallery.pressed`, names each sample row's stand-in art by its
-    number, and gives each copy of a component its own sample, with text
+    with `gallery.pressed`, names each sample row's Yelp stars and logo
+    by its number, and gives each copy of a component its own sample, with text
     none of its twins shows (`sampleCopiesShowTheirOwnText`). Keys no
     finding lands on may repeat, such as a glyph's parts or a symbol in
     every row; making those unique would mean an identifier on every drawn

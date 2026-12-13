@@ -579,6 +579,14 @@ class ScreenshotTrigger(unittest.TestCase):
             self.assertTrue(self.covered(path, patterns), path)
         self.assertEqual([p for p in patterns if p.startswith("design/")], ["design/fonts/**"])
 
+    def test_the_script_xcodegen_runs_starts_the_tour(self):
+        project = (self.ROOT / "project.yml").read_text(encoding="utf-8")
+        commands = re.findall(r"^\s*preGenCommand:\s*(.+)$", project, re.M)
+        scripts = [word for command in commands for word in command.split() if word.endswith(".py")]
+        self.assertEqual(scripts, ["scripts/fetch_yelp_assets.py"])
+        for script in scripts:
+            self.assertTrue(self.covered(self.ROOT / script, self.triggers()), script)
+
     def test_ci_checks_the_generated_files_on_every_pull_request(self):
         ci = (self.WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
         trigger = ci.split("on:\n", 1)[1].split("\njobs:", 1)[0]

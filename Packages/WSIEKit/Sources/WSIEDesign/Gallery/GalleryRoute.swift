@@ -67,7 +67,7 @@ public nonisolated enum WSIEGalleryID {
     public static let pressed = "gallery.pressed"
     /// The type page's sample line in one text style.
     public static func typeSample(_ style: String) -> String { "gallery.type.\(style)" }
-    /// A sample place row's stand-in rating art and logo, by row number.
+    /// A sample place row's Yelp stars and logo, by row number.
     public static func ratingArt(row: Int) -> String { "gallery.rating.\(row)" }
     public static func logo(row: Int) -> String { "gallery.logo.\(row)" }
 }
