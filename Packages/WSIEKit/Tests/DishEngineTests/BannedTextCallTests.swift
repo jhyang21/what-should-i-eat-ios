@@ -13,13 +13,15 @@ import Testing
 /// The scan reads a line at a time and errs toward reporting. It leaves out
 /// only a line that is a `//` comment and lies outside a multi-line string;
 /// a code line is read whole, a trailing comment and every string included,
-/// and `/* */` comments are read too. A multi-line string opens on a line
-/// that ends with `"""` and closes on a line that starts with it (a line
-/// that closes one and ends in `"""` opens the next; Swift puts
-/// nothing after the opening delimiter and nothing before the closing one),
-/// so a `"""` inside a comment or escaped inside the string moves nothing.
-/// A code line whose trailing comment ends in `"""` makes the scan read the
-/// lines after it whole until a line starts with `"""`: more is read, not less.
+/// and `/* */` comments are read too. A multi-line string opens on a code
+/// line whose last token is its opening delimiter (`"""`, after any `#`s
+/// of a raw string), outside a comment and outside a one-line string
+/// (`opensMultiLine` reads the line's strings, escapes and interpolations),
+/// and closes on a line that starts with the delimiter and the same `#`s.
+/// Swift puts nothing after the opening delimiter and nothing before the
+/// closing one; the rest of a closing line is read as code and may open the
+/// next string. So a `"""` in a comment, escaped in a string or without the
+/// raw string's `#`s moves nothing.
 @Suite struct BannedTextCallTests {
     /// Each banned call and the reason, for the failure message.
     static let banned: [(call: String, why: String)] = [
@@ -97,7 +99,7 @@ import Testing
         ("WSIESim/Gates.swift", "file = try JSONDecoder().decode(File.self", "gate ids and numbers; no text is matched"),
         ("WSIESim/SimUser.swift", "try! JSONDecoder().decode(Dish.self",
          "re-reads a dish it just encoded; JSONTextTests prove the round trip"),
-        ("wsie-sim/main.swift", "try JSONDecoder().decode(EngineConfig.self",
+        ("WSIESim/Options.swift", "try JSONDecoder().decode(EngineConfig.self",
          "the --config file after a JSONValue merge with ASCII keys; numbers and ids, never matched"),
         ("catalogue-lint/main.swift", "!args[i + 1].hasPrefix(\"--\")", "an ASCII flag prefix on a command-line argument"),
         ("catalogue-lint/main.swift", "if a.hasPrefix(\"--\")", "an ASCII flag prefix on a command-line argument"),
@@ -122,17 +124,18 @@ import Testing
     /// removed (`UnicodeText` defines its own `hasPrefix`). `uses[i]` counts
     /// how often `allowed[i]` was removed.
     static func code(_ text: String, file: String) -> (lines: [String], uses: [Int]) {
-        var inMultiLine = false
+        // The `#` count of the open multi-line string, or nil outside one.
+        var open: Int?
         var uses = Array(repeating: 0, count: allowed.count)
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map { raw -> String in
             let t = raw.trimmingCharacters(in: .whitespaces)
-            if inMultiLine {
-                // A line that closes one string and ends in `"""` opens the next.
-                if t.hasPrefix("\"\"\"") { inMultiLine = t != "\"\"\"" && t.hasSuffix("\"\"\"") }
+            if let h = open {
+                let close = "\"\"\"" + String(repeating: "#", count: h)
+                if t.hasPrefix(close) { open = opensMultiLine(t.dropFirst(close.count)) }
             } else if t.hasPrefix("//") {
                 return ""
-            } else if t.hasSuffix("\"\"\"") {
-                inMultiLine = true
+            } else {
+                open = opensMultiLine(t[...])
             }
             var l = String(raw)
             for (i, a) in allowed.enumerated() where (a.file == nil || a.file == file) && l.contains(a.text) {
@@ -143,6 +146,74 @@ import Testing
                 .replacingOccurrences(of: #"func \w+"#, with: "func", options: .regularExpression)
         }
         return (lines, uses)
+    }
+
+    /// The `#` count of the multi-line string that `line`, read as code,
+    /// opens: its last token is `"""` (after the `#`s) outside a comment and
+    /// outside a one-line string. Nil when it opens none.
+    static func opensMultiLine(_ line: Substring) -> Int? {
+        enum Context { case code(parens: Int), string(hashes: Int) }
+        let c = Array(line)
+        var stack: [Context] = [.code(parens: 0)]
+        var i = 0
+        func hashes(from j: Int) -> Int {
+            var k = j
+            while k < c.count && c[k] == "#" { k += 1 }
+            return k - j
+        }
+        while i < c.count {
+            switch stack[stack.count - 1] {
+            case let .code(parens):
+                let next: Character? = i + 1 < c.count ? c[i + 1] : nil
+                if c[i] == "/" && next == "/" { return nil }
+                if c[i] == "/" && next == "*" {
+                    var k = i + 2
+                    while k + 1 < c.count && !(c[k] == "*" && c[k + 1] == "/") { k += 1 }
+                    if k + 1 >= c.count { return nil }
+                    i = k + 2
+                } else if c[i] == "#" || c[i] == "\"" {
+                    let h = hashes(from: i)
+                    let q = i + h
+                    if q < c.count && c[q] == "\"" {
+                        if q + 2 < c.count && c[q + 1] == "\"" && c[q + 2] == "\"" {
+                            if c[(q + 3)...].allSatisfy({ $0 == " " || $0 == "\t" }) { return h }
+                            i = q + 3
+                        } else {
+                            stack.append(.string(hashes: h))
+                            i = q + 1
+                        }
+                    } else {
+                        i = q
+                    }
+                } else if c[i] == "(" {
+                    stack[stack.count - 1] = .code(parens: parens + 1)
+                    i += 1
+                } else if c[i] == ")" {
+                    if parens > 0 {
+                        stack[stack.count - 1] = .code(parens: parens - 1)
+                    } else if stack.count > 1 {
+                        stack.removeLast()  // the end of an interpolation
+                    }
+                    i += 1
+                } else {
+                    i += 1
+                }
+            case let .string(h):
+                if c[i] == "\\" && hashes(from: i + 1) >= h {
+                    let k = i + 1 + h
+                    if k < c.count && c[k] == "(" {
+                        stack.append(.code(parens: 0))
+                    }
+                    i = k + 1
+                } else if c[i] == "\"" && hashes(from: i + 1) >= h {
+                    stack.removeLast()
+                    i += 1 + h
+                } else {
+                    i += 1
+                }
+            }
+        }
+        return nil
     }
 
     static func findings(_ text: String, file: String) -> [String] {
@@ -234,6 +305,20 @@ import Testing
         #expect(Self.findings("let s = #\"\"\"\n// \\#(b.lowercased())\n\"\"\"#", file: "x").count == 1)
         // A line that closes one multi-line string and opens the next.
         #expect(Self.findings("let s = \"\"\"\na\n\"\"\" + \"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
+        // A trailing comment that ends in `"""` opens nothing, so the real
+        // string's lone opening delimiter on the next line opens it.
+        #expect(Self.findings("f() // see \"\"\"\nlet s =\n\"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
+        #expect(Self.findings("f() /* \"\"\" */ // \"\"\"\nlet s =\n\"\"\"\n// \\(b.lowercased())\n\"\"\"", file: "x").count == 1)
+        // In a raw multi-line string, a line that starts with `"""` but not
+        // `"""#` is content; the string runs on.
+        #expect(Self.findings("let s = #\"\"\"\n\"\"\" a\n// \\#(b.lowercased())\n\"\"\"#", file: "x").count == 1)
+        #expect(Self.opensMultiLine("let s = \"\"\"") == 0)
+        #expect(Self.opensMultiLine("let s = ##\"\"\"") == 2)
+        #expect(Self.opensMultiLine("let s = /* \"\"\" */ \"\"\"") == 0)
+        // After an interpolation, a final `"""` that closes the string and adds an
+        // empty one opens nothing.
+        #expect(Self.opensMultiLine("let s = \"\\(f(\")\")) \"\"\"") == nil)
+        #expect(Self.opensMultiLine("let s = \"a\" + \"\"\"") == 0)
     }
 
     /// The scan reaches files in nested folders.

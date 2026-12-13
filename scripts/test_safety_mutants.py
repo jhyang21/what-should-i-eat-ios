@@ -9,6 +9,9 @@ import importlib.util
 import io
 import json
 import os
+import re
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -189,6 +192,20 @@ class ShardTests(unittest.TestCase):
             with self.assertRaises(ValueError, msg=bad):
                 sm.parse_shard(bad, 4)
 
+    def test_an_empty_shard_still_writes_a_finished_file(self):
+        """Fewer touched mutants than shards: a shard with nothing to run
+        writes a finished, empty result file, so "no file" always means "did
+        not finish". The selection is empty, so no Swift runs."""
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "mutants-99.json")
+            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "safety-mutants.py"),
+                                "--touching", "Sources/DishEngine/Restrictions.swift", "--shard", "99/99",
+                                "--out", out], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(out, encoding="utf-8") as f:
+                got = json.load(f)
+            self.assertEqual((got["finished"], got["results"]), (True, []))
+
     def test_a_shard_outside_the_count_is_an_error(self):
         for k in (0, 4):
             with self.assertRaises(ValueError):
@@ -324,16 +341,73 @@ class ReportTests(unittest.TestCase):
             self.assertTrue(mr.report(SPEC, d, self.SHA, self.URL)[2])
 
 
+def workflow(name):
+    with open(os.path.join(HERE, "..", ".github", "workflows", name), encoding="utf-8") as f:
+        return f.read()
+
+
+def step(text, name):
+    """The lines of the step called `name`, up to the next step or job."""
+    m = re.search(r"\n( *)- name: " + re.escape(name) + r"\n(.*?)(?=\n\1- |\n  \S|\Z)", text, re.S)
+    assert m, name
+    return m.group(2)
+
+
 class WorkflowTests(unittest.TestCase):
+    """Plain-text checks on mutants.yml: each guards wiring that would fail
+    open (green, or writing to the wrong issue) if an edit removed it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.yml = workflow("mutants.yml")
+
     def test_every_multi_line_step_stops_on_a_failed_command(self):
         """A failed command in a pipe (`script | tee`) must fail the step: a
         spec problem must fail the nightly, never show green. Actions runs
         bash without pipefail, so each multi-line block sets it first."""
-        with open(os.path.join(HERE, "..", ".github", "workflows", "mutants.yml"), encoding="utf-8") as f:
-            lines = f.read().split("\n")
-        blocks = [lines[n + 1].strip() for n, line in enumerate(lines) if line.strip() == "run: |"]
-        self.assertGreaterEqual(len(blocks), 5)
+        lines = self.yml.split("\n")
+        blocks = [lines[n + 1].strip() for n, line in enumerate(lines)
+                  if re.fullmatch(r"\s*(- )?run: *[|>][-+]?\d*\s*", line)]
+        self.assertGreaterEqual(len(blocks), 6)
         self.assertEqual(set(blocks), {"set -euo pipefail"})
+
+    def test_the_issue_query_takes_only_the_bots_labelled_issues(self):
+        s = step(self.yml, "Open, update or close the issue")
+        self.assertIn('issues?state=open&labels=$LABEL', s)
+        self.assertIn('.pull_request == null', s)
+        self.assertIn('.user.login == \\"github-actions[bot]\\"', s)
+        self.assertIn("LABEL: nightly-mutants", s)
+        self.assertNotIn("--search", s)
+
+    def test_no_checkout_keeps_the_token(self):
+        checkouts = [m.start() for m in re.finditer(r"uses: actions/checkout@", self.yml)]
+        self.assertEqual(len(checkouts), 3)
+        for at in checkouts:
+            self.assertIn("persist-credentials: false", self.yml[at:at + 200])
+
+    def test_the_report_runs_after_a_failed_shard_but_not_a_cancelled_run(self):
+        job = re.search(r"\n  report:\n(.*?)(?=\n  \S|\Z)", self.yml, re.S).group(1)
+        gate = re.search(r"\n    if: (.*)", job).group(1)
+        self.assertIn("!cancelled()", gate)
+        self.assertNotIn("always()", gate)
+
+    def test_a_failed_lookup_runs_the_mutants(self):
+        s = step(self.yml, "Plan")
+        self.assertIn('--event "$EVENT" --head "$HEAD" --last "$last"', s)
+        self.assertRegex(s, r'\|\| \{ echo "::warning::[^"]*"; last=""; \}')
+
+    def test_a_failed_download_stops_with_no_verdict(self):
+        self.assertIn("id: download", step(self.yml, "Download results"))
+        self.assertIn("steps.download.outcome == 'failure'", step(self.yml, "Stop when the download failed"))
+        self.assertLess(self.yml.index("- name: Stop when the download failed"), self.yml.index("- name: Report"))
+
+    def test_forks_do_not_run_and_a_rename_does_not_stop_the_nightly(self):
+        self.assertIn("if: github.repository_id == ", self.yml.split("\n  shard:")[0])
+
+    def test_ci_and_the_nightly_build_in_one_image(self):
+        image = re.compile(r"container: (swift@sha256:[0-9a-f]{64})\n")
+        self.assertEqual(image.findall(self.yml), image.findall(workflow("ci.yml")))
+        self.assertEqual(len(image.findall(self.yml)), 1)
 
 
 if __name__ == "__main__":

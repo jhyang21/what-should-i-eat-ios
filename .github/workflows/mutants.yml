@@ -19,7 +19,9 @@ permissions:
 jobs:
   plan:
     # Forks do not run the nightly; shard and report need plan's output.
-    if: github.repository == 'jhyang21/what-should-i-eat-ios'
+    # The id is this repository's (jhyang21/what-should-i-eat-ios), which a
+    # rename or transfer keeps, so the nightly cannot go quiet that way.
+    if: github.repository_id == 1491592873
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -122,14 +124,23 @@ jobs:
           persist-credentials: false
 
       # No shard may have uploaded; the report then names every mutant as
-      # without a result.
+      # without a result. A failed download is not that: the next step stops
+      # the job with no verdict and the issue is left alone.
       - name: Download results
+        id: download
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: mutants-*
           merge-multiple: true
           path: results
+
+      - name: Stop when the download failed
+        if: steps.download.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          echo "::error::Could not download the shards' results; no verdict, the issue is left alone."
+          exit 1
 
       # Exit 0 and 1 are verdicts (all caught, not); any other status (2 bad
       # usage, 3 the script's own failure) stops the job with no verdict.
@@ -163,8 +174,6 @@ jobs:
         run: |
           set -euo pipefail
           title="Nightly mutant run: not every mutant caught"
-          gh label create "$LABEL" --force --color B60205 \
-            --description "Opened and closed by the nightly mutant workflow"
           n=$(gh api "repos/$GH_REPO/issues?state=open&labels=$LABEL&per_page=100" \
             --jq "map(select(.pull_request == null and .user.login == \"github-actions[bot]\")) | .[0].number // empty")
           if [ "$CAUGHT_ALL" = true ]; then
@@ -175,6 +184,10 @@ jobs:
           elif [ -n "$n" ]; then
             gh issue edit "$n" --body-file "$RUNNER_TEMP/body.md"
           else
+            # Fails when the label exists, which is fine; a label that is
+            # still missing then fails the create below.
+            gh label create "$LABEL" --color B60205 \
+              --description "Opened and closed by the nightly mutant workflow" || true
             gh issue create --title "$title" --label "$LABEL" --body-file "$RUNNER_TEMP/body.md"
           fi
 

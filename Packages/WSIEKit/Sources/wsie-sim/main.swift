@@ -33,38 +33,13 @@ do {
     exit(2)
 }
 
-/// The defaults with the fields in `path` replaced. The merge reads and
-/// writes through `JSONValue`, which keeps every value's scalars. Keys, at
-/// every depth, become `[String: Any]` keys, which compare canonically, so
-/// a key could merge with another or name one it does not spell. The check
-/// below refuses any key outside ASCII (`firstNonASCIIKey`), and `JSONValue`
-/// refuses two keys with the same scalars, so no key is lost or changed.
-func loadConfig(_ path: String) throws -> EngineConfig {
-    let base = try JSONValue.parse(JSONEncoder().encode(EngineConfig.default)).plain
-    let file = try JSONValue.parse(Data(contentsOf: URL(fileURLWithPath: path)))
-    if let k = file.firstNonASCIIKey {
-        print("wsie-sim: config keys are ASCII: \(k)")
-        exit(2)
-    }
-    let patch = file.plain
-    guard var merged = base as? [String: Any], let changes = patch as? [String: Any] else {
-        throw CocoaError(.coderReadCorrupt)
-    }
-    for k in changes.keys.sorted() {
-        // `epsilon` is nil by default, so the encoder leaves it out.
-        guard merged[k] != nil || k == "epsilon" else {
-            print("wsie-sim: unknown config field \(k)")
-            exit(2)
-        }
-        merged[k] = changes[k]
-    }
-    return try JSONDecoder().decode(EngineConfig.self, from: Data(JSONValue(plain: merged).serialized().utf8))
-}
-
 var config = EngineConfig.default
 if let p = options.configPath {
     do {
-        config = try loadConfig(p)
+        config = try EngineConfig.merged(withConfig: Data(contentsOf: URL(fileURLWithPath: p)))
+    } catch let e as ConfigFileError {
+        print("wsie-sim: \(e)")
+        exit(2)
     } catch {
         print("wsie-sim: cannot read config: \(error)")
         exit(2)
