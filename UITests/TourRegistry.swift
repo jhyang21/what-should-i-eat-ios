@@ -99,7 +99,9 @@ enum TourRegistry {
         .fixture("shell-launch-failure", ready: TourID.Shell.launchFailure),
         // Decide (branch A)
         .fixture("decide-home", ready: TourID.Decide.home),
-        .fixture("decide-questions", ready: TourID.Decide.question),
+        .fixture("decide-questions-1", ready: TourID.Decide.question),
+        .fixture("decide-questions-2", ready: TourID.Decide.question),
+        .fixture("decide-questions-3", ready: TourID.Decide.question),
         .fixture("reveal-guided", ready: TourID.Decide.reveal),
         .fixture("reveal-instant", ready: TourID.Decide.reveal),
         .fixture("reveal-restricted", ready: TourID.Decide.reveal),

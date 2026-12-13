@@ -485,7 +485,9 @@ screen length. The phase 8 run replaces every estimate with a measure.
 | shell-launch-failure | S | `AppEnvironment.live()` threw (D7) | launch failure screen with "Try again" | 40 |
 | decide-first-launch | A | empty store | `.home(firstLaunch: true)` | 60 |
 | decide-home | A | intro done | `.home(firstLaunch: false)` | 50 |
-| decide-questions | A | guided, seed walks one of each question form | `.asking` ×3, one screenshot each | 150 |
+| decide-questions-1 | A | guided, no answers | `.asking`, first question (with "I stop asking as soon as I know.") | 50 |
+| decide-questions-2 | A | guided, one answer (first option) | `.asking`, second question, So far row | 50 |
+| decide-questions-3 | A | guided, two answers (first option each) | `.asking`, third question | 50 |
 | reveal-guided | A | three answers | `.revealed`, reason cites answers | 90 |
 | reveal-instant | A | `recommendNow()` | `.revealed`, mode instant | 90 |
 | reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, "Ask without", disclosures, miss notice | 100 |
@@ -524,10 +526,12 @@ for good, and "Not this" takes out the rest. Both recipes follow the
 bundled catalogue, and `FixtureTests` runs each by name, so a catalogue
 change that breaks one fails there, not as a wrong screenshot.
 
-36 states, about 2,810 s at small-ax3 before measuring. Three wait on a
+38 states, about 2,810 s at small-ax3 before measuring. One state per
+question screen keeps each screenshot addressable and rerunnable on its
+own. Three wait on a
 gap and are listed in `UITests/TourPending.json`, not registered:
 `decide-first-launch` (G5), `nearby-loading` (G6), `meals-offline` (G3).
-Until the first full tour measures them, the other 33 carry seeded
+Until the first full tour measures them, the other 35 carry seeded
 seconds in `TourWeights.json` under `estimates` (owner: app shell;
 removed by the first full tour on the shell branch); `tour-complete`
 fails while any estimate is left.

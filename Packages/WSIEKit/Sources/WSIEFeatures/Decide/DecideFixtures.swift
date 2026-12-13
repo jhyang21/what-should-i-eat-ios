@@ -14,11 +14,10 @@ enum DecideFixtures {
         decide("decide-home", wanted: "home", drive: { _ in }, reached: {
             if case .home(firstLaunch: false) = $0.state { true } else { false }
         }),
-        decide("decide-questions", wanted: "asking", drive: { model in
-            model.show(try model.newSession(), canUndo: false)
-        }, reached: {
-            if case .asking = $0.state { true } else { false }
-        }),
+        // One state per question screen, so each is its own screenshot.
+        question("decide-questions-1", count: 0),
+        question("decide-questions-2", count: 1),
+        question("decide-questions-3", count: 2),
         decide("reveal-guided", wanted: "revealed, guided", drive: { model in
             model.show(try guided(model), canUndo: true)
         }, reached: { revealed($0, mode: .guided) }),
@@ -113,6 +112,23 @@ enum DecideFixtures {
         }
         if case .ask = session.nextStep { session = session.recommendNow() }
         return session
+    }
+
+    /// A guided session asking its question after `count` answers, each
+    /// the first option. The bundled catalogue asks five before it picks,
+    /// so three questions are always there.
+    private static func question(_ name: String, count: Int) -> FeatureFixture {
+        decide(name, wanted: "asking after \(count) answers", drive: { model in
+            var session = try model.newSession()
+            for _ in 0..<count {
+                guard case let .ask(asked) = session.nextStep, let first = asked.options.first else { break }
+                session = session.answering(asked.answer(first.id))
+            }
+            model.show(session, canUndo: count > 0)
+        }, reached: {
+            guard case .asking = $0.state else { return false }
+            return $0.session?.actions.count == count
+        })
     }
 
     /// The bundled vocabulary over the 12 dishes with the longest names,
