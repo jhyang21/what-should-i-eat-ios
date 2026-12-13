@@ -8,7 +8,8 @@ import WSIEFeatures
 import WSIEServices
 
 /// Each layer's `dependsOn` against its target's `dependencies:` in
-/// Package.swift, so one cannot change without the other.
+/// Package.swift, so one cannot change without the other. The list below
+/// is kept by hand: a new layer with a `*Module` enum goes in it.
 @MainActor
 @Test func dependsOnMatchesThePackageManifest() throws {
     let modules: [(name: String, dependsOn: [String])] = [
@@ -40,7 +41,7 @@ private func targetDependencies(_ name: String, in manifest: String) throws -> S
         if manifest[end] == ")" { depth -= 1 }
         end = manifest.index(after: end)
     }
-    #expect(depth == 0, "unbalanced .target( for \(name)")
+    try #require(depth == 0, "unbalanced .target( for \(name)")
     let args = String(manifest[start.range.upperBound..<end]).replacing(/\.product\([^)]*\)/, with: "")
     guard let list = args.firstMatch(of: /dependencies:\s*\[([^\]]*)\]/) else { return [] }
     return Set(list.output.1.matches(of: /"([^"]+)"/).map { String($0.output.1) })

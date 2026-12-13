@@ -102,25 +102,30 @@ public struct AppleSearchProvider: RestaurantProvider {
         for hit in hits where hit.coordinate.isValid {
             let distance = query.origin.distance(to: hit.coordinate)
             guard distance <= maxDistance else { continue }
-            // A blank place ID (by `PlaceRef`'s rule) counts as none.
-            let stableRef = hit.placeID.flatMap { try? PlaceRef(source: .apple, id: $0) }
-            // A synthetic ID starts with "local:", so it is never blank.
-            guard let ref = stableRef
-                ?? (try? PlaceRef(source: .apple, id: Self.syntheticID(name: hit.name, at: hit.coordinate))),
-                seen.insert(ref.id).inserted
-            else { continue }
+            guard let found = Self.ref(placeID: hit.placeID, name: hit.name, at: hit.coordinate) else { continue }
+            guard seen.insert(found.ref.id).inserted else { continue }
             places.append(Place(
-                ref: ref,
+                ref: found.ref,
                 name: hit.name,
                 distanceMeters: distance.rounded(),
                 coordinate: hit.coordinate,
                 address: hit.address,
                 link: hit.website,
-                hasStableID: stableRef != nil
+                hasStableID: found.stable
             ))
         }
         if query.filters.sort == .distance { places = places.sortedByDistance() }
         return Array(places.prefix(query.filters.limit))
+    }
+
+    /// The ref for a hit: Apple's place ID, or, when that is missing or
+    /// blank (by `PlaceRef`'s rule), a synthetic ID. `stable` is false for
+    /// the synthetic one. Nil never happens in practice: a synthetic ID
+    /// starts with "local:", so it is never blank.
+    static func ref(placeID: String?, name: String, at point: GeoPoint) -> (ref: PlaceRef, stable: Bool)? {
+        if let ref = placeID.flatMap({ try? PlaceRef(source: .apple, id: $0) }) { return (ref, true) }
+        guard let ref = try? PlaceRef(source: .apple, id: syntheticID(name: name, at: point)) else { return nil }
+        return (ref, false)
     }
 
     /// An ID for a hit Apple gave none for. Good for telling places apart in

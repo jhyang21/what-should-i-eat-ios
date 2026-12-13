@@ -146,11 +146,10 @@ struct YelpTermsTests {
     }
 
     /// The fixture lists drop an entry `PlaceRef` refuses; this catches a
-    /// blank id in either list. The counts are the entries written in
-    /// `PlaceFixtures`; change them with the lists.
+    /// blank id in either list.
     @Test func fixturesKeepEveryEntry() {
-        #expect(PlaceFixtures.yelp.count == 3)
-        #expect(PlaceFixtures.apple.count == 3)
+        #expect(PlaceFixtures.yelpEntries.allSatisfy { $0 != nil })
+        #expect(PlaceFixtures.appleEntries.allSatisfy { $0 != nil })
     }
 
     @Test func appleFixturesCarryNoRatings() {
