@@ -33,28 +33,13 @@ do {
     exit(2)
 }
 
-/// The defaults with the fields in `path` replaced.
-func loadConfig(_ path: String) throws -> EngineConfig {
-    let base = try JSONSerialization.jsonObject(with: JSONEncoder().encode(EngineConfig.default))
-    let patch = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path)))
-    guard var merged = base as? [String: Any], let changes = patch as? [String: Any] else {
-        throw CocoaError(.coderReadCorrupt)
-    }
-    for k in changes.keys.sorted() {
-        // `epsilon` is nil by default, so the encoder leaves it out.
-        guard merged[k] != nil || k == "epsilon" else {
-            print("wsie-sim: unknown config field \(k)")
-            exit(2)
-        }
-        merged[k] = changes[k]
-    }
-    return try JSONDecoder().decode(EngineConfig.self, from: JSONSerialization.data(withJSONObject: merged))
-}
-
 var config = EngineConfig.default
 if let p = options.configPath {
     do {
-        config = try loadConfig(p)
+        config = try EngineConfig.merged(withConfig: Data(contentsOf: URL(fileURLWithPath: p)))
+    } catch let e as ConfigFileError {
+        print("wsie-sim: \(e)")
+        exit(2)
     } catch {
         print("wsie-sim: cannot read config: \(error)")
         exit(2)
