@@ -9,12 +9,13 @@ public struct SettingsRepository: Sendable {
     /// the queue without end must not grow the file with it; the row is
     /// replaced on every flush.
     ///
-    /// Owner: WSIEData. Its check is owed by Phase 8 (app shell):
-    /// `DataTelemetryQueueStoreTests` will encode the telemetry client's
-    /// largest queue (`queueCapacity` events plus one pending batch, every
-    /// field set) and fail if it does not fit, so a larger client queue
-    /// raises this number in the same change. Only the shell sees both this
-    /// number and the client.
+    /// Owner: WSIEData. Its check is in the app shell's tests:
+    /// `DataTelemetryQueueStoreTests.theLargestQueueFitsAndRestores`
+    /// encodes `queueCapacity` events plus a full pending batch, every
+    /// field set, which is more than the client ever holds, and fails if
+    /// it does not fit; so a larger client queue raises this number in the
+    /// same change.
+    /// Only the shell sees both this number and the client.
     /// Removal condition: the queue moves to a table with one row per
     /// event, bounded by row count instead.
     public static let telemetryQueueMaxBytes = 256 * 1024

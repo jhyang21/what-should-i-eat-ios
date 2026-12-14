@@ -178,7 +178,7 @@ above it.
 |---|---|
 | Revealed | As above. |
 | Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
-| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer or a restriction. |
+| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer. When restrictions alone pass no dish, "Edit restrictions" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
 
 ### Alternative tile
 
@@ -305,10 +305,11 @@ most one secondary. Never a dead end; every state has a way forward.
 
 | State | Title | Body | Actions |
 |---|---|---|---|
-| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over" |
+| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over"; "Edit restrictions" when restrictions alone pass no dish (D10) |
 | Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
 | Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
-| No places found | No Thai basil chicken nearby. | Try somewhere close by that does Thai. | "Show Thai places"; "Another dish" |
+| Dish not nearby, cuisine found | No Thai basil chicken nearby. | Here are Thai places close by. | (Shows the cuisine's places below; the search already walked down to the cuisine) |
+| No places found | No Thai basil chicken nearby. | Nothing close by matched. | "Type another place"; "Another dish" |
 | Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
 | No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
 
@@ -325,7 +326,9 @@ empty states.
 4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
 5. **Meals.** Saved and History in one screen with a segmented control.
    History rows ask "Did you eat it?" with Yes / No text buttons.
-6. **Settings.** Restrictions, Reset taste, data switch, acknowledgements.
+6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
+   (under the data switch, behind a confirmation; `docs/app-spec.md`,
+   D6), acknowledgements.
 
 ## 4. Motion
 
@@ -1022,14 +1025,34 @@ These rules are enforced by checks, not by review.
   largest iPhone (light, dark) and the smallest (default, AX3), one job
   per configuration, and uploads the PNGs and one contact sheet per state.
   AX3, the longest tour (44 min 42 s in one job, run 48923844138), runs as
-  shards: the matrix rows `shard: 1-of-2` and `2-of-2` are the one place
-  the count lives.
+  shards: the rows `shard: 1-of-2` and `2-of-2` of `UITests/TourMatrix.json`
+  (the full tour's jobs, which the lint holds to one shape) are the one
+  place the count lives.
+  - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
+    run's states and jobs. A draft pull request from an area's branch
+    (`shell`, `decide`, `nearby`, `meals`, `settings`, or one of them and
+    a slash)
+    tours that area's states and gallery-index, one job per configuration;
+    a manual run with states tours those the same way; anything else,
+    marking a pull request ready included, runs every row on every state.
+    The `tour-complete` job, skipped on drafts, passes only when every
+    registered state has screens and an audit log in every configuration,
+    no weight is an estimate and `UITests/TourPending.json` (planned states
+    that wait on a gap) is empty (`scripts/screenshots/check_full_tour.py`;
+    `docs/app-spec.md`, 7.1). A pull request merges only after it passed on
+    its final head commit (CLAUDE.md, Definition of done).
   - *The rule.* No tour step should pass 30 minutes
     (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
     the contact sheet both read). The fix is another shard row; never
     raise the 55-minute step limit instead.
   - *The split.* `UITests/TourWeights.json` gives each tour state its
-    measured seconds at small-ax3, the one sharded configuration. The
+    seconds in each configuration, each stamped with the run that measured
+    that state there (`runs`), and each configuration splits by its own
+    seconds. A scoped run measures only some states, so it restamps only
+    those. One
+    configuration's numbers scaled by a ratio would be a guess: in run
+    49160420573 gallery-longPlaces took 129 s in large-light against
+    1151 s at small-ax3, while gallery-index took 35 s against 54 s. The
     heaviest state goes first, ties in registry order, each to the shard
     with the least weight so far, ties to the lower shard
     (`TourAudit/TourShard.swift`). A fixed rule such as position mod n
@@ -1039,9 +1062,19 @@ These rules are enforced by checks, not by review.
     weights of run 49080437047). A state with no weight fails the tour
     rather than getting a guess. `split_tour` in the lint predicts the
     same split, and both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
-  - *The lint (every pull request).* Every registry state has a whole
-    number of seconds, only the weighed configuration runs as shards, its
-    rows are shards 1 to n of one n, and the heaviest predicted shard plus
+  - *Estimates.* A new state has no measure until a tour runs it, so it
+    enters with an estimate, stamped `"estimate"` in `runs`; while any
+    state is, `estimates` names an owner (a role) and the condition that
+    removes them. A run that measures the state replaces the stamp with its
+    id (`TourWeights.proposed.json`), and `check_full_tour.py` fails a
+    ready pull request while any stamp is `"estimate"`, so no merge splits
+    by a guess.
+  - *The lint (every pull request).* In every configuration the matrix
+    runs, every registry state has a whole number of seconds; each
+    sharded configuration's rows are shards 1 to n of one n; every weight
+    carries a run id or `"estimate"`, and estimates have an owner and a
+    removal condition; and in each
+    configuration the heaviest shard its own seconds predict plus
     `TOUR_OVERHEAD` stays under the rule. When it does not, the lint names
     the shard, or the one state that breaks the rule alone, since no shard
     count fixes that; split the state. The check is deterministic, so a
@@ -1049,7 +1082,8 @@ These rules are enforced by checks, not by review.
   - *The run.* `watch_tour.py` writes each job's seconds, in all and per
     state (`timing.json`, shard-tagged). The contact sheet lists them,
     writes `TourWeights.proposed.json` (the committed file with this
-    run's seconds) to the `contact-sheets` artifact, and warns, never
+    run's seconds and id for each state it measured) to the `contact-sheets`
+    artifact, and warns, never
     fails, since runner speed varies run to run (small-default's states
     took 759 s in run 49068666906 and 874 s in run 49080437047). It warns
     when a job passes the rule, when a job spends more than

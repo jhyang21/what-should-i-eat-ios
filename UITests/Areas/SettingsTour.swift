@@ -1,0 +1,10 @@
+extension TourID {
+    /// Mirrors `SettingsID` in WSIEFeatures/Settings/SettingsIDs.swift;
+    /// `scripts/lint_design.py` checks the pairs match. Owner: branch D.
+    enum Settings {
+        static let home = "settings.home"
+        static let confirm = "settings.confirm"
+        static let restrictions = "settings.restrictions"
+        static let acknowledgements = "settings.acknowledgements"
+    }
+}
