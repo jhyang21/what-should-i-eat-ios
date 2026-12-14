@@ -545,9 +545,9 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Yelp shown with logo, Yelp stars, review count, link | none | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay` | `SnapshotPrivacyTests` (above) |
-| Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`, any other failure until `resume()`; cancellation stops nothing | `LivePlaceLookupTests.aFailurePausesLookupsUntilResume`, `.a429PausesUntilItsRetryAfter`, `.cancellationIsNoFailureAndPausesNothing`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter` | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
+| Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`, any other failure (MapKit's throttle included) until `resume()`; cancellation stops nothing | `LivePlaceLookupTests.aFailurePausesLookupsUntilResume`, `.a429PausesUntilItsRetryAfter`, `.cancellationIsNoFailureAndPausesNothing`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter` | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
 | A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.theCoordinatorMarksEverySearch` | — |
-| No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aPlaceASearchShowedNeedsNoLookup` | Meals looks up on-screen rows only, one at a time (`MealsModelTests`, C) |
+| No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aPlaceASearchShowedNeedsNoLookup` | Meals looks up on-screen rows only, one lookup at a time and never two for one ref (`LivePlaceLookup` does not merge same-ref lookups) (`MealsModelTests`; owner Meals branch, C) |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
 | Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit test that `unappliedQualifiers` always shows its line (B) |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
@@ -635,7 +635,9 @@ rules, each with its check in section 5:
   failure (offline, timeout, 5xx, attest, malformed, a refused request,
   not set up) pauses them until `resume()`. Cancellation is no failure.
   The function deployed before the id mode refuses `op: "place"` with 400,
-  which is such a failure.
+  which is such a failure. MapKit's throttle (`MKError.loadingThrottled`,
+  `.rateLimited`) gives no wait, so it too pauses Apple lookups until
+  `resume()`: no timer and no number.
 - R3: a search goes first. The coordinator marks each search on
   `SearchActivity`, and a lookup waits for it before taking its turn at
   the request gate. A lookup already at the gate finishes, so a search

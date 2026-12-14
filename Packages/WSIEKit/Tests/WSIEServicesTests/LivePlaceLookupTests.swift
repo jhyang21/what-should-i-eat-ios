@@ -127,6 +127,22 @@ struct LivePlaceLookupTests {
         #expect(apple.asked.isEmpty)
     }
 
+    /// The by-ref store holds `PlaceCache.refCapacity` refs; past it the
+    /// oldest leaves first.
+    @Test func theOldestRefLeavesFirst() async throws {
+        let clock = FixedElapsedClock()
+        let cache = PlaceCache(clock: clock)
+        let refs = try (0...PlaceCache.refCapacity).map { try PlaceRef(source: .yelp, id: "ref\($0)") }
+        for ref in refs {
+            await cache.storeLookup(nil, for: ref)
+            clock.advance(by: 1)
+        }
+        #expect(await cache.refCount == PlaceCache.refCapacity)
+        #expect(await cache.lookedUp(refs[0]) == nil)
+        #expect(await cache.lookedUp(refs[1]) == .gone)
+        #expect(await cache.lookedUp(refs[refs.count - 1]) == .gone)
+    }
+
     @Test func aRefWithNoProviderIsNotConfigured() async throws {
         let apple = try #require(PlaceFixtures.apple.first(where: \.hasStableID))
         await #expect(throws: ProviderFailure.notConfigured) {
@@ -147,8 +163,10 @@ struct LivePlaceLookupTests {
 
     // MARK: R2: pauses
 
+    /// `.rateLimited` thrown as a failure is MapKit's throttle, which gives
+    /// no wait (a 429 comes as `LookupRateLimit` instead).
     static let pausingFailures: [ProviderFailure] = [
-        .offline, .timeout, .server(status: 503), .attestRejected, .malformed, .badRequest, .notConfigured, .unavailable,
+        .rateLimited, .offline, .timeout, .server(status: 503), .attestRejected, .malformed, .badRequest, .notConfigured, .unavailable,
     ]
 
     /// Any failure but a 429 and cancellation stops every lookup of that
