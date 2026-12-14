@@ -171,7 +171,7 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
         // The asked business with a blank name is an answer about it, like
         // `null` (the function sends `null` for one): kept like "gone", so
         // it never pauses other lookups.
-        if TextShape.isBlank(dto.name), (try? PlaceRef(source: .yelp, id: dto.id)) == ref { return nil }
+        if TextShape.isBlank(dto.name), dto.id == ref.id { return nil }
         // A place under another id is never filed under the asked ref; the
         // function sends `null` for that, so this is a broken answer.
         guard let place = dto.place, place.ref == ref else { throw ProviderFailure.malformed }

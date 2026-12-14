@@ -159,11 +159,13 @@ answer about this one business, and the log line gives the reason without any id
 A name is sent with Unicode White_Space trimmed from both ends; a blank name counts as no name. A null place with a Yelp
 status (404, 400, 410, 403 or a 3xx) also logs `yelp_status`. The app keeps each null like "gone", so that id is asked
 once per cache life and never pauses other lookups. An answer about the key or the service is `upstream`: 401, any other
-403, 429, 5xx, a timeout, a network failure, or a body that is not a JSON object. The app does not ask again in that
-session for an id whose lookup failed, and pauses Yelp lookups until the next Meals open only when a second id fails
-(app spec 6.3, R2), so one id the function cannot answer does not stop the others. A 403 never counts on its status
-alone, so a revoked key cannot make every saved place "gone" for a day. Only the reason is logged, never the id or
-Yelp's message text. Which 4xx Yelp sends for one business is not proven (see "Not proven").
+403, 429, 5xx, a timeout, a network failure, or a body that is not a JSON object. For a 5xx, a timeout or an answer that
+is not the documented shape, the app does not ask again that session for that id, and pauses Yelp lookups until the next
+Meals open or foreground return only when a second id fails so; a 429 pauses until its `Retry-After`, and an attest or
+key refusal or no network pauses at once (app spec 6.3, R2). So one id the function cannot answer does not stop the
+others. A 403 never counts on its status alone, so a revoked key cannot make every saved place "gone" for a day. Only
+the reason is logged, never the id or Yelp's message text. Which 4xx Yelp sends for one business is not proven (see "Not
+proven").
 
 Checked by hand: on 2026-12-13, `https://www.yelp.com/biz/{id}` (a real business id, not the docs' sample, which gives
 404) redirected to the business's own page. The app builds a saved place's link that way when it has no fresh place

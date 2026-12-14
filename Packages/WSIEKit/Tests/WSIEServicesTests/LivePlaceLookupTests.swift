@@ -278,6 +278,7 @@ struct LivePlaceLookupTests {
         await lookup.resume()
         #expect(try await lookup.place(Self.third.ref) == Self.third.withoutDistance())
         await #expect(throws: failure) { try await lookup.place(Self.first.ref) }
+        await #expect(throws: failure) { try await lookup.place(Self.second.ref) }
         #expect(yelp.asked == [Self.first.ref, Self.second.ref, Self.third.ref])
     }
 
@@ -305,7 +306,6 @@ struct LivePlaceLookupTests {
             await #expect(throws: ProviderFailure.timeout) { try await lookup.place(ref) }
             await lookup.resume()
         }
-        #expect(await lookup.rememberedFailureCount == PlaceCache.refCapacity)
         await #expect(throws: ProviderFailure.timeout) { try await lookup.place(refs[1]) }
         #expect(yelp.asked.count == refs.count)
         await #expect(throws: ProviderFailure.timeout) { try await lookup.place(refs[0]) }
@@ -369,6 +369,51 @@ struct LivePlaceLookupTests {
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(await lookup.asksStarted == 0)
         #expect(yelp.asked.isEmpty)
+    }
+
+    // MARK: Delete everything (app spec 2.1)
+
+    /// `stop()` cancels a running ask and returns only once it has ended.
+    @Test func stopCancelsARunningAskAndWaitsForIt() async throws {
+        let sawCancel = Shared(false)
+        let finish = Latch()
+        let yelp = StubRefLookup { _ in
+            await withTaskCancellationHandler {
+                await finish.wait()
+            } onCancel: {
+                sawCancel.set(true)
+            }
+            throw CancellationError()
+        }
+        let lookup = Self.lookup([yelp])
+        let asking = Task { try await lookup.place(Self.first.ref) }
+        try await Self.waitUntil { yelp.asked.count == 1 }
+
+        let stopped = Shared(false)
+        let stopping = Task {
+            await lookup.stop()
+            stopped.set(true)
+        }
+        try await Self.waitUntil { sawCancel.current }
+        #expect(!stopped.current)
+        finish.open()
+        await stopping.value
+        #expect(stopped.current)
+        await #expect(throws: CancellationError.self) { try await asking.value }
+    }
+
+    /// A stopped lookup starts no ask; after `restart()` it asks again.
+    @Test func aStoppedLookupAsksNothingUntilRestart() async throws {
+        let yelp = StubRefLookup.fixtures()
+        let lookup = Self.lookup([yelp])
+        await lookup.stop()
+        await #expect(throws: CancellationError.self) { try await lookup.place(Self.first.ref) }
+        #expect(yelp.asked.isEmpty)
+        #expect(await lookup.isStopped)
+
+        await lookup.restart()
+        #expect(try await lookup.place(Self.first.ref) != nil)
+        #expect(yelp.asked == [Self.first.ref])
     }
 
     @Test func cancellationIsNoFailureAndPausesNothing() async throws {
@@ -574,6 +619,29 @@ struct LivePlaceLookupTests {
         #expect(yelp.asked.isEmpty)
     }
 
+    /// An ask reads the remembered failures again in its turn: an ask for
+    /// a ref that failed while it waited sends nothing. The first lookup
+    /// is cancelled so the second starts its own ask instead of joining.
+    @Test func anAskReadsTheRememberedFailuresAgainInItsTurn() async throws {
+        let release = Latch()
+        let yelp = StubRefLookup { _ in
+            await release.wait()
+            throw ProviderFailure.timeout
+        }
+        let lookup = Self.lookup([yelp])
+        let leaving = Task { try await lookup.place(Self.first.ref) }
+        try await Self.waitUntil { yelp.asked.count == 1 }
+        leaving.cancel()
+        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 0 }
+
+        let queued = Task { try await lookup.place(Self.first.ref) }
+        try await Self.waitUntil { await lookup.asksWaitingForTheGate == 1 }
+        release.open()
+        await #expect(throws: CancellationError.self) { try await leaving.value }
+        await #expect(throws: ProviderFailure.timeout) { try await queued.value }
+        #expect(yelp.asked == [Self.first.ref])
+    }
+
     @Test func aLookupCancelledWhileWaitingAsksNothing() async throws {
         let activity = SearchActivity()
         let yelp = StubRefLookup.fixtures()
@@ -705,20 +773,14 @@ struct YelpPlaceLookupTests {
     ]
 
     /// The asked business with a blank name is an answer about it: nil,
-    /// filed like "gone", and other lookups go on.
+    /// filed like "gone".
     @Test func theAskedBusinessWithABlankNameIsGone() async throws {
         let blank = #"{"source":"yelp","place":{"id":"synthPho0000000000001a","name":" \u00a0\t"}}"#
-        let transport = StubTransport(
-            [StubTransport.status(200, json: blank)],
-            fallback: StubTransport.status(200, json: Self.foundJSON)
-        )
+        let transport = StubTransport(always: StubTransport.status(200, json: blank))
         #expect(try await Self.provider(transport).place(Self.ref) == nil)
 
         let cache = PlaceCache(clock: FixedElapsedClock())
-        let lookup = LivePlaceLookup(
-            providers: [Self.provider(StubTransport(always: StubTransport.status(200, json: blank)))],
-            cache: cache, activity: SearchActivity()
-        )
+        let lookup = LivePlaceLookup(providers: [Self.provider(transport)], cache: cache, activity: SearchActivity())
         #expect(try await lookup.place(Self.ref) == nil)
         #expect(await cache.lookedUp(Self.ref) == .gone)
     }
@@ -796,7 +858,9 @@ struct YelpPlaceLookupTests {
     }
 
     /// The function deployed before the lookup refuses `op: "place"` with
-    /// 400. That pauses lookups until `resume()`, like any other failure.
+    /// 400. A refused ref is remembered; the second refused ref pauses
+    /// lookups until `resume()`, and refused refs are not asked again
+    /// after it.
     @Test func aFunctionWithoutTheLookupPausesLookups() async throws {
         let transport = StubTransport(always: StubTransport.status(400, json: #"{"error":"bad_request"}"#))
         let lookup = LivePlaceLookup(

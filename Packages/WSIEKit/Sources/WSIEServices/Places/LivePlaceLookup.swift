@@ -11,18 +11,20 @@ import WSIEData
 /// Each lookup, in order:
 /// 1. A synthetic ref (`PlaceRef.isSynthetic`) → nil, nothing asked.
 /// 2. A fresh answer in the cache, "gone" included, answers; nothing asked.
-/// 3. A ref whose ask failed in this lookup's life throws that failure
-///    again; nothing asked.
+/// 3. A ref whose ask failed in a way that may be its own (R2) throws
+///    that failure again; nothing asked.
 /// 4. The ref's source is paused → throws, nothing asked.
-/// 5. An already cancelled lookup throws `CancellationError`.
+/// 5. A lookup that is already cancelled, or made while the lookup is
+///    stopped (`stop()`), throws `CancellationError`.
 /// 6. Joins the ask already running for the same ref, or starts one. One
 ///    ask per ref at a time (R4).
 ///
 /// Each ask, one at a time (`gate`):
 /// 1. Waits while a search runs (`SearchActivity`): a search goes first,
 ///    and waits behind at most the one ask already at the request gate (R3).
-/// 2. Reads the cache and the pause again: what the asks before it learned
-///    counts, so asks queued behind a 429 send nothing.
+/// 2. Reads the cache, the remembered ref failures and the pause again:
+///    what the asks before it learned counts, so asks queued behind a 429
+///    or behind a failed ask for the same ref send nothing.
 /// 3. Asks the provider for the ref's source, and files the answer, "gone"
 ///    included, in the cache.
 ///
@@ -58,7 +60,7 @@ public actor LivePlaceLookup: PlaceLookup {
         var failure: ProviderFailure?
         /// The first ref since the last `resume()` whose failure may be its
         /// own; a second ref's such failure pauses. Cleared by `resume()`.
-        var refFailure: PlaceRef?
+        var firstFailedRef: PlaceRef?
     }
 
     /// One running ask and the lookups waiting on it.
@@ -77,6 +79,11 @@ public actor LivePlaceLookup: PlaceLookup {
     private let gate = SerialGate()
     private var pauses: [PlaceSource: Pause] = [:]
     private var asks: [PlaceRef: Ask] = [:]
+    /// Every ask that has not ended, by id, including those no lookup waits
+    /// on any more: `stop()` waits for all of them.
+    private var running: [Int: Task<Place?, any Error>] = [:]
+    /// Set by `stop()`, cleared by `restart()`.
+    public private(set) var isStopped = false
     /// Refs whose ask failed in a way that may be their own, with the
     /// failure and the order it came in. At most `PlaceCache.refCapacity`
     /// (its owner and removal condition apply); the oldest goes first.
@@ -84,6 +91,8 @@ public actor LivePlaceLookup: PlaceLookup {
     /// ref is not asked again on the next Meals open.
     private var refFailures: [PlaceRef: (failure: ProviderFailure, order: Int)] = [:]
     private var nextID = 0
+    /// Asks started in this lookup's life; for tests.
+    private(set) var asksStarted = 0
 
     /// - Parameter providers: one per source; the first wins if two share
     ///   one. A ref whose source has none throws `.notConfigured`.
@@ -102,9 +111,10 @@ public actor LivePlaceLookup: PlaceLookup {
     public func place(_ ref: PlaceRef) async throws -> Place? {
         if ref.isSynthetic { return nil }
         if let known = await cache.lookedUp(ref) { return known.place }
-        if let remembered = refFailures[ref] { throw remembered.failure }
-        try checkPause(ref.source)
+        try checkKnownFailures(ref)
         guard let provider = providers[ref.source] else { throw ProviderFailure.notConfigured }
+        // After the last suspension, so a `stop()` that ran during it counts.
+        if isStopped { throw CancellationError() }
         try Task.checkCancellation()
 
         let (task, waiter) = join(ref, provider)
@@ -120,16 +130,33 @@ public actor LivePlaceLookup: PlaceLookup {
 
     /// Ends every pause's failure part and forgets the first ref failure
     /// since the last call; a 429's wait still runs to its end, and refs
-    /// that failed stay remembered. Also drops the cache's expired answers, so Yelp content does
-    /// not sit in memory past its lifetime while the app was idle. The
+    /// that failed stay remembered. Also drops the cache's expired answers,
+    /// so Yelp content does not sit in memory past its lifetime while the
+    /// app was idle. The
     /// caller calls it when Meals opens and when the app comes back to the
     /// foreground (app spec 6.3).
     public func resume() async {
         for source in pauses.keys {
             pauses[source]?.failure = nil
-            pauses[source]?.refFailure = nil
+            pauses[source]?.firstFailedRef = nil
         }
         await cache.dropExpired()
+    }
+
+    /// "Delete everything" (app spec 2.1): cancels every running ask and
+    /// returns once each has ended, so no request under this install id
+    /// starts after it. Until `restart()`, a lookup starts no ask.
+    public func stop() async {
+        isStopped = true
+        let stopping = Array(running.values)
+        for task in stopping { task.cancel() }
+        for task in stopping { _ = await task.result }
+    }
+
+    /// After a wipe that threw: the install id is unchanged, so lookups may
+    /// ask again.
+    public func restart() {
+        isStopped = false
     }
 
     // MARK: - Pauses
@@ -164,11 +191,10 @@ public actor LivePlaceLookup: PlaceLookup {
             return
         }
         remember(failure, for: ref)
-        let first = pauses[ref.source]?.refFailure
-        if let first, first != ref {
+        if let first = pauses[ref.source]?.firstFailedRef, first != ref {
             pauseUntilResume(ref.source, after: failure)
         } else {
-            pauses[ref.source, default: Pause()].refFailure = ref
+            pauses[ref.source, default: Pause()].firstFailedRef = ref
         }
     }
 
@@ -181,9 +207,6 @@ public actor LivePlaceLookup: PlaceLookup {
         }
     }
 
-    /// Refs remembered as failed; for tests.
-    var rememberedFailureCount: Int { refFailures.count }
-
     /// Asks waiting for their turn at the request gate; for tests.
     var asksWaitingForTheGate: Int {
         get async { await gate.waitingCount }
@@ -194,11 +217,10 @@ public actor LivePlaceLookup: PlaceLookup {
         asks[ref]?.waiters.count ?? 0
     }
 
-    /// Asks started in this lookup's life; for tests.
-    private(set) var asksStarted = 0
-
-    private func checkPause(_ source: PlaceSource) throws {
-        guard let pause = pauses[source] else { return }
+    /// Throws the remembered failure of `ref`, then its source's pause.
+    private func checkKnownFailures(_ ref: PlaceRef) throws {
+        if let remembered = refFailures[ref] { throw remembered.failure }
+        guard let pause = pauses[ref.source] else { return }
         if clock.elapsed() < pause.rateLimitedUntil { throw ProviderFailure.rateLimited }
         if let failure = pause.failure { throw failure }
     }
@@ -220,6 +242,7 @@ public actor LivePlaceLookup: PlaceLookup {
         asksStarted += 1
         let task = Task { try await self.ask(ref, provider, id: id) }
         asks[ref] = Ask(id: id, task: task, waiters: [waiter])
+        running[id] = task
         return (task, waiter)
     }
 
@@ -243,15 +266,17 @@ public actor LivePlaceLookup: PlaceLookup {
     }
 
     private func finish(_ ref: PlaceRef, id: Int) {
+        running[id] = nil
         if asks[ref]?.id == id { asks[ref] = nil }
     }
 
     private func askInTurn(_ ref: PlaceRef, _ provider: any ProviderPlaceLookup) async throws -> Place? {
         await activity.idle()
         try Task.checkCancellation()
-        // Asks before this one may have filed this ref or paused the source.
+        // Asks before this one may have filed this ref, failed on it or
+        // paused the source.
         if let known = await cache.lookedUp(ref) { return known.place }
-        try checkPause(ref.source)
+        try checkKnownFailures(ref)
 
         do {
             let place = try await provider.place(ref)?.withoutDistance()
