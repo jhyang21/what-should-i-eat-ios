@@ -60,6 +60,7 @@ class Flags(unittest.TestCase):
         'Text("Allergy friendly")',
         "let v = WSIEComponentGallery(route: r)",
         "#if DEBUG\n#else\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
+        "let fixture = FeatureFixtures.named(name)",
         "x.lineLimit(2)",
         "x.truncationMode(.middle)",
         'Text("0.3 mi · 6 min walk")',
@@ -175,6 +176,7 @@ class Passes(unittest.TestCase):
         'Text("Typical recipe; confirm with the restaurant.")',
         "// safe in a comment is not copy",
         "#if DEBUG\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
+        "#if DEBUG\nlet fixture = FeatureFixtures.named(name)\n#endif",
         ".transition(.wsieChipChange)",
         "Text(count, format: .number).wsieContentTransition(.number)",
         "store.transition(to: .next)",
@@ -344,7 +346,8 @@ class Repository(unittest.TestCase):
 
 class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
-              "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside")
+              "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside",
+              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -617,7 +620,7 @@ class Baseline(unittest.TestCase):
     def test_unknown_names_are_caught(self):
         cases = (("state", "gallery-nowhere", "TourRegistry"), ("type", "trait", "does not ratchet"),
                  ("element", "", "no element type"),
-                 ("configs", ["huge-light"], "screenshots.yml"), ("configs", [], "no configs"),
+                 ("configs", ["huge-light"], "TourMatrix.json"), ("configs", [], "no configs"),
                  ("configs", "large-light", "no configs"))
         for key, value, word in cases:
             problems = self.check([dict(self.GOOD, **{key: value})])
@@ -699,7 +702,7 @@ class AuditPolicy(unittest.TestCase):
 
     def test_timeout_names_are_checked(self):
         cases = (('"gallery-places"', '"gallery-nowhere"', "TourRegistry"), ('type: "contrast"', 'type: "colors"', "AuditPolicy.types"),
-                 ('["large-light"]', '["huge-light"]', "screenshots.yml"), ('["large-light"]', '[]', "no configs"))
+                 ('["large-light"]', '["huge-light"]', "TourMatrix.json"), ('["large-light"]', '[]', "no configs"))
         for old, new, word in cases:
             problems = self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace(old, new))
             self.assertEqual(len(problems), 1, (new, problems))
@@ -1078,10 +1081,23 @@ class TourTime(unittest.TestCase):
     ORDER = ["gallery-a", "gallery-b", "gallery-c"]
     CONFIGS = {"small-ax3": True, "large-light": False}
 
-    def check(self, seconds=None, shards=({"small-ax3": [1, 2]}, {"small-ax3": {2}}), **fields):
-        weights = {"config": "small-ax3", "run": 1,
-                   "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40} if seconds is None else seconds,
-                   **fields}
+    FAST = {"gallery-a": 30, "gallery-b": 20, "gallery-c": 10}
+
+    @staticmethod
+    def entry(seconds, run):
+        """A configuration whose every state `run` measured."""
+        return {"runs": {state: run for state in seconds}, "seconds": dict(seconds)}
+
+    def check(self, seconds=None, shards=({"small-ax3": [1, 2]}, {"small-ax3": {2}}), small=None, light=None,
+              **fields):
+        """small-ax3 weighs `seconds` (run 1); large-light weighs FAST (run
+        2). `small` and `light` override fields of either."""
+        small_seconds = {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40} if seconds is None else seconds
+        light_seconds = (light or {}).get("seconds", self.FAST)
+        weights = {"configs": {
+            "small-ax3": {**self.entry(small_seconds, 1), **(small or {})},
+            "large-light": {**self.entry(light_seconds, 2), **(light or {})},
+        }, "estimates": {}, **fields}
         return lint_design.check_tour_time(weights, self.ORDER, set(self.ORDER), self.CONFIGS, shards)
 
     def test_shipped_weights_fit(self):
@@ -1108,41 +1124,94 @@ class TourTime(unittest.TestCase):
         self.assertEqual(lint_design.tour_state_order(registry), ["gallery-index", "gallery-type", "gallery-colors"])
 
     def test_matrix_shards_are_read_per_row(self):
-        workflow = ("          - { device: large, config: large-light, appearance: light, text_size: \"\" }\n"
-                    "          - { device: small, config: small-ax3, text_size: X, shard: 1-of-2 }\n"
-                    "          - { device: small, config: small-ax3, text_size: X, shard: 2-of-2 }\n")
-        self.assertEqual(lint_design.tour_shards(workflow), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
+        rows = [{"config": "large-light", "text_size": ""},
+                {"config": "small-ax3", "text_size": "X", "shard": "1-of-2"},
+                {"config": "small-ax3", "text_size": "X", "shard": "2-of-2"}]
+        self.assertEqual(lint_design.tour_shards(rows), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
 
     def test_weights_must_cover_the_registry_exactly(self):
         problems = self.check({"gallery-a": 100, "gallery-b": 50, "gallery-z": 40})
-        self.assertIn("TourWeights.json has no weight for 'gallery-c'; add an estimate, and copy the measured "
-                      "value from the next run's TourWeights.proposed.json", problems)
-        self.assertIn("TourWeights.json weighs 'gallery-z', which TourRegistry.swift lacks", problems)
+        self.assertIn("TourWeights.json small-ax3 has no weight for 'gallery-c'; add an estimate (stamped "
+                      "\"estimate\") and copy the measured value from the next run's TourWeights.proposed.json",
+                      problems)
+        self.assertIn("TourWeights.json small-ax3 weighs 'gallery-z', which TourRegistry.swift lacks", problems)
 
     def test_weights_are_whole_positive_seconds(self):
         for bad in (0, 1.5, True, "40"):
             with self.subTest(bad=bad):
                 self.assertEqual(self.check({"gallery-a": 100, "gallery-b": 50, "gallery-c": bad}), [
-                    "TourWeights.json: the weight of 'gallery-c' must be a whole number of seconds, at least 1"])
+                    "TourWeights.json small-ax3: the weight of 'gallery-c' must be a whole number of seconds, "
+                    "at least 1"])
 
-    def test_the_file_names_a_run_and_a_known_configuration(self):
-        self.assertEqual(self.check(run=None), ["TourWeights.json: run must be the id of the run the seconds come from"])
-        self.assertIn("TourWeights.json: config 'medium' is not a configuration screenshots.yml runs",
-                      self.check(config="medium", shards=({}, {})))
+    def test_each_weight_names_the_run_that_measured_it(self):
+        stamped = {"gallery-a": 2, "gallery-b": "estimate", "gallery-c": 3}
+        estimates = {"owner": "app shell", "removal": "the first full tour"}
+        self.assertEqual(self.check(light={"runs": stamped}, estimates=estimates), [])
+        for bad in (None, "7", 1.5):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.check(light={"runs": {**stamped, "gallery-a": bad}}, estimates=estimates), [
+                    "TourWeights.json large-light: the run of 'gallery-a' must be the id of the run that measured "
+                    "it, or \"estimate\""])
+        self.assertEqual(self.check(light={"runs": {"gallery-a": 2}}), [
+            "TourWeights.json large-light: runs must stamp each weighed state with the run that measured it, "
+            "or \"estimate\""])
+        self.assertEqual(self.check(light={"run": 2, "runs": None}), [
+            "TourWeights.json large-light: unknown field run",
+            "TourWeights.json large-light: runs must stamp each weighed state with the run that measured it, "
+            "or \"estimate\""])
+        self.assertEqual(self.check(small={"extra": 1}), ["TourWeights.json small-ax3: unknown field extra"])
         self.assertEqual(self.check(extra=1), ["TourWeights.json: unknown field extra"])
 
-    def test_only_the_weighed_configuration_runs_as_shards(self):
+    def test_every_configuration_the_matrix_runs_is_weighed_and_no_other(self):
+        weights = {"configs": {"small-ax3": self.entry(self.FAST, 1), "medium": self.entry(self.FAST, 1)},
+                   "estimates": {}}
+        problems = lint_design.check_tour_time(weights, self.ORDER, set(self.ORDER), self.CONFIGS, ({}, {}))
+        self.assertEqual(problems, [
+            "TourWeights.json has no weights for large-light, which TourMatrix.json runs; each configuration splits "
+            "by its own seconds",
+            "TourWeights.json: config 'medium' is not a configuration TourMatrix.json runs"])
+
+    def test_any_weighed_configuration_may_run_as_shards(self):
         shards = ({"small-ax3": [1, 2], "large-light": [1, 2]}, {"small-ax3": {2}, "large-light": {2}})
-        self.assertEqual(self.check(shards=shards), [
-            "screenshots.yml: large-light runs as shards, but TourWeights.json measures small-ax3; "
-            "the split needs weights from the configuration it splits"])
+        self.assertEqual(self.check(shards=shards), [])
+
+    def test_each_configuration_is_split_by_its_own_seconds(self):
+        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        # small-ax3 fits in two shards; large-light runs whole and its own
+        # seconds pass the rule, though small-ax3's would not.
+        heavy = {"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}
+        self.assertEqual(self.check(heavy), [])
+        problems = self.check(light={"seconds": {"gallery-a": budget, "gallery-b": 1, "gallery-c": 1}}, shards=(
+            {"small-ax3": [1, 2]}, {"small-ax3": {2}}))
+        self.assertEqual(len(problems), 1)
+        self.assertRegex(problems[0], r"^TourWeights.json: large-light the whole tour is predicted")
+
+    def test_estimates_name_an_owner_and_a_removal_while_any_is_stamped(self):
+        good = {"owner": "app shell", "removal": "the first full tour"}
+        estimated = {"runs": {"gallery-a": "estimate", "gallery-b": 2, "gallery-c": 2}}
+        self.assertEqual(self.check(light=estimated, estimates=good), [])
+        self.assertEqual(self.check(light=estimated, estimates={**good, "owner": " "}),
+                         ["TourWeights.json estimates: owner must name a role"])
+        self.assertEqual(self.check(light=estimated, estimates={**good, "removal": None}),
+                         ["TourWeights.json estimates: removal must name what ends them"])
+        self.assertEqual(self.check(light=estimated, estimates={}),
+                         ["TourWeights.json estimates: owner must name a role",
+                          "TourWeights.json estimates: removal must name what ends them"])
+        self.assertEqual(self.check(light=estimated, estimates={**good, "states": {}}),
+                         ["TourWeights.json estimates: unknown field states"])
+        self.assertEqual(self.check(estimates=good),
+                         ["TourWeights.json estimates: no state is stamped \"estimate\", so estimates must be {}"])
+
+    def test_estimated_states_lists_each_configuration_s_stamps(self):
+        weights = {"configs": {"a": {"runs": {"x": "estimate", "y": 1, "w": "estimate"}}, "b": {"runs": {"x": 1}}}}
+        self.assertEqual(lint_design.estimated_states(weights), {"a": ["w", "x"]})
 
     def test_shard_rows_are_one_to_n(self):
         for shards in (({"small-ax3": [1, 3]}, {"small-ax3": {3}}), ({"small-ax3": [1, 2]}, {"small-ax3": {2, 3}}),
                        ({"small-ax3": [1, 1, 2]}, {"small-ax3": {2}})):
             with self.subTest(shards=shards):
                 self.assertEqual(self.check(shards=shards), [
-                    "screenshots.yml: the small-ax3 rows must be shards 1-of-n to n-of-n of one n"])
+                    "TourMatrix.json: the small-ax3 rows must be shards 1-of-n to n-of-n of one n"])
 
     def test_the_heaviest_shard_must_fit_the_rule(self):
         budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
@@ -1157,8 +1226,8 @@ class TourTime(unittest.TestCase):
         budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
         problems = self.check({"gallery-a": budget + 1, "gallery-b": 50, "gallery-c": 40})
         self.assertEqual(len(problems), 1)
-        self.assertRegex(problems[0], r"^TourWeights.json: gallery-a alone is predicted .* no shard count fixes "
-                                      r"that, so split the state$")
+        self.assertRegex(problems[0], r"^TourWeights.json: small-ax3 gallery-a alone is predicted .* no shard count "
+                                      r"fixes that, so split the state$")
 
     def test_a_configuration_that_runs_whole_is_held_to_the_rule_whole(self):
         budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
@@ -1167,10 +1236,256 @@ class TourTime(unittest.TestCase):
                          r"small-ax3 the whole tour is predicted")
 
     def test_an_unreadable_registry_is_reported(self):
-        problems = lint_design.check_tour_time({"config": "small-ax3", "run": 1, "seconds": {}}, [],
+        problems = lint_design.check_tour_time({"configs": {}, "estimates": {}}, [],
                                                {"gallery-a"}, self.CONFIGS, ({}, {}))
         self.assertIn("TourRegistry.swift: the states array does not read as one line per state, so the shard split "
-                      "cannot be predicted; keep one `name:` or `.gallery(` line per state", problems)
+                      "cannot be predicted; keep one `name:`, `.gallery(` or `.fixture(` line per state", problems)
+
+
+
+class TourMatrix(unittest.TestCase):
+    """UITests/TourMatrix.json, the full tour's jobs (check_tour_matrix)."""
+
+    LIGHT = {"device": "large", "config": "large-light", "appearance": "light", "text_size": ""}
+    AX3 = {"device": "small", "config": "small-ax3", "appearance": "light",
+           "text_size": "UICTContentSizeCategoryAccessibilityXL"}
+
+    def check(self, *rows):
+        return lint_design.check_tour_matrix({"include": list(rows)})
+
+    def test_shipped_matrix_is_well_formed(self):
+        self.assertEqual(lint_design.check_tour_matrix(), [])
+        self.assertEqual(lint_design.tour_configs(),
+                         {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True})
+
+    def test_whole_and_sharded_rows_pass(self):
+        self.assertEqual(self.check(self.LIGHT, {**self.AX3, "shard": "1-of-2"}, {**self.AX3, "shard": "2-of-2"}), [])
+
+    def test_the_file_is_one_list_of_rows(self):
+        for matrix in ([], {"include": []}, {"include": [self.LIGHT], "exclude": []}, {"rows": [self.LIGHT]}):
+            with self.subTest(matrix=matrix):
+                self.assertEqual(lint_design.check_tour_matrix(matrix),
+                                 ['TourMatrix.json: must be {"include": [rows]} with at least one row'])
+
+    def test_rows_name_each_field_once_and_no_other(self):
+        no_device = {key: value for key, value in self.LIGHT.items() if key != "device"}
+        self.assertEqual(self.check(no_device), ["TourMatrix.json: row 1 needs device (a string)"])
+        self.assertEqual(self.check({**self.LIGHT, "os": "26"}), ["TourMatrix.json: row 1 has unknown field os"])
+        self.assertEqual(self.check({**self.LIGHT, "device": "tablet"}),
+                         ["TourMatrix.json: row 1 device must be one of large, small"])
+        self.assertEqual(self.check({**self.LIGHT, "appearance": "dim"}),
+                         ["TourMatrix.json: row 1 appearance must be one of light, dark"])
+        self.assertEqual(self.check({**self.LIGHT, "config": "Large Light"}),
+                         ["TourMatrix.json: row 1 config 'Large Light' must be lower-case words and hyphens"])
+        self.assertEqual(self.check({**self.AX3, "shard": "2"}), ["TourMatrix.json: row 1 shard must read k-of-n"])
+
+    def test_the_rows_of_one_configuration_agree(self):
+        self.assertEqual(self.check({**self.AX3, "shard": "1-of-2"}, {**self.AX3, "device": "large", "shard": "2-of-2"}),
+                         ["TourMatrix.json: the rows of small-ax3 differ in more than their shard"])
+        self.assertEqual(self.check(self.AX3, {**self.AX3, "shard": "1-of-1"}),
+                         ["TourMatrix.json: small-ax3 runs both whole and as shards"])
+
+    def test_a_malformed_matrix_stops_the_lint(self):
+        with mock.patch.object(lint_design, "check_tour_matrix", return_value=["bad"]), \
+                mock.patch.object(lint_design, "tour_configs", side_effect=AssertionError("read the matrix")), \
+                mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+            self.assertEqual(lint_design.main(), 1)
+
+
+class FeatureTour(unittest.TestCase):
+    """Feature fixtures against the tour's .fixture lines and the areas'
+    copied ids (check_feature_tour)."""
+
+    REGISTRY = 'static let end = "tour.end"\n.fixture("decide-home", ready: TourID.Decide.home),\n'
+
+    def tree(self, tmp, decide_ids='static let home = "decide.home"', tour_ids=None, end="tour.end"):
+        """A WSIEFeatures and a UITests/Areas folder with one id per area."""
+        features, areas = Path(tmp) / "features", Path(tmp) / "areas"
+        for folder, area in lint_design.AREA_FOLDERS.items():
+            ids = decide_ids if area == "decide" else f'static let one = "{area}.one"'
+            (features / folder).mkdir(parents=True, exist_ok=True)
+            (features / folder / f"{folder}IDs.swift").write_text(f"enum {folder}ID {{\n    {ids}\n}}\n",
+                                                                  encoding="utf-8")
+            copied = tour_ids if area == "decide" and tour_ids is not None else ids
+            areas.mkdir(exist_ok=True)
+            (areas / f"{folder}Tour.swift").write_text(
+                f"extension TourID {{\n    enum {folder} {{\n        {copied}\n    }}\n}}\n", encoding="utf-8")
+        with (features / "Shell" / "ShellIDs.swift").open("a", encoding="utf-8") as ids:
+            ids.write(f'enum FeatureTourID {{\n    static let end = "{end}"\n}}\n')
+        return features, areas
+
+    def check(self, registry=None, fixtures=None, pending=(), **tree):
+        with tempfile.TemporaryDirectory() as tmp:
+            features, areas = self.tree(tmp, **tree)
+            return lint_design.check_feature_tour(
+                self.REGISTRY if registry is None else registry,
+                {"decide-home": ["DecideFixtures.swift"]} if fixtures is None else fixtures,
+                set(pending), features, areas)
+
+    def test_shipped_tree_is_clean(self):
+        self.assertEqual(lint_design.check_feature_tour(), [])
+
+    def test_a_matching_tree_passes(self):
+        self.assertEqual(self.check(), [])
+
+    def test_fixture_names_are_read_from_fixture_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "A").mkdir()
+            (Path(tmp) / "A" / "AFixtures.swift").write_text(
+                'decide("decide-home", wanted: "home")\nlet id = "00000000-0000"\nText("decide-x")\n'
+                '.accessibilityIdentifier("meals-row")\ncatalogue.dish("decide-y")\nlookup("pho-ga")\n',
+                encoding="utf-8")
+            self.assertEqual(lint_design.feature_fixtures(Path(tmp)), {"decide-home": ["AFixtures.swift"]})
+
+    def test_a_commented_fixture_line_is_neither_counted_nor_read(self):
+        registry = self.REGISTRY + '// .fixture("decide-gone", ready: TourID.Decide.home),\n'
+        self.assertEqual(self.check(registry=registry), [])
+
+    def test_every_fixture_has_one_line_and_one_name(self):
+        fixtures = {"decide-home": ["DecideFixtures.swift"], "decide-other": ["A.swift", "B.swift"]}
+        self.assertEqual(self.check(fixtures=fixtures), [
+            "A.swift, B.swift: fixture decide-other is named 2 times",
+            "TourRegistry.swift: fixture 'decide-other' has no .fixture(\"decide-other\", ...) line",
+        ])
+        self.assertEqual(self.check(registry=self.REGISTRY * 2),
+                         ['TourRegistry.swift: .fixture("decide-home") is listed twice'])
+
+    def test_every_line_names_a_fixture(self):
+        self.assertEqual(self.check(fixtures={}),
+                         ['TourRegistry.swift: .fixture("decide-home") names no fixture in a *Fixtures.swift'])
+
+    def test_a_pending_state_has_no_fixture(self):
+        self.assertEqual(self.check(pending={"decide-home"}),
+                         ["TourPending.json: decide-home has a fixture; register it and take it off the list"])
+
+    def test_a_line_reads_name_then_ready_id(self):
+        registry = 'static let end = "tour.end"\n.fixture("decide-home", ready: "decide.home"),\n'
+        problems = self.check(registry=registry)
+        self.assertIn("TourRegistry.swift: every .fixture( line reads .fixture(\"<name>\", ready: TourID.<Area>.<id>",
+                      problems)
+
+    def test_the_state_and_its_ready_id_share_an_area(self):
+        registry = 'static let end = "tour.end"\n.fixture("meals-home", ready: TourID.Decide.home),\n'
+        self.assertEqual(self.check(registry=registry, fixtures={"meals-home": ["MealsFixtures.swift"]}),
+                         ["TourRegistry.swift: meals-home waits for a decide id, so it must start with decide- or reveal-"])
+        registry = 'static let end = "tour.end"\n.fixture("decide-home", ready: TourID.Map.home),\n'
+        self.assertEqual(self.check(registry=registry), [
+            "TourRegistry.swift: decide-home waits for TourID.Map, which is no area's; "
+            "areas are Shell, Decide, Nearby, Meals, Settings"])
+        registry = 'static let end = "tour.end"\n.fixture("decide-home", ready: TourID.Decide.away),\n'
+        self.assertEqual(self.check(registry=registry), [
+            "TourRegistry.swift: decide-home waits for TourID.Decide.away, which UITests/Areas/DecideTour.swift "
+            "does not declare"])
+
+    def test_copied_ids_equal_the_areas(self):
+        self.assertEqual(self.check(tour_ids='static let home = "decide.house"'), [
+            "UITests/Areas/DecideTour.swift: TourID.Decide [('home', 'decide.house')] must equal "
+            "DecideID [('home', 'decide.home')]"])
+
+    def test_feature_end_equals_the_tours(self):
+        self.assertEqual(self.check(end="feature.end"),
+                         ["ShellIDs.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
+
+
+class FeatureRules(unittest.TestCase):
+    """docs/app-spec.md, section 5, and the presentation rule of 4.1, over
+    WSIEFeatures and App (check_feature_rules)."""
+
+    def check(self, code, folder="Meals"):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            (features / folder).mkdir(parents=True)
+            (features / folder / "View.swift").write_text(code, encoding="utf-8")
+            with mock.patch.object(lint_design, "FEATURES_DIR", features):
+                return lint_design.check_feature_rules((features,))
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_feature_rules(), [])
+
+    def test_the_rules_skip_debug_code_only(self):
+        code = "#if DEBUG\nlet a = GeoPoint(0, 0)\n#else\nlet b = GeoPoint(0, 0)\n#endif\n#if os(iOS)\nlet c = GeoPoint(0, 0)\n#endif"
+        self.assertEqual([problem.split(": ", 1)[0] for problem in self.check(code)], ["View.swift:4", "View.swift:7"])
+
+    def test_diet_lists_reach_the_screen_through_the_diet_views(self):
+        for code in ("WSIEDietNoticeRow(notice: pick.notices[0])",
+                     "ForEach(pick.notices, id: \\.self) { notice in\n    WSIEDietNoticeRow(notice: notice)\n}",
+                     "ForEach (pick.notices, id: \\.self) { WSIEDietNoticeRow(notice: $0) }",
+                     "ForEach(pick.notices, id: \\.self, content: { WSIEDietNoticeRow(notice: $0) })",
+                     "#if DEBUG\nlet seen = pick.disclosures.isEmpty\n#endif"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
+        problems = self.check("Text(pick.notices.joined())\nForEach(pick.disclosures, id: \\.self) { Text($0) }")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in problems], ["View.swift:1", "View.swift:2"])
+        self.assertIn(".notices reaches the screen only through WSIEDietNoticeRow or WSIEDietNote", problems[0])
+
+    def test_a_diet_pass_only_under_decide(self):
+        code = "WSIEDietNote(.pass, subject: subject)"
+        self.assertEqual(self.check(code, folder="Decide"), [])
+        self.assertEqual(self.check(code, folder="Nearby"), [
+            "View.swift:1: WSIEDietNote(.pass only under WSIEFeatures/Decide/; places are suggestions, not a diet pass"])
+
+    def test_no_made_up_location_outside_debug(self):
+        self.assertEqual(self.check("#if DEBUG\nlet here = GeoPoint(0, 0)\n#endif"), [])
+        self.assertEqual(self.check("let here = GeoPoint(0, 0)"), [
+            "View.swift:1: GeoPoint( outside #if DEBUG; the app never makes up a location (docs/app-spec.md, 5)"])
+
+    def test_one_queue_store_and_the_rest_are_successors(self):
+        self.assertEqual(self.check("let first = DataTelemetryQueueStore(store)\nlet next = first.successor()\n"
+                                    "#if DEBUG\nlet spare = DataTelemetryQueueStore(store)\n#endif"), [])
+        self.assertEqual(self.check("let a = DataTelemetryQueueStore(store)\nlet b = DataTelemetryQueueStore(store)"), [
+            "View.swift:1, View.swift:2: one DataTelemetryQueueStore( call, the root's first store; take every later "
+            "one from successor() (docs/app-spec.md, 2.1)"])
+
+    def test_a_presenting_view_leaves_the_tree_behind_it(self):
+        good = "Screen()\n    .behindPresentation(model.sheet != nil)\n    .sheet(item: $model.sheet) { _ in Text(\"\") }"
+        self.assertEqual(self.check(good), [])
+        self.assertEqual(self.check("MealsArea.sheet(deps: deps)"), [])
+        problems = self.check("Screen()\n    .padding()\n    .fullScreenCover(item: $route) { _ in Text(\"\") }")
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith("View.swift:3: .fullScreenCover needs .behindPresentation("), problems)
+
+
+class TourPending(unittest.TestCase):
+    """UITests/TourPending.json, planned states that wait on a gap
+    (check_tour_pending)."""
+
+    NAMES = {"gallery-index", "decide-home"}
+    ENTRY = {"name": "nearby-loading", "area": "nearby", "gap": "G6"}
+
+    def check(self, *entries):
+        return lint_design.check_tour_pending({"states": list(entries)}, self.NAMES)
+
+    def test_shipped_list_is_well_formed(self):
+        self.assertEqual(lint_design.check_tour_pending(), [])
+
+    def test_a_good_entry_passes(self):
+        self.assertEqual(self.check(self.ENTRY, {"name": "reveal-x", "area": "decide", "gap": "G12"}), [])
+        self.assertEqual(lint_design.tour_pending({"states": [self.ENTRY]}), [self.ENTRY])
+
+    def test_the_file_is_one_list(self):
+        for data in ([], {"states": {}}, {"states": [], "note": ""}):
+            with self.subTest(data=data):
+                self.assertEqual(lint_design.check_tour_pending(data, self.NAMES),
+                                 ['TourPending.json: must be {"states": [...]}; with none pending, the list is empty'])
+
+    def test_entries_name_a_state_an_area_and_a_gap(self):
+        for entry in ({"name": "nearby-loading", "area": "nearby"}, {**self.ENTRY, "why": ""}, {**self.ENTRY, "gap": 6},
+                      "nearby-loading"):
+            with self.subTest(entry=entry):
+                self.assertEqual(self.check(entry), ["TourPending.json: entry 1 needs exactly name, area, gap, each a "
+                                                     "string"])
+        self.assertEqual(self.check({**self.ENTRY, "area": "map"}),
+                         ["TourPending.json: nearby-loading names area 'map'; areas are shell, decide, nearby, meals, settings"])
+        self.assertEqual(self.check({**self.ENTRY, "area": "meals"}),
+                         ["TourPending.json: nearby-loading must start with meals-, as meals states do"])
+        self.assertEqual(self.check({**self.ENTRY, "gap": "gap 6"}),
+                         ["TourPending.json: nearby-loading gap must name a gap of docs/app-spec.md, such as G3"])
+
+    def test_a_state_is_pending_or_registered_never_both(self):
+        self.assertEqual(self.check({"name": "decide-home", "area": "decide", "gap": "G5"}),
+                         ["TourPending.json: decide-home is registered in TourRegistry.swift; take it off the pending "
+                          "list"])
+        self.assertEqual(self.check(self.ENTRY, self.ENTRY), ["TourPending.json: nearby-loading is listed twice"])
 
 
 if __name__ == "__main__":

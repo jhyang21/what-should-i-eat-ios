@@ -54,7 +54,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Screen | Owner | Entry points | Exits |
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
-| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet; "Nothing to avoid" → card goes until Delete everything (G5) |
+| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
 | Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
 | No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
@@ -109,10 +109,10 @@ struct FeatureDependencies {
     let store: DataStore                        // WSIEData
     let knownDishIDs: KnownDishIDs              // WSIEServices/Telemetry/CatalogueDishID.swift
     let places: RestaurantSearchCoordinator     // WSIEServices/Places
+    let placeLookup: any PlaceLookup            // WSIEServices/Places/PlaceLookup.swift; install-bound (G3)
     let location: any LocationProviding         // for authorization() / requestAuthorization()
     let directions: any DirectionsOpening
     let telemetry: any TelemetryRecording
-    let placeLookup: any PlaceLookup            // G3
     let clock: WallClock                        // the store's clock; features never call Date()
     let timeZone: TimeZone
     let seed: () -> UInt64                      // live: SystemRandomNumberGenerator; fixtures: fixed
@@ -130,7 +130,7 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 5 | `InstallID(store.settings.installId())` | `WSIEServices/Network/InstallID.swift`, `WSIEData/SettingsRepository.swift` | the only source (D13). Nil cannot happen: WSIEData mints and keeps only ids that pass `TextShape.isLowerHexUUID`, the one check `InstallID.init?` makes too. The shell unwraps with a `preconditionFailure` whose message names `InstallIDTests.theDataLayersIdIsOneTheServerTakes`; the constructors take a non-optional `InstallID`, and there is no silent path. A throw from `installId()` (a database error, or a refused mint) goes to the launch failure screen, as in step 3 |
 | 6 | `EdgeConfig(infoDictionary:)`, `URLSessionTransport()`, `NetworkReachability()` | `WSIEServices/Network/` | nil config is allowed: Yelp fails `.notConfigured`, Apple answers |
 | 7 | attestor: `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator | `WSIEServices/Attest/` | grace mode; never throws |
-| 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `ApplePlaceLookup()`, `CoreLocationService()`, `MapKitGeocoder()`, one `PlaceCache()`, one `SearchActivity()`, and the `PlaceLookup` (G3): `LivePlaceLookup(providers: [yelp, applePlaceLookup], cache:activity:)` over that cache and activity. `NoPlaceLookup()` is for previews only. The shell and PR 2b may merge in either order; the second to land writes this step as given here | `WSIEServices/Places/`, `Location/` | — |
+| 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `ApplePlaceLookup()`, `CoreLocationService()`, `MapKitGeocoder()`, one `PlaceCache()`, one `SearchActivity()`, and the `PlaceLookup` (G3): `LivePlaceLookup(providers: [yelp, applePlaceLookup], cache:activity:)` over that cache and activity. `NoPlaceLookup()` is for previews only. The lookup holds the install id through Yelp, so a wipe rebuilds it, its cache and its search mark with step 9 | `WSIEServices/Places/`, `Location/` | — |
 | 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:activity:)`, with step 8's cache and activity | `Places/RestaurantSearchCoordinator.swift` | — |
 | 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: store.settings.telemetryEnabled(), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2 | — |
 | 11 | `FeatureDependencies`, `AppRouter`, `StoreEvents`, flow models | WSIEFeatures | — |
@@ -139,15 +139,141 @@ The adapter sits in `WSIEFeatures/Shell/`: the lowest target that sees
 both WSIEData and WSIEServices, so its G2 bound test can run. Steps 1 and
 2 take 51 and 82 ms on the build PC (release), behind the launch screen.
 
-After the first frame, one detached task runs, in order:
+After the first frame, detached tasks run, each after the one before:
 `store.events.pruneExpired()` (PROGRESS: phase 8 owes the caller),
 `attestor.prepare(installID:)` (Services owes "launch-time attest"),
-`telemetry.flush()`. On `scenePhase == .background`: save the session
-snapshot (2.5), then `telemetry.flush()`.
+`telemetry.flush()`. The attest step is the `AttestRegistration` task
+that "Delete everything" cancels (below). They start once per launch,
+from the root view's first `.task`. On `scenePhase == .background`: save the session
+snapshot (2.5; G4) through `AppShell.didEnterBackground()`, which calls
+`DecideModel.saveSnapshot()` (A writes its body), then `telemetry.flush()`.
 
-"Delete everything" changes the install ID; steps 5, 8 (Yelp), 9 and 10
-hold it, so `rebuildAfterWipe()` (**new**) turns the old telemetry client
-off (`setEnabled(false)` clears its queue) and rebuilds them.
+`App/RootView.swift` decides the launch before building anything: with
+the gallery or a fixture argument (DEBUG only) it builds no live object;
+otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
+screen, whose "Try again" calls `live()` again. The app-hosted
+`AppEnvironmentTests` run inside the app, so they call
+`live(storeURL:attestor:readInstallID:)` with a store file of their own.
+The app's default store refuses to open under them (DEBUG: `live()`
+with no store file throws `HostedTests.DefaultStoreRefused` once a
+`.xctest` bundle is loaded), so no call a test makes, `Launch.attempt()`
+and `Launch.atStart()` included, reads or writes the host app's store or
+its telemetry row
+(`AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests`). The
+guard does not cover the host app's own launch, which builds the app
+before the tests run: if the test bundle loads after it, the host opens
+its default store as it did before, and no check says in which order
+they load. A UI test's app loads no test bundle, so `LaunchTests` still
+builds the live app.
+
+"Delete everything" is a promise: once the wipe begins, no request
+starts under the old install id. The one limit: the app cannot recall a
+request already sent, so it may complete; the app ignores its answer.
+
+The root hands the shell three closures, `stopSending`, `resumeSending`
+and `rebuildAfterWipe`. The shell runs `stopSending` and awaits it, then
+the wipe, then the rebuild (`AppShell.deleteEverything()`, 3.2;
+`AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` keeps
+a telemetry request unanswered and checks the order). If the wipe throws, the
+id did not change and `resumeSending` starts every sender again,
+telemetry at the person's setting (its queue is gone). The shell runs one
+delete at a time: a call while one runs starts nothing and returns that
+one's outcome (`AppShellTests.aSecondDeleteJoinsTheOneUnderWay`), whoever
+calls. The delete lets go of itself as it returns, so a call that comes
+after it starts its own and never takes a finished outcome
+(`AppShellTests.aCallAfterTheDeleteEndedStartsItsOwn`).
+
+Every sender that carries the install id, and who stops it. The root's
+senders are the fields of `InstallBound`, and its `stopOnDelete` table
+holds these rows; `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID`
+fails on a field the table misses and on a root sender the shell's
+`stopSending`, as the root wired it, leaves running.
+
+| Sender | Stopped on delete by | Check |
+|---|---|---|
+| Telemetry (`TelemetryClient`) | root: `setEnabled(false)`, awaited. It drops the queue, stored events too, and every request checks the switch as it goes out, so a flush under way starts nothing more | `TelemetryTests.turningItOffStopsAFlushUnderWay`, `TelemetryTests.turningItOffWhileTheFlushChecksTheNetworkSendsNothing` |
+| Attest registration (`AppAttestClient.prepare`, run by `AttestRegistration`) | root: cancels the task. A cancelled `prepare` starts no request, even once Apple has attested the key | `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `AttestRegistrationTests` |
+| Yelp search (`places`, through `YelpEdgeProvider`) | `.nearbyModel` (branch B): `NearbyModel` cancels its search when the cover closes | owed by branch B (5) |
+| Place lookup (`placeLookup`) | `.mealsModel` (branch C): the Meals model cancels its lookups when the sheet closes; a cancelled `lookUpPlaces` asks for no further ref | the loop: `MealsModelTests.aCancelledLookupAsksForNoFurtherRef`; the rest owed by branch C (5) |
+
+Every sheet closes Nearby (`AppRouter.present`;
+`AppShellTests.aSheetClosesNearby`), and the router shows one sheet at a
+time. So by the time Settings can start a delete, the cover and the
+Meals sheet have closed and their stops have run.
+
+Neither root stop waits on a request: the telemetry actor runs
+`setEnabled` while a flush is suspended, and a cancel returns at once. So
+a transport that never answers cannot delay the wipe, and no timer is
+needed.
+
+The wipe changes the install ID; steps 5, 8 (Yelp and the
+place lookup, which holds Yelp once PR 2b lands), 9 and 10 hold it, so
+`rebuildAfterWipe()` (**new**) rebuilds them over the
+location service it kept from step 8, the new client over
+`successor()` of the old client's `DataTelemetryQueueStore`. Every client
+shares the one `telemetry_queue` row; the successor retires the old store,
+so the old client can no longer write it, and clears the row
+(`DataTelemetryQueueStoreTests`; `check_feature_rules` allows one
+`DataTelemetryQueueStore(` call in shipped code, so the root cannot build
+a second store beside the successor). It clears the row before it reads
+the new id. It also starts one task per wipe that, once the cancelled
+attest task has ended, clears the attest state (`AppAttesting.forget()`).
+A rebuild that throws keeps that task, so "Try again" waits for the same
+clear, and the new registration starts only after it
+(`AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration`
+runs the root's own rebuild, the retry included). The next wipe starts
+a clear of its own (`eachWipeClearsBeforeItsRegistration`). A read that
+throws leaves every old sender stopped; the rebuild throws and the shell
+shows the restart screen (3.2). It hands the shell
+`old.replacingInstallBound(places:placeLookup:telemetry:)` (**new**, public, in
+`FeatureDependencies`): the fields stay internal, so the root never reads
+what it hands the features. It also starts a new `AttestRegistration`
+with the new id after the clear (the attestor runs one registration at a
+time). Without it, searches go without attest headers until the next
+launch, since the stored key belongs to the old install.
+
+**Install-bound state.** Anything stored between launches that belongs to
+one install carries that install's tag, `InstallTag` (WSIEServices): the
+SHA-256 of a fixed prefix and the install id, never the id itself, since
+some of this state outlives the wipe. A reader drops stored state whose
+tag is not the current install's, and state with no tag (written by an
+older build) counts as a mismatch. The clears in the wipe path are best
+effort; the tag is the guard, so a clear that fails cannot carry one
+install's state into the next, nor can an uninstall that leaves the
+Keychain behind. A write is bound too: the attest client writes only
+while the stored state still carries the install tag it read
+(`AttestStateSlot`, its only way to the store), so a call of the old
+install that resumes after the wipe (a failed assertion, a refusal, a
+registration) cannot replace the new install's state.
+
+The tag hides the id, not the link. The Keychain item also keeps the old
+`keyID`, which the server has on record against the old install id. It
+is never sent under another install: the client signs nothing with it
+and registers it under no other id. A `prepare` under the new install
+replaces it, but `prepare` does nothing with no edge config or where App
+Attest is unsupported, so after a failed clear the old `keyID` can stay
+in the Keychain.
+
+A wipe or a reinstall also ends a running attest back-off
+(`rejectionBackoff`), with the old key. Keeping it would need an
+identifier that outlives the wipe, which this rule forbids. The server's
+limits are the guard: its global caps, and its per-IP limits once they
+are relied on (`supabase/README.md`, setup step 4).
+
+Today two stores hold such state:
+
+| Store | Kept in | On mismatch | Check |
+|---|---|---|---|
+| Attest state (`AttestState`, through `AttestStateStoring`) | the Keychain, which outlives the wipe and an uninstall | treated as absent: no headers from the old key, a new key registered under the new id, the old back-off gone with the old key; a late failed assertion or refusal of the old install leaves the new install's state alone | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `aLateFailedAssertionOfTheOldInstallKeepsTheNewKey`, `aLateWriteOfTheOldInstallKeepsTheNewState` (each write in `prepare`), `theSlotWritesOnlyOverTheTagTheCallerSaw` |
+| Telemetry queue (`TelemetryQueueSnapshot`, through `TelemetryQueueStoring`) | the store's `telemetry_queue` row | dropped on load and the row cleared, so no old event goes out under the new id | `TelemetryTests.aQueueAnotherInstallStoredIsDropped`, `DataTelemetryQueueStoreTests.aRowTheWipeLeftIsNeverSentUnderTheNewID` |
+
+`check-hygiene.py` fails on any other storage protocol (a name ending in
+`Store` or `Storing`) declared in WSIEServices until it is added to its
+allow list, with a reason that names its install tag or says why it holds
+nothing bound to an install. It is a name check and not complete: it
+misses a protocol named any other way, a concrete type with no protocol,
+a store in any other module (WSIEData, WSIEFeatures, the app), and a
+listed store that stops tagging. Review owns those cases.
 
 ### 2.2 One model per flow
 
@@ -205,7 +331,9 @@ for a request the user has since replaced is dropped.
 
 **`MealsModel`** (C): `segment: .saved | .history`, `saved: [SavedMeal]`,
 `history: [MealHistoryEntry]` (`MealHistoryRepository.defaultLimit`),
-`places: [PlaceRef: PlaceDisplay]` filled by `placeLookup` (G3, D9).
+`places: [PlaceRef: PlaceDisplay]` filled by `placeLookup` (G3, D9); a
+ref with no entry is a dish-only row. The phase 8 placeholder keeps the
+lookup's `Place` there and asks once per ref after each load.
 
 **`SettingsModel`** and **`RestrictionsModel`** (D): restrictions as
 `RestrictionSettings`, preset rows from `catalogue.vocabulary.restrictions`
@@ -365,8 +493,10 @@ same step and dish for 60 seeds with a full history".
 ```
 Packages/WSIEKit/Sources/WSIEFeatures/
   Shell/        S  FeatureDependencies, AppRouter, Routes, StoreEvents,
-                   DataTelemetryQueueStore, RootScene (switches on router
-                   state), FeatureFixtures (the list)
+                   DataTelemetryQueueStore, AppShell, RootScene (switches
+                   on router state), BehindPresentation, LaunchFailureView,
+                   ShellIDs (ShellID, FeatureTourID), TourEndLine,
+                   FeatureFixtures (the list), ShellFixtures
   Decide/       A  DecideModel, SessionStart, Decide*View, Reveal*View, DecideArea.swift, DecideFixtures.swift
   Nearby/       B  NearbyModel, Nearby*View, NearbyArea.swift, NearbyFixtures.swift
   Meals/        C  MealsModel, Meals*View, MealsArea.swift, MealsFixtures.swift
@@ -377,6 +507,8 @@ UITests/
   TourRegistry.swift      S  (one line per state, all areas; see 3.3)
   Areas/DecideTour.swift  A  TourID.Decide ids and check closures
   Areas/NearbyTour.swift  B  …and so on for C and D
+  Areas/ShellTour.swift   S  TourID.Shell (launch failure, restart needed, unknown fixture)
+  NavigationTests.swift   S  opens and closes every sheet and the cover (6.1)
 App/                      S  AppEnvironment, RootView
 ```
 
@@ -390,7 +522,23 @@ these. The shell writes all four with placeholder bodies in phase 8.
 | A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:)` | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
 | B | `NearbyArea.cover(route:deps:router:)` | `router.closeNearby()`, `events.mealsChanged += 1` |
 | C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
-| D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `env.rebuildAfterWipe()` through a closure |
+| D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome` through a closure |
+
+**Delete everything** belongs to the shell (`AppShell.deleteEverything()`,
+reached through `env`, async): the root's `stopSending` (awaited; 2.1),
+the wipe, the store events, then the root's rebuild. Settings leaves the
+confirmation before it awaits, so a second tap on Confirm cannot start a
+second wipe (`AppShellTests.aSecondConfirmDuringADeleteStartsNoSecondWipe`). It ends in one of three `WipeOutcome`s, and the person is never
+told the delete failed once the wipe has gone through:
+
+| Outcome | When | What the person sees |
+|---|---|---|
+| `.deleted` | wipe and rebuild both went through | every sheet and the cover close (their models hold the old dependencies); Decide on a new model, the first-launch card back (D11) |
+| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed. Nothing was removed." (placeholder heading: "delete failed, nothing was removed") until the next confirmation starts; sending resumes (`resumeSending`, 2.1) and the app goes on as before |
+| `.deletedRestartNeeded` | the wipe went through, the rebuild threw (the store could not give the new install id) | every sheet and the cover close, `RootScene` shows only the restart screen and the background hook saves no session: "Everything was deleted." / "The app could not restart itself. Try again, or close and reopen it."; "Try again" runs the rebuild again. The old models are never shown again, since their data is gone, and telemetry stays off (the old client went off before the wipe, and no new one was built; 2.1) |
+
+`AppShellTests` covers the three outcomes and the order of the steps; the `shell-restart-needed` tour
+state shows the restart screen.
 
 A branch may not touch: `Shell/`, `App/`, other areas' folders,
 `Package.swift`, `project.yml`, `UITests/TourRegistry.swift` lines of other
@@ -402,7 +550,7 @@ shell PR and the branch merges `main`.
 
 - **Fixtures.** Each area owns `static let all: [FeatureFixture]` in its
   `*Fixtures.swift`. `FeatureFixtures.all` (shell) is
-  `DecideFixtures.all + NearbyFixtures.all + MealsFixtures.all + SettingsFixtures.all`,
+  `ShellFixtures.all + DecideFixtures.all + NearbyFixtures.all + MealsFixtures.all + SettingsFixtures.all`,
   written once. Adding a fixture edits only the area's file.
 - **Tour states.** The shell registers every planned state (section 4) in
   phase 8. `TourRegistry.states` stays one array, one line per state (the
@@ -414,9 +562,9 @@ shell PR and the branch merges `main`.
   `WSIEFeatures/<Area>/<Area>IDs.swift`. The lint check that ties `TourID`
   to the design ids is extended to these pairs (phase 8).
 - **Weights and baseline.** `TourWeights.json` and `AuditBaseline.json`
-  stay single files. State names start with the area (`decide-`,
-  `reveal-`, `nearby-`, `meals-`, `settings-`); with sorted keys each
-  area's lines sit together and merge cleanly.
+  stay single files. State names start with the area (`shell-`,
+  `decide-`, `reveal-`, `nearby-`, `meals-`, `settings-`); with sorted
+  keys each area's lines sit together and merge cleanly.
 
 State names use hyphens (the lint takes `[\w-]+`, so a dotted name is
 skipped) and equal their fixture names. engine-spec ("Custom free-text
@@ -425,10 +573,16 @@ entries", step 7) names `restrictions.customNotRecognised`; it becomes
 
 ### 3.4 Lint, test and workflow changes the shell makes in phase 8
 
-1. `check_tour` (now gallery only, `scripts/lint_design.py:762`): every
-   `.fixture("x")` line names a fixture in some `*Fixtures.swift`, every
-   fixture has a state, names are unique; `.fixture(` lines count as
-   states in `tour_state_names` and `tour_state_order`.
+1. `check_feature_tour` (`scripts/lint_design.py`, beside `check_tour`):
+   every `.fixture("x", ready: TourID.<Area>.<id>)` line names a fixture
+   in some `*Fixtures.swift`, every fixture has one line, names are
+   unique, no pending state has a fixture, the state's prefix matches the
+   area of its ready id, the id is declared, each `TourID.<Area>` equals
+   its `<Area>ID` enum, and `FeatureTourID.end` equals `TourID.end`;
+   `.fixture(` lines count as states in `tour_state_names` and
+   `tour_state_order`. `check_feature_rules` holds the lint rows of
+   section 5, the `behindPresentation` rule (4.1) and the one-store rule
+   for the telemetry queue (2.1).
 2. `TourState.fixture(_:ready:check:)` helper beside `.gallery(_:)` in
    `UITests/TourRegistry.swift`.
 3. Per-configuration weights (4.3, D3).
@@ -459,32 +613,54 @@ starts from these and each fixture changes only what its row says:
 | directions | `RecordingURLOpener()` |
 | telemetry | `RecordingTelemetry()` |
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
-| place lookup | the fixture `PlaceLookup` over `PlaceFixtures` (G3) |
+| place lookup | `FixturePlaceLookup()` over `PlaceFixtures` (`.recorded`) |
+| intro | done (`FixtureParts.introDone`), so Decide behind every sheet and cover shows its plain home |
 
 The root reads `-uitest-fixture <name>`: `gallery` goes to
 `WSIEGalleryRoute` (`App/RootView.swift`), other names to
 `FeatureFixtures`, an unknown name to a "No fixture named …" screen that
-fails the tour on its ready id. All fixture code is `#if DEBUG`.
+fails the tour on its ready id. All fixture code is `#if DEBUG`; the lint
+holds `FeatureFixtures` to `#if DEBUG`, and the CI step "Release build has
+no gallery or fixtures" proves it on the binaries.
+
+A state that people see in a sheet or the cover is screenshotted there.
+Its fixture builds the model, checks the state, then sets the route on a
+fixture `AppShell` (`shell.present(_:fixture:)` or
+`shell.openNearby(_:fixture:)`) and returns `RootScene(shell:)`, so the
+sheet height, safe areas and large text are those of the real
+presentation. Every view that presents a sheet or cover applies
+`.behindPresentation(_:)` before it (the lint checks this), which takes
+the screen underneath out of the accessibility tree: the tour then sees
+one `tour.end` and the clear-top check reads the sheet alone. It sets the
+flag on one container (`accessibilityElement(children: .contain)`), since
+`accessibilityHidden(false)` on its own reaches every element inside and
+undoes their `accessibilityHidden(true)`; the audit's
+`sufficientElementDescription` rule fails if that comes back.
 
 ### 4.2 Named fixtures (= tour states)
 
-Seconds are estimates at small-ax3, from the gallery's per-state mean
-(88 s, `UITests/TourWeights.json` without `gallery-longPlaces`) scaled to
-screen length. The phase 8 run replaces every estimate with a measure.
+The seconds column is the estimate made before any tour ran, at
+small-ax3, from the gallery's per-state mean (88 s, `UITests/TourWeights.json`
+without `gallery-longPlaces`) scaled to screen length. The tour now uses
+measured seconds: see the end of this section.
 
 | Name | Area | Builds (beyond 4.1) | Model state reached | Est. s |
 |---|---|---|---|---|
-| decide-first-launch | A | empty store | `.home(firstLaunch: true)` | 60 |
-| decide-home | A | intro done | `.home(firstLaunch: false)` | 50 |
-| decide-questions | A | guided, seed walks one of each question form | `.asking` ×3, one screenshot each | 150 |
+| shell-launch-failure | S | `AppEnvironment.live()` threw (D7) | launch failure screen with "Try again" | 40 |
+| shell-restart-needed | S | Delete everything, then a rebuild that throws (3.2) | restart screen with "Try again" | 40 |
+| decide-first-launch | A | intro not done | `.home(firstLaunch: true)` | 60 |
+| decide-home | A | — | `.home(firstLaunch: false)` | 50 |
+| decide-questions-1 | A | guided, no answers | `.asking`, first question (with "I stop asking as soon as I know.") | 50 |
+| decide-questions-2 | A | guided, one answer (first option) | `.asking`, second question, So far row | 50 |
+| decide-questions-3 | A | guided, two answers (first option each) | `.asking`, third question | 50 |
 | reveal-guided | A | three answers | `.revealed`, reason cites answers | 90 |
 | reveal-instant | A | `recommendNow()` | `.revealed`, mode instant | 90 |
 | reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, "Ask without", disclosures, miss notice | 100 |
 | reveal-refined | A | then `.lighter` | `.revealed`, contrast reason, Undo | 90 |
 | reveal-no-improvement | A | a refine that has none | `.revealed` with `notice` | 70 |
 | reveal-long-names | A | engine over `Catalogue(vocabulary:dishes:)` holding the 12 longest names | `.revealed` | 150 |
-| decide-no-dishes | A | answers that empty the filter | `.noDishes(canUndo: true)` | 60 |
-| decide-no-dishes-restrictions | A | restrictions that pass no dish | `.noDishes(canUndo: false)` | 60 |
+| decide-no-dishes | A | every preset, then "Not this" until no dish is left | `.noDishes(canUndo: true)` | 60 |
+| decide-no-dishes-restrictions | A | every preset, then each pick's first ingredient as a custom entry until no dish passes | `.noDishes(canUndo: false)` | 60 |
 | nearby-yelp | B | defaults | `.shown(.results)`, source yelp | 90 |
 | nearby-yelp-down | B | Yelp `.failure(.unavailable)` | `.results`, source apple, `isFallback` | 90 |
 | nearby-fallback-rung | B | Yelp places on rung 2 | `.results`, `rung > 0` | 70 |
@@ -510,7 +686,24 @@ screen length. The phase 8 run replaces every estimate with a measure.
 | settings-reset-confirm | D | Reset tapped | confirmation | 50 |
 | settings-acknowledgements | D | — | Acknowledgements | 60 |
 
-35 states, about 2,770 s at small-ax3 before measuring.
+Answers alone never reach `.noDishes`: only restrictions take a dish out
+for good, and "Not this" takes out the rest. Both recipes follow the
+bundled catalogue, and `FixtureTests` runs every fixture and names any
+that misses, so a catalogue change that breaks one fails there, not as a
+wrong screenshot.
+
+39 states, about 2,850 s at small-ax3 before measuring. One state per
+question screen keeps each screenshot addressable and rerunnable on its
+own. All 39 are registered; `UITests/TourPending.json` lists none, since
+the gaps three waited on (G3, G5, G6) have merged. The first full tour
+(screenshots run 49243723279) measured all 39 in every configuration, and
+`TourWeights.json` stamps each weight with that run; no weight is stamped
+`"estimate"`. `tour-complete` fails if one comes back.
+
+`nearby-loading` starts its search, waits until Yelp is asked, and checks
+the model still searches; the cover then starts its own search, which
+Yelp holds until the cover goes. `meals-offline` checks the lookup was
+asked for both places and found neither.
 
 ### 4.3 Tour time against the 30-minute rule
 
@@ -521,14 +714,16 @@ states.
 
 | Configuration | Gallery now | Feature states (est.) | Total | Shards needed |
 |---|---|---|---|---|
-| small-ax3 | 2,383 s | 2,770 s | 5,153 s | 4 (1,288 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
-| small default | 759–874 s | ~1,660 s (0.6 of AX3) | ~2,530 s | 2 |
-| large light | ~870 s | ~1,660 s | ~2,530 s | 2 |
-| large dark | ~870 s | ~1,660 s | ~2,530 s | 2 |
+| small-ax3 | 2,383 s | 2,850 s | 5,233 s | 4 (1,308 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
+| small default | 759–874 s | ~1,710 s (0.6 of AX3) | ~2,580 s | 2 |
+| large light | ~870 s | ~1,710 s | ~2,580 s | 2 |
+| large dark | ~870 s | ~1,710 s | ~2,580 s | 2 |
 
-Full-tour jobs per run go from 5 to about 11. The lint allows shards only
-for the weighed configuration today; the other three need their own
-weights and split (D3). Draft pushes run a scoped tour (D2).
+Full-tour jobs per run go from 5 to about 11. `TourWeights.json` holds
+seconds per configuration, and the lint and `TourShard` split each
+configuration by its own (D3; the gallery seconds of large-light,
+large-dark and small-default come from run 49160420573). Draft pushes run
+a scoped tour (D2).
 
 ---
 
@@ -555,13 +750,21 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Restrictions reach every pick | engine hard filter; `sessionContext` reads the store | `DecideRebuildTests` (2.5, D4) (A) |
 | Relaunch shows the same session | none | `DecideRebuildTests`, same step for 60 seeds (A) |
 | Engine steps stay fast enough for the main actor | none (timing printed, not gated) | `wsie-sim --gates` timing gates in the `linux` job (engine, 2.3) |
-| Telemetry queue fits its store | none | `DataTelemetryQueueStoreTests` (S) and the repository bound (data), G2 |
+| Telemetry queue fits its store | `DataTelemetryQueueStoreTests` (shell) and the repository bound (data), G2 | — |
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
 | Every dish has art | none | dish-art coverage check (design, G10) |
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
-| Every state has a way forward | none | `FixtureTests`: every error/empty fixture's screen holds at least one enabled button (S) |
+| Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
-| One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain (D13) | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
+| The session is saved when the app goes to the background (2.1, 2.5) | none (`DecideModel.saveSnapshot()` is a placeholder) | `DecideModelTests` starts a session, calls `shell.didEnterBackground()` and expects `sessionSnapshot.load() != nil` (A) |
+| The first-launch card shows while the intro flag is unset and again after Delete everything (D11); Delete everything's three outcomes keep their own words, and after the wipe the old models never show (3.2) | `AppShellTests` (shell) | — |
+| Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) for the handover; `check_feature_rules`' one-store rule (shell) for the root; the install tag (2.1, "Install-bound state"): `TelemetryTests.aQueueAnotherInstallStoredIsDropped` (services) and `DataTelemetryQueueStoreTests.aRowTheWipeLeftIsNeverSentUnderTheNewID` (shell) for a row the wipe failed to clear | — |
+| One install's attest key never signs for another (2.1, "Install-bound state") | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `aLateFailedAssertionOfTheOldInstallKeepsTheNewKey`, `aLateWriteOfTheOldInstallKeepsTheNewState` (each write in `prepare`), `theSlotWritesOnlyOverTheTagTheCallerSaw`, `forgetClearsTheStoredState` (services); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration`, `eachWipeClearsBeforeItsRegistration` (shell, the root's wiring); `check-hygiene.py`'s storage-protocol rule for the next store (shell), a name check only: it misses a store protocol named otherwise, a concrete store type, a store outside WSIEServices and a listed store that stops tagging (2.1) | — |
+| Delete everything runs once at a time | `AppShellTests.aSecondDeleteJoinsTheOneUnderWay`, `aCallAfterTheDeleteEndedStartsItsOwn` (shell) | — |
+| The app-hosted tests never open the host app's store | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | — |
+| No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after; owed by branch C: a Meals test starts a lookup over a held transport, closes the sheet, and expects the lookup cancelled and no request after. Neither touches `App/`: the `InstallBound.stopOnDelete` rows already name the area model |
+| One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install (D13) | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
+| Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---
@@ -573,7 +776,9 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 Phase 8 is done when all of these hold on `main`:
 
 1. The app launches with no fixture to the real Decide home, built by
-   `AppEnvironment.live()` (2.1), on the simulator in CI.
+   `AppEnvironment.live()` (2.1), on the simulator in CI
+   (`UITests/LaunchTests.swift` waits for `decide.firstLaunch`, the
+   card a fresh install shows; CI's simulator is always fresh).
 2. Every state in 4.2 is registered and shows its area's placeholder: the
    area's real model type in the named state, a heading naming the
    state, and its ready id as the first element below the status bar.
@@ -581,7 +786,8 @@ Phase 8 is done when all of these hold on `main`:
    baseline entry, and has a measured weight per configuration; the shard
    split meets the 30-minute rule in every configuration (lint).
 4. The changes in 3.4 pass, and `tour-complete` passed on the shell PR.
-5. One UI test opens and closes every sheet and the Nearby cover.
+5. One UI test opens and closes every sheet and the Nearby cover
+   (`UITests/NavigationTests.swift`).
 6. The launch work runs: `pruneExpired`, attest `prepare`, telemetry
    flush, the G2 adapter with its bound test, `KnownDishIDs` from the
    catalogue, one shared `YelpEdgeProvider`, the data layer's install id.
@@ -757,22 +963,40 @@ the row says otherwise.
 ### 7.1 D2: the check that makes it true
 
 - `scripts/screenshots/tour_scope.py` (**new**) maps the head branch to an
-  area (`decide` → `decide-`, `reveal-`; `nearby`, `meals`, `settings` →
-  their own prefix) and, on a draft PR only, prints that area's
-  registered states plus `gallery-index` as `ONLY`, one shard per
-  configuration. Any other branch, a ready PR, or a manual run with an
-  empty `only` gets the full tour.
+  area (`decide` → `decide-`, `reveal-`; `shell`, `nearby`, `meals`,
+  `settings` → their own prefix; `TOUR_AREAS` in `lint_design.py`). The branch is the
+  area's name, or the name, a slash and anything. On a draft PR only, it
+  prints that area's registered states plus `gallery-index` as `ONLY`,
+  one job per configuration with no shard. A manual run with states tours
+  those the same way, and fails at once on a name the registry lacks. Any
+  other branch, a ready PR, or a manual run with an empty `only` gets the
+  full tour.
+- The full tour's rows move from the workflow to `UITests/TourMatrix.json`
+  (`{"include": rows}`), so the script can hand a part of them on; the
+  lint reads the configurations and shards from it and holds its rows to
+  one shape (`check_tour_matrix`).
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
-- `tour-complete` (**new** job, ubuntu, skipped on drafts) needs `tour`
-  and runs `scripts/screenshots/check_full_tour.py` (**new**) over the
-  tour output: it fails unless every state in `TourRegistry.states` (read
-  with `tour_state_names`) has output in every configuration. A scoped
-  run can never pass it.
+- `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
+  `tour` with `!cancelled()`, so on a ready PR it skips only when the
+  whole run was cancelled (a new push replaced it), never because the tour
+  failed or skipped, and
+  runs `scripts/screenshots/check_full_tour.py` (**new**) over the tour
+  output. On a `pull_request` event it fails unless the tour jobs
+  succeeded (a skipped, failed or cancelled tour fails it), every state
+  in `TourRegistry.states`
+  (read with `tour_state_names`) has a first screen and an audit log in
+  every configuration, `TourWeights.json` stamps no weight "estimate", and
+  `UITests/TourPending.json` (planned states waiting on a gap, each with
+  its area and gap; the lint fails when one is also registered) is empty.
+  A scoped run, a tour split by guessed seconds, or one that skips a
+  planned state can never pass it. A manual run (`workflow_dispatch`) is
+  not gated: the script prints the same problems as notices and exits 0.
 - CLAUDE.md DoD item 4 gains: "…with the screenshot workflow's
-  `tour-complete` job passed on the ready PR's final head commit." A
-  merge without it breaks DoD item 4.
+  `tour-complete` job passed on the ready PR's final head commit; a
+  skipped `tour-complete` is not a pass." A merge without it breaks DoD
+  item 4.
 
 ### 7.2 D4: one test per dropped-act case
 
@@ -821,7 +1045,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | # | Layer | Gap | Addition | Blocks |
 |---|---|---|---|---|
 | G1 | DishEngine | No way to make an alternative the primary; DesignDoc says a tile "swaps it with the main dish" | `SessionAction.choose(dishId)` and `Session.choosing(_:) -> Session?` for any dish the session may show: a shown alternative swaps slots with the primary; another showable dish (such as the `closest` of `.noStrictImprovement`) becomes primary with alternatives recomputed; nil for the current primary, an unknown id or a dish the session may not show. A held-back dish may be chosen; engine-spec section 3's rule becomes "never the engine's own pick". Reason and contrasts recomputed, replayed like other acts; no interim app-side focus (D16) | A (lands before A starts) |
-| G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | one-row table `telemetry_queue (data BLOB)` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Empty bytes: nil or empty `Data` removes the row, so an empty queue reads back nil; the table refuses `X''`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) plus one pending batch of `batchSize` (50); `DataTelemetryQueueStoreTests` (S) builds that largest queue with every field set and the longest dish id and fails if it does not fit | shell |
+| G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | one-row table `telemetry_queue (data BLOB)` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Empty bytes: nil or empty `Data` removes the row, so an empty queue reads back nil; the table refuses `X''`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) events, its pending batch of up to `batchSize` (50) included; `DataTelemetryQueueStoreTests` (S) builds more than that, 500 queued plus a pending batch of 50, each the largest event with the longest dish id, and fails if it does not fit | shell |
 | G3 | WSIEServices + edge | No lookup of a place by `PlaceRef`; `RestaurantProvider` only searches | `protocol PlaceLookup { func place(_ ref: PlaceRef) async throws -> Place? }`; Apple by place id (`MKMapItemRequest`, compile risk); Yelp through an id mode on `wsie_nearby` with the same field allow-list, limits and attest; a fixture lookup over `PlaceFixtures`; answers go in `PlaceCache` only (D9). 2a is in `PlaceLookup.swift`: the rules 2b's lookups must match, `NoPlaceLookup`, `FixturePlaceLookup(.recorded | .failure)`. 2b: `YelpEdgeProvider.place`, `ApplePlaceLookup`, `LivePlaceLookup` (pauses, search priority, cache by ref; 6.3), and `PlaceLookup.resume()` | shell (2a: protocol, fixture), C (2b: live lookups) |
 | G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish` and `deleteEverything`. Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing (2.5). Residue: Start over and saves leave old bytes in the `-wal` until the next erase or open (2.5) | shell, A |
 | G5 | WSIEData | No first-launch flag | `settings.intro_done INTEGER` in v1, `introDone()` / `setIntroDone()`; `deleteEverything` sets it back to 0, so the card shows again (D11) | shell, A |

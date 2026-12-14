@@ -1,7 +1,9 @@
 # Compile risk — things written from memory
 
 This repo is authored on Windows with no Xcode. Every SDK call, manifest
-API or build setting written from memory gets an entry here (file:line).
+API or build setting written from memory gets an entry here: the file and
+the symbol, which do not go stale as lines move (older entries cite
+file:line).
 Delete an entry once CI proves it compiles or runs. Work top to bottom when
 a run fails; fix every error from one run in one commit.
 
@@ -91,13 +93,13 @@ built):
   pattern for `Date` and `Retry-After`.
 - `Places/AppleSearchProvider.swift:210` — `userInfo[NSUnderlyingErrorKey]`
   cast to `any Error`, then `as? URLError` on the bridged value.
-- `Tests/WSIEServicesTests/AppAttestClientTests.swift:145` —
-  `DCError(.serverUnavailable)` built in a test.
 - `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
   `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
   `MKError(_:userInfo:)` built in a test.
-- `Tests/WSIEServicesTests/AppAttestClientTests.swift:9`,
-  `NetworkTimingTests.swift:6` — the `.timeLimit(.minutes(1))` suite trait.
+- `Tests/WSIEServicesTests/NetworkTimingTests.swift:6` — the
+  `.timeLimit(.minutes(1))` suite trait. (The `AppAttestClientTests`
+  half of this entry, and its `DCError(.serverUnavailable)` entry, closed:
+  CI run 49298595437 built and ran that suite.)
 - `Places/ApplePlaceLookup.swift:80` — `MKMapItem.Identifier(rawValue:)`.
   Written from memory, unsure whether it can fail; the result is typed
   optional so the line compiles either way.
@@ -128,15 +130,18 @@ Open (run-time only; CI cannot prove them):
    small value is safe. Owner: Phase 8 (app shell). Removed when the key is
    in `project.yml` and the screenshot tour shows the prompt.
 2. App Attest needs the
-   `com.apple.developer.devicecheck.appattest-environment` entitlement
-   (not added), set to `production`: `wsie_nearby` accepts only production
-   keys (supabase/README.md, "App Attest"). Without it the client sends no
-   headers, which the server's grace mode accepts.
-3. The app shell must call `AppAttestClient.prepare(installID:)` once at
-   launch (`Attest/AppAttestClient.swift:64`). Registration never runs on
-   a search; until `prepare` finishes, searches go without headers. Owner:
-   Phase 8. Removed when the composition root calls it.
-4. `Attest/AppAttestClient.swift:36` — `rejectionBackoff` is 24 h after
+   `com.apple.developer.devicecheck.appattest-environment` entitlement,
+   set to `production`: `wsie_nearby` accepts only production keys
+   (supabase/README.md, "App Attest"). Without it the client sends no
+   headers, which the server's grace mode accepts. The app shell adds it
+   (section 6, the App Attest entitlement entry); this entry goes when
+   that one does.
+3. (Removed: the composition root calls `prepare(installID:)` after the
+   first frame and after a wipe, `App/AppEnvironment.swift`. After a wipe
+   the stored key is not reused: the attest state carries its install's
+   tag, so under the new id the client registers a new key; app-spec 2.1,
+   "Install-bound state".)
+4. `Attest/AppAttestClient.swift`, `AppAttestClient.rejectionBackoff` — 24 h after
    any refused registration or assertion; while it holds the client sends
    no headers. Owner: services. Removal condition: in the release before
    `WSIE_ATTEST_MODE` moves to `enforce`, set it to one hour
@@ -241,9 +246,9 @@ Contract notes (not compile risks)
   moved back before the 429 ends it.
 - The 429 wait lives in memory, so after a day window's 429 each launch
   sends one request that is refused (a refusal charges nothing). Owner:
-  Phase 8 (app shell), with telemetry queue storage (docs/PROGRESS.md,
-  2026-12-10): when the composition root passes a lasting
-  `TelemetryQueueStoring`, store the wait beside the queue.
+  services, which owns the stored format (`TelemetryQueueSnapshot`); the
+  app now keeps those bytes across launches (`DataTelemetryQueueStore`).
+  Removal condition: the wait is stored in the snapshot beside the queue.
 - Telemetry obeys an IP-day 429 (`e:ipd`) to the end of the UTC day even
   after the phone changes network, where that share no longer applies;
   and a full batch refused by a nearly spent day share waits the day even
@@ -346,9 +351,12 @@ phone.
 
 ### Not yet compiled on Apple
 
-None. CI run 49160420516 and screenshots run 49160420573 compiled the
-last three (the tour's `stepDown` closures, `error as NSError`, and the
-Glyphs `.process` rule).
+None. Screenshots run 49211540598 ran the stall capture's last three:
+the simulator log's filter (34,572 and 77,114 lines in large-dark and
+small-ax3 2-of-2, all from runningboardd, SpringBoard, launchd_sim and
+backboardd), and the `sysctl` and `ps` calls
+behind the per-state host line (load, free memory and five busiest
+processes in every tour log).
 
 ### Runtime checks the compiler will not make
 
@@ -401,3 +409,53 @@ binds an empty `Data` as NULL or as a zero-length BLOB (the stand-in does
 the latter). Nothing relies on it: the snapshot table refuses both NULL
 and `X''`, the queue repository never sends empty bytes (it deletes the
 row), and both CHECKs are tested by raw SQL.
+
+## 6. App shell (phase 8, branch `app-shell`)
+
+Runs 49196268279, 49223989874 and 49227346599 built the app,
+`WSIEFeatures` and every test target, and ran them all:
+`DataTelemetryQueueStore`, the async delete, `InstallBound`,
+`AttestRegistration`, the cancel checks in `TelemetryClient` and
+`AppAttestClient`, their tests, and the attest order test in
+`AppTests/AppEnvironmentTests.swift`. Paths under `Shell/` and the
+area folders are in `Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app
+shell. Delete each entry once the `macos` job builds it (or, for
+run-time entries, once the named check passes).
+
+CI run 49272234234 (fbd31e0) built and ran the install-bound batch: the
+`SecItemDelete` clear in `KeychainAttestStateStore`, the `InstallTag`
+SHA-256 hex, and the app tests' own store folder and pool turns. CI run
+49298595437 (f49ab16) built and ran the follow-up: `AttestStateSlot`,
+the `live(storeURL:attestor:readInstallID:)` seams, the stub's
+`DCError(.invalidKey)`, and every new test, `LaunchTests` included. No
+compile entry is open.
+
+Screenshots run 49243723279 (the first full tour, every state in all
+four configurations) proved the two tour entries: every sheet and cover
+state showed at launch, `settings-acknowledgements` and
+`nearby-type-place` included, and with `.behindPresentation` on one
+`.contain` container no unpresented state failed
+`sufficientElementDescription`, each sheet or cover state found one
+`tour.end`, and the clear-top check passed in every shard. CI run
+49243723225 ran the "Release build has no gallery or fixtures" step to
+success, so the Debug app's binary holds `FeatureFixtures` and the
+Release search proves something.
+
+Run time (open until the named check passes):
+
+1. `project.yml` — the App Attest entitlement
+   (`com.apple.developer.devicecheck.appattest-environment: production`)
+   written by XcodeGen into `Config/WhatShouldIEat.entitlements`. The App
+   ID needs the App Attest capability, or the TestFlight profile refuses
+   the entitlement. Removed when a TestFlight run signs with it.
+2. `Shell/AppRouter.swift:27-30`, `present(_:)` — closes the Nearby
+   cover and sets the sheet in one update. SwiftUI may refuse a sheet presented
+   while a full-screen cover is still going away, and log "Attempt to
+   present … which is already presenting". Watch: on a device, open
+   Nearby, then a sheet from it, and check the sheet shows. Removed once
+   that pass shows the sheet, or once the tour has a state that presents a
+   sheet from the open cover.
+3. (Removed: the `HostedTests.areLoaded` bundle check passed both its
+   checks in CI run 49298595437,
+   `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
+   `LaunchTests.testAppLaunchesToDecideHome`.)

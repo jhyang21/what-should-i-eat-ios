@@ -1,0 +1,84 @@
+2026-12-13T22:06:56.5117310Z Command line invocation:
+2026-12-13T22:06:56.5166610Z     xcodebuild test-without-building -project WhatShouldIEat.xcodeproj -scheme WhatShouldIEat (rest cut)
+2026-12-13T22:06:56.5180420Z 
+2026-12-13T22:07:05.0407470Z Resolve Package Graph
+2026-12-13T22:07:05.4923190Z 2026-12-13 22:07:05.314 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:05.4957590Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:05.5588350Z )
+2026-12-13T22:07:05.5845660Z Object:   <DVTiPhoneSimulator: 0x76b47dee00>
+2026-12-13T22:07:05.6116860Z Method:   -nativeArchitecture
+2026-12-13T22:07:05.6273830Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:05.6379100Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:05.6622130Z 2026-12-13 22:07:05.400 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:05.6734400Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:05.6852540Z )
+2026-12-13T22:07:05.7465760Z Object:   <DVTiPhoneSimulator: 0x76b47dec00>
+2026-12-13T22:07:05.7582370Z Method:   -nativeArchitecture
+2026-12-13T22:07:05.7755190Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:05.7858210Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:05.7982830Z 2026-12-13 22:07:05.572 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:05.9129760Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:05.9139590Z )
+2026-12-13T22:07:06.0255880Z Object:   <DVTiPhoneSimulator: 0x76b47dec00>
+2026-12-13T22:07:06.1068670Z Method:   -nativeArchitecture
+2026-12-13T22:07:06.1070600Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:06.1071580Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:06.1072560Z 2026-12-13 22:07:05.581 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:06.1078550Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:06.1884200Z )
+2026-12-13T22:07:06.2619170Z Object:   <DVTiPhoneSimulator: 0x76b47dec00>
+2026-12-13T22:07:06.2735830Z Method:   -nativeArchitecture
+2026-12-13T22:07:06.2844310Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:06.2968130Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:06.3078790Z 2026-12-13 22:07:05.587 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:06.3184530Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:06.3291070Z )
+2026-12-13T22:07:06.3405070Z Object:   <DVTiPhoneSimulator: 0x76b47dee00>
+2026-12-13T22:07:06.3523110Z Method:   -nativeArchitecture
+2026-12-13T22:07:06.3673800Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:06.3838500Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:06.4431780Z 2026-12-13 22:07:05.588 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:06.4697970Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:06.4863780Z )
+2026-12-13T22:07:06.5012030Z Object:   <DVTiPhoneSimulator: 0x76b47dee00>
+2026-12-13T22:07:06.5253230Z Method:   -nativeArchitecture
+2026-12-13T22:07:06.5438130Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:06.5589590Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:06.5701320Z 2026-12-13 22:07:05.678 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:06.5825440Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:06.6140360Z )
+2026-12-13T22:07:06.6248750Z Object:   <DVTiPhoneSimulator: 0x76b47dec00>
+2026-12-13T22:07:06.6388130Z Method:   -nativeArchitecture
+2026-12-13T22:07:06.6978240Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:06.6981560Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:06.7222900Z 2026-12-13 22:07:05.681 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:06.7390530Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:06.9140930Z )
+2026-12-13T22:07:06.9142090Z Object:   <DVTiPhoneSimulator: 0x76b47dec00>
+2026-12-13T22:07:06.9258160Z Method:   -nativeArchitecture
+2026-12-13T22:07:06.9369370Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:06.9730210Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:06.9838470Z 2026-12-13 22:07:05.682 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:07.0022230Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:07.0127360Z )
+2026-12-13T22:07:07.0242990Z Object:   <DVTiPhoneSimulator: 0x76b47dee00>
+2026-12-13T22:07:07.0373630Z Method:   -nativeArchitecture
+2026-12-13T22:07:07.0509620Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:07.0639660Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:07:07.0780750Z 2026-12-13 22:07:05.682 xcodebuild[12612:40179] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+2026-12-13T22:07:07.0961800Z Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+2026-12-13T22:07:07.1073650Z )
+2026-12-13T22:07:07.1194170Z Object:   <DVTiPhoneSimulator: 0x76b47dee00>
+2026-12-13T22:07:07.1455160Z Method:   -nativeArchitecture
+2026-12-13T22:07:07.1561250Z Thread:   <_NSMainThread: 0x104f00e10>{number = 1, name = main}
+2026-12-13T22:07:07.1689300Z Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-13T22:10:49.2256020Z 
+2026-12-13T22:10:49.3764310Z 
+2026-12-13T22:10:49.4408380Z Resolved source packages:
+2026-12-13T22:10:49.4977420Z   WSIEKit: <checkout>/Packages/WSIEKit
+2026-12-13T22:10:49.5085870Z   GRDB: https://github.com/groue/GRDB.swift.git @ 7.11.1
+2026-12-13T22:10:49.5412470Z 
+2026-12-13T22:10:49.9112710Z Writing result bundle at path:
+2026-12-13T22:10:49.9507010Z 	<checkout>/build/results/tour-small-ax3-1-of-2.xcresult
+2026-12-13T22:10:49.9688560Z 
+2026-12-13T22:11:33.8637660Z 2026-12-13 22:11:33.709931+0000 WhatShouldIEatUITests-Runner[15614:50614] [Default] Running tests...

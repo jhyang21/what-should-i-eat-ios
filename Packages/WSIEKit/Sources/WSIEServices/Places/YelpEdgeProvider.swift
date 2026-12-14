@@ -112,7 +112,7 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
             // key. A gateway 401 (the anon key refused) leaves the attest key
             // alone; a fresh one would meet the same refusal.
             if !headers.isEmpty && Self.isAttestRefusal(data: data, response: response) {
-                await attestor.invalidate()
+                await attestor.invalidate(installID: installID)
                 // Under grace, a key the server no longer knows should not
                 // cost the person Yelp results: ask once more without one.
                 // Under enforce that request is refused too, so once the

@@ -1,0 +1,15 @@
+import Observation
+
+/// How one area learns that another wrote to the store (docs/app-spec.md,
+/// 1.4). The writer adds one to a counter; readers watch it. Nothing else
+/// carries that news between areas.
+@Observable
+final class StoreEvents {
+    /// Restrictions saved. Decide rebuilds its session (2.5).
+    var restrictionsChanged = 0
+    /// Reset taste, Forget dish or Delete everything. Decide drops its
+    /// snapshot and starts the next session from the new log.
+    var tasteErased = 0
+    /// A meal saved, removed or confirmed. Meals reloads.
+    var mealsChanged = 0
+}

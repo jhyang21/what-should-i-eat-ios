@@ -116,7 +116,9 @@ struct YelpEdgeProviderTests {
         let result = try await provider(transport, attestor: attestor).search(query())
 
         #expect(result.places.count == 3)
-        #expect(attestor.invalidations == 1)
+        // The refusal is of the key that signed this request, so it names
+        // the provider's install id.
+        #expect(attestor.invalidated == [TestValues.installID])
         #expect(transport.callCount == 2)
         #expect(transport.requests.last?.value(forHTTPHeaderField: "x-wsie-key-id") == nil)
         #expect(transport.requests.first?.httpBody == transport.requests.last?.httpBody)
@@ -145,7 +147,7 @@ struct YelpEdgeProviderTests {
         await #expect(throws: ProviderFailure.notConfigured) {
             try await provider(transport, attestor: attestor).search(query())
         }
-        #expect(attestor.invalidations == 0)
+        #expect(attestor.invalidated.isEmpty)
         #expect(transport.callCount == 1)
     }
 
