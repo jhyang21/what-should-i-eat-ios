@@ -203,6 +203,29 @@ struct LivePlaceLookupTests {
         #expect(yelp.asked == [Self.first.ref, Self.second.ref])
     }
 
+    /// The app holds `any PlaceLookup`: `resume()` through it is the
+    /// live lookup's, lifting the pause and dropping expired answers.
+    @Test func resumeThroughThePlaceLookupProtocolIsTheLiveOne() async throws {
+        let clock = FixedElapsedClock()
+        let cache = PlaceCache(clock: clock)
+        let failing = Shared(true)
+        let yelp = StubRefLookup { _ in
+            if failing.current { throw ProviderFailure.offline }
+            return Self.first
+        }
+        let lookup: any PlaceLookup = Self.lookup([yelp], cache: cache, clock: clock)
+
+        await cache.storeLookup(nil, for: Self.second.ref)
+        await #expect(throws: ProviderFailure.offline) { try await lookup.place(Self.first.ref) }
+        clock.advance(by: cache.lifetime)
+        #expect(await cache.refCount == 1)
+
+        failing.set(false)
+        await lookup.resume()
+        #expect(await cache.refCount == 0)
+        #expect(try await lookup.place(Self.first.ref) != nil)
+    }
+
     @Test func aFailureIsNotFiledAsGone() async throws {
         let failing = Shared(true)
         let yelp = StubRefLookup { _ in

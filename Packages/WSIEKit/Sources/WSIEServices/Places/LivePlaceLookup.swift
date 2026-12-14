@@ -95,13 +95,16 @@ public actor LivePlaceLookup: PlaceLookup {
         return try result.get()
     }
 
-    /// Ends every pause's failure part. A 429's wait still runs to its
-    /// end. The caller calls it when Meals opens and when the app comes
-    /// back to the foreground (app spec 6.3).
-    public func resume() {
+    /// Ends every pause's failure part; a 429's wait still runs to its
+    /// end. Also drops the cache's expired answers, so Yelp content does
+    /// not sit in memory past its lifetime while the app was idle. The
+    /// caller calls it when Meals opens and when the app comes back to the
+    /// foreground (app spec 6.3).
+    public func resume() async {
         for source in pauses.keys {
             pauses[source]?.failure = nil
         }
+        await cache.dropExpired()
     }
 
     // MARK: - Pauses

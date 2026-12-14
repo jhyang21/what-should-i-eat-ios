@@ -544,7 +544,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | none | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
-| Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay` | `SnapshotPrivacyTests` (above) |
+| Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
 | Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`, any other failure (MapKit's throttle included) until `resume()`; cancellation stops nothing | `LivePlaceLookupTests.aFailurePausesLookupsUntilResume`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.cancellationIsNoFailureAndPausesNothing`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter` | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
 | A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch` | — |
 | No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aPlaceASearchShowedNeedsNoLookup`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers` | — |
@@ -629,9 +629,11 @@ reads the cache and the pause again, asks the ref's own provider, and
 files the answer, "gone" included, in `PlaceCache`. The rules hold
 whatever the caller does, each with its check in section 5:
 
-- R1: answers live in `PlaceCache` only, never past 24 h; past the
-  cache's lifetime the next lookup asks again. Only the ref reaches the
-  store.
+- R1: answers live in `PlaceCache` only, never served past 24 h; past
+  the cache's lifetime the next lookup asks again. Expired answers leave
+  memory at the next cache read or write and at each `resume()`, which
+  the caller makes on Meals open and on return to the foreground. Only
+  the ref reaches the store.
 - R2: a 429 pauses that source's lookups until the server's
   `Retry-After` (`RateLimitWait`, shared with telemetry). Any other
   failure (offline, timeout, 5xx, attest, malformed, a refused request,
@@ -667,10 +669,13 @@ same). They keep cost down; the rules above do not depend on them:
 
 Open item for the owner (product): each Yelp lookup spends one unit of
 the install's daily Yelp share (a tenth of the daily cap, 15 at the
-default 150), the same share a search spends. Lookups can use it up
-before the person searches, and nothing holds a reserve for search. No
-reserve number is set now: measure calls per Meals visit once Meals
-fixtures exist, then decide.
+default 150), the same share a search spends, and one of the install's
+10 `wsie_nearby` requests a minute (`INSTALL_PER_MINUTE`). Lookups can
+use up the day's share before the person searches, and a Meals screen
+with about 10 Yelp rows can make the next search that minute get a 429
+and fall back to Apple. Nothing holds a reserve for search. No reserve
+number is set now: measure calls per Meals visit once Meals fixtures
+exist, then decide.
 
 ---
 

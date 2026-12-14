@@ -142,6 +142,12 @@ public actor PlaceCache {
         }
     }
 
+    /// Drops every answer past its lifetime now, not at the next read or
+    /// write (`LivePlaceLookup.resume()`).
+    func dropExpired() {
+        dropExpired(now: clock.elapsed())
+    }
+
     private func dropExpired(now: TimeInterval) {
         entries = entries.filter { now - $0.value.storedAt < lifetime }
         byRef = byRef.filter { now - $0.value.storedAt < lifetime }
