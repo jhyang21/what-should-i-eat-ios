@@ -46,14 +46,20 @@ accessibility text size, repeats, or the list grows past MAX_WAIVERS; when
 an audit baseline entry (UITests/AuditBaseline.json) lacks a field or has
 an unknown one, gives no reason, names a state the tour lacks, a type the
 policy does not ratchet, no element type, a label not in lower case with
-single spaces or a configuration screenshots.yml lacks, or repeats; when the
+single spaces or a configuration the tour matrix lacks, or repeats; when the
 audit policy (Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift)
 records a probe on an Xcode that .github/macos.env no longer names, its
 copy of the line-limited identifiers drifts from WSIELineLimitID, or a
 timeout names a state, type or configuration the tour lacks; when the
 gallery's longest place list differs from PlaceFilters.maximumLimit; and
 when UITests/TourWeights.json misses a tour state or weighs an unknown one,
-or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time).
+or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time);
+when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
+when an entry of UITests/TourPending.json is malformed or names a registered
+state (check_tour_pending); when a feature fixture and the tour's
+.fixture lines or the areas' copied ids disagree (check_feature_tour); and
+when feature code breaks a rule of docs/app-spec.md, section 5, or
+builds a second telemetry queue store (check_feature_rules).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -96,9 +102,47 @@ AUDIT_POLICY = SOURCES / "TourAudit" / "AuditPolicy.swift"
 PLACE_FILTERS = SOURCES / "WSIEServices" / "Places" / "PlaceFilters.swift"
 GALLERY_SAMPLES = GALLERY_DIR / "GallerySamples.swift"
 MACOS_ENV = ROOT / ".github" / "macos.env"
-SCREENSHOTS_WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
 TOKENS = ROOT / "design" / "tokens.json"
 TOUR_WEIGHTS = ROOT / "UITests" / "TourWeights.json"
+# The full tour's jobs, one row each, in the shape of a workflow matrix:
+# screenshots.yml's scope job hands them to its tour job
+# (scripts/screenshots/tour_scope.py), and check_tour_matrix holds them to
+# one shape.
+TOUR_MATRIX = ROOT / "UITests" / "TourMatrix.json"
+MATRIX_FIELDS = {"device": ("large", "small"), "config": None, "appearance": ("light", "dark"), "text_size": None}
+# Planned tour states that wait on a lower-layer change, each with its gap
+# (docs/app-spec.md, Gaps). check_full_tour.py fails a ready pull request
+# while any is listed.
+TOUR_PENDING = ROOT / "UITests" / "TourPending.json"
+PENDING_FIELDS = ("name", "area", "gap")
+FEATURES_DIR = SOURCES / "WSIEFeatures"
+TOUR_AREAS_DIR = ROOT / "UITests" / "Areas"
+# Area: the prefixes of its tour state names (docs/app-spec.md, 3.3 and 7.1).
+# The shell's own screens (the launch failure screen, D7) are an area too.
+# A draft pull request from the branch named for an area tours only these.
+TOUR_AREAS = {
+    "shell": ("shell-",),
+    "decide": ("decide-", "reveal-"),
+    "nearby": ("nearby-",),
+    "meals": ("meals-",),
+    "settings": ("settings-",),
+}
+# An area's folder in WSIEFeatures is its name capitalised; its ids are the
+# enum `<Folder>ID` in `<Folder>/<Folder>IDs.swift`, mirrored by
+# `TourID.<Folder>` in UITests/Areas/<Folder>Tour.swift (app-spec 3.3).
+# `FeatureTourID` sits beside the shell's ids.
+AREA_FOLDERS = {area.capitalize(): area for area in TOUR_AREAS}
+FEATURE_TOUR_ID_FILE = Path("Shell/ShellIDs.swift")
+# A feature fixture in a *Fixtures.swift: `FeatureFixture(` or an area's
+# own helper (a free function, lower case, not a member call) whose first
+# argument is a name with an area's prefix: `decide("decide-home", ...)`.
+# A view's `Text("decide-x")` or `.accessibilityIdentifier("meals-row")`
+# is not one.
+FIXTURE_NAME = re.compile(
+    r"(?<![\w.])(?:FeatureFixture|[a-z]\w*)\(\s*\"((?:" + "|".join(re.escape(p) for ps in TOUR_AREAS.values() for p in ps) + r")[a-z0-9-]+)\"")
+# A registry line for a feature state, and the same with its ready id.
+FIXTURE_LINE = r"\.fixture\(\s*\"([\w-]+)\""
+TOUR_FIXTURE = re.compile(r"^\s*" + FIXTURE_LINE + r"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)", re.M)
 # Per configuration, the most contrast findings a tour run may measure
 # outside the clear part; contact_sheet.py fails a run past it
 # (DesignDoc.md, section 9).
@@ -220,8 +264,9 @@ SPLIT_UNIT = re.compile(r"(?:\d|\))[ ](?:mi|km|m|ft|min|mins|h|hr|hrs|s|ms)\b")
 # and always say "typical recipe; confirm with the restaurant".
 DIET_CLAIM = re.compile(r"\bsafe\b|\bfree\s+from\b|\ballergy[-\s]friendly\b|\b\w+-free\b", re.I)
 
-# The same names the ci.yml step "Release build has no gallery" searches for.
-GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*")
+# The same names the ci.yml step "Release build has no gallery or fixtures"
+# searches for.
+GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*|\bFeatureFixtures\b")
 
 # Only Motion.swift may do these.
 MOTION_ONLY = [
@@ -652,7 +697,8 @@ def lint_file(path, others=()):
         in_debug = debug_flags(code)
         for match in GALLERY_SYMBOL.finditer(code):
             if not in_debug[line_of(code, match.start()) - 1]:
-                report(match.start(), f"{match.group(0)} outside #if DEBUG; the gallery must not reach Release")
+                report(match.start(), f"{match.group(0)} outside #if DEBUG; the gallery and the fixtures must not "
+                                          "reach Release")
     return sorted(set(problems))
 
 
@@ -845,8 +891,7 @@ def toured_pages(registry):
 def check_tour():
     """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
     registry, and the identifiers the tour copies match the app's. Feature
-    screen states are not checked yet: phase 8 (docs/PLAN.md) adds their
-    fixture list, and this check with it."""
+    states are check_feature_tour's."""
     problems = []
     route = GALLERY_ROUTE.read_text(encoding="utf-8")
     registry = TOUR_REGISTRY.read_text(encoding="utf-8")
@@ -891,26 +936,258 @@ def check_tour():
     return problems
 
 
-def tour_configs():
+def feature_fixtures(features_dir=None):
+    """{fixture name: [files naming it]} from every *Fixtures.swift in
+    WSIEFeatures (each area owns its list, app-spec 3.3)."""
+    features_dir = FEATURES_DIR if features_dir is None else features_dir
+    found = {}
+    for path in sorted(features_dir.rglob("*Fixtures.swift")):
+        for name in FIXTURE_NAME.findall(path.read_text(encoding="utf-8")):
+            found.setdefault(name, []).append(path.name)
+    return found
+
+
+def enum_constants(text, enum):
+    """{name: value} of `static let name = "value"` lines in `enum <enum>`'s
+    braces, or None when the enum is not there."""
+    match = re.search(rf"\benum\s+{enum}\b[^{{]*\{{(.*?)^\s*\}}", text, re.S | re.M)
+    if not match:
+        return None
+    return dict(re.findall(r"static\s+let\s+(\w+)\s*=\s*\"([^\"]*)\"", match.group(1)))
+
+
+def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=None, areas_dir=None):
+    """The feature half of check_tour (docs/app-spec.md, 3.3 and 3.4):
+    every `.fixture("x", ready: TourID.<Area>.<id>)` line in TourRegistry.swift
+    names a fixture of some *Fixtures.swift; every fixture has one line and
+    one name; a state starts with its area's prefix and waits for an id of
+    that area's TourID enum; each `TourID.<Area>` in UITests/Areas equals its
+    area's ids in WSIEFeatures; and `FeatureTourID.end` equals `TourID.end`."""
+    registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
+    fixtures = feature_fixtures(features_dir) if fixtures is None else fixtures
+    pending = {entry["name"] for entry in tour_pending()} if pending is None else pending
+    features_dir = FEATURES_DIR if features_dir is None else features_dir
+    areas_dir = TOUR_AREAS_DIR if areas_dir is None else areas_dir
+    problems = []
+    lines = TOUR_FIXTURE.findall(registry)
+    if len(lines) != len(re.findall(r"^\s*\.fixture\(", registry, re.M)):
+        problems.append("TourRegistry.swift: every .fixture( line reads .fixture(\"<name>\", ready: TourID.<Area>.<id>")
+    toured = [name for name, _, _ in lines]
+    for name, files in sorted(fixtures.items()):
+        if len(files) > 1:
+            problems.append(f"{', '.join(files)}: fixture {name} is named {len(files)} times")
+        if name not in toured:
+            problems.append(f"TourRegistry.swift: fixture '{name}' has no .fixture(\"{name}\", ...) line")
+        if name in pending:
+            problems.append(f"TourPending.json: {name} has a fixture; register it and take it off the list")
+    for name in sorted({name for name in toured if toured.count(name) > 1}):
+        problems.append(f"TourRegistry.swift: .fixture(\"{name}\") is listed twice")
+    def constants(path, enum):
+        return enum_constants(path.read_text(encoding="utf-8"), enum) if path.exists() else None
+
+    tour_ids = {folder: constants(areas_dir / f"{folder}Tour.swift", folder) for folder in AREA_FOLDERS}
+    for name, folder, ident in lines:
+        if name not in fixtures:
+            problems.append(f"TourRegistry.swift: .fixture(\"{name}\") names no fixture in a *Fixtures.swift")
+        area = AREA_FOLDERS.get(folder)
+        if area is None:
+            problems.append(f"TourRegistry.swift: {name} waits for TourID.{folder}, which is no area's; "
+                            f"areas are {', '.join(AREA_FOLDERS)}")
+            continue
+        if not name.startswith(TOUR_AREAS[area]):
+            problems.append(f"TourRegistry.swift: {name} waits for a {area} id, so it must start with "
+                            f"{' or '.join(TOUR_AREAS[area])}")
+        if ident not in (tour_ids[folder] or {}):
+            problems.append(f"TourRegistry.swift: {name} waits for TourID.{folder}.{ident}, which "
+                            f"UITests/Areas/{folder}Tour.swift does not declare")
+    for folder in AREA_FOLDERS:
+        app_ids = constants(features_dir / folder / f"{folder}IDs.swift", f"{folder}ID")
+        if app_ids is None:
+            problems.append(f"WSIEFeatures/{folder}/{folder}IDs.swift: enum {folder}ID not found")
+        elif tour_ids[folder] is None:
+            problems.append(f"UITests/Areas/{folder}Tour.swift: extension TourID {{ enum {folder} }} not found")
+        elif app_ids != tour_ids[folder]:
+            problems.append(f"UITests/Areas/{folder}Tour.swift: TourID.{folder} {sorted(tour_ids[folder].items())} "
+                            f"must equal {folder}ID {sorted(app_ids.items())}")
+    feature_end = constants(features_dir / FEATURE_TOUR_ID_FILE, "FeatureTourID")
+    tour_end = string_constant(registry, "end")
+    if not feature_end or feature_end.get("end") != tour_end:
+        problems.append(f"{FEATURE_TOUR_ID_FILE.name}: FeatureTourID.end must equal TourID.end ({tour_end!r})")
+    return problems
+
+
+DIET_LIST = re.compile(r"\.(notices|disclosures)\b")
+DIET_VIEWS = ("WSIEDietNoticeRow", "WSIEDietNote")
+DIET_PASS = re.compile(r"\bWSIEDietNote\(\s*(?:WSIEDietNote\.Status)?\.pass\b")
+GEO_POINT = re.compile(r"\bGeoPoint\(")
+# A modifier, not a member call such as `MealsArea.sheet(`.
+PRESENTATION = re.compile(r"(?<!\w)\.(sheet|fullScreenCover)\(")
+QUEUE_STORE = re.compile(r"\bDataTelemetryQueueStore\(")
+
+
+def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
+    """The shell's rules from docs/app-spec.md, section 5, over WSIEFeatures
+    and App, outside `#if DEBUG`:
+    - an engine pick's `.notices` and `.disclosures` reach the screen only
+      through WSIEDietNoticeRow or WSIEDietNote: as their argument, or as
+      the list of a ForEach whose body builds one;
+    - `WSIEDietNote(.pass` only under WSIEFeatures/Decide/ (places are
+      suggestions, never a diet pass);
+    - no `GeoPoint(` (no default location);
+    - one `DataTelemetryQueueStore(` call in all of them, the root's first
+      store; every later store is the one before's `successor()`, so one
+      install id's events are never saved under another (app-spec 2.1).
+    And everywhere: a view that presents a sheet or cover applies
+    `.behindPresentation(` earlier in the same chain, so the screen under it
+    leaves the accessibility tree (app-spec 4.1)."""
+    problems = []
+    queue_stores = []
+    for root in roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+            in_debug = debug_flags(code)
+            where = shown(path)
+
+            def shipped(index):
+                return not in_debug[line_of(code, index) - 1]
+
+            for match in DIET_LIST.finditer(code):
+                if not shipped(match.start()):
+                    continue
+                _, call, _ = context_at(code, match.start())
+                if call in DIET_VIEWS:
+                    continue
+                if call == "ForEach":
+                    content, _ = groups_after(code, code.rfind("ForEach", 0, match.start()) + len("ForEach"))
+                    if any(f"{view}(" in content for view in DIET_VIEWS):
+                        continue
+                problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} reaches the screen only "
+                                f"through {' or '.join(DIET_VIEWS)}, which add the framing (docs/app-spec.md, 5)")
+            if FEATURES_DIR / "Decide" not in path.parents:
+                for match in DIET_PASS.finditer(code):
+                    if shipped(match.start()):
+                        problems.append(f"{where}:{line_of(code, match.start())}: WSIEDietNote(.pass only under "
+                                        "WSIEFeatures/Decide/; places are suggestions, not a diet pass")
+            for match in GEO_POINT.finditer(code):
+                if shipped(match.start()):
+                    problems.append(f"{where}:{line_of(code, match.start())}: GeoPoint( outside #if DEBUG; the app "
+                                    "never makes up a location (docs/app-spec.md, 5)")
+            queue_stores += [f"{where}:{line_of(code, match.start())}" for match in QUEUE_STORE.finditer(code)
+                             if shipped(match.start())]
+            for match in PRESENTATION.finditer(code):
+                if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
+                    problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "
+                                    ".behindPresentation( earlier in its chain, so the screen under it leaves the "
+                                    "accessibility tree (docs/app-spec.md, 4.1)")
+    if len(queue_stores) > 1:
+        problems.append(f"{', '.join(queue_stores)}: one DataTelemetryQueueStore( call, the root's first store; "
+                        "take every later one from successor() (docs/app-spec.md, 2.1)")
+    return problems
+
+
+def tour_matrix():
+    """The rows of UITests/TourMatrix.json, one per full-tour job."""
+    return json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))["include"]
+
+
+def tour_configs(rows=None):
     """{config: True when it runs at an accessibility text size} from the
-    screenshots.yml matrix."""
-    rows = re.findall(r"\bconfig:\s*([\w-]+)[^}\n]*?\btext_size:\s*\"?(\w*)", SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8"))
-    return {config: "Accessibility" in size for config, size in rows}
+    tour matrix."""
+    rows = tour_matrix() if rows is None else rows
+    return {row["config"]: "Accessibility" in row["text_size"] for row in rows}
 
 
-def tour_shards(workflow=None):
-    """{config: [k for each `shard: k-of-n` row]} and {config: n} from the
-    screenshots.yml matrix; a configuration with no shard rows runs whole
-    and is in neither."""
-    workflow = SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8") if workflow is None else workflow
+SHARD = re.compile(r"^(\d+)-of-(\d+)$")
+
+
+def tour_shards(rows=None):
+    """{config: [k for each `shard: k-of-n` row]} and {config: {n}} from the
+    tour matrix; a configuration with no shard rows runs whole and is in
+    neither."""
+    rows = tour_matrix() if rows is None else rows
     indexes, counts = {}, {}
-    for row in re.findall(r"\{[^{}\n]*\bconfig:[^{}\n]*\}", workflow):
-        config = re.search(r"\bconfig:\s*([\w-]+)", row).group(1)
-        shard = re.search(r"\bshard:\s*(\d+)-of-(\d+)", row)
+    for row in rows:
+        shard = SHARD.match(str(row.get("shard", "")))
         if shard:
-            indexes.setdefault(config, []).append(int(shard.group(1)))
-            counts.setdefault(config, set()).add(int(shard.group(2)))
+            indexes.setdefault(row["config"], []).append(int(shard.group(1)))
+            counts.setdefault(row["config"], set()).add(int(shard.group(2)))
     return indexes, counts
+
+
+def check_tour_matrix(matrix=None):
+    """UITests/TourMatrix.json is {"include": rows}, the shape a workflow
+    matrix takes. Each row names a device, a configuration, an appearance
+    and a text size, and a shard (`k-of-n`) when its configuration runs as
+    shards; every row of a configuration agrees on the rest, so a shard
+    tours the same screens as its siblings."""
+    where = "TourMatrix.json"
+    if matrix is None:
+        matrix = json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))
+    if not isinstance(matrix, dict) or set(matrix) != {"include"} or not isinstance(matrix["include"], list) \
+            or not matrix["include"]:
+        return [f"{where}: must be {{\"include\": [rows]}} with at least one row"]
+    problems, seen, sharded = [], {}, {}
+    for number, row in enumerate(matrix["include"], 1):
+        if not isinstance(row, dict):
+            problems.append(f"{where}: row {number} must be an object")
+            continue
+        missing = [field for field in MATRIX_FIELDS if not isinstance(row.get(field), str)]
+        unknown = sorted(set(row) - set(MATRIX_FIELDS) - {"shard"})
+        if missing or unknown:
+            problems += [f"{where}: row {number} needs {field} (a string)" for field in missing]
+            problems += [f"{where}: row {number} has unknown field {field}" for field in unknown]
+            continue
+        problems += [f"{where}: row {number} {field} must be one of {', '.join(allowed)}"
+                     for field, allowed in MATRIX_FIELDS.items() if allowed and row[field] not in allowed]
+        if not re.fullmatch(r"[a-z]+(-[a-z0-9]+)*", row["config"]):
+            problems.append(f"{where}: row {number} config '{row['config']}' must be lower-case words and hyphens")
+        if "shard" in row and not SHARD.match(str(row["shard"])):
+            problems.append(f"{where}: row {number} shard must read k-of-n")
+        rest = {field: row[field] for field in MATRIX_FIELDS}
+        if seen.setdefault(row["config"], rest) != rest:
+            problems.append(f"{where}: the rows of {row['config']} differ in more than their shard")
+        sharded.setdefault(row["config"], set()).add("shard" in row)
+    problems += [f"{where}: {config} runs both whole and as shards"
+                 for config, kinds in sharded.items() if len(kinds) > 1]
+    return problems
+
+
+def tour_pending(data=None):
+    """The planned states of UITests/TourPending.json."""
+    data = json.loads(TOUR_PENDING.read_text(encoding="utf-8")) if data is None else data
+    return data["states"]
+
+
+def check_tour_pending(data=None, names=None):
+    """UITests/TourPending.json lists the planned tour states that wait on a
+    lower-layer change: each names a state of an area (TOUR_AREAS, by its
+    prefix) and the gap it waits on (`G<n>`, docs/app-spec.md). A state is
+    pending or registered, never both, so registering one means taking it
+    off the list."""
+    where = "TourPending.json"
+    data = json.loads(TOUR_PENDING.read_text(encoding="utf-8")) if data is None else data
+    names = tour_state_names() if names is None else names
+    if not isinstance(data, dict) or set(data) != {"states"} or not isinstance(data["states"], list):
+        return [f"{where}: must be {{\"states\": [...]}}; with none pending, the list is empty"]
+    problems, seen = [], set()
+    for number, entry in enumerate(data["states"], 1):
+        if not isinstance(entry, dict) or set(entry) != set(PENDING_FIELDS) \
+                or not all(isinstance(entry[field], str) for field in PENDING_FIELDS):
+            problems.append(f"{where}: entry {number} needs exactly {', '.join(PENDING_FIELDS)}, each a string")
+            continue
+        name, area = entry["name"], entry["area"]
+        if area not in TOUR_AREAS:
+            problems.append(f"{where}: {name} names area '{area}'; areas are {', '.join(TOUR_AREAS)}")
+        elif not name.startswith(TOUR_AREAS[area]):
+            problems.append(f"{where}: {name} must start with {' or '.join(TOUR_AREAS[area])}, as {area} states do")
+        if not re.fullmatch(r"G\d+", entry["gap"]):
+            problems.append(f"{where}: {name} gap must name a gap of docs/app-spec.md, such as G3")
+        if name in names:
+            problems.append(f"{where}: {name} is registered in TourRegistry.swift; take it off the pending list")
+        if name in seen:
+            problems.append(f"{where}: {name} is listed twice")
+        seen.add(name)
+    return problems
 
 
 def tour_state_order(registry=None):
@@ -920,8 +1197,8 @@ def tour_state_order(registry=None):
     array = re.search(r"static let states:\s*\[TourState\]\s*=\s*\[\n(.*?)^\s*\]\s*$", registry, re.S | re.M)
     if not array:
         return []
-    found = re.findall(r"\bname:\s*\"([\w-]+)\"|\.gallery\(\s*\"(\w+)\"", array.group(1))
-    return [name or f"gallery-{page}" for name, page in found]
+    found = re.findall(r"\bname:\s*\"([\w-]+)\"|\.gallery\(\s*\"(\w+)\"|" + FIXTURE_LINE, array.group(1))
+    return [name or fixture or f"gallery-{page}" for name, page, fixture in found]
 
 
 def split_tour(weights, count):
@@ -940,11 +1217,15 @@ def split_tour(weights, count):
 
 def check_tour_time(weights=None, order=None, names=None, configs=None, shards=None):
     """UITests/TourWeights.json gives every tour state a whole number of
-    seconds, measured in a configuration screenshots.yml runs; only that
-    configuration runs as shards, its matrix rows are shards 1 to n of one
-    n; and the heaviest shard the split predicts, plus TOUR_OVERHEAD, stays
-    under TOUR_STEP_BUDGET. Deterministic, so a slow runner cannot fail it;
-    contact_sheet.py compares the weights with each run and warns."""
+    seconds in every configuration UITests/TourMatrix.json runs, each
+    stamped with the run that measured that state there, or "estimate"
+    (seconds no run has measured yet), which needs an owner and a removal
+    condition; each sharded
+    configuration's matrix rows are shards 1 to n of one n; and in every
+    configuration the heaviest shard its own weights predict, plus
+    TOUR_OVERHEAD, stays under TOUR_STEP_BUDGET. Deterministic, so a slow
+    runner cannot fail it; contact_sheet.py compares the weights with each
+    run and warns."""
     if weights is None:
         weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
     order = tour_state_order() if order is None else order
@@ -955,51 +1236,124 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
     problems = []
     if set(order) != names or len(order) != len(names):
         problems.append("TourRegistry.swift: the states array does not read as one line per state, so the "
-                        "shard split cannot be predicted; keep one `name:` or `.gallery(` line per state")
-    unknown = sorted(set(weights) - {"config", "run", "seconds"})
+                        "shard split cannot be predicted; keep one `name:`, `.gallery(` or `.fixture(` line per state")
+    unknown = sorted(set(weights) - {"configs", "estimates"})
     if unknown:
         problems.append(f"{where}: unknown field {', '.join(unknown)}")
-    config, run, seconds = weights.get("config"), weights.get("run"), weights.get("seconds")
-    if config not in configs:
-        problems.append(f"{where}: config '{config}' is not a configuration screenshots.yml runs")
-    if type(run) is not int:
-        problems.append(f"{where}: run must be the id of the run the seconds come from")
+    weighed = weights.get("configs")
+    if not isinstance(weighed, dict):
+        return problems + [f"{where}: configs must map each configuration to its runs and seconds"]
+    for config in sorted(set(configs) - set(weighed)):
+        problems.append(f"{where} has no weights for {config}, which TourMatrix.json runs; each configuration "
+                        "splits by its own seconds")
+    for config in sorted(set(weighed) - set(configs)):
+        problems.append(f"{where}: config '{config}' is not a configuration TourMatrix.json runs")
+    for config in sorted(set(weighed) & set(configs)):
+        problems += config_weight_problems(f"{where} {config}", weighed[config], order, names)
+    problems += estimate_problems(weights.get("estimates"), weighed)
+    for sharded in sorted(counts):
+        if len(counts[sharded]) != 1 or sorted(indexes[sharded]) != list(range(1, max(counts[sharded]) + 1)):
+            problems.append(f"TourMatrix.json: the {sharded} rows must be shards 1-of-n to n-of-n of one n")
+    if problems:
+        return problems
+    for config in sorted(configs):
+        problems += shard_time_problems(config, weighed[config]["seconds"], order, max(counts.get(config, {1})))
+    return problems
+
+
+# The stamp of seconds no run has measured yet.
+ESTIMATE = "estimate"
+
+
+def config_weight_problems(where, entry, order, names):
+    """One configuration's `{"runs": {state: run id or "estimate"},
+    "seconds": {state: seconds}}`. Each state carries the run that measured
+    it in this configuration, since a scoped run measures only some."""
+    if not isinstance(entry, dict):
+        return [f"{where}: must hold runs and seconds"]
+    problems = []
+    unknown = sorted(set(entry) - {"runs", "seconds"})
+    if unknown:
+        problems.append(f"{where}: unknown field {', '.join(unknown)}")
+    seconds, runs = entry.get("seconds"), entry.get("runs")
     if not isinstance(seconds, dict):
         return problems + [f"{where}: seconds must map each tour state to its seconds"]
+    if not isinstance(runs, dict) or set(runs) != set(seconds):
+        problems.append(f"{where}: runs must stamp each weighed state with the run that measured it, "
+                        f"or \"{ESTIMATE}\"")
+    else:
+        for state, run in sorted(runs.items()):
+            if type(run) is not int and run != ESTIMATE:
+                problems.append(f"{where}: the run of '{state}' must be the id of the run that measured it, "
+                                f"or \"{ESTIMATE}\"")
     for state in order:
         if state not in seconds:
-            problems.append(f"{where} has no weight for '{state}'; add an estimate, and copy the measured value "
-                            "from the next run's TourWeights.proposed.json")
+            problems.append(f"{where} has no weight for '{state}'; add an estimate (stamped \"{ESTIMATE}\") and "
+                            "copy the measured value from the next run's TourWeights.proposed.json")
     for state, value in seconds.items():
         if state not in names:
             problems.append(f"{where} weighs '{state}', which TourRegistry.swift lacks")
         if type(value) is not int or value < 1:
             problems.append(f"{where}: the weight of '{state}' must be a whole number of seconds, at least 1")
-    for sharded in sorted(counts):
-        if sharded != config:
-            problems.append(f"screenshots.yml: {sharded} runs as shards, but {where} measures {config}; "
-                            "the split needs weights from the configuration it splits")
-        if len(counts[sharded]) != 1 or sorted(indexes[sharded]) != list(range(1, max(counts[sharded]) + 1)):
-            problems.append(f"screenshots.yml: the {sharded} rows must be shards 1-of-n to n-of-n of one n")
-    if problems:
-        return problems
-    count = max(counts.get(config, {1}))
+    return problems
+
+
+ESTIMATE_FIELDS = ("owner", "removal")
+
+
+def estimated_states(weights):
+    """{config: [states stamped "estimate"]}, configurations with none left
+    out. check_full_tour.py fails a ready pull request while any is left."""
+    found = {}
+    for config, entry in (weights.get("configs") or {}).items():
+        runs = entry.get("runs") if isinstance(entry, dict) else None
+        if not isinstance(runs, dict):
+            continue
+        listed = sorted(state for state, run in runs.items() if run == ESTIMATE)
+        if listed:
+            found[config] = listed
+    return found
+
+
+def estimate_problems(estimates, weighed):
+    """`estimates` is {} when no state is stamped "estimate", else {"owner":
+    a role, "removal": the condition that ends them} (DesignDoc.md,
+    section 10)."""
+    where = "TourWeights.json estimates"
+    stamped = estimated_states({"configs": weighed})
+    if not stamped:
+        return [] if estimates == {} else [f"{where}: no state is stamped \"{ESTIMATE}\", so estimates must be {{}}"]
+    if not isinstance(estimates, dict):
+        return [f"{where}: must be an object with {', '.join(ESTIMATE_FIELDS)} while a state is stamped "
+                f"\"{ESTIMATE}\""]
+    problems = []
+    unknown = sorted(set(estimates) - set(ESTIMATE_FIELDS))
+    if unknown:
+        problems.append(f"{where}: unknown field {', '.join(unknown)}")
+    for field in ESTIMATE_FIELDS:
+        if not isinstance(estimates.get(field), str) or not estimates[field].strip():
+            problems.append(f"{where}: {field} must name {'a role' if field == 'owner' else 'what ends them'}")
+    return problems
+
+
+def shard_time_problems(config, seconds, order, count):
+    """The heaviest of `count` shards split by this configuration's seconds,
+    plus TOUR_OVERHEAD, against TOUR_STEP_BUDGET."""
+    where = "TourWeights.json"
     values = [seconds[state] for state in order]
     loads = [sum(values[p] for p in shard) for shard in split_tour(values, count)]
     heaviest = max(range(count), key=lambda k: loads[k])
-    if loads[heaviest] + TOUR_OVERHEAD > TOUR_STEP_BUDGET:
-        alone = [state for state in order if seconds[state] + TOUR_OVERHEAD > TOUR_STEP_BUDGET]
-        budget = f"over the {TOUR_STEP_BUDGET // 60}-minute rule (DesignDoc.md, section 10, Workflow)"
-        if alone:
-            problems += [f"{where}: {state} alone is predicted at {minutes(seconds[state] + TOUR_OVERHEAD)} min with "
-                         f"the {TOUR_OVERHEAD} s overhead allowance, {budget}; no shard count fixes that, so split "
-                         "the state" for state in alone]
-        else:
-            tag = f"{heaviest + 1}-of-{count}" if count > 1 else "the whole tour"
-            problems.append(f"{where}: {config} {tag} is predicted at {minutes(loads[heaviest] + TOUR_OVERHEAD)} min "
-                            f"with the {TOUR_OVERHEAD} s overhead allowance, {budget}; add a shard row to "
-                            "screenshots.yml")
-    return problems
+    if loads[heaviest] + TOUR_OVERHEAD <= TOUR_STEP_BUDGET:
+        return []
+    alone = [state for state in order if seconds[state] + TOUR_OVERHEAD > TOUR_STEP_BUDGET]
+    budget = f"over the {TOUR_STEP_BUDGET // 60}-minute rule (DesignDoc.md, section 10, Workflow)"
+    if alone:
+        return [f"{where}: {config} {state} alone is predicted at {minutes(seconds[state] + TOUR_OVERHEAD)} min with "
+                f"the {TOUR_OVERHEAD} s overhead allowance, {budget}; no shard count fixes that, so split "
+                "the state" for state in alone]
+    tag = f"{heaviest + 1}-of-{count}" if count > 1 else "the whole tour"
+    return [f"{where}: {config} {tag} is predicted at {minutes(loads[heaviest] + TOUR_OVERHEAD)} min "
+            f"with the {TOUR_OVERHEAD} s overhead allowance, {budget}; add a shard row to TourMatrix.json"]
 
 
 def minutes(seconds):
@@ -1068,7 +1422,7 @@ def check_waivers(waivers=None, identifiers=None, configs=None, called=None, sta
                             f"calls .wsieLineLimit(..., id: .{identifiers[waiver['identifier']]}); delete the waiver")
         for config in waiver["configs"]:
             if config not in configs:
-                problems.append(f"{where}: waiver {number} names configuration '{config}', which screenshots.yml lacks")
+                problems.append(f"{where}: waiver {number} names configuration '{config}', which TourMatrix.json lacks")
             elif configs[config]:
                 problems.append(f"{where}: waiver {number} names {config}, an accessibility text size; "
                                 "nothing truncates there, so fix the view")
@@ -1081,11 +1435,13 @@ def check_waivers(waivers=None, identifiers=None, configs=None, called=None, sta
 
 
 def tour_state_names(registry=None):
-    """The TourState names in TourRegistry.swift: `name: "..."` lines and
-    `.gallery("<page>")` lines, which name gallery-<page>."""
+    """The TourState names in TourRegistry.swift: `name: "..."` lines,
+    `.gallery("<page>")` lines, which name gallery-<page>, and
+    `.fixture("<name>"` lines."""
     registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
     named = re.findall(r"^\s*name:\s*\"([\w-]+)\"", registry, re.M)
-    return set(named) | {f"gallery-{page}" for page in toured_pages(registry)}
+    fixtures = re.findall(r"^\s*" + FIXTURE_LINE, registry, re.M)
+    return set(named) | set(fixtures) | {f"gallery-{page}" for page in toured_pages(registry)}
 
 
 def xcode_version(macos_env=None):
@@ -1150,7 +1506,7 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
         else:
             for config in entry["configs"]:
                 if config not in configs:
-                    problems.append(f"{label} names configuration '{config}', which screenshots.yml lacks")
+                    problems.append(f"{label} names configuration '{config}', which TourMatrix.json lacks")
         key = (entry["state"], entry["type"], entry["element"], entry["identifier"], entry["label"])
         if key in seen:
             problems.append(f"{label} repeats {entry['state']} {entry['type']} {entry['element']} "
@@ -1209,7 +1565,7 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
         for config in names:
             if config not in configs:
                 problems.append(f"{where}: the {type_name} timeout on {state} names configuration '{config}', "
-                                "which screenshots.yml lacks")
+                                "which TourMatrix.json lacks")
     return problems
 
 
@@ -1226,7 +1582,7 @@ def check_measured_outside(data=None, configs=None):
     if not isinstance(ceilings, dict):
         return [f"{where}: no ceilings object"]
     problems = [f"{where}: no ceilings for {config}" for config in sorted(set(configs) - set(ceilings))]
-    problems += [f"{where}: ceilings for '{config}', which screenshots.yml lacks"
+    problems += [f"{where}: ceilings for '{config}', which TourMatrix.json lacks"
                  for config in sorted(set(ceilings) - set(configs))]
     for config, entries in sorted(ceilings.items()):
         if not isinstance(entries, list) or not entries:
@@ -1584,6 +1940,13 @@ def main(argv=()):
         base, compared = measured_outside_base(args.measured_outside_base)
         print(compared)
         kept = check_measured_outside_kept(base)
+    # The checks below read the matrix's configurations, so a malformed
+    # matrix stops here.
+    matrix_problems = check_tour_matrix()
+    if matrix_problems:
+        print("\n".join(matrix_problems))
+        print(f"design lint: {len(matrix_problems)} problem(s) in the tour matrix", file=sys.stderr)
+        return 1
     failures = 0
     files = list(swift_files())
     blanked = {path: blank_strings_and_comments(path.read_text(encoding="utf-8")) for path in files}
@@ -1592,15 +1955,15 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
-                    *check_measured_outside(), *kept]:
+                    *check_measured_outside(), *check_tour_pending(), *kept]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, policy and measured-outside ceilings well formed; tour weights fit the time rule")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, policy and measured-outside ceilings well formed; tour matrix, weights and pending list well formed; tour weights fit the time rule")
     return 0
 
 

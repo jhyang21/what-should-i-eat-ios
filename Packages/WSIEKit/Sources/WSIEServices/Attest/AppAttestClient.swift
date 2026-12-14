@@ -17,6 +17,23 @@ import Security
 /// `rejectionBackoff`. The back-off is kept in the Keychain with the key, so
 /// a relaunch does not reset it.
 ///
+/// The Keychain outlives "Delete everything" and an uninstall, so the state
+/// carries a one-way tag of the install that wrote it (`InstallTag`). Under
+/// any other install the client treats it as absent: it signs nothing with
+/// that key and registers a new one, so the server never sees two install
+/// ids on one key (app spec 2.1, "Install-bound state"). Every write goes
+/// through `AttestStateSlot`, which writes only while the stored state
+/// still carries the install tag the caller read, so a call that resumes
+/// after a wipe (an assertion, a
+/// registration, a refusal of the old install) cannot replace the new
+/// install's state.
+///
+/// A cancelled `prepare` starts no request: it checks before it begins and
+/// again just before the registration goes out, so a cancel that lands
+/// while Apple attests the key sends nothing. A request already sent may
+/// complete. "Delete everything" relies on this (app-spec 2.1): the app
+/// shell cancels the registration of the old install id before the wipe.
+///
 /// Needs the App Attest entitlement
 /// (`com.apple.developer.devicecheck.appattest-environment`) on the app
 /// target; without it `isSupported` is false and searches go unattested.
@@ -39,7 +56,7 @@ public actor AppAttestClient: AppAttesting {
     private let transport: any Transport
     private let clock: any ServiceClock
     private let keys: any AttestKeyService
-    private let store: any AttestStateStoring
+    private let slot: AttestStateSlot
     private var preparing = false
 
     public init(config: EdgeConfig?, transport: any Transport, clock: any ServiceClock = SystemClock()) {
@@ -58,13 +75,15 @@ public actor AppAttestClient: AppAttesting {
         self.transport = transport
         self.clock = clock
         self.keys = keys
-        self.store = store
+        self.slot = AttestStateSlot(store)
     }
 
     public func prepare(installID: InstallID) async {
         // `isSupported` is false on every simulator.
-        guard let config, keys.isSupported, !preparing else { return }
-        var state = store.load() ?? AttestState()
+        guard let config, keys.isSupported, !preparing, !Task.isCancelled else { return }
+        let install = InstallTag(installID)
+        let found = slot.storedInstall
+        var state = storedState(for: install)
         guard !state.isUsable, !isBackingOff(state) else { return }
         preparing = true
         defer { preparing = false }
@@ -75,20 +94,22 @@ public actor AppAttestClient: AppAttesting {
             keyID = stored
         } else {
             guard let made = try? await keys.generateKey() else {
-                reject()
+                reject(install, over: found)
                 return
             }
             keyID = made
-            state = AttestState(keyID: made)
-            store.save(state)
+            state = AttestState(install: install, keyID: made)
+            guard slot.save(state, over: found) else { return }
         }
 
+        // From here the slot holds this install's state, unless a wipe
+        // cleared it while the registration was out.
         switch await register(keyID, installID: installID, config: config) {
         case .registered:
             state.registered = true
-            store.save(state)
+            slot.save(state, over: install)
         case .rejected:
-            reject()
+            reject(install, over: install)
         case .retryLater:
             // Keep the key; the next launch tries again with it.
             break
@@ -96,15 +117,15 @@ public actor AppAttestClient: AppAttesting {
     }
 
     public func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] {
-        guard config != nil, keys.isSupported,
-              let state = store.load(), state.isUsable, let keyID = state.keyID
-        else { return [:] }
+        let install = InstallTag(installID)
+        let state = storedState(for: install)
+        guard config != nil, keys.isSupported, state.isUsable, let keyID = state.keyID else { return [:] }
 
         // The server hashes the bytes it receives, so these must be the bytes
         // that go out.
         guard let assertion = try? await keys.generateAssertion(keyID, clientDataHash: Data(SHA256.hash(data: body))) else {
             // The key can no longer sign (`DCError.invalidKey` or worse).
-            reject()
+            reject(install, over: install)
             return [:]
         }
         return [
@@ -113,13 +134,31 @@ public actor AppAttestClient: AppAttesting {
         ]
     }
 
-    public func invalidate() async {
-        reject()
+    /// A refusal can only follow headers signed with state of this install,
+    /// so it rejects only that state: a late refusal of the old install
+    /// leaves the new install's key alone.
+    public func invalidate(installID: InstallID) async {
+        let install = InstallTag(installID)
+        reject(install, over: install)
     }
 
-    /// Drops the key and starts the back-off.
-    private func reject() {
-        store.save(AttestState(notBefore: clock.now().addingTimeInterval(Self.rejectionBackoff)))
+    public func forget() async {
+        slot.clear()
+    }
+
+    /// The stored state if `install` wrote it, else a new one: another
+    /// install's key must never sign for this one, and state with no tag
+    /// comes from an older build (app spec 2.1, "Install-bound state").
+    /// Another install's back-off goes with its key.
+    private func storedState(for install: InstallTag) -> AttestState {
+        guard let stored = slot.load(), stored.install == install else { return AttestState(install: install) }
+        return stored
+    }
+
+    /// Drops the key and starts the back-off, for `install`, if the slot
+    /// still holds the state of `seen`.
+    private func reject(_ install: InstallTag, over seen: InstallTag?) {
+        slot.save(AttestState(install: install, notBefore: clock.now().addingTimeInterval(Self.rejectionBackoff)), over: seen)
     }
 
     /// A `notBefore` further off than one back-off means the clock was moved
@@ -160,6 +199,8 @@ public actor AppAttestClient: AppAttesting {
             timestamp: timestamp
         )
         guard let body = try? EdgeJSON.encode(payload) else { return .retryLater }
+        // Cancelled while Apple attested the key: keep the key, send nothing.
+        guard !Task.isCancelled else { return .retryLater }
         let request = config.request(function: YelpEdgeProvider.functionName, body: body, timeout: Self.registrationTimeout)
         guard let (data, response) = try? await transport.send(request) else { return .retryLater }
 
@@ -190,9 +231,13 @@ struct AttestRegistrationBody: Encodable {
     let timestamp: Int
 }
 
-/// What is kept between launches: which key is held, whether the server has
-/// it, and when trying is allowed again after a rejection.
+/// What is kept between launches: which install it belongs to, which key is
+/// held, whether the server has it, and when trying is allowed again after
+/// a rejection.
 struct AttestState: Codable, Equatable {
+    /// The install that wrote it; nil from builds before the tag. Only
+    /// state with the current install's tag is used.
+    var install: InstallTag?
     var keyID: String?
     var registered = false
     /// No registration and no headers before this time.
@@ -212,10 +257,44 @@ protocol AttestKeyService: Sendable {
     func generateAssertion(_ keyID: String, clientDataHash: Data) async throws -> Data
 }
 
-/// Where `AttestState` is kept.
+/// The client's only way to the stored `AttestState`. A write lands only
+/// if the stored state still carries the tag the caller last saw (nil:
+/// none, or a state from before the tag). The client awaits Apple and the
+/// server between its read and its write, and a wipe and the next
+/// install's `prepare` can run in that gap; this check keeps the late
+/// write off the next install's state (app spec 2.1, "Install-bound
+/// state"). The actor serializes every call, so nothing runs between the
+/// check and the write.
+struct AttestStateSlot: Sendable {
+    private let store: any AttestStateStoring
+
+    init(_ store: any AttestStateStoring) {
+        self.store = store
+    }
+
+    func load() -> AttestState? { store.load() }
+
+    /// The tag of the stored state; nil when there is none or it has none.
+    var storedInstall: InstallTag? { store.load()?.install }
+
+    /// Writes `state` if the stored state's tag is `seen`; true if it did.
+    @discardableResult
+    func save(_ state: AttestState, over seen: InstallTag?) -> Bool {
+        guard storedInstall == seen else { return false }
+        store.save(state)
+        return true
+    }
+
+    func clear() { store.clear() }
+}
+
+/// Where `AttestState` is kept. It outlives "Delete everything" if `clear`
+/// fails, and an uninstall, so the state carries its install's tag. Only
+/// `AttestStateSlot` calls it.
 protocol AttestStateStoring: Sendable {
     func load() -> AttestState?
     func save(_ state: AttestState)
+    func clear()
 }
 
 /// `DCAppAttestService.shared`. Only strings and bytes come back.
@@ -269,5 +348,9 @@ struct KeychainAttestStateStore: AttestStateStoring {
         insert[kSecValueData as String] = data
         insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         _ = SecItemAdd(insert as CFDictionary, nil)
+    }
+
+    func clear() {
+        _ = SecItemDelete(baseQuery as CFDictionary)
     }
 }

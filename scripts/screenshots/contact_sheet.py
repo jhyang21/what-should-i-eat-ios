@@ -54,7 +54,8 @@ in UITests/TourRegistry.swift). The full list:
   the end of the run, the clear top moved, the launch check of what sits
   above it, or a tree that could not be read for that check;
 - each state: its ready element never appeared, its own check failed (the
-  fonts' status line), a step stuck, still moving or past the overlap, no
+  fonts' status line, or a feature state with no enabled button, the way
+  forward of docs/app-spec.md section 5), a step stuck, still moving or past the overlap, no
   end line, an end line off screen or under the pinned bar, the covered
   fixture's check not reporting its covered end line, and a page that
   never reached its bottom;
@@ -73,7 +74,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
     AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
+    estimated_states, measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
 )
 
 COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
@@ -382,10 +383,10 @@ def tour_time(timings, weights, order):
     """Markdown lines with each job's time, the warnings, and the problems.
     Warnings: a job past TOUR_STEP_BUDGET or with more than TOUR_OVERHEAD
     outside its states, and a state measured more than STALE_WEIGHT_FACTOR
-    from its weight in the configuration the weights come from. A problem: a
-    shard that visited a state split_tour gives another shard, since the
-    design lint would then check a split the tour does not take."""
-    seconds = weights["seconds"]
+    from its weight in the job's configuration. A problem: a shard that
+    visited a state split_tour gives another shard under its
+    configuration's weights, since the design lint would then check a split
+    the tour does not take."""
     lines = ["### Tour time", "",
              f"Each job's tour step, its states and the time outside them (DesignDoc.md, section 10, Workflow). "
              f"Rule: under {TOUR_STEP_BUDGET // 60} min; outside allowance: {TOUR_OVERHEAD} s.", "",
@@ -404,8 +405,9 @@ def tour_time(timings, weights, order):
         if outside > TOUR_OVERHEAD:
             warnings.append(f"{job}: {outside:.0f} s outside the tour states, over the {TOUR_OVERHEAD} s "
                             "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats")
-        if config != weights["config"]:
+        if config not in weights["configs"]:
             continue
+        seconds = weights["configs"][config]["seconds"]
         for state, measured in timing["states"].items():
             weight = seconds.get(state)
             if weight and not weight / STALE_WEIGHT_FACTOR <= measured <= weight * STALE_WEIGHT_FACTOR:
@@ -428,16 +430,24 @@ def tour_time(timings, weights, order):
 
 
 def proposed_weights(timings, weights, run):
-    """UITests/TourWeights.json with the seconds this run measured in the
-    configuration it names, to whole seconds; a state the run did not visit
-    keeps its weight. `run` is this run's id, None outside Actions (the
-    design lint refuses that, so a local run cannot be copied in)."""
-    seconds = dict(weights["seconds"])
+    """UITests/TourWeights.json with the seconds this run measured, per
+    configuration, to whole seconds. Only a state the run measured gets its
+    seconds and this run's id; every other state keeps its seconds and its
+    stamp (an older run's id, or "estimate"), so a scoped run claims only
+    what it measured. The estimates note goes once no state is stamped
+    "estimate". `run` is this run's id, None outside Actions (the design
+    lint refuses that, so a local run cannot be copied in)."""
+    configs = {config: {"runs": dict(entry["runs"]), "seconds": dict(entry["seconds"])}
+               for config, entry in weights["configs"].items()}
     for (config, _), timing in sorted(timings.items(), key=lambda i: (i[0][0], i[0][1] or "")):
-        if config == weights["config"]:
-            for state, measured in timing["states"].items():
-                seconds[state] = max(1, round(measured))
-    return {"config": weights["config"], "run": run, "seconds": seconds}
+        if config not in configs:
+            continue
+        for state, measured in timing["states"].items():
+            configs[config]["seconds"][state] = max(1, round(measured))
+            configs[config]["runs"][state] = run
+    proposed = {"configs": configs}
+    proposed["estimates"] = dict(weights.get("estimates") or {}) if estimated_states(proposed) else {}
+    return proposed
 
 
 BASELINE_KEY = ("state", "type", "element", "identifier", "label")
@@ -532,7 +542,7 @@ def main():
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")
     run = int(os.environ["GITHUB_RUN_ID"]) if os.environ.get("GITHUB_RUN_ID") else None
-    proposed = json.dumps(proposed_weights(timings, weights, run), indent=2) + "\n"
+    proposed = json.dumps(proposed_weights(timings, weights, run), indent=2, sort_keys=True) + "\n"
     (out / "TourWeights.proposed.json").write_text(proposed, encoding="utf-8")
     states = sorted({state for per_config in table.values() for state in per_config})
     for state in states:

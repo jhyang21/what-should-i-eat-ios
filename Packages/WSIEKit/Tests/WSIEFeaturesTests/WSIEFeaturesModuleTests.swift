@@ -4,5 +4,4 @@ import Testing
 @MainActor
 @Test func moduleLinksToEveryLayer() {
     #expect(WSIEFeaturesModule.dependsOn.count == 5)
-    _ = FeaturesRootView()
 }
