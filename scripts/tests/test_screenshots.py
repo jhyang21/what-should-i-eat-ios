@@ -537,6 +537,14 @@ class WatchTour(unittest.TestCase):
         for found in (out, log):
             self.assertLess(found.index("399.40s gallery-questions"), found.index(line))
 
+    def test_a_host_record_that_raises_does_not_end_the_watch(self):
+        def breaks():
+            raise RuntimeError("no host")
+
+        status, out, _ = self.run_fake(self.STEPS, on_state=breaks)
+        self.assertEqual(status, 0)
+        self.assertIn("host at the start of 'gallery-questions': not recorded (RuntimeError('no host'))", out)
+
     def test_a_failed_capture_still_stops_xcodebuild_and_says_why(self):
         calls = []
 
@@ -939,6 +947,38 @@ class StallCapture(unittest.TestCase):
         self.assertEqual(problems, ["first: did not finish in 1 s"])
         self.assertIn("exit 0 after", second)
 
+    class Stubborn:
+        """A Popen stand-in that runs out of time, then stops on SIGTERM
+        only if `obeys`."""
+        def __init__(self, obeys):
+            self.obeys, self.calls = obeys, []
+
+        def __call__(self, *a, **k):
+            return self
+
+        def wait(self, timeout=None):
+            self.calls.append(("wait", timeout))
+            if timeout is not None and (len(self.calls) == 1 or not self.obeys):
+                raise subprocess.TimeoutExpired("cmd", timeout)
+            return -15
+
+        def terminate(self):
+            self.calls.append("terminate")
+
+        def kill(self):
+            self.calls.append("kill")
+
+    def test_a_command_out_of_time_gets_sigterm_then_sigkill(self):
+        # SIGKILL on simctl cannot reach the log it spawned in the simulator.
+        for obeys, calls in ((True, ["terminate", ("wait", stall_capture.STOP_GRACE)]),
+                             (False, ["terminate", ("wait", stall_capture.STOP_GRACE), "kill", ("wait", None)])):
+            popen = self.Stubborn(obeys)
+            with tempfile.TemporaryDirectory() as folder, mock.patch.object(stall_capture.subprocess, "Popen", popen):
+                problems = []
+                stall_capture.record("hangs", ["x"], Path(folder), 1.0, problems)
+            self.assertEqual(popen.calls[1:], calls)
+            self.assertEqual(problems, ["hangs: did not finish in 1 s"])
+
     def test_the_lists_come_first_then_the_sample_then_the_log(self):
         # The process list must show the machine as the hang left it, not
         # the sample's or the log's own work.
@@ -950,7 +990,8 @@ class StallCapture(unittest.TestCase):
         found = dict(record for _, records in stall_capture.phases("ABC", 360) for record in records)
         self.assertIn("ABC", found["simulator-log"])
         # The log starts after the other phases, so it reaches back past them.
-        self.assertIn(f"{int(360 + stall_capture.LISTS_LIMIT + stall_capture.SAMPLE_LIMIT)}s", found["simulator-log"])
+        reach = 360 + stall_capture.LISTS_LIMIT + stall_capture.SAMPLE_LIMIT + 2 * stall_capture.STOP_GRACE
+        self.assertIn(f"{int(reach)}s", found["simulator-log"])
         self.assertIn("ABC", found["simulator-jobs"])
         predicate = found["simulator-log"][found["simulator-log"].index("--predicate") + 1]
         self.assertEqual(predicate, stall_capture.log_predicate())
@@ -989,6 +1030,9 @@ class StallCapture(unittest.TestCase):
         self.assertEqual(stall_capture.host_now(self.host()),
                          "load 454.78 469.66 269.02 (1, 5, 15 min), 75 MB free; busiest: sim diagnosticd 66%, "
                          "host diagnosticd 34%, host Python 21%, host launchd 6%, host cfprefsd 3%")
+        # An app the simulator runs lives under its device folder.
+        app = "12.0 /Library/Developer/CoreSimulator/Devices/ABC/data/Containers/Bundle/WhatShouldIEat\n"
+        self.assertIn("busiest: sim WhatShouldIEat 12%, sim diagnosticd 66%", stall_capture.host_now(self.host(ps=app + self.PS)))
 
     def test_host_now_says_why_it_has_nothing(self):
         hung = subprocess.TimeoutExpired("sysctl", stall_capture.HOST_NOW_LIMIT)
@@ -996,11 +1040,23 @@ class StallCapture(unittest.TestCase):
         self.assertTrue(line.startswith("host state unavailable (TimeoutExpired("), line)
         self.assertIn("; busiest: sim diagnosticd 66%", line)
         self.assertTrue(stall_capture.host_now(self.host(sysctl="")).startswith("host state unavailable (IndexError("))
+        self.assertTrue(stall_capture.host_now(self.host(sysctl="{ 1 2 3 }\nx\n16384\n")).startswith(
+            "host state unavailable (ValueError("))
+        self.assertTrue(stall_capture.host_now(self.host(sysctl=OSError("no sysctl"))).startswith(
+            "host state unavailable (OSError("))
+        line = stall_capture.host_now(self.host(ps=subprocess.TimeoutExpired("ps", 2.0)))
+        self.assertIn("busiest: unavailable (TimeoutExpired(", line)
         line = stall_capture.host_now(self.host(ps=OSError("no ps")))
         self.assertTrue(line.endswith("75 MB free; busiest: unavailable (OSError('no ps'))"), line)
-        # An app the simulator runs lives under its device folder.
-        app = "12.0 /Library/Developer/CoreSimulator/Devices/ABC/data/Containers/Bundle/WhatShouldIEat\n"
-        self.assertIn("busiest: sim WhatShouldIEat 12%, sim diagnosticd 66%", stall_capture.host_now(self.host(ps=app + self.PS)))
+        self.assertTrue(stall_capture.host_now(self.host(ps="")).endswith("busiest: none listed"))
+        self.assertTrue(stall_capture.host_now(self.host(ps="%CPU COMMAND\n")).endswith(
+            "busiest: none listed (1 unread)"))
+
+    def test_a_line_ps_gives_that_cannot_be_read_is_skipped_not_the_list(self):
+        # A header, a line with no path, then the five good ones.
+        line = stall_capture.host_now(self.host(ps="%CPU COMMAND\n12.0\n" + self.PS))
+        self.assertTrue(line.endswith("busiest: sim diagnosticd 66%, host diagnosticd 34%, host Python 21%, "
+                                      "host launchd 6%, host cfprefsd 3% (2 unread)"), line)
 
     def test_the_check_prints_each_records_time_and_size(self):
         with tempfile.TemporaryDirectory() as folder:

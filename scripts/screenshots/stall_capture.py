@@ -48,6 +48,13 @@ SAMPLE_LIMIT = 30.0
 # simulator-log time, and set it from the first run of the filtered log.
 LOG_LIMIT = 120.0
 
+# Seconds a command that ran out of time gets to stop after SIGTERM before
+# SIGKILL. SIGKILL on simctl cannot reach the `log show` it spawned in the
+# simulator, which would keep loading the host. Owner: design module;
+# raise it if a record that was stopped keeps growing after its "stopped"
+# line.
+STOP_GRACE = 5.0
+
 # The processes whose simulator log the capture keeps: those that take part
 # in launching an app (FrontBoard runs inside SpringBoard; testmanagerd
 # carries the runner's launch request), and the app and its UI test
@@ -58,9 +65,11 @@ LOG_LIMIT = 120.0
 LAUNCH_PROCESSES = ("launchd_sim", "runningboardd", "SpringBoard", "backboardd", "testmanagerd",
                     "WhatShouldIEat", "WhatShouldIEatUITests-Runner")
 
-# Seconds `host_now` waits for each of sysctl and ps. Owner: design module;
-# raise it if a tour log's host lines say either ran out of time.
-HOST_NOW_LIMIT = 2.0
+# Seconds `host_now` waits for each of sysctl and ps. At 2 s, ps ran out of
+# time in 10 of large-dark's 15 host lines in screenshots run 49211540598,
+# at load 450 to 600. Owner: design module; raise it if a tour log's host
+# lines say either ran out of time.
+HOST_NOW_LIMIT = 5.0
 # Processes `host_now` names, busiest first. Five covered every process over
 # 10% CPU in the pre-tour checks of screenshots run 49195618368. Owner:
 # design module; drop the list once the runners' load is explained.
@@ -77,7 +86,7 @@ def phases(udid, last):
     run. `last` is the seconds of simulator log to keep, counted from when
     the capture starts: the log runs after the first two phases, so it
     reaches back past their limits too."""
-    window = int(last + LISTS_LIMIT + SAMPLE_LIMIT)
+    window = int(last + LISTS_LIMIT + SAMPLE_LIMIT + 2 * STOP_GRACE)
     return [
         (LISTS_LIMIT, [
             ("host-processes", ["ps", "-axo", "pid,ppid,stat,pcpu,pmem,etime,command"]),
@@ -95,7 +104,7 @@ def phases(udid, last):
 
 def worst():
     """The longest a capture can take."""
-    return sum(limit for limit, _ in phases("", 0))
+    return sum(limit + STOP_GRACE for limit, _ in phases("", 0))
 
 
 def run_one(name, command, out, limit, problems):
@@ -120,8 +129,12 @@ def record(name, command, out, limit, problems):
         try:
             status = proc.wait(timeout=max(0.0, began + limit - time.monotonic()))
         except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
+            proc.terminate()
+            try:
+                proc.wait(timeout=STOP_GRACE)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
             sink.write(f"\ndid not finish in {limit:g} s; stopped\n")
             problems.append(f"{name}: did not finish in {limit:g} s")
             return
@@ -163,19 +176,28 @@ def host_now(run=subprocess.run):
 def busiest(run):
     """The HOST_TOP processes by CPU, as "sim diagnosticd 66%", or why not.
     "sim" marks a process of the simulator's runtime, "host" one of the
-    runner."""
+    runner. A line it cannot read is skipped and counted, so one bad line
+    does not cost the list."""
     try:
         # -r sorts by CPU; comm is the full executable path.
         lines = run(["ps", "-Ar", "-o", "pcpu=,comm="], capture_output=True, text=True,
                     timeout=HOST_NOW_LIMIT, check=True).stdout.splitlines()
-        top = []
-        for line in lines[:HOST_TOP]:
-            cpu, path = line.split(None, 1)
-            side = "sim" if "RuntimeRoot" in path or "CoreSimulator/Devices" in path else "host"
-            top.append(f"{side} {path.rstrip().rsplit('/', 1)[-1]} {float(cpu):.0f}%")
-        return ", ".join(top)
-    except (OSError, subprocess.SubprocessError, ValueError) as error:
+    except (OSError, subprocess.SubprocessError) as error:
         return f"unavailable ({error!r})"
+    top, unread = [], 0
+    for line in lines:
+        if len(top) == HOST_TOP:
+            break
+        try:
+            cpu, path = line.split(None, 1)
+            cpu = float(cpu)
+        except ValueError:
+            unread += 1
+            continue
+        side = "sim" if "RuntimeRoot" in path or "CoreSimulator/Devices" in path else "host"
+        top.append(f"{side} {path.rstrip().rsplit('/', 1)[-1]} {cpu:.0f}%")
+    found = ", ".join(top) if top else "none listed"
+    return found + (f" ({unread} unread)" if unread else "")
 
 
 def sizes(out):

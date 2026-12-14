@@ -303,7 +303,11 @@ def follow(command, log, name, limit, out, silence, times, on_stall=None, on_sta
             silence.feed(line, time.monotonic())
             times.feed(line)
             if on_state and silence.state != state:
-                copy(f"{name}: host at the start of '{silence.state}': {on_state()}\n")
+                try:
+                    host = on_state()
+                except Exception as error:  # the watch must outlive its diagnostics
+                    host = f"not recorded ({error!r})"
+                copy(f"{name}: host at the start of '{silence.state}': {host}\n")
 
 
 def stop(proc):

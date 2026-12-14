@@ -794,8 +794,10 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     processes that launch an app (`LAUNCH_PROCESSES`): unfiltered, 10 s of
     it came to 4.9 MB, 99% from other daemons (run 49195618368), so six
     minutes would be too big to read or upload. A command that runs out
-    of time says so in its file. `run_tour.sh` runs the same capture,
-    on the same six-minute window, before every tour: a command that
+    of time says so in its file; it gets SIGTERM, then SIGKILL after
+    `STOP_GRACE`, because SIGKILL on simctl cannot reach the `log show` it
+    started inside the simulator. `run_tour.sh` runs the same capture,
+    on the same window, before every tour: a command that
     fails gives a warning and a job-summary line, so a capture that no
     longer works on the runner shows before a stall needs it, and the job
     log gives each record's time and size, which sets `LOG_LIMIT`. A
