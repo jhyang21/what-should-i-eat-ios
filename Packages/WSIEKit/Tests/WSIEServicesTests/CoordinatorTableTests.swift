@@ -566,4 +566,41 @@ struct CoordinatorEdgeTests {
         }
         await #expect(throws: CancellationError.self) { try await task.value }
     }
+
+    /// How long the search must still be running after Yelp's query lands.
+    /// A provider that gives up at once ends the search within a few
+    /// scheduler turns, far inside this. Too short only lets such a
+    /// provider slip through on a slow runner; it can never fail a waiting
+    /// one. Owner: services tests; change it if CI shows the window missing
+    /// a known-bad mutant.
+    static let stillRunningWindow = Duration.milliseconds(200)
+
+    /// G6, the tour's `nearby-loading` state: the search is still running
+    /// a while after Yelp's query lands, never falls back to Apple, and
+    /// ends only when cancelled.
+    @Test func aWaitingProviderHoldsTheSearchWithoutFallback() async throws {
+        let yelp = FixtureProvider.yelp(.waitsUntilCancelled)
+        let apple = FixtureProvider.apple()
+        let ended = Latch()
+        let task = Task {
+            defer { ended.open() }
+            return try await coordinator(providers: [yelp, apple])
+                .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
+        }
+        // Wait for Yelp's query. The deadline only turns a hang into a
+        // failure; the loop ends as soon as the query lands.
+        let deadline = ContinuousClock.now + .seconds(10)
+        while yelp.queries.isEmpty, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(yelp.queries.count == 1)
+        // A provider that gave up at once, even by throwing
+        // `CancellationError`, would have ended the search by now; the
+        // expectation on `task.value` below cannot tell that apart.
+        try await Task.sleep(for: Self.stillRunningWindow)
+        #expect(!ended.isOpen)
+        task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(apple.queries.isEmpty)
+    }
 }

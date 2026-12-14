@@ -11,8 +11,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
 | 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups: PR #34 (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift and the layer order) and PR #35, merged 5f047f1 (telemetry queue, session snapshot with its erase epoch, intro flag in schema v1). Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
 | 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
-| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34). Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence (all on branch `app-shell`, PR #39). Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
-| 8 | App shell | In progress (branch `app-shell`, draft PR #39) | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 38 tour states (35 registered, 3 pending on G3, G5, G6), decisions D1 to D18, gaps G1 to G10 with owners. Built locally: the composition root and launch work, the router, the four area seams with placeholders, 35 fixtures shown through `RootScene`, per-configuration weights stamped per state with the run that measured them (seeded estimates), the scoped tour and the `tour-complete` gate (runs on every ready pull request unless the whole run was cancelled; manual runs report only), the lint checks of 3.4 and section 5, the App Attest entitlement, the telemetry queue kept in the data store (G2 adapter and its bound test), the background hook that calls `DecideModel.saveSnapshot()` (G4; branch A writes the body). The app, the UI tests, WSIEFeatures and its tests compile and pass in CI; the run-time entries left are in `docs/compile-risk.md`, section 6. Still owed in this phase: measured weights. Before the shell: the data PR (#35; G2, G4, G5) and the `PlaceRef` swap (#34) are merged; services PR 2a (#41; `PlaceLookup` protocol, G6, G9) is open. Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
+| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34, merged dde3d22); PR 2a (#41; `PlaceLookup`, G6, G9), merged 36139cc. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence (all on branch `app-shell`, PR #39). Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
+| 8 | App shell | In progress (branch `app-shell`, draft PR #39) | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 38 tour states (35 registered, 3 pending on G3, G5, G6), decisions D1 to D18, gaps G1 to G10 with owners. Built locally: the composition root and launch work, the router, the four area seams with placeholders, 35 fixtures shown through `RootScene`, per-configuration weights stamped per state with the run that measured them (seeded estimates), the scoped tour and the `tour-complete` gate (runs on every ready pull request unless the whole run was cancelled; manual runs report only), the lint checks of 3.4 and section 5, the App Attest entitlement, the telemetry queue kept in the data store (G2 adapter and its bound test), the background hook that calls `DecideModel.saveSnapshot()` (G4; branch A writes the body). The app, the UI tests, WSIEFeatures and its tests compile and pass in CI; the run-time entries left are in `docs/compile-risk.md`, section 6. Still owed in this phase: measured weights. Before the shell, all merged: the data PR (#35; G2, G4, G5), the `PlaceRef` swap (#34) and services PR 2a (#41; `PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
 | 11 | TestFlight | Not started | Checkpoint 2 |
@@ -179,6 +179,27 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `dependsOn` and its Package.swift `dependencies:` differ, when a layer
   uses one to its right in the manifest's layer line, or when a `.target`
   is neither a layer nor one that stands apart (TourAudit, WSIESim).
+- 2026-12-13: services PR 2a (app spec 6.3). `PlaceLookup` finds a saved
+  place by ref; its doc comment holds the rules the live lookups in PR 2b
+  must match. `NoPlaceLookup` answers nil (owner
+  services; live app until PR 2b, then previews only). `FixturePlaceLookup`
+  answers from `PlaceFixtures` or throws one `ProviderFailure`
+  (`meals-offline`). A made-up Apple id is known by its ref alone
+  (`PlaceRef.isSynthetic`, which `Place.hasStableID` now reads), so a
+  lookup answers nil for it without asking. Answers kept by ref in
+  `PlaceCache` come with the live lookups in PR 2b. `FixtureProvider`
+  gains `.waitsUntilCancelled` for `nearby-loading`. `InstallID.loadOrCreate` and `InstallID.generate` are
+  gone (D13): the data layer mints the one id, and loadOrCreate read
+  UserDefaults, a required-reason API that `App/PrivacyInfo.xcprivacy`
+  does not declare. `check-hygiene.py` now fails on state kept outside
+  the data layer (`UserDefaults`, `AppStorage`, `CFPreferences`,
+  `NSUbiquitousKeyValueStore`, and `SceneStorage`, per-scene state the
+  system keeps) in kit sources and `App/`, and on Keychain calls outside
+  `AppAttestClient.swift`. The id's shape is one check,
+  `TextShape.isLowerHexUUID` in WSIEData, which both the store and
+  `InstallID.init?` call: the store refuses a minted id of another shape
+  and replaces a damaged stored one once, so the shell unwraps at step 5
+  (app spec 3).
 - 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
   later additions; `enums.json` is the source).
 - 2026-12-10: allergen round a1 rulings. Evidence standard is the typical
