@@ -83,14 +83,23 @@ final class RestrictionsModel {
         settings = try deps.store.restrictions.load()
     }
 
-    /// `typed`, split and checked by the engine.
-    var parts: [EntryPart] { deps.engine.checkEntry(typed) }
+    /// `typed`, split and checked by the engine. The engine answers a field
+    /// with nothing to read (empty, or only spaces) with one rejected part
+    /// with no text, which is no part to show.
+    var parts: [EntryPart] { deps.engine.checkEntry(typed).filter { !$0.text.isEmpty } }
 
     /// The heading the placeholder shows.
     var stateName: String {
         let checked = parts
         guard !checked.isEmpty else { return "restrictions, \(settings.presets.count) presets" }
-        let missed = checked.filter { if case .notRecognised = $0.check { true } else { false } }.count
-        return "restrictions, entry: \(checked.count - missed) recognised, \(missed) not recognised"
+        var recognised = 0, missed = 0, rejected = 0
+        for part in checked {
+            switch part.check {
+            case .recognised: recognised += 1
+            case .notRecognised: missed += 1
+            case .rejected: rejected += 1
+            }
+        }
+        return "restrictions, entry: \(recognised) recognised, \(missed) not recognised, \(rejected) rejected"
     }
 }
