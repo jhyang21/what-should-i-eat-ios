@@ -8,12 +8,20 @@ import Testing
 /// fixture's name, not as a wrong screenshot in a 30-minute tour. That
 /// covers the two No dish fits recipes (4.2), which lean on the bundled
 /// catalogue: answers alone never empty the filter.
+///
+/// One test over every fixture, not `@Test(arguments:)`: arguments are
+/// read off the main actor, and `FeatureFixtures.all` is on it. Each miss
+/// is its own issue, under the fixture's name.
 @MainActor
 struct FixtureTests {
-    @Test(arguments: FeatureFixtures.all.map(\.name))
-    func reachesItsState(_ name: String) async throws {
-        let fixture = try #require(FeatureFixtures.named(name))
-        _ = try await fixture.make()
+    @Test func everyFixtureReachesItsState() async {
+        for fixture in FeatureFixtures.all {
+            do {
+                _ = try await fixture.make()
+            } catch {
+                Issue.record("\(fixture.name): \(error)")
+            }
+        }
     }
 
     @Test func namesAreUnique() {

@@ -114,7 +114,7 @@ Open (run-time only; CI cannot prove them):
    set to `production`: `wsie_nearby` accepts only production keys
    (supabase/README.md, "App Attest"). Without it the client sends no
    headers, which the server's grace mode accepts. The app shell adds it
-   (section 6, entry 12); this entry goes when that one does.
+   (section 6, entry 4); this entry goes when that one does.
 3. (Removed: the composition root calls `prepare(installID:)` after the
    first frame and after a wipe, `App/AppEnvironment.swift`.)
 4. `Attest/AppAttestClient.swift:36` — `rejectionBackoff` is 24 h after
@@ -360,11 +360,10 @@ row), and both CHECKs are tested by raw SQL.
 
 ## 6. App shell (phase 8, branch `app-shell`)
 
-The second macOS build (run 49187054476) compiled `WSIEFeatures`; its
-entries are gone. `App/` failed there, so the compiler's later checks
-never ran on it; `UITests/` and `WSIEFeaturesTests/Shell/` have not met a
-compiler yet. The SwiftUI and SDK calls below are written from
-memory.
+The third macOS build (run 49189517917) built the app and the UI tests
+and ran the app's tests; the second built `WSIEFeatures`. Their entries
+are gone, `nonisolated` on `FixtureParts` included. The package's
+feature tests failed to build there, so entry 1 waits on the next run.
 Paths under `Shell/` and the area folders are in
 `Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app shell. Delete each
 entry once the `macos` job builds it (or, for run-time entries, once the
@@ -372,50 +371,29 @@ named check passes).
 
 Compile:
 
-1. `App/RootView.swift:21` puts `#if DEBUG` around two `case`s of a
-   `switch` in `body`, and `:36` around two enum cases; `.fixture` holds
-   a `View` value (`FixtureRoot`, with `@State`) that `body` shows as is.
-2. `App/RootView.swift:9`, `:16` — `@Environment(\.scenePhase)` and the
-   two-argument `.onChange(of:) { _, phase in }`.
-3. `App/AppEnvironment.swift:75-77` — a local `var` closure captured by
-   the closure handed to `AppShell(deps:rebuildAfterWipe:)`, then set to a
-   `[weak self]` closure once every stored property holds a value.
-   Swift 6 may object to capturing a mutable local in an escaping
-   closure, or to `self` before `shell` is set.
-4. `App/AppEnvironment.swift:87` — `Task.detached(priority: .utility)`
-   capturing the store, the attestor (`any AppAttesting`), the install id
-   and the telemetry actor; each must be `Sendable`.
-5. `App/AppEnvironment.swift:131` — `#if targetEnvironment(simulator)`
-   picks `NoAppAttest()` over `AppAttestClient(config:transport:)`.
-6. `App/AppEnvironment.swift:55` — `UInt64.random(in: .min ... .max)` as
-   the live seed.
-7. `UITests/TourRegistry.swift:153` —
-   `app.buttons.allElementsBoundByIndex.contains { $0.isEnabled }`.
-8. `Shell/FixtureDependencies.swift:11` — `FixtureParts` lost its
-   `nonisolated`: the second macOS build compiled the module with it,
-   and `fixture()` copies `installId` into a local before the `@Sendable`
-   closure reads it. If CI objects, put it back and keep this entry.
-9. `WSIEFeaturesTests/Shell/FeatureDependenciesTests.swift:17` —
+1. `WSIEFeaturesTests/Shell/FeatureDependenciesTests.swift:17` —
    `as AnyObject ===` on an `any TelemetryRecording` holding an actor.
+   `WSIEFeaturesTests/Shell/FixtureTests.swift:22` — `Issue.record` with
+   an interpolated string.
 
 Run time (CI builds them but cannot prove them until the tour runs):
 
-10. Fixture states shown in a sheet or the cover present them at launch:
-    `shell.present` and `shell.openNearby` set the route before
-    `RootScene` appears. A sheet set before the first frame may not
-    present. `settings-acknowledgements` and `nearby-type-place` set a
-    second sheet on top of the first at launch, which SwiftUI may drop.
-    Removed when the full tour shows every such state.
-11. `.behindPresentation` hides the screen under a sheet from the
-    accessibility tree, so the tour finds one `tour.end` and the clear-top
-    check reads the sheet alone. If XCUITest still sees the hidden screen,
-    the clear-top check fails on sheet states. Removed with 10.
-12. `project.yml` — the App Attest entitlement
-    (`com.apple.developer.devicecheck.appattest-environment: production`)
-    written by XcodeGen into `Config/WhatShouldIEat.entitlements`. The App
-    ID needs the App Attest capability, or the TestFlight profile refuses
-    the entitlement. Removed when a TestFlight run signs with it.
-13. `.github/workflows/ci.yml` "Release build has no gallery or fixtures"
-    needs the name `FeatureFixtures` in the Debug app's binary (Swift type
-    metadata). If the Debug search finds none, the step fails loudly;
-    then search a symbol the binary keeps.
+2. Fixture states shown in a sheet or the cover present them at launch:
+   `shell.present` and `shell.openNearby` set the route before
+   `RootScene` appears. A sheet set before the first frame may not
+   present. `settings-acknowledgements` and `nearby-type-place` set a
+   second sheet on top of the first at launch, which SwiftUI may drop.
+   Removed when the full tour shows every such state.
+3. `.behindPresentation` hides the screen under a sheet from the
+   accessibility tree, so the tour finds one `tour.end` and the clear-top
+   check reads the sheet alone. If XCUITest still sees the hidden screen,
+   the clear-top check fails on sheet states. Removed with 2.
+4. `project.yml` — the App Attest entitlement
+   (`com.apple.developer.devicecheck.appattest-environment: production`)
+   written by XcodeGen into `Config/WhatShouldIEat.entitlements`. The App
+   ID needs the App Attest capability, or the TestFlight profile refuses
+   the entitlement. Removed when a TestFlight run signs with it.
+5. `.github/workflows/ci.yml` "Release build has no gallery or fixtures"
+   needs the name `FeatureFixtures` in the Debug app's binary (Swift type
+   metadata). If the Debug search finds none, the step fails loudly;
+   then search a symbol the binary keeps.
