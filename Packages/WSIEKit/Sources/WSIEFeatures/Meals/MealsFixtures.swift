@@ -13,9 +13,7 @@ enum MealsFixtures {
     static let all: [FeatureFixture] = [
         meals("meals-saved", wanted: "saved meals, the first ones with places", segment: .saved, write: { deps in
             let dishes = try firstDishes(deps, count: savedRows)
-            let places = try PlaceFixtures.yelp.prefix(2).map {
-                try WSIEData.PlaceRef(source: .yelp, id: $0.ref.id)
-            }
+            let places = PlaceFixtures.yelp.prefix(2).map(\.ref)
             for (index, dish) in dishes.enumerated() {
                 try deps.store.savedMeals.save(
                     dishId: dish, place: places.indices.contains(index) ? places[index] : nil,
