@@ -3,7 +3,8 @@ import DishCatalogue
 import DishEngine
 import Foundation
 import Synchronization
-import WSIEData
+// `engineHistory()` is internal: a read with no mark, for checks only.
+@testable import WSIEData
 import WSIEServices
 @testable import WSIEFeatures
 

@@ -404,16 +404,19 @@ final class DecideModel {
     /// Saves the acts under the epoch the shell's reader gives. The shell
     /// calls it when the app goes to the background; the model calls it
     /// after each act, once the act has shown, so a failed save never
-    /// blocks one. After Delete everything the reader or the save throws
-    /// `staleEpoch` and nothing is written, which is expected.
+    /// blocks one. Each save names the session's `HistoryMark`. After
+    /// Delete everything the reader or the save throws `staleEpoch`, and
+    /// after a newer live start the save throws `endedSession`; either way
+    /// nothing is written, which is expected.
     func saveSnapshot() {
         guard session != nil, let start, let epoch = writableEpoch() else { return }
         let snapshot = DecideSnapshot(
             version: DecideSnapshot.currentVersion, start: start, acts: acts, appliedLive: appliedLive,
             sessionId: sessionId, impressions: impressions.sorted(), primaries: primaries)
         do {
-            try deps.store.sessionSnapshot.save(try JSONEncoder().encode(snapshot), epoch: epoch)
-        } catch SessionSnapshotRepository.SaveError.staleEpoch {
+            try deps.store.sessionSnapshot.save(
+                try JSONEncoder().encode(snapshot), epoch: epoch, mark: start.historyMark)
+        } catch SessionSnapshotRepository.SaveError.staleEpoch, SessionSnapshotRepository.SaveError.endedSession {
             return
         } catch {
             Self.logger.error("snapshot save failed: \(String(describing: error), privacy: .public)")

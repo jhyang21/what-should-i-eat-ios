@@ -2,7 +2,8 @@
 import DishEngine
 import Foundation
 import Testing
-import WSIEData
+// `engineHistory()` is internal: a read with no mark, for checks only.
+@testable import WSIEData
 @testable import WSIEFeatures
 
 /// D4: a rebuild replays the session's acts under the new restrictions and

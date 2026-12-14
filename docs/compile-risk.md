@@ -437,7 +437,10 @@ Compile:
    `AppShell`'s call of `DecideArea.makeModel(deps:router:events:readEpoch:)`)
    and into the data layer (`DataStore.startSession` in
    `DecideModel.beginSession`, `DataStore.sessionContext(asOf:)` in
-   `DecideModel.replay`, `HistoryMark` in `SessionStart`)
+   `DecideModel.replay`, `HistoryMark` in `SessionStart`,
+   `SessionSnapshotRepository.save(_:epoch:mark:)` and
+   `SaveError.endedSession` in `DecideModel.saveSnapshot`, and
+   `@testable import WSIEData` for `engineHistory()` in the Decide tests)
    was read from those branches, or from their owners' messages, not
    compiled against them. `DecideQuestionView.swift`, `answers`, calls
    `WSIEEitherOrQuestion` without `notSureTitle` and `onNotSure`: written

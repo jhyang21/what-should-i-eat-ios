@@ -515,7 +515,9 @@ never read, so a pre-wipe model writes nothing: not when
 `restrictionsChanged` rebuilds its session after the wipe cleared the
 restrictions, and not when the shell keeps it behind the restart screen
 because its rebuild failed. A drops the error, and the live session stays
-on screen unsaved. Reset taste and Forget dish do not move the epoch.
+on screen unsaved. Each save also names the session's `HistoryMark`; once
+a newer live start has run, the store refuses it (`endedSession`), and A
+drops that error the same way. Reset taste and Forget dish do not move the epoch.
 
 Residue: Start over (`clear()`) and each save are plain writes, so the
 bytes they remove or replace, a typed Nearby origin included, stay in
