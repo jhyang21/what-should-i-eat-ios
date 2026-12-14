@@ -16,6 +16,8 @@ final class AppEnvironment {
     private let transport: URLSessionTransport
     private let reachability: NetworkReachability
     private let attestor: any AppAttesting
+    /// Step 8's location service; a wipe builds step 9 again over it.
+    private let location: any LocationProviding
     /// Steps 5, 8 (Yelp), 9 and 10 hold the install id; `rebuildAfterWipe`
     /// replaces them, so they are vars.
     private var installID: InstallID
@@ -53,19 +55,20 @@ final class AppEnvironment {
             seed: { UInt64.random(in: .min ... .max) })
         return AppEnvironment(
             deps: deps, store: store, config: config, transport: transport, reachability: reachability,
-            attestor: attestor, installID: installID, telemetry: live.telemetry)
+            attestor: attestor, location: location, installID: installID, telemetry: live.telemetry)
     }
 
     private init(
         deps: FeatureDependencies, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
-        reachability: NetworkReachability, attestor: any AppAttesting, installID: InstallID,
-        telemetry: TelemetryClient
+        reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
+        installID: InstallID, telemetry: TelemetryClient
     ) {
         self.store = store
         self.config = config
         self.transport = transport
         self.reachability = reachability
         self.attestor = attestor
+        self.location = location
         self.installID = installID
         self.telemetry = telemetry
         // 11. The rebuild closure reaches `self` weakly once `shell` is set.
@@ -105,17 +108,14 @@ final class AppEnvironment {
         installID = Self.installID(store)
         let live = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
-            reachability: reachability, attestor: attestor, location: old.location)
+            reachability: reachability, attestor: attestor, location: location)
         telemetry = live.telemetry
         let attestor = attestor, installID = installID
         Task {
             await oldTelemetry.setEnabled(false)
             await attestor.prepare(installID: installID)
         }
-        return FeatureDependencies(
-            catalogue: old.catalogue, engine: old.engine, store: old.store, knownDishIDs: old.knownDishIDs,
-            places: live.places, location: old.location, directions: old.directions,
-            telemetry: live.telemetry, clock: old.clock, timeZone: old.timeZone, seed: old.seed)
+        return old.replacingInstallBound(places: live.places, telemetry: live.telemetry)
     }
 
     /// Step 5. The store is the only source of the install id (D13); a

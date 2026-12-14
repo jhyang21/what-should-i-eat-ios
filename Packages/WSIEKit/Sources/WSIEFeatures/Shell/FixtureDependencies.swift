@@ -8,9 +8,7 @@ import WSIEServices
 /// The fakes a fixture starts from (docs/app-spec.md, 4.1). A fixture
 /// changes only what its row of 4.2 names, then keeps the parts it wants
 /// to read back (the queries a provider saw, the events telemetry got).
-/// `nonisolated`: the store's install-id closure is `@Sendable` and reads
-/// `installId`.
-nonisolated struct FixtureParts {
+struct FixtureParts {
     /// Tuesday 15 December 2026, 12:30 in New York: a weekday lunch, so the
     /// engine's meal slot and the reasons match every fixture's screenshot.
     /// Owner: app shell; changes only with every fixture's screenshot.

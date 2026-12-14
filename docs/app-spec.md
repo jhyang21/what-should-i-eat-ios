@@ -153,7 +153,11 @@ screen, whose "Try again" calls `live()` again.
 
 "Delete everything" changes the install ID; steps 5, 8 (Yelp), 9 and 10
 hold it, so `rebuildAfterWipe()` (**new**) turns the old telemetry client
-off (`setEnabled(false)` clears its queue) and rebuilds them. It also
+off (`setEnabled(false)` clears its queue) and rebuilds them over the
+location service it kept from step 8. It hands the shell
+`old.replacingInstallBound(places:telemetry:)` (**new**, public, in
+`FeatureDependencies`): the fields stay internal, so the root never reads
+what it hands the features. It also
 calls `attestor.prepare(installID:)` with the new id: the attestor keys
 its registration by install id, and without the call searches go without
 attest headers until the next launch.

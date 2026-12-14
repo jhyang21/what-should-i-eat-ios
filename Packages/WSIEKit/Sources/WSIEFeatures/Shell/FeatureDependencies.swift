@@ -53,6 +53,20 @@ public struct FeatureDependencies {
         self.timeZone = timeZone
         self.seed = seed
     }
+
+    /// The same dependencies with the two parts that hold the install id
+    /// (steps 9 and 10 of docs/app-spec.md 2.1) replaced. The composition
+    /// root calls it after a wipe; the fields stay internal, so the root
+    /// never reads what it hands the features.
+    public func replacingInstallBound(
+        places: RestaurantSearchCoordinator,
+        telemetry: any TelemetryRecording
+    ) -> FeatureDependencies {
+        FeatureDependencies(
+            catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
+            places: places, location: location, directions: directions, telemetry: telemetry,
+            clock: clock, timeZone: timeZone, seed: seed)
+    }
 }
 
 /// What Settings may ask of the composition root (docs/app-spec.md, 3.2).
