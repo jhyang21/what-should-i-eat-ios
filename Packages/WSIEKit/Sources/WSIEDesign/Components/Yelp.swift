@@ -24,13 +24,16 @@ public nonisolated enum WSIEYelpArt {
         (0..<halfStepCount).map(starsAssetName(halfStars:)) + [logoAssetName]
     }
 
+    /// The rating the stars and VoiceOver show: clamped to 0...5, NaN as 0.
+    static func shownRating(_ rating: Double) -> Double {
+        rating.isNaN ? 0 : min(max(rating, 0), Double(halfStepCount - 1) / Double(stepsPerStar))
+    }
+
     /// The star image for a rating. A rating between steps rounds down to
     /// the half star below it, so the image never shows more than Yelp
     /// gave. Out of range clamps to 0...5; NaN shows no stars.
     public static func starsAssetName(rating: Double) -> String {
-        guard !rating.isNaN else { return starsAssetName(halfStars: 0) }
-        let top = Double(halfStepCount - 1)
-        return starsAssetName(halfStars: Int(min(max((rating * Double(stepsPerStar)).rounded(.down), 0), top)))
+        starsAssetName(halfStars: Int((shownRating(rating) * Double(stepsPerStar)).rounded(.down)))
     }
 
     static func starsAssetName(halfStars: Int) -> String {
@@ -53,7 +56,7 @@ public struct WSIEYelpStars: View {
             .resizable()
             .scaledToFit()
             .frame(height: WSIESize.providerArtHeight)
-            .accessibilityLabel(Text("Rated \(rating.formatted(.number.precision(.fractionLength(0...1)))) of 5 on Yelp"))
+            .accessibilityLabel(Text("Rated \(WSIEYelpArt.shownRating(rating).formatted(.number.precision(.fractionLength(0...1)))) of 5 on Yelp"))
     }
 }
 

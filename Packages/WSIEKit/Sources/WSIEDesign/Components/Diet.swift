@@ -29,7 +29,8 @@ public nonisolated enum WSIEDietCopy {
 
     /// The ask line for a `leave_off` entry: "Usually made with bacon. Ask
     /// for it without." `sometimes` when the item is one of the dish's
-    /// `sometimes` ids, so the recipe may not have it at all.
+    /// `sometimes` ids, so the recipe may not have it at all. Show it
+    /// through `WSIEDietNoticeRow`, which adds the framing.
     /// - Parameter item: the item's name in its mid-sentence form ("bacon",
     ///   "Sichuan pepper"). This type does not change its case.
     public static func askWithout(item: String, sometimes: Bool) -> String {
@@ -37,6 +38,7 @@ public nonisolated enum WSIEDietCopy {
     }
 
     /// The ask line for a `kitchen_version` entry: "Ask for the vegan version."
+    /// Show it through `WSIEDietNoticeRow`, which adds the framing.
     /// - Parameter restriction: the restriction's name in its mid-sentence
     ///   form ("vegan"). This type does not change its case.
     public static func askVersion(restriction: String) -> String {

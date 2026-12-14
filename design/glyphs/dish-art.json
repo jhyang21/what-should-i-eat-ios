@@ -40,5 +40,15 @@
     "shellfish": ["shrimp", "calamari"],
     "tofu": ["tofu_cubes", "fried_tofu"],
     "turkey": ["chicken_pieces", "meatballs", "sausage"]
+  },
+  "toppingClasses": {
+    "cheese_shreds": ["dairy"],
+    "feta": ["dairy"],
+    "ice_cream": ["dairy"],
+    "melted_cheese": ["dairy"],
+    "peanuts": ["peanut"],
+    "sesame": ["sesame"],
+    "sour_cream": ["dairy"],
+    "whipped_cream": ["dairy"]
   }
 }

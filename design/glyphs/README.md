@@ -98,7 +98,8 @@ The vessel, first rule that matches:
 3. A whole word of the dish's name in `nameWords`, if that vessel lists the
    dish's format: a Cheeseburger (`handheld`) gets `burger`, not the
    handheld default; a Margherita pizza (`plate`) gets `slice`. The format
-   guard keeps a taco salad out of a taco shell.
+   guard keeps a taco salad out of a taco shell. Two words that give
+   different vessels fail the check; give that dish a hand map.
 4. The dish's `format`: the first vessel in the table above whose **first**
    format it is. Table order breaks ties, so `wrap` stands before `taco`
    (rolls, tamales and spring rolls read better as a wrap than a shell) and
@@ -117,6 +118,13 @@ toppings that may stand for that protein. A map that draws a topping in the
 `protein` group must find it in the row of one of the dish's own proteins, or
 the check fails. Every `protein` topping must sit in some row, and every
 catalogue protein needs a row.
+
+**Nor anything a diet claim rules out.** `toppingClasses` gives the
+allergen class (the catalogue's `allergenClasses`) of each topping outside
+the `protein` group that stands for one: cheese for dairy, peanuts, sesame.
+A map fails if one of its toppings has a class that a restriction the dish
+claims excludes, so no dairy-free or vegan dish shows cheese. The catalogue's
+`excludesTogether` pairs (kosher's meat with dairy) are not checked.
 
 ## Toppings
 

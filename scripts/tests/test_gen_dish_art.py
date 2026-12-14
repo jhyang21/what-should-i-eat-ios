@@ -21,15 +21,18 @@ def vessel(*formats, fills=("plain",)):
     return {"formats": list(formats), "fills": list(fills), "slots": SLOTS}
 
 
-def dish(did, fmt="plate", course="main", proteins=("none",), name=None, temp=1, cuisine="thai"):
+def dish(did, fmt="plate", course="main", proteins=("none",), name=None, temp=1, cuisine="thai", claims=()):
     return {"id": did, "name": name or did.replace("-", " ").capitalize(), "format": fmt, "course": course,
-            "proteins": list(proteins), "cuisines": [cuisine], "attr": {"temp": temp}}
+            "proteins": list(proteins), "cuisines": [cuisine], "attr": {"temp": temp}, "claims": list(claims)}
 
 
 def fixture(*dishes):
     return {
         "catalogue": {"dishes": list(dishes), "vocabulary": {
-            "formats": ["plate", "handheld", "shareable"], "proteins": ["beef", "pork", "none"]}},
+            "formats": ["plate", "handheld", "shareable"], "proteins": ["beef", "pork", "none"],
+            "allergenClasses": [{"id": "dairy"}, {"id": "egg"}],
+            "restrictions": [{"id": "dairy_free", "excludes": ["dairy"]}, {"id": "vegan", "excludes": ["beef", "dairy", "egg"]},
+                             {"id": "halal", "excludes": ["pork"]}]}},
         "glyphs": {
             "vessels": {
                 "plate": vessel("plate"),
@@ -41,7 +44,7 @@ def fixture(*dishes):
                 "cup": vessel(fills=("ice",)),
             },
             "toppings": {"beef_slices": {"group": "protein"}, "bacon": {"group": "protein"},
-                         "tomato": {"group": "vegetable"}},
+                         "tomato": {"group": "vegetable"}, "feta": {"group": "dairy"}},
         },
         "examples": [],
         "schema": {"properties": {"placemat": {"enum": ["neutral", "thai"]}}},
@@ -51,6 +54,7 @@ def fixture(*dishes):
             "nameWords": {"burger": "burger", "cheeseburger": "burger", "pizza": "slice", "taco": "taco"},
             "noToppingCourses": ["dessert", "drink"],
             "proteins": {"beef": ["beef_slices"], "pork": ["bacon"], "none": []},
+            "toppingClasses": {"feta": ["dairy"]},
         },
     }
 
@@ -131,8 +135,8 @@ class Problems(unittest.TestCase):
         data["examples"] = [{"dish": "Pho", "id": "pho", "map": {"vessel": "plate", "placemat": "thai"}}] * 2
         self.only(data, "two maps for 'pho'")
 
-    def hand(self, art, proteins=("none",)):
-        data = fixture(dish("pho", proteins=proteins))
+    def hand(self, art, proteins=("none",), claims=()):
+        data = fixture(dish("pho", proteins=proteins, claims=claims))
         data["examples"] = [{"dish": "Pho", "id": "pho", "map": {"placemat": "thai", **art}}]
         return data
 
@@ -152,6 +156,21 @@ class Problems(unittest.TestCase):
         _, problems = gen.build(self.hand({"vessel": "burger", "toppings": ["beef_slices", "tomato"]}, proteins=("beef",)))
         self.assertEqual(problems, [])
 
+    def test_art_never_shows_what_a_diet_claim_excludes(self):
+        self.only(self.hand({"vessel": "plate", "toppings": ["feta"]}, claims=("halal", "dairy_free")),
+                  "shows 'feta' (dairy), but the dish claims dairy_free")
+        self.only(self.hand({"vessel": "plate", "toppings": ["feta"]}, claims=("vegan",)),
+                  "shows 'feta' (dairy), but the dish claims vegan")
+        _, problems = gen.build(self.hand({"vessel": "plate", "toppings": ["feta"]}, claims=("halal",)))
+        self.assertEqual(problems, [])
+
+    def test_two_name_words_with_different_vessels(self):
+        self.only(fixture(dish("taco-pizza", "handheld", name="Taco pizza")),
+                  "dish taco-pizza: its name words give vessels ['slice', 'taco']; give it a hand map")
+        # Two words that agree are fine.
+        art, problems = art_of(fixture(dish("burger", "handheld", name="Cheeseburger burger")), "burger")
+        self.assertEqual((art["vessel"], problems), ("burger", []))
+
     def test_the_rules_cover_the_vocabulary_and_the_glyph_set(self):
         data = fixture(dish("stew"))
         del data["rules"]["proteins"]["pork"]
@@ -161,11 +180,14 @@ class Problems(unittest.TestCase):
         data = fixture(dish("stew"))
         data["rules"]["proteins"]["goat"] = ["kid"]
         data["rules"]["nameWords"]["bao"] = "steamer"
+        data["rules"]["toppingClasses"]["kale"] = ["fibre"]
         _, problems = gen.build(data)
         self.assertEqual(sorted(problems), [
             "design/glyphs/dish-art.json: name word 'bao' names unknown vessel 'steamer'",
             "design/glyphs/dish-art.json: proteins row 'goat' is not a catalogue protein",
             "design/glyphs/dish-art.json: proteins row 'goat' names unknown topping 'kid'",
+            "design/glyphs/dish-art.json: toppingClasses gives 'kale' unknown allergen class 'fibre'",
+            "design/glyphs/dish-art.json: toppingClasses names unknown topping 'kale'",
         ])
 
     def test_a_stale_or_missing_file(self):

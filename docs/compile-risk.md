@@ -345,7 +345,7 @@ Glyphs `.process` rule).
    and @2x/@3x PNGs with no @1x. Check the gallery's place-list pages in
    dark mode show Yelp's dark-background logo, and that `actool` gives no
    warning about the missing @1x.
-3. `Components/Yelp.swift:56` — `Double.formatted(.number.precision(
+3. `Components/Yelp.swift:59` — `Double.formatted(.number.precision(
    .fractionLength(0...1)))` inside a `Text` interpolation; a range for
    `fractionLength` is from memory.
 4. `Tests/WSIEDesignTests/WSIEDesignModuleTests.swift:15` —
@@ -365,14 +365,18 @@ Glyphs `.process` rule).
 
 ### Dish art map (branch `design-gaps`, not run yet)
 
-1. `DishArtMap.swift:4,28` and `DishGlyph.swift:5` — the first `Decodable`
+1. `DishArtMap.swift:4,31` and `DishGlyph.swift:5` — the first `Decodable`
    types in WSIEDesign, whose default isolation is MainActor. The belief:
-   a `nonisolated` struct's synthesized conformance is nonisolated, so the
-   nonisolated `static let file` (`DishArtMap.swift:35`) may decode it, and
-   a nested type needs its own `nonisolated`. `DishArtMapTests` load the
+   a `nonisolated` struct's synthesized conformance is nonisolated, and a
+   nested type needs its own `nonisolated`. `DishArtMapTests` load the
    file.
-2. `Package.swift:84` — `.copy("Resources/DishArt.json")`, then
-   `Bundle.module.url(forResource:withExtension:)` at `DishArtMap.swift:35`
+2. `DishArtMap.swift:22` — `WSIEDishArtMap` stays on the main actor (the
+   module default) because SwiftPM's generated `Bundle.module` is believed
+   to take the module's default isolation; `DishArtMapTests` are
+   `@MainActor` to match. If CI shows `Bundle.module` is nonisolated, no
+   change is needed; this entry only goes once it compiles.
+3. `Package.swift:84` — `.copy("Resources/DishArt.json")`, then
+   `Bundle.module.url(forResource:withExtension:)` at `DishArtMap.swift:38`
    finding it at the bundle's top level.
 
 ## 5. WSIEData (branch `data-layer`)

@@ -48,19 +48,25 @@ def dumps(obj):
     return json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
+def name_word_vessels(dish, vessels, rules):
+    """The vessels the dish's name words give, among those that take its format."""
+    name = dish["name"].lower()
+    # Whole words only, so "burger" does not match "cheeseburger".
+    return sorted({vessel for word, vessel in rules["nameWords"].items()
+                   if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", name) and dish["format"] in vessels[vessel]["formats"]})
+
+
 def default_vessel(dish, vessels, rules):
-    """The rules' vessel for a dish, or None (README, Dish art)."""
+    """The rules' vessel for a dish, or None (README, Dish art). build() first
+    fails a dish whose name words give two vessels."""
     if dish["course"] in rules["cupCourses"]:
         return "cup"
     frozen = rules["cupFrozenDessert"]
     if dish["course"] == frozen["course"] and dish["attr"]["temp"] <= frozen["maxTemp"]:
         return "cup"
-    name = dish["name"].lower()
-    # Whole words only, so "burger" does not match "cheeseburger".
-    for word in sorted(rules["nameWords"]):
-        vessel = rules["nameWords"][word]
-        if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", name) and dish["format"] in vessels[vessel]["formats"]:
-            return vessel
+    named = name_word_vessels(dish, vessels, rules)
+    if named:
+        return named[0]
     return next((vid for vid, v in vessels.items() if v["formats"][:1] == [dish["format"]]), None)
 
 
@@ -86,11 +92,17 @@ def rule_problems(data):
                  for t, spec in sorted(toppings.items()) if spec["group"] == "protein" and t not in listed]
     problems += [f"{where}: name word '{w}' names unknown vessel '{v}'"
                  for w, v in rules["nameWords"].items() if v not in glyphs["vessels"]]
+    classes = {c["id"] for c in data["catalogue"]["vocabulary"]["allergenClasses"]}
+    for t, named in rules["toppingClasses"].items():
+        if t not in toppings:
+            problems.append(f"{where}: toppingClasses names unknown topping '{t}'")
+        problems += [f"{where}: toppingClasses gives '{t}' unknown allergen class '{c}'" for c in named if c not in classes]
     return problems
 
 
 def art_problems(dish, art, data):
-    """One dish's map against the glyph set, the placemats and the dish's own proteins."""
+    """One dish's map against the glyph set, the placemats and the dish's own
+    proteins and diet claims."""
     glyphs = data["glyphs"]
     where = f"dish {dish['id']}"
     vessel = glyphs["vessels"].get(art["vessel"])
@@ -109,6 +121,13 @@ def art_problems(dish, art, data):
     problems += [f"{where}: shows '{t}', which none of its proteins {dish['proteins']} allows (dish-art.json proteins)"
                  for t in art["toppings"]
                  if glyphs["toppings"].get(t, {}).get("group") == "protein" and t not in allowed]
+    # Nor cheese on a dairy-free dish: a claim's restriction excludes classes.
+    restrictions = {r["id"]: r["excludes"] for r in data["catalogue"]["vocabulary"]["restrictions"]}
+    for t in art["toppings"]:
+        for claim in dish["claims"]:
+            clash = sorted(set(data["rules"]["toppingClasses"].get(t, [])) & set(restrictions.get(claim, [])))
+            if clash:
+                problems.append(f"{where}: shows '{t}' ({', '.join(clash)}), but the dish claims {claim} (dish-art.json toppingClasses)")
     return problems
 
 
@@ -131,6 +150,9 @@ def build(data):
     for dish in dishes:
         if dish["id"] in hand:
             entry = hand[dish["id"]]
+        elif len(named := name_word_vessels(dish, data["glyphs"]["vessels"], data["rules"])) > 1:
+            problems.append(f"dish {dish['id']}: its name words give vessels {named}; give it a hand map")
+            continue
         else:
             vessel = default_vessel(dish, data["glyphs"]["vessels"], data["rules"])
             if vessel is None:

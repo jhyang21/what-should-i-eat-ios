@@ -236,7 +236,7 @@ DIET_CLAIM = re.compile(r"\bsafe\b|\bfree\s+from\b|\ballergy[-\s]friendly\b|\b\w
 # The pattern is the two line shapes, not the bare words, so copy such as
 # "Ask for help" or "Made with love" passes.
 ASK_COPY = re.compile(r"\b(?:usually|sometimes)\s+made\s+with\b"
-                      r"|\bask\s+for\s+(?:it\s+without|the\s+\S+(?:\s+\S+)?\s+version)\b", re.I)
+                      r"|\bask\s+for\s+(?:it\s+without|the\s+.+?\s+version)\b", re.I)
 
 # The same names the ci.yml step "Release build has no gallery" searches for.
 GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*")

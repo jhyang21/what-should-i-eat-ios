@@ -15,16 +15,19 @@ public nonisolated struct WSIEDishArtSample: Sendable, Hashable, Decodable {
 /// only reads it. The design lint fails when a catalogue dish has no entry,
 /// so nil means an id the catalogue does not hold, such as a saved dish the
 /// catalogue has since dropped: draw `WSIEDishArt.emptyPlate` for it.
-public nonisolated enum WSIEDishArtMap {
+///
+/// Main actor, the module default, because SwiftPM's generated
+/// `Bundle.module` takes the module's default isolation; views are its only
+/// readers.
+public enum WSIEDishArtMap {
     public static func art(forDish id: String) -> WSIEDishArt? { file?.dishes[id] }
 
     /// One dish per catalogue format, drawn by the rules where the format
     /// has a dish with no hand map, for the gallery.
     public static var formatSamples: [WSIEDishArtSample] { file?.formatSamples ?? [] }
 
-    /// `nonisolated` on its own: a nested type does not take the enclosing
-    /// type's, and the module default (MainActor) would isolate the
-    /// Decodable conformance that `file` uses off the main actor.
+    /// `nonisolated`, like the types it holds, so its Decodable conformance
+    /// is not main-actor isolated.
     nonisolated struct File: Decodable {
         let dishes: [String: WSIEDishArt]
         let formatSamples: [WSIEDishArtSample]

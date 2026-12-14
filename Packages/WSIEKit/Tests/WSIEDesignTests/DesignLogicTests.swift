@@ -300,7 +300,7 @@ import Testing
     }
 }
 
-@Suite struct DishArtMapTests {
+@MainActor @Suite struct DishArtMapTests {
     @Test func theBundledMapLoads() {
         #expect(WSIEDishArtMap.file != nil, "Resources/DishArt.json is missing or malformed; run python -I -B scripts/gen_dish_art.py")
         #expect(WSIEDishArtMap.file?.dishes.isEmpty == false)
@@ -369,6 +369,12 @@ import Testing
                       (Double.infinity, "yelp-stars-10"), (-Double.infinity, "yelp-stars-0")])
     func aRatingOutOfRangeClamps(rating: Double, asset: String) {
         #expect(WSIEYelpArt.starsAssetName(rating: rating) == asset)
+    }
+
+    /// VoiceOver reads the same clamped rating the image shows.
+    @Test(arguments: [(-1.0, 0.0), (7.0, 5.0), (Double.nan, 0.0), (4.3, 4.3)])
+    func theSpokenRatingIsTheShownRating(rating: Double, shown: Double) {
+        #expect(WSIEYelpArt.shownRating(rating) == shown)
     }
 
     @Test(arguments: ["https://www.yelp.com/biz/thai-basil-kitchen?utm_source=x", "https://yelp.com/biz/a",

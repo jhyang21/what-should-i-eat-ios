@@ -63,6 +63,7 @@ class Flags(unittest.TestCase):
         'Text("Ask for it without.")',
         'Text("Ask for the \\(restriction) version.")',
         'Text("ask for the gluten free version")',
+        'Text("Ask for the dairy free vegan version.")',
         'Text("Allergy friendly")',
         "let v = WSIEComponentGallery(route: r)",
         "#if DEBUG\n#else\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
