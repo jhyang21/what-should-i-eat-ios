@@ -1,10 +1,17 @@
 import Observation
 import SwiftUI
 import WSIEData
+import WSIEDesign
+
+/// How an area model gets the session-snapshot epoch it saves under
+/// (docs/app-spec.md, 2.5, "Epoch"). The shell hands each model its own;
+/// once "Delete everything" has run, a reader handed out before it throws
+/// `SessionSnapshotRepository.SaveError.staleEpoch` for ever.
+typealias SnapshotEpochReader = @MainActor () throws -> SessionSnapshotRepository.Epoch
 
 /// What `RootScene` shows from: the dependencies, the router, the store
-/// events and the Decide model (docs/app-spec.md, 2.1, step 11). One per
-/// launch, or one per fixture.
+/// events, the haptics player and the Decide model (docs/app-spec.md, 2.1,
+/// step 11). One per launch, or one per fixture.
 @Observable
 public final class AppShell {
     /// Replaced by `rebuildAfterWipe`; everything else lives as long as
@@ -13,6 +20,9 @@ public final class AppShell {
     let router: AppRouter
     let events: StoreEvents
     private(set) var decide: DecideModel
+    /// The one haptics player; `RootScene` hosts it for every area
+    /// (docs/app-spec.md, 3.2). Silent unless the app's init made it.
+    let haptics: WSIEHaptics
     /// True after a wipe whose rebuild threw: the data is gone, so
     /// `RootScene` shows only the restart screen, never the old models
     /// (docs/app-spec.md, 3.2).
@@ -26,6 +36,8 @@ public final class AppShell {
     /// `SettingsRepository.setTelemetryEnabled(_:)`; tests give one that
     /// throws.
     @ObservationIgnored private let writeTelemetrySetting: (DataStore, Bool) throws -> Void
+    /// Hands out the epoch readers (2.5, "Epoch").
+    @ObservationIgnored private let epochs: SnapshotEpochs
     /// The delete under way, which a second call joins.
     @ObservationIgnored private var deleting: Task<WipeOutcome, Never>?
     /// The last delete or data-sharing switch to start. Each one waits for
@@ -37,9 +49,8 @@ public final class AppShell {
 
     private struct OpenCover {
         let routeId: NearbyRoute.ID
-        /// Read when the cover opened; nil if the read threw, and then
-        /// nothing is saved.
-        let epoch: SessionSnapshotRepository.Epoch?
+        /// The reader handed out when the cover opened.
+        let readEpoch: SnapshotEpochReader
         /// The value last saved, or restored at launch.
         var saved: NearbySaved?
     }
@@ -58,6 +69,9 @@ public final class AppShell {
     ///     7's registration for the new id. It gets the
     ///     current dependencies and returns the new ones, or throws when
     ///     the store cannot give the new install id.
+    ///
+    /// This is the app's shell, the only one whose haptics play; fixtures
+    /// and tests use `init(fixture:)` or the internal init.
     public convenience init(
         deps: FeatureDependencies,
         stopSending: @escaping @MainActor () async -> Void,
@@ -68,7 +82,7 @@ public final class AppShell {
         self.init(
             deps: deps, stopSending: stopSending, resumeSending: resumeSending,
             setTelemetrySending: setTelemetrySending, rebuildAfterWipe: rebuildAfterWipe,
-            wipe: { try $0.deleteEverything() })
+            wipe: { try $0.deleteEverything() }, playsHaptics: true)
     }
 
     init(
@@ -81,7 +95,11 @@ public final class AppShell {
         writeTelemetrySetting: @escaping (DataStore, Bool) throws -> Void = {
             try $0.settings.setTelemetryEnabled($1)
         },
-        restoredRoute: @MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute? = { $0.restoredRoute(for: $1) }
+        restoredRoute: @MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute? = { $0.restoredRoute(for: $1) },
+        readEpoch: @escaping (DataStore) throws -> SessionSnapshotRepository.Epoch = {
+            try $0.sessionSnapshot.epoch()
+        },
+        playsHaptics: Bool = false
     ) {
         let router = AppRouter()
         let events = StoreEvents()
@@ -94,7 +112,11 @@ public final class AppShell {
         self.rebuild = rebuildAfterWipe
         self.wipe = wipe
         self.writeTelemetrySetting = writeTelemetrySetting
-        self.decide = DecideArea.makeModel(deps: deps, router: router, events: events)
+        self.haptics = WSIEHaptics(isEnabled: playsHaptics)
+        let epochs = SnapshotEpochs(read: readEpoch)
+        self.epochs = epochs
+        self.decide = DecideArea.makeModel(
+            deps: deps, router: router, events: events, readEpoch: epochs.reader(on: deps.store))
         router.nearbyChanged = { [weak self] route in self?.nearbyMoved(to: route) }
         restoreNearby(restoredRoute)
     }
@@ -108,12 +130,13 @@ public final class AppShell {
     }
 
     /// Nearby's `save`: keeps `saved` for the open cover, under the epoch
-    /// read when it opened. A cover that has closed saves nothing, and
-    /// after "Delete everything" the store refuses the epoch.
+    /// its reader gives. A cover that has closed saves nothing, and after
+    /// "Delete everything" its reader refuses.
     func saveNearby(_ saved: NearbySaved, for route: NearbyRoute) {
         guard let open = openCover, open.routeId == route.id else { return }
         openCover?.saved = saved
-        guard let epoch = open.epoch, let data = try? NearbySlot(route: route, saved: saved).encoded() else { return }
+        guard let epoch = try? open.readEpoch(), let data = try? NearbySlot(route: route, saved: saved).encoded()
+        else { return }
         // A save that fails leaves the last one; the slot is a convenience.
         try? deps.store.sessionSnapshot.saveNearby(data, epoch: epoch)
     }
@@ -127,7 +150,7 @@ public final class AppShell {
         // `restoreNearby` sets `openCover` before it opens the cover; this
         // keeps the slot it restored.
         if let route, openCover?.routeId == route.id { return }
-        openCover = route.map { OpenCover(routeId: $0.id, epoch: try? deps.store.sessionSnapshot.epoch()) }
+        openCover = route.map { OpenCover(routeId: $0.id, readEpoch: epochs.reader(on: deps.store)) }
         try? deps.store.sessionSnapshot.clearNearby()
     }
 
@@ -138,12 +161,12 @@ public final class AppShell {
         let snapshots = deps.store.sessionSnapshot
         guard let data = try? snapshots.loadNearby() else { return }
         guard let slot = NearbySlot.decoded(data), let route = restoredRoute(decide, slot.historyEntryId),
-              slot.belongs(to: route), let epoch = try? snapshots.epoch()
+              slot.belongs(to: route)
         else {
             try? snapshots.clearNearby()
             return
         }
-        openCover = OpenCover(routeId: route.id, epoch: epoch, saved: slot.saved)
+        openCover = OpenCover(routeId: route.id, readEpoch: epochs.reader(on: deps.store), saved: slot.saved)
         router.openNearby(route)
     }
 
@@ -223,6 +246,9 @@ public final class AppShell {
             await resumeSending()
             return .nothingRemoved
         }
+        // In the same step as the wipe, so no reader from before it can
+        // read the new install's epoch, even if the rebuild throws.
+        epochs.endGeneration()
         router.dismissSheet()
         router.closeNearby()
         events.tasteErased += 1
@@ -268,7 +294,7 @@ public final class AppShell {
             restartNeeded = true
             return .deletedRestartNeeded
         }
-        decide = DecideArea.makeModel(deps: deps, router: router, events: events)
+        decide = DecideArea.makeModel(deps: deps, router: router, events: events, readEpoch: epochs.reader(on: deps.store))
         restartNeeded = false
         return .deleted
     }
@@ -293,11 +319,12 @@ public final class AppShell {
 
     /// For fixtures: a shell on `deps` whose Decide model is at home, with
     /// no rebuild after a wipe. The data-sharing switch reaches `client`,
-    /// which keeps each call.
+    /// which keeps each call. It calls the internal init, so its haptics
+    /// stay silent; only the app's init plays them.
     convenience init(fixture deps: FeatureDependencies, client: FixtureTelemetrySwitch = FixtureTelemetrySwitch()) {
         self.init(
             deps: deps, stopSending: {}, resumeSending: {}, setTelemetrySending: { client.calls.append($0) },
-            rebuildAfterWipe: { $0 })
+            rebuildAfterWipe: { $0 }, wipe: { try $0.deleteEverything() })
     }
 
     /// Opens `sheet` over Decide with `content` in it.
@@ -321,3 +348,43 @@ final class FixtureTelemetrySwitch {
     var calls: [Bool] = []
 }
 #endif
+
+/// The epoch readers of one shell (docs/app-spec.md, 2.5, "Epoch"). Every
+/// reader of a generation shares one cached epoch. Handing out a reader
+/// reads it if none is cached, so the epoch is pinned at launch, or at the
+/// rebuild after a wipe, before any later save; a read that throws leaves
+/// it empty, and the next call tries again. `endGeneration()`, called once
+/// the wipe has gone through, empties it and makes every reader handed out
+/// before throw `staleEpoch` for ever, so a replaced model never takes the
+/// new install's epoch.
+private final class SnapshotEpochs {
+    private let read: (DataStore) throws -> SessionSnapshotRepository.Epoch
+    private var generation = 0
+    private var cached: SessionSnapshotRepository.Epoch?
+
+    init(read: @escaping (DataStore) throws -> SessionSnapshotRepository.Epoch) {
+        self.read = read
+    }
+
+    /// A reader on `store`, the shell's store when it hands the reader out.
+    func reader(on store: DataStore) -> SnapshotEpochReader {
+        _ = try? epoch(store)
+        let issued = generation
+        return { [weak self] in
+            guard let self, self.generation == issued else { throw SessionSnapshotRepository.SaveError.staleEpoch }
+            return try self.epoch(store)
+        }
+    }
+
+    func endGeneration() {
+        generation += 1
+        cached = nil
+    }
+
+    private func epoch(_ store: DataStore) throws -> SessionSnapshotRepository.Epoch {
+        if let cached { return cached }
+        let epoch = try read(store)
+        cached = epoch
+        return epoch
+    }
+}

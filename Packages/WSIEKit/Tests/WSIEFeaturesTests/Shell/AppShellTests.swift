@@ -3,6 +3,7 @@ import Foundation
 import Synchronization
 import Testing
 import WSIEData
+import WSIEDesign
 import WSIEServices
 @testable import WSIEFeatures
 
@@ -152,6 +153,7 @@ struct AppShellTests {
         #expect(log.steps == ["stop", "wipe", "resume"])
         #expect(!shell.restartNeeded)
         #expect(shell.decide === before)
+        #expect(try before.readEpoch() == deps.store.sessionSnapshot.epoch(), "a failed wipe ended the readers")
         #expect(shell.events.mealsChanged == 0)
         #expect(try deps.store.settings.introDone())
         // A new confirmation, then cancel: the failure is not shown again.
@@ -496,6 +498,86 @@ struct AppShellTests {
         try await shell.hooks.setTelemetryEnabled(true)
         #expect(client.calls == [false, true])
         #expect(try deps.store.settings.telemetryEnabled())
+    }
+
+    /// The app's shell plays haptics; a fixture shell records them but
+    /// stays silent, so tours and tests never buzz (3.2, "Haptics").
+    @Test func onlyTheLiveShellPlaysHaptics() throws {
+        let live = AppShell(
+            deps: try FeatureDependencies.fixture(), stopSending: {}, resumeSending: {},
+            setTelemetrySending: { _ in }, rebuildAfterWipe: { $0 })
+        let fixture = AppShell(fixture: try FeatureDependencies.fixture())
+        for shell in [live, fixture] { shell.haptics.play(.answerPicked) }
+        #expect(live.haptics.tick == 1)
+        #expect(fixture.haptics.tick == 0)
+    }
+
+    struct EpochReadFailed: Error {}
+
+    /// A shell whose epoch reads go to `log`; the first one, at launch,
+    /// throws.
+    private func shellWhoseFirstEpochReadFails(
+        _ deps: FeatureDependencies, log: StepLog,
+        rebuild: @escaping (FeatureDependencies) throws -> FeatureDependencies = { $0 }
+    ) -> AppShell {
+        AppShell(
+            deps: deps, stopSending: {}, resumeSending: {}, setTelemetrySending: { _ in },
+            rebuildAfterWipe: rebuild, wipe: { try $0.deleteEverything() },
+            readEpoch: { store in
+                log.steps.append("read")
+                if log.steps.count == 1 { throw EpochReadFailed() }
+                return try store.sessionSnapshot.epoch()
+            })
+    }
+
+    /// One failed read costs nothing past itself: the next call reads
+    /// again, and the good read is kept for every reader of the install,
+    /// the Nearby cover's included (2.5, "Epoch").
+    @Test func aFailedEpochReadIsTriedAgainAndThenKept() throws {
+        let deps = try FeatureDependencies.fixture()
+        let log = StepLog()
+        let shell = shellWhoseFirstEpochReadFails(deps, log: log)
+        #expect(log.steps == ["read"])
+        #expect(try shell.decide.readEpoch() == deps.store.sessionSnapshot.epoch())
+        #expect(log.steps == ["read", "read"])
+        let dish = deps.catalogue.dishes[0]
+        let sessionId = NearbySlotTests.sessionId
+        let entry = try deps.store.history.record(dishId: dish.id, sessionId: sessionId, mode: .guided)
+        let route = NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided)
+        shell.router.openNearby(route)
+        shell.saveNearby(NearbySaved(typedOrigin: nil), for: route)
+        #expect(try deps.store.sessionSnapshot.loadNearby() != nil)
+        #expect(log.steps == ["read", "read"], "the kept epoch was read again")
+    }
+
+    enum AfterTheWipe: CaseIterable, Sendable { case rebuilt, restartNeeded }
+
+    /// A model whose launch read failed and that reads again only after
+    /// "Delete everything" gets `staleEpoch`, never the new install's
+    /// epoch, whether the rebuild went through or threw. The model built
+    /// after the wipe, at once or on "Try again", gets the new epoch
+    /// (2.5, "Epoch").
+    @Test(arguments: AfterTheWipe.allCases)
+    func aReaderFromBeforeAWipeNeverYieldsTheNewEpoch(_ end: AfterTheWipe) async throws {
+        let deps = try FeatureDependencies.fixture()
+        let reads = StepLog()
+        let rebuilds = StepLog()
+        let shell = shellWhoseFirstEpochReadFails(deps, log: reads, rebuild: { old in
+            rebuilds.steps.append("rebuild")
+            if end == .restartNeeded, rebuilds.steps.count == 1 { throw RebuildFailed() }
+            return old
+        })
+        let before = shell.decide
+        #expect(reads.steps == ["read"], "the launch read did not run or did not fail")
+        let old = try deps.store.sessionSnapshot.epoch()
+        #expect(await shell.hooks.deleteEverything() == (end == .rebuilt ? .deleted : .deletedRestartNeeded))
+        #expect(throws: SessionSnapshotRepository.SaveError.staleEpoch) { try before.readEpoch() }
+        if end == .restartNeeded { shell.retryRebuild() }
+        #expect(!shell.restartNeeded)
+        let new = try shell.decide.readEpoch()
+        #expect(new == (try deps.store.sessionSnapshot.epoch()))
+        #expect(new != old)
+        #expect(throws: SessionSnapshotRepository.SaveError.staleEpoch) { try before.readEpoch() }
     }
 }
 

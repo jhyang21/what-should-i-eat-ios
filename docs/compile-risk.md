@@ -435,6 +435,38 @@ and slot; app spec 2.1 and 2.5), not yet built on Apple:
     `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient`
     (`await` on an actor's `isEnabled` inside `#expect`).
 
+Compile time, the haptics host and the install epoch (app spec 2.5,
+"Epoch", and 3.2, "Haptics"), not yet built on Apple:
+
+12. `Shell/AppShell.swift`, `haptics` — a `let` of `WSIEHaptics` (a
+    WSIEDesign `@Observable` class) on the `@Observable` shell, made in
+    the init from `playsHaptics: Bool = false`; `import WSIEDesign`.
+13. `Shell/AppShell.swift`, `init(...readEpoch:playsHaptics:)` — a default
+    `@escaping (DataStore) throws -> SessionSnapshotRepository.Epoch`
+    closure argument, handed to `SnapshotEpochs` before every stored
+    property is set; `SnapshotEpochReader`, a typealias of a
+    `@MainActor () throws ->` function type; `SnapshotEpochs.reader(on:)`,
+    `_ = try?` on a throwing call, then a `[weak self]` closure that
+    captures a `DataStore`, throws a WSIEData error case and calls a
+    `private` method; `if let cached` shorthand on a stored property; a
+    `private` class as the type of an `@ObservationIgnored private let`.
+14. `Shell/RootScene.swift`, `body` — `Group { if … else … }` with
+    `.wsieHaptics(shell.haptics)` on it.
+15. `Decide/DecideArea.swift`, `makeModel(deps:router:events:readEpoch:)`,
+    and `Decide/DecideModel.swift`, `readEpoch` and
+    `init(deps:router:events:readEpoch:state:)` — an `@escaping`
+    parameter of the shell's typealias, kept in a `let`.
+16. Tests: `AppShellTests.onlyTheLiveShellPlaysHaptics` (the public
+    convenience init from a test), `aFailedEpochReadIsTriedAgainAndThenKept`
+    (a throwing `readEpoch` closure that appends to a `@MainActor` log; a
+    `@MainActor` reader called inside `#expect`),
+    `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (`@Test(arguments:)`;
+    a rebuild closure that reads the test's argument and a log;
+    `#expect(throws: SessionSnapshotRepository.SaveError.staleEpoch)`
+    around a `@MainActor` closure call; the internal `retryRebuild()`) and
+    the reader check added to `aWipeThatThrowsRemovesNothingAndSaysSo`;
+    `import WSIEDesign` for `tick` and `.answerPicked`.
+
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
 state showed at launch, `settings-acknowledgements` and

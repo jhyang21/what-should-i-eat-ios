@@ -324,3 +324,13 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   epoch fence, and `SessionSnapshotRepository.clear(db)` deletes it with
   the snapshot, so Start over and the three erase paths take it too. The
   typed place it may hold stays on the phone and never goes in telemetry.
+- 2026-12-14: The shell hosts the one haptics player at the root
+  (`RootScene`, `.wsieHaptics(shell.haptics)`); before, no area's haptics
+  played. `check_haptics_host` fails if the host goes or a second one
+  comes. The shell now hands each model a session-snapshot epoch reader.
+  It reads the epoch at launch; a failed read is tried again on the next
+  call, and once "Delete everything" has gone through every earlier
+  reader throws `staleEpoch`, so a replaced model can never save into
+  the new install. `check_nonisolated_identifiable` fails on an
+  `Identifiable` type in WSIEFeatures that is not `nonisolated`, the
+  Swift 6 error branch B hit.

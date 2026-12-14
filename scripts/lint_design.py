@@ -61,7 +61,10 @@ state (check_tour_pending); when a feature fixture and the tour's
 when feature code breaks a rule of docs/app-spec.md, section 5, or
 builds a second telemetry queue store (check_feature_rules); and when an
 area's seam and the seam table of docs/app-spec.md, 3.2 disagree on a name
-or a label (check_seams).
+or a label (check_seams); when RootScene stops hosting the shell's haptics
+player once, or other code hosts or makes one (check_haptics_host); and
+when an Identifiable type in WSIEFeatures is not nonisolated
+(check_nonisolated_identifiable).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -1164,6 +1167,75 @@ def check_seams(spec_text=None, code=None):
     return problems
 
 
+# A type or extension with an inheritance clause: group 1 its modifiers and
+# attributes, group 2 the keyword, group 3 the name, group 4 the clause.
+TYPE_DECLARATION = re.compile(
+    r"^[ \t]*((?:(?:@[\w.]+(?:\([^()]*\))?|open|public|internal|package|private|fileprivate|final|indirect|nonisolated)"
+    r"\s+)*)(struct|enum|class|extension)\s+([\w.]+)(?:<[^>{]*>)?\s*:([^{]*)\{", re.MULTILINE)
+
+
+def check_nonisolated_identifiable(features_dir=None):
+    """Each type or extension in WSIEFeatures that conforms to
+    `Identifiable` is marked `nonisolated`. The target runs on the main
+    actor by default, which makes such a conformance main-actor isolated,
+    and Swift 6 rejects it where SwiftUI needs an `Identifiable` item
+    (`.sheet(item:)`, `ForEach`) (docs/app-spec.md, 1.2 and section 5)."""
+    features_dir = FEATURES_DIR if features_dir is None else features_dir
+    problems = []
+    for path in sorted(features_dir.rglob("*.swift")) if features_dir.exists() else []:
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+        for match in TYPE_DECLARATION.finditer(code):
+            clause = re.split(r"\bwhere\b", match.group(4))[0]
+            if re.search(r"\bIdentifiable\b", clause) and not re.search(r"\bnonisolated\b", match.group(1)):
+                problems.append(f"{shown(path)}:{line_of(code, match.start(2))}: {match.group(2)} {match.group(3)} "
+                                "conforms to Identifiable, so mark it nonisolated; under the target's main-actor "
+                                "default the conformance is isolated and Swift 6 rejects it (docs/app-spec.md, 1.2)")
+    return problems
+
+
+HAPTICS_HOST = re.compile(r"\.wsieHaptics\(")
+SHELL_HAPTICS_HOST = re.compile(r"\.wsieHaptics\(\s*shell\.haptics\s*\)")
+HAPTICS_PLAYER = re.compile(r"\bWSIEHaptics\(")
+
+
+def check_haptics_host(roots=None):
+    """One haptics player for the app, hosted once: `RootScene` applies
+    `.wsieHaptics(shell.haptics)`, only `AppShell` makes a `WSIEHaptics(`,
+    and no other shipped code in WSIEFeatures or App/ hosts one, so every
+    area's haptics reach the phone and none plays twice (docs/app-spec.md,
+    3.2). `roots[0]` is WSIEFeatures."""
+    roots = (FEATURES_DIR, APP_DIR) if roots is None else roots
+    host = roots[0] / "Shell" / "RootScene.swift"
+    owner = roots[0] / "Shell" / "AppShell.swift"
+    problems = []
+    hosted = 0
+    for root in roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+            in_debug = debug_flags(code)
+            where = shown(path)
+
+            def shipped(index):
+                return not in_debug[line_of(code, index) - 1]
+
+            for match in HAPTICS_HOST.finditer(code):
+                if not shipped(match.start()):
+                    continue
+                if path == host and SHELL_HAPTICS_HOST.match(code, match.start()):
+                    hosted += 1
+                else:
+                    problems.append(f"{where}:{line_of(code, match.start())}: .wsieHaptics( only in RootScene, on "
+                                    "shell.haptics; a second host plays each event twice (docs/app-spec.md, 3.2)")
+            for match in HAPTICS_PLAYER.finditer(code):
+                if path != owner and shipped(match.start()):
+                    problems.append(f"{where}:{line_of(code, match.start())}: WSIEHaptics( only in AppShell; "
+                                    "read the player from the environment (docs/app-spec.md, 3.2)")
+    if hosted != 1:
+        problems.append(f"{shown(host)}: hosts .wsieHaptics(shell.haptics) {hosted} times, not once; without it every "
+                        "area's haptics are silent (docs/app-spec.md, 3.2)")
+    return problems
+
+
 def tour_matrix():
     """The rows of UITests/TourMatrix.json, one per full-tour job."""
     return json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))["include"]
@@ -2034,7 +2106,7 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_seams(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_tour_pending(), *kept]:
         print(message)

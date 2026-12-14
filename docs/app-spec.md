@@ -24,10 +24,10 @@ All in `WSIEFeatures/Shell/Routes.swift` (**new**, shell-owned):
 
 ```swift
 /// What the root shows over Decide. One at a time.
-enum AppSheet: Hashable, Identifiable { case meals, settings, restrictions(RestrictionsEntry) }
+nonisolated enum AppSheet: Hashable, Identifiable { case meals, settings, restrictions(RestrictionsEntry) }
 enum RestrictionsEntry: Hashable { case settings, firstLaunch, noDishes }
 /// Nearby, over the reveal.
-struct NearbyRoute: Hashable, Identifiable {
+nonisolated struct NearbyRoute: Hashable, Identifiable {
     let dishId: String          // Dish.id
     let dishName: String        // for titles ("No Thai basil chicken nearby.")
     let search: DishSearch      // built from DishPick.search (WSIEServices DishSearch)
@@ -36,9 +36,13 @@ struct NearbyRoute: Hashable, Identifiable {
     let mode: SessionMode
 }
 /// Sheets inside Nearby and Settings.
-enum NearbySheet: Hashable, Identifiable { case typePlace }
-enum SettingsSheet: Hashable, Identifiable { case acknowledgements }
+nonisolated enum NearbySheet: Hashable, Identifiable { case typePlace }
+nonisolated enum SettingsSheet: Hashable, Identifiable { case acknowledgements }
 ```
+
+Each `Identifiable` type in WSIEFeatures is `nonisolated`: the target's
+main-actor default would isolate the conformance, and Swift 6 rejects it
+where SwiftUI needs the item (`check_nonisolated_identifiable`, section 5).
 
 `AppRouter` (**new**, `@Observable`, shell) holds `sheet`, `nearby` and
 `openNearby(_:)`, `closeNearby()`, `present(_:)`, `dismissSheet()`; an
@@ -505,17 +509,31 @@ on each user act (debounced) and on `.background`; restored when younger
 than D5's window; cleared by Start over and inside the Reset taste,
 Forget dish and Delete everything transactions (G4).
 
-Epoch: the model reads `sessionSnapshot.epoch()` once, when a session
-starts, or takes `SessionSnapshot.epoch` when a relaunch restores one,
-keeps it in memory with the session (not in the bytes), and passes it to
-every `save`. A rebuild keeps the epoch it has: Delete everything clears
-the restrictions, so `restrictionsChanged` rebuilds the pre-wipe
-session, and a fresh read there would let it save again. Only a new
-session reads a new epoch: after Start over, or the new models the shell
-makes when it rebuilds after a wipe. A save after Delete everything throws
-`SaveError.staleEpoch` and writes nothing; A drops the error, and the
-live session stays on screen unsaved. Reset taste and Forget dish do not
-move the epoch.
+Epoch: the shell hands each area model a reader,
+`readEpoch: SnapshotEpochReader` (`@MainActor () throws ->
+SessionSnapshotRepository.Epoch`, in `Shell/AppShell.swift`), through
+`DecideArea.makeModel(deps:router:events:readEpoch:)`; the Nearby
+cover's saves go through the shell, which takes a reader for each cover.
+The model calls it before each `save` and passes the result (not in the
+bytes), from every session it starts, Start over and rebuilds included;
+it never calls `sessionSnapshot.epoch()` itself. The readers of one
+install share one cached epoch, read from the shell's store. The shell
+reads it when it hands out a reader and none is cached, so the epoch is
+pinned at launch (or at the rebuild after a wipe), before any later
+save. A read that throws leaves it empty, so the next call reads again
+and one failed read costs at most one save, not the rest of the run.
+Only Delete everything moves the epoch, and only through the shell, so a
+read that comes late still gets the launch's epoch. Once the wipe of Delete
+everything has gone through, before the rebuild, the shell ends the
+generation: every reader handed out before throws `SaveError.staleEpoch`
+for ever, even one that never read, so a replaced model can never take
+the new install's epoch. The new models get new readers. A save after
+Delete everything throws `staleEpoch` and writes nothing; A drops the
+error, and the live session stays on screen unsaved. Reset taste and
+Forget dish do not move the epoch. A relaunch that restores a
+`SessionSnapshot` saves under the reader's epoch too: the store holds
+only the current install's snapshot (Delete everything clears it), so
+its `epoch` is the same one.
 
 Residue: Start over (`clear()`), each save, and the shell's
 `saveNearby`/`clearNearby` for Nearby's slot (below) are plain writes, so
@@ -545,9 +563,9 @@ killed there.
   history entry id and the dish id) and hands the JSON bytes to
   `SessionSnapshotRepository.saveNearby(_:epoch:)`, which keeps them in
   their own one-row table, `nearby_snapshot`. WSIEData never reads the
-  bytes. The shell reads the epoch when the cover opens and saves under
-  it, so a save after Delete everything throws `staleEpoch` and writes
-  nothing.
+  bytes. Each cover saves under the reader the shell took when it opened
+  (see "Epoch" above), so a save after Delete everything throws
+  `staleEpoch` and writes nothing.
 - **When it goes.** The slot lives exactly as long as the cover:
   - the cover closes, by any path (`AppRouter.nearby` tells the shell);
     every sheet closes the cover first (`AppRouter.present`), so a
@@ -613,7 +631,7 @@ these. The shell writes all four with placeholder bodies in phase 8.
 
 | Area | Seam the shell calls | What the area may call |
 |---|---|---|
-| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:)`; on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
+| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:readEpoch:)`, with `readEpoch: @escaping SnapshotEpochReader` (2.5, "Epoch"); on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
 | B | `NearbyArea.cover(route:deps:router:events:restored:save:)`, with `restored: NearbySaved?` and `save: @MainActor (NearbySaved) -> Void` (2.5, "Nearby's slot") | `router.closeNearby()`, `events.mealsChanged += 1`, `save` |
 | C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
 | D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome` and `try await env.setTelemetryEnabled(_:)` (2.1, "The data-sharing switch"), each through a closure |
@@ -623,6 +641,15 @@ these. The shell writes all four with placeholder bodies in phase 8.
 `*Area.swift` with those labels, in order, and each `static func` there
 that is not `private` or `fileprivate` is in the table. It reads names and labels only, not types;
 the hook on `DecideModel` is not an `*Area` seam and is not checked.
+
+**Haptics.** The shell owns the one `WSIEHaptics` player
+(`AppShell.haptics`), and `RootScene` hosts it once, with
+`.wsieHaptics(shell.haptics)` over every area, so the sheets and the
+cover read it from the environment too. An area reads it as
+`@Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?` and
+calls `play`; it never makes or hosts a player. Only the app's shell
+(the public init) plays; a shell from the internal init, which fixtures
+and most tests use, gets a silent player that still records `lastEvent`.
 
 **Delete everything** belongs to the shell (`AppShell.deleteEverything()`,
 reached through `env`, async): the root's `stopSending` (awaited; 2.1),
@@ -684,7 +711,9 @@ entries", step 7) names `restrictions.customNotRecognised`; it becomes
    section 5, the `behindPresentation` rule (4.1), the one-store rule
    for the telemetry queue (2.1) and the one path for the data-sharing
    setting (2.1). `check_seams` holds the seam table of 3.2 to the
-   areas' `*Area.swift`.
+   areas' `*Area.swift`. `check_haptics_host` holds the one haptics host
+   (3.2, "Haptics"), and `check_nonisolated_identifiable` the rule of 1.2
+   on `Identifiable` types.
 2. `TourState.fixture(_:ready:check:)` helper beside `.gallery(_:)` in
    `UITests/TourRegistry.swift`.
 3. Per-configuration weights (4.3, D3).
@@ -866,6 +895,9 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | The data-sharing setting changes only with the live client (2.1, "The data-sharing switch") | `check_feature_rules`: `.setTelemetryEnabled(` only in `Shell/AppShell.swift` or on the shell's hook; `AppShellTests` for the order and each failure; `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the root's closure (shell) | — |
 | Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data) | owed by branch B: a `NearbySaved` test that its encoded keys hold no `Place` field, coordinate or Yelp text |
 | The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |
+| Every area's haptics reach the phone, once (3.2, "Haptics") | `check_haptics_host` (`lint_design.py`, shell): `RootScene` hosts `.wsieHaptics(shell.haptics)` exactly once, no other shipped code in WSIEFeatures or `App/` hosts one, and only `AppShell` makes a `WSIEHaptics`; `AppShellTests.onlyTheLiveShellPlaysHaptics` | a device check that a haptic played from inside the Nearby cover is felt (the host sits under the cover's presenter); owner: the phone pass (section 8) |
+| An `Identifiable` type in WSIEFeatures is `nonisolated` (1.2) | `check_nonisolated_identifiable` (`lint_design.py`, shell) | — |
+| One failed epoch read costs at most one save; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell) | — |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---

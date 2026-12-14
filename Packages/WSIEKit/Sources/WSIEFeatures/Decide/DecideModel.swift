@@ -37,11 +37,18 @@ final class DecideModel {
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
+    /// The shell's epoch reader for this model (app-spec 2.5, "Epoch").
+    /// Placeholder: A calls it before each snapshot save.
+    let readEpoch: SnapshotEpochReader
 
-    init(deps: FeatureDependencies, router: AppRouter, events: StoreEvents, state: DecideState) {
+    init(
+        deps: FeatureDependencies, router: AppRouter, events: StoreEvents,
+        readEpoch: @escaping SnapshotEpochReader, state: DecideState
+    ) {
         self.deps = deps
         self.router = router
         self.events = events
+        self.readEpoch = readEpoch
         self.state = state
     }
 
@@ -102,7 +109,7 @@ final class DecideModel {
     }
 
     /// Saves the session snapshot (2.5) to `deps.store.sessionSnapshot`,
-    /// under the epoch the session started with. The shell calls it when
+    /// under the epoch `readEpoch` gives. The shell calls it when
     /// the app goes to the background; branch A also calls it on each act.
     /// Placeholder: A owns the bytes' format and writes the body; until
     /// then nothing is saved and a relaunch starts at home.
