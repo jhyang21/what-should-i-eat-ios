@@ -1,6 +1,7 @@
 import Foundation
 import MapKit
 import Testing
+import WSIEData
 @testable import WSIEServices
 
 /// The failure table: every Yelp outcome × every Apple outcome × every way
@@ -420,7 +421,7 @@ struct CoordinatorEdgeTests {
     @Test func aNewProviderSlotsInWithNoOtherChange() async throws {
         // A provider this module has never heard of, ahead of the others.
         let source = PlaceSource("example-provider")
-        let place = Place(ref: PlaceRef(source: source, id: "e1"), name: "Example Place", rating: 9.1)
+        let place = try Place(ref: PlaceRef(source: source, id: "e1"), name: "Example Place", rating: 9.1)
         let newcomer = FixtureProvider(source: source, outcome: .places([place], rung: 0))
         let state = try await coordinator(providers: [newcomer, FixtureProvider.yelp(), FixtureProvider.apple()])
             .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))

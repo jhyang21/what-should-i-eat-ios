@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WSIEData
 @testable import WSIEServices
 
 /// `wsie_event` payloads: the closed field list, the validation rules, the

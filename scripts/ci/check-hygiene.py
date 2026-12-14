@@ -26,6 +26,7 @@ import hashlib
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 BLOCKED_WORD_HASHES = {
     # Sibling products.
@@ -116,6 +117,27 @@ STORE_TEXT_PATTERNS = {
     ],
 }
 
+ROOT = Path(__file__).resolve().parents[2]
+DATA_SOURCES = "Packages/WSIEKit/Sources/WSIEData/"
+# The WSIEData types services may name (WSIEServicesModule.swift): the
+# place reference types and the blank rule they hold ids to. Every other
+# public WSIEData type (the store, repositories, rows) is the data layer's
+# own; services opens no database.
+SERVICES_DATA_ALLOWED = ["PlaceRef", "PlaceSource", "TextShape", "WSIEDataModule"]
+
+
+def data_public_types() -> list[str]:
+    """Top-level public type names declared in WSIEData's sources."""
+    declaration = re.compile(
+        r"(?m)^(?:@\w+(?:\([^)]*\))?\s+)*public\s+(?:final\s+)?(?:struct|enum|class|actor|protocol|typealias)\s+(\w+)")
+    names = set()
+    for path in sorted((ROOT / DATA_SOURCES).rglob("*.swift")):
+        names.update(declaration.findall(path.read_text(encoding="utf-8")))
+    return sorted(names)
+
+
+SERVICES_DATA_FORBIDDEN = [name for name in data_public_types() if name not in SERVICES_DATA_ALLOWED]
+
 # Source rules: (folder, pattern, allowed, message). Each Swift file under
 # the folder fails on a code line (comments removed) that matches. Each
 # `allowed` entry is (file, text, why): with text None the file is exempt;
@@ -152,6 +174,15 @@ SOURCE_RULES = [
              "a new row uid: the ASCII hex of a UUID, never user text"),
         ],
         "compares or decodes text with the runtime's rules; keep user text scalar for scalar (UserText)",
+    ),
+    (
+        # Services names only SERVICES_DATA_ALLOWED from the data layer and
+        # never GRDB, which it can reach through WSIEData's dependency.
+        "Packages/WSIEKit/Sources/WSIEServices/",
+        re.compile(r"\bimport\s+(?:\w+\s+)?GRDB\b"
+                   + "".join(f"|\\b{name}\\b" for name in SERVICES_DATA_FORBIDDEN)),
+        [],
+        "uses the data layer beyond " + ", ".join(SERVICES_DATA_ALLOWED) + " or imports GRDB; services opens no database",
     ),
 ]
 
@@ -253,6 +284,7 @@ PROBE_MUST_PASS = ["zzqprobes", "zzq", "probe zzq"]
 # message, and lines no rule may catch. The self-test fails for a rule
 # without a sample.
 DATA = "Packages/WSIEKit/Sources/WSIEData/X.swift"
+SERVICES = "Packages/WSIEKit/Sources/WSIEServices/X.swift"
 SOURCE_MUST_FAIL = [
     ("system clock", DATA, "let t: Date = .now"),
     ("system clock", DATA, "let t = Date()"),
@@ -263,6 +295,11 @@ SOURCE_MUST_FAIL = [
     ("system clock", DATA, "gettimeofday(&tv, nil)"),
     ("runtime's rules", DATA, "let a = name.lowercased() // \"quoted // text\" first"),
     ("runtime's rules", DATA, "let id = UUID().uuidString.lowercased()"),
+    ("beyond", SERVICES, "import GRDB"),
+    ("beyond", SERVICES, "@testable import GRDB"),
+    ("beyond", SERVICES, "import struct GRDB.Row"),
+    ("beyond", SERVICES, "let store = try DataStore.onDisk(config: config)"),
+    ("beyond", SERVICES, "let meals: SavedMealRepository"),
 ] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS + STORE_TEXT_CALLS] + [
     ("runtime's rules", DATA, sample) for samples in STORE_TEXT_PATTERNS.values() for sample in samples]
 SOURCE_MUST_PASS = [
@@ -277,6 +314,12 @@ SOURCE_MUST_PASS = [
     (DATA, "let r = range.lowerBound..<range.upperBound"),
     (DATA, "let n = 1 // WHERE entry LIKE ? in a comment"),
     (DATA, "let t = Date(timeIntervalSince1970: seconds)"),
+    (SERVICES, "let ref = try PlaceRef(source: PlaceSource.yelp, id: id)"),
+    (SERVICES, "guard !TextShape.isBlank(name) else { return nil }"),
+    (SERVICES, "static let dependsOn = [DishEngineModule.name, WSIEDataModule.name]"),
+    (SERVICES, "// A DataStore in a comment"),
+    (SERVICES, "let dataStoreLike = cache"),
+    ("Packages/WSIEKit/Sources/WSIEFeatures/X.swift", "let store = try DataStore.onDisk(config: config)"),
     ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
     ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
     ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),
@@ -321,6 +364,13 @@ def self_test() -> int:
     for line in PROBE_MUST_PASS:
         if check_line(line, probe):
             faults.append(f"word check wrongly caught: {line}")
+    data_types = data_public_types()
+    for name in ["DataStore", "AppDatabase"]:
+        if name not in data_types:
+            faults.append(f"data_public_types() no longer finds {name}; the services allow-list rule reads it")
+    for name in SERVICES_DATA_ALLOWED:
+        if name not in data_types:
+            faults.append(f"SERVICES_DATA_ALLOWED names {name}, which WSIEData does not declare")
     for call in TEXT_CALLS_KEPT:
         if call not in TEXT_CALLS:
             faults.append(f"{ENGINE_BANNED_TEXT_CALLS} no longer bans {call}")
