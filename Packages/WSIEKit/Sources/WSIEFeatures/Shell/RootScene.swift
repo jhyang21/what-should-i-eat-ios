@@ -61,7 +61,9 @@ public struct RootScene: View {
     }
 
     private func areaCover(_ route: NearbyRoute) -> some View {
-        NearbyArea.cover(route: route, deps: shell.deps, router: shell.router)
+        NearbyArea.cover(
+            route: route, deps: shell.deps, router: shell.router, events: shell.events,
+            restored: shell.nearbySaved(for: route), save: { shell.saveNearby($0, for: route) })
     }
 
     @ViewBuilder
