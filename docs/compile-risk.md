@@ -385,7 +385,7 @@ Compile:
 2. `WSIEFeaturesTests/Shell/DataTelemetryQueueStoreTests.swift:6` —
    `@testable import WSIEServices`, now a direct dependency of the test
    target (`Package.swift`); it needs testing enabled in the package's
-   Debug build. Line 84, `max(by:)` with a throwing closure under `try`
+   Debug build. Line 85, `max(by:)` with a throwing closure under `try`
    (it rethrows).
 
 Run time (CI builds them but cannot prove them until the tour runs):

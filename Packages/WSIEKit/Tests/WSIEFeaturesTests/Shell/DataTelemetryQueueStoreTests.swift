@@ -54,8 +54,9 @@ struct DataTelemetryQueueStoreTests {
 
         let store = DataTelemetryQueueStore(deps.store)
         store.saveTelemetryQueue(bytes)
+        let installID = try #require(InstallID(FixtureParts.installId))
         let restored = TelemetryClient(
-            config: nil, installID: InstallID.generate(), appVersion: "0",
+            config: nil, installID: installID, appVersion: "0",
             transport: NoNetwork(), reachability: FixedReachability(online: false),
             enabled: true, store: store)
         #expect(await restored.queuedCount == TelemetryClient.queueCapacity)

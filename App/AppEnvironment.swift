@@ -38,7 +38,7 @@ final class AppEnvironment {
         // 4
         let knownDishIDs = KnownDishIDs(catalogue.dishes.map(\.id))
         // 5
-        let installID = Self.installID(store)
+        let installID = try Self.installID(store)
         // 6: a nil config is allowed; Yelp fails `.notConfigured` and Apple
         // answers.
         let config = EdgeConfig(infoDictionary: Bundle.main.infoDictionary)
@@ -126,12 +126,17 @@ final class AppEnvironment {
         return old.replacingInstallBound(places: live.places, telemetry: live.telemetry)
     }
 
-    /// Step 5. The store is the only source of the install id (D13); a
-    /// missing or bad one is a bug, so it asserts, then makes a new one.
-    private static func installID(_ store: DataStore) -> InstallID {
-        if let stored = try? store.settings.installId(), let id = InstallID(stored) { return id }
-        assertionFailure("the store has no valid install id")
-        return InstallID.generate()
+    /// Step 5. The store is the only source of the install id (D13). A
+    /// failed read throws, so launch shows the failure screen (D7). The
+    /// data layer mints and keeps a lowercase UUID, so an id `InstallID`
+    /// refuses is a bug. G9: once services PR 2a merges, the message names
+    /// the services test that holds the two formats together.
+    private static func installID(_ store: DataStore) throws -> InstallID {
+        let stored = try store.settings.installId()
+        guard let id = InstallID(stored) else {
+            preconditionFailure("the data layer's install id is not a lowercase UUID (D13)")
+        }
+        return id
     }
 
     /// Step 7: App Attest on a device; the simulator has none.
