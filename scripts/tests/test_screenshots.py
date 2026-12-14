@@ -5,6 +5,7 @@ import re
 import sys
 import json
 import tempfile
+import time
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -124,6 +125,19 @@ class ContactSheet(unittest.TestCase):
         return contact_sheet.summarize(table, audits, reported, calls,
                                        contact_sheet.measured_outside(audits, reported), *rest)
 
+    # The tour's XCTest failure sites. Each is in contact_sheet.py's list of
+    # failures only XCTest reports, or also writes its audit log line. A new
+    # site changes the count: list it (or log it), then change this.
+    TOUR_FAILURE_SITES = 30
+
+    def test_every_tour_failure_is_listed_or_logged(self):
+        ui = SCRIPTS.parent / "UITests"
+        sites = sum(len(re.findall(r"\bXCT(?:Fail|Assert\w*)\(", (ui / name).read_text(encoding="utf-8")))
+                    for name in ("ScreenshotTour.swift", "TourRegistry.swift"))
+        self.assertEqual(sites, self.TOUR_FAILURE_SITES,
+                         "the tour's failure sites changed: add a new one to contact_sheet.py's list of "
+                         "failures only XCTest reports, or to the audit log, then update TOUR_FAILURE_SITES")
+
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
@@ -132,7 +146,7 @@ class ContactSheet(unittest.TestCase):
         # The summary's tables take their columns from the table; the counts
         # come from the logs, so both must name the same configurations.
         self.assertEqual((list(audits), list(reported), list(calls)), (list(table),) * 3)
-        self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, True), ("contrast", 4.0, True), ("trait", 0.5, True)])
+        self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, "ran"), ("contrast", 4.0, "ran"), ("trait", 0.5, "ran")])
         self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
 
     def test_config_rank_keeps_the_fixed_order_then_names(self):
@@ -166,6 +180,44 @@ class ContactSheet(unittest.TestCase):
         self.assertIn("| State | contrast | trait |", summary)
         self.assertIn("| gallery-chips | 4.0 s, 2 did not run | 0.5 s |", summary)
         self.assertIn("| gallery-index | 4.0 s | 0.5 s |", summary)
+
+    RETRIED = "gallery-chips-01: [elementDetection] retried after the audit's time limit; first call 18.9 s"
+
+    def test_retried_calls_are_listed_not_issues_and_meet_a_ceiling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), audit_text=self.RETRIED)
+            summary, problems = self.summarize(Path(tmp))
+            retried = contact_sheet.retried_calls(contact_sheet.scan(Path(tmp))[1])
+        self.assertIn("| gallery-chips | 2 screens, audit ok | 2 screens, audit ok |", summary)
+        self.assertIn(f"- large-light: {self.RETRIED}", summary)
+        # make_shots writes the line on two states per configuration.
+        self.assertEqual(retried, {"large-light": [self.RETRIED] * 2, "small-ax3": [self.RETRIED] * 2})
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("large-light: 2 audit calls retried after the audit's time limit, over the ceiling of 1",
+                      problems[0])
+        self.assertEqual(contact_sheet.retry_problems({"large-light": [self.RETRIED]}), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = self.summarize(Path(tmp))
+        self.assertIn("### Audit calls retried", summary)
+        self.assertIn("None in any configuration.", summary)
+
+    def test_a_retried_line_that_drifted_or_sits_beside_an_issue_is_counted(self):
+        drifted = self.RETRIED.replace("18.9 s", "18.94 s")
+        self.assertEqual(contact_sheet.audit_result(drifted), "1")
+        self.assertEqual(contact_sheet.audit_result(self.RETRIED + " | late"), "1")
+        self.assertEqual(contact_sheet.audit_result("gallery-chips-01: Contrast failed\n" + self.RETRIED), "1")
+        self.assertEqual(contact_sheet.audit_result(self.RETRIED), "ok")
+        self.assertEqual(contact_sheet.retried_calls({"large-light": {"gallery-chips": drifted}}), {})
+
+    def test_call_table_counts_retried_calls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            (Path(tmp) / "large-light" / "gallery-index.calls.tsv").write_text(
+                "screen\ttype\tseconds\tresult\ngallery-index-01\tcontrast\t18.9\tretried\n"
+                "gallery-index-01\tcontrast\t0.6\tran\n", encoding="utf-8")
+            summary, _ = self.summarize(Path(tmp))
+        self.assertIn("| gallery-index | 18.9 s, 1 retried | 0.5 s |", summary)
 
     def test_baselines_merge_across_configs(self):
         committed = [{"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
@@ -229,6 +281,43 @@ class ContactSheet(unittest.TestCase):
             self.make_shots(Path(tmp))
             (Path(tmp) / "small-ax3" / "baseline.1-of-1.json").write_text('{"findings": []}', encoding="utf-8")
             self.assertEqual(contact_sheet.shard_problems(Path(tmp)), ["small-ax3: both baseline.json and shard baselines"])
+
+    def test_a_configuration_or_shard_count_off_the_matrix_is_a_problem(self):
+        # Fourth blind review of PR 3, L2: a job whose build failed uploads
+        # nothing, and the other checks read only the folders that arrived.
+        configs = ["small-ax3", "large-dark", "large-light"]
+        cases = [(None, ["large-dark: no folder, so no job of this configuration uploaded its tour",
+                         "small-ax3: baselines from whole, but the matrix runs it 2 shards"]),
+                 (["1-of-2", "2-of-2"], ["large-dark: no folder, so no job of this configuration uploaded its tour"]),
+                 # A lost shard of the right count is shard_problems's to report.
+                 (["2-of-2"], ["large-dark: no folder, so no job of this configuration uploaded its tour"]),
+                 (["1-of-3", "2-of-3", "3-of-3"],
+                  ["large-dark: no folder, so no job of this configuration uploaded its tour",
+                   "small-ax3: baselines from 3 shards, but the matrix runs it 2 shards"]),
+                 ([], ["large-dark: no folder, so no job of this configuration uploaded its tour"])]
+        for tags, expected in cases:
+            with self.subTest(tags=tags), tempfile.TemporaryDirectory() as tmp:
+                self.make_shots(Path(tmp))
+                if tags is not None:
+                    self.shard(Path(tmp), tags)
+                self.assertEqual(contact_sheet.matrix_problems(Path(tmp), configs, {"small-ax3": 2}), expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            # Mixed layouts are shard_problems's to report, not this check's.
+            self.make_shots(Path(tmp))
+            self.shard(Path(tmp), ["1-of-2"])
+            (Path(tmp) / "small-ax3" / "baseline.json").write_text('{"findings": []}', encoding="utf-8")
+            self.assertEqual(contact_sheet.matrix_problems(Path(tmp), ["small-ax3"], {"small-ax3": 2}), [])
+            self.assertTrue(contact_sheet.shard_problems(Path(tmp)))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            self.assertEqual(contact_sheet.matrix_problems(Path(tmp), ["large-light"], {"large-light": 2}),
+                             ["large-light: baselines from whole, but the matrix runs it 2 shards"])
+
+    def test_the_matrix_is_read_from_the_workflow(self):
+        self.assertEqual(sorted(contact_sheet.tour_configs(), key=contact_sheet.config_rank), contact_sheet.CONFIG_ORDER)
+        counts = contact_sheet.matrix_shard_counts()
+        self.assertLessEqual(set(counts), set(contact_sheet.CONFIG_ORDER))
+        self.assertTrue(all(isinstance(n, int) and n >= 2 for n in counts.values()), counts)
 
     def test_main_fails_a_run_over_its_ceiling(self):
         line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured=outside | y"
@@ -420,6 +509,87 @@ class WatchTour(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertNotIn("::error::", out)
 
+    CASE_FAILED = "say(\"Test Case '-[UITests.ScreenshotTour testTour]' failed (2888.526 seconds).\")\n"
+
+    def run_ended(self, script):
+        """run_fake with a 1 s limit after the test case ends and a short
+        drain, since a child holding the pipe keeps it open past both."""
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(watch_tour, "DRAIN_WAIT", 0.2):
+            log = Path(folder) / "tour.log"
+            began = time.monotonic()
+            status = watch_tour.watch([sys.executable, "-I", "-c", script], log, "small-default", limit=30,
+                                      out=out, states={"gallery-questions"}, end_limit=1.0)
+            return status, out.getvalue(), log.read_text(encoding="utf-8"), time.monotonic() - began
+
+    def test_a_child_holding_the_pipe_after_the_test_case_cannot_hold_the_job(self):
+        # Fourth blind review of PR 3, L8: xcodebuild has exited, but a child
+        # it started still holds the output open.
+        script = (self.STEPS + "import subprocess\n"
+                  "subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(8)'], stdout=sys.stdout)\n"
+                  + self.CASE_FAILED + "sys.exit(65)\n")
+        status, out, log, seconds = self.run_ended(script)
+        self.assertEqual(status, 65)
+        message = ("::error::small-default: the test case failed and xcodebuild exited 65, but the output stayed "
+                   "open 1 s after the test case ended (a child held it), so the watch stopped reading "
+                   "(DesignDoc.md, section 9).")
+        self.assertIn(message, out)
+        self.assertIn(message, log)
+        self.assertLess(seconds, 6)
+        # Exited 0: the status stands, and the line only warns.
+        status, out, _, _ = self.run_ended(script.replace("sys.exit(65)", "sys.exit(0)"))
+        self.assertEqual(status, 0)
+        self.assertIn("::warning::small-default: the test case failed and xcodebuild exited 0, but the output", out)
+        self.assertNotIn("::error::", out)
+
+    def test_the_first_test_case_line_sets_the_end(self):
+        silence = watch_tour.Silence([], 30, 0.0, end_limit=10)
+        silence.feed("Test Case '-[A b]' passed (1.0 seconds).", 5.0)
+        silence.feed("Test Case '-[A b]' failed (1.0 seconds).", 50.0)
+        self.assertEqual(silence.deadline(), 15.0)
+        self.assertEqual(silence.verdict, "passed")
+
+    def test_a_bundle_that_does_not_close_fails_the_job_and_keeps_the_verdict(self):
+        # Blind review of PR 33, L2: a passed tour whose bundle hung ended
+        # as "exited -15" and lost its verdict. xcodebuild is still running,
+        # so the watch stops it; the job fails with 1 for either verdict,
+        # whether the stopped xcodebuild reports SIGTERM (-15 on macOS) or
+        # catches it and exits 0. Windows' terminate() always gives 1, so
+        # the stop here sets the status itself.
+        def stopped_with(code):
+            def stop(proc):
+                proc.kill()
+                proc.wait()
+                proc.returncode = code
+            return stop
+
+        for verdict, code in (("passed", -15), ("failed", -15), ("passed", 0)):
+            with self.subTest(verdict=verdict, code=code), mock.patch.object(watch_tour, "stop", stopped_with(code)):
+                case = self.CASE_FAILED.replace("' failed (", f"' {verdict} (")
+                status, out, log, seconds = self.run_ended(self.STEPS + case + "time.sleep(60)\n")
+                self.assertEqual(status, 1)
+                message = (f"::error::small-default: the test case {verdict}, but the result bundle did not close "
+                           f"within 1 s after it, so the watch stopped xcodebuild (it exited {code}) and fails the "
+                           "job: the bundle is the run's evidence (DesignDoc.md, section 9).")
+                self.assertIn(message, out)
+                self.assertIn(message, log)
+                self.assertLess(seconds, 30)
+
+    def test_the_end_limit_sits_far_above_the_bundle_write(self):
+        # The result bundle took 100 s after a failed tour (run
+        # 49073425243); the end limit keeps the silence limit's four times.
+        self.assertGreaterEqual(watch_tour.END_LIMIT, 4 * 100)
+
+    def test_a_stopped_bundle_still_ends_inside_the_tour_step(self):
+        # A tour at its time rule, then a hung bundle: the watch must stop
+        # it, wait out the grace and drain before the step limit, so the
+        # uploads run.
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        step = workflow.split("      - name: Tour ", 1)[1].split("\n      - ", 1)[0]
+        limit = int(re.search(r"timeout-minutes: (\d+)", step).group(1)) * 60
+        worst = contact_sheet.TOUR_STEP_BUDGET + watch_tour.END_LIMIT + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT
+        self.assertLess(worst, limit)
+
     def test_a_skipped_test_case_ends_the_watch(self):
         # The line XCTest printed for a skip in run 49080437058.
         script = (self.STEPS + "say(\"Test Case '-[WhatShouldIEatUITests.ScreenshotTour testTour]' skipped "
@@ -483,8 +653,7 @@ class TourLogReplay(unittest.TestCase):
             # coming at the last step's time.
             match = watch_tour.STEP.match(line)
             now = float(match.group(1)) if match and match.group(1) != "nan" else silence.last
-            deadline = silence.deadline()
-            if deadline is not None and now > deadline:
+            if now > silence.deadline():
                 return watch_tour.message("small-default", silence), longest
             longest = max(longest, now - silence.last)
             silence.feed(line, now)

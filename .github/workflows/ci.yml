@@ -105,8 +105,19 @@ jobs:
       - name: Glyph catalog is current
         run: python3 -I -B scripts/gen_glyph_assets.py --check
 
+      # The lint also holds measured-outside.json to the copy before this
+      # change, so ceilings are added, never edited: a pull request's base
+      # branch, or the commit a push to main replaced. It prints the base it
+      # compared, or why there is none: a manual run gives none, and a push
+      # that creates a branch gives all zeros (nothing to fetch).
       - name: Design lint
-        run: python3 -I -B scripts/lint_design.py
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "${BASE_SHA//0/}" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          fi
+          python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"
 
       # Pillow for the contact-sheet tests; the runner's Python is
       # externally managed (PEP 668), so it goes in a venv.
