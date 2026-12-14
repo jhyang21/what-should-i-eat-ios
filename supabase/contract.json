@@ -18,6 +18,11 @@
     "maxPrice": 4,
     "minPlacesPerRung": 3
   },
+  "place": {
+    "op": "place",
+    "fields": ["op", "installId", "id"],
+    "idPattern": "^[A-Za-z0-9_-]{1,64}$"
+  },
   "attest": {
     "fields": ["op", "installId", "keyId", "attestation", "timestamp"],
     "keyIdHeader": "x-wsie-key-id",

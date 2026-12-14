@@ -13,6 +13,9 @@ import {
   MAX_TERMS,
   MIN_PLACES,
   NEARBY_FIELDS,
+  PLACE_FIELDS,
+  PLACE_ID_PATTERN,
+  PLACE_OP,
   QUALIFIERS,
   TERM_PATTERN,
 } from '../wsie_nearby/index.ts';
@@ -48,6 +51,13 @@ Deno.test('wsie_nearby search takes the contract fields, words and limits', () =
   assertEquals(MIN_PLACES, search.minPlacesPerRung);
   assert(TERM_PATTERN.test('a'.repeat(search.maxTermLength)));
   assert(!TERM_PATTERN.test('a'.repeat(search.maxTermLength + 1)));
+});
+
+Deno.test('wsie_nearby place lookup takes the contract op, fields and id pattern', () => {
+  assertEquals(PLACE_OP, contract.place.op);
+  assertEquals([...PLACE_FIELDS], contract.place.fields);
+  assertEquals(PLACE_ID_PATTERN.source, contract.place.idPattern);
+  assertEquals(PLACE_ID_PATTERN.flags, '');
 });
 
 Deno.test('wsie_nearby registration takes the contract fields and headers', () => {

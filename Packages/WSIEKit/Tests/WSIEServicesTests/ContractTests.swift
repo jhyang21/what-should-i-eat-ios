@@ -33,6 +33,12 @@ struct ContractTests {
             let minPlacesPerRung: Int
         }
 
+        struct Lookup: Decodable {
+            let op: String
+            let fields: [String]
+            let idPattern: String
+        }
+
         struct Attest: Decodable {
             let fields: [String]
             let keyIdHeader: String
@@ -56,6 +62,7 @@ struct ContractTests {
 
         let errors: [String: Int]
         let search: Search
+        let place: Lookup
         let attest: Attest
         let event: Event
     }
@@ -98,6 +105,17 @@ struct ContractTests {
         #expect(PlaceFilters.maximumRadiusMeters == search.maxRadiusM)
         #expect(PlaceFilters.maximumPriceLevel == search.maxPrice)
         #expect(SearchTermRules.enoughPlacesPerRung == search.minPlacesPerRung)
+    }
+
+    @Test func everySavableYelpIdFitsTheLookupIdPattern() throws {
+        // The app saves only ids a search returned; a lookup must be able to
+        // send each one back.
+        let place = try contract().place
+        let pattern = try Regex(place.idPattern)
+        #expect(!PlaceFixtures.yelp.isEmpty)
+        for fixture in PlaceFixtures.yelp {
+            #expect(fixture.ref.id.wholeMatch(of: pattern) != nil, "\(fixture.ref.id)")
+        }
     }
 
     @Test func aRegistrationSendsOnlyContractFieldsAndHeaders() throws {

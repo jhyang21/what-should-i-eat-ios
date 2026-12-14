@@ -1,0 +1,56 @@
+{
+  "_synthetic": "SYNTHETIC FIXTURE. Written by hand from the documented Yelp Fusion v3 GET /v3/businesses/{business_id_or_alias} 200 response schema. Not recorded from a live Yelp call; every business, address, phone number, photo and ID is invented.",
+  "id": "synthPho0000000000001a",
+  "alias": "pho-synthetic-one-san-francisco",
+  "name": "Pho Synthetic One",
+  "image_url": "https://s3-media0.fl.yelpcdn.com/bphoto/SYNTHETICPHOTO1/o.jpg",
+  "is_claimed": true,
+  "is_closed": false,
+  "url": "https://www.yelp.com/biz/pho-synthetic-one-san-francisco?adjust_creative=SYNTHCLIENT&utm_campaign=yelp_api_v3&utm_medium=api_v3_business_lookup&utm_source=SYNTHCLIENT",
+  "phone": "+15555550101",
+  "display_phone": "(555) 555-0101",
+  "review_count": 812,
+  "categories": [
+    { "alias": "vietnamese", "title": "Vietnamese" },
+    { "alias": "noodles", "title": "Noodles" }
+  ],
+  "rating": 4.5,
+  "location": {
+    "address1": "100 Example St",
+    "address2": "",
+    "address3": null,
+    "city": "San Francisco",
+    "zip_code": "94102",
+    "country": "US",
+    "state": "CA",
+    "display_address": ["100 Example St", "San Francisco, CA 94102"],
+    "cross_streets": "Sample Ave & Test St"
+  },
+  "coordinates": { "latitude": 37.78412, "longitude": -122.41893 },
+  "photos": [
+    "https://s3-media0.fl.yelpcdn.com/bphoto/SYNTHETICPHOTO1/o.jpg",
+    "https://s3-media0.fl.yelpcdn.com/bphoto/SYNTHETICPHOTO9/o.jpg"
+  ],
+  "price": "$$",
+  "hours": [
+    {
+      "open": [
+        { "is_overnight": false, "start": "1000", "end": "2200", "day": 0 },
+        { "is_overnight": false, "start": "1000", "end": "2200", "day": 1 }
+      ],
+      "hour_type": "REGULAR",
+      "is_open_now": false
+    }
+  ],
+  "special_hours": [
+    { "date": "2026-12-25", "is_closed": true, "start": null, "end": null, "is_overnight": null }
+  ],
+  "transactions": ["delivery", "pickup"],
+  "messaging": { "url": "https://www.yelp.com/raq/synthetic", "use_case_text": "Message the Business" },
+  "attributes": {
+    "business_temp_closed": null,
+    "menu_url": "https://example.com/menu-synthetic",
+    "open24_hours": null,
+    "waitlist_reservation": null
+  }
+}

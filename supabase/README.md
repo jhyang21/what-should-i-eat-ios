@@ -3,10 +3,10 @@
 Two Deno functions on the Supabase project that What Should I Eat? shares with other apps on the team. Every function,
 table and secret here carries a `wsie_` / `WSIE_` prefix; nothing else in the project is ours to touch.
 
-| Function      | What it does                                                                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `wsie_nearby` | Guarded proxy to Yelp business search. Walks a ladder of search terms, returns an allow-listed slice of each business. Also registers App Attest keys. |
-| `wsie_event`  | Takes batches of anonymous product events (closed enum, no location, no free text) into `wsie_events`.                                                 |
+| Function      | What it does                                                                                                                                                                                 |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wsie_nearby` | Guarded proxy to Yelp business search. Walks a ladder of search terms, returns an allow-listed slice of each business. Also looks up one saved business by id and registers App Attest keys. |
+| `wsie_event`  | Takes batches of anonymous product events (closed enum, no location, no free text) into `wsie_events`.                                                                                       |
 
 Shared code is in `functions/_shared_wsie/`: HTTP helpers, rate limits, the App Attest flow (copied from another app on
 the team) and the production database wiring. Every module is import-safe; production wiring runs only under
@@ -42,8 +42,8 @@ HMAC-SHA256 of it under `WSIE_IP_HASH_KEY`.
 Both functions fail closed: if the rate limiter cannot answer, the request is `upstream`, never served unlimited.
 
 `supabase/contract.json` is the contract in data: the error codes and statuses, each request's fields, the diet words,
-the sorts, the event types, modes and sources, and every numeric limit the app must stay inside.
-`functions/_shared_wsie/contract_test.ts` fails if a function's constants differ from it, and the app's
+the sorts, the lookup's `op` and id pattern, the event types, modes and sources, and every numeric limit the app must
+stay inside. `functions/_shared_wsie/contract_test.ts` fails if a function's constants differ from it, and the app's
 `ContractTests.swift` fails if the client's do. Change it, both sides and this page in one PR.
 
 ### Errors
@@ -52,13 +52,13 @@ One shape for every failure: `{ "error": "<code>" }`. The server's log line for 
 failed (`detail`); the caller never sees it. Only the native app calls these functions, so there is no CORS: `OPTIONS`
 is a `bad_request` like any other method but POST.
 
-| Code             | Status | When                                                                                                                                                                                                |
-| ---------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bad_request`    | 400    | Not POST, not a JSON object, over the size limit, unknown or invalid field.                                                                                                                         |
-| `attest_failed`  | 401    | App Attest refused (see below).                                                                                                                                                                     |
-| `rate_limited`   | 429    | A rate window is full. `Retry-After` is the seconds until that window ends (the minute, hour or UTC day).                                                                                           |
-| `upstream`       | 502    | Yelp failed (4xx/5xx, 8 s timeout for the whole ladder, bad JSON, unreachable); the day's Yelp budget is spent; the rate limiter or another database call failed. The app falls back to Apple Maps. |
-| `not_configured` | 503    | `YELP_API_KEY` or `WSIE_ATTEST_MODE` (search only), or `WSIE_IP_HASH_KEY`, is not set.                                                                                                              |
+| Code             | Status | When                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bad_request`    | 400    | Not POST, not a JSON object, over the size limit, unknown `op`, unknown or invalid field.                                                                                                                                                                                                   |
+| `attest_failed`  | 401    | App Attest refused (see below).                                                                                                                                                                                                                                                             |
+| `rate_limited`   | 429    | A rate window is full. `Retry-After` is the seconds until that window ends (the minute, hour or UTC day).                                                                                                                                                                                   |
+| `upstream`       | 502    | Yelp failed (a 4xx other than a lookup's 404, a 5xx, a redirect, the 8 s timeout for the whole ladder or lookup, a body that is not the documented shape, unreachable); the day's Yelp budget is spent; the rate limiter or another database call failed. The app falls back to Apple Maps. |
+| `not_configured` | 503    | `YELP_API_KEY` or `WSIE_ATTEST_MODE` (search and lookup only), or `WSIE_IP_HASH_KEY`, is not set.                                                                                                                                                                                           |
 
 ### `wsie_nearby`: search
 
@@ -115,6 +115,41 @@ Permanently closed businesses are dropped, and so is any business without an htt
 count: Yelp's display rules require the app to show all three, so a place without them cannot be shown. No photos, phone
 numbers or review text leave the function.
 
+### `wsie_nearby`: place lookup
+
+Looks up one saved Yelp business again, so the app can show a saved place:
+
+```jsonc
+{
+  "op": "place",
+  "installId": "<lowercase UUID>",
+  "id": "<Yelp business id>" // ^[A-Za-z0-9_-]{1,64}$
+}
+```
+
+`id` is only ever an id a search returned. Yelp's ids are 22 characters of letters, digits, `-` and `_`; the pattern
+leaves room up to 64. Owner: the edge-function owner. What changes it: a real id that search returned and the lookup
+refuses (log line `detail: id` on `op: place`). Any other `op` value is a `bad_request`, so a typo never runs a search.
+
+The guard is the same as search's, in the same order: secrets first, then the per-minute request limits, then the App
+Attest assertion over the body bytes. The lookup is one call to `GET https://api.yelp.com/v3/businesses/{id}`, under the
+same 8 s timeout, paid for like one search rung: one unit of the IP share, the install share and the global budget, all
+or nothing. A spent share is `rate_limited` until the UTC day ends; a spent budget is `upstream`.
+
+```jsonc
+{
+  "source": "yelp",
+  "place": { "id": "…", "name": "…", "distanceM": null /* , … */ }, // the search place shape, or null
+  "attribution": { "text": "Results from Yelp", "url": "https://www.yelp.com" }
+}
+```
+
+The place goes through the same allow-list as search. `distanceM` is always null: a lookup has no origin. `isClosedNow`
+comes from Yelp's `hours` (the details name) or `business_hours`, as an array or an object. `place` is null when Yelp
+answers 404, when the business is closed for good, or when it lacks a yelp.com link, the rating or the review count; the
+log line says `lookup: gone` for the first two and `lookup: not_showable` for the last, and never holds the id. Any
+other Yelp failure, or a body that is not one business, is `upstream`.
+
 ### `wsie_nearby`: App Attest
 
 Register a key once per install (the same flow other apps on the team use):
@@ -138,11 +173,11 @@ Registration is insert-only: sending a stored key again for the same install is 
 stays); a key stored for another install is `attest_failed`. Only production App Attest keys are accepted, so the app
 entitlement must be the production environment.
 
-On each search, send `x-wsie-key-id: <keyId>` and `x-wsie-assertion: <base64 assertion>`, where the assertion's
-`clientDataHash` is SHA-256 of the exact request body bytes. The assertion counter must rise on every call, so the
-client sends attested searches one at a time. The stored counter moves only if it is still below the new one (one atomic
-update), so the same assertion sent twice, even at once, is served once; the copy is `attest_failed`. If the counter
-cannot be written, the search is `upstream`.
+On each search and lookup, send `x-wsie-key-id: <keyId>` and `x-wsie-assertion: <base64 assertion>`, where the
+assertion's `clientDataHash` is SHA-256 of the exact request body bytes. The assertion counter must rise on every call,
+so the client sends attested requests one at a time. The stored counter moves only if it is still below the new one (one
+atomic update), so the same assertion sent twice, even at once, is served once; the copy is `attest_failed`. If the
+counter cannot be written, the search is `upstream`.
 
 `WSIE_ATTEST_MODE` decides what happens:
 
@@ -217,10 +252,10 @@ with other phones, a refused caller spends nothing of everyone's, and a caller w
 limit adds no install rows at that step. When more than one is full, the one reported (and its `Retry-After`) is the
 first in the order IP, install, everyone. The steps: `wsie_event` checks all five of its limits in one call.
 `wsie_nearby` checks its two request limits in one call, before any App Attest key lookup, and then the three Yelp-call
-limits in one call per Yelp call; so a search refused by a Yelp share has already spent its request units and written
-its install's minute row (at most 30 such searches a minute per IP, which bounds the rows a rotating caller can add; the
-prune clears them after two days). Registration checks its two limits in one call. A batch counts every event in it
-against the day caps.
+limits in one call per Yelp call (a place lookup is one Yelp call); so a search refused by a Yelp share has already
+spent its request units and written its install's minute row (at most 30 such searches a minute per IP, which bounds the
+rows a rotating caller can add; the prune clears them after two days). Registration checks its two limits in one call. A
+batch counts every event in it against the day caps.
 
 **Privacy.** Our tables hold only HMACs under `WSIE_IP_HASH_KEY`: these functions store neither the address nor the
 install ID, and their log lines hold neither. Supabase's own logs are separate. The function invocation log keeps only
@@ -368,6 +403,14 @@ the SQL together.
   no `psql` or database was at hand and checked only by reading, so its first run on the project is also its own test.
   If it fails for a reason in the script rather than the function, fix the script and run it again before relying on
   either.
+- **Business details shape.** The place lookup reads `GET /v3/businesses/{id}` as one business object with the search
+  fields. `fixtures/yelp_business_details.json` was written from Yelp's API reference, not recorded. Removed when the
+  owner records a live details answer and the tests pass on it (see `functions/wsie_nearby/fixtures/README.md`).
+- **The `hours` field.** Yelp's details reference names `hours`, an array in its schema and an object in its example;
+  the function reads both shapes, and `business_hours` too. Removed when a recorded details answer shows which name and
+  shape Yelp sends.
+- **The id-only path.** That `/v3/businesses/{id}` answers 200 for an id search returned, and 404 for one Yelp no longer
+  has. Removed when the owner looks up a live id and a made-up one with a real key and records both answers.
 
 ## Tests
 
