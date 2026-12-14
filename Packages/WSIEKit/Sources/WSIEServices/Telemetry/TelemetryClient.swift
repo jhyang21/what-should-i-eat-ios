@@ -35,8 +35,8 @@ public enum TelemetryFlushOutcome: Sendable, Hashable {
 ///   batch refused.
 /// - Every change to the queue is saved to `store`, and a new client starts
 ///   from what it holds, pending batch and `batchId` included. The default
-///   store is memory only; the app shell supplies a lasting one (see
-///   `TelemetryQueueStoring` for the owner and removal condition).
+///   store is memory only; the app passes `DataTelemetryQueueStore`
+///   (WSIEFeatures/Shell).
 public actor TelemetryClient: TelemetryRecording {
     static let functionName = "wsie_event"
     /// The server's `MAX_EVENTS` per request.

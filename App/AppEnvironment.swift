@@ -22,6 +22,9 @@ final class AppEnvironment {
     /// replaces them, so they are vars.
     private var installID: InstallID
     private var telemetry: TelemetryClient
+    /// Step 10's queue store; `rebuildAfterWipe` hands over to its
+    /// successor.
+    private var telemetryStore: DataTelemetryQueueStore
     private var startedLaunchWork = false
 
     /// Throws when step 1 or step 3 fails; the caller shows the launch
@@ -45,9 +48,10 @@ final class AppEnvironment {
         let attestor = Self.attestor(config: config, transport: transport)
         // 8 to 10, then 11 in `init`.
         let location = CoreLocationService()
+        let telemetryStore = DataTelemetryQueueStore(store)
         let live = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
-            reachability: reachability, attestor: attestor, location: location)
+            reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
         let deps = FeatureDependencies(
             catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
             places: live.places, location: location, directions: SystemURLOpener(),
@@ -55,13 +59,14 @@ final class AppEnvironment {
             seed: { UInt64.random(in: .min ... .max) })
         return AppEnvironment(
             deps: deps, store: store, config: config, transport: transport, reachability: reachability,
-            attestor: attestor, location: location, installID: installID, telemetry: live.telemetry)
+            attestor: attestor, location: location, installID: installID, telemetry: live.telemetry,
+            telemetryStore: telemetryStore)
     }
 
     private init(
         deps: FeatureDependencies, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
         reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
-        installID: InstallID, telemetry: TelemetryClient
+        installID: InstallID, telemetry: TelemetryClient, telemetryStore: DataTelemetryQueueStore
     ) {
         self.store = store
         self.config = config
@@ -71,6 +76,7 @@ final class AppEnvironment {
         self.location = location
         self.installID = installID
         self.telemetry = telemetry
+        self.telemetryStore = telemetryStore
         // 11. The rebuild closure reaches `self` weakly once `shell` is set.
         var rebuild: (FeatureDependencies) -> FeatureDependencies = { $0 }
         self.shell = AppShell(deps: deps, rebuildAfterWipe: { rebuild($0) })
@@ -91,24 +97,26 @@ final class AppEnvironment {
         }
     }
 
-    /// When the app goes to the background.
+    /// When the app goes to the background: the session snapshot first
+    /// (2.5), then telemetry.
     func didEnterBackground() {
-        // G4: save the session snapshot (2.5) first, once data PR 1 lands
-        // the snapshot store.
+        shell.didEnterBackground()
         let telemetry = telemetry
         Task { await telemetry.flush() }
     }
 
-    /// "Delete everything" gave the store a new install id. Turns the old
-    /// telemetry client off (that clears its queue), then builds steps 5,
-    /// 8 (Yelp), 9 and 10 again from the shell's current dependencies and
-    /// attests with the new id.
+    /// "Delete everything" gave the store a new install id. Builds steps 5,
+    /// 8 (Yelp), 9 and 10 again from the shell's current dependencies, the
+    /// new client over the old queue store's successor (which retires the
+    /// old store, so nothing the old client holds reaches the new one),
+    /// then turns the old client off and attests with the new id.
     private func rebuildAfterWipe(from old: FeatureDependencies) -> FeatureDependencies {
         let oldTelemetry = telemetry
+        telemetryStore = telemetryStore.successor()
         installID = Self.installID(store)
         let live = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
-            reachability: reachability, attestor: attestor, location: location)
+            reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
         telemetry = live.telemetry
         let attestor = attestor, installID = installID
         Task {
@@ -138,7 +146,8 @@ final class AppEnvironment {
     /// Steps 8 to 10: the objects that hold the install id.
     private static func installBound(
         installID: InstallID, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
-        reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding
+        reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
+        telemetryStore: DataTelemetryQueueStore
     ) -> (places: RestaurantSearchCoordinator, telemetry: TelemetryClient) {
         // 8. G3: the `PlaceLookup` (`NoPlaceLookup()`, then the live lookup
         // over this cache) joins here when services PR 2a lands it.
@@ -150,13 +159,12 @@ final class AppEnvironment {
             geocoder: MapKitGeocoder(),
             reachability: reachability,
             cache: PlaceCache())
-        // 10. G2: the queue lives in memory until data PR 1 lands the
-        // telemetry queue table and its adapter in WSIEFeatures/Shell.
+        // 10
         let telemetry = TelemetryClient(
             config: config, installID: installID, appVersion: AppVersion.current(),
             transport: transport, reachability: reachability,
             enabled: (try? store.settings.telemetryEnabled()) ?? false,
-            store: InMemoryTelemetryQueueStore())
+            store: telemetryStore)
         return (places, telemetry)
     }
 }

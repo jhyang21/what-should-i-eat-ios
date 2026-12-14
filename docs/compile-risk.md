@@ -198,9 +198,9 @@ Contract notes (not compile risks)
   moved back before the 429 ends it.
 - The 429 wait lives in memory, so after a day window's 429 each launch
   sends one request that is refused (a refusal charges nothing). Owner:
-  Phase 8 (app shell), with telemetry queue storage (docs/PROGRESS.md,
-  2026-12-10): when the composition root passes a lasting
-  `TelemetryQueueStoring`, store the wait beside the queue.
+  services, which owns the stored format (`TelemetryQueueSnapshot`); the
+  app now keeps those bytes across launches (`DataTelemetryQueueStore`).
+  Removal condition: the wait is stored in the snapshot beside the queue.
 - Telemetry obeys an IP-day 429 (`e:ipd`) to the end of the UTC day even
   after the phone changes network, where that share no longer applies;
   and a full batch refused by a nearly spent day share waits the day even
@@ -369,7 +369,21 @@ Paths under `Shell/` and the area folders are in
 entry once the `macos` job builds it (or, for run-time entries, once the
 named check passes).
 
-Compile: none open.
+Compile:
+
+1. `Shell/DataTelemetryQueueStore.swift:23` — `public nonisolated final
+   class` in a main-actor-by-default module, so its methods meet the
+   nonisolated `TelemetryQueueStoring` the client actor calls, and it is
+   `Sendable` through its `let`s. Line 24, `os.Logger(subsystem:category:)`;
+   lines 49, 61 and 74, `Mutex.withLock` with a closure that returns a
+   value, none, or a `Bool` after setting the state; lines 54, 88 and 90,
+   interpolation with `privacy: .public`; line 87, `catch` on an enum case
+   with an associated value; line 90, `Logger.log(level:_:)` with an
+   `OSLogType`.
+2. `WSIEFeaturesTests/Shell/DataTelemetryQueueStoreTests.swift:6` —
+   `@testable import WSIEServices`, now a direct dependency of the test
+   target (`Package.swift`); it needs testing enabled in the package's
+   Debug build.
 
 Run time (CI builds them but cannot prove them until the tour runs):
 

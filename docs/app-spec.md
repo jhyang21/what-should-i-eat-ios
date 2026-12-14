@@ -132,7 +132,7 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 7 | attestor: `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator | `WSIEServices/Attest/` | grace mode; never throws |
 | 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `CoreLocationService()`, `MapKitGeocoder()`, `PlaceCache()`, and the `PlaceLookup` (G3): `NoPlaceLookup()` until PR 2b swaps in the live lookup over that cache | `WSIEServices/Places/`, `Location/` | — |
 | 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:)` | `Places/RestaurantSearchCoordinator.swift` | — |
-| 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: store.settings.telemetryEnabled(), store: DataTelemetryQueueStore(store))`; until G2 lands, `InMemoryTelemetryQueueStore()` (the queue does not survive a relaunch) | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2 | — |
+| 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: store.settings.telemetryEnabled(), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2 | — |
 | 11 | `FeatureDependencies`, `AppRouter`, `StoreEvents`, flow models | WSIEFeatures | — |
 
 The adapter sits in `WSIEFeatures/Shell/`: the lowest target that sees
@@ -144,7 +144,8 @@ After the first frame, one detached task runs, in order:
 `attestor.prepare(installID:)` (Services owes "launch-time attest"),
 `telemetry.flush()`. The task starts once per launch, from the root
 view's first `.task`. On `scenePhase == .background`: save the session
-snapshot (2.5; G4), then `telemetry.flush()`.
+snapshot (2.5; G4) through `AppShell.didEnterBackground()`, which calls
+`DecideModel.saveSnapshot()` (A writes its body), then `telemetry.flush()`.
 
 `App/RootView.swift` decides the launch before building anything: with
 the gallery or a fixture argument (DEBUG only) it builds no live object;
@@ -152,9 +153,13 @@ otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
 screen, whose "Try again" calls `live()` again.
 
 "Delete everything" changes the install ID; steps 5, 8 (Yelp), 9 and 10
-hold it, so `rebuildAfterWipe()` (**new**) turns the old telemetry client
-off (`setEnabled(false)` clears its queue) and rebuilds them over the
-location service it kept from step 8. It hands the shell
+hold it, so `rebuildAfterWipe()` (**new**) rebuilds them over the
+location service it kept from step 8, the new client over
+`successor()` of the old client's `DataTelemetryQueueStore`. Every client
+shares the one `telemetry_queue` row; the successor retires the old store
+and clears the row, so events of the old install id are never sent under
+the new one (`DataTelemetryQueueStoreTests`). It then turns the old
+client off (`setEnabled(false)` drops its memory queue). It hands the shell
 `old.replacingInstallBound(places:telemetry:)` (**new**, public, in
 `FeatureDependencies`): the fields stay internal, so the root never reads
 what it hands the features. It also
@@ -604,12 +609,14 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Restrictions reach every pick | engine hard filter; `sessionContext` reads the store | `DecideRebuildTests` (2.5, D4) (A) |
 | Relaunch shows the same session | none | `DecideRebuildTests`, same step for 60 seeds (A) |
 | Engine steps stay fast enough for the main actor | none (timing printed, not gated) | `wsie-sim --gates` timing gates in the `linux` job (engine, 2.3) |
-| Telemetry queue fits its store | none | `DataTelemetryQueueStoreTests` (S) and the repository bound (data), G2 |
+| Telemetry queue fits its store | `DataTelemetryQueueStoreTests` (shell) and the repository bound (data), G2 | — |
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
 | Every dish has art | none | dish-art coverage check (design, G10) |
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
 | Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
+| The session is saved when the app goes to the background (2.1, 2.5) | none (`DecideModel.saveSnapshot()` is a placeholder) | `DecideModelTests` starts a session, calls `shell.didEnterBackground()` and expects `sessionSnapshot.load() != nil` (A) |
+| Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) | — |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---
@@ -784,7 +791,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | # | Layer | Gap | Addition | Blocks |
 |---|---|---|---|---|
 | G1 | DishEngine | No way to make an alternative the primary; DesignDoc says a tile "swaps it with the main dish" | `SessionAction.choose(dishId)` and `Session.choosing(_:) -> Session?` for any dish the session may show: a shown alternative swaps slots with the primary; another showable dish (such as the `closest` of `.noStrictImprovement`) becomes primary with alternatives recomputed; nil for the current primary, an unknown id or a dish the session may not show. A held-back dish may be chosen; engine-spec section 3's rule becomes "never the engine's own pick". Reason and contrasts recomputed, replayed like other acts; no interim app-side focus (D16) | A (lands before A starts) |
-| G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | one-row table `telemetry_queue (data BLOB)` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Empty bytes: nil or empty `Data` removes the row, so an empty queue reads back nil; the table refuses `X''`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) plus one pending batch of `batchSize` (50); `DataTelemetryQueueStoreTests` (S) builds that largest queue with every field set and the longest dish id and fails if it does not fit | shell |
+| G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | one-row table `telemetry_queue (data BLOB)` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Empty bytes: nil or empty `Data` removes the row, so an empty queue reads back nil; the table refuses `X''`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) events, its pending batch of up to `batchSize` (50) included; `DataTelemetryQueueStoreTests` (S) builds more than that, 500 queued plus a pending batch of 50, each the largest event with the longest dish id, and fails if it does not fit | shell |
 | G3 | WSIEServices + edge | No lookup of a place by `PlaceRef`; `RestaurantProvider` only searches | `protocol PlaceLookup { func place(_ ref: PlaceRef) async throws -> Place? }`; Apple by place id (`MKMapItemRequest`, compile risk); Yelp through an id mode on `wsie_nearby` with the same field allow-list, limits and attest; a fixture lookup over `PlaceFixtures`; answers go in `PlaceCache` only (D9) | shell (2a: protocol, fixture), C (2b: live lookups) |
 | G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish` and `deleteEverything`. Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing (2.5). Residue: Start over and saves leave old bytes in the `-wal` until the next erase or open (2.5) | shell, A |
 | G5 | WSIEData | No first-launch flag | `settings.intro_done INTEGER` in v1, `introDone()` / `setIntroDone()`; `deleteEverything` sets it back to 0, so the card shows again (D11) | shell, A |

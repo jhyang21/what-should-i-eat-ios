@@ -87,6 +87,13 @@ final class DecideModel {
             dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: sessionId, mode: session.mode))
     }
 
+    /// Saves the session snapshot (2.5) to `deps.store.sessionSnapshot`,
+    /// under the epoch the session started with. The shell calls it when
+    /// the app goes to the background; branch A also calls it on each act.
+    /// Placeholder: A owns the bytes' format and writes the body; until
+    /// then nothing is saved and a relaunch starts at home.
+    func saveSnapshot() {}
+
     /// The heading the placeholder shows: the state, in the words of 4.2.
     var stateName: String {
         switch state {

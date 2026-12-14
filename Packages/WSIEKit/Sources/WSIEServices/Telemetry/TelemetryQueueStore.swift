@@ -4,13 +4,10 @@ import Synchronization
 /// Where `TelemetryClient` keeps its queue between launches. The store holds
 /// opaque bytes; the client owns the format (`TelemetryQueueSnapshot`).
 ///
-/// Owner: the app-shell phase (Phase 8). WSIEData sits below Services and
-/// cannot see this protocol, so the composition root supplies an adapter
-/// over WSIEData's storage and passes it to `TelemetryClient`. Until then the
-/// app uses `InMemoryTelemetryQueueStore`, and a relaunch starts with an
-/// empty queue. Removal condition: once the composition root passes its
-/// adapter, the in-memory store stays for tests and previews only. No call
-/// site changes; only the `store:` argument does.
+/// WSIEData sits below Services and cannot see this protocol, so the app
+/// passes `DataTelemetryQueueStore` (WSIEFeatures/Shell), an adapter over
+/// WSIEData's storage. `InMemoryTelemetryQueueStore` is for tests and
+/// previews only.
 public protocol TelemetryQueueStoring: Sendable {
     /// The bytes last saved, or nil.
     func loadTelemetryQueue() -> Data?

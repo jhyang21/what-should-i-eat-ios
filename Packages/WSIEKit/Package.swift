@@ -90,7 +90,7 @@ targets += [
     ], exclude: ["shipped-migrations"]),
     .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices"]),
     .testTarget(name: "WSIEDesignTests", dependencies: ["WSIEDesign"]),
-    .testTarget(name: "WSIEFeaturesTests", dependencies: ["WSIEFeatures"]),
+    .testTarget(name: "WSIEFeaturesTests", dependencies: ["WSIEFeatures", "WSIEData", "WSIEServices"]),
 ]
 #endif
 

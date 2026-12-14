@@ -30,6 +30,12 @@ public final class AppShell {
         self.decide = DecideArea.makeModel(deps: deps, router: router, events: events)
     }
 
+    /// When the app goes to the background (docs/app-spec.md 2.1): Decide
+    /// saves its session snapshot, so a relaunch can restore it (2.5).
+    public func didEnterBackground() {
+        decide.saveSnapshot()
+    }
+
     /// The hooks Settings gets.
     var hooks: ShellHooks {
         ShellHooks { [weak self] in self?.rebuildAfterWipe() }
