@@ -361,32 +361,15 @@ row), and both CHECKs are tested by raw SQL.
 
 ## 6. App shell (phase 8, branch `app-shell`)
 
-Run 49192163409 built the app, `WSIEFeatures` and every test target,
-and ran them all; every earlier compile entry is gone, `nonisolated` on
-`FixtureParts` included.
+Run 49196268279 built the app, `WSIEFeatures` and every test target,
+`DataTelemetryQueueStore` and its tests included, and ran them all; every
+compile entry is gone, `nonisolated` on `FixtureParts` included.
 Paths under `Shell/` and the area folders are in
 `Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app shell. Delete each
 entry once the `macos` job builds it (or, for run-time entries, once the
 named check passes).
 
-Compile:
-
-1. `Shell/DataTelemetryQueueStore.swift:26` — `public nonisolated final
-   class` in a main-actor-by-default module, so its methods meet the
-   nonisolated `TelemetryQueueStoring` the client actor calls, and it is
-   `Sendable` through its `let`s. Line 27, `os.Logger(subsystem:category:)`;
-   line 29, a nested `nonisolated enum`, used inside the lock with
-   `if case` and `guard case`; lines 52, 64 and 77, `Mutex.withLock` with a
-   closure that returns a value, none, or a `Bool` after setting the
-   state; line 81, `.init(...)` calling the private init; lines 57, 91 and
-   93, interpolation with `privacy: .public`; line 90, `catch` on an enum
-   case with an associated value; line 93, `Logger.log(level:_:)` with an
-   `OSLogType`.
-2. `WSIEFeaturesTests/Shell/DataTelemetryQueueStoreTests.swift:6` —
-   `@testable import WSIEServices`, now a direct dependency of the test
-   target (`Package.swift`); it needs testing enabled in the package's
-   Debug build. Line 85, `max(by:)` with a throwing closure under `try`
-   (it rethrows).
+Compile: none open.
 
 Run time (CI builds them but cannot prove them until the tour runs):
 
