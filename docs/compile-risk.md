@@ -361,16 +361,18 @@ row), and both CHECKs are tested by raw SQL.
 
 ## 6. App shell (phase 8, branch `app-shell`)
 
-Run 49196268279 built the app, `WSIEFeatures` and every test target,
-`DataTelemetryQueueStore` and its tests included, and ran them all. Run
-49223989874 built the async delete, `InstallBound`, `AttestRegistration`,
-the cancellation guards and their tests, and ran them all; every compile
-entry is gone. Paths under `Shell/` and the area folders are in
+Runs 49196268279 and 49223989874 built the app, `WSIEFeatures` and every
+test target, and ran them all: `DataTelemetryQueueStore`, the async
+delete, `InstallBound`, `AttestRegistration`, the cancel checks in
+`TelemetryClient` and `AppAttestClient`, and their tests. Paths under `Shell/` and the area folders are in
 `Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app shell. Delete each
 entry once the `macos` job builds it (or, for run-time entries, once the
 named check passes).
 
-Compile (open until a `macos` job builds them): none.
+Compile (open until a `macos` job builds them):
+
+1. `AppTests/AppEnvironmentTests.swift:67` and `:117` — `try #require` on
+   an optional `Task` and a `Mutex<[String]>` log in `HeldAttestor`.
 
 Run time (CI builds them but cannot prove them until the tour runs):
 

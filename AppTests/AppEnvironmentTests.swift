@@ -49,7 +49,7 @@ struct AttestRegistrationTests {
         let attestor = HeldAttestor()
         let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
         let run = registration.start(after: nil)
-        while attestor.prepareCount == 0 { await Task.yield() }
+        while attestor.steps.isEmpty { await Task.yield() }
         registration.stop()
         #expect(run.isCancelled)
         attestor.gate.open()
@@ -60,7 +60,7 @@ struct AttestRegistrationTests {
         let attestor = HeldAttestor()
         let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
         registration.start(after: nil)
-        while attestor.prepareCount == 0 { await Task.yield() }
+        while attestor.steps.isEmpty { await Task.yield() }
         // The stopped run stays inside `prepare` until the gate opens.
         registration.stop()
         registration.resume()
@@ -68,6 +68,8 @@ struct AttestRegistrationTests {
         #expect(attestor.steps == ["prepare"])
         attestor.gate.open()
         await resumed.value
+        // A run that skipped the wait logs its "prepare" before the stopped
+        // run's "prepared".
         #expect(attestor.steps == ["prepare", "prepared", "prepare", "prepared"])
     }
 
@@ -115,7 +117,6 @@ final class HeldAttestor: AppAttesting {
     private let log = Mutex<[String]>([])
 
     var steps: [String] { log.withLock { $0 } }
-    var prepareCount: Int { steps.filter { $0 == "prepare" }.count }
 
     func prepare(installID: InstallID) async {
         log.withLock { $0.append("prepare") }
