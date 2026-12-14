@@ -197,7 +197,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   does not declare. `check-hygiene.py` now fails on defaults-backed
   stores (`UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences`)
   and `NSUbiquitousKeyValueStore` in kit sources and `App/`, and on
-  Keychain calls outside `AppAttestClient.swift`.
+  Keychain calls outside `AppAttestClient.swift`. WSIEData owns the id's
+  shape (`SettingsRepository.isInstallIdShape`, a lowercase UUID): it
+  refuses a minted id of another shape and replaces a stored one once.
+  `InstallIDTests.dataAndServicesAgreeOnTheShape` holds `InstallID` to
+  the same set, so the shell unwraps at step 5 (app spec 3).
 - 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
   later additions; `enums.json` is the source).
 - 2026-12-10: allergen round a1 rulings. Evidence standard is the typical

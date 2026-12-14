@@ -22,15 +22,21 @@ final class TestClock: @unchecked Sendable {
 }
 
 
-/// Hands out "install-1", "install-2", ... so a re-mint is visible.
+/// Hands out `id(1)`, `id(2)`, ... so a re-mint is visible. Each is a
+/// lowercase UUID, the only shape the store keeps.
 final class InstallIds: @unchecked Sendable {
     private let lock = NSLock()
     private var count = 0
 
+    static func id(_ n: Int) -> String {
+        let digits = String(n)
+        return "00000000-0000-4000-8000-" + String(repeating: "0", count: 12 - digits.count) + digits
+    }
+
     func next() -> String {
         lock.withLock {
             count += 1
-            return "install-\(count)"
+            return Self.id(count)
         }
     }
 }

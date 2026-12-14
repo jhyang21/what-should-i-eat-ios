@@ -127,7 +127,7 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 2 | `Engine(catalogue:)`, `config = engine.config` | `DishEngine/Session.swift` | — |
 | 3 | `DataStore.onDisk(config: engine.config)` | `WSIEData/DataStore.swift` | launch failure screen with "Try again"; never deletes the file (D7) |
 | 4 | `KnownDishIDs(catalogue.dishes.map(\.id))` | `WSIEServices/Telemetry/CatalogueDishID.swift` | — |
-| 5 | `InstallID(store.settings.installId())` | `WSIEServices/Network/InstallID.swift`, `WSIEData/SettingsRepository.swift` | the only source (D13); nil is a bug (assert, then `InstallID.generate()`) |
+| 5 | `InstallID(store.settings.installId())` | `WSIEServices/Network/InstallID.swift`, `WSIEData/SettingsRepository.swift` | the only source (D13). Nil cannot happen: WSIEData mints and keeps only ids that pass `SettingsRepository.isInstallIdShape`, and `InstallIDTests.dataAndServicesAgreeOnTheShape` holds `InstallID` to the same set. The shell unwraps with a `preconditionFailure` whose message names that test; no optional constructors, no silent path |
 | 6 | `EdgeConfig(infoDictionary:)`, `URLSessionTransport()`, `NetworkReachability()` | `WSIEServices/Network/` | nil config is allowed: Yelp fails `.notConfigured`, Apple answers |
 | 7 | attestor: `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator | `WSIEServices/Attest/` | grace mode; never throws |
 | 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `CoreLocationService()`, `MapKitGeocoder()`, `PlaceCache()`, and the `PlaceLookup` (G3): `NoPlaceLookup()` until PR 2b swaps in the live lookup over that cache | `WSIEServices/Places/`, `Location/` | — |
@@ -557,7 +557,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
 | Every state has a way forward | none | `FixtureTests`: every error/empty fixture's screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
-| One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain (D13) | `check-hygiene.py` (services PR 2a): no defaults-backed or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; `InstallID` has no maker; `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell) |
+| One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain (D13) | `check-hygiene.py` (services PR 2a): no defaults-backed or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; `InstallID` has no maker; WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.dataAndServicesAgreeOnTheShape` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell) |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---

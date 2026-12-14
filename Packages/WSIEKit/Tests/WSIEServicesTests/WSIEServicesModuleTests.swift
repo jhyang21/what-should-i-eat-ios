@@ -37,6 +37,25 @@ struct InstallIDTests {
         let store = try DataStore.inMemory(clock: .system)
         #expect(InstallID(try store.settings.installId()) != nil)
     }
+
+    /// The data layer keeps only ids that pass
+    /// `SettingsRepository.isInstallIdShape`, so `InstallID` must take
+    /// exactly those. With this, the shell's unwrap of
+    /// `InstallID(store.settings.installId())` cannot fail (app spec 3,
+    /// step 5).
+    @Test func dataAndServicesAgreeOnTheShape() {
+        let samples = [
+            "abcdef12-3456-4789-8abc-def012345678", "00000000-0000-0000-0000-000000000000",
+            "ffffffff-ffff-ffff-ffff-ffffffffffff", "ABCDEF12-3456-4789-8ABC-DEF012345678",
+            "abcdef12-3456-4789-8abc-DEF012345678", "wsie:abcdef12-3456-4789-8abc-def012345678",
+            "", "install-1", " abcdef12-3456-4789-8abc-def01234567", "abcdef12-3456-4789-8abc-def01234567g",
+            "abcdef1234-56-4789-8abc-def012345678", "abcdef12-3456-4789-8abc-def0123456789",
+            "abcdef12_3456_4789_8abc_def012345678",
+        ] + (0..<50).map { _ in UUID().uuidString.lowercased() }
+        for sample in samples {
+            #expect(SettingsRepository.isInstallIdShape(sample) == (InstallID(sample) != nil), "\(sample)")
+        }
+    }
 }
 
 struct DirectionsTests {
