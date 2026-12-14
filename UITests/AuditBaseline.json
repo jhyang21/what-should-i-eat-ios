@@ -180,12 +180,13 @@
       "type": "contrast",
       "element": "staticText",
       "identifier": "",
-      "label": "128 reviews",
+      "label": "9 reviews",
       "configs": [
         "large-light",
-        "large-dark"
+        "large-dark",
+        "small-default"
       ],
-      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
+      "reason": "Review count on the map card's surface, textSecondary 6.71:1 light and 7.83:1 dark. Measured where the audit's frame says it measured, in the PNGs of screenshots run 49211831478 (gallery-map-01): 6.5:1 large light, 7.9:1 large dark, 6.6:1 small default, the plain card behind the whole frame."
     },
     {
       "state": "gallery-map",
@@ -202,12 +203,12 @@
       "state": "gallery-map",
       "type": "contrast",
       "element": "staticText",
-      "identifier": "",
-      "label": "closed now",
+      "identifier": "map.pin",
+      "label": "1",
       "configs": [
         "large-dark"
       ],
-      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
+      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNG of screenshots run 49211831478 (gallery-map-01 pin 1): the digit is 11.5:1 on the pin's fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.2:1 against the digit; that, not the pin, is what fails."
     },
     {
       "state": "gallery-map",
@@ -219,6 +220,17 @@
         "large-dark"
       ],
       "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
+    },
+    {
+      "state": "gallery-map",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "tour.end",
+      "label": "end of page",
+      "configs": [
+        "large-dark"
+      ],
+      "reason": "The gallery's end line, textSecondary on the map card's surface, 7.83:1 dark. Measured where the audit's frame says it measured, in the large-dark PNG of screenshots run 49211831478 (gallery-map-01): 7.9:1, the plain card behind the whole frame."
     },
     {
       "state": "gallery-map",
