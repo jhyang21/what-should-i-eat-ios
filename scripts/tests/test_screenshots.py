@@ -1,7 +1,10 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
+import datetime
 import io
+import os
 import re
+import subprocess
 import sys
 import json
 import tempfile
@@ -14,11 +17,15 @@ SCRIPTS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SCRIPTS / "screenshots"))
 sys.path.insert(0, str(SCRIPTS))
 
+import check_full_tour  # noqa: E402
 import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
+import stall_capture  # noqa: E402
+import tour_scope  # noqa: E402
 import watch_tour  # noqa: E402
 import gen_glyph_assets  # noqa: E402
 import gen_tokens  # noqa: E402
+import lint_design  # noqa: E402
 
 RT26 = "com.apple.CoreSimulator.SimRuntime.iOS-26-2"
 RT27 = "com.apple.CoreSimulator.SimRuntime.iOS-27-1"
@@ -128,7 +135,7 @@ class ContactSheet(unittest.TestCase):
     # The tour's XCTest failure sites. Each is in contact_sheet.py's list of
     # failures only XCTest reports, or also writes its audit log line. A new
     # site changes the count: list it (or log it), then change this.
-    TOUR_FAILURE_SITES = 26
+    TOUR_FAILURE_SITES = 27
 
     def test_every_tour_failure_is_listed_or_logged(self):
         ui = SCRIPTS.parent / "UITests"
@@ -361,7 +368,11 @@ class ContactSheet(unittest.TestCase):
     def test_committed_baseline_is_read(self):
         self.assertTrue(contact_sheet.COMMITTED_BASELINE.is_file())
 
-    WEIGHTS = {"config": "small-ax3", "run": 1, "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}}
+    WEIGHTS = {"configs": {"small-ax3": {"runs": {"gallery-a": 1, "gallery-b": 1, "gallery-c": 1},
+                                         "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}},
+                           "large-light": {"runs": {"gallery-a": 2, "gallery-b": 2, "gallery-c": 2},
+                                           "seconds": {"gallery-a": 10, "gallery-b": 400, "gallery-c": 4}}},
+               "estimates": {}}
     ORDER = ["gallery-a", "gallery-b", "gallery-c"]
 
     def times(self, **changes):
@@ -400,7 +411,17 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(warnings, [f"small-ax3 1-of-2: {overhead + 1} s outside the tour states, over the {overhead} s "
                                     "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats"])
 
-    def test_a_state_far_from_its_weight_warns_in_the_weighed_configuration_only(self):
+    def test_a_state_far_from_its_configurations_weight_warns(self):
+        _, warnings, _ = self.times(**{"large": {"states": {"gallery-a": 100.0, "gallery-b": 400.0}, "seconds": 600.0}})
+        self.assertEqual([w for w in warnings if "apart" in w], [
+            f"large-light: gallery-a took 100 s against a weight of 10 s, more than {contact_sheet.STALE_WEIGHT_FACTOR}x "
+            "apart; if that holds, copy TourWeights.proposed.json over UITests/TourWeights.json"])
+        weights = {"configs": {"small-ax3": self.WEIGHTS["configs"]["small-ax3"]}, "estimates": {}}
+        timings = {("large-light", None): {"seconds": 500.0, "states": {"gallery-a": 100.0}}}
+        self.assertEqual(contact_sheet.tour_time(timings, weights, self.ORDER)[1], [],
+                         "a configuration with no weights has nothing to compare")
+
+    def test_a_state_far_from_its_weight_warns(self):
         factor = contact_sheet.STALE_WEIGHT_FACTOR
         for measured, warned in ((100.0 * factor, False), (100.0 * factor + 1, True),
                                  (100.0 / factor, False), (100.0 / factor - 1, True)):
@@ -423,7 +444,8 @@ class ContactSheet(unittest.TestCase):
         lines, _, _ = contact_sheet.tour_time(timings, self.WEIGHTS, self.ORDER)
         self.assertLess(lines.index("| small-ax3 | 1.7 min | 1.5 min | 10 s |"),
                         lines.index("| small-ax3 1-of-2 | 1.7 min | 1.5 min | 10 s |"))
-        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 1)["seconds"]["gallery-a"], 90)
+        proposed = contact_sheet.proposed_weights(timings, self.WEIGHTS, 1)
+        self.assertEqual(proposed["configs"]["small-ax3"]["seconds"]["gallery-a"], 90)
 
     def test_timing_reaches_the_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -443,8 +465,42 @@ class ContactSheet(unittest.TestCase):
     def test_proposed_weights_take_the_measured_seconds(self):
         timings = {("small-ax3", "1-of-2"): {"seconds": 1, "states": {"gallery-a": 120.4, "gallery-b": 0.2}},
                    ("large-light", None): {"seconds": 1, "states": {"gallery-c": 900.0}}}
-        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 7), {
-            "config": "small-ax3", "run": 7, "seconds": {"gallery-a": 120, "gallery-b": 1, "gallery-c": 40}})
+        self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 7), {"configs": {
+            "small-ax3": {"runs": {"gallery-a": 7, "gallery-b": 7, "gallery-c": 1},
+                          "seconds": {"gallery-a": 120, "gallery-b": 1, "gallery-c": 40}},
+            "large-light": {"runs": {"gallery-a": 2, "gallery-b": 2, "gallery-c": 7},
+                            "seconds": {"gallery-a": 10, "gallery-b": 400, "gallery-c": 900}}},
+            "estimates": {}})
+        self.assertEqual(self.WEIGHTS["configs"]["small-ax3"]["seconds"]["gallery-a"], 100, "the input is not changed")
+
+    def test_a_configuration_the_run_did_not_measure_keeps_its_stamps(self):
+        timings = {("large-light", None): {"seconds": 1, "states": {"gallery-c": 5.0}}}
+        proposed = contact_sheet.proposed_weights(timings, self.WEIGHTS, 7)
+        self.assertEqual(proposed["configs"]["small-ax3"], self.WEIGHTS["configs"]["small-ax3"])
+        self.assertEqual(proposed["configs"]["large-light"]["runs"], {"gallery-a": 2, "gallery-b": 2, "gallery-c": 7})
+
+    def test_a_scoped_run_stamps_only_the_states_it_measured(self):
+        # A draft run of one area measures one state per configuration; the
+        # others keep their old run or "estimate", so the file never claims
+        # this run measured them.
+        weights = json.loads(json.dumps(self.WEIGHTS))
+        weights["configs"]["large-light"]["runs"].update({"gallery-b": "estimate", "gallery-c": "estimate"})
+        weights["configs"]["small-ax3"]["runs"]["gallery-c"] = "estimate"
+        weights["estimates"] = {"owner": "app shell", "removal": "the first full tour"}
+        timings = {("large-light", None): {"seconds": 1, "states": {"gallery-b": 300.0}},
+                   ("small-ax3", "2-of-2"): {"seconds": 1, "states": {"gallery-c": 41.0}}}
+        proposed = contact_sheet.proposed_weights(timings, weights, 7)
+        self.assertEqual(proposed["configs"]["large-light"]["runs"],
+                         {"gallery-a": 2, "gallery-b": 7, "gallery-c": "estimate"})
+        self.assertEqual(proposed["configs"]["small-ax3"]["runs"], {"gallery-a": 1, "gallery-b": 1, "gallery-c": 7})
+        self.assertEqual(proposed["estimates"], weights["estimates"], "an estimate is left, so the note stays")
+        self.assertEqual(lint_design.check_tour_time(proposed, self.ORDER, set(self.ORDER),
+                                                     {"small-ax3": True, "large-light": False}, ({}, {})), [],
+                         "the proposed file passes the lint")
+        timings[("large-light", None)]["states"]["gallery-c"] = 5.0
+        self.assertEqual(contact_sheet.proposed_weights(timings, weights, 7)["estimates"], {},
+                         "with every estimate measured, the note goes")
+        self.assertEqual(weights["configs"]["small-ax3"]["runs"]["gallery-c"], "estimate", "the input is not changed")
 
     def test_missing_state_is_a_problem(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -457,16 +513,17 @@ class ContactSheet(unittest.TestCase):
 class WatchTour(unittest.TestCase):
     """A fake xcodebuild prints step lines, then goes quiet or ends."""
 
-    def run_fake(self, script, limit=1.5):
-        status, out, log, _ = self.run_timed(script, limit)
+    def run_fake(self, script, limit=1.5, on_stall=None, on_state=None):
+        status, out, log, _ = self.run_timed(script, limit, on_stall, on_state)
         return status, out, log
 
-    def run_timed(self, script, limit=1.5):
+    def run_timed(self, script, limit=1.5, on_stall=None, on_state=None):
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as folder:
             log, timing = Path(folder) / "tour.log", Path(folder) / "small-default" / "timing.json"
             status = watch_tour.watch([sys.executable, "-I", "-c", script], log, "small-default",
-                                      limit=limit, out=out, states={"gallery-questions"}, timing=timing)
+                                      limit=limit, out=out, states={"gallery-questions"}, timing=timing,
+                                      on_stall=on_stall, on_state=on_state)
             return (status, out.getvalue(), log.read_text(encoding="utf-8"),
                     json.loads(timing.read_text(encoding="utf-8")))
 
@@ -482,15 +539,87 @@ class WatchTour(unittest.TestCase):
         status, out, log = self.run_fake(self.STEPS + "time.sleep(60)\n")
         self.assertEqual(status, 1)
         message = ("::error::small-default: the simulator did not answer for 1.5 s during "
-                   "'gallery-questions', so the tour stopped there (DesignDoc.md, section 9).")
+                   "'gallery-questions', at 'Open com.example.app', so the tour stopped there "
+                   "(DesignDoc.md, section 9).")
         self.assertIn(message, out)
         self.assertIn(message, log)
         self.assertIn("     Open com.example.app", log)
 
+    def test_a_stall_is_recorded_before_xcodebuild_stops(self):
+        # Runs 49073425243 and 49181633977 hung in CoreSimulator's app
+        # launch; the simulator's log of it is gone once xcodebuild stops.
+        calls = []
+
+        def on_stall():
+            calls.append("capture")
+            return ["small-default: the simulator's state while hung is in stall-x"]
+
+        def stop(proc):
+            calls.append("stop")
+            proc.kill()
+            proc.wait()
+
+        with mock.patch.object(watch_tour, "stop", stop):
+            status, out, log = self.run_fake(self.STEPS + "time.sleep(60)\n", on_stall=on_stall)
+        self.assertEqual(status, 1)
+        self.assertEqual(calls, ["capture", "stop"])
+        for found in (out, log):
+            self.assertLess(found.index("state while hung is in stall-x"), found.index("did not answer"))
+
+    def test_an_exited_xcodebuild_is_not_captured(self):
+        # xcodebuild has gone, so the simulator is no longer hung on it; a
+        # child that keeps the output open must not start a capture.
+        calls = []
+        script = (self.STEPS + "import subprocess\n"
+                  "subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(3)'], stdout=sys.stdout)\n"
+                  "sys.exit(0)\n")
+        status, out, _ = self.run_fake(script, on_stall=lambda: calls.append("capture") or [])
+        self.assertEqual(status, 1)
+        self.assertIn("did not answer for", out)
+        self.assertEqual(calls, [])
+
+    def test_each_state_start_records_the_host(self):
+        # Run 49195618368's check found load 454 on 3 CPUs; a line per state
+        # lets a stalled run be set beside a clean one.
+        calls = []
+        status, out, log = self.run_fake(self.STEPS, on_state=lambda: calls.append(1) or "load 1 2 3")
+        self.assertEqual(status, 0)
+        self.assertEqual(calls, [1])
+        line = "small-default: host at the start of 'gallery-questions': load 1 2 3\n"
+        for found in (out, log):
+            self.assertLess(found.index("399.40s gallery-questions"), found.index(line))
+
+    def test_a_host_record_that_raises_does_not_end_the_watch(self):
+        def breaks():
+            raise RuntimeError("no host")
+
+        status, out, _ = self.run_fake(self.STEPS, on_state=breaks)
+        self.assertEqual(status, 0)
+        self.assertIn("host at the start of 'gallery-questions': not recorded (RuntimeError('no host'))", out)
+
+    def test_a_failed_capture_still_stops_xcodebuild_and_says_why(self):
+        calls = []
+
+        def on_stall():
+            raise OSError("no room")
+
+        def stop(proc):
+            calls.append("stop")
+            proc.kill()
+            proc.wait()
+
+        with mock.patch.object(watch_tour, "stop", stop):
+            status, out, _ = self.run_fake(self.STEPS + "time.sleep(60)\n", on_stall=on_stall)
+        self.assertEqual(status, 1)
+        self.assertEqual(calls, ["stop"])
+        self.assertIn("the stall capture failed: OSError('no room')", out)
+        self.assertIn("did not answer for", out)
+
     def test_silence_before_the_first_step_counts(self):
         status, out, _ = self.run_fake("import time\ntime.sleep(60)\n")
         self.assertEqual(status, 1)
-        self.assertIn("before the test runner's first step", out)
+        self.assertIn("(xcodebuild's longest wait, 2 s, came before it named a phase; the test runner never "
+                      "started), so the tour stopped before the test runner's first step", out)
 
     def test_steps_in_time_pass_and_keep_the_exit_status(self):
         # Four 0.5 s gaps: each is under the 1.5 s limit, their sum is not.
@@ -575,6 +704,26 @@ class WatchTour(unittest.TestCase):
                 self.assertIn(message, log)
                 self.assertLess(seconds, 30)
 
+    def test_a_hung_bundle_is_no_stall(self):
+        # The test case ended: the simulator answered, and the capture
+        # would only delay the stop.
+        calls = []
+
+        def stop(proc):
+            proc.kill()
+            proc.wait()
+
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(watch_tour, "DRAIN_WAIT", 0.2), \
+                mock.patch.object(watch_tour, "stop", stop):
+            status = watch_tour.watch([sys.executable, "-I", "-c", self.STEPS + self.CASE_FAILED + "time.sleep(60)\n"],
+                                      Path(folder) / "tour.log", "small-default", limit=30, out=out,
+                                      states={"gallery-questions"}, end_limit=1.0,
+                                      on_stall=lambda: calls.append("capture") or [])
+        self.assertEqual(status, 1)
+        self.assertIn("result bundle did not close", out.getvalue())
+        self.assertEqual(calls, [])
+
     def test_the_end_limit_sits_far_above_the_bundle_write(self):
         # The result bundle took 100 s after a failed tour (run
         # 49073425243); the end limit keeps the silence limit's four times.
@@ -587,7 +736,13 @@ class WatchTour(unittest.TestCase):
         workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
         step = workflow.split("      - name: Tour ", 1)[1].split("\n      - ", 1)[0]
         limit = int(re.search(r"timeout-minutes: (\d+)", step).group(1)) * 60
-        worst = contact_sheet.TOUR_STEP_BUDGET + watch_tour.END_LIMIT + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT
+        worst = (contact_sheet.TOUR_STEP_BUDGET + stall_capture.worst() + watch_tour.END_LIMIT
+                 + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT)
+        self.assertLess(worst, limit)
+        # A stall: the capture check before the tour, the silence, the
+        # capture, then the stop.
+        worst = (contact_sheet.TOUR_STEP_BUDGET + 2 * stall_capture.worst() + watch_tour.SILENCE_LIMIT
+                 + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT)
         self.assertLess(worst, limit)
 
     def test_a_skipped_test_case_ends_the_watch(self):
@@ -628,6 +783,29 @@ class WatchTour(unittest.TestCase):
         # they do not show this wait.
         self.assertGreaterEqual(watch_tour.SILENCE_LIMIT, 4 * 65)
 
+    def test_main_needs_both_stall_flags_or_neither(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch("sys.stderr", io.StringIO()), \
+                self.assertRaises(SystemExit):
+            watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--udid", "U", "--",
+                             sys.executable, "-I", "-c", "pass"])
+
+    def test_main_hands_the_watch_a_capture_of_the_named_simulator(self):
+        seen = {}
+        with tempfile.TemporaryDirectory() as folder:
+            stall_dir = str(Path(folder) / "stall-x")
+            with mock.patch.object(watch_tour, "watch",
+                                   lambda *a, on_stall=None, on_state=None, **k: seen.setdefault("on_state", on_state)
+                                   and on_stall), \
+                    mock.patch.object(stall_capture, "capture",
+                                      lambda *a: seen.setdefault("args", a) and ["sample: exited 1"]):
+                on_stall = watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--udid", "U",
+                                            "--stall-dir", stall_dir, "--", "xcodebuild"])
+                lines = on_stall()
+        self.assertEqual(seen["args"], ("U", stall_dir, watch_tour.SILENCE_LIMIT + watch_tour.LOG_LEAD))
+        self.assertIs(seen["on_state"], stall_capture.host_now)
+        self.assertEqual(lines, [f"x: the simulator's state while hung is in {stall_dir}",
+                                 "x: stall capture: sample: exited 1"])
+
     def test_main_runs_the_command_after_the_marker(self):
         with tempfile.TemporaryDirectory() as folder:
             status = watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--",
@@ -667,11 +845,40 @@ class TourLogReplay(unittest.TestCase):
 
     def test_the_hung_run_stops_in_the_state_it_hung_in(self):
         # Run 49073425243, small default: the launch for gallery-questions
-        # hung until XCTest gave up 2461 s later.
+        # hung until XCTest gave up 2461 s later. Run 49181633977 (large
+        # light, attempt 1) hung on the same step in gallery-states.
         found, _ = self.replay(self.lines("tour-hang-49073425243.log"))
         self.assertEqual(found, "::error::small-default: the simulator did not answer for "
-                                f"{watch_tour.SILENCE_LIMIT:g} s during 'gallery-questions', so the tour "
-                                "stopped there (DesignDoc.md, section 9).")
+                                f"{watch_tour.SILENCE_LIMIT:g} s during 'gallery-questions', at 'Launch "
+                                "com.immform.whatshouldieat', so the tour stopped there (DesignDoc.md, section 9).")
+
+    def test_a_stall_in_xcodebuilds_setup_names_its_phase(self):
+        # Screenshots job 151245140691 (run 49165853518, attempt 1): the
+        # tour's xcodebuild printed nothing for 222 s while it resolved the
+        # package graph, and the runner started 20 s before the watchdog
+        # stopped it. GitHub's time stamps are the clock; the paths and the
+        # command line are cut.
+        stamped = [(datetime.datetime.strptime(line[:26], "%Y-%m-%dT%H:%M:%S.%f"), line[29:])
+                   for line in self.lines("tour-setup-stall-151245140691.log")]
+        start = stamped[0][0]
+        silence = watch_tour.Silence(watch_tour.tour_state_names(), watch_tour.SILENCE_LIMIT, 0.0)
+        for at, line in stamped:
+            now = (at - start).total_seconds()
+            self.assertLess(now, silence.deadline())
+            silence.feed(line, now)
+        self.assertEqual(watch_tour.message("small-ax3-1-of-2", silence),
+                         "::error::small-ax3-1-of-2: no test step came in the 300 s after xcodebuild started "
+                         "(xcodebuild's longest wait, 222 s, came in its phase 'Resolve Package Graph'; the test "
+                         "runner started at 277 s), so the tour stopped before the test runner's first step "
+                         "(DesignDoc.md, section 9).")
+
+    def test_equal_waits_before_the_first_step_still_give_a_message(self):
+        # Two waits of the same length once compared their phases, None
+        # against a string, and raised on the failure path.
+        silence = watch_tour.Silence(set(), 10.0, 0.0)
+        silence.feed("Resolve Package Graph\n", 5.0)
+        self.assertEqual(silence.before_first_step(), "xcodebuild's longest wait, 5 s, came before it named a "
+                                                      "phase; the test runner never started")
 
     def test_a_hang_before_the_first_state_says_so(self):
         lines = self.lines("tour-hang-49073425243.log")
@@ -705,12 +912,15 @@ class TourLogReplay(unittest.TestCase):
         self.assertEqual(times.finish(), {"gallery-a": 2.5})
 
     def test_state_times_of_a_passing_run_cover_every_state(self):
+        # The recorded run predates the feature states, so it covers every
+        # gallery state.
+        gallery = {name for name in watch_tour.tour_state_names() if name.startswith("gallery-")}
         times = watch_tour.StateTimes(watch_tour.tour_state_names())
         lines = self.lines("tour-pass-49068666906.log")
         for line in lines:
             times.feed(line)
         seconds = times.finish()
-        self.assertEqual(set(seconds), watch_tour.tour_state_names())
+        self.assertEqual(set(seconds), gallery)
         self.assertTrue(all(value > 0 for value in seconds.values()), seconds)
         case = next(float(m.group(1)) for m in map(re.compile(r"passed \(([\d.]+) seconds\)").search, lines) if m)
         self.assertLess(sum(seconds.values()), case)
@@ -723,6 +933,244 @@ class TourLogReplay(unittest.TestCase):
         # A renamed or removed gallery page lands here: rename it in both
         # fixture logs, or drop its lines.
         self.assertLessEqual(toured, watch_tour.tour_state_names())
+
+
+class RunTour(unittest.TestCase):
+    def test_the_tour_runs_from_the_xctestrun_file_not_the_project(self):
+        # With -project and -scheme xcodebuild resolves the package graph
+        # again before the tour; job 151245140691 spent 222 s there and the
+        # watchdog stopped it (DesignDoc.md, section 9).
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        call = text[text.index("xcodebuild test-without-building"):text.index("|| status=$?")]
+        self.assertIn('-xctestrun "$XCTESTRUN"', call)
+        for flag in ("-project", "-scheme", "-workspace", "-derivedDataPath"):
+            self.assertNotIn(flag, call)
+
+    def test_the_tour_checks_the_stall_capture_and_hands_it_the_simulator(self):
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        check = text.index("stall_capture.py")
+        self.assertLess(check, text.index("xcodebuild test-without-building"))
+        self.assertIn("--check", text[check:text.index("\n\n", check)])
+        watch = text[text.index("watch_tour.py"):text.index("xcodebuild test-without-building")]
+        self.assertIn('--udid "$UDID"', watch)
+        # Both folders sit under build/logs, which the diagnostics upload keeps.
+        self.assertIn('--out "build/logs/stall-check-$NAME"', text[check:])
+        self.assertIn('--stall-dir "build/logs/stall-$NAME"', watch)
+        # The check reads the window a stall reads, so it measures the log.
+        window = int(watch_tour.SILENCE_LIMIT + watch_tour.LOG_LEAD)
+        self.assertIn(f"--last {window} --check", text[check:])
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        self.assertRegex(workflow, r"\n\s+build/logs\n")
+
+
+class StallCapture(unittest.TestCase):
+    def run_capture(self, *phase_list):
+        with tempfile.TemporaryDirectory() as folder:
+            problems = stall_capture.capture("UDID", folder, 10, list(phase_list))
+            files = {path.stem: path.read_text(encoding="utf-8") for path in Path(folder).iterdir()}
+        return problems, files
+
+    def test_each_record_gets_a_file_and_failures_are_named(self):
+        python = [sys.executable, "-I", "-c"]
+        problems, files = self.run_capture((1.5, [
+            ("fine", python + ["print('hello')"]),
+            ("fails", python + ["raise SystemExit(3)"]),
+            ("hangs", python + ["import time; time.sleep(30)"]),
+            ("missing", ["no-such-command-for-the-capture"]),
+        ]))
+        self.assertEqual(problems[:2], ["fails: exited 3", "hangs: did not finish in 1.5 s"])
+        self.assertTrue(problems[2].startswith("missing: could not start ("), problems)
+        self.assertEqual(len(problems), 3)
+        self.assertIn("hello", files["fine"])
+        self.assertIn("exit 0 after", files["fine"])
+        self.assertIn("did not finish in 1.5 s; stopped", files["hangs"])
+        self.assertIn("could not start", files["missing"])
+
+    def test_a_phase_starts_after_the_one_before_it_ends_with_its_own_limit(self):
+        # The second phase reads the first's record: it must find it closed,
+        # and the first phase's hang must not use up the second's limit.
+        python = [sys.executable, "-I", "-c"]
+        with tempfile.TemporaryDirectory() as folder:
+            first = Path(folder) / "first.txt"
+            problems = stall_capture.capture("UDID", folder, 10, [
+                (1.0, [("first", python + ["import time; time.sleep(30)"])]),
+                (5.0, [("second", python + ["import pathlib, sys, time; "
+                                            f"closed = 'stopped' in pathlib.Path({str(first)!r}).read_text(); "
+                                            "time.sleep(1.5); sys.exit(0 if closed else 3)"])]),
+            ])
+            second = (Path(folder) / "second.txt").read_text(encoding="utf-8")
+        self.assertEqual(problems, ["first: did not finish in 1 s"])
+        self.assertIn("exit 0 after", second)
+
+    class Stubborn:
+        """A Popen stand-in that runs out of time, then stops on SIGTERM
+        only if `obeys`."""
+        def __init__(self, obeys):
+            self.obeys, self.calls = obeys, []
+
+        def __call__(self, *a, **k):
+            return self
+
+        def wait(self, timeout=None):
+            self.calls.append(("wait", timeout))
+            if timeout is not None and (len(self.calls) == 1 or not self.obeys):
+                raise subprocess.TimeoutExpired("cmd", timeout)
+            return -15
+
+        def terminate(self):
+            self.calls.append("terminate")
+
+        def kill(self):
+            self.calls.append("kill")
+
+    def test_a_command_out_of_time_gets_sigterm_then_sigkill(self):
+        # SIGKILL on simctl cannot reach the log it spawned in the simulator.
+        for obeys, calls in ((True, ["terminate", ("wait", stall_capture.STOP_GRACE)]),
+                             (False, ["terminate", ("wait", stall_capture.STOP_GRACE), "kill", ("wait", None)])):
+            popen = self.Stubborn(obeys)
+            with tempfile.TemporaryDirectory() as folder, mock.patch.object(stall_capture.subprocess, "Popen", popen):
+                problems = []
+                stall_capture.record("hangs", ["x"], Path(folder), 1.0, problems)
+            self.assertEqual(popen.calls[1:], calls)
+            self.assertEqual(problems, ["hangs: did not finish in 1 s"])
+
+    def test_the_lists_come_first_then_the_sample_then_the_log(self):
+        # The process list must show the machine as the hang left it, not
+        # the sample's or the log's own work.
+        order = [[name for name, _ in records] for _, records in stall_capture.phases("ABC", 360)]
+        self.assertEqual(order[0][0], "host-processes")
+        self.assertEqual(order[1:], [["coresimulator-sample"], ["simulator-log"]])
+
+    def test_the_records_name_the_simulator_and_the_log_window(self):
+        found = dict(record for _, records in stall_capture.phases("ABC", 360) for record in records)
+        self.assertIn("ABC", found["simulator-log"])
+        # The log starts after the other phases, so it reaches back past them.
+        reach = 360 + stall_capture.LISTS_LIMIT + stall_capture.SAMPLE_LIMIT + 2 * stall_capture.STOP_GRACE
+        self.assertIn(f"{int(reach)}s", found["simulator-log"])
+        self.assertIn("ABC", found["simulator-jobs"])
+        predicate = found["simulator-log"][found["simulator-log"].index("--predicate") + 1]
+        self.assertEqual(predicate, stall_capture.log_predicate())
+        for name in stall_capture.LAUNCH_PROCESSES:
+            self.assertIn(f'"{name}"', predicate)
+
+    def test_the_log_keeps_the_app_and_its_runner(self):
+        # Process names are the products' names, so a rename must reach the
+        # filter.
+        project = (SCRIPTS.parent / "project.yml").read_text(encoding="utf-8")
+        products = re.findall(r"PRODUCT_NAME: (\S+)", project)
+        app = next(name for name in products if not name.endswith("Tests"))
+        runner = next(name for name in products if name.endswith("UITests")) + "-Runner"
+        self.assertIn(app, stall_capture.LAUNCH_PROCESSES)
+        self.assertIn(runner, stall_capture.LAUNCH_PROCESSES)
+
+    # Screenshots run 49195618368, large-light's pre-tour check.
+    SYSCTL = "{ 454.78 469.66 269.02 }\n4802\n16384\n"
+    PS = ("66.0 /Library/Developer/CoreSimulator/Volumes/iOS_23A/Library/Developer/CoreSimulator/Profiles/Runtimes/"
+          "iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd\n"
+          "34.1 /usr/libexec/diagnosticd\n21.4 /Library/Frameworks/Python.framework/Versions/3.15/Resources/"
+          "Python.app/Contents/MacOS/Python\n6.5 /sbin/launchd\n3.1 /usr/sbin/cfprefsd\n2.9 /usr/libexec/nsurlsessiond\n")
+
+    @staticmethod
+    def host(sysctl=SYSCTL, ps=PS):
+        """A fake subprocess.run answering sysctl and ps; an exception
+        instead of text is raised."""
+        def run(command, **_):
+            answer = sysctl if command[0] == "sysctl" else ps
+            if isinstance(answer, BaseException):
+                raise answer
+            return mock.Mock(stdout=answer)
+        return run
+
+    def test_host_now_reads_load_free_memory_and_the_busiest_processes(self):
+        self.assertEqual(stall_capture.host_now(self.host()),
+                         "load 454.78 469.66 269.02 (1, 5, 15 min), 75 MB free; busiest: sim diagnosticd 66%, "
+                         "host diagnosticd 34%, host Python 21%, host launchd 6%, host cfprefsd 3%")
+        # An app the simulator runs lives under its device folder.
+        app = "12.0 /Library/Developer/CoreSimulator/Devices/ABC/data/Containers/Bundle/WhatShouldIEat\n"
+        self.assertIn("busiest: sim WhatShouldIEat 12%, sim diagnosticd 66%", stall_capture.host_now(self.host(ps=app + self.PS)))
+
+    def test_host_now_says_why_it_has_nothing(self):
+        hung = subprocess.TimeoutExpired("sysctl", stall_capture.HOST_NOW_LIMIT)
+        line = stall_capture.host_now(self.host(sysctl=hung))
+        self.assertTrue(line.startswith("host state unavailable (TimeoutExpired("), line)
+        self.assertIn("; busiest: sim diagnosticd 66%", line)
+        self.assertTrue(stall_capture.host_now(self.host(sysctl="")).startswith("host state unavailable (IndexError("))
+        self.assertTrue(stall_capture.host_now(self.host(sysctl="{ 1 2 3 }\nx\n16384\n")).startswith(
+            "host state unavailable (ValueError("))
+        self.assertTrue(stall_capture.host_now(self.host(sysctl=OSError("no sysctl"))).startswith(
+            "host state unavailable (OSError("))
+        line = stall_capture.host_now(self.host(ps=subprocess.TimeoutExpired("ps", 2.0)))
+        self.assertIn("busiest: unavailable (TimeoutExpired(", line)
+        line = stall_capture.host_now(self.host(ps=OSError("no ps")))
+        self.assertTrue(line.endswith("75 MB free; busiest: unavailable (OSError('no ps'))"), line)
+        self.assertTrue(stall_capture.host_now(self.host(ps="")).endswith("busiest: none listed"))
+        self.assertTrue(stall_capture.host_now(self.host(ps="%CPU COMMAND\n")).endswith(
+            "busiest: none listed (1 unread)"))
+
+    def test_a_line_ps_gives_that_cannot_be_read_is_skipped_not_the_list(self):
+        # A header, a line with no path, then the five good ones.
+        line = stall_capture.host_now(self.host(ps="%CPU COMMAND\n12.0\n" + self.PS))
+        self.assertTrue(line.endswith("busiest: sim diagnosticd 66%, host diagnosticd 34%, host Python 21%, "
+                                      "host launchd 6%, host cfprefsd 3% (2 unread)"), line)
+
+    def test_the_check_prints_each_records_time_and_size(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "simulator-log.txt").write_text("$ log show\n\nline\n\nexit 0 after 5.9 s\n",
+                                                            encoding="utf-8")
+            self.assertEqual(stall_capture.sizes(folder),
+                             ["stall capture check: simulator-log: exit 0 after 5.9 s, 5 lines, 0 KB"])
+
+    def test_a_record_that_cannot_be_written_is_a_problem(self):
+        # A folder where the record's file should go makes open() fail.
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "blocked.txt").mkdir()
+            problems = stall_capture.capture("UDID", folder, 10, [(5.0, [
+                ("blocked", [sys.executable, "-I", "-c", "pass"]),
+                ("fine", [sys.executable, "-I", "-c", "pass"]),
+            ])])
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith("blocked: "), problems)
+
+    def test_an_output_folder_that_cannot_be_made_is_a_warning(self):
+        with tempfile.TemporaryDirectory() as folder:
+            taken = Path(folder) / "taken"
+            taken.write_text("", encoding="utf-8")
+            with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}), \
+                    mock.patch("sys.stdout", io.StringIO()) as out:
+                status = stall_capture.main(["--udid", "U", "--out", str(taken), "--last", "10", "--check"])
+        self.assertEqual(status, 0)
+        self.assertIn(f"::warning::stall capture: could not write {taken}: ", out.getvalue())
+
+    def test_check_warns_and_summarises_a_problem_without_failing(self):
+        # A broken diagnostic must not fail every screenshot job.
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            with mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                    mock.patch("sys.stdout", io.StringIO()) as out:
+                self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 0)
+                checked = out.getvalue()
+                out.seek(0)
+                out.truncate()
+                self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10"]), 0)
+                plain = out.getvalue()
+            written = summary.read_text(encoding="utf-8")
+        self.assertIn(f"::warning::stall capture: x: exited 1 (see {folder})", checked)
+        self.assertEqual(plain, f"stall capture: x: exited 1 (see {folder})\n")
+        self.assertEqual(written, f"- stall capture: x: exited 1 (see {folder})\n")
+
+    def test_a_summary_that_cannot_be_written_is_a_warning(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+                mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": folder}), \
+                mock.patch("sys.stdout", io.StringIO()) as out:
+            self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 0)
+        self.assertIn("::warning::stall capture: could not write the job summary: ", out.getvalue())
+
+    def test_a_bad_argument_still_fails(self):
+        with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit) as stopped:
+            stall_capture.main(["--udid", "U", "--last", "10", "--check"])
+        self.assertEqual(stopped.exception.code, 2)
 
 
 class ScreenshotTrigger(unittest.TestCase):
@@ -757,6 +1205,236 @@ class ScreenshotTrigger(unittest.TestCase):
         self.assertNotIn("\n    if:", design)
         self.assertIn("run: python3 -I -B scripts/gen_tokens.py --check", design)
         self.assertIn("run: python3 -I -B scripts/gen_glyph_assets.py --check", design)
+
+
+
+class TourScope(unittest.TestCase):
+    """tour_scope.py: a draft pull request from an area's branch tours that
+    area; everything else tours everything (docs/app-spec.md, 7.1)."""
+
+    LIGHT = {"device": "large", "config": "large-light", "appearance": "light", "text_size": ""}
+    AX3 = {"device": "small", "config": "small-ax3", "appearance": "light", "text_size": "AX"}
+    ROWS = [LIGHT, {**AX3, "shard": "1-of-2"}, {**AX3, "shard": "2-of-2"}]
+    ORDER = ["gallery-index", "gallery-type", "decide-home", "reveal-card", "nearby-map", "settings-home"]
+
+    def scope(self, event="pull_request", branch="decide", draft=True, only=""):
+        return tour_scope.scope(event, branch, draft, only, self.ROWS, self.ORDER)
+
+    def test_a_draft_from_an_area_branch_tours_the_area_one_job_per_configuration(self):
+        states, rows, line = self.scope()
+        self.assertEqual(states, ["gallery-index", "decide-home", "reveal-card"])
+        self.assertEqual(rows, [self.LIGHT, self.AX3])
+        self.assertIn("marking it ready runs the full tour", line)
+        self.assertEqual(self.scope(branch="nearby/map-pins")[0], ["gallery-index", "nearby-map"])
+        self.assertEqual(self.scope(branch="meals")[0], ["gallery-index"])
+
+    def test_everything_else_tours_everything(self):
+        for case in (dict(draft=False), dict(branch="app-shell"), dict(branch="decided"), dict(branch="nearby-fix"),
+                     dict(event="workflow_dispatch", branch=""), dict(event="push", branch="")):
+            with self.subTest(case=case):
+                self.assertEqual(self.scope(**case), ([], self.ROWS, "Full tour: every state in every configuration"))
+
+    def test_a_manual_run_with_states_tours_those(self):
+        states, rows, _ = self.scope(event="workflow_dispatch", branch="", draft=False, only=" nearby-map, gallery-type,")
+        self.assertEqual((states, rows), (["nearby-map", "gallery-type"], [self.LIGHT, self.AX3]))
+        with self.assertRaisesRegex(ValueError, "no state gallery-nowhere"):
+            self.scope(event="workflow_dispatch", only="gallery-type,gallery-nowhere")
+
+    def test_main_prints_the_outputs(self):
+        env = {"EVENT": "pull_request", "BRANCH": "settings", "DRAFT": "true", "ONLY": ""}
+        with mock.patch.dict("os.environ", env), mock.patch("sys.stdout", new=io.StringIO()) as out:
+            self.assertEqual(tour_scope.main(), 0)
+        lines = dict(line.split("=", 1) for line in out.getvalue().splitlines())
+        self.assertEqual(set(lines), {"only", "matrix", "scope"})
+        self.assertTrue(lines["only"].startswith("gallery-index"))
+        rows = json.loads(lines["matrix"])["include"]
+        self.assertEqual([row["config"] for row in rows], list(lint_design.tour_configs()))
+        self.assertFalse(any("shard" in row for row in rows))
+        env = {"EVENT": "workflow_dispatch", "BRANCH": "", "DRAFT": "", "ONLY": "gallery-nowhere"}
+        with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+            self.assertEqual(tour_scope.main(), 1)
+
+    def test_every_pick_is_a_good_matrix(self):
+        for case in (dict(), dict(draft=False), dict(event="workflow_dispatch", only="gallery-type")):
+            with self.subTest(case=case):
+                states, rows, _ = self.scope(**case)
+                self.assertEqual(tour_scope.matrix_problems(states, rows, self.ROWS), [])
+
+    def test_a_bad_matrix_stops_the_scope_job(self):
+        problems = tour_scope.matrix_problems
+        self.assertEqual(problems([], [], self.ROWS), ["the matrix has no rows, so no tour would run"])
+        self.assertEqual(problems(["gallery-type"], [], self.ROWS), ["the matrix has no rows, so no tour would run"])
+        self.assertEqual(problems([], [*self.ROWS, {**self.LIGHT, "config": "huge-light"}], self.ROWS),
+                         ["the matrix names configuration(s) TourMatrix.json lacks: huge-light"])
+        self.assertEqual(problems([], self.ROWS[:2], self.ROWS),
+                         ["a full tour must run all 3 rows of TourMatrix.json, not 2"])
+        for rows in ([self.LIGHT], [self.LIGHT, self.ROWS[1]], [self.AX3, self.LIGHT]):
+            with self.subTest(rows=rows):
+                self.assertEqual(problems(["gallery-type"], rows, self.ROWS),
+                                 ["a part tour must run one unsharded row for each of large-light, small-ax3"])
+
+    def test_main_fails_rather_than_print_a_bad_matrix(self):
+        env = {"EVENT": "pull_request", "BRANCH": "decide", "DRAFT": "false", "ONLY": ""}
+        for picked in (([], [], "x"), ([], [{"config": "huge-light"}], "x"), ([], self.ROWS[:1], "x")):
+            with self.subTest(picked=picked), mock.patch.dict("os.environ", env), \
+                    mock.patch.object(tour_scope, "scope", return_value=picked), \
+                    mock.patch("sys.stdout", new=io.StringIO()) as out, mock.patch("sys.stderr"):
+                self.assertEqual(tour_scope.main(), 1)
+                self.assertEqual(out.getvalue(), "", "no output reaches the tour job")
+
+    def test_area_prefixes_cover_the_area_branches_of_the_spec(self):
+        self.assertEqual(sorted(tour_scope.TOUR_AREAS), ["decide", "meals", "nearby", "settings", "shell"])
+        self.assertEqual(tour_scope.TOUR_AREAS["decide"], ("decide-", "reveal-"))
+
+
+class ScopeWiring(unittest.TestCase):
+    """screenshots.yml runs what tour_scope.py picks, starts a full run when
+    a pull request is marked ready, and gates on check_full_tour.py."""
+
+    TEXT = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+
+    def job(self, name):
+        return re.split(r"\n\n  (?=\S)", self.TEXT.split(f"\n  {name}:\n", 1)[1], maxsplit=1)[0]
+
+    def test_marking_a_pull_request_ready_starts_a_run(self):
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", self.TEXT)
+
+    def test_the_tour_takes_its_rows_and_states_from_the_scope_job(self):
+        tour = self.job("tour")
+        self.assertIn("needs: [target, scope]", tour)
+        self.assertIn("matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}", tour)
+        self.assertIn("ONLY: ${{ needs.scope.outputs.only }}", tour)
+        self.assertNotIn("inputs.only", tour)
+        self.assertNotIn("config:", tour, "the rows live in UITests/TourMatrix.json")
+        self.assertIn("python3 -I -B scripts/screenshots/tour_scope.py", self.job("scope"))
+
+    def test_tour_complete_runs_off_drafts_whatever_the_tour_did(self):
+        # A skipped tour-complete is not a pass, so on a ready pull request
+        # it runs unless the whole run is cancelled (a newer push replaced
+        # it), and the script fails a tour that did not succeed.
+        gate = self.job("tour-complete")
+        self.assertIn("needs: tour\n", gate)
+        self.assertIn("if: ${{ !cancelled() && github.event.pull_request.draft != true }}", gate)
+        self.assertNotIn("always()", gate)
+        self.assertIn("EVENT: ${{ github.event_name }}", gate)
+        self.assertIn("TOUR_RESULT: ${{ needs.tour.result }}", gate)
+        self.assertIn('scripts/screenshots/check_full_tour.py build/shots \\\n'
+                      '            --event "$EVENT" --tour-result "$TOUR_RESULT"', gate)
+        self.assertIn("set -euo pipefail", gate)
+
+
+class FullTour(unittest.TestCase):
+    """check_full_tour.py: every state in every configuration, no estimated
+    weight and no pending state."""
+
+    NAMES = {"gallery-index", "decide-home"}
+
+    def shots(self, root, configs=("large-light", "small-ax3"), skip=()):
+        for config in configs:
+            folder = root / config
+            folder.mkdir()
+            for name in self.NAMES:
+                for suffix in ("-01.png", "-02.png", ".audit.txt"):
+                    if (config, name + suffix) not in skip:
+                        (folder / f"{name}{suffix}").write_text("x", encoding="utf-8")
+        return root
+
+    def test_a_full_tour_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = self.shots(Path(tmp))
+            self.assertEqual(check_full_tour.coverage_problems(shots, ["large-light", "small-ax3"], self.NAMES), [])
+
+    def test_a_missing_configuration_screen_or_audit_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = self.shots(Path(tmp), configs=("large-light",),
+                               skip={("large-light", "decide-home-01.png"), ("large-light", "gallery-index.audit.txt")})
+            self.assertEqual(check_full_tour.coverage_problems(shots, ["large-light", "small-ax3"], self.NAMES), [
+                "large-light: no screens or no audit log for 2 state(s): decide-home, gallery-index",
+                "small-ax3: no tour output"])
+
+    def test_estimates_and_pending_states_fail(self):
+        self.assertEqual(check_full_tour.ledger_problems({"configs": {}, "estimates": {}}, []), [])
+        weights = {"configs": {"small-ax3": {"runs": {"a": "estimate", "b": "estimate", "c": 1}},
+                               "large-light": {"runs": {"a": "estimate"}}},
+                   "estimates": {"owner": "app shell", "removal": "r"}}
+        self.assertEqual(check_full_tour.ledger_problems(weights, []), [
+            "TourWeights.json still has estimated weights (large-light (1), small-ax3 (2)); copy this run's "
+            "TourWeights.proposed.json from the contact-sheets artifact over it"])
+        pending = [{"name": "nearby-loading", "area": "nearby", "gap": "G6"}]
+        self.assertEqual(check_full_tour.ledger_problems({"estimates": {}}, pending), [
+            "TourPending.json lists 1 state(s) not yet on the tour: nearby-loading (G6)"])
+
+    def test_main_reads_the_registry_matrix_weights_and_pending_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = Path(tmp) / "shots"
+            shots.mkdir()
+            self.shots(shots)
+            weights = Path(tmp) / "TourWeights.json"
+            weights.write_text('{"configs": {}, "estimates": {}}', encoding="utf-8")
+            patches = (mock.patch.object(check_full_tour, "tour_state_names", return_value=self.NAMES),
+                       mock.patch.object(check_full_tour, "tour_configs",
+                                         return_value={"large-light": False, "small-ax3": True}),
+                       mock.patch.object(check_full_tour, "tour_pending", return_value=[]),
+                       mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights),
+                       mock.patch("sys.stdout"), mock.patch("sys.stderr"))
+            pull = [str(shots), "--event", "pull_request", "--tour-result", "success"]
+            manual = [str(shots), "--event", "workflow_dispatch", "--tour-result", "success"]
+            for patch in patches:
+                patch.start()
+            try:
+                self.assertEqual(check_full_tour.main(pull), 0)
+                self.assertEqual(check_full_tour.main(manual), 0)
+                (shots / "small-ax3" / "decide-home.audit.txt").unlink()
+                self.assertEqual(check_full_tour.main(pull), 1)
+                self.assertEqual(check_full_tour.main(manual), 0, "a manual run reports and is not gated")
+            finally:
+                mock.patch.stopall()
+
+    def test_a_ready_pull_request_fails_unless_the_tour_succeeded(self):
+        self.assertEqual(check_full_tour.tour_result_problems("success"), [])
+        for result in ("skipped", "failure", "cancelled"):
+            with self.subTest(result=result):
+                self.assertEqual(check_full_tour.tour_result_problems(result), [
+                    f"the tour jobs ended '{result}'; a skipped, failed or cancelled tour is not a full tour"])
+
+    def test_a_skipped_tour_fails_a_pull_request_and_only_reports_on_a_manual_run(self):
+        # The tour was skipped, so nothing was downloaded.
+        with tempfile.TemporaryDirectory() as tmp:
+            weights = Path(tmp) / "TourWeights.json"
+            weights.write_text('{"configs": {}, "estimates": {}}', encoding="utf-8")
+            missing = str(Path(tmp) / "shots")
+            err = io.StringIO()
+            with mock.patch.object(check_full_tour, "tour_state_names", return_value=self.NAMES), \
+                    mock.patch.object(check_full_tour, "tour_configs", return_value={"large-light": False}), \
+                    mock.patch.object(check_full_tour, "tour_pending", return_value=[]), \
+                    mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights), \
+                    mock.patch("sys.stdout"), mock.patch("sys.stderr", err):
+                self.assertEqual(check_full_tour.main([missing, "--event", "pull_request", "--tour-result", "skipped"]),
+                                 1)
+                self.assertIn("::error::the tour jobs ended 'skipped'", err.getvalue())
+                err.seek(0)
+                err.truncate()
+                self.assertEqual(check_full_tour.main(
+                    [missing, "--event", "workflow_dispatch", "--tour-result", "skipped"]), 0)
+                self.assertIn("::notice::the tour jobs ended 'skipped'", err.getvalue())
+                self.assertNotIn("::error::", err.getvalue())
+
+    def test_pending_states_fail_a_ready_pull_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = Path(tmp) / "shots"
+            shots.mkdir()
+            self.shots(shots)
+            weights = Path(tmp) / "TourWeights.json"
+            weights.write_text('{"configs": {}, "estimates": {}}', encoding="utf-8")
+            pending = [{"name": "nearby-loading", "area": "nearby", "gap": "G6"}]
+            with mock.patch.object(check_full_tour, "tour_state_names", return_value=self.NAMES), \
+                    mock.patch.object(check_full_tour, "tour_configs",
+                                      return_value={"large-light": False, "small-ax3": True}), \
+                    mock.patch.object(check_full_tour, "tour_pending", return_value=pending), \
+                    mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights), \
+                    mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+                self.assertEqual(check_full_tour.main([str(shots), "--event", "pull_request",
+                                                       "--tour-result", "success"]), 1)
 
 
 if __name__ == "__main__":

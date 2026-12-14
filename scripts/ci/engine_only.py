@@ -687,6 +687,8 @@ SOURCE_TREE_READERS = {
          f"{PACKAGE_DIR}/Sources/DishEngine/Restrictions.swift"],
     f"{PACKAGE_DIR}/Tests/WSIEDataTests/MigrationTests.swift":
         [f"{PACKAGE_DIR}/Tests/WSIEDataTests/shipped-migrations"],
+    f"{PACKAGE_DIR}/Tests/WSIEFeaturesTests/ModuleDependencyTests.swift":
+        [f"{PACKAGE_DIR}/Package.swift"],
     f"{PACKAGE_DIR}/Tests/WSIESimTests/SafetyTests.swift":
         [f"{PACKAGE_DIR}/safety-gates.json", f"{PACKAGE_DIR}/quality-gates.json",
          f"{PACKAGE_DIR}/Catalogue/enums.json"],

@@ -9,12 +9,13 @@ public struct SettingsRepository: Sendable {
     /// the queue without end must not grow the file with it; the row is
     /// replaced on every flush.
     ///
-    /// Owner: WSIEData. Its check is owed by Phase 8 (app shell):
-    /// `DataTelemetryQueueStoreTests` will encode the telemetry client's
-    /// largest queue (`queueCapacity` events plus one pending batch, every
-    /// field set) and fail if it does not fit, so a larger client queue
-    /// raises this number in the same change. Only the shell sees both this
-    /// number and the client.
+    /// Owner: WSIEData. Its check is in the app shell's tests:
+    /// `DataTelemetryQueueStoreTests.theLargestQueueFitsAndRestores`
+    /// encodes `queueCapacity` events plus a full pending batch, every
+    /// field set, which is more than the client ever holds, and fails if
+    /// it does not fit; so a larger client queue raises this number in the
+    /// same change.
+    /// Only the shell sees both this number and the client.
     /// Removal condition: the queue moves to a table with one row per
     /// event, bounded by row count instead.
     public static let telemetryQueueMaxBytes = 256 * 1024
@@ -33,17 +34,28 @@ public struct SettingsRepository: Sendable {
         self.makeInstallId = makeInstallId
     }
 
-    /// The anonymous install id telemetry sends. Minted on first read, and
-    /// again after "Delete everything". A plain read once minted; the write
-    /// sets the id only if it is still empty, so two first reads agree.
+    public enum InstallIdError: Error, Equatable {
+        /// `makeInstallId` gave an id that fails `TextShape.isLowerHexUUID`.
+        case notALowercaseUUID
+    }
+
+    /// The anonymous install id telemetry and the edge functions send: a
+    /// lowercase UUID (`TextShape.isLowerHexUUID`), the only shape they
+    /// take (D13). Minted on first read and after "Delete everything", then
+    /// a plain read. A stored id of another shape (a damaged row) is minted
+    /// over once; without that, the shell's unwrap would fail at every
+    /// launch with no way out. Two first reads agree: the write keeps a good
+    /// id stored in between. Throws `InstallIdError` if `makeInstallId`
+    /// gives a bad id, and stores nothing.
     public func installId() throws -> String {
-        if let id = try database.read({ db in try Self.installId(db) }) {
+        if let id = try database.read({ db in try Self.installId(db) }), TextShape.isLowerHexUUID(id) {
             return id
         }
         let minted = makeInstallId()
+        guard TextShape.isLowerHexUUID(minted) else { throw InstallIdError.notALowercaseUUID }
         return try database.write { db in
-            try db.execute(
-                sql: "UPDATE settings SET install_id = ? WHERE id = 1 AND install_id IS NULL", arguments: [minted])
+            if let id = try Self.installId(db), TextShape.isLowerHexUUID(id) { return id }
+            try db.execute(sql: "UPDATE settings SET install_id = ? WHERE id = 1", arguments: [minted])
             guard let id = try Self.installId(db) else { throw MissingRow(table: "settings", key: "install_id") }
             return id
         }

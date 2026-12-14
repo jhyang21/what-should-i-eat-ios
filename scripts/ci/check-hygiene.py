@@ -26,6 +26,7 @@ import hashlib
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 BLOCKED_WORD_HASHES = {
     # Sibling products.
@@ -116,11 +117,35 @@ STORE_TEXT_PATTERNS = {
     ],
 }
 
-# Source rules: (folder, pattern, allowed, message). Each Swift file under
-# the folder fails on a code line (comments removed) that matches. Each
-# `allowed` entry is (file, text, why): with text None the file is exempt;
-# otherwise that text is removed from the file's lines before matching.
-# Every entry needs its reason.
+ROOT = Path(__file__).resolve().parents[2]
+DATA_SOURCES = "Packages/WSIEKit/Sources/WSIEData/"
+# The WSIEData types services may name (WSIEServicesModule.swift): the
+# place reference types and the blank rule they hold ids to. Every other
+# public WSIEData type (the store, repositories, rows) is the data layer's
+# own; services opens no database.
+SERVICES_DATA_ALLOWED = ["PlaceRef", "PlaceSource", "TextShape", "WSIEDataModule"]
+
+
+def data_public_types() -> list[str]:
+    """Top-level public type names declared in WSIEData's sources."""
+    declaration = re.compile(
+        r"(?m)^(?:@\w+(?:\([^)]*\))?\s+)*public\s+(?:final\s+)?(?:struct|enum|class|actor|protocol|typealias)\s+(\w+)")
+    names = set()
+    for path in sorted((ROOT / DATA_SOURCES).rglob("*.swift")):
+        names.update(declaration.findall(path.read_text(encoding="utf-8")))
+    return sorted(names)
+
+
+SERVICES_DATA_FORBIDDEN = [name for name in data_public_types() if name not in SERVICES_DATA_ALLOWED]
+
+# Source rules: (folder, pattern, allowed, message). `folder` is a path
+# prefix or a tuple of them. Each Swift file under the folder fails on a
+# code line (comments removed) that matches. Each `allowed` entry is
+# (file, text, why): with text None the file is exempt; otherwise that
+# text is removed from the file's lines before matching. Every entry
+# needs its reason. Only `//` comments are removed: a match inside a
+# string literal or a `/* */` comment fails too. Reword the line rather
+# than teach this file Swift's grammar.
 SOURCE_RULES = [
     (
         # The store stamps every row with an injected WallClock, so tests
@@ -152,6 +177,63 @@ SOURCE_RULES = [
              "a new row uid: the ASCII hex of a UUID, never user text"),
         ],
         "compares or decodes text with the runtime's rules; keep user text scalar for scalar (UserText)",
+    ),
+    (
+        # Services names only SERVICES_DATA_ALLOWED from the data layer and
+        # never GRDB, which it can reach through WSIEData's dependency.
+        "Packages/WSIEKit/Sources/WSIEServices/",
+        re.compile(r"\bimport\s+(?:\w+\s+)?GRDB\b"
+                   + "".join(f"|\\b{name}\\b" for name in SERVICES_DATA_FORBIDDEN)),
+        [],
+        "uses the data layer beyond " + ", ".join(SERVICES_DATA_ALLOWED) + " or imports GRDB; services opens no database",
+    ),
+    (
+        # User state and ids live in the data layer, so a wipe clears all
+        # of it and the install id has one source (app spec D13).
+        # UserDefaults is also a required-reason API, and
+        # App/PrivacyInfo.xcprivacy declares none. AppStorage and
+        # CFPreferences sit on the same defaults. SceneStorage is per-scene
+        # state the system keeps outside the data layer, and the iCloud
+        # key-value store is another second store. Files written outside the
+        # data layer are not checked here (app spec section 5, owner: app
+        # shell).
+        ("Packages/WSIEKit/Sources/", "App/"),
+        re.compile(r"\b(?:UserDefaults|AppStorage|SceneStorage|NSUbiquitousKeyValueStore|CFPreferences\w*)\b"),
+        [],
+        "keeps app state in a second store; use the data layer (D13), and the privacy manifest declares no "
+        "UserDefaults reason",
+    ),
+    (
+        # The one store outside the data layer is the App Attest key id in
+        # the Keychain (D13). The wipe clears it as best effort, and the
+        # Keychain outlives an uninstall, so the state carries its install's
+        # tag (app spec 2.1, "Install-bound state").
+        ("Packages/WSIEKit/Sources/", "App/"),
+        re.compile(r"\bSecItem(?:Add|Update|CopyMatching|Delete)\b"),
+        [("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", None,
+          "keeps the App Attest key id, the one Keychain user (D13)")],
+        "uses the Keychain outside AppAttestClient.swift; user state goes in the data layer (D13)",
+    ),
+    (
+        # Services keeps state between launches only through a storage
+        # protocol the root fills (the rules above keep it off the data
+        # layer, defaults and the Keychain). Each such store keeps state of
+        # one install, which must carry that install's tag and be dropped on
+        # a mismatch (app spec 2.1, "Install-bound state"): a wipe's clear
+        # can fail, and the Keychain outlives an uninstall. A new one fails
+        # here until it is listed, with how it meets that rule. The check
+        # goes by name, so a store protocol not named "...Store" or
+        # "...Storing" slips past it.
+        "Packages/WSIEKit/Sources/WSIEServices/",
+        re.compile(r"\bprotocol\s+\w*(?:Store|Storing)\b"),
+        [
+            ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift",
+             "protocol AttestStateStoring", "AttestState carries its install's tag"),
+            ("Packages/WSIEKit/Sources/WSIEServices/Telemetry/TelemetryQueueStore.swift",
+             "protocol TelemetryQueueStoring", "TelemetryQueueSnapshot carries its install's tag"),
+        ],
+        "declares a store kept between launches; tag what it keeps with the install and drop it on a "
+        "mismatch (app spec 2.1, Install-bound state), then list it here",
     ),
 ]
 
@@ -253,6 +335,8 @@ PROBE_MUST_PASS = ["zzqprobes", "zzq", "probe zzq"]
 # message, and lines no rule may catch. The self-test fails for a rule
 # without a sample.
 DATA = "Packages/WSIEKit/Sources/WSIEData/X.swift"
+SERVICES = "Packages/WSIEKit/Sources/WSIEServices/X.swift"
+FEATURES = "Packages/WSIEKit/Sources/WSIEFeatures/X.swift"
 SOURCE_MUST_FAIL = [
     ("system clock", DATA, "let t: Date = .now"),
     ("system clock", DATA, "let t = Date()"),
@@ -263,6 +347,27 @@ SOURCE_MUST_FAIL = [
     ("system clock", DATA, "gettimeofday(&tv, nil)"),
     ("runtime's rules", DATA, "let a = name.lowercased() // \"quoted // text\" first"),
     ("runtime's rules", DATA, "let id = UUID().uuidString.lowercased()"),
+    ("beyond", SERVICES, "import GRDB"),
+    ("beyond", SERVICES, "@testable import GRDB"),
+    ("beyond", SERVICES, "import struct GRDB.Row"),
+    ("beyond", SERVICES, "let store = try DataStore.onDisk(config: config)"),
+    ("beyond", SERVICES, "let meals: SavedMealRepository"),
+    ("second store", SERVICES, "let d = UserDefaults.standard"),
+    ("second store", "App/X.swift", "let d = UserDefaults.standard"),
+    ("second store", FEATURES, "@AppStorage(\"seen\") var seen = false"),
+    ("second store", FEATURES, "@SwiftUI.AppStorage(\"seen\") var seen = false"),
+    ("second store", FEATURES, "_seen = AppStorage(wrappedValue: false, \"seen\")"),
+    ("second store", FEATURES, "@SceneStorage(\"tab\") var tab = 0"),
+    ("second store", "App/X.swift", "let kv = NSUbiquitousKeyValueStore.default"),
+    ("second store", SERVICES, "let v = CFPreferencesCopyAppValue(key, app)"),
+    ("Keychain", SERVICES, "_ = SecItemAdd(insert as CFDictionary, nil)"),
+    ("Keychain", FEATURES, "SecItemUpdate(query as CFDictionary, update as CFDictionary)"),
+    ("Keychain", "App/X.swift", "SecItemCopyMatching(query as CFDictionary, &item)"),
+    ("Keychain", SERVICES, "SecItemDelete(query as CFDictionary)"),
+    ("Install-bound", SERVICES, "protocol FavouritesStore: Sendable {"),
+    ("Install-bound", SERVICES, "public protocol SearchHistoryStoring {"),
+    ("Install-bound", "Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift",
+     "protocol AttestKeyStoring: Sendable {"),
 ] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS + STORE_TEXT_CALLS] + [
     ("runtime's rules", DATA, sample) for samples in STORE_TEXT_PATTERNS.values() for sample in samples]
 SOURCE_MUST_PASS = [
@@ -277,6 +382,26 @@ SOURCE_MUST_PASS = [
     (DATA, "let r = range.lowerBound..<range.upperBound"),
     (DATA, "let n = 1 // WHERE entry LIKE ? in a comment"),
     (DATA, "let t = Date(timeIntervalSince1970: seconds)"),
+    (SERVICES, "let ref = try PlaceRef(source: PlaceSource.yelp, id: id)"),
+    (SERVICES, "guard !TextShape.isBlank(name) else { return nil }"),
+    (SERVICES, "static let dependsOn = [DishEngineModule.name, WSIEDataModule.name]"),
+    (SERVICES, "// A DataStore in a comment"),
+    (SERVICES, "let dataStoreLike = cache"),
+    ("Packages/WSIEKit/Sources/WSIEFeatures/X.swift", "let store = try DataStore.onDisk(config: config)"),
+    (SERVICES, "// UserDefaults in a comment"),
+    (SERVICES, "let s = settings.userDefaultsLike"),
+    (SERVICES, "let n = NotUserDefaults()"),
+    (SERVICES, "let k = UserDefaultsLike.key"),
+    ("Packages/WSIEKit/Tests/WSIEServicesTests/X.swift", "let d = UserDefaults.standard"),
+    ("UITests/X.swift", "let d = UserDefaults.standard"),
+    ("AppTests/X.swift", "let d = UserDefaults.standard"),
+    ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", "_ = SecItemAdd(insert as CFDictionary, nil)"),
+    ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", "protocol AttestStateStoring: Sendable {"),
+    ("Packages/WSIEKit/Sources/WSIEServices/Telemetry/TelemetryQueueStore.swift",
+     "public protocol TelemetryQueueStoring: Sendable {"),
+    (SERVICES, "protocol PlaceLookup: Sendable {"),
+    (SERVICES, "let store: any TelemetryQueueStoring"),
+    ("Packages/WSIEKit/Sources/WSIEFeatures/X.swift", "protocol FavouritesStore {"),
     ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
     ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
     ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),
@@ -321,6 +446,13 @@ def self_test() -> int:
     for line in PROBE_MUST_PASS:
         if check_line(line, probe):
             faults.append(f"word check wrongly caught: {line}")
+    data_types = data_public_types()
+    for name in ["DataStore", "AppDatabase"]:
+        if name not in data_types:
+            faults.append(f"data_public_types() no longer finds {name}; the services allow-list rule reads it")
+    for name in SERVICES_DATA_ALLOWED:
+        if name not in data_types:
+            faults.append(f"SERVICES_DATA_ALLOWED names {name}, which WSIEData does not declare")
     for call in TEXT_CALLS_KEPT:
         if call not in TEXT_CALLS:
             faults.append(f"{ENGINE_BANNED_TEXT_CALLS} no longer bans {call}")

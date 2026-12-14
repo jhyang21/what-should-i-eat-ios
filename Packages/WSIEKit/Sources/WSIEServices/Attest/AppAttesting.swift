@@ -20,9 +20,15 @@ public protocol AppAttesting: Sendable {
     ///   signs them, so the caller must not re-encode afterwards.
     func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String]
 
-    /// Drops the stored key, for when the server refused it. The next
-    /// `prepare` after the back-off makes and registers a fresh one.
-    func invalidate() async
+    /// Drops the stored key, for when the server refused it in a search
+    /// under `installID`. The next `prepare` for that install after the
+    /// back-off makes and registers a fresh one.
+    func invalidate(installID: InstallID) async
+    /// Clears everything stored, as best effort, for "Delete everything".
+    /// The stored state carries its install's tag, so a clear that fails
+    /// still never lets the old key sign for the new install (app spec
+    /// 2.1, "Install-bound state").
+    func forget() async
 }
 
 /// No attestation: tests, previews, the UI tour, and the simulator.
@@ -30,7 +36,8 @@ public struct NoAppAttest: AppAttesting {
     public init() {}
     public func prepare(installID: InstallID) async {}
     public func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
-    public func invalidate() async {}
+    public func invalidate(installID: InstallID) async {}
+    public func forget() async {}
 }
 
 enum AttestHeaders {

@@ -1,9 +1,10 @@
 import Foundation
 import Testing
+import WSIEData
 @testable import WSIEServices
 
-@Test func moduleLinksToTheEngineOnly() {
-    #expect(WSIEServicesModule.dependsOn == ["DishEngine"])
+@Test func moduleLinksToTheEngineAndTheDataLayer() {
+    #expect(WSIEServicesModule.dependsOn == ["DishEngine", "WSIEData"])
 }
 
 struct EdgeConfigTests {
@@ -30,11 +31,11 @@ struct InstallIDTests {
         #expect(InstallID("") == nil)
     }
 
-    @Test func itIsMadeOnceAndKept() throws {
-        let defaults = try #require(UserDefaults(suiteName: "wsie.tests.\(UUID().uuidString)"))
-        let first = InstallID.loadOrCreate(in: defaults)
-        let second = InstallID.loadOrCreate(in: defaults)
-        #expect(first == second)
+    /// The data layer mints the only install id (D13), so its default
+    /// maker must make one the server takes.
+    @Test func theDataLayersIdIsOneTheServerTakes() throws {
+        let store = try DataStore.inMemory(clock: .system)
+        #expect(InstallID(try store.settings.installId()) != nil)
     }
 }
 
@@ -57,10 +58,11 @@ struct DirectionsTests {
         #expect(query(DirectionsLink.url(for: PlaceFixtures.apple[2]))["destination-place-id"] == nil)
     }
 
-    @Test func anAddressServesWhenThereIsNoPoint() {
-        let place = Place(ref: PlaceRef(source: .yelp, id: "x"), name: "X", address: "1 Test St, Springfield")
+    @Test func anAddressServesWhenThereIsNoPoint() throws {
+        let place = try Place(ref: PlaceRef(source: .yelp, id: "x"), name: "X", address: "1 Test St, Springfield")
         #expect(query(DirectionsLink.url(for: place))["destination"] == "1 Test St, Springfield")
-        #expect(DirectionsLink.url(for: Place(ref: PlaceRef(source: .yelp, id: "y"), name: "Y")) == nil)
+        let bare = try Place(ref: PlaceRef(source: .yelp, id: "y"), name: "Y")
+        #expect(DirectionsLink.url(for: bare) == nil)
     }
 
     @Test func theFakeOpenerRecords() async throws {

@@ -23,7 +23,10 @@ public enum TelemetryFlushOutcome: Sendable, Hashable {
 /// Queues events in memory and posts them to `wsie_event` in batches.
 ///
 /// - The off switch (`setEnabled(false)`) drops everything queued and stops
-///   recording; nothing is sent while off.
+///   recording; nothing is sent while off. Once it returns, no new request
+///   starts, even from a flush already under way: every request checks the
+///   switch as it goes out. A request already sent may still complete; its
+///   answer is ignored. "Delete everything" relies on this (app-spec 2.1).
 /// - Offline, events wait. Past `queueCapacity` the oldest go first, and
 ///   events too old for the server are dropped before sending.
 /// - A batch keeps its `batchId` across retries, so a retry after a lost
@@ -34,9 +37,10 @@ public enum TelemetryFlushOutcome: Sendable, Hashable {
 ///   the phone's clock runs ahead, since one future time gets the whole
 ///   batch refused.
 /// - Every change to the queue is saved to `store`, and a new client starts
-///   from what it holds, pending batch and `batchId` included. The default
-///   store is memory only; the app shell supplies a lasting one (see
-///   `TelemetryQueueStoring` for the owner and removal condition).
+///   from what it holds, pending batch and `batchId` included, if the same
+///   install stored it: the stored queue carries the install's tag, and a
+///   client of another install drops it. The default store is memory only;
+///   the app passes `DataTelemetryQueueStore` (WSIEFeatures/Shell).
 public actor TelemetryClient: TelemetryRecording {
     static let functionName = "wsie_event"
     /// The server's `MAX_EVENTS` per request.
@@ -87,6 +91,8 @@ public actor TelemetryClient: TelemetryRecording {
 
     private let config: EdgeConfig?
     private let installID: InstallID
+    /// `installID`'s tag, on every queue this client stores.
+    private let install: InstallTag
     private let appVersion: String
     private let transport: any Transport
     private let reachability: any ReachabilityProviding
@@ -125,9 +131,14 @@ public actor TelemetryClient: TelemetryRecording {
         self.clock = clock
         self.store = store
         self.enabled = enabled
+        let install = InstallTag(installID)
+        self.install = install
 
-        let restored = enabled ? TelemetryQueueSnapshot.restore(store.loadTelemetryQueue()) : nil
-        if !enabled { store.saveTelemetryQueue(nil) }
+        let stored = enabled ? store.loadTelemetryQueue() : nil
+        let restored = TelemetryQueueSnapshot.restore(stored, install: install)
+        // Off, or bytes this client cannot use: another install's queue
+        // (app spec 2.1, "Install-bound state") or one it cannot read.
+        if !enabled || (stored != nil && restored == nil) { store.saveTelemetryQueue(nil) }
         self.pending = restored?.pending
         self.queue = Self.trimmed(restored?.queued ?? [], pending: restored?.pending)
     }
@@ -166,7 +177,7 @@ public actor TelemetryClient: TelemetryRecording {
             store.saveTelemetryQueue(nil)
             return
         }
-        store.saveTelemetryQueue(TelemetryQueueSnapshot(queued: queue, pending: pending).encoded())
+        store.saveTelemetryQueue(TelemetryQueueSnapshot(install: install, queued: queue, pending: pending).encoded())
     }
 
     /// Sends what is queued, batch by batch, until the queue is empty or a
@@ -319,6 +330,10 @@ public actor TelemetryClient: TelemetryRecording {
     }
 
     private func post(_ body: Data, config: EdgeConfig) async -> SendOutcome {
+        // The switch may have gone off while the flush waited (on
+        // reachability, or on the answer before a resend). `.retryLater`
+        // only ends the send; the flush then sees the switch and stops.
+        guard enabled else { return .retryLater }
         let request = config.request(function: Self.functionName, body: body, timeout: Self.timeout)
         do {
             let (responseData, response) = try await transport.send(request)

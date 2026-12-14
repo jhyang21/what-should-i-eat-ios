@@ -26,4 +26,20 @@ struct TextShapeTests {
             #expect(!TextShape.isCatalogueId(bad), "\(Array(bad.unicodeScalars))")
         }
     }
+
+    @Test("a lowercase UUID, byte for byte, is the install id's one shape")
+    func lowercaseUUIDShape() {
+        for good in ["abcdef12-3456-4789-8abc-def012345678", "00000000-0000-0000-0000-000000000000",
+                     "ffffffff-ffff-ffff-ffff-ffffffffffff", Columns.newUid()] {
+            #expect(TextShape.isLowerHexUUID(good), "\(good)")
+        }
+        for bad in ["", "install-1", "ABCDEF12-3456-4789-8ABC-DEF012345678", "abcdef12-3456-4789-8abc-DEF012345678",
+                    "abcdef12-3456-4789-8abc-def01234567g", "abcdef1234-56-4789-8abc-def012345678",
+                    "abcdef12-3456-4789-8abc-def0123456789", "abcdef12-3456-4789-8abc-def01234567",
+                    " abcdef12-3456-4789-8abc-def01234567", "abcdef12-3456-4789-8abc-def01234567\u{0}",
+                    "abcdef12_3456_4789_8abc_def012345678", "abcdef12-3456-4789-8abc-def012345678-",
+                    "wsie:abcdef12-3456-4789-8abc-def012345678", "abcdef12-3456-4789-8abc-def01234567\u{FF10}"] {
+            #expect(!TextShape.isLowerHexUUID(bad), "\(Array(bad.unicodeScalars))")
+        }
+    }
 }

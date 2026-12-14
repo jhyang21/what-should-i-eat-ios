@@ -1,3 +1,4 @@
+import DeviceCheck
 import Foundation
 import Synchronization
 @testable import WSIEServices
@@ -45,11 +46,53 @@ final class StubTransport: Transport {
     }
 }
 
+/// A `Transport` whose first request waits until `release` opens, then
+/// answers from `inner`; `started` opens when that request arrives. Later
+/// requests go straight through. For a request sent and not yet answered.
+final class HeldTransport: Transport {
+    let started = Latch()
+    let release = Latch()
+    private let inner: StubTransport
+    private let calls = Mutex(0)
+
+    init(_ inner: StubTransport) {
+        self.inner = inner
+    }
+
+    /// Requests that reached `send`, the held one included.
+    var callCount: Int { calls.withLock { $0 } }
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let first = calls.withLock { count -> Bool in
+            count += 1
+            return count == 1
+        }
+        if first {
+            started.open()
+            await release.wait()
+        }
+        return try await inner.send(request)
+    }
+}
+
+/// Online, but the answer waits until `release` opens; `started` opens
+/// when the check is asked. For a flush waiting on the network check.
+final class HeldReachability: ReachabilityProviding {
+    let started = Latch()
+    let release = Latch()
+
+    func isOnline() async -> Bool {
+        started.open()
+        await release.wait()
+        return true
+    }
+}
+
 /// Records attestation calls and hands out fixed headers.
 final class StubAttestor: AppAttesting {
     private let headers: [String: String]
     private let keepsHeadersAfterInvalidate: Bool
-    private let state = Mutex<(bodies: [Data], invalidations: Int)>(([], 0))
+    private let state = Mutex<(bodies: [Data], invalidated: [InstallID])>(([], []))
 
     /// - Parameter keepsHeadersAfterInvalidate: true stands for a device
     ///   that has a fresh key registered by the next search.
@@ -59,18 +102,21 @@ final class StubAttestor: AppAttesting {
     }
 
     var bodies: [Data] { state.withLock { $0.bodies } }
-    var invalidations: Int { state.withLock { $0.invalidations } }
+    /// The install id of each `invalidate` call, in order.
+    var invalidated: [InstallID] { state.withLock { $0.invalidated } }
 
     func prepare(installID: InstallID) async {}
 
     func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] {
         state.withLock { $0.bodies.append(body) }
-        return invalidations > 0 && !keepsHeadersAfterInvalidate ? [:] : headers
+        return !invalidated.isEmpty && !keepsHeadersAfterInvalidate ? [:] : headers
     }
 
-    func invalidate() async {
-        state.withLock { $0.invalidations += 1 }
+    func invalidate(installID: InstallID) async {
+        state.withLock { $0.invalidated.append(installID) }
     }
+
+    func forget() async {}
 }
 
 /// A fake Apple Maps search: canned hits per query text.
@@ -86,6 +132,8 @@ struct StubLocalSearch: LocalSearching {
 /// `open()` has been called, at once if it already was.
 final class Latch: Sendable {
     private let state = Mutex<(open: Bool, waiters: [CheckedContinuation<Void, Never>])>((false, []))
+
+    var isOpen: Bool { state.withLock { $0.open } }
 
     func open() {
         let waiters = state.withLock { state -> [CheckedContinuation<Void, Never>] in
@@ -112,10 +160,30 @@ final class Latch: Sendable {
 /// App Attest's key calls with no Secure Enclave: keys are "key-1",
 /// "key-2", … and an assertion is the key ID's bytes.
 final class StubAttestKeys: AttestKeyService {
+    /// An assertion with `key` waits for `gate`, then fails as a key that
+    /// can no longer sign; `started` opens when it is asked.
+    struct FailingAssertion: Sendable {
+        let key: String
+        let started = Latch()
+        let gate = Latch()
+    }
+
+    /// A `generateKey` that waits for `gate` once `started` opens, then
+    /// gives its key, or throws if `fails`.
+    struct HeldKey: Sendable {
+        let fails: Bool
+        let started = Latch()
+        let gate = Latch()
+    }
+
+    struct KeyFailed: Error {}
+
     let isSupported = true
     private let attestResult: @Sendable () throws -> Data
     private let attestStarted: Latch?
     private let attestGate: Latch?
+    private let heldKey: HeldKey?
+    private let failingAssertion: FailingAssertion?
     private let calls = Mutex<(generated: Int, attested: Int)>((0, 0))
 
     /// - Parameters:
@@ -124,10 +192,14 @@ final class StubAttestKeys: AttestKeyService {
     init(
         attestStarted: Latch? = nil,
         attestGate: Latch? = nil,
+        heldKey: HeldKey? = nil,
+        failingAssertion: FailingAssertion? = nil,
         attestResult: @escaping @Sendable () throws -> Data = { Data("attestation".utf8) }
     ) {
         self.attestStarted = attestStarted
         self.attestGate = attestGate
+        self.heldKey = heldKey
+        self.failingAssertion = failingAssertion
         self.attestResult = attestResult
     }
 
@@ -138,6 +210,11 @@ final class StubAttestKeys: AttestKeyService {
         let count = calls.withLock { calls -> Int in
             calls.generated += 1
             return calls.generated
+        }
+        if let heldKey {
+            heldKey.started.open()
+            await heldKey.gate.wait()
+            if heldKey.fails { throw KeyFailed() }
         }
         return "key-\(count)"
     }
@@ -150,21 +227,30 @@ final class StubAttestKeys: AttestKeyService {
     }
 
     func generateAssertion(_ keyID: String, clientDataHash: Data) async throws -> Data {
-        Data(keyID.utf8)
+        if let failing = failingAssertion, failing.key == keyID {
+            failing.started.open()
+            await failing.gate.wait()
+            throw DCError(.invalidKey)
+        }
+        return Data(keyID.utf8)
     }
 }
 
-/// `AttestState` in memory, in place of the Keychain.
+/// `AttestState` in memory, in place of the Keychain. Like the Keychain it
+/// outlives a client, so a relaunch or a wipe is a new client on it.
 final class InMemoryAttestStateStore: AttestStateStoring {
     private let state = Mutex<AttestState?>(nil)
 
     func load() -> AttestState? { state.withLock { $0 } }
     func save(_ value: AttestState) { state.withLock { $0 = value } }
+    func clear() { state.withLock { $0 = nil } }
 }
 
 enum TestValues {
     /// The install ID the edge-function tests use.
     static let installID = InstallID("abcdef12-3456-4789-8abc-def012345678")!
+    /// The install after "Delete everything" or a reinstall.
+    static let otherInstallID = InstallID("0b0b0b0b-3456-4789-8abc-def012345678")!
     static let config = EdgeConfig(baseURL: URL(string: "https://example.supabase.co")!, anonKey: "test-anon-key")!
     static let origin = GeoPoint(latitude: 37.78373, longitude: -122.41721)
     static let pho = DishSearch(term: "pho", alt: ["vietnamese noodle soup"], fallback: "vietnamese")

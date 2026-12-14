@@ -424,21 +424,24 @@ jobs:
             -resultBundlePath ../../build/results/kit-tests.xcresult \
             2>&1 | tee ../../build/logs/kit-tests.log
 
-      # The component gallery is Debug-only: its files sit in `#if DEBUG`
-      # and the design lint checks every reference. This proves it on the
-      # binaries. The Debug app must contain gallery names (else the search
-      # proves nothing); the Release app must not. Costs about 3 minutes
+      # The component gallery and the feature fixtures are Debug-only: their
+      # files sit in `#if DEBUG` and the design lint checks every reference.
+      # This proves it on the binaries. The Debug app must contain each name
+      # (else the search proves nothing); the Release app must contain none. Costs about 3 minutes
       # (job about 16 in run 48661784130). If this job grows past about 25
       # minutes, move this step to its own job.
-      - name: Release build has no gallery
+      - name: Release build has no gallery or fixtures
         run: |
           set -euo pipefail
-          PATTERN='WSIE(Component)?Gallery'
+          NAMES=('WSIE(Component)?Gallery' 'FeatureFixtures')
+          PATTERN="$(IFS='|'; echo "${NAMES[*]}")"
           DEBUG_APP="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/WhatShouldIEat.app"
-          if ! grep -r -a -q -E "$PATTERN" "$DEBUG_APP"; then
-            echo "::error::No gallery names in the Debug app; the Release search would prove nothing." >&2
-            exit 1
-          fi
+          for name in "${NAMES[@]}"; do
+            if ! grep -r -a -q -E "$name" "$DEBUG_APP"; then
+              echo "::error::No $name in the Debug app; the Release search would prove nothing." >&2
+              exit 1
+            fi
+          done
           xcodebuild build \
             -project WhatShouldIEat.xcodeproj \
             -scheme WhatShouldIEat \
@@ -450,10 +453,10 @@ jobs:
           RELEASE_APP="build/ReleaseDerivedData/Build/Products/Release-iphonesimulator/WhatShouldIEat.app"
           test -d "$RELEASE_APP" || { echo "$RELEASE_APP not found" >&2; exit 1; }
           if grep -r -a -l -E "$PATTERN" "$RELEASE_APP"; then
-            echo "::error::Gallery code reached the Release build (files above)." >&2
+            echo "::error::Gallery or fixture code reached the Release build (files above)." >&2
             exit 1
           fi
-          echo "No gallery names in the Release app."
+          echo "No gallery or fixture names in the Release app."
 
       - name: Summarize result bundles
         if: always()

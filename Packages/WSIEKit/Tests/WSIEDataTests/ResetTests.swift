@@ -38,7 +38,7 @@ struct ResetTests {
         #expect(try store.savedMeals.all().count == 1)
         #expect(try store.history.all().count == 1)
         #expect(try store.settings.previousOpener() == "light-hearty")
-        #expect(try store.settings.installId() == "install-1")
+        #expect(try store.settings.installId() == InstallIds.id(1))
     }
 
     @Test("Delete everything empties every user table")
@@ -58,7 +58,7 @@ struct ResetTests {
     func deleteEverythingSettings() throws {
         let store = try Self.filledStore()
         try store.resetTaste()
-        #expect(try store.settings.installId() == "install-1")
+        #expect(try store.settings.installId() == InstallIds.id(1))
         try store.deleteEverything()
         #expect(try store.database.rowCount("settings") == 1)
         #expect(try store.settings.previousOpener() == nil)
@@ -72,7 +72,7 @@ struct ResetTests {
         #expect(try store.settings.telemetryQueue() == nil)
         // The restrictions the first-launch card leads to are gone.
         #expect(try !store.settings.introDone())
-        #expect(try store.settings.installId() == "install-2")
+        #expect(try store.settings.installId() == InstallIds.id(2))
     }
 }
 

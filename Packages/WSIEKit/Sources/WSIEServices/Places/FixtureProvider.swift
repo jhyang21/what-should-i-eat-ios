@@ -1,5 +1,6 @@
 import Foundation
 import Synchronization
+import WSIEData
 
 /// Recorded places, for tests and the UI tour. Never reaches the network.
 ///
@@ -12,6 +13,9 @@ public final class FixtureProvider: RestaurantProvider {
         /// Every rung empty.
         case empty
         case failure(ProviderFailure)
+        /// No answer until the task is cancelled, then `CancellationError`:
+        /// holds the loading state for the tour (`nearby-loading`).
+        case waitsUntilCancelled
     }
 
     public let source: PlaceSource
@@ -61,6 +65,13 @@ public final class FixtureProvider: RestaurantProvider {
             throw failure
         case .empty:
             return none
+        case .waitsUntilCancelled:
+            // Cancelling wakes `Task.sleep` at once and it throws, so the 60
+            // seconds is only how often the loop wakes, never when the search
+            // ends; any length gives the same behaviour.
+            while true {
+                try await Task.sleep(for: .seconds(60))
+            }
         case .places(let recorded, let recordedRung):
             var places = recorded
             if let cap = filters.priceMax, !unsupported.contains(.cheaper) {
@@ -94,7 +105,21 @@ public enum PlaceFixtures {
     /// The three places `wsie_nearby` returns for its own Yelp test fixture
     /// (`fixtures/yelp_search_pho.json`; the permanently closed one is
     /// dropped there).
-    public static let yelp: [Place] = [
+    public static let yelp: [Place] = yelpEntries.compactMap { $0 }
+    /// The first two have Apple place IDs; the third has none, so it
+    /// shows under a synthetic ID and cannot be saved.
+    public static let apple: [Place] = [
+        applePlace(id: "I0000000000000A01", name: "Sample Noodle House", distance: 380, lat: 37.78440, lng: -122.41580,
+                   address: "10 Example St"),
+        applePlace(id: "I0000000000000A02", name: "Fixture Pho Bar", distance: 720, lat: 37.78100, lng: -122.41200,
+                   address: "20 Sample Ave"),
+        applePlace(id: nil, name: "Test Street Cafe", distance: 990, lat: 37.79050, lng: -122.41900,
+                   address: "30 Test Blvd"),
+    ]
+
+    /// Nil for an entry `PlaceRef` refuses; `fixturesKeepEveryEntry` fails
+    /// if any is.
+    static let yelpEntries: [Place?] = [
         yelpPlace(
             id: "synthPho0000000000001a", name: "Pho Synthetic One", rating: 4.5, reviews: 812, price: 2,
             distance: 413, lat: 37.78412, lng: -122.41893, address: "100 Example St, San Francisco, CA 94102",
@@ -112,21 +137,13 @@ public enum PlaceFixtures {
         ),
     ]
 
-    public static let apple: [Place] = [
-        applePlace(id: "I0000000000000A01", name: "Sample Noodle House", distance: 380, lat: 37.78440, lng: -122.41580,
-                   address: "10 Example St"),
-        applePlace(id: "I0000000000000A02", name: "Fixture Pho Bar", distance: 720, lat: 37.78100, lng: -122.41200,
-                   address: "20 Sample Ave"),
-        applePlace(id: nil, name: "Test Street Cafe", distance: 990, lat: 37.79050, lng: -122.41900,
-                   address: "30 Test Blvd"),
-    ]
-
     private static func yelpPlace(
         id: String, name: String, rating: Double, reviews: Int, price: Int?, distance: Double,
         lat: Double, lng: Double, address: String, categories: [String], closed: Bool?
-    ) -> Place {
-        Place(
-            ref: PlaceRef(source: .yelp, id: id),
+    ) -> Place? {
+        guard let ref = try? PlaceRef(source: .yelp, id: id) else { return nil }
+        return Place(
+            ref: ref,
             name: name,
             distanceMeters: distance,
             coordinate: GeoPoint(latitude: lat, longitude: lng),
@@ -145,12 +162,11 @@ public enum PlaceFixtures {
     ) -> Place {
         let point = GeoPoint(latitude: lat, longitude: lng)
         return Place(
-            ref: PlaceRef(source: .apple, id: id ?? AppleSearchProvider.syntheticID(name: name, at: point)),
+            ref: AppleSearchProvider.ref(placeID: id, name: name, at: point),
             name: name,
             distanceMeters: distance,
             coordinate: point,
-            address: address,
-            hasStableID: id != nil
+            address: address
         )
     }
 }

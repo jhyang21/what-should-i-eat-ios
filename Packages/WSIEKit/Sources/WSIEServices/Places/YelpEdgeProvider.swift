@@ -1,5 +1,6 @@
 import Foundation
 import Synchronization
+import WSIEData
 
 /// Yelp results through the `wsie_nearby` edge function. The app never
 /// calls Yelp itself and never holds a Yelp key.
@@ -56,7 +57,7 @@ public struct YelpEdgeProvider: RestaurantProvider {
             // key. A gateway 401 (the anon key refused) leaves the attest key
             // alone; a fresh one would meet the same refusal.
             if !headers.isEmpty && Self.isAttestRefusal(data: data, response: response) {
-                await attestor.invalidate()
+                await attestor.invalidate(installID: installID)
                 // Under grace, a key the server no longer knows should not
                 // cost the person Yelp results: ask once more without one.
                 // Under enforce that request is refused too, so once the
@@ -239,10 +240,15 @@ struct NearbyResponseBody: Decodable {
         let url: String?
         let isClosedNow: Bool?
 
+        /// Nil for a row with a blank id or name (`TextShape.isBlank`, the
+        /// rule `PlaceRef` holds ids to): the row is dropped, and nothing
+        /// counts it (no event type for it exists). Stricter than
+        /// `wsie_nearby`, which drops only an empty id or name: on purpose,
+        /// since every ref on the client holds to `PlaceRef`'s rule.
         var place: Place? {
-            guard !id.isEmpty, !name.isEmpty else { return nil }
+            guard let ref = try? PlaceRef(source: .yelp, id: id), !TextShape.isBlank(name) else { return nil }
             return Place(
-                ref: PlaceRef(source: .yelp, id: id),
+                ref: ref,
                 name: name,
                 distanceMeters: distanceM,
                 coordinate: lat.flatMap { lat in lng.map { GeoPoint(latitude: lat, longitude: $0) } },

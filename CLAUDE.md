@@ -17,9 +17,15 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 ## Layout
 
 - `App/` — thin shell and composition root (`AppEnvironment.swift`).
-- `Packages/WSIEKit/` — all real code, layered:
-  `DishCatalogue`, `DishEngine` (Foundation only; also build on Linux) ←
-  `WSIEData` (GRDB) ← `WSIEServices` ← `WSIEDesign` ← `WSIEFeatures`.
+- `Packages/WSIEKit/` (the only package) — all real code, layered:
+  `DishCatalogue` ← `DishEngine` ← `WSIEData` (GRDB) ← `WSIEServices` ←
+  `WSIEDesign` ← `WSIEFeatures`. Outside the layers: `TourAudit` (the
+  screenshot tour's audit policy, linked by the UI tests), `WSIESim` (the
+  offline evaluation, never linked into the app) and the CLIs
+  `catalogue-lint`, `wsie-sim` and `wsie-safety`. `DishCatalogue`,
+  `DishEngine`, `TourAudit`, `WSIESim` and the CLIs are Foundation only and
+  also build on Windows and Linux. `Catalogue/` holds the dish data and its
+  Python tools.
 - `UITests/` — the screenshot tour.
 - `supabase/functions/wsie_*` — edge functions on the team's shared Supabase
   project. Every object carries the `wsie_` prefix.
@@ -81,7 +87,13 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 
 ## Definition of done for a PR
 
-1. Local tests green (`scripts\swiftw.cmd test`, `deno test`).
+1. `python -I -B scripts/preflight.py --swift` exits 0: every check CI's
+   Linux jobs run, plus the Swift package through `scripts\swiftw.cmd`
+   (`--list` shows the steps). Exit 1 means a step failed; exit 2 means
+   none failed but a step was SKIPPED or ran on a tool version that
+   differs from CI's pin. Neither is a pass: install the tool, or say in
+   the PR which steps were skipped or ran on another version. Preflight
+   prints the local Python version but does not compare it with CI's.
    Engine or catalogue changes also pass the safety mutants on the changed
    files (`python -I scripts/safety-mutants.py --touching <paths>`). This is
    a local step today: no PR job runs it. The full set runs nightly on main
@@ -92,7 +104,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
    gives hosted timings.
 2. `/simplify` pass by an agent that did not write the code.
 3. Blind review by a fresh agent (diff and description only).
-4. CI green on the ready PR, with the `macos` job succeeded on the final tree's Apple build inputs, in this run or in the run that vouched for it; screenshot workflow green for UI changes.
+4. CI green on the ready PR, with the `macos` job succeeded on the final tree's Apple build inputs, in this run or in the run that vouched for it; screenshot workflow green for UI changes, with the screenshot workflow's `tour-complete` job passed on the ready PR's final head commit (a draft tours one area only; `docs/app-spec.md`, 7.1). A skipped `tour-complete` is not a pass: on a ready PR it runs unless the whole run was cancelled, so read the newest run; a skip there means the run went wrong.
 5. Screenshots inspected; the PR body lists each state viewed.
 6. `docs/compile-risk.md` updated.
 
