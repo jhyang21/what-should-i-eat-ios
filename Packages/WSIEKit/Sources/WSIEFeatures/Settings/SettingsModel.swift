@@ -287,11 +287,13 @@ final class RestrictionsModel {
 
     /// Stores the restrictions, the entry still in the field included when
     /// the engine accepts it (a restriction the person typed is never
-    /// dropped for want of a tap on Add), tells Decide as soon as they are
-    /// stored, and closes. Only a failed restrictions write is a failed
-    /// save. From the first-launch card it then answers the card (D11,
-    /// G5); if that answer throws, the restrictions are still stored and
-    /// in force, so nothing says otherwise and the card may show once more.
+    /// dropped for want of a tap on Add), tells Decide, and closes. Only a
+    /// failed restrictions write is a failed save. From the first-launch
+    /// card it answers the card (D11, G5) after that write and before
+    /// Decide hears, so Decide's rebuild reads the flag set. Telling
+    /// Decide never waits on that answer: if it throws, the restrictions
+    /// are still stored and in force, so nothing says otherwise and the
+    /// card may show once more.
     func save() {
         guard loaded else { return }
         addTyped()
@@ -302,8 +304,8 @@ final class RestrictionsModel {
             return
         }
         saveFailed = false
-        events.restrictionsChanged += 1
         if entry == .firstLaunch { try? answerIntro() }
+        events.restrictionsChanged += 1
         leave()
     }
 
