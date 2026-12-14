@@ -11,7 +11,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
 | 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups: PR #34 (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift and the layer order) and PR #35, merged 5f047f1 (telemetry queue, session snapshot with its erase epoch, intro flag in schema v1). Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
 | 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
-| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34, merged dde3d22). PR 2a (`PlaceLookup`, G6, G9) on branch `services-place-lookup`; PR 2b (live lookups by ref, `wsie_nearby` `op: "place"`) on branch `services-place-lookup-live`, not pushed. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
+| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34, merged dde3d22). PR 2a (`PlaceLookup`, G6, G9) on branch `services-place-lookup`; PR 2b (live lookups by ref, `wsie_nearby` `op: "place"`) is draft PR #42 on branch `services-place-lookup-live`; its blind-review fixes wait for the app shell PR so they land with the root swap to `LivePlaceLookup`. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Spec accepted | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 35 tour states, decisions D1 to D18, gaps G1 to G10 with owners. Before the shell: data PR (G2, G4, G5), services PR 2a (`PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
@@ -182,6 +182,21 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `dependsOn` and its Package.swift `dependencies:` differ, when a layer
   uses one to its right in the manifest's layer line, or when a `.target`
   is neither a layer nor one that stands apart (TourAudit, WSIESim).
+- 2026-12-14: PR #42 blind-review fixes. A failure that may be one ref's
+  own (timeout, 5xx, malformed, refused, anything else) no longer pauses
+  Yelp lookups: the ref is remembered for the lookup's life and not asked
+  again, and the source pauses until `resume()` only when a second ref
+  fails so (app spec 6.3, R2). Offline, attest, not set up and MapKit's
+  throttle still pause at once. The function asks Yelp with
+  `redirect: 'manual'` and answers a 3xx on a lookup with `place: null`,
+  `lookup: moved` and `yelp_status`, never following it; a search's 3xx
+  stays `upstream`. Names are trimmed of White_Space on the server, and a
+  blank one is `unavailable`; the app files the asked business with a
+  blank name as gone. A search is marked only through
+  `SearchActivity.marking`, which ends the mark on every path. An already
+  cancelled lookup starts no ask. The lookup tests wait on states (waiter
+  counts) instead of a 200 ms window, and the three lookup suites have a
+  one-minute limit.
 - 2026-12-13: services PR 2b, client half (app spec 6.3, G3 part 2). The
   edge half (`op: "place"` on `wsie_nearby`) is in the same branch.
   `YelpEdgeProvider.place(_:)` sends `installId`, `op` and `id` only, and
@@ -196,8 +211,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   a 429 pauses that source's lookups until its `Retry-After`, any other
   failure until `resume()`, and a pause only grows; a search goes first
   (`SearchActivity`). Asks go one at a time and read the pause again in
-  their turn; lookups of one ref share one ask. These hold whatever Meals
-  does. The 429 clamp moved from `TelemetryClient` to `RateLimitWait`,
+  their turn; lookups of one ref share one ask. Meals owes `resume()` on
+  open and on return to the foreground. The 429 clamp moved from `TelemetryClient` to `RateLimitWait`,
   shared by both. `PlaceLookup` gains `resume()`, a requirement every
   lookup implements; on the live one it also drops expired answers. Step 8 now
   builds `LivePlaceLookup`; the shell and 2b may land in either order.

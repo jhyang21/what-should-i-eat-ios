@@ -324,8 +324,8 @@ async function yelpErrorCode(response: Response): Promise<string | undefined> {
   }
 }
 
-/** The log category for a Yelp status that is not 2xx. A 3xx can only come
- * from a runtime that ignored `redirect: 'error'`; it is never followed. */
+/** The log category for a Yelp status that is not 2xx. A 3xx is never
+ * followed (`yelpGet`); a status of 0 is a runtime's opaque redirect. */
 function statusCategory(status: number): string {
   if (status === 429) return 'yelp_429';
   if (status >= 500) return 'yelp_5xx';
@@ -342,8 +342,10 @@ async function yelpGet(deps: Deps, apiKey: string, url: string, signal: AbortSig
   try {
     response = await deps.fetch(url, {
       headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
-      // A redirect would carry the Bearer key to wherever it points.
-      redirect: 'error',
+      // Never follow a redirect: it would carry the Bearer key to wherever
+      // it points. 'manual' hands back the 3xx itself, so its status can be
+      // logged and a lookup can read it as an answer about one business.
+      redirect: 'manual',
       signal,
     });
   } catch {
@@ -455,11 +457,14 @@ async function walkLadder(
  * - `gone`: a 404, or a business closed for good;
  * - `unavailable`: a business Yelp will not give (`unavailableAnswer`);
  * - `not_showable`: no yelp.com link, rating or review count;
- * - `id_changed`: a business whose id is not the one asked for.
+ * - `id_changed`: a business whose id is not the one asked for;
+ * - `moved`: a 3xx from the details call. Some Yelp clients read one as a
+ *   business id that moved; that is not proven (README, "Not proven"), so
+ *   the redirect is not followed and no new id is read from it.
  * A key-level or service-level answer (401, any other 403, 429, 5xx,
- * redirect, timeout, network, a body that is not an object) stays
- * `upstream`, so a revoked key never makes every saved place "gone". */
-type LookupResult = 'found' | 'gone' | 'unavailable' | 'not_showable' | 'id_changed';
+ * timeout, network, a body that is not an object) stays `upstream`, so a
+ * revoked key never makes every saved place "gone". */
+type LookupResult = 'found' | 'gone' | 'unavailable' | 'not_showable' | 'id_changed' | 'moved';
 
 /** Details statuses that speak about the one business whatever their body.
  * A 403 never counts on its status alone: it counts only with
@@ -483,22 +488,24 @@ function unavailableAnswer(error: unknown): boolean {
  * (`yelpCallRules`), under the same deadline. A refused payment answers as
  * `refusal` says. The body goes through the search allow-list (`toPlace`);
  * `distanceM` is always null, since a lookup has no origin. An answer about
- * the one business (a 404, `unavailableAnswer`, or an object with no id or
- * name) is a null place with its reason; a body that is not an object is
- * `upstream`, like any other failed call.
+ * the one business (a 404, a 3xx, `unavailableAnswer`, or an object with no
+ * id or name) is a null place with its reason, and `yelpStatus` for the log
+ * when Yelp sent one; a body that is not an object is `upstream`, like any
+ * other failed call.
  */
 async function lookUpPlace(
   deps: Deps,
   apiKey: string,
   request: PlaceRequest,
   caller: Caller,
-): Promise<{ result: PlaceResponse; found: LookupResult }> {
+): Promise<{ result: PlaceResponse; found: LookupResult; yelpStatus?: number }> {
   const day = yelpDay(deps);
   const stopped = await payForYelpCall(deps, caller, day.rules);
   if (stopped) throw refusal(stopped, day);
 
-  const answer = (place: Place | null, found: LookupResult) => ({
+  const answer = (place: Place | null, found: LookupResult, yelpStatus?: number) => ({
     found,
+    yelpStatus,
     result: { source: 'yelp' as const, place, attribution: ATTRIBUTION },
   });
 
@@ -506,8 +513,10 @@ async function lookUpPlace(
   try {
     body = await withYelpDeadline(deps, (signal) => yelpGet(deps, apiKey, businessUrl(request.id), signal));
   } catch (error) {
-    if (error instanceof UpstreamFailure && error.yelpStatus === 404) return answer(null, 'gone');
-    if (unavailableAnswer(error)) return answer(null, 'unavailable');
+    if (!(error instanceof UpstreamFailure)) throw error;
+    if (error.category === 'yelp_redirect') return answer(null, 'moved', error.yelpStatus);
+    if (error.yelpStatus === 404) return answer(null, 'gone', 404);
+    if (unavailableAnswer(error)) return answer(null, 'unavailable', error.yelpStatus);
     throw error;
   }
 
@@ -600,6 +609,7 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
       const { apiKey, caller } = await guardYelpRequest(req, deps, request.installId, bytes, fields);
       const outcome = await asUpstream(fields, () => lookUpPlace(deps, apiKey, request, caller));
       Object.assign(fields, { yelp_calls: 1, lookup: outcome.found });
+      if (outcome.yelpStatus) fields.yelp_status = outcome.yelpStatus;
       return jsonResponse(outcome.result, 200);
     }
 

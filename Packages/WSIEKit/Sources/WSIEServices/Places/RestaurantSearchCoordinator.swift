@@ -74,15 +74,7 @@ public struct RestaurantSearchCoordinator: Sendable {
 
     /// Throws only `CancellationError`.
     public func search(_ request: NearbyRequest) async throws -> NearbyState {
-        await activity.begin()
-        do {
-            let state = try await run(request)
-            await activity.end()
-            return state
-        } catch {
-            await activity.end()
-            throw error
-        }
+        try await activity.marking { try await run(request) }
     }
 
     private func run(_ request: NearbyRequest) async throws -> NearbyState {

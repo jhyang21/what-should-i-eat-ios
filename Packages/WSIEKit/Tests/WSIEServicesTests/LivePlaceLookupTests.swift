@@ -54,9 +54,12 @@ final class Shared<Value: Sendable>: Sendable {
 }
 
 /// `LivePlaceLookup`'s steps and rules (app spec 6.3, section 5 R1-R4).
+/// The time limit turns a missing wake-up into a failure, not a stalled run.
+@Suite(.timeLimit(.minutes(1)))
 struct LivePlaceLookupTests {
     private static let first = PlaceFixtures.yelp[0]
     private static let second = PlaceFixtures.yelp[1]
+    private static let third = PlaceFixtures.yelp[2]
 
     private static func lookup(
         _ providers: [any ProviderPlaceLookup],
@@ -187,16 +190,17 @@ struct LivePlaceLookupTests {
 
     // MARK: R2: pauses
 
-    /// `.rateLimited` thrown as a failure is MapKit's throttle, which gives
-    /// no wait (a 429 comes as `LookupRateLimit` instead).
-    static let pausingFailures: [ProviderFailure] = [
-        .rateLimited, .offline, .timeout, .server(status: 503), .attestRejected, .malformed, .badRequest, .notConfigured, .unavailable,
-    ]
+    /// Failures only the service or the device can cause. `.rateLimited`
+    /// thrown as a failure is MapKit's throttle, which gives no wait (a 429
+    /// comes as `LookupRateLimit` instead).
+    static let serviceFailures: [ProviderFailure] = [.rateLimited, .offline, .attestRejected, .notConfigured]
+    /// Failures that may be about the one ref asked.
+    static let refFailures: [ProviderFailure] = [.timeout, .server(status: 502), .malformed, .badRequest, .unavailable]
 
-    /// Any failure but a 429 and cancellation stops every lookup of that
+    /// A failure only the service can cause stops every lookup of that
     /// source, without asking, until `resume()`.
-    @Test(arguments: pausingFailures)
-    func aFailurePausesLookupsUntilResume(_ failure: ProviderFailure) async throws {
+    @Test(arguments: serviceFailures)
+    func aServiceFailurePausesLookupsUntilResume(_ failure: ProviderFailure) async throws {
         let failing = Shared(true)
         let yelp = StubRefLookup { ref in
             if failing.current { throw failure }
@@ -237,17 +241,85 @@ struct LivePlaceLookupTests {
         #expect(try await lookup.place(Self.first.ref) != nil)
     }
 
-    @Test func aFailureIsNotFiledAsGone() async throws {
+    /// A failure that may be the ref's own stops only that ref: the others
+    /// are still asked, and on later Meals visits (each after `resume()`)
+    /// the ref is not asked again.
+    @Test(arguments: refFailures)
+    func aFailureOfOneRefStopsOnlyThatRef(_ failure: ProviderFailure) async throws {
+        let yelp = StubRefLookup { ref in
+            if ref == Self.first.ref { throw failure }
+            return PlaceFixtures.yelp.first { $0.ref == ref }
+        }
+        let lookup = Self.lookup([yelp])
+        for _ in 0..<3 {
+            await lookup.resume()
+            await #expect(throws: failure) { try await lookup.place(Self.first.ref) }
+            #expect(try await lookup.place(Self.second.ref) == Self.second.withoutDistance())
+        }
+        #expect(yelp.asked == [Self.first.ref, Self.second.ref])
+    }
+
+    /// A second, different ref failing so speaks for the service: the
+    /// source pauses until `resume()`, and both refs stay remembered.
+    @Test(arguments: refFailures)
+    func aSecondRefFailingPausesTheSource(_ failure: ProviderFailure) async throws {
         let failing = Shared(true)
-        let yelp = StubRefLookup { _ in
-            if failing.current { throw ProviderFailure.timeout }
-            return Self.first
+        let yelp = StubRefLookup { ref in
+            if failing.current { throw failure }
+            return PlaceFixtures.yelp.first { $0.ref == ref }
+        }
+        let lookup = Self.lookup([yelp])
+        await #expect(throws: failure) { try await lookup.place(Self.first.ref) }
+        await #expect(throws: failure) { try await lookup.place(Self.second.ref) }
+        await #expect(throws: failure) { try await lookup.place(Self.third.ref) }
+        #expect(yelp.asked == [Self.first.ref, Self.second.ref])
+
+        failing.set(false)
+        await lookup.resume()
+        #expect(try await lookup.place(Self.third.ref) == Self.third.withoutDistance())
+        await #expect(throws: failure) { try await lookup.place(Self.first.ref) }
+        #expect(yelp.asked == [Self.first.ref, Self.second.ref, Self.third.ref])
+    }
+
+    /// `resume()` starts the count of failed refs again: one failure before
+    /// it and one after do not pause.
+    @Test func resumeStartsTheCountOfFailedRefsAgain() async throws {
+        let yelp = StubRefLookup { ref in
+            if ref != Self.third.ref { throw ProviderFailure.timeout }
+            return Self.third
         }
         let lookup = Self.lookup([yelp])
         await #expect(throws: ProviderFailure.timeout) { try await lookup.place(Self.first.ref) }
-        failing.set(false)
         await lookup.resume()
-        #expect(try await lookup.place(Self.first.ref) != nil)
+        await #expect(throws: ProviderFailure.timeout) { try await lookup.place(Self.second.ref) }
+        #expect(try await lookup.place(Self.third.ref) != nil)
+    }
+
+    /// Failed refs are kept up to `PlaceCache.refCapacity`; the oldest is
+    /// forgotten first and then asked again.
+    @Test func theOldestFailedRefIsForgottenFirst() async throws {
+        let yelp = StubRefLookup { _ in throw ProviderFailure.timeout }
+        let lookup = Self.lookup([yelp])
+        let refs = try (0...PlaceCache.refCapacity).map { try PlaceRef(source: .yelp, id: "failedRef\($0)") }
+        for ref in refs {
+            await #expect(throws: ProviderFailure.timeout) { try await lookup.place(ref) }
+            await lookup.resume()
+        }
+        #expect(await lookup.rememberedFailureCount == PlaceCache.refCapacity)
+        await #expect(throws: ProviderFailure.timeout) { try await lookup.place(refs[1]) }
+        #expect(yelp.asked.count == refs.count)
+        await #expect(throws: ProviderFailure.timeout) { try await lookup.place(refs[0]) }
+        #expect(yelp.asked.count == refs.count + 1)
+    }
+
+    /// No failure is filed in the cache, as "gone" or otherwise.
+    @Test(arguments: serviceFailures + refFailures)
+    func aFailureIsNotFiledAsGone(_ failure: ProviderFailure) async throws {
+        let cache = PlaceCache(clock: FixedElapsedClock())
+        let yelp = StubRefLookup { _ in throw failure }
+        let lookup = Self.lookup([yelp], cache: cache)
+        await #expect(throws: failure) { try await lookup.place(Self.first.ref) }
+        #expect(await cache.refCount == 0)
     }
 
     @Test func aPauseStopsOnlyItsOwnSource() async throws {
@@ -282,6 +354,23 @@ struct LivePlaceLookupTests {
         #expect(yelp.asked == [Self.first.ref, Self.second.ref])
     }
 
+    /// A caller cancelled before its lookup starts no ask, so it spends no
+    /// request.
+    @Test func anAlreadyCancelledLookupStartsNoAsk() async throws {
+        let yelp = StubRefLookup.fixtures()
+        let lookup = Self.lookup([yelp])
+        let start = Latch()
+        let task = Task {
+            await start.wait()
+            return try await lookup.place(Self.first.ref)
+        }
+        task.cancel()
+        start.open()
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(await lookup.asksStarted == 0)
+        #expect(yelp.asked.isEmpty)
+    }
+
     @Test func cancellationIsNoFailureAndPausesNothing() async throws {
         let cancelling = Shared(true)
         let yelp = StubRefLookup { _ in
@@ -309,7 +398,7 @@ struct LivePlaceLookupTests {
         let limited = Task { try await lookup.place(Self.first.ref) }
         try await Self.waitUntil { yelp.asked.count == 1 }
         let queued = Task { try await lookup.place(Self.second.ref) }
-        try await Task.sleep(for: Self.stillWaitingWindow)
+        try await Self.waitUntil { await lookup.asksWaitingForTheGate == 1 }
         release.yield()
 
         await #expect(throws: ProviderFailure.rateLimited) { try await limited.value }
@@ -356,7 +445,7 @@ struct LivePlaceLookupTests {
         let one = Task { try await lookup.place(Self.first.ref) }
         try await Self.waitUntil { yelp.asked.count == 1 }
         let two = Task { try await lookup.place(Self.first.ref) }
-        try await Task.sleep(for: Self.stillWaitingWindow)
+        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 2 }
         release.yield()
 
         #expect(try await one.value == Self.first.withoutDistance())
@@ -378,9 +467,9 @@ struct LivePlaceLookupTests {
         let left = Task { try await lookup.place(Self.first.ref) }
         try await Self.waitUntil { yelp.asked.count == 1 }
         let stayed = Task { try await lookup.place(Self.first.ref) }
-        try await Task.sleep(for: Self.stillWaitingWindow)
+        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 2 }
         left.cancel()
-        try await Task.sleep(for: Self.stillWaitingWindow)
+        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 1 }
         release.yield()
 
         await #expect(throws: CancellationError.self) { try await left.value }
@@ -390,75 +479,134 @@ struct LivePlaceLookupTests {
 
     // MARK: R3: a search goes first
 
-    /// How long a lookup must still be waiting after it started. One that
-    /// does not wait asks within a few scheduler turns, far inside this.
-    /// Owner: services tests; change it if CI shows the window missing a
-    /// known-bad mutant.
-    static let stillWaitingWindow = Duration.milliseconds(200)
-
-    /// Polls until `condition` holds; fails the test after 10 s.
-    static func waitUntil(_ condition: @Sendable () -> Bool) async throws {
+    /// Polls until `condition` holds; fails the test after 10 s. Tests wait
+    /// on a state (a waiter count, a call), never on a length of time.
+    static func waitUntil(_ condition: @Sendable () async -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(10)
-        while !condition(), ContinuousClock.now < deadline {
+        while ContinuousClock.now < deadline {
+            if await condition() { return }
             try await Task.sleep(for: .milliseconds(10))
         }
-        try #require(condition())
+        try #require(await condition())
     }
 
-    /// Waiters wake only when every overlapping search has ended, and an
-    /// extra `end()` does not hide the next search.
+    /// A search held open until `ends` opens, and once it has begun.
+    private static func runningSearch(_ activity: SearchActivity, until ends: Latch) async throws -> Task<Void, Never> {
+        let search = Task { await activity.marking { await ends.wait() } }
+        try await waitUntil { await activity.searchesRunning > 0 }
+        return search
+    }
+
+    /// The mark ends whether the search returns or throws.
+    @Test func aMarkEndsWhetherTheSearchReturnsOrThrows() async {
+        let activity = SearchActivity()
+        let value = await activity.marking { 7 }
+        #expect(value == 7)
+        #expect(await activity.searchesRunning == 0)
+        await #expect(throws: CancellationError.self) {
+            try await activity.marking { () async throws -> Int in throw CancellationError() }
+        }
+        #expect(await activity.searchesRunning == 0)
+    }
+
+    /// Waiters wake only when every overlapping search has ended.
     @Test func waitersWakeOnlyWhenEverySearchHasEnded() async throws {
         let activity = SearchActivity()
-        await activity.begin()
-        await activity.begin()
+        let firstEnds = Latch()
+        let secondEnds = Latch()
+        let one = try await Self.runningSearch(activity, until: firstEnds)
+        let two = Task { await activity.marking { await secondEnds.wait() } }
+        try await Self.waitUntil { await activity.searchesRunning == 2 }
         let woke = Shared(false)
         let waiter = Task {
             await activity.idle()
             woke.set(true)
         }
-        await activity.end()
-        try await Task.sleep(for: Self.stillWaitingWindow)
+        try await Self.waitUntil { await activity.waiterCount == 1 }
+
+        firstEnds.open()
+        await one.value
+        #expect(await activity.waiterCount == 1)
         #expect(!woke.current)
-        await activity.end()
+
+        secondEnds.open()
+        await two.value
         await waiter.value
         #expect(woke.current)
-
-        await activity.end()
-        await activity.begin()
-        #expect(await activity.isSearching)
-        await activity.end()
-        #expect(await activity.isSearching == false)
+        #expect(await activity.searchesRunning == 0)
     }
 
     @Test func aLookupWaitsForARunningSearch() async throws {
         let activity = SearchActivity()
         let yelp = StubRefLookup.fixtures()
         let lookup = Self.lookup([yelp], activity: activity)
+        let searchEnds = Latch()
+        let search = try await Self.runningSearch(activity, until: searchEnds)
 
-        await activity.begin()
         let task = Task { try await lookup.place(Self.first.ref) }
-        try await Task.sleep(for: Self.stillWaitingWindow)
+        try await Self.waitUntil { await activity.waiterCount == 1 }
         #expect(yelp.asked.isEmpty)
 
-        await activity.end()
+        searchEnds.open()
+        await search.value
         #expect(try await task.value != nil)
         #expect(yelp.asked == [Self.first.ref])
+    }
+
+    /// An ask reads the cache again in its turn: a place filed while it
+    /// waited (as a search's answer would) answers, and the provider is
+    /// not asked.
+    @Test func anAskReadsTheCacheAgainInItsTurn() async throws {
+        let activity = SearchActivity()
+        let cache = PlaceCache(clock: FixedElapsedClock())
+        let yelp = StubRefLookup.fixtures()
+        let lookup = Self.lookup([yelp], cache: cache, activity: activity)
+        let searchEnds = Latch()
+        let search = try await Self.runningSearch(activity, until: searchEnds)
+
+        let task = Task { try await lookup.place(Self.first.ref) }
+        try await Self.waitUntil { await activity.waiterCount == 1 }
+        await cache.storeLookup(Self.first.withoutDistance(), for: Self.first.ref)
+        searchEnds.open()
+        await search.value
+
+        #expect(try await task.value == Self.first.withoutDistance())
+        #expect(yelp.asked.isEmpty)
     }
 
     @Test func aLookupCancelledWhileWaitingAsksNothing() async throws {
         let activity = SearchActivity()
         let yelp = StubRefLookup.fixtures()
         let lookup = Self.lookup([yelp], activity: activity)
+        let searchEnds = Latch()
+        let search = try await Self.runningSearch(activity, until: searchEnds)
 
-        await activity.begin()
         let task = Task { try await lookup.place(Self.first.ref) }
-        try await Task.sleep(for: Self.stillWaitingWindow)
+        try await Self.waitUntil { await activity.waiterCount == 1 }
         task.cancel()
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(yelp.asked.isEmpty)
         // The cancel did not pause anything.
-        await activity.end()
+        searchEnds.open()
+        await search.value
         #expect(try await lookup.place(Self.first.ref) != nil)
+    }
+
+    /// A search that ends normally ends its mark, so later lookups do not
+    /// wait for ever.
+    @Test func aSearchThatEndsNormallyEndsItsMark() async throws {
+        let activity = SearchActivity()
+        let coordinator = RestaurantSearchCoordinator(
+            providers: [FixtureProvider.yelp()],
+            location: FixedLocationService(authorization: .authorized),
+            geocoder: FixedGeocoder(),
+            reachability: FixedReachability(online: true),
+            cache: nil,
+            activity: activity
+        )
+        // `search` throws only on cancellation, so a return is the normal end.
+        _ = try await coordinator.search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
+        #expect(await activity.searchesRunning == 0)
     }
 
     @Test func theCoordinatorMarksEverySearch() async throws {
@@ -480,16 +628,17 @@ struct LivePlaceLookupTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         try #require(yelp.queries.count == 1)
-        #expect(await activity.isSearching)
+        #expect(await activity.searchesRunning == 1)
 
         task.cancel()
         _ = try? await task.value
-        #expect(await activity.isSearching == false)
+        #expect(await activity.searchesRunning == 0)
     }
 }
 
 /// `YelpEdgeProvider.place(_:)` against the `op: "place"` contract
 /// (supabase/README.md, "place lookup").
+@Suite(.timeLimit(.minutes(1)))
 struct YelpPlaceLookupTests {
     private static let ref = PlaceFixtures.yelp[0].ref
 
@@ -552,8 +701,27 @@ struct YelpPlaceLookupTests {
     static let malformed = [
         "not json",
         #"{"source":"apple","place":null}"#,
-        #"{"source":"yelp","place":{"id":"synthPho0000000000001a","name":"  "}}"#,
+        #"{"source":"yelp","place":{"id":"otherId","name":"  "}}"#,
     ]
+
+    /// The asked business with a blank name is an answer about it: nil,
+    /// filed like "gone", and other lookups go on.
+    @Test func theAskedBusinessWithABlankNameIsGone() async throws {
+        let blank = #"{"source":"yelp","place":{"id":"synthPho0000000000001a","name":" \u00a0\t"}}"#
+        let transport = StubTransport(
+            [StubTransport.status(200, json: blank)],
+            fallback: StubTransport.status(200, json: Self.foundJSON)
+        )
+        #expect(try await Self.provider(transport).place(Self.ref) == nil)
+
+        let cache = PlaceCache(clock: FixedElapsedClock())
+        let lookup = LivePlaceLookup(
+            providers: [Self.provider(StubTransport(always: StubTransport.status(200, json: blank)))],
+            cache: cache, activity: SearchActivity()
+        )
+        #expect(try await lookup.place(Self.ref) == nil)
+        #expect(await cache.lookedUp(Self.ref) == .gone)
+    }
 
     @Test(arguments: malformed)
     func aBrokenAnswerIsMalformed(_ json: String) async {
@@ -634,12 +802,17 @@ struct YelpPlaceLookupTests {
         let lookup = LivePlaceLookup(
             providers: [Self.provider(transport)], cache: PlaceCache(clock: FixedElapsedClock()), activity: SearchActivity()
         )
+        // Two refs refused: the second pauses the source.
         await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(Self.ref) }
         await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(PlaceFixtures.yelp[1].ref) }
-        #expect(transport.callCount == 1)
+        await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(PlaceFixtures.yelp[2].ref) }
+        #expect(transport.callCount == 2)
+        // After `resume()` the refused refs are not asked again; a new one is.
         await lookup.resume()
         await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(Self.ref) }
         #expect(transport.callCount == 2)
+        await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(PlaceFixtures.yelp[2].ref) }
+        #expect(transport.callCount == 3)
     }
 
     @Test func a429FromTheFunctionPausesUntilItsRetryAfter() async throws {
@@ -670,6 +843,7 @@ struct YelpPlaceLookupTests {
 }
 
 /// `ApplePlaceLookup` with MapKit stubbed out.
+@Suite(.timeLimit(.minutes(1)))
 struct ApplePlaceLookupTests {
     struct StubMapItems: MapItemLookingUp {
         let answer: @Sendable (String) throws -> LocalSearchHit?

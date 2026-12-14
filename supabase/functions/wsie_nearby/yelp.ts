@@ -94,8 +94,18 @@ function closedNow(value: unknown): boolean | null {
   return typeof isOpen === 'boolean' ? !isOpen : null;
 }
 
+/** Text with something in it once Unicode White_Space is trimmed from both
+ * ends, or null. The app's rule for ids and names (`TextShape.isBlank`)
+ * uses the same property, so a name the function sends is never one the
+ * app drops. */
+function trimmedOrNull(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 /** Why a Yelp business gives no place:
- * - `invalid`: not an object, or no id or no name.
+ * - `invalid`: not an object, or no id or no name (blank counts as none).
  * - `closed`: Yelp marks it permanently closed.
  * - `not_showable`: it lacks what Yelp's display rules require the app to
  *   show: a yelp.com link, the star rating and the review count. A place the
@@ -110,9 +120,8 @@ export type NoPlace = 'invalid' | 'closed' | 'not_showable';
 export function toPlace(raw: unknown): Place | NoPlace {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return 'invalid';
   const b = raw as Record<string, unknown>;
-  if (typeof b.id !== 'string' || b.id.length === 0 || typeof b.name !== 'string' || b.name.length === 0) {
-    return 'invalid';
-  }
+  const name = trimmedOrNull(b.name);
+  if (typeof b.id !== 'string' || trimmedOrNull(b.id) === null || name === null) return 'invalid';
   if (b.is_closed === true) return 'closed';
   const url = yelpUrlOrNull(b.url);
   const rating = finiteOrNull(b.rating);
@@ -133,7 +142,7 @@ export function toPlace(raw: unknown): Place | NoPlace {
 
   return {
     id: b.id,
-    name: b.name,
+    name,
     rating,
     reviewCount: Math.round(reviewCount),
     price: typeof b.price === 'string' && /^\${1,4}$/.test(b.price) ? b.price : null,

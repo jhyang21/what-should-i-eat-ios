@@ -168,6 +168,10 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
         // `place: null`: an answer about this one business
         // (supabase/README.md, "place lookup").
         guard let dto = body.place else { return nil }
+        // The asked business with a blank name is an answer about it, like
+        // `null` (the function sends `null` for one): kept like "gone", so
+        // it never pauses other lookups.
+        if TextShape.isBlank(dto.name), (try? PlaceRef(source: .yelp, id: dto.id)) == ref { return nil }
         // A place under another id is never filed under the asked ref; the
         // function sends `null` for that, so this is a broken answer.
         guard let place = dto.place, place.ref == ref else { throw ProviderFailure.malformed }
@@ -307,9 +311,10 @@ struct NearbyResponseBody: Decodable {
 
         /// Nil for a row with a blank id or name (`TextShape.isBlank`, the
         /// rule `PlaceRef` holds ids to): the row is dropped, and nothing
-        /// counts it (no event type for it exists). Stricter than
-        /// `wsie_nearby`, which drops only an empty id or name: on purpose,
-        /// since every ref on the client holds to `PlaceRef`'s rule.
+        /// counts it (no event type for it exists). `wsie_nearby` drops the
+        /// same rows (`toPlace` trims Unicode White_Space); the check stays
+        /// here too, since every ref on the client holds to `PlaceRef`'s
+        /// rule whatever the server sends.
         var place: Place? {
             guard let ref = try? PlaceRef(source: .yelp, id: id), !TextShape.isBlank(name) else { return nil }
             return Place(

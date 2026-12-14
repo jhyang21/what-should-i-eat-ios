@@ -16,12 +16,12 @@ import WSIEData
 /// A live lookup keeps its answers in `PlaceCache` only, never in the store
 /// (Yelp's terms; `PlaceCache.maximumLifetime`).
 ///
-/// The caller's rules (app spec 6.3), which keep cost down; the live
-/// lookup's own rules do not depend on them:
+/// The caller's rules (app spec 6.3):
 /// - Look up only the rows on screen: each Yelp lookup spends the
 ///   install's daily Yelp share, the same share a search spends.
 /// - Call `resume()` when Meals opens and when the app comes back to the
-///   foreground. A live lookup that failed stops asking until then.
+///   foreground. A live lookup paused by a failure stops asking until
+///   then, and drops its expired answers then.
 public protocol PlaceLookup: Sendable {
     /// Throws `ProviderFailure`, or `CancellationError` when the task was
     /// cancelled. On nil the caller shows a dish-only row; on a throw, the
@@ -30,7 +30,8 @@ public protocol PlaceLookup: Sendable {
     func place(_ ref: PlaceRef) async throws -> Place?
 
     /// Lets lookups ask again after a failure paused them. A 429's pause
-    /// still runs until the server's `Retry-After`.
+    /// still runs until the server's `Retry-After`, and a live lookup
+    /// still does not ask again for a ref whose own ask failed.
     func resume() async
 }
 

@@ -52,13 +52,13 @@ One shape for every failure: `{ "error": "<code>" }`. The server's log line for 
 failed (`detail`); the caller never sees it. Only the native app calls these functions, so there is no CORS: `OPTIONS`
 is a `bad_request` like any other method but POST.
 
-| Code             | Status | When                                                                                                                                                                                                                                                                                        |
-| ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bad_request`    | 400    | Not POST, not a JSON object, over the size limit, unknown `op`, unknown or invalid field.                                                                                                                                                                                                   |
-| `attest_failed`  | 401    | App Attest refused (see below).                                                                                                                                                                                                                                                             |
-| `rate_limited`   | 429    | A rate window is full. `Retry-After` is the seconds until that window ends (the minute, hour or UTC day).                                                                                                                                                                                   |
-| `upstream`       | 502    | Yelp failed (a 4xx other than a lookup's 404, a 5xx, a redirect, the 8 s timeout for the whole ladder or lookup, a body that is not the documented shape, unreachable); the day's Yelp budget is spent; the rate limiter or another database call failed. The app falls back to Apple Maps. |
-| `not_configured` | 503    | `YELP_API_KEY` or `WSIE_ATTEST_MODE` (search and lookup only), or `WSIE_IP_HASH_KEY`, is not set.                                                                                                                                                                                           |
+| Code             | Status | When                                                                                                                                                                                                                                                                                                         |
+| ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bad_request`    | 400    | Not POST, not a JSON object, over the size limit, unknown `op`, unknown or invalid field.                                                                                                                                                                                                                    |
+| `attest_failed`  | 401    | App Attest refused (see below).                                                                                                                                                                                                                                                                              |
+| `rate_limited`   | 429    | A rate window is full. `Retry-After` is the seconds until that window ends (the minute, hour or UTC day).                                                                                                                                                                                                    |
+| `upstream`       | 502    | Yelp failed (a 4xx or 3xx other than a lookup's answer about one business, a 5xx, the 8 s timeout for the whole ladder or lookup, a body that is not the documented shape, unreachable); the day's Yelp budget is spent; the rate limiter or another database call failed. The app falls back to Apple Maps. |
+| `not_configured` | 503    | `YELP_API_KEY` or `WSIE_ATTEST_MODE` (search and lookup only), or `WSIE_IP_HASH_KEY`, is not set.                                                                                                                                                                                                            |
 
 ### `wsie_nearby`: search
 
@@ -154,12 +154,16 @@ answer about this one business, and the log line gives the reason without any id
 | 400, 410, a 403 whose `error.code` is `BUSINESS_UNAVAILABLE`, or a business with no id or name | `unavailable`  |
 | no yelp.com link, rating or review count                                                       | `not_showable` |
 | a business under another id                                                                    | `id_changed`   |
+| a 3xx (never followed)                                                                         | `moved`        |
 
-The app keeps each null like "gone", so one bad id is asked once per cache life and never pauses other lookups. An
-answer about the key or the service is `upstream`: 401, any other 403, 429, 5xx, a redirect, a timeout, a network
-failure, or a body that is not a JSON object. A 403 never counts on its status alone, so a revoked key cannot make every
-saved place "gone" for a day. Only the reason is logged, never the id or Yelp's message text. Which 4xx Yelp sends for
-one business is not proven (see "Not proven").
+A name is sent with Unicode White_Space trimmed from both ends; a blank name counts as no name. A null place with a Yelp
+status (404, 400, 410, 403 or a 3xx) also logs `yelp_status`. The app keeps each null like "gone", so that id is asked
+once per cache life and never pauses other lookups. An answer about the key or the service is `upstream`: 401, any other
+403, 429, 5xx, a timeout, a network failure, or a body that is not a JSON object. The app does not ask again in that
+session for an id whose lookup failed, and pauses Yelp lookups until the next Meals open only when a second id fails
+(app spec 6.3, R2), so one id the function cannot answer does not stop the others. A 403 never counts on its status
+alone, so a revoked key cannot make every saved place "gone" for a day. Only the reason is logged, never the id or
+Yelp's message text. Which 4xx Yelp sends for one business is not proven (see "Not proven").
 
 Checked by hand: on 2026-12-13, `https://www.yelp.com/biz/{id}` (a real business id, not the docs' sample, which gives
 404) redirected to the business's own page. The app builds a saved place's link that way when it has no fresh place
@@ -431,13 +435,18 @@ the SQL together.
   another id. If one does, the lookup returns `place: null` and logs `lookup: id_changed` (no id in the log), and the
   app refuses such an answer too. Removed, or the rule changed, when the owner sees `id_changed` in the logs and finds
   out what Yelp meant by it.
+- **What a 3xx from the details call means.** Yelp does not document one. A third-party Yelp client reads a 301 as a
+  business id that moved. The function asks with `redirect: 'manual'` (checked on Deno 2.9.5: `fetch` hands back the 3xx
+  with its status), never follows it, reads no new id from it, and answers `place: null` with `lookup: moved` and
+  `yelp_status`. A search that meets a 3xx is `upstream` (`yelp_redirect`). Removed, or the rule changed, when the owner
+  sees `lookup: moved` in the logs and finds out what Yelp meant by it.
 - **Which 4xx Yelp sends for one business.** Yelp documents 404 for an unknown id, not what details answers for a
   business it will not show. The lookup assumes, from memory and not checked, that Yelp sends a 403 with `error.code`
   `BUSINESS_UNAVAILABLE`, and treats it, a 400 and a 410 as `lookup: unavailable`. Any other 403 is `upstream`. If the
-  code is wrong, a dead business pauses Yelp lookups until the next Meals open; if a 400 or 410 can mean a key fault, a
-  bad key hides saved places for a cache life. Removed, or `UNAVAILABLE_STATUSES` and `BUSINESS_UNAVAILABLE_CODE`
-  changed, when the owner sees `lookup: unavailable` or `yelp_status` 4xx on `op: place` in the logs and checks that
-  business on yelp.com.
+  code is wrong, a dead business is not asked again that session and by itself pauses nothing (app spec 6.3, R2); if a
+  400 or 410 can mean a key fault, a bad key hides saved places for a cache life. Removed, or `UNAVAILABLE_STATUSES` and
+  `BUSINESS_UNAVAILABLE_CODE` changed, when the owner sees `lookup: unavailable` or `yelp_status` 4xx on `op: place` in
+  the logs and checks that business on yelp.com.
 
 ## Tests
 
