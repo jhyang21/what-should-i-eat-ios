@@ -31,11 +31,11 @@ struct InstallIDTests {
         #expect(InstallID("") == nil)
     }
 
-    @Test func itIsMadeOnceAndKept() throws {
-        let defaults = try #require(UserDefaults(suiteName: "wsie.tests.\(UUID().uuidString)"))
-        let first = InstallID.loadOrCreate(in: defaults)
-        let second = InstallID.loadOrCreate(in: defaults)
-        #expect(first == second)
+    /// The data layer mints the only install id (D13), so its default
+    /// maker must make one the server takes.
+    @Test func theDataLayersIdIsOneTheServerTakes() throws {
+        let store = try DataStore.inMemory(clock: .system)
+        #expect(InstallID(try store.settings.installId()) != nil)
     }
 }
 

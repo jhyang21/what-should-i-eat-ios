@@ -214,9 +214,8 @@ struct AppleSearchProviderTests {
     /// holds that it cannot throw, even for a name with nothing in it.
     @Test func aSyntheticIDIsNeverBlank() {
         for name in ["", " ", " \u{3000}"] {
-            let found = AppleSearchProvider.ref(placeID: nil, name: name, at: TestValues.origin)
-            #expect(!found.stable)
-            #expect(found.ref.id.hasPrefix("local:"))
+            let ref = AppleSearchProvider.ref(placeID: nil, name: name, at: TestValues.origin)
+            #expect(ref.isSynthetic)
         }
     }
 
@@ -227,7 +226,7 @@ struct AppleSearchProviderTests {
         let result = try await AppleSearchProvider(local: local).search(query())
         let place = try #require(result.places.first)
         #expect(place.savableRef == nil)
-        #expect(place.ref.id.hasPrefix("local:"))
+        #expect(place.ref.isSynthetic)
     }
 
     @Test func aHitWithABlankNameIsDropped() async throws {
