@@ -34,11 +34,6 @@ public protocol PlaceLookup: Sendable {
     func resume() async
 }
 
-extension PlaceLookup {
-    /// Nothing to resume: only `LivePlaceLookup` pauses.
-    public func resume() async {}
-}
-
 /// One source's lookup by ref, without cache or pauses: `LivePlaceLookup`
 /// adds those. `YelpEdgeProvider` and `ApplePlaceLookup` are the two.
 public protocol ProviderPlaceLookup: Sendable {
@@ -58,6 +53,9 @@ public struct NoPlaceLookup: PlaceLookup {
     public init() {}
 
     public func place(_ ref: PlaceRef) async throws -> Place? { nil }
+
+    /// Nothing to resume: it never pauses.
+    public func resume() async {}
 }
 
 /// Recorded places by ref, for tests and the UI tour. Never reaches the
@@ -95,4 +93,7 @@ public final class FixturePlaceLookup: PlaceLookup {
             return places[ref]
         }
     }
+
+    /// Nothing to resume: it never pauses.
+    public func resume() async {}
 }

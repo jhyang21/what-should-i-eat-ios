@@ -93,6 +93,17 @@ struct LivePlaceLookupTests {
         #expect(yelp.asked == [Self.first.ref])
     }
 
+    /// A ref the source has no place for (the function's `place: null`,
+    /// whatever its reason) is kept like "gone" and pauses no other ref.
+    @Test func aGoneRefPausesNothing() async throws {
+        let yelp = StubRefLookup { ref in ref == Self.first.ref ? nil : Self.second }
+        let lookup = Self.lookup([yelp])
+        #expect(try await lookup.place(Self.first.ref) == nil)
+        #expect(try await lookup.place(Self.second.ref) == Self.second.withoutDistance())
+        #expect(try await lookup.place(Self.first.ref) == nil)
+        #expect(yelp.asked == [Self.first.ref, Self.second.ref])
+    }
+
     /// R1: no answer outlives `PlaceCache.maximumLifetime`, whatever
     /// lifetime the cache was given; past it the next lookup asks again.
     @Test(arguments: [true, false])

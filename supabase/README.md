@@ -145,11 +145,22 @@ or nothing. A spent share is `rate_limited` until the UTC day ends; a spent budg
 ```
 
 The place goes through the same allow-list as search. `distanceM` is always null: a lookup has no origin. `isClosedNow`
-comes from Yelp's `hours` (the details name) or `business_hours`, as an array or an object. `place` is null when Yelp
-answers 404, when the business is closed for good, when it lacks a yelp.com link, the rating or the review count, or
-when it answers under another id; the log line says `lookup: gone` for the first two, `lookup: not_showable` for the
-third and `lookup: id_changed` for the last, and never holds an id. Any other Yelp failure, or a body that is not one
-business, is `upstream`.
+comes from Yelp's `hours` (the details name) or `business_hours`, as an array or an object. `place` is null for an
+answer about this one business, and the log line gives the reason without any id:
+
+| Yelp answer                              | `lookup`       |
+| ---------------------------------------- | -------------- |
+| 404, or a business closed for good       | `gone`         |
+| 400                                      | `refused`      |
+| 410                                      | `removed`      |
+| a business with no id or name            | `invalid`      |
+| no yelp.com link, rating or review count | `not_showable` |
+| a business under another id              | `id_changed`   |
+
+The app keeps each null like "gone", so one bad id is asked once per cache life and never pauses other lookups. An
+answer about the key or the service is `upstream`: 401, 403 (it can mean a bad key, so it is never kept as a dead
+business), 429, 5xx, a redirect, a timeout, or a body that is not a JSON object. Which 4xx Yelp sends for one business
+is not proven (see "Not proven").
 
 Checked by hand: on 2026-12-13, `https://www.yelp.com/biz/{id}` (a real business id, not the docs' sample, which gives
 404) redirected to the business's own page. The app builds a saved place's link that way when it has no fresh place
@@ -421,6 +432,12 @@ the SQL together.
   another id. If one does, the lookup returns `place: null` and logs `lookup: id_changed` (no id in the log), and the
   app refuses such an answer too. Removed, or the rule changed, when the owner sees `id_changed` in the logs and finds
   out what Yelp meant by it.
+- **Which 4xx Yelp sends for one business.** Yelp documents 404 for an unknown id, not what details answers for a
+  business it will not show (a 400, 403 or 410, perhaps with `BUSINESS_UNAVAILABLE`). The lookup treats 400 and 410 as
+  about the business (`place: null`, `lookup: refused` or `removed`) and 403 as about the key (`upstream`). If 403 is in
+  fact per business, the app pauses Yelp lookups until the next Meals open for one dead business. Removed, or
+  `PER_BUSINESS_STATUS` changed, when the owner sees `lookup: refused` or `removed`, or `yelp_status: 403` on
+  `op: place`, in the logs and checks that business on yelp.com.
 
 ## Tests
 

@@ -1677,7 +1677,10 @@ Deno.test('an answer for another id is a null place, logged as id_changed', asyn
 const LOOKUP_UPSTREAM: Record<string, [StubOptions, string]> = {
   'Yelp 500': [{ yelp: [() => Promise.resolve(new Response('oops', { status: 500 }))] }, 'yelp_5xx'],
   'Yelp 429': [{ yelp: [() => Promise.resolve(new Response('', { status: 429 }))] }, 'yelp_429'],
-  'Yelp 400': [{ yelp: [() => Promise.resolve(new Response('', { status: 400 }))] }, 'yelp_4xx'],
+  'Yelp 403 (it can mean a bad key)': [
+    { yelp: [() => Promise.resolve(new Response('', { status: 403 }))] },
+    'yelp_4xx',
+  ],
   'Yelp 401 (bad key)': [{ yelp: [() => Promise.resolve(new Response('', { status: 401 }))] }, 'yelp_4xx'],
   'a redirect, which fetch refuses under redirect: error': [{
     yelp: [
@@ -1692,12 +1695,24 @@ const LOOKUP_UPSTREAM: Record<string, [StubOptions, string]> = {
   'an array body': [{ yelp: [() => Promise.resolve(yelpJson([business(PLACE_ID)]))] }, 'malformed'],
   'a null body': [{ yelp: [() => Promise.resolve(yelpJson(null))] }, 'malformed'],
   'a string body': [{ yelp: [() => Promise.resolve(yelpJson('pho'))] }, 'malformed'],
-  'a search body, not a business': [{ yelp: [() => Promise.resolve(yelpOk(3))] }, 'malformed'],
-  'a business with no name': [
-    { yelp: [() => Promise.resolve(yelpJson({ ...detailsFixture, name: '' }))] },
-    'malformed',
-  ],
 };
+
+Deno.test('a per-business answer is a null place with its own reason, the call still spent', async () => {
+  const perBusiness: Array<[string, () => Response, string]> = [
+    ['a 400', () => new Response('{"error":{"code":"BUSINESS_UNAVAILABLE"}}', { status: 400 }), 'refused'],
+    ['a 410', () => new Response('', { status: 410 }), 'removed'],
+    ['a business with no name', () => yelpJson({ ...detailsFixture, name: '' }), 'invalid'],
+    ['a business with no id', () => yelpJson({ ...detailsFixture, id: undefined }), 'invalid'],
+    ['a search body, not a business', () => yelpOk(3), 'invalid'],
+  ];
+  for (const [name, response, reason] of perBusiness) {
+    const { result: { response: answer, json, calls }, logs } = await lookupWith(response);
+    assertEquals(answer.status, 200, name);
+    assertEquals(json, { source: 'yelp', place: null, attribution: ATTRIBUTION }, name);
+    assertEquals(logLine(logs).lookup, reason, name);
+    assertEquals(budgetCalls(calls.rate).length, 1, name);
+  }
+});
 
 for (const [name, [options, category]] of Object.entries(LOOKUP_UPSTREAM)) {
   Deno.test(`a lookup that meets ${name} is 502 upstream`, async () => {
@@ -1716,6 +1731,8 @@ Deno.test('a lookup log line carries no business id, no Yelp content, no key and
     ['closed', () => yelpJson({ ...detailsFixture, is_closed: true })],
     ['not showable', () => yelpJson({ ...detailsFixture, rating: undefined })],
     ['id changed', () => yelpJson({ ...detailsFixture, id: 'MovedBusinessId_0000001' })],
+    ['refused', () => new Response(`{"error":"${PLACE_ID} unavailable"}`, { status: 400 })],
+    ['removed', () => new Response(`{"error":"${PLACE_ID} removed"}`, { status: 410 })],
     ['upstream', () => new Response(`${PLACE_ID} Pho Synthetic One`, { status: 500 })],
     ['malformed', () => yelpJson({ ...detailsFixture, name: '' })],
   ];

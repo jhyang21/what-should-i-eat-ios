@@ -52,6 +52,7 @@ import {
   dayKey,
   isInt,
   isNumberIn,
+  isPlainObject,
   isUuid,
   type JsonObject,
   jsonResponse,
@@ -432,18 +433,34 @@ async function walkLadder(
 }
 
 /** What a lookup found, for the log line: the place, or why there is none.
- * `gone` is a 404 or a business closed for good; `not_showable` is one that
- * lacks a yelp.com link, the rating or the review count; `id_changed` is a
- * business whose id is not the one asked for (README, "Not proven"). */
-type LookupResult = 'found' | 'gone' | 'not_showable' | 'id_changed';
+ * Each reason is about this one business, so the app keeps the null like
+ * "gone" and asks again only after its cache life:
+ * - `gone`: a 404, or a business closed for good;
+ * - `refused`: a 400 from the details call;
+ * - `removed`: a 410 from the details call;
+ * - `invalid`: a 200 business with no id or name;
+ * - `not_showable`: no yelp.com link, rating or review count;
+ * - `id_changed`: a business whose id is not the one asked for.
+ * Which 4xx Yelp sends for one business is not documented (README, "Not
+ * proven"). A key-level or service-level answer (401, 403, 429, 5xx,
+ * redirect, timeout, a body that is not an object) stays `upstream`: a
+ * 403 can mean a bad key, so it is never kept as a dead business. */
+type LookupResult = 'found' | 'gone' | 'refused' | 'removed' | 'invalid' | 'not_showable' | 'id_changed';
+
+/** Yelp details statuses that speak about the one business, not the key or
+ * the service, and the log reason for each. Owner: the edge-function owner.
+ * Changes when logs show Yelp sending another per-business status, or one
+ * of these for a key-level fault. */
+const PER_BUSINESS_STATUS: Readonly<Record<number, LookupResult>> = { 400: 'refused', 404: 'gone', 410: 'removed' };
 
 /**
  * Looks up one business by id: one Yelp call, paid for like one search rung
  * (`yelpCallRules`), under the same deadline. A refused payment answers as
  * `refusal` says. The body goes through the search allow-list (`toPlace`);
- * `distanceM` is always null, since a lookup has no origin. Any 404 means
- * Yelp no longer has the place. A body that is not a business (not an object,
- * or no id or name) is `upstream`, like any other failed call.
+ * `distanceM` is always null, since a lookup has no origin. A per-business
+ * answer (`PER_BUSINESS_STATUS`, or an object with no id or name) is a null
+ * place with its reason; a body that is not an object is `upstream`, like
+ * any other failed call.
  */
 async function lookUpPlace(
   deps: Deps,
@@ -464,14 +481,18 @@ async function lookUpPlace(
   try {
     body = await withYelpDeadline(deps, (signal) => yelpGet(deps, apiKey, businessUrl(request.id), signal));
   } catch (error) {
-    if (error instanceof UpstreamFailure && error.yelpStatus === 404) return answer(null, 'gone');
+    const reason = error instanceof UpstreamFailure && error.yelpStatus !== undefined
+      ? PER_BUSINESS_STATUS[error.yelpStatus]
+      : undefined;
+    if (reason) return answer(null, reason);
     throw error;
   }
 
+  if (!isPlainObject(body)) throw new UpstreamFailure('malformed');
   const place = toPlace(body);
   switch (place) {
     case 'invalid':
-      throw new UpstreamFailure('malformed');
+      return answer(null, 'invalid');
     case 'closed':
       return answer(null, 'gone');
     case 'not_showable':

@@ -629,11 +629,9 @@ reads the cache and the pause again, asks the ref's own provider, and
 files the answer, "gone" included, in `PlaceCache`. The rules hold
 whatever the caller does, each with its check in section 5:
 
-- R1: answers live in `PlaceCache` only, never served past 24 h; past
-  the cache's lifetime the next lookup asks again. Expired answers leave
-  memory at the next cache read or write and at each `resume()`, which
-  the caller makes on Meals open and on return to the foreground. Only
-  the ref reaches the store.
+- R1: answers live in `PlaceCache` only, never served past 24 h;
+  dropped at the next cache use or `resume()`; past the cache's lifetime
+  the next lookup asks again. Only the ref reaches the store.
 - R2: a 429 pauses that source's lookups until the server's
   `Retry-After` (`RateLimitWait`, shared with telemetry). Any other
   failure (offline, timeout, 5xx, attest, malformed, a refused request,
@@ -643,7 +641,10 @@ whatever the caller does, each with its check in section 5:
   `.rateLimited`) gives no wait, so it too pauses Apple lookups until
   `resume()`: no timer and no number. A pause only grows: a later failure
   never replaces a 429's wait, `resume()` never ends one early, and asks
-  queued behind a 429 send nothing.
+  queued behind a 429 send nothing. An answer about one business (a Yelp
+  404, 400 or 410, or a business with no id or name) is no failure: the
+  function answers `place: null`, kept like "gone", so one bad ref never
+  pauses the others (supabase/README.md, "place lookup").
 - R3: a search goes first. The coordinator marks each search on
   `SearchActivity`, and an ask waits for it before taking its turn at
   the request gate. Asks go one at a time and an ask already at the gate

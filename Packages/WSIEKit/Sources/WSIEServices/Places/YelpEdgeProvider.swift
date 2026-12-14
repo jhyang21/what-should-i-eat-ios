@@ -64,8 +64,9 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
     }
 
     /// One saved Yelp business again, by id (`op: "place"`, supabase/README.md
-    /// "place lookup"). Nil when the function answers `place: null` (gone,
-    /// closed for good, not showable, or answered under another id), and,
+    /// "place lookup"). Nil when the function answers `place: null`: an
+    /// answer about this one business (gone, closed for good, a Yelp 400 or
+    /// 410, no id or name, not showable, or answered under another id), and,
     /// without a request, for an id the function would refuse
     /// (`PlaceLookupBody.acceptsID`). The place has no distance.
     ///
@@ -164,8 +165,8 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
         guard let body = try? JSONDecoder().decode(PlaceLookupResponseBody.self, from: data),
               body.source == "yelp"
         else { throw ProviderFailure.malformed }
-        // `place: null`: gone, closed for good, not showable, or Yelp now
-        // files it under another id.
+        // `place: null`: an answer about this one business
+        // (supabase/README.md, "place lookup").
         guard let dto = body.place else { return nil }
         // A place under another id is never filed under the asked ref; the
         // function sends `null` for that, so this is a broken answer.

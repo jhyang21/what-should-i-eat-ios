@@ -198,11 +198,14 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   (`SearchActivity`). Asks go one at a time and read the pause again in
   their turn; lookups of one ref share one ask. These hold whatever Meals
   does. The 429 clamp moved from `TelemetryClient` to `RateLimitWait`,
-  shared by both. `PlaceLookup` gains `resume()` (no-op by default). Step 8 now
+  shared by both. `PlaceLookup` gains `resume()`, a requirement every
+  lookup implements; on the live one it also drops expired answers. Step 8 now
   builds `LivePlaceLookup`; the shell and 2b may land in either order.
   Open for the owner: lookups spend the install's daily Yelp share (15 by
   default) with no reserve for search; measure calls per Meals visit
-  first.
+  first. The edge lookup answers `place: null` with its own log reason
+  for a Yelp 404, 400 or 410 or a business with no id or name; 401, 403,
+  429, 5xx, redirects and timeouts stay `upstream` (supabase/README.md).
 - 2026-12-13: services PR 2a (app spec 6.3). `PlaceLookup` finds a saved
   place by ref; its doc comment holds the rules the live lookups in PR 2b
   must match. `NoPlaceLookup` answers nil (owner
