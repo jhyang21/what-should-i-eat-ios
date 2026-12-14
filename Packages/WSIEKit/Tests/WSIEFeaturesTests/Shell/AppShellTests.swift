@@ -24,6 +24,13 @@ struct AppShellTests {
         var steps: [String] = []
     }
 
+    /// A delete call the test queues from inside a wipe step.
+    @MainActor
+    final class LaterCall {
+        var hooks: ShellHooks?
+        var task: Task<WipeOutcome, Never>?
+    }
+
     /// A one-way gate on the main actor: `wait()` returns once `open()`
     /// has run.
     @MainActor
@@ -169,6 +176,27 @@ struct AppShellTests {
         #expect(await first.value == .deleted)
         #expect(await second.value == .deleted)
         #expect(log.steps == ["stop", "wipe", "rebuild"])
+    }
+
+    /// A call queued in the delete's last step runs once the delete's task
+    /// has ended, ahead of the first caller's resume (the main actor runs
+    /// its jobs in the order they were queued). It must start a delete of
+    /// its own, not take the finished one's outcome.
+    @Test func aCallAfterTheDeleteEndedStartsItsOwn() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let log = StepLog()
+        let later = LaterCall()
+        let shell = makeShell(deps, log: log, rebuild: { old in
+            if later.task == nil, let hooks = later.hooks {
+                later.task = Task { await hooks.deleteEverything() }
+            }
+            return old
+        })
+        later.hooks = shell.hooks
+        #expect(await shell.hooks.deleteEverything() == .deleted)
+        let second = try #require(later.task)
+        #expect(await second.value == .deleted)
+        #expect(log.steps == ["stop", "wipe", "rebuild", "stop", "wipe", "rebuild"])
     }
 
     /// One sheet or the cover at a time: Settings, and so a delete, never

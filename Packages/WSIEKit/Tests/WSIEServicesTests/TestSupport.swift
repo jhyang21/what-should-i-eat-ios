@@ -1,3 +1,4 @@
+import DeviceCheck
 import Foundation
 import Synchronization
 @testable import WSIEServices
@@ -91,7 +92,7 @@ final class HeldReachability: ReachabilityProviding {
 final class StubAttestor: AppAttesting {
     private let headers: [String: String]
     private let keepsHeadersAfterInvalidate: Bool
-    private let state = Mutex<(bodies: [Data], invalidations: Int)>(([], 0))
+    private let state = Mutex<(bodies: [Data], invalidated: [InstallID])>(([], []))
 
     /// - Parameter keepsHeadersAfterInvalidate: true stands for a device
     ///   that has a fresh key registered by the next search.
@@ -101,17 +102,18 @@ final class StubAttestor: AppAttesting {
     }
 
     var bodies: [Data] { state.withLock { $0.bodies } }
-    var invalidations: Int { state.withLock { $0.invalidations } }
+    /// The install id of each `invalidate` call, in order.
+    var invalidated: [InstallID] { state.withLock { $0.invalidated } }
 
     func prepare(installID: InstallID) async {}
 
     func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] {
         state.withLock { $0.bodies.append(body) }
-        return invalidations > 0 && !keepsHeadersAfterInvalidate ? [:] : headers
+        return !invalidated.isEmpty && !keepsHeadersAfterInvalidate ? [:] : headers
     }
 
     func invalidate(installID: InstallID) async {
-        state.withLock { $0.invalidations += 1 }
+        state.withLock { $0.invalidated.append(installID) }
     }
 
     func forget() async {}
@@ -158,10 +160,19 @@ final class Latch: Sendable {
 /// App Attest's key calls with no Secure Enclave: keys are "key-1",
 /// "key-2", … and an assertion is the key ID's bytes.
 final class StubAttestKeys: AttestKeyService {
+    /// An assertion with `key` waits for `gate`, then fails as a key that
+    /// can no longer sign; `started` opens when it is asked.
+    struct FailingAssertion: Sendable {
+        let key: String
+        let started = Latch()
+        let gate = Latch()
+    }
+
     let isSupported = true
     private let attestResult: @Sendable () throws -> Data
     private let attestStarted: Latch?
     private let attestGate: Latch?
+    private let failingAssertion: FailingAssertion?
     private let calls = Mutex<(generated: Int, attested: Int)>((0, 0))
 
     /// - Parameters:
@@ -170,10 +181,12 @@ final class StubAttestKeys: AttestKeyService {
     init(
         attestStarted: Latch? = nil,
         attestGate: Latch? = nil,
+        failingAssertion: FailingAssertion? = nil,
         attestResult: @escaping @Sendable () throws -> Data = { Data("attestation".utf8) }
     ) {
         self.attestStarted = attestStarted
         self.attestGate = attestGate
+        self.failingAssertion = failingAssertion
         self.attestResult = attestResult
     }
 
@@ -196,7 +209,12 @@ final class StubAttestKeys: AttestKeyService {
     }
 
     func generateAssertion(_ keyID: String, clientDataHash: Data) async throws -> Data {
-        Data(keyID.utf8)
+        if let failing = failingAssertion, failing.key == keyID {
+            failing.started.open()
+            await failing.gate.wait()
+            throw DCError(.invalidKey)
+        }
+        return Data(keyID.utf8)
     }
 }
 

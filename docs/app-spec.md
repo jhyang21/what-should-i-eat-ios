@@ -152,10 +152,19 @@ snapshot (2.5; G4) through `AppShell.didEnterBackground()`, which calls
 the gallery or a fixture argument (DEBUG only) it builds no live object;
 otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
 screen, whose "Try again" calls `live()` again. The app-hosted
-`AppEnvironmentTests` call `live(storeURL:)` with a store file of their
-own, so they never read or write the host app's store or its telemetry
-row (`check-hygiene.py` fails on a bare `AppEnvironment.live()` in
-`AppTests/`).
+`AppEnvironmentTests` run inside the app, so they call
+`live(storeURL:attestor:readInstallID:)` with a store file of their own.
+The app's default store refuses to open under them (DEBUG: `live()`
+with no store file throws `HostedTests.DefaultStoreRefused` once a
+`.xctest` bundle is loaded), so no call a test makes, `Launch.attempt()`
+and `Launch.atStart()` included, reads or writes the host app's store or
+its telemetry row
+(`AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests`). The
+guard does not cover the host app's own launch, which builds the app
+before the tests run: if the test bundle loads after it, the host opens
+its default store as it did before, and no check says in which order
+they load. A UI test's app loads no test bundle, so `LaunchTests` still
+builds the live app.
 
 "Delete everything" is a promise: once the wipe begins, no request
 starts under the old install id. The one limit: the app cannot recall a
@@ -170,7 +179,9 @@ id did not change and `resumeSending` starts every sender again,
 telemetry at the person's setting (its queue is gone). The shell runs one
 delete at a time: a call while one runs starts nothing and returns that
 one's outcome (`AppShellTests.aSecondDeleteJoinsTheOneUnderWay`), whoever
-calls.
+calls. The delete lets go of itself as it returns, so a call that comes
+after it starts its own and never takes a finished outcome
+(`AppShellTests.aCallAfterTheDeleteEndedStartsItsOwn`).
 
 Every sender that carries the install id, and who stops it. The root's
 senders are the fields of `InstallBound`, and its `stopOnDelete` table
@@ -205,11 +216,14 @@ so the old client can no longer write it, and clears the row
 (`DataTelemetryQueueStoreTests`; `check_feature_rules` allows one
 `DataTelemetryQueueStore(` call in shipped code, so the root cannot build
 a second store beside the successor). It clears the row before it reads
-the new id. It also starts a task that, once the cancelled attest task
-has ended, clears the attest state (`AppAttesting.forget()`); the new
-registration waits for that task. A read that throws leaves every
-old sender stopped; the rebuild throws and the shell shows the restart
-screen (3.2). It hands the shell
+the new id. It also starts one task per wipe that, once the cancelled
+attest task has ended, clears the attest state (`AppAttesting.forget()`).
+A rebuild that throws keeps that task, so "Try again" waits for the same
+clear, and the new registration starts only after it
+(`AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration`
+runs the root's own rebuild, the retry included). A read that throws
+leaves every old sender stopped; the rebuild throws and the shell shows
+the restart screen (3.2). It hands the shell
 `old.replacingInstallBound(places:placeLookup:telemetry:)` (**new**, public, in
 `FeatureDependencies`): the fields stay internal, so the root never reads
 what it hands the features. It also starts a new `AttestRegistration`
@@ -225,17 +239,38 @@ tag is not the current install's, and state with no tag (written by an
 older build) counts as a mismatch. The clears in the wipe path are best
 effort; the tag is the guard, so a clear that fails cannot carry one
 install's state into the next, nor can an uninstall that leaves the
-Keychain behind. Today two stores hold such state:
+Keychain behind. A write is bound too: the attest client writes only
+while the stored state still carries the install tag it read
+(`AttestStateSlot`, its only way to the store), so a call of the old
+install that resumes after the wipe (a failed assertion, a refusal, a
+registration) cannot replace the new install's state.
+
+The tag hides the id, not the link. The Keychain item also keeps the old
+`keyID`, which the server has on record against the old install id. It
+never leaves the device under another install: the client signs nothing
+with it and registers it under no other id, and the next `prepare`
+replaces it.
+
+A wipe or a reinstall also ends a running attest back-off
+(`rejectionBackoff`), with the old key. Keeping it would need an
+identifier that outlives the wipe, which this rule forbids. The server's
+limits are the guard: its global caps, and its per-IP limits once they
+are relied on (`supabase/README.md`, setup step 4).
+
+Today two stores hold such state:
 
 | Store | Kept in | On mismatch | Check |
 |---|---|---|---|
-| Attest state (`AttestState`, through `AttestStateStoring`) | the Keychain, which outlives the wipe and an uninstall | treated as absent: no headers from the old key, a new key registered under the new id, the old back-off gone with the old key; a late refusal of the old install leaves the new install's state alone | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey` |
+| Attest state (`AttestState`, through `AttestStateStoring`) | the Keychain, which outlives the wipe and an uninstall | treated as absent: no headers from the old key, a new key registered under the new id, the old back-off gone with the old key; a late failed assertion or refusal of the old install leaves the new install's state alone | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `aLateFailedAssertionOfTheOldInstallKeepsTheNewKey`, `theSlotWritesOnlyOverTheTagTheCallerSaw` |
 | Telemetry queue (`TelemetryQueueSnapshot`, through `TelemetryQueueStoring`) | the store's `telemetry_queue` row | dropped on load and the row cleared, so no old event goes out under the new id | `TelemetryTests.aQueueAnotherInstallStoredIsDropped`, `DataTelemetryQueueStoreTests.aRowTheWipeLeftIsNeverSentUnderTheNewID` |
 
 `check-hygiene.py` fails on any other storage protocol (a name ending in
 `Store` or `Storing`) declared in WSIEServices until it is added to its
 allow list, with a reason that names its install tag or says why it holds
-nothing bound to an install.
+nothing bound to an install. It is a name check and not complete: it
+misses a protocol named any other way, a concrete type with no protocol,
+a store in any other module (WSIEData, WSIEFeatures, the app), and a
+listed store that stops tagging. Review owns those cases.
 
 ### 2.2 One model per flow
 
@@ -717,8 +752,9 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | The session is saved when the app goes to the background (2.1, 2.5) | none (`DecideModel.saveSnapshot()` is a placeholder) | `DecideModelTests` starts a session, calls `shell.didEnterBackground()` and expects `sessionSnapshot.load() != nil` (A) |
 | The first-launch card shows while the intro flag is unset and again after Delete everything (D11); Delete everything's three outcomes keep their own words, and after the wipe the old models never show (3.2) | `AppShellTests` (shell) | — |
 | Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) for the handover; `check_feature_rules`' one-store rule (shell) for the root; the install tag (2.1, "Install-bound state"): `TelemetryTests.aQueueAnotherInstallStoredIsDropped` (services) and `DataTelemetryQueueStoreTests.aRowTheWipeLeftIsNeverSentUnderTheNewID` (shell) for a row the wipe failed to clear | — |
-| One install's attest key never signs for another (2.1, "Install-bound state") | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `forgetClearsTheStoredState` (services); `check-hygiene.py`'s storage-protocol rule for the next store (shell) | — |
-| Delete everything runs once at a time | `AppShellTests.aSecondDeleteJoinsTheOneUnderWay` (shell) | — |
+| One install's attest key never signs for another (2.1, "Install-bound state") | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `aLateFailedAssertionOfTheOldInstallKeepsTheNewKey`, `theSlotWritesOnlyOverTheTagTheCallerSaw`, `forgetClearsTheStoredState` (services); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration` (shell, the root's wiring); `check-hygiene.py`'s storage-protocol rule for the next store (shell), a name check only: it misses a store protocol named otherwise, a concrete store type, a store outside WSIEServices and a listed store that stops tagging (2.1) | — |
+| Delete everything runs once at a time | `AppShellTests.aSecondDeleteJoinsTheOneUnderWay`, `aCallAfterTheDeleteEndedStartsItsOwn` (shell) | — |
+| The app-hosted tests never open the host app's store | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | — |
 | No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after; owed by branch C: a Meals test starts a lookup over a held transport, closes the sheet, and expects the lookup cancelled and no request after. Neither touches `App/`: the `InstallBound.stopOnDelete` rows already name the area model |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install (D13) | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
 | Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |

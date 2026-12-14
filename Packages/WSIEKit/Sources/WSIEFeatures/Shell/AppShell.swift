@@ -82,12 +82,13 @@ public final class AppShell {
 
     /// "Delete everything" (docs/app-spec.md, 3.2): one at a time. A call
     /// while one runs starts nothing; it waits for that one and returns its
-    /// outcome.
+    /// outcome. `runDelete` lets go of the task as it returns, so a call
+    /// that comes once the delete is over starts its own, even before the
+    /// first caller has resumed.
     private func deleteEverything() async -> WipeOutcome {
         if let deleting { return await deleting.value }
         let run = Task { await self.runDelete() }
         deleting = run
-        defer { deleting = nil }
         return await run.value
     }
 
@@ -96,6 +97,7 @@ public final class AppShell {
     /// has gone through, every sheet and the cover close, since their
     /// models hold the old dependencies, and the store events go up.
     private func runDelete() async -> WipeOutcome {
+        defer { deleting = nil }
         await stopSending()
         do {
             try wipe(deps.store)
@@ -116,6 +118,19 @@ public final class AppShell {
     /// `AppEnvironmentTests` can check the root's wiring without a wipe.
     public func stopSendingForTests() async {
         await stopSending()
+    }
+
+    /// "Delete everything" as Settings runs it, so `AppEnvironmentTests`
+    /// can drive the root's rebuild. True if the restart screen shows.
+    public func deleteEverythingForTests() async -> Bool {
+        _ = await deleteEverything()
+        return restartNeeded
+    }
+
+    /// "Try again" on the restart screen; true if it still shows.
+    public func retryRebuildForTests() -> Bool {
+        retryRebuild()
+        return restartNeeded
     }
     #endif
 

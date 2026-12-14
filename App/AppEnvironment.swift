@@ -16,6 +16,13 @@ final class AppEnvironment {
     private let transport: URLSessionTransport
     private let reachability: NetworkReachability
     private let attestor: any AppAttesting
+    /// Step 5's read; the app-hosted tests give one that fails on cue.
+    private let readInstallID: @MainActor (DataStore) throws -> InstallID
+    /// The attest clear of the wipe whose rebuild has not yet gone through.
+    /// A rebuild that throws keeps it, so "Try again" waits for the same
+    /// clear rather than starting a second one that could run after the new
+    /// registration began.
+    private var attestClear: Task<Void, Never>?
     /// Step 8's location service; a wipe builds step 9 again over it.
     private let location: any LocationProviding
     /// Everything that carries the install id; `rebuildAfterWipe` replaces
@@ -28,10 +35,19 @@ final class AppEnvironment {
 
     /// Throws when step 1 or step 3 fails; the caller shows the launch
     /// failure screen (D7) and never deletes the store's file. The app
-    /// passes no `storeURL`, so the store opens at its default place; the
-    /// app-hosted tests pass their own file, so they never touch the host
-    /// app's store or its telemetry row.
-    static func live(storeURL: URL? = nil) throws -> AppEnvironment {
+    /// passes no arguments, so the store opens at its default place. The
+    /// app-hosted tests pass a store file of their own (the default place
+    /// refuses to open under them, `HostedTests`), and may pass an attestor
+    /// and a step 5 read to drive the wipe.
+    static func live(
+        storeURL: URL? = nil,
+        attestor: (any AppAttesting)? = nil,
+        readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil
+    ) throws -> AppEnvironment {
+        #if DEBUG
+        if storeURL == nil, HostedTests.areLoaded { throw HostedTests.DefaultStoreRefused() }
+        #endif
+        let readInstallID: @MainActor (DataStore) throws -> InstallID = readInstallID ?? Self.installID
         // 1, 2
         let catalogue = try Catalogue.bundled()
         let engine = Engine(catalogue: catalogue)
@@ -40,14 +56,14 @@ final class AppEnvironment {
         // 4
         let knownDishIDs = KnownDishIDs(catalogue.dishes.map(\.id))
         // 5
-        let installID = try Self.installID(store)
+        let installID = try readInstallID(store)
         // 6: a nil config is allowed; Yelp fails `.notConfigured` and Apple
         // answers.
         let config = EdgeConfig(infoDictionary: Bundle.main.infoDictionary)
         let transport = URLSessionTransport()
         let reachability = NetworkReachability()
         // 7
-        let attestor = Self.attestor(config: config, transport: transport)
+        let attestor = attestor ?? Self.attestor(config: config, transport: transport)
         // 8 to 10, then 11 in `init`.
         let location = CoreLocationService()
         let telemetryStore = DataTelemetryQueueStore(store)
@@ -61,12 +77,14 @@ final class AppEnvironment {
             seed: { UInt64.random(in: .min ... .max) })
         return AppEnvironment(
             deps: deps, store: store, config: config, transport: transport, reachability: reachability,
-            attestor: attestor, location: location, senders: senders, telemetryStore: telemetryStore)
+            attestor: attestor, readInstallID: readInstallID, location: location, senders: senders,
+            telemetryStore: telemetryStore)
     }
 
     private init(
         deps: FeatureDependencies, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
-        reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
+        reachability: NetworkReachability, attestor: any AppAttesting,
+        readInstallID: @escaping @MainActor (DataStore) throws -> InstallID, location: any LocationProviding,
         senders: InstallBound, telemetryStore: DataTelemetryQueueStore
     ) {
         self.store = store
@@ -74,6 +92,7 @@ final class AppEnvironment {
         self.transport = transport
         self.reachability = reachability
         self.attestor = attestor
+        self.readInstallID = readInstallID
         self.location = location
         self.senders = senders
         self.telemetryStore = telemetryStore
@@ -124,9 +143,8 @@ final class AppEnvironment {
     /// senders stopped before the wipe (`stopSending`). It clears what
     /// outlives the wipe, as best effort: before the read that can throw,
     /// it retires the old queue store (`successor()`, which clears the
-    /// row); and it starts a task that, once the stopped attest task has
-    /// ended, clears the attest state in the Keychain (`forget()`), which
-    /// the new registration waits for. The guard is not these clears but the
+    /// row); and it starts the wipe's one attest clear (`attestClear`),
+    /// which the new registration waits for. The guard is not these clears but the
     /// install tag both stores carry: state of another install is dropped
     /// on load (app-spec 2.1, "Install-bound state"). If the new id cannot
     /// be read, it throws and the shell shows the restart screen (3.2),
@@ -138,16 +156,23 @@ final class AppEnvironment {
         telemetryStore = telemetryStore.successor()
         // The attestor runs one registration at a time, so the clear waits
         // for the cancelled one, and the new one for the clear.
-        let stopped = senders.attest.task, attestor = attestor
-        let forgotten = Task.detached(priority: .utility) {
-            await stopped?.value
-            await attestor.forget()
+        let cleared: Task<Void, Never>
+        if let attestClear {
+            cleared = attestClear
+        } else {
+            let stopped = senders.attest.task, attestor = attestor
+            cleared = Task.detached(priority: .utility) {
+                await stopped?.value
+                await attestor.forget()
+            }
+            attestClear = cleared
         }
-        let installID = try Self.installID(store)
+        let installID = try readInstallID(store)
+        attestClear = nil
         senders = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
-        senders.attest.start(after: forgotten)
+        senders.attest.start(after: cleared)
         return old.replacingInstallBound(
             places: senders.places, placeLookup: senders.placeLookup, telemetry: senders.telemetry)
     }
@@ -156,7 +181,7 @@ final class AppEnvironment {
     /// failed read throws, so launch shows the failure screen (D7). The
     /// data layer keeps only ids that pass the check `InstallID` makes, so
     /// a refused one is a bug.
-    private static func installID(_ store: DataStore) throws -> InstallID {
+    static func installID(_ store: DataStore) throws -> InstallID {
         let stored = try store.settings.installId()
         guard let id = InstallID(stored) else {
             preconditionFailure(
@@ -309,3 +334,20 @@ final class AttestRegistration {
 private final class WeakEnvironment {
     weak var environment: AppEnvironment?
 }
+
+#if DEBUG
+/// The app-hosted tests run inside the app, on the simulator's one copy of
+/// the app's store. Under them, `AppEnvironment.live()` without a store
+/// file of the test's own throws, so no test (and no path such as
+/// `Launch.attempt()`) reads or writes that store or its telemetry row.
+enum HostedTests {
+    struct DefaultStoreRefused: Error {}
+
+    /// True once a test bundle (`.xctest`) is loaded into this process.
+    /// The app-hosted tests are such a bundle; a UI test's app never loads
+    /// one, since its tests run in a runner process of their own.
+    static var areLoaded: Bool {
+        Bundle.allBundles.contains { $0.bundleURL.pathExtension == "xctest" }
+    }
+}
+#endif
