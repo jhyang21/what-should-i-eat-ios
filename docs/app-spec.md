@@ -425,6 +425,18 @@ the toggle unchanged and plays `WSIEHaptics` error feedback. A nil
 `TelemetryEvent.init?` is a bug: `assertionFailure` in Debug, dropped in
 Release. Dish ids go through `knownDishIDs.id(_:)` only.
 
+Known limit: the pinned bar may cover a tile counted as visible.
+`WSIEPinnedActionLayout` draws its bar as an overlay on the scroll view
+and only adds a bottom content margin, so the region
+`onScrollVisibilityChange` measures may still run under the bar, and a
+tile half or more under it may log an impression the user did not see.
+Only below accessibility text sizes; there the action scrolls with the
+page and no bar covers anything. Owner: the design owner, since only the
+layout knows the bar's height. Removed when the layout tells its content
+where the bar starts (or ends the scroll view's visible region there),
+A's tiles measure against that, and a test shows a tile under the bar
+logs nothing; then this paragraph goes.
+
 ### 2.5 Rebuild: one path for relaunch and restriction changes (D4, D15)
 
 `DecideModel.rebuild()` (A) is the only code that remakes a session. It
@@ -505,6 +517,16 @@ writes for good. A save after Delete everything throws
 `SaveError.staleEpoch` and writes nothing; A drops the error, and the
 live session stays on screen unsaved. Reset taste and Forget dish do not
 move the epoch.
+
+Known risk: a model whose first epoch read fails, and which is still
+alive when Delete everything runs, reads the new epoch at its next write
+and so passes the fence. The pre-wipe session can then write events, the
+opener or a snapshot that a relaunch restores. It takes a failed read
+of one settings row followed by a wipe before that model's next write.
+Owner: the shell owner. Closed when the shell hands each model the epoch
+it read when it made the model (so the model never reads one itself), or
+marks a model it replaces dead so every later write is refused; then the
+re-read above and this paragraph go.
 
 Residue: Start over (`clear()`) and each save are plain writes, so the
 bytes they remove or replace, a typed Nearby origin included, stay in
