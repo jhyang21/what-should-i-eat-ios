@@ -168,7 +168,7 @@ struct LivePlaceLookupTests {
     }
 
     @Test func aRefWithNoProviderIsNotConfigured() async throws {
-        let apple = try #require(PlaceFixtures.apple.first(where: \.hasStableID))
+        let apple = try #require(PlaceFixtures.apple.first { $0.hasStableID })
         await #expect(throws: ProviderFailure.notConfigured) {
             try await Self.lookup([StubRefLookup.fixtures()]).place(apple.ref)
         }
@@ -177,7 +177,7 @@ struct LivePlaceLookupTests {
     @Test func eachRefGoesToItsOwnSource() async throws {
         let yelp = StubRefLookup.fixtures(.yelp)
         let apple = StubRefLookup.fixtures(.apple)
-        let appleFixture = try #require(PlaceFixtures.apple.first(where: \.hasStableID))
+        let appleFixture = try #require(PlaceFixtures.apple.first { $0.hasStableID })
         let lookup = Self.lookup([yelp, apple])
         _ = try await lookup.place(Self.first.ref)
         _ = try await lookup.place(appleFixture.ref)
@@ -253,7 +253,7 @@ struct LivePlaceLookupTests {
     @Test func aPauseStopsOnlyItsOwnSource() async throws {
         let yelp = StubRefLookup { _ in throw ProviderFailure.offline }
         let apple = StubRefLookup.fixtures(.apple)
-        let appleFixture = try #require(PlaceFixtures.apple.first(where: \.hasStableID))
+        let appleFixture = try #require(PlaceFixtures.apple.first { $0.hasStableID })
         let lookup = Self.lookup([yelp, apple])
         await #expect(throws: ProviderFailure.offline) { try await lookup.place(Self.first.ref) }
         #expect(try await lookup.place(appleFixture.ref) != nil)
@@ -570,7 +570,7 @@ struct YelpPlaceLookupTests {
 
     @Test func aRefOfAnotherSourceIsRefusedWithoutAnyRequest() async throws {
         let transport = StubTransport()
-        let apple = try #require(PlaceFixtures.apple.first(where: \.hasStableID))
+        let apple = try #require(PlaceFixtures.apple.first { $0.hasStableID })
         await #expect(throws: ProviderFailure.badRequest) { try await Self.provider(transport).place(apple.ref) }
         #expect(transport.callCount == 0)
     }
@@ -664,7 +664,7 @@ struct YelpPlaceLookupTests {
         #expect(YelpLinks.businessPage(for: Self.ref)?.absoluteString == "https://www.yelp.com/biz/synthPho0000000000001a")
         #expect(YelpLinks.businessPage(for: try PlaceRef(source: .yelp, id: "a/b")) == nil)
         #expect(YelpLinks.businessPage(for: try PlaceRef(source: .yelp, id: "a?b")) == nil)
-        let apple = try #require(PlaceFixtures.apple.first(where: \.hasStableID))
+        let apple = try #require(PlaceFixtures.apple.first { $0.hasStableID })
         #expect(YelpLinks.businessPage(for: apple.ref) == nil)
     }
 }
