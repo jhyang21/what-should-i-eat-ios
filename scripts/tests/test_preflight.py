@@ -1,276 +1,335 @@
-"""Tests for scripts/preflight.py, and its step list against .github/workflows/ci.yml.
-Run: python -m unittest discover -s scripts/tests
+"""Tests for scripts/preflight.py and scripts/ci_workflow.py, and preflight's step list
+against .github/workflows/ci.yml. Run: python -m unittest discover -s scripts/tests
 
-The rule: every command a CI job other than preflight.MACOS_JOBS runs is a `ci` line of
-a preflight step or a CI_ONLY entry, and every line those two list is still in ci.yml.
-A new check in ci.yml, or a step left behind after one is removed, fails here.
-
-ci.yml is read with the small parser below, not a YAML library (the scripts use the
-standard library only). It reads the shapes ci.yml uses and raises on any `run:` it
-cannot read, so a new shape fails the test instead of being skipped. Commands are
-normalized as commands() below says.
+The rule: every command a CI job on a Linux runner runs (in ci.yml and the local
+workflows it calls) is a `ci` line of a preflight step or a CI_ONLY entry, with the env
+CI gives it; every `uses:` in those jobs is a set-up action or a CI_ONLY entry; and every
+line preflight lists is still run. A change in either direction fails here, and so does
+any shape of workflow that ci_workflow.py cannot read.
 """
 
+import contextlib
+import io
 import re
-import subprocess
+import shlex
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import ci_workflow  # noqa: E402
 import preflight  # noqa: E402
+from ci_workflow import WorkflowError, commands  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-CI = ROOT / ".github" / "workflows" / "ci.yml"
-
-JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*(?:#.*)?$")
-JOB_KEY = re.compile(r"^    (runs-on|uses):\s*(.*?)\s*$")
-STEPS_KEY = re.compile(r"^    steps:\s*$")
-STEP_START = re.compile(r"^      - ")
-WORKDIR = re.compile(r"^        working-directory:\s*(.*?)\s*$")
-RUN = re.compile(r"^(?:      - |        )run:\s*(.*?)\s*$")
-ANY_RUN = re.compile(r"^\s*(?:- )?run:\s*\S")
-BLOCK = {"|": "keep", "|-": "keep", ">": "fold", ">-": "fold"}
-ASSIGN = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(\"[^\"`$()]*\"|[^\s\"'`$;|&<>()]*)$")
-DROPPED = re.compile(r"^(?:set -[a-z]+(?: [a-z]+)*|fi|then|else|done|exit \d+|echo [^|&;]*)$")
+CI = preflight.CI_FILE
 
 
-def cwd_of(value):
-    value = value.strip("\"'").rstrip("/")
-    return "." if value in ("", ".") else value
+def linux(wf):
+    return [c for c in wf.commands if not wf.jobs[c.job].macos]
 
 
-def commands(text):
-    """The command lines of one `run:` block, normalized: continued lines joined; blanks,
-    comments, `set -e...`, `echo` with no `|`, `&` or `;`, `exit N` and lone `fi`/`then`/`else`/`done`
-    dropped; a literal assignment made once in the block is dropped and its $name and
-    ${name} uses in later lines expanded."""
-    joined, held = [], ""
-    for raw in text.split("\n"):
-        line = raw.strip()
-        if line.endswith("\\"):
-            held += line[:-1].rstrip() + " "
-            continue
-        joined.append((held + line).strip())
-        held = ""
-    if held:
-        joined.append(held.strip())
-    lines = [line for line in joined if line and not line.startswith("#")]
-    values, out = {}, []
-    for line in lines:
-        for name, value in values.items():
-            line = line.replace("${" + name + "}", value)
-            line = re.sub(r"\$" + name + r"\b", value, line)
-        m = ASSIGN.match(line)
-        if m and sum(len(re.findall(r"\b" + m.group(1) + "=", other)) for other in lines) == 1:
-            values[m.group(1)] = m.group(2).strip('"')
-            continue
-        if DROPPED.match(line):
-            continue
-        out.append(line)
-    return out
-
-
-def parse(text):
-    """({job: {"runs-on": ..., "uses": ...}}, [(job, cwd, command line)]) for ci.yml text."""
-    lines = text.split("\n")
-    jobs, found, read = {}, [], 0
-    in_jobs = False
-    job = job_cwd = None
-    in_steps = False
-    step = None  # [cwd or None, [run texts]]
-
-    def end_step():
-        nonlocal step, read
-        if step is not None:
-            cwd = step[0] if step[0] is not None else job_cwd
-            read += len(step[1])
-            for run in step[1]:
-                found.extend((job, cwd, line) for line in commands(run))
-        step = None
-
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        if re.match(r"^jobs:\s*$", line):
-            in_jobs = True
-        elif re.match(r"^\S", line):
-            end_step()
-            in_jobs = False
-        elif in_jobs and JOB.match(line):
-            end_step()
-            job, job_cwd, in_steps = JOB.match(line).group(1), ".", False
-            jobs[job] = {}
-        elif job and JOB_KEY.match(line):
-            key, value = JOB_KEY.match(line).groups()
-            jobs[job][key] = value
-        elif job and STEPS_KEY.match(line):
-            in_steps = True
-        elif job and WORKDIR.match(line):
-            if in_steps and step is not None:
-                step[0] = cwd_of(WORKDIR.match(line).group(1))
-            elif not in_steps:
-                job_cwd = cwd_of(WORKDIR.match(line).group(1))
-        if in_steps and STEP_START.match(line):
-            end_step()
-            step = [None, []]
-        m = RUN.match(line) if in_steps and step is not None else None
-        if m:
-            value = m.group(1)
-            if value in BLOCK:
-                body, j = [], i + 1
-                while j < len(lines) and (not lines[j].strip() or len(lines[j]) - len(lines[j].lstrip()) > 8):
-                    body.append(lines[j])
-                    j += 1
-                while body and not body[-1].strip():
-                    body.pop()
-                indent = min(len(b) - len(b.lstrip()) for b in body if b.strip())
-                body = [b[indent:] for b in body]
-                step[1].append("\n".join(body) if BLOCK[value] == "keep" else " ".join(b.strip() for b in body))
-                i = j
-                continue
-            if not value or value[0] in "\"'&*!{[":
-                raise ValueError(f"ci.yml line {i + 1}: cannot read this run: {line.strip()}")
-            step[1].append(value)
-        i += 1
-    end_step()
-    runs = sum(1 for line in lines if ANY_RUN.match(line))
-    if runs != read:
-        raise ValueError(f"ci.yml has {runs} run: lines but the parser read {read}")
-    return jobs, found
-
-
-def drift(text):
-    """(CI commands no step or CI_ONLY lists, listed lines ci.yml no longer runs)."""
-    jobs, found = parse(text)
-    ran = {(cwd, line) for job, cwd, line in found if job not in preflight.MACOS_JOBS}
+def drift(text=None, root=ROOT):
+    """(CI commands no step or CI_ONLY lists, listed lines CI no longer runs)."""
+    ran = {(c.cwd, c.line) for c in linux(ci_workflow.read(CI, root, text=text))}
     listed = set(preflight.listed_ci_lines())
     return sorted(ran - listed), sorted(listed - ran)
 
 
-class ParserTests(unittest.TestCase):
-    YML = "\n".join([
-        "name: X",
-        "jobs:",
-        "  one:",
-        "    runs-on: ubuntu-latest",
-        "    defaults:",
-        "      run:",
-        "        working-directory: Packages/Kit",
-        "    steps:",
-        "      - uses: actions/checkout@abc",
-        "      - name: Inline",
-        "        run: swift build",
-        "      - name: Block",
-        "        working-directory: .",
-        "        run: |",
-        "          set -eu",
-        "          # a comment",
-        "          dir=Tests/Fixtures",
-        "          table=\"$dir/t.json\"",
-        "          python3 -I -B \"$dir/check.py\" \"$table\" ${dir}/x",
-        "          if grep -q x a.txt; then",
-        "            echo \"found x\"",
-        "            exit 1",
-        "          fi",
-        "          tool --long \\",
-        "            --flag",
-        "          echo \"$X\" >> \"$GITHUB_PATH\"",
-        "          echo a | tee b",
-        "",
-        "      - name: Folded",
-        "        run: >-",
-        "          deno check",
-        "          a.ts",
-        "          b.ts",
-        "  two:",
-        "    uses: ./.github/workflows/other.yml",
-        "  # a comment between jobs",
-        "  three:",
-        "    runs-on: ${{ needs.x.outputs.runner }}",
-        "    steps:",
-        "      - run: make",
-        "",
-    ])
+def linux_uses(text=None, root=ROOT):
+    wf = ci_workflow.read(CI, root, text=text)
+    return {u.action for u in wf.uses if not wf.jobs[u.job].macos}
 
-    def test_reads_jobs_steps_and_folders(self):
-        jobs, found = parse(self.YML)
-        self.assertEqual(jobs, {"one": {"runs-on": "ubuntu-latest"},
-                                "two": {"uses": "./.github/workflows/other.yml"},
-                                "three": {"runs-on": "${{ needs.x.outputs.runner }}"}})
-        self.assertEqual(found, [
-            ("one", "Packages/Kit", "swift build"),
-            ("one", ".", 'python3 -I -B "Tests/Fixtures/check.py" "Tests/Fixtures/t.json" Tests/Fixtures/x'),
-            ("one", ".", "if grep -q x a.txt; then"),
-            ("one", ".", "tool --long --flag"),
-            ("one", ".", "echo a | tee b"),
-            ("one", "Packages/Kit", "deno check a.ts b.ts"),
-            ("three", ".", "make"),
+
+def unlisted_uses(text=None, root=ROOT):
+    return sorted(linux_uses(text, root) - set(preflight.CI_ACTIONS))
+
+
+def env_drift(text=None, root=ROOT):
+    """(step, CI line, CI's env, the step's env) where they differ, and (step, name) for
+    each env value CI computes that the step does not substitute."""
+    by_line = {}
+    for c in linux(ci_workflow.read(CI, root, text=text)):
+        by_line.setdefault((c.cwd, c.line), set()).add(c.env)
+    differ, unsubstituted = [], []
+    for step in preflight.STEPS:
+        for line in step.ci:
+            for env in by_line.get((step.cwd, line), ()):
+                if dict(env) != step.env:
+                    differ.append((step.name, line, dict(env), step.env))
+                unsubstituted += [(step.name, k) for k, v in env if "${{" in v and k not in step.subst]
+    return differ, sorted(set(unsubstituted))
+
+
+def edit(text, old, new):
+    assert text.count(old) == 1, old
+    return text.replace(old, new)
+
+
+def workflow(jobs, top=""):
+    return "name: X\n" + top + "jobs:\n" + jobs
+
+
+class ReaderTests(unittest.TestCase):
+    """ci_workflow's YAML subset: what it reads, and that it raises on the rest."""
+
+    def test_reads_jobs_steps_folders_and_env(self):
+        text = workflow("\n".join([
+            "  one:",
+            "    runs-on: ubuntu-latest",
+            "    env:",
+            "      A: one",
+            "    defaults:",
+            "      run:",
+            "        shell: bash",
+            "        working-directory: Packages/Kit",
+            "    steps:",
+            "      - uses: actions/checkout@abc",
+            "      - name: Inline",
+            "        run: swift build",
+            "      - name: Block",
+            "        working-directory: .",
+            "        env:",
+            "          B: \"two\"",
+            "        run: |",
+            "          set -eu",
+            "          # a comment",
+            "          dir=Tests/Fixtures",
+            "          table=\"$dir/t.json\"",
+            "          python3 -I -B \"$dir/check.py\" \"$table\" ${dir}/x",
+            "          if grep -q x a.txt; then",
+            "            echo \"found x\"",
+            "            exit 1",
+            "          fi",
+            "          tool --long \\",
+            "            --flag",
+            "          echo \"$X\" >> \"$GITHUB_PATH\"",
+            "          echo a | tee b",
+            "",
+            "      - name: Folded",
+            "        run: >-",
+            "          deno check",
+            "          a.ts",
+            "",
+        ]) + "\n")
+        wf = ci_workflow.read("x.yml", text=text)
+        self.assertEqual([(c.cwd, c.line, c.env) for c in wf.commands], [
+            ("Packages/Kit", "swift build", (("A", "one"),)),
+            (".", 'python3 -I -B "Tests/Fixtures/check.py" "Tests/Fixtures/t.json" Tests/Fixtures/x',
+             (("A", "one"), ("B", "two"))),
+            (".", "if grep -q x a.txt; then", (("A", "one"), ("B", "two"))),
+            (".", "tool --long --flag", (("A", "one"), ("B", "two"))),
+            (".", 'echo "$X" >> "$GITHUB_PATH"', (("A", "one"), ("B", "two"))),
+            (".", "echo a | tee b", (("A", "one"), ("B", "two"))),
+            ("Packages/Kit", "deno check a.ts", (("A", "one"),)),
         ])
+        self.assertEqual([u.action for u in wf.uses], ["actions/checkout"])
+
+    def test_a_plain_run_continued_on_the_next_lines_is_read_whole(self):
+        text = workflow("  a:\n    runs-on: ubuntu-latest\n    steps:\n"
+                        "      - run: python3 check.py\n          || true\n"
+                        "      - name: B\n        run: one\n          && two\n")
+        self.assertEqual([c.line for c in ci_workflow.read("x.yml", text=text).commands],
+                         ["python3 check.py || true", "one && two"])
+
+    def test_shapes_it_cannot_read_raise(self):
+        steps = "  a:\n    runs-on: ubuntu-latest\n    steps:\n"
+        cases = {
+            "a quoted run that goes on": steps + '      - run: "check"\n          || true\n',
+            "an anchor": steps + "      - run: &x check\n",
+            "a flow mapping": steps + "      - with: {a: 1}\n        uses: x/y@1\n",
+            "a comment inside a plain run": steps + "      - run: check\n          # c\n          more\n",
+            "a key twice": steps + "      - run: a\n        run: b\n",
+            "an unknown step key": steps + "      - run: a\n        services: b\n",
+            "an unknown job key": "  a:\n    runs-on: ubuntu-latest\n    services:\n      - run: make\n",
+            "a step with no run or uses": steps + "      - name: nothing\n",
+            "another shell": steps + "      - run: a\n        shell: pwsh\n",
+            "a job default shell": "  a:\n    runs-on: ubuntu-latest\n    defaults:\n      run:\n"
+                                   "        shell: python\n    steps:\n      - run: a\n",
+            "a job default it does not know": "  a:\n    runs-on: ubuntu-latest\n    defaults:\n"
+                                              "      run:\n        timeout: 1\n    steps:\n      - run: a\n",
+            "a runner neither Linux nor macOS": "  a:\n    runs-on: windows-latest\n    steps:\n      - run: a\n",
+            "a runner it cannot trace": "  a:\n    runs-on: ${{ matrix.os }}\n    steps:\n      - run: a\n",
+            "a write to GITHUB_ENV": steps + '      - run: echo "A=1" >> "$GITHUB_ENV"\n',
+            "set -a": steps + "      - run: |\n          set -a\n          check\n",
+            "export": steps + "      - run: |\n          export A=1\n          check\n",
+            "source": steps + "      - run: |\n          source env.sh\n          check\n",
+            "an unknown escape": steps + '      - run: "a\\qb"\n',
+            "a quote not closed on its line": steps + '      - run: "check\n',
+            "text after a quote": steps + '      - run: "a" b\n',
+            "an empty flow item": steps + "      - run: a\n        with:\n          x: [a, , b]\n",
+            "text after a quoted flow item": steps + "      - run: a\n        with:\n          x: ['a' b]\n",
+            "a special first character in a flow item": steps + "      - run: a\n        with:\n          x: [*a]\n",
+            "a nested flow sequence": steps + "      - run: a\n        with:\n          x: [a, [b]]\n",
+            "an indent indicator": steps + "      - run: |2\n          check\n",
+            "a block whose first line is deeper": steps + "      - run: |\n            a\n          b\n",
+            "a deeper line in a folded block": steps + "      - run: >\n          a\n            b\n",
+            "a tab indent": steps + "      - run: a\n\tname: b\n",
+            "a sequence where a key belongs": steps + "      - run: a\n        - b\n",
+            "a line that is not key: value": steps + "      - run: a\n        just text\n",
+            "env that is not a mapping": steps + "      - run: a\n        env: x\n",
+            "with that is not a mapping": steps + "      - uses: a/b@1\n        with: x\n",
+            "runs-on as a list": "  a:\n    runs-on: [ubuntu-latest]\n    steps:\n      - run: a\n",
+            "runs-on reading a job that calls no workflow":
+                "  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: a\n"
+                "  a:\n    runs-on: ${{ needs.t.outputs.runner }}\n    steps:\n      - run: a\n",
+            "runs-on that cannot be traced through the called workflow":
+                "  t:\n    uses: ./.github/workflows/macos-target.yml\n"
+                "  a:\n    runs-on: ${{ needs.t.outputs.other }}\n    steps:\n      - run: a\n",
+            "a variable used inside single quotes": steps + "      - run: |\n          x=a\n          grep '$x' f\n",
+        }
+        for why, jobs in cases.items():
+            with self.subTest(why), self.assertRaises(WorkflowError):
+                ci_workflow.read("x.yml", text=workflow(jobs))
+        with self.subTest("a workflow default shell"), self.assertRaises(WorkflowError):
+            ci_workflow.read("x.yml", text=workflow(steps + "      - run: a\n",
+                                                    top="defaults:\n  run:\n    shell: pwsh\n"))
+        with self.subTest("a top level that is not a mapping"), self.assertRaises(WorkflowError):
+            ci_workflow.load("- a\n")
+
+    def test_a_value_is_put_in_as_text(self):
+        self.assertEqual(commands("x=a\\1\nrun $x"), ["run a\\1"])
 
     def test_a_variable_set_twice_is_not_expanded(self):
-        self.assertEqual(commands("x=A\nif y; then x=B; fi\nrun $x"),
-                         ["x=A", "if y; then x=B; fi", "run $x"])
+        self.assertEqual(commands("x=A\nif y; then x=B; fi\nrun $x"), ["x=A", "if y; then x=B; fi", "run $x"])
 
     def test_an_assignment_from_a_command_is_kept(self):
         self.assertEqual(commands("x=$(date)\nrun $x"), ["x=$(date)", "run $x"])
         self.assertEqual(commands('x="$(date)"\nrun $x'), ['x="$(date)"', "run $x"])
 
-    def test_an_echo_that_runs_more_is_kept(self):
-        self.assertEqual(commands("echo a && check\necho b; check\necho c | check\necho d"),
-                         ["echo a && check", "echo b; check", "echo c | check"])
+    def test_an_echo_that_runs_more_or_writes_a_file_is_kept(self):
+        self.assertEqual(commands("echo a && check\necho b; check\necho c | check\necho d > f\necho e"),
+                         ["echo a && check", "echo b; check", "echo c | check", "echo d > f"])
 
-    def test_a_run_outside_a_step_list_raises(self):
-        # The parser reads run: only under `steps:`; one anywhere else must not pass unread.
-        with self.assertRaises(ValueError):
-            parse("jobs:\n  a:\n    runs-on: ubuntu-latest\n    services:\n      - run: make\n")
+    def test_exit_0_is_kept(self):
+        self.assertEqual(commands("if x; then\nexit 0\nfi\nexit 2"), ["if x; then", "exit 0"])
 
-    def test_a_run_it_cannot_read_raises(self):
-        with self.assertRaises(ValueError):
-            parse("jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: \"quoted\"\n")
+
+class RunnerTests(unittest.TestCase):
+    """Which jobs are left out depends on the runner as traced, not on a job's name."""
+
+    def tree(self, called_runner="ubuntu-latest", env="MACOS_RUNNER=mac-label\n"):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        (root / ".github" / "workflows").mkdir(parents=True)
+        (root / ".github" / "macos.env").write_text(env, encoding="utf-8")
+        (root / ".github" / "workflows" / "t.yml").write_text("\n".join([
+            "on:",
+            "  workflow_call:",
+            "    outputs:",
+            "      runner:",
+            "        value: ${{ jobs.read.outputs.runner }}",
+            "jobs:",
+            "  read:",
+            f"    runs-on: {called_runner}",
+            "    outputs:",
+            "      runner: ${{ steps.r.outputs.MACOS_RUNNER }}",
+            "    steps:",
+            "      - id: r",
+            "        run: grep -E '^[A-Z_]+=' .github/macos.env | tee -a \"$GITHUB_OUTPUT\"",
+            "",
+        ]), encoding="utf-8")
+        return root
+
+    def read(self, root, jobs):
+        return ci_workflow.read(root / "ci.yml", root, text=workflow(jobs))
+
+    TRACED = ("  target:\n    uses: ./.github/workflows/t.yml\n"
+              "  mac:\n    needs: target\n    runs-on: ${{ needs.target.outputs.runner }}\n"
+              "    steps:\n      - run: xcodebuild\n")
+
+    def test_a_runner_read_from_macos_env_is_macos_and_the_called_job_is_read(self):
+        wf = self.read(self.tree(), self.TRACED)
+        self.assertTrue(wf.jobs["mac"].macos)
+        self.assertEqual(wf.jobs["mac"].runner, "mac-label")
+        self.assertFalse(wf.jobs["target/read"].macos)
+        self.assertIn(("target/read", "grep -E '^[A-Z_]+=' .github/macos.env | tee -a \"$GITHUB_OUTPUT\""),
+                      [(c.job, c.line) for c in wf.commands])
+
+    def test_a_called_job_on_macos_is_left_out_and_a_linux_one_is_not(self):
+        wf = self.read(self.tree(called_runner="macos-15"), self.TRACED)
+        self.assertTrue(wf.jobs["target/read"].macos)
+        wf = self.read(self.tree(), "  a:\n    runs-on: macos-15\n    steps:\n      - run: a\n"
+                                    "  b:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: b\n")
+        self.assertEqual((wf.jobs["a"].macos, wf.jobs["b"].macos), (True, False))
+
+    def test_a_runner_label_macos_env_does_not_give_raises(self):
+        with self.assertRaises(WorkflowError):
+            self.read(self.tree(env="XCODE_VERSION=1\n"), self.TRACED)
+
+    def test_a_remote_reusable_workflow_is_a_use_to_list(self):
+        wf = self.read(self.tree(), "  r:\n    uses: org/repo/.github/workflows/w.yml@v1\n")
+        self.assertEqual([u.action for u in wf.uses], ["org/repo/.github/workflows/w.yml"])
 
 
 class CiParity(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.text = CI.read_text(encoding="utf-8")
-        cls.jobs, cls.found = parse(cls.text)
+        cls.wf = ci_workflow.read(CI)
 
     def test_every_ci_command_is_listed_and_every_listed_line_is_in_ci(self):
-        missing, extra = drift(self.text)
-        self.assertEqual(missing, [], "ci.yml runs these (folder, command) lines, but no preflight step's "
-                                      "`ci` and no CI_ONLY entry lists them; add a step to STEPS in "
-                                      "scripts/preflight.py, or a CI_ONLY entry with the reason")
-        self.assertEqual(extra, [], "scripts/preflight.py lists these lines, but ci.yml no longer runs them")
+        missing, extra = drift()
+        self.assertEqual(missing, [], "CI runs these (folder, command) lines, but no preflight step's `ci` and "
+                                      "no CI_ONLY entry lists them; add a step to STEPS in scripts/preflight.py, "
+                                      "or a CI_ONLY entry with the reason")
+        self.assertEqual(extra, [], "scripts/preflight.py lists these lines, but CI no longer runs them")
 
     def test_a_new_ci_command_fails_the_check(self):
-        # The check above must be able to fail: add a step to the design job.
         anchor = "      - name: Tokens and contrast are current\n"
-        self.assertIn(anchor, self.text)
-        added = self.text.replace(anchor, "      - name: New\n        run: python3 scripts/new_check.py\n\n"
-                                  + anchor)
+        added = edit(self.text, anchor, "      - name: New\n        run: python3 scripts/new_check.py\n\n" + anchor)
         self.assertEqual(drift(added), ([(".", "python3 scripts/new_check.py")], []))
 
     def test_a_removed_ci_command_fails_the_check(self):
         line = "        run: python3 -I -B scripts/gen_tokens.py --check\n"
-        self.assertIn(line, self.text)
-        missing, extra = drift(self.text.replace(line, "        run: true\n"))
+        missing, extra = drift(edit(self.text, line, "        run: true\n"))
         self.assertEqual(missing, [(".", "true")])
         self.assertEqual(extra, [(".", "python3 -I -B scripts/gen_tokens.py --check")])
 
-    def test_only_macos_jobs_are_left_out(self):
-        for job, why in preflight.MACOS_JOBS.items():
-            self.assertIn(job, self.jobs, f"MACOS_JOBS names {job}, which ci.yml has no more")
-            self.assertTrue(why)
-            head = self.jobs[job]
-            self.assertTrue("macos" in head.get("uses", "") or "needs.target.outputs.runner" in head.get("runs-on", ""),
-                            f"{job} is in MACOS_JOBS but does not run on the macOS runner")
-        for job, head in self.jobs.items():
-            if job not in preflight.MACOS_JOBS:
-                self.assertTrue(head.get("runs-on", "").startswith("ubuntu"),
-                                f"{job} runs on {head}; preflight covers only Linux jobs, so add it to "
-                                "MACOS_JOBS (macOS) or teach preflight its runner")
+    def test_a_continued_plain_run_fails_the_check(self):
+        line = "        run: python3 -I -B scripts/gen_tokens.py --check\n"
+        for tail in ("|| true", "&& other_check"):
+            with self.subTest(tail):
+                missing, extra = drift(edit(self.text, line, line + "          " + tail + "\n"))
+                self.assertEqual(missing, [(".", "python3 -I -B scripts/gen_tokens.py --check " + tail)])
+                self.assertEqual(extra, [(".", "python3 -I -B scripts/gen_tokens.py --check")])
+
+    def test_every_use_is_listed_and_every_listed_use_is_in_ci(self):
+        self.assertEqual(unlisted_uses(), [], "a `uses:` in a Linux job that CI_ACTIONS does not list")
+        used = linux_uses()
+        for action, why in preflight.CI_ACTIONS.items():
+            self.assertTrue(why, action)
+            self.assertIn(action, used, f"CI_ACTIONS lists {action}, which no Linux job uses")
+
+    def test_a_new_use_or_composite_action_fails_the_check(self):
+        anchor = "      - name: Tokens and contrast are current\n"
+        for action in ("someone/lint-action", "./.github/actions/check"):
+            with self.subTest(action):
+                added = edit(self.text, anchor, f"      - uses: {action}@v1\n" + anchor)
+                self.assertEqual(unlisted_uses(added), [action])
+
+    def test_ci_env_matches_each_steps_env(self):
+        differ, unsubstituted = env_drift()
+        self.assertEqual(differ, [], "a step's `env` differs from what CI gives its lines")
+        self.assertEqual(unsubstituted, [], "CI computes these env values; the step must say what each is here")
+
+    def test_a_new_env_on_a_check_step_fails_the_check(self):
+        line = "        run: python3 -I -B scripts/gen_tokens.py --check\n"
+        differ, _ = env_drift(edit(self.text, line, "        env:\n          STRICT: \"1\"\n" + line))
+        self.assertEqual([(d[0], d[2]) for d in differ], [("tokens and contrast are current", {"STRICT": "1"})])
+        _, unsubstituted = env_drift(edit(self.text, line, "        env:\n          REF: ${{ github.sha }}\n" + line))
+        self.assertEqual(unsubstituted, [("tokens and contrast are current", "REF")])
+
+    def test_only_macos_runners_are_left_out(self):
+        out = {name for name, job in self.wf.jobs.items() if job.macos}
+        self.assertEqual(out, {"macos"})
+        self.assertEqual(self.wf.jobs["macos"].runner,
+                         ci_workflow.env_file(ROOT / ".github" / "macos.env")["MACOS_RUNNER"])
+        self.assertFalse(self.wf.jobs["target/read"].macos, "the target job's called workflow runs on Linux")
 
 
 class StepTableTests(unittest.TestCase):
@@ -279,6 +338,8 @@ class StepTableTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         for step in preflight.STEPS:
             self.assertTrue(step.ci, step.name)
+        for cwd, line, why in preflight.CI_ONLY:
+            self.assertTrue(why, line)
 
     def test_no_line_is_listed_twice(self):
         lines = preflight.listed_ci_lines()
@@ -286,13 +347,16 @@ class StepTableTests(unittest.TestCase):
 
     def test_a_derived_step_runs_its_ci_line(self):
         for step in preflight.STEPS:
-            if isinstance(step.run, tuple):
+            if isinstance(step.run, preflight.Internal):
+                self.assertIn(step.run.name, preflight.INTERNAL, step.name)
                 continue
-            line = step.ci[0] if step.run is None else step.run
             if step.run is None:
                 self.assertEqual(len(step.ci), 1, f"{step.name}: several ci lines; say which one `run` is")
-            self.assertIn(line, step.ci, step.name)
-            preflight.derive(line)  # raises ValueError for a first word with no local launcher
+            else:
+                self.assertIn(step.run, step.ci, step.name)
+            # Raises for an unknown value name, a first word with no local launcher, or a
+            # $VAR the step does not fill.
+            preflight.argv_of(step, preflight.VALUES)
 
     def test_every_need_is_known(self):
         for step in preflight.STEPS:
@@ -300,18 +364,181 @@ class StepTableTests(unittest.TestCase):
                 self.assertIn(need, preflight.NEEDS, step.name)
 
     def test_list_prints_every_step(self):
-        out = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "scripts" / "preflight.py"), "--list"],
-                             capture_output=True, text=True, encoding="utf-8")
-        self.assertEqual(out.returncode, 0, out.stderr)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(preflight.main(["--list"]), 0)
         for step in preflight.STEPS:
-            self.assertIn(step.name, out.stdout)
+            self.assertIn(step.name, out.getvalue())
 
 
-class EsmShTests(unittest.TestCase):
-    def test_finds_an_esm_sh_import(self):
-        self.assertTrue(preflight.ESM_SH.search("import x from 'https://esm.sh/x@1';"))
-        self.assertTrue(preflight.ESM_SH.search("await import(\"http://esm.sh/y\")"))
-        self.assertFalse(preflight.ESM_SH.search("import x from 'npm:x@1';"))
+def step(name):
+    return next(s for s in preflight.STEPS if s.name == name)
+
+
+def ci_line(name):
+    """The CI line of a step whose local code stands in for it, as bash words."""
+    lines = step(name).ci
+    assert len(lines) == 1, name
+    # shlex splits as bash does here, but for \` in double quotes, which bash reads as `.
+    return shlex.split(lines[0].replace("\\`", "`"))
+
+
+class TiedToCiTests(unittest.TestCase):
+    """Each step with its own local code takes its pattern and paths from the CI line."""
+
+    def test_esm_sh_check_uses_the_ci_pattern_and_paths(self):
+        self.assertEqual(ci_line("no esm.sh imports"), [
+            "if", "grep", "-rnE", preflight.ESM_PATTERN, preflight.ESM_DIR, "||",
+            "grep", "-n", preflight.LOCK_PATTERN, preflight.LOCK_FILE + ";", "then"])
+
+    def test_macos_runner_check_uses_the_ci_pattern_and_path(self):
+        words = ci_line("macOS runner is set")
+        self.assertEqual(words[:4], ["grep", "-q", preflight.MACOS_RUNNER_PATTERN, preflight.MACOS_ENV])
+
+    def test_design_lint_runs_the_ci_line_on_the_merge_base(self):
+        s = step("design lint")
+        self.assertEqual(s.subst, {"BASE_SHA": "merge-base"})
+        argv = preflight.argv_of(s, {"merge-base": "abc123"})
+        self.assertEqual(argv, [sys.executable, "-I", "-B", "scripts/lint_design.py", "--measured-outside-base",
+                                "abc123"])
+
+    def test_lint_cases_compare_reads_the_file_the_export_wrote(self):
+        values = {"runner-temp": "TMP"}
+        export = preflight.argv_of(step("lint cases export"), values)
+        compare = preflight.argv_of(step("lint cases match the oracle"), values)
+        self.assertEqual(export[-1], "TMP/lint-cases.json")
+        self.assertEqual(compare[-2:], ["TMP/lint-cases.json", "Tests/Fixtures/lint-cases.json"])
+        self.assertEqual(compare[-3], "cmp")
+
+
+class InternalCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        (self.root / "supabase" / "functions" / "f").mkdir(parents=True)
+        (self.root / "supabase" / "functions" / "f" / "index.ts").write_text("import x from 'npm:x@1';\n",
+                                                                            encoding="utf-8")
+
+    def run_quiet(self, fn, *args):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            return fn(*args), out.getvalue()
+
+    def test_esm_sh_walk_finds_an_import_in_any_file(self):
+        self.assertEqual(self.run_quiet(preflight.check_esm_sh, self.root)[0], 0)
+        deep = self.root / "supabase" / "functions" / "f" / "deep" / "x.ts"
+        deep.parent.mkdir()
+        deep.write_text('const m = await import("https://esm.sh/m@1");\n', encoding="utf-8")
+        code, out = self.run_quiet(preflight.check_esm_sh, self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("supabase/functions/f/deep/x.ts:1", out)
+
+    def test_esm_sh_in_deno_lock_fails_and_no_lock_passes(self):
+        (self.root / "deno.lock").write_text('{"remote": {}}\n', encoding="utf-8")
+        self.assertEqual(self.run_quiet(preflight.check_esm_sh, self.root)[0], 0)
+        (self.root / "deno.lock").write_text('{"remote": {"https://esm.sh/x": "1"}}\n', encoding="utf-8")
+        code, out = self.run_quiet(preflight.check_esm_sh, self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("deno.lock:1", out)
+
+    def test_macos_runner_check(self):
+        env = self.root / ".github" / "macos.env"
+        env.parent.mkdir()
+        env.write_text("XCODE_VERSION=1\nMACOS_RUNNER=\n", encoding="utf-8")
+        self.assertEqual(self.run_quiet(preflight.check_macos_runner, self.root)[0], 1)
+        env.write_text("MACOS_RUNNER=x\n", encoding="utf-8")
+        self.assertEqual(self.run_quiet(preflight.check_macos_runner, self.root)[0], 0)
+
+    def test_cmp(self):
+        a, b = self.root / "a", self.root / "b"
+        a.write_bytes(b"one\n")
+        b.write_bytes(b"one\n")
+        self.assertEqual(self.run_quiet(preflight.check_cmp, a, b)[0], 0)
+        b.write_bytes(b"one\r\n")
+        self.assertEqual(self.run_quiet(preflight.check_cmp, a, b)[0], 1)
+        self.assertEqual(self.run_quiet(preflight.check_cmp, a, self.root / "none")[0], 2)
+
+
+ARGS = preflight.argparse.Namespace(swift=True)
+
+
+class NeedTests(unittest.TestCase):
+    def test_a_missing_tool_names_the_tool(self):
+        s = preflight.Step("x", ".", ("deno lint",), needs=("deno",))
+        with mock.patch.dict(preflight.NEEDS, {"deno": ("deno", lambda: False)}):
+            self.assertEqual(preflight.missing_need(s, ARGS, {}), "deno")
+        with mock.patch.dict(preflight.NEEDS, {"deno": ("deno", lambda: True)}):
+            self.assertIsNone(preflight.missing_need(s, ARGS, {}))
+
+    def test_swift_needs_the_flag(self):
+        s = preflight.Step("x", ".", ("swift build",), needs=("swift",))
+        self.assertEqual(preflight.missing_need(s, preflight.argparse.Namespace(swift=False), {}),
+                         "--swift not given")
+
+    def test_unicode_need_follows_the_pin(self):
+        s = preflight.Step("x", ".", ("x",), needs=("unicode",))
+        with mock.patch.object(preflight, "UNICODE_PIN", "0.0.0"):
+            self.assertIn("Unicode 0.0.0", preflight.missing_need(s, ARGS, {}) or "")
+        with mock.patch.object(preflight, "UNICODE_PIN", preflight.unicodedata.unidata_version):
+            self.assertIsNone(preflight.missing_need(s, ARGS, {}))
+
+    def test_no_merge_base_skips_the_design_lint(self):
+        with mock.patch.object(preflight, "merge_base", lambda: ""):
+            self.assertIn("no origin/main", preflight.missing_need(step("design lint"), ARGS, {}) or "")
+
+    def test_ci_pins_are_read(self):
+        for need, (ci_pin, _) in preflight.VERSIONS.items():
+            self.assertRegex(ci_pin(), r"^\d+(\.\d+)+$", need)
+        self.assertEqual(preflight.ci_pillow(),
+                         re.search(r"pillow==([\d.]+)", CI.read_text(encoding="utf-8")).group(1))
+
+
+class MainTests(unittest.TestCase):
+    """main's status per step, its summary and its exit code."""
+
+    def run_main(self, steps, needs=None, versions=None):
+        out = io.StringIO()
+        with mock.patch.object(preflight, "STEPS", steps), \
+                mock.patch.object(preflight, "merge_base", lambda: "base"), \
+                mock.patch.dict(preflight.NEEDS, needs or {}), \
+                mock.patch.dict(preflight.VERSIONS, versions or {}), \
+                contextlib.redirect_stdout(out):
+            code = preflight.main([])
+        return code, out.getvalue()
+
+    PASS = preflight.Step("ok", ".", ("python3 -c pass",))
+    FAIL = preflight.Step("bad", ".", ("""python3 -c "print('broke'); raise SystemExit(3)\"""",))
+    NEEDY = preflight.Step("needy", ".", ("python3 -c pass",), needs=("deno",))
+
+    def test_all_pass_exits_0(self):
+        code, out = self.run_main((self.PASS,))
+        self.assertEqual(code, 0)
+        self.assertRegex(out, r"(?m)^PASS\s.*ok$")
+        self.assertIn(f"Python {sys.version.split()[0]}", out)
+
+    def test_a_failure_exits_1_and_shows_its_output(self):
+        code, out = self.run_main((self.PASS, self.FAIL, self.NEEDY), needs={"deno": ("deno", lambda: False)})
+        self.assertEqual(code, 1)
+        self.assertRegex(out, r"(?m)^FAIL\s.*bad$")
+        self.assertIn("    broke", out)
+
+    def test_a_missing_tool_is_skipped_never_passed_and_exits_2(self):
+        code, out = self.run_main((self.PASS, self.NEEDY), needs={"deno": ("deno (missing)", lambda: False)})
+        self.assertEqual(code, 2)
+        self.assertRegex(out, r"(?m)^SKIPPED .*needy  \(deno \(missing\)\)$")
+        self.assertNotRegex(out, r"(?m)^PASS.*needy")
+        self.assertIn("1 passed, 0 passed on a version that differs from CI, 0 failed, 1 skipped", out)
+
+    def test_another_version_is_marked_and_exits_2(self):
+        code, out = self.run_main((self.NEEDY,), needs={"deno": ("deno", lambda: True)},
+                                  versions={"deno": (lambda: "2.0.0", lambda: "1.0.0")})
+        self.assertEqual(code, 2)
+        self.assertRegex(out, r"(?m)^PASS\*.*needy  \(version differs from CI: deno local 1\.0\.0, CI 2\.0\.0\)$")
+        self.assertIn("0 passed, 1 passed on a version that differs from CI", out)
+
+    def test_the_same_version_is_a_clean_pass(self):
+        code, _ = self.run_main((self.NEEDY,), needs={"deno": ("deno", lambda: True)},
+                                versions={"deno": (lambda: "2.0.0", lambda: "2.0.0")})
+        self.assertEqual(code, 0)
 
 
 if __name__ == "__main__":
