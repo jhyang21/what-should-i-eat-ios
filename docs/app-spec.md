@@ -554,7 +554,7 @@ own. Three wait on a
 gap and are listed in `UITests/TourPending.json`, not registered:
 `decide-first-launch` (G5), `nearby-loading` (G6), `meals-offline` (G3).
 Until the first full tour measures them, the other 35 carry seeded
-seconds in `TourWeights.json` under `estimates` (owner: app shell;
+seconds in `TourWeights.json`, stamped `"estimate"` (owner: app shell;
 removed by the first full tour on the shell branch); `tour-complete`
 fails while any estimate is left.
 
@@ -712,18 +712,23 @@ the row says otherwise.
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
-- `tour-complete` (**new** job, ubuntu, skipped on drafts) needs `tour` to
-  succeed and runs `scripts/screenshots/check_full_tour.py` (**new**) over
-  the tour output. It fails unless every state in `TourRegistry.states`
+- `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
+  `tour` with `always()`, so it never reads as skipped on a ready PR, and
+  runs `scripts/screenshots/check_full_tour.py` (**new**) over the tour
+  output. On a `pull_request` event it fails unless the tour jobs
+  succeeded (a skipped, failed or cancelled tour fails it), every state
+  in `TourRegistry.states`
   (read with `tour_state_names`) has a first screen and an audit log in
   every configuration, `TourWeights.json` lists no estimates, and
   `UITests/TourPending.json` (planned states waiting on a gap, each with
   its area and gap; the lint fails when one is also registered) is empty.
   A scoped run, a tour split by guessed seconds, or one that skips a
-  planned state can never pass it.
+  planned state can never pass it. A manual run (`workflow_dispatch`) is
+  not gated: the script prints the same problems as notices and exits 0.
 - CLAUDE.md DoD item 4 gains: "…with the screenshot workflow's
-  `tour-complete` job passed on the ready PR's final head commit." A
-  merge without it breaks DoD item 4.
+  `tour-complete` job passed on the ready PR's final head commit; a
+  skipped `tour-complete` is not a pass." A merge without it breaks DoD
+  item 4.
 
 ### 7.2 D4: one test per dropped-act case
 

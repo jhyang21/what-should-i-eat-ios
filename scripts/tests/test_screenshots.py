@@ -364,8 +364,10 @@ class ContactSheet(unittest.TestCase):
     def test_committed_baseline_is_read(self):
         self.assertTrue(contact_sheet.COMMITTED_BASELINE.is_file())
 
-    WEIGHTS = {"configs": {"small-ax3": {"run": 1, "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}},
-                           "large-light": {"run": 2, "seconds": {"gallery-a": 10, "gallery-b": 400, "gallery-c": 4}}},
+    WEIGHTS = {"configs": {"small-ax3": {"runs": {"gallery-a": 1, "gallery-b": 1, "gallery-c": 1},
+                                         "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}},
+                           "large-light": {"runs": {"gallery-a": 2, "gallery-b": 2, "gallery-c": 2},
+                                           "seconds": {"gallery-a": 10, "gallery-b": 400, "gallery-c": 4}}},
                "estimates": {}}
     ORDER = ["gallery-a", "gallery-b", "gallery-c"]
 
@@ -460,29 +462,41 @@ class ContactSheet(unittest.TestCase):
         timings = {("small-ax3", "1-of-2"): {"seconds": 1, "states": {"gallery-a": 120.4, "gallery-b": 0.2}},
                    ("large-light", None): {"seconds": 1, "states": {"gallery-c": 900.0}}}
         self.assertEqual(contact_sheet.proposed_weights(timings, self.WEIGHTS, 7), {"configs": {
-            "small-ax3": {"run": 7, "seconds": {"gallery-a": 120, "gallery-b": 1, "gallery-c": 40}},
-            "large-light": {"run": 7, "seconds": {"gallery-a": 10, "gallery-b": 400, "gallery-c": 900}}},
+            "small-ax3": {"runs": {"gallery-a": 7, "gallery-b": 7, "gallery-c": 1},
+                          "seconds": {"gallery-a": 120, "gallery-b": 1, "gallery-c": 40}},
+            "large-light": {"runs": {"gallery-a": 2, "gallery-b": 2, "gallery-c": 7},
+                            "seconds": {"gallery-a": 10, "gallery-b": 400, "gallery-c": 900}}},
             "estimates": {}})
         self.assertEqual(self.WEIGHTS["configs"]["small-ax3"]["seconds"]["gallery-a"], 100, "the input is not changed")
 
-    def test_a_configuration_the_run_did_not_measure_keeps_its_run(self):
+    def test_a_configuration_the_run_did_not_measure_keeps_its_stamps(self):
         timings = {("large-light", None): {"seconds": 1, "states": {"gallery-c": 5.0}}}
         proposed = contact_sheet.proposed_weights(timings, self.WEIGHTS, 7)
         self.assertEqual(proposed["configs"]["small-ax3"], self.WEIGHTS["configs"]["small-ax3"])
-        self.assertEqual(proposed["configs"]["large-light"]["run"], 7)
+        self.assertEqual(proposed["configs"]["large-light"]["runs"], {"gallery-a": 2, "gallery-b": 2, "gallery-c": 7})
 
-    def test_a_measured_state_leaves_the_estimates(self):
-        weights = {**self.WEIGHTS, "estimates": {"owner": "app shell", "removal": "the first full tour",
-                                                 "states": {"large-light": ["gallery-b", "gallery-c"],
-                                                            "small-ax3": ["gallery-c"]}}}
+    def test_a_scoped_run_stamps_only_the_states_it_measured(self):
+        # A draft run of one area measures one state per configuration; the
+        # others keep their old run or "estimate", so the file never claims
+        # this run measured them.
+        weights = json.loads(json.dumps(self.WEIGHTS))
+        weights["configs"]["large-light"]["runs"].update({"gallery-b": "estimate", "gallery-c": "estimate"})
+        weights["configs"]["small-ax3"]["runs"]["gallery-c"] = "estimate"
+        weights["estimates"] = {"owner": "app shell", "removal": "the first full tour"}
         timings = {("large-light", None): {"seconds": 1, "states": {"gallery-b": 300.0}},
                    ("small-ax3", "2-of-2"): {"seconds": 1, "states": {"gallery-c": 41.0}}}
-        self.assertEqual(contact_sheet.proposed_weights(timings, weights, 7)["estimates"], {
-            "owner": "app shell", "removal": "the first full tour", "states": {"large-light": ["gallery-c"]}})
+        proposed = contact_sheet.proposed_weights(timings, weights, 7)
+        self.assertEqual(proposed["configs"]["large-light"]["runs"],
+                         {"gallery-a": 2, "gallery-b": 7, "gallery-c": "estimate"})
+        self.assertEqual(proposed["configs"]["small-ax3"]["runs"], {"gallery-a": 1, "gallery-b": 1, "gallery-c": 7})
+        self.assertEqual(proposed["estimates"], weights["estimates"], "an estimate is left, so the note stays")
+        self.assertEqual(lint_design.check_tour_time(proposed, self.ORDER, set(self.ORDER),
+                                                     {"small-ax3": True, "large-light": False}, ({}, {})), [],
+                         "the proposed file passes the lint")
         timings[("large-light", None)]["states"]["gallery-c"] = 5.0
         self.assertEqual(contact_sheet.proposed_weights(timings, weights, 7)["estimates"], {},
-                         "with every estimate measured, the list goes")
-        self.assertEqual(weights["estimates"]["states"]["small-ax3"], ["gallery-c"], "the input is not changed")
+                         "with every estimate measured, the note goes")
+        self.assertEqual(weights["configs"]["small-ax3"]["runs"]["gallery-c"], "estimate", "the input is not changed")
 
     def test_missing_state_is_a_problem(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -901,13 +915,17 @@ class ScopeWiring(unittest.TestCase):
         self.assertNotIn("config:", tour, "the rows live in UITests/TourMatrix.json")
         self.assertIn("python3 -I -B scripts/screenshots/tour_scope.py", self.job("scope"))
 
-    def test_tour_complete_runs_the_gate_off_drafts_after_a_good_tour(self):
+    def test_tour_complete_runs_off_drafts_whatever_the_tour_did(self):
+        # A skipped tour-complete is not a pass, so on a ready pull request
+        # it always runs and the script fails a tour that did not succeed.
         gate = self.job("tour-complete")
         self.assertIn("needs: tour\n", gate)
-        self.assertIn("if: ${{ github.event.pull_request.draft != true }}", gate)
-        self.assertNotIn("always()", gate)
+        self.assertIn("if: ${{ always() && github.event.pull_request.draft != true }}", gate)
         self.assertNotIn("cancelled()", gate)
-        self.assertIn("scripts/screenshots/check_full_tour.py build/shots", gate)
+        self.assertIn("EVENT: ${{ github.event_name }}", gate)
+        self.assertIn("TOUR_RESULT: ${{ needs.tour.result }}", gate)
+        self.assertIn('scripts/screenshots/check_full_tour.py build/shots \\\n'
+                      '            --event "$EVENT" --tour-result "$TOUR_RESULT"', gate)
         self.assertIn("set -euo pipefail", gate)
 
 
@@ -942,9 +960,11 @@ class FullTour(unittest.TestCase):
 
     def test_estimates_and_pending_states_fail(self):
         self.assertEqual(check_full_tour.ledger_problems({"configs": {}, "estimates": {}}, []), [])
-        estimates = {"owner": "app shell", "removal": "r", "states": {"small-ax3": ["a", "b"], "large-light": ["a"]}}
-        self.assertEqual(check_full_tour.ledger_problems({"estimates": estimates}, []), [
-            "TourWeights.json still lists estimates (large-light (1), small-ax3 (2)); copy this run's "
+        weights = {"configs": {"small-ax3": {"runs": {"a": "estimate", "b": "estimate", "c": 1}},
+                               "large-light": {"runs": {"a": "estimate"}}},
+                   "estimates": {"owner": "app shell", "removal": "r"}}
+        self.assertEqual(check_full_tour.ledger_problems(weights, []), [
+            "TourWeights.json still has estimated weights (large-light (1), small-ax3 (2)); copy this run's "
             "TourWeights.proposed.json from the contact-sheets artifact over it"])
         pending = [{"name": "nearby-loading", "area": "nearby", "gap": "G6"}]
         self.assertEqual(check_full_tour.ledger_problems({"estimates": {}}, pending), [
@@ -962,16 +982,64 @@ class FullTour(unittest.TestCase):
                                          return_value={"large-light": False, "small-ax3": True}),
                        mock.patch.object(check_full_tour, "tour_pending", return_value=[]),
                        mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights),
-                       mock.patch("sys.argv", ["check_full_tour.py", str(shots)]),
                        mock.patch("sys.stdout"), mock.patch("sys.stderr"))
+            pull = [str(shots), "--event", "pull_request", "--tour-result", "success"]
+            manual = [str(shots), "--event", "workflow_dispatch", "--tour-result", "success"]
             for patch in patches:
                 patch.start()
             try:
-                self.assertEqual(check_full_tour.main(), 0)
+                self.assertEqual(check_full_tour.main(pull), 0)
+                self.assertEqual(check_full_tour.main(manual), 0)
                 (shots / "small-ax3" / "decide-home.audit.txt").unlink()
-                self.assertEqual(check_full_tour.main(), 1)
+                self.assertEqual(check_full_tour.main(pull), 1)
+                self.assertEqual(check_full_tour.main(manual), 0, "a manual run reports and is not gated")
             finally:
                 mock.patch.stopall()
+
+    def test_a_ready_pull_request_fails_unless_the_tour_succeeded(self):
+        self.assertEqual(check_full_tour.tour_result_problems("success"), [])
+        for result in ("skipped", "failure", "cancelled"):
+            with self.subTest(result=result):
+                self.assertEqual(check_full_tour.tour_result_problems(result), [
+                    f"the tour jobs ended '{result}'; a skipped, failed or cancelled tour is not a full tour"])
+
+    def test_a_skipped_tour_fails_a_pull_request_and_only_reports_on_a_manual_run(self):
+        # The tour was skipped, so nothing was downloaded.
+        with tempfile.TemporaryDirectory() as tmp:
+            weights = Path(tmp) / "TourWeights.json"
+            weights.write_text('{"configs": {}, "estimates": {}}', encoding="utf-8")
+            missing = str(Path(tmp) / "shots")
+            err = io.StringIO()
+            with mock.patch.object(check_full_tour, "tour_state_names", return_value=self.NAMES), \
+                    mock.patch.object(check_full_tour, "tour_configs", return_value={"large-light": False}), \
+                    mock.patch.object(check_full_tour, "tour_pending", return_value=[]), \
+                    mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights), \
+                    mock.patch("sys.stdout"), mock.patch("sys.stderr", err):
+                self.assertEqual(check_full_tour.main([missing, "--event", "pull_request", "--tour-result", "skipped"]),
+                                 1)
+                self.assertIn("::error::the tour jobs ended 'skipped'", err.getvalue())
+                err.truncate(0)
+                self.assertEqual(check_full_tour.main(
+                    [missing, "--event", "workflow_dispatch", "--tour-result", "skipped"]), 0)
+                self.assertIn("::notice::the tour jobs ended 'skipped'", err.getvalue())
+                self.assertNotIn("::error::", err.getvalue())
+
+    def test_pending_states_fail_a_ready_pull_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = Path(tmp) / "shots"
+            shots.mkdir()
+            self.shots(shots)
+            weights = Path(tmp) / "TourWeights.json"
+            weights.write_text('{"configs": {}, "estimates": {}}', encoding="utf-8")
+            pending = [{"name": "nearby-loading", "area": "nearby", "gap": "G6"}]
+            with mock.patch.object(check_full_tour, "tour_state_names", return_value=self.NAMES), \
+                    mock.patch.object(check_full_tour, "tour_configs",
+                                      return_value={"large-light": False, "small-ax3": True}), \
+                    mock.patch.object(check_full_tour, "tour_pending", return_value=pending), \
+                    mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights), \
+                    mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+                self.assertEqual(check_full_tour.main([str(shots), "--event", "pull_request",
+                                                       "--tour-result", "success"]), 1)
 
 
 if __name__ == "__main__":

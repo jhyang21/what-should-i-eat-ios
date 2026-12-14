@@ -74,7 +74,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
     AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
+    estimated_states, measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
 )
 
 COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
@@ -431,26 +431,23 @@ def tour_time(timings, weights, order):
 
 def proposed_weights(timings, weights, run):
     """UITests/TourWeights.json with the seconds this run measured, per
-    configuration, to whole seconds. A configuration the run measured gets
-    this run's id; a state the run did not visit keeps its weight. A
-    measured state leaves the estimates list, and the list goes once
-    empty. `run` is this run's id, None outside Actions (the design lint
-    refuses that, so a local run cannot be copied in)."""
-    configs = {config: {"run": entry["run"], "seconds": dict(entry["seconds"])}
+    configuration, to whole seconds. Only a state the run measured gets its
+    seconds and this run's id; every other state keeps its seconds and its
+    stamp (an older run's id, or "estimate"), so a scoped run claims only
+    what it measured. The estimates note goes once no state is stamped
+    "estimate". `run` is this run's id, None outside Actions (the design
+    lint refuses that, so a local run cannot be copied in)."""
+    configs = {config: {"runs": dict(entry["runs"]), "seconds": dict(entry["seconds"])}
                for config, entry in weights["configs"].items()}
-    estimates = json.loads(json.dumps(weights.get("estimates") or {}))
-    listed = estimates.get("states", {})
     for (config, _), timing in sorted(timings.items(), key=lambda i: (i[0][0], i[0][1] or "")):
         if config not in configs:
             continue
-        configs[config]["run"] = run
         for state, measured in timing["states"].items():
             configs[config]["seconds"][state] = max(1, round(measured))
-            if state in listed.get(config, []):
-                listed[config].remove(state)
-    for config in [c for c, states in listed.items() if not states]:
-        del listed[config]
-    return {"configs": configs, "estimates": estimates if listed else {}}
+            configs[config]["runs"][state] = run
+    proposed = {"configs": configs}
+    proposed["estimates"] = dict(weights.get("estimates") or {}) if estimated_states(proposed) else {}
+    return proposed
 
 
 BASELINE_KEY = ("state", "type", "element", "identifier", "label")

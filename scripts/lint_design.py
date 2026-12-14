@@ -1207,9 +1207,10 @@ def split_tour(weights, count):
 
 def check_tour_time(weights=None, order=None, names=None, configs=None, shards=None):
     """UITests/TourWeights.json gives every tour state a whole number of
-    seconds in every configuration UITests/TourMatrix.json runs, each with
-    the run it was measured in; estimates (seconds no run has measured yet) are
-    listed with an owner and a removal condition; each sharded
+    seconds in every configuration UITests/TourMatrix.json runs, each
+    stamped with the run that measured that state there, or "estimate"
+    (seconds no run has measured yet), which needs an owner and a removal
+    condition; each sharded
     configuration's matrix rows are shards 1 to n of one n; and in every
     configuration the heaviest shard its own weights predict, plus
     TOUR_OVERHEAD, stays under TOUR_STEP_BUDGET. Deterministic, so a slow
@@ -1231,7 +1232,7 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
         problems.append(f"{where}: unknown field {', '.join(unknown)}")
     weighed = weights.get("configs")
     if not isinstance(weighed, dict):
-        return problems + [f"{where}: configs must map each configuration to its run and seconds"]
+        return problems + [f"{where}: configs must map each configuration to its runs and seconds"]
     for config in sorted(set(configs) - set(weighed)):
         problems.append(f"{where} has no weights for {config}, which TourMatrix.json runs; each configuration "
                         "splits by its own seconds")
@@ -1250,22 +1251,34 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
     return problems
 
 
+# The stamp of seconds no run has measured yet.
+ESTIMATE = "estimate"
+
+
 def config_weight_problems(where, entry, order, names):
-    """One configuration's `{"run": id, "seconds": {state: seconds}}`."""
+    """One configuration's `{"runs": {state: run id or "estimate"},
+    "seconds": {state: seconds}}`. Each state carries the run that measured
+    it in this configuration, since a scoped run measures only some."""
     if not isinstance(entry, dict):
-        return [f"{where}: must hold run and seconds"]
+        return [f"{where}: must hold runs and seconds"]
     problems = []
-    unknown = sorted(set(entry) - {"run", "seconds"})
+    unknown = sorted(set(entry) - {"runs", "seconds"})
     if unknown:
         problems.append(f"{where}: unknown field {', '.join(unknown)}")
-    if type(entry.get("run")) is not int:
-        problems.append(f"{where}: run must be the id of the run the seconds come from")
-    seconds = entry.get("seconds")
+    seconds, runs = entry.get("seconds"), entry.get("runs")
     if not isinstance(seconds, dict):
         return problems + [f"{where}: seconds must map each tour state to its seconds"]
+    if not isinstance(runs, dict) or set(runs) != set(seconds):
+        problems.append(f"{where}: runs must stamp each weighed state with the run that measured it, "
+                        f"or \"{ESTIMATE}\"")
+    else:
+        for state, run in sorted(runs.items()):
+            if type(run) is not int and run != ESTIMATE:
+                problems.append(f"{where}: the run of '{state}' must be the id of the run that measured it, "
+                                f"or \"{ESTIMATE}\"")
     for state in order:
         if state not in seconds:
-            problems.append(f"{where} has no weight for '{state}'; add an estimate, list it under estimates, and "
+            problems.append(f"{where} has no weight for '{state}'; add an estimate (stamped \"{ESTIMATE}\") and "
                             "copy the measured value from the next run's TourWeights.proposed.json")
     for state, value in seconds.items():
         if state not in names:
@@ -1275,39 +1288,39 @@ def config_weight_problems(where, entry, order, names):
     return problems
 
 
-ESTIMATE_FIELDS = ("owner", "removal", "states")
+ESTIMATE_FIELDS = ("owner", "removal")
+
+
+def estimated_states(weights):
+    """{config: [states stamped "estimate"]}, configurations with none left
+    out. check_full_tour.py fails a ready pull request while any is left."""
+    found = {}
+    for config, entry in (weights.get("configs") or {}).items():
+        runs = entry.get("runs") if isinstance(entry, dict) else None
+        listed = sorted(state for state, run in (runs or {}).items() if run == ESTIMATE) if isinstance(runs, dict) else []
+        if listed:
+            found[config] = listed
+    return found
 
 
 def estimate_problems(estimates, weighed):
-    """`estimates` is {} when every weight was measured, or {"owner": a
-    role, "removal": the condition that ends them, "states": {config:
-    [states whose seconds are estimates]}}. A listed state must be weighed
-    in that configuration. check_full_tour.py fails a ready pull request
-    while any is listed (DesignDoc.md, section 10)."""
+    """`estimates` is {} when no state is stamped "estimate", else {"owner":
+    a role, "removal": the condition that ends them} (DesignDoc.md,
+    section 10)."""
     where = "TourWeights.json estimates"
-    if estimates == {}:
-        return []
+    stamped = estimated_states({"configs": weighed})
+    if not stamped:
+        return [] if estimates == {} else [f"{where}: no state is stamped \"{ESTIMATE}\", so estimates must be {{}}"]
     if not isinstance(estimates, dict):
-        return [f"{where}: must be {{}} or an object with {', '.join(ESTIMATE_FIELDS)}"]
+        return [f"{where}: must be an object with {', '.join(ESTIMATE_FIELDS)} while a state is stamped "
+                f"\"{ESTIMATE}\""]
     problems = []
     unknown = sorted(set(estimates) - set(ESTIMATE_FIELDS))
     if unknown:
         problems.append(f"{where}: unknown field {', '.join(unknown)}")
-    for field in ("owner", "removal"):
+    for field in ESTIMATE_FIELDS:
         if not isinstance(estimates.get(field), str) or not estimates[field].strip():
             problems.append(f"{where}: {field} must name {'a role' if field == 'owner' else 'what ends them'}")
-    states = estimates.get("states")
-    if not isinstance(states, dict) or not states:
-        return problems + [f"{where}: states must map each configuration to its estimated states; "
-                           "with none, estimates is {}"]
-    for config, listed in sorted(states.items()):
-        seconds = weighed[config].get("seconds", {}) if isinstance(weighed.get(config), dict) else {}
-        if not isinstance(listed, list) or not listed or len(listed) != len(set(listed)):
-            problems.append(f"{where}: {config} must list its estimated states once each")
-            continue
-        for state in listed:
-            if state not in seconds:
-                problems.append(f"{where}: {config} lists '{state}', which {config} does not weigh")
     return problems
 
 

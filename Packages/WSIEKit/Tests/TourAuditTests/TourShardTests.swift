@@ -53,7 +53,7 @@ import Testing
 
 @Test func aMissingWeightStopsTheSplit() throws {
     let weights = try TourWeights.decode(Data(#"""
-        {"configs": {"small-ax3": {"run": 1, "seconds": {"a": 3}}, "large-dark": {"run": 2, "seconds": {"a": 5, "b": 1}}},
+        {"configs": {"small-ax3": {"runs": {"a": 1}, "seconds": {"a": 3}}, "large-dark": {"runs": {"a": 2, "b": "estimate"}, "seconds": {"a": 5, "b": 1}}},
          "estimates": {}}
         """#.utf8))
     let shard = try #require(try TourShard.parse("1-of-2"))

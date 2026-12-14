@@ -114,7 +114,7 @@ Open (run-time only; CI cannot prove them):
    set to `production`: `wsie_nearby` accepts only production keys
    (supabase/README.md, "App Attest"). Without it the client sends no
    headers, which the server's grace mode accepts. The app shell adds it
-   (section 6, entry 16); this entry goes when that one does.
+   (section 6, entry 17); this entry goes when that one does.
 3. (Removed: the composition root calls `prepare(installID:)` after the
    first frame and after a wipe, `App/AppEnvironment.swift`.)
 4. `Attest/AppAttestClient.swift:36` — `rejectionBackoff` is 24 h after
@@ -410,25 +410,30 @@ Compile:
     `Date("2026-12-15T12:30:00-05:00", strategy: .iso8601)`.
 13. `UITests/TourRegistry.swift:153` —
     `app.buttons.allElementsBoundByIndex.contains { $0.isEnabled }`.
+14. `Shell/FixtureDependencies.swift:13` — `nonisolated struct
+    FixtureParts`. Its `fixture()` copies `installId` into a local before
+    the `@Sendable` closure reads it, so the keyword may not be needed.
+    Kept until a CI build shows the module compiles without it; the first
+    push after that removes it.
 
 Run time (CI builds them but cannot prove them until the tour runs):
 
-14. Fixture states shown in a sheet or the cover present them at launch:
+15. Fixture states shown in a sheet or the cover present them at launch:
     `shell.present` and `shell.openNearby` set the route before
     `RootScene` appears. A sheet set before the first frame may not
     present. `settings-acknowledgements` and `nearby-type-place` set a
     second sheet on top of the first at launch, which SwiftUI may drop.
     Removed when the full tour shows every such state.
-15. `.behindPresentation` hides the screen under a sheet from the
+16. `.behindPresentation` hides the screen under a sheet from the
     accessibility tree, so the tour finds one `tour.end` and the clear-top
     check reads the sheet alone. If XCUITest still sees the hidden screen,
-    the clear-top check fails on sheet states. Removed with 14.
-16. `project.yml` — the App Attest entitlement
+    the clear-top check fails on sheet states. Removed with 15.
+17. `project.yml` — the App Attest entitlement
     (`com.apple.developer.devicecheck.appattest-environment: production`)
     written by XcodeGen into `Config/WhatShouldIEat.entitlements`. The App
     ID needs the App Attest capability, or the TestFlight profile refuses
     the entitlement. Removed when a TestFlight run signs with it.
-17. `.github/workflows/ci.yml` "Release build has no gallery or fixtures"
+18. `.github/workflows/ci.yml` "Release build has no gallery or fixtures"
     needs the name `FeatureFixtures` in the Debug app's binary (Swift type
     metadata). If the Debug search finds none, the step fails loudly;
     then search a symbol the binary keeps.

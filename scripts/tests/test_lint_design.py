@@ -1083,13 +1083,20 @@ class TourTime(unittest.TestCase):
 
     FAST = {"gallery-a": 30, "gallery-b": 20, "gallery-c": 10}
 
+    @staticmethod
+    def entry(seconds, run):
+        """A configuration whose every state `run` measured."""
+        return {"runs": {state: run for state in seconds}, "seconds": dict(seconds)}
+
     def check(self, seconds=None, shards=({"small-ax3": [1, 2]}, {"small-ax3": {2}}), small=None, light=None,
               **fields):
-        """small-ax3 weighs `seconds`; large-light weighs FAST."""
+        """small-ax3 weighs `seconds` (run 1); large-light weighs FAST (run
+        2). `small` and `light` override fields of either."""
+        small_seconds = {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40} if seconds is None else seconds
+        light_seconds = (light or {}).get("seconds", self.FAST)
         weights = {"configs": {
-            "small-ax3": {"run": 1, "seconds": {"gallery-a": 100, "gallery-b": 50, "gallery-c": 40}
-                          if seconds is None else seconds, **(small or {})},
-            "large-light": {"run": 2, "seconds": dict(self.FAST), **(light or {})},
+            "small-ax3": {**self.entry(small_seconds, 1), **(small or {})},
+            "large-light": {**self.entry(light_seconds, 2), **(light or {})},
         }, "estimates": {}, **fields}
         return lint_design.check_tour_time(weights, self.ORDER, set(self.ORDER), self.CONFIGS, shards)
 
@@ -1124,8 +1131,9 @@ class TourTime(unittest.TestCase):
 
     def test_weights_must_cover_the_registry_exactly(self):
         problems = self.check({"gallery-a": 100, "gallery-b": 50, "gallery-z": 40})
-        self.assertIn("TourWeights.json small-ax3 has no weight for 'gallery-c'; add an estimate, list it under "
-                      "estimates, and copy the measured value from the next run's TourWeights.proposed.json", problems)
+        self.assertIn("TourWeights.json small-ax3 has no weight for 'gallery-c'; add an estimate (stamped "
+                      "\"estimate\") and copy the measured value from the next run's TourWeights.proposed.json",
+                      problems)
         self.assertIn("TourWeights.json small-ax3 weighs 'gallery-z', which TourRegistry.swift lacks", problems)
 
     def test_weights_are_whole_positive_seconds(self):
@@ -1135,15 +1143,28 @@ class TourTime(unittest.TestCase):
                     "TourWeights.json small-ax3: the weight of 'gallery-c' must be a whole number of seconds, "
                     "at least 1"])
 
-    def test_each_configuration_names_a_run(self):
-        self.assertEqual(self.check(light={"run": None}),
-                         ["TourWeights.json large-light: run must be the id of the run the seconds come from"])
+    def test_each_weight_names_the_run_that_measured_it(self):
+        stamped = {"gallery-a": 2, "gallery-b": "estimate", "gallery-c": 3}
+        estimates = {"owner": "app shell", "removal": "the first full tour"}
+        self.assertEqual(self.check(light={"runs": stamped}, estimates=estimates), [])
+        for bad in (None, "7", 1.5):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.check(light={"runs": {**stamped, "gallery-a": bad}}, estimates=estimates), [
+                    "TourWeights.json large-light: the run of 'gallery-a' must be the id of the run that measured "
+                    "it, or \"estimate\""])
+        self.assertEqual(self.check(light={"runs": {"gallery-a": 2}}), [
+            "TourWeights.json large-light: runs must stamp each weighed state with the run that measured it, "
+            "or \"estimate\""])
+        self.assertEqual(self.check(light={"run": 2, "runs": None}), [
+            "TourWeights.json large-light: unknown field run",
+            "TourWeights.json large-light: runs must stamp each weighed state with the run that measured it, "
+            "or \"estimate\""])
         self.assertEqual(self.check(small={"extra": 1}), ["TourWeights.json small-ax3: unknown field extra"])
         self.assertEqual(self.check(extra=1), ["TourWeights.json: unknown field extra"])
 
     def test_every_configuration_the_matrix_runs_is_weighed_and_no_other(self):
-        weights = {"configs": {"small-ax3": {"run": 1, "seconds": dict(self.FAST)},
-                               "medium": {"run": 1, "seconds": dict(self.FAST)}}, "estimates": {}}
+        weights = {"configs": {"small-ax3": self.entry(self.FAST, 1), "medium": self.entry(self.FAST, 1)},
+                   "estimates": {}}
         problems = lint_design.check_tour_time(weights, self.ORDER, set(self.ORDER), self.CONFIGS, ({}, {}))
         self.assertEqual(problems, [
             "TourWeights.json has no weights for large-light, which TourMatrix.json runs; each configuration splits "
@@ -1165,22 +1186,25 @@ class TourTime(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertRegex(problems[0], r"^TourWeights.json: large-light the whole tour is predicted")
 
-    def test_estimates_name_an_owner_a_removal_and_weighed_states(self):
-        good = {"owner": "app shell", "removal": "the first full tour", "states": {"large-light": ["gallery-a"]}}
-        self.assertEqual(self.check(estimates=good), [])
-        self.assertEqual(self.check(estimates={**good, "owner": " "}),
+    def test_estimates_name_an_owner_and_a_removal_while_any_is_stamped(self):
+        good = {"owner": "app shell", "removal": "the first full tour"}
+        estimated = {"runs": {"gallery-a": "estimate", "gallery-b": 2, "gallery-c": 2}}
+        self.assertEqual(self.check(light=estimated, estimates=good), [])
+        self.assertEqual(self.check(light=estimated, estimates={**good, "owner": " "}),
                          ["TourWeights.json estimates: owner must name a role"])
-        self.assertEqual(self.check(estimates={**good, "removal": None}),
+        self.assertEqual(self.check(light=estimated, estimates={**good, "removal": None}),
                          ["TourWeights.json estimates: removal must name what ends them"])
-        self.assertEqual(self.check(estimates={**good, "states": {}}),
-                         ["TourWeights.json estimates: states must map each configuration to its estimated states; "
-                          "with none, estimates is {}"])
-        self.assertEqual(self.check(estimates={**good, "states": {"large-light": ["gallery-z"]}}),
-                         ["TourWeights.json estimates: large-light lists 'gallery-z', which large-light does not "
-                          "weigh"])
-        self.assertEqual(self.check(estimates={**good, "states": {"large-light": ["gallery-a", "gallery-a"]}}),
-                         ["TourWeights.json estimates: large-light must list its estimated states once each"])
-        self.assertEqual(self.check(estimates={**good, "why": 1}), ["TourWeights.json estimates: unknown field why"])
+        self.assertEqual(self.check(light=estimated, estimates={}),
+                         ["TourWeights.json estimates: owner must name a role",
+                          "TourWeights.json estimates: removal must name what ends them"])
+        self.assertEqual(self.check(light=estimated, estimates={**good, "states": {}}),
+                         ["TourWeights.json estimates: unknown field states"])
+        self.assertEqual(self.check(estimates=good),
+                         ["TourWeights.json estimates: no state is stamped \"estimate\", so estimates must be {}"])
+
+    def test_estimated_states_lists_each_configuration_s_stamps(self):
+        weights = {"configs": {"a": {"runs": {"x": "estimate", "y": 1, "w": "estimate"}}, "b": {"runs": {"x": 1}}}}
+        self.assertEqual(lint_design.estimated_states(weights), {"a": ["w", "x"]})
 
     def test_shard_rows_are_one_to_n(self):
         for shards in (({"small-ax3": [1, 3]}, {"small-ax3": {3}}), ({"small-ax3": [1, 2]}, {"small-ax3": {2, 3}}),

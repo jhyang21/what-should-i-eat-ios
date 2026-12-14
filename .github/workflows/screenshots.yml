@@ -230,20 +230,26 @@ jobs:
           path: build/contact
           if-no-files-found: error
 
-  # The full-tour gate (docs/app-spec.md, 7.1): passes only when every
-  # registered state has output in every configuration, no weight is an
-  # estimate and no state is pending. Skipped on drafts, which tour one
-  # area; it needs the tour to succeed, so a failed tour never passes it.
+  # The full-tour gate (docs/app-spec.md, 7.1): on a ready pull request it
+  # passes only when the tour jobs succeeded, every registered state has
+  # output in every configuration, no weight is an estimate and no state
+  # is pending. `always()`, so a failed or skipped tour makes it fail, never
+  # skip: a skipped tour-complete is not a pass (CLAUDE.md, Definition of
+  # done, item 4). Skipped on drafts, which tour one area. A manual run is
+  # not gated: the script reports and exits 0.
   tour-complete:
     needs: tour
-    if: ${{ github.event.pull_request.draft != true }}
+    if: ${{ always() && github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # A skipped or failed tour may leave nothing to download; the check
+      # below then reports the tour's result and the missing output.
       - name: Download tour output
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: tour-*
@@ -251,6 +257,10 @@ jobs:
           merge-multiple: true
 
       - name: Every state in every configuration
+        env:
+          EVENT: ${{ github.event_name }}
+          TOUR_RESULT: ${{ needs.tour.result }}
         run: |
           set -euo pipefail
-          python3 -I -B scripts/screenshots/check_full_tour.py build/shots | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I -B scripts/screenshots/check_full_tour.py build/shots \
+            --event "$EVENT" --tour-result "$TOUR_RESULT" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -62,9 +62,9 @@ public struct TourShard: Sendable, Equatable {
 /// design lint checks every configuration weighs every state and its
 /// heaviest shard fits the 30-minute rule (DesignDoc.md, section 10).
 public struct TourWeights: Decodable, Sendable {
+    /// One configuration. Its `runs` stamps (the run that measured each
+    /// state, or "estimate") are for the lint and the contact sheet only.
     public struct Config: Decodable, Sendable {
-        /// The last run that measured this configuration.
-        public let run: Int
         public let seconds: [String: Int]
     }
 

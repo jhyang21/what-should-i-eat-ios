@@ -966,8 +966,10 @@ These rules are enforced by checks, not by review.
     the contact sheet both read). The fix is another shard row; never
     raise the 55-minute step limit instead.
   - *The split.* `UITests/TourWeights.json` gives each tour state its
-    seconds in each configuration, with the last run that measured that
-    configuration, and each configuration splits by its own seconds. One
+    seconds in each configuration, each stamped with the run that measured
+    that state there (`runs`), and each configuration splits by its own
+    seconds. A scoped run measures only some states, so it restamps only
+    those. One
     configuration's numbers scaled by a ratio would be a guess: in run
     49160420573 gallery-longPlaces took 129 s in large-light against
     1151 s at small-ax3, while gallery-index took 35 s against 54 s. The
@@ -981,15 +983,17 @@ These rules are enforced by checks, not by review.
     rather than getting a guess. `split_tour` in the lint predicts the
     same split, and both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
   - *Estimates.* A new state has no measure until a tour runs it, so it
-    enters with an estimate, listed under `estimates` with an owner (a
-    role) and the condition that removes it. A measured run takes the
-    state off the list (`TourWeights.proposed.json`), and
-    `check_full_tour.py` fails a ready pull request while any estimate is
-    listed, so no merge splits by a guess.
+    enters with an estimate, stamped `"estimate"` in `runs`; while any
+    state is, `estimates` names an owner (a role) and the condition that
+    removes them. A run that measures the state replaces the stamp with its
+    id (`TourWeights.proposed.json`), and `check_full_tour.py` fails a
+    ready pull request while any stamp is `"estimate"`, so no merge splits
+    by a guess.
   - *The lint (every pull request).* In every configuration the matrix
     runs, every registry state has a whole number of seconds; each
-    sharded configuration's rows are shards 1 to n of one n; estimates
-    name weighed states, an owner and a removal condition; and in each
+    sharded configuration's rows are shards 1 to n of one n; every weight
+    carries a run id or `"estimate"`, and estimates have an owner and a
+    removal condition; and in each
     configuration the heaviest shard its own seconds predict plus
     `TOUR_OVERHEAD` stays under the rule. When it does not, the lint names
     the shard, or the one state that breaks the rule alone, since no shard
@@ -998,7 +1002,7 @@ These rules are enforced by checks, not by review.
   - *The run.* `watch_tour.py` writes each job's seconds, in all and per
     state (`timing.json`, shard-tagged). The contact sheet lists them,
     writes `TourWeights.proposed.json` (the committed file with this
-    run's seconds in each configuration it ran) to the `contact-sheets`
+    run's seconds and id for each state it measured) to the `contact-sheets`
     artifact, and warns, never
     fails, since runner speed varies run to run (small-default's states
     took 759 s in run 49068666906 and 874 s in run 49080437047). It warns
