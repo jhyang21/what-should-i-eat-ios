@@ -128,13 +128,13 @@ final class AppEnvironment {
 
     /// Step 5. The store is the only source of the install id (D13). A
     /// failed read throws, so launch shows the failure screen (D7). The
-    /// data layer mints and keeps a lowercase UUID, so an id `InstallID`
-    /// refuses is a bug. G9: once services PR 2a merges, the message names
-    /// the services test that holds the two formats together.
+    /// data layer keeps only ids that pass the check `InstallID` makes, so
+    /// a refused one is a bug.
     private static func installID(_ store: DataStore) throws -> InstallID {
         let stored = try store.settings.installId()
         guard let id = InstallID(stored) else {
-            preconditionFailure("the data layer's install id is not a lowercase UUID (D13)")
+            preconditionFailure(
+                "InstallID refused the data layer's id; see InstallIDTests.theDataLayersIdIsOneTheServerTakes")
         }
         return id
     }
