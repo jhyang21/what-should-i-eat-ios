@@ -28,6 +28,11 @@ from pathlib import Path
 # is 10 s) says it ran out of time.
 LIMIT = 120.0
 
+# Seconds `sample` watches CoreSimulatorService; its report goes to stdout,
+# so to the record. Owner: design module; lengthen it when a stall's
+# sample shows no thread waiting on the launch.
+SAMPLE_SECONDS = 5
+
 
 def commands(udid, last):
     """(file name, command) for each record. `last` is the seconds of
@@ -41,7 +46,7 @@ def commands(udid, last):
         ("simulator-jobs", ["xcrun", "simctl", "spawn", udid, "launchctl", "list"]),
         ("simulator-log", ["xcrun", "simctl", "spawn", udid, "log", "show", "--last", f"{int(last)}s",
                            "--style", "compact", "--info"]),
-        ("coresimulator-sample", ["sample", "CoreSimulatorService", "5"]),
+        ("coresimulator-sample", ["sample", "CoreSimulatorService", str(SAMPLE_SECONDS)]),
     ]
 
 

@@ -51,6 +51,11 @@ from lint_design import tour_state_names  # noqa: E402
 # owner and change condition are in DesignDoc.md, section 9.
 SILENCE_LIMIT = 300.0
 
+# Seconds of simulator log the stall capture keeps from before the silence
+# began, so the log shows the last step that answered. Owner: design
+# module; raise it if a stall's simulator-log file starts after that step.
+LOG_LEAD = 60.0
+
 STEP = re.compile(r"^\s*t =\s+(\S+)s( +)(\S.*)$")
 # A skipped case ends too; run 49080437058 printed "Test Case
 # '-[WhatShouldIEatUITests.ScreenshotTour testTour]' skipped (0.262 seconds)."
@@ -321,8 +326,7 @@ def main(argv=None):
     on_stall = None
     if args.udid and args.stall_dir:
         def on_stall():
-            # The log back to a minute before the silence began.
-            problems = stall_capture.capture(args.udid, args.stall_dir, SILENCE_LIMIT + 60)
+            problems = stall_capture.capture(args.udid, args.stall_dir, SILENCE_LIMIT + LOG_LEAD)
             return [f"{args.name}: the simulator's state while hung is in {args.stall_dir}"] + [
                 f"{args.name}: stall capture: {problem}" for problem in problems]
     return watch(command, args.log, args.name, timing=args.timing, on_stall=on_stall)

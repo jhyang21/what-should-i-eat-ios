@@ -664,7 +664,8 @@ class WatchTour(unittest.TestCase):
         workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
         step = workflow.split("      - name: Tour ", 1)[1].split("\n      - ", 1)[0]
         limit = int(re.search(r"timeout-minutes: (\d+)", step).group(1)) * 60
-        worst = contact_sheet.TOUR_STEP_BUDGET + watch_tour.END_LIMIT + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT
+        worst = (contact_sheet.TOUR_STEP_BUDGET + stall_capture.LIMIT + watch_tour.END_LIMIT
+                 + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT)
         self.assertLess(worst, limit)
         # A stall: the capture check before the tour, the silence, the
         # capture, then the stop.
@@ -715,6 +716,20 @@ class WatchTour(unittest.TestCase):
                 self.assertRaises(SystemExit):
             watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--udid", "U", "--",
                              sys.executable, "-I", "-c", "pass"])
+
+    def test_main_hands_the_watch_a_capture_of_the_named_simulator(self):
+        seen = {}
+        with tempfile.TemporaryDirectory() as folder:
+            stall_dir = str(Path(folder) / "stall-x")
+            with mock.patch.object(watch_tour, "watch", lambda *a, on_stall=None, **k: on_stall), \
+                    mock.patch.object(stall_capture, "capture",
+                                      lambda *a: seen.setdefault("args", a) and ["sample: exited 1"]):
+                on_stall = watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--udid", "U",
+                                            "--stall-dir", stall_dir, "--", "xcodebuild"])
+                lines = on_stall()
+        self.assertEqual(seen["args"], ("U", stall_dir, watch_tour.SILENCE_LIMIT + watch_tour.LOG_LEAD))
+        self.assertEqual(lines, [f"x: the simulator's state while hung is in {stall_dir}",
+                                 "x: stall capture: sample: exited 1"])
 
     def test_main_runs_the_command_after_the_marker(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -860,7 +875,11 @@ class RunTour(unittest.TestCase):
         self.assertIn("--check", text[check:text.index("\n\n", check)])
         watch = text[text.index("watch_tour.py"):text.index("xcodebuild test-without-building")]
         self.assertIn('--udid "$UDID"', watch)
-        self.assertIn("--stall-dir", watch)
+        # Both folders sit under build/logs, which the diagnostics upload keeps.
+        self.assertIn('--out "build/logs/stall-check-$NAME"', text[check:])
+        self.assertIn('--stall-dir "build/logs/stall-$NAME"', watch)
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        self.assertRegex(workflow, r"\n\s+build/logs\n")
 
 
 class StallCapture(unittest.TestCase):
