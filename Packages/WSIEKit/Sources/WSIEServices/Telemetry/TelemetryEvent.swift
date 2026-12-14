@@ -1,4 +1,5 @@
 import Foundation
+import WSIEData
 
 /// The event types `wsie_event` accepts (`EVENT_TYPES` in its `index.ts`).
 public enum TelemetryEventType: String, Sendable, Hashable, CaseIterable, Encodable {

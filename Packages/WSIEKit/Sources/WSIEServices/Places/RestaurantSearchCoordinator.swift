@@ -1,4 +1,5 @@
 import Foundation
+import WSIEData
 
 /// One search, as the places screen asks for it.
 public struct NearbyRequest: Sendable, Hashable {

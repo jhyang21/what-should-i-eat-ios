@@ -1,5 +1,6 @@
 import Foundation
 import Synchronization
+import WSIEData
 
 /// Yelp results through the `wsie_nearby` edge function. The app never
 /// calls Yelp itself and never holds a Yelp key.
@@ -239,10 +240,15 @@ struct NearbyResponseBody: Decodable {
         let url: String?
         let isClosedNow: Bool?
 
+        /// Nil for a row with a blank id or name (`TextShape.isBlank`, the
+        /// rule `PlaceRef` holds ids to): the row is dropped, and nothing
+        /// counts it (no event type for it exists). Stricter than
+        /// `wsie_nearby`, which drops only an empty id or name: on purpose,
+        /// since every ref on the client holds to `PlaceRef`'s rule.
         var place: Place? {
-            guard !id.isEmpty, !name.isEmpty else { return nil }
+            guard let ref = try? PlaceRef(source: .yelp, id: id), !TextShape.isBlank(name) else { return nil }
             return Place(
-                ref: PlaceRef(source: .yelp, id: id),
+                ref: ref,
                 name: name,
                 distanceMeters: distanceM,
                 coordinate: lat.flatMap { lat in lng.map { GeoPoint(latitude: lat, longitude: $0) } },

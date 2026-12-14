@@ -1,4 +1,5 @@
 import Foundation
+import WSIEData
 
 /// Recent search results, in memory only, so "back" and a repeated search do
 /// not cost another Yelp call.

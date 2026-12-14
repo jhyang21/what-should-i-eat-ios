@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WSIEData
 @testable import WSIEServices
 
 /// Request encoding and response decoding against the `wsie_nearby`
@@ -195,7 +196,7 @@ struct YelpEdgeProviderTests {
         #expect(result.places.count == 3)
 
         let first = try #require(result.places.first)
-        #expect(first.ref == PlaceRef(source: .yelp, id: "synthPho0000000000001a"))
+        #expect(try first.ref == PlaceRef(source: .yelp, id: "synthPho0000000000001a"))
         #expect(first.name == "Pho Synthetic One")
         #expect(first.rating?.stars == 4.5)
         #expect(first.rating?.reviewCount == 812)
@@ -214,6 +215,30 @@ struct YelpEdgeProviderTests {
         #expect(result.places[2].priceLevel == nil)
         #expect(result.places[2].name == "Synthetic Bánh Mì & Phở")
         #expect(result.places.map(\.ref) == PlaceFixtures.yelp.map(\.ref))
+    }
+
+    /// `PlaceRef` refuses a blank id, so the row is dropped, not shown with
+    /// an id nobody can save or open.
+    @Test func aRowWithABlankIDIsDropped() async throws {
+        let json = #"""
+        {"source":"yelp","matchedTerm":"pho","rung":0,"places":[
+          {"id":" \u3000","name":"Blank ID"},
+          {"id":"synthBlank0000000000001","name":"Kept"}
+        ]}
+        """#
+        let result = try await provider(StubTransport(always: StubTransport.status(200, json: json))).search(query())
+        #expect(result.places.map(\.name) == ["Kept"])
+    }
+
+    @Test func aRowWithABlankNameIsDropped() async throws {
+        let json = #"""
+        {"source":"yelp","matchedTerm":"pho","rung":0,"places":[
+          {"id":"synthBlank0000000000002","name":" \u3000"},
+          {"id":"synthBlank0000000000001","name":"Kept"}
+        ]}
+        """#
+        let result = try await provider(StubTransport(always: StubTransport.status(200, json: json))).search(query())
+        #expect(result.places.map(\.name) == ["Kept"])
     }
 
     @Test func anEmptyAnswerHasNoTerm() async throws {
