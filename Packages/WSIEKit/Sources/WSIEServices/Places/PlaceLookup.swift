@@ -6,7 +6,7 @@ import WSIEData
 ///
 /// Every lookup, fixture or live, answers the same way:
 /// - Nil when the provider has no such place now, and, without asking any
-///   provider, for a ref `AppleSearchProvider.isSynthetic` marks: its id was
+///   provider, for a ref `PlaceRef.isSynthetic` marks: its id was
 ///   made up, `Place.savableRef` never saves it, and no provider can find
 ///   it again.
 /// - An answer carries no `distanceMeters`. A lookup by id has no origin,
@@ -48,8 +48,9 @@ public final class FixturePlaceLookup: PlaceLookup {
 
     public init(_ outcome: Outcome = .recorded) {
         self.outcome = outcome
-        let stable = (PlaceFixtures.yelp + PlaceFixtures.apple).filter(\.hasStableID)
-        places = Dictionary(uniqueKeysWithValues: stable.map { ($0.ref, $0.withoutDistance()) })
+        places = Dictionary(uniqueKeysWithValues: (PlaceFixtures.yelp + PlaceFixtures.apple).map {
+            ($0.ref, $0.withoutDistance())
+        })
     }
 
     /// Every ref this lookup was asked for, in order.
@@ -58,7 +59,7 @@ public final class FixturePlaceLookup: PlaceLookup {
     public func place(_ ref: PlaceRef) async throws -> Place? {
         log.withLock { $0.append(ref) }
         try Task.checkCancellation()
-        if AppleSearchProvider.isSynthetic(ref) { return nil }
+        if ref.isSynthetic { return nil }
         switch outcome {
         case .failure(let failure):
             throw failure

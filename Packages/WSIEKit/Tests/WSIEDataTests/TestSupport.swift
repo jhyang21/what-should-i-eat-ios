@@ -29,8 +29,7 @@ final class InstallIds: @unchecked Sendable {
     private var count = 0
 
     static func id(_ n: Int) -> String {
-        let digits = String(n)
-        return "00000000-0000-4000-8000-" + String(repeating: "0", count: 12 - digits.count) + digits
+        "00000000-0000-4000-8000-" + String(format: "%012d", n)
     }
 
     func next() -> String {

@@ -161,14 +161,12 @@ public enum PlaceFixtures {
         id: String?, name: String, distance: Double, lat: Double, lng: Double, address: String
     ) -> Place {
         let point = GeoPoint(latitude: lat, longitude: lng)
-        let found = AppleSearchProvider.ref(placeID: id, name: name, at: point)
         return Place(
-            ref: found.ref,
+            ref: AppleSearchProvider.ref(placeID: id, name: name, at: point),
             name: name,
             distanceMeters: distance,
             coordinate: point,
-            address: address,
-            hasStableID: found.stable
+            address: address
         )
     }
 }

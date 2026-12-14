@@ -28,20 +28,16 @@ struct PlaceLookupTests {
     /// answers nil even when lookups fail: no provider is asked.
     @Test func theFixtureLookupDoesNotFindAMadeUpID() async throws {
         let madeUp = try #require(PlaceFixtures.apple.first { !$0.hasStableID })
-        #expect(AppleSearchProvider.isSynthetic(madeUp.ref))
         #expect(try await FixturePlaceLookup().place(madeUp.ref) == nil)
         #expect(try await FixturePlaceLookup(.failure(.offline)).place(madeUp.ref) == nil)
     }
 
-    /// A lookup sees only the ref, so `isSynthetic` must agree with
-    /// `hasStableID` on every place a provider makes.
-    @Test func isSyntheticMatchesHasStableID() {
-        for place in PlaceFixtures.yelp + PlaceFixtures.apple {
-            #expect(AppleSearchProvider.isSynthetic(place.ref) == !place.hasStableID)
-        }
+    /// An Apple place id that looks made up is not trusted as stable: it
+    /// gets a synthetic id of its own, which no lookup asks a provider for.
+    @Test func aLookalikePlaceIDIsTreatedAsMadeUp() {
         let lookalike = AppleSearchProvider.ref(placeID: "local:x", name: "X", at: TestValues.origin)
-        #expect(!lookalike.stable)
-        #expect(AppleSearchProvider.isSynthetic(lookalike.ref))
+        #expect(lookalike.isSynthetic)
+        #expect(lookalike.id != "local:x")
     }
 
     @Test func theFixtureLookupThrowsItsFailure() async throws {

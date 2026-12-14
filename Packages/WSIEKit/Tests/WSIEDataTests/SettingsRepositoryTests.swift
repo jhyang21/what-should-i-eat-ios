@@ -44,17 +44,6 @@ struct SettingsRepositoryTests {
         #expect(try store.database.read { db in try SettingsRepository.installId(db) } == InstallIds.id(1))
     }
 
-    @Test("the shape is a lowercase UUID, byte for byte")
-    func installIdShape() {
-        #expect(SettingsRepository.isInstallIdShape("abcdef12-3456-4789-8abc-def012345678"))
-        #expect(SettingsRepository.isInstallIdShape(Columns.newUid()))
-        for bad in ["", "install-1", "ABCDEF12-3456-4789-8ABC-DEF012345678", "abcdef12-3456-4789-8abc-def01234567g",
-                    "abcdef1234-56-4789-8abc-def012345678", "abcdef12-3456-4789-8abc-def0123456789",
-                    " abcdef12-3456-4789-8abc-def01234567", "abcdef12-3456-4789-8abc-def01234567\u{0}"] {
-            #expect(!SettingsRepository.isInstallIdShape(bad), "\(bad)")
-        }
-    }
-
     @Test("a first read that loses a race returns the id already stored")
     func installIdKeepsFirstWrite() throws {
         let database = try AppDatabase.inMemory()

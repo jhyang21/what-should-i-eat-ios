@@ -188,20 +188,21 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   services; live app until PR 2b, then previews only). `FixturePlaceLookup`
   answers from `PlaceFixtures` or throws one `ProviderFailure`
   (`meals-offline`). A made-up Apple id is known by its ref alone
-  (`AppleSearchProvider.isSynthetic`), so a lookup answers nil for it
-  without asking. Answers kept by ref in `PlaceCache` come with the live
+  (`PlaceRef.isSynthetic`, which `Place.hasStableID` now reads), so a
+  lookup answers nil for it without asking. Answers kept by ref in `PlaceCache` come with the live
   lookups in PR 2b. `FixtureProvider` gains `.waitsUntilCancelled` for
   `nearby-loading`. `InstallID.loadOrCreate` and `InstallID.generate` are
   gone (D13): the data layer mints the one id, and loadOrCreate read
   UserDefaults, a required-reason API that `App/PrivacyInfo.xcprivacy`
-  does not declare. `check-hygiene.py` now fails on defaults-backed
-  stores (`UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences`)
-  and `NSUbiquitousKeyValueStore` in kit sources and `App/`, and on
-  Keychain calls outside `AppAttestClient.swift`. WSIEData owns the id's
-  shape (`SettingsRepository.isInstallIdShape`, a lowercase UUID): it
-  refuses a minted id of another shape and replaces a stored one once.
-  `InstallIDTests.dataAndServicesAgreeOnTheShape` holds `InstallID` to
-  the same set, so the shell unwraps at step 5 (app spec 3).
+  does not declare. `check-hygiene.py` now fails on state kept outside
+  the data layer (`UserDefaults`, `AppStorage`, `CFPreferences`,
+  `NSUbiquitousKeyValueStore`, and `SceneStorage`, per-scene state the
+  system keeps) in kit sources and `App/`, and on Keychain calls outside
+  `AppAttestClient.swift`. The id's shape is one check,
+  `TextShape.isLowerHexUUID` in WSIEData, which both the store and
+  `InstallID.init?` call: the store refuses a minted id of another shape
+  and replaces a damaged stored one once, so the shell unwraps at step 5
+  (app spec 3).
 - 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
   later additions; `enums.json` is the source).
 - 2026-12-10: allergen round a1 rulings. Evidence standard is the typical

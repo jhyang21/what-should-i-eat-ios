@@ -1,4 +1,5 @@
 import Foundation
+import WSIEData
 
 /// The anonymous install ID both edge functions take: a lowercase UUID with
 /// no prefix. The server stores only an HMAC of it.
@@ -10,10 +11,11 @@ import Foundation
 public struct InstallID: Sendable, Hashable, CustomStringConvertible {
     public let value: String
 
-    /// Nil unless `value` is a lowercase UUID, the only shape the server takes.
+    /// Nil unless `value` is a lowercase UUID, the only shape the server
+    /// takes. The data layer keeps only ids that pass the same check, so
+    /// nil cannot happen for `SettingsRepository.installId()`.
     public init?(_ value: String) {
-        guard value.wholeMatch(of: /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/) != nil
-        else { return nil }
+        guard TextShape.isLowerHexUUID(value) else { return nil }
         self.value = value
     }
 

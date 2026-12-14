@@ -567,6 +567,14 @@ struct CoordinatorEdgeTests {
         await #expect(throws: CancellationError.self) { try await task.value }
     }
 
+    /// How long the search must still be running after Yelp's query lands.
+    /// A provider that gives up at once ends the search within a few
+    /// scheduler turns, far inside this. Too short only lets such a
+    /// provider slip through on a slow runner; it can never fail a waiting
+    /// one. Owner: services tests; change it if CI shows the window missing
+    /// a known-bad mutant.
+    static let stillRunningWindow = Duration.milliseconds(200)
+
     /// G6, the tour's `nearby-loading` state: the search is still running
     /// a while after Yelp's query lands, never falls back to Apple, and
     /// ends only when cancelled.
@@ -586,10 +594,10 @@ struct CoordinatorEdgeTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         try #require(yelp.queries.count == 1)
-        // A provider that gave up at once would have ended the search by
-        // now. A slow machine can only make this window miss such a
-        // provider, never fail a waiting one.
-        try await Task.sleep(for: .milliseconds(200))
+        // A provider that gave up at once, even by throwing
+        // `CancellationError`, would have ended the search by now; the
+        // expectation on `task.value` below cannot tell that apart.
+        try await Task.sleep(for: Self.stillRunningWindow)
         #expect(!ended.isOpen)
         task.cancel()
         await #expect(throws: CancellationError.self) { try await task.value }

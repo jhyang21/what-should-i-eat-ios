@@ -103,16 +103,15 @@ public struct AppleSearchProvider: RestaurantProvider {
         for hit in hits where hit.coordinate.isValid && !TextShape.isBlank(hit.name) {
             let distance = query.origin.distance(to: hit.coordinate)
             guard distance <= maxDistance else { continue }
-            let found = Self.ref(placeID: hit.placeID, name: hit.name, at: hit.coordinate)
-            guard seen.insert(found.ref.id).inserted else { continue }
+            let ref = Self.ref(placeID: hit.placeID, name: hit.name, at: hit.coordinate)
+            guard seen.insert(ref.id).inserted else { continue }
             places.append(Place(
-                ref: found.ref,
+                ref: ref,
                 name: hit.name,
                 distanceMeters: distance.rounded(),
                 coordinate: hit.coordinate,
                 address: hit.address,
-                link: hit.website,
-                hasStableID: found.stable
+                link: hit.website
             ))
         }
         if query.filters.sort == .distance { places = places.sortedByDistance() }
@@ -121,14 +120,13 @@ public struct AppleSearchProvider: RestaurantProvider {
 
     /// The ref for a hit: Apple's place ID, or, when that is missing,
     /// blank (by `PlaceRef`'s rule) or looks synthetic, a synthetic ID.
-    /// `stable` is false exactly when `isSynthetic(ref)` is true.
-    static func ref(placeID: String?, name: String, at point: GeoPoint) -> (ref: PlaceRef, stable: Bool) {
-        if let ref = placeID.flatMap({ try? PlaceRef(source: .apple, id: $0) }), !isSynthetic(ref) {
-            return (ref, true)
+    static func ref(placeID: String?, name: String, at point: GeoPoint) -> PlaceRef {
+        if let ref = placeID.flatMap({ try? PlaceRef(source: .apple, id: $0) }), !ref.isSynthetic {
+            return ref
         }
         // Cannot throw: a synthetic ID starts with `syntheticPrefix`, so it
         // is never blank. `aSyntheticIDIsNeverBlank` holds that.
-        return (try! PlaceRef(source: .apple, id: syntheticID(name: name, at: point)), false)
+        return try! PlaceRef(source: .apple, id: syntheticID(name: name, at: point))
     }
 
     static let syntheticPrefix = "local:"
@@ -138,13 +136,6 @@ public struct AppleSearchProvider: RestaurantProvider {
     static func syntheticID(name: String, at point: GeoPoint) -> String {
         let p = point.rounded(toPlaces: 5)
         return "\(syntheticPrefix)\(name.lowercased())|\(p.latitude),\(p.longitude)"
-    }
-
-    /// Whether `ref` holds an ID `syntheticID` made. The one test for a
-    /// made-up ID: a lookup has only the ref, not `Place.hasStableID`, and
-    /// answers nil for such a ref without asking any provider (`PlaceLookup`).
-    static func isSynthetic(_ ref: PlaceRef) -> Bool {
-        ref.source == .apple && ref.id.hasPrefix(syntheticPrefix)
     }
 }
 

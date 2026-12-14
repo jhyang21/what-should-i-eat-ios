@@ -191,9 +191,10 @@ SOURCE_RULES = [
         # User state and ids live in the data layer, so a wipe clears all
         # of it and the install id has one source (app spec D13).
         # UserDefaults is also a required-reason API, and
-        # App/PrivacyInfo.xcprivacy declares none. AppStorage, SceneStorage
-        # and CFPreferences sit on the same defaults; the iCloud key-value
-        # store is the same kind of second store. Files written outside the
+        # App/PrivacyInfo.xcprivacy declares none. AppStorage and
+        # CFPreferences sit on the same defaults. SceneStorage is per-scene
+        # state the system keeps outside the data layer, and the iCloud
+        # key-value store is another second store. Files written outside the
         # data layer are not checked here (app spec section 5, owner: app
         # shell).
         ("Packages/WSIEKit/Sources/", "App/"),
@@ -209,7 +210,7 @@ SOURCE_RULES = [
         ("Packages/WSIEKit/Sources/", "App/"),
         re.compile(r"\bSecItem(?:Add|Update|CopyMatching|Delete)\b"),
         [("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", None,
-          "keeps the App Attest key id, the one Keychain item (D13)")],
+          "keeps the App Attest key id, the one Keychain user (D13)")],
         "uses the Keychain outside AppAttestClient.swift; user state goes in the data layer (D13)",
     ),
 ]

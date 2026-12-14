@@ -34,50 +34,30 @@ public struct SettingsRepository: Sendable {
     }
 
     public enum InstallIdError: Error, Equatable {
-        /// `makeInstallId` gave an id that fails `isInstallIdShape`.
+        /// `makeInstallId` gave an id that fails `TextShape.isLowerHexUUID`.
         case notALowercaseUUID
     }
 
-    /// The anonymous install id telemetry and the edge functions send.
-    /// Minted on first read, and again after "Delete everything". A plain
-    /// read once minted. A stored id that fails `isInstallIdShape` (damaged,
-    /// or written by a build before the rule) is replaced once, as if none
-    /// was stored. The write keeps a good id another first read stored in
-    /// between, so two first reads agree. Throws `InstallIdError` when
-    /// `makeInstallId` gives a bad id, and stores nothing.
+    /// The anonymous install id telemetry and the edge functions send: a
+    /// lowercase UUID (`TextShape.isLowerHexUUID`), the only shape they
+    /// take (D13). Minted on first read and after "Delete everything", then
+    /// a plain read. A stored id of another shape (a damaged row) is minted
+    /// over once; without that, the shell's unwrap would fail at every
+    /// launch with no way out. Two first reads agree: the write keeps a good
+    /// id stored in between. Throws `InstallIdError` if `makeInstallId`
+    /// gives a bad id, and stores nothing.
     public func installId() throws -> String {
-        if let id = try database.read({ db in try Self.installId(db) }), Self.isInstallIdShape(id) {
+        if let id = try database.read({ db in try Self.installId(db) }), TextShape.isLowerHexUUID(id) {
             return id
         }
         let minted = makeInstallId()
-        guard Self.isInstallIdShape(minted) else { throw InstallIdError.notALowercaseUUID }
+        guard TextShape.isLowerHexUUID(minted) else { throw InstallIdError.notALowercaseUUID }
         return try database.write { db in
-            if let id = try Self.installId(db), Self.isInstallIdShape(id) { return id }
+            if let id = try Self.installId(db), TextShape.isLowerHexUUID(id) { return id }
             try db.execute(sql: "UPDATE settings SET install_id = ? WHERE id = 1", arguments: [minted])
             guard let id = try Self.installId(db) else { throw MissingRow(table: "settings", key: "install_id") }
             return id
         }
-    }
-
-    /// The install id's shape, stated once: a lowercase UUID, 32 hex digits
-    /// `0-9a-f` in groups of 8, 4, 4, 4 and 12 joined by `-`, the only shape
-    /// the edge functions take (D13). Checked byte for byte. `InstallID` in
-    /// WSIEServices takes the same set;
-    /// `InstallIDTests.dataAndServicesAgreeOnTheShape` holds the two
-    /// together.
-    public static func isInstallIdShape(_ id: String) -> Bool {
-        let bytes = Array(id.utf8)
-        guard bytes.count == 36 else { return false }
-        for (index, byte) in bytes.enumerated() {
-            if [8, 13, 18, 23].contains(index) {
-                guard byte == UInt8(ascii: "-") else { return false }
-            } else {
-                guard (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)
-                    || (UInt8(ascii: "a")...UInt8(ascii: "f")).contains(byte)
-                else { return false }
-            }
-        }
-        return true
     }
 
     public func telemetryEnabled() throws -> Bool {
