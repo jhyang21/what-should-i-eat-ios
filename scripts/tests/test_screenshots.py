@@ -917,11 +917,12 @@ class ScopeWiring(unittest.TestCase):
 
     def test_tour_complete_runs_off_drafts_whatever_the_tour_did(self):
         # A skipped tour-complete is not a pass, so on a ready pull request
-        # it always runs and the script fails a tour that did not succeed.
+        # it runs unless the whole run is cancelled (a newer push replaced
+        # it), and the script fails a tour that did not succeed.
         gate = self.job("tour-complete")
         self.assertIn("needs: tour\n", gate)
-        self.assertIn("if: ${{ always() && github.event.pull_request.draft != true }}", gate)
-        self.assertNotIn("cancelled()", gate)
+        self.assertIn("if: ${{ !cancelled() && github.event.pull_request.draft != true }}", gate)
+        self.assertNotIn("always()", gate)
         self.assertIn("EVENT: ${{ github.event_name }}", gate)
         self.assertIn("TOUR_RESULT: ${{ needs.tour.result }}", gate)
         self.assertIn('scripts/screenshots/check_full_tour.py build/shots \\\n'

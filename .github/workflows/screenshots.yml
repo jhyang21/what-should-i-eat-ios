@@ -233,13 +233,15 @@ jobs:
   # The full-tour gate (docs/app-spec.md, 7.1): on a ready pull request it
   # passes only when the tour jobs succeeded, every registered state has
   # output in every configuration, no weight is an estimate and no state
-  # is pending. `always()`, so a failed or skipped tour makes it fail, never
-  # skip: a skipped tour-complete is not a pass (CLAUDE.md, Definition of
-  # done, item 4). Skipped on drafts, which tour one area. A manual run is
-  # not gated: the script reports and exits 0.
+  # is pending. `!cancelled()`, so a failed or skipped tour makes it fail,
+  # never skip: a skipped tour-complete is not a pass (CLAUDE.md, Definition
+  # of done, item 4). It skips only when the whole run is cancelled, as when
+  # a new push replaces it (concurrency above): a red gate on a replaced run
+  # would teach readers to ignore red. Skipped on drafts, which tour one
+  # area. A manual run is not gated: the script reports and exits 0.
   tour-complete:
     needs: tour
-    if: ${{ always() && github.event.pull_request.draft != true }}
+    if: ${{ !cancelled() && github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

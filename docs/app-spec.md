@@ -713,7 +713,9 @@ the row says otherwise.
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
 - `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
-  `tour` with `always()`, so it never reads as skipped on a ready PR, and
+  `tour` with `!cancelled()`, so on a ready PR it skips only when the
+  whole run was cancelled (a new push replaced it), never because the tour
+  failed or skipped, and
   runs `scripts/screenshots/check_full_tour.py` (**new**) over the tour
   output. On a `pull_request` event it fails unless the tour jobs
   succeeded (a skipped, failed or cancelled tour fails it), every state
