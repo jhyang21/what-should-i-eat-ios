@@ -5,8 +5,8 @@ The records run in four phases, each in its own file under --out: the
 cheap host and simulator lists first, so the process list shows the
 machine as the hang left it, then a sample of CoreSimulatorService, then
 the simulator's log of the processes that launch an app, then the host's
-log of CoreSimulatorService and simdiskimaged, back to the simulator's
-boot. Each phase is stopped after its own limit: a simctl call that hangs
+log of CoreSimulatorService and simdiskimaged: over the capture's own
+window, and in its own record back to the simulator's boot. Each phase is stopped after its own limit: a simctl call that hangs
 too is itself a finding, and the file says so.
 
     python3 stall_capture.py --udid <udid> --out build/logs/stall-large-light --last 360
@@ -73,9 +73,12 @@ STOP_GRACE = 5.0
 LAUNCH_PROCESSES = ("launchd_sim", "runningboardd", "SpringBoard", "backboardd", "testmanagerd",
                     "WhatShouldIEat", "WhatShouldIEatUITests-Runner")
 
-# Seconds the host's CoreSimulator log gets. Owner: design module; keep it
-# at least twice the slowest check's coresimulator-log time scaled from the
-# check's window to the boot's (the job log gives both).
+# Seconds the host's CoreSimulator log reads get. `log show` prints the
+# oldest line first, so a read stopped at this limit loses its newest
+# lines; the read over the capture's own window is separate from the one
+# back to the boot for that reason. Owner: design module; keep it at least
+# twice the slowest coresimulator-log time in a pre-tour check, and raise it
+# when a stall's coresimulator-log-since-boot record ran out of time.
 HOST_LOG_LIMIT = 120.0
 
 # The host processes whose log the capture keeps: the service that boots,
@@ -86,13 +89,18 @@ HOST_LOG_LIMIT = 120.0
 HOST_LOG_PROCESSES = ("CoreSimulatorService", "simdiskimaged")
 
 # Seconds the host log reaches back before the boot step's start
-# (SIM_BOOTED_AT), so the boot itself is in it. Owner: design module.
+# (SIM_BOOTED_AT), so the boot itself is in it. Owner: design module; raise
+# it if a since-boot record starts after the boot's first lines.
 BOOT_LEAD = 60.0
 
-# Host log lines that say why a simulator stopped, after the other
-# project's findings. The not-booted error quotes up to MAX_SIGNS of them.
+# Host log lines that say why a simulator stopped, after another project's
+# findings on the same runner image. The not-booted error quotes the last
+# MAX_SIGNS of them, each cut to SIGN_WIDTH characters, so the job summary
+# stays readable. Owner: design module; add a pattern when a not-booted
+# record shows a shutdown line these miss.
 SHUTDOWN_SIGNS = re.compile(r"Shutting down .* because|Unmounting .*attempt=0|duplicate of existing image")
 MAX_SIGNS = 5
+SIGN_WIDTH = 240
 
 # Seconds `host_now` waits for each of sysctl and ps. At 2 s, ps ran out of
 # time in 10 of large-dark's 15 host lines in screenshots run 49211540598,
@@ -122,15 +130,17 @@ def boot_reach(environ, now):
 
 def phases(udid, last, sim_log=True, host_reach=None):
     """(seconds, [(file name, command)]) for each phase, in the order they
-    run. `last` is the seconds of simulator log to keep, counted from when
-    the capture starts: the log runs after the first two phases, so it
-    reaches back past their limits too. The host log reaches back
-    `host_reach` seconds, or as far as the simulator log, and past the
-    phases before it."""
+    run. `last` is the seconds of log to keep, counted from when the
+    capture starts: each log runs after the phases before it, so it
+    reaches back past their limits too. With `host_reach`, a second host
+    log record reaches that many seconds back from the capture's start."""
     window = int(last + LISTS_LIMIT + SAMPLE_LIMIT + 2 * STOP_GRACE)
-    host_window = int(host_reach or window) + (int(LOG_LIMIT + STOP_GRACE) if sim_log else 0)
+    before_host = window - int(last) + (int(LOG_LIMIT + STOP_GRACE) if sim_log else 0)
     sim = [(LOG_LIMIT, [("simulator-log", ["xcrun", "simctl", "spawn", udid, "log", "show", "--last", f"{window}s",
                                            "--style", "compact", "--info", "--predicate", log_predicate()])])]
+    host = [("coresimulator-log", host_log(int(last) + before_host))]
+    if host_reach:
+        host.append(("coresimulator-log-since-boot", host_log(int(host_reach) + before_host)))
     return [
         (LISTS_LIMIT, [
             ("host-processes", ["ps", "-axo", "pid,ppid,stat,pcpu,pmem,etime,command"]),
@@ -141,11 +151,12 @@ def phases(udid, last, sim_log=True, host_reach=None):
             ("simulator-jobs", ["xcrun", "simctl", "spawn", udid, "launchctl", "list"]),
         ]),
         (SAMPLE_LIMIT, [("coresimulator-sample", ["sample", "CoreSimulatorService", str(SAMPLE_SECONDS)])]),
-    ] + (sim if sim_log else []) + [
-        (HOST_LOG_LIMIT, [("coresimulator-log", ["/usr/bin/log", "show", "--last", f"{host_window}s", "--style",
-                                                 "compact", "--info", "--predicate",
-                                                 log_predicate(HOST_LOG_PROCESSES)])]),
-    ]
+    ] + (sim if sim_log else []) + [(HOST_LOG_LIMIT, host)]
+
+
+def host_log(seconds):
+    return ["/usr/bin/log", "show", "--last", f"{seconds}s", "--style", "compact", "--info", "--predicate",
+            log_predicate(HOST_LOG_PROCESSES)]
 
 
 def worst():
@@ -217,22 +228,25 @@ def device_state(udid, run=subprocess.run):
             for device in devices:
                 if device.get("udid") == udid:
                     return device.get("state", "in no state"), None
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, AttributeError) as error:
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, AttributeError, TypeError) as error:
         return None, repr(error)
     return None, "not in the simulator list"
 
 
 def signs(out):
-    """Up to MAX_SIGNS lines of the host log that say why a simulator
-    stopped."""
-    try:
-        text = (Path(out) / "coresimulator-log.txt").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return []
-    return [line.strip()[:240] for line in text.splitlines() if SHUTDOWN_SIGNS.search(line)][-MAX_SIGNS:]
+    """The last MAX_SIGNS lines of the host logs that say why a simulator
+    stopped, each once."""
+    found = []
+    for name in ("coresimulator-log-since-boot", "coresimulator-log"):
+        try:
+            text = (Path(out) / f"{name}.txt").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        found += [line.strip()[:SIGN_WIDTH] for line in text.splitlines() if SHUTDOWN_SIGNS.search(line)]
+    return list(dict.fromkeys(found))[-MAX_SIGNS:]
 
 
-def require_booted(udid, out, last, run=subprocess.run, capture_into=None):
+def require_booted(udid, out, last, run=subprocess.run):
     """(status, lines): 0 when the simulator is Booted or its state cannot
     be read, else 1 after a capture without the simulator's log."""
     state, why = device_state(udid, run)
@@ -240,7 +254,7 @@ def require_booted(udid, out, last, run=subprocess.run, capture_into=None):
         return 0, [f"simulator {udid} is Booted"]
     if state is None:
         return 0, [f"::warning::could not read simulator {udid}'s state ({why}); the tour goes on"]
-    problems = (capture_into or capture)(udid, out, last, sim_log=False)
+    problems = capture(udid, out, last, sim_log=False)
     lines = [f"::error::simulator {udid} is {state}, not Booted, before the tour; the host's CoreSimulator "
              f"log and the other records are in {out} (DesignDoc.md, section 9)."]
     lines += [f"host log: {line}" for line in signs(out)]
@@ -318,7 +332,7 @@ def main(argv=None):
         status, lines = require_booted(args.udid, args.out, args.last)
         for line in lines:
             print(line)
-        summarise([line for line in lines if line.startswith("::error::")])
+        summarise([line for line in lines if line.startswith("::error::")], "stall capture")
         return status
     try:
         problems = capture(args.udid, args.out, args.last, sim_log=not args.no_sim_log,
@@ -335,12 +349,13 @@ def main(argv=None):
     for line in lines:
         print(f"::warning::{line}" if args.check else line)
     if args.check:
-        summarise(lines)
+        summarise(lines, "stall capture")
     return 0
 
 
-def summarise(lines):
-    """Adds each line to the job summary, if there is one."""
+def summarise(lines, name):
+    """Adds each line to the job summary, if there is one; `name` heads the
+    warning when it cannot."""
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if not (lines and summary):
         return
@@ -348,7 +363,7 @@ def summarise(lines):
         with open(summary, "a", encoding="utf-8") as sink:
             sink.writelines(f"- {line.removeprefix('::error::')}\n" for line in lines)
     except OSError as error:
-        print(f"::warning::stall capture: could not write the job summary: {error}")
+        print(f"::warning::{name}: could not write the job summary: {error}")
 
 
 if __name__ == "__main__":

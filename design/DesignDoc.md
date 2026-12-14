@@ -825,20 +825,27 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     testmanagerd, the accessibility services, locationd and the map
     services); the script refuses a stop entry that matches a keep entry.
     A service that will not stop or comes back is a warning and a
-    job-summary line, never a failure. Second, the check before the tour
+    job-summary line, never a failure; the step may fail on an error it
+    did not expect, and the tour runs after it all the same. A simulator
+    that is not Booted is left alone for the tour's booted check. Second,
+    the check before the tour
     no longer reads the simulator's log; a stall still does. Every
     capture also reads the host's log of CoreSimulatorService and
-    simdiskimaged: a stall's reaches back to the boot step
-    (`SIM_BOOTED_AT`), past the build; the check's covers its own window,
-    which measures the read's time. `run_tour.sh`
+    simdiskimaged over its own window. A stall's capture also reads it
+    back to the boot step (`SIM_BOOTED_AT`), past the build, in a record
+    of its own: `log show` prints the oldest line first, so a long read
+    that runs out of time would lose the stall's minutes. `run_tour.sh`
     first checks that the simulator is Booted: in run 49211831478 the
     simulator had shut down after the build and the tour's first simctl
     call failed with no record of why. Now a simulator in any other state
     gets a capture and fails the job with its state, quoting the host log
     lines that say why a simulator stopped. Another project on the same
     runner image saw its simulator shut down "because a path is on an
-    unmounting volume". The pull request that adds these states the
-    numbers that keep or revert each.
+    unmounting volume". Each load fix stays while the per-state host
+    lines show more free memory or less load than run 49211540598 and no
+    stopped service among the busiest five; it is turned off when the app
+    fails to launch, a screen loses an element, or the numbers do not
+    move.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the

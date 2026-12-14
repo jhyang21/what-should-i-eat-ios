@@ -9,17 +9,23 @@ waits for the simulator's launchd to answer, then for each service runs
 `launchctl bootout`, which stops the copy that runs now. Then it reads the
 job list and the disabled list back. A service that will not stop, or comes
 back, is a warning and a job-summary line, never a failure: the tour runs
-either way. Only a services file that breaks its own rules fails the step.
+either way. A simulator that is not Booted is left alone; the tour's own
+booted check then fails the job with a record of why. A services file that
+breaks its own rules, or any error this script did not expect, marks the
+step failed, and the workflow lets the tour run after it
+(continue-on-error); the script tests refuse such a file first.
 """
 
 import argparse
-import os
 import re
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stall_capture  # noqa: E402
 
 SERVICES = Path(__file__).with_name("quiet_services.txt")
 
@@ -53,8 +59,13 @@ WORKERS = 4
 SETTLE = 10.0
 
 # launchctl bootout's exit status for a service that is not loaded: already
-# stopped, so not a problem.
+# stopped, so not a problem (docs/compile-risk.md until a run shows it).
 NOT_LOADED = 3
+
+# Characters of a failed call's output a record or warning keeps: the end,
+# where launchctl puts its reason. Owner: design module; raise it if a
+# warning cuts a reason short.
+OUTPUT_TAIL = 200
 
 
 class ServicesError(ValueError):
@@ -73,13 +84,13 @@ def read_services(path=SERVICES):
         if len(parts) < 3 or parts[0] not in ("stop", "keep"):
             errors.append(f"line {number}: want 'stop' or 'keep', a label and a reason")
             continue
-        kind, label, _ = parts
+        kind, label, reason = parts
         if kind == "keep":
             keep.append(label)
         elif any(label == entry for entry, _ in stop):
             errors.append(f"line {number}: {label} is listed twice")
         else:
-            stop.append((label, parts[2].strip()))
+            stop.append((label, reason.strip()))
     for label, _ in stop:
         if "*" in label or "[" in label:
             errors.append(f"{label}: a stop entry names one label")
@@ -134,7 +145,7 @@ def wait_ready(udid, run, clock, sleep, record):
         status, output = call(launchctl(udid, "list"), run)
         found = jobs(output) if status == 0 else {}
         record(f"launchctl list after {clock() - began:.0f} s: "
-               + (f"{len(found)} jobs" if found else f"no answer ({output[-200:] or status})"))
+               + (f"{len(found)} jobs" if found else f"no answer ({output[-OUTPUT_TAIL:] or status})"))
         if found:
             return found
         if clock() - began + READY_POLL > READY_CAP:
@@ -145,12 +156,12 @@ def wait_ready(udid, run, clock, sleep, record):
 def stop_one(udid, label, run):
     """Problems from disabling, then booting out, one service."""
     problems = []
-    status, output = call(launchctl(udid, "disable", f"system/{label}"), run)
-    if status != 0:
-        problems.append(f"disable {'exited ' + str(status) if status is not None else output}: {output[-200:]}")
-    status, output = call(launchctl(udid, "bootout", f"system/{label}"), run)
-    if status not in (0, NOT_LOADED):
-        problems.append(f"bootout {'exited ' + str(status) if status is not None else output}: {output[-200:]}")
+    for verb, fine in (("disable", (0,)), ("bootout", (0, NOT_LOADED))):
+        status, output = call(launchctl(udid, verb, f"system/{label}"), run)
+        if status is None:
+            problems.append(f"{verb} {output}")
+        elif status not in fine:
+            problems.append(f"{verb} exited {status}: {output[-OUTPUT_TAIL:]}")
     return problems
 
 
@@ -204,25 +215,33 @@ def main(argv=None):
     except (OSError, ServicesError) as error:
         print(f"::error::quiet sim: {args.services}: {error}")
         return 1
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as sink:
-        def record(line):
-            sink.write(line + "\n")
-            sink.flush()
-        lines = quiet(args.udid, stop, record=record)
-        for line in lines:
-            record(line)
+    try:
+        lines = run_and_record(args.udid, stop, args.out)
+    except Exception as error:  # the tour runs anyway; say what broke
+        print(f"::error::quiet sim: stopped by {error!r}")
+        return 1
     print(lines[0])
     for line in lines[1:]:
         print(f"::warning::{line}")
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        try:
-            with open(summary, "a", encoding="utf-8") as sink:
-                sink.writelines(f"- {line}\n" for line in lines)
-        except OSError as error:
-            print(f"::warning::quiet sim: could not write the job summary: {error}")
+    stall_capture.summarise(lines, "quiet sim")
     return 0
+
+
+def run_and_record(udid, stop, out):
+    """quiet()'s lines, each step also in the file `out`. A simulator that
+    is not Booted is left alone."""
+    state, _ = stall_capture.device_state(udid)
+    if state not in (None, "Booted"):
+        return [f"quiet sim: simulator {udid} is {state}; no service stopped"]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8") as sink:
+        def record(line):
+            sink.write(line + "\n")
+            sink.flush()
+        lines = quiet(udid, stop, record=record)
+        for line in lines:
+            record(line)
+    return lines
 
 
 if __name__ == "__main__":
