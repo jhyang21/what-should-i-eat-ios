@@ -50,17 +50,18 @@ public struct RestaurantSearchCoordinator: Sendable {
 
     /// - Parameters:
     ///   - providers: most preferred first (the app: Yelp, then Apple).
-    ///   - cache: the app passes the one `LivePlaceLookup` reads, so places a
-    ///     search showed need no lookup.
-    ///   - activity: the one `LivePlaceLookup` waits on. No default, so
-    ///     every caller chooses it; the app root passes the same one to
-    ///     both (app spec section 5, R3).
+    ///   - cache: the one `LivePlaceLookup` reads, so places a search showed
+    ///     need no lookup; nil keeps nothing. No default, so every caller
+    ///     chooses it.
+    ///   - activity: the one `LivePlaceLookup` waits on. No default either:
+    ///     the app root passes the same pair to both (app spec section 5,
+    ///     R3 and R4).
     public init(
         providers: [any RestaurantProvider],
         location: any LocationProviding,
         geocoder: any PlaceGeocoding,
         reachability: any ReachabilityProviding,
-        cache: PlaceCache? = PlaceCache(),
+        cache: PlaceCache?,
         activity: SearchActivity
     ) {
         self.providers = providers

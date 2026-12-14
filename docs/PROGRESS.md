@@ -207,9 +207,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   and for a 400, a 410, a 403 with `BUSINESS_UNAVAILABLE` or a business
   with no id or name (`unavailable`); 401, any other 403, 429, 5xx,
   redirects, timeouts and network failures stay `upstream`
-  (supabase/README.md). The coordinator's `activity` has no default; the
-  shell owes a root test that one search fills the cache the lookup reads
-  and marks the activity it waits on (app spec section 5).
+  (supabase/README.md). The coordinator's `cache` and `activity` have no
+  default; the shell owes a root test that one search fills the cache
+  the lookup reads and marks the activity it waits on (app spec
+  section 5).
 - 2026-12-13: services PR 2a (app spec 6.3). `PlaceLookup` finds a saved
   place by ref; its doc comment holds the rules the live lookups in PR 2b
   must match. `NoPlaceLookup` answers nil (owner
