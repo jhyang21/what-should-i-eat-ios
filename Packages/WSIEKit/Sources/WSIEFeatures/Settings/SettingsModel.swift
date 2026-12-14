@@ -1,3 +1,4 @@
+import DishCatalogue
 import DishEngine
 import Observation
 
@@ -7,20 +8,34 @@ enum SettingsConfirmation: Hashable {
     case deleteEverything
 }
 
-/// The Settings sheet's model (docs/app-spec.md, 2.2). Phase 8 placeholder
-/// (owner: branch D, which replaces the bodies).
+/// A Settings action that did not go through. Settings says so until the
+/// next action starts.
+enum SettingsFailure: Hashable {
+    /// The store could not be read, so Settings shows nothing it would
+    /// have to guess.
+    case load
+    case resetTaste
+    case dataSwitch
+    /// `WipeOutcome.nothingRemoved`: the wipe threw inside its one
+    /// transaction.
+    case deleteNothingRemoved
+}
+
+/// The Settings sheet's model (docs/app-spec.md, 2.2): the restrictions
+/// summary, Reset taste, the data switch, Delete everything and
+/// Acknowledgements.
 @Observable
 final class SettingsModel {
     var restrictions = RestrictionSettings()
     var telemetryEnabled = false
+    /// False until `load()` reads the store; nothing that shows a stored
+    /// value appears before then.
+    var loaded = false
     /// Starting a new confirmation clears the last failure.
     var confirming: SettingsConfirmation? {
-        didSet { if confirming != nil { deleteFailed = false } }
+        didSet { if confirming != nil { failure = nil } }
     }
-    /// "Delete everything" threw before it removed anything
-    /// (`WipeOutcome.nothingRemoved`); Settings says so until the next
-    /// confirmation starts.
-    var deleteFailed = false
+    var failure: SettingsFailure?
     var sheet: SettingsSheet?
     let deps: FeatureDependencies
     let router: AppRouter
@@ -34,9 +49,64 @@ final class SettingsModel {
         self.env = env
     }
 
-    func load() throws {
-        restrictions = try deps.store.restrictions.load()
-        telemetryEnabled = try deps.store.settings.telemetryEnabled()
+    /// "Delete everything" threw before it removed anything; Settings says
+    /// so until the next confirmation starts.
+    var deleteFailed: Bool { failure == .deleteNothingRemoved }
+
+    /// Reads the restrictions and the data switch. A failed read leaves
+    /// `loaded` false and says so; "Try again" calls this again.
+    func load() {
+        do {
+            restrictions = try deps.store.restrictions.load()
+            telemetryEnabled = try deps.store.settings.telemetryEnabled()
+            loaded = true
+            if failure == .load { failure = nil }
+        } catch {
+            loaded = false
+            failure = .load
+        }
+    }
+
+    /// The active restrictions in one line: preset labels in the order
+    /// they were chosen, then the custom entries as typed. A stored preset
+    /// id the catalogue no longer has shows as its id; the engine still
+    /// applies it (unknown presets fail closed).
+    var restrictionSummary: String? {
+        let labels = Dictionary(
+            deps.catalogue.vocabulary.restrictions.map { ($0.id, $0.label) }, uniquingKeysWith: { first, _ in first })
+        let names = restrictions.presets.map { labels[$0] ?? $0 } + restrictions.custom
+        return names.isEmpty ? nil : names.joined(separator: ", ")
+    }
+
+    func openRestrictions() {
+        router.present(.restrictions(.settings))
+    }
+
+    func close() {
+        router.dismissSheet()
+    }
+
+    /// Turns sharing usage data on or off. The stored switch is what the
+    /// next launch reads.
+    func setTelemetry(_ on: Bool) {
+        failure = nil
+        do {
+            try deps.store.settings.setTelemetryEnabled(on)
+            telemetryEnabled = on
+        } catch {
+            failure = .dataSwitch
+        }
+    }
+
+    /// What Confirm runs. A failure leaves the confirmation and says so.
+    func confirmTapped() async {
+        let action = confirming
+        do {
+            try await confirm()
+        } catch {
+            confirming = nil
+            if action == .resetTaste { failure = .resetTaste }
+        }
     }
 
     func confirm() async throws {
@@ -51,32 +121,57 @@ final class SettingsModel {
             // sending to stop. The shell bumps the store events and, if the
             // rebuild fails, takes the root with the restart screen.
             confirming = nil
-            deleteFailed = await env.deleteEverything() == .nothingRemoved
+            if await env.deleteEverything() == .nothingRemoved { failure = .deleteNothingRemoved }
         case nil:
             break
         }
     }
 
-    /// The heading the placeholder shows.
+    /// The state a fixture checks and a failed one names.
     var stateName: String {
         switch confirming {
         case .resetTaste: "reset taste, confirm"
         case .deleteEverything: "delete everything, confirm"
-        case nil where deleteFailed:
-            "delete failed, nothing was removed"
         case nil:
-            "settings, \(restrictions.presets.count) presets, data sharing \(telemetryEnabled ? "on" : "off")"
+            switch failure {
+            case .load: "settings could not load"
+            case .resetTaste: "reset taste failed"
+            case .dataSwitch: "data switch failed"
+            case .deleteNothingRemoved: "delete failed, nothing was removed"
+            case nil:
+                "settings, \(restrictions.presets.count) presets, data sharing \(telemetryEnabled ? "on" : "off")"
+            }
         }
     }
 }
 
-/// The Restrictions sheet's model (docs/app-spec.md, 2.2). Phase 8
-/// placeholder (owner: branch D).
+/// What the Restrictions sheet's field holds, as the engine checked it
+/// (engine-spec, "Custom free-text entries", step 7).
+enum TypedEntry: Equatable {
+    /// Nothing to read: empty, or only spaces.
+    case empty
+    /// Every result is under the length floors. Refused at input.
+    case rejected
+    /// At least one result is active; `parts` shows each.
+    case accepted([EntryPart])
+}
+
+/// The Restrictions sheet's model (docs/app-spec.md, 2.2): preset switches
+/// from `catalogue.vocabulary.restrictions`, custom entries checked live
+/// with `engine.checkEntry(_:)`, save and cancel.
 @Observable
 final class RestrictionsModel {
+    /// The restrictions as edited; stored only by `save()`.
     var settings = RestrictionSettings()
     /// The custom entry as typed, checked live.
     var typed = ""
+    /// False until `load()` reads the store. Save stays hidden until then,
+    /// so a failed read can never save an empty list over the person's
+    /// restrictions.
+    var loaded = false
+    var loadFailed = false
+    /// The last save threw; the store kept what it had (one transaction).
+    private(set) var saveFailed = false
     let entry: RestrictionsEntry
     let deps: FeatureDependencies
     let router: AppRouter
@@ -89,27 +184,126 @@ final class RestrictionsModel {
         self.events = events
     }
 
-    func load() throws {
-        settings = try deps.store.restrictions.load()
+    func load() {
+        do {
+            settings = try deps.store.restrictions.load()
+            loaded = true
+            loadFailed = false
+        } catch {
+            loaded = false
+            loadFailed = true
+        }
     }
 
-    /// `typed`, split and checked by the engine. The engine answers a field
-    /// with nothing to read (empty, or only spaces) with one rejected part
-    /// with no text, which is no part to show.
-    var parts: [EntryPart] { deps.engine.checkEntry(typed).filter { !$0.text.isEmpty } }
+    /// The presets the catalogue offers, in its order.
+    var presets: [Restriction] { deps.catalogue.vocabulary.restrictions }
 
-    /// The heading the placeholder shows.
-    var stateName: String {
-        let checked = parts
-        guard !checked.isEmpty else { return "restrictions, \(settings.presets.count) presets" }
-        var recognised = 0, missed = 0, rejected = 0
-        for part in checked {
-            switch part.check {
-            case .recognised: recognised += 1
-            case .notRecognised: missed += 1
-            case .rejected: rejected += 1
-            }
+    func isOn(_ preset: Restriction) -> Bool {
+        settings.presets.contains(preset.id)
+    }
+
+    /// Adds or removes one preset. Every other stored id stays where it
+    /// is, a preset the catalogue no longer has included: the engine still
+    /// applies it, and only the person may take a restriction away.
+    func toggle(_ preset: Restriction) {
+        if let index = settings.presets.firstIndex(of: preset.id) {
+            settings.presets.remove(at: index)
+        } else {
+            settings.presets.append(preset.id)
         }
-        return "restrictions, entry: \(recognised) recognised, \(missed) not recognised, \(rejected) rejected"
+    }
+
+    /// The results of `text` the screen shows. The engine answers text
+    /// with nothing to read with one rejected part with no text, which is
+    /// no part to show.
+    func parts(_ text: String) -> [EntryPart] {
+        deps.engine.checkEntry(text).filter { !$0.text.isEmpty }
+    }
+
+    /// `typed`, checked.
+    var typedEntry: TypedEntry {
+        let checked = parts(typed)
+        if checked.isEmpty { return .empty }
+        if checked.allSatisfy({ $0.check == .rejected }) { return .rejected }
+        return .accepted(checked)
+    }
+
+    /// Adds `typed` to the custom entries and clears the field. A rejected
+    /// or empty entry is refused; a repeat, scalar for scalar, is kept once
+    /// (as the store keeps it).
+    func addTyped() {
+        guard case .accepted = typedEntry else { return }
+        if !settings.custom.contains(where: { Self.sameScalars($0, typed) }) {
+            settings.custom.append(typed)
+        }
+        typed = ""
+    }
+
+    func remove(custom entry: String) {
+        settings.custom.removeAll { Self.sameScalars($0, entry) }
+    }
+
+    /// Stores the restrictions, the entry still in the field included when
+    /// the engine accepts it (a restriction the person typed is never
+    /// dropped for want of a tap on Add). From the first-launch card it
+    /// also answers the card (D11, G5) before Decide hears of the change,
+    /// so Decide's rebuild reads the flag set. Then it closes.
+    func save() {
+        guard loaded else { return }
+        addTyped()
+        do {
+            try deps.store.restrictions.save(settings)
+            if entry == .firstLaunch { try deps.store.settings.setIntroDone() }
+        } catch {
+            saveFailed = true
+            return
+        }
+        saveFailed = false
+        events.restrictionsChanged += 1
+        leave()
+    }
+
+    /// Leaves without storing anything. From the first-launch card the
+    /// card stays (D11).
+    func cancel() {
+        leave()
+    }
+
+    /// Back to Settings when Settings opened this sheet; otherwise back to
+    /// Decide.
+    private func leave() {
+        if entry == .settings {
+            router.present(.settings)
+        } else {
+            router.dismissSheet()
+        }
+    }
+
+    /// Scalar for scalar, as the engine and the store compare entries
+    /// (engine-spec, "Custom free-text entries"): "café" typed two ways
+    /// stays two entries.
+    static func sameScalars(_ a: String, _ b: String) -> Bool {
+        a.unicodeScalars.elementsEqual(b.unicodeScalars)
+    }
+
+    /// The state a fixture checks and a failed one names.
+    var stateName: String {
+        if loadFailed { return "restrictions could not load" }
+        if saveFailed { return "restrictions save failed" }
+        let start = "restrictions (\(entry)), \(settings.presets.count) presets, \(settings.custom.count) custom"
+        switch typedEntry {
+        case .empty: return start
+        case .rejected: return "\(start), typed entry rejected"
+        case let .accepted(parts):
+            var recognised = 0, missed = 0, rejected = 0
+            for part in parts {
+                switch part.check {
+                case .recognised: recognised += 1
+                case .notRecognised: missed += 1
+                case .rejected: rejected += 1
+                }
+            }
+            return "\(start), typed: \(recognised) recognised, \(missed) not recognised, \(rejected) rejected"
+        }
     }
 }
