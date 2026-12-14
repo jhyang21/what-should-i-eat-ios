@@ -316,3 +316,19 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   which proves the client's largest queue fits the bound; the features
   layer owes `SnapshotPrivacyTests`, which proves no place content goes
   into the snapshot.
+- 2026-12-14: a session restored or rebuilt reads, event for event, the
+  history its live start read (app spec 2.5, G11). The event log now
+  shrinks only at a live start (`DataStore.startSession`: the age prune,
+  then the count cap) and on the three erases; every other write
+  appends. Per-write trimming made a session's own writes delete the rows
+  its start had read. The launch prune is gone with it, because it cut
+  rows at the age edge that a restored session had read. The live start
+  returns a `HistoryMark` (start time, newest event id), and
+  `sessionContext(asOf:)` reads through it. The id bound leaves out
+  events written after the start whose stamp is earlier: a confirmation
+  carries the meal's chosen time, and a clock can be set back.
+  `taste_event.id` is `AUTOINCREMENT` (v1 has not shipped), so no later
+  event can reuse an id under a mark. A live start also clears any
+  earlier snapshot, so no session that can still be restored read a row
+  the trim deletes. Storage bound: `historyMax` plus the writes since the
+  last live start; no hard ceiling (app spec 2.5 says why).

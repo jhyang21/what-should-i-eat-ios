@@ -150,45 +150,51 @@ struct TasteEventRepositoryTests {
         #expect(try events.database.read { db in try TasteEventRepository.activityDays(db) }.count == 3)
     }
 
-    @Test("the log keeps at most maxEvents, most recently recorded first")
+    /// A live start's history, the way the app starts a session.
+    static func liveStart(_ store: DataStore) throws -> [String] {
+        try store.startSession(timeZone: .gmt, seed: 1).context.history.map(\.dishId)
+    }
+
+    @Test("writes only append; a live start keeps at most maxEvents, most recently recorded first")
     func countRetention() throws {
         let clock = TestClock()
-        let events = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3)).events
+        let store = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3))
         for dish in ["a", "b", "c", "d", "e"] {
-            try events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+            try store.events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
             clock.advance(seconds: 1)
         }
-        #expect(try events.count() == 3)
-        #expect(try events.engineHistory().map(\.dishId) == ["c", "d", "e"])
+        #expect(try store.events.count() == 5)
+        #expect(try Self.liveStart(store) == ["c", "d", "e"])
+        #expect(try store.events.count() == 3)
     }
 
     @Test("the count cap does not keep an event stamped ahead over ones recorded after it")
     func countCapIgnoresFutureStamps() throws {
         let clock = TestClock()
-        let events = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3)).events
+        let store = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3))
         clock.advance(days: 400)
-        try events.append(.accepted, dishId: "ahead", sessionId: nil, mode: .guided)
+        try store.events.append(.accepted, dishId: "ahead", sessionId: nil, mode: .guided)
         clock.advance(days: -400)
         for dish in ["a", "b", "c"] {
             clock.advance(seconds: 1)
-            try events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
+            try store.events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
         }
-        #expect(try events.engineHistory().map(\.dishId) == ["a", "b", "c"])
-        #expect(try events.count() == 3)
+        #expect(try Self.liveStart(store) == ["a", "b", "c"])
+        #expect(try store.events.count() == 3)
     }
 
     @Test("the count cap drops impressions before any event that carries a signal")
     func impressionsGoFirst() throws {
         let clock = TestClock()
-        let events = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 4)).events
-        try events.record(.rejected, dishId: "oldest-signal", sessionId: nil, mode: .guided)
+        let store = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 4))
+        try store.events.record(.rejected, dishId: "oldest-signal", sessionId: nil, mode: .guided)
         for dish in ["i1", "i2", "i3", "i4"] {
             clock.advance(seconds: 1)
-            try events.record(.impression, dishId: dish, sessionId: nil, mode: .guided)
+            try store.events.record(.impression, dishId: dish, sessionId: nil, mode: .guided)
         }
         clock.advance(seconds: 1)
-        try events.append(.saved, dishId: "saved", sessionId: nil, mode: .guided)
-        #expect(try events.engineHistory().map(\.dishId) == ["oldest-signal", "i3", "i4", "saved"])
+        try store.events.append(.saved, dishId: "saved", sessionId: nil, mode: .guided)
+        #expect(try Self.liveStart(store) == ["oldest-signal", "i3", "i4", "saved"])
     }
 
     @Test("a heavy user's eaten and saved events survive hundreds of sessions")
@@ -198,6 +204,7 @@ struct TasteEventRepositoryTests {
         var eaten = 0
         var saved = 0
         for session in 0..<300 {
+            _ = try store.startSession(timeZone: .gmt, seed: UInt64(session))
             let sessionId = "s\(session)"
             for shown in 0..<8 {
                 try store.events.record(.impression, dishId: "d\(shown)", sessionId: sessionId, mode: .guided)
@@ -211,7 +218,7 @@ struct TasteEventRepositoryTests {
             }
             clock.advance(hours: 20)
         }
-        let history = try store.events.engineHistory()
+        let history = try store.startSession(timeZone: .gmt, seed: 300).context.history
         #expect(try store.events.count() == EngineConfig.default.historyMax)
         #expect(history.count(where: { $0.type == .confirmedEaten }) == eaten)
         #expect(history.count(where: { $0.type == .saved }) == saved)
@@ -278,6 +285,8 @@ struct TasteEventRepositoryTests {
             try store.events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
             clock.advance(days: 4)
         }
+        #expect(try store.events.count() == 3, "writes only append")
+        _ = try store.startSession(timeZone: .gmt, seed: 1)
         #expect(try store.events.count() == 2)
         // Now 12 days after "a", 8 after "b", 4 after "c": "b" is in the
         // 10-day window, "a" would not be.

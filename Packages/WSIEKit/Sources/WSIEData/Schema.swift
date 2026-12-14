@@ -162,10 +162,15 @@ enum Schema {
         """,
 
         // The engine's feedback log (`HistoryEvent`). `kind` and `mode` hold
-        // the raw values of `HistoryEvent.Kind` and `SessionMode`.
+        // the raw values of `HistoryEvent.Kind` and `SessionMode`. `id` is
+        // `AUTOINCREMENT` so an id is never reused, even after the newest
+        // row is deleted: a `HistoryMark` holds the last id a session's
+        // start saw, and a later event must never fall under it. SQLite keeps
+        // the high-water id in `sqlite_sequence`; it is a count, not user
+        // data, and "Delete everything" leaves it.
         """
         CREATE TABLE taste_event (
-          id INTEGER PRIMARY KEY NOT NULL,
+          id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
           uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
           dish_id TEXT NOT NULL CHECK (dish_id <> ''),
           kind TEXT NOT NULL CHECK (kind <> ''),

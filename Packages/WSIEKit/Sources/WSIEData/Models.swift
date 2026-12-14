@@ -100,11 +100,29 @@ public struct MealHistoryEntry: Sendable, Hashable, Identifiable {
     public let confirmedAt: Date?
 }
 
+/// Where the event log stood when a session started live
+/// (`DataStore.startSession`). Every rebuild of the session reads its
+/// history through the mark (`DataStore.sessionContext(asOf:...)`), so it
+/// gets exactly the events the live start got (app-spec 2.5).
+///
+/// The features layer keeps it in the session snapshot. The snapshot stays
+/// on this device (a sync never copies it), so the local event id it holds
+/// never leaves the device; only this layer reads it.
+public struct HistoryMark: Codable, Sendable, Hashable {
+    /// The store clock at the live start: the session's `now`.
+    public let startedAt: Date
+    /// The largest `taste_event.id` at the live start, 0 for an empty log.
+    /// Ids are never reused (`AUTOINCREMENT`), so every event written later
+    /// has a larger one, whatever its timestamp.
+    let lastEventId: Int64
+}
+
 /// How much of the event log to keep, taken from the `EngineConfig` the app
 /// gives the engine, so the store keeps exactly what the engine reads
 /// (spec section 6).
 struct EventRetention: Sendable, Hashable {
-    /// `EngineConfig.historyMax`: the most events stored and read.
+    /// `EngineConfig.historyMax`: the most events read, and the most a
+    /// live start keeps (`TasteEventRepository.capCount`).
     let maxEvents: Int
     /// `EngineConfig.historyDays`: older events are not read, and
     /// `TasteEventRepository.pruneExpired` deletes them.
@@ -122,7 +140,7 @@ struct EventRetention: Sendable, Hashable {
     /// day of evidence, so nothing goes; a clock that stays wrong for three
     /// separate days is taken as the time. Waiting costs nothing: reads keep
     /// the age window, so expired events never reach the engine, and the
-    /// count cap bounds the size. Owner: data layer. Removal condition:
+    /// count cap bounds the size at each live start. Owner: data layer. Removal condition:
     /// none; this is the rule, not a stopgap.
     static let pruneEvidenceDays = 3
 

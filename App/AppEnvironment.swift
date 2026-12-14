@@ -108,17 +108,16 @@ final class AppEnvironment {
         ref.environment = self
     }
 
-    /// After the first frame, in order: prune expired taste events (PROGRESS:
-    /// phase 8 owes the caller), make the attest key ready, send telemetry.
-    /// Detached, so none of it holds the main actor. The attest step is its
-    /// own task, so "Delete everything" can cancel it
-    /// (`InstallBound.stopSending`).
+    /// After the first frame, in order: make the attest key ready, send
+    /// telemetry. Detached, so none of it holds the main actor. The attest
+    /// step is its own task, so "Delete everything" can cancel it
+    /// (`InstallBound.stopSending`). Expired taste events go at each live
+    /// session start (`DataStore.startSession`), not here.
     func afterFirstFrame() {
         guard !startedLaunchWork else { return }
         startedLaunchWork = true
-        let store = store, telemetry = senders.telemetry
-        let prune = Task.detached(priority: .utility) { _ = try? store.events.pruneExpired() }
-        let attest = senders.attest.start(after: prune)
+        let telemetry = senders.telemetry
+        let attest = senders.attest.start(after: nil)
         Task.detached(priority: .utility) {
             await attest.value
             await telemetry.flush()

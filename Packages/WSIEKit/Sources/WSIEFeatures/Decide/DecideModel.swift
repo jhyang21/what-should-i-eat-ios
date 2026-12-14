@@ -45,9 +45,10 @@ final class DecideModel {
         self.state = state
     }
 
-    /// A new session from the store, as of the store's clock.
+    /// A new session from the store, as of the store's clock. The
+    /// placeholder drops the history mark; A keeps it for 2.5's rebuild.
     func newSession() throws -> Session {
-        let context = try deps.store.sessionContext(timeZone: deps.timeZone, seed: deps.seed())
+        let (context, _) = try deps.store.startSession(timeZone: deps.timeZone, seed: deps.seed())
         sessionId = UUID().uuidString.lowercased()
         return deps.engine.startSession(context: context)
     }

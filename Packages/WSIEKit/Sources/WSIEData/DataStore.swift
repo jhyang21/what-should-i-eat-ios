@@ -52,20 +52,42 @@ public struct DataStore: Sendable {
 
     // MARK: Engine inputs
 
-    /// A session context built from the store in one read: restrictions for
-    /// the hard filter, the event log for the prior and the taste model
-    /// (both read `SessionContext.history`), the pacing opener, and the
-    /// clock's time. The caller supplies what the store does not know.
-    public func sessionContext(timeZone: TimeZone, region: Region = .init(), seed: UInt64,
-                               temperatureC: Double? = nil) throws -> SessionContext {
+    /// A new session's live start, in one write transaction: the event
+    /// log is trimmed (age prune, then count cap; the only trim outside the
+    /// erases), any earlier session's snapshot is cleared (a live start
+    /// ends it, so no restorable session ever read rows this trim deletes),
+    /// and the context is read at the clock's time: restrictions for the
+    /// hard filter, the event log for the prior and the taste model (both
+    /// read `SessionContext.history`), and the pacing opener. The caller
+    /// supplies what the store does not know, and keeps the mark for every
+    /// rebuild of the session (`sessionContext(asOf:...)`; app-spec 2.5).
+    public func startSession(timeZone: TimeZone, region: Region = .init(), seed: UInt64,
+                             temperatureC: Double? = nil) throws -> (context: SessionContext, mark: HistoryMark) {
         let now = clock.now()
-        return try database.read { db in
-            let restrictions = try RestrictionRepository.load(db)
-            let history = try events.engineHistory(db, now: now)
-            let opener = try SettingsRepository.previousOpener(db)
-            return SessionContext(
-                restrictions: restrictions, now: now, timeZone: timeZone, region: region, history: history,
-                seed: seed, temperatureC: temperatureC, previousOpener: opener)
+        return try database.write { db in
+            let (mark, history) = try events.startSession(db, now: now)
+            try SessionSnapshotRepository.clear(db)
+            let context = SessionContext(
+                restrictions: try RestrictionRepository.load(db), now: now, timeZone: timeZone, region: region,
+                history: history, seed: seed, temperatureC: temperatureC,
+                previousOpener: try SettingsRepository.previousOpener(db))
+            return (context, mark)
+        }
+    }
+
+    /// The context of the session that started live at `mark`, for a
+    /// rebuild: `now` is the start and the history is, event for event,
+    /// what the live start read, however late or after however many writes
+    /// this runs. Restrictions and the opener are read as they are now.
+    /// Reads only; never trims. After "Reset taste" or "Forget this dish"
+    /// the erased events are gone from it too.
+    public func sessionContext(asOf mark: HistoryMark, timeZone: TimeZone, region: Region = .init(),
+                               seed: UInt64, temperatureC: Double? = nil) throws -> SessionContext {
+        try database.read { db in
+            SessionContext(
+                restrictions: try RestrictionRepository.load(db), now: mark.startedAt, timeZone: timeZone,
+                region: region, history: try events.engineHistory(db, through: mark), seed: seed,
+                temperatureC: temperatureC, previousOpener: try SettingsRepository.previousOpener(db))
         }
     }
 
