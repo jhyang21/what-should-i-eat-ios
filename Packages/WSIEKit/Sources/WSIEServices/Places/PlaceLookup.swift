@@ -29,9 +29,9 @@ public protocol PlaceLookup: Sendable {
     /// no error state.
     func place(_ ref: PlaceRef) async throws -> Place?
 
-    /// Lets lookups ask again after a failure paused them. A 429's pause
-    /// still runs until the server's `Retry-After`, and a live lookup
-    /// still does not ask again for a ref whose own ask failed.
+    /// Lets lookups ask again after a failure paused them, failed refs
+    /// included. A 429's pause still runs until the server's
+    /// `Retry-After`.
     func resume() async
 }
 

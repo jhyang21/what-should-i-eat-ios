@@ -241,9 +241,9 @@ struct LivePlaceLookupTests {
         #expect(try await lookup.place(Self.first.ref) != nil)
     }
 
-    /// A failure that may be the ref's own stops only that ref: the others
-    /// are still asked, and on later Meals visits (each after `resume()`)
-    /// the ref is not asked again.
+    /// A failure that may be the ref's own stops only that ref until
+    /// `resume()`: the others are still asked, visit after visit, and the
+    /// ref is asked once per Meals visit (each after `resume()`).
     @Test(arguments: refFailures)
     func aFailureOfOneRefStopsOnlyThatRef(_ failure: ProviderFailure) async throws {
         let yelp = StubRefLookup { ref in
@@ -251,16 +251,18 @@ struct LivePlaceLookupTests {
             return PlaceFixtures.yelp.first { $0.ref == ref }
         }
         let lookup = Self.lookup([yelp])
-        for _ in 0..<3 {
+        for visit in 1...3 {
             await lookup.resume()
             await #expect(throws: failure) { try await lookup.place(Self.first.ref) }
+            await #expect(throws: failure) { try await lookup.place(Self.first.ref) }
             #expect(try await lookup.place(Self.second.ref) == Self.second.withoutDistance())
+            #expect(yelp.asked.filter { $0 == Self.first.ref }.count == visit)
         }
-        #expect(yelp.asked == [Self.first.ref, Self.second.ref])
+        #expect(yelp.asked.filter { $0 == Self.second.ref }.count == 1)
     }
 
     /// A second, different ref failing so speaks for the service: the
-    /// source pauses until `resume()`, and both refs stay remembered.
+    /// source pauses until `resume()`, which forgets both refs.
     @Test(arguments: refFailures)
     func aSecondRefFailingPausesTheSource(_ failure: ProviderFailure) async throws {
         let failing = Shared(true)
@@ -277,9 +279,23 @@ struct LivePlaceLookupTests {
         failing.set(false)
         await lookup.resume()
         #expect(try await lookup.place(Self.third.ref) == Self.third.withoutDistance())
-        await #expect(throws: failure) { try await lookup.place(Self.first.ref) }
-        await #expect(throws: failure) { try await lookup.place(Self.second.ref) }
-        #expect(yelp.asked == [Self.first.ref, Self.second.ref, Self.third.ref])
+        #expect(try await lookup.place(Self.first.ref) == Self.first.withoutDistance())
+        #expect(try await lookup.place(Self.second.ref) == Self.second.withoutDistance())
+        #expect(yelp.asked == [Self.first.ref, Self.second.ref, Self.third.ref, Self.first.ref, Self.second.ref])
+    }
+
+    /// Step 3 comes before step 4: a remembered ref throws its own failure,
+    /// not the pause a second ref set.
+    @Test func aRememberedRefThrowsItsOwnFailureWhilePaused() async throws {
+        let yelp = StubRefLookup { ref in
+            throw ref == Self.first.ref ? ProviderFailure.timeout : ProviderFailure.server
+        }
+        let lookup = Self.lookup([yelp])
+        await #expect(throws: ProviderFailure.timeout) { try await lookup.place(Self.first.ref) }
+        await #expect(throws: ProviderFailure.server) { try await lookup.place(Self.second.ref) }
+        await #expect(throws: ProviderFailure.server) { try await lookup.place(Self.third.ref) }
+        await #expect(throws: ProviderFailure.timeout) { try await lookup.place(Self.first.ref) }
+        #expect(yelp.asked == [Self.first.ref, Self.second.ref])
     }
 
     /// `resume()` starts the count of failed refs again: one failure before
@@ -296,20 +312,20 @@ struct LivePlaceLookupTests {
         #expect(try await lookup.place(Self.third.ref) != nil)
     }
 
-    /// Failed refs are kept up to `PlaceCache.refCapacity`; the oldest is
-    /// forgotten first and then asked again.
-    @Test func theOldestFailedRefIsForgottenFirst() async throws {
-        let yelp = StubRefLookup { _ in throw ProviderFailure.timeout }
+    /// The cost bound in app spec 6.3 (R2): a service fault that looks like
+    /// a ref fault spends two asks per Meals visit, however many rows ask.
+    @Test(arguments: refFailures)
+    func aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit(_ failure: ProviderFailure) async throws {
+        let yelp = StubRefLookup { _ in throw failure }
         let lookup = Self.lookup([yelp])
-        let refs = try (0...PlaceCache.refCapacity).map { try PlaceRef(source: .yelp, id: "failedRef\($0)") }
-        for ref in refs {
-            await #expect(throws: ProviderFailure.timeout) { try await lookup.place(ref) }
+        let refs = try (0..<5).map { try PlaceRef(source: .yelp, id: "failingRef\($0)") }
+        for visit in 1...3 {
             await lookup.resume()
+            for ref in refs {
+                await #expect(throws: failure) { try await lookup.place(ref) }
+            }
+            #expect(yelp.asked.count == 2 * visit)
         }
-        await #expect(throws: ProviderFailure.timeout) { try await lookup.place(refs[1]) }
-        #expect(yelp.asked.count == refs.count)
-        await #expect(throws: ProviderFailure.timeout) { try await lookup.place(refs[0]) }
-        #expect(yelp.asked.count == refs.count + 1)
     }
 
     /// No failure is filed in the cache, as "gone" or otherwise.
@@ -858,9 +874,8 @@ struct YelpPlaceLookupTests {
     }
 
     /// The function deployed before the lookup refuses `op: "place"` with
-    /// 400. A refused ref is remembered; the second refused ref pauses
-    /// lookups until `resume()`, and refused refs are not asked again
-    /// after it.
+    /// 400. Each Meals visit asks two refs; the second refusal pauses
+    /// lookups until `resume()`.
     @Test func aFunctionWithoutTheLookupPausesLookups() async throws {
         let transport = StubTransport(always: StubTransport.status(400, json: #"{"error":"bad_request"}"#))
         let lookup = LivePlaceLookup(
@@ -871,12 +886,12 @@ struct YelpPlaceLookupTests {
         await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(PlaceFixtures.yelp[1].ref) }
         await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(PlaceFixtures.yelp[2].ref) }
         #expect(transport.callCount == 2)
-        // After `resume()` the refused refs are not asked again; a new one is.
+        // The next visit asks two refs again, then the pause holds.
         await lookup.resume()
-        await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(Self.ref) }
-        #expect(transport.callCount == 2)
         await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(PlaceFixtures.yelp[2].ref) }
-        #expect(transport.callCount == 3)
+        await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(Self.ref) }
+        await #expect(throws: ProviderFailure.badRequest) { try await lookup.place(PlaceFixtures.yelp[1].ref) }
+        #expect(transport.callCount == 4)
     }
 
     @Test func a429FromTheFunctionPausesUntilItsRetryAfter() async throws {

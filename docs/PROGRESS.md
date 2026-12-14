@@ -184,9 +184,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   is neither a layer nor one that stands apart (TourAudit, WSIESim).
 - 2026-12-14: PR #42 blind-review fixes. A failure that may be one ref's
   own (timeout, 5xx, malformed, refused, anything else) no longer pauses
-  Yelp lookups: the ref is remembered for the lookup's life and not asked
-  again, and the source pauses until `resume()` only when a second ref
-  fails so (app spec 6.3, R2). Offline, attest, not set up and MapKit's
+  Yelp lookups: the ref is remembered until `resume()` (the next Meals
+  open) and not asked again before it, and the source pauses until
+  `resume()` only when a second ref fails so, so such failures cost at
+  most two lookups per visit (app spec 6.3, R2). Offline, attest, not set up and MapKit's
   throttle still pause at once. The function asks Yelp with
   `redirect: 'manual'` and answers a 3xx on a lookup with `place: null`,
   `lookup: moved` and `yelp_status`, never following it; a search's 3xx

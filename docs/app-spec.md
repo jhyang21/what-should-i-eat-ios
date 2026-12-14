@@ -545,7 +545,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Yelp shown with logo, Yelp stars, review count, link | none | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
-| Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure only the service can cause (MapKit's throttle included) until `resume()`; any other failure stops only its ref for the lookup's life, and a second ref's such failure pauses until `resume()`; cancellation stops nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.theOldestFailedRefIsForgottenFirst`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskReadsTheRememberedFailuresAgainInItsTurn`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessWithABlankNameIsGone`; edge: a 3xx on a lookup is `place: null`, `lookup: moved` (supabase/README.md) | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
+| Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure only the service can cause (MapKit's throttle included) until `resume()`; any other failure stops only its ref until `resume()`, and a second ref's such failure pauses until `resume()`, so such failures cost at most two asks per visit; cancellation stops nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit`, `.aRememberedRefThrowsItsOwnFailureWhilePaused`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskReadsTheRememberedFailuresAgainInItsTurn`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessWithABlankNameIsGone`; edge: a 3xx on a lookup is `place: null`, `lookup: moved` (supabase/README.md) | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
 | A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch`, `.aSearchThatEndsNormallyEndsItsMark`, `.aMarkEndsWhetherTheSearchReturnsOrThrows`; a search is marked only through `SearchActivity.marking`, which ends the mark on every path; the coordinator's `activity` and `cache` have no default, so every caller chooses them | root test (S): the root's coordinator and `LivePlaceLookup` share one `SearchActivity`, so a lookup started during a root search waits for it |
 | No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aGoneRefPausesNothing`, `.aPlaceASearchShowedNeedsNoLookup`, `.anAskReadsTheCacheAgainInItsTurn`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers`; edge `place: null` reasons (supabase/README.md) | root test (S): a search through the root fills the `PlaceCache` the root's `LivePlaceLookup` reads, so a place it showed needs no lookup |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
@@ -622,8 +622,9 @@ whichever of the shell and PR 2b lands second makes that swap.
 
 Lookups by ref (PR 2b, `LivePlaceLookup.swift`). Each lookup, in order:
 a synthetic ref answers nil and asks nothing; a fresh cache answer, "gone"
-included, answers and asks nothing; a ref whose ask failed in a way
-that may be its own (R2) throws that failure again and asks nothing; a paused source
+included, answers and asks nothing; a ref whose ask failed since the
+last `resume()`, in a way that may be its own (R2), throws that failure
+again and asks nothing; a paused source
 throws and asks nothing; an already cancelled lookup throws and starts no
 ask; the lookup joins the ask already running for its ref, or starts one.
 Asks go one at a time. In its turn an ask waits while a search runs,
@@ -643,14 +644,18 @@ check in section 5; R1 and R2 also need the caller's `resume()` (below):
     throttle (`MKError.loadingThrottled`, `.rateLimited`) gives no wait:
     no timer and no number.
   - Any other failure (timeout, 5xx, malformed, a refused request,
-    anything else) may be about the one ref. The ref is remembered for the
-    lookup's life (up to `PlaceCache.refCapacity` refs, oldest forgotten
-    first) and not asked again, `resume()` included. A second, different
-    ref failing so since the last `resume()` speaks for the service and
-    pauses the source until `resume()`. The function deployed before the
-    id mode refuses `op: "place"` with 400: two refs are asked, then the
-    pause holds. Cost: a service fault that looks like a ref fault spends
-    two lookups per Meals visit, not one.
+    anything else) may be about the one ref or about the service; the app
+    cannot tell which. The ref is remembered until `resume()` (the next
+    Meals open or foreground return) and not asked again before it. A
+    second, different ref failing so since the last `resume()` speaks for
+    the service and pauses the source until `resume()`, which also
+    forgets both refs and starts the count again. The function deployed
+    before the id mode refuses `op: "place"` with 400: two refs are
+    asked per visit, then the pause holds.
+  - Cost bound: such failures spend at most two lookups per source per
+    Meals visit, however many rows ask, and a ref that always fails costs
+    one lookup per visit. A definite answer about one business is
+    different: it is kept like "gone" (the last item).
   - Cancellation is no failure.
   - A pause only grows: a later failure never replaces a 429's wait,
     `resume()` never ends one early, and asks queued behind a 429 send

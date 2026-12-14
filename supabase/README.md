@@ -160,12 +160,12 @@ A name is sent with Unicode White_Space trimmed from both ends; a blank name cou
 status (404, 400, 410, 403 or a 3xx) also logs `yelp_status`. The app keeps each null like "gone", so that id is asked
 once per cache life and never pauses other lookups. An answer about the key or the service is `upstream`: 401, any other
 403, 429, 5xx, a timeout, a network failure, or a body that is not a JSON object. For a 5xx, a timeout or an answer that
-is not the documented shape, the app does not ask again that session for that id, and pauses Yelp lookups until the next
-Meals open or foreground return only when a second id fails so; a 429 pauses until its `Retry-After`, and an attest or
-key refusal or no network pauses at once (app spec 6.3, R2). So one id the function cannot answer does not stop the
-others. A 403 never counts on its status alone, so a revoked key cannot make every saved place "gone" for a day. Only
-the reason is logged, never the id or Yelp's message text. Which 4xx Yelp sends for one business is not proven (see "Not
-proven").
+is not the documented shape, the app does not ask again for that id until the next Meals open or foreground return, and
+pauses Yelp lookups until then only when a second id fails so, so such failures cost at most two lookups per visit; a
+429 pauses until its `Retry-After`, and an attest or key refusal or no network pauses at once (app spec 6.3, R2). So one
+id the function cannot answer does not stop the others. A 403 never counts on its status alone, so a revoked key cannot
+make every saved place "gone" for a day. Only the reason is logged, never the id or Yelp's message text. Which 4xx Yelp
+sends for one business is not proven (see "Not proven").
 
 Checked by hand: on 2026-12-13, `https://www.yelp.com/biz/{id}` (a real business id, not the docs' sample, which gives
 404) redirected to the business's own page. The app builds a saved place's link that way when it has no fresh place
@@ -445,8 +445,8 @@ the SQL together.
 - **Which 4xx Yelp sends for one business.** Yelp documents 404 for an unknown id, not what details answers for a
   business it will not show. The lookup assumes, from memory and not checked, that Yelp sends a 403 with `error.code`
   `BUSINESS_UNAVAILABLE`, and treats it, a 400 and a 410 as `lookup: unavailable`. Any other 403 is `upstream`. If the
-  code is wrong, a dead business is not asked again that session and by itself pauses nothing (app spec 6.3, R2); if a
-  400 or 410 can mean a key fault, a bad key hides saved places for a cache life. Removed, or `UNAVAILABLE_STATUSES` and
+  code is wrong, a dead business is asked once per Meals visit and by itself pauses nothing (app spec 6.3, R2); if a 400
+  or 410 can mean a key fault, a bad key hides saved places for a cache life. Removed, or `UNAVAILABLE_STATUSES` and
   `BUSINESS_UNAVAILABLE_CODE` changed, when the owner sees `lookup: unavailable` or `yelp_status` 4xx on `op: place` in
   the logs and checks that business on yelp.com.
 
