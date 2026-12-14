@@ -1337,6 +1337,10 @@ class FeatureTour(unittest.TestCase):
                 encoding="utf-8")
             self.assertEqual(lint_design.feature_fixtures(Path(tmp)), {"decide-home": ["AFixtures.swift"]})
 
+    def test_a_commented_fixture_line_is_neither_counted_nor_read(self):
+        registry = self.REGISTRY + '// .fixture("decide-gone", ready: TourID.Decide.home),\n'
+        self.assertEqual(self.check(registry=registry), [])
+
     def test_every_fixture_has_one_line_and_one_name(self):
         fixtures = {"decide-home": ["DecideFixtures.swift"], "decide-other": ["A.swift", "B.swift"]}
         self.assertEqual(self.check(fixtures=fixtures), [

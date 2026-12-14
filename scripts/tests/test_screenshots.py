@@ -1018,7 +1018,8 @@ class FullTour(unittest.TestCase):
                 self.assertEqual(check_full_tour.main([missing, "--event", "pull_request", "--tour-result", "skipped"]),
                                  1)
                 self.assertIn("::error::the tour jobs ended 'skipped'", err.getvalue())
-                err.truncate(0)
+                err.seek(0)
+                err.truncate()
                 self.assertEqual(check_full_tour.main(
                     [missing, "--event", "workflow_dispatch", "--tour-result", "skipped"]), 0)
                 self.assertIn("::notice::the tour jobs ended 'skipped'", err.getvalue())

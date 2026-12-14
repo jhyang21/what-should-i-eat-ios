@@ -105,26 +105,29 @@ enum DecideFixtures {
     /// "Just tell me" if the engine still asks: a guided pick whose reason
     /// cites the answers.
     private static func guided(_ model: DecideModel) throws -> Session {
+        let session = try answeringFirst(model, count: guidedAnswers)
+        if case .ask = session.nextStep { return session.recommendNow() }
+        return session
+    }
+
+    /// A new session with up to `count` questions answered, each with its
+    /// first option; it stops early if the engine stops asking.
+    private static func answeringFirst(_ model: DecideModel, count: Int) throws -> Session {
         var session = try model.newSession()
-        for _ in 0..<guidedAnswers {
+        for _ in 0..<count {
             guard case let .ask(asked) = session.nextStep, let first = asked.options.first else { break }
             session = session.answering(asked.answer(first.id))
         }
-        if case .ask = session.nextStep { session = session.recommendNow() }
         return session
     }
 
     /// A guided session asking its question after `count` answers, each
-    /// the first option. The bundled catalogue asks five before it picks,
-    /// so three questions are always there.
+    /// the first option. The engine promises only two questions
+    /// (`minQuestions`); the third holds for the fixture seed, and
+    /// `reached` fails the fixture test if it stops holding.
     private static func question(_ name: String, count: Int) -> FeatureFixture {
         decide(name, wanted: "asking after \(count) answers", drive: { model in
-            var session = try model.newSession()
-            for _ in 0..<count {
-                guard case let .ask(asked) = session.nextStep, let first = asked.options.first else { break }
-                session = session.answering(asked.answer(first.id))
-            }
-            model.show(session, canUndo: count > 0)
+            model.show(try answeringFirst(model, count: count), canUndo: false)
         }, reached: {
             guard case .asking = $0.state else { return false }
             return $0.session?.actions.count == count

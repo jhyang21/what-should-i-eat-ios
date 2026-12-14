@@ -132,7 +132,7 @@ TOUR_AREAS = {
 # `TourID.<Folder>` in UITests/Areas/<Folder>Tour.swift (app-spec 3.3).
 # `FeatureTourID` sits beside the shell's ids.
 AREA_FOLDERS = {area.capitalize(): area for area in TOUR_AREAS}
-FEATURE_TOUR_ID_FILE = ("Shell", "ShellIDs.swift")
+FEATURE_TOUR_ID_FILE = Path("Shell/ShellIDs.swift")
 # A feature fixture in a *Fixtures.swift: `FeatureFixture(` or an area's
 # own helper (a free function, lower case, not a member call) whose first
 # argument is a name with an area's prefix: `decide("decide-home", ...)`.
@@ -142,7 +142,7 @@ FIXTURE_NAME = re.compile(
     r"(?<![\w.])(?:FeatureFixture|[a-z]\w*)\(\s*\"((?:" + "|".join(re.escape(p) for ps in TOUR_AREAS.values() for p in ps) + r")[a-z0-9-]+)\"")
 # A registry line for a feature state, and the same with its ready id.
 FIXTURE_LINE = r"\.fixture\(\s*\"([\w-]+)\""
-TOUR_FIXTURE = re.compile(FIXTURE_LINE + r"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)")
+TOUR_FIXTURE = re.compile(r"^\s*" + FIXTURE_LINE + r"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)", re.M)
 # Per configuration, the most contrast findings a tour run may measure
 # outside the clear part; contact_sheet.py fails a run past it
 # (DesignDoc.md, section 9).
@@ -1009,10 +1009,10 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
         elif app_ids != tour_ids[folder]:
             problems.append(f"UITests/Areas/{folder}Tour.swift: TourID.{folder} {sorted(tour_ids[folder].items())} "
                             f"must equal {folder}ID {sorted(app_ids.items())}")
-    feature_end = constants(features_dir.joinpath(*FEATURE_TOUR_ID_FILE), "FeatureTourID")
+    feature_end = constants(features_dir / FEATURE_TOUR_ID_FILE, "FeatureTourID")
     tour_end = string_constant(registry, "end")
     if not feature_end or feature_end.get("end") != tour_end:
-        problems.append(f"{FEATURE_TOUR_ID_FILE[1]}: FeatureTourID.end must equal TourID.end ({tour_end!r})")
+        problems.append(f"{FEATURE_TOUR_ID_FILE.name}: FeatureTourID.end must equal TourID.end ({tour_end!r})")
     return problems
 
 
@@ -1297,7 +1297,9 @@ def estimated_states(weights):
     found = {}
     for config, entry in (weights.get("configs") or {}).items():
         runs = entry.get("runs") if isinstance(entry, dict) else None
-        listed = sorted(state for state, run in (runs or {}).items() if run == ESTIMATE) if isinstance(runs, dict) else []
+        if not isinstance(runs, dict):
+            continue
+        listed = sorted(state for state, run in runs.items() if run == ESTIMATE)
         if listed:
             found[config] = listed
     return found

@@ -719,7 +719,7 @@ the row says otherwise.
   succeeded (a skipped, failed or cancelled tour fails it), every state
   in `TourRegistry.states`
   (read with `tour_state_names`) has a first screen and an audit log in
-  every configuration, `TourWeights.json` lists no estimates, and
+  every configuration, `TourWeights.json` stamps no weight "estimate", and
   `UITests/TourPending.json` (planned states waiting on a gap, each with
   its area and gap; the lint fails when one is also registered) is empty.
   A scoped run, a tour split by guessed seconds, or one that skips a

@@ -37,7 +37,8 @@ enum FeatureFixtures {
 }
 
 /// The root for `-uitest-fixture <name>` (4.1). The gallery's name never
-/// reaches here: `RootView` sends it to `WSIEComponentGallery` first.
+/// reaches here: `Launch.atStart()` sends it to `WSIEComponentGallery`
+/// first.
 public struct FixtureRoot: View {
     /// The launch argument that names the fixture: the gallery's.
     private static let argument = WSIEGalleryRoute.fixtureArgument

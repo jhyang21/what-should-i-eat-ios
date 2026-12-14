@@ -13,7 +13,7 @@ pull request. On a `pull_request` event it exits 1 unless:
 - every configuration of UITests/TourMatrix.json has a folder, and every
   state in TourRegistry.swift has at least one screen and an audit log in
   each, so a scoped or broken run cannot pass;
-- UITests/TourWeights.json lists no estimates, so no merge splits the tour
+- UITests/TourWeights.json stamps no weight "estimate", so no merge splits the tour
   by a guess (the measured seconds are in the run's
   TourWeights.proposed.json);
 - UITests/TourPending.json lists no state, so a tour that skips a planned
@@ -86,7 +86,7 @@ def main(argv=None):
     parser.add_argument("shots", type=Path)
     parser.add_argument("--event", required=True, help="the workflow's event; only pull_request is gated")
     parser.add_argument("--tour-result", required=True, help="the tour jobs' result")
-    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(argv)
     names = tour_state_names()
     weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
     configs = list(tour_configs())
