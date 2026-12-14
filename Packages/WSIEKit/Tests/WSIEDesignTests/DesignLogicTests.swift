@@ -140,6 +140,25 @@ import Testing
         #expect(result.origins.map(\.y) == [0, 12, 24])
     }
 
+    @Test func topAlignmentKeepsEveryItemAtTheLineTop() {
+        let result = WSIEFlowSolver.solve(
+            sizes: [CGSize(width: 40, height: 20), CGSize(width: 40, height: 44), CGSize(width: 40, height: 10)],
+            maxWidth: 100, spacing: 8, lineSpacing: 6
+        )
+        #expect(result.origins.map(\.y) == [0, 0, 50])
+    }
+
+    @Test func centerAlignmentCentresEachItemOnItsOwnLine() {
+        // A 20 pt stars image, a 44 pt logo tap area, then a wrapped item
+        // whose line is only as tall as itself.
+        let result = WSIEFlowSolver.solve(
+            sizes: [CGSize(width: 40, height: 20), CGSize(width: 40, height: 44), CGSize(width: 40, height: 10)],
+            maxWidth: 100, spacing: 8, lineSpacing: 6, alignment: .center
+        )
+        #expect(result.origins.map(\.y) == [12, 0, 50])
+        #expect(result.size == CGSize(width: 88, height: 60))
+    }
+
     @Test func noItemsTakeNoSpace() {
         #expect(WSIEFlowSolver.solve(sizes: [], maxWidth: 100, spacing: 8, lineSpacing: 8).size == .zero)
     }

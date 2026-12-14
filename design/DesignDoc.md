@@ -244,6 +244,10 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
   `minTapTarget` tall. The tour fails if a logo on the places pages is not
   a link (`TourChecks.yelpLogosAreLinks`). A "View on Yelp" text link may
   sit beside it.
+- The line wraps (`WSIEFlowLayout`) and centres each part on its line, so
+  the logo's art sits level with the stars and the count though its tap
+  area is taller. Top alignment put it 12 pt below them (screenshots run
+  49195459523, gallery-map).
 - Show no other rating anywhere near it, and never sort or rank by a blend
   of Yelp and anything else.
 

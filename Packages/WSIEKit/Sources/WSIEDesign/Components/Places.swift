@@ -241,7 +241,10 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
     }
 
     public var body: some View {
-        WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s1) {
+        // Centred: the logo's tap area is taller than the stars and the
+        // count, and its art must sit on their line (screenshots run
+        // 49195459523 showed it below them).
+        WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s1, alignment: .center) {
             ratingArt
             if let reviewCount {
                 Text(reviewCount)
