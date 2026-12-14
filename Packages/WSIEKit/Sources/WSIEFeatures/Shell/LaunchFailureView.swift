@@ -5,9 +5,11 @@ import WSIEDesign
 /// not open. "Try again" runs the whole build again; the database file is
 /// never deleted, so a fault that passes loses nothing.
 public struct LaunchFailureView: View {
-    private let retry: () -> Void
+    /// `@MainActor`, as `WSIEStateAction` takes it: a plain function type
+    /// is not `Sendable`, so it cannot be handed on.
+    private let retry: @MainActor () -> Void
 
-    public init(retry: @escaping () -> Void) {
+    public init(retry: @escaping @MainActor () -> Void) {
         self.retry = retry
     }
 

@@ -92,8 +92,10 @@ enum DecideFixtures {
         }),
     ]
 
-    /// Every preset the catalogue offers.
-    private static func allPresets(_ catalogue: Catalogue) -> RestrictionSettings {
+    /// Every preset the catalogue offers. `nonisolated`: it is passed as
+    /// the nonisolated `restrictions` function, which a main-actor
+    /// function cannot convert to.
+    nonisolated private static func allPresets(_ catalogue: Catalogue) -> RestrictionSettings {
         RestrictionSettings(presets: catalogue.vocabulary.restrictions.map(\.id))
     }
 

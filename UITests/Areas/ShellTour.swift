@@ -1,5 +1,5 @@
 extension TourID {
-    /// Mirrors `ShellID` in WSIEFeatures/Shell/LaunchFailureView.swift;
+    /// Mirrors `ShellID` in WSIEFeatures/Shell/ShellIDs.swift;
     /// `scripts/lint_design.py` checks the pairs match. Feature pages end
     /// on `TourID.end`, which `FeatureTourID.end` mirrors.
     enum Shell {
