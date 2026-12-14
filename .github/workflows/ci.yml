@@ -90,7 +90,8 @@ jobs:
 
   # Design rules on every pull request, UI change or not: generated tokens,
   # contrast and glyph catalog are current; the design lint (tokens only in
-  # views, diet claims, gallery Debug-only, every gallery page on the tour);
+  # views, diet claims, gallery Debug-only, every gallery page on the tour,
+  # every catalogue dish drawn);
   # the script tests.
   design:
     runs-on: ubuntu-latest

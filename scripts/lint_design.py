@@ -56,7 +56,10 @@ copy of the line-limited identifiers drifts from WSIELineLimitID, or a
 timeout names a state, type or configuration the tour lacks; when the
 gallery's longest place list differs from PlaceFilters.maximumLimit; and
 when UITests/TourWeights.json misses a tour state or weighs an unknown one,
-or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time).
+or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time);
+and when a catalogue dish has no drawn art, a dish's art names an unknown
+glyph or a protein the dish lacks, or WSIEDesign's DishArt.json is stale
+(scripts/gen_dish_art.py, check_dish_art).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -75,6 +78,10 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+# -I leaves the script's folder off sys.path; gen_dish_art sits beside this file.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_dish_art  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "Packages" / "WSIEKit"
@@ -1331,6 +1338,11 @@ def measured_outside_ceilings(data=None):
     return {config: entries[-1]["ceiling"] for config, entries in data["ceilings"].items()}
 
 
+def check_dish_art():
+    """Every catalogue dish has art that the glyph set and its proteins allow (app-spec G10)."""
+    return gen_dish_art.problems()
+
+
 def check_long_list(filters=None, samples=None):
     """The gallery's longest place list is as long as the service may return
     (PlaceFilters.maximumLimit), so the tour stresses the place row at that
@@ -1610,13 +1622,13 @@ def main(argv=()):
             failures += 1
     for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
-                    *check_measured_outside(), *kept]:
+                    *check_measured_outside(), *check_dish_art(), *kept]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, policy and measured-outside ceilings well formed; tour weights fit the time rule")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, policy and measured-outside ceilings well formed; tour weights fit the time rule; every dish has art")
     return 0
 
 

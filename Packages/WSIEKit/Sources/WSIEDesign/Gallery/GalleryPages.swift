@@ -116,6 +116,18 @@ struct WSIEGalleryGlyphsPage: View {
                     }
                 }
             }
+            WSIEGallerySection(title: "One dish per format") {
+                WSIEFlowLayout(spacing: WSIESpace.s4, lineSpacing: WSIESpace.s4) {
+                    ForEach(WSIEDishArtMap.formatSamples, id: \.format) { sample in
+                        VStack(spacing: WSIESpace.s1) {
+                            WSIEDishGlyph(WSIEDishArtMap.art(forDish: sample.dish) ?? .emptyPlate, size: WSIESize.glyphTile)
+                            Text(sample.name)
+                                .wsieText(WSIEType.footnote)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
             WSIEGallerySection(title: "Sizes") {
                 WSIEFlowLayout(spacing: WSIESpace.s4, lineSpacing: WSIESpace.s4) {
                     ForEach([WSIESize.glyphInline, WSIESize.glyphTile, WSIESize.glyphAnswer, WSIESize.glyphHero], id: \.self) { size in

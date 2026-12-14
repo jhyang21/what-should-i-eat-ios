@@ -300,6 +300,41 @@ import Testing
     }
 }
 
+@Suite struct DishArtMapTests {
+    @Test func theBundledMapLoads() {
+        #expect(WSIEDishArtMap.file != nil, "Resources/DishArt.json is missing or malformed; run python -I -B scripts/gen_dish_art.py")
+        #expect(WSIEDishArtMap.file?.dishes.isEmpty == false)
+    }
+
+    @Test func everyEntryDrawsWhatItNames() throws {
+        let file = try #require(WSIEDishArtMap.file)
+        for id in file.dishes.keys.sorted() {
+            let art = try #require(WSIEDishArtMap.art(forDish: id))
+            let spec = try #require(WSIEGlyphCatalog.vessels[art.vessel], "\(id)")
+            #expect(art.fill.map { spec.fills.contains($0) } ?? true, "\(id)")
+            #expect(WSIEGlyphLayers(art: art, side: WSIESize.glyphHero).toppings.count == art.toppings.count, "\(id)")
+        }
+    }
+
+    /// A hand map (an example with a catalogue id) wins over the rules.
+    @Test func aHandMapIsTheDishsArt() {
+        let pho = WSIEGlyphCatalog.examples.first { $0.dish == "Pho bo" }
+        #expect(pho != nil)
+        #expect(WSIEDishArtMap.art(forDish: "pho-bo") == pho?.art)
+    }
+
+    @Test func everyFormatSampleHasArt() {
+        #expect(!WSIEDishArtMap.formatSamples.isEmpty)
+        for sample in WSIEDishArtMap.formatSamples {
+            #expect(WSIEDishArtMap.art(forDish: sample.dish) != nil, "\(sample.dish)")
+        }
+    }
+
+    @Test func anIdTheCatalogueLacksHasNoArt() {
+        #expect(WSIEDishArtMap.art(forDish: "no-such-dish") == nil)
+    }
+}
+
 @Suite struct TypeTests {
     @Test func boldTextMovesEachFaceOneStep() {
         #expect(WSIEBoldText.face(for: WSIEFontFace.regular, boldText: true) == WSIEFontFace.medium)

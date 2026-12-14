@@ -1,6 +1,7 @@
 [
   {
     "dish": "Pad kra pao",
+    "id": "pad-krapow",
     "cuisine": "thai",
     "map": {
       "vessel": "rice_plate",
@@ -14,6 +15,7 @@
   },
   {
     "dish": "Pho bo",
+    "id": "pho-bo",
     "cuisine": "vietnamese",
     "map": {
       "vessel": "noodle_soup_bowl",
@@ -28,6 +30,7 @@
   },
   {
     "dish": "Tonkotsu ramen",
+    "id": "tonkotsu-ramen",
     "cuisine": "japanese",
     "map": {
       "vessel": "noodle_soup_bowl",
@@ -42,6 +45,7 @@
   },
   {
     "dish": "Bibimbap",
+    "id": "bibimbap",
     "cuisine": "korean",
     "map": {
       "vessel": "rice_bowl",
@@ -55,6 +59,7 @@
   },
   {
     "dish": "Tacos al pastor",
+    "id": "tacos-al-pastor",
     "cuisine": "mexican",
     "map": {
       "vessel": "taco",
@@ -68,19 +73,21 @@
   },
   {
     "dish": "Cheeseburger",
+    "id": "cheeseburger",
     "cuisine": "american",
     "map": {
       "vessel": "burger",
       "toppings": [
         "melted_cheese",
         "tomato",
-        "bacon"
+        "lettuce"
       ],
       "placemat": "american"
     }
   },
   {
     "dish": "Margherita slice",
+    "id": "margherita-pizza",
     "cuisine": "italian",
     "map": {
       "vessel": "slice",
@@ -93,6 +100,7 @@
   },
   {
     "dish": "Spaghetti and meatballs",
+    "id": "spaghetti-and-meatballs",
     "cuisine": "italian",
     "map": {
       "vessel": "noodle_plate",
@@ -107,6 +115,7 @@
   },
   {
     "dish": "Doro wat",
+    "id": "doro-wat",
     "cuisine": "ethiopian",
     "map": {
       "vessel": "flatbread",
@@ -121,6 +130,7 @@
   },
   {
     "dish": "Chicken shawarma",
+    "id": "chicken-shawarma-wrap",
     "cuisine": "middle_eastern",
     "map": {
       "vessel": "wrap",
@@ -134,6 +144,7 @@
   },
   {
     "dish": "Banh mi",
+    "id": "banh-mi-thit",
     "cuisine": "vietnamese",
     "map": {
       "vessel": "sandwich",
@@ -147,6 +158,7 @@
   },
   {
     "dish": "Xiao long bao",
+    "id": "xiao-long-bao",
     "cuisine": "chinese",
     "map": {
       "vessel": "steamer",
@@ -158,6 +170,7 @@
   },
   {
     "dish": "Gumbo",
+    "id": "gumbo",
     "cuisine": "cajun_creole",
     "map": {
       "vessel": "soup_bowl",
@@ -172,6 +185,7 @@
   },
   {
     "dish": "Greek salad",
+    "id": "greek-salad",
     "cuisine": "greek",
     "map": {
       "vessel": "salad_bowl",
@@ -185,6 +199,7 @@
   },
   {
     "dish": "Halo-halo",
+    "id": "halo-halo",
     "cuisine": "filipino",
     "map": {
       "vessel": "cup",
@@ -199,6 +214,7 @@
   },
   {
     "dish": "Pupusas",
+    "id": "pupusa-revuelta",
     "cuisine": "salvadoran",
     "map": {
       "vessel": "flatbread",
@@ -212,6 +228,7 @@
   },
   {
     "dish": "Lomo saltado",
+    "id": "lomo-saltado",
     "cuisine": "peruvian",
     "map": {
       "vessel": "rice_plate",
@@ -225,6 +242,7 @@
   },
   {
     "dish": "Poke bowl",
+    "id": "poke-bowl",
     "cuisine": "hawaiian",
     "map": {
       "vessel": "rice_bowl",
@@ -251,12 +269,13 @@
   },
   {
     "dish": "Ropa vieja",
+    "id": "ropa-vieja",
     "cuisine": "cuban",
     "map": {
       "vessel": "rice_plate",
       "toppings": [
-        "pulled_pork",
-        "beans",
+        "beef_slices",
+        "tomato",
         "plantain"
       ],
       "placemat": "cuban"

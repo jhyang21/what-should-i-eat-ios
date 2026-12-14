@@ -375,6 +375,14 @@ const VESSELS = {
     },
     slots: [{ x: 104, y: 106, scale: 0.95, rotation: 0, role: "main" }, { x: 74, y: 118, scale: 0.8, rotation: -10, role: "side" }, { x: 134, y: 116, scale: 0.75, rotation: 10, role: "garnish" }],
   },
+  wrap: {
+    name: "Wrap", formats: ["handheld"], fills: ["flour"],
+    back: () => shadow(100, 168, 30, 6) + p("M66 84L82 162C84 168 116 168 118 162L134 84Z", "flatbread") + e(100, 84, 34, 10, "gravy"),
+    front: () => s("M66 84A34 10 0 0 0 134 84", "flatbread", 5) +
+      p("M71 112C88 118 112 118 129 112L118 162C116 168 84 168 82 162Z", "paper", `stroke="${k("chinaDeep")}" stroke-width="1.6"`) +
+      s("M76 124C92 130 108 130 126 124", "chinaDeep", 1.4),
+    slots: [{ x: 100, y: 78, scale: 0.95, rotation: 0, role: "main" }, { x: 80, y: 82, scale: 0.8, rotation: -15, role: "side" }, { x: 121, y: 80, scale: 0.75, rotation: 15, role: "garnish" }],
+  },
   taco: {
     name: "Tacos", formats: ["handheld"], fills: ["corn", "flour"],
     // Two narrow shells, tilted apart: a pair of tacos never reads as a bowl.
@@ -385,14 +393,6 @@ const VESSELS = {
       s(`M${cx - 32} 104Q${cx} 113 ${cx + 32} 104`, "breadCrust", 2.2, 'opacity=".5"') +
       [[-16, 18], [4, 30], [18, 16], [-4, 12]].map(([dx, dy]) => c(cx + dx, 100 + dy, 2.6, "breadCrust", 'opacity=".55"')).join(""))).join(""),
     slots: [{ x: 70, y: 92, scale: 0.75, rotation: -9, role: "main" }, { x: 130, y: 92, scale: 0.75, rotation: 9, role: "side" }, { x: 100, y: 96, scale: 0.6, rotation: 0, role: "garnish" }],
-  },
-  wrap: {
-    name: "Wrap", formats: ["handheld"], fills: ["flour"],
-    back: () => shadow(100, 168, 30, 6) + p("M66 84L82 162C84 168 116 168 118 162L134 84Z", "flatbread") + e(100, 84, 34, 10, "gravy"),
-    front: () => s("M66 84A34 10 0 0 0 134 84", "flatbread", 5) +
-      p("M71 112C88 118 112 118 129 112L118 162C116 168 84 168 82 162Z", "paper", `stroke="${k("chinaDeep")}" stroke-width="1.6"`) +
-      s("M76 124C92 130 108 130 126 124", "chinaDeep", 1.4),
-    slots: [{ x: 100, y: 78, scale: 0.95, rotation: 0, role: "main" }, { x: 80, y: 82, scale: 0.8, rotation: -15, role: "side" }, { x: 121, y: 80, scale: 0.75, rotation: 15, role: "garnish" }],
   },
   sandwich: {
     name: "Sandwich", formats: ["handheld", "bread"], fills: ["roll"],
@@ -411,10 +411,17 @@ const VESSELS = {
     slots: [{ x: 100, y: 116, scale: 1.2, rotation: 0, role: "main" }, { x: 72, y: 118, scale: 0.9, rotation: -6, role: "side" }, { x: 128, y: 118, scale: 0.9, rotation: 6, role: "garnish" }],
   },
   slice: {
-    name: "Slice", formats: ["handheld", "bread"], fills: ["red", "white"],
+    name: "Slice", formats: ["handheld", "bread", "plate"], fills: ["red", "white"],
     back: (f) => shadow(100, 168, 30, 6) + p("M46 78L154 78L100 168Z", "breadCrust") + p("M52 84L148 84L100 160Z", f === "red" ? "sauceRed" : "cheeseWhite") +
       p("M58 88L142 88L100 152Z", "cheese", f === "red" ? "" : 'opacity=".35"') + rr(40, 68, 120, 18, 9, "bread") + s("M48 74H152", "breadCrust", 2.4, 'opacity=".5"'),
     slots: [{ x: 100, y: 106, scale: 0.9, rotation: 0, role: "main" }, { x: 80, y: 96, scale: 0.7, rotation: -10, role: "side" }, { x: 112, y: 132, scale: 0.65, rotation: 8, role: "garnish" }],
+  },
+  board: {
+    name: "Board", formats: ["shareable"], fills: ["wood"],
+    back: () => shadow(100, 156, 76, 10) + rr(150, 118, 34, 14, 7, "woodDeep") +
+      p("M40 114Q40 104 52 104H148Q160 104 160 114L166 142Q166 152 154 152H46Q34 152 34 142Z", "wood") +
+      s("M48 118H150M44 132H156M46 144H120", "woodDeep", 1.6, 'opacity=".4"') + c(176, 125, 3, "wood"),
+    slots: [{ x: 100, y: 122, scale: 0.9, rotation: 0, role: "main" }, { x: 62, y: 126, scale: 0.8, rotation: 0, role: "side" }, { x: 138, y: 126, scale: 0.8, rotation: 0, role: "garnish" }],
   },
   skewer: {
     name: "Skewers", formats: ["shareable", "plate"], fills: ["plain"],
@@ -486,13 +493,6 @@ const VESSELS = {
     front: () => p("M62 58H138L128 164H72Z", "glass", 'opacity=".18"') + s("M70 66L78 156", "eggWhite", 3, 'opacity=".7"') + e(100, 58, 38, 5, "glass", `stroke="${k("chinaDeep")}" stroke-width="1.4" fill-opacity=".5"`),
     slots: [{ x: 100, y: 70, scale: 0.8, rotation: 0, role: "top" }, { x: 80, y: 72, scale: 0.55, rotation: -12, role: "garnish" }, { x: 100, y: 144, scale: 0.85, rotation: 0, role: "bottom" }],
   },
-  board: {
-    name: "Board", formats: ["shareable"], fills: ["wood"],
-    back: () => shadow(100, 156, 76, 10) + rr(150, 118, 34, 14, 7, "woodDeep") +
-      p("M40 114Q40 104 52 104H148Q160 104 160 114L166 142Q166 152 154 152H46Q34 152 34 142Z", "wood") +
-      s("M48 118H150M44 132H156M46 144H120", "woodDeep", 1.6, 'opacity=".4"') + c(176, 125, 3, "wood"),
-    slots: [{ x: 100, y: 122, scale: 0.9, rotation: 0, role: "main" }, { x: 62, y: 126, scale: 0.8, rotation: 0, role: "side" }, { x: 138, y: 126, scale: 0.8, rotation: 0, role: "garnish" }],
-  },
 };
 
 // ------------------------------------------------------------------ composition
@@ -523,27 +523,28 @@ function compose(dish, mode = "light") {
 const svg = (viewBox, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${inner}</svg>\n`;
 
 // Example maps: these double as the test set for the schema and the contact sheet.
+// `id` names the catalogue dish a map draws; scripts/gen_dish_art.py uses it for that dish.
 const EXAMPLES = [
-  { dish: "Pad kra pao", cuisine: "thai", map: { vessel: "rice_plate", toppings: ["minced_chicken", "fried_egg", "basil"], placemat: "thai" } },
-  { dish: "Pho bo", cuisine: "vietnamese", map: { vessel: "noodle_soup_bowl", fill: "clear", toppings: ["beef_slices", "bean_sprouts", "lime"], placemat: "vietnamese" } },
-  { dish: "Tonkotsu ramen", cuisine: "japanese", map: { vessel: "noodle_soup_bowl", fill: "creamy", toppings: ["chashu", "soft_egg", "nori"], placemat: "japanese" } },
-  { dish: "Bibimbap", cuisine: "korean", map: { vessel: "rice_bowl", toppings: ["fried_egg", "kimchi", "sesame"], placemat: "korean" } },
-  { dish: "Tacos al pastor", cuisine: "mexican", map: { vessel: "taco", toppings: ["pulled_pork", "red_onion", "cilantro"], placemat: "mexican" } },
-  { dish: "Cheeseburger", cuisine: "american", map: { vessel: "burger", toppings: ["melted_cheese", "tomato", "bacon"], placemat: "american" } },
-  { dish: "Margherita slice", cuisine: "italian", map: { vessel: "slice", toppings: ["tomato", "basil"], placemat: "italian" } },
-  { dish: "Spaghetti and meatballs", cuisine: "italian", map: { vessel: "noodle_plate", fill: "red", toppings: ["meatballs", "basil", "cheese_shreds"], placemat: "italian" } },
-  { dish: "Doro wat", cuisine: "ethiopian", map: { vessel: "flatbread", fill: "injera", toppings: ["stew", "soft_egg", "cabbage_slaw"], placemat: "ethiopian" } },
-  { dish: "Chicken shawarma", cuisine: "middle_eastern", map: { vessel: "wrap", toppings: ["chicken_pieces", "white_drizzle", "tomato"], placemat: "middle_eastern" } },
-  { dish: "Banh mi", cuisine: "vietnamese", map: { vessel: "sandwich", toppings: ["pulled_pork", "carrot", "cilantro"], placemat: "vietnamese" } },
-  { dish: "Xiao long bao", cuisine: "chinese", map: { vessel: "steamer", toppings: ["scallion"], placemat: "chinese" } },
-  { dish: "Gumbo", cuisine: "cajun_creole", map: { vessel: "soup_bowl", fill: "brown", toppings: ["shrimp", "sausage", "scallion"], placemat: "cajun_creole" } },
-  { dish: "Greek salad", cuisine: "greek", map: { vessel: "salad_bowl", toppings: ["feta", "tomato", "olives"], placemat: "greek" } },
-  { dish: "Halo-halo", cuisine: "filipino", map: { vessel: "cup", fill: "ube", toppings: ["ice_cream", "mango", "boba"], placemat: "filipino" } },
-  { dish: "Pupusas", cuisine: "salvadoran", map: { vessel: "flatbread", fill: "pupusa", toppings: ["cabbage_slaw", "salsa"], placemat: "salvadoran" } },
-  { dish: "Lomo saltado", cuisine: "peruvian", map: { vessel: "rice_plate", toppings: ["beef_chunks", "fries", "red_onion"], placemat: "peruvian" } },
-  { dish: "Poke bowl", cuisine: "hawaiian", map: { vessel: "rice_bowl", toppings: ["tuna", "avocado", "sesame"], placemat: "hawaiian" } },
+  { dish: "Pad kra pao", id: "pad-krapow", cuisine: "thai", map: { vessel: "rice_plate", toppings: ["minced_chicken", "fried_egg", "basil"], placemat: "thai" } },
+  { dish: "Pho bo", id: "pho-bo", cuisine: "vietnamese", map: { vessel: "noodle_soup_bowl", fill: "clear", toppings: ["beef_slices", "bean_sprouts", "lime"], placemat: "vietnamese" } },
+  { dish: "Tonkotsu ramen", id: "tonkotsu-ramen", cuisine: "japanese", map: { vessel: "noodle_soup_bowl", fill: "creamy", toppings: ["chashu", "soft_egg", "nori"], placemat: "japanese" } },
+  { dish: "Bibimbap", id: "bibimbap", cuisine: "korean", map: { vessel: "rice_bowl", toppings: ["fried_egg", "kimchi", "sesame"], placemat: "korean" } },
+  { dish: "Tacos al pastor", id: "tacos-al-pastor", cuisine: "mexican", map: { vessel: "taco", toppings: ["pulled_pork", "red_onion", "cilantro"], placemat: "mexican" } },
+  { dish: "Cheeseburger", id: "cheeseburger", cuisine: "american", map: { vessel: "burger", toppings: ["melted_cheese", "tomato", "lettuce"], placemat: "american" } },
+  { dish: "Margherita slice", id: "margherita-pizza", cuisine: "italian", map: { vessel: "slice", toppings: ["tomato", "basil"], placemat: "italian" } },
+  { dish: "Spaghetti and meatballs", id: "spaghetti-and-meatballs", cuisine: "italian", map: { vessel: "noodle_plate", fill: "red", toppings: ["meatballs", "basil", "cheese_shreds"], placemat: "italian" } },
+  { dish: "Doro wat", id: "doro-wat", cuisine: "ethiopian", map: { vessel: "flatbread", fill: "injera", toppings: ["stew", "soft_egg", "cabbage_slaw"], placemat: "ethiopian" } },
+  { dish: "Chicken shawarma", id: "chicken-shawarma-wrap", cuisine: "middle_eastern", map: { vessel: "wrap", toppings: ["chicken_pieces", "white_drizzle", "tomato"], placemat: "middle_eastern" } },
+  { dish: "Banh mi", id: "banh-mi-thit", cuisine: "vietnamese", map: { vessel: "sandwich", toppings: ["pulled_pork", "carrot", "cilantro"], placemat: "vietnamese" } },
+  { dish: "Xiao long bao", id: "xiao-long-bao", cuisine: "chinese", map: { vessel: "steamer", toppings: ["scallion"], placemat: "chinese" } },
+  { dish: "Gumbo", id: "gumbo", cuisine: "cajun_creole", map: { vessel: "soup_bowl", fill: "brown", toppings: ["shrimp", "sausage", "scallion"], placemat: "cajun_creole" } },
+  { dish: "Greek salad", id: "greek-salad", cuisine: "greek", map: { vessel: "salad_bowl", toppings: ["feta", "tomato", "olives"], placemat: "greek" } },
+  { dish: "Halo-halo", id: "halo-halo", cuisine: "filipino", map: { vessel: "cup", fill: "ube", toppings: ["ice_cream", "mango", "boba"], placemat: "filipino" } },
+  { dish: "Pupusas", id: "pupusa-revuelta", cuisine: "salvadoran", map: { vessel: "flatbread", fill: "pupusa", toppings: ["cabbage_slaw", "salsa"], placemat: "salvadoran" } },
+  { dish: "Lomo saltado", id: "lomo-saltado", cuisine: "peruvian", map: { vessel: "rice_plate", toppings: ["beef_chunks", "fries", "red_onion"], placemat: "peruvian" } },
+  { dish: "Poke bowl", id: "poke-bowl", cuisine: "hawaiian", map: { vessel: "rice_bowl", toppings: ["tuna", "avocado", "sesame"], placemat: "hawaiian" } },
   { dish: "Tapas", cuisine: "spanish", map: { vessel: "board", toppings: ["calamari", "olives", "sausage"], placemat: "spanish" } },
-  { dish: "Ropa vieja", cuisine: "cuban", map: { vessel: "rice_plate", toppings: ["pulled_pork", "beans", "plantain"], placemat: "cuban" } },
+  { dish: "Ropa vieja", id: "ropa-vieja", cuisine: "cuban", map: { vessel: "rice_plate", toppings: ["beef_slices", "tomato", "plantain"], placemat: "cuban" } },
 ];
 
 function schema() {
@@ -577,14 +578,6 @@ function index() {
   return {
     _rule: "Generated by design/glyphs/build.mjs. Grid 200 x 200; placemat circle r 96 at (100,100). Toppings are drawn in a 48 x 48 box centred on (0,0); a slot places that box at (x, y) with scale and rotation in degrees. Draw order: placemat, vessel back, toppings in slot order, vessel front.",
     grid: { size: 200, placemat: { cx: 100, cy: 100, r: 96 }, toppingBox: 48 },
-    defaultVessel: {
-      _rule: "Suggests a vessel for a catalogue dish; the dish map decides. First rule that matches wins.",
-      rules: [
-        { when: { course: "drink" }, vessel: "cup" },
-        { when: { course: "dessert", maxTemp: 0 }, vessel: "cup", note: "frozen or iced desserts (attribute temp 0), e.g. halo-halo, shave ice" },
-        { when: "format", vessel: "the first vessel whose formats list the dish's format" },
-      ],
-    },
     vessels: Object.fromEntries(Object.entries(VESSELS).map(([id, v]) => [id, {
       name: v.name, formats: v.formats, ...(v.courses ? { courses: v.courses } : {}), fills: v.fills, hasFront: !!v.front,
       files: Object.fromEntries(v.fills.map((f) => [f, { back: `vessels/${id}.${f}.back.svg`, front: v.front ? `vessels/${id}.${f}.front.svg` : null }])),

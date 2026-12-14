@@ -363,6 +363,18 @@ Glyphs `.process` rule).
    miss and saves the cache in its post step, and that a second run
    restores it.
 
+### Dish art map (branch `design-gaps`, not run yet)
+
+1. `DishArtMap.swift:4,28` and `DishGlyph.swift:5` — the first `Decodable`
+   types in WSIEDesign, whose default isolation is MainActor. The belief:
+   a `nonisolated` struct's synthesized conformance is nonisolated, so the
+   nonisolated `static let file` (`DishArtMap.swift:35`) may decode it, and
+   a nested type needs its own `nonisolated`. `DishArtMapTests` load the
+   file.
+2. `Package.swift:84` — `.copy("Resources/DishArt.json")`, then
+   `Bundle.module.url(forResource:withExtension:)` at `DishArtMap.swift:35`
+   finding it at the bundle's top level.
+
 ## 5. WSIEData (branch `data-layer`)
 
 1. `Sources/WSIEData/UserText.swift:29` refuses text holding U+0000

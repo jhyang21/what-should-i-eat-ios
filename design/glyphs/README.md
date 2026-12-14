@@ -10,6 +10,7 @@ catalogue. One dish map is four small fields:
 ```
 
 `map.schema.json` is the contract; `examples.json` has 20 worked maps.
+Every catalogue dish gets one (Dish art, below).
 
 ## Files
 
@@ -21,7 +22,8 @@ catalogue. One dish map is four small fields:
 | `toppings/<id>.svg` | One topping in its own 48 x 48 box, viewBox `-24 -24 48 48`. |
 | `glyphs.json` | The index the app reads: vessels (name, formats, fills, files, slots) and toppings (name, group, file). |
 | `map.schema.json` | JSON Schema (2020-12) for one dish map. Checks the fill against the vessel. |
-| `examples.json` | 20 dishes across 18 cuisines; the build fails if any is invalid. |
+| `examples.json` | 20 dishes across 18 cuisines; the build fails if any is invalid. An `id` makes the map that catalogue dish's art. |
+| `dish-art.json` | The rules that draw a dish with no hand map (Dish art). Hand-written. |
 | `edge-check.mjs` | Checks toppings stay visible on dark fills (see Dark toppings). |
 | `contact.html`, `render.mjs`, `contact-sheet.png` | The review sheet: dishes at 44 and 120 pt, every vessel fill, every topping, light above dark. `node design/glyphs/render.mjs` (needs `npm install` in `design/`). |
 
@@ -63,31 +65,58 @@ slots are `top`, `garnish`, `bottom` (boba goes third).
 | `noodle_soup_bowl` | rich, clear, red, creamy, curry, green | noodle_soup |
 | `soup_bowl` | rich, clear, red, creamy, curry, green, brown | soup |
 | `noodle_plate` | wheat, rice, pasta, red, brown | noodles |
-| `taco` | corn, flour | handheld |
 | `wrap` | flour | handheld |
+| `taco` | corn, flour | handheld |
 | `sandwich` | roll | handheld, bread |
 | `burger` | sesame, plain | handheld |
-| `slice` | red, white | handheld, bread |
+| `slice` | red, white | handheld, bread, plate |
+| `board` | wood | shareable |
 | `skewer` | plain | shareable, plate |
 | `steamer` | dumpling, bao | shareable |
 | `salad_bowl` | greens | salad |
 | `flatbread` | injera, naan, pupusa | bread, plate |
 | `pastry` | empanada, bun, flan | pastry |
 | `cup` | milk_tea, coffee, matcha, mango, ube, ice | course `drink`; course `dessert` with `temp` 0 |
-| `board` | wood | shareable |
 
-The catalogue suggests a vessel and the dish map decides. The suggestion
-(`defaultVessel` in `glyphs.json`) goes in this order:
+## Dish art
 
-1. Course `drink`: `cup`.
-2. Course `dessert` with attribute `temp` 0 (frozen or iced, such as
-   halo-halo or shave ice): `cup`.
-3. Otherwise the dish's `format`: the first vessel in the table that lists it.
+Every catalogue dish has a map. `scripts/gen_dish_art.py` writes them all to
+WSIEDesign's `Resources/DishArt.json`, and the app reads a dish's map with
+`WSIEDishArtMap.art(forDish:)`. The rules live only in the script and
+`dish-art.json`; Swift holds none. Run the script after a catalogue or glyph
+change; the design lint (`scripts/lint_design.py`) fails while the file is
+stale or a dish has no map.
 
-Course comes before format because the catalogue has no drink format; a milk
-tea would otherwise fall to whatever format it carries. Gumbo is a `soup` and
-gets `soup_bowl` with the `brown` fill; a curry with naan is a `soup_bowl`
-with the `curry` fill, not a flatbread.
+A dish's map is its **hand map** if an example in `build.mjs` carries its
+`id`. Otherwise the rules give one, and stay shallow: no research per dish.
+
+The vessel, first rule that matches:
+
+1. Course `drink` (`cupCourses`): `cup`.
+2. Course `dessert` with attribute `temp` 0 (`cupFrozenDessert`: halo-halo,
+   shave ice): `cup`.
+3. A whole word of the dish's name in `nameWords`, if that vessel lists the
+   dish's format: a Cheeseburger (`handheld`) gets `burger`, not the
+   handheld default; a Margherita pizza (`plate`) gets `slice`. The format
+   guard keeps a taco salad out of a taco shell.
+4. The dish's `format`: the first vessel in the table above whose **first**
+   format it is. Table order breaks ties, so `wrap` stands before `taco`
+   (rolls, tamales and spring rolls read better as a wrap than a shell) and
+   `board` before `skewer` (most shareables are not on sticks).
+
+No vessel is an error, not a fallback: give the dish a hand map or give a
+vessel that format first.
+
+The rest: the vessel's first fill; one topping, the first entry of the
+dish's first protein's row in `proteins` (none for `none`, and none for
+desserts and drinks, `noToppingCourses`, where a protein is a custard's egg,
+not a garnish); the dish's first cuisine as placemat.
+
+**Art never shows a protein the dish lacks.** Each `proteins` row lists the
+toppings that may stand for that protein. A map that draws a topping in the
+`protein` group must find it in the row of one of the dish's own proteins, or
+the check fails. Every `protein` topping must sit in some row, and every
+catalogue protein needs a row.
 
 ## Toppings
 
