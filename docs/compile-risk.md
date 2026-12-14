@@ -432,8 +432,8 @@ Compile:
    `RestrictionsSheet` — `WSIEAnnounce.post(_:)` (`@MainActor`), all from
    the design PR (#40), written against the shapes the lead gave. None
    compiles until main has #40; this branch merges main after it lands.
-   The same two views call `.onChange(of:)` with the two-value
-   no-argument closure on the models' `failureCount: Int`.
+   The same two views call `.onChange(of:)` with the no-argument
+   closure (iOS 17) on the models' `failureCount: Int`.
    `SettingsModel.failure`, `RestrictionsModel.loadFailed` and
    `saveFailed` carry `didSet` under `@Observable`, as `confirming`
    already does.
