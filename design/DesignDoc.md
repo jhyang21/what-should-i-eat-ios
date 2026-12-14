@@ -329,13 +329,18 @@ empty states.
 6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
    (under the data switch, behind a confirmation; `docs/app-spec.md`,
    D6), acknowledgements. The data switch is a toggle chip, "Share usage
-   data", whose VoiceOver value says "On" or "Off"; a failed change shows
-   a caution line under it with the state that is true now. Reset taste and Delete everything each open a confirmation in
-   the same sheet whose one primary button names the action. The
-   Restrictions sheet shows the presets as toggle chips, a custom entry
-   field (`WSIETextField`; a rejected entry is its problem message), one line per part
-   of each entry (recognised, not recognised with the engine's notice, or
-   too short to check) and Save pinned at the bottom. Save appears only
+   data" (`WSIEChip` carries the on/off semantics), under a line that
+   names every kind of data sharing sends and what it never sends; a
+   failed change shows a caution line under the chip with the state that
+   is true now. Reset taste and Delete everything each open a
+   confirmation in the same sheet whose one primary button names the
+   action. The Restrictions sheet shows the presets as toggle chips, a
+   custom entry field (`WSIETextField`; a rejected entry is its problem
+   message), each stored restriction with Remove and its lines (for a
+   custom entry, one line per part: recognised, not recognised with the
+   engine's notice, or too short to check; for a stored preset the
+   catalogue no longer offers, a caution line saying so and that no dish
+   shows while it is on) and Save pinned at the bottom. Save appears only
    once the stored restrictions are read.
 
 ## 4. Motion

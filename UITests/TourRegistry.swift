@@ -147,6 +147,7 @@ enum TourRegistry {
         .fixture("settings-restrictions-load-failed", ready: TourID.Settings.restrictions),
         .fixture("settings-data-switch-off-failed", ready: TourID.Settings.home),
         .fixture("settings-data-switch-on-failed", ready: TourID.Settings.home),
+        .fixture("settings-restrictions-retired", ready: TourID.Settings.restrictions),
     ]
 }
 

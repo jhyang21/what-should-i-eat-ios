@@ -440,7 +440,7 @@ Compile:
    for `$model.typed`; `ForEach` of `WSIEChip` inside `WSIEFlowLayout()`.
 4. `SettingsArea.swift`, `SettingsConfirmationView` and
    `SettingsHomeContent` — `Task { await … }` in a button action, under
-   the module's main actor default; `.accessibilityValue` on `WSIEChip`.
+   the module's main actor default.
 5. `SettingsFixtures.swift`, `settings(_:wanted:loads:sharing:shell:hooks:change:reached:)`
    — defaulted `@MainActor` closure parameters and an `async` `change`
    closure; `deleteFailed()` builds
@@ -450,18 +450,26 @@ Compile:
    `@Test(arguments:)` over `WipeOutcome` and `RestrictionsEntry`, the
    `Seen` box the wipe closure reads the model through, and
    `SharingStub`, which waits on `AppShellTests.Gate`.
+   `RestrictionsModelTests` passes `answerIntro` to `RestrictionsModel`'s
+   init as a trailing closure (an optional function parameter), and the
+   closure captures the file's `IntroProbe` class.
+7. `SettingsArea.swift`, `RestrictionsStoredRow` — a `@ViewBuilder let
+   lines: Lines` stored property, so the memberwise init takes `lines` as
+   a trailing closure after `entry:remove:`.
+8. `UsageDataCopyTests.swift` — `@Test(arguments: TelemetryEventType.allCases)`
+   in a `@MainActor` suite reading `SettingsHomeContent.usageData`.
 
 Run time (open until the named check passes):
 
-7. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
+9. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
    the one sheet between Settings and Restrictions with `router.present`.
    SwiftUI should dismiss one sheet and present the next when the item's
    id changes. Watch on a device: Edit restrictions shows Restrictions,
    and Save or Cancel shows Settings again. Removed after that pass.
-8. The custom entry field with the keyboard up over the pinned Save bar.
+10. The custom entry field with the keyboard up over the pinned Save bar.
    No tour state focuses the field. Watch on a device that the field and
    the part lines stay visible above the keyboard. Removed after that
    pass.
-9. The data switch chip's VoiceOver output: `.isSelected` from the chip
-   plus the "On" or "Off" value. Check on a device with VoiceOver that it
-   reads once, in that order, and not twice. Removed after that pass.
+11. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
+   semantics (design PR #40). Check on a device with VoiceOver that it
+   reads the switch's on or off state. Removed after that pass.

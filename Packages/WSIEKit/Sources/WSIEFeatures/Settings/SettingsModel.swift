@@ -59,6 +59,10 @@ final class SettingsModel {
     /// so until the next confirmation starts.
     var deleteFailed: Bool { failure == .deleteNothingRemoved }
 
+    /// The last read threw. Before `load()` runs this is false, so Settings
+    /// never shows a read error it has not had.
+    var loadFailed: Bool { failure == .load }
+
     /// Reads the restrictions and the data switch. A failed read leaves
     /// `loaded` false and says so; "Try again" calls this again.
     func load() {
@@ -189,12 +193,18 @@ final class RestrictionsModel {
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
+    /// Answers the first-launch card (`settings.setIntroDone()`); a test
+    /// passes one that throws.
+    let answerIntro: () throws -> Void
 
-    init(entry: RestrictionsEntry, deps: FeatureDependencies, router: AppRouter, events: StoreEvents) {
+    init(entry: RestrictionsEntry, deps: FeatureDependencies, router: AppRouter, events: StoreEvents,
+         answerIntro: (() throws -> Void)? = nil) {
         self.entry = entry
         self.deps = deps
         self.router = router
         self.events = events
+        let store = deps.store
+        self.answerIntro = answerIntro ?? { try store.settings.setIntroDone() }
     }
 
     func load() {
@@ -215,15 +225,28 @@ final class RestrictionsModel {
         settings.presets.contains(preset.id)
     }
 
+    /// Stored preset ids the catalogue no longer offers, in stored order.
+    /// Each stays in force (the engine fails closed on it and shows no
+    /// dish) until the person removes it here; nothing drops one silently,
+    /// since that would loosen a diet filter.
+    var retiredPresets: [String] {
+        let offered = Set(presets.map(\.id))
+        return settings.presets.filter { !offered.contains($0) }
+    }
+
     /// Adds or removes one preset. Every other stored id stays where it
-    /// is, a preset the catalogue no longer has included: the engine still
-    /// applies it, and only the person may take a restriction away.
+    /// is, a retired one included.
     func toggle(_ preset: Restriction) {
         if let index = settings.presets.firstIndex(of: preset.id) {
             settings.presets.remove(at: index)
         } else {
             settings.presets.append(preset.id)
         }
+    }
+
+    /// Takes a retired preset out; the person's act, never the app's.
+    func remove(retired id: String) {
+        settings.presets.removeAll { $0 == id }
     }
 
     /// The results of `text` the screen shows. The engine answers text
@@ -258,20 +281,23 @@ final class RestrictionsModel {
 
     /// Stores the restrictions, the entry still in the field included when
     /// the engine accepts it (a restriction the person typed is never
-    /// dropped for want of a tap on Add). From the first-launch card it
-    /// also answers the card (D11, G5) before Decide hears of the change,
-    /// so Decide's rebuild reads the flag set. Then it closes.
+    /// dropped for want of a tap on Add), tells Decide, and closes. Only a
+    /// failed restrictions write is a failed save. From the first-launch
+    /// card it answers the card (D11, G5) after that write and before
+    /// Decide hears, so Decide's rebuild reads the flag set; if that
+    /// answer throws, the restrictions are still stored and in force, so
+    /// the save goes on and the card may show once more.
     func save() {
         guard loaded else { return }
         addTyped()
         do {
             try deps.store.restrictions.save(settings)
-            if entry == .firstLaunch { try deps.store.settings.setIntroDone() }
         } catch {
             saveFailed = true
             return
         }
         saveFailed = false
+        if entry == .firstLaunch { try? answerIntro() }
         events.restrictionsChanged += 1
         leave()
     }
@@ -303,7 +329,8 @@ final class RestrictionsModel {
     var stateName: String {
         if loadFailed { return "restrictions could not load" }
         if saveFailed { return "restrictions save failed" }
-        let start = "restrictions (\(entry)), \(settings.presets.count) presets, \(settings.custom.count) custom"
+        var start = "restrictions (\(entry)), \(settings.presets.count) presets, \(settings.custom.count) custom"
+        if !retiredPresets.isEmpty { start += ", \(retiredPresets.count) no longer offered" }
         switch typedEntry {
         case .empty: return start
         case .rejected: return "\(start), typed entry rejected"

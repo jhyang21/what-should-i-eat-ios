@@ -13,6 +13,9 @@ enum SettingsFixtures {
     /// (engine-spec, "Custom free-text entries", step 3.5).
     static let custom = ["allergic to peanuts and tree nuts"]
     static let customChecks: [EntryCheck] = [.recognised(term: "peanuts"), .recognised(term: "tree nuts")]
+    /// A stored preset id the catalogue does not offer; its fixture fails
+    /// if the catalogue ever adds it.
+    static let retired = "paleo"
 
     struct WipeFailed: Error {}
     struct SwitchNotSaved: Error {}
@@ -60,6 +63,10 @@ enum SettingsFixtures {
             // No fixture store fails a read; the model's state after one.
             $0.loadFailed = true
         }, reached: { !$0.loaded && $0.loadFailed }),
+        restrictions("settings-restrictions-retired", wanted: "a stored preset the catalogue no longer offers",
+                     stored: RestrictionSettings(presets: presets + [retired], custom: custom), typed: "", reached: {
+            $0.retiredPresets == [retired] && $0.settings.presets == presets + [retired]
+        }),
     ]
 
     /// Fixture dependencies with `stored` saved and data sharing as

@@ -39,6 +39,50 @@ struct RestrictionsModelTests {
         #expect(model.router.sheet == nil)
     }
 
+    /// The restrictions are stored before the card is answered, and Decide
+    /// hears of the change last, so its rebuild reads both.
+    @Test func theCardIsAnsweredAfterTheWriteAndBeforeDecideHears() throws {
+        var parts = FixtureParts()
+        parts.introDone = false
+        let deps = try FeatureDependencies.fixture(parts)
+        let events = StoreEvents()
+        let probe = IntroProbe()
+        let model = RestrictionsModel(entry: .firstLaunch, deps: deps, router: AppRouter(), events: events) {
+            probe.stored = try deps.store.restrictions.load()
+            probe.bumps = events.restrictionsChanged
+            try deps.store.settings.setIntroDone()
+        }
+        model.load()
+        model.toggle(try preset("vegetarian", in: model))
+        model.save()
+        #expect(probe.stored?.presets == ["vegetarian"])
+        #expect(probe.bumps == 0)
+        #expect(events.restrictionsChanged == 1)
+        #expect(try deps.store.settings.introDone())
+    }
+
+    /// A failed answer to the card is not a failed save: the restrictions
+    /// are stored and in force, so Decide hears and the sheet closes with
+    /// no failure line. The card may show once more.
+    @Test func aFailedIntroWriteIsNotAFailedSave() throws {
+        var parts = FixtureParts()
+        parts.introDone = false
+        let deps = try FeatureDependencies.fixture(parts)
+        let router = AppRouter()
+        router.present(.restrictions(.firstLaunch))
+        let model = RestrictionsModel(entry: .firstLaunch, deps: deps, router: router, events: StoreEvents()) {
+            throw IntroProbe.Failed()
+        }
+        model.load()
+        model.toggle(try preset("vegetarian", in: model))
+        model.save()
+        #expect(try deps.store.restrictions.load().presets == ["vegetarian"])
+        #expect(!model.saveFailed)
+        #expect(model.events.restrictionsChanged == 1)
+        #expect(router.sheet == nil)
+        #expect(try !deps.store.settings.introDone())
+    }
+
     @Test func cancellingFromTheFirstLaunchCardLeavesTheIntroFlag() throws {
         let model = try makeModel(.firstLaunch)
         model.load()
@@ -100,15 +144,23 @@ struct RestrictionsModelTests {
     }
 
     /// The engine still applies a stored preset the catalogue dropped, and
-    /// only the person may take a restriction away.
-    @Test func togglingKeepsAPresetTheCatalogueLacks() throws {
-        let model = try makeModel(.settings)
+    /// only the person may take a restriction away: it shows, it survives
+    /// toggles and saves, and it goes only when removed.
+    @Test func aPresetTheCatalogueLacksShowsAndStaysUntilRemoved() throws {
+        let model = try makeModel(.settings, stored: RestrictionSettings(presets: ["retired_preset", "vegetarian"]))
         model.load()
-        model.settings.presets = ["retired_preset", "vegetarian"]
+        #expect(model.retiredPresets == ["retired_preset"])
         model.toggle(try preset("vegetarian", in: model))
-        #expect(model.settings.presets == ["retired_preset"])
         model.toggle(try preset("gluten_free", in: model))
         #expect(model.settings.presets == ["retired_preset", "gluten_free"])
+        model.save()
+        #expect(try model.deps.store.restrictions.load().presets == ["retired_preset", "gluten_free"])
+        let reopened = try makeModel(.settings, stored: RestrictionSettings(presets: ["retired_preset", "gluten_free"]))
+        reopened.load()
+        reopened.remove(retired: "retired_preset")
+        #expect(reopened.retiredPresets.isEmpty)
+        reopened.save()
+        #expect(try reopened.deps.store.restrictions.load().presets == ["gluten_free"])
     }
 
     @Test func theFieldReadsEmptyRejectedAndAccepted() throws {
@@ -174,5 +226,12 @@ struct RestrictionsModelTests {
         model.save()
         #expect(try model.deps.store.restrictions.load().custom == ["durian"])
     }
+}
+
+/// What the store and the store events held when the card was answered.
+private final class IntroProbe {
+    struct Failed: Error {}
+    var stored: RestrictionSettings?
+    var bumps: Int?
 }
 #endif

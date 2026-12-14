@@ -54,7 +54,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Screen | Owner | Entry points | Exits |
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
-| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
+| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` after the restrictions write and before `restrictionsChanged` (D; a failed intro write is not a failed save, so the card may show once more; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
 | Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
 | No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
@@ -691,8 +691,9 @@ measured seconds: see the end of this section.
 | settings-restrictions-first-launch | D | intro not done, nothing stored, `.firstLaunch` entry | Restrictions titled "Anything to avoid?" | 90 |
 | settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
 | settings-restrictions-load-failed | D | the model's state after a failed read | "I can't read your restrictions." with "Try again", no Save | 40 |
-| settings-data-switch-off-failed | D | sharing on; the shell's `setTelemetryEnabled` throws; switch turned off | switch off, "Sharing is off for now, but I couldn't save your choice…" under it | 40 |
+| settings-data-switch-off-failed | D | sharing on; the shell's `setTelemetryEnabled` throws; switch turned off | switch off, "Sharing is off now, but I couldn't save that choice. Try again." under it | 40 |
 | settings-data-switch-on-failed | D | sharing off; the shell's `setTelemetryEnabled` throws; switch turned on | switch still off, "I couldn't turn sharing on. Nothing changed. Try again." | 40 |
+| settings-restrictions-retired | D | 2 presets and one id the catalogue does not offer (`paleo`) stored | the retired id with "I no longer offer this one…" and Remove; it stays in force until removed | 90 |
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the
@@ -706,7 +707,7 @@ own. All 39 are registered; `UITests/TourPending.json` lists none, since
 the gaps three waited on (G3, G5, G6) have merged. The first full tour
 (screenshots run 49243723279) measured all 39 in every configuration, and
 `TourWeights.json` stamps each weight with that run. Branch D's real
-screens add eight `settings-` states (47 in all), stamped `"estimate"` at
+screens add nine `settings-` states (48 in all), stamped `"estimate"` at
 25 s each with branch D as owner, until the first full tour on the ready
 Settings pull request measures them; `tour-complete` fails while any is
 left.
@@ -747,6 +748,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 
 | Rule | Check that fails today | Check to add (owner) |
 |---|---|---|
+| Settings' usage data copy (`SettingsHomeContent.usageData`) names every kind of data sharing sends and what it never sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to words the copy holds (a new type does not compile until mapped), and the batch's install id and app version are named | none for event fields: whoever adds a field to `TelemetryEvent` or the batch body changes the copy and that test in the same commit (owner: telemetry, in WSIEServices) |
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | none | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |

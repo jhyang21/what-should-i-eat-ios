@@ -36,7 +36,7 @@ struct SettingsSheetView: View {
                     SettingsTopRow(title: "Settings", readyID: SettingsID.home, closeTitle: "Close") { model.close() }
                     if model.loaded {
                         SettingsHomeContent(model: model)
-                    } else {
+                    } else if model.loadFailed {
                         WSIEStateView(
                             title: "I can't read your settings.",
                             message: "Nothing changed. Try again.",
@@ -124,16 +124,10 @@ struct SettingsHomeContent: View {
             WSIESecondaryButton("Reset taste") { model.confirming = .resetTaste }
         }
         VStack(alignment: .leading, spacing: WSIESpace.s3) {
-            SettingsGroupHeading(
-                title: "Usage data",
-                detail: "Which dishes I show and which you pick, with no name, location or anything you type."
-            )
-            // A toggle chip reads "Selected" only when on; the value says
-            // on or off, as a switch would.
+            SettingsGroupHeading(title: "Usage data", detail: Self.usageData)
             WSIEChip(WSIEChipItem(id: "usage", title: "Share usage data", isSelected: model.telemetryEnabled)) {
                 Task { await model.setTelemetry(!model.telemetryEnabled) }
             }
-            .accessibilityValue(model.telemetryEnabled ? "On" : "Off")
             if let failure = model.failure, Self.isDataSwitch(failure) {
                 SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
             }
@@ -141,6 +135,19 @@ struct SettingsHomeContent: View {
         }
         WSIETextButton("Acknowledgements") { model.sheet = .acknowledgements }
     }
+
+    /// What sharing sends, by kind, and what it never sends. It must name
+    /// every `TelemetryEventType` and every field `TelemetryEvent` and the
+    /// batch carry (docs/app-spec.md, 5); `UsageDataCopyTests` ties it to
+    /// the event types.
+    static let usageData =
+        "When this is on, I send: when you start picking, whether you answer questions or get a dish "
+            + "right away, how many questions you answer, which dishes I show, which you pick, turn down "
+            + "or ask to change, whether you finish the questions or leave them, whether places came from "
+            + "Yelp or Apple Maps and how wide the search went, whether you open a place or get directions, "
+            + "when you save or confirm a meal, how long steps take, the app version and a random id "
+            + "made for this install. "
+            + "I never send your name, your location, anything you type or the names of places."
 
     /// A data switch failure shows under the switch, not at the top.
     static func isDataSwitch(_ failure: SettingsFailure) -> Bool {
@@ -152,9 +159,7 @@ struct SettingsHomeContent: View {
         switch failure {
         case .load: "I can't read your settings."
         case .resetTaste: "Reset failed. Your taste is as it was."
-        case .dataSwitchOffNotSaved:
-            "Sharing is off for now, but I couldn't save your choice, so it may come back on "
-                + "next time. Try again."
+        case .dataSwitchOffNotSaved: "Sharing is off now, but I couldn't save that choice. Try again."
         case .dataSwitchOn: "I couldn't turn sharing on. Nothing changed. Try again."
         case .deleteNothingRemoved: "Delete failed. Nothing was removed."
         }
@@ -318,11 +323,16 @@ struct RestrictionsContent: View {
                 )
                 RestrictionsTypedCheck(model: model)
             }
-            if !model.settings.custom.isEmpty {
+            if !model.settings.custom.isEmpty || !model.retiredPresets.isEmpty {
                 VStack(alignment: .leading, spacing: WSIESpace.s4) {
+                    ForEach(model.retiredPresets, id: \.self) { id in
+                        RestrictionsStoredRow(entry: id, remove: { model.remove(retired: id) }) {
+                            SettingsIconLine(icon: WSIEIcon.caution, text: Self.retiredLine, color: WSIEColor.caution)
+                        }
+                    }
                     ForEach(Array(model.settings.custom.enumerated()), id: \.offset) { _, entry in
-                        RestrictionsCustomRow(entry: entry, parts: model.parts(entry)) {
-                            model.remove(custom: entry)
+                        RestrictionsStoredRow(entry: entry, remove: { model.remove(custom: entry) }) {
+                            RestrictionsPartList(parts: model.parts(entry))
                         }
                     }
                 }
@@ -334,6 +344,12 @@ struct RestrictionsContent: View {
     private var title: String {
         model.entry == .firstLaunch ? "Anything to avoid?" : "Restrictions"
     }
+
+    /// Under a stored preset the catalogue no longer offers. True to the
+    /// engine, which shows no dish while one is on.
+    static let retiredLine =
+        "I no longer offer this one, so I can't check dishes for it and show none while it's on. "
+            + "Remove it to see dishes again."
 }
 
 /// What the engine made of the text in the field, with Add when it can
@@ -352,11 +368,13 @@ struct RestrictionsTypedCheck: View {
     }
 }
 
-/// One stored custom entry, what the engine made of it, and Remove.
-struct RestrictionsCustomRow: View {
+/// One stored restriction, the lines under it, and Remove: a custom entry
+/// with what the engine made of it, or a preset the catalogue no longer
+/// offers.
+struct RestrictionsStoredRow<Lines: View>: View {
     let entry: String
-    let parts: [EntryPart]
     let remove: () -> Void
+    @ViewBuilder let lines: Lines
 
     var body: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s2) {
@@ -368,7 +386,7 @@ struct RestrictionsCustomRow: View {
                 WSIETextButton("Remove", action: remove)
                     .accessibilityLabel("Remove \(entry)")
             }
-            RestrictionsPartList(parts: parts)
+            lines
         }
     }
 }

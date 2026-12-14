@@ -37,6 +37,18 @@ struct SettingsModelTests {
         #expect(model.telemetryEnabled)
     }
 
+    /// The sheet shows the read error on `loadFailed`; before `load()`
+    /// runs there has been no read, so there is no error to show.
+    @Test func noReadErrorShowsBeforeTheRead() throws {
+        let model = try makeModel()
+        #expect(!model.loaded)
+        #expect(!model.loadFailed)
+        model.load()
+        #expect(!model.loadFailed)
+        model.failure = .load
+        #expect(model.loadFailed)
+    }
+
     @Test func theSummaryNamesPresetsByLabelThenCustomEntries() throws {
         let model = try makeModel()
         #expect(model.restrictionSummary == nil)
