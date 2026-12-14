@@ -39,7 +39,7 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 |---|---|---|
 | `DishCatalogue`, `DishEngine` | Models, loader, validator; prior, Bayesian update, question choice, stopping, alternatives, reasons, refinement, learning. Foundation only, seeded RNG, injected clock. Plus CLIs `catalogue-lint`, `wsie-sim`. | WSL locally + Linux CI + macOS CI |
 | `WSIEData` | GRDB/SQLite: restrictions, event log, saved meals, history | macOS CI |
-| `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `RestaurantSearchCoordinator`, location, telemetry (queue storage is a protocol here; the app shell adapts WSIEData to it), App Attest. No haptics: they live in `WSIEDesign`. | macOS CI |
+| `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `PlaceLookup` protocol (`NoPlaceLookup`, `FixturePlaceLookup`; live lookups in services PR 2b), `RestaurantSearchCoordinator`, location, telemetry (queue storage is a protocol here; the app shell adapts WSIEData to it), App Attest. No haptics: they live in `WSIEDesign`. | macOS CI |
 | `WSIEDesign` | Generated tokens, motion (Reduce Motion handled once), haptics player, components | macOS CI |
 | `WSIEFeatures` | Screens and view models | macOS CI + screenshot tour |
 

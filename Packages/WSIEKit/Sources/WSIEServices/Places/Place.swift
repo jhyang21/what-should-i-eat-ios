@@ -42,8 +42,9 @@ public struct Place: Sendable, Hashable, Identifiable {
     public let link: URL?
     /// Nil when the provider sent no hours: unknown, not open.
     public let isClosedNow: Bool?
-    /// False when `ref.id` was made up because the provider gave no ID.
-    public let hasStableID: Bool
+    /// False when `ref.id` was made up (`PlaceRef.isSynthetic`): the
+    /// provider gave no usable ID.
+    public var hasStableID: Bool { !ref.isSynthetic }
 
     public init(
         ref: PlaceRef,
@@ -56,8 +57,7 @@ public struct Place: Sendable, Hashable, Identifiable {
         priceLevel: Int? = nil,
         categories: [String] = [],
         link: URL? = nil,
-        isClosedNow: Bool? = nil,
-        hasStableID: Bool = true
+        isClosedNow: Bool? = nil
     ) {
         self.ref = ref
         self.name = name
@@ -71,7 +71,6 @@ public struct Place: Sendable, Hashable, Identifiable {
         self.categories = categories
         self.link = link
         self.isClosedNow = isClosedNow
-        self.hasStableID = hasStableID
     }
 
     public var id: PlaceRef { ref }
@@ -90,6 +89,14 @@ public struct Place: Sendable, Hashable, Identifiable {
         } else if distanceMeters != nil {
             return nil
         }
+        return copy
+    }
+
+    /// The same place with no distance, as a lookup by id answers it
+    /// (`PlaceLookup`): there is no origin to measure from.
+    func withoutDistance() -> Place {
+        var copy = self
+        copy.distanceMeters = nil
         return copy
     }
 
