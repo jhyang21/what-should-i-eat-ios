@@ -303,22 +303,11 @@ phone.
 
 ### Not yet compiled on Apple
 
-1. `scripts/screenshots/stall_capture.py:77-79,98-99` — the simulator log's
-   filter, `log show ... --predicate 'process IN {"launchd_sim", ...}'`,
-   written from memory. The other capture commands exited 0 in run
-   49195618368's pre-tour check. `run_tour.sh:53-54` runs the filtered
-   log before every tour on the six-minute window; the next screenshots
-   run must show the simulator-log record exit 0 with lines from
-   SpringBoard, runningboardd and launchd_sim, and its time and size in
-   the tour step's "stall capture check" lines, which set `LOG_LIMIT`.
-2. `scripts/screenshots/stall_capture.py:164` — `sysctl -n vm.loadavg
-   vm.page_free_count hw.pagesize`, written from memory. The tour log's
-   "host at the start of" lines must show three load figures and a free
-   size, not "host state unavailable".
-3. `scripts/screenshots/stall_capture.py:181` — `ps -Ar -o pcpu=,comm=`,
-   written from memory: `-r` sorts by CPU and `comm` gives the full
-   path. The same lines must end with five "sim" or "host" names, busiest
-   first, not "busiest: unavailable".
+None. Screenshots run 49211540598 ran the stall capture's last three:
+the simulator log's filter (34,572 to 77,114 lines, all from runningboardd,
+SpringBoard, launchd_sim and backboardd), and the `sysctl` and `ps` calls
+behind the per-state host line (load, free memory and five busiest
+processes in every tour log).
 
 ### Runtime checks the compiler will not make
 
