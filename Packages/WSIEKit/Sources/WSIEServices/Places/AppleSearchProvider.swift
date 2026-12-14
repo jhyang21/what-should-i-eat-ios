@@ -103,37 +103,39 @@ public struct AppleSearchProvider: RestaurantProvider {
         for hit in hits where hit.coordinate.isValid && !TextShape.isBlank(hit.name) {
             let distance = query.origin.distance(to: hit.coordinate)
             guard distance <= maxDistance else { continue }
-            let found = Self.ref(placeID: hit.placeID, name: hit.name, at: hit.coordinate)
-            guard seen.insert(found.ref.id).inserted else { continue }
+            let ref = Self.ref(placeID: hit.placeID, name: hit.name, at: hit.coordinate)
+            guard seen.insert(ref.id).inserted else { continue }
             places.append(Place(
-                ref: found.ref,
+                ref: ref,
                 name: hit.name,
                 distanceMeters: distance.rounded(),
                 coordinate: hit.coordinate,
                 address: hit.address,
-                link: hit.website,
-                hasStableID: found.stable
+                link: hit.website
             ))
         }
         if query.filters.sort == .distance { places = places.sortedByDistance() }
         return Array(places.prefix(query.filters.limit))
     }
 
-    /// The ref for a hit: Apple's place ID, or, when that is missing or
-    /// blank (by `PlaceRef`'s rule), a synthetic ID. `stable` is false for
-    /// the synthetic one.
-    static func ref(placeID: String?, name: String, at point: GeoPoint) -> (ref: PlaceRef, stable: Bool) {
-        if let ref = placeID.flatMap({ try? PlaceRef(source: .apple, id: $0) }) { return (ref, true) }
-        // Cannot throw: a synthetic ID starts with "local:", so it is never
-        // blank. `aSyntheticIDIsNeverBlank` holds that.
-        return (try! PlaceRef(source: .apple, id: syntheticID(name: name, at: point)), false)
+    /// The ref for a hit: Apple's place ID, or, when that is missing,
+    /// blank (by `PlaceRef`'s rule) or looks synthetic, a synthetic ID.
+    static func ref(placeID: String?, name: String, at point: GeoPoint) -> PlaceRef {
+        if let ref = placeID.flatMap({ try? PlaceRef(source: .apple, id: $0) }), !ref.isSynthetic {
+            return ref
+        }
+        // Cannot throw: a synthetic ID starts with `syntheticPrefix`, so it
+        // is never blank. `aSyntheticIDIsNeverBlank` holds that.
+        return try! PlaceRef(source: .apple, id: syntheticID(name: name, at: point))
     }
+
+    static let syntheticPrefix = "local:"
 
     /// An ID for a hit Apple gave none for. Good for telling places apart in
     /// one result list; never saved (`Place.savableRef` is nil).
     static func syntheticID(name: String, at point: GeoPoint) -> String {
         let p = point.rounded(toPlaces: 5)
-        return "local:\(name.lowercased())|\(p.latitude),\(p.longitude)"
+        return "\(syntheticPrefix)\(name.lowercased())|\(p.latitude),\(p.longitude)"
     }
 }
 
@@ -202,5 +204,15 @@ enum MapKitErrors {
     private static func networkFailure(in error: any Error) -> NetworkFailureKind? {
         let underlying = (error as NSError).userInfo[NSUnderlyingErrorKey] as? any Error
         return [error, underlying].compactMap { $0 }.map(NetworkFailureKind.init).first { $0 != .other }
+    }
+}
+
+extension PlaceRef {
+    /// Whether the id was made up (`AppleSearchProvider.syntheticID`)
+    /// because the provider gave no usable one. The one test for a made-up
+    /// id: a lookup has only the ref, and answers nil for such a ref
+    /// without asking any provider (`PlaceLookup`).
+    var isSynthetic: Bool {
+        source == .apple && id.hasPrefix(AppleSearchProvider.syntheticPrefix)
     }
 }

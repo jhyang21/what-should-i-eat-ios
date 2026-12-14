@@ -82,7 +82,7 @@ struct MigrationTests {
                 arguments: [time, time])
             try db.execute(
                 sql: """
-                    UPDATE settings SET install_id = 'seed-v1-install', previous_opener = 'seed', erase_seq = 2,
+                    UPDATE settings SET install_id = '5eed0001-0000-4000-8000-000000000001', previous_opener = 'seed', erase_seq = 2,
                       taste_reset_seq = 1, activity_days = '20797', wipe_seq = 3, intro_done = 1
                     WHERE id = 1
                     """)
