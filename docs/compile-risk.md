@@ -304,8 +304,9 @@ phone.
 ### Not yet compiled on Apple
 
 None. Screenshots run 49211540598 ran the stall capture's last three:
-the simulator log's filter (34,572 to 77,114 lines, all from runningboardd,
-SpringBoard, launchd_sim and backboardd), and the `sysctl` and `ps` calls
+the simulator log's filter (34,572 and 77,114 lines in large-dark and
+small-ax3 2-of-2, all from runningboardd, SpringBoard, launchd_sim and
+backboardd), and the `sysctl` and `ps` calls
 behind the per-state host line (load, free memory and five busiest
 processes in every tour log).
 
