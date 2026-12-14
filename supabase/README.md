@@ -411,6 +411,10 @@ the SQL together.
   shape Yelp sends.
 - **The id-only path.** That `/v3/businesses/{id}` answers 200 for an id search returned, and 404 for one Yelp no longer
   has. Removed when the owner looks up a live id and a made-up one with a real key and records both answers.
+- **A different id in the answer.** Yelp does not document whether details for a merged or moved business answer with
+  another id. If one does, the lookup returns `place: null` and logs `lookup: id_changed` (no id in the log), and the
+  app refuses such an answer too. Removed, or the rule changed, when the owner sees `id_changed` in the logs and finds
+  out what Yelp meant by it.
 
 ## Tests
 

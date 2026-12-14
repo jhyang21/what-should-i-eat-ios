@@ -434,8 +434,9 @@ async function walkLadder(
 
 /** What a lookup found, for the log line: the place, or why there is none.
  * `gone` is a 404 or a business closed for good; `not_showable` is one that
- * lacks a yelp.com link, the rating or the review count. */
-type LookupResult = 'found' | 'gone' | 'not_showable';
+ * lacks a yelp.com link, the rating or the review count; `id_changed` is a
+ * business whose id is not the one asked for (README, "Not proven"). */
+type LookupResult = 'found' | 'gone' | 'not_showable' | 'id_changed';
 
 /**
  * Looks up one business by id: one Yelp call, paid for like one search rung
@@ -477,6 +478,10 @@ async function lookUpPlace(
     case 'not_showable':
       return answer(null, 'not_showable');
     default:
+      // Yelp does not document answering with another id (a merged or moved
+      // business). The app keys a lookup by the id it asked for, so such an
+      // answer is not that place; the app's decoder refuses it too.
+      if (place.id !== request.id) return answer(null, 'id_changed');
       return answer({ ...place, distanceM: null }, 'found');
   }
 }

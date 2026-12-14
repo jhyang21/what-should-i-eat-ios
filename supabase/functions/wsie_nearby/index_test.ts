@@ -1665,6 +1665,15 @@ Deno.test('a business the app could not show is a null place, logged apart from 
   }
 });
 
+Deno.test('an answer for another id is a null place, logged as id_changed', async () => {
+  const moved = 'MovedBusinessId_0000001';
+  const { result: { response, json }, logs } = await lookupWith(() => yelpJson({ ...detailsFixture, id: moved }));
+  assertEquals(response.status, 200);
+  assertEquals(json, { source: 'yelp', place: null, attribution: ATTRIBUTION });
+  assertEquals(logLine(logs).lookup, 'id_changed');
+  assertFalse(logs.includes(moved), logs);
+});
+
 const LOOKUP_UPSTREAM: Record<string, [StubOptions, string]> = {
   'Yelp 500': [{ yelp: [() => Promise.resolve(new Response('oops', { status: 500 }))] }, 'yelp_5xx'],
   'Yelp 429': [{ yelp: [() => Promise.resolve(new Response('', { status: 429 }))] }, 'yelp_429'],
@@ -1706,6 +1715,7 @@ Deno.test('a lookup log line carries no business id, no Yelp content, no key and
     ['gone', () => new Response(`{"error":"${PLACE_ID} not found"}`, { status: 404 })],
     ['closed', () => yelpJson({ ...detailsFixture, is_closed: true })],
     ['not showable', () => yelpJson({ ...detailsFixture, rating: undefined })],
+    ['id changed', () => yelpJson({ ...detailsFixture, id: 'MovedBusinessId_0000001' })],
     ['upstream', () => new Response(`${PLACE_ID} Pho Synthetic One`, { status: 500 })],
     ['malformed', () => yelpJson({ ...detailsFixture, name: '' })],
   ];
