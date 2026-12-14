@@ -1,0 +1,470 @@
+#if DEBUG
+import DishEngine
+import Foundation
+import Testing
+import WSIEData
+import WSIEServices
+@testable import WSIEFeatures
+
+/// Decide's model (docs/app-spec.md 2.2 to 2.5): learning events only once
+/// the dish is on screen, the revision and epoch fences, the snapshot and
+/// its restore window, and the order of telemetry.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct DecideModelTests {
+    // MARK: Home
+
+    @Test func theFirstLaunchCardShowsUntilAnswered() throws {
+        let harness = try DecideHarness(introDone: false)
+        let model = harness.model()
+        #expect(model.stateName == "home(firstLaunch)")
+        model.dismissIntro()
+        #expect(model.stateName == "home")
+        #expect(harness.model().stateName == "home")
+    }
+
+    @Test func helpMeChooseAsksAndRecordsTheOpener() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.helpMeChoose()
+        guard case let .asking(asked) = model.state else {
+            Issue.record("wanted a question, got \(model.stateName)")
+            return
+        }
+        #expect(asked.number == 1)
+        #expect(try harness.deps.store.settings.previousOpener() == asked.question.id)
+    }
+
+    // MARK: Learning events (2.4)
+
+    @Test func noImpressionUntilTheDishIsOnScreen() async throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let dish = try #require(model.shown).primary.dish.id
+        #expect(try harness.impressions().isEmpty)
+        #expect(await harness.sent(model) == [.sessionStarted])
+        model.settle()
+        #expect(try harness.impressions() == [dish])
+        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+        // Once per dish per session.
+        model.settle()
+        #expect(try harness.impressions() == [dish])
+        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+    }
+
+    /// A reveal that ends under a sheet (a rebuild under the closing
+    /// Restrictions sheet) logs once the sheet has gone, not before.
+    @Test func aRevealUnderASheetLogsOnceTheSheetHasGone() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        let before = try harness.impressions()
+        harness.router.present(.settings)
+        model.refine(.notThis)
+        let dish = try #require(model.shown).primary.dish.id
+        model.settle()
+        model.coverDidClose()
+        #expect(try harness.impressions() == before)
+        harness.router.dismissSheet()
+        model.coverDidClose()
+        #expect(try harness.impressions() == before + [dish])
+    }
+
+    @Test func aTileLogsOnlyOnceTheRevealHasSettled() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let shown = try #require(model.shown)
+        let tile = try #require(shown.alternatives.first).dish.id
+        model.alternative(tile, isVisible: true)
+        #expect(try harness.impressions().isEmpty)
+        model.settle()
+        #expect(try Set(harness.impressions()) == [shown.primary.dish.id, tile])
+    }
+
+    @Test func aTileOutOfViewLogsNothing() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let shown = try #require(model.shown)
+        let tile = try #require(shown.alternatives.first).dish.id
+        model.alternative(tile, isVisible: true)
+        model.alternative(tile, isVisible: false)
+        model.settle()
+        #expect(try harness.impressions() == [shown.primary.dish.id])
+    }
+
+    /// The reveal for a screen that a rebuild replaced ends after the
+    /// rebuild: the stale act logs nothing (the epoch case owed by 2.5).
+    @Test func aRevealThatEndsAfterARebuildLogsNothing() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let stale = model.revision
+        try harness.restrict(model, RestrictionSettings(presets: ["vegetarian"]))
+        #expect(model.revision != stale)
+        model.dishDidAppear(revision: stale)
+        #expect(try harness.impressions().isEmpty)
+        let dish = try #require(model.shown).primary.dish.id
+        model.settle()
+        #expect(try harness.impressions() == [dish])
+    }
+
+    @Test func aRevealThatEndsAfterDeleteEverythingLogsNothing() async throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        try harness.deps.store.deleteEverything()
+        model.settle()
+        #expect(try harness.impressions().isEmpty)
+        #expect(try harness.deps.store.sessionSnapshot.load() == nil)
+    }
+
+    @Test func noWritesAfterDeleteEverything() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        try harness.deps.store.deleteEverything()
+        model.refine(.notThis)
+        #expect(!model.toggleSave())
+        #expect(!model.havingThis())
+        #expect(try harness.deps.store.events.count() == 0)
+        #expect(try harness.deps.store.history.all().isEmpty)
+        #expect(try harness.deps.store.savedMeals.all().isEmpty)
+        #expect(harness.router.nearby == nil)
+        model.saveSnapshot()
+        #expect(try harness.deps.store.sessionSnapshot.load() == nil)
+        model.dismissIntro()
+        #expect(try harness.deps.store.settings.introDone() == false)
+    }
+
+    /// A model from before Delete everything neither clears the new
+    /// model's snapshot nor sets the intro flag the wipe cleared.
+    @Test func aModelFromBeforeDeleteEverythingClearsNothing() throws {
+        let harness = try DecideHarness()
+        let stale = harness.model()
+        try harness.deps.store.deleteEverything()
+        let fresh = harness.model()
+        fresh.justTellMe()
+        #expect(try harness.deps.store.sessionSnapshot.load() != nil)
+        stale.startOver()
+        #expect(try harness.deps.store.sessionSnapshot.load() != nil)
+        stale.dismissIntro()
+        #expect(try harness.deps.store.settings.introDone() == false)
+    }
+
+    /// One failed epoch read does not stop the session's writes: the
+    /// model reads again before it writes.
+    @Test func aFailedFirstEpochReadIsReadAgain() throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let failures = FailingReads(1)
+        let model = harness.model {
+            try failures.next()
+            return try store.sessionSnapshot.epoch()
+        }
+        model.justTellMe()
+        let dish = try #require(model.shown).primary.dish.id
+        model.settle()
+        #expect(try harness.impressions() == [dish])
+        #expect(try store.sessionSnapshot.load() != nil)
+    }
+
+    @Test func notThisLogsARejection() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let dish = try #require(model.shown).primary.dish.id
+        model.refine(.notThis)
+        let rejected = try harness.deps.store.events.engineHistory().filter { $0.type == .rejected }.map(\.dishId)
+        #expect(rejected == [dish])
+        // Acting on the reveal shows the dish was seen.
+        #expect(try harness.impressions().contains(dish))
+    }
+
+    // MARK: Acts
+
+    @Test func havingThisRecordsTheMealAndOpensNearby() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let dish = try #require(model.shown).primary.dish.id
+        #expect(model.havingThis())
+        let entry = try #require(try harness.deps.store.history.all().first)
+        #expect(entry.dishId == dish)
+        #expect(harness.router.nearby?.dishId == dish)
+        #expect(harness.router.nearby?.historyEntryId == entry.id)
+    }
+
+    @Test func saveTogglesTheBookmark() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let dish = try #require(model.shown).primary.dish.id
+        #expect(model.toggleSave())
+        #expect(model.isPrimarySaved)
+        #expect(try harness.deps.store.savedMeals.meal(dishId: dish, place: nil) != nil)
+        #expect(harness.events.mealsChanged == 1)
+        #expect(model.toggleSave())
+        #expect(!model.isPrimarySaved)
+        #expect(try harness.deps.store.savedMeals.meal(dishId: dish, place: nil) == nil)
+    }
+
+    @Test func undoTakesBackARefine() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        #expect(!model.revealCanUndo)
+        let first = try #require(model.shown).primary.dish.id
+        model.refine(.notThis)
+        #expect(model.revealCanUndo)
+        #expect(model.shown?.primary.dish.id != first)
+        model.undo()
+        #expect(model.shown?.primary.dish.id == first)
+        #expect(!model.revealCanUndo)
+    }
+
+    @Test func aSwapLeadsWithTheTileAndUndoes() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let shown = try #require(model.shown)
+        let tile = try #require(shown.alternatives.first).dish.id
+        model.choose(tile)
+        #expect(model.shown?.primary.dish.id == tile)
+        #expect(model.revealCanUndo)
+        model.undo()
+        #expect(model.shown?.primary.dish.id == shown.primary.dish.id)
+    }
+
+    @Test func undoOnAQuestionGoesBackOne() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.helpMeChoose()
+        #expect(!model.questionCanUndo)
+        guard case let .asking(first) = model.state, let option = first.options.first else {
+            Issue.record("wanted a question, got \(model.stateName)")
+            return
+        }
+        model.answer(option.id)
+        // The engine asks at least `minQuestions` (two).
+        guard case .asking = model.state else {
+            Issue.record("wanted a second question, got \(model.stateName)")
+            return
+        }
+        #expect(model.questionCanUndo)
+        model.undo()
+        guard case let .asking(again) = model.state else {
+            Issue.record("wanted a question, got \(model.stateName)")
+            return
+        }
+        #expect(again.question.id == first.question.id)
+    }
+
+    /// A refine keeps the session's restrictions (2.3).
+    @Test func aRefineKeepsTheRestrictions() throws {
+        let harness = try DecideHarness()
+        let settings = RestrictionSettings(presets: ["vegetarian"])
+        try harness.deps.store.restrictions.save(settings)
+        let model = harness.model()
+        model.justTellMe()
+        model.refine(.notThis)
+        guard case .refine? = model.session?.actions.last else {
+            Issue.record("Not this found nothing better: \(model.stateName)")
+            return
+        }
+        #expect(model.session?.context.restrictions == settings)
+        let refined = try #require(model.shown)
+        for pick in [refined.primary] + refined.alternatives {
+            #expect(try passes(pick.dish.id, settings, harness.deps), "\(pick.dish.id)")
+        }
+    }
+
+    // MARK: Snapshot (2.5)
+
+    /// The shell's background hook saves the session again, whatever
+    /// happened to the last save.
+    @Test func aBackgroundSaveKeepsTheSnapshot() throws {
+        let harness = try DecideHarness()
+        let shell = AppShell(fixture: harness.deps)
+        shell.decide.justTellMe()
+        try harness.deps.store.sessionSnapshot.clear()
+        shell.didEnterBackground()
+        #expect(try harness.deps.store.sessionSnapshot.load() != nil)
+    }
+
+    @Test func aSessionLiveAcrossDeleteEverythingNeverSavesAgain() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        try harness.deps.store.deleteEverything()
+        model.rebuild()
+        model.refine(.lighter)
+        model.saveSnapshot()
+        #expect(try harness.deps.store.sessionSnapshot.load() == nil)
+    }
+
+    @Test func aFailedSaveNeverBlocksTheAct() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let dish = try #require(model.shown).primary.dish.id
+        let acts = model.session?.actions.count ?? 0
+        // After Delete everything every save throws `staleEpoch`.
+        try harness.deps.store.deleteEverything()
+        model.refine(.notThis)
+        #expect(model.session?.actions.count == acts + 1)
+        #expect(model.shown?.primary.dish.id != dish)
+        #expect(try harness.deps.store.sessionSnapshot.load() == nil)
+    }
+
+    @Test func aRelaunchInsideTheWindowRestoresTheSessionStill() throws {
+        let harness = try DecideHarness()
+        let before = harness.model()
+        before.helpMeChoose()
+        guard case let .asking(asked) = before.state, let option = asked.options.first else {
+            Issue.record("wanted a question, got \(before.stateName)")
+            return
+        }
+        before.answer(option.id)
+        harness.clock.advance(DecideModel.restoreWindow / 2)
+        let after = harness.model()
+        #expect(after.sessionId == before.sessionId)
+        #expect(after.stateName == before.stateName)
+        #expect(after.session?.actions == before.session?.actions)
+        #expect(!after.playsReveal)
+    }
+
+    @Test func aRelaunchPastTheWindowStartsAtHome() async throws {
+        let harness = try DecideHarness()
+        let before = harness.model()
+        before.helpMeChoose()
+        harness.clock.advance(DecideModel.restoreWindow)
+        let after = harness.model()
+        #expect(after.stateName == "home")
+        #expect(after.session == nil)
+        #expect(try harness.deps.store.sessionSnapshot.load() == nil)
+        // A guided session that never showed a dish was abandoned.
+        await before.telemetrySent()
+        #expect(await harness.sent(after).last == .guidedAbandoned)
+    }
+
+    @Test func aRestoredRevealKeepsItsImpressions() async throws {
+        let harness = try DecideHarness()
+        let before = harness.model()
+        before.justTellMe()
+        before.settle()
+        let after = harness.model()
+        after.settle()
+        #expect(try harness.impressions().count == 1)
+        // Nor does it send `dish_shown` again.
+        await before.telemetrySent()
+        #expect(await harness.sent(after).filter { $0 == .dishShown }.count == 1)
+    }
+
+    // MARK: Reopening Nearby after a relaunch
+
+    @Test func aRelaunchReopensNearbyForTheMealTheRevealChose() throws {
+        let harness = try DecideHarness()
+        let before = harness.model()
+        before.justTellMe()
+        #expect(before.havingThis())
+        let route = try #require(harness.router.nearby)
+        let after = harness.model()
+        #expect(after.restoredRoute(for: route.historyEntryId) == route)
+    }
+
+    @Test func noRouteWhenTheRestoredStateIsNotAReveal() throws {
+        let harness = try DecideHarness()
+        let before = harness.model()
+        before.justTellMe()
+        #expect(before.havingThis())
+        let route = try #require(harness.router.nearby)
+        try harness.deps.store.restrictions.save(try emptyingRestrictions(harness.deps))
+        let after = harness.model()
+        #expect(after.stateName == "noDishes")
+        #expect(after.restoredRoute(for: route.historyEntryId) == nil)
+    }
+
+    @Test func noRouteForAMealFromAnotherSession() throws {
+        let harness = try DecideHarness()
+        let before = harness.model()
+        before.justTellMe()
+        let dish = try #require(before.shown).primary.dish.id
+        let other = try harness.deps.store.history.record(dishId: dish, sessionId: "another-session", mode: .instant)
+        let after = harness.model()
+        #expect(after.shown?.primary.dish.id == dish)
+        #expect(after.restoredRoute(for: other.id) == nil)
+    }
+
+    @Test func noRouteForAnotherDish() throws {
+        let harness = try DecideHarness()
+        let before = harness.model()
+        before.justTellMe()
+        let shown = try #require(before.shown)
+        let tile = try #require(shown.alternatives.first).dish.id
+        let other = try harness.deps.store.history.record(dishId: tile, sessionId: before.sessionId, mode: .instant)
+        let after = harness.model()
+        #expect(after.shown?.primary.dish.id == shown.primary.dish.id)
+        #expect(after.restoredRoute(for: other.id) == nil)
+    }
+
+    @Test func noRouteOnceTheHistoryEntryIsGone() throws {
+        let harness = try DecideHarness()
+        let before = harness.model()
+        before.justTellMe()
+        #expect(before.havingThis())
+        let route = try #require(harness.router.nearby)
+        #expect(try harness.deps.store.history.remove(route.historyEntryId))
+        let after = harness.model()
+        #expect(after.stateName == before.stateName)
+        #expect(after.restoredRoute(for: route.historyEntryId) == nil)
+    }
+
+    // MARK: Telemetry order (2.4)
+
+    @Test func startOverAbandonsAGuidedSessionWithNoDish() async throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.helpMeChoose()
+        model.startOver()
+        #expect(await harness.sent(model) == [.sessionStarted, .guidedAbandoned])
+        #expect(try harness.deps.store.sessionSnapshot.load() == nil)
+    }
+
+    @Test func startOverAfterADishAbandonsNothing() async throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.helpMeChoose()
+        model.justTellMe()
+        model.settle()
+        model.startOver()
+        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+    }
+
+    @Test func aGuidedSessionSendsItsEventsInOrder() async throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.helpMeChoose()
+        guard case let .asking(asked) = model.state, let option = asked.options.first else {
+            Issue.record("wanted a question, got \(model.stateName)")
+            return
+        }
+        model.answer(option.id)
+        if case .asking = model.state { model.justTellMe() }
+        let delay: TimeInterval = 2
+        harness.clock.advance(delay)
+        model.settle()
+        #expect(model.havingThis())
+        #expect(await harness.sent(model) == [
+            .sessionStarted, .questionAnswered, .dishShown, .dishAccepted, .guidedCompleted,
+        ])
+        let shown = try #require(await harness.telemetry.events.first { $0.type == .dishShown })
+        #expect(shown.first == true)
+        #expect(shown.milliseconds == Int(delay * 1000))
+    }
+}
+#endif

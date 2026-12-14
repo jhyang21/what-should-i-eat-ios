@@ -416,3 +416,52 @@ Run time (open until the named check passes):
    checks in CI run 49298595437,
    `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
    `LaunchTests.testAppLaunchesToDecideHome`.)
+
+## 7. Decide (branch `feature-decide`)
+
+Written against the engine's G1 branch (`engine-choosing`) and the design
+gaps PR (`design-gaps`) before either reached main, so none of it has
+compiled. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
+Owner: branch A. Delete each entry once the `macos` job builds it, or, for
+run-time entries, once the named check passes.
+
+Compile:
+
+1. Every call into `DishEngine` (`Session.choosing`, `Refinement(_:dishId:)`,
+   `RefineResult`, `AskedQuestion.number`, `DishPick`, `NoDishes`,
+   `Engine.checkEntry(_:)`, `EntryCheck.recognised(term:)`) and into
+   `WSIEDesign` (`WSIEDishCard`, `WSIEAlternativeTile`, `WSIEChipRow`,
+   `WSIEStateView`, `WSIEPinnedActionLayout`, `WSIEEitherOrQuestion`,
+   `WSIEStackedQuestion`, `WSIEMultiChoiceQuestion`, `WSIESoFarRow`,
+   `WSIEPlateButton`, `WSIERevealTimeline`, `WSIEDietCopy`) was read from
+   those branches, not compiled against them.
+2. `DecideRevealView.swift`, `settle()` —
+   `AccessibilityNotification.Announcement(_:).post()` (iOS 17).
+3. `DecideRevealView.swift`, `tiles(_:)` —
+   `onScrollVisibilityChange(_:)` with its default threshold (iOS 18),
+   inside `WSIEPinnedActionLayout`'s scroll view.
+4. `DecideArea.swift`, `DecideRootView` — `onChange(of:)` with a
+   closure that takes no arguments (iOS 17), three times; the third
+   watches a `Bool` built from two `@Observable` router properties.
+5. `DecideQuestionView.swift`, the multi-choice answer —
+   `Binding(get:set:)` over a `@State` set.
+6. `DecideModel.swift`, `millisecondsSinceStart()` —
+   `Measurement<UnitDuration>.converted(to: .milliseconds)`.
+
+Run time:
+
+1. `DecideRevealView.swift`, `tiles(_:)` — `onScrollVisibilityChange`
+   reports for a view inside a scroll view; the pinned "I'm having this"
+   bar may cover a tile the call counts as visible. Watch: the tour's
+   reveal states log one impression per tile in view.
+2. `DecideRevealView.swift`, `settle()` — the announcement posts once the
+   timeline ends, and VoiceOver may drop it if focus moves at the same
+   time. Watch: a VoiceOver pass on a device hears "<name>. <reason>"
+   once per new dish.
+3. Owed, not a compile risk: `DecideRevealView.swift`, `settle()` waits
+   `WSIERevealTimeline.totalDuration` before it logs the impression and
+   reads the dish out, and that is the full-motion length, so a Reduce
+   Motion user waits as long as everyone else. Only WSIEDesign reads
+   Reduce Motion, so the resolved length must come from there; the design
+   branch (`design-gaps`) owes it. Removed when `settle()` waits the
+   resolved length.

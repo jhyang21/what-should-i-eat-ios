@@ -57,7 +57,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
 | Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
-| No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
+| No dish fits | A | engine step `.noDishes` | "Undo" the last act, when the session has one (a refine ran out of dishes); "Edit restrictions" → Restrictions sheet (D10); "Start over" |
 | Nearby (map + place rows + place chips) | B | `router.openNearby` from "I'm having this" | Directions → Apple Maps (app backgrounds); place link → provider page; bookmark; close → reveal |
 | Nearby: location ask (explain first) | B | `LocationNeed.notDetermined` | "Use my location" → system prompt; "Type a place" |
 | Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | "Type a place"; "Open Settings" (denied only); "Try again" (unavailable) |
@@ -297,7 +297,15 @@ struct RevealState {
 Engine calls are synchronous on the main actor (2.3), so there is no
 working, pending or refining state. `RefineResult.noStrictImprovement(closest:)`
 becomes `notice`; the closest pick (if any) shows as a tile whose tap
-calls `session.choosing(closest.dish.id)` (G1).
+calls `session.choosing(closest.dish.id)` (G1). The reveal says "Nothing
+fits that better. This is the closest." above that tile, or "Nothing fits
+that better." when there is none; the dish stays and does not replay.
+
+No dish fits never follows an answer: answers only rank, and only
+restrictions and the refine chips remove dishes (engine-spec). So the state
+offers "Undo" (the refine that ran out of dishes) when `canUndo`, else only
+"Edit restrictions": "No dish fits your restrictions." / "Edit them and
+I'll look again." (DesignDoc, Empty and error states).
 
 **`NearbyModel`** (B), one per `NearbyRoute`:
 
@@ -377,7 +385,10 @@ it). The engine PR sets the bounds at 2 × the CI max, `owner: engine`,
 
 ### 2.4 When each learning event is logged
 
-`sessionId`: a lowercase UUID per engine session. `mode`: `Session.mode`.
+`sessionId`: a lowercase UUID per engine session. `mode`: the act that
+began the session, kept in `SessionStart.mode`: guided for "Help me
+choose", instant for "Just tell me". Not `Session.mode`, which stays
+guided when "Just tell me" changes nothing (one dish passes, or none).
 `slot`: always nil, since no engine code reads `HistoryEvent.slot`; owner
 engine, changes when learning reads it.
 
@@ -405,7 +416,10 @@ engine, changes when learning reads it.
 
 Impressions come only from the view's `model.dishDidAppear(_:)`, never
 from model code that runs before the dish shows (the old prototype's bug,
-PLAN); the model keeps a `Set` of ids logged this session. A write error
+PLAN); the model keeps a `Set` of ids logged this session. A reveal that
+ends under a sheet or the Nearby cover (a rebuild under a closing
+Restrictions sheet) is not on screen: it logs when the router clears
+both, through `model.coverDidClose()`, never on a timer. A write error
 is logged and never blocks the screen; a failed save or confirm leaves
 the toggle unchanged and plays `WSIEHaptics` error feedback. A nil
 `TelemetryEvent.init?` is a bug: `assertionFailure` in Debug, dropped in
@@ -421,6 +435,7 @@ last), and the session's start:
 ```swift
 struct SessionStart: Codable, Hashable {    // WSIEFeatures/Decide, A
     let startedAt: Date             // store clock when the session started
+    let mode: SessionMode           // the act that began it (2.4)
     let seed: UInt64
     let previousOpener: String?     // read before this session stored its own opener
     let timeZoneId: String
@@ -428,50 +443,65 @@ struct SessionStart: Codable, Hashable {    // WSIEFeatures/Decide, A
 }
 ```
 
-1. `var context = try store.sessionContext(timeZone:seed:temperatureC:)`:
-   restrictions, custom text and the event log fresh from the store.
-2. Set it back to the session's start: `context.now = start.startedAt`,
-   `context.previousOpener = start.previousOpener`,
-   `context.history.removeAll { $0.timestamp >= start.startedAt }`
-   (all public `var`s on `SessionContext`, `DishEngine/Context.swift`).
+1. `var context = try store.sessionContext(startingAt: start.startedAt,
+   timeZone:seed:temperatureC:)` (WSIEData): restrictions and custom text
+   fresh from the store, `now` the session's start, and the event log as
+   it stood just before the start, with the age window and `historyMax`
+   counted from the start. The live start makes the same read with the
+   same `startedAt`, so the two histories are equal by construction, at
+   the log's cap too.
+2. `context.previousOpener = start.previousOpener`, since the session
+   has since stored its own opener (a public `var` on `SessionContext`,
+   `DishEngine/Context.swift`).
 3. `engine.startSession(context:)`, then each act through `answering`,
    `refining`, `recommendNow` or `choosing`, in order.
 4. An act that changes nothing (`answering` and `recommendNow` return
    the same session, so `actions.count` does not grow; `refining` gives
    `.noStrictImprovement`; `choosing` gives nil) is dropped from the
    session but kept in the model's list, so loosening a restriction later
-   brings it back. Any drop sets `notice = .updatedForRestrictions`
-   ("Updated for your restrictions"). After a restriction change most
-   answers drop and the user answers again; expected, not a bug (D17).
+   brings it back. A drop is an act that changed the session when made
+   and changes nothing now; any drop sets `notice =
+   .updatedForRestrictions` ("Updated for your restrictions"), on a
+   rebuild, a restore or an Undo. The opening "Just tell me" is kept even
+   when it changed nothing live (one dish passes, or none), so it is no
+   drop then. After a restriction change most answers drop and the user
+   answers again; expected, not a bug (D17).
 
-Why step 2: else the session's own opener is `previousOpener`, which the
-planner skips as a first question (`Planner.swift:170`), and its own
-impressions are in history. Measured (same harness): a plain fresh
-context reached the same step in 0 of 60 sessions; step 2's in 60 of 60.
+Why steps 1 and 2: else the session's own opener is `previousOpener`,
+which the planner skips as a first question (`Planner.swift:170`), and
+its own impressions are in history, or push older events past
+`historyMax`. Measured (same harness): a plain fresh context reached the
+same step in 0 of 60 sessions; the context as of the start in 60 of 60.
 
 **Snapshot** (bytes kept by G4; format owned by A):
 
 | Field | Why |
 |---|---|
 | `version` | any other version is dropped, as the telemetry queue does |
-| `SessionStart`, the acts | input to `rebuild()` |
+| `SessionStart`, the acts, and for each act whether it changed the session when made | input to `rebuild()`; only an act that applied live counts as a drop |
 | `sessionId`, dish ids already logged as impressions | a relaunch does not log twice |
+| dish ids already sent as `dish_shown`, in order | a relaunch does not send `dish_shown` twice, keeps `first` right, and knows a guided session showed a dish (no `guided_abandoned`) |
 | Nearby open: filters, origin as `.currentLocation` or the typed text | Directions sends the user to Apple Maps; the app may be killed there. The route is rebuilt from the replayed reveal; no coordinates and no `Place` are kept |
 | none: the age is G4's `saved_at` column (store clock); the bytes keep no second copy | the restore window (D5) |
 
 No encoded `Session`, context, history or restriction text is kept. Saved
-on each user act (debounced) and on `.background`; restored when younger
+on each user act (acts are taps, so no debounce), after the act has
+shown, so a failed save never blocks or undoes it, and on `.background`; restored when younger
 than D5's window; cleared by Start over and inside the Reset taste,
 Forget dish and Delete everything transactions (G4).
 
-Epoch: the model reads `sessionSnapshot.epoch()` once, when a session
-starts, or takes `SessionSnapshot.epoch` when a relaunch restores one,
-keeps it in memory with the session (not in the bytes), and passes it to
-every `save`. A rebuild keeps the epoch it has: Delete everything clears
-the restrictions, so `restrictionsChanged` rebuilds the pre-wipe
-session, and a fresh read there would let it save again. Only a new
-session reads a new epoch: after Start over, or the new models the shell
-makes when it rebuilds after a wipe. A save after Delete everything throws
+Epoch: the model reads `sessionSnapshot.epoch()` once, when the shell
+makes it, or takes `SessionSnapshot.epoch` when a relaunch restores one,
+keeps it in memory (not in the bytes), and passes it to every `save`.
+Every other write the model makes (events, history, bookmarks, the
+opener, the intro flag, Start over's `clear()`) first checks that the
+store's epoch still equals it. A rebuild and a new session keep the epoch
+the model has: Delete everything clears the restrictions, so
+`restrictionsChanged` rebuilds the pre-wipe session, and a fresh read
+there would let it write again. Only the new model the shell makes when
+it rebuilds after a wipe reads a new one. When the read fails, the model
+reads again before its next write, so one failed read does not stop its
+writes for good. A save after Delete everything throws
 `SaveError.staleEpoch` and writes nothing; A drops the error, and the
 live session stays on screen unsaved. Reset taste and Forget dish do not
 move the epoch.
@@ -519,7 +549,7 @@ these. The shell writes all four with placeholder bodies in phase 8.
 
 | Area | Seam the shell calls | What the area may call |
 |---|---|---|
-| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:)` | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
+| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:)` | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `router.sheet` and `router.nearby` (read), `events.restrictionsChanged` (read), `events.mealsChanged` (read, and `+= 1` after a bookmark) |
 | B | `NearbyArea.cover(route:deps:router:)` | `router.closeNearby()`, `events.mealsChanged += 1` |
 | C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
 | D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome` through a closure |

@@ -178,7 +178,7 @@ above it.
 |---|---|
 | Revealed | As above. |
 | Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
-| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer. When restrictions alone pass no dish, "Edit restrictions" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
+| No dish fits | Empty state (below). Answers never empty the list (they only rank), so the way back is "Undo" when a refine ran out of dishes. When restrictions alone pass no dish, "Edit restrictions" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
 
 ### Alternative tile
 
@@ -254,8 +254,11 @@ status bar, hidden the pins and left a map strip below it).
 
 ### Diet note
 
-Shown on every reveal where the user has restrictions, and on the dish
-detail. A rounded `positiveFill` box with a check icon and `positive` text,
+Shown on the dish detail. The reveal shows no pass note: a line that
+says a dish passed reads as a safety claim. The reveal shows only the
+ask line ("Ask for it without", "Ask for the vegan version"), the
+engine's notices and its disclosures, each with the framing below. A
+rounded `positiveFill` box with a check icon and `positive` text,
 or `cautionFill` with an alert icon and `caution` text when a restriction
 could not be ruled out. Words, never color alone:
 
@@ -305,7 +308,8 @@ most one secondary. Never a dead end; every state has a way forward.
 
 | State | Title | Body | Actions |
 |---|---|---|---|
-| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over"; "Edit restrictions" when restrictions alone pass no dish (D10) |
+| No dish fits (after a refine) | Nothing fits all of that. | Undo the last step and I'll look again. | "Undo"; "Edit restrictions" (D10); "Start over" in the top bar |
+| No dish fits (restrictions alone) | No dish fits your restrictions. | Edit them and I'll look again. | "Edit restrictions" (D10); "Start over" in the top bar |
 | Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
 | Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
 | Dish not nearby, cuisine found | No Thai basil chicken nearby. | Here are Thai places close by. | (Shows the cuisine's places below; the search already walked down to the cuisine) |
@@ -487,7 +491,9 @@ exclamation marks. Numbers as digits.
 | I stop asking as soon as I know. | Our AI-powered algorithm adapts to you. |
 | Warm and spicy, and quick enough for a Tuesday lunch. | A perfect match based on your preferences! |
 | No peanuts in the typical recipe; confirm with the restaurant. | Peanut-free and safe for you. |
-| Nothing fits all of that. Drop one answer and I'll look again. | Error: no results found. |
+| Nothing fits all of that. Undo the last step and I'll look again. | Error: no results found. |
+| No dish fits your restrictions. Edit them and I'll look again. | No matching items. Please adjust your filters. |
+| Nothing fits that better. This is the closest. | Unable to refine further. |
 | You're offline. Your dish is ready. | Network error (-1009). |
 | I'm having this | Confirm selection |
 | Three spots close by | Restaurants Near You (3 results) |
