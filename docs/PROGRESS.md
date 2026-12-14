@@ -9,9 +9,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc and glyph spec feed Phase 6. |
 | 3 | Engine + catalogue | Merged | Catalogue merged (PR #9, 1d3103d): 470 dishes, all approved; lint, coverage and the obvious-facts checks pass in CI; open questions are a plain list in `Packages/WSIEKit/Catalogue/reviews/backlog.md`. Diet rules: truth table merged (PR #4, 51b4c2f) on the catalogue's Ask-without model, with the typed-entry rules; two blind passes. Engine merged (PR #27, d2cee6d, 2026-12-13) after two blind review rounds with no diet-safety defect: typed-entry lookup, Ask without, one showable ranking for stop rules, primary and alternatives, load errors on unknown vocabulary references, and text folding from a pinned, generated Unicode table (checked against Unicode 15.1.0 on every scalar), so matching does not depend on the platform. 206 tests, 77 safety mutants, sweep of 382,631 shown dishes with 0 violations. Catalogue data and fixtures the macOS tests read are Apple build inputs. Follow-up PR owed (`engine-followups`): banned-call scan gaps, mutant lock clean-up, one Python tool's fold, a nightly mutant workflow. The next-engine research track is stopped (2026-12-10); its state is in `research/engine-next/STATUS.md` on `engine-next-harness` and it ships nothing. |
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
-| 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups on branches: `placeref-swap` (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift) and `data-shell-needs` (telemetry queue bytes, session snapshot, intro flag in schema v1). Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
+| 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups: PR #34 (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift and the layer order) and PR #35, merged 5f047f1 (telemetry queue, session snapshot with its erase epoch, intro flag in schema v1). Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
 | 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
-| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type follows PR #5. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
+| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34). Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence. Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Spec accepted | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 35 tour states, decisions D1 to D18, gaps G1 to G10 with owners. Before the shell: data PR (G2, G4, G5), services PR 2a (`PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
@@ -166,9 +166,22 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   store stays for tests and previews only. Until then a relaunch starts
   with an empty queue.
 - 2026-12-10: `PlaceRef`/`PlaceSource` belong to WSIEData (`data-layer`).
-  Services keeps an identical copy in `Places/PlaceRef.swift` until the
-  data layer's `PlaceRef {source: PlaceSource, id}` lands; then that file
-  is deleted and WSIEServices depends on WSIEData.
+- 2026-12-13: services uses the data layer's `PlaceRef` (PR #34); its copy
+  is gone and WSIEServices depends on WSIEData for `PlaceRef`,
+  `PlaceSource` and `TextShape` only. It opens no database and never
+  imports GRDB; `check-hygiene.py` fails on any other WSIEData type in
+  services. `PlaceRef` refuses a blank source or id, so the providers
+  drop a Yelp row with a blank id and treat a blank Apple place ID as none
+  (synthetic id, not savable; `AppleSearchProvider.ref` holds that rule
+  for the provider and the fixtures). A place name is held to the same
+  blank rule (`TextShape.isBlank`, public in WSIEData for this): a Yelp
+  row or Apple hit with a blank name is dropped. Nothing counts a dropped
+  row: telemetry has no event type for it. The client's blank rule is
+  stricter than `wsie_nearby`'s (empty only) on purpose.
+  `ModuleDependencyTests` (WSIEFeaturesTests) fails when a module's
+  `dependsOn` and its Package.swift `dependencies:` differ, when a layer
+  uses one to its right in the manifest's layer line, or when a `.target`
+  is neither a layer nor one that stands apart (TourAudit, WSIESim).
 - 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
   later additions; `enums.json` is the source).
 - 2026-12-10: allergen round a1 rulings. Evidence standard is the typical

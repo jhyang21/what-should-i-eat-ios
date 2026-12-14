@@ -1,4 +1,5 @@
 import Foundation
+import WSIEData
 
 /// A provider's star rating. Only `Place` can make one, and it stamps its own
 /// source on it, so a rating can never be shown under another provider's
