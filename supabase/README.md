@@ -146,9 +146,15 @@ or nothing. A spent share is `rate_limited` until the UTC day ends; a spent budg
 
 The place goes through the same allow-list as search. `distanceM` is always null: a lookup has no origin. `isClosedNow`
 comes from Yelp's `hours` (the details name) or `business_hours`, as an array or an object. `place` is null when Yelp
-answers 404, when the business is closed for good, or when it lacks a yelp.com link, the rating or the review count; the
-log line says `lookup: gone` for the first two and `lookup: not_showable` for the last, and never holds the id. Any
-other Yelp failure, or a body that is not one business, is `upstream`.
+answers 404, when the business is closed for good, when it lacks a yelp.com link, the rating or the review count, or
+when it answers under another id; the log line says `lookup: gone` for the first two, `lookup: not_showable` for the
+third and `lookup: id_changed` for the last, and never holds an id. Any other Yelp failure, or a body that is not one
+business, is `upstream`.
+
+Checked by hand: on 2026-12-13, `https://www.yelp.com/biz/{id}` (a real business id, not the docs' sample, which gives
+404) redirected to the business's own page. The app builds a saved place's link that way when it has no fresh place
+(`YelpLinks.businessPage(for:)`). This is Yelp website behaviour, not an API promise, so it can change; a row with a
+broken link still shows its saved data. Checked again when Yelp changes its business page paths.
 
 ### `wsie_nearby`: App Attest
 
