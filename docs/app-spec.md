@@ -489,7 +489,7 @@ same step in 0 of 60 sessions; the context as of the start in 60 of 60.
 
 | Field | Why |
 |---|---|
-| `version` | any other version is dropped, as the telemetry queue does |
+| `version` | any other version is dropped, as the telemetry queue does. Still 1: it moves only once a build has shipped a snapshot, and none has, so replacing `SessionStart.startedAt` with `historyMark` changed no stored bytes |
 | `SessionStart`, the acts, and for each act whether it changed the session when made | input to `rebuild()`; only an act that applied live counts as a drop |
 | `sessionId`, dish ids already logged as impressions | a relaunch does not log twice |
 | dish ids already sent as `dish_shown`, in order | a relaunch does not send `dish_shown` twice, keeps `first` right, and knows a guided session showed a dish (no `guided_abandoned`) |
@@ -506,8 +506,9 @@ Epoch: the shell hands the model a `SnapshotEpochReader` when it makes
 it (`DecideArea.makeModel(deps:router:events:readEpoch:)`). The model
 calls `readEpoch()` before every write and keeps no copy: it passes the
 result to `save`, and every other write (events, history, bookmarks,
-the opener, the intro flag, Start over's `clear()`) goes ahead only when
-the call returns. A read that throws costs that one write; the reader
+the opener, the intro flag, Start over's `clear()`, and the live start,
+since `startSession` trims the log and clears the snapshot) goes ahead
+only when the call returns. A read that throws costs that one write; the reader
 reads again next time. Once Delete everything has run, a reader handed
 out before it throws `SaveError.staleEpoch` for ever, even one that
 never read, so a pre-wipe model writes nothing: not when

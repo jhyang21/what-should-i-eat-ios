@@ -131,7 +131,7 @@ struct DecideRebuildTests {
     /// leaves some dish. Built from the catalogue, so it holds as it grows.
     private func restrictionsAFreshSessionRecommendsUnder(_ deps: FeatureDependencies) throws -> RestrictionSettings {
         var settings = RestrictionSettings()
-        var context = try deps.store.sessionContext(timeZone: deps.timeZone, seed: 1)
+        var context = try freshContext(deps, seed: 1)
         func start(_ settings: RestrictionSettings) -> Session {
             context.restrictions = settings
             return deps.engine.startSession(context: context)
@@ -242,7 +242,7 @@ struct DecideRebuildTests {
     private func onFreshReveal(
         _ dishId: String, _ settings: RestrictionSettings, seed: UInt64, _ harness: DecideHarness
     ) throws -> Bool {
-        var context = try harness.deps.store.sessionContext(timeZone: harness.deps.timeZone, seed: seed)
+        var context = try freshContext(harness.deps, seed: seed)
         context.restrictions = settings
         context.previousOpener = nil
         let session = harness.deps.engine.startSession(context: context).recommendNow()
@@ -330,6 +330,32 @@ struct DecideSameSessionTests {
         #expect(logged.count == 2 * Self.sessionActs)
         model.rebuild()
         #expect(model.session?.context.history == live)
+        #expect(model.notice == nil)
+    }
+
+    /// A meal chosen before the session and confirmed during it logs an
+    /// event stamped before the start but written after it. The rebuild
+    /// reads through the start's mark, so it reads what the live start
+    /// read and shows the same picks (2.5, "History as of the start").
+    @Test func aMealConfirmedDuringASessionLeavesItsRebuildAlone() throws {
+        let harness = try DecideHarness()
+        let dish = try #require(harness.deps.catalogue.dishes.first).id
+        let meal = try harness.deps.store.history.record(dishId: dish, sessionId: nil, mode: .instant)
+        harness.clock.advance(60)
+        let model = harness.model()
+        model.justTellMe()
+        let live = try #require(model.session).context.history
+        let shown = try #require(model.shown)
+        harness.clock.advance(60)
+        #expect(try harness.deps.store.history.confirm(meal.id, ate: true))
+        let start = try #require(model.session).context.now
+        let eaten = try harness.deps.store.events.engineHistory().filter { $0.type == .confirmedEaten }
+        #expect(eaten.map(\.dishId) == [dish])
+        #expect(eaten.allSatisfy { $0.timestamp < start })
+        model.rebuild()
+        #expect(model.session?.context.history == live)
+        #expect(model.shown?.primary.dish.id == shown.primary.dish.id)
+        #expect(model.shown?.alternatives.map(\.dish.id) == shown.alternatives.map(\.dish.id))
         #expect(model.notice == nil)
     }
 

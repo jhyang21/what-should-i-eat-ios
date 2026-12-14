@@ -129,12 +129,23 @@ extension DecideModel {
     }
 }
 
+/// The context a live start would read now, without its writes: the
+/// store's restrictions, event log and opener at the clock's time. For
+/// questions put to the engine directly; `startSession` would trim the log
+/// and clear the snapshot under the test.
+@MainActor
+func freshContext(_ deps: FeatureDependencies, seed: UInt64) throws -> SessionContext {
+    SessionContext(
+        restrictions: try deps.store.restrictions.load(), now: deps.store.clock.now(), timeZone: deps.timeZone,
+        history: try deps.store.events.engineHistory(), seed: seed,
+        previousOpener: try deps.store.settings.previousOpener())
+}
+
 /// Whether `dishId` passes `settings`, asked of the engine itself: a new
 /// instant session under them shows it, or may lead with it.
 @MainActor
 func passes(_ dishId: String, _ settings: RestrictionSettings, _ deps: FeatureDependencies) throws -> Bool {
-    let context = try deps.store.sessionContext(timeZone: deps.timeZone, seed: 1)
-    var restricted = context
+    var restricted = try freshContext(deps, seed: 1)
     restricted.restrictions = settings
     let session = deps.engine.startSession(context: restricted).recommendNow()
     guard case let .recommend(recommendation) = session.nextStep else { return false }
@@ -147,7 +158,7 @@ func passes(_ dishId: String, _ settings: RestrictionSettings, _ deps: FeatureDe
 @MainActor
 func emptyingRestrictions(_ deps: FeatureDependencies) throws -> RestrictionSettings {
     var settings = RestrictionSettings(presets: deps.catalogue.vocabulary.restrictions.map(\.id))
-    var context = try deps.store.sessionContext(timeZone: deps.timeZone, seed: 1)
+    var context = try freshContext(deps, seed: 1)
     for _ in deps.catalogue.dishes {
         context.restrictions = settings
         let session = deps.engine.startSession(context: context).recommendNow()

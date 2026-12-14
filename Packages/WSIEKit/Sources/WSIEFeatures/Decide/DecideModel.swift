@@ -260,7 +260,7 @@ final class DecideModel {
         var context: SessionContext
         do {
             context = try deps.store.sessionContext(
-                startingAt: start.startedAt, timeZone: timeZone, seed: start.seed, temperatureC: start.temperatureC)
+                asOf: start.historyMark, timeZone: timeZone, seed: start.seed, temperatureC: start.temperatureC)
         } catch {
             Self.logger.error("rebuild could not read the store: \(String(describing: error), privacy: .public)")
             return nil
@@ -510,7 +510,7 @@ final class DecideModel {
     /// range telemetry takes.
     private func millisecondsSinceStart() -> Int? {
         guard let start else { return nil }
-        let seconds = deps.clock.now().timeIntervalSince(start.startedAt)
+        let seconds = deps.clock.now().timeIntervalSince(start.historyMark.startedAt)
         // A unit conversion, not a literal: the design lint refuses a bare
         // number that reaches telemetry.
         let milliseconds = Measurement(value: seconds, unit: UnitDuration.seconds).converted(to: .milliseconds).value
@@ -520,22 +520,26 @@ final class DecideModel {
 
     // MARK: Private
 
-    /// A new session in `mode` from the store as of the clock, with a
-    /// fresh id and logs. It reads the context as of its start, the read
-    /// `replay()` repeats. Nil when the store cannot be read.
+    /// A new session in `mode`, started live with a fresh id and logs:
+    /// the only `startSession` call. In one transaction the store trims the
+    /// event log, clears any earlier snapshot and reads the context; the
+    /// mark it returns is what `replay()` reads through. The caller saves
+    /// after it. A write, so fenced: nil, and nothing starts, when the
+    /// epoch cannot be read or the store fails.
     private func beginSession(_ mode: SessionMode) -> Session? {
+        guard mayWrite() else { return nil }
         let seed = deps.seed()
-        let startedAt = deps.clock.now()
-        let context: SessionContext
+        let started: (context: SessionContext, mark: HistoryMark)
         do {
-            context = try deps.store.sessionContext(startingAt: startedAt, timeZone: deps.timeZone, seed: seed)
+            started = try deps.store.startSession(timeZone: deps.timeZone, seed: seed)
         } catch {
-            Self.logger.error("session start could not read the store: \(String(describing: error), privacy: .public)")
+            Self.logger.error("session start failed: \(String(describing: error), privacy: .public)")
             return nil
         }
+        let context = started.context
         endSession()
         start = SessionStart(
-            startedAt: startedAt, mode: mode, seed: seed, previousOpener: context.previousOpener,
+            historyMark: started.mark, mode: mode, seed: seed, previousOpener: context.previousOpener,
             timeZoneId: deps.timeZone.identifier, temperatureC: context.temperatureC)
         sessionId = UUID().uuidString.lowercased()
         return deps.engine.startSession(context: context)

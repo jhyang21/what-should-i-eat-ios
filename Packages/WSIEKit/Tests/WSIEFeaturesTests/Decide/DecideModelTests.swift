@@ -216,6 +216,12 @@ struct DecideModelTests {
         #expect(!model.havingThis())
         model.saveSnapshot()
         model.dismissIntro()
+        // A live start is a write too: none begins.
+        model.startOver()
+        model.justTellMe()
+        #expect(model.session == nil)
+        model.helpMeChoose()
+        #expect(model.session == nil)
         #expect(try store.events.count() == 0)
         #expect(try store.history.all().isEmpty)
         #expect(try store.savedMeals.all().isEmpty)

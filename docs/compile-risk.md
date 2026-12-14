@@ -433,8 +433,11 @@ Compile:
    `WSIEStateView`, `WSIEPinnedActionLayout`, `WSIEEitherOrQuestion`,
    `WSIEStackedQuestion`, `WSIEMultiChoiceQuestion`, `WSIESoFarRow`,
    `WSIEPlateButton`, `WSIERevealTimeline`, `wsieRevealSettled`,
-   `WSIEDietCopy`) and into the shell (`SnapshotEpochReader`, and
+   `WSIEDietCopy`), into the shell (`SnapshotEpochReader`, and
    `AppShell`'s call of `DecideArea.makeModel(deps:router:events:readEpoch:)`)
+   and into the data layer (`DataStore.startSession` in
+   `DecideModel.beginSession`, `DataStore.sessionContext(asOf:)` in
+   `DecideModel.replay`, `HistoryMark` in `SessionStart`)
    was read from those branches, or from their owners' messages, not
    compiled against them. `DecideQuestionView.swift`, `answers`, calls
    `WSIEEitherOrQuestion` without `notSureTitle` and `onNotSure`: written
