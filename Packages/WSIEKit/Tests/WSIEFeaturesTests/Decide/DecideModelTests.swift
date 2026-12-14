@@ -229,6 +229,28 @@ struct DecideModelTests {
         #expect(try store.settings.introDone() == false)
     }
 
+    /// A live start ends every earlier session: a model still showing one
+    /// saves nothing over the new session's snapshot, whatever it does
+    /// next (2.5, "Snapshot"; the store refuses the old mark).
+    @Test func anEarlierSessionSavesNothingAfterANewStart() throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let earlier = harness.model()
+        earlier.justTellMe()
+        earlier.settle()
+        harness.clock.advance(1)
+        let later = harness.model()
+        later.justTellMe()
+        later.settle()
+        let saved = try #require(try store.sessionSnapshot.load())
+        harness.clock.advance(1)
+        earlier.refine(.notThis)
+        earlier.settle()
+        _ = earlier.toggleSave()
+        earlier.saveSnapshot()
+        #expect(try store.sessionSnapshot.load() == saved)
+    }
+
     @Test func notThisLogsARejection() throws {
         let harness = try DecideHarness()
         let model = harness.model()
