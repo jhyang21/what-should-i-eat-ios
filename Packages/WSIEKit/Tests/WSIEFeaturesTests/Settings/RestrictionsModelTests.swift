@@ -39,9 +39,9 @@ struct RestrictionsModelTests {
         #expect(model.router.sheet == nil)
     }
 
-    /// The restrictions are stored before the card is answered, and Decide
-    /// hears of the change last, so its rebuild reads both.
-    @Test func theCardIsAnsweredAfterTheWriteAndBeforeDecideHears() throws {
+    /// Decide hears as soon as the restrictions are stored, and the card
+    /// is answered after that, so the change never waits on the card.
+    @Test func decideHearsAfterTheWriteAndBeforeTheCardIsAnswered() throws {
         var parts = FixtureParts()
         parts.introDone = false
         let deps = try FeatureDependencies.fixture(parts)
@@ -56,7 +56,7 @@ struct RestrictionsModelTests {
         model.toggle(try preset("vegetarian", in: model))
         model.save()
         #expect(probe.stored?.presets == ["vegetarian"])
-        #expect(probe.bumps == 0)
+        #expect(probe.bumps == 1)
         #expect(events.restrictionsChanged == 1)
         #expect(try deps.store.settings.introDone())
     }

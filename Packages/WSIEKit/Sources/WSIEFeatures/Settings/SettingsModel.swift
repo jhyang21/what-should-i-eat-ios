@@ -23,6 +23,10 @@ enum SettingsFailure: Hashable {
     /// `WipeOutcome.nothingRemoved`: the wipe threw inside its one
     /// transaction.
     case deleteNothingRemoved
+
+    /// Shows under the data switch, not at the top, and only the switch
+    /// clears it.
+    var isDataSwitch: Bool { self == .dataSwitchOffNotSaved || self == .dataSwitchOn }
 }
 
 /// The Settings sheet's model (docs/app-spec.md, 2.2): the restrictions
@@ -99,12 +103,14 @@ final class SettingsModel {
     /// Turns sharing usage data on or off through the shell, which owns
     /// the live sender and the stored choice (docs/app-spec.md, 3.2). The
     /// switch then shows what is true now: off after a failed "off", since
-    /// the shell stopped sending first; unchanged after a failed "on".
+    /// the shell stopped sending first; unchanged after a failed "on". It
+    /// clears only its own last failure: a delete or reset failure stays
+    /// until the next confirmation starts.
     func setTelemetry(_ on: Bool) async {
         guard !switching else { return }
         switching = true
         defer { switching = false }
-        failure = nil
+        if failure?.isDataSwitch == true { failure = nil }
         do {
             try await env.setTelemetryEnabled(on)
             telemetryEnabled = on
@@ -281,12 +287,11 @@ final class RestrictionsModel {
 
     /// Stores the restrictions, the entry still in the field included when
     /// the engine accepts it (a restriction the person typed is never
-    /// dropped for want of a tap on Add), tells Decide, and closes. Only a
-    /// failed restrictions write is a failed save. From the first-launch
-    /// card it answers the card (D11, G5) after that write and before
-    /// Decide hears, so Decide's rebuild reads the flag set; if that
-    /// answer throws, the restrictions are still stored and in force, so
-    /// the save goes on and the card may show once more.
+    /// dropped for want of a tap on Add), tells Decide as soon as they are
+    /// stored, and closes. Only a failed restrictions write is a failed
+    /// save. From the first-launch card it then answers the card (D11,
+    /// G5); if that answer throws, the restrictions are still stored and
+    /// in force, so nothing says otherwise and the card may show once more.
     func save() {
         guard loaded else { return }
         addTyped()
@@ -297,8 +302,8 @@ final class RestrictionsModel {
             return
         }
         saveFailed = false
-        if entry == .firstLaunch { try? answerIntro() }
         events.restrictionsChanged += 1
+        if entry == .firstLaunch { try? answerIntro() }
         leave()
     }
 

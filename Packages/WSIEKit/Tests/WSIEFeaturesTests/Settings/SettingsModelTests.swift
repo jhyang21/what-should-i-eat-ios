@@ -92,7 +92,7 @@ struct SettingsModelTests {
         #expect(sharing.asked == [false])
         #expect(!model.telemetryEnabled)
         #expect(model.failure == .dataSwitchOffNotSaved)
-        #expect(SettingsHomeContent.isDataSwitch(.dataSwitchOffNotSaved))
+        #expect(SettingsFailure.dataSwitchOffNotSaved.isDataSwitch)
     }
 
     /// A second tap while the shell is still changing the switch would
@@ -119,8 +119,8 @@ struct SettingsModelTests {
         await model.setTelemetry(true)
         #expect(!model.telemetryEnabled)
         #expect(model.failure == .dataSwitchOn)
-        #expect(SettingsHomeContent.isDataSwitch(.dataSwitchOn))
-        #expect(!SettingsHomeContent.isDataSwitch(.deleteNothingRemoved))
+        #expect(SettingsFailure.dataSwitchOn.isDataSwitch)
+        #expect(!SettingsFailure.deleteNothingRemoved.isDataSwitch)
     }
 
     @Test func resetTasteErasesTheLogAndKeepsRestrictions() async throws {
@@ -169,6 +169,25 @@ struct SettingsModelTests {
         #expect(model.failure == nil)
     }
 
+    /// The data switch clears only its own failure: a delete failure stays
+    /// through a switch change, and a later good change clears a switch
+    /// failure.
+    @Test func theSwitchClearsOnlyItsOwnFailure() async throws {
+        let sharing = SharingStub()
+        let model = try makeModel(outcome: .nothingRemoved, sharing: sharing)
+        model.load()
+        model.confirming = .deleteEverything
+        await model.confirmTapped()
+        await model.setTelemetry(true)
+        #expect(model.failure == .deleteNothingRemoved)
+        sharing.fails = true
+        await model.setTelemetry(false)
+        #expect(model.failure == .dataSwitchOffNotSaved)
+        sharing.fails = false
+        await model.setTelemetry(false)
+        #expect(model.failure == nil)
+    }
+
     @Test(arguments: [WipeOutcome.deleted, .deletedRestartNeeded])
     func aDeleteThatWentThroughShowsNoFailure(outcome: WipeOutcome) async throws {
         let model = try makeModel(outcome: outcome)
@@ -193,7 +212,7 @@ struct SettingsModelTests {
 @MainActor
 private final class SharingStub {
     struct NotSaved: Error {}
-    let fails: Bool
+    var fails: Bool
     var gate: AppShellTests.Gate?
     private(set) var asked: [Bool] = []
 

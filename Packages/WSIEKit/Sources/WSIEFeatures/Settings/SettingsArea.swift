@@ -55,6 +55,11 @@ struct SettingsSheetView: View {
             AcknowledgementsView(model: model)
                 .wsieSheetChrome()
         }
+        .onChange(of: model.failure) { _, failure in
+            // Each failure line is also spoken, since it appears away from
+            // VoiceOver's focus. `WSIEAnnounce` comes from the design PR (#40).
+            if let failure { WSIEAnnounce.post(SettingsHomeContent.words(for: failure)) }
+        }
         .task {
             guard loads else { return }
             model.load()
@@ -106,7 +111,7 @@ struct SettingsHomeContent: View {
     let model: SettingsModel
 
     var body: some View {
-        if let failure = model.failure, !Self.isDataSwitch(failure) {
+        if let failure = model.failure, !failure.isDataSwitch {
             SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
         }
         VStack(alignment: .leading, spacing: WSIESpace.s3) {
@@ -128,7 +133,7 @@ struct SettingsHomeContent: View {
             WSIEChip(WSIEChipItem(id: "usage", title: "Share usage data", isSelected: model.telemetryEnabled)) {
                 Task { await model.setTelemetry(!model.telemetryEnabled) }
             }
-            if let failure = model.failure, Self.isDataSwitch(failure) {
+            if let failure = model.failure, failure.isDataSwitch {
                 SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
             }
             WSIESecondaryButton("Delete everything") { model.confirming = .deleteEverything }
@@ -148,11 +153,6 @@ struct SettingsHomeContent: View {
             + "when you save or confirm a meal, how long steps take, the app version and a random id "
             + "made for this install. "
             + "I never send your name, your location, anything you type or the names of places."
-
-    /// A data switch failure shows under the switch, not at the top.
-    static func isDataSwitch(_ failure: SettingsFailure) -> Bool {
-        failure == .dataSwitchOffNotSaved || failure == .dataSwitchOn
-    }
 
     /// What Settings says after a failed action.
     static func words(for failure: SettingsFailure) -> String {
@@ -256,8 +256,7 @@ struct RestrictionsSheet: View {
                 } action: {
                     VStack(alignment: .leading, spacing: WSIESpace.s2) {
                         if model.saveFailed {
-                            SettingsIconLine(icon: WSIEIcon.caution,
-                                             text: "I couldn't save. Your restrictions are as they were.",
+                            SettingsIconLine(icon: WSIEIcon.caution, text: Self.saveFailedLine,
                                              color: WSIEColor.caution)
                         }
                         WSIEPrimaryButton("Save") { model.save() }
@@ -284,11 +283,16 @@ struct RestrictionsSheet: View {
                 }
             }
         }
+        .onChange(of: model.saveFailed) { _, failed in
+            if failed { WSIEAnnounce.post(Self.saveFailedLine) }
+        }
         .task {
             guard loads else { return }
             model.load()
         }
     }
+
+    static let saveFailedLine = "I couldn't save. Your restrictions are as they were."
 }
 
 /// The Restrictions screen's content above the pinned Save.

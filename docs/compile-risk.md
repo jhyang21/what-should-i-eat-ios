@@ -428,9 +428,12 @@ Compile:
 
 1. `SettingsArea.swift`, `AcknowledgementsView` — `WSIEYelpArt.acknowledgement`
    and `RestrictionsContent` — `WSIETextField(_:text:prompt:id:message:onSubmit:)`
-   with `WSIEFieldMessage.problem`, both from the design PR (#40), written
-   against the shape the lead gave. Neither compiles until main has #40;
-   this branch merges main after it lands.
+   with `WSIEFieldMessage.problem`, and `SettingsSheetView` and
+   `RestrictionsSheet` — `WSIEAnnounce.post(_:)` (`@MainActor`), all from
+   the design PR (#40), written against the shapes the lead gave. None
+   compiles until main has #40; this branch merges main after it lands.
+   The same two views call `.onChange(of:)` with the two-value
+   `{ old, new in }` closure on `SettingsFailure?` and `Bool`.
 2. `SettingsModel.swift`, `setTelemetry(_:)`, and the fixtures and tests
    that build `ShellHooks(deleteEverything:setTelemetryEnabled:)` — the
    shell's `setTelemetryEnabled: @MainActor (Bool) async throws -> Void`

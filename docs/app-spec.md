@@ -54,7 +54,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Screen | Owner | Entry points | Exits |
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
-| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` after the restrictions write and before `restrictionsChanged` (D; a failed intro write is not a failed save, so the card may show once more; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
+| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry writes the restrictions, bumps `restrictionsChanged`, then calls `setIntroDone()` (D; a failed intro write is not a failed save, so the card may show once more; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
 | Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
 | No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
@@ -701,16 +701,17 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-39 states, about 2,850 s at small-ax3 before measuring. One state per
-question screen keeps each screenshot addressable and rerunnable on its
-own. All 39 are registered; `UITests/TourPending.json` lists none, since
-the gaps three waited on (G3, G5, G6) have merged. The first full tour
-(screenshots run 49243723279) measured all 39 in every configuration, and
-`TourWeights.json` stamps each weight with that run. Branch D's real
-screens add nine `settings-` states (48 in all), stamped `"estimate"` at
-25 s each with branch D as owner, until the first full tour on the ready
-Settings pull request measures them; `tour-complete` fails while any is
-left.
+48 states; `TourWeights.json` holds each one's seconds in every
+configuration. One state per question screen keeps each screenshot
+addressable and rerunnable on its own. All 48 are registered;
+`UITests/TourPending.json` lists none, since the gaps three waited on
+(G3, G5, G6) have merged. The first full tour (screenshots run
+49243723279) measured 39 of them in every configuration, and
+`TourWeights.json` stamps each of those weights with that run. Branch
+D's real screens add the other nine, all `settings-` states, stamped
+`"estimate"` at 25 s each with branch D as owner, until the first full
+tour on the ready Settings pull request measures them; `tour-complete`
+fails while any is left.
 
 `nearby-loading` starts its search, waits until Yelp is asked, and checks
 the model still searches; the cover then starts its own search, which
