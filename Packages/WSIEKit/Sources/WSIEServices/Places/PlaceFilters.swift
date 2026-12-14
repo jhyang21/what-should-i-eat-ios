@@ -77,4 +77,12 @@ public struct PlaceFilters: Sendable, Hashable {
         }
         return next
     }
+
+    /// The same filters with Open now set to `on`. The Open now chip is a
+    /// toggle: `refined(.openNow)` turns it on, this turns it off.
+    public func withOpenNow(_ on: Bool) -> PlaceFilters {
+        var next = self
+        next.openNow = on
+        return next
+    }
 }

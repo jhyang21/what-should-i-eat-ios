@@ -126,6 +126,17 @@ struct PlaceFiltersTests {
         #expect(PlaceFilters.default.refined(.cheaper).refined(.cheaper).refined(.cheaper).priceMax == 1)
     }
 
+    @Test func withOpenNowChangesOnlyTheFlag() {
+        let filters = PlaceFilters.default.refined(.closer).refined(.cheaper).refined(.openNow)
+        let off = filters.withOpenNow(false)
+        #expect(!off.openNow)
+        #expect(off.radiusMeters == filters.radiusMeters)
+        #expect(off.sort == filters.sort)
+        #expect(off.priceMax == filters.priceMax)
+        #expect(off.limit == filters.limit)
+        #expect(off.withOpenNow(true) == filters)
+    }
+
     @Test func openNowSetsTheFlag() {
         #expect(PlaceFilters.default.refined(.openNow).openNow)
     }
