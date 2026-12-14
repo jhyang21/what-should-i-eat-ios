@@ -74,7 +74,21 @@ final class DecideModel {
 
     func startOver() {
         session = nil
-        state = .home(firstLaunch: false)
+        state = Self.homeState(deps)
+    }
+
+    /// "Nothing to avoid" on the first-launch card: the card goes until
+    /// Delete everything (D11).
+    func dismissIntro() {
+        try? deps.store.settings.setIntroDone()
+        state = Self.homeState(deps)
+    }
+
+    /// Home, with the first-launch card while the data layer's intro flag
+    /// is unset (D11). A failed read shows the plain home; branch A decides
+    /// whether it shows an error.
+    static func homeState(_ deps: FeatureDependencies) -> DecideState {
+        .home(firstLaunch: (try? deps.store.settings.introDone()) == false)
     }
 
     /// "I'm having this": records the meal, then opens Nearby (D12).

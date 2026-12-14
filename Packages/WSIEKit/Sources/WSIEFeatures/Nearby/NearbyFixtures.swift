@@ -7,9 +7,6 @@ import WSIEServices
 /// coordinator over fixture providers, a fixed location and a fixed
 /// geocoder, checks the model's phase, then shows it in the cover over
 /// Decide.
-///
-/// `nearby-loading` waits on G6 (`waitsUntilCancelled`) and is listed in
-/// `UITests/TourPending.json` until services PR 2a lands.
 enum NearbyFixtures {
     /// The dish every Nearby fixture searches for: the fixture places are
     /// pho shops (`PlaceFixtures`). Owner: branch B.
@@ -88,7 +85,44 @@ enum NearbyFixtures {
         nearby("nearby-long-names", wanted: "results", parts: { _ in }, reached: {
             if case .shown(.results) = $0.phase { true } else { false }
         }),
+        loading(),
     ]
+
+    /// How long `nearby-loading` waits for its search to ask Yelp, and how
+    /// often it looks. Owner: app shell. A bound, not a wait: the fakes
+    /// answer at once, so the first look or two finds the query; the bound
+    /// only turns a search that never asks into a failure. Change it if CI
+    /// shows a run whose search asked Yelp after the bound.
+    private static let askBound = Duration.seconds(5) // design-lint: allow fixture bound, not motion: see above
+    private static let askPoll = Duration.milliseconds(10) // design-lint: allow fixture bound, not motion: see above
+
+    /// `nearby-loading`: Yelp never answers (G6). The fixture starts the
+    /// search, waits until Yelp is asked (the real check: the phase starts
+    /// as searching, so it only shows the search has not ended), checks
+    /// the model still searches, then cancels it; the cover starts its own
+    /// search, which holds the loading state for the screenshot until the
+    /// cover goes.
+    private static func loading() -> FeatureFixture {
+        FeatureFixture("nearby-loading") {
+            var parts = FixtureParts()
+            parts.yelp = .yelp(.waitsUntilCancelled)
+            let yelp = parts.yelp
+            let shell = AppShell(fixture: try FeatureDependencies.fixture(parts))
+            let route = try route(shell.deps)
+            let model = NearbyModel(route: route, deps: shell.deps, router: shell.router)
+            let search = Task { await model.start() }
+            defer { search.cancel() }
+            let deadline = ContinuousClock.now + askBound
+            while yelp.queries.isEmpty, ContinuousClock.now < deadline {
+                try await Task.sleep(for: askPoll)
+            }
+            guard !yelp.queries.isEmpty, case .searching(previous: nil) = model.phase else {
+                throw FixtureMissedState(wanted: "searching, Yelp asked", got: model.stateName)
+            }
+            shell.openNearby(route, fixture: NearbyCover(model: model, starts: true))
+            return AnyView(RootScene(shell: shell))
+        }
+    }
 
     /// A Nearby fixture: fixture dependencies changed by `parts`, a route
     /// to `dishId` with its history entry, the model started (and searched

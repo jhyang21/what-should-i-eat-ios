@@ -97,6 +97,7 @@ enum TourRegistry {
         .gallery("coveredEnd", endLineIsCovered: true),
         // Shell
         .fixture("shell-launch-failure", ready: TourID.Shell.launchFailure),
+        .fixture("shell-restart-needed", ready: TourID.Shell.restartNeeded),
         // Decide (branch A)
         .fixture("decide-home", ready: TourID.Decide.home),
         .fixture("decide-questions-1", ready: TourID.Decide.question),
@@ -110,6 +111,7 @@ enum TourRegistry {
         .fixture("reveal-long-names", ready: TourID.Decide.reveal),
         .fixture("decide-no-dishes", ready: TourID.Decide.noDishes),
         .fixture("decide-no-dishes-restrictions", ready: TourID.Decide.noDishes),
+        .fixture("decide-first-launch", ready: TourID.Decide.firstLaunch),
         // Nearby (branch B)
         .fixture("nearby-yelp", ready: TourID.Nearby.results),
         .fixture("nearby-yelp-down", ready: TourID.Nearby.results),
@@ -124,11 +126,13 @@ enum TourRegistry {
         .fixture("nearby-provider-down", ready: TourID.Nearby.providerDown),
         .fixture("nearby-refined", ready: TourID.Nearby.results),
         .fixture("nearby-long-names", ready: TourID.Nearby.results),
+        .fixture("nearby-loading", ready: TourID.Nearby.searching),
         // Meals (branch C)
         .fixture("meals-saved", ready: TourID.Meals.saved),
         .fixture("meals-saved-empty", ready: TourID.Meals.saved),
         .fixture("meals-history", ready: TourID.Meals.history),
         .fixture("meals-history-empty", ready: TourID.Meals.history),
+        .fixture("meals-offline", ready: TourID.Meals.saved),
         // Settings (branch D)
         .fixture("settings-home", ready: TourID.Settings.home),
         .fixture("settings-restrictions", ready: TourID.Settings.restrictions),

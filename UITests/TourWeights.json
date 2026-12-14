@@ -2,6 +2,7 @@
   "configs": {
     "large-dark": {
       "runs": {
+        "decide-first-launch": "estimate",
         "decide-home": "estimate",
         "decide-no-dishes": "estimate",
         "decide-no-dishes-restrictions": "estimate",
@@ -25,10 +26,12 @@
         "gallery-type": 49160420573,
         "meals-history": "estimate",
         "meals-history-empty": "estimate",
+        "meals-offline": "estimate",
         "meals-saved": "estimate",
         "meals-saved-empty": "estimate",
         "nearby-empty": "estimate",
         "nearby-fallback-rung": "estimate",
+        "nearby-loading": "estimate",
         "nearby-location-ask": "estimate",
         "nearby-location-denied": "estimate",
         "nearby-long-names": "estimate",
@@ -51,9 +54,11 @@
         "settings-reset-confirm": "estimate",
         "settings-restrictions": "estimate",
         "settings-restrictions-not-recognised": "estimate",
-        "shell-launch-failure": "estimate"
+        "shell-launch-failure": "estimate",
+        "shell-restart-needed": "estimate"
       },
       "seconds": {
+        "decide-first-launch": 36,
         "decide-home": 30,
         "decide-no-dishes": 36,
         "decide-no-dishes-restrictions": 36,
@@ -77,10 +82,12 @@
         "gallery-type": 26,
         "meals-history": 54,
         "meals-history-empty": 24,
+        "meals-offline": 36,
         "meals-saved": 48,
         "meals-saved-empty": 24,
         "nearby-empty": 36,
         "nearby-fallback-rung": 42,
+        "nearby-loading": 30,
         "nearby-location-ask": 30,
         "nearby-location-denied": 30,
         "nearby-long-names": 180,
@@ -103,11 +110,13 @@
         "settings-reset-confirm": 30,
         "settings-restrictions": 54,
         "settings-restrictions-not-recognised": 48,
-        "shell-launch-failure": 24
+        "shell-launch-failure": 24,
+        "shell-restart-needed": 24
       }
     },
     "large-light": {
       "runs": {
+        "decide-first-launch": "estimate",
         "decide-home": "estimate",
         "decide-no-dishes": "estimate",
         "decide-no-dishes-restrictions": "estimate",
@@ -131,10 +140,12 @@
         "gallery-type": 49160420573,
         "meals-history": "estimate",
         "meals-history-empty": "estimate",
+        "meals-offline": "estimate",
         "meals-saved": "estimate",
         "meals-saved-empty": "estimate",
         "nearby-empty": "estimate",
         "nearby-fallback-rung": "estimate",
+        "nearby-loading": "estimate",
         "nearby-location-ask": "estimate",
         "nearby-location-denied": "estimate",
         "nearby-long-names": "estimate",
@@ -157,9 +168,11 @@
         "settings-reset-confirm": "estimate",
         "settings-restrictions": "estimate",
         "settings-restrictions-not-recognised": "estimate",
-        "shell-launch-failure": "estimate"
+        "shell-launch-failure": "estimate",
+        "shell-restart-needed": "estimate"
       },
       "seconds": {
+        "decide-first-launch": 36,
         "decide-home": 30,
         "decide-no-dishes": 36,
         "decide-no-dishes-restrictions": 36,
@@ -183,10 +196,12 @@
         "gallery-type": 20,
         "meals-history": 54,
         "meals-history-empty": 24,
+        "meals-offline": 36,
         "meals-saved": 48,
         "meals-saved-empty": 24,
         "nearby-empty": 36,
         "nearby-fallback-rung": 42,
+        "nearby-loading": 30,
         "nearby-location-ask": 30,
         "nearby-location-denied": 30,
         "nearby-long-names": 180,
@@ -209,11 +224,13 @@
         "settings-reset-confirm": 30,
         "settings-restrictions": 54,
         "settings-restrictions-not-recognised": 48,
-        "shell-launch-failure": 24
+        "shell-launch-failure": 24,
+        "shell-restart-needed": 24
       }
     },
     "small-ax3": {
       "runs": {
+        "decide-first-launch": "estimate",
         "decide-home": "estimate",
         "decide-no-dishes": "estimate",
         "decide-no-dishes-restrictions": "estimate",
@@ -237,10 +254,12 @@
         "gallery-type": 49080437047,
         "meals-history": "estimate",
         "meals-history-empty": "estimate",
+        "meals-offline": "estimate",
         "meals-saved": "estimate",
         "meals-saved-empty": "estimate",
         "nearby-empty": "estimate",
         "nearby-fallback-rung": "estimate",
+        "nearby-loading": "estimate",
         "nearby-location-ask": "estimate",
         "nearby-location-denied": "estimate",
         "nearby-long-names": "estimate",
@@ -263,9 +282,11 @@
         "settings-reset-confirm": "estimate",
         "settings-restrictions": "estimate",
         "settings-restrictions-not-recognised": "estimate",
-        "shell-launch-failure": "estimate"
+        "shell-launch-failure": "estimate",
+        "shell-restart-needed": "estimate"
       },
       "seconds": {
+        "decide-first-launch": 60,
         "decide-home": 50,
         "decide-no-dishes": 60,
         "decide-no-dishes-restrictions": 60,
@@ -289,10 +310,12 @@
         "gallery-type": 93,
         "meals-history": 90,
         "meals-history-empty": 40,
+        "meals-offline": 60,
         "meals-saved": 80,
         "meals-saved-empty": 40,
         "nearby-empty": 60,
         "nearby-fallback-rung": 70,
+        "nearby-loading": 50,
         "nearby-location-ask": 50,
         "nearby-location-denied": 50,
         "nearby-long-names": 300,
@@ -315,11 +338,13 @@
         "settings-reset-confirm": 50,
         "settings-restrictions": 90,
         "settings-restrictions-not-recognised": 80,
-        "shell-launch-failure": 40
+        "shell-launch-failure": 40,
+        "shell-restart-needed": 40
       }
     },
     "small-default": {
       "runs": {
+        "decide-first-launch": "estimate",
         "decide-home": "estimate",
         "decide-no-dishes": "estimate",
         "decide-no-dishes-restrictions": "estimate",
@@ -343,10 +368,12 @@
         "gallery-type": 49160420573,
         "meals-history": "estimate",
         "meals-history-empty": "estimate",
+        "meals-offline": "estimate",
         "meals-saved": "estimate",
         "meals-saved-empty": "estimate",
         "nearby-empty": "estimate",
         "nearby-fallback-rung": "estimate",
+        "nearby-loading": "estimate",
         "nearby-location-ask": "estimate",
         "nearby-location-denied": "estimate",
         "nearby-long-names": "estimate",
@@ -369,9 +396,11 @@
         "settings-reset-confirm": "estimate",
         "settings-restrictions": "estimate",
         "settings-restrictions-not-recognised": "estimate",
-        "shell-launch-failure": "estimate"
+        "shell-launch-failure": "estimate",
+        "shell-restart-needed": "estimate"
       },
       "seconds": {
+        "decide-first-launch": 36,
         "decide-home": 30,
         "decide-no-dishes": 36,
         "decide-no-dishes-restrictions": 36,
@@ -395,10 +424,12 @@
         "gallery-type": 44,
         "meals-history": 54,
         "meals-history-empty": 24,
+        "meals-offline": 36,
         "meals-saved": 48,
         "meals-saved-empty": 24,
         "nearby-empty": 36,
         "nearby-fallback-rung": 42,
+        "nearby-loading": 30,
         "nearby-location-ask": 30,
         "nearby-location-denied": 30,
         "nearby-long-names": 180,
@@ -421,7 +452,8 @@
         "settings-reset-confirm": 30,
         "settings-restrictions": 54,
         "settings-restrictions-not-recognised": 48,
-        "shell-launch-failure": 24
+        "shell-launch-failure": 24,
+        "shell-restart-needed": 24
       }
     }
   },

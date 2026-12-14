@@ -38,8 +38,10 @@ struct FixtureParts {
     var reachability = FixedReachability(online: true)
     let directions = RecordingURLOpener()
     let telemetry = RecordingTelemetry()
-    // G3: the fixture `PlaceLookup` over `PlaceFixtures` joins here when
-    // services PR 2a lands it.
+    var placeLookup = FixturePlaceLookup()
+    /// The first-launch card answered (D11), so Decide behind every sheet
+    /// and cover shows its plain home; `decide-first-launch` turns it off.
+    var introDone = true
 }
 
 extension FeatureDependencies {
@@ -51,6 +53,7 @@ extension FeatureDependencies {
         let clock = WallClock.fixed(FixtureParts.now)
         let installId = FixtureParts.installId
         let store = try DataStore.inMemory(clock: clock, config: engine.config, makeInstallId: { installId })
+        if parts.introDone { try store.settings.setIntroDone() }
         let places = RestaurantSearchCoordinator(
             providers: [parts.yelp, parts.apple],
             location: parts.location,
@@ -65,6 +68,7 @@ extension FeatureDependencies {
             store: store,
             knownDishIDs: KnownDishIDs(catalogue.dishes.map(\.id)),
             places: places,
+            placeLookup: parts.placeLookup,
             location: parts.location,
             directions: parts.directions,
             telemetry: parts.telemetry,

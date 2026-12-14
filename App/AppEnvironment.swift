@@ -54,7 +54,7 @@ final class AppEnvironment {
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
         let deps = FeatureDependencies(
             catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
-            places: live.places, location: location, directions: SystemURLOpener(),
+            places: live.places, placeLookup: live.placeLookup, location: location, directions: SystemURLOpener(),
             telemetry: live.telemetry, clock: .system, timeZone: .current,
             seed: { UInt64.random(in: .min ... .max) })
         return AppEnvironment(
@@ -78,9 +78,9 @@ final class AppEnvironment {
         self.telemetry = telemetry
         self.telemetryStore = telemetryStore
         // 11. The rebuild closure reaches `self` weakly once `shell` is set.
-        var rebuild: (FeatureDependencies) -> FeatureDependencies = { $0 }
-        self.shell = AppShell(deps: deps, rebuildAfterWipe: { rebuild($0) })
-        rebuild = { [weak self] current in self?.rebuildAfterWipe(from: current) ?? current }
+        var rebuild: (FeatureDependencies) throws -> FeatureDependencies = { $0 }
+        self.shell = AppShell(deps: deps, rebuildAfterWipe: { try rebuild($0) })
+        rebuild = { [weak self] current in try self?.rebuildAfterWipe(from: current) ?? current }
     }
 
     /// After the first frame, in order: prune expired taste events (PROGRESS:
@@ -105,25 +105,27 @@ final class AppEnvironment {
         Task { await telemetry.flush() }
     }
 
-    /// "Delete everything" gave the store a new install id. Builds steps 5,
-    /// 8 (Yelp), 9 and 10 again from the shell's current dependencies, the
-    /// new client over the old queue store's successor (which retires the
-    /// old store, so nothing the old client holds reaches the new one),
-    /// then turns the old client off and attests with the new id.
-    private func rebuildAfterWipe(from old: FeatureDependencies) -> FeatureDependencies {
-        let oldTelemetry = telemetry
+    /// "Delete everything" gave the store a new install id. Before the
+    /// read that can throw, it retires the old queue store (`successor()`,
+    /// at once, so nothing the old client holds is sent or reaches the new
+    /// one) and starts turning the old client off. If the new id cannot be
+    /// read, it throws and the shell shows the restart screen (3.2), with
+    /// telemetry off. Otherwise it builds steps 5, 8 (Yelp and the place
+    /// lookup), 9 and 10 again from the shell's current dependencies, the
+    /// new client over the successor, and attests with the new id.
+    private func rebuildAfterWipe(from old: FeatureDependencies) throws -> FeatureDependencies {
         telemetryStore = telemetryStore.successor()
-        installID = Self.installID(store)
+        let oldTelemetry = telemetry
+        Task { await oldTelemetry.setEnabled(false) }
+        installID = try Self.installID(store)
         let live = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
         telemetry = live.telemetry
         let attestor = attestor, installID = installID
-        Task {
-            await oldTelemetry.setEnabled(false)
-            await attestor.prepare(installID: installID)
-        }
-        return old.replacingInstallBound(places: live.places, telemetry: live.telemetry)
+        Task { await attestor.prepare(installID: installID) }
+        return old.replacingInstallBound(
+            places: live.places, placeLookup: live.placeLookup, telemetry: live.telemetry)
     }
 
     /// Step 5. The store is the only source of the install id (D13). A
@@ -153,9 +155,10 @@ final class AppEnvironment {
         installID: InstallID, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
         reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
         telemetryStore: DataTelemetryQueueStore
-    ) -> (places: RestaurantSearchCoordinator, telemetry: TelemetryClient) {
-        // 8. G3: the `PlaceLookup` (`NoPlaceLookup()`, then the live lookup
-        // over this cache) joins here when services PR 2a lands it.
+    ) -> (places: RestaurantSearchCoordinator, placeLookup: any PlaceLookup, telemetry: TelemetryClient) {
+        // 8. G3 part 2: services PR 2b swaps `NoPlaceLookup()` for the live
+        // lookup over the cache step 9 shares (docs/app-spec.md, 6.3).
+        let placeLookup = NoPlaceLookup()
         let yelp = YelpEdgeProvider(config: config, installID: installID, transport: transport, attestor: attestor)
         // 9
         let places = RestaurantSearchCoordinator(
@@ -170,6 +173,6 @@ final class AppEnvironment {
             transport: transport, reachability: reachability,
             enabled: (try? store.settings.telemetryEnabled()) ?? false,
             store: telemetryStore)
-        return (places, telemetry)
+        return (places, placeLookup, telemetry)
     }
 }

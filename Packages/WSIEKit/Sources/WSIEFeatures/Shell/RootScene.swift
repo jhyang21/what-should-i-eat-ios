@@ -12,8 +12,18 @@ public struct RootScene: View {
     }
 
     public var body: some View {
+        if shell.restartNeeded {
+            // The data is gone, so nothing built on the old models shows
+            // (docs/app-spec.md, 3.2).
+            LaunchFailureView(.restartAfterWipe) { shell.retryRebuild() }
+        } else {
+            areas
+        }
+    }
+
+    private var areas: some View {
         @Bindable var router = shell.router
-        DecideArea.root(model: shell.decide)
+        return DecideArea.root(model: shell.decide)
             .behindPresentation(router.sheet != nil || router.nearby != nil)
             .sheet(item: $router.sheet) { sheet in
                 sheetContent(sheet)

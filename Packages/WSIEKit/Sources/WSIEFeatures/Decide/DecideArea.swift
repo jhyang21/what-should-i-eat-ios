@@ -6,9 +6,7 @@ import WSIEDesign
 enum DecideArea {
     /// The live Decide model, on the home screen.
     static func makeModel(deps: FeatureDependencies, router: AppRouter, events: StoreEvents) -> DecideModel {
-        // G5: `firstLaunch` comes from the data layer's intro flag once PR 1
-        // lands it; until then every launch opens on the plain home.
-        DecideModel(deps: deps, router: router, events: events, state: .home(firstLaunch: false))
+        DecideModel(deps: deps, router: router, events: events, state: DecideModel.homeState(deps))
     }
 
     static func root(model: DecideModel) -> some View {
@@ -23,7 +21,11 @@ struct DecideRootView: View {
     var body: some View {
         PlaceholderScreen(heading: model.stateName, readyID: readyID) {
             switch model.state {
-            case .home:
+            case let .home(firstLaunch):
+                if firstLaunch {
+                    WSIESecondaryButton("Set restrictions") { model.router.present(.restrictions(.firstLaunch)) }
+                    WSIETextButton("Nothing to avoid") { model.dismissIntro() }
+                }
                 WSIEPrimaryButton("Help me choose") { model.helpMeChoose() }
                 WSIESecondaryButton("Just tell me") { model.justTellMe() }
             case .asking:

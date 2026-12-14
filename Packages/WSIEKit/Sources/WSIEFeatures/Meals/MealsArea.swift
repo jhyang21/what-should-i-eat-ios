@@ -28,6 +28,7 @@ struct MealsSheet: View {
             // Branch C shows a load failure; the placeholder keeps the
             // empty lists.
             try? model.load()
+            await model.lookUpPlaces()
         }
     }
 

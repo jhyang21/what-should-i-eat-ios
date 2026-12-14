@@ -6,11 +6,11 @@ import SwiftUI
 /// Decide's named states (docs/app-spec.md, 4.2). Each drives the real
 /// engine over the bundled catalogue to its state, so catalogue or engine
 /// drift fails `FixtureTests` rather than the tour.
-///
-/// `decide-first-launch` waits on G5 (the intro flag) and is listed in
-/// `UITests/TourPending.json` until data PR 1 lands.
 enum DecideFixtures {
     static let all: [FeatureFixture] = [
+        decide("decide-first-launch", wanted: "home(firstLaunch)", introDone: false, drive: { _ in }, reached: {
+            if case .home(firstLaunch: true) = $0.state { true } else { false }
+        }),
         decide("decide-home", wanted: "home", drive: { _ in }, reached: {
             if case .home(firstLaunch: false) = $0.state { true } else { false }
         }),
@@ -151,8 +151,9 @@ enum DecideFixtures {
         return reveal.recommendation.mode == mode
     }
 
-    /// A Decide fixture: fixture dependencies with `restrictions` saved,
-    /// a model `drive` brings to its state, then the root scene over it.
+    /// A Decide fixture: fixture dependencies (the intro flag as
+    /// `introDone` says) with `restrictions` saved, a model `drive` brings
+    /// to its state, then the root scene over it.
     /// Called with labels only, no trailing closures, so no argument can
     /// land on the wrong closure parameter.
     private static func decide(
@@ -160,12 +161,14 @@ enum DecideFixtures {
         wanted: String,
         restrictions: @escaping (Catalogue) -> RestrictionSettings = { _ in RestrictionSettings() },
         longNames: Bool = false,
+        introDone: Bool = true,
         drive: @escaping (DecideModel) throws -> Void,
         reached: @escaping (DecideModel) -> Bool
     ) -> FeatureFixture {
         FeatureFixture(name) {
             var parts = FixtureParts()
             if longNames { parts.catalogue = longestNames(try Catalogue.bundled()) }
+            parts.introDone = introDone
             let deps = try FeatureDependencies.fixture(parts)
             try deps.store.restrictions.save(restrictions(deps.catalogue))
             let shell = AppShell(fixture: deps)

@@ -15,13 +15,14 @@ public struct FeatureDependencies {
     /// Dish ids reach telemetry only through `knownDishIDs.id(_:)`.
     let knownDishIDs: KnownDishIDs
     let places: RestaurantSearchCoordinator
+    /// Finds a saved meal's place again by its ref (D9). Install-bound:
+    /// PR 2b's Yelp lookup holds the install id.
+    let placeLookup: any PlaceLookup
     /// For `authorization()` and `requestAuthorization()`; the coordinator
     /// reads the fix itself.
     let location: any LocationProviding
     let directions: any DirectionsOpening
     let telemetry: any TelemetryRecording
-    // G3: `placeLookup: any PlaceLookup` joins here when services PR 2a
-    // lands the protocol (docs/app-spec.md, 6.3).
     /// The store's clock. Features never call `Date()`.
     let clock: WallClock
     let timeZone: TimeZone
@@ -34,6 +35,7 @@ public struct FeatureDependencies {
         store: DataStore,
         knownDishIDs: KnownDishIDs,
         places: RestaurantSearchCoordinator,
+        placeLookup: any PlaceLookup,
         location: any LocationProviding,
         directions: any DirectionsOpening,
         telemetry: any TelemetryRecording,
@@ -46,6 +48,7 @@ public struct FeatureDependencies {
         self.store = store
         self.knownDishIDs = knownDishIDs
         self.places = places
+        self.placeLookup = placeLookup
         self.location = location
         self.directions = directions
         self.telemetry = telemetry
@@ -54,24 +57,39 @@ public struct FeatureDependencies {
         self.seed = seed
     }
 
-    /// The same dependencies with the two parts that hold the install id
-    /// (steps 9 and 10 of docs/app-spec.md 2.1) replaced. The composition
-    /// root calls it after a wipe; the fields stay internal, so the root
-    /// never reads what it hands the features.
+    /// The same dependencies with the parts that hold the install id
+    /// replaced: step 8's place lookup, and steps 9 and 10
+    /// (docs/app-spec.md, 2.1). The composition root calls it after a wipe;
+    /// the fields stay internal, so the root never reads what it hands the
+    /// features.
     public func replacingInstallBound(
         places: RestaurantSearchCoordinator,
+        placeLookup: any PlaceLookup,
         telemetry: any TelemetryRecording
     ) -> FeatureDependencies {
         FeatureDependencies(
             catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
-            places: places, location: location, directions: directions, telemetry: telemetry,
+            places: places, placeLookup: placeLookup, location: location, directions: directions, telemetry: telemetry,
             clock: clock, timeZone: timeZone, seed: seed)
     }
 }
 
-/// What Settings may ask of the composition root (docs/app-spec.md, 3.2).
+/// What Settings may ask of the shell (docs/app-spec.md, 3.2).
 struct ShellHooks {
-    /// Call after `DataStore.deleteEverything()`: the install id changed,
-    /// so everything that holds it is built again.
-    let rebuildAfterWipe: () -> Void
+    /// "Delete everything": the wipe, then the rebuild of everything that
+    /// holds the install id. Settings shows each outcome in its own words.
+    let deleteEverything: () -> WipeOutcome
+}
+
+/// How "Delete everything" ended (docs/app-spec.md, 3.2).
+nonisolated enum WipeOutcome: Equatable, Sendable {
+    /// Everything deleted; the app runs on the new install id.
+    case deleted
+    /// The wipe threw inside its one transaction, so nothing was removed.
+    /// Settings says so; the app goes on as before.
+    case nothingRemoved
+    /// Everything deleted, but the rebuild threw. The shell closes every
+    /// sheet and shows only the restart screen (`AppShell.restartNeeded`);
+    /// telemetry stays off.
+    case deletedRestartNeeded
 }

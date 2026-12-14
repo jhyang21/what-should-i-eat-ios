@@ -3,6 +3,8 @@
 nonisolated enum ShellID {
     /// The launch failure screen's heading.
     static let launchFailure = "shell.launchFailure"
+    /// The restart screen's heading, after a wipe whose rebuild threw.
+    static let restartNeeded = "shell.restartNeeded"
     /// The screen for a fixture name no area lists. The tour never waits
     /// for it, so a typo fails on the state's own ready id.
     static let unknownFixture = "shell.unknownFixture"

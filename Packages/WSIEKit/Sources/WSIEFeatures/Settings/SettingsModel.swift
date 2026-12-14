@@ -14,6 +14,9 @@ final class SettingsModel {
     var restrictions = RestrictionSettings()
     var telemetryEnabled = false
     var confirming: SettingsConfirmation?
+    /// "Delete everything" threw before it removed anything
+    /// (`WipeOutcome.nothingRemoved`); Settings says so.
+    var deleteFailed = false
     var sheet: SettingsSheet?
     let deps: FeatureDependencies
     let router: AppRouter
@@ -38,11 +41,9 @@ final class SettingsModel {
             try deps.store.resetTaste()
             events.tasteErased += 1
         case .deleteEverything:
-            try deps.store.deleteEverything()
-            events.tasteErased += 1
-            events.restrictionsChanged += 1
-            events.mealsChanged += 1
-            env.rebuildAfterWipe()
+            // The shell bumps the store events and, if the rebuild fails,
+            // takes the root with the restart screen.
+            deleteFailed = env.deleteEverything() == .nothingRemoved
         case nil:
             break
         }
@@ -54,6 +55,8 @@ final class SettingsModel {
         switch confirming {
         case .resetTaste: "reset taste, confirm"
         case .deleteEverything: "delete everything, confirm"
+        case nil where deleteFailed:
+            "delete failed, nothing was removed"
         case nil:
             "settings, \(restrictions.presets.count) presets, data sharing \(telemetryEnabled ? "on" : "off")"
         }
