@@ -4,6 +4,7 @@ import datetime
 import io
 import os
 import re
+import subprocess
 import sys
 import json
 import tempfile
@@ -460,17 +461,17 @@ class ContactSheet(unittest.TestCase):
 class WatchTour(unittest.TestCase):
     """A fake xcodebuild prints step lines, then goes quiet or ends."""
 
-    def run_fake(self, script, limit=1.5, on_stall=None):
-        status, out, log, _ = self.run_timed(script, limit, on_stall)
+    def run_fake(self, script, limit=1.5, on_stall=None, on_state=None):
+        status, out, log, _ = self.run_timed(script, limit, on_stall, on_state)
         return status, out, log
 
-    def run_timed(self, script, limit=1.5, on_stall=None):
+    def run_timed(self, script, limit=1.5, on_stall=None, on_state=None):
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as folder:
             log, timing = Path(folder) / "tour.log", Path(folder) / "small-default" / "timing.json"
             status = watch_tour.watch([sys.executable, "-I", "-c", script], log, "small-default",
                                       limit=limit, out=out, states={"gallery-questions"}, timing=timing,
-                                      on_stall=on_stall)
+                                      on_stall=on_stall, on_state=on_state)
             return (status, out.getvalue(), log.read_text(encoding="utf-8"),
                     json.loads(timing.read_text(encoding="utf-8")))
 
@@ -524,6 +525,17 @@ class WatchTour(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("did not answer for", out)
         self.assertEqual(calls, [])
+
+    def test_each_state_start_records_the_host(self):
+        # Run 49195618368's check found load 454 on 3 CPUs; a line per state
+        # lets a stalled run be set beside a clean one.
+        calls = []
+        status, out, log = self.run_fake(self.STEPS, on_state=lambda: calls.append(1) or "load 1 2 3")
+        self.assertEqual(status, 0)
+        self.assertEqual(calls, [1])
+        line = "small-default: host at the start of 'gallery-questions': load 1 2 3\n"
+        for found in (out, log):
+            self.assertLess(found.index("399.40s gallery-questions"), found.index(line))
 
     def test_a_failed_capture_still_stops_xcodebuild_and_says_why(self):
         calls = []
@@ -664,12 +676,12 @@ class WatchTour(unittest.TestCase):
         workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
         step = workflow.split("      - name: Tour ", 1)[1].split("\n      - ", 1)[0]
         limit = int(re.search(r"timeout-minutes: (\d+)", step).group(1)) * 60
-        worst = (contact_sheet.TOUR_STEP_BUDGET + stall_capture.LIMIT + watch_tour.END_LIMIT
+        worst = (contact_sheet.TOUR_STEP_BUDGET + stall_capture.worst() + watch_tour.END_LIMIT
                  + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT)
         self.assertLess(worst, limit)
         # A stall: the capture check before the tour, the silence, the
         # capture, then the stop.
-        worst = (contact_sheet.TOUR_STEP_BUDGET + 2 * stall_capture.LIMIT + watch_tour.SILENCE_LIMIT
+        worst = (contact_sheet.TOUR_STEP_BUDGET + 2 * stall_capture.worst() + watch_tour.SILENCE_LIMIT
                  + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT)
         self.assertLess(worst, limit)
 
@@ -721,13 +733,16 @@ class WatchTour(unittest.TestCase):
         seen = {}
         with tempfile.TemporaryDirectory() as folder:
             stall_dir = str(Path(folder) / "stall-x")
-            with mock.patch.object(watch_tour, "watch", lambda *a, on_stall=None, **k: on_stall), \
+            with mock.patch.object(watch_tour, "watch",
+                                   lambda *a, on_stall=None, on_state=None, **k: seen.setdefault("on_state", on_state)
+                                   and on_stall), \
                     mock.patch.object(stall_capture, "capture",
                                       lambda *a: seen.setdefault("args", a) and ["sample: exited 1"]):
                 on_stall = watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--udid", "U",
                                             "--stall-dir", stall_dir, "--", "xcodebuild"])
                 lines = on_stall()
         self.assertEqual(seen["args"], ("U", stall_dir, watch_tour.SILENCE_LIMIT + watch_tour.LOG_LEAD))
+        self.assertIs(seen["on_state"], stall_capture.host_now)
         self.assertEqual(lines, [f"x: the simulator's state while hung is in {stall_dir}",
                                  "x: stall capture: sample: exited 1"])
 
@@ -878,25 +893,28 @@ class RunTour(unittest.TestCase):
         # Both folders sit under build/logs, which the diagnostics upload keeps.
         self.assertIn('--out "build/logs/stall-check-$NAME"', text[check:])
         self.assertIn('--stall-dir "build/logs/stall-$NAME"', watch)
+        # The check reads the window a stall reads, so it measures the log.
+        window = int(watch_tour.SILENCE_LIMIT + watch_tour.LOG_LEAD)
+        self.assertIn(f"--last {window} --check", text[check:])
         workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
         self.assertRegex(workflow, r"\n\s+build/logs\n")
 
 
 class StallCapture(unittest.TestCase):
-    def run_capture(self, command_list):
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(stall_capture, "LIMIT", 1.5):
-            problems = stall_capture.capture("UDID", folder, 10, command_list)
+    def run_capture(self, *phase_list):
+        with tempfile.TemporaryDirectory() as folder:
+            problems = stall_capture.capture("UDID", folder, 10, list(phase_list))
             files = {path.stem: path.read_text(encoding="utf-8") for path in Path(folder).iterdir()}
         return problems, files
 
     def test_each_record_gets_a_file_and_failures_are_named(self):
         python = [sys.executable, "-I", "-c"]
-        problems, files = self.run_capture([
+        problems, files = self.run_capture((1.5, [
             ("fine", python + ["print('hello')"]),
             ("fails", python + ["raise SystemExit(3)"]),
             ("hangs", python + ["import time; time.sleep(30)"]),
             ("missing", ["no-such-command-for-the-capture"]),
-        ])
+        ]))
         self.assertEqual(problems[:2], ["fails: exited 3", "hangs: did not finish in 1.5 s"])
         self.assertTrue(problems[2].startswith("missing: could not start ("), problems)
         self.assertEqual(len(problems), 3)
@@ -905,20 +923,100 @@ class StallCapture(unittest.TestCase):
         self.assertIn("did not finish in 1.5 s; stopped", files["hangs"])
         self.assertIn("could not start", files["missing"])
 
+    def test_a_phase_starts_after_the_one_before_it_ends_with_its_own_limit(self):
+        # The second phase reads the first's record: it must find it closed,
+        # and the first phase's hang must not use up the second's limit.
+        python = [sys.executable, "-I", "-c"]
+        with tempfile.TemporaryDirectory() as folder:
+            first = Path(folder) / "first.txt"
+            problems = stall_capture.capture("UDID", folder, 10, [
+                (1.0, [("first", python + ["import time; time.sleep(30)"])]),
+                (5.0, [("second", python + ["import pathlib, sys, time; "
+                                            f"closed = 'stopped' in pathlib.Path({str(first)!r}).read_text(); "
+                                            "time.sleep(1.5); sys.exit(0 if closed else 3)"])]),
+            ])
+            second = (Path(folder) / "second.txt").read_text(encoding="utf-8")
+        self.assertEqual(problems, ["first: did not finish in 1 s"])
+        self.assertIn("exit 0 after", second)
+
+    def test_the_lists_come_first_then_the_sample_then_the_log(self):
+        # The process list must show the machine as the hang left it, not
+        # the sample's or the log's own work.
+        order = [[name for name, _ in records] for _, records in stall_capture.phases("ABC", 360)]
+        self.assertEqual(order[0][0], "host-processes")
+        self.assertEqual(order[1:], [["coresimulator-sample"], ["simulator-log"]])
+
     def test_the_records_name_the_simulator_and_the_log_window(self):
-        found = dict(stall_capture.commands("ABC", 360))
+        found = dict(record for _, records in stall_capture.phases("ABC", 360) for record in records)
         self.assertIn("ABC", found["simulator-log"])
-        self.assertIn("360s", found["simulator-log"])
+        # The log starts after the other phases, so it reaches back past them.
+        self.assertIn(f"{int(360 + stall_capture.LISTS_LIMIT + stall_capture.SAMPLE_LIMIT)}s", found["simulator-log"])
         self.assertIn("ABC", found["simulator-jobs"])
+        predicate = found["simulator-log"][found["simulator-log"].index("--predicate") + 1]
+        self.assertEqual(predicate, stall_capture.log_predicate())
+        for name in stall_capture.LAUNCH_PROCESSES:
+            self.assertIn(f'"{name}"', predicate)
+
+    def test_the_log_keeps_the_app_and_its_runner(self):
+        # Process names are the products' names, so a rename must reach the
+        # filter.
+        project = (SCRIPTS.parent / "project.yml").read_text(encoding="utf-8")
+        products = re.findall(r"PRODUCT_NAME: (\S+)", project)
+        app = next(name for name in products if not name.endswith("Tests"))
+        runner = next(name for name in products if name.endswith("UITests")) + "-Runner"
+        self.assertIn(app, stall_capture.LAUNCH_PROCESSES)
+        self.assertIn(runner, stall_capture.LAUNCH_PROCESSES)
+
+    # Screenshots run 49195618368, large-light's pre-tour check.
+    SYSCTL = "{ 454.78 469.66 269.02 }\n4802\n16384\n"
+    PS = ("66.0 /Library/Developer/CoreSimulator/Volumes/iOS_23A/Library/Developer/CoreSimulator/Profiles/Runtimes/"
+          "iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd\n"
+          "34.1 /usr/libexec/diagnosticd\n21.4 /Library/Frameworks/Python.framework/Versions/3.15/Resources/"
+          "Python.app/Contents/MacOS/Python\n6.5 /sbin/launchd\n3.1 /usr/sbin/cfprefsd\n2.9 /usr/libexec/nsurlsessiond\n")
+
+    @staticmethod
+    def host(sysctl=SYSCTL, ps=PS):
+        """A fake subprocess.run answering sysctl and ps; an exception
+        instead of text is raised."""
+        def run(command, **_):
+            answer = sysctl if command[0] == "sysctl" else ps
+            if isinstance(answer, BaseException):
+                raise answer
+            return mock.Mock(stdout=answer)
+        return run
+
+    def test_host_now_reads_load_free_memory_and_the_busiest_processes(self):
+        self.assertEqual(stall_capture.host_now(self.host()),
+                         "load 454.78 469.66 269.02 (1, 5, 15 min), 75 MB free; busiest: sim diagnosticd 66%, "
+                         "host diagnosticd 34%, host Python 21%, host launchd 6%, host cfprefsd 3%")
+
+    def test_host_now_says_why_it_has_nothing(self):
+        hung = subprocess.TimeoutExpired("sysctl", stall_capture.HOST_NOW_LIMIT)
+        line = stall_capture.host_now(self.host(sysctl=hung))
+        self.assertTrue(line.startswith("host state unavailable (TimeoutExpired("), line)
+        self.assertIn("; busiest: sim diagnosticd 66%", line)
+        self.assertTrue(stall_capture.host_now(self.host(sysctl="")).startswith("host state unavailable (IndexError("))
+        line = stall_capture.host_now(self.host(ps=OSError("no ps")))
+        self.assertTrue(line.endswith("75 MB free; busiest: unavailable (OSError('no ps'))"), line)
+        # An app the simulator runs lives under its device folder.
+        app = "12.0 /Library/Developer/CoreSimulator/Devices/ABC/data/Containers/Bundle/WhatShouldIEat\n"
+        self.assertIn("busiest: sim WhatShouldIEat 12%, sim diagnosticd 66%", stall_capture.host_now(self.host(ps=app + self.PS)))
+
+    def test_the_check_prints_each_records_time_and_size(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "simulator-log.txt").write_text("$ log show\n\nline\n\nexit 0 after 5.9 s\n",
+                                                            encoding="utf-8")
+            self.assertEqual(stall_capture.sizes(folder),
+                             ["stall capture check: simulator-log: exit 0 after 5.9 s, 5 lines, 0 KB"])
 
     def test_a_record_that_cannot_be_written_is_a_problem(self):
         # A folder where the record's file should go makes open() fail.
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "blocked.txt").mkdir()
-            problems = stall_capture.capture("UDID", folder, 10, [
+            problems = stall_capture.capture("UDID", folder, 10, [(5.0, [
                 ("blocked", [sys.executable, "-I", "-c", "pass"]),
                 ("fine", [sys.executable, "-I", "-c", "pass"]),
-            ])
+            ])])
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("blocked: "), problems)
 

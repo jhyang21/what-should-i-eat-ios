@@ -46,11 +46,12 @@ if [ "$found" -ne 1 ]; then
 fi
 
 # The stall capture runs when the tour hangs (watch_tour.py). Run it once
-# here, with a 10 s log (enough to show the command works), so a command
-# that no longer works on this runner shows now, as a warning, not when a
-# stall needs it (DesignDoc.md, section 9).
+# here, on the same log window (watch_tour.py's SILENCE_LIMIT + LOG_LEAD),
+# so a command that no longer works on this runner shows now, as a
+# warning, not when a stall needs it, and the log's time is measured
+# (DesignDoc.md, section 9).
 python3 -I -B scripts/screenshots/stall_capture.py --udid "$UDID" \
-  --out "build/logs/stall-check-$NAME" --last 10 --check
+  --out "build/logs/stall-check-$NAME" --last 360 --check
 
 # watch_tour.py copies the output to the log, stops the run when no test
 # step comes in time (DesignDoc.md, section 9), and writes the run's

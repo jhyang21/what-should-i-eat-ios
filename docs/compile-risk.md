@@ -303,29 +303,22 @@ phone.
 
 ### Not yet compiled on Apple
 
-1. `scripts/screenshots/run_tour.sh:67-71` — `xcodebuild test-without-building
-   -xctestrun <file> -destination ... -only-testing:...` with no project or
-   scheme, written from memory and a forum reply. Two things to see in the
-   first screenshots run: the tour step's log has no "Resolve Package
-   Graph" line, and the `TEST_RUNNER_WSIE_TOUR_*` variables reach the
-   runner (a tour that did not get them is skipped and writes no baseline,
-   which fails the job). If `-only-testing` or the variables do not work
-   with `-xctestrun`, set them in the file's `TestingEnvironmentVariables`
-   and `OnlyTestIdentifiers` keys.
-2. `scripts/screenshots/stall_capture.py:41-49` — the stall capture's
-   commands, written from memory: `xcrun simctl spawn <udid> launchctl
-   list`, `xcrun simctl spawn <udid> log show --last <n>s --style compact
-   --info`, `sample CoreSimulatorService 5`, and `ps`, `vm_stat`,
-   `sysctl`, `df` and `xcrun simctl list devices` on the host.
-   `run_tour.sh:52-53` runs them before every tour with `--check` and a 10 s
-   log; the first screenshots run shows whether each exits 0 (the
-   `stall-check-<config>` files in the diagnostics artifact). Drop or
-   replace a command that does not, and read the simulator-log file to see
-   it holds the simulator's processes. Apple's man page says `sample` with
-   no `-file` prints its report to stdout as well as to `/tmp`; if the
-   coresimulator-sample file holds only a `/tmp` path, add `-file` with a
-   path in the stall folder. The check does not show that a
-   six-minute log fits in 120 s; only a real stall's capture does.
+1. `scripts/screenshots/stall_capture.py:68,88` — the simulator log's
+   filter, `log show ... --predicate 'process IN {"launchd_sim", ...}'`,
+   written from memory. The other capture commands exited 0 in run
+   49195618368's pre-tour check. `run_tour.sh:53-54` runs the filtered
+   log before every tour on the six-minute window; the next screenshots
+   run must show the simulator-log record exit 0 with lines from
+   SpringBoard, runningboardd and launchd_sim, and its time and size in
+   the tour step's "stall capture check" lines, which set `LOG_LIMIT`.
+2. `scripts/screenshots/stall_capture.py:148` — `sysctl -n vm.loadavg
+   vm.page_free_count hw.pagesize`, written from memory. The tour log's
+   "host at the start of" lines must show three load figures and a free
+   size, not "host state unavailable".
+3. `scripts/screenshots/stall_capture.py:169` — `ps -Ar -o pcpu=,comm=`,
+   written from memory: `-r` sorts by CPU and `comm` gives the full
+   path. The same lines must end with five "sim" or "host" names, busiest
+   first, not "busiest: unavailable".
 
 ### Runtime checks the compiler will not make
 

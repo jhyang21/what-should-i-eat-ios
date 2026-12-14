@@ -782,20 +782,30 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     and xcodebuild still trading launch-status calls every 0.2 s. Why the
     simulator did not launch the app is in its own log, which the bundle
     does not keep. So before it stops a hung xcodebuild, the watch runs
-    `scripts/screenshots/stall_capture.py`: the simulator's log from a
-    minute before the silence, its launchd jobs, a sample of
-    CoreSimulatorService, the simulator list, and the host's processes,
-    memory, load and disk,
-    one file each in `build/logs/stall-<config>`, which the diagnostics
-    artifact uploads. All run at once within `LIMIT` (120 s); a command
-    that runs out of time says so in its file. `run_tour.sh` runs the same
-    capture with a 10 s log before every tour and reports a command that
-    fails as a warning and in the job summary, so a capture that no longer
-    works on the runner shows before a stall needs it; a broken diagnostic
-    does not fail the job, only the script failing to run does. The check
-    cannot show that a six-minute log fits in `LIMIT`, so raise `LIMIT`
-    when a stall's simulator-log file (`stall-<config>`) says it ran out of
-    time.
+    `scripts/screenshots/stall_capture.py`, one file per record in
+    `build/logs/stall-<config>`, which the diagnostics artifact uploads.
+    It runs in three phases, each with its own time limit, so the process
+    list shows the machine as the hang left it: first the host's
+    processes, memory, load and disk, the simulator list and the
+    simulator's launchd jobs (`LISTS_LIMIT`); then a sample of
+    CoreSimulatorService (`SAMPLE_LIMIT`); then the simulator's log from a
+    minute before the silence, counted back past the first two phases
+    (`LOG_LIMIT`). The log keeps only the
+    processes that launch an app (`LAUNCH_PROCESSES`): unfiltered, 10 s of
+    it came to 4.9 MB, 99% from other daemons (run 49195618368), so six
+    minutes would be too big to read or upload. A command that runs out
+    of time says so in its file. `run_tour.sh` runs the same capture,
+    on the same six-minute window, before every tour: a command that
+    fails gives a warning and a job-summary line, so a capture that no
+    longer works on the runner shows before a stall needs it, and the job
+    log gives each record's time and size, which sets `LOG_LIMIT`. A
+    broken diagnostic does not fail the job; only the script failing to
+    run does. That check also found the host loaded far past its 3 CPUs
+    (load 454, 470 and 269 over 1, 5 and 15 minutes, 75 MB free), so the
+    watch adds a line with the host's load, free memory and five busiest
+    processes (each marked as the simulator's or the runner's) at the
+    start of every tour state, to set a stalled run beside a clean one.
+    No rule acts on those numbers yet.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
