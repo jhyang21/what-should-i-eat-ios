@@ -46,6 +46,29 @@ struct NearbyModelTests {
         #expect(parts.apple.queries.isEmpty)
     }
 
+    /// A second tap while a search runs keeps the screen the first one
+    /// started from behind the spinner (docs/app-spec.md, 2.2).
+    @Test func aSecondSearchKeepsTheScreenTheFirstStartedFrom() async throws {
+        let (model, parts, _) = try Self.make {
+            $0.location = FixedLocationService(authorization: .denied)
+            $0.yelp = .yelp(.waitsUntilCancelled)
+        }
+        await model.start()
+        let first = Task { await model.searchTyped("san francisco") }
+        try await Self.waitUntil { parts.yelp.queries.count == 1 }
+        let second = Task { await model.retry() }
+        try await Self.waitUntil { parts.yelp.queries.count == 2 }
+        let phase = model.phase
+        let name = model.stateName
+        model.cancelSearch()
+        await first.value
+        await second.value
+        guard case .searching(previous: .locationNeeded(.denied)?) = phase else {
+            Issue.record("the screen behind the spinner went: \(name)")
+            return
+        }
+    }
+
     // MARK: Location
 
     @Test func deniedAsksNoProviderAndNoPrompt() async throws {
@@ -92,6 +115,30 @@ struct NearbyModelTests {
         }
         #expect(parts.yelp.queries.isEmpty)
         await location.set(.authorized)
+        await model.becameActive()
+        #expect(model.shownResults?.source == .yelp, "got \(model.stateName)")
+        #expect(parts.yelp.queries.count == 1)
+    }
+
+    /// The system prompt sends the app inactive, then active again. From
+    /// the ask screen that return searches nothing; "Use my location"
+    /// starts the one search.
+    @Test func thePromptsReturnStartsOneSearchNotTwo() async throws {
+        let location = SettableLocation(.notDetermined)
+        let (model, parts, _) = try Self.make(location: location)
+        await model.start()
+        guard case .asking = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        await location.set(.authorized)
+        await model.becameActive()
+        guard case .asking = model.phase else {
+            Issue.record("the return left the ask screen: \(model.stateName)")
+            return
+        }
+        #expect(parts.yelp.queries.isEmpty)
+        await model.useMyLocation()
         await model.becameActive()
         #expect(model.shownResults?.source == .yelp, "got \(model.stateName)")
         #expect(parts.yelp.queries.count == 1)
@@ -261,7 +308,7 @@ struct NearbyModelTests {
         await model.refine(.openNow)
         #expect(model.request.filters.openNow)
         let results = try #require(model.shownResults)
-        #expect(model.chips(for: results).first { $0.id == NearbyChipKind.openNow.rawValue }?.isSelected == true)
+        #expect(model.chips(for: results).first { $0.id == NearbyChipKind.refine(.openNow).id }?.isSelected == true)
         await model.refine(.openNow)
         #expect(!model.request.filters.openNow)
         #expect(model.undoStack.count == 2)
@@ -271,7 +318,7 @@ struct NearbyModelTests {
         let (model, parts, _) = try Self.make { $0.yelp = .yelp(.places(NearbyFixtures.longNamePlaces, rung: 0)) }
         await model.start()
         let results = try #require(model.shownResults)
-        #expect(model.chips(for: results).contains { $0.id == NearbyChipKind.anotherPlace.rawValue })
+        #expect(model.chips(for: results).contains { $0.id == NearbyChipKind.anotherPlace.id })
         let first = model.focus
         model.anotherPlace()
         #expect(model.focus == results.places[1].id)
@@ -286,7 +333,18 @@ struct NearbyModelTests {
         await model.start()
         let results = try #require(model.shownResults)
         #expect(results.places.count <= WSIEPlaceRowSkeleton.rowCount)
-        #expect(!model.chips(for: results).contains { $0.id == NearbyChipKind.anotherPlace.rawValue })
+        #expect(!model.chips(for: results).contains { $0.id == NearbyChipKind.anotherPlace.id })
+    }
+
+    /// A tap finds its chip again from the id the chip row hands back.
+    @Test func everyChipKindComesBackFromItsID() {
+        let all = NearbyChipKind.all
+        #expect(all.count == PlaceRefinement.allCases.count + 1)
+        #expect(Set(all.map(\.id)).count == all.count, "two chips share an id")
+        for kind in all {
+            #expect(NearbyChipKind(id: kind.id) == kind)
+        }
+        #expect(NearbyChipKind(id: "undo") == nil)
     }
 
     @Test func aRefinementThatChangesNothingDoesNotSearch() async throws {
@@ -303,7 +361,7 @@ struct NearbyModelTests {
         #expect(parts.yelp.queries.count == queries)
         #expect(model.undoStack.count == steps)
         let results = try #require(model.shownResults)
-        #expect(!model.chips(for: results).contains { $0.id == NearbyChipKind.closer.rawValue })
+        #expect(!model.chips(for: results).contains { $0.id == NearbyChipKind.refine(.closer).id })
     }
 
     /// Yelp and Apple ratings never meet: the model keeps places only in
@@ -464,6 +522,23 @@ struct NearbyModelTests {
         #expect(saves.values.isEmpty, "saved \(saves.values)")
         // The retry asks the same query, so the cache answers it.
         #expect(parts.yelp.queries.count == 1)
+    }
+
+    /// "Try again" on service down asks the providers again: a failure is
+    /// never cached (docs/app-spec.md, 2.2).
+    @Test func tryAgainOnServiceDownAsksAgain() async throws {
+        let (model, parts, _) = try Self.make {
+            $0.yelp = .yelp(.failure(.unavailable))
+            $0.apple = .apple(.failure(.unavailable))
+        }
+        await model.start()
+        guard case .shown(.providerDown) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        await model.retry()
+        #expect(parts.yelp.queries.count == 2)
+        #expect(parts.apple.queries.count == 2)
     }
 
     // MARK: States

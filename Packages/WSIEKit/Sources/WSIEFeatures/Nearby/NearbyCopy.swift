@@ -5,7 +5,7 @@ import WSIEServices
 /// the tests read them without a view.
 nonisolated enum NearbyCopy {
     /// A state screen's two lines.
-    nonisolated struct Lines: Sendable {
+    nonisolated struct Lines: Equatable, Sendable {
         let title: String
         let message: String
     }
@@ -150,6 +150,12 @@ nonisolated enum NearbyCopy {
         text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
+    /// Both lines as one, for a field's message: "I can't find Nowhereville.
+    /// Check the spelling, or try a city or ZIP code."
+    static func sentence(_ lines: Lines) -> String {
+        "\(lines.title) \(lines.message)"
+    }
+
     static func reviewCount(_ count: Int) -> String {
         count == 1 ? "1\u{00A0}review" : "\(count.formatted())\u{00A0}reviews"
     }
@@ -205,12 +211,6 @@ nonisolated enum NearbyCopy {
     static let typePlaceTitle = "Type a place"
     static let typePlaceLabel = "Place"
     static let typePlacePrompt = "City, ZIP code or address"
-
-    /// Both lines as one, for a field's message: "I can't find Nowhereville.
-    /// Check the spelling, or try a city or ZIP code."
-    static func sentence(_ lines: Lines) -> String {
-        "\(lines.title) \(lines.message)"
-    }
 
     // MARK: Buttons and chips
 

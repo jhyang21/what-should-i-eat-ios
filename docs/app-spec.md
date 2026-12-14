@@ -346,9 +346,18 @@ or the lookup failed. A typed place not found, or a failed lookup, opens
 the sheet with the text kept, also after a relaunch from `restored`; any
 other search (a refinement, Undo) leaves the sheet as it was. When the app comes back to the front on location denied or
 restricted and location is now allowed, the search runs again
-(`becameActive`); otherwise nothing changes. `errorShown` plays when the
+(`becameActive`); otherwise nothing changes. That includes the ask
+screen: the system prompt sends the app inactive and back, and "Use my
+location" already runs the one search. `errorShown` plays when the
 problem shown changes: a search keeps the problem it started from
-(`errorKey(of:)`).
+(`errorKey(of:)`). A search started while another runs keeps the screen
+the first one started from behind the spinner. "Try again" (`retry`)
+runs the same search and shows only on location unavailable, offline
+and service down. The search cache (`PlaceCache`) never
+holds those: offline and location end the search before any provider,
+and a provider failure is not stored. So "Try again" always asks again;
+a retry of a search that did answer is served from the cache, which is
+meant.
 
 **`MealsModel`** (C): `segment: .saved | .history`, `saved: [SavedMeal]`,
 `history: [MealHistoryEntry]` (`MealHistoryRepository.defaultLimit`),

@@ -29,34 +29,45 @@ extension LocationNeed {
     }
 }
 
+nonisolated extension NearbyRequest {
+    /// The search after a chip: Open now turns off when on; any other
+    /// refinement goes through `refined` (docs/app-spec.md, 2.2).
+    func toggling(_ refinement: PlaceRefinement, current: Place?) -> NearbyRequest {
+        guard refinement == .openNow, filters.openNow else { return refined(refinement, current: current) }
+        return NearbyRequest(search: search, origin: origin, filters: filters.withOpenNow(false))
+    }
+}
+
 /// One undo step: the search and the place in focus before an act
 /// (docs/app-spec.md, 2.2).
-struct NearbyStep {
+nonisolated struct NearbyStep: Sendable {
     let request: NearbyRequest
     let focus: Place.ID?
 }
 
-/// A refine chip on the results card; its raw value is the chip's id.
-nonisolated enum NearbyChipKind: String, CaseIterable, Sendable {
-    case closer, cheaper, openNow, anotherPlace
+/// A refine chip on the results card: a search change, or Another place,
+/// which moves the focus without a search.
+nonisolated enum NearbyChipKind: Hashable, Sendable {
+    case refine(PlaceRefinement)
+    case anotherPlace
 
-    init(_ refinement: PlaceRefinement) {
-        switch refinement {
-        case .closer: self = .closer
-        case .cheaper: self = .cheaper
-        case .openNow: self = .openNow
+    /// Every chip kind.
+    static let all: [NearbyChipKind] = PlaceRefinement.allCases.map(Self.refine) + [.anotherPlace]
+
+    /// The chip's `WSIEChipItem` id.
+    var id: String {
+        switch self {
+        case .refine(.closer): "closer"
+        case .refine(.cheaper): "cheaper"
+        case .refine(.openNow): "openNow"
+        case .anotherPlace: "anotherPlace"
         }
     }
 
-    /// The search change the chip makes; nil for Another place, which
-    /// moves the focus without a search.
-    var refinement: PlaceRefinement? {
-        switch self {
-        case .closer: .closer
-        case .cheaper: .cheaper
-        case .openNow: .openNow
-        case .anotherPlace: nil
-        }
+    /// The kind whose chip has `id`; nil for any other id.
+    init?(id: String) {
+        guard let kind = Self.all.first(where: { $0.id == id }) else { return nil }
+        self = kind
     }
 }
 
@@ -165,7 +176,7 @@ final class NearbyModel {
     /// search would not change, or when no results are shown.
     func refine(_ refinement: PlaceRefinement) async {
         guard let results = shownResults else { return }
-        let next = Self.toggled(request, refinement, current: focusedPlace(in: results))
+        let next = request.toggling(refinement, current: focusedPlace(in: results))
         guard next != request else { return }
         undoStack.append(NearbyStep(request: request, focus: focus))
         await run(next, focus: focus)
@@ -305,13 +316,14 @@ final class NearbyModel {
         let current = focusedPlace(in: results)
         var chips: [WSIEChipItem] = []
         for refinement in [PlaceRefinement.closer, .cheaper]
-        where Self.toggled(request, refinement, current: current) != request {
-            chips.append(WSIEChipItem(id: NearbyChipKind(refinement).rawValue, title: NearbyCopy.title(refinement)))
+        where request.toggling(refinement, current: current) != request {
+            chips.append(WSIEChipItem(id: NearbyChipKind.refine(refinement).id, title: NearbyCopy.title(refinement)))
         }
         chips.append(WSIEChipItem(
-            id: NearbyChipKind.openNow.rawValue, title: NearbyCopy.title(.openNow), isSelected: request.filters.openNow))
+            id: NearbyChipKind.refine(.openNow).id, title: NearbyCopy.title(.openNow),
+            isSelected: request.filters.openNow))
         if results.places.count > WSIEPlaceRowSkeleton.rowCount {
-            chips.append(WSIEChipItem(id: NearbyChipKind.anotherPlace.rawValue, title: NearbyCopy.anotherPlace))
+            chips.append(WSIEChipItem(id: NearbyChipKind.anotherPlace.id, title: NearbyCopy.anotherPlace))
         }
         return chips
     }
@@ -358,13 +370,6 @@ final class NearbyModel {
     }
 
     // MARK: Inside
-
-    /// `request` after a chip: Open now turns off when on; any other
-    /// refinement goes through `NearbyRequest.refined` (docs/app-spec.md, 2.2).
-    static func toggled(_ request: NearbyRequest, _ refinement: PlaceRefinement, current: Place?) -> NearbyRequest {
-        guard refinement == .openNow, request.filters.openNow else { return request.refined(refinement, current: current) }
-        return NearbyRequest(search: request.search, origin: request.origin, filters: request.filters.withOpenNow(false))
-    }
 
     private func focusedPlace(in results: PlaceResults) -> Place? {
         rows(of: results).first

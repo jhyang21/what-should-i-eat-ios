@@ -89,12 +89,11 @@ struct NearbyResultsCard: View {
     }
 
     private func tap(_ item: WSIEChipItem) {
-        guard let kind = NearbyChipKind(rawValue: item.id) else { return }
+        guard let kind = NearbyChipKind(id: item.id) else { return }
         haptics?.play(.refineChip)
-        if let refinement = kind.refinement {
-            Task { await model.refine(refinement) }
-        } else {
-            model.anotherPlace()
+        switch kind {
+        case let .refine(refinement): Task { await model.refine(refinement) }
+        case .anotherPlace: model.anotherPlace()
         }
     }
 

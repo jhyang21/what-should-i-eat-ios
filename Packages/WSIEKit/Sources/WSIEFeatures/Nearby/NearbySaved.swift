@@ -13,13 +13,13 @@ nonisolated struct NearbySaved: Codable, Equatable, Sendable {
     static let version = 1
 
     /// nil: the current location. Else the place text the person typed.
-    var typedOrigin: String?
-    var radiusMeters: Int
+    let typedOrigin: String?
+    let radiusMeters: Int
     /// `PlaceSort.rawValue`.
-    var sort: String
-    var priceMax: Int?
-    var openNow: Bool
-    var limit: Int
+    let sort: String
+    let priceMax: Int?
+    let openNow: Bool
+    let limit: Int
 
     init(typedOrigin: String?, filters: PlaceFilters = .default) {
         self.typedOrigin = typedOrigin

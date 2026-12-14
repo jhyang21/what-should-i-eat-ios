@@ -484,8 +484,9 @@ Compile:
     (internal to WSIEData, reached through `@testable import WSIEData`)
     and `db.execute(sql:)` on GRDB's `Database` with no `import GRDB`:
     the test target lists no GRDB dependency. If GRDB's members are not
-    visible, add the import, or ask the data layer for a test hook that
-    makes `saved_meal` writes throw.
+    visible, add the import. No store API or fake makes a `saved_meal`
+    insert or delete throw, so the raw SQL stays until the data layer
+    offers one; branch B asked the lead for it.
 12. `NearbySaved.swift` — a `nonisolated struct` with synthesized
     `Codable` reading `PlaceFilters.default` and building `OriginRequest`
     from WSIEServices.
@@ -512,6 +513,12 @@ Compile:
     `Telemetry/TelemetryEvent.swift`, `TelemetryEvent.maxMilliseconds` made
     public. WSIEServices does not build on Windows, so neither has
     compiled yet.
+18. `NearbyModel.swift` — `nonisolated extension NearbyRequest` (a
+    WSIEServices type) with `toggling(_:current:)`;
+    `NearbyChipKind.all` built as `PlaceRefinement.allCases.map(Self.refine)`
+    (a case with a payload used as a function); `switch` cases such as
+    `case .refine(.closer)` on a nested payload; `init?(id:)` assigning
+    `self` in a `nonisolated enum`.
 
 Run time (open until the named check passes):
 
