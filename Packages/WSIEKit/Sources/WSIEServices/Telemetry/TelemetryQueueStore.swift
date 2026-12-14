@@ -39,9 +39,15 @@ public final class InMemoryTelemetryQueueStore: TelemetryQueueStoring {
 /// provider.
 struct TelemetryQueueSnapshot: Codable, Equatable {
     /// Bumped when the stored shape changes; any other version is dropped.
-    static let currentVersion = 2
+    /// Version 3 added `install`, so a queue stored before the tag is
+    /// dropped too.
+    static let currentVersion = 3
 
     let version: Int
+    /// The install whose id the events go out under. A client of another
+    /// install drops the queue on load (app spec 2.1, "Install-bound
+    /// state").
+    let install: InstallTag
     let queued: [StoredEvent]
     let pending: StoredBatch?
 
@@ -102,8 +108,9 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
         }
     }
 
-    init(queued: [TelemetryEvent], pending: TelemetryBatch?) {
+    init(install: InstallTag, queued: [TelemetryEvent], pending: TelemetryBatch?) {
         version = Self.currentVersion
+        self.install = install
         self.queued = queued.map(StoredEvent.init)
         self.pending = pending.map {
             StoredBatch(batchID: $0.batchID, events: $0.events.map(StoredEvent.init), attempts: $0.attempts)
@@ -114,13 +121,16 @@ struct TelemetryQueueSnapshot: Codable, Equatable {
         try? JSONEncoder().encode(self)
     }
 
-    /// The queue and pending batch in `data`, or nil when there is none or
-    /// it cannot be read. A pending batch with any event that fails the
-    /// checks is dropped whole, since the server would refuse it.
-    static func restore(_ data: Data?) -> (queued: [TelemetryEvent], pending: TelemetryBatch?)? {
+    /// The queue and pending batch in `data`, or nil when there is none, it
+    /// cannot be read, or another install stored it. A pending batch with
+    /// any event that fails the checks is dropped whole, since the server
+    /// would refuse it.
+    static func restore(
+        _ data: Data?, install: InstallTag
+    ) -> (queued: [TelemetryEvent], pending: TelemetryBatch?)? {
         guard let data,
               let snapshot = try? JSONDecoder().decode(TelemetryQueueSnapshot.self, from: data),
-              snapshot.version == currentVersion
+              snapshot.version == currentVersion, snapshot.install == install
         else { return nil }
         let queued = snapshot.queued.compactMap(\.event)
         var pending: TelemetryBatch?

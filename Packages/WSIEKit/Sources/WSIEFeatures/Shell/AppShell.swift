@@ -22,6 +22,8 @@ public final class AppShell {
     @ObservationIgnored private let rebuild: (FeatureDependencies) throws -> FeatureDependencies
     /// `DataStore.deleteEverything()`; tests give one that throws.
     @ObservationIgnored private let wipe: (DataStore) throws -> Void
+    /// The delete under way, which a second call joins.
+    @ObservationIgnored private var deleting: Task<WipeOutcome, Never>?
 
     /// The composition root's part in "Delete everything" (docs/app-spec.md,
     /// 2.1 and 3.2):
@@ -78,12 +80,22 @@ public final class AppShell {
         ShellHooks { [weak self] in await self?.deleteEverything() ?? .nothingRemoved }
     }
 
-    /// "Delete everything" (docs/app-spec.md, 3.2): sending stops, then the
-    /// wipe, then the rebuild, so no request starts under the old install
-    /// id once the wipe begins (2.1). Once the wipe has gone through, every
-    /// sheet and the cover close, since their models hold the old
-    /// dependencies, and the store events go up.
+    /// "Delete everything" (docs/app-spec.md, 3.2): one at a time. A call
+    /// while one runs starts nothing; it waits for that one and returns its
+    /// outcome.
     private func deleteEverything() async -> WipeOutcome {
+        if let deleting { return await deleting.value }
+        let run = Task { await self.runDelete() }
+        deleting = run
+        defer { deleting = nil }
+        return await run.value
+    }
+
+    /// Sending stops, then the wipe, then the rebuild, so no request starts
+    /// under the old install id once the wipe begins (2.1). Once the wipe
+    /// has gone through, every sheet and the cover close, since their
+    /// models hold the old dependencies, and the store events go up.
+    private func runDelete() async -> WipeOutcome {
         await stopSending()
         do {
             try wipe(deps.store)

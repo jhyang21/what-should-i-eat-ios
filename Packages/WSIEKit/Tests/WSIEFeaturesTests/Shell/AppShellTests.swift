@@ -146,6 +146,31 @@ struct AppShellTests {
         #expect(log.steps == ["stop", "wipe", "rebuild"])
     }
 
+    /// The shell's own rule, whoever calls: a delete while one runs starts
+    /// no second stop or wipe; it waits and gets the first one's outcome.
+    /// All of it runs on the main actor, so once `calls` shows the second
+    /// call, that call has run up to its first wait.
+    @Test func aSecondDeleteJoinsTheOneUnderWay() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let log = StepLog()
+        let calls = StepLog()
+        let gate = Gate()
+        let shell = makeShell(deps, log: log, stop: { await gate.wait() })
+        let hooks = shell.hooks
+        let first = Task { await hooks.deleteEverything() }
+        while log.steps.isEmpty { await Task.yield() }
+        let second = Task {
+            calls.steps.append("second")
+            return await hooks.deleteEverything()
+        }
+        while calls.steps.isEmpty { await Task.yield() }
+        #expect(log.steps == ["stop"], "the second call started its own delete")
+        gate.open()
+        #expect(await first.value == .deleted)
+        #expect(await second.value == .deleted)
+        #expect(log.steps == ["stop", "wipe", "rebuild"])
+    }
+
     /// One sheet or the cover at a time: Settings, and so a delete, never
     /// runs over Nearby, whose model stops its own search (2.1).
     @Test func aSheetClosesNearby() throws {

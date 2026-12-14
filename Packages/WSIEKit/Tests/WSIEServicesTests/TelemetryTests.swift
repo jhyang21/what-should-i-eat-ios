@@ -556,25 +556,53 @@ struct TelemetryTests {
         #expect(store.loadTelemetryQueue() == nil)
     }
 
+    /// Unreadable bytes, a version this build does not write, and a queue
+    /// stored before the install tag (version 2) all start empty and are
+    /// cleared.
     @Test(arguments: [
         Data("not json".utf8),
         Data(#"{"version":999,"queued":[],"pending":null}"#.utf8),
+        Data(#"{"version":2,"queued":[{"type":"session_started","timestamp":0}],"pending":null}"#.utf8),
     ])
     func storedBytesThatCannotBeReadStartEmpty(_ bytes: Data) async {
-        let telemetry = client(transport: StubTransport(), store: InMemoryTelemetryQueueStore(bytes))
+        let store = InMemoryTelemetryQueueStore(bytes)
+        let telemetry = client(transport: StubTransport(), store: store)
         #expect(await telemetry.queuedCount == 0)
+        #expect(store.loadTelemetryQueue() == nil)
+    }
+
+    /// "Delete everything" gives a new install id; if clearing the stored
+    /// queue failed, the next client still reads the old install's events.
+    /// It drops them, sends none under the new id, and clears the store
+    /// (app spec 2.1, "Install-bound state").
+    @Test func aQueueAnotherInstallStoredIsDropped() async throws {
+        let store = InMemoryTelemetryQueueStore()
+        let before = client(transport: StubTransport(), online: false, store: store)
+        await before.record(event())
+        #expect(store.loadTelemetryQueue() != nil)
+
+        let transport = StubTransport(always: Self.ok)
+        let after = TelemetryClient(
+            config: TestValues.config, installID: TestValues.otherInstallID,
+            appVersion: "1.0 (12)", transport: transport, reachability: FixedReachability(online: true),
+            clock: FixedClock(Self.now), enabled: true, store: store)
+        #expect(await after.queuedCount == 0)
+        #expect(store.loadTelemetryQueue() == nil)
+        #expect(await after.flush() == .nothingToSend)
+        #expect(transport.callCount == 0)
     }
 
     @Test func aStoredEventThatFailsTheChecksIsDropped() throws {
+        let install = InstallTag(TestValues.installID)
         var snapshot = try TestValues.jsonObject(
-            TelemetryQueueSnapshot(queued: [event(), event(.placeOpened)], pending: nil).encoded()
+            TelemetryQueueSnapshot(install: install, queued: [event(), event(.placeOpened)], pending: nil).encoded()
         )
         // A rung the server would refuse, written by hand.
         var events = try #require(snapshot["queued"] as? [[String: Any]])
         events[1]["rung"] = 9
         snapshot["queued"] = events
         let data = try JSONSerialization.data(withJSONObject: snapshot)
-        let restored = try #require(TelemetryQueueSnapshot.restore(data))
+        let restored = try #require(TelemetryQueueSnapshot.restore(data, install: install))
         #expect(restored.queued.map(\.type) == [.sessionStarted])
     }
 
@@ -584,8 +612,9 @@ struct TelemetryTests {
             questions: 4, rung: 1, source: .yelp, first: true
         ))
         let pending = TelemetryBatch(batchID: "b-1", events: [full], attempts: 3)
-        let data = try #require(TelemetryQueueSnapshot(queued: [full], pending: pending).encoded())
-        let restored = try #require(TelemetryQueueSnapshot.restore(data))
+        let install = InstallTag(TestValues.installID)
+        let data = try #require(TelemetryQueueSnapshot(install: install, queued: [full], pending: pending).encoded())
+        let restored = try #require(TelemetryQueueSnapshot.restore(data, install: install))
         #expect(restored.queued == [full])
         #expect(restored.pending == pending)
     }

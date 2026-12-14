@@ -205,13 +205,44 @@ SOURCE_RULES = [
     ),
     (
         # The one store outside the data layer is the App Attest key id in
-        # the Keychain (D13): it must outlive a wipe, since the key it names
-        # stays registered with the server.
+        # the Keychain (D13). The wipe clears it as best effort, and the
+        # Keychain outlives an uninstall, so the state carries its install's
+        # tag (app spec 2.1, "Install-bound state").
         ("Packages/WSIEKit/Sources/", "App/"),
         re.compile(r"\bSecItem(?:Add|Update|CopyMatching|Delete)\b"),
         [("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", None,
           "keeps the App Attest key id, the one Keychain user (D13)")],
         "uses the Keychain outside AppAttestClient.swift; user state goes in the data layer (D13)",
+    ),
+    (
+        # Services keeps state between launches only through a storage
+        # protocol the root fills (the rules above keep it off the data
+        # layer, defaults and the Keychain). Each such store keeps state of
+        # one install, which must carry that install's tag and be dropped on
+        # a mismatch (app spec 2.1, "Install-bound state"): a wipe's clear
+        # can fail, and the Keychain outlives an uninstall. A new one fails
+        # here until it is listed, with how it meets that rule. The check
+        # goes by name, so a store protocol not named "...Store" or
+        # "...Storing" slips past it.
+        "Packages/WSIEKit/Sources/WSIEServices/",
+        re.compile(r"\bprotocol\s+\w*(?:Store|Storing)\b"),
+        [
+            ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift",
+             "protocol AttestStateStoring", "AttestState carries its install's tag"),
+            ("Packages/WSIEKit/Sources/WSIEServices/Telemetry/TelemetryQueueStore.swift",
+             "protocol TelemetryQueueStoring", "TelemetryQueueSnapshot carries its install's tag"),
+        ],
+        "declares a store kept between launches; tag what it keeps with the install and drop it on a "
+        "mismatch (app spec 2.1, Install-bound state), then list it here",
+    ),
+    (
+        # The app-hosted tests run inside the installed app, so the default
+        # store is the host app's own, telemetry row included (app spec 2.1).
+        "AppTests/",
+        re.compile(r"\bAppEnvironment\.live\(\s*\)"),
+        [],
+        "builds the live environment over the host app's store; pass a store file of the test's own "
+        "(live(storeURL:))",
     ),
 ]
 
@@ -342,6 +373,11 @@ SOURCE_MUST_FAIL = [
     ("Keychain", FEATURES, "SecItemUpdate(query as CFDictionary, update as CFDictionary)"),
     ("Keychain", "App/X.swift", "SecItemCopyMatching(query as CFDictionary, &item)"),
     ("Keychain", SERVICES, "SecItemDelete(query as CFDictionary)"),
+    ("Install-bound", SERVICES, "protocol FavouritesStore: Sendable {"),
+    ("Install-bound", SERVICES, "public protocol SearchHistoryStoring {"),
+    ("Install-bound", "Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift",
+     "protocol AttestKeyStoring: Sendable {"),
+    ("host app's store", "AppTests/X.swift", "let environment = try AppEnvironment.live()"),
 ] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS + STORE_TEXT_CALLS] + [
     ("runtime's rules", DATA, sample) for samples in STORE_TEXT_PATTERNS.values() for sample in samples]
 SOURCE_MUST_PASS = [
@@ -370,6 +406,14 @@ SOURCE_MUST_PASS = [
     ("UITests/X.swift", "let d = UserDefaults.standard"),
     ("AppTests/X.swift", "let d = UserDefaults.standard"),
     ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", "_ = SecItemAdd(insert as CFDictionary, nil)"),
+    ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", "protocol AttestStateStoring: Sendable {"),
+    ("Packages/WSIEKit/Sources/WSIEServices/Telemetry/TelemetryQueueStore.swift",
+     "public protocol TelemetryQueueStoring: Sendable {"),
+    (SERVICES, "protocol PlaceLookup: Sendable {"),
+    (SERVICES, "let store: any TelemetryQueueStoring"),
+    ("Packages/WSIEKit/Sources/WSIEFeatures/X.swift", "protocol FavouritesStore {"),
+    ("AppTests/X.swift", "return try AppEnvironment.live(storeURL: folder.appending(path: \"store.sqlite\"))"),
+    ("App/X.swift", "launch = .running(try AppEnvironment.live())"),
     ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
     ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
     ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),

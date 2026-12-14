@@ -8,10 +8,19 @@ import WSIEServices
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct AppEnvironmentTests {
+    /// The live build order over a store file of the test's own, in a new
+    /// folder, so the tests never read or write the host app's store.
+    static func live() throws -> AppEnvironment {
+        let folder = FileManager.default.temporaryDirectory
+            .appending(path: "AppEnvironmentTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return try AppEnvironment.live(storeURL: folder.appending(path: "store.sqlite"))
+    }
+
     /// The live build order (docs/app-spec.md, 2.1) runs to the end in the
     /// simulator: the bundled catalogue loads and the store opens.
     @Test func compositionRootBuilds() throws {
-        let environment = try AppEnvironment.live()
+        let environment = try Self.live()
         _ = RootView(launch: .constant(.running(environment)))
     }
 
@@ -21,7 +30,7 @@ struct AppEnvironmentTests {
     /// until `stopStates()` reports it and the shell's stop step, as the
     /// root wired it, stops it.
     @Test func stopSendingReachesEverySenderOfTheInstallID() async throws {
-        let environment = try AppEnvironment.live()
+        let environment = try Self.live()
         let senders = environment.senders
         let fields = Set(Mirror(reflecting: senders).children.compactMap(\.label))
         #expect(fields == Set(InstallBound.stopOnDelete.keys))
@@ -56,6 +65,13 @@ struct AttestRegistrationTests {
         await run.value
     }
 
+    /// Turns of the shared task pool given, while the gate is shut, to a
+    /// resumed run that skips the wait, so it reaches `prepare` before the
+    /// check. A correct run never reaches it, whatever the count. Owner:
+    /// this suite; removed if `AttestRegistration` gains a way to show that
+    /// a run is waiting.
+    static let poolTurns = 200
+
     @Test func aResumedRunWaitsForTheStoppedOne() async throws {
         let attestor = HeldAttestor()
         let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
@@ -65,11 +81,10 @@ struct AttestRegistrationTests {
         registration.stop()
         registration.resume()
         let resumed = try #require(registration.task)
-        #expect(attestor.steps == ["prepare"])
+        for _ in 0..<Self.poolTurns { await Task.detached {}.value }
+        #expect(attestor.steps == ["prepare"], "the resumed run began while the stopped one ran")
         attestor.gate.open()
         await resumed.value
-        // A run that skipped the wait logs its "prepare" before the stopped
-        // run's "prepared".
         #expect(attestor.steps == ["prepare", "prepared", "prepare", "prepared"])
     }
 
@@ -111,7 +126,7 @@ final class Gate: Sendable {
 }
 
 /// An attestor whose `prepare` logs its start, waits for `gate`, then
-/// logs its end.
+/// logs its end; two runs at once show as two starts in a row.
 final class HeldAttestor: AppAttesting {
     let gate = Gate()
     private let log = Mutex<[String]>([])
@@ -126,5 +141,7 @@ final class HeldAttestor: AppAttesting {
 
     func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
 
-    func invalidate() async {}
+    func invalidate(installID: InstallID) async {}
+
+    func forget() async {}
 }

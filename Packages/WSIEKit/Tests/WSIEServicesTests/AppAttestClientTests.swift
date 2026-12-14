@@ -171,10 +171,90 @@ struct AppAttestClientTests {
         let before = await attestor.assertionHeaders(for: Data("body".utf8), installID: Self.installID)
         #expect(!before.isEmpty)
 
-        await attestor.invalidate()
+        await attestor.invalidate(installID: Self.installID)
         #expect(await attestor.assertionHeaders(for: Data("body".utf8), installID: Self.installID).isEmpty)
         await attestor.prepare(installID: Self.installID)
         #expect(transport.callCount == 1, "no new registration during the back-off")
+    }
+
+    /// "Delete everything" gives a new install id, and the Keychain outlives
+    /// it (and an uninstall). Here the wipe's clear failed, the worst case:
+    /// a new client on the same store, under install B, must neither sign
+    /// with install A's key nor register it under B, which would link A and
+    /// B on the server (app spec 2.1, "Install-bound state").
+    @Test func anotherInstallNeverUsesTheOldKey() async throws {
+        let installB = TestValues.otherInstallID
+        let transport = StubTransport(always: Self.edge(attestStatus: 204))
+        let keys = StubAttestKeys()
+        let keychain = InMemoryAttestStateStore()
+        let installA = client(transport, keys: keys, store: keychain)
+        await installA.prepare(installID: Self.installID)
+        let keyA = try #require(await installA.assertionHeaders(for: Data("a".utf8), installID: Self.installID)[AttestHeaders.keyID])
+
+        let afterWipe = client(transport, keys: keys, store: keychain)
+        #expect(await afterWipe.assertionHeaders(for: Data("b".utf8), installID: installB).isEmpty,
+                "no headers before B's own key is registered")
+        await afterWipe.prepare(installID: installB)
+        let headers = await afterWipe.assertionHeaders(for: Data("b".utf8), installID: installB)
+        let keyB = try #require(headers[AttestHeaders.keyID])
+        #expect(keyB != keyA)
+
+        let registrations = try transport.requests.filter(Self.isRegistration).map { try TestValues.jsonObject($0.httpBody) }
+        #expect(registrations.map { $0["installId"] as? String } == [Self.installID.value, installB.value])
+        #expect(registrations.map { $0["keyId"] as? String } == [keyA, keyB])
+    }
+
+    /// A refusal that comes back for install A after B has registered, from
+    /// a request A sent before the wipe, leaves B's key and gives B no
+    /// back-off.
+    @Test func aLateRefusalOfTheOldInstallKeepsTheNewKey() async throws {
+        let installB = TestValues.otherInstallID
+        let transport = StubTransport(always: Self.edge(attestStatus: 204))
+        let keychain = InMemoryAttestStateStore()
+        await client(transport, store: keychain).prepare(installID: Self.installID)
+        let afterWipe = client(transport, store: keychain)
+        await afterWipe.prepare(installID: installB)
+        let before = await afterWipe.assertionHeaders(for: Data("b".utf8), installID: installB)
+        #expect(!before.isEmpty)
+
+        await afterWipe.invalidate(installID: Self.installID)
+        let after = await afterWipe.assertionHeaders(for: Data("b".utf8), installID: installB)
+        #expect(after[AttestHeaders.keyID] == before[AttestHeaders.keyID])
+    }
+
+    /// State written before the tag existed counts as another install's.
+    @Test func stateWithNoInstallTagIsNotUsed() async throws {
+        let keychain = InMemoryAttestStateStore()
+        let untagged = try JSONDecoder().decode(AttestState.self, from: Data(#"{"keyID":"key-old","registered":true}"#.utf8))
+        keychain.save(untagged)
+        let transport = StubTransport(always: Self.edge(attestStatus: 204))
+        let attestor = client(transport, store: keychain)
+        #expect(await attestor.assertionHeaders(for: Data("body".utf8), installID: Self.installID).isEmpty)
+        await attestor.prepare(installID: Self.installID)
+        #expect(await attestor.assertionHeaders(for: Data("body".utf8), installID: Self.installID)[AttestHeaders.keyID] == "key-1")
+    }
+
+    /// Another install's back-off goes with its key, and a back-off holds
+    /// for the install that earned it.
+    @Test func theBackoffBelongsToItsInstall() async throws {
+        let installB = TestValues.otherInstallID
+        let transport = StubTransport([Self.edge(attestStatus: 400)], fallback: Self.edge(attestStatus: 204))
+        let attestor = client(transport)
+        await attestor.prepare(installID: Self.installID)
+        await attestor.prepare(installID: Self.installID)
+        #expect(transport.callCount == 1)
+        await attestor.prepare(installID: installB)
+        #expect(transport.callCount == 2)
+    }
+
+    /// The wipe's best-effort clear empties the store.
+    @Test func forgetClearsTheStoredState() async throws {
+        let keychain = InMemoryAttestStateStore()
+        let attestor = client(StubTransport(always: Self.edge(attestStatus: 204)), store: keychain)
+        await attestor.prepare(installID: Self.installID)
+        #expect(keychain.load() != nil)
+        await attestor.forget()
+        #expect(keychain.load() == nil)
     }
 
     @Test func aClockMovedBackEndsTheBackoff() async throws {

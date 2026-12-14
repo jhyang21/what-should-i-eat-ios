@@ -110,9 +110,11 @@ final class StubAttestor: AppAttesting {
         return invalidations > 0 && !keepsHeadersAfterInvalidate ? [:] : headers
     }
 
-    func invalidate() async {
+    func invalidate(installID: InstallID) async {
         state.withLock { $0.invalidations += 1 }
     }
+
+    func forget() async {}
 }
 
 /// A fake Apple Maps search: canned hits per query text.
@@ -198,17 +200,21 @@ final class StubAttestKeys: AttestKeyService {
     }
 }
 
-/// `AttestState` in memory, in place of the Keychain.
+/// `AttestState` in memory, in place of the Keychain. Like the Keychain it
+/// outlives a client, so a relaunch or a wipe is a new client on it.
 final class InMemoryAttestStateStore: AttestStateStoring {
     private let state = Mutex<AttestState?>(nil)
 
     func load() -> AttestState? { state.withLock { $0 } }
     func save(_ value: AttestState) { state.withLock { $0 = value } }
+    func clear() { state.withLock { $0 = nil } }
 }
 
 enum TestValues {
     /// The install ID the edge-function tests use.
     static let installID = InstallID("abcdef12-3456-4789-8abc-def012345678")!
+    /// The install after "Delete everything" or a reinstall.
+    static let otherInstallID = InstallID("0b0b0b0b-3456-4789-8abc-def012345678")!
     static let config = EdgeConfig(baseURL: URL(string: "https://example.supabase.co")!, anonKey: "test-anon-key")!
     static let origin = GeoPoint(latitude: 37.78373, longitude: -122.41721)
     static let pho = DishSearch(term: "pho", alt: ["vietnamese noodle soup"], fallback: "vietnamese")

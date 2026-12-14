@@ -36,12 +36,15 @@ final class MealsModel {
     }
 
     /// Drops places no saved meal names any more, then asks the lookup
-    /// once for each saved place not found yet.
+    /// once for each saved place not found yet. Stops once its task is
+    /// cancelled (the sheet closed, or "Delete everything" began): no
+    /// further ref is asked for.
     func lookUpPlaces() async {
         let refs = saved.compactMap(\.place)
         places = places.filter { refs.contains($0.key) }
         var asked = Set<PlaceRef>()
         for ref in refs {
+            guard !Task.isCancelled else { return }
             guard places[ref] == nil, asked.insert(ref).inserted else { continue }
             if let place = try? await deps.placeLookup.place(ref) { places[ref] = place }
         }

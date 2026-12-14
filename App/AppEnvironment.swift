@@ -27,13 +27,16 @@ final class AppEnvironment {
     private var startedLaunchWork = false
 
     /// Throws when step 1 or step 3 fails; the caller shows the launch
-    /// failure screen (D7) and never deletes the store's file.
-    static func live() throws -> AppEnvironment {
+    /// failure screen (D7) and never deletes the store's file. The app
+    /// passes no `storeURL`, so the store opens at its default place; the
+    /// app-hosted tests pass their own file, so they never touch the host
+    /// app's store or its telemetry row.
+    static func live(storeURL: URL? = nil) throws -> AppEnvironment {
         // 1, 2
         let catalogue = try Catalogue.bundled()
         let engine = Engine(catalogue: catalogue)
         // 3
-        let store = try DataStore.onDisk(config: engine.config)
+        let store = try DataStore.onDisk(url: storeURL, config: engine.config)
         // 4
         let knownDishIDs = KnownDishIDs(catalogue.dishes.map(\.id))
         // 5
@@ -118,24 +121,33 @@ final class AppEnvironment {
     }
 
     /// "Delete everything" gave the store a new install id; the old
-    /// senders stopped before the wipe (`stopSending`). Before the read
-    /// that can throw, it retires the old queue store (`successor()`, so
-    /// nothing the old client held reaches the new one). If the new id
-    /// cannot be read, it throws and the shell shows the restart screen
-    /// (3.2), with every sender still stopped. Otherwise it builds
-    /// everything install-bound again from the shell's current
-    /// dependencies, the new client over the successor, and attests with
-    /// the new id once the old attest task has ended.
+    /// senders stopped before the wipe (`stopSending`). It clears what
+    /// outlives the wipe, as best effort: before the read that can throw,
+    /// it retires the old queue store (`successor()`, which clears the
+    /// row); and it starts a task that, once the stopped attest task has
+    /// ended, clears the attest state in the Keychain (`forget()`), which
+    /// the new registration waits for. The guard is not these clears but the
+    /// install tag both stores carry: state of another install is dropped
+    /// on load (app-spec 2.1, "Install-bound state"). If the new id cannot
+    /// be read, it throws and the shell shows the restart screen (3.2),
+    /// with every sender still stopped. Otherwise it builds everything
+    /// install-bound again from the shell's current dependencies, the new
+    /// client over the successor, and attests with the new id after the
+    /// clear.
     private func rebuildAfterWipe(from old: FeatureDependencies) throws -> FeatureDependencies {
         telemetryStore = telemetryStore.successor()
+        // The attestor runs one registration at a time, so the clear waits
+        // for the cancelled one, and the new one for the clear.
+        let stopped = senders.attest.task, attestor = attestor
+        let forgotten = Task.detached(priority: .utility) {
+            await stopped?.value
+            await attestor.forget()
+        }
         let installID = try Self.installID(store)
-        let previous = senders
         senders = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
-        // The attestor runs one registration at a time; one started now
-        // would find the cancelled one still running and do nothing.
-        senders.attest.start(after: previous.attest.task)
+        senders.attest.start(after: forgotten)
         return old.replacingInstallBound(
             places: senders.places, placeLookup: senders.placeLookup, telemetry: senders.telemetry)
     }

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import WSIEData
 
@@ -20,4 +21,20 @@ public struct InstallID: Sendable, Hashable, CustomStringConvertible {
     }
 
     public var description: String { value }
+}
+
+/// A one-way tag of an install id, for state kept between launches that
+/// belongs to one install (app spec 2.1, "Install-bound state"). Such state
+/// carries the tag of the install that wrote it, and a reader drops state
+/// whose tag is not the current install's, or that has none (written by an
+/// older build). A hash, never the id: some of that state outlives "Delete
+/// everything" and even an uninstall (the Keychain), and must not hold an
+/// id the wipe removed.
+struct InstallTag: Codable, Hashable, Sendable {
+    let value: String
+
+    init(_ id: InstallID) {
+        value = SHA256.hash(data: Data("wsie-install-tag|\(id.value)".utf8))
+            .map { String(format: "%02x", $0) }.joined()
+    }
 }

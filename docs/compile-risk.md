@@ -117,7 +117,10 @@ Open (run-time only; CI cannot prove them):
    (section 6, the App Attest entitlement entry); this entry goes when
    that one does.
 3. (Removed: the composition root calls `prepare(installID:)` after the
-   first frame and after a wipe, `App/AppEnvironment.swift`.)
+   first frame and after a wipe, `App/AppEnvironment.swift`. After a wipe
+   the stored key is not reused: the attest state carries its install's
+   tag, so under the new id the client registers a new key; app-spec 2.1,
+   "Install-bound state".)
 4. `Attest/AppAttestClient.swift:36` — `rejectionBackoff` is 24 h after
    any refused registration or assertion; while it holds the client sends
    no headers. Owner: services. Removal condition: in the release before
@@ -371,7 +374,18 @@ area folders are in `Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app
 shell. Delete each entry once the `macos` job builds it (or, for
 run-time entries, once the named check passes).
 
-Compile (open until a `macos` job builds them): none.
+Compile (open until a `macos` job builds them):
+
+1. `WSIEServices/Attest/AppAttestClient.swift:315` —
+   `SecItemDelete(baseQuery as CFDictionary)`, the best-effort clear of
+   the attest state on "Delete everything".
+2. `WSIEServices/Network/InstallID.swift:37-38` — `InstallTag`:
+   `SHA256.hash(data:)` mapped to hex with `String(format: "%02x", $0)`.
+3. `AppTests/AppEnvironmentTests.swift:14-17` — the tests' own store
+   folder, `URL.appending(path:directoryHint:)` and
+   `FileManager.createDirectory(at:withIntermediateDirectories:)`;
+   `AppEnvironmentTests.swift:84`, `await Task.detached {}.value` from the
+   main actor.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
@@ -391,3 +405,10 @@ Run time (open until the named check passes):
    written by XcodeGen into `Config/WhatShouldIEat.entitlements`. The App
    ID needs the App Attest capability, or the TestFlight profile refuses
    the entitlement. Removed when a TestFlight run signs with it.
+2. `Shell/AppRouter.swift:27-30`, `present(_:)` — closes the Nearby
+   cover and sets the sheet in one update. SwiftUI may refuse a sheet presented
+   while a full-screen cover is still going away, and log "Attempt to
+   present … which is already presenting". Watch: on a device, open
+   Nearby, then a sheet from it, and check the sheet shows. Removed once
+   that pass shows the sheet, or once the tour has a state that presents a
+   sheet from the open cover.

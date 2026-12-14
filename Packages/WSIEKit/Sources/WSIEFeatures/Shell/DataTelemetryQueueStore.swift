@@ -18,39 +18,33 @@ import WSIEServices
 ///
 /// One row serves every client the app builds. After "Delete everything"
 /// the composition root builds the new client over `successor()`, which
-/// retires this store first: the old client's events belong to the old
-/// install id and must never be sent under the new one. The lint
+/// retires this store first, so the old client, which may still be saving,
+/// can no longer write the row. The stored queue carries its install's tag,
+/// and a client of another install drops it on load (app-spec 2.1,
+/// "Install-bound state"), so events of the old install id are never sent
+/// under the new one, even when the row was not cleared. The lint
 /// (`check_feature_rules`) allows one `DataTelemetryQueueStore(` call in
 /// shipped code, the root's first store, so every later one is a
 /// successor.
 public nonisolated final class DataTelemetryQueueStore: TelemetryQueueStoring {
     private static let log = Logger(subsystem: "com.immform.whatshouldieat", category: "telemetry")
     private let settings: SettingsRepository
-    private nonisolated enum State {
-        case live
-        /// Writes, but reads nothing: the row may hold the old install's
-        /// events.
-        case skipsStoredQueue
-        /// Reads nothing and writes nothing.
-        case retired
-    }
-
+    /// True once `successor()` has run: reads give nil, writes do nothing.
     /// Held for the whole of each read and write, so `successor()` waits
     /// for one in flight and none starts after it.
-    private let state: Mutex<State>
+    private let isRetired = Mutex(false)
 
-    public convenience init(_ store: DataStore) {
-        self.init(settings: store.settings, state: .live)
+    public init(_ store: DataStore) {
+        settings = store.settings
     }
 
-    private init(settings: SettingsRepository, state: State) {
+    private init(settings: SettingsRepository) {
         self.settings = settings
-        self.state = Mutex(state)
     }
 
     public func loadTelemetryQueue() -> Data? {
-        state.withLock { current in
-            guard case .live = current else { return nil }
+        isRetired.withLock { retired in
+            guard !retired else { return nil }
             do {
                 return try settings.telemetryQueue()
             } catch {
@@ -61,37 +55,32 @@ public nonisolated final class DataTelemetryQueueStore: TelemetryQueueStoring {
     }
 
     public func saveTelemetryQueue(_ data: Data?) {
-        state.withLock { current in
-            if case .retired = current { return }
+        isRetired.withLock { retired in
+            guard !retired else { return }
             write(data)
         }
     }
 
     /// The store for the client built after "Delete everything". Retires
-    /// this one (later reads give nil, later writes do nothing) and clears
-    /// the row, which the old client may have written since the erase. If
-    /// the clear fails, the successor does not read the row; its client's
-    /// first save replaces what is there. Until then a relaunch could still
-    /// read the old events, so the failure is logged as a fault.
+    /// this one and clears the row, which the old client may have written
+    /// since the erase. A clear that fails leaves the old install's queue
+    /// in the row; the new client drops it on load, as its tag differs, and
+    /// clears it then. The failure is logged as a fault.
     public func successor() -> DataTelemetryQueueStore {
-        let cleared = state.withLock { current in
-            current = .retired
-            return write(nil, failure: .fault)
+        isRetired.withLock { retired in
+            retired = true
+            write(nil, failure: .fault)
         }
-        return .init(settings: settings, state: cleared ? .live : .skipsStoredQueue)
+        return .init(settings: settings)
     }
 
-    /// True when the write landed.
-    @discardableResult
-    private func write(_ data: Data?, failure: OSLogType = .error) -> Bool {
+    private func write(_ data: Data?, failure: OSLogType = .error) {
         do {
             try settings.setTelemetryQueue(data)
-            return true
         } catch SettingsRepository.TelemetryQueueError.tooLarge(let bytes) {
             Self.log.fault("telemetry queue of \(bytes, privacy: .public) bytes is over the store's bound")
         } catch {
             Self.log.log(level: failure, "telemetry queue write failed: \(String(describing: error), privacy: .public)")
         }
-        return false
     }
 }

@@ -37,6 +37,35 @@ struct DataTelemetryQueueStoreTests {
         #expect(old.loadTelemetryQueue() == nil)
     }
 
+    /// The successor's clear failed, so the row still holds the old
+    /// install's queue: for the successor itself and for the live store the
+    /// next launch opens. Each time, the client of the new install id drops
+    /// that queue and clears the row; nothing of the old install is sent
+    /// under the new id (app-spec 2.1, "Install-bound state").
+    @Test func aRowTheWipeLeftIsNeverSentUnderTheNewID() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let event = try #require(TelemetryEvent(.sessionStarted, at: FixtureParts.now))
+        let oldID = try #require(InstallID(FixtureParts.installId))
+        let newID = try #require(InstallID("0b0b0b0b-3456-4789-8abc-def012345678"))
+        func client(_ id: InstallID, _ store: DataTelemetryQueueStore) -> TelemetryClient {
+            TelemetryClient(
+                config: nil, installID: id, appVersion: "0",
+                transport: NoNetwork(), reachability: FixedReachability(online: false),
+                enabled: true, store: store)
+        }
+        let first = DataTelemetryQueueStore(deps.store)
+        await client(oldID, first).record(event)
+        let left = try #require(first.loadTelemetryQueue())
+        let successor = first.successor()
+
+        for store in [successor, DataTelemetryQueueStore(deps.store)] {
+            // What a failed clear leaves behind.
+            try deps.store.settings.setTelemetryQueue(left)
+            #expect(await client(newID, store).queuedCount == 0)
+            #expect(store.loadTelemetryQueue() == nil)
+        }
+    }
+
     /// More than the client ever holds: `queueCapacity` events queued plus
     /// a full pending batch (the client keeps both under `queueCapacity`
     /// together), each the largest event `TelemetryEvent` accepts.
@@ -47,14 +76,15 @@ struct DataTelemetryQueueStoreTests {
             batchID: UUID().uuidString.lowercased(),
             events: Array(repeating: event, count: TelemetryClient.batchSize),
             attempts: TelemetryClient.maxBatchAttempts - 1)
+        let installID = try #require(InstallID(FixtureParts.installId))
         let bytes = try #require(TelemetryQueueSnapshot(
+            install: InstallTag(installID),
             queued: Array(repeating: event, count: TelemetryClient.queueCapacity), pending: pending
         ).encoded())
         #expect(bytes.count <= SettingsRepository.telemetryQueueMaxBytes)
 
         let store = DataTelemetryQueueStore(deps.store)
         store.saveTelemetryQueue(bytes)
-        let installID = try #require(InstallID(FixtureParts.installId))
         let restored = TelemetryClient(
             config: nil, installID: installID, appVersion: "0",
             transport: NoNetwork(), reachability: FixedReachability(online: false),
