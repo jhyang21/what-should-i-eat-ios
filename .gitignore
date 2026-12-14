@@ -2,6 +2,8 @@
 DerivedData/
 .DS_Store
 Config/Secrets.xcconfig
+# Written by XcodeGen from project.yml.
+Config/WhatShouldIEat.entitlements
 .build/
 .swiftpm/
 node_modules/

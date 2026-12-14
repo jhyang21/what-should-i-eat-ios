@@ -2,6 +2,30 @@
   "_rule": "Findings of the ratcheted audit types (contrast, textClipped on uncapped text) that a reviewer accepted, per tour state, audit type, element (its type, accessibility identifier and label in lower case) and configuration, each with the reviewer's reason. The tour fails on a finding this list lacks and on an entry its state no longer shows. The contact-sheet job writes the run's findings in this shape (AuditBaseline.json in the contact-sheets artifact), keeping the reasons of entries this file already has; diff it against this file and give every new entry a reason. Rules: DesignDoc.md, section 9. scripts/lint_design.py checks the fields.",
   "findings": [
     {
+      "state": "decide-first-launch",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "help me choose",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the large-light and small-default PNGs of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "decide-home",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "help me choose",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
       "state": "gallery-buttons",
       "type": "contrast",
       "element": "button",
@@ -11,7 +35,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "gallery-chips",
@@ -51,7 +75,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "gallery-coveredEnd",
@@ -87,7 +111,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "gallery-dish",
@@ -287,7 +311,7 @@
         "small-default",
         "small-ax3"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "gallery-questions",
@@ -452,7 +476,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "gallery-states",
@@ -464,7 +488,115 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the PNGs show the label dark and whole on the saffron fill. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "reveal-guided",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "reveal-instant",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the large-light and small-default PNGs of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "reveal-long-names",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the large-light and small-default PNGs of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "reveal-no-improvement",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the large-light and small-default PNGs of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "reveal-refined",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "reveal-restricted",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "i'm having this",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "settings-reset-confirm",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "confirm",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the large-light and small-default PNGs of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "shell-launch-failure",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "try again",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+    },
+    {
+      "state": "shell-restart-needed",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "",
+      "label": "try again",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the large-light and small-default PNGs of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     }
   ]
 }

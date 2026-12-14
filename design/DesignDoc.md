@@ -178,7 +178,7 @@ above it.
 |---|---|
 | Revealed | As above. |
 | Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
-| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer or a restriction. |
+| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer. When restrictions alone pass no dish, "Edit restrictions" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
 
 ### Alternative tile
 
@@ -376,10 +376,11 @@ most one secondary. Never a dead end; every state has a way forward.
 
 | State | Title | Body | Actions |
 |---|---|---|---|
-| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over" |
+| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over"; "Edit restrictions" when restrictions alone pass no dish (D10) |
 | Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
 | Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
-| No places found | No Thai basil chicken nearby. | Try somewhere close by that does Thai. | "Show Thai places"; "Another dish" |
+| Dish not nearby, cuisine found | No Thai basil chicken nearby. | Here are Thai places close by. | (Shows the cuisine's places below; the search already walked down to the cuisine) |
+| No places found | No Thai basil chicken nearby. | Nothing close by matched. | "Type another place"; "Another dish" |
 | Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
 | No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
 
@@ -396,7 +397,9 @@ empty states.
 4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
 5. **Meals.** Saved and History in one screen with a segmented control.
    History rows ask "Did you eat it?" with Yes / No text buttons.
-6. **Settings.** Restrictions, Reset taste, data switch, acknowledgements.
+6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
+   (under the data switch, behind a confirmation; `docs/app-spec.md`,
+   D6), acknowledgements.
 
 ## 4. Motion
 
@@ -810,7 +813,7 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     as covered when the light configuration ran its screen of the same
     name, though the colours differ. The run summary marks such a call
     "not judged in dark (or light) this run" when no configuration of its
-    colour scheme (`appearance` in the screenshots.yml matrix) ran the
+    colour scheme (`appearance` in UITests/TourMatrix.json) ran the
     screen; a configuration the matrix does not name counts as a scheme of
     its own. The design lint checks that every matrix row gives
     `appearance: light` or `dark`, the same in every row of one
@@ -874,8 +877,18 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     when no step line comes for `SILENCE_LIMIT` seconds before the test
     case ends (passed, failed or skipped, the last as run 49080437058
     printed it), stops that xcodebuild (nothing else) and fails with "the
-    simulator did not answer" and the tour state it was in; outside a state
-    it names the last step and the state before it, if any. What
+    simulator did not answer", the tour state it was in and the last step
+    inside it; outside a state it names the last step and the state before
+    it, if any. Before the first step the silence includes xcodebuild's
+    own setup, so that message
+    names no simulator: it gives xcodebuild's longest wait between lines,
+    the phase it fell in (a line of words alone, such as "Resolve Package
+    Graph") and when the test runner started. Screenshots job 151245140691
+    (run 49165853518) waited 222 s there while xcodebuild resolved the
+    package graph again, and its runner started 20 s before the stop; the
+    other jobs of that run resolved it in 11 to 22 s. So `run_tour.sh` runs
+    the tour from the `.xctestrun` file build-for-testing wrote, not the
+    project and scheme, and xcodebuild no longer opens the project there. What
     xcodebuild prints while it stops, such as the result bundle's path,
     reaches the job log and the log file before that message
     (`DRAIN_WAIT`). The uploads still run. After the test case ends,
@@ -900,7 +913,39 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     through the rule. Owner: design module. Raise the limit only with a
     passing run whose step log shows a longer normal silence, never to let
     a hang pass. A hung run is not retried; the next run tells a hang from
-    a fault.
+    a fault. Both hangs inside a state so far (runs 49073425243 and
+    49181633977) stopped at the same step, "Launch": the result bundle's
+    session log shows xcodebuild asking CoreSimulator to launch the app
+    and no answer coming, no app process starting, and the test runner
+    and xcodebuild still trading launch-status calls every 0.2 s. Why the
+    simulator did not launch the app is in its own log, which the bundle
+    does not keep. So before it stops a hung xcodebuild, the watch runs
+    `scripts/screenshots/stall_capture.py`, one file per record in
+    `build/logs/stall-<config>`, which the diagnostics artifact uploads.
+    It runs in three phases, each with its own time limit, so the process
+    list shows the machine as the hang left it: first the host's
+    processes, memory, load and disk, the simulator list and the
+    simulator's launchd jobs (`LISTS_LIMIT`); then a sample of
+    CoreSimulatorService (`SAMPLE_LIMIT`); then the simulator's log from a
+    minute before the silence, counted back past the first two phases
+    (`LOG_LIMIT`). The log keeps only the
+    processes that launch an app (`LAUNCH_PROCESSES`): unfiltered, 10 s of
+    it came to 4.9 MB, 99% from other daemons (run 49195618368), so six
+    minutes would be too big to read or upload. A command that runs out
+    of time says so in its file; it gets SIGTERM, then SIGKILL after
+    `STOP_GRACE`, because SIGKILL on simctl cannot reach the `log show` it
+    started inside the simulator. `run_tour.sh` runs the same capture,
+    on the same window, before every tour: a command that
+    fails gives a warning and a job-summary line, so a capture that no
+    longer works on the runner shows before a stall needs it, and the job
+    log gives each record's time and size, which sets `LOG_LIMIT`. A
+    broken diagnostic does not fail the job; only the script failing to
+    run does. That check also found the host loaded far past its 3 CPUs
+    (load 454, 470 and 269 over 1, 5 and 15 minutes, 75 MB free), so the
+    watch adds a line with the host's load, free memory and five busiest
+    processes (each marked as the simulator's or the runner's) at the
+    start of every tour state, to set a stalled run beside a clean one.
+    No rule acts on those numbers yet.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
@@ -1078,14 +1123,34 @@ These rules are enforced by checks, not by review.
   largest iPhone (light, dark) and the smallest (default, AX3), one job
   per configuration, and uploads the PNGs and one contact sheet per state.
   AX3, the longest tour (44 min 42 s in one job, run 48923844138), runs as
-  shards: the matrix rows `shard: 1-of-2` and `2-of-2` are the one place
-  the count lives.
+  shards: the rows `shard: 1-of-2` and `2-of-2` of `UITests/TourMatrix.json`
+  (the full tour's jobs, which the lint holds to one shape) are the one
+  place the count lives.
+  - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
+    run's states and jobs. A draft pull request from an area's branch
+    (`shell`, `decide`, `nearby`, `meals`, `settings`, or one of them and
+    a slash)
+    tours that area's states and gallery-index, one job per configuration;
+    a manual run with states tours those the same way; anything else,
+    marking a pull request ready included, runs every row on every state.
+    The `tour-complete` job, skipped on drafts, passes only when every
+    registered state has screens and an audit log in every configuration,
+    no weight is an estimate and `UITests/TourPending.json` (planned states
+    that wait on a gap) is empty (`scripts/screenshots/check_full_tour.py`;
+    `docs/app-spec.md`, 7.1). A pull request merges only after it passed on
+    its final head commit (CLAUDE.md, Definition of done).
   - *The rule.* No tour step should pass 30 minutes
     (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
     the contact sheet both read). The fix is another shard row; never
     raise the 55-minute step limit instead.
   - *The split.* `UITests/TourWeights.json` gives each tour state its
-    measured seconds at small-ax3, the one sharded configuration. The
+    seconds in each configuration, each stamped with the run that measured
+    that state there (`runs`), and each configuration splits by its own
+    seconds. A scoped run measures only some states, so it restamps only
+    those. One
+    configuration's numbers scaled by a ratio would be a guess: in run
+    49160420573 gallery-longPlaces took 129 s in large-light against
+    1151 s at small-ax3, while gallery-index took 35 s against 54 s. The
     heaviest state goes first, ties in registry order, each to the shard
     with the least weight so far, ties to the lower shard
     (`TourAudit/TourShard.swift`). A fixed rule such as position mod n
@@ -1095,9 +1160,19 @@ These rules are enforced by checks, not by review.
     weights of run 49080437047). A state with no weight fails the tour
     rather than getting a guess. `split_tour` in the lint predicts the
     same split, and both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
-  - *The lint (every pull request).* Every registry state has a whole
-    number of seconds, only the weighed configuration runs as shards, its
-    rows are shards 1 to n of one n, and the heaviest predicted shard plus
+  - *Estimates.* A new state has no measure until a tour runs it, so it
+    enters with an estimate, stamped `"estimate"` in `runs`; while any
+    state is, `estimates` names an owner (a role) and the condition that
+    removes them. A run that measures the state replaces the stamp with its
+    id (`TourWeights.proposed.json`), and `check_full_tour.py` fails a
+    ready pull request while any stamp is `"estimate"`, so no merge splits
+    by a guess.
+  - *The lint (every pull request).* In every configuration the matrix
+    runs, every registry state has a whole number of seconds; each
+    sharded configuration's rows are shards 1 to n of one n; every weight
+    carries a run id or `"estimate"`, and estimates have an owner and a
+    removal condition; and in each
+    configuration the heaviest shard its own seconds predict plus
     `TOUR_OVERHEAD` stays under the rule. When it does not, the lint names
     the shard, or the one state that breaks the rule alone, since no shard
     count fixes that; split the state. The check is deterministic, so a
@@ -1105,7 +1180,8 @@ These rules are enforced by checks, not by review.
   - *The run.* `watch_tour.py` writes each job's seconds, in all and per
     state (`timing.json`, shard-tagged). The contact sheet lists them,
     writes `TourWeights.proposed.json` (the committed file with this
-    run's seconds) to the `contact-sheets` artifact, and warns, never
+    run's seconds and id for each state it measured) to the `contact-sheets`
+    artifact, and warns, never
     fails, since runner speed varies run to run (small-default's states
     took 759 s in run 49068666906 and 874 s in run 49080437047). It warns
     when a job passes the rule, when a job spends more than

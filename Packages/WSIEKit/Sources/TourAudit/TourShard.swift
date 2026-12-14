@@ -55,12 +55,20 @@ public struct TourShard: Sendable, Equatable {
     public var tag: String { "\(index)-of-\(count)" }
 }
 
-/// Measured seconds per tour state (`UITests/TourWeights.json`), which
-/// `TourShard` splits by. The contact sheet writes a refreshed copy from
-/// each run, and the design lint checks every state has one and the
+/// Seconds per tour state in each configuration (`UITests/TourWeights.json`),
+/// which `TourShard` splits that configuration by: a state's time differs
+/// by configuration, so one configuration's numbers would split another
+/// wrong. The contact sheet writes a refreshed copy from each run, and the
+/// design lint checks every configuration weighs every state and its
 /// heaviest shard fits the 30-minute rule (DesignDoc.md, section 10).
 public struct TourWeights: Decodable, Sendable {
-    public let seconds: [String: Int]
+    /// One configuration. Its `runs` stamps (the run that measured each
+    /// state, or "estimate") are for the lint and the contact sheet only.
+    public struct Config: Decodable, Sendable {
+        public let seconds: [String: Int]
+    }
+
+    public let configs: [String: Config]
 
     public struct Missing: Error, CustomStringConvertible {
         public let description: String
@@ -70,11 +78,14 @@ public struct TourWeights: Decodable, Sendable {
         try JSONDecoder().decode(TourWeights.self, from: data)
     }
 
-    /// Throws for a state with no weight: a guess would put it in a shard
-    /// the design lint never checked.
-    public func weight(of state: String) throws -> Int {
+    /// Throws for a configuration or state with no weight: a guess would put
+    /// the state in a shard the design lint never checked.
+    public func weight(of state: String, in config: String) throws -> Int {
+        guard let seconds = configs[config]?.seconds else {
+            throw Missing(description: "TourWeights.json has no configuration '\(config)'")
+        }
         guard let value = seconds[state] else {
-            throw Missing(description: "TourWeights.json has no weight for '\(state)'")
+            throw Missing(description: "TourWeights.json has no weight for '\(state)' in \(config)")
         }
         return value
     }

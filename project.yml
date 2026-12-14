@@ -47,6 +47,15 @@ targets:
         product: WSIEDesign
       - package: WSIEKit
         product: WSIEFeatures
+    # XcodeGen writes this file from the properties below; it is not
+    # tracked. App Attest: `wsie_nearby` accepts only production keys
+    # (supabase/README.md, "App Attest"), so every build asks for
+    # production. The App ID needs the App Attest capability, or the
+    # TestFlight profile refuses the entitlement.
+    entitlements:
+      path: Config/WhatShouldIEat.entitlements
+      properties:
+        com.apple.developer.devicecheck.appattest-environment: production
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.immform.whatshouldieat
