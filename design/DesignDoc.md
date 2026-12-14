@@ -739,9 +739,10 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     when no step line comes for `SILENCE_LIMIT` seconds before the test
     case ends (passed, failed or skipped, the last as run 49080437058
     printed it), stops that xcodebuild (nothing else) and fails with "the
-    simulator did not answer" and the tour state it was in; outside a state
-    it names the last step and the state before it, if any. Before the
-    first step the silence includes xcodebuild's own setup, so that message
+    simulator did not answer", the tour state it was in and the last step
+    inside it; outside a state it names the last step and the state before
+    it, if any. Before the first step the silence includes xcodebuild's
+    own setup, so that message
     names no simulator: it gives xcodebuild's longest wait between lines,
     the phase it fell in (a line of words alone, such as "Resolve Package
     Graph") and when the test runner started. Screenshots job 151245140691
@@ -774,7 +775,25 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     through the rule. Owner: design module. Raise the limit only with a
     passing run whose step log shows a longer normal silence, never to let
     a hang pass. A hung run is not retried; the next run tells a hang from
-    a fault.
+    a fault. Both hangs inside a state so far (runs 49073425243 and
+    49181633977) stopped at the same step, "Launch": the result bundle's
+    session log shows xcodebuild asking CoreSimulator to launch the app
+    and no answer coming, no app process starting, and the test runner
+    and xcodebuild still trading launch-status calls every 0.2 s. Why the
+    simulator did not launch the app is in its own log, which the bundle
+    does not keep. So before it stops a hung xcodebuild, the watch runs
+    `scripts/screenshots/stall_capture.py`: the simulator's log from a
+    minute before the silence, its launchd jobs, a sample of
+    CoreSimulatorService, the simulator list, and the host's processes,
+    memory, load and disk,
+    one file each in `build/logs/stall-<config>`, which the diagnostics
+    artifact uploads. All run at once within `LIMIT` (120 s); a command
+    that runs out of time says so in its file. `run_tour.sh` runs the same
+    capture with a 10 s log before every tour and fails the job if any
+    command fails, so a capture that no longer works on the runner shows
+    before a stall needs it; it cannot show that a six-minute log fits in
+    `LIMIT`, so raise `LIMIT` when a stall's simulator-log file says it ran
+    out of time.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the

@@ -303,7 +303,7 @@ phone.
 
 ### Not yet compiled on Apple
 
-1. `scripts/screenshots/run_tour.sh:59-63` — `xcodebuild test-without-building
+1. `scripts/screenshots/run_tour.sh:66-70` — `xcodebuild test-without-building
    -xctestrun <file> -destination ... -only-testing:...` with no project or
    scheme, written from memory and a forum reply. Two things to see in the
    first screenshots run: the tour step's log has no "Resolve Package
@@ -312,6 +312,17 @@ phone.
    which fails the job). If `-only-testing` or the variables do not work
    with `-xctestrun`, set them in the file's `TestingEnvironmentVariables`
    and `OnlyTestIdentifiers` keys.
+2. `scripts/screenshots/stall_capture.py:39-48` — the stall capture's
+   commands, written from memory: `xcrun simctl spawn <udid> launchctl
+   list`, `xcrun simctl spawn <udid> log show --last <n>s --style compact
+   --info`, `sample CoreSimulatorService 5`, and `ps`, `vm_stat`,
+   `sysctl`, `df` and `xcrun simctl list devices` on the host.
+   `run_tour.sh:51` runs them before every tour with `--check` and a 10 s
+   log; the first screenshots run shows whether each exits 0 (the
+   `stall-check-<config>` files in the diagnostics artifact). Drop or
+   replace a command that does not, and read the simulator-log file to see
+   it holds the simulator's processes. The check does not show that a
+   six-minute log fits in 120 s; only a real stall's capture does.
 
 ### Runtime checks the compiler will not make
 

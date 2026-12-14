@@ -45,6 +45,12 @@ if [ "$found" -ne 1 ]; then
   exit 1
 fi
 
+# The stall capture runs when the tour hangs (watch_tour.py). Run it once
+# here, with a short log, so a command that no longer works on this
+# runner fails now, not when a stall needs it (DesignDoc.md, section 9).
+python3 -I -B scripts/screenshots/stall_capture.py --udid "$UDID" \
+  --out "build/logs/stall-check-$NAME" --last 10 --check
+
 # watch_tour.py copies the output to the log, stops the run when no test
 # step comes in time (DesignDoc.md, section 9), and writes the run's
 # seconds for the contact sheet (section 10, Workflow).
@@ -55,7 +61,8 @@ TEST_RUNNER_WSIE_TOUR_CONFIG="$CONFIG" \
 TEST_RUNNER_WSIE_TOUR_TEXT_SIZE="${TEXT_SIZE:-}" \
 TEST_RUNNER_WSIE_TOUR_ONLY="${ONLY:-}" \
 TEST_RUNNER_WSIE_TOUR_SHARD="${SHARD:-}" \
-python3 -I -B scripts/screenshots/watch_tour.py --name "$NAME" --log "build/logs/tour-$NAME.log" --timing "$TIMING" -- \
+python3 -I -B scripts/screenshots/watch_tour.py --name "$NAME" --log "build/logs/tour-$NAME.log" --timing "$TIMING" \
+  --udid "$UDID" --stall-dir "build/logs/stall-$NAME" -- \
 xcodebuild test-without-building \
   -xctestrun "$XCTESTRUN" \
   -destination "platform=iOS Simulator,id=$UDID" \

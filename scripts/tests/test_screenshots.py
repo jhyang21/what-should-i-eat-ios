@@ -17,6 +17,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
+import stall_capture  # noqa: E402
 import watch_tour  # noqa: E402
 import gen_glyph_assets  # noqa: E402
 import gen_tokens  # noqa: E402
@@ -458,16 +459,17 @@ class ContactSheet(unittest.TestCase):
 class WatchTour(unittest.TestCase):
     """A fake xcodebuild prints step lines, then goes quiet or ends."""
 
-    def run_fake(self, script, limit=1.5):
-        status, out, log, _ = self.run_timed(script, limit)
+    def run_fake(self, script, limit=1.5, on_stall=None):
+        status, out, log, _ = self.run_timed(script, limit, on_stall)
         return status, out, log
 
-    def run_timed(self, script, limit=1.5):
+    def run_timed(self, script, limit=1.5, on_stall=None):
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as folder:
             log, timing = Path(folder) / "tour.log", Path(folder) / "small-default" / "timing.json"
             status = watch_tour.watch([sys.executable, "-I", "-c", script], log, "small-default",
-                                      limit=limit, out=out, states={"gallery-questions"}, timing=timing)
+                                      limit=limit, out=out, states={"gallery-questions"}, timing=timing,
+                                      on_stall=on_stall)
             return (status, out.getvalue(), log.read_text(encoding="utf-8"),
                     json.loads(timing.read_text(encoding="utf-8")))
 
@@ -483,10 +485,47 @@ class WatchTour(unittest.TestCase):
         status, out, log = self.run_fake(self.STEPS + "time.sleep(60)\n")
         self.assertEqual(status, 1)
         message = ("::error::small-default: the simulator did not answer for 1.5 s during "
-                   "'gallery-questions', so the tour stopped there (DesignDoc.md, section 9).")
+                   "'gallery-questions', at 'Open com.example.app', so the tour stopped there "
+                   "(DesignDoc.md, section 9).")
         self.assertIn(message, out)
         self.assertIn(message, log)
         self.assertIn("     Open com.example.app", log)
+
+    def test_a_stall_is_recorded_before_xcodebuild_stops(self):
+        # Runs 49073425243 and 49181633977 hung in CoreSimulator's app
+        # launch; the simulator's log of it is gone once xcodebuild stops.
+        calls = []
+
+        def on_stall():
+            calls.append("capture")
+            return ["small-default: the simulator's state while hung is in stall-x"]
+
+        def stop(proc):
+            calls.append("stop")
+            proc.kill()
+            proc.wait()
+
+        with mock.patch.object(watch_tour, "stop", stop):
+            status, out, log = self.run_fake(self.STEPS + "time.sleep(60)\n", on_stall=on_stall)
+        self.assertEqual(status, 1)
+        self.assertEqual(calls, ["capture", "stop"])
+        for found in (out, log):
+            self.assertLess(found.index("state while hung is in stall-x"), found.index("did not answer"))
+
+    def test_a_failed_capture_still_stops_xcodebuild(self):
+        calls = []
+
+        def on_stall():
+            raise OSError("no room")
+
+        def stop(proc):
+            calls.append("stop")
+            proc.kill()
+            proc.wait()
+
+        with mock.patch.object(watch_tour, "stop", stop), self.assertRaises(OSError):
+            self.run_fake(self.STEPS + "time.sleep(60)\n", on_stall=on_stall)
+        self.assertEqual(calls, ["stop"])
 
     def test_silence_before_the_first_step_counts(self):
         status, out, _ = self.run_fake("import time\ntime.sleep(60)\n")
@@ -577,6 +616,26 @@ class WatchTour(unittest.TestCase):
                 self.assertIn(message, log)
                 self.assertLess(seconds, 30)
 
+    def test_a_hung_bundle_is_no_stall(self):
+        # The test case ended: the simulator answered, and the capture
+        # would only delay the stop.
+        calls = []
+
+        def stop(proc):
+            proc.kill()
+            proc.wait()
+
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(watch_tour, "DRAIN_WAIT", 0.2), \
+                mock.patch.object(watch_tour, "stop", stop):
+            status = watch_tour.watch([sys.executable, "-I", "-c", self.STEPS + self.CASE_FAILED + "time.sleep(60)\n"],
+                                      Path(folder) / "tour.log", "small-default", limit=30, out=out,
+                                      states={"gallery-questions"}, end_limit=1.0,
+                                      on_stall=lambda: calls.append("capture") or [])
+        self.assertEqual(status, 1)
+        self.assertIn("result bundle did not close", out.getvalue())
+        self.assertEqual(calls, [])
+
     def test_the_end_limit_sits_far_above_the_bundle_write(self):
         # The result bundle took 100 s after a failed tour (run
         # 49073425243); the end limit keeps the silence limit's four times.
@@ -590,6 +649,11 @@ class WatchTour(unittest.TestCase):
         step = workflow.split("      - name: Tour ", 1)[1].split("\n      - ", 1)[0]
         limit = int(re.search(r"timeout-minutes: (\d+)", step).group(1)) * 60
         worst = contact_sheet.TOUR_STEP_BUDGET + watch_tour.END_LIMIT + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT
+        self.assertLess(worst, limit)
+        # A stall: the capture check before the tour, the silence, the
+        # capture, then the stop.
+        worst = (contact_sheet.TOUR_STEP_BUDGET + 2 * stall_capture.LIMIT + watch_tour.SILENCE_LIMIT
+                 + watch_tour.STOP_GRACE + watch_tour.DRAIN_WAIT)
         self.assertLess(worst, limit)
 
     def test_a_skipped_test_case_ends_the_watch(self):
@@ -630,6 +694,12 @@ class WatchTour(unittest.TestCase):
         # they do not show this wait.
         self.assertGreaterEqual(watch_tour.SILENCE_LIMIT, 4 * 65)
 
+    def test_main_needs_both_stall_flags_or_neither(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch("sys.stderr", io.StringIO()), \
+                self.assertRaises(SystemExit):
+            watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--udid", "U", "--",
+                             sys.executable, "-I", "-c", "pass"])
+
     def test_main_runs_the_command_after_the_marker(self):
         with tempfile.TemporaryDirectory() as folder:
             status = watch_tour.main(["--name", "x", "--log", str(Path(folder) / "tour.log"), "--",
@@ -669,11 +739,12 @@ class TourLogReplay(unittest.TestCase):
 
     def test_the_hung_run_stops_in_the_state_it_hung_in(self):
         # Run 49073425243, small default: the launch for gallery-questions
-        # hung until XCTest gave up 2461 s later.
+        # hung until XCTest gave up 2461 s later. Run 49181633977 (large
+        # light, attempt 1) hung on the same step in gallery-states.
         found, _ = self.replay(self.lines("tour-hang-49073425243.log"))
         self.assertEqual(found, "::error::small-default: the simulator did not answer for "
-                                f"{watch_tour.SILENCE_LIMIT:g} s during 'gallery-questions', so the tour "
-                                "stopped there (DesignDoc.md, section 9).")
+                                f"{watch_tour.SILENCE_LIMIT:g} s during 'gallery-questions', at 'Launch "
+                                "com.immform.whatshouldieat', so the tour stopped there (DesignDoc.md, section 9).")
 
     def test_a_stall_in_xcodebuilds_setup_names_its_phase(self):
         # Screenshots job 151245140691 (run 49165853518, attempt 1): the
@@ -765,6 +836,53 @@ class RunTour(unittest.TestCase):
         self.assertIn('-xctestrun "$XCTESTRUN"', call)
         for flag in ("-project", "-scheme", "-workspace", "-derivedDataPath"):
             self.assertNotIn(flag, call)
+
+    def test_the_tour_checks_the_stall_capture_and_hands_it_the_simulator(self):
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        check = text.index("stall_capture.py")
+        self.assertLess(check, text.index("xcodebuild test-without-building"))
+        self.assertIn("--check", text[check:text.index("\n\n", check)])
+        watch = text[text.index("watch_tour.py"):text.index("xcodebuild test-without-building")]
+        self.assertIn('--udid "$UDID"', watch)
+        self.assertIn("--stall-dir", watch)
+
+
+class StallCapture(unittest.TestCase):
+    def run_capture(self, command_list):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(stall_capture, "LIMIT", 1.5):
+            problems = stall_capture.capture("UDID", folder, 10, command_list)
+            files = {path.stem: path.read_text(encoding="utf-8") for path in Path(folder).iterdir()}
+        return problems, files
+
+    def test_each_record_gets_a_file_and_failures_are_named(self):
+        python = [sys.executable, "-I", "-c"]
+        problems, files = self.run_capture([
+            ("fine", python + ["print('hello')"]),
+            ("fails", python + ["raise SystemExit(3)"]),
+            ("hangs", python + ["import time; time.sleep(30)"]),
+            ("missing", ["no-such-command-for-the-capture"]),
+        ])
+        self.assertEqual(problems[:2], ["fails: exited 3", "hangs: did not finish in 1.5 s"])
+        self.assertTrue(problems[2].startswith("missing: could not start ("), problems)
+        self.assertEqual(len(problems), 3)
+        self.assertIn("hello", files["fine"])
+        self.assertIn("exit 0 after", files["fine"])
+        self.assertIn("did not finish in 1.5 s; stopped", files["hangs"])
+        self.assertIn("could not start", files["missing"])
+
+    def test_the_records_name_the_simulator_and_the_log_window(self):
+        found = dict(stall_capture.commands("ABC", 360))
+        self.assertIn("ABC", found["simulator-log"])
+        self.assertIn("360s", found["simulator-log"])
+        self.assertIn("ABC", found["simulator-jobs"])
+
+    def test_check_fails_on_a_problem_and_capture_alone_does_not(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+                mock.patch("sys.stdout", io.StringIO()) as out:
+            self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 1)
+            self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10"]), 0)
+        self.assertIn("::error::stall capture: x: exited 1", out.getvalue())
 
 
 class ScreenshotTrigger(unittest.TestCase):

@@ -7,14 +7,19 @@ hung: run 49073425243 waited 2461 s on one app launch before XCTest gave up.
 The script then stops the xcodebuild it started and exits 1 well before the
 step limit, so the job's uploads still run. Its message names the tour
 state it was in (the tour runs each state as a top-level activity named
-after it); before the first step, when xcodebuild's own setup is what went
-quiet, it names the setup phase that held the longest wait instead.
+after it) and the last step inside it; before the first step, when
+xcodebuild's own setup is what went quiet, it names the setup phase that
+held the longest wait instead.
 After the test case ends, xcodebuild writes the result bundle and prints
 no steps; if its output is still open END_LIMIT seconds later, the script
 stops waiting. If xcodebuild has exited
 (a child holds the pipe), its status stands; if not, the bundle did not
 close: the script stops xcodebuild and exits 1, and its message gives the
 test case's verdict, so a passed tour with a hung bundle says so.
+
+With --udid and --stall-dir it records the host's and the simulator's
+state (stall_capture.py) before it stops a hung xcodebuild, since the
+result bundle does not keep the simulator's own log.
 
 With --timing it also writes the run's seconds, in all and per tour state,
 which the contact sheet compares with UITests/TourWeights.json
@@ -35,8 +40,11 @@ import threading
 import time
 from pathlib import Path
 
+# -I leaves the script's folder off the path.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import stall_capture  # noqa: E402
 from lint_design import tour_state_names  # noqa: E402
 
 # Seconds without a step line before the tour counts as hung. The evidence,
@@ -84,6 +92,8 @@ class Silence:
     def __init__(self, states, limit, now, end_limit=END_LIMIT):
         self.states, self.limit, self.end_limit = states, limit, end_limit
         self.last, self.state, self.step, self.ended, self.verdict = now, None, None, None, None
+        # The last step at any depth: inside a state, what the tour was doing.
+        self.inner = None
         # For a stop before the first step (`before_first_step`): when
         # xcodebuild started, when it last printed, its current phase, its
         # longest wait between lines and the phase that wait fell in, and
@@ -95,6 +105,7 @@ class Silence:
         self.setup(line, now)
         if match:
             self.last = now
+            self.inner = match.group(3).strip()
             if match.group(2) == " ":
                 self.step = match.group(3).strip()
                 if self.step in self.states:
@@ -133,7 +144,8 @@ class Silence:
         # Inside a state every step is nested, so the last top-level step is
         # the state's own name.
         if self.step in self.states:
-            return f"during '{self.step}'"
+            inside = f", at '{self.inner}'" if self.inner != self.step else ""
+            return f"during '{self.step}'{inside}"
         if self.state:
             return f"after tour state '{self.state}', at '{self.step}'"
         return f"before the first tour state, at '{self.step}'"
@@ -206,16 +218,19 @@ def end_outcome(name, silence, status, exited):
                "the run's evidence (DesignDoc.md, section 9).")
 
 
-def watch(command, log, name, limit=SILENCE_LIMIT, out=sys.stdout, states=None, timing=None, end_limit=END_LIMIT):
+def watch(command, log, name, limit=SILENCE_LIMIT, out=sys.stdout, states=None, timing=None, end_limit=END_LIMIT,
+          on_stall=None):
     """Run `command` and return its exit status, or 1 after stopping it for
     silence or for a result bundle still open `end_limit` seconds past the
     test case's end (end_outcome). With `timing`, write the run's seconds
-    there however it ends."""
+    there however it ends. `on_stall`, if given, runs on a silence stop
+    before the stop, while the hang can still be seen, and returns lines
+    for the log."""
     states = tour_state_names() if states is None else states
     started = time.monotonic()
     times = StateTimes(states)
     try:
-        return follow(command, log, name, limit, out, Silence(states, limit, started, end_limit), times)
+        return follow(command, log, name, limit, out, Silence(states, limit, started, end_limit), times, on_stall)
     finally:
         if timing:
             Path(timing).parent.mkdir(parents=True, exist_ok=True)
@@ -223,7 +238,7 @@ def watch(command, log, name, limit=SILENCE_LIMIT, out=sys.stdout, states=None, 
                                                 "states": times.finish()}, indent=2) + "\n", encoding="utf-8")
 
 
-def follow(command, log, name, limit, out, silence, times):
+def follow(command, log, name, limit, out, silence, times, on_stall=None):
     proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
     lines = queue.Queue()
@@ -247,7 +262,12 @@ def follow(command, log, name, limit, out, silence, times):
                 line = lines.get(timeout=max(0.0, silence.deadline() - time.monotonic()))
             except queue.Empty:
                 exited = proc.poll() is not None
-                stop(proc)
+                try:
+                    if silence.ended is None and on_stall and not exited:
+                        for text in on_stall():
+                            copy(text + "\n")
+                finally:
+                    stop(proc)
                 reader.join(DRAIN_WAIT)
                 while True:
                     try:
@@ -285,12 +305,23 @@ def main(argv=None):
     parser.add_argument("--name", required=True, help="the configuration, with its shard")
     parser.add_argument("--log", required=True, help="file that gets a copy of the output")
     parser.add_argument("--timing", help="file that gets the run's seconds, in all and per tour state")
+    parser.add_argument("--udid", help="the simulator, for the stall capture")
+    parser.add_argument("--stall-dir", help="folder that gets the stall capture (stall_capture.py)")
     parser.add_argument("command", nargs=argparse.REMAINDER, help="-- then the command")
     args = parser.parse_args(argv)
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
         parser.error("no command after --")
-    return watch(command, args.log, args.name, timing=args.timing)
+    if bool(args.udid) != bool(args.stall_dir):
+        parser.error("--udid and --stall-dir go together")
+    on_stall = None
+    if args.udid and args.stall_dir:
+        def on_stall():
+            # The log back to a minute before the silence began.
+            problems = stall_capture.capture(args.udid, args.stall_dir, SILENCE_LIMIT + 60)
+            return [f"{args.name}: the simulator's state while hung is in {args.stall_dir}"] + [
+                f"{args.name}: stall capture: {problem}" for problem in problems]
+    return watch(command, args.log, args.name, timing=args.timing, on_stall=on_stall)
 
 
 if __name__ == "__main__":
