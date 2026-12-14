@@ -155,14 +155,47 @@ import Testing
     }
 
     @Test func askWithoutReadsAsTheEngineSpecSays() {
-        // docs/engine-spec.md, "Ask without".
-        #expect(WSIEDietCopy.askWithout(item: "bacon", sometimes: false) == "Usually made with bacon. Ask for it without.")
-        #expect(WSIEDietCopy.askWithout(item: "fish sauce", sometimes: true)
-            == "Sometimes made with fish sauce. Ask for it without.")
+        // docs/engine-spec.md, "Ask without". Callers pass the catalogue name.
+        #expect(WSIEDietCopy.askWithout(item: "Bacon", sometimes: false) == "Usually made with bacon. Ask for it without.")
+        #expect(WSIEDietCopy.askWithout(item: "Worcestershire sauce", sometimes: true)
+            == "Sometimes made with Worcestershire sauce. Ask for it without.")
     }
 
     @Test func askVersionNamesTheRestriction() {
-        #expect(WSIEDietCopy.askVersion(restriction: "vegan") == "Ask for the vegan version.")
+        #expect(WSIEDietCopy.askVersion(restriction: "Vegan") == "Ask for the vegan version.")
+        #expect(WSIEDietCopy.askVersion(restriction: "Gluten-free") == "Ask for the gluten-free version.")
+    }
+
+    @Test(arguments: [
+        ("Bacon", "bacon"), ("Soy sauce", "soy sauce"), ("Char siu (Chinese BBQ pork)", "char siu (Chinese BBQ pork)"),
+        ("'Nduja", "'nduja"), ("Açaí", "açaí"),
+        ("Thai basil", "Thai basil"), ("Sichuan peppercorn", "Sichuan peppercorn"), ("Dijon mustard", "Dijon mustard"),
+        ("MSG", "MSG"), ("BBQ sauce", "BBQ sauce"), ("XO sauce", "XO sauce"),
+    ])
+    func aNameReadsMidSentence(name: String, shown: String) {
+        #expect(WSIEDietCopy.midSentence(name) == shown)
+    }
+
+    /// Every name the ask lines can carry: the catalogue's ingredient names
+    /// and restriction labels. Only the first letter may change, and every
+    /// proper-noun word must start some name, so the list holds no dead entry.
+    @Test func everyCatalogueNameReadsMidSentence() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../Sources/DishCatalogue/Resources/catalogue.json")
+        let vocabulary = try #require(
+            (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])?["vocabulary"] as? [String: Any])
+        let ingredients = try #require(vocabulary["ingredients"] as? [[String: Any]]).compactMap { $0["name"] as? String }
+        let restrictions = try #require(vocabulary["restrictions"] as? [[String: Any]]).compactMap { $0["label"] as? String }
+        #expect(ingredients.count > 100)
+        var firstWords = Set<String>()
+        for name in ingredients + restrictions {
+            let shown = WSIEDietCopy.midSentence(name)
+            firstWords.insert(String(name.prefix { !$0.isWhitespace }))
+            #expect(shown.count == name.count && shown.lowercased() == name.lowercased(), "\(name)")
+            #expect(shown.filter(\.isUppercase).count >= name.filter(\.isUppercase).count - 1, "\(name)")
+        }
+        let dead = WSIEDietCopy.properNounFirstWords.subtracting(firstWords)
+        #expect(dead.isEmpty, "proper-noun words no catalogue name starts with: \(dead.sorted())")
     }
 
     @Test func phraseMatchesTheRule() {

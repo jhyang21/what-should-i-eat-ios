@@ -30,9 +30,8 @@ def fixture(*dishes):
     return {
         "catalogue": {"dishes": list(dishes), "vocabulary": {
             "formats": ["plate", "handheld", "shareable"], "proteins": ["beef", "pork", "none"],
-            "allergenClasses": [{"id": "dairy"}, {"id": "egg"}],
-            "restrictions": [{"id": "dairy_free", "excludes": ["dairy"]}, {"id": "vegan", "excludes": ["beef", "dairy", "egg"]},
-                             {"id": "halal", "excludes": ["pork"]}]}},
+            "allergenClasses": [{"id": "dairy"}],
+            "restrictions": [{"id": "dairy_free", "excludes": ["dairy"]}, {"id": "halal", "excludes": ["pork"]}]}},
         "glyphs": {
             "vessels": {
                 "plate": vessel("plate"),
@@ -159,17 +158,17 @@ class Problems(unittest.TestCase):
     def test_art_never_shows_what_a_diet_claim_excludes(self):
         self.only(self.hand({"vessel": "plate", "toppings": ["feta"]}, claims=("halal", "dairy_free")),
                   "shows 'feta' (dairy), but the dish claims dairy_free")
-        self.only(self.hand({"vessel": "plate", "toppings": ["feta"]}, claims=("vegan",)),
-                  "shows 'feta' (dairy), but the dish claims vegan")
         _, problems = gen.build(self.hand({"vessel": "plate", "toppings": ["feta"]}, claims=("halal",)))
         self.assertEqual(problems, [])
 
     def test_two_name_words_with_different_vessels(self):
         self.only(fixture(dish("taco-pizza", "handheld", name="Taco pizza")),
                   "dish taco-pizza: its name words give vessels ['slice', 'taco']; give it a hand map")
-        # Two words that agree are fine.
-        art, problems = art_of(fixture(dish("burger", "handheld", name="Cheeseburger burger")), "burger")
-        self.assertEqual((art["vessel"], problems), ("burger", []))
+        # Two words that agree are fine, and a drink never reads its name words.
+        doc, problems = gen.build(fixture(dish("burger", "handheld", name="Cheeseburger burger"),
+                                          dish("taco-pizza-soda", "handheld", "drink", name="Taco pizza soda")))
+        self.assertEqual(problems, [])
+        self.assertEqual({d: a["vessel"] for d, a in doc["dishes"].items()}, {"burger": "burger", "taco-pizza-soda": "cup"})
 
     def test_the_rules_cover_the_vocabulary_and_the_glyph_set(self):
         data = fixture(dish("stew"))

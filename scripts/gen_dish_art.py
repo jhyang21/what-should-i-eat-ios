@@ -57,17 +57,20 @@ def name_word_vessels(dish, vessels, rules):
 
 
 def default_vessel(dish, vessels, rules):
-    """The rules' vessel for a dish, or None (README, Dish art). build() first
-    fails a dish whose name words give two vessels."""
+    """(the rules' vessel or None, the name words' vessels if they disagree)
+    (README, Dish art). The first rule that matches decides, so a drink's
+    name words are never read."""
     if dish["course"] in rules["cupCourses"]:
-        return "cup"
+        return "cup", []
     frozen = rules["cupFrozenDessert"]
     if dish["course"] == frozen["course"] and dish["attr"]["temp"] <= frozen["maxTemp"]:
-        return "cup"
+        return "cup", []
     named = name_word_vessels(dish, vessels, rules)
+    if len(named) > 1:
+        return None, named
     if named:
-        return named[0]
-    return next((vid for vid, v in vessels.items() if v["formats"][:1] == [dish["format"]]), None)
+        return named[0], []
+    return next((vid for vid, v in vessels.items() if v["formats"][:1] == [dish["format"]]), None), []
 
 
 def derived_art(dish, vessel, rules):
@@ -150,11 +153,11 @@ def build(data):
     for dish in dishes:
         if dish["id"] in hand:
             entry = hand[dish["id"]]
-        elif len(named := name_word_vessels(dish, data["glyphs"]["vessels"], data["rules"])) > 1:
-            problems.append(f"dish {dish['id']}: its name words give vessels {named}; give it a hand map")
-            continue
         else:
-            vessel = default_vessel(dish, data["glyphs"]["vessels"], data["rules"])
+            vessel, clash = default_vessel(dish, data["glyphs"]["vessels"], data["rules"])
+            if clash:
+                problems.append(f"dish {dish['id']}: its name words give vessels {clash}; give it a hand map")
+                continue
             if vessel is None:
                 problems.append(f"dish {dish['id']}: no vessel for format '{dish['format']}' (course '{dish['course']}'); "
                                 "give it a hand map in design/glyphs/build.mjs EXAMPLES or a vessel whose first format it is")

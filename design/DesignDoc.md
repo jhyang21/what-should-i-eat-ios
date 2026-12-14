@@ -332,12 +332,17 @@ The "Ask without" line under an *adaptable* dish (docs/engine-spec.md,
 "Ask without") comes only from `WSIEDietCopy`:
 `askWithout(item:sometimes:)` gives "Usually made with bacon. Ask for it
 without." ("Sometimes made with" when the item is a `sometimes` id), and
-`askVersion(restriction:)` gives "Ask for the vegan version." The item and
-restriction names come from the engine. The design lint fails on either
-line's shape ("Usually made with", "Ask for it without", "Ask for the ...
-version") in a string literal anywhere but `Diet.swift`, so a feature
-cannot build the line itself; other copy with those words ("Ask for help")
-passes, and the lint's tests hold samples of both.
+`askVersion(restriction:)` gives "Ask for the vegan version." Callers pass
+the catalogue's ingredient name or restriction label unchanged;
+`midSentence(_:)` lower-cases its first letter unless its first word is on
+`properNounFirstWords`, a short list beside the copy (Thai, Sichuan,
+Worcestershire), or has two or more capitals (MSG, BBQ). A test runs every
+catalogue ingredient name and restriction label through it. The design
+lint fails on either line's shape ("Usually made with", "Ask for it
+without", "Ask for the ... version") in a string literal anywhere but
+`Diet.swift`, so a feature cannot build the line itself; other copy with
+those words ("Ask for help") passes, and the lint's tests hold samples of
+both.
 
 ### Scrolling
 

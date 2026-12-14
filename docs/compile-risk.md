@@ -373,8 +373,7 @@ Glyphs `.process` rule).
 2. `DishArtMap.swift:22` — `WSIEDishArtMap` stays on the main actor (the
    module default) because SwiftPM's generated `Bundle.module` is believed
    to take the module's default isolation; `DishArtMapTests` are
-   `@MainActor` to match. If CI shows `Bundle.module` is nonisolated, no
-   change is needed; this entry only goes once it compiles.
+   `@MainActor` to match.
 3. `Package.swift:84` — `.copy("Resources/DishArt.json")`, then
    `Bundle.module.url(forResource:withExtension:)` at `DishArtMap.swift:38`
    finding it at the bundle's top level.

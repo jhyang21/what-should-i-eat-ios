@@ -182,6 +182,7 @@ class Passes(unittest.TestCase):
         'Text("Typical recipe; confirm with the restaurant.")',
         'Text("Ask for help")',
         'Text("Ask for a table by the window")',
+        'Text("Ask for the bill, then update to the latest version.")',
         'Text("Made with love in the kitchen")',
         'Text("Ask the staff what they made with the leftovers")',
         "// safe in a comment is not copy",
