@@ -362,37 +362,15 @@ row), and both CHECKs are tested by raw SQL.
 ## 6. App shell (phase 8, branch `app-shell`)
 
 Run 49196268279 built the app, `WSIEFeatures` and every test target,
-`DataTelemetryQueueStore` and its tests included, and ran them all; every
-compile entry is gone, `nonisolated` on `FixtureParts` included.
-Paths under `Shell/` and the area folders are in
+`DataTelemetryQueueStore` and its tests included, and ran them all. Run
+49223989874 built the async delete, `InstallBound`, `AttestRegistration`,
+the cancellation guards and their tests, and ran them all; every compile
+entry is gone. Paths under `Shell/` and the area folders are in
 `Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app shell. Delete each
 entry once the `macos` job builds it (or, for run-time entries, once the
 named check passes).
 
-Compile (open until a `macos` job builds them):
-
-1. `Shell/FeatureFixtures.swift:13` — `make` is `@MainActor`, so a
-   fixture closure written inline in `all` drives main-actor models.
-2. `Shell/AppShell.swift:77`, `:85` and `Shell/FeatureDependencies.swift:82`
-   — `@MainActor () async` closures and
-   `await self?.deleteEverything() ?? .nothingRemoved`.
-3. `Settings/SettingsArea.swift:35` — `Task { try? await model.confirm() }`
-   in a button action.
-4. `App/AppEnvironment.swift:80` and `:297` — the wipe steps capture a
-   main-actor `WeakEnvironment`, not a local var, since a `@MainActor`
-   closure is Sendable.
-5. `App/AppEnvironment.swift:199`, `:208` and `:270` — a `@MainActor`
-   struct with a `static let` table, and `Task.detached` capturing
-   `any AppAttesting` and an earlier `Task<Void, Never>`.
-6. `AppTests/AppEnvironmentTests.swift:26`, `:33`, `:34` and `:100` —
-   `Mirror` over a main-actor struct, `await` inside `#expect`, the
-   DEBUG-only public `AppShell.stopSendingForTests()`
-   (`Shell/AppShell.swift:105`) seen from the app's test target, and a
-   `Mutex` latch over `CheckedContinuation`.
-7. `Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:16`, `:36`, `:247`,
-   `:250` — `@MainActor` with `@Suite(.timeLimit)`,
-   `withCheckedContinuation` appending to main-actor state, `Mutex` and
-   `AsyncStream<Void>.makeStream()` in `HeldTransport`.
+Compile (open until a `macos` job builds them): none.
 
 Run time (CI builds them but cannot prove them until the tour runs):
 
