@@ -237,7 +237,13 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
 - The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) beside them. Stars and
   logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
   stars, and do not scale with Dynamic Type; the review count does.
-- The row or a "View on Yelp" link opens the business's Yelp URL.
+- The Yelp logo is itself the link to the business's Yelp page, as the
+  Display Requirements ask. `WSIEYelpLogo(business:)` cannot be built
+  without a `WSIEYelpBusinessLink`, which takes only an https URL on
+  yelp.com or a subdomain (the search result's `url`); its tap area is
+  `minTapTarget` tall. The tour fails if a logo on the places pages is not
+  a link (`TourChecks.yelpLogosAreLinks`). A "View on Yelp" text link may
+  sit beside it.
 - Show no other rating anywhere near it, and never sort or rank by a blend
   of Yelp and anything else.
 
@@ -253,6 +259,15 @@ the script, and writes only the files the app shows into
 download cache `.yelp-cache/`. The app bundle carries them, which is the
 licensed use. With no network or a changed zip the build fails and names
 the URL and the terms pages. Read the terms again before you change a pin.
+
+For a local macOS build, `xcodegen generate` fetches the images; to fetch
+without generating, run `python3 -I -B scripts/fetch_yelp_assets.py`. The workflows that build (`ci.yml`,
+`screenshots.yml`, `testflight.yml`) restore `.yelp-cache/` with
+`actions/cache` before XcodeGen, keyed on the two pins
+(`fetch_yelp_assets.py --cache-key`), so a Yelp outage does not fail a
+build once a run has cached the zips; the script still checks a cached zip
+against its pin. The acknowledgements screen shows
+`WSIEYelpArt.acknowledgement`, the one place that line is written.
 
 | What | Source |
 |---|---|
@@ -270,7 +285,7 @@ license"). The Fusion display page that older guides cite
 (docs.developer.yelp.com/docs/fusion-display-requirements) returned 404.
 `yelpImageIsInTheBundle` (WSIEDesignTests) fails when a build skipped the
 fetch; `scripts/tests/test_fetch_yelp_assets.py` holds the script to the
-pins, the member table and the git ignores.
+pins, the member table, the git ignores and the workflows' cache steps.
 
 **Rating line, Apple source**: no stars, no count. The sheet header says
 "From Apple Maps". Apple and Yelp places never share one list.
@@ -318,9 +333,11 @@ The "Ask without" line under an *adaptable* dish (docs/engine-spec.md,
 `askWithout(item:sometimes:)` gives "Usually made with bacon. Ask for it
 without." ("Sometimes made with" when the item is a `sometimes` id), and
 `askVersion(restriction:)` gives "Ask for the vegan version." The item and
-restriction names come from the engine. The design lint fails on "made
-with" or "ask for" in a string literal anywhere but `Diet.swift`, so a
-feature cannot build the line itself.
+restriction names come from the engine. The design lint fails on either
+line's shape ("Usually made with", "Ask for it without", "Ask for the ...
+version") in a string literal anywhere but `Diet.swift`, so a feature
+cannot build the line itself; other copy with those words ("Ask for help")
+passes, and the lint's tests hold samples of both.
 
 ### Scrolling
 

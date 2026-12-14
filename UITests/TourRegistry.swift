@@ -40,6 +40,7 @@ enum TourID {
     static let galleryIndex = "gallery.index"
     static let end = "tour.end"
     static let fonts = "gallery.fonts"
+    static let yelpLogoPrefix = "gallery.logo."
     static let pinnedActionBar = "pinned.action.bar"
 }
 
@@ -70,8 +71,8 @@ enum TourRegistry {
         .gallery("dish"),
         .gallery("reveal"),
         .gallery("diet"),
-        .gallery("places"),
-        .gallery("longPlaces"),
+        .gallery("places", check: TourChecks.yelpLogosAreLinks),
+        .gallery("longPlaces", check: TourChecks.yelpLogosAreLinks),
         .gallery("states"),
         .gallery("map"),
         .gallery("coveredEnd", endLineIsCovered: true),
@@ -92,5 +93,21 @@ enum TourChecks {
         let status = app.staticTexts[TourID.fonts]
         XCTAssertTrue(status.waitForExistence(timeout: statusTimeout), "font status line missing")
         XCTAssertTrue(status.label.hasPrefix("All"), "fonts did not load: \(status.label)")
+    }
+
+    /// Every Yelp logo on a places page is a link (DesignDoc.md, section 2,
+    /// Rating line); WSIEYelpBusinessLink keeps its URL on Yelp.
+    static func yelpLogosAreLinks(_ app: XCUIApplication) {
+        let first = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", TourID.yelpLogoPrefix)).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: statusTimeout), "no Yelp logo on the page")
+        guard let screen = try? app.snapshot() else {
+            return XCTFail("could not read the screen for the Yelp logo check")
+        }
+        let logos = ScreenshotTour.elements(in: screen).filter { $0.identifier.hasPrefix(TourID.yelpLogoPrefix) }
+        XCTAssertFalse(logos.isEmpty, "no Yelp logo in the screen's snapshot")
+        for logo in logos {
+            XCTAssertEqual(logo.elementType, .link, "\(logo.identifier): a Yelp logo that is not a link")
+        }
     }
 }

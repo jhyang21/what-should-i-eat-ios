@@ -100,6 +100,19 @@ jobs:
       - name: Install XcodeGen
         run: bash scripts/ci/install-xcodegen.sh
 
+      # Yelp's zips for the fetch that xcodegen runs (project.yml,
+      # preGenCommand), cached under their pinned SHA-256s so a Yelp outage
+      # does not fail the build; the script still checks a cached zip.
+      - name: Yelp cache key
+        id: yelp
+        run: python3 -I -B scripts/fetch_yelp_assets.py --cache-key >> "$GITHUB_OUTPUT"
+
+      - name: Cache Yelp zips
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .yelp-cache
+          key: ${{ steps.yelp.outputs.key }}
+
       - name: Generate Xcode project
         run: xcodegen generate
 

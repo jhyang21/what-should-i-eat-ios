@@ -202,7 +202,7 @@ final class ScreenshotTour: XCTestCase {
 
     /// Every element in a snapshot tree, parents first.
     @MainActor
-    private static func elements(in node: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+    static func elements(in node: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
         [node] + node.children.flatMap { elements(in: $0) }
     }
 

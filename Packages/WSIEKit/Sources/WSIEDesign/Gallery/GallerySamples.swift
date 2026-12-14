@@ -45,6 +45,15 @@ nonisolated enum WSIEGallerySample {
     static func longListRating(_ number: Int) -> Double {
         Double(number % WSIEYelpArt.halfStepCount) / Double(WSIEYelpArt.stepsPerStar)
     }
+
+    /// Row `number`'s Yelp page, which its Yelp logo links to. A test
+    /// checks the sample URL passes WSIEYelpBusinessLink.
+    static func yelpBusiness(number: Int) -> WSIEYelpBusinessLink {
+        guard let link = URL(string: "https://www.yelp.com/biz/sample-place-\(number)").flatMap(WSIEYelpBusinessLink.init) else {
+            preconditionFailure("the sample business URL is not a Yelp URL")
+        }
+        return link
+    }
     static let alternatives = [dish("Pho bo"), dish("Bibimbap"), dish("Doro wat")]
 
     /// The answer card eyebrow: "Thai · Rice plate" (set in capitals by the style).

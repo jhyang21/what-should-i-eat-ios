@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 @testable import WSIEDesign
 
@@ -333,5 +334,24 @@ import Testing
                       (Double.infinity, "yelp-stars-10"), (-Double.infinity, "yelp-stars-0")])
     func aRatingOutOfRangeClamps(rating: Double, asset: String) {
         #expect(WSIEYelpArt.starsAssetName(rating: rating) == asset)
+    }
+
+    @Test(arguments: ["https://www.yelp.com/biz/thai-basil-kitchen?utm_source=x", "https://yelp.com/biz/a",
+                      "https://m.yelp.com/biz/a", "HTTPS://WWW.YELP.COM/biz/a"])
+    func aYelpPageIsABusinessLink(string: String) throws {
+        let url = try #require(URL(string: string))
+        #expect(WSIEYelpBusinessLink(url)?.url == url)
+    }
+
+    @Test(arguments: ["http://www.yelp.com/biz/a", "https://notyelp.com/biz/a", "https://yelp.com.example.com/biz/a",
+                      "https://example.com/www.yelp.com", "yelp://biz/a", "https://www.yelp.co.uk/biz/a"])
+    func anyOtherURLIsNot(string: String) throws {
+        #expect(WSIEYelpBusinessLink(try #require(URL(string: string))) == nil)
+    }
+
+    /// The gallery's sample rows build their links with a precondition.
+    @Test(arguments: 1...WSIEGallerySample.longestPlaceList)
+    func everySampleRowHasAYelpLink(number: Int) {
+        #expect(WSIEGallerySample.yelpBusiness(number: number).url.host() == "www.yelp.com")
     }
 }

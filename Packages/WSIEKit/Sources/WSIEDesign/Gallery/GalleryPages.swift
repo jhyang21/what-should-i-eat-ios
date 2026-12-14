@@ -437,7 +437,7 @@ struct WSIEGalleryRating: View {
             WSIEYelpStars(rating: rating)
                 .accessibilityIdentifier(WSIEGalleryID.ratingArt(row: number))
         } logo: {
-            WSIEYelpLogo()
+            WSIEYelpLogo(business: WSIEGallerySample.yelpBusiness(number: number))
                 .accessibilityIdentifier(WSIEGalleryID.logo(row: number))
         }
     }

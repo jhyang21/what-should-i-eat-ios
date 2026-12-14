@@ -10,6 +10,15 @@ public nonisolated enum WSIEYelpArt {
     public static let halfStepCount = 11 // design-lint: allow a count of Yelp's images, not a size
     public static let logoAssetName = "yelp-logo"
 
+    /// The Yelp line for the acknowledgements screen, the one place it is
+    /// written (DesignDoc.md, section 2, Yelp assets).
+    public static let acknowledgement = """
+        Ratings, review counts, the star images and the Yelp logo come from \
+        Yelp and appear under Yelp's API Terms of Use \
+        (terms.yelp.com/developers/api_terms) and Display Requirements \
+        (terms.yelp.com/developers/display_requirements).
+        """
+
     /// Every image the fetch script writes. A test loads each one.
     public static var allAssetNames: [String] {
         (0..<halfStepCount).map(starsAssetName(halfStars:)) + [logoAssetName]
@@ -48,15 +57,38 @@ public struct WSIEYelpStars: View {
     }
 }
 
-/// Yelp's logo, with its dark-background version in dark mode.
+/// A business's page on Yelp: an https URL on yelp.com or one of its
+/// subdomains, such as the `url` of a Yelp search result. Any other URL
+/// gives nil, so the Yelp logo never links anywhere else.
+public nonisolated struct WSIEYelpBusinessLink: Sendable, Hashable {
+    public let url: URL
+
+    public init?(_ url: URL) {
+        guard url.scheme?.lowercased() == "https", let host = url.host()?.lowercased(),
+              host == "yelp.com" || host.hasSuffix(".yelp.com") else { return nil }
+        self.url = url
+    }
+}
+
+/// Yelp's logo, with its dark-background version in dark mode. The logo
+/// is itself the link to the business's Yelp page, and it cannot be built
+/// without one. Its tap area is at least `minTapTarget` tall.
 public struct WSIEYelpLogo: View {
-    public init() {}
+    private let business: WSIEYelpBusinessLink
+
+    public init(business: WSIEYelpBusinessLink) {
+        self.business = business
+    }
 
     public var body: some View {
-        Image(WSIEYelpArt.logoAssetName, bundle: .module)
-            .resizable()
-            .scaledToFit()
-            .frame(height: WSIESize.providerArtHeight)
-            .accessibilityLabel(Text("Yelp"))
+        Link(destination: business.url) {
+            Image(WSIEYelpArt.logoAssetName, bundle: .module)
+                .resizable()
+                .scaledToFit()
+                .frame(height: WSIESize.providerArtHeight)
+                .frame(minHeight: WSIESize.minTapTarget)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text("Yelp"))
     }
 }

@@ -1,10 +1,14 @@
 """Fetch Yelp's own star and logo images into WSIEDesign's asset catalog.
 
     python3 -I -B scripts/fetch_yelp_assets.py
+    python3 -I -B scripts/fetch_yelp_assets.py --cache-key
 
 XcodeGen runs this before it writes the project (`preGenCommand` in
-project.yml). Yelp's licence keeps its files out of this public repo, so
-the build fetches them (DesignDoc.md, section 2, Yelp assets).
+project.yml). `--cache-key` prints `key=yelp-<pin>-<pin>` for a
+workflow's GITHUB_OUTPUT; the workflows cache .yelp-cache/ under that
+key, and this script still checks a cached zip against its pin. Yelp's
+licence keeps its files out of this public repo, so the build fetches
+them (DesignDoc.md, section 2, Yelp assets).
 
 The zips are untrusted input. Only the members named in the tables below
 are read, each is size-checked, and each is written under a name this
@@ -169,7 +173,18 @@ def write_catalog(files):
             path.write_bytes(data)
 
 
-def main():
+def cache_key():
+    return "yelp-" + "-".join(pin for _, pin, _ in sources())
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if args == ["--cache-key"]:
+        print(f"key={cache_key()}")
+        return 0
+    if args:
+        print("usage: fetch_yelp_assets.py [--cache-key]", file=sys.stderr)
+        return 2
     try:
         files = catalog_files()
     except FetchError as error:

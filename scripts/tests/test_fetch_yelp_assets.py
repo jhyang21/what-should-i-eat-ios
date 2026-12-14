@@ -65,10 +65,10 @@ class Fetch(unittest.TestCase):
             raise data
         return data
 
-    def run_main(self):
+    def run_main(self, args=()):
         err, self.out = io.StringIO(), io.StringIO()
         with mock.patch("sys.stderr", err), mock.patch("sys.stdout", self.out):
-            status = fetch.main()
+            status = fetch.main(list(args))
         return status, err.getvalue()
 
     def written(self):
@@ -179,6 +179,39 @@ class Fetch(unittest.TestCase):
         self.assertEqual([p.name for p in self.tmp.rglob("*escaped*")], [])
         self.assertEqual([p.name for p in self.tmp.rglob("abs.png")], [])
 
+
+    def test_cache_key_names_both_pins_and_downloads_nothing(self):
+        self.assertEqual(self.run_main(["--cache-key"]), (0, ""))
+        self.assertEqual(self.out.getvalue(), f"key=yelp-{fetch.STARS_SHA256}-{fetch.LOGOS_SHA256}\n")
+        self.assertEqual(self.calls, [])
+
+    def test_an_unknown_argument_fails_without_a_fetch(self):
+        self.assertEqual(self.run_main(["--cache"])[0], 2)
+        self.assertEqual(self.calls, [])
+
+
+class Workflows(unittest.TestCase):
+    """Every workflow that runs XcodeGen restores the zips, keyed on the
+    pins, before it: a Yelp outage must not fail an unrelated build."""
+
+    KEY_STEP = 'run: python3 -I -B scripts/fetch_yelp_assets.py --cache-key >> "$GITHUB_OUTPUT"'
+
+    def test_each_xcodegen_workflow_caches_the_zips_first(self):
+        workflows = [p for p in sorted((REPO / ".github" / "workflows").glob("*.yml"))
+                     if "xcodegen generate" in p.read_text(encoding="utf-8")]
+        self.assertEqual({p.name for p in workflows}, {"ci.yml", "screenshots.yml", "testflight.yml"})
+        for path in workflows:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(workflow=path.name):
+                generate = text.index("run: xcodegen generate")
+                key = text.find(self.KEY_STEP)
+                cache = text.find("uses: actions/cache@")
+                self.assertTrue(0 <= key < cache < generate, "cache key, then cache, then xcodegen")
+                step = text[cache:generate]
+                self.assertRegex(step, r"actions/cache@[0-9a-f]{40} ")
+                self.assertIn(f"path: {fetch.CACHE.name}\n", step)
+                self.assertIn("key: ${{ steps.yelp.outputs.key }}", step)
+                self.assertIn("id: yelp\n", text[text.rfind("- name:", 0, key):key])
 
 class GitIgnores(unittest.TestCase):
     """The downloads stay out of the public repo."""

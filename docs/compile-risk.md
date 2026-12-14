@@ -308,17 +308,28 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
    failure, `yelpImageIsInTheBundle` still fails the run; if XcodeGen
    ignores the key, move the call into a workflow step in each of
    ci.yml, screenshots.yml and testflight.yml before `xcodegen generate`.
-2. `scripts/fetch_yelp_assets.py:75-81,134-151` — the `Contents.json` it writes:
+2. `scripts/fetch_yelp_assets.py:79-85,138-155` — the `Contents.json` it writes:
    an `appearances` entry (`luminosity`, `dark`) for the logo's dark SVG,
    and @2x/@3x PNGs with no @1x. Check the gallery's place-list pages in
    dark mode show Yelp's dark-background logo, and that `actool` gives no
    warning about the missing @1x.
-3. `Components/Yelp.swift:47` — `Double.formatted(.number.precision(
+3. `Components/Yelp.swift:56` — `Double.formatted(.number.precision(
    .fractionLength(0...1)))` inside a `Text` interpolation; a range for
    `fractionLength` is from memory.
 4. `Tests/WSIEDesignTests/WSIEDesignModuleTests.swift:15` —
    `UIImage(named:in:with:)` with WSIEDesign's `Bundle.module` through
    `@testable import`.
+5. `Components/Yelp.swift:84-92` — a `Link` whose label is an image, with
+   `.accessibilityLabel` on the `Link` and the gallery's
+   `.accessibilityIdentifier` outside it. The belief: XCUITest then sees
+   one element of type `.link` carrying the identifier. The tour's
+   `yelpLogosAreLinks` check on the places pages fails if not.
+6. `.github/workflows/ci.yml:333`, `screenshots.yml:111`,
+   `testflight.yml:58` — `actions/cache` v6.1.0, its commit looked up
+   through the GitHub API on 2026-12-13; the `path` and `key` inputs are
+   from memory. Check that the first run's "Cache Yelp zips" step reports a
+   miss and saves the cache in its post step, and that a second run
+   restores it.
 
 ## 5. WSIEData (branch `data-layer`)
 

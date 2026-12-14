@@ -26,7 +26,8 @@ Fails (exit 1) when a view file:
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), that
-    builds an "Ask without" line ("made with", "ask for") outside
+    builds an "Ask without" line ("Usually made with", "Ask for it
+    without", "Ask for the ... version") outside
     Components/Diet.swift (use WSIEDietCopy), or joins a figure to its unit
     with a plain space ("6 min"; use U+00A0),
   - scrolls vertically (a `ScrollView` that is not horizontal only, a
@@ -218,7 +219,10 @@ DIET_CLAIM = re.compile(r"\bsafe\b|\bfree\s+from\b|\ballergy[-\s]friendly\b|\b\w
 
 # Run on string literal contents only, outside DIET_FILE. The "Ask without"
 # lines come only from WSIEDietCopy (docs/engine-spec.md, "Ask without").
-ASK_COPY = re.compile(r"\bmade\s+with\b|\bask\s+for\b", re.I)
+# The pattern is the two line shapes, not the bare words, so copy such as
+# "Ask for help" or "Made with love" passes.
+ASK_COPY = re.compile(r"\b(?:usually|sometimes)\s+made\s+with\b"
+                      r"|\bask\s+for\s+(?:it\s+without|the\s+\S+(?:\s+\S+)?\s+version)\b", re.I)
 
 # The same names the ci.yml step "Release build has no gallery" searches for.
 GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*")
@@ -802,6 +806,7 @@ def check_tour():
         ("index", "galleryIndex", route_file),
         ("end", "end", route_file),
         ("fonts", "fonts", route_file),
+        ("logoPrefix", "yelpLogoPrefix", route_file),
         ("pinnedActionBar", "pinnedActionBar", states_file),
     ]
     for app_name, tour_name, (app_file, app_text) in pairs:
