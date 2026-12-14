@@ -366,7 +366,7 @@ class Repository(unittest.TestCase):
 
 class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
-              "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside")
+              "check_long_list", "check_color_pairs", "check_tour_time", "check_tour_appearances", "check_measured_outside")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -740,6 +740,39 @@ class AuditPolicy(unittest.TestCase):
         self.assertEqual(lint_design.audit_timeouts(self.TIMEOUT), [("gallery-places", "contrast", ["large-light"])])
         shipped = {(state, type_name) for state, type_name, _ in lint_design.audit_timeouts()}
         self.assertEqual(shipped, {("gallery-places", "contrast"), ("gallery-longPlaces", "contrast")})
+
+    KNOWN = ('    knownNonRuns: [\n        KnownNonRun(config: "large-light", screen: "gallery-places-02", '
+             'measuredInRun: "49211831478",\n                    measured: "lowest 6.12:1"),\n    ],\n')
+
+    def test_known_non_runs_are_read_per_timeout(self):
+        self.assertEqual(lint_design.known_non_runs(self.TIMEOUT + self.KNOWN), {
+            ("large-light", "gallery-places", "contrast", "gallery-places-02"): ("49211831478", "lowest 6.12:1")})
+        shipped = lint_design.known_non_runs()
+        self.assertEqual({(state, type_name) for _, state, type_name, _ in shipped},
+                         {("gallery-longPlaces", "contrast")})
+
+    def test_known_non_runs_are_checked(self):
+        timeout = self.POLICY + self.TYPES + self.TIMEOUT
+        self.assertEqual(self.check(timeout + self.KNOWN), [])
+        cases = (('config: "large-light"', 'config: "large-dark"', "a configuration its contrast timeout"),
+                 ('"gallery-places-02"', '"gallery-index-02"', "a screen of gallery-places"),
+                 ('"gallery-places-02"', '"gallery-places-2"', "a screen of gallery-places"),
+                 ('"49211831478"', '"latest"', "the screenshots run"),
+                 ('"lowest 6.12:1"', '"fine"', "the contrast ratios"),
+                 ('"lowest 6.12:1"', '"lowest 3.20:1; names 15.06:1"', "measured 3.2:1, under the 4.5:1"))
+        for old, new, words in cases:
+            with self.subTest(new=new):
+                problems = self.check(timeout + self.KNOWN.replace(old, new))
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(words, problems[0])
+        # Outside a timeout, in another order, or twice: neither the lint
+        # nor the floor would see it as written.
+        for policy in (self.POLICY + self.TYPES + self.KNOWN + self.TIMEOUT,
+                       timeout + self.KNOWN.replace('screen: "gallery-places-02", measuredInRun: "49211831478"',
+                                                    'measuredInRun: "49211831478", screen: "gallery-places-02"'),
+                       timeout + self.KNOWN + self.KNOWN):
+            with self.subTest(policy=policy):
+                self.assertTrue(any("must sit in an AuditTimeout" in p for p in self.check(policy)))
 
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))
@@ -1133,6 +1166,21 @@ class TourTime(unittest.TestCase):
                     "          - { device: small, config: small-ax3, text_size: X, shard: 1-of-2 }\n"
                     "          - { device: small, config: small-ax3, text_size: X, shard: 2-of-2 }\n")
         self.assertEqual(lint_design.tour_shards(workflow), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
+
+    def test_every_matrix_row_gives_one_appearance_per_configuration(self):
+        self.assertEqual(lint_design.check_tour_appearances(), [])
+        rows = ("- { config: small-ax3, appearance: light, shard: 1-of-2 }\n"
+                "- { config: small-ax3, appearance: SECOND, shard: 2-of-2 }\n")
+        self.assertEqual(lint_design.check_tour_appearances(rows.replace("SECOND", "light")), [])
+        self.assertEqual(lint_design.check_tour_appearances(rows.replace("SECOND", "dark")),
+                         ["screenshots.yml gives small-ax3 two appearances, light and dark"])
+        needs = ("screenshots.yml: the matrix row { config: small-ax3, shard: 2-of-2 } needs `appearance: light` or "
+                 "`appearance: dark`")
+        self.assertEqual(lint_design.check_tour_appearances(rows.replace(" appearance: SECOND,", "")), [needs])
+        # A value other than light or dark also conflicts with the first row's.
+        self.assertEqual(lint_design.check_tour_appearances(rows.replace("SECOND", "blue")), [
+            needs.replace("small-ax3,", "small-ax3, appearance: blue,"),
+            "screenshots.yml gives small-ax3 two appearances, light and blue"])
 
     def test_weights_must_cover_the_registry_exactly(self):
         problems = self.check({"gallery-a": 100, "gallery-b": 50, "gallery-z": 40})

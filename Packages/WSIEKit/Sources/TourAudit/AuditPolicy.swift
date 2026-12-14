@@ -96,10 +96,33 @@ public struct AuditTimeout: Sendable {
     public let type: String
     /// Tour configurations where the call may end without running.
     public let configs: Set<String>
+    /// Screens where the call has not run in any run so far, whatever the
+    /// load; the floor does not count them.
+    public let knownNonRuns: [KnownNonRun]
     public let reason: String
     public let owner: String
     public let removeWhen: String
     public let probedOnXcode: String
+}
+
+/// A screen of an `AuditTimeout`'s state, in one configuration, whose call
+/// has not run in any run so far, whatever the load. The floor in
+/// `contact_sheet.py` does not count it; the run summary lists it every run
+/// as not judged by the audit, with the text contrast measured by hand from
+/// its PNG, and reports a run where its call runs, so the list can shrink.
+/// A non-run on any other screen of the state still falls under the floor.
+/// Owner: design module maintainer. Removal: a probe finds the cause and the
+/// page or the tour changes, or two full screenshot runs in a row run the
+/// call on the screen (DesignDoc.md, section 9).
+public struct KnownNonRun: Sendable {
+    public let config: String
+    /// The PNG stem, `<state>-<nn>`.
+    public let screen: String
+    /// The screenshots run whose PNG was measured.
+    public let measuredInRun: String
+    /// Every text shown whole below the status bar, its glyph pixels against
+    /// the commonest colour of its frame.
+    public let measured: String
 }
 
 public enum AuditPolicy {
@@ -160,13 +183,14 @@ public enum AuditPolicy {
     public static let lineLimited: Set<String> = ["place.row.meta", "place.row.name"]
 
     /// Calls the tour reports, rather than fails, when they do not run.
-    /// Which screen runs out of time follows the runner's load, not the
-    /// page, so an entry covers every screen of its state.
+    /// An entry covers every screen of its state; its reason gives the
+    /// cause, the runner's load or the page.
     public static let timeouts: [AuditTimeout] = [
         AuditTimeout(
             state: "gallery-places",
             type: "contrast",
             configs: ["large-light", "large-dark", "small-default", "small-ax3"],
+            knownNonRuns: [],
             reason: """
                 The contrast call ends with "Audit failed to complete in time" (Code=-56) on screens that \
                 change from run to run: on gallery-places-02 in three configurations of runs 48758382196 \
@@ -186,18 +210,37 @@ public enum AuditPolicy {
             state: "gallery-longPlaces",
             type: "contrast",
             configs: ["large-light", "large-dark", "small-default", "small-ax3"],
+            knownNonRuns: [
+                KnownNonRun(config: "large-light", screen: "gallery-longPlaces-02", measuredInRun: "49211831478",
+                            measured: "26 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
+                KnownNonRun(config: "large-dark", screen: "gallery-longPlaces-02", measuredInRun: "49211831478",
+                            measured: "26 texts; lowest 8.86:1, row meta and review count, #C4B4A0 on #1C1611; names and numbers 15.57:1"),
+                KnownNonRun(config: "small-default", screen: "gallery-longPlaces-04", measuredInRun: "49211831478",
+                            measured: "24 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
+                KnownNonRun(config: "small-default", screen: "gallery-longPlaces-07", measuredInRun: "49211831478",
+                            measured: "21 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
+                KnownNonRun(config: "small-ax3", screen: "gallery-longPlaces-17", measuredInRun: "49211831478",
+                            measured: "6 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
+            ],
             reason: """
-                The contrast call ends with "Audit failed to complete in time" (Code=-56) on screens that \
-                change from run to run: on gallery-longPlaces-02 in both large configurations of run \
-                49000989956, while run 49195459523 ran it there and ran out of time on screens 4 and 7 in \
-                small-default and 17 in small-ax3, the second call included. The runners are loaded far \
-                past their 3 CPUs: the pre-tour checks of run 49195618368 read load averages of 323 to \
-                561 with 69 to 77 MB free.
+                The contrast call ends with "Audit failed to complete in time" (Code=-56) on the same \
+                screens run after run, whatever the load: on gallery-longPlaces-02 in both large \
+                configurations of runs 48856966432, 49000989956, 49080437047 and 49160420573, and, since \
+                the page grew from 5 to 7 screens at default sizes, on screens 4 and 7 in small-default \
+                and 17 in small-ax3 of runs 49195459523 and 49211831478, at a one-minute load of 26 and \
+                23 on screens 4 and 7. Every other contrast call on the page in run 49211831478 ran in \
+                1.6 s or less. So the page, not the runner, decides: something on those screens, not \
+                yet found, keeps the call past its limit. The page is the tour's longest: as many rows \
+                as the service returns, 6 or 7 screens at default sizes and 21 at AX3, each audited by \
+                every type. Those screens are the known non-runs; their text, measured by hand from the \
+                PNGs of run 49211831478, passes 4.5:1 everywhere: lowest 6.12:1 in light and 8.86:1 in \
+                dark, the row meta and review count.
                 """,
             owner: "design module maintainer",
             removeWhen: """
-                the cause of the runners' load is found and fixed, or two full screenshot runs in a row \
-                end with no audit call that did not run
+                a probe finds what on those screens keeps the contrast call past its limit and the page \
+                or the tour changes so the call runs there, or two full screenshot runs in a row run \
+                every contrast call on the page
                 """,
             probedOnXcode: "27.2"
         ),

@@ -763,16 +763,40 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     clock) fails the tour, unless an `AuditTimeout` in the policy names
     its state, type and configuration, with an owner and a removal
     condition. An entry means "this call may fail to run here", on any
-    screen of the state: which screen runs out of time follows the
-    runner's load, not the page. Run 49195459523 ran gallery-places-02's
-    contrast call in every configuration that had timed out there in
-    earlier runs, and timed out instead on gallery-longPlaces 04 and 07
-    (small-default) and 17 (small-ax3), the second call included; the
-    pre-tour checks of run 49195618368 read one-minute load averages of
-    323 to 561 with 69 to 77 MB free. A call that ran where a timeout
-    allows it not to is no fault. A call that did not run skips the stale
-    check only for the elements that screen showed, so the rest of the
-    state is still checked. Only the time-limit error counts
+    screen of the state. Each entry gives its own cause. On
+    gallery-places the suspect is the runner's load: run 49195459523 ran
+    gallery-places-02's contrast call in every configuration that had
+    timed out there in earlier runs, and the pre-tour checks of run
+    49195618368 read one-minute load averages of 323 to 561 with 69 to
+    77 MB free. On gallery-longPlaces it is the page: the call runs out
+    of time on the same screens run after run, at loads as low as 23
+    (the entry's reason gives the runs). A call that never runs on the
+    same screen is not a load timeout, so the entry names those screens,
+    per configuration, as known non-runs (`KnownNonRun`), each with the
+    run whose PNG was measured and its text contrast measured by hand
+    from that PNG (every text shown whole below the status bar, its glyph
+    pixels against its frame's commonest colour), in its `measured`; the
+    entry's reason gives the lowest. The floor below does not count a
+    screen whose call ran out of time in every configuration that has
+    it, each naming it as a known non-run; a screen whose call left no
+    row still fails, since no timeout allows a call that never logged.
+    The tour reports such a call as "a known non-run in
+    AuditPolicy.swift; not judged by the audit; measured by hand in run
+    N", and the run summary lists it every run the same way. The summary
+    also lists a known non-run whose call ran, or whose screen is no
+    longer on the page, so the entry can shrink, and says when the run
+    is not full and so counts toward none. A non-run on any other screen
+    of the state still falls under the floor. The design lint checks
+    that each known non-run sits in its timeout, names one of the
+    timeout's configurations and a screen of its state, and gives the
+    run and the ratios, the lowest at least 4.5:1: a lower ratio is a
+    contrast fault to fix, not a call to stop judging. Owner: design
+    module maintainer. A known non-run goes when a probe finds the cause
+    and the page or the tour changes, or after two full runs in a row
+    run the call on its screen. A call that ran where a timeout allows
+    it not to is no fault. A call that did not run skips the stale check
+    only for the elements that screen showed, so the rest of the state
+    is still checked. Only the time-limit error counts
     (`AuditCallError.timeLimit`, the domain and code such calls threw in
     runs 49098849350 and 49104220515); a call that ends with any other
     error, or on a state, type or configuration no timeout names, fails
@@ -785,19 +809,31 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     per configuration: a dark screen whose contrast call did not run counts
     as covered when the light configuration ran its screen of the same
     name, though the colours differ. The run summary marks such a call
-    "not judged in dark this run" when no configuration of its colour
-    scheme (`appearance` in the screenshots.yml matrix) ran the screen. A
-    floor failure names the configurations that have the screen; the
-    remedy is one rerun of those jobs, since the runner's load, not the
-    page, decides which screen runs out of time. It reads the timeouts from
-    `AuditPolicy.swift` with the lint's parser (`audit_timeouts`), so an
-    entry the lint cannot read fails the lint, not the floor. The run
-    summary lists every call that did not run, in any state, with the
-    host's one-minute load when it ended, or says that the run counts
-    toward removing the timeouts when every call ran. Owner: design module
-    maintainer. Remove the timeouts and the floor when the cause of the
-    runners' load is found and fixed, or two full screenshot runs in a row
-    end with no audit call that did not run.
+    "not judged in dark (or light) this run" when no configuration of its
+    colour scheme (`appearance` in the screenshots.yml matrix) ran the
+    screen; a configuration the matrix does not name counts as a scheme of
+    its own. The design lint checks that every matrix row gives
+    `appearance: light` or `dark`, the same in every row of one
+    configuration. A floor failure names the tour jobs that have the
+    screen: for a sharded configuration, the shards whose timing file
+    names the state, or every shard when none does. The remedy is to rerun
+    each of those jobs once with its own "Re-run this job", which also
+    reruns the contact sheet; "Re-run failed jobs" reruns only the sheet,
+    since the tour jobs passed. A screen that fails again at a low load
+    suggests the page. The floor reads the timeouts from `AuditPolicy.swift`
+    with the lint's parser (`audit_timeouts`), so an entry the lint
+    cannot read fails the lint, not the floor. The run summary lists
+    every call that did not run, in any state, with the host's one-minute
+    load when it ended. Then, for each timeout, it says whether every
+    screen of the timeout's state ran the timeout's type in every
+    configuration that has the screen, the fact the timeout's removal
+    condition reads. It says so only for a full run, where every
+    configuration in the matrix logged calls for every tour state and
+    every job left its baseline; an `only:` run, a run with a job's
+    artifact missing, or one with a job that stopped partway through a
+    state counts toward no timeout. Owner: design module maintainer, who removes a timeout after
+    two full runs in a row meet its removal condition. The floor goes
+    with the last timeout.
     Each state's `<state>.calls.tsv` records every call's screen, type,
     time, result (ran, did not run or retried) and the host's one-minute
     load (`getloadavg`; the simulator shares the host's kernel), and the run

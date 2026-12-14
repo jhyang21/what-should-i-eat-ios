@@ -31,9 +31,9 @@ private func entry(state: String = "gallery-places", type: String = "contrast", 
     BaselineFinding(state: state, type: type, key: key(label, identifier: identifier), configs: configs, reason: reason)
 }
 
-private func timeout(configs: Set<String> = ["large-light"]) -> AuditTimeout {
-    AuditTimeout(state: "gallery-places", type: "contrast", configs: configs, reason: "r",
-                 owner: "o", removeWhen: "w", probedOnXcode: "27.2")
+private func timeout(configs: Set<String> = ["large-light"], knownNonRuns: [KnownNonRun] = []) -> AuditTimeout {
+    AuditTimeout(state: "gallery-places", type: "contrast", configs: configs, knownNonRuns: knownNonRuns,
+                 reason: "r", owner: "o", removeWhen: "w", probedOnXcode: "27.2")
 }
 
 /// What `didNotRun` reports for a call an `AuditTimeout` allows.
@@ -87,7 +87,27 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     for timeout in AuditPolicy.timeouts {
         #expect(AuditPolicy.typeNames.contains(timeout.type), "\(timeout.type)")
         #expect(!timeout.configs.isEmpty)
+        for known in timeout.knownNonRuns {
+            #expect(timeout.configs.contains(known.config), "\(known.config)")
+            #expect(known.screen.hasPrefix("\(timeout.state)-"), "\(known.screen)")
+        }
     }
+}
+
+@Test func aKnownNonRunIsReportedWithItsMeasurementOnItsScreenAndConfigOnly() {
+    let known = KnownNonRun(config: "large-light", screen: "gallery-places-02", measuredInRun: "1",
+                            measured: "lowest 6.12:1")
+    let audit = ledger(timeouts: [timeout(knownNonRuns: [known])])
+    show(audit, 2)
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported(
+        "a known non-run in AuditPolicy.swift; not judged by the audit; measured by hand in run 1: lowest 6.12:1"))
+    // Another screen, or the same screen in another configuration, gets the
+    // timeout's line, which the floor judges.
+    show(audit, 3)
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported(allowed))
+    let dark = ledger(config: "large-dark", timeouts: [timeout(configs: ["large-dark"], knownNonRuns: [known])])
+    show(dark, 2)
+    #expect(dark.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported(allowed))
 }
 
 @Test func xcodeMismatchNamesEveryStaleProbe() {

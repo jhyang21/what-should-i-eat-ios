@@ -82,6 +82,7 @@ from pathlib import Path
 # -I leaves the script's folder off sys.path; gen_dish_art sits beside this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_dish_art  # noqa: E402
+import gen_tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "Packages" / "WSIEKit"
@@ -915,6 +916,12 @@ def check_tour():
     return problems
 
 
+def matrix_rows(workflow=None):
+    """The `{ ... config: ... }` rows of the screenshots.yml matrix."""
+    workflow = SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8") if workflow is None else workflow
+    return re.findall(r"\{[^{}\n]*\bconfig:[^{}\n]*\}", workflow)
+
+
 def tour_configs():
     """{config: True when it runs at an accessibility text size} from the
     screenshots.yml matrix."""
@@ -923,18 +930,44 @@ def tour_configs():
 
 
 def tour_appearances(workflow=None):
-    """{config: "light" or "dark"} from the screenshots.yml matrix."""
-    workflow = SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8") if workflow is None else workflow
-    return dict(re.findall(r"\bconfig:\s*([\w-]+)[^}\n]*?\bappearance:\s*(\w+)", workflow))
+    """{config: "light" or "dark"} from the screenshots.yml matrix. A
+    configuration whose rows (its shards) give two appearances raises
+    ValueError: its screens would count for one scheme only."""
+    found = {}
+    for row in matrix_rows(workflow):
+        config = re.search(r"\bconfig:\s*([\w-]+)", row).group(1)
+        appearance = re.search(r"\bappearance:\s*(\w+)", row)
+        if not appearance:
+            continue
+        appearance = appearance.group(1)
+        if found.setdefault(config, appearance) != appearance:
+            raise ValueError(f"screenshots.yml gives {config} two appearances, {found[config]} and {appearance}")
+    return found
+
+
+def check_tour_appearances(workflow=None):
+    """Every screenshots.yml matrix row gives an appearance, light or dark,
+    and all rows of one configuration give the same one: the run summary
+    reads it to say which colour scheme judged a screen (DesignDoc.md,
+    section 9)."""
+    problems = []
+    for row in matrix_rows(workflow):
+        appearance = re.search(r"\bappearance:\s*(\w+)", row)
+        if not appearance or appearance.group(1) not in ("light", "dark"):
+            problems.append(f"screenshots.yml: the matrix row {row} needs `appearance: light` or `appearance: dark`")
+    try:
+        tour_appearances(workflow)
+    except ValueError as error:
+        problems.append(str(error))
+    return problems
 
 
 def tour_shards(workflow=None):
     """{config: [k for each `shard: k-of-n` row]} and {config: n} from the
     screenshots.yml matrix; a configuration with no shard rows runs whole
     and is in neither."""
-    workflow = SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8") if workflow is None else workflow
     indexes, counts = {}, {}
-    for row in re.findall(r"\{[^{}\n]*\bconfig:[^{}\n]*\}", workflow):
+    for row in matrix_rows(workflow):
         config = re.search(r"\bconfig:\s*([\w-]+)", row).group(1)
         shard = re.search(r"\bshard:\s*(\d+)-of-(\d+)", row)
         if shard:
@@ -1201,11 +1234,32 @@ def audit_timeouts(policy=None):
             for state, type_name, listed in AUDIT_TIMEOUT.findall(policy)]
 
 
+KNOWN_NON_RUN = re.compile(r"KnownNonRun\(\s*config:\s*\"([^\"]*)\",\s*screen:\s*\"([^\"]*)\",\s*"
+                           r"measuredInRun:\s*\"([^\"]*)\",\s*measured:\s*\"([^\"]*)\"\s*\)")
+
+
+def known_non_runs(policy=None):
+    """{(config, state, type, screen): (run, measured)} for each KnownNonRun
+    of an AuditTimeout in AuditPolicy.swift: a screen whose call has never
+    run, which contact_sheet.py's floor does not count (DesignDoc.md,
+    section 9)."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    known = {}
+    for block in re.split(r"(?=\bAuditTimeout\()", policy):
+        header = AUDIT_TIMEOUT.match(block)
+        if header:
+            for config, screen, run, measured in KNOWN_NON_RUN.findall(block):
+                known[(config, header[1], header[2], screen)] = (run, measured)
+    return known
+
+
 def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None):
     """Every audit exemption and timeout was probed on the Xcode that
     .github/macos.env names, the policy's copy of the line-limited
-    identifiers matches WSIELineLimitID, and every timeout names a toured
-    state, a policy type and tour configurations."""
+    identifiers matches WSIELineLimitID, every timeout names a toured
+    state, a policy type and tour configurations, and every known non-run
+    sits in its timeout with one of its configurations, a screen of its
+    state, a run and ratios that pass."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     states = tour_state_names() if states is None else states
     configs = tour_configs() if configs is None else configs
@@ -1236,6 +1290,28 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
     if len(timeouts) != len(re.findall(r"\bAuditTimeout\(\s*state:", policy)):
         problems.append(f"{where}: every AuditTimeout must give state, type and configs in that order, "
                         "each a literal, so the lint can read it")
+    known = known_non_runs(policy)
+    if len(known) != len(re.findall(r"\bKnownNonRun\(", policy)):
+        problems.append(f"{where}: every KnownNonRun must sit in an AuditTimeout and give config, screen, "
+                        "measuredInRun and measured in that order, each a literal, once per config and screen")
+    for (config, state, type_name, screen), (run, measured) in sorted(known.items()):
+        named = next(names for timeout_state, timeout_type, names in timeouts
+                     if (timeout_state, timeout_type) == (state, type_name))
+        what = f"the known non-run {config} {screen}"
+        if config not in named:
+            problems.append(f"{where}: {what} names a configuration its {type_name} timeout on {state} lacks")
+        if not re.fullmatch(rf"{re.escape(state)}-\d{{2}}", screen):
+            problems.append(f"{where}: {what} must name a screen of {state}, {state}-<nn>")
+        if not run.isdigit():
+            problems.append(f"{where}: {what} must give the screenshots run its PNG was measured in")
+        ratios = [float(ratio) for ratio in re.findall(r"(\d+(?:\.\d+)?):1", measured)]
+        if not ratios:
+            problems.append(f"{where}: {what} must give the contrast ratios measured from its PNG")
+        # The bar every declared text pair meets (gen_tokens.py --check), at
+        # every text size.
+        elif min(ratios) < gen_tokens.MIN_RATIO["text"]:
+            problems.append(f"{where}: {what} measured {min(ratios)}:1, under the {gen_tokens.MIN_RATIO['text']}:1 "
+                            "text needs; that is a contrast fault to fix, not a call to stop judging")
     for state, type_name, names in timeouts:
         if state not in states:
             problems.append(f"{where}: a timeout names state '{state}', which TourRegistry.swift lacks")
@@ -1636,7 +1712,7 @@ def main(argv=()):
             failures += 1
     for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
-                    *check_measured_outside(), *check_dish_art(), *kept]:
+                    *check_tour_appearances(), *check_measured_outside(), *check_dish_art(), *kept]:
         print(message)
         failures += 1
     if failures:

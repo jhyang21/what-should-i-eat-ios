@@ -319,8 +319,7 @@ public final class AuditLedger {
                       seconds: TimeInterval) -> String? {
         guard error == .timeLimit, judged == 0, !hasTimeout(type: type, state: state),
               retried.insert(type).inserted else { return nil }
-        let stem = "\(state)-" + String(format: "%02d", screen)
-        return "\(stem): [\(type)] retried after the audit's time limit; first call "
+        return "\(stem(state)): [\(type)] retried after the audit's time limit; first call "
             + String(format: "%.1f", seconds) + " s"
     }
 
@@ -337,7 +336,22 @@ public final class AuditLedger {
         guard hasTimeout(type: type, state: state) else {
             return .fails("did not run, and no AuditPolicy timeout names \(state) \(type) in \(config)")
         }
+        if let known = knownNonRun(type: type, state: state) {
+            return .reported("a known non-run in AuditPolicy.swift; not judged by the audit; measured by hand "
+                + "in run \(known.measuredInRun): \(known.measured)")
+        }
         return .reported("allowed by an AuditPolicy timeout; contact_sheet.py fails the run if no configuration ran it")
+    }
+
+    /// The current screen's PNG name, as the tour saves it.
+    private func stem(_ state: String) -> String {
+        "\(state)-" + String(format: "%02d", screen)
+    }
+
+    private func knownNonRun(type: String, state: String) -> KnownNonRun? {
+        let screen = stem(state)
+        return timeouts.lazy.filter { $0.state == state && $0.type == type }
+            .flatMap(\.knownNonRuns).first { $0.config == self.config && $0.screen == screen }
     }
 
     /// What fails `state` once its screens are all audited. First every

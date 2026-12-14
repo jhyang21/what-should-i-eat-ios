@@ -78,7 +78,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
     AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    audit_timeouts, measured_outside_ceilings, minutes, split_tour, tour_appearances, tour_configs, tour_shards,
+    audit_timeouts, known_non_runs, measured_outside_ceilings, minutes, split_tour, tour_appearances, tour_configs, tour_shards,
     tour_state_order,
 )
 
@@ -254,11 +254,15 @@ def layout(count):
     return "whole" if count is None else f"{count} shards"
 
 
-def summarize(table, audits, reported, calls, outside, problems=(), timing=(), timeouts=None, appearances=None):
+def summarize(table, audits, reported, calls, outside, problems=(), timing=(), timeouts=None, appearances=None,
+              jobs=None, tour_states=None, known=None, unfinished=()):
     """Markdown summary and the list of problems, starting from `problems`
     (shard_problems, matrix_problems, ceilings, tour_time), then retry_problems and the timeout floor; `outside` is
     measured_outside's counts, `timing` is tour_time's lines, `timeouts` the (state, type, configs) of
-    AuditPolicy.swift's timeouts and `appearances` each configuration's colour scheme (screenshots.yml)."""
+    AuditPolicy.swift's timeouts, `appearances` each configuration's colour scheme (screenshots.yml) and `jobs`
+    the shard jobs that toured each sharded (config, state) (shard_jobs), `tour_states` the states a full run
+    logs (by default TourRegistry's), `known` the timeouts' known non-runs (known_non_runs), `unfinished` the
+    matrix_problems and shard_problems, which also make the run not full."""
     timeouts = audit_timeouts() if timeouts is None else timeouts
     appearances = tour_appearances() if appearances is None else appearances
     configs = list(table)
@@ -296,7 +300,8 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
     problems += retry_problems(retried)
     lines += retry_section(retried)
     lines += call_table(states, calls)
-    floor_lines, floor_problems = timeout_floor(table, calls, timeouts, appearances)
+    floor_lines, floor_problems = timeout_floor(table, calls, timeouts, appearances, jobs, tour_states, known,
+                                                unfinished)
     lines += floor_lines
     problems += floor_problems
     lines += timing
@@ -396,46 +401,123 @@ def call_table(states, calls):
     return lines
 
 
-def timeout_floor(table, calls, timeouts, appearances):
+def shard_jobs(timings, counts):
+    """{(config, state): ["config k-of-n", ...]} for each state a shard job
+    toured (read_timings), so a message can name the jobs to rerun; and
+    {(config, None): every shard job} for each configuration the matrix
+    runs as shards (`counts`, matrix_shard_counts), for a state no timing
+    file names, as when a job was stopped before it wrote one."""
+    jobs = {(config, None): [f"{config} {k}-of-{n}" for k in range(1, n + 1)] for config, n in counts.items()}
+    for config, _, tag in sorted((config, int(tag.split("-of-")[0]), tag) for config, tag in timings if tag):
+        for state in timings[(config, tag)].get("states", {}):
+            jobs.setdefault((config, state), []).append(f"{config} {tag}")
+    return jobs
+
+
+def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=None, known=None, unfinished=()):
     """Markdown lines listing every audit call that did not run, with the
     host's one-minute load when it ended, each marked when no configuration
     of its colour scheme (`appearances`) ran that screen; and a problem for
     each screen of a state an AuditPolicy timeout names that ran the
-    timeout's type in no configuration. A screen is a PNG stem; one only
-    some configurations have is covered only by them (DesignDoc.md,
+    timeout's type in no configuration, naming the jobs to rerun (`jobs`,
+    from shard_jobs). A screen is a PNG stem; one only some configurations
+    have is covered only by them. A configuration the matrix does not name
+    is its own scheme. A known non-run (`known`, by default
+    AuditPolicy.swift's) is listed as measured by hand, and the floor does
+    not count a screen whose call did not run in every configuration that
+    has it, each naming it as one; one whose call ran, or that is not on
+    the page, is listed so the entry can shrink. Then, for each timeout, whether every screen of its
+    state ran its type in every configuration, which its removal condition
+    reads; only in a full run, where every configuration in `appearances`
+    logged calls for every tour state (`tour_states`, by default
+    TourRegistry's) and no job stopped short (`unfinished`, the
+    matrix_problems and shard_problems of the run: a shard that stopped
+    mid-state logged only the screens it reached) (DesignDoc.md,
     section 9)."""
+    jobs = jobs or {}
+    tour_states = tour_state_order() if tour_states is None else tour_states
+    known = known_non_runs() if known is None else known
     problems = []
     for state, type_name, _ in timeouts:
         screens = {png.stem for per_config in table.values() for png in per_config.get(state, [])}
         ran = {row.screen for per_config in calls.values() for row in per_config.get(state, [])
                if row.type == type_name and row.result == "ran"}
         for screen in sorted(screens - ran):
-            where = ", ".join(config for config, per_config in table.items()
-                              if any(png.stem == screen for png in per_config.get(state, [])))
+            having = [config for config, per_config in table.items()
+                      if any(png.stem == screen for png in per_config.get(state, []))]
+            # Only a call that ran out of time is known: a screen with no
+            # row never logged its call, which no timeout allows.
+            if all((config, state, type_name, screen) in known
+                   and any(row.screen == screen and row.type == type_name and row.result == "did not run"
+                           for row in calls.get(config, {}).get(state, []))
+                   for config in having):
+                continue
+            where = ", ".join(job for config in having
+                              for job in jobs.get((config, state)) or jobs.get((config, None)) or [config])
             problems.append(f"{screen}: the [{type_name}] audit call ran in no configuration ({where}); the "
                             f"AuditPolicy timeout on {state} allows a call that did not run only where another "
-                            "configuration ran it. Rerun those jobs once: the runner's load, not the page, decides "
-                            "which screen runs out of time")
-    ran_by_scheme = {(appearances.get(config), state, row.screen, row.type)
+                            "configuration ran it. Rerun each of those tour jobs once with its own \"Re-run this "
+                            "job\" (GitHub then reruns this sheet; \"Re-run failed jobs\" reruns only the sheet). "
+                            "A screen that fails again at a low load suggests the page (DesignDoc.md, section 9)")
+
+    def scheme(config):
+        return appearances.get(config, config)
+
+    ran_by_scheme = {(scheme(config), state, row.screen, row.type)
                      for config, per_config in calls.items() for state, rows in per_config.items()
                      for row in rows if row.result == "ran"}
     missed = []
     for config, per_config in calls.items():
-        scheme = appearances.get(config)
         for state, rows in sorted(per_config.items()):
             for row in rows:
                 if row.result != "did not run":
                     continue
                 line = f"- {config}: {row.screen} [{row.type}] did not run after {row.seconds:.1f} s, load {row.load}"
-                if (scheme, state, row.screen, row.type) not in ran_by_scheme:
-                    line += f"; not judged in {scheme or 'an unknown colour scheme'} this run"
+                if (config, state, row.type, row.screen) in known:
+                    run, measured = known[(config, state, row.type, row.screen)]
+                    line += f"; a known non-run, not judged by the audit; measured by hand in run {run}: {measured}"
+                elif (scheme(config), state, row.screen, row.type) not in ran_by_scheme:
+                    line += f"; not judged in {scheme(config)} this run"
                 missed.append(line)
+    shrink = []
+    for config, state, type_name, screen in sorted(known):
+        if state not in calls.get(config, {}):
+            continue
+        rows = [row for row in calls[config][state] if row.screen == screen and row.type == type_name]
+        if not any(png.stem == screen for png in table.get(config, {}).get(state, [])):
+            shrink.append(f"- {config}: {screen} is not on the page this run")
+        elif any(row.result == "ran" for row in rows):
+            seconds = max(row.seconds for row in rows if row.result == "ran")
+            shrink.append(f"- {config}: {screen} [{type_name}] ran in {seconds:.1f} s")
     lines = ["### Audit calls that did not run", "",
              "Each with the host's one-minute load when it ended. Allowed only where an "
              "AuditPolicy timeout names the state and type, and only if another configuration ran the screen.", ""]
-    none = ("None in any configuration. This run counts toward removing the AuditPolicy timeouts: "
-            "two such full runs in a row remove them.")
-    return lines + (missed or [none]) + [""], problems
+    lines += (missed or ["None in any configuration."]) + [""]
+    unlogged = []
+    for config in appearances:
+        gaps = [state for state in tour_states if state not in calls.get(config, {})]
+        if gaps:
+            unlogged.append(f"{config} (every state)" if len(gaps) == len(tour_states)
+                            else ", ".join(f"{config} {state}" for state in gaps))
+    why = ([f"no calls were logged for {', '.join(unlogged)}"] if unlogged else []) + list(unfinished)
+    partial = f"Not a full run, so it counts toward none: {'; '.join(why)}."
+    if shrink:
+        lines += ["Known non-runs (AuditPolicy.swift) that ran or are gone this run; after two full runs in a row "
+                  "that show it, the design module maintainer takes the entry out:", "", *shrink,
+                  *([f"- {partial}"] if why else []), ""]
+    if not timeouts:
+        return lines, problems
+    lines += ["Toward removing each timeout (its `removeWhen` in AuditPolicy.swift; the design module maintainer "
+              "removes it after two full runs in a row meet that):", ""]
+    if why:
+        return lines + [f"- {partial}", ""], problems
+    for state, type_name, _ in timeouts:
+        unran = [f"{config} {png.stem}" for config, per_config in table.items() for png in per_config.get(state, [])
+                 if not any(row.screen == png.stem and row.type == type_name and row.result == "ran"
+                            for row in calls.get(config, {}).get(state, []))]
+        lines.append(f"- {state} [{type_name}]: " + (f"no call ran for {', '.join(unran)}." if unran else
+                                                      "every screen ran it in every configuration."))
+    return lines + [""], problems
 
 
 def read_timings(shots):
@@ -588,6 +670,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     try:
         table, audits, reported, calls = scan(shots)
+        appearances = tour_appearances()
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -597,12 +680,15 @@ def main():
     weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
     timings = read_timings(shots)
     timing, warnings, split_problems = tour_time(timings, weights, tour_state_order())
+    shard_counts = matrix_shard_counts()
     outside = measured_outside(audits, reported)
     outside_warnings, outside_problems = outside_ceilings(outside, list(table), measured_outside_ceilings())
     warnings += outside_warnings
+    unfinished = [*matrix_problems(shots, tour_configs(), shard_counts), *shard_problems(shots)]
     summary, problems = summarize(table, audits, reported, calls, outside,
-                                  [*matrix_problems(shots, tour_configs(), matrix_shard_counts()),
-                                   *shard_problems(shots), *split_problems, *outside_problems], timing)
+                                  [*unfinished, *split_problems, *outside_problems], timing,
+                                  appearances=appearances, jobs=shard_jobs(timings, shard_counts),
+                                  unfinished=unfinished)
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")

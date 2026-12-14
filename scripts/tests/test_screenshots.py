@@ -225,6 +225,9 @@ class ContactSheet(unittest.TestCase):
     # make_shots: gallery-chips-02's contrast call did not run in either
     # configuration; every other screen ran it.
     CHIPS = [("gallery-chips", "contrast", ["large-light", "small-ax3"])]
+    LIGHT = {"large-light": "light", "small-ax3": "light"}
+    # make_shots' states: a full run of its tour.
+    STATES = ["gallery-chips", "gallery-index"]
 
     def test_every_call_that_did_not_run_is_listed_with_its_load(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -237,14 +240,13 @@ class ContactSheet(unittest.TestCase):
                       "not judged in light this run", summary)
 
     def test_a_non_run_is_marked_only_when_its_colour_scheme_ran_the_screen_nowhere(self):
-        light = {"large-light": "light", "small-ax3": "light"}
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
             tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
             tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
-            summary, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances=light)
+            summary, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances=self.LIGHT)
             # The same screen ran in the other scheme only: still not judged.
-            dark, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances={**light, "large-light": "dark"})
+            dark, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances={**self.LIGHT, "large-light": "dark"})
         self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455\n", summary)
         self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; "
                       "not judged in dark this run\n", dark)
@@ -252,6 +254,17 @@ class ContactSheet(unittest.TestCase):
     def test_the_colour_schemes_come_from_the_screenshots_matrix(self):
         self.assertEqual(contact_sheet.tour_appearances(), {"large-light": "light", "large-dark": "dark",
                                                           "small-default": "light", "small-ax3": "light"})
+
+    def test_a_configuration_the_matrix_does_not_name_is_its_own_scheme(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            # Neither configuration is in the matrix: small-ax3's run does not
+            # judge large-light's screen.
+            summary, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances={})
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; not judged in "
+                      "large-light this run\n", summary)
 
     def test_a_timeout_screen_no_configuration_ran_fails_the_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -264,7 +277,28 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("gallery-chips-02: the [contrast] audit call ran in no configuration (large-light, small-ax3)",
                       problems[0])
-        self.assertIn("Rerun those jobs once", problems[0])
+        self.assertIn("Rerun each of those tour jobs once with its own \"Re-run this job\"", problems[0])
+        # A sharded configuration is named by the shard job that toured the state.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            timings = {("small-ax3", "1-of-2"): {"states": {"gallery-chips": 3.0}},
+                       ("small-ax3", "2-of-2"): {"states": {"gallery-index": 3.0}},
+                       ("large-light", None): {"states": {"gallery-chips": 3.0}}}
+            jobs = contact_sheet.shard_jobs(timings, {"small-ax3": 2})
+            _, problems = self.summarize(Path(tmp), timeouts=self.CHIPS, jobs=jobs)
+            # A state two shards toured names both; one no timing file names
+            # (a job stopped before writing it) names every shard.
+            timings[("small-ax3", "2-of-2")]["states"]["gallery-chips"] = 1.0
+            _, both = self.summarize(Path(tmp), timeouts=self.CHIPS, jobs=contact_sheet.shard_jobs(timings, {"small-ax3": 2}))
+            del timings[("small-ax3", "1-of-2")], timings[("small-ax3", "2-of-2")]
+            _, unknown = self.summarize(Path(tmp), timeouts=self.CHIPS,
+                                        jobs=contact_sheet.shard_jobs(timings, {"small-ax3": 2}))
+        self.assertEqual(jobs, {("small-ax3", None): ["small-ax3 1-of-2", "small-ax3 2-of-2"],
+                                ("small-ax3", "gallery-chips"): ["small-ax3 1-of-2"],
+                                ("small-ax3", "gallery-index"): ["small-ax3 2-of-2"]})
+        self.assertIn("ran in no configuration (large-light, small-ax3 1-of-2);", problems[0])
+        self.assertIn("ran in no configuration (large-light, small-ax3 1-of-2, small-ax3 2-of-2);", both[0])
+        self.assertIn("ran in no configuration (large-light, small-ax3 1-of-2, small-ax3 2-of-2);", unknown[0])
 
     def test_one_configuration_that_ran_the_screen_meets_the_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -286,21 +320,105 @@ class ContactSheet(unittest.TestCase):
             self.make_shots(Path(tmp))
             for tsv in Path(tmp).glob("*/*.calls.tsv"):
                 tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
-            summary, problems = self.summarize(Path(tmp), timeouts=self.CHIPS)
+            full = dict(timeouts=self.CHIPS, appearances=self.LIGHT, tour_states=self.STATES)
+            summary, problems = self.summarize(Path(tmp), **full)
+            # Partial runs: a configuration of the matrix logged nothing (a
+            # job's artifact missing), or a tour state no configuration
+            # logged (an only: run).
+            missing, _ = self.summarize(Path(tmp), **{**full, "appearances": {**self.LIGHT, "large-dark": "dark"}})
+            only, _ = self.summarize(Path(tmp), **{**full, "tour_states": [*self.STATES, "gallery-places"]})
+            # A screen with no row of the timeout's type in its own
+            # configuration, though another configuration ran it.
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text("".join(line for line in tsv.read_text(encoding="utf-8").splitlines(keepends=True)
+                                   if not line.startswith("gallery-chips-02\tcontrast")), encoding="utf-8")
+            unran, unran_problems = self.summarize(Path(tmp), **full)
         self.assertEqual(problems, [])
-        self.assertIn("None in any configuration. This run counts toward removing the AuditPolicy timeouts: "
-                      "two such full runs in a row remove them.", summary)
+        self.assertEqual(unran_problems, [])
+        self.assertIn("None in any configuration.\n\nToward removing each timeout (its `removeWhen` in "
+                      "AuditPolicy.swift; the design module maintainer removes it after two full runs in a row meet "
+                      "that):\n\n- gallery-chips [contrast]: every screen ran it in every configuration.\n", summary)
+        self.assertIn("- gallery-chips [contrast]: no call ran for small-ax3 gallery-chips-02.\n", unran)
+        for text, unlogged in ((missing, "large-dark (every state)"),
+                               (only, "large-light gallery-places, small-ax3 gallery-places")):
+            self.assertIn(f"- Not a full run, so it counts toward none: no calls were logged for {unlogged}.\n", text)
+            self.assertNotIn("- gallery-chips [contrast]:", text)
+
+    def test_a_known_non_run_is_measured_by_hand_and_not_counted_by_the_floor(self):
+        def known(screen, *configs, state="gallery-chips"):
+            return {(config, state, "contrast", screen): ("1", "lowest 6.12:1") for config in configs}
+        both = known("gallery-chips-02", "large-light", "small-ax3")
+        full = dict(timeouts=self.CHIPS, appearances=self.LIGHT, tour_states=self.STATES)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, problems = self.summarize(Path(tmp), **full, known=both)
+            # Known in one configuration only, or on another screen: the
+            # floor still counts the screen.
+            _, one = self.summarize(Path(tmp), **full, known=known("gallery-chips-02", "large-light"))
+            _, other = self.summarize(Path(tmp), **full, known=known("gallery-chips-01", "large-light", "small-ax3"))
+            # A known non-run whose call ran, and one no longer on the page;
+            # and the same in a run that is not full.
+            shrinking = dict(timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
+                             known={**both, **known("gallery-index-02", "large-light", state="gallery-index"),
+                                    **known("gallery-index-03", "small-ax3", state="gallery-index")})
+            gone, _ = self.summarize(Path(tmp), **{**full, **shrinking})
+            only, _ = self.summarize(Path(tmp), **{**full, **shrinking, "tour_states": [*self.STATES, "gallery-map"]})
+            # A known screen whose call left no row: it never logged, which
+            # no timeout allows.
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text("".join(line for line in tsv.read_text(encoding="utf-8").splitlines(keepends=True)
+                                   if not line.startswith("gallery-chips-02\tcontrast")), encoding="utf-8")
+            _, unlogged = self.summarize(Path(tmp), **full, known=both)
+        self.assertEqual(problems, [])
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; a known non-run, "
+                      "not judged by the audit; measured by hand in run 1: lowest 6.12:1\n", summary)
+        self.assertNotIn("not judged in light", summary)
+        self.assertNotIn("Known non-runs (AuditPolicy.swift) that ran", summary)
+        for floor in (one, other, unlogged):
+            self.assertEqual(len(floor), 1, floor)
+            self.assertTrue(floor[0].startswith("gallery-chips-02: the [contrast] audit call ran in no configuration "
+                                                "(large-light, small-ax3); "), floor)
+        self.assertIn("after two full runs in a row that show it, the design module maintainer takes the entry out:"
+                      "\n\n- large-light: gallery-index-02 [contrast] ran in 1.0 s\n- small-ax3: gallery-index-03 is "
+                      "not on the page this run\n\n", gone)
+        self.assertIn("- small-ax3: gallery-index-03 is not on the page this run\n- Not a full run, so it counts "
+                      "toward none: no calls were logged for large-light gallery-map, small-ax3 gallery-map.\n", only)
+
+    def test_each_timeout_gets_its_own_verdict(self):
+        # gallery-chips-02's contrast call did not run anywhere; every
+        # gallery-index call ran. Only the chips timeout is held back.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = self.summarize(Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
+                                        appearances=self.LIGHT, tour_states=self.STATES)
+            # A job that stopped mid-state logged only the screens it reached.
+            cut, _ = self.summarize(Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
+                                    appearances=self.LIGHT, tour_states=self.STATES,
+                                    unfinished=["small-ax3: no baseline from shard(s) 2-of-2"])
+        self.assertIn("- Not a full run, so it counts toward none: small-ax3: no baseline from shard(s) 2-of-2.\n", cut)
+        self.assertNotIn("every screen ran it", cut)
+        self.assertIn("- small-ax3: gallery-chips-02 [contrast] did not run after 4.0 s, load 455; "
+                      "not judged in light this run\n", summary)
+        self.assertIn("- gallery-chips [contrast]: no call ran for large-light gallery-chips-02, "
+                      "small-ax3 gallery-chips-02.\n- gallery-index [contrast]: every screen ran it in every "
+                      "configuration.\n", summary)
 
     def test_a_screen_with_no_call_row_fails_the_floor(self):
         # A PNG with no row of the type: the call never logged, so it never ran.
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
             (Path(tmp) / "small-ax3" / "gallery-index-03.png").write_bytes(b"")
+            for tsv in Path(tmp).glob("*/*.calls.tsv"):
+                tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
             table, audits, reported, calls = contact_sheet.scan(Path(tmp))
-            _, problems = contact_sheet.timeout_floor(table, calls, [("gallery-index", "contrast", [])], {})
+            lines, problems = contact_sheet.timeout_floor(table, calls, [("gallery-index", "contrast", [])], self.LIGHT,
+                                                          tour_states=self.STATES)
         self.assertEqual(len(problems), 1, problems)
         self.assertTrue(problems[0].startswith("gallery-index-03: the [contrast] audit call ran in no configuration "
                                                "(small-ax3); "), problems)
+        # No call is marked "did not run", yet the timeout does not count it.
+        self.assertIn("None in any configuration.", lines)
+        self.assertIn("- gallery-index [contrast]: no call ran for small-ax3 gallery-index-03.", lines)
 
     def test_the_shipped_timeouts_feed_the_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -439,6 +557,19 @@ class ContactSheet(unittest.TestCase):
                       err.getvalue())
         # The summary's table shows the same counts the ceilings judged.
         self.assertIn("| contrast | 2 | 2 |", out.getvalue())
+
+    def test_main_stops_on_a_matrix_with_two_appearances_for_one_configuration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp) / "shots")
+            err = io.StringIO()
+            with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
+                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", io.StringIO()), \
+                    mock.patch("sys.stderr", err), \
+                    mock.patch.object(contact_sheet, "tour_appearances",
+                                      side_effect=ValueError("screenshots.yml gives small-ax3 two appearances")):
+                status = contact_sheet.main()
+        self.assertEqual(status, 1)
+        self.assertEqual(err.getvalue(), "error: screenshots.yml gives small-ax3 two appearances\n")
 
     def test_measured_outside_counts_meet_their_ceilings(self):
         counts = {"contrast": {"large-light": 3, "small-ax3": 1}, "other": {"large-light": 1}}
