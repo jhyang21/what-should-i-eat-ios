@@ -15,6 +15,11 @@
     "cut-space-run-as-one": "A separator space taking one White_Space where the spec says a run: the White_Space left beside the cut joins the part, and the fold and the shown text trim it, so no result changes.",
     "ask-leaves-all-entries-out": "Dropping every other entry from an ask profile instead of only the one left out: an ask profile only feeds passes(), and a class the other entries bring fails as adaptable or as contains alike."
   },
+  "nightly": {
+    "shards": 4,
+    "timeoutMinutes": 60,
+    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. First values from a local Linux run (swift:6.2.4, about 35 s a mutant after a 45 s baseline): 77 mutants in 4 shards is about 20 a shard, near 15 minutes there and up to 30 on a slower hosted runner. Owner: the engine maintainer (a role). Set both from the first nightly's job summary, which lists each shard's seconds, and again whenever the report job fails its check that no shard passed half its limit."
+  },
   "mutants": [
     {"id": "okmask-unknown-as-absent", "file": "Sources/DishCatalogue/DietModel.swift",
      "find": "var ok: UInt32 = approved ? ~present : 0",

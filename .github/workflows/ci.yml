@@ -22,7 +22,9 @@ jobs:
   # TourAudit, the three CLIs and their tests). Package.swift leaves every other target out on Linux.
   linux:
     runs-on: ubuntu-latest
-    container: swift:6.2.4
+    # swift:6.2.4 (Ubuntu 24.04) by digest, the same image as mutants.yml
+    # (test_safety_mutants.py checks they match).
+    container: swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670
     timeout-minutes: 20
     defaults:
       run:
@@ -67,6 +69,11 @@ jobs:
       - name: macOS gate tests
         if: ${{ !cancelled() }}
         run: python3 -I -B scripts/ci/test_engine_only.py
+
+      # The TestFlight workflow runs the check itself (testflight.yml).
+      - name: Shipped-migrations check tests
+        if: ${{ !cancelled() }}
+        run: python3 -I -B scripts/ci/test_check_shipped_migrations.py
 
       # The entry fold's Unicode tables are generated from Python's
       # unicodedata; Python 3.13 has the Unicode version they pin (15.1.0,
@@ -272,12 +279,33 @@ jobs:
           python3 -I -B "$fixtures/lint_diet_truth_table.py" "$table" "$catalogue/tools/dish_check.py"
           python3 -I -B "$fixtures/test_diet_truth_table_scripts.py"
 
-      # The mutant runner's selection and its stale-mutant check; the mutant
-      # run itself is local (docs/engine-spec.md, "Fault injection").
+      # Tests of the mutant runner (selection, shards, the stale-mutant
+      # check) and of the nightly report. The mutants themselves run locally
+      # on the changed files and in full each night (mutants.yml);
+      # docs/engine-spec.md, "Fault injection".
       - name: Mutant runner
         if: ${{ !cancelled() }}
         working-directory: .
         run: python3 -I -B scripts/test_safety_mutants.py
+
+      # The lint cases hold Unicode text, so the export runs on the Python
+      # that has the pinned Unicode version (3.13, as in `hygiene`). Kept
+      # last: it changes the job's Python.
+      - name: Python for the lint cases
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # LintOracleParity reads lint-cases.json, the exporter's output from
+      # dish_check.py's self-test cases; a change to either side without a
+      # fresh export fails here.
+      - name: Lint cases match the oracle
+        if: ${{ !cancelled() }}
+        working-directory: Packages/WSIEKit
+        run: |
+          python -I -B Tests/Fixtures/tools/export_lint_cases.py Catalogue/tools "$RUNNER_TEMP/lint-cases.json"
+          cmp "$RUNNER_TEMP/lint-cases.json" Tests/Fixtures/lint-cases.json
 
   # The runner label comes from .github/macos.env, the one place that picks
   # the macOS runner and Xcode (the fallback is written there).

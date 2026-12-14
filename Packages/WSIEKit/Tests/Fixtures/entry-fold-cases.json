@@ -1,0 +1,32 @@
+{
+  "about": "The custom-entry fold (docs/engine-spec.md, \"Custom free-text entries\", step 1): full case folding, NFKD, full case folding again, drop Mn and Cf, trim White_Space and punctuation, one space inside. Every fold that implements it tests against these cases: EntryFoldTests (Swift), dish_check.py entry_fold, the truth-table recompute and validate folds, and obvious_check.py words (which keeps only the a-z runs of the folded text). Expected values come from Python's str.casefold and unicodedata.",
+  "cases": [
+    {"typed": "Straße", "folded": "strasse"},
+    {"typed": "ẞ", "folded": "ss", "why": "capital sharp s"},
+    {"typed": "ſ", "folded": "s", "why": "long s"},
+    {"typed": "K", "folded": "k", "why": "Kelvin sign"},
+    {"typed": "ς", "folded": "σ", "why": "final sigma"},
+    {"typed": "ꭰ", "folded": "Ꭰ", "why": "Cherokee small letter folds to the capital"},
+    {"typed": "İ", "folded": "i", "why": "capital I with dot: i and a dropped mark"},
+    {"typed": "ﬀ", "folded": "ff", "why": "ligature"},
+    {"typed": "ＡＢ", "folded": "ab", "why": "full-width letters"},
+    {"typed": "é", "folded": "e", "why": "precomposed"},
+    {"typed": "é", "folded": "e", "why": "decomposed"},
+    {"typed": "ǰ", "folded": "j", "why": "lower-case with no one-scalar fold"},
+    {"typed": "ΐ", "folded": "ι"},
+    {"typed": "  ¡Café!  ", "folded": "cafe"},
+    {"typed": "a \t b", "folded": "a b"},
+    {"typed": "𝐏𝐄𝐀𝐍𝐔𝐓𝐒", "folded": "peanuts", "why": "mathematical bold: NFKD makes capitals, the second fold lowers them"},
+    {"typed": "ℙeanuts", "folded": "peanuts", "why": "double-struck capital P"},
+    {"typed": "ᴬ", "folded": "a", "why": "modifier capital A"},
+    {"typed": "  Weißwurst　\tJALAPEÑO ", "folded": "weisswurst jalapeno"},
+    {"typed": "a\u001cb", "folded": "a\u001cb", "why": "U+001C is not White_Space"},
+    {"typed": "﻿pea​nut", "folded": "peanut", "why": "format characters drop anywhere"},
+    {"typed": "chick­en", "folded": "chicken", "why": "soft hyphen is a format character"},
+    {"typed": "¡¿Peanut?!”", "folded": "peanut"},
+    {"typed": "(cow's milk)", "folded": "cow's milk"},
+    {"typed": "+peanut$", "folded": "+peanut$", "why": "symbols stay"},
+    {"typed": "- . -", "folded": ""},
+    {"typed": "Jamón", "folded": "jamon"}
+  ]
+}
