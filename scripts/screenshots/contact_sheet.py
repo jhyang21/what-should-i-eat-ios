@@ -78,7 +78,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
     AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    audit_timeouts, measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
+    audit_timeouts, measured_outside_ceilings, minutes, split_tour, tour_appearances, tour_configs, tour_shards,
+    tour_state_order,
 )
 
 COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
@@ -253,12 +254,13 @@ def layout(count):
     return "whole" if count is None else f"{count} shards"
 
 
-def summarize(table, audits, reported, calls, outside, problems=(), timing=(), timeouts=None):
+def summarize(table, audits, reported, calls, outside, problems=(), timing=(), timeouts=None, appearances=None):
     """Markdown summary and the list of problems, starting from `problems`
     (shard_problems, matrix_problems, ceilings, tour_time), then retry_problems and the timeout floor; `outside` is
-    measured_outside's counts, `timing` is tour_time's lines and `timeouts` the (state, type, configs) of
-    AuditPolicy.swift's timeouts."""
+    measured_outside's counts, `timing` is tour_time's lines, `timeouts` the (state, type, configs) of
+    AuditPolicy.swift's timeouts and `appearances` each configuration's colour scheme (screenshots.yml)."""
     timeouts = audit_timeouts() if timeouts is None else timeouts
+    appearances = tour_appearances() if appearances is None else appearances
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
     problems = list(problems)
@@ -294,7 +296,7 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
     problems += retry_problems(retried)
     lines += retry_section(retried)
     lines += call_table(states, calls)
-    floor_lines, floor_problems = timeout_floor(table, calls, timeouts)
+    floor_lines, floor_problems = timeout_floor(table, calls, timeouts, appearances)
     lines += floor_lines
     problems += floor_problems
     lines += timing
@@ -394,27 +396,46 @@ def call_table(states, calls):
     return lines
 
 
-def timeout_floor(table, calls, timeouts):
+def timeout_floor(table, calls, timeouts, appearances):
     """Markdown lines listing every audit call that did not run, with the
-    host's one-minute load when it ended, and a problem for each screen of a
-    state an AuditPolicy timeout names that ran the timeout's type in no
-    configuration. A screen is a PNG stem; one only some configurations
-    have is covered only by them (DesignDoc.md, section 9)."""
+    host's one-minute load when it ended, each marked when no configuration
+    of its colour scheme (`appearances`) ran that screen; and a problem for
+    each screen of a state an AuditPolicy timeout names that ran the
+    timeout's type in no configuration. A screen is a PNG stem; one only
+    some configurations have is covered only by them (DesignDoc.md,
+    section 9)."""
     problems = []
     for state, type_name, _ in timeouts:
         screens = {png.stem for per_config in table.values() for png in per_config.get(state, [])}
         ran = {row.screen for per_config in calls.values() for row in per_config.get(state, [])
                if row.type == type_name and row.result == "ran"}
         for screen in sorted(screens - ran):
-            problems.append(f"{screen}: the [{type_name}] audit call ran in no configuration; the AuditPolicy timeout "
-                            f"on {state} allows a call that did not run only where another configuration ran it")
-    missed = [f"- {config}: {row.screen} [{row.type}] did not run after {row.seconds:.1f} s, load {row.load}"
-              for config, per_config in calls.items() for _, rows in sorted(per_config.items())
-              for row in rows if row.result == "did not run"]
+            where = ", ".join(config for config, per_config in table.items()
+                              if any(png.stem == screen for png in per_config.get(state, [])))
+            problems.append(f"{screen}: the [{type_name}] audit call ran in no configuration ({where}); the "
+                            f"AuditPolicy timeout on {state} allows a call that did not run only where another "
+                            "configuration ran it. Rerun those jobs once: the runner's load, not the page, decides "
+                            "which screen runs out of time")
+    ran_by_scheme = {(appearances.get(config), state, row.screen, row.type)
+                     for config, per_config in calls.items() for state, rows in per_config.items()
+                     for row in rows if row.result == "ran"}
+    missed = []
+    for config, per_config in calls.items():
+        scheme = appearances.get(config)
+        for state, rows in sorted(per_config.items()):
+            for row in rows:
+                if row.result != "did not run":
+                    continue
+                line = f"- {config}: {row.screen} [{row.type}] did not run after {row.seconds:.1f} s, load {row.load}"
+                if (scheme, state, row.screen, row.type) not in ran_by_scheme:
+                    line += f"; not judged in {scheme or 'an unknown colour scheme'} this run"
+                missed.append(line)
     lines = ["### Audit calls that did not run", "",
              "Each with the host's one-minute load when it ended. Allowed only where an "
              "AuditPolicy timeout names the state and type, and only if another configuration ran the screen.", ""]
-    return lines + (missed or ["None in any configuration."]) + [""], problems
+    none = ("None in any configuration. This run counts toward removing the AuditPolicy timeouts: "
+            "two such full runs in a row remove them.")
+    return lines + (missed or [none]) + [""], problems
 
 
 def read_timings(shots):

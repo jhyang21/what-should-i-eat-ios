@@ -781,11 +781,20 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     state a timeout names must run the timeout's type in at least one
     configuration that has the screen (screens are matched by PNG name;
     a screen only small-ax3 reaches has only small-ax3 to cover it), or
-    `contact_sheet.py` fails the run. It reads the timeouts from
+    `contact_sheet.py` fails the run. The floor is weaker than one check
+    per configuration: a dark screen whose contrast call did not run counts
+    as covered when the light configuration ran its screen of the same
+    name, though the colours differ. The run summary marks such a call
+    "not judged in dark this run" when no configuration of its colour
+    scheme (`appearance` in the screenshots.yml matrix) ran the screen. A
+    floor failure names the configurations that have the screen; the
+    remedy is one rerun of those jobs, since the runner's load, not the
+    page, decides which screen runs out of time. It reads the timeouts from
     `AuditPolicy.swift` with the lint's parser (`audit_timeouts`), so an
     entry the lint cannot read fails the lint, not the floor. The run
     summary lists every call that did not run, in any state, with the
-    host's one-minute load when it ended. Owner: design module
+    host's one-minute load when it ended, or says that the run counts
+    toward removing the timeouts when every call ran. Owner: design module
     maintainer. Remove the timeouts and the floor when the cause of the
     runners' load is found and fixed, or two full screenshot runs in a row
     end with no audit call that did not run.

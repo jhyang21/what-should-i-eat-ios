@@ -231,8 +231,27 @@ class ContactSheet(unittest.TestCase):
             self.make_shots(Path(tmp))
             summary, _ = self.summarize(Path(tmp), timeouts=[])
         self.assertIn("### Audit calls that did not run", summary)
-        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455", summary)
-        self.assertIn("- small-ax3: gallery-chips-02 [contrast] did not run after 4.0 s, load 455", summary)
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; "
+                      "not judged in light this run", summary)
+        self.assertIn("- small-ax3: gallery-chips-02 [contrast] did not run after 4.0 s, load 455; "
+                      "not judged in light this run", summary)
+
+    def test_a_non_run_is_marked_only_when_its_colour_scheme_ran_the_screen_nowhere(self):
+        light = {"large-light": "light", "small-ax3": "light"}
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            summary, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances=light)
+            # The same screen ran in the other scheme only: still not judged.
+            dark, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances={**light, "large-light": "dark"})
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455\n", summary)
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; "
+                      "not judged in dark this run\n", dark)
+
+    def test_the_colour_schemes_come_from_the_screenshots_matrix(self):
+        self.assertEqual(contact_sheet.tour_appearances(), {"large-light": "light", "large-dark": "dark",
+                                                          "small-default": "light", "small-ax3": "light"})
 
     def test_a_timeout_screen_no_configuration_ran_fails_the_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -243,7 +262,9 @@ class ContactSheet(unittest.TestCase):
                     tsv.write("gallery-chips-02\ttrait\t0.5\tran\t12\n")
             _, problems = self.summarize(Path(tmp), timeouts=self.CHIPS)
         self.assertEqual(len(problems), 1, problems)
-        self.assertIn("gallery-chips-02: the [contrast] audit call ran in no configuration", problems[0])
+        self.assertIn("gallery-chips-02: the [contrast] audit call ran in no configuration (large-light, small-ax3)",
+                      problems[0])
+        self.assertIn("Rerun those jobs once", problems[0])
 
     def test_one_configuration_that_ran_the_screen_meets_the_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -253,12 +274,22 @@ class ContactSheet(unittest.TestCase):
             summary, problems = self.summarize(Path(tmp), timeouts=self.CHIPS)
         self.assertEqual(problems, [])
         self.assertIn("- large-light: gallery-chips-02 [contrast] did not run", summary)
-        # Another type, or a timeout on another state, does not count.
+        # A call of another type (trait) that ran does not count.
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
             _, problems = self.summarize(Path(tmp), timeouts=[("gallery-chips", "trait", ["large-light"])])
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("gallery-chips-02: the [trait] audit call ran in no configuration", problems[0])
+
+    def test_a_run_with_every_call_run_counts_toward_removing_the_timeouts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            for tsv in Path(tmp).glob("*/*.calls.tsv"):
+                tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            summary, problems = self.summarize(Path(tmp), timeouts=self.CHIPS)
+        self.assertEqual(problems, [])
+        self.assertIn("None in any configuration. This run counts toward removing the AuditPolicy timeouts: "
+                      "two such full runs in a row remove them.", summary)
 
     def test_a_screen_with_no_call_row_fails_the_floor(self):
         # A PNG with no row of the type: the call never logged, so it never ran.
@@ -266,10 +297,10 @@ class ContactSheet(unittest.TestCase):
             self.make_shots(Path(tmp))
             (Path(tmp) / "small-ax3" / "gallery-index-03.png").write_bytes(b"")
             table, audits, reported, calls = contact_sheet.scan(Path(tmp))
-            _, problems = contact_sheet.timeout_floor(table, calls, [("gallery-index", "contrast", [])])
-        self.assertEqual(problems, ["gallery-index-03: the [contrast] audit call ran in no configuration; the "
-                                    "AuditPolicy timeout on gallery-index allows a call that did not run only where "
-                                    "another configuration ran it"])
+            _, problems = contact_sheet.timeout_floor(table, calls, [("gallery-index", "contrast", [])], {})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("gallery-index-03: the [contrast] audit call ran in no configuration "
+                                               "(small-ax3); "), problems)
 
     def test_the_shipped_timeouts_feed_the_floor(self):
         with tempfile.TemporaryDirectory() as tmp:

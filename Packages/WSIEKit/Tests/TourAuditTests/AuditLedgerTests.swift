@@ -513,7 +513,8 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
 }
 
 @Test func anotherErrorOnATimeoutScreenFailsOnce() {
-    // The call did not run there, so the timeout's screen is not unused.
+    // A timeout allows only the time-limit error, and finish does not
+    // report the failure a second time.
     let audit = ledger(timeouts: [timeout()])
     show(audit)
     let other = AuditCallError(domain: "NSCocoaErrorDomain", code: 4)

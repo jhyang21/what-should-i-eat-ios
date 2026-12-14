@@ -922,6 +922,12 @@ def tour_configs():
     return {config: "Accessibility" in size for config, size in rows}
 
 
+def tour_appearances(workflow=None):
+    """{config: "light" or "dark"} from the screenshots.yml matrix."""
+    workflow = SCREENSHOTS_WORKFLOW.read_text(encoding="utf-8") if workflow is None else workflow
+    return dict(re.findall(r"\bconfig:\s*([\w-]+)[^}\n]*?\bappearance:\s*(\w+)", workflow))
+
+
 def tour_shards(workflow=None):
     """{config: [k for each `shard: k-of-n` row]} and {config: n} from the
     screenshots.yml matrix; a configuration with no shard rows runs whole

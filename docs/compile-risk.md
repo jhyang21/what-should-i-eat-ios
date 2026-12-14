@@ -303,7 +303,7 @@ phone.
 
 ### Not yet compiled on Apple
 
-1. `UITests/ScreenshotTour.swift:476` — `getloadavg(&load, 1)` on a
+1. `UITests/ScreenshotTour.swift:475` — `getloadavg(&load, 1)` on a
    `[Double]` through `import XCTest` (Darwin's libc), from memory. The
    belief: it compiles in the UI test target and returns the host's load,
    since the simulator shares the host's kernel. Check one run's

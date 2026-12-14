@@ -172,7 +172,8 @@ public enum AuditPolicy {
                 change from run to run: on gallery-places-02 in three configurations of runs 48758382196 \
                 and 48764898174, and run 49195459523 ran it there in all three. The runners are loaded \
                 far past their 3 CPUs: the pre-tour checks of run 49195618368 read load averages of 323 \
-                to 561 with 69 to 77 MB free.
+                to 561 with 69 to 77 MB free. That load was on every configuration's runner, so the entry \
+                names small-ax3 too, though no run has yet timed out there on this state.
                 """,
             owner: "design module maintainer",
             removeWhen: """
