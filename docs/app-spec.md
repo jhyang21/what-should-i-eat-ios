@@ -549,8 +549,9 @@ screen length. The phase 8 run replaces every estimate with a measure.
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the
-bundled catalogue, and `FixtureTests` runs each by name, so a catalogue
-change that breaks one fails there, not as a wrong screenshot.
+bundled catalogue, and `FixtureTests` runs every fixture and names any
+that misses, so a catalogue change that breaks one fails there, not as a
+wrong screenshot.
 
 38 states, about 2,810 s at small-ax3 before measuring. One state per
 question screen keeps each screenshot addressable and rerunnable on its

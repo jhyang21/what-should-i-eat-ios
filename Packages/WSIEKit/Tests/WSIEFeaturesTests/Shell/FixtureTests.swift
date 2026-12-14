@@ -15,6 +15,7 @@ import Testing
 @MainActor
 struct FixtureTests {
     @Test func everyFixtureReachesItsState() async {
+        #expect(!FeatureFixtures.all.isEmpty)
         for fixture in FeatureFixtures.all {
             do {
                 _ = try await fixture.make()
@@ -25,7 +26,7 @@ struct FixtureTests {
     }
 
     @Test func namesAreUnique() {
-        let names = FeatureFixtures.all.map(\.name)
+        let names = FeatureFixtures.all.map { $0.name }
         #expect(Set(names).count == names.count)
     }
 }
