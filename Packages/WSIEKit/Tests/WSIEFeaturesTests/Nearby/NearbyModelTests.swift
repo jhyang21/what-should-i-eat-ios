@@ -1,0 +1,605 @@
+#if DEBUG
+import Foundation
+import Testing
+@testable import WSIEData
+import WSIEDesign
+import WSIEServices
+@testable import WSIEFeatures
+
+/// The Nearby model (docs/app-spec.md, 2.2 and 2.4) over fixture
+/// providers, a fixed location and an in-memory store. No network.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct NearbyModelTests {
+    // MARK: Cancelling
+
+    @Test func closingTheCoverCancelsTheSearchAndAsksNoMore() async throws {
+        let (model, parts, shell) = try Self.make { $0.yelp = .yelp(.waitsUntilCancelled) }
+        let search = Task { await model.start() }
+        try await Self.waitUntil { !parts.yelp.queries.isEmpty }
+        model.close()
+        await search.value
+        #expect(parts.yelp.queries.count == 1)
+        #expect(parts.apple.queries.isEmpty, "a cancelled search fell back to Apple")
+        #expect(shell.router.nearby == nil)
+        #expect(model.isSearching, "a cancelled search showed a state")
+    }
+
+    @Test func cancellingTheCallerCancelsTheSearch() async throws {
+        let (model, parts, _) = try Self.make { $0.yelp = .yelp(.waitsUntilCancelled) }
+        let search = Task { await model.start() }
+        try await Self.waitUntil { !parts.yelp.queries.isEmpty }
+        search.cancel()
+        await search.value
+        #expect(parts.yelp.queries.count == 1)
+        #expect(parts.apple.queries.isEmpty)
+        #expect(model.isSearching)
+    }
+
+    @Test func aCancelledSearchShowsNoState() async throws {
+        let (model, parts, _) = try Self.make { $0.yelp = .yelp(.waitsUntilCancelled) }
+        let first = Task { await model.start() }
+        try await Self.waitUntil { !parts.yelp.queries.isEmpty }
+        model.cancelSearch()
+        await first.value
+        #expect(model.isSearching)
+        #expect(parts.apple.queries.isEmpty)
+    }
+
+    // MARK: Location
+
+    @Test func deniedAsksNoProviderAndNoPrompt() async throws {
+        let (model, parts, _) = try Self.make { $0.location = FixedLocationService(authorization: .denied) }
+        await model.start()
+        guard case .shown(.locationNeeded(.denied)) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        #expect(parts.yelp.queries.isEmpty)
+        #expect(parts.apple.queries.isEmpty)
+        #expect(parts.location.promptCount == 0)
+        #expect(model.errorKey == "denied")
+    }
+
+    @Test func neverAskedShowsTheAskThenPromptsOnce() async throws {
+        let (model, parts, _) = try Self.make { $0.location = FixedLocationService(authorization: .notDetermined) }
+        await model.start()
+        guard case .asking(.notDetermined) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        #expect(parts.location.promptCount == 0, "start prompted before the ask")
+        #expect(parts.yelp.queries.isEmpty)
+        await model.useMyLocation()
+        #expect(parts.location.promptCount == 1)
+        #expect(model.shownResults?.source == .yelp)
+    }
+
+    /// Back from Settings with location now allowed, the search runs; still
+    /// denied, nothing runs and the state stays.
+    @Test func comingBackWithLocationAllowedSearchesAgain() async throws {
+        let location = SettableLocation(.denied)
+        let (model, parts, _) = try Self.make(location: location)
+        await model.start()
+        guard case .shown(.locationNeeded(.denied)) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        await model.becameActive()
+        guard case .shown(.locationNeeded(.denied)) = model.phase else {
+            Issue.record("still denied, yet the state changed: \(model.stateName)")
+            return
+        }
+        #expect(parts.yelp.queries.isEmpty)
+        await location.set(.authorized)
+        await model.becameActive()
+        #expect(model.shownResults?.source == .yelp, "got \(model.stateName)")
+        #expect(parts.yelp.queries.count == 1)
+    }
+
+    @Test func comingBackToResultsSearchesNothing() async throws {
+        let (model, parts, _) = try Self.make()
+        await model.start()
+        await model.becameActive()
+        #expect(parts.yelp.queries.count == 1)
+        #expect(model.shownResults != nil)
+    }
+
+    @Test func aPlaceNotFoundKeepsTheTextAndReopensTheSheet() async throws {
+        let (model, _, _) = try Self.make { $0.geocoder = FixedGeocoder([:]) }
+        await model.start()
+        await model.searchTyped("Nowhereville")
+        guard case .shown(.locationNeeded(.placeNotFound)) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        #expect(model.sheet == .typePlace)
+        #expect(model.typedText == "Nowhereville")
+    }
+
+    /// The type-a-place sheet stays up, its button busy, while its search
+    /// runs (docs/app-spec.md, 2.2).
+    @Test func theSheetStaysUpWhileATypedSearchRuns() async throws {
+        let (model, parts, _) = try Self.make {
+            $0.location = FixedLocationService(authorization: .denied)
+            $0.yelp = .yelp(.waitsUntilCancelled)
+        }
+        await model.start()
+        model.sheet = .typePlace
+        let search = Task { await model.searchTyped("san francisco") }
+        try await Self.waitUntil { !parts.yelp.queries.isEmpty }
+        #expect(model.sheet == .typePlace)
+        #expect(model.isFindingTypedPlace)
+        model.cancelSearch()
+        await search.value
+    }
+
+    @Test func aPlaceNotFoundKeepsTheSheetUp() async throws {
+        let (model, _, _) = try Self.make { $0.location = FixedLocationService(authorization: .denied) }
+        await model.start()
+        model.sheet = .typePlace
+        await model.searchTyped("Nowhereville")
+        guard case .shown(.locationNeeded(.placeNotFound)) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        #expect(model.sheet == .typePlace)
+        #expect(!model.isFindingTypedPlace)
+    }
+
+    @Test func aFailedLookupKeepsTheSheetUp() async throws {
+        let (model, _, _) = try Self.make {
+            $0.location = FixedLocationService(authorization: .denied)
+            $0.geocoder = FixedGeocoder([:], failure: .unavailable)
+        }
+        await model.start()
+        model.sheet = .typePlace
+        await model.searchTyped("san francisco")
+        guard case .shown(.locationNeeded(.placeLookupFailed)) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        #expect(model.sheet == .typePlace)
+        #expect(model.typedText == "san francisco")
+    }
+
+    /// A typed place from before a relaunch that is not found opens the
+    /// sheet with the text kept, as it was when the person left.
+    @Test func aRestoredPlaceNotFoundOpensTheSheet() async throws {
+        let (model, _, _) = try Self.make(restored: NearbySaved(typedOrigin: "Nowhereville")) {
+            $0.geocoder = FixedGeocoder([:])
+        }
+        await model.start()
+        guard case .shown(.locationNeeded(.placeNotFound)) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        #expect(model.sheet == .typePlace)
+        #expect(model.typedText == "Nowhereville")
+    }
+
+    @Test func aTypedSearchThatEndsOfflineClosesTheSheet() async throws {
+        let (model, _, _) = try Self.make { $0.reachability = FixedReachability(online: false) }
+        await model.start()
+        model.sheet = .typePlace
+        await model.searchTyped("san francisco")
+        guard case .shown(.offline) = model.phase else {
+            Issue.record("got \(model.stateName)")
+            return
+        }
+        #expect(model.sheet == nil)
+    }
+
+    /// "Change" opened the sheet while a refinement ran: the refinement's
+    /// results leave it up.
+    @Test func aSearchNotTypedLeavesTheSheetAlone() async throws {
+        let (model, _, _) = try Self.make()
+        await model.start()
+        model.sheet = .typePlace
+        await model.refine(.closer)
+        #expect(model.shownResults != nil)
+        #expect(model.sheet == .typePlace)
+        #expect(!model.isFindingTypedPlace)
+    }
+
+    @Test func aTypedPlaceSearchesNearIt() async throws {
+        let (model, parts, _) = try Self.make { $0.location = FixedLocationService(authorization: .denied) }
+        await model.start()
+        model.sheet = .typePlace
+        await model.searchTyped("san francisco")
+        #expect(model.sheet == nil)
+        let results = try #require(model.shownResults)
+        #expect(results.origin.kind == .typed)
+        #expect(parts.yelp.queries.count == 1)
+    }
+
+    // MARK: Results and telemetry
+
+    @Test func resultsFocusTheFirstPlaceAndSendPlacesShown() async throws {
+        let (model, parts, _) = try Self.make()
+        await model.start()
+        let results = try #require(model.shownResults)
+        #expect(model.focus == results.places.first?.id)
+        #expect(model.rows(of: results).count == min(WSIEPlaceRowSkeleton.rowCount, results.places.count))
+        let shown = await parts.telemetry.events.filter { $0.type == .placesShown }
+        #expect(shown.count == 1)
+        #expect(shown.first?.source == .yelp)
+        #expect(shown.first?.rung == results.rung)
+        #expect(shown.first?.mode == .guided)
+        #expect(shown.first?.dishID != nil)
+        #expect(shown.first?.milliseconds == 0, "the fixed clock does not move")
+    }
+
+    @Test func aRefinementSearchesTheSamePlaceWithoutTheLocation() async throws {
+        let (model, parts, _) = try Self.make()
+        await model.start()
+        guard case .resolved = model.request.origin else {
+            Issue.record("results did not pin the origin: \(model.request.origin)")
+            return
+        }
+        await model.refine(.closer)
+        #expect(model.request.filters.sort == .distance)
+        #expect(parts.yelp.queries.count == 2)
+        #expect(parts.yelp.queries.last?.origin == PlaceFixtures.origin)
+    }
+
+    @Test func undoRestoresTheSearchBeforeARefinement() async throws {
+        let (model, _, _) = try Self.make()
+        await model.start()
+        let before = model.request
+        await model.refine(.cheaper)
+        #expect(model.request != before)
+        #expect(model.undoStack.count == 1)
+        await model.undo()
+        #expect(model.request == before)
+        #expect(model.undoStack.isEmpty)
+    }
+
+    @Test func openNowTurnsOnThenOff() async throws {
+        let (model, _, _) = try Self.make()
+        await model.start()
+        await model.refine(.openNow)
+        #expect(model.request.filters.openNow)
+        let results = try #require(model.shownResults)
+        #expect(model.chips(for: results).first { $0.id == NearbyChipKind.openNow.rawValue }?.isSelected == true)
+        await model.refine(.openNow)
+        #expect(!model.request.filters.openNow)
+        #expect(model.undoStack.count == 2)
+    }
+
+    @Test func anotherPlaceMovesTheFocusAndUndoMovesItBack() async throws {
+        let (model, parts, _) = try Self.make { $0.yelp = .yelp(.places(NearbyFixtures.longNamePlaces, rung: 0)) }
+        await model.start()
+        let results = try #require(model.shownResults)
+        #expect(model.chips(for: results).contains { $0.id == NearbyChipKind.anotherPlace.rawValue })
+        let first = model.focus
+        model.anotherPlace()
+        #expect(model.focus == results.places[1].id)
+        #expect(model.rows(of: results).first?.id == results.places[1].id)
+        await model.undo()
+        #expect(model.focus == first)
+        #expect(parts.yelp.queries.count == 1, "undoing another place searched again")
+    }
+
+    @Test func threePlacesShowNoAnotherPlaceChip() async throws {
+        let (model, _, _) = try Self.make()
+        await model.start()
+        let results = try #require(model.shownResults)
+        #expect(results.places.count <= WSIEPlaceRowSkeleton.rowCount)
+        #expect(!model.chips(for: results).contains { $0.id == NearbyChipKind.anotherPlace.rawValue })
+    }
+
+    @Test func aRefinementThatChangesNothingDoesNotSearch() async throws {
+        let (model, parts, _) = try Self.make()
+        await model.start()
+        await model.refine(.closer)
+        await model.refine(.closer)
+        await model.refine(.closer)
+        await model.refine(.closer)
+        await model.refine(.closer)
+        let queries = parts.yelp.queries.count
+        let steps = model.undoStack.count
+        await model.refine(.closer)
+        #expect(parts.yelp.queries.count == queries)
+        #expect(model.undoStack.count == steps)
+        let results = try #require(model.shownResults)
+        #expect(!model.chips(for: results).contains { $0.id == NearbyChipKind.closer.rawValue })
+    }
+
+    /// Yelp and Apple ratings never meet: the model keeps places only in
+    /// its phase, one `NearbyState` at a time (docs/app-spec.md, 5).
+    @Test func theModelHoldsPlacesOnlyInItsPhase() async throws {
+        let (model, _, _) = try Self.make()
+        await model.start()
+        await model.refine(.closer)
+        let holders = Mirror(reflecting: model).children.filter { child in
+            let type = String(describing: Swift.type(of: child.value))
+            return ["Place", "NearbyState", "NearbyPhase"].contains { type.contains($0) }
+                && !type.contains("PlaceRef") && !type.contains("NearbyStep") && !type.contains("Task<")
+        }
+        #expect(holders.count == 1, "\(holders.map { $0.label ?? "?" })")
+        #expect(holders.first?.label?.hasSuffix("phase") == true)
+    }
+
+    // MARK: Saving and directions
+
+    @Test func saveThenUnsave() async throws {
+        let (model, parts, _) = try Self.make()
+        await model.start()
+        let place = try #require(model.shownResults?.places.first)
+        let ref = try #require(place.savableRef)
+        #expect(await model.toggleSave(place))
+        #expect(model.saved.contains(ref))
+        #expect(try model.deps.store.savedMeals.meal(dishId: model.route.dishId, place: ref) != nil)
+        #expect(await model.toggleSave(place))
+        #expect(!model.saved.contains(ref))
+        #expect(try model.deps.store.savedMeals.meal(dishId: model.route.dishId, place: ref) == nil)
+        let saves = await parts.telemetry.events.filter { $0.type == .mealSaved }
+        #expect(saves.count == 1)
+    }
+
+    /// Meals hears of a save or unsave once it is in the store
+    /// (docs/app-spec.md, 3.2, row B).
+    @Test func aSaveOrUnsaveTellsMealsOnceItIsWritten() async throws {
+        let (model, _, shell) = try Self.make()
+        await model.start()
+        let place = try #require(model.shownResults?.places.first)
+        let ref = try #require(place.savableRef)
+        #expect(shell.events.mealsChanged == 0)
+        #expect(await model.toggleSave(place))
+        #expect(try model.deps.store.savedMeals.meal(dishId: model.route.dishId, place: ref) != nil)
+        #expect(shell.events.mealsChanged == 1)
+        #expect(await model.toggleSave(place))
+        #expect(shell.events.mealsChanged == 2)
+    }
+
+    @Test func aSaveOrUnsaveThatThrowsTellsMealsNothing() async throws {
+        let (model, _, shell) = try Self.make()
+        await model.start()
+        let place = try #require(model.shownResults?.places.first)
+        let ref = try #require(place.savableRef)
+        try Self.refuse(model, "INSERT")
+        #expect(await model.toggleSave(place) == false)
+        #expect(!model.saved.contains(ref))
+        #expect(shell.events.mealsChanged == 0, "a save that threw told Meals")
+        try Self.allow(model, "INSERT")
+        #expect(await model.toggleSave(place))
+        #expect(shell.events.mealsChanged == 1)
+        try Self.refuse(model, "DELETE")
+        #expect(await model.toggleSave(place) == false)
+        #expect(model.saved.contains(ref))
+        #expect(shell.events.mealsChanged == 1, "an unsave that threw told Meals")
+    }
+
+    @Test func aPlaceSavedBeforeShowsSaved() async throws {
+        let (model, _, _) = try Self.make()
+        let ref = try #require(PlaceFixtures.yelp.first?.savableRef)
+        _ = try model.deps.store.savedMeals.save(dishId: model.route.dishId, place: ref, sessionId: nil, mode: .guided)
+        await model.start()
+        #expect(model.saved.contains(ref))
+    }
+
+    @Test func directionsLogAttachAndOpen() async throws {
+        let (model, parts, _) = try Self.make()
+        await model.start()
+        let place = try #require(model.shownResults?.places.first)
+        let events = try model.deps.store.events.count()
+        #expect(await model.openDirections(place))
+        #expect(parts.directions.urls.count == 1)
+        #expect(parts.directions.urls.first == DirectionsLink.url(for: place, mode: .walking))
+        #expect(try model.deps.store.events.count() == events + 1)
+        #expect(try model.deps.store.history.entry(model.route.historyEntryId)?.place == place.savableRef)
+        let opened = await parts.telemetry.events.filter { $0.type == .directionsOpened }
+        #expect(opened.count == 1)
+        #expect(opened.first?.source == .yelp)
+    }
+
+    @Test func directionsThatDoNotOpenSendNoDirectionsOpened() async throws {
+        let (model, parts, _) = try Self.make(directions: RefusingOpener())
+        await model.start()
+        let place = try #require(model.shownResults?.places.first)
+        #expect(await model.openDirections(place) == false)
+        let opened = await parts.telemetry.events.filter { $0.type == .directionsOpened }
+        #expect(opened.isEmpty, "directions_opened went for a link that did not open")
+    }
+
+    @Test func aYelpLinkSendsPlaceOpened() async throws {
+        let (model, parts, _) = try Self.make()
+        await model.providerLinkOpened(.yelp)
+        let opened = await parts.telemetry.events.filter { $0.type == .placeOpened }
+        #expect(opened.count == 1)
+        #expect(opened.first?.source == .yelp)
+    }
+
+    // MARK: Nearby's slot (docs/app-spec.md, 2.5)
+
+    @Test func aRestoredValueSearchesItsOriginAndFilters() async throws {
+        let saves = SaveLog()
+        let restored = NearbySaved(typedOrigin: "san francisco", filters: PlaceFilters.default.refined(.openNow))
+        // Never asked: a typed origin needs no location, so no ask screen.
+        let (model, parts, _) = try Self.make(restored: restored, saves: saves) {
+            $0.location = FixedLocationService(authorization: .notDetermined)
+        }
+        #expect(model.typedText == "san francisco")
+        await model.start()
+        let results = try #require(model.shownResults, "got \(model.stateName)")
+        #expect(results.origin.kind == .typed)
+        #expect(parts.yelp.queries.count == 1)
+        #expect(parts.yelp.queries.first?.filters == restored.filters)
+        #expect(parts.location.promptCount == 0)
+        #expect(saves.values.isEmpty, "a restored search saved its own value again")
+        #expect(model.savedValue == restored)
+    }
+
+    @Test func eachChangeSavesOnce() async throws {
+        let saves = SaveLog()
+        let (model, _, _) = try Self.make(saves: saves)
+        await model.start()
+        #expect(saves.values == [NearbySaved(typedOrigin: nil)], "a new cover did not save its start")
+        await model.refine(.closer)
+        #expect(saves.values.count == 2)
+        #expect(saves.values.last?.sort == PlaceSort.distance.rawValue)
+        await model.undo()
+        #expect(saves.values.count == 3)
+        #expect(saves.values.last == NearbySaved(typedOrigin: nil))
+        await model.searchTyped("94102")
+        #expect(saves.values.count == 4)
+        #expect(saves.values.last == NearbySaved(typedOrigin: "94102"))
+        await model.useMyLocation()
+        #expect(saves.values.count == 5)
+        #expect(saves.values.last == NearbySaved(typedOrigin: nil))
+    }
+
+    @Test func nothingChangedSavesNothing() async throws {
+        let saves = SaveLog()
+        let (model, parts, _) = try Self.make(restored: NearbySaved(typedOrigin: nil), saves: saves) {
+            $0.yelp = .yelp(.places(NearbyFixtures.longNamePlaces, rung: 0))
+        }
+        await model.start()
+        await model.retry()
+        model.anotherPlace()
+        await model.undo()
+        // The results pinned the resolved point; the value is unchanged.
+        #expect(model.savedValue == NearbySaved(typedOrigin: nil))
+        #expect(saves.values.isEmpty, "saved \(saves.values)")
+        // The retry asks the same query, so the cache answers it.
+        #expect(parts.yelp.queries.count == 1)
+    }
+
+    // MARK: States
+
+    @Test func errorsPlayButEmptyDoesNot() async throws {
+        let (offline, _, _) = try Self.make { $0.reachability = FixedReachability(online: false) }
+        await offline.start()
+        #expect(offline.errorKey == "offline")
+        let (down, _, _) = try Self.make {
+            $0.yelp = .yelp(.failure(.unavailable))
+            $0.apple = .apple(.failure(.unavailable))
+        }
+        await down.start()
+        #expect(down.errorKey == "providerDown")
+        let (fallback, _, _) = try Self.make { $0.yelp = .yelp(.failure(.unavailable)) }
+        await fallback.start()
+        #expect(fallback.errorKey == "serviceDown")
+        let (empty, _, _) = try Self.make {
+            $0.yelp = .yelp(.empty)
+            $0.apple = .apple(.empty)
+        }
+        await empty.start()
+        #expect(empty.errorKey == nil)
+        let (yelp, _, _) = try Self.make()
+        await yelp.start()
+        #expect(yelp.errorKey == nil)
+    }
+
+    /// A search keeps the key of the state it started from, so a retry or
+    /// chip on the same problem plays `errorShown` once, not again.
+    @Test func aSearchKeepsTheErrorItStartedFrom() {
+        #expect(NearbyModel.errorKey(of: .searching(previous: .offline)) == "offline")
+        #expect(NearbyModel.errorKey(of: .searching(previous: .locationNeeded(.denied))) == "denied")
+        #expect(NearbyModel.errorKey(of: .searching(previous: nil)) == nil)
+        #expect(NearbyModel.errorKey(of: .asking(.notDetermined)) == nil)
+    }
+
+    // MARK: Helpers
+
+    /// What the model handed to `save`, in order.
+    final class SaveLog {
+        var values: [NearbySaved] = []
+    }
+
+    /// A model for `NearbyFixtures.dishId` with its history entry, the
+    /// cover open, started from `restored`, saving into `saves`.
+    /// `location` and `directions` replace the fixture's fakes when given.
+    static func make(
+        restored: NearbySaved? = nil,
+        saves: SaveLog = SaveLog(),
+        location: (any LocationProviding)? = nil,
+        directions: (any DirectionsOpening)? = nil,
+        _ change: (inout FixtureParts) -> Void = { _ in }
+    ) throws -> (NearbyModel, FixtureParts, AppShell) {
+        var parts = FixtureParts()
+        change(&parts)
+        var fixture = try FeatureDependencies.fixture(parts)
+        if location != nil || directions != nil {
+            let location = location ?? parts.location
+            fixture = FeatureDependencies(
+                catalogue: fixture.catalogue, engine: fixture.engine, store: fixture.store,
+                knownDishIDs: fixture.knownDishIDs,
+                places: RestaurantSearchCoordinator(
+                    providers: [parts.yelp, parts.apple], location: location, geocoder: parts.geocoder,
+                    reachability: parts.reachability, cache: PlaceCache()),
+                placeLookup: fixture.placeLookup, location: location, directions: directions ?? parts.directions,
+                telemetry: fixture.telemetry, clock: fixture.clock, timeZone: fixture.timeZone, seed: fixture.seed)
+        }
+        let shell = AppShell(fixture: fixture)
+        let deps = shell.deps
+        let dish = try #require(deps.catalogue.dishes.first { $0.id == NearbyFixtures.dishId })
+        let sessionId = "00000000-0000-4000-8000-0000000000b1"
+        let entry = try deps.store.history.record(dishId: dish.id, sessionId: sessionId, mode: .guided)
+        let route = NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided)
+        shell.router.openNearby(route)
+        let model = NearbyModel(
+            route: route, deps: deps, router: shell.router, events: shell.events,
+            restored: restored, save: { saves.values.append($0) })
+        return (model, parts, shell)
+    }
+
+    /// Makes every `statement` ("INSERT" or "DELETE") on `saved_meal` throw.
+    static func refuse(_ model: NearbyModel, _ statement: String) throws {
+        try model.deps.store.database.write { db in
+            try db.execute(sql: """
+                CREATE TEMP TRIGGER refuse_\(statement) BEFORE \(statement) ON saved_meal
+                BEGIN SELECT RAISE(ABORT, 'refused'); END
+                """)
+        }
+    }
+
+    static func allow(_ model: NearbyModel, _ statement: String) throws {
+        try model.deps.store.database.write { db in
+            try db.execute(sql: "DROP TRIGGER refuse_\(statement)")
+        }
+    }
+
+    /// Polls `condition` until true; fails after five seconds.
+    static func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition(), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(condition(), "waited and it never happened")
+    }
+}
+
+/// A location whose permission the test changes, as Settings would.
+actor SettableLocation: LocationProviding {
+    private var answer: LocationAuthorization
+
+    init(_ answer: LocationAuthorization) {
+        self.answer = answer
+    }
+
+    func set(_ answer: LocationAuthorization) {
+        self.answer = answer
+    }
+
+    func authorization() async -> LocationAuthorization { answer }
+
+    func requestAuthorization() async -> LocationAuthorization { answer }
+
+    func currentLocation() async throws -> GeoPoint {
+        switch answer {
+        case .authorized: PlaceFixtures.origin
+        case .notDetermined: throw LocationFailure.notDetermined
+        case .denied: throw LocationFailure.denied
+        case .restricted: throw LocationFailure.restricted
+        }
+    }
+}
+
+/// Apple Maps that never opens.
+struct RefusingOpener: DirectionsOpening {
+    func open(_ url: URL) async -> Bool { false }
+}
+
+#endif

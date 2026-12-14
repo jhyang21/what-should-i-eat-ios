@@ -304,7 +304,7 @@ calls `session.choosing(closest.dish.id)` (G1).
 ```swift
 enum NearbyPhase {
     case asking(LocationNeed)               // explain screen before any prompt
-    case searching(previous: NearbyState?)  // skeleton rows, or old rows dimmed
+    case searching(previous: NearbyState?)  // after results: their card, "Finding places", skeleton rows; else the loading screen
     case shown(NearbyState)
 }
 ```
@@ -324,10 +324,31 @@ enum NearbyPhase {
 
 The model keeps an undo stack of `(NearbyRequest, focus: Place.ID?)`.
 Closer, Cheaper and Open now call `NearbyRequest.refined(_:current:)`;
-"Another place" moves `focus` with `PlaceResults.place(after:)` and does
-not search. The rows show 3 places starting at `focus`, in wrap order
-(PROGRESS: up to 3 places and 3 pins in v1). Searches are async; a result
-for a request the user has since replaced is dropped.
+Open now is a toggle, and a tap while it is on turns it off. A chip that
+would not change the search is hidden. "Another place" moves `focus` with
+`PlaceResults.place(after:)` and does not search; it shows only when
+there are more places than rows. The rows show 3 places starting at
+`focus`, in wrap order (PROGRESS: up to 3 places and 3 pins in v1).
+Results pin the search to their resolved origin, so a refinement or Undo
+asks neither the location nor the geocoder again. Typing a place or "Use
+my location" starts a new search with no refinements and clears Undo.
+Searches are async, each in a task the model owns: a result for a request
+the user has since replaced is dropped, and closing the cover cancels the
+search in flight (`NearbyModelTests`). A save or unsave bumps
+`events.mealsChanged` once the write succeeds, never when it throws. The
+model starts from `restored` (2.5, "Nearby's slot"); a typed origin needs
+no location, so it skips the ask screen. Each time the filters or the
+chosen origin change, it hands the new `NearbySaved` to `save` once; a
+pinned origin, Another place, a retry or an Undo that lands on the same
+value saves nothing. The type-a-place sheet stays up while its search
+runs, "Search" busy; the answer closes it unless the place was not found
+or the lookup failed. A typed place not found, or a failed lookup, opens
+the sheet with the text kept, also after a relaunch from `restored`; any
+other search (a refinement, Undo) leaves the sheet as it was. When the app comes back to the front on location denied or
+restricted and location is now allowed, the search runs again
+(`becameActive`); otherwise nothing changes. `errorShown` plays when the
+problem shown changes: a search keeps the problem it started from
+(`errorKey(of:)`).
 
 **`MealsModel`** (C): `segment: .saved | .history`, `saved: [SavedMeal]`,
 `history: [MealHistoryEntry]` (`MealHistoryRepository.defaultLimit`),
@@ -395,7 +416,7 @@ engine, changes when learning reads it.
 | Bookmark on a place row | `savedMeals.save(dishId:place: place.savableRef, …)`; hidden when `savableRef` is nil | saved | `meal_saved` |
 | Unsave | `savedMeals.remove(dishId:place:)` | — (the event stays) | — |
 | Places shown | — | — | `places_shown` (`source`, `rung`, `milliseconds`) |
-| Directions | `events.record(.directions, …)`, then `history.attachPlace(ref, to: route.historyEntryId)` | directions | `directions_opened` (`source`) |
+| Directions | `events.record(.directions, …)`, then `history.attachPlace(ref, to: route.historyEntryId)` | directions | `directions_opened` (`source`), only when Apple Maps opened |
 | Provider link opened | — | — | `place_opened` (`source`) |
 | "Did you eat it?" Yes | `history.confirm(id, ate: true)` (logs `confirmedEaten` only if `mayLearn`) | confirmedEaten | `meal_confirmed` |
 | "Did you eat it?" No | `history.confirm(id, ate: false)` | — | — |
@@ -737,7 +758,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Rule | Check that fails today | Check to add (owner) |
 |---|---|---|
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
-| Yelp shown with logo, Yelp stars, review count, link | none | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
+| Yelp shown with logo, Yelp stars, review count, link | none | `TourChecks.nearbyYelpLine` on `nearby-yelp` and `nearby-long-names`: as many `yelp.stars`, `yelp.reviewCount` and `yelp.logo` as place rows, each logo a link to the business. The Yelp components set these ids themselves (`WSIEYelpID`, WSIEDesign); B tags nothing (B); `NearbyCopyTests` checks the services and the logo accept the same Yelp hosts; assets are G7 |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard | `SnapshotPrivacyTests` (above); the G3 lookup answers go in `PlaceCache` only (services test) |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |

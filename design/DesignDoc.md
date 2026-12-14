@@ -306,15 +306,26 @@ most one secondary. Never a dead end; every state has a way forward.
 | State | Title | Body | Actions |
 |---|---|---|---|
 | No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over"; "Edit restrictions" when restrictions alone pass no dish (D10) |
-| Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
+| Location never asked | Find places near you? | I use your location only to find places close by. Or type a place. | "Use my location" (then the system prompt); "Type a place" |
+| Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" (back in the app with location on, the search runs again) |
+| Location restricted | Location is off on this phone. | Type a place to search near it. | "Type a place" |
+| Location unavailable | I can't find where you are. | Try again, or type a place. | "Try again"; "Type a place" |
+| Typed place not found | I can't find Nowhereville. | Check the spelling, or try a city or ZIP code. | In the type-a-place sheet, as the field's message, with the text kept. The sheet stays up while its search runs, "Search" busy, and closes on any other answer |
+| Place lookup failed | I can't look up places right now. | Try again in a moment, or use your location. | In the type-a-place sheet, with the text kept; "Use my location" |
 | Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
-| Dish not nearby, cuisine found | No Thai basil chicken nearby. | Here are Thai places close by. | (Shows the cuisine's places below; the search already walked down to the cuisine) |
-| No places found | No Thai basil chicken nearby. | Nothing close by matched. | "Type another place"; "Another dish" |
+| Dish not nearby, cuisine found | No Thai basil chicken nearby. | Places for Thai | (Shows the cuisine's places below; the search already walked down to the cuisine; the second line is "Places for {term}", docs/app-spec.md D8) |
+| No places found | No Thai basil chicken nearby. | Nothing close by matched. | "Type another place"; "Another dish"; an "Undo" chip after a refinement |
 | Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
+| No places service answered | Can't find places right now. | No places service answered. Try again in a moment. | "Try again"; "Another dish" |
 | No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
 
-Haptic `errorShown` on location denied, offline and service down; not on
-empty states.
+Haptic `errorShown` on location denied, offline and service down (either
+kind); not on empty states. It plays once per new problem: a retry or
+chip that lands on the same problem plays nothing.
+
+Under every list of places: "Suggestions only. Check the menu with the
+restaurant." A place is a suggestion, never a claim that it serves the
+dish or suits a diet.
 
 ## 3. Screens (P0 flow)
 
