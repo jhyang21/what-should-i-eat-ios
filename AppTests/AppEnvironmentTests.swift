@@ -1,6 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
+import WSIEData
 import WSIEFeatures
 import WSIEServices
 @testable import WhatShouldIEat
@@ -10,11 +11,25 @@ import WSIEServices
 struct AppEnvironmentTests {
     /// The live build order over a store file of the test's own, in a new
     /// folder, so the tests never read or write the host app's store.
-    static func live() throws -> AppEnvironment {
+    static func live(
+        attestor: (any AppAttesting)? = nil,
+        readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil
+    ) throws -> AppEnvironment {
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "AppEnvironmentTests-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return try AppEnvironment.live(storeURL: folder.appending(path: "store.sqlite"))
+        return try AppEnvironment.live(
+            storeURL: folder.appending(path: "store.sqlite"), attestor: attestor, readInstallID: readInstallID)
+    }
+
+    /// Under the app-hosted tests the app's default store refuses to open,
+    /// by every path that would open it.
+    @Test func theDefaultStoreRefusesToOpenUnderTests() {
+        #expect(throws: HostedTests.DefaultStoreRefused.self) { try AppEnvironment.live() }
+        // `atStart()` calls `attempt()` here: no fixture argument.
+        if case .failed = Launch.atStart() {} else {
+            Issue.record("Launch.atStart() built the live app over the default store")
+        }
     }
 
     /// The live build order (docs/app-spec.md, 2.1) runs to the end in the
@@ -44,6 +59,50 @@ struct AppEnvironmentTests {
         let states = await senders.stopStates()
         #expect(states.values.allSatisfy { $0 }, "still running: \(states.filter { !$0.value }.keys.sorted())")
     }
+
+    struct ReadFailed: Error {}
+
+    /// "Delete everything" through the shell and the root's own
+    /// `rebuildAfterWipe`, whose first id read throws, then "Try again".
+    /// The wipe gets one attest clear: it waits for the stopped
+    /// registration, and the new install's registration waits for it,
+    /// across the retry.
+    @Test func aRetriedRebuildClearsOnceBeforeTheNewRegistration() async throws {
+        let attestor = HeldAttestor()
+        // Read 1 is the launch's, read 2 the first rebuild's.
+        let reads = IDReads()
+        let environment = try Self.live(attestor: attestor, readInstallID: { store in
+            reads.count += 1
+            if reads.count == 2 { throw ReadFailed() }
+            let id = try AppEnvironment.installID(store)
+            reads.ids.append(id)
+            return id
+        })
+        environment.senders.attest.start(after: nil)
+        while attestor.steps.isEmpty { await Task.yield() }
+
+        #expect(await environment.shell.deleteEverythingForTests(), "the first rebuild should throw")
+        #expect(!environment.shell.retryRebuildForTests())
+        // The stopped registration is still in `prepare`.
+        attestor.gate.open()
+        while !attestor.steps.contains("forget") { await Task.yield() }
+        for _ in 0..<AttestRegistrationTests.poolTurns { await Task.detached {}.value }
+        #expect(attestor.steps == ["prepare", "prepared", "forget"],
+                "a second clear, or the new registration, started before the clear ended")
+        attestor.forgetGate.open()
+        await environment.senders.attest.task?.value
+        #expect(attestor.steps == ["prepare", "prepared", "forget", "forgotten", "prepare", "prepared"])
+        // The old install's id, then the one the wipe gave.
+        #expect(attestor.preparedIDs == reads.ids)
+        #expect(Set(reads.ids).count == 2)
+    }
+}
+
+/// The install ids a test's step 5 read gave, and how often it ran.
+@MainActor
+final class IDReads {
+    var count = 0
+    var ids: [InstallID] = []
 }
 
 /// `AttestRegistration` over an attestor whose `prepare` waits for `gate`:
@@ -126,22 +185,33 @@ final class Gate: Sendable {
 }
 
 /// An attestor whose `prepare` logs its start, waits for `gate`, then
-/// logs its end; two runs at once show as two starts in a row.
+/// logs its end; two runs at once show as two starts in a row. `forget`
+/// does the same with `forgetGate`.
 final class HeldAttestor: AppAttesting {
     let gate = Gate()
-    private let log = Mutex<[String]>([])
+    let forgetGate = Gate()
+    private let log = Mutex<(steps: [String], ids: [InstallID])>(([], []))
 
-    var steps: [String] { log.withLock { $0 } }
+    var steps: [String] { log.withLock { $0.steps } }
+    /// The install id of each `prepare`, in order.
+    var preparedIDs: [InstallID] { log.withLock { $0.ids } }
 
     func prepare(installID: InstallID) async {
-        log.withLock { $0.append("prepare") }
+        log.withLock {
+            $0.steps.append("prepare")
+            $0.ids.append(installID)
+        }
         await gate.wait()
-        log.withLock { $0.append("prepared") }
+        log.withLock { $0.steps.append("prepared") }
     }
 
     func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
 
     func invalidate(installID: InstallID) async {}
 
-    func forget() async {}
+    func forget() async {
+        log.withLock { $0.steps.append("forget") }
+        await forgetGate.wait()
+        log.withLock { $0.steps.append("forgotten") }
+    }
 }

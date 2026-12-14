@@ -121,7 +121,7 @@ Open (run-time only; CI cannot prove them):
    the stored key is not reused: the attest state carries its install's
    tag, so under the new id the client registers a new key; app-spec 2.1,
    "Install-bound state".)
-4. `Attest/AppAttestClient.swift:36` — `rejectionBackoff` is 24 h after
+4. `Attest/AppAttestClient.swift:52` — `rejectionBackoff` is 24 h after
    any refused registration or assertion; while it holds the client sends
    no headers. Owner: services. Removal condition: in the release before
    `WSIE_ATTEST_MODE` moves to `enforce`, set it to one hour
@@ -379,16 +379,20 @@ run-time entries, once the named check passes).
 
 Compile (open until a `macos` job builds them):
 
-1. `WSIEServices/Attest/AppAttestClient.swift:315` —
+1. `WSIEServices/Attest/AppAttestClient.swift:353` —
    `SecItemDelete(baseQuery as CFDictionary)`, the best-effort clear of
    the attest state on "Delete everything".
-2. `WSIEServices/Network/InstallID.swift:37-38` — `InstallTag`:
+2. `WSIEServices/Network/InstallID.swift:40-41` — `InstallTag`:
    `SHA256.hash(data:)` mapped to hex with `String(format: "%02x", $0)`.
-3. `AppTests/AppEnvironmentTests.swift:14-17` — the tests' own store
+3. `AppTests/AppEnvironmentTests.swift:18-20` — the tests' own store
    folder, `URL.appending(path:directoryHint:)` and
    `FileManager.createDirectory(at:withIntermediateDirectories:)`;
-   `AppEnvironmentTests.swift:84`, `await Task.detached {}.value` from the
+   `AppEnvironmentTests.swift:143`, `await Task.detached {}.value` from the
    main actor.
+4. `App/AppEnvironment.swift:42-50` — `live(storeURL:attestor:readInstallID:)`:
+   an optional `@MainActor` closure parameter defaulting to `nil`, and
+   `readInstallID ?? Self.installID` (a static method as a `@MainActor`
+   function value).
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
@@ -415,3 +419,12 @@ Run time (open until the named check passes):
    Nearby, then a sheet from it, and check the sheet shows. Removed once
    that pass shows the sheet, or once the tour has a state that presents a
    sheet from the open cover.
+3. `App/AppEnvironment.swift:349-351`, `HostedTests.areLoaded` —
+   `Bundle.allBundles` holds the `.xctest` bundle in the app-hosted
+   tests, and no `.xctest` bundle in a UI test's app. Checks:
+   `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (fails if
+   the bundle is not found) and `LaunchTests.testAppLaunchesToDecideHome`
+   (fails if a UI test's app finds one). If `allBundles` misses a bundle
+   loaded after launch, use `Bundle.allBundles + Bundle.allFrameworks`
+   or the `XCTestConfigurationFilePath` environment value. Removed once
+   both checks pass.

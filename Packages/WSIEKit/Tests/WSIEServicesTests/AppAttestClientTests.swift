@@ -222,6 +222,43 @@ struct AppAttestClientTests {
         #expect(after[AttestHeaders.keyID] == before[AttestHeaders.keyID])
     }
 
+    /// An assertion of install A that fails after the wipe, once B has
+    /// registered, must not overwrite B's state with A's back-off: the
+    /// write goes only over the state A read.
+    @Test func aLateFailedAssertionOfTheOldInstallKeepsTheNewKey() async throws {
+        let installB = TestValues.otherInstallID
+        let failing = StubAttestKeys.FailingAssertion(key: "key-1")
+        let keys = StubAttestKeys(failingAssertion: failing)
+        let transport = StubTransport(always: Self.edge(attestStatus: 204))
+        let attestor = client(transport, keys: keys)
+        await attestor.prepare(installID: Self.installID)
+
+        let oldSearch = Task { await attestor.assertionHeaders(for: Data("a".utf8), installID: Self.installID) }
+        await failing.started.wait()
+        await attestor.forget()
+        await attestor.prepare(installID: installB)
+        let before = await attestor.assertionHeaders(for: Data("b".utf8), installID: installB)
+        #expect(before[AttestHeaders.keyID] == "key-2")
+
+        failing.gate.open()
+        #expect(await oldSearch.value.isEmpty)
+        let after = await attestor.assertionHeaders(for: Data("b".utf8), installID: installB)
+        #expect(after[AttestHeaders.keyID] == "key-2")
+        await attestor.prepare(installID: installB)
+        #expect(transport.requests.filter(Self.isRegistration).count == 2, "B registers once")
+    }
+
+    /// The slot writes only over the state the caller saw.
+    @Test func theSlotWritesOnlyOverTheTagTheCallerSaw() {
+        let slot = AttestStateSlot(InMemoryAttestStateStore())
+        let a = InstallTag(Self.installID), b = InstallTag(TestValues.otherInstallID)
+        #expect(slot.save(AttestState(install: a, keyID: "key-a"), over: nil))
+        #expect(!slot.save(AttestState(install: b, keyID: "key-b"), over: nil))
+        #expect(slot.save(AttestState(install: b, keyID: "key-b"), over: a))
+        #expect(!slot.save(AttestState(install: a, keyID: "key-a"), over: a))
+        #expect(slot.load()?.keyID == "key-b")
+    }
+
     /// State written before the tag existed counts as another install's.
     @Test func stateWithNoInstallTagIsNotUsed() async throws {
         let keychain = InMemoryAttestStateStore()

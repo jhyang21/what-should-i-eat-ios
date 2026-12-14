@@ -29,7 +29,10 @@ public struct InstallID: Sendable, Hashable, CustomStringConvertible {
 /// whose tag is not the current install's, or that has none (written by an
 /// older build). A hash, never the id: some of that state outlives "Delete
 /// everything" and even an uninstall (the Keychain), and must not hold an
-/// id the wipe removed.
+/// id the wipe removed. The tag alone does not make that state anonymous:
+/// the attest item also keeps the old `keyID`, which the server can map to
+/// the old install. It never leaves the device under another install, and
+/// the next `prepare` replaces it.
 struct InstallTag: Codable, Hashable, Sendable {
     let value: String
 
