@@ -118,6 +118,33 @@ struct ContractTests {
         }
     }
 
+    @Test func aLookupSendsOnlyContractFieldsAndOp() async throws {
+        let place = try contract().place
+        let transport = StubTransport(always: StubTransport.status(200, json: #"{"source":"yelp","place":null}"#))
+        let yelp = YelpEdgeProvider(config: TestValues.config, installID: TestValues.installID, transport: transport)
+        let ref = PlaceFixtures.yelp[0].ref
+        _ = try await yelp.place(ref)
+
+        let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
+        #expect(Set(body.keys) == Set(place.fields))
+        #expect(body["op"] as? String == place.op)
+        #expect(body["id"] as? String == ref.id)
+        #expect(body["installId"] as? String == TestValues.installID.value)
+    }
+
+    /// The client's id check is the contract's pattern: an id either side
+    /// refuses is never sent.
+    @Test func theLookupIdCheckIsTheContractsPattern() throws {
+        let pattern = try Regex(contract().place.idPattern)
+        let ids = [
+            "synthPho0000000000001a", "a", "A-b_9", String(repeating: "x", count: 64), String(repeating: "x", count: 65),
+            "", "a b", "a/b", "../x", "é", "a?b=c", "a.b", "a\n",
+        ]
+        for id in ids {
+            #expect(PlaceLookupBody.acceptsID(id) == (id.wholeMatch(of: pattern) != nil), "\(id)")
+        }
+    }
+
     @Test func aRegistrationSendsOnlyContractFieldsAndHeaders() throws {
         let attest = try contract().attest
         let body = AttestRegistrationBody(installId: TestValues.installID.value, keyId: "key", attestation: "AAAA", timestamp: 1)

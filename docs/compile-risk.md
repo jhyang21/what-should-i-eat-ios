@@ -89,7 +89,7 @@ built):
 - `Network/HTTPTiming.swift:8,14` — `HTTPURLResponse.value(forHTTPHeaderField:)`;
   `:24-27` — `DateFormatter` with `en_US_POSIX`, GMT and the RFC 1123
   pattern for `Date` and `Retry-After`.
-- `Places/AppleSearchProvider.swift:191` — `userInfo[NSUnderlyingErrorKey]`
+- `Places/AppleSearchProvider.swift:210` — `userInfo[NSUnderlyingErrorKey]`
   cast to `any Error`, then `as? URLError` on the bridged value.
 - `Tests/WSIEServicesTests/AppAttestClientTests.swift:145` —
   `DCError(.serverUnavailable)` built in a test.
@@ -98,6 +98,24 @@ built):
   `MKError(_:userInfo:)` built in a test.
 - `Tests/WSIEServicesTests/AppAttestClientTests.swift:9`,
   `NetworkTimingTests.swift:6` — the `.timeLimit(.minutes(1))` suite trait.
+- `Places/ApplePlaceLookup.swift:80` — `MKMapItem.Identifier(rawValue:)`.
+  Written from memory, unsure whether it can fail; the result is typed
+  optional so the line compiles either way.
+- `Places/ApplePlaceLookup.swift:82` — `MKMapItemRequest(mapItemIdentifier:)`
+  (iOS 18+).
+- `Places/ApplePlaceLookup.swift:136` — `getMapItem(completionHandler:)`
+  with an `(MKMapItem?, (any Error)?)` handler, which may be
+  `@MainActor` or `@Sendable` in the SDK; `:169` `MKMapItemRequest.cancel()`.
+- `Places/ApplePlaceLookup.swift:83-89,96-180` — the checked continuation
+  inside `withTaskCancellationHandler` from a `@MainActor` function,
+  calling the `@MainActor` `MapItemCall.start` from the continuation's
+  body; `Mutex<State>` holding a `CheckedContinuation`; the
+  `@unchecked Sendable` wrapper for `MKMapItem`.
+- `Places/AppleSearchProvider.swift:170` — `@MainActor init?(mapItem:)` in
+  an extension of a `Sendable` struct.
+- `Places/SearchActivity.swift:36` — `withTaskCancellationHandler` and
+  `withCheckedContinuation` inside an actor, writing actor state from the
+  continuation's body.
 
 Open (run-time only; CI cannot prove them):
 
@@ -130,11 +148,17 @@ Open (run-time only; CI cannot prove them):
    then the composition root builds `KnownDishIDs` from the catalogue's
    IDs; removed when a `DishCatalogue` ID type exists and
    `CatalogueDishID` wraps it.
-6. MapKit's offline error: `Places/AppleSearchProvider.swift:164-193`
+6. MapKit's offline error: `Places/AppleSearchProvider.swift:183-213`
    reads it as an `MKError` with a `URLError` under
    `NSUnderlyingErrorKey`, from memory. If MapKit reports no network some
    other way, the person sees "Apple Maps is down" instead of "offline".
    Removed when a device run with networking off shows `.offline`.
+7. MapKit's "no such place" for a lookup by id:
+   `Places/ApplePlaceLookup.swift:44` reads it as
+   `MKError.placemarkNotFound` (nil, a dish-only row), from memory. If
+   MapKit reports it another way, a gone Apple place throws `.unavailable`
+   and pauses Apple lookups until `resume()`, and the row shows its saved
+   data. Removed when a device run with a made-up Apple place id shows nil.
 
 Settled (from Apple's documents or source, with a CI guard):
 
@@ -177,12 +201,17 @@ Contract notes (not compile risks)
   sends each active word the function accepts, in catalogue preset order,
   and reports the rest in `unappliedQualifiers`. The function no longer
   takes a one-word `qualifier`; no build ever sent one.
-- `wsie_nearby` 429: the provider reads no `Retry-After`. The search
-  falls back to Apple, and each later search asks `wsie_nearby` again, so
-  a spent day share costs one refused request per search until the UTC
-  day ends. Not changed: the client cannot tell the install's share from
-  the IP's, and the IP's share no longer applies once the phone changes
-  network.
+- `wsie_nearby` 429 on a search: the provider reads no `Retry-After`. The
+  search falls back to Apple, and each later search asks `wsie_nearby`
+  again, so a spent day share costs one refused request per search until
+  the UTC day ends. Not changed: the client cannot tell the install's share
+  from the IP's, and the IP's share no longer applies once the phone
+  changes network.
+- `wsie_nearby` 429 on a lookup by id: `LivePlaceLookup` reads
+  `Retry-After` through `RateLimitWait` (the clamp telemetry uses) and asks
+  no more Yelp lookups until it passes, on the elapsed clock. A search is
+  not held back by it. The pause lives in memory, so a relaunch may spend
+  one refused request.
 - `wsie_event` refuses a whole batch (400) when one event's `ts` is more
   than 5 minutes ahead of the server clock. The client reads the server's
   `Date` header on every answer and clamps each `ts` to the server's time
@@ -193,7 +222,7 @@ Contract notes (not compile risks)
   counts toward `TelemetryClient.maxBatchAttempts` (5); at the cap the
   batch is dropped. Network errors do not count. A 429 waits for its
   full `Retry-After` (default 60 s), up to the end of the server's UTC day
-  plus `TelemetryClient.dayEndMargin` (5 min); a day window's 429 is not
+  plus `RateLimitWait.dayEndMargin` (5 min); a day window's 429 is not
   retried before the day ends. The wait is a span from the 429: a clock
   moved back before the 429 ends it.
 - The 429 wait lives in memory, so after a day window's 429 each launch

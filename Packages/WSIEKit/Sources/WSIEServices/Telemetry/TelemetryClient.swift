@@ -58,26 +58,6 @@ public actor TelemetryClient: TelemetryRecording {
     /// to a smaller number; set it from the server's error rates once
     /// telemetry ships.
     static let maxBatchAttempts = 5
-    /// The wait when a 429 has no usable `Retry-After`: one minute, the
-    /// shortest `wsie_event` window. Owner: services; changes with
-    /// `wsie_event`'s windows.
-    static let defaultRetryAfter: TimeInterval = 60
-    /// Slack past the end of the UTC day for a 429's wait.
-    ///
-    /// `wsie_event`'s longest window is the UTC day and its `Retry-After` is
-    /// the seconds until that window ends, so a true one never runs past the
-    /// day's end on the server's clock. The client only estimates that
-    /// clock: `Date` is whole seconds and stamped after `Retry-After` was
-    /// set, and without it the phone's clock, which may run ahead, stands
-    /// in. The margin keeps those errors from cutting a true wait short. Its
-    /// size matters little: it binds only a `Retry-After` past the day's
-    /// end, and a wait cut short costs one refused request, which charges no
-    /// limit.
-    ///
-    /// Owner: services. Changes when `wsie_event` gets a window longer than
-    /// a UTC day.
-    static let dayEndMargin: TimeInterval = 5 * 60
-    static let secondsPerDay: TimeInterval = 24 * 60 * 60
     /// How far past the server's clock an event time may be sent. The
     /// server refuses the whole batch for one time more than 5 minutes
     /// (`MAX_FUTURE_MS`) past its own clock; one minute under it covers the
@@ -212,7 +192,8 @@ public actor TelemetryClient: TelemetryRecording {
             case .rateLimited(let wait):
                 let now = clock.now()
                 // Clamped here so no `Retry-After` can make the range trap.
-                rateLimit = now..<now.addingTimeInterval(max(0, min(wait, longestWait(at: now))))
+                let serverNow = now.addingTimeInterval(-(serverClockLead ?? 0))
+                rateLimit = now..<now.addingTimeInterval(RateLimitWait.clamped(wait, serverNow: serverNow))
                 return finish(.deferred)
             case .keyRefused:
                 // About the build's key, not this batch: keep it, uncounted.
@@ -229,22 +210,6 @@ public actor TelemetryClient: TelemetryRecording {
     /// back adds no more than the time already waited.
     private var isRateLimited: Bool {
         rateLimit?.contains(clock.now()) == true
-    }
-
-    /// The longest 429 wait obeyed at `now`: until the server's UTC day ends,
-    /// plus `dayEndMargin`. A longer `Retry-After` cannot be true, so one bad
-    /// header cannot stop telemetry for days.
-    private func longestWait(at now: Date) -> TimeInterval {
-        let serverNow = now.addingTimeInterval(-(serverClockLead ?? 0))
-        return Self.secondsUntilUTCDayEnds(serverNow) + Self.dayEndMargin
-    }
-
-    /// Unix time counts no leap seconds, so every UTC day is exactly
-    /// `secondsPerDay` long and starts at a whole multiple of it.
-    static func secondsUntilUTCDayEnds(_ date: Date) -> TimeInterval {
-        let seconds = date.timeIntervalSince1970
-        let dayStart = (seconds / secondsPerDay).rounded(.down) * secondsPerDay
-        return dayStart + secondsPerDay - seconds
     }
 
     // MARK: - Batching
@@ -335,7 +300,7 @@ public actor TelemetryClient: TelemetryRecording {
                 // Whatever the body: `wsie_event` has no App Attest.
                 return .keyRefused
             case EdgeError.rateLimited.status:
-                return .rateLimited(HTTPTiming.retryAfter(response, now: clock.now()) ?? Self.defaultRetryAfter)
+                return .rateLimited(HTTPTiming.retryAfter(response, now: clock.now()) ?? RateLimitWait.defaultRetryAfter)
             default:
                 return .serverFailed
             }

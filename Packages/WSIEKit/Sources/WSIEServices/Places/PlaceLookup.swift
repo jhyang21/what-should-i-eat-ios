@@ -15,17 +15,44 @@ import WSIEData
 ///
 /// A live lookup keeps its answers in `PlaceCache` only, never in the store
 /// (Yelp's terms; `PlaceCache.maximumLifetime`).
+///
+/// The caller's rules (app spec 6.3), which the lookup cannot see:
+/// - Look up only the rows on screen, one at a time: each Yelp lookup
+///   spends the install's daily Yelp share, the same share a search spends.
+/// - Call `resume()` when Meals opens and when the app comes back to the
+///   foreground. A live lookup that failed stops asking until then.
 public protocol PlaceLookup: Sendable {
     /// Throws `ProviderFailure`, or `CancellationError` when the task was
-    /// cancelled. The caller shows a dish-only row on nil or a throw.
+    /// cancelled. On nil the caller shows a dish-only row; on a throw, the
+    /// saved data and, for a Yelp ref, `YelpLinks.businessPage(for:)`, with
+    /// no error state.
+    func place(_ ref: PlaceRef) async throws -> Place?
+
+    /// Lets lookups ask again after a failure paused them. A 429's pause
+    /// still runs until the server's `Retry-After`.
+    func resume() async
+}
+
+extension PlaceLookup {
+    /// Nothing to resume: only `LivePlaceLookup` pauses.
+    public func resume() async {}
+}
+
+/// One source's lookup by ref, without cache or pauses: `LivePlaceLookup`
+/// adds those. `YelpEdgeProvider` and `ApplePlaceLookup` are the two.
+public protocol ProviderPlaceLookup: Sendable {
+    var source: PlaceSource { get }
+    /// Nil when the source has no such place now. The place carries the
+    /// asked ref and no distance. Throws `ProviderFailure`,
+    /// `CancellationError`, or, for a 429, `LookupRateLimit`.
     func place(_ ref: PlaceRef) async throws -> Place?
 }
 
 /// A lookup that never finds a place, so every saved meal shows a dish-only
 /// row (D9's failure path).
 ///
-/// Owner: WSIEServices. The live app uses it until the live lookups land
-/// (app spec 6.3, PR 2b); after that it stays for previews only.
+/// Owner: WSIEServices. For previews and the UI tour only; the app builds
+/// `LivePlaceLookup` (app spec 6.3, PR 2b).
 public struct NoPlaceLookup: PlaceLookup {
     public init() {}
 

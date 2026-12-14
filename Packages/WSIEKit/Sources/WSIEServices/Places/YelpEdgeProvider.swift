@@ -6,20 +6,24 @@ import WSIEData
 /// calls Yelp itself and never holds a Yelp key.
 ///
 /// The function walks the term ladder server-side, so one search is one
-/// request. Searches go out one at a time across the whole process, however
-/// many providers exist: an App Attest assertion's counter must rise on
-/// every call, and two in flight could arrive out of order.
-public struct YelpEdgeProvider: RestaurantProvider {
+/// request. Requests (searches and lookups by id) go out one at a time
+/// across the whole process, however many providers exist: an App Attest
+/// assertion's counter must rise on every call, and two in flight could
+/// arrive out of order.
+public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
     public let source = PlaceSource.yelp
 
     static let functionName = "wsie_nearby"
-    /// The server gives the whole ladder 8 s; this leaves room for the trip.
+    /// The server gives the whole ladder, or one lookup, 8 s; this leaves
+    /// room for the trip.
     static let timeout: TimeInterval = 12
 
     private let config: EdgeConfig?
     private let installID: InstallID
     private let transport: any Transport
     private let attestor: any AppAttesting
+    /// Reads a 429's `Retry-After` when it is a date.
+    private let clock: any ServiceClock
     /// One for the process: the attest key and its counter are per device.
     private static let gate = SerialGate()
     /// Shared by copies of this provider and lasts as long as it does, so
@@ -27,18 +31,21 @@ public struct YelpEdgeProvider: RestaurantProvider {
     private let enforcement = AttestEnforcementMemory()
 
     /// - Parameter config: nil when the build has no Supabase URL or anon
-    ///   key; every search then fails with `.notConfigured` without touching
-    ///   the network, and the coordinator falls back to Apple.
+    ///   key; every search and lookup then fails with `.notConfigured`
+    ///   without touching the network, and the coordinator falls back to
+    ///   Apple.
     public init(
         config: EdgeConfig?,
         installID: InstallID,
         transport: any Transport,
-        attestor: any AppAttesting = NoAppAttest()
+        attestor: any AppAttesting = NoAppAttest(),
+        clock: any ServiceClock = SystemClock()
     ) {
         self.config = config
         self.installID = installID
         self.transport = transport
         self.attestor = attestor
+        self.clock = clock
     }
 
     public func search(_ query: ProviderQuery) async throws -> ProviderResult {
@@ -48,9 +55,55 @@ public struct YelpEdgeProvider: RestaurantProvider {
         }
         let request = NearbyRequestBody(query: query, installID: installID)
         let body = try Self.encode(request)
+        let ladder = query.search.ladder
         let unapplied = query.search.qualifiers.filter { !request.sentQualifiers.contains($0) }
 
-        return try await Self.gate.run {
+        return try await send(body, config: config) { data, response in
+            try Self.result(data: data, response: response, ladder: ladder, unappliedQualifiers: unapplied)
+        }
+    }
+
+    /// One saved Yelp business again, by id (`op: "place"`, supabase/README.md
+    /// "place lookup"). Nil when the function answers `place: null` (gone,
+    /// closed for good, not showable, or answered under another id), and,
+    /// without a request, for an id the function would refuse
+    /// (`PlaceLookupBody.acceptsID`). The place has no distance.
+    ///
+    /// Throws `LookupRateLimit` for a 429, with the wait it asked for, and
+    /// otherwise what `search` throws. A function deployed before the lookup
+    /// existed refuses `op: "place"` with 400: `.badRequest`.
+    public func place(_ ref: PlaceRef) async throws -> Place? {
+        // A ref of another source is a caller bug; nothing to send.
+        guard ref.source == source else { throw ProviderFailure.badRequest }
+        guard let config else { throw ProviderFailure.notConfigured }
+        guard PlaceLookupBody.acceptsID(ref.id) else { return nil }
+        let body = try Self.encode(PlaceLookupBody(ref: ref, installID: installID))
+
+        return try await send(body, config: config) { [clock] data, response in
+            try Self.lookupAnswer(data: data, response: response, asked: ref, now: clock.now())
+        }
+    }
+
+    // MARK: - Request
+
+    /// The same request always signs the same bytes.
+    static func encode(_ body: some Encodable) throws -> Data {
+        do {
+            return try EdgeJSON.encode(body)
+        } catch {
+            throw ProviderFailure.badRequest
+        }
+    }
+
+    /// Posts `body` with attest headers inside the process-wide gate, and
+    /// reads the answer with `read` before the next request may go. Every
+    /// `wsie_nearby` request but registration goes through here.
+    private func send<T: Sendable>(
+        _ body: Data,
+        config: EdgeConfig,
+        read: @escaping @Sendable (Data, HTTPURLResponse) throws -> T
+    ) async throws -> T {
+        try await Self.gate.run {
             var headers = await attestor.assertionHeaders(for: body, installID: installID)
             var (data, response) = try await post(body, headers: headers, config: config)
             // Only the function's own `attest_failed` is about the attest
@@ -71,23 +124,7 @@ public struct YelpEdgeProvider: RestaurantProvider {
             if headers.isEmpty && Self.isAttestRefusal(data: data, response: response) {
                 enforcement.noteEnforced()
             }
-            return try Self.result(
-                data: data,
-                response: response,
-                ladder: query.search.ladder,
-                unappliedQualifiers: unapplied
-            )
-        }
-    }
-
-    // MARK: - Request
-
-    /// The same search always signs the same bytes.
-    static func encode(_ body: NearbyRequestBody) throws -> Data {
-        do {
-            return try EdgeJSON.encode(body)
-        } catch {
-            throw ProviderFailure.badRequest
+            return try read(data, response)
         }
     }
 
@@ -112,9 +149,36 @@ public struct YelpEdgeProvider: RestaurantProvider {
         ladder: [String],
         unappliedQualifiers: [String]
     ) throws -> ProviderResult {
+        try checkStatus(data: data, response: response)
+        return try decode(data, ladder: ladder, unappliedQualifiers: unappliedQualifiers)
+    }
+
+    /// The answer to a lookup by id. A 429 throws `LookupRateLimit` with the
+    /// wait it asks for (`RateLimitWait`); other statuses map as for a
+    /// search.
+    static func lookupAnswer(data: Data, response: HTTPURLResponse, asked ref: PlaceRef, now: Date) throws -> Place? {
+        if response.statusCode == EdgeError.rateLimited.status {
+            throw LookupRateLimit(wait: RateLimitWait.wait(after: response, now: now))
+        }
+        try checkStatus(data: data, response: response)
+        guard let body = try? JSONDecoder().decode(PlaceLookupResponseBody.self, from: data),
+              body.source == "yelp"
+        else { throw ProviderFailure.malformed }
+        // `place: null`: gone, closed for good, not showable, or Yelp now
+        // files it under another id.
+        guard let dto = body.place else { return nil }
+        // A place under another id is never filed under the asked ref; the
+        // function sends `null` for that, so this is a broken answer.
+        guard let place = dto.place, place.ref == ref else { throw ProviderFailure.malformed }
+        return place.withoutDistance()
+    }
+
+    /// Returns for a 200; throws the failure any other status means, the
+    /// same for every `wsie_nearby` request.
+    static func checkStatus(data: Data, response: HTTPURLResponse) throws {
         switch response.statusCode {
         case 200:
-            return try decode(data, ladder: ladder, unappliedQualifiers: unappliedQualifiers)
+            return
         case EdgeError.badRequest.status:
             throw ProviderFailure.badRequest
         case EdgeError.attestFailed.status where EdgeError.code(in: data) == .attestFailed:
@@ -273,12 +337,65 @@ struct NearbyResponseBody: Decodable {
     }
 }
 
-enum YelpLinks {
+/// The lookup request (contract.json `place`). Exactly these three fields:
+/// the function refuses unknown ones.
+struct PlaceLookupBody: Encodable, Equatable {
+    static let op = "place"
+
+    let installId: String
+    let op: String
+    let id: String
+
+    init(ref: PlaceRef, installID: InstallID) {
+        installId = installID.value
+        op = Self.op
+        id = ref.id
+    }
+
+    /// The function's id pattern, `^[A-Za-z0-9_-]{1,64}$` (contract.json
+    /// `place.idPattern`, which `ContractTests` holds this to). An id outside
+    /// it is refused with 400, so it is never sent.
+    static func acceptsID(_ id: String) -> Bool {
+        (1...64).contains(id.unicodeScalars.count) && id.unicodeScalars.allSatisfy(idCharacters.contains)
+    }
+
+    private static let idCharacters = Set(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-".unicodeScalars
+    )
+}
+
+/// The lookup answer: one place in the search shape, or null.
+struct PlaceLookupResponseBody: Decodable {
+    let source: String
+    let place: NearbyResponseBody.PlaceDTO?
+}
+
+/// A 429 on a lookup, with the wait the server asked for, already clamped
+/// (`RateLimitWait`). `LivePlaceLookup` pauses lookups for that long and
+/// then throws `ProviderFailure.rateLimited`.
+struct LookupRateLimit: Error {
+    let wait: TimeInterval
+}
+
+public enum YelpLinks {
     /// Only an https page on yelp.com opens; anything else is dropped.
     static func yelpPage(_ raw: String) -> URL? {
         guard let url = URL(string: raw), url.scheme == "https", let host = url.host()?.lowercased(),
               host == "yelp.com" || host.hasSuffix(".yelp.com")
         else { return nil }
         return url
+    }
+
+    /// The Yelp page of a saved business, built from its id alone:
+    /// `https://www.yelp.com/biz/{id}`. A Meals row shows it when no fresh
+    /// place is at hand (app-spec 6.3). Nil for a ref of another source or
+    /// an id the lookup pattern refuses, so no other text lands in the path.
+    ///
+    /// `/biz/{id}` redirecting to the business page is Yelp website
+    /// behaviour (checked 2026-12-13), not an API promise. Owner: services;
+    /// changes if Yelp stops serving it.
+    public static func businessPage(for ref: PlaceRef) -> URL? {
+        guard ref.source == .yelp, PlaceLookupBody.acceptsID(ref.id) else { return nil }
+        return yelpPage("https://www.yelp.com/biz/\(ref.id)")
     }
 }

@@ -38,31 +38,51 @@ public struct NearbyRequest: Sendable, Hashable {
 ///    the search as `.offline`. Results always hold one provider's places.
 /// 5. None found a place but at least one answered → `.empty`, holding the
 ///    first empty answer. All failed → `.providerDown`.
+/// 6. Each search is marked on `activity` from start to end, so lookups by
+///    ref wait for it (`LivePlaceLookup`).
 public struct RestaurantSearchCoordinator: Sendable {
     private let providers: [any RestaurantProvider]
     private let location: any LocationProviding
     private let geocoder: any PlaceGeocoding
     private let reachability: any ReachabilityProviding
     private let cache: PlaceCache?
+    private let activity: SearchActivity?
 
-    /// - Parameter providers: most preferred first (the app: Yelp, then
-    ///   Apple).
+    /// - Parameters:
+    ///   - providers: most preferred first (the app: Yelp, then Apple).
+    ///   - cache: the app passes the one `LivePlaceLookup` reads, so places a
+    ///     search showed need no lookup.
+    ///   - activity: the one `LivePlaceLookup` waits on.
     public init(
         providers: [any RestaurantProvider],
         location: any LocationProviding,
         geocoder: any PlaceGeocoding,
         reachability: any ReachabilityProviding,
-        cache: PlaceCache? = PlaceCache()
+        cache: PlaceCache? = PlaceCache(),
+        activity: SearchActivity? = nil
     ) {
         self.providers = providers
         self.location = location
         self.geocoder = geocoder
         self.reachability = reachability
         self.cache = cache
+        self.activity = activity
     }
 
     /// Throws only `CancellationError`.
     public func search(_ request: NearbyRequest) async throws -> NearbyState {
+        await activity?.begin()
+        do {
+            let state = try await run(request)
+            await activity?.end()
+            return state
+        } catch {
+            await activity?.end()
+            throw error
+        }
+    }
+
+    private func run(_ request: NearbyRequest) async throws -> NearbyState {
         guard await reachability.isOnline() else { return .offline }
         try Task.checkCancellation()
 

@@ -28,3 +28,55 @@ enum HTTPTiming {
         return formatter.date(from: text.trimmingCharacters(in: .whitespaces))
     }
 }
+
+/// How long to obey a 429 from a `wsie_*` function. One rule for every edge
+/// client: telemetry (`TelemetryClient`) and lookups by ref
+/// (`LivePlaceLookup`).
+///
+/// Both functions' windows run from a minute to the UTC day, and their
+/// `Retry-After` is the seconds until the full window ends
+/// (supabase/README.md, "Rate limits").
+enum RateLimitWait {
+    /// The wait when a 429 has no usable `Retry-After`: one minute, the
+    /// shortest window of `wsie_event` and `wsie_nearby`. Owner: services;
+    /// changes with those functions' windows.
+    static let defaultRetryAfter: TimeInterval = 60
+    /// Slack past the end of the UTC day for a 429's wait.
+    ///
+    /// The longest window is the UTC day, so a true `Retry-After` never runs
+    /// past the day's end on the server's clock. The client only estimates
+    /// that clock: `Date` is whole seconds and stamped after `Retry-After`
+    /// was set, and without it the phone's clock, which may run ahead, stands
+    /// in. The margin keeps those errors from cutting a true wait short. Its
+    /// size matters little: it binds only a `Retry-After` past the day's
+    /// end, and a wait cut short costs one refused request, which charges no
+    /// limit.
+    ///
+    /// Owner: services. Changes when a `wsie_*` function gets a window
+    /// longer than a UTC day.
+    static let dayEndMargin: TimeInterval = 5 * 60
+    static let secondsPerDay: TimeInterval = 24 * 60 * 60
+
+    /// `wait`, never negative and never past the end of the server's UTC day
+    /// plus `dayEndMargin`. A longer `Retry-After` cannot be true, so one bad
+    /// header cannot stop requests for days.
+    static func clamped(_ wait: TimeInterval, serverNow: Date) -> TimeInterval {
+        max(0, min(wait, secondsUntilUTCDayEnds(serverNow) + dayEndMargin))
+    }
+
+    /// The wait a 429 asks for: its `Retry-After`, or `defaultRetryAfter`
+    /// without one, clamped on the server's clock (its `Date` header; the
+    /// phone's `now` without one).
+    static func wait(after response: HTTPURLResponse, now: Date) -> TimeInterval {
+        let wait = HTTPTiming.retryAfter(response, now: now) ?? defaultRetryAfter
+        return clamped(wait, serverNow: HTTPTiming.serverDate(response) ?? now)
+    }
+
+    /// Unix time counts no leap seconds, so every UTC day is exactly
+    /// `secondsPerDay` long and starts at a whole multiple of it.
+    static func secondsUntilUTCDayEnds(_ date: Date) -> TimeInterval {
+        let seconds = date.timeIntervalSince1970
+        let dayStart = (seconds / secondsPerDay).rounded(.down) * secondsPerDay
+        return dayStart + secondsPerDay - seconds
+    }
+}

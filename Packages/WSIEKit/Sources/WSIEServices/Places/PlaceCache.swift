@@ -1,8 +1,9 @@
 import Foundation
 import WSIEData
 
-/// Recent search results, in memory only, so "back" and a repeated search do
-/// not cost another Yelp call.
+/// Recent search results and lookups by ref, in memory only, so "back", a
+/// repeated search and a saved place shown again do not cost another Yelp
+/// call.
 ///
 /// Yelp's terms forbid keeping its content past 24 hours, so no lifetime can
 /// be set above `maximumLifetime`, and nothing here ever touches disk. A
@@ -16,6 +17,27 @@ public actor PlaceCache {
     public static let defaultLifetime: TimeInterval = 15 * 60
     /// Searches kept at once; the oldest goes first.
     public static let capacity = 32
+    /// Places kept by ref at once (lookup answers, "gone" marks and the
+    /// stable places of search answers); the oldest goes first. A few
+    /// hundred small values. Sized for a Meals visit plus the searches
+    /// around it: past it, an evicted ref may be looked up again within
+    /// the lifetime. Owner: services; change it when Meals fixtures show
+    /// more distinct places per visit (app spec 6.3, open item on lookups
+    /// and the Yelp share).
+    public static let refCapacity = 256
+
+    /// What is known about one ref.
+    enum LookupAnswer: Equatable {
+        /// The place, with no distance.
+        case found(Place)
+        /// The provider has no such place now.
+        case gone
+
+        var place: Place? {
+            if case .found(let place) = self { return place }
+            return nil
+        }
+    }
 
     struct Key: Hashable {
         let search: DishSearch
@@ -43,6 +65,7 @@ public actor PlaceCache {
     public nonisolated let lifetime: TimeInterval
     private let clock: any ElapsedClock
     private var entries: [Key: Entry] = [:]
+    private var byRef: [PlaceRef: (answer: LookupAnswer, storedAt: TimeInterval)] = [:]
 
     /// - Parameter lifetime: clamped to 0…`maximumLifetime`.
     public init(lifetime: TimeInterval = PlaceCache.defaultLifetime, clock: any ElapsedClock = SystemElapsedClock()) {
@@ -68,6 +91,9 @@ public actor PlaceCache {
         return result
     }
 
+    /// Keeps a search answer, and files each of its places with a stable id
+    /// by ref, without distance, so a saved place a search just showed needs
+    /// no lookup.
     func store(_ result: ProviderResult, for query: ProviderQuery, source: PlaceSource) {
         guard lifetime > 0 else { return }
         let now = clock.elapsed()
@@ -77,15 +103,46 @@ public actor PlaceCache {
               let oldest = entries.min(by: { $0.value.storedAt < $1.value.storedAt })?.key {
             entries.removeValue(forKey: oldest)
         }
+        for place in result.places where place.hasStableID {
+            file(.found(place.withoutDistance()), for: place.ref, now: now)
+        }
+    }
+
+    /// The fresh answer for `ref`: a place, "gone", or nil when nothing
+    /// fresh is known.
+    func lookedUp(_ ref: PlaceRef) -> LookupAnswer? {
+        dropExpired(now: clock.elapsed())
+        return byRef[ref]?.answer
+    }
+
+    /// Keeps a lookup's answer for `ref`: the place, or nil for "gone".
+    func storeLookup(_ place: Place?, for ref: PlaceRef) {
+        guard lifetime > 0 else { return }
+        let now = clock.elapsed()
+        dropExpired(now: now)
+        file(place.map { .found($0.withoutDistance()) } ?? .gone, for: ref, now: now)
     }
 
     public func removeAll() {
         entries.removeAll()
+        byRef.removeAll()
     }
 
+    /// Search answers held.
     public var count: Int { entries.count }
+    /// Refs held.
+    public var refCount: Int { byRef.count }
+
+    private func file(_ answer: LookupAnswer, for ref: PlaceRef, now: TimeInterval) {
+        byRef[ref] = (answer, now)
+        while byRef.count > Self.refCapacity,
+              let oldest = byRef.min(by: { $0.value.storedAt < $1.value.storedAt })?.key {
+            byRef.removeValue(forKey: oldest)
+        }
+    }
 
     private func dropExpired(now: TimeInterval) {
         entries = entries.filter { now - $0.value.storedAt < lifetime }
+        byRef = byRef.filter { now - $0.value.storedAt < lifetime }
     }
 }
