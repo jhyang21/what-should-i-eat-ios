@@ -268,12 +268,44 @@ builds locally and fails on macOS. Three have bitten. The design lint
 of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
 
 - `CGRect(x:y:width:height:)` (CI runs 48902027779 and 49098849391,
-  `TourAuditTests`). Linted; build the rect from origin and size.
+  `TourAuditTests`). Linted, with `CGRect.init(x:` and `.init(x:` on a
+  name declared CGRect; build the rect from origin and size. CGPoint's
+  `init(x:y:)` with CGFloat values builds without CoreGraphics
+  (`AuditLedgerTests.rect` uses it, green on macOS) and is not flagged.
 - `minX`, `maxY` and the other edge properties, and `width` and `height`
-  (CI run 48901655245). The edges are linted; `width` and `height` are
-  not, since CGSize has fields of those names. Read `origin` and `size`.
+  (CI run 48901655245). The edges are linted, with the methods only
+  CGRect has (`insetBy`, `offsetBy`, `intersects`, `isNull`, `integral`,
+  `divided`). `width`, `height`, `contains`, `intersection`, `union`,
+  `isEmpty` and `standardized` share names with other types, so they are
+  linted only on a name declared as a CGRect (`let r: CGRect`,
+  `var r = CGRect(`), and only where that declaration is in force: the
+  whole file for a property, the rest of its block for a local, the body
+  for a parameter. An argument label (`f(frame: CGRect(`) declares
+  nothing, and `intersects(integersIn:` with a label is not CGRect's.
+  Also linted: `$0.width` and `$1.height` in a closure (a CGSize element
+  is flagged too; name the parameter), `r!.width`, and a shared member on
+  `CGRect.zero`, `.null` or `.infinite`. Read `origin` and `size`.
 - `==` on `CGRect` (CI run 49000989862). Not linted: compare fields, as
   `AuditLedgerTests.same` does.
+
+Not covered: a typealias of CGRect, an array element (`rects[0].width`),
+a property chain (`screen.frame.width`), `.init(x:` where the type comes
+from context (`rects.append(.init(x:`), a loop variable
+(`for f in frames where f.isEmpty`), a closure parameter with no type
+(`{ r in r.width }`), a member on a call's result
+(`CGRect(origin:size:).width`), and CoreGraphics' `CGPoint` and `CGSize`
+`init(x: Double, …)` and `init(x: Int, …)`: text cannot tell their
+arguments from CGFloat ones, so only the CGFloat form is known to build.
+Whether `CGRect.zero` or `.null` alone build without CoreGraphics is not
+known; only a member read on them is flagged. `NSSet.intersects(_:)` is
+flagged though it is not geometry. A miss fails on macOS CI, not on a
+phone.
+
+### Not yet compiled on Apple
+
+None. CI run 49160420516 and screenshots run 49160420573 compiled the
+last three (the tour's `stepDown` closures, `error as NSError`, and the
+Glyphs `.process` rule).
 
 ### Runtime checks the compiler will not make
 
@@ -314,9 +346,15 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
 WSIEData tests passed on the iOS 27.2 simulator (Xcode 27.2): 73 in run
-48668009366, 86 in run 48677351194, 97 in run 49149475897. The second run
-also compiled `Database.totalChangesCount` and the `#filePath` read of
-`shipped-migrations`; the third ran `UserTextTests`, so typed text
-(a leading U+FEFF, decomposed accents, mathematical bold capitals) comes
-back from a file through real GRDB scalar for scalar. No GRDB call behaved
-differently from the Windows stand-in.
+48668009366, 86 in run 48677351194, 97 in run 49149475897, 112 in run
+49173049821. The second run also compiled `Database.totalChangesCount` and
+the `#filePath` read of `shipped-migrations`; the third ran
+`UserTextTests`, so typed text (a leading U+FEFF, decomposed accents,
+mathematical bold capitals) comes back from a file through real GRDB
+scalar for scalar; the fourth compiled the BLOB code (`Data` arguments,
+`Data.fetchOne`, a `Row` subscript to `Data`). No GRDB call behaved
+differently from the Windows stand-in. Not known: whether GRDB on Apple
+binds an empty `Data` as NULL or as a zero-length BLOB (the stand-in does
+the latter). Nothing relies on it: the snapshot table refuses both NULL
+and `X''`, the queue repository never sends empty bytes (it deletes the
+row), and both CHECKs are tested by raw SQL.

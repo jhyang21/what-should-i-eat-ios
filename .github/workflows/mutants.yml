@@ -67,6 +67,12 @@ jobs:
     # swift:6.2.4 (Ubuntu 24.04), pinned by digest so the tag cannot move under the run.
     container: swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670
     timeout-minutes: ${{ fromJSON(needs.plan.outputs.jobTimeout) }}
+    # In a container a step's default shell is sh, which has no pipefail;
+    # the image is Ubuntu, which ships bash (test_safety_mutants.py checks
+    # every container job that sets pipefail names bash).
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
@@ -171,10 +177,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           CAUGHT_ALL: ${{ steps.report.outputs.caughtAll }}
+          # Says whether the night did not finish or mutants were missed.
+          TITLE: ${{ steps.report.outputs.title }}
           LABEL: nightly-mutants
         run: |
           set -euo pipefail
-          title="Nightly mutant run: not every mutant caught"
           n=$(gh api "repos/$GH_REPO/issues?state=open&labels=$LABEL&per_page=100" \
             --jq "map(select(.pull_request == null and .user.login == \"github-actions[bot]\")) | .[0].number // empty")
           if [ "$CAUGHT_ALL" = true ]; then
@@ -183,13 +190,13 @@ jobs:
               gh issue close "$n"
             fi
           elif [ -n "$n" ]; then
-            gh issue edit "$n" --body-file "$RUNNER_TEMP/body.md"
+            gh issue edit "$n" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
           else
             # Fails when the label exists, which is fine; a label that is
             # still missing then fails the create below.
             gh label create "$LABEL" --color B60205 \
               --description "Opened and closed by the nightly mutant workflow" || true
-            gh issue create --title "$title" --label "$LABEL" --body-file "$RUNNER_TEMP/body.md"
+            gh issue create --title "$TITLE" --label "$LABEL" --body-file "$RUNNER_TEMP/body.md"
           fi
 
       - name: Fail when a mutant was not caught

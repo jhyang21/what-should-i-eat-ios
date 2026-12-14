@@ -258,7 +258,7 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     // does not pay it.
     let brokeOff = ledger(timeouts: [timeout()])
     #expect(!failed(judgeWhole(brokeOff, under)))
-    _ = brokeOff.didNotRun(type: "contrast", state: "gallery-places")
+    _ = brokeOff.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
     #expect(brokeOff.finish(state: "gallery-places").count == 1)
     // Measured whole: judged on the spot.
     #expect(failed(judgeWhole(ledger(), finding("contrast", "Lotus Thai"))))
@@ -274,7 +274,7 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     _ = notRun.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")
     notRun.didRun(type: "contrast", state: "gallery-places")
     show(notRun, 2, whole: [lotus])
-    _ = notRun.didNotRun(type: "contrast", state: "gallery-places")
+    _ = notRun.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
     #expect(notRun.finish(state: "gallery-places").count == 1)
     // The whole screen ran another type.
     let otherType = ledger()
@@ -466,7 +466,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     show(audit, whole: [key("Apple Maps")])
     audit.didRun(type: "contrast", state: "gallery-places")
     show(audit, 2, whole: [key("Lotus Thai")])
-    #expect(audit.didNotRun(type: "contrast", state: "gallery-places") == .reported("allowed by an AuditPolicy timeout"))
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported("allowed by an AuditPolicy timeout"))
     #expect(audit.finish(state: "gallery-places").isEmpty)
     // The entry's element is only on a screen where the call ran: stale
     // (blind review of PR 3, third round, M2).
@@ -474,7 +474,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     show(elsewhere, whole: [key("Lotus Thai")])
     elsewhere.didRun(type: "contrast", state: "gallery-places")
     show(elsewhere, 2, whole: [key("Apple Maps")])
-    _ = elsewhere.didNotRun(type: "contrast", state: "gallery-places")
+    _ = elsewhere.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
     let stale = elsewhere.finish(state: "gallery-places")
     #expect(stale.count == 1)
     #expect(stale.first?.contains("'lotus thai'") == true)
@@ -483,24 +483,101 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
 @Test func callThatDidNotRunFailsWithoutATimeoutForItsScreen() {
     let audit = ledger(timeouts: [timeout(configs: ["large-dark"])])
     show(audit)
-    #expect(failed(audit.didNotRun(type: "contrast", state: "gallery-places")))
-    #expect(failed(audit.didNotRun(type: "trait", state: "gallery-places")))
+    #expect(failed(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)))
+    #expect(failed(audit.didNotRun(type: "trait", state: "gallery-places", error: .timeLimit)))
     let dark = ledger(config: "large-dark", timeouts: [timeout(configs: ["large-dark"])])
     show(dark)
-    #expect(failed(dark.didNotRun(type: "trait", state: "gallery-places")))
-    #expect(failed(dark.didNotRun(type: "contrast", state: "gallery-map")))
+    #expect(failed(dark.didNotRun(type: "trait", state: "gallery-places", error: .timeLimit)))
+    #expect(failed(dark.didNotRun(type: "contrast", state: "gallery-map", error: .timeLimit)))
     // The timeout names screen 2; screen 1 is not covered.
     let second = ledger(timeouts: [timeout(screens: [2])])
     show(second)
-    #expect(failed(second.didNotRun(type: "contrast", state: "gallery-places")))
+    #expect(failed(second.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)))
     show(second, 2)
-    #expect(!failed(second.didNotRun(type: "contrast", state: "gallery-places")))
+    #expect(!failed(second.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)))
+}
+
+@Test func onlyTheTimeLimitErrorMatchesATimeout() {
+    // Fourth blind review of PR 3, L7.
+    let audit = ledger(timeouts: [timeout()])
+    show(audit)
+    let otherCode = AuditCallError(domain: AuditCallError.timeLimit.domain, code: -1)
+    let otherDomain = AuditCallError(domain: "NSCocoaErrorDomain", code: AuditCallError.timeLimit.code)
+    #expect(failed(audit.didNotRun(type: "contrast", state: "gallery-places", error: otherCode)))
+    #expect(failed(audit.didNotRun(type: "contrast", state: "gallery-places", error: otherDomain)))
+    #expect(!failed(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)))
+}
+
+@Test func anotherErrorOnATimeoutScreenFailsOnce() {
+    // The call did not run there, so the timeout's screen is not unused.
+    let audit = ledger(timeouts: [timeout()])
+    show(audit)
+    let other = AuditCallError(domain: "NSCocoaErrorDomain", code: 4)
+    #expect(failed(audit.didNotRun(type: "contrast", state: "gallery-places", error: other)))
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+}
+
+// MARK: - A second call after the time limit
+
+/// `retry` on the current screen of gallery-places after a first call of
+/// 18.9 s.
+private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditCallError = .timeLimit,
+                   judged: Int = 0) -> String? {
+    audit.retry(type: type, state: "gallery-places", error: error, judged: judged, seconds: 18.94)
+}
+
+@Test func aTimeLimitNoTimeoutNamesGetsOneMoreCallPerScreen() {
+    // Screenshots run 49149211578: gallery-index-01 elementDetection, 18.9 s.
+    let audit = ledger()
+    show(audit)
+    #expect(retry(audit) == "gallery-places-01: [trait] retried after the audit's time limit; first call 18.9 s")
+    #expect(retry(audit) == nil)
+    #expect(retry(audit, "contrast") != nil)
+    show(audit, 12)
+    #expect(retry(audit) == "gallery-places-12: [trait] retried after the audit's time limit; first call 18.9 s")
+}
+
+@Test func aSecondTimeLimitFailsAsBefore() {
+    let audit = ledger()
+    show(audit)
+    #expect(retry(audit) != nil)
+    #expect(failed(audit.didNotRun(type: "trait", state: "gallery-places", error: .timeLimit)))
+}
+
+@Test func onlyTheTimeLimitIsRetried() {
+    let audit = ledger()
+    show(audit)
+    #expect(retry(audit, error: AuditCallError(domain: AuditCallError.timeLimit.domain, code: -1)) == nil)
+    #expect(retry(audit, error: AuditCallError(domain: "NSCocoaErrorDomain", code: AuditCallError.timeLimit.code)) == nil)
+    #expect(retry(audit) != nil)
+}
+
+@Test func aTimeoutsScreenIsNotRetried() {
+    let audit = ledger(timeouts: [timeout(screens: [2])])
+    show(audit, 2)
+    #expect(retry(audit, "contrast") == nil)
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported("allowed by an AuditPolicy timeout"))
+    // The timeout's other screens, types and configurations are retried.
+    show(audit)
+    #expect(retry(audit, "contrast") != nil)
+    show(audit, 2)
+    #expect(retry(audit, "trait") != nil)
+    let dark = ledger(config: "large-dark", timeouts: [timeout(screens: [2])])
+    show(dark, 2)
+    #expect(retry(dark, "contrast") != nil)
+}
+
+@Test func aCallThatJudgedAFindingIsNotRetried() {
+    let audit = ledger()
+    show(audit)
+    #expect(retry(audit, judged: 1) == nil)
+    #expect(retry(audit, judged: 0) != nil)
 }
 
 @Test func unusedTimeoutScreenFailsItsState() {
     let audit = ledger(timeouts: [timeout(screens: [1, 2])])
     show(audit)
-    _ = audit.didNotRun(type: "contrast", state: "gallery-places")
+    _ = audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
     show(audit, 2)
     audit.didRun(type: "contrast", state: "gallery-places")
     let problems = audit.finish(state: "gallery-places")
@@ -568,7 +645,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(AuditScreen.separate([rect(24, 100, 160, 40), rect(24 + 1.0 / 3, 100, 160, 40)]) == 2)
 }
 
-@Test func frameNoiseHoldsOnEveryFramePath() {
+@Test func frameNoiseHoldsForNestingShowingWholeAndTheClearTop() {
     // Showing whole: a frame 0.005 pt past the visible part's right edge
     // shows whole; 0.02 pt past does not.
     let visible = rect(0, 100, 390, 600)
@@ -617,5 +694,5 @@ let root = URL(fileURLWithPath: #filePath)
     let uiTests = root.appendingPathComponent("UITests")
     let waivers = try AuditFiles.waivers(from: Data(contentsOf: uiTests.appendingPathComponent("AuditWaivers.json")))
     #expect(!waivers.isEmpty)
-    let baseline = try AuditFiles.baseline(from: Data(contentsOf: uiTests.appendingPathComponent("AuditBaseline.json")))
+    _ = try AuditFiles.baseline(from: Data(contentsOf: uiTests.appendingPathComponent("AuditBaseline.json")))
 }

@@ -61,6 +61,16 @@ func scalars(_ texts: [String]) -> [[Unicode.Scalar]] {
 struct CheckpointRefused: Error {}
 
 enum Fixture {
+    /// Every byte value, so a text or encoding step on the way would show.
+    static let everyByte = Data((0...255).map { UInt8($0) })
+
+    /// `count` bytes with `marker` in the middle. Big enough, the value
+    /// spills onto overflow pages, so an on-disk scan covers them too.
+    static func bytes(_ count: Int, around marker: String) -> Data {
+        let pad = max(0, count - marker.utf8.count)
+        return Data(repeating: 0x2E, count: pad / 2) + Data(marker.utf8) + Data(repeating: 0x2E, count: pad - pad / 2)
+    }
+
     /// 2026-12-10 12:00:00 UTC.
     static let start = Date(timeIntervalSince1970: 1_796_904_000)
 
@@ -117,8 +127,19 @@ final class TemporaryDatabaseFile {
     }
 }
 
+extension SessionSnapshotRepository {
+    /// A save by a session that started just now.
+    func saveNow(_ data: Data) throws {
+        try save(data, epoch: epoch())
+    }
+}
+
 /// Schema introspection for the guard and reset tests.
 extension AppDatabase {
+    func pageSize() throws -> Int {
+        try read { db in try Int.fetchOne(db, sql: "PRAGMA page_size") ?? 0 }
+    }
+
     /// Tables the app owns: everything except SQLite's and GRDB's own.
     func tableNames() throws -> [String] {
         try read { db in

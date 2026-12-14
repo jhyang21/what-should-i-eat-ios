@@ -16,9 +16,9 @@
     "ask-leaves-all-entries-out": "Dropping every other entry from an ask profile instead of only the one left out: an ask profile only feeds passes(), and a class the other entries bring fails as adaptable or as contains alike."
   },
   "nightly": {
-    "shards": 4,
+    "shards": 7,
     "timeoutMinutes": 60,
-    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. First values from a local Linux run (swift:6.2.4, about 35 s a mutant after a 45 s baseline): 80 mutants in 4 shards is about 20 a shard, near 15 minutes there and up to 30 on a slower hosted runner. Owner: the engine maintainer (a role). Set both from the first nightly's job summary, which lists each shard's seconds, and again whenever the report job fails its check that no shard passed half its limit."
+    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. Rule: shards is the smallest count whose slowest shard, replayed from the last hosted run's per-mutant seconds with the script's round-robin split plus the largest shard start-up seen, stays under three quarters of half the limit (1,350 s of 1,800 s), counting each mutant added since at 150 s. Set from the first hosted run (49177373966, 77 mutants, every one caught): shards of 1,060, 1,331, 2,254 and 1,486 s at 4, the third past half its limit because the slow mutants (session-ignores-filter 493 s, candidates-include-blocked 235 s) fell together; replayed with the three choose mutants added, 6 shards gives 1,542 s and 7 gives 1,279 s. The limit stays at 60 minutes, so a slow runner has room before a shard stops. Owner: the engine maintainer (a role). Replaced when a report job fails its check that no shard passed half its limit: apply the rule again to that run's per-mutant seconds (each shard's result file)."
   },
   "mutants": [
     {"id": "okmask-unknown-as-absent", "file": "Sources/DishCatalogue/DietModel.swift",
