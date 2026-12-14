@@ -455,7 +455,7 @@ starts from these and each fixture changes only what its row says:
 | clock | `WallClock.fixed` at a Tuesday 12:30 in `TimeZone(identifier: "America/New_York")`, the same instant as a `FixedClock` for Services |
 | store | `DataStore.inMemory(clock:makeInstallId:)` with a fixed id, a lowercase UUID (the only shape `InstallID` takes) |
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
-| places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()` |
+| places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()` |
 | directions | `RecordingURLOpener()` |
 | telemetry | `RecordingTelemetry()` |
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
@@ -546,8 +546,8 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
 | Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`, any other failure (MapKit's throttle included) until `resume()`; cancellation stops nothing | `LivePlaceLookupTests.aFailurePausesLookupsUntilResume`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.cancellationIsNoFailureAndPausesNothing`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter` | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
-| A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch` | — |
-| No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aPlaceASearchShowedNeedsNoLookup`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers` | — |
+| A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch`; the coordinator's `activity` has no default, so every caller chooses one | root test (S): the root's coordinator and `LivePlaceLookup` share one `SearchActivity`, so a lookup started during a root search waits for it |
+| No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aGoneRefPausesNothing`, `.aPlaceASearchShowedNeedsNoLookup`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers`; edge `place: null` reasons (supabase/README.md) | root test (S): a search through the root fills the `PlaceCache` the root's `LivePlaceLookup` reads, so a place it showed needs no lookup |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
 | Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit test that `unappliedQualifiers` always shows its line (B) |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
@@ -642,9 +642,11 @@ whatever the caller does, each with its check in section 5:
   `resume()`: no timer and no number. A pause only grows: a later failure
   never replaces a 429's wait, `resume()` never ends one early, and asks
   queued behind a 429 send nothing. An answer about one business (a Yelp
-  404, 400 or 410, or a business with no id or name) is no failure: the
-  function answers `place: null`, kept like "gone", so one bad ref never
-  pauses the others (supabase/README.md, "place lookup").
+  404, 400 or 410, a 403 with `BUSINESS_UNAVAILABLE`, or a business with
+  no id or name) is no failure: the function answers `place: null`, kept
+  like "gone", so one bad ref never pauses the others. Any other 403 is a
+  failure, so a revoked key never hides saved places for a day
+  (supabase/README.md, "place lookup").
 - R3: a search goes first. The coordinator marks each search on
   `SearchActivity`, and an ask waits for it before taking its turn at
   the request gate. Asks go one at a time and an ask already at the gate

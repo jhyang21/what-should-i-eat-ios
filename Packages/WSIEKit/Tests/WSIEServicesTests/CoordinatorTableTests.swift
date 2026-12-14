@@ -116,7 +116,8 @@ struct CoordinatorTableTests {
             location: location,
             geocoder: FixedGeocoder(),
             reachability: FixedReachability(online: row.network == .online),
-            cache: nil
+            cache: nil,
+            activity: SearchActivity()
         )
 
         let state = try await coordinator.search(NearbyRequest(search: TestValues.pho, origin: origin))
@@ -246,7 +247,8 @@ struct CoordinatorEdgeTests {
             location: location,
             geocoder: geocoder,
             reachability: FixedReachability(online: online),
-            cache: cache
+            cache: cache,
+            activity: SearchActivity()
         )
     }
 

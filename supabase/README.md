@@ -148,19 +148,18 @@ The place goes through the same allow-list as search. `distanceM` is always null
 comes from Yelp's `hours` (the details name) or `business_hours`, as an array or an object. `place` is null for an
 answer about this one business, and the log line gives the reason without any id:
 
-| Yelp answer                              | `lookup`       |
-| ---------------------------------------- | -------------- |
-| 404, or a business closed for good       | `gone`         |
-| 400                                      | `refused`      |
-| 410                                      | `removed`      |
-| a business with no id or name            | `invalid`      |
-| no yelp.com link, rating or review count | `not_showable` |
-| a business under another id              | `id_changed`   |
+| Yelp answer                                                                                    | `lookup`       |
+| ---------------------------------------------------------------------------------------------- | -------------- |
+| 404, or a business closed for good                                                             | `gone`         |
+| 400, 410, a 403 whose `error.code` is `BUSINESS_UNAVAILABLE`, or a business with no id or name | `unavailable`  |
+| no yelp.com link, rating or review count                                                       | `not_showable` |
+| a business under another id                                                                    | `id_changed`   |
 
 The app keeps each null like "gone", so one bad id is asked once per cache life and never pauses other lookups. An
-answer about the key or the service is `upstream`: 401, 403 (it can mean a bad key, so it is never kept as a dead
-business), 429, 5xx, a redirect, a timeout, or a body that is not a JSON object. Which 4xx Yelp sends for one business
-is not proven (see "Not proven").
+answer about the key or the service is `upstream`: 401, any other 403, 429, 5xx, a redirect, a timeout, a network
+failure, or a body that is not a JSON object. A 403 never counts on its status alone, so a revoked key cannot make every
+saved place "gone" for a day. Only the reason is logged, never the id or Yelp's message text. Which 4xx Yelp sends for
+one business is not proven (see "Not proven").
 
 Checked by hand: on 2026-12-13, `https://www.yelp.com/biz/{id}` (a real business id, not the docs' sample, which gives
 404) redirected to the business's own page. The app builds a saved place's link that way when it has no fresh place
@@ -433,11 +432,12 @@ the SQL together.
   app refuses such an answer too. Removed, or the rule changed, when the owner sees `id_changed` in the logs and finds
   out what Yelp meant by it.
 - **Which 4xx Yelp sends for one business.** Yelp documents 404 for an unknown id, not what details answers for a
-  business it will not show (a 400, 403 or 410, perhaps with `BUSINESS_UNAVAILABLE`). The lookup treats 400 and 410 as
-  about the business (`place: null`, `lookup: refused` or `removed`) and 403 as about the key (`upstream`). If 403 is in
-  fact per business, the app pauses Yelp lookups until the next Meals open for one dead business. Removed, or
-  `PER_BUSINESS_STATUS` changed, when the owner sees `lookup: refused` or `removed`, or `yelp_status: 403` on
-  `op: place`, in the logs and checks that business on yelp.com.
+  business it will not show. The lookup assumes, from memory and not checked, that Yelp sends a 403 with `error.code`
+  `BUSINESS_UNAVAILABLE`, and treats it, a 400 and a 410 as `lookup: unavailable`. Any other 403 is `upstream`. If the
+  code is wrong, a dead business pauses Yelp lookups until the next Meals open; if a 400 or 410 can mean a key fault, a
+  bad key hides saved places for a cache life. Removed, or `UNAVAILABLE_STATUSES` and `BUSINESS_UNAVAILABLE_CODE`
+  changed, when the owner sees `lookup: unavailable` or `yelp_status` 4xx on `op: place` in the logs and checks that
+  business on yelp.com.
 
 ## Tests
 

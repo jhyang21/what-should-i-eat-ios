@@ -46,20 +46,22 @@ public struct RestaurantSearchCoordinator: Sendable {
     private let geocoder: any PlaceGeocoding
     private let reachability: any ReachabilityProviding
     private let cache: PlaceCache?
-    private let activity: SearchActivity?
+    private let activity: SearchActivity
 
     /// - Parameters:
     ///   - providers: most preferred first (the app: Yelp, then Apple).
     ///   - cache: the app passes the one `LivePlaceLookup` reads, so places a
     ///     search showed need no lookup.
-    ///   - activity: the one `LivePlaceLookup` waits on.
+    ///   - activity: the one `LivePlaceLookup` waits on. No default, so
+    ///     every caller chooses it; the app root passes the same one to
+    ///     both (app spec section 5, R3).
     public init(
         providers: [any RestaurantProvider],
         location: any LocationProviding,
         geocoder: any PlaceGeocoding,
         reachability: any ReachabilityProviding,
         cache: PlaceCache? = PlaceCache(),
-        activity: SearchActivity? = nil
+        activity: SearchActivity
     ) {
         self.providers = providers
         self.location = location
@@ -71,13 +73,13 @@ public struct RestaurantSearchCoordinator: Sendable {
 
     /// Throws only `CancellationError`.
     public func search(_ request: NearbyRequest) async throws -> NearbyState {
-        await activity?.begin()
+        await activity.begin()
         do {
             let state = try await run(request)
-            await activity?.end()
+            await activity.end()
             return state
         } catch {
-            await activity?.end()
+            await activity.end()
             throw error
         }
     }

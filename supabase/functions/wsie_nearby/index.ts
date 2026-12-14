@@ -305,8 +305,22 @@ function parsePlace(body: JsonObject): PlaceRequest {
  * puts the request URL -- term and coordinates, or the business id -- in
  * fetch error messages. */
 class UpstreamFailure extends Error {
-  constructor(readonly category: string, readonly yelpStatus?: number) {
+  /** `yelpCode` is Yelp's `error.code` token, read only from a 403 body
+   * (`yelpGet`). It is never logged: only callers' reasons are. */
+  constructor(readonly category: string, readonly yelpStatus?: number, readonly yelpCode?: string) {
     super(category);
+  }
+}
+
+/** Yelp's `error.code` from an error body, or undefined when the body is
+ * not JSON or has no string code. Never returns the message text. */
+async function yelpErrorCode(response: Response): Promise<string | undefined> {
+  try {
+    const body: unknown = await response.json();
+    const error = isPlainObject(body) ? body.error : undefined;
+    return isPlainObject(error) && typeof error.code === 'string' ? error.code : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -321,7 +335,8 @@ function statusCategory(status: number): string {
 
 /** One GET to Yelp with the key: the parsed JSON body of a 2xx answer.
  * Anything else throws `UpstreamFailure`, with `yelpStatus` set for a non-2xx
- * answer. */
+ * answer and, for a 403, `yelpCode` (a 403 is a bad key or one business
+ * Yelp will not show; only the code tells them apart). */
 async function yelpGet(deps: Deps, apiKey: string, url: string, signal: AbortSignal): Promise<unknown> {
   let response: Response;
   try {
@@ -336,8 +351,10 @@ async function yelpGet(deps: Deps, apiKey: string, url: string, signal: AbortSig
   }
 
   if (!response.ok) {
-    await response.body?.cancel();
-    throw new UpstreamFailure(statusCategory(response.status), response.status);
+    let code: string | undefined;
+    if (response.status === 403) code = await yelpErrorCode(response);
+    else await response.body?.cancel();
+    throw new UpstreamFailure(statusCategory(response.status), response.status, code);
   }
 
   try {
@@ -436,31 +453,39 @@ async function walkLadder(
  * Each reason is about this one business, so the app keeps the null like
  * "gone" and asks again only after its cache life:
  * - `gone`: a 404, or a business closed for good;
- * - `refused`: a 400 from the details call;
- * - `removed`: a 410 from the details call;
- * - `invalid`: a 200 business with no id or name;
+ * - `unavailable`: a business Yelp will not give (`unavailableAnswer`);
  * - `not_showable`: no yelp.com link, rating or review count;
  * - `id_changed`: a business whose id is not the one asked for.
- * Which 4xx Yelp sends for one business is not documented (README, "Not
- * proven"). A key-level or service-level answer (401, 403, 429, 5xx,
- * redirect, timeout, a body that is not an object) stays `upstream`: a
- * 403 can mean a bad key, so it is never kept as a dead business. */
-type LookupResult = 'found' | 'gone' | 'refused' | 'removed' | 'invalid' | 'not_showable' | 'id_changed';
+ * A key-level or service-level answer (401, any other 403, 429, 5xx,
+ * redirect, timeout, network, a body that is not an object) stays
+ * `upstream`, so a revoked key never makes every saved place "gone". */
+type LookupResult = 'found' | 'gone' | 'unavailable' | 'not_showable' | 'id_changed';
 
-/** Yelp details statuses that speak about the one business, not the key or
- * the service, and the log reason for each. Owner: the edge-function owner.
- * Changes when logs show Yelp sending another per-business status, or one
- * of these for a key-level fault. */
-const PER_BUSINESS_STATUS: Readonly<Record<number, LookupResult>> = { 400: 'refused', 404: 'gone', 410: 'removed' };
+/** Details statuses that speak about the one business whatever their body.
+ * A 403 never counts on its status alone: it counts only with
+ * `BUSINESS_UNAVAILABLE_CODE`. Owner: the edge-function owner. Which 4xx
+ * Yelp sends for one business is not proven (README, "Not proven"); this
+ * changes when the logs show `lookup: unavailable` or `yelp_status` 4xx on
+ * `op: place` for a business that yelp.com still shows, or one it does not. */
+const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([400, 410]);
+const BUSINESS_UNAVAILABLE_CODE = 'BUSINESS_UNAVAILABLE';
+
+/** Whether a failed details call is about the one business, not the key or
+ * the service. */
+function unavailableAnswer(error: unknown): boolean {
+  if (!(error instanceof UpstreamFailure) || error.yelpStatus === undefined) return false;
+  if (error.yelpStatus === 403) return error.yelpCode === BUSINESS_UNAVAILABLE_CODE;
+  return UNAVAILABLE_STATUSES.has(error.yelpStatus);
+}
 
 /**
  * Looks up one business by id: one Yelp call, paid for like one search rung
  * (`yelpCallRules`), under the same deadline. A refused payment answers as
  * `refusal` says. The body goes through the search allow-list (`toPlace`);
- * `distanceM` is always null, since a lookup has no origin. A per-business
- * answer (`PER_BUSINESS_STATUS`, or an object with no id or name) is a null
- * place with its reason; a body that is not an object is `upstream`, like
- * any other failed call.
+ * `distanceM` is always null, since a lookup has no origin. An answer about
+ * the one business (a 404, `unavailableAnswer`, or an object with no id or
+ * name) is a null place with its reason; a body that is not an object is
+ * `upstream`, like any other failed call.
  */
 async function lookUpPlace(
   deps: Deps,
@@ -481,10 +506,8 @@ async function lookUpPlace(
   try {
     body = await withYelpDeadline(deps, (signal) => yelpGet(deps, apiKey, businessUrl(request.id), signal));
   } catch (error) {
-    const reason = error instanceof UpstreamFailure && error.yelpStatus !== undefined
-      ? PER_BUSINESS_STATUS[error.yelpStatus]
-      : undefined;
-    if (reason) return answer(null, reason);
+    if (error instanceof UpstreamFailure && error.yelpStatus === 404) return answer(null, 'gone');
+    if (unavailableAnswer(error)) return answer(null, 'unavailable');
     throw error;
   }
 
@@ -492,7 +515,7 @@ async function lookUpPlace(
   const place = toPlace(body);
   switch (place) {
     case 'invalid':
-      return answer(null, 'invalid');
+      return answer(null, 'unavailable');
     case 'closed':
       return answer(null, 'gone');
     case 'not_showable':
