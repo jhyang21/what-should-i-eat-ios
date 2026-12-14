@@ -70,8 +70,11 @@ public actor LivePlaceLookup: PlaceLookup {
     }
 
     private let providers: [PlaceSource: any ProviderPlaceLookup]
-    private let cache: PlaceCache
-    private let activity: SearchActivity
+    /// Public so the composition root's test can check that its search
+    /// coordinator holds the same cache and search mark; `nonisolated` so
+    /// that test can read them without `await`.
+    public nonisolated let cache: PlaceCache
+    public nonisolated let activity: SearchActivity
     private let clock: any ElapsedClock
     /// Asks go out one at a time, so each sees the pauses the ones before
     /// it set.
@@ -82,8 +85,7 @@ public actor LivePlaceLookup: PlaceLookup {
     /// on any more: `stop()` waits for all of them.
     private var running: [Int: Task<Place?, any Error>] = [:]
     /// Set by `stop()`, cleared by `restart()`. Public for the composition
-    /// root's DEBUG check that a wipe stopped every sender (app spec 2.1),
-    /// which the root swap to this lookup adds.
+    /// root's DEBUG check that a wipe stopped every sender (app spec 2.1).
     public private(set) var isStopped = false
     /// `stop()` calls made in this lookup's life, so `restart()` can tell
     /// that one came while it waited. Internal for tests.

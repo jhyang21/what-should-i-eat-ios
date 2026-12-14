@@ -45,8 +45,10 @@ public struct RestaurantSearchCoordinator: Sendable {
     private let location: any LocationProviding
     private let geocoder: any PlaceGeocoding
     private let reachability: any ReachabilityProviding
-    private let cache: PlaceCache?
-    private let activity: SearchActivity
+    /// Public so the composition root's test can check that the root's
+    /// `LivePlaceLookup` holds the same cache and search mark (app spec 6.3).
+    public let cache: PlaceCache?
+    public let activity: SearchActivity
 
     /// - Parameters:
     ///   - providers: most preferred first (the app: Yelp, then Apple).
