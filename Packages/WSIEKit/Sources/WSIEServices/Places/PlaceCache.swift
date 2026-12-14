@@ -115,12 +115,13 @@ public actor PlaceCache {
         return byRef[ref]?.answer
     }
 
-    /// Keeps a lookup's answer for `ref`: the place, or nil for "gone".
+    /// Keeps a lookup's answer for `ref`: the place (the caller strips its
+    /// distance), or nil for "gone".
     func storeLookup(_ place: Place?, for ref: PlaceRef) {
         guard lifetime > 0 else { return }
         let now = clock.elapsed()
         dropExpired(now: now)
-        file(place.map { .found($0.withoutDistance()) } ?? .gone, for: ref, now: now)
+        file(place.map { .found($0) } ?? .gone, for: ref, now: now)
     }
 
     public func removeAll() {

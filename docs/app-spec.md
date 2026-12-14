@@ -545,9 +545,9 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Yelp shown with logo, Yelp stars, review count, link | none | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay` | `SnapshotPrivacyTests` (above) |
-| Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`, any other failure (MapKit's throttle included) until `resume()`; cancellation stops nothing | `LivePlaceLookupTests.aFailurePausesLookupsUntilResume`, `.a429PausesUntilItsRetryAfter`, `.cancellationIsNoFailureAndPausesNothing`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter` | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
-| A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.theCoordinatorMarksEverySearch` | — |
-| No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aPlaceASearchShowedNeedsNoLookup` | Meals looks up on-screen rows only, one lookup at a time and never two for one ref (`LivePlaceLookup` does not merge same-ref lookups) (`MealsModelTests`; owner Meals branch, C) |
+| Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`, any other failure (MapKit's throttle included) until `resume()`; cancellation stops nothing | `LivePlaceLookupTests.aFailurePausesLookupsUntilResume`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.cancellationIsNoFailureAndPausesNothing`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter` | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
+| A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch` | — |
+| No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aPlaceASearchShowedNeedsNoLookup`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers` | — |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
 | Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit test that `unappliedQualifiers` always shows its line (B) |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
@@ -623,9 +623,11 @@ whichever of the shell and PR 2b lands second makes that swap.
 Lookups by ref (PR 2b, `LivePlaceLookup.swift`). Each lookup, in order:
 a synthetic ref answers nil and asks nothing; a fresh cache answer, "gone"
 included, answers and asks nothing; a paused source throws and asks
-nothing; the lookup waits while a search runs; it asks the ref's own
-provider; it files the answer, "gone" included, in `PlaceCache`. The
-rules, each with its check in section 5:
+nothing; the lookup joins the ask already running for its ref, or starts
+one. Asks go one at a time. In its turn an ask waits while a search runs,
+reads the cache and the pause again, asks the ref's own provider, and
+files the answer, "gone" included, in `PlaceCache`. The rules hold
+whatever the caller does, each with its check in section 5:
 
 - R1: answers live in `PlaceCache` only, never past 24 h; past the
   cache's lifetime the next lookup asks again. Only the ref reaches the
@@ -637,19 +639,25 @@ rules, each with its check in section 5:
   The function deployed before the id mode refuses `op: "place"` with 400,
   which is such a failure. MapKit's throttle (`MKError.loadingThrottled`,
   `.rateLimited`) gives no wait, so it too pauses Apple lookups until
-  `resume()`: no timer and no number.
+  `resume()`: no timer and no number. A pause only grows: a later failure
+  never replaces a 429's wait, `resume()` never ends one early, and asks
+  queued behind a 429 send nothing.
 - R3: a search goes first. The coordinator marks each search on
-  `SearchActivity`, and a lookup waits for it before taking its turn at
-  the request gate. A lookup already at the gate finishes, so a search
-  waits behind at most one lookup call.
-- R4: a ref is asked at most once per cache lifetime, found or gone. A
-  search answer also files each place with a stable id by ref, without
-  distance, so a place a search just showed needs no lookup.
+  `SearchActivity`, and an ask waits for it before taking its turn at
+  the request gate. Asks go one at a time and an ask already at the gate
+  finishes, so a search waits behind at most one lookup call.
+- R4: a ref is asked at most once per cache lifetime, found or gone, and
+  lookups of a ref while its ask runs share that ask. A lookup cancelled
+  while others wait leaves the ask to them; the ask is cancelled when
+  every lookup waiting on it was. A search answer also files each place
+  with a stable id by ref, without distance, so a place a search just
+  showed needs no lookup.
 
 The caller's rules (Meals, the app shell; `PlaceLookup.swift` says the
-same, and no services code can hold them):
+same). They keep cost down; the rules above do not depend on them:
 
-- Look up only rows on screen, one at a time.
+- Look up only rows on screen: each Yelp lookup spends the install's
+  daily Yelp share.
 - Call `resume()` when Meals opens and when the app returns to the
   foreground.
 - On nil, a dish-only row. On a throw, the row shows its saved data and,

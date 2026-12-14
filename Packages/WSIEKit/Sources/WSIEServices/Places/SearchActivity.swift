@@ -13,7 +13,7 @@ public actor SearchActivity {
     public init() {}
 
     /// Whether a search is running now.
-    public var isSearching: Bool { running > 0 }
+    var isSearching: Bool { running > 0 }
 
     func begin() {
         running += 1

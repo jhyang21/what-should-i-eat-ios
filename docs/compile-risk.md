@@ -103,10 +103,10 @@ built):
   optional so the line compiles either way.
 - `Places/ApplePlaceLookup.swift:82` — `MKMapItemRequest(mapItemIdentifier:)`
   (iOS 18+).
-- `Places/ApplePlaceLookup.swift:136` — `getMapItem(completionHandler:)`
-  with an `(MKMapItem?, (any Error)?)` handler, which may be
-  `@MainActor` or `@Sendable` in the SDK; `:169` `MKMapItemRequest.cancel()`.
-- `Places/ApplePlaceLookup.swift:83-89,96-180` — the checked continuation
+- `Places/ApplePlaceLookup.swift:139` — `getMapItem(completionHandler:)`
+  with an `(MKMapItem?, (any Error)?)` handler, written `@Sendable` (open
+  item 8); `:172` `MKMapItemRequest.cancel()`.
+- `Places/ApplePlaceLookup.swift:83-89,99-183` — the checked continuation
   inside `withTaskCancellationHandler` from a `@MainActor` function,
   calling the `@MainActor` `MapItemCall.start` from the continuation's
   body; `Mutex<State>` holding a `CheckedContinuation`; the
@@ -159,6 +159,20 @@ Open (run-time only; CI cannot prove them):
    MapKit reports it another way, a gone Apple place throws `.unavailable`
    and pauses Apple lookups until `resume()`, and the row shows its saved
    data. Removed when a device run with a made-up Apple place id shows nil.
+8. `Places/ApplePlaceLookup.swift:139`: the `getMapItem` handler is
+   `@Sendable`, so it is not main-actor code. A closure made in a
+   `@MainActor` function without it would be main-actor code, and Swift 6
+   traps at run time if MapKit calls it off the main thread; a compile
+   cannot show that, and the services tests stub MapKit out. Owed by the
+   Meals branch (C): a tour state or test that runs the real
+   `MapKitMapItemLookup` path for a saved Apple place, before any
+   TestFlight build with Meals. Removed when that run passes.
+9. `Places/ApplePlaceLookup.swift:99-183`: `MapItemCall` (about 75 lines)
+   bridges `getMapItem` to a continuation with its own cancel, because
+   what MapKit does with a cancelled request (calls the handler with an
+   error, or never) is not known. Owner: services. Removed, for a plain
+   `try await request.mapItem` and a small cancel box, when a CI or device
+   run shows that MapKit calls the handler after `cancel()`.
 
 Settled (from Apple's documents or source, with a CI guard):
 

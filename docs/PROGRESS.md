@@ -194,9 +194,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   rules R1 to R4 (app spec 6.3 and section 5): answers by ref in
   `PlaceCache` only, "gone" included, one ask per ref per cache lifetime;
   a 429 pauses that source's lookups until its `Retry-After`, any other
-  failure until `resume()`; a search goes first (`SearchActivity`). The
-  429 clamp moved from `TelemetryClient` to `RateLimitWait`, shared by
-  both. `PlaceLookup` gains `resume()` (no-op by default). Step 8 now
+  failure until `resume()`, and a pause only grows; a search goes first
+  (`SearchActivity`). Asks go one at a time and read the pause again in
+  their turn; lookups of one ref share one ask. These hold whatever Meals
+  does. The 429 clamp moved from `TelemetryClient` to `RateLimitWait`,
+  shared by both. `PlaceLookup` gains `resume()` (no-op by default). Step 8 now
   builds `LivePlaceLookup`; the shell and 2b may land in either order.
   Open for the owner: lookups spend the install's daily Yelp share (15 by
   default) with no reserve for search; measure calls per Meals visit

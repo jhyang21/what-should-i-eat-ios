@@ -16,9 +16,10 @@ import WSIEData
 /// A live lookup keeps its answers in `PlaceCache` only, never in the store
 /// (Yelp's terms; `PlaceCache.maximumLifetime`).
 ///
-/// The caller's rules (app spec 6.3), which the lookup cannot see:
-/// - Look up only the rows on screen, one at a time: each Yelp lookup
-///   spends the install's daily Yelp share, the same share a search spends.
+/// The caller's rules (app spec 6.3), which keep cost down; the live
+/// lookup's own rules do not depend on them:
+/// - Look up only the rows on screen: each Yelp lookup spends the
+///   install's daily Yelp share, the same share a search spends.
 /// - Call `resume()` when Meals opens and when the app comes back to the
 ///   foreground. A live lookup that failed stops asking until then.
 public protocol PlaceLookup: Sendable {

@@ -300,7 +300,7 @@ public actor TelemetryClient: TelemetryRecording {
                 // Whatever the body: `wsie_event` has no App Attest.
                 return .keyRefused
             case EdgeError.rateLimited.status:
-                return .rateLimited(HTTPTiming.retryAfter(response, now: clock.now()) ?? RateLimitWait.defaultRetryAfter)
+                return .rateLimited(RateLimitWait.asked(by: response, now: clock.now()))
             default:
                 return .serverFailed
             }

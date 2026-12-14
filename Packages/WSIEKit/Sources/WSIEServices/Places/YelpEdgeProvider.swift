@@ -170,7 +170,7 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
         // A place under another id is never filed under the asked ref; the
         // function sends `null` for that, so this is a broken answer.
         guard let place = dto.place, place.ref == ref else { throw ProviderFailure.malformed }
-        return place.withoutDistance()
+        return place
     }
 
     /// Returns for a 200; throws the failure any other status means, the

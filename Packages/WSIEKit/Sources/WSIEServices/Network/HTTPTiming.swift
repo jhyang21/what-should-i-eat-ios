@@ -64,12 +64,16 @@ enum RateLimitWait {
         max(0, min(wait, secondsUntilUTCDayEnds(serverNow) + dayEndMargin))
     }
 
-    /// The wait a 429 asks for: its `Retry-After`, or `defaultRetryAfter`
-    /// without one, clamped on the server's clock (its `Date` header; the
-    /// phone's `now` without one).
+    /// The wait a 429 asks for, unclamped: its `Retry-After`, or
+    /// `defaultRetryAfter` without one.
+    static func asked(by response: HTTPURLResponse, now: Date) -> TimeInterval {
+        HTTPTiming.retryAfter(response, now: now) ?? defaultRetryAfter
+    }
+
+    /// `asked(by:now:)`, clamped on the server's clock (its `Date` header;
+    /// the phone's `now` without one).
     static func wait(after response: HTTPURLResponse, now: Date) -> TimeInterval {
-        let wait = HTTPTiming.retryAfter(response, now: now) ?? defaultRetryAfter
-        return clamped(wait, serverNow: HTTPTiming.serverDate(response) ?? now)
+        clamped(asked(by: response, now: now), serverNow: HTTPTiming.serverDate(response) ?? now)
     }
 
     /// Unix time counts no leap seconds, so every UTC day is exactly

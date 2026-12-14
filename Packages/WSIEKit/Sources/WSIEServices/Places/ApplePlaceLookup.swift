@@ -133,7 +133,10 @@ private final class MapItemCall: @unchecked Sendable {
             continuation.resume(throwing: CancellationError())
             return
         }
-        request.getMapItem { [self] item, error in
+        // `@Sendable`, so the handler is not main-actor code: MapKit may call
+        // it on any thread, and a main-actor closure called off the main
+        // thread traps at run time (docs/compile-risk.md).
+        request.getMapItem { @Sendable [self] item, error in
             if let item {
                 finish(.success(FoundMapItem(item: item)))
             } else if let error {

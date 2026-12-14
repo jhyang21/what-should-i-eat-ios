@@ -52,7 +52,6 @@ import {
   dayKey,
   isInt,
   isNumberIn,
-  isPlainObject,
   isUuid,
   type JsonObject,
   jsonResponse,
@@ -469,7 +468,7 @@ async function lookUpPlace(
     throw error;
   }
 
-  const place = isPlainObject(body) ? toPlace(body) : 'invalid';
+  const place = toPlace(body);
   switch (place) {
     case 'invalid':
       throw new UpstreamFailure('malformed');
