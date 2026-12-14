@@ -11,8 +11,9 @@ import WSIEData
 /// Each lookup, in order:
 /// 1. A synthetic ref (`PlaceRef.isSynthetic`) → nil, nothing asked.
 /// 2. A fresh answer in the cache, "gone" included, answers; nothing asked.
-/// 3. A ref whose ask failed since the last `resume()`, in a way that may
-///    be its own (R2), throws that failure again; nothing asked.
+/// 3. A ref whose ask failed in the last day (`PlaceCache.maximumLifetime`),
+///    in a way that may be its own (R2), throws that failure again;
+///    nothing asked.
 /// 4. The ref's source is paused → throws, nothing asked.
 /// 5. A lookup that is already cancelled, or made while the lookup is
 ///    stopped (`stop()`), throws `CancellationError`.
@@ -33,16 +34,17 @@ import WSIEData
 /// (`PlaceLookup`).
 /// - A 429 pauses until the server's `Retry-After` (`RateLimitWait`), on the
 ///   elapsed clock. Neither `resume()` nor a later failure ends it early.
-/// - A failure only the service or the device can cause
-///   (`isAboutTheService`: offline, attest, not set up, MapKit's throttle)
-///   pauses until `resume()`.
-/// - Any other failure (timeout, 5xx, malformed, refused request, anything
-///   else) may be about the one ref or about the service; the app cannot
-///   tell which. The ref is remembered until `resume()` and not asked
-///   again before it. A second, different ref failing so pauses the
-///   source until `resume()`: two refs failing speak for the service. So
-///   one bad ref never stops the others, and between two `resume()` calls
-///   such failures cost at most two asks per source.
+/// - A failure that says nothing about the one ref (`isAboutTheService`:
+///   offline, no answer in time, attest, not set up, MapKit's throttle)
+///   pauses until `resume()` and is not remembered against the ref.
+/// - Any other failure (5xx, malformed, refused request, anything else)
+///   came back and may be the ref's own. The ref is remembered for
+///   `PlaceCache.maximumLifetime` and not asked again before it ends, so a
+///   bad ref costs at most one ask a day. A second, different ref failing
+///   so since the last `resume()` pauses the source until `resume()`: two
+///   refs failing speak for the service. So one bad ref never stops the
+///   others, and between two `resume()` calls such failures cost at most
+///   two asks per source.
 /// - Cancellation is no failure and pauses nothing.
 ///
 /// A cancelled lookup stops waiting for its ask's answer only when the ask
@@ -60,10 +62,18 @@ public actor LivePlaceLookup: PlaceLookup {
         /// Set by a failure that pauses until `resume()`, which clears it.
         var failure: ProviderFailure?
         /// Refs whose ask failed since the last `resume()` in a way that
-        /// may be their own, with the failure. A second ref pauses the
-        /// source (`failure`), so it holds at most two. Cleared by
-        /// `resume()`.
-        var failedRefs: [PlaceRef: ProviderFailure] = [:]
+        /// may be their own. A second ref pauses the source (`failure`),
+        /// so it holds at most two. Cleared by `resume()`.
+        var failedSinceResume: Set<PlaceRef> = []
+    }
+
+    /// A failure that may be the ref's own, and when it came.
+    private struct RefFailure {
+        let failure: ProviderFailure
+        /// Elapsed time it came at.
+        let at: TimeInterval
+        /// Its place in the order failures came in; the oldest is evicted.
+        let order: Int
     }
 
     /// One running ask and the lookups waiting on it.
@@ -87,6 +97,11 @@ public actor LivePlaceLookup: PlaceLookup {
     private var running: [Int: Task<Place?, any Error>] = [:]
     /// Set by `stop()`, cleared by `restart()`.
     public private(set) var isStopped = false
+    /// Refs whose ask failed in a way that may be their own, each kept for
+    /// `PlaceCache.maximumLifetime` (R1's owner and removal condition) and
+    /// dropped by the first `resume()` after it. At most
+    /// `PlaceCache.refCapacity` (its owner applies); the oldest goes first.
+    private var refFailures: [PlaceRef: RefFailure] = [:]
     private var nextID = 0
     /// Asks started in this lookup's life; for tests.
     private(set) var asksStarted = 0
@@ -125,16 +140,19 @@ public actor LivePlaceLookup: PlaceLookup {
         return try result.get()
     }
 
-    /// Ends every pause's failure part and forgets the refs that failed
-    /// since the last call; a 429's wait still runs to its end. Also drops
-    /// the cache's expired answers, so Yelp content does not sit in memory
-    /// past its lifetime while the app was idle. The caller calls it when
+    /// Ends every pause's failure part and starts the count of failed refs
+    /// again; a 429's wait still runs to its end, and a ref failure stays
+    /// remembered until its day ends. Drops the ref failures and the
+    /// cache's answers that have expired, so Yelp content does not sit in
+    /// memory past its lifetime while the app was idle. The caller calls it when
     /// Meals opens and when the app comes back to the foreground (app spec 6.3).
     public func resume() async {
         for source in pauses.keys {
             pauses[source]?.failure = nil
-            pauses[source]?.failedRefs = [:]
+            pauses[source]?.failedSinceResume = []
         }
+        let now = clock.elapsed()
+        refFailures = refFailures.filter { !Self.hasExpired($0.value, now: now) }
         await cache.dropExpired()
     }
 
@@ -167,16 +185,21 @@ public actor LivePlaceLookup: PlaceLookup {
         pauses[source, default: Pause()].failure = failure
     }
 
-    /// Whether a failure can only come from the service or the device, so
-    /// it pauses the source at once. No `default`: a new case must be
-    /// sorted here before it compiles.
+    /// Whether a failure says nothing about the one ref (the service, the
+    /// network or the device), so it pauses the source at once and is not
+    /// remembered against the ref. A timeout is no answer at all. No
+    /// `default`: a new case must be sorted here before it compiles.
     static func isAboutTheService(_ failure: ProviderFailure) -> Bool {
         switch failure {
-        case .offline, .attestRejected, .notConfigured, .rateLimited:
+        case .offline, .timeout, .attestRejected, .notConfigured, .rateLimited:
             true
-        case .timeout, .server, .malformed, .badRequest, .unavailable:
+        case .server, .malformed, .badRequest, .unavailable:
             false
         }
+    }
+
+    private static func hasExpired(_ remembered: RefFailure, now: TimeInterval) -> Bool {
+        now - remembered.at >= PlaceCache.maximumLifetime
     }
 
     /// Files a failure from the ask for `ref` (R2).
@@ -185,11 +208,24 @@ public actor LivePlaceLookup: PlaceLookup {
             pauseUntilResume(ref.source, after: failure)
             return
         }
+        remember(failure, for: ref)
         var pause = pauses[ref.source] ?? Pause()
-        pause.failedRefs[ref] = failure
-        if pause.failedRefs.count > 1 { pause.failure = failure }
+        pause.failedSinceResume.insert(ref)
+        if pause.failedSinceResume.count > 1 { pause.failure = failure }
         pauses[ref.source] = pause
     }
+
+    private func remember(_ failure: ProviderFailure, for ref: PlaceRef) {
+        refFailures[ref] = RefFailure(failure: failure, at: clock.elapsed(), order: nextID)
+        nextID += 1
+        if refFailures.count > PlaceCache.refCapacity,
+           let oldest = refFailures.min(by: { $0.value.order < $1.value.order })?.key {
+            refFailures[oldest] = nil
+        }
+    }
+
+    /// Ref failures remembered now, expired ones included; for tests.
+    var rememberedFailureCount: Int { refFailures.count }
 
     /// Asks waiting for their turn at the request gate; for tests.
     var asksWaitingForTheGate: Int {
@@ -203,8 +239,10 @@ public actor LivePlaceLookup: PlaceLookup {
 
     /// Throws the remembered failure of `ref`, then its source's pause.
     private func checkKnownFailures(_ ref: PlaceRef) throws {
+        if let remembered = refFailures[ref], !Self.hasExpired(remembered, now: clock.elapsed()) {
+            throw remembered.failure
+        }
         guard let pause = pauses[ref.source] else { return }
-        if let failure = pause.failedRefs[ref] { throw failure }
         if clock.elapsed() < pause.rateLimitedUntil { throw ProviderFailure.rateLimited }
         if let failure = pause.failure { throw failure }
     }
