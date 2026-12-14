@@ -248,6 +248,50 @@ struct AppAttestClientTests {
         #expect(transport.requests.filter(Self.isRegistration).count == 2, "B registers once")
     }
 
+    /// Where install A's `prepare` can write once it resumes: a failed
+    /// key, a new key, a registration the server took, one it refused.
+    enum LateWrite: CaseIterable, Sendable {
+        case keyFailed, keyMade, registered, rejected
+    }
+
+    /// Install A's `prepare` is held at each of its writes while the wipe
+    /// clears the state and B registers; when A resumes, its write is
+    /// refused and B's state stands. In the app one client runs one
+    /// `prepare` at a time and the root orders them (app-spec 2.1), so A
+    /// runs here on a client of its own over the same store: the slot's
+    /// check is what this proves, whoever writes.
+    @Test(arguments: LateWrite.allCases)
+    func aLateWriteOfTheOldInstallKeepsTheNewState(_ write: LateWrite) async throws {
+        let keychain = InMemoryAttestStateStore()
+        let heldKey: StubAttestKeys.HeldKey? = switch write {
+        case .keyFailed: StubAttestKeys.HeldKey(fails: true)
+        case .keyMade: StubAttestKeys.HeldKey(fails: false)
+        case .registered, .rejected: nil
+        }
+        // A waits in `generateKey` or, once its key is saved, in `attestKey`.
+        let started = heldKey?.started ?? Latch(), release = heldKey?.gate ?? Latch()
+        let keysA = heldKey == nil
+            ? StubAttestKeys(attestStarted: started, attestGate: release)
+            : StubAttestKeys(heldKey: heldKey)
+        let answer = write == .rejected ? 400 : 204
+        let installA = client(StubTransport(always: Self.edge(attestStatus: answer)), keys: keysA, store: keychain)
+        let launchA = Task { await installA.prepare(installID: Self.installID) }
+        await started.wait()
+
+        let transportB = StubTransport(always: Self.edge(attestStatus: 204))
+        let installB = client(transportB, keys: StubAttestKeys(), store: keychain)
+        await installB.forget()
+        await installB.prepare(installID: TestValues.otherInstallID)
+        let stateB = try #require(keychain.load())
+        #expect(stateB.install == InstallTag(TestValues.otherInstallID))
+        #expect(stateB.registered)
+
+        release.open()
+        await launchA.value
+        #expect(keychain.load() == stateB, "A's late write replaced B's state")
+        #expect(!(await installB.assertionHeaders(for: Data("b".utf8), installID: TestValues.otherInstallID)).isEmpty)
+    }
+
     /// The slot writes only over the state the caller saw.
     @Test func theSlotWritesOnlyOverTheTagTheCallerSaw() {
         let slot = AttestStateSlot(InMemoryAttestStateStore())

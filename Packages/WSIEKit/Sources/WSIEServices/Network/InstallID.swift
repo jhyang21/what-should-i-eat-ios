@@ -31,8 +31,10 @@ public struct InstallID: Sendable, Hashable, CustomStringConvertible {
 /// everything" and even an uninstall (the Keychain), and must not hold an
 /// id the wipe removed. The tag alone does not make that state anonymous:
 /// the attest item also keeps the old `keyID`, which the server can map to
-/// the old install. It never leaves the device under another install, and
-/// the next `prepare` replaces it.
+/// the old install. It is never sent under another install. A `prepare`
+/// under the new install replaces it, but `prepare` does nothing with no
+/// edge config or where App Attest is unsupported, so after a failed clear
+/// the old `keyID` can stay in the Keychain.
 struct InstallTag: Codable, Hashable, Sendable {
     let value: String
 

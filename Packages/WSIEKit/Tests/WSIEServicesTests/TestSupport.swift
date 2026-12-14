@@ -168,10 +168,21 @@ final class StubAttestKeys: AttestKeyService {
         let gate = Latch()
     }
 
+    /// A `generateKey` that waits for `gate` once `started` opens, then
+    /// gives its key, or throws if `fails`.
+    struct HeldKey: Sendable {
+        let fails: Bool
+        let started = Latch()
+        let gate = Latch()
+    }
+
+    struct KeyFailed: Error {}
+
     let isSupported = true
     private let attestResult: @Sendable () throws -> Data
     private let attestStarted: Latch?
     private let attestGate: Latch?
+    private let heldKey: HeldKey?
     private let failingAssertion: FailingAssertion?
     private let calls = Mutex<(generated: Int, attested: Int)>((0, 0))
 
@@ -181,11 +192,13 @@ final class StubAttestKeys: AttestKeyService {
     init(
         attestStarted: Latch? = nil,
         attestGate: Latch? = nil,
+        heldKey: HeldKey? = nil,
         failingAssertion: FailingAssertion? = nil,
         attestResult: @escaping @Sendable () throws -> Data = { Data("attestation".utf8) }
     ) {
         self.attestStarted = attestStarted
         self.attestGate = attestGate
+        self.heldKey = heldKey
         self.failingAssertion = failingAssertion
         self.attestResult = attestResult
     }
@@ -197,6 +210,11 @@ final class StubAttestKeys: AttestKeyService {
         let count = calls.withLock { calls -> Int in
             calls.generated += 1
             return calls.generated
+        }
+        if let heldKey {
+            heldKey.started.open()
+            await heldKey.gate.wait()
+            if heldKey.fails { throw KeyFailed() }
         }
         return "key-\(count)"
     }

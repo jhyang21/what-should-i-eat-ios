@@ -96,6 +96,29 @@ struct AppEnvironmentTests {
         #expect(attestor.preparedIDs == reads.ids)
         #expect(Set(reads.ids).count == 2)
     }
+
+    /// Each wipe gets a clear of its own: once a rebuild has gone through,
+    /// the next wipe does not reuse the last one's (finished) clear, so the
+    /// third install registers only after a second `forget`.
+    @Test func eachWipeClearsBeforeItsRegistration() async throws {
+        let attestor = HeldAttestor()
+        attestor.gate.open()
+        attestor.forgetGate.open()
+        let environment = try Self.live(attestor: attestor)
+        environment.senders.attest.start(after: nil)
+        await environment.senders.attest.task?.value
+
+        for _ in 0..<2 {
+            #expect(!(await environment.shell.deleteEverythingForTests()))
+            await environment.senders.attest.task?.value
+        }
+        #expect(attestor.steps == [
+            "prepare", "prepared",
+            "forget", "forgotten", "prepare", "prepared",
+            "forget", "forgotten", "prepare", "prepared",
+        ])
+        #expect(Set(attestor.preparedIDs).count == 3)
+    }
 }
 
 /// The install ids a test's step 5 read gave, and how often it ran.

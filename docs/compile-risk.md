@@ -1,7 +1,9 @@
 # Compile risk — things written from memory
 
 This repo is authored on Windows with no Xcode. Every SDK call, manifest
-API or build setting written from memory gets an entry here (file:line).
+API or build setting written from memory gets an entry here: the file and
+the symbol, which do not go stale as lines move (older entries cite
+file:line).
 Delete an entry once CI proves it compiles or runs. Work top to bottom when
 a run fails; fix every error from one run in one commit.
 
@@ -91,13 +93,13 @@ built):
   pattern for `Date` and `Retry-After`.
 - `Places/AppleSearchProvider.swift:191` — `userInfo[NSUnderlyingErrorKey]`
   cast to `any Error`, then `as? URLError` on the bridged value.
-- `Tests/WSIEServicesTests/AppAttestClientTests.swift:145` —
-  `DCError(.serverUnavailable)` built in a test.
 - `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
   `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
   `MKError(_:userInfo:)` built in a test.
-- `Tests/WSIEServicesTests/AppAttestClientTests.swift:9`,
-  `NetworkTimingTests.swift:6` — the `.timeLimit(.minutes(1))` suite trait.
+- `Tests/WSIEServicesTests/NetworkTimingTests.swift:6` — the
+  `.timeLimit(.minutes(1))` suite trait. (The `AppAttestClientTests`
+  half of this entry, and its `DCError(.serverUnavailable)` entry, closed:
+  CI run 49298595437 built and ran that suite.)
 
 Open (run-time only; CI cannot prove them):
 
@@ -121,7 +123,7 @@ Open (run-time only; CI cannot prove them):
    the stored key is not reused: the attest state carries its install's
    tag, so under the new id the client registers a new key; app-spec 2.1,
    "Install-bound state".)
-4. `Attest/AppAttestClient.swift:52` — `rejectionBackoff` is 24 h after
+4. `Attest/AppAttestClient.swift`, `AppAttestClient.rejectionBackoff` — 24 h after
    any refused registration or assertion; while it holds the client sends
    no headers. Owner: services. Removal condition: in the release before
    `WSIE_ATTEST_MODE` moves to `enforce`, set it to one hour
@@ -377,22 +379,13 @@ area folders are in `Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app
 shell. Delete each entry once the `macos` job builds it (or, for
 run-time entries, once the named check passes).
 
-Compile (open until a `macos` job builds them):
-
-1. `WSIEServices/Attest/AppAttestClient.swift:353` —
-   `SecItemDelete(baseQuery as CFDictionary)`, the best-effort clear of
-   the attest state on "Delete everything".
-2. `WSIEServices/Network/InstallID.swift:40-41` — `InstallTag`:
-   `SHA256.hash(data:)` mapped to hex with `String(format: "%02x", $0)`.
-3. `AppTests/AppEnvironmentTests.swift:18-20` — the tests' own store
-   folder, `URL.appending(path:directoryHint:)` and
-   `FileManager.createDirectory(at:withIntermediateDirectories:)`;
-   `AppEnvironmentTests.swift:143`, `await Task.detached {}.value` from the
-   main actor.
-4. `App/AppEnvironment.swift:42-50` — `live(storeURL:attestor:readInstallID:)`:
-   an optional `@MainActor` closure parameter defaulting to `nil`, and
-   `readInstallID ?? Self.installID` (a static method as a `@MainActor`
-   function value).
+CI run 49272234234 (fbd31e0) built and ran the install-bound batch: the
+`SecItemDelete` clear in `KeychainAttestStateStore`, the `InstallTag`
+SHA-256 hex, and the app tests' own store folder and pool turns. CI run
+49298595437 (f49ab16) built and ran the follow-up: `AttestStateSlot`,
+the `live(storeURL:attestor:readInstallID:)` seams, the stub's
+`DCError(.invalidKey)`, and every new test, `LaunchTests` included. No
+compile entry is open.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
@@ -419,12 +412,7 @@ Run time (open until the named check passes):
    Nearby, then a sheet from it, and check the sheet shows. Removed once
    that pass shows the sheet, or once the tour has a state that presents a
    sheet from the open cover.
-3. `App/AppEnvironment.swift:349-351`, `HostedTests.areLoaded` —
-   `Bundle.allBundles` holds the `.xctest` bundle in the app-hosted
-   tests, and no `.xctest` bundle in a UI test's app. Checks:
-   `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (fails if
-   the bundle is not found) and `LaunchTests.testAppLaunchesToDecideHome`
-   (fails if a UI test's app finds one). If `allBundles` misses a bundle
-   loaded after launch, use `Bundle.allBundles + Bundle.allFrameworks`
-   or the `XCTestConfigurationFilePath` environment value. Removed once
-   both checks pass.
+3. (Removed: the `HostedTests.areLoaded` bundle check passed both its
+   checks in CI run 49298595437,
+   `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
+   `LaunchTests.testAppLaunchesToDecideHome`.)
