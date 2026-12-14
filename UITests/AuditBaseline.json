@@ -531,12 +531,12 @@
       "type": "contrast",
       "element": "button",
       "identifier": "",
-      "label": "confirm",
+      "label": "reset taste",
       "configs": [
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the large-light and small-default PNGs of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the large-light and small-default PNGs of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag. The run measured the placeholder's Confirm button; the real screen labels the same WSIEPrimaryButton Reset taste."
     },
     {
       "state": "shell-launch-failure",

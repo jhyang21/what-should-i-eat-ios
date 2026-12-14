@@ -328,7 +328,14 @@ empty states.
    History rows ask "Did you eat it?" with Yes / No text buttons.
 6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
    (under the data switch, behind a confirmation; `docs/app-spec.md`,
-   D6), acknowledgements.
+   D6), acknowledgements. The data switch is a toggle chip, "Share usage
+   data". Reset taste and Delete everything each open a confirmation in
+   the same sheet whose one primary button names the action. The
+   Restrictions sheet shows the presets as toggle chips, a custom entry
+   field (a `control` outline on the sheet's own fill), one line per part
+   of each entry (recognised, not recognised with the engine's notice, or
+   too short to check) and Save pinned at the bottom. Save appears only
+   once the stored restrictions are read.
 
 ## 4. Motion
 

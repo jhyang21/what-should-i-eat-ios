@@ -416,3 +416,46 @@ Run time (open until the named check passes):
    checks in CI run 49298595437,
    `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
    `LaunchTests.testAppLaunchesToDecideHome`.)
+
+## 7. Settings (area D, branch `feature-settings`)
+
+Paths are in `Packages/WSIEKit/Sources/WSIEFeatures/Settings/` and
+`Packages/WSIEKit/Tests/WSIEFeaturesTests/Settings/`. Owner: branch D.
+Delete each entry once the `macos` job builds it (or, for run-time
+entries, once the named check passes).
+
+Compile:
+
+1. `SettingsArea.swift`, `AcknowledgementsView` — `WSIEYelpArt.acknowledgement`
+   comes from the design PR (#40, branch `design-gaps`). It does not
+   compile until main has it; this branch merges main after #40 lands.
+2. `SettingsArea.swift`, `RestrictionsField` — `TextField(_:text:prompt:)`
+   with a `String` title and a `Text` prompt styled by `foregroundStyle`;
+   `.textFieldStyle(.plain)`, `.textInputAutocapitalization(.never)`,
+   `.autocorrectionDisabled()`, `.submitLabel(.done)`, `.onSubmit(_:)`, and
+   `.wsieText` on the field.
+3. `SettingsArea.swift`, `RestrictionsContent` — `@Bindable var model`
+   for `$model.typed`; `ForEach` of `WSIEChip` inside `WSIEFlowLayout()`.
+4. `SettingsArea.swift`, `SettingsConfirmationView` — `Task { await
+   model.confirmTapped() }` in a button action, under the module's main
+   actor default.
+5. `SettingsFixtures.swift`, `settings(_:wanted:loads:shell:change:reached:)`
+   — a defaulted `@MainActor (FeatureDependencies) -> AppShell` parameter
+   and an `async` `change` closure; `deleteFailed()` builds
+   `AppShell(deps:stopSending:resumeSending:rebuildAfterWipe:wipe:)` with
+   a wipe that throws.
+6. `SettingsModelTests.swift` and `RestrictionsModelTests.swift` —
+   `ShellHooks(deleteEverything:)` (memberwise), `@Test(arguments:)` over
+   `WipeOutcome` and `RestrictionsEntry`, and the `Seen` box the wipe
+   closure reads the model through.
+
+Run time (open until the named check passes):
+
+7. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
+   the one sheet between Settings and Restrictions with `router.present`.
+   SwiftUI should dismiss one sheet and present the next when the item's
+   id changes. Watch on a device: Edit restrictions shows Restrictions,
+   and Save or Cancel shows Settings again. Removed after that pass.
+8. `RestrictionsField` with the keyboard up over the pinned Save bar. No
+   tour state focuses the field. Watch on a device that the field and the
+   part lines stay visible above the keyboard. Removed after that pass.

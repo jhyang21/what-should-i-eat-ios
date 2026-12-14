@@ -681,10 +681,16 @@ measured seconds: see the end of this section.
 | meals-history-empty | C | empty store | empty state | 40 |
 | meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9) | 60 |
 | settings-home | D | 2 presets, telemetry on | Settings | 70 |
-| settings-restrictions | D | presets on | Restrictions | 90 |
-| settings-restrictions-not-recognised | D | custom "durian, PB&J" typed | entry parts: recognised + not recognised | 80 |
+| settings-restrictions | D | 2 presets, custom "allergic to peanuts and tree nuts" stored | Restrictions, both parts of the entry recognised | 90 |
+| settings-restrictions-not-recognised | D | custom "peanuts, durian" typed | entry parts: recognised + not recognised | 80 |
 | settings-reset-confirm | D | Reset tapped | confirmation | 50 |
 | settings-acknowledgements | D | — | Acknowledgements | 60 |
+| settings-delete-confirm | D | Delete everything tapped | confirmation | 50 |
+| settings-delete-failed | D | a wipe that throws, then Delete everything confirmed | `.nothingRemoved`: "Delete failed. Nothing was removed." | 70 |
+| settings-load-failed | D | the model's state after a failed read (no fixture store fails one) | "I can't read your settings." with "Try again" | 40 |
+| settings-restrictions-first-launch | D | intro not done, nothing stored, `.firstLaunch` entry | Restrictions titled "Anything to avoid?" | 90 |
+| settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
+| settings-restrictions-load-failed | D | the model's state after a failed read | "I can't read your restrictions." with "Try again", no Save | 40 |
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the
@@ -697,8 +703,11 @@ question screen keeps each screenshot addressable and rerunnable on its
 own. All 39 are registered; `UITests/TourPending.json` lists none, since
 the gaps three waited on (G3, G5, G6) have merged. The first full tour
 (screenshots run 49243723279) measured all 39 in every configuration, and
-`TourWeights.json` stamps each weight with that run; no weight is stamped
-`"estimate"`. `tour-complete` fails if one comes back.
+`TourWeights.json` stamps each weight with that run. Branch D's real
+screens add six `settings-` states (45 in all), stamped `"estimate"` at
+25 s each with branch D as owner, until the first full tour on the ready
+Settings pull request measures them; `tour-complete` fails while any is
+left.
 
 `nearby-loading` starts its search, waits until Yelp is asked, and checks
 the model still searches; the cover then starts its own search, which
@@ -760,7 +769,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | The app-hosted tests never open the host app's store | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | — |
 | No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after; owed by branch C: a Meals test starts a lookup over a held transport, closes the sheet, and expects the lookup cancelled and no request after. Neither touches `App/`: the `InstallBound.stopOnDelete` rows already name the area model |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install (D13) | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
-| Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
+| Answering the first-launch card through Restrictions clears it (D11) | `RestrictionsModelTests.savingFromTheFirstLaunchCardSetsTheIntroFlag`, `cancellingFromTheFirstLaunchCardLeavesTheIntroFlag` (D) | — |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---
