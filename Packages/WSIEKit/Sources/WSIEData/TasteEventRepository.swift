@@ -201,7 +201,11 @@ public struct TasteEventRepository: Sendable {
             arguments: arguments)
     }
 
-    func engineHistory(_ db: Database, now: Date) throws -> [HistoryEvent] {
+    /// The log the engine reads at `now`: the newest `maxEvents` events
+    /// inside the age window, oldest first. `beforeNow` leaves out events
+    /// at `now` itself, for a context as of a session's start
+    /// (`DataStore.sessionContext(startingAt:...)`).
+    func engineHistory(_ db: Database, now: Date, beforeNow: Bool = false) throws -> [HistoryEvent] {
         // Unknown kinds and modes (a newer build or a sync wrote them) are
         // filtered here, before the limit, so they never crowd out events
         // the engine can use. They stay stored.
@@ -213,7 +217,7 @@ public struct TasteEventRepository: Sendable {
             db,
             sql: """
                 SELECT dish_id, kind, occurred_at, mode, slot FROM taste_event
-                WHERE occurred_at >= ? AND occurred_at <= ?
+                WHERE occurred_at >= ? AND occurred_at \(beforeNow ? "<" : "<=") ?
                   AND kind IN (\(Self.placeholders(Self.knownKinds.count)))
                   AND mode IN (\(Self.placeholders(Self.knownModes.count)))
                 ORDER BY occurred_at DESC, id DESC

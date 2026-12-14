@@ -69,6 +69,27 @@ public struct DataStore: Sendable {
         }
     }
 
+    /// The context of a session that starts at `start`, the same however
+    /// late it is read: `now` is `start`, and the history is the log as it
+    /// stood just before `start` (the age window and `historyMax` counted
+    /// from `start`; events at or after it left out). The live start of a
+    /// session and every rebuild of it read this with the same `start`, so
+    /// both hand the engine the same history (app-spec 2.5). Restrictions
+    /// and the opener are read as they are now. Holds while the clock only
+    /// moves forward: an event stamped before `start` but written after it
+    /// (a clock set back) shows in a rebuild only.
+    public func sessionContext(startingAt start: Date, timeZone: TimeZone, region: Region = .init(), seed: UInt64,
+                               temperatureC: Double? = nil) throws -> SessionContext {
+        try database.read { db in
+            let restrictions = try RestrictionRepository.load(db)
+            let history = try events.engineHistory(db, now: start, beforeNow: true)
+            let opener = try SettingsRepository.previousOpener(db)
+            return SessionContext(
+                restrictions: restrictions, now: start, timeZone: timeZone, region: region, history: history,
+                seed: seed, temperatureC: temperatureC, previousOpener: opener)
+        }
+    }
+
     // MARK: Reset paths
 
     /// "Reset taste": clears the event log and the session snapshot (spec

@@ -30,6 +30,34 @@ struct EngineInputTests {
         #expect(context.temperatureC == nil)
     }
 
+    @Test("a context as of a session's start reads the log as it stood then, by time, age and count")
+    func contextAsOfStart() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3, maxAgeDays: 10))
+        let start = Fixture.start.addingTimeInterval(11 * 86_400)
+        func event(_ dishId: String, at time: Date) throws {
+            clock.advance(seconds: time.timeIntervalSince(clock.now))
+            try store.events.append(.accepted, dishId: dishId, sessionId: nil, mode: .guided)
+        }
+        // Past the window counted from the start.
+        try event("too-old", at: Fixture.start)
+        // Inside the window from the start, though not from the read's time.
+        try event("a", at: start.addingTimeInterval(-9 * 86_400))
+        try event("b", at: start.addingTimeInterval(-86_400))
+        try event("c", at: start.addingTimeInterval(-3600))
+        // The session's own: at and after its start. Read at the clock's
+        // time they would fill the three-event limit.
+        try event("at-start", at: start)
+        try event("after", at: start.addingTimeInterval(3600))
+        try event("later", at: start.addingTimeInterval(2 * 86_400))
+
+        let context = try store.sessionContext(startingAt: start, timeZone: .gmt, seed: 1)
+        #expect(context.now == start)
+        #expect(context.history.map(\.dishId) == ["a", "b", "c"])
+        // The clock's own read is unchanged: it holds what the start left out.
+        #expect(try store.sessionContext(timeZone: .gmt, seed: 1).history.map(\.dishId) == ["at-start", "after", "later"])
+    }
+
     @Test("after Reset taste the context is a cold start with the restrictions kept")
     func coldStartAfterReset() throws {
         let store = try Fixture.store()
