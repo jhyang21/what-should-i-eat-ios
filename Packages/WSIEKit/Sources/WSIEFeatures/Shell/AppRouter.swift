@@ -21,8 +21,11 @@ final class AppRouter {
     }
 
     /// Shows `sheet`, in place of any sheet already up (Settings hands over
-    /// to Restrictions this way).
+    /// to Restrictions this way), and closes Nearby. So Settings never
+    /// opens over Nearby, and Nearby's search has stopped before "Delete
+    /// everything" can start (2.1).
     func present(_ sheet: AppSheet) {
+        nearby = nil
         self.sheet = sheet
     }
 

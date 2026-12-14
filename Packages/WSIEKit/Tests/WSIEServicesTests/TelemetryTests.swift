@@ -10,8 +10,9 @@ struct TelemetryTests {
     static let dishes = KnownDishIDs(["pho-bo"])
 
     private func client(
-        transport: StubTransport,
+        transport: any Transport,
         online: Bool = true,
+        reachability: (any ReachabilityProviding)? = nil,
         enabled: Bool = true,
         config: EdgeConfig? = TestValues.config,
         clock: FixedClock = FixedClock(TelemetryTests.now),
@@ -22,7 +23,7 @@ struct TelemetryTests {
             installID: TestValues.installID,
             appVersion: "1.0 (12)",
             transport: transport,
-            reachability: FixedReachability(online: online),
+            reachability: reachability ?? FixedReachability(online: online),
             clock: clock,
             enabled: enabled,
             store: store
@@ -149,6 +150,38 @@ struct TelemetryTests {
         #expect(await telemetry.queuedCount == 0)
         await telemetry.setEnabled(true)
         #expect(await telemetry.flush() == .nothingToSend)
+        #expect(transport.callCount == 0)
+    }
+
+    /// The first request waits; the server's 400 and its `Date` an hour
+    /// behind the phone would make a client that kept going resend at
+    /// once. Turned off meanwhile, it starts nothing more.
+    @Test(.timeLimit(.minutes(1))) func turningItOffStopsAFlushUnderWay() async {
+        let refused = StubTransport.status(
+            400, json: #"{"error":"bad_request"}"#, headers: ["Date": "Fri, 15 Jan 2027 07:00:00 GMT"])
+        let transport = HeldTransport(StubTransport(always: refused))
+        let telemetry = client(transport: transport)
+        await telemetry.record(event())
+        let flush = Task { await telemetry.flush() }
+        await transport.started.wait()
+        await telemetry.setEnabled(false)
+        transport.release.open()
+        #expect(await flush.value == .disabled)
+        #expect(transport.callCount == 1)
+    }
+
+    /// Turned off while the flush waits on the network check, it sends
+    /// nothing, though it holds a batch.
+    @Test(.timeLimit(.minutes(1))) func turningItOffWhileTheFlushChecksTheNetworkSendsNothing() async {
+        let transport = StubTransport(always: Self.ok)
+        let reachability = HeldReachability()
+        let telemetry = client(transport: transport, reachability: reachability)
+        await telemetry.record(event())
+        let flush = Task { await telemetry.flush() }
+        await reachability.started.wait()
+        await telemetry.setEnabled(false)
+        reachability.release.open()
+        #expect(await flush.value == .disabled)
         #expect(transport.callCount == 0)
     }
 

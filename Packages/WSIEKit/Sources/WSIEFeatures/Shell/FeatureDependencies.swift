@@ -76,9 +76,10 @@ public struct FeatureDependencies {
 
 /// What Settings may ask of the shell (docs/app-spec.md, 3.2).
 struct ShellHooks {
-    /// "Delete everything": the wipe, then the rebuild of everything that
-    /// holds the install id. Settings shows each outcome in its own words.
-    let deleteEverything: () -> WipeOutcome
+    /// "Delete everything": sending stops, then the wipe, then the rebuild
+    /// of everything that holds the install id. Settings shows each outcome
+    /// in its own words.
+    let deleteEverything: @MainActor () async -> WipeOutcome
 }
 
 /// How "Delete everything" ended (docs/app-spec.md, 3.2).
@@ -86,7 +87,7 @@ nonisolated enum WipeOutcome: Equatable, Sendable {
     /// Everything deleted; the app runs on the new install id.
     case deleted
     /// The wipe threw inside its one transaction, so nothing was removed.
-    /// Settings says so; the app goes on as before.
+    /// Settings says so; sending resumes and the app goes on as before.
     case nothingRemoved
     /// Everything deleted, but the rebuild threw. The shell closes every
     /// sheet and shows only the restart screen (`AppShell.restartNeeded`);

@@ -1,5 +1,6 @@
 import Observation
 import SwiftUI
+import WSIEData
 
 /// What `RootScene` shows from: the dependencies, the router, the store
 /// events and the Decide model (docs/app-spec.md, 2.1, step 11). One per
@@ -16,23 +17,38 @@ public final class AppShell {
     /// `RootScene` shows only the restart screen, never the old models
     /// (docs/app-spec.md, 3.2).
     private(set) var restartNeeded = false
+    @ObservationIgnored private let stopSending: @MainActor () async -> Void
+    @ObservationIgnored private let resumeSending: @MainActor () async -> Void
     @ObservationIgnored private let rebuild: (FeatureDependencies) throws -> FeatureDependencies
     /// `DataStore.deleteEverything()`; tests give one that throws.
     @ObservationIgnored private let wipe: (DataStore) throws -> Void
 
-    /// - Parameter rebuildAfterWipe: the composition root's rebuild after
-    ///   "Delete everything" (steps 5, 8, 9 and 10 of 2.1). It gets the
-    ///   current dependencies and returns the new ones, or throws when the
-    ///   store cannot give the new install id.
+    /// The composition root's part in "Delete everything" (docs/app-spec.md,
+    /// 2.1 and 3.2):
+    /// - Parameters:
+    ///   - stopSending: turns off every client that sends under the install
+    ///     id, and returns once none of them can start a request.
+    ///   - resumeSending: after a wipe that threw, puts those clients back
+    ///     as the person's settings say.
+    ///   - rebuildAfterWipe: steps 5, 8, 9 and 10 of 2.1 again, and step
+    ///     7's registration for the new id. It gets the
+    ///     current dependencies and returns the new ones, or throws when
+    ///     the store cannot give the new install id.
     public convenience init(
         deps: FeatureDependencies,
+        stopSending: @escaping @MainActor () async -> Void,
+        resumeSending: @escaping @MainActor () async -> Void,
         rebuildAfterWipe: @escaping (FeatureDependencies) throws -> FeatureDependencies
     ) {
-        self.init(deps: deps, rebuildAfterWipe: rebuildAfterWipe, wipe: { try $0.deleteEverything() })
+        self.init(
+            deps: deps, stopSending: stopSending, resumeSending: resumeSending,
+            rebuildAfterWipe: rebuildAfterWipe, wipe: { try $0.deleteEverything() })
     }
 
     init(
         deps: FeatureDependencies,
+        stopSending: @escaping @MainActor () async -> Void,
+        resumeSending: @escaping @MainActor () async -> Void,
         rebuildAfterWipe: @escaping (FeatureDependencies) throws -> FeatureDependencies,
         wipe: @escaping (DataStore) throws -> Void
     ) {
@@ -41,6 +57,8 @@ public final class AppShell {
         self.deps = deps
         self.router = router
         self.events = events
+        self.stopSending = stopSending
+        self.resumeSending = resumeSending
         self.rebuild = rebuildAfterWipe
         self.wipe = wipe
         self.decide = DecideArea.makeModel(deps: deps, router: router, events: events)
@@ -57,17 +75,20 @@ public final class AppShell {
 
     /// The hooks Settings gets.
     var hooks: ShellHooks {
-        ShellHooks { [weak self] in self?.deleteEverything() ?? .nothingRemoved }
+        ShellHooks { [weak self] in await self?.deleteEverything() ?? .nothingRemoved }
     }
 
-    /// "Delete everything" (docs/app-spec.md, 3.2): the wipe, then the
-    /// rebuild. Once the wipe has gone through, every sheet and the cover
-    /// close, since their models hold the old dependencies, and the store
-    /// events go up.
-    private func deleteEverything() -> WipeOutcome {
+    /// "Delete everything" (docs/app-spec.md, 3.2): sending stops, then the
+    /// wipe, then the rebuild, so no request starts under the old install
+    /// id once the wipe begins (2.1). Once the wipe has gone through, every
+    /// sheet and the cover close, since their models hold the old
+    /// dependencies, and the store events go up.
+    private func deleteEverything() async -> WipeOutcome {
+        await stopSending()
         do {
             try wipe(deps.store)
         } catch {
+            await resumeSending()
             return .nothingRemoved
         }
         router.dismissSheet()
@@ -77,6 +98,14 @@ public final class AppShell {
         events.mealsChanged += 1
         return rebuildAfterWipe()
     }
+
+    #if DEBUG
+    /// The root's stop step alone, as the shell would run it, so
+    /// `AppEnvironmentTests` can check the root's wiring without a wipe.
+    public func stopSendingForTests() async {
+        await stopSending()
+    }
+    #endif
 
     /// New dependencies, and a Decide model on them, since the old one
     /// holds the old install's telemetry. If the root's rebuild throws,
@@ -114,7 +143,7 @@ public final class AppShell {
     /// For fixtures: a shell on `deps` whose Decide model is at home, with
     /// no rebuild after a wipe.
     convenience init(fixture deps: FeatureDependencies) {
-        self.init(deps: deps, rebuildAfterWipe: { $0 }, wipe: { try $0.deleteEverything() })
+        self.init(deps: deps, stopSending: {}, resumeSending: {}, rebuildAfterWipe: { $0 })
     }
 
     /// Opens `sheet` over Decide with `content` in it.

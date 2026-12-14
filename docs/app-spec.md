@@ -139,11 +139,12 @@ The adapter sits in `WSIEFeatures/Shell/`: the lowest target that sees
 both WSIEData and WSIEServices, so its G2 bound test can run. Steps 1 and
 2 take 51 and 82 ms on the build PC (release), behind the launch screen.
 
-After the first frame, one detached task runs, in order:
+After the first frame, detached tasks run, each after the one before:
 `store.events.pruneExpired()` (PROGRESS: phase 8 owes the caller),
 `attestor.prepare(installID:)` (Services owes "launch-time attest"),
-`telemetry.flush()`. The task starts once per launch, from the root
-view's first `.task`. On `scenePhase == .background`: save the session
+`telemetry.flush()`. The attest step is the `AttestRegistration` task
+that "Delete everything" cancels (below). They start once per launch,
+from the root view's first `.task`. On `scenePhase == .background`: save the session
 snapshot (2.5; G4) through `AppShell.didEnterBackground()`, which calls
 `DecideModel.saveSnapshot()` (A writes its body), then `telemetry.flush()`.
 
@@ -152,7 +153,42 @@ the gallery or a fixture argument (DEBUG only) it builds no live object;
 otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
 screen, whose "Try again" calls `live()` again.
 
-"Delete everything" changes the install ID; steps 5, 8 (Yelp and the
+"Delete everything" is a promise: once the wipe begins, no request
+starts under the old install id. The one limit: the app cannot recall a
+request already sent, so it may complete; the app ignores its answer.
+
+The root hands the shell three closures, `stopSending`, `resumeSending`
+and `rebuildAfterWipe`. The shell runs `stopSending` and awaits it, then
+the wipe, then the rebuild (`AppShell.deleteEverything()`, 3.2;
+`AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` keeps
+a telemetry request unanswered and checks the order). If the wipe throws, the
+id did not change and `resumeSending` starts every sender again,
+telemetry at the person's setting (its queue is gone).
+
+Every sender that carries the install id, and who stops it. The root's
+senders are the fields of `InstallBound`, and its `stopOnDelete` table
+holds these rows; `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID`
+fails on a field the table misses and on a root sender the shell's
+`stopSending`, as the root wired it, leaves running.
+
+| Sender | Stopped on delete by | Check |
+|---|---|---|
+| Telemetry (`TelemetryClient`) | root: `setEnabled(false)`, awaited. It drops the queue, stored events too, and every request checks the switch as it goes out, so a flush under way starts nothing more | `TelemetryTests.turningItOffStopsAFlushUnderWay`, `TelemetryTests.turningItOffWhileTheFlushChecksTheNetworkSendsNothing` |
+| Attest registration (`AppAttestClient.prepare`, run by `AttestRegistration`) | root: cancels the task. A cancelled `prepare` starts no request, even once Apple has attested the key | `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `AttestRegistrationTests` |
+| Yelp search (`places`, through `YelpEdgeProvider`) | `.nearbyModel` (branch B): `NearbyModel` cancels its search when the cover closes | owed by branch B (5) |
+| Place lookup (`placeLookup`) | `.mealsModel` (branch C): the Meals model cancels its lookups when the sheet closes | owed by branch C (5) |
+
+Every sheet closes Nearby (`AppRouter.present`;
+`AppShellTests.aSheetClosesNearby`), and the router shows one sheet at a
+time. So by the time Settings can start a delete, the cover and the
+Meals sheet have closed and their stops have run.
+
+Neither root stop waits on a request: the telemetry actor runs
+`setEnabled` while a flush is suspended, and a cancel returns at once. So
+a transport that never answers cannot delay the wipe, and no timer is
+needed.
+
+The wipe changes the install ID; steps 5, 8 (Yelp and the
 place lookup, which holds Yelp once PR 2b lands), 9 and 10 hold it, so
 `rebuildAfterWipe()` (**new**) rebuilds them over the
 location service it kept from step 8, the new client over
@@ -162,16 +198,15 @@ and clears the row, so events of the old install id are never sent under
 the new one (`DataTelemetryQueueStoreTests`; `check_feature_rules`
 allows one `DataTelemetryQueueStore(` call in shipped code, so the root
 cannot build a second store beside the successor). It takes the
-successor first, at once, and starts turning the old client off
-(`setEnabled(false)` drops every queued event, stored ones too); only
-then does it read the new id. A read that throws leaves nothing stored
-to send; a flush already under way may finish its batch, under the old
-id. Then the rebuild throws and the shell shows the restart screen (3.2). It hands the shell
+successor first; only then does it read the new id. A read that throws
+leaves nothing stored to send and every old sender stopped; the rebuild throws
+and the shell shows the restart screen (3.2). It hands the shell
 `old.replacingInstallBound(places:placeLookup:telemetry:)` (**new**, public, in
 `FeatureDependencies`): the fields stay internal, so the root never reads
 what it hands the features. It also
-calls `attestor.prepare(installID:)` with the new id: the attestor keys
-its registration by install id, and without the call searches go without
+starts a new `AttestRegistration` with the new id, once the cancelled one
+has ended (the attestor runs one registration at a time): the attestor
+keys its registration by install id, and without it searches go without
 attest headers until the next launch.
 
 ### 2.2 One model per flow
@@ -421,20 +456,22 @@ these. The shell writes all four with placeholder bodies in phase 8.
 | A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:)` | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
 | B | `NearbyArea.cover(route:deps:router:)` | `router.closeNearby()`, `events.mealsChanged += 1` |
 | C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
-| D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `env.deleteEverything() -> WipeOutcome` through a closure |
+| D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome` through a closure |
 
 **Delete everything** belongs to the shell (`AppShell.deleteEverything()`,
-reached through `env`): the wipe, the store events, then the root's
-rebuild. It ends in one of three `WipeOutcome`s, and the person is never
+reached through `env`, async): the root's `stopSending` (awaited; 2.1),
+the wipe, the store events, then the root's rebuild. Settings leaves the
+confirmation before it awaits, so a second tap on Confirm cannot start a
+second wipe (`AppShellTests.aSecondConfirmDuringADeleteStartsNoSecondWipe`). It ends in one of three `WipeOutcome`s, and the person is never
 told the delete failed once the wipe has gone through:
 
 | Outcome | When | What the person sees |
 |---|---|---|
 | `.deleted` | wipe and rebuild both went through | every sheet and the cover close (their models hold the old dependencies); Decide on a new model, the first-launch card back (D11) |
-| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed. Nothing was removed." (placeholder heading: "delete failed, nothing was removed"); the app goes on as before |
-| `.deletedRestartNeeded` | the wipe went through, the rebuild threw (the store could not give the new install id) | every sheet and the cover close, `RootScene` shows only the restart screen and the background hook saves no session: "Everything was deleted." / "The app could not restart itself. Try again, or close and reopen it."; "Try again" runs the rebuild again. The old models are never shown again, since their data is gone, and telemetry stays off (the root retires the queue store and starts turning the old client off before it reads the id; 2.1) |
+| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed. Nothing was removed." (placeholder heading: "delete failed, nothing was removed") until the next confirmation starts; sending resumes (`resumeSending`, 2.1) and the app goes on as before |
+| `.deletedRestartNeeded` | the wipe went through, the rebuild threw (the store could not give the new install id) | every sheet and the cover close, `RootScene` shows only the restart screen and the background hook saves no session: "Everything was deleted." / "The app could not restart itself. Try again, or close and reopen it."; "Try again" runs the rebuild again. The old models are never shown again, since their data is gone, and telemetry stays off (the old client went off before the wipe, and no new one was built; 2.1) |
 
-`AppShellTests` covers the three outcomes; the `shell-restart-needed` tour
+`AppShellTests` covers the three outcomes and the order of the steps; the `shell-restart-needed` tour
 state shows the restart screen.
 
 A branch may not touch: `Shell/`, `App/`, other areas' folders,
@@ -528,7 +565,11 @@ sheet height, safe areas and large text are those of the real
 presentation. Every view that presents a sheet or cover applies
 `.behindPresentation(_:)` before it (the lint checks this), which takes
 the screen underneath out of the accessibility tree: the tour then sees
-one `tour.end` and the clear-top check reads the sheet alone.
+one `tour.end` and the clear-top check reads the sheet alone. It sets the
+flag on one container (`accessibilityElement(children: .contain)`), since
+`accessibilityHidden(false)` on its own reaches every element inside and
+undoes their `accessibilityHidden(true)`; the audit's
+`sufficientElementDescription` rule fails if that comes back.
 
 ### 4.2 Named fixtures (= tour states)
 
@@ -648,6 +689,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | The session is saved when the app goes to the background (2.1, 2.5) | none (`DecideModel.saveSnapshot()` is a placeholder) | `DecideModelTests` starts a session, calls `shell.didEnterBackground()` and expects `sessionSnapshot.load() != nil` (A) |
 | The first-launch card shows while the intro flag is unset and again after Delete everything (D11); Delete everything's three outcomes keep their own words, and after the wipe the old models never show (3.2) | `AppShellTests` (shell) | — |
 | Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) for the handover; `check_feature_rules`' one-store rule (shell) for the root | — |
+| No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after; owed by branch C: a Meals test starts a lookup over a held transport, closes the sheet, and expects the lookup cancelled and no request after. Neither touches `App/`: the `InstallBound.stopOnDelete` rows already name the area model |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain (D13) | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
 | Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
@@ -662,7 +704,8 @@ Phase 8 is done when all of these hold on `main`:
 
 1. The app launches with no fixture to the real Decide home, built by
    `AppEnvironment.live()` (2.1), on the simulator in CI
-   (`UITests/LaunchTests.swift` waits for `decide.home`).
+   (`UITests/LaunchTests.swift` waits for `decide.firstLaunch`, the
+   card a fresh install shows; CI's simulator is always fresh).
 2. Every state in 4.2 is registered and shows its area's placeholder: the
    area's real model type in the named state, a heading naming the
    state, and its ready id as the first element below the status bar.

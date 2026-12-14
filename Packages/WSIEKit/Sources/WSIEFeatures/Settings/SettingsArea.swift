@@ -32,7 +32,7 @@ struct SettingsSheetView: View {
             } else {
                 // Branch D shows a store failure; the placeholder stays on
                 // the confirmation.
-                WSIEPrimaryButton("Confirm") { try? model.confirm() }
+                WSIEPrimaryButton("Confirm") { Task { try? await model.confirm() } }
                 WSIETextButton("Cancel") { model.confirming = nil }
             }
         }

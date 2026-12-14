@@ -369,7 +369,30 @@ Paths under `Shell/` and the area folders are in
 entry once the `macos` job builds it (or, for run-time entries, once the
 named check passes).
 
-Compile: none open.
+Compile (open until a `macos` job builds them):
+
+1. `Shell/FeatureFixtures.swift:13` — `make` is `@MainActor`, so a
+   fixture closure written inline in `all` drives main-actor models.
+2. `Shell/AppShell.swift:77`, `:85` and `Shell/FeatureDependencies.swift:82`
+   — `@MainActor () async` closures and
+   `await self?.deleteEverything() ?? .nothingRemoved`.
+3. `Settings/SettingsArea.swift:35` — `Task { try? await model.confirm() }`
+   in a button action.
+4. `App/AppEnvironment.swift:80` and `:297` — the wipe steps capture a
+   main-actor `WeakEnvironment`, not a local var, since a `@MainActor`
+   closure is Sendable.
+5. `App/AppEnvironment.swift:199`, `:208` and `:270` — a `@MainActor`
+   struct with a `static let` table, and `Task.detached` capturing
+   `any AppAttesting` and an earlier `Task<Void, Never>`.
+6. `AppTests/AppEnvironmentTests.swift:26`, `:33`, `:34` and `:100` —
+   `Mirror` over a main-actor struct, `await` inside `#expect`, the
+   DEBUG-only public `AppShell.stopSendingForTests()`
+   (`Shell/AppShell.swift:105`) seen from the app's test target, and a
+   `Mutex` latch over `CheckedContinuation`.
+7. `Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:16`, `:36`, `:247`,
+   `:250` — `@MainActor` with `@Suite(.timeLimit)`,
+   `withCheckedContinuation` appending to main-actor state, `Mutex` and
+   `AsyncStream<Void>.makeStream()` in `HeldTransport`.
 
 Run time (CI builds them but cannot prove them until the tour runs):
 
@@ -383,7 +406,12 @@ Run time (CI builds them but cannot prove them until the tour runs):
    accessibility tree, so the tour finds one `tour.end` and the clear-top
    check reads the sheet alone. If XCUITest still sees the hidden screen,
    the clear-top check fails on sheet states. Removed with the entry on
-   sheets at launch.
+   sheets at launch. `Shell/BehindPresentation.swift` sets the flag on
+   one `.contain` container. Two proofs, both in the full tour: the
+   unpresented states (decide-*, reveal-*, nearby-* but type-place) pass
+   `sufficientElementDescription`, and every sheet or cover state
+   (meals-*, settings-*, nearby-type-place) still finds one `tour.end` and
+   passes the clear-top check.
 3. `project.yml` — the App Attest entitlement
    (`com.apple.developer.devicecheck.appattest-environment: production`)
    written by XcodeGen into `Config/WhatShouldIEat.entitlements`. The App

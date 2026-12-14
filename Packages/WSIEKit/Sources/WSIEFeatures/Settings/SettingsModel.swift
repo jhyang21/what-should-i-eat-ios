@@ -13,9 +13,13 @@ enum SettingsConfirmation: Hashable {
 final class SettingsModel {
     var restrictions = RestrictionSettings()
     var telemetryEnabled = false
-    var confirming: SettingsConfirmation?
+    /// Starting a new confirmation clears the last failure.
+    var confirming: SettingsConfirmation? {
+        didSet { if confirming != nil { deleteFailed = false } }
+    }
     /// "Delete everything" threw before it removed anything
-    /// (`WipeOutcome.nothingRemoved`); Settings says so.
+    /// (`WipeOutcome.nothingRemoved`); Settings says so until the next
+    /// confirmation starts.
     var deleteFailed = false
     var sheet: SettingsSheet?
     let deps: FeatureDependencies
@@ -35,19 +39,22 @@ final class SettingsModel {
         telemetryEnabled = try deps.store.settings.telemetryEnabled()
     }
 
-    func confirm() throws {
+    func confirm() async throws {
         switch confirming {
         case .resetTaste:
             try deps.store.resetTaste()
             events.tasteErased += 1
+            confirming = nil
         case .deleteEverything:
-            // The shell bumps the store events and, if the rebuild fails,
-            // takes the root with the restart screen.
-            deleteFailed = env.deleteEverything() == .nothingRemoved
+            // Off the confirmation before the await, so a second tap on
+            // Confirm cannot start a second wipe while this one waits for
+            // sending to stop. The shell bumps the store events and, if the
+            // rebuild fails, takes the root with the restart screen.
+            confirming = nil
+            deleteFailed = await env.deleteEverything() == .nothingRemoved
         case nil:
             break
         }
-        confirming = nil
     }
 
     /// The heading the placeholder shows.

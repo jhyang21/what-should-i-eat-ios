@@ -1,7 +1,12 @@
+import Foundation
+import Synchronization
 import Testing
+import WSIEFeatures
+import WSIEServices
 @testable import WhatShouldIEat
 
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 struct AppEnvironmentTests {
     /// The live build order (docs/app-spec.md, 2.1) runs to the end in the
     /// simulator: the bundled catalogue loads and the store opens.
@@ -9,4 +14,113 @@ struct AppEnvironmentTests {
         let environment = try AppEnvironment.live()
         _ = RootView(launch: .constant(.running(environment)))
     }
+
+    /// "Delete everything" stops every sender of the install id before the
+    /// wipe (app-spec 2.1). A sender added to `InstallBound` fails here
+    /// until `stopOnDelete` names who stops it, and a `.root` one fails
+    /// until `stopStates()` reports it and the shell's stop step, as the
+    /// root wired it, stops it.
+    @Test func stopSendingReachesEverySenderOfTheInstallID() async throws {
+        let environment = try AppEnvironment.live()
+        let senders = environment.senders
+        let fields = Set(Mirror(reflecting: senders).children.compactMap(\.label))
+        #expect(fields == Set(InstallBound.stopOnDelete.keys))
+        let rootStopped = Set(InstallBound.stopOnDelete.filter { $0.value == .root }.keys)
+        #expect(Set(await senders.stopStates().keys) == rootStopped)
+
+        // Running first, so the final `#expect` proves the stop.
+        await senders.telemetry.setEnabled(true)
+        #expect(await senders.stopStates().values.allSatisfy { !$0 })
+        await environment.shell.stopSendingForTests()
+        let states = await senders.stopStates()
+        #expect(states.values.allSatisfy { $0 }, "still running: \(states.filter { !$0.value }.keys.sorted())")
+    }
+}
+
+/// `AttestRegistration` over an attestor whose `prepare` waits for `gate`:
+/// a stop cancels the run under way, and a run starts only after the one
+/// before it has ended (app-spec 2.1).
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct AttestRegistrationTests {
+    static let installID = InstallID("abcdef12-3456-4789-8abc-def012345678")!
+
+    @Test func aStopCancelsTheRunUnderWay() async throws {
+        let attestor = HeldAttestor()
+        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        let run = registration.start(after: nil)
+        while attestor.prepareCount == 0 { await Task.yield() }
+        registration.stop()
+        #expect(run.isCancelled)
+        attestor.gate.open()
+        await run.value
+    }
+
+    @Test func aRunWaitsForTheOneBefore() async throws {
+        let attestor = HeldAttestor()
+        let before = Gate()
+        let earlier = Task { await before.wait() }
+        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        let run = registration.start(after: earlier)
+        // Time for a run that skipped the wait to reach `prepare`.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(attestor.prepareCount == 0)
+        before.open()
+        attestor.gate.open()
+        await run.value
+        #expect(attestor.prepareCount == 1)
+    }
+
+    @Test func aStartAfterAStopIsCancelled() async {
+        let attestor = HeldAttestor()
+        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        registration.stop()
+        let run = registration.start(after: nil)
+        #expect(run.isCancelled)
+        attestor.gate.open()
+        await run.value
+    }
+}
+
+/// A one-way gate: `wait()` returns once `open()` has run, at once if it
+/// already has.
+final class Gate: Sendable {
+    private let state = Mutex<(open: Bool, waiters: [CheckedContinuation<Void, Never>])>((false, []))
+
+    func open() {
+        let waiters = state.withLock { state -> [CheckedContinuation<Void, Never>] in
+            state.open = true
+            defer { state.waiters = [] }
+            return state.waiters
+        }
+        for waiter in waiters { waiter.resume() }
+    }
+
+    func wait() async {
+        await withCheckedContinuation { continuation in
+            let now = state.withLock { state -> Bool in
+                if state.open { return true }
+                state.waiters.append(continuation)
+                return false
+            }
+            if now { continuation.resume() }
+        }
+    }
+}
+
+/// An attestor whose `prepare` counts the call, then waits for `gate`.
+final class HeldAttestor: AppAttesting {
+    let gate = Gate()
+    private let prepares = Mutex(0)
+
+    var prepareCount: Int { prepares.withLock { $0 } }
+
+    func prepare(installID: InstallID) async {
+        prepares.withLock { $0 += 1 }
+        await gate.wait()
+    }
+
+    func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
+
+    func invalidate() async {}
 }

@@ -128,6 +128,25 @@ struct AppAttestClientTests {
         #expect(transport.requests.filter(Self.isRegistration).count == 1)
     }
 
+    /// "Delete everything" cancels the old install id's registration
+    /// (app-spec 2.1). Cancelled while Apple attests the key, it sends
+    /// nothing once Apple answers.
+    @Test func aCancelledRegistrationSendsNothing() async throws {
+        let apple = Latch()
+        let asked = Latch()
+        let transport = StubTransport(always: Self.edge(attestStatus: 204))
+        let keys = StubAttestKeys(attestStarted: asked, attestGate: apple)
+        let attestor = client(transport, keys: keys)
+
+        let launch = Task { await attestor.prepare(installID: Self.installID) }
+        await asked.wait()
+        launch.cancel()
+        apple.open()
+        await launch.value
+        #expect(keys.attestedCount == 1)
+        #expect(transport.callCount == 0)
+    }
+
     @Test func theBackoffEndsAfterItsLength() async throws {
         let transport = StubTransport([Self.edge(attestStatus: 400)], fallback: Self.edge(attestStatus: 204))
         let clock = FixedClock(Self.now)

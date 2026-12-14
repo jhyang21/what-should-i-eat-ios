@@ -18,10 +18,9 @@ final class AppEnvironment {
     private let attestor: any AppAttesting
     /// Step 8's location service; a wipe builds step 9 again over it.
     private let location: any LocationProviding
-    /// Steps 5, 8 (Yelp), 9 and 10 hold the install id; `rebuildAfterWipe`
-    /// replaces them, so they are vars.
-    private var installID: InstallID
-    private var telemetry: TelemetryClient
+    /// Everything that carries the install id; `rebuildAfterWipe` replaces
+    /// it.
+    private(set) var senders: InstallBound
     /// Step 10's queue store; `rebuildAfterWipe` hands over to its
     /// successor.
     private var telemetryStore: DataTelemetryQueueStore
@@ -49,24 +48,23 @@ final class AppEnvironment {
         // 8 to 10, then 11 in `init`.
         let location = CoreLocationService()
         let telemetryStore = DataTelemetryQueueStore(store)
-        let live = Self.installBound(
+        let senders = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
         let deps = FeatureDependencies(
             catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
-            places: live.places, placeLookup: live.placeLookup, location: location, directions: SystemURLOpener(),
-            telemetry: live.telemetry, clock: .system, timeZone: .current,
+            places: senders.places, placeLookup: senders.placeLookup, location: location, directions: SystemURLOpener(),
+            telemetry: senders.telemetry, clock: .system, timeZone: .current,
             seed: { UInt64.random(in: .min ... .max) })
         return AppEnvironment(
             deps: deps, store: store, config: config, transport: transport, reachability: reachability,
-            attestor: attestor, location: location, installID: installID, telemetry: live.telemetry,
-            telemetryStore: telemetryStore)
+            attestor: attestor, location: location, senders: senders, telemetryStore: telemetryStore)
     }
 
     private init(
         deps: FeatureDependencies, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
         reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
-        installID: InstallID, telemetry: TelemetryClient, telemetryStore: DataTelemetryQueueStore
+        senders: InstallBound, telemetryStore: DataTelemetryQueueStore
     ) {
         self.store = store
         self.config = config
@@ -74,58 +72,72 @@ final class AppEnvironment {
         self.reachability = reachability
         self.attestor = attestor
         self.location = location
-        self.installID = installID
-        self.telemetry = telemetry
+        self.senders = senders
         self.telemetryStore = telemetryStore
-        // 11. The rebuild closure reaches `self` weakly once `shell` is set.
-        var rebuild: (FeatureDependencies) throws -> FeatureDependencies = { $0 }
-        self.shell = AppShell(deps: deps, rebuildAfterWipe: { try rebuild($0) })
-        rebuild = { [weak self] current in try self?.rebuildAfterWipe(from: current) ?? current }
+        // 11. The wipe steps reach `self` weakly, through `ref`, once
+        // `shell` is set. A main-actor closure is Sendable, so it captures
+        // a constant reference, not a local var.
+        let ref = WeakEnvironment()
+        self.shell = AppShell(
+            deps: deps,
+            stopSending: { await ref.environment?.senders.stopSending() },
+            resumeSending: { await ref.environment?.resumeSending() },
+            rebuildAfterWipe: { current in try ref.environment?.rebuildAfterWipe(from: current) ?? current })
+        ref.environment = self
     }
 
     /// After the first frame, in order: prune expired taste events (PROGRESS:
     /// phase 8 owes the caller), make the attest key ready, send telemetry.
-    /// Detached, so none of it holds the main actor.
+    /// Detached, so none of it holds the main actor. The attest step is its
+    /// own task, so "Delete everything" can cancel it
+    /// (`InstallBound.stopSending`).
     func afterFirstFrame() {
         guard !startedLaunchWork else { return }
         startedLaunchWork = true
-        let store = store, attestor = attestor, installID = installID, telemetry = telemetry
+        let store = store, telemetry = senders.telemetry
+        let prune = Task.detached(priority: .utility) { _ = try? store.events.pruneExpired() }
+        let attest = senders.attest.start(after: prune)
         Task.detached(priority: .utility) {
-            _ = try? store.events.pruneExpired()
-            await attestor.prepare(installID: installID)
+            await attest.value
             await telemetry.flush()
         }
+    }
+
+    /// After a wipe that threw: the same id, so every sender goes back as
+    /// it was, telemetry to the person's setting.
+    private func resumeSending() async {
+        await senders.resumeSending(telemetryEnabled: (try? store.settings.telemetryEnabled()) ?? false)
     }
 
     /// When the app goes to the background: the session snapshot first
     /// (2.5), then telemetry.
     func didEnterBackground() {
         shell.didEnterBackground()
-        let telemetry = telemetry
+        let telemetry = senders.telemetry
         Task { await telemetry.flush() }
     }
 
-    /// "Delete everything" gave the store a new install id. Before the
-    /// read that can throw, it retires the old queue store (`successor()`,
-    /// at once, so nothing the old client holds is sent or reaches the new
-    /// one) and starts turning the old client off. If the new id cannot be
-    /// read, it throws and the shell shows the restart screen (3.2), with
-    /// telemetry off. Otherwise it builds steps 5, 8 (Yelp and the place
-    /// lookup), 9 and 10 again from the shell's current dependencies, the
-    /// new client over the successor, and attests with the new id.
+    /// "Delete everything" gave the store a new install id; the old
+    /// senders stopped before the wipe (`stopSending`). Before the read
+    /// that can throw, it retires the old queue store (`successor()`, so
+    /// nothing the old client held reaches the new one). If the new id
+    /// cannot be read, it throws and the shell shows the restart screen
+    /// (3.2), with every sender still stopped. Otherwise it builds
+    /// everything install-bound again from the shell's current
+    /// dependencies, the new client over the successor, and attests with
+    /// the new id once the old attest task has ended.
     private func rebuildAfterWipe(from old: FeatureDependencies) throws -> FeatureDependencies {
         telemetryStore = telemetryStore.successor()
-        let oldTelemetry = telemetry
-        Task { await oldTelemetry.setEnabled(false) }
-        installID = try Self.installID(store)
-        let live = Self.installBound(
+        let installID = try Self.installID(store)
+        let previous = senders
+        senders = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
-        telemetry = live.telemetry
-        let attestor = attestor, installID = installID
-        Task { await attestor.prepare(installID: installID) }
+        // The attestor runs one registration at a time; one started now
+        // would find the cancelled one still running and do nothing.
+        senders.attest.start(after: previous.attest.task)
         return old.replacingInstallBound(
-            places: live.places, placeLookup: live.placeLookup, telemetry: live.telemetry)
+            places: senders.places, placeLookup: senders.placeLookup, telemetry: senders.telemetry)
     }
 
     /// Step 5. The store is the only source of the install id (D13). A
@@ -150,12 +162,13 @@ final class AppEnvironment {
         #endif
     }
 
-    /// Steps 8 to 10: the objects that hold the install id.
+    /// Steps 8 to 10, and step 7's registration: the objects that hold the
+    /// install id.
     private static func installBound(
         installID: InstallID, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
         reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
         telemetryStore: DataTelemetryQueueStore
-    ) -> (places: RestaurantSearchCoordinator, placeLookup: any PlaceLookup, telemetry: TelemetryClient) {
+    ) -> InstallBound {
         // 8. G3 part 2: services PR 2b swaps `NoPlaceLookup()` for the live
         // lookup over the cache step 9 shares (docs/app-spec.md, 6.3).
         let placeLookup = NoPlaceLookup()
@@ -173,6 +186,114 @@ final class AppEnvironment {
             transport: transport, reachability: reachability,
             enabled: (try? store.settings.telemetryEnabled()) ?? false,
             store: telemetryStore)
-        return (places, placeLookup, telemetry)
+        return InstallBound(
+            places: places, placeLookup: placeLookup, telemetry: telemetry,
+            attest: AttestRegistration(attestor: attestor, installID: installID))
     }
+}
+
+/// Every sender the root builds that carries the install id. "Delete
+/// everything" promises that none starts a request under the old id once
+/// the wipe begins (docs/app-spec.md 2.1).
+@MainActor
+struct InstallBound {
+    let places: RestaurantSearchCoordinator
+    let placeLookup: any PlaceLookup
+    let telemetry: TelemetryClient
+    let attest: AttestRegistration
+
+    /// Who stops each field when "Delete everything" begins, by field
+    /// name; app-spec 2.1 says how. `AppEnvironmentTests` fails on a field
+    /// missing here and on a `.root` field `stopSending()` leaves running.
+    static let stopOnDelete: [String: DeleteStop] = [
+        "telemetry": .root,
+        "attest": .root,
+        "places": .nearbyModel,
+        "placeLookup": .mealsModel,
+    ]
+
+    /// Returns once every `.root` sender is off. Telemetry's switch stops
+    /// a flush under way; a cancelled registration sends nothing. Neither
+    /// waits on a request, so neither can hang.
+    func stopSending() async {
+        attest.stop()
+        await telemetry.setEnabled(false)
+    }
+
+    /// After a wipe that threw: the same id, so telemetry goes back to the
+    /// person's setting (its queue was dropped when it went off) and the
+    /// registration starts again.
+    func resumeSending(telemetryEnabled: Bool) async {
+        attest.resume()
+        await telemetry.setEnabled(telemetryEnabled)
+    }
+
+    #if DEBUG
+    /// For each `.root` field, whether it is stopped.
+    func stopStates() async -> [String: Bool] {
+        ["telemetry": !(await telemetry.isEnabled), "attest": attest.task?.isCancelled ?? attest.isStopped]
+    }
+    #endif
+}
+
+/// Who stops an install-bound sender on delete: the root, or the area
+/// model that runs it. Each area's tests check its own stop (app-spec 5),
+/// since only the model knows its requests.
+enum DeleteStop {
+    case root
+    /// Branch B's `NearbyModel`.
+    case nearbyModel
+    /// Branch C's Meals model.
+    case mealsModel
+}
+
+/// Step 7's registration of one install id, as a task "Delete everything"
+/// can cancel. `AppAttestClient` starts no request once its task is
+/// cancelled.
+@MainActor
+final class AttestRegistration {
+    private let attestor: any AppAttesting
+    private let installID: InstallID
+    private(set) var task: Task<Void, Never>?
+    private(set) var isStopped = false
+
+    init(attestor: any AppAttesting, installID: InstallID) {
+        self.attestor = attestor
+        self.installID = installID
+    }
+
+    /// Registers once `earlier` has ended; at most one run at a time.
+    @discardableResult
+    func start(after earlier: Task<Void, Never>?) -> Task<Void, Never> {
+        if let task { return task }
+        let attestor = attestor, installID = installID
+        let run = Task.detached(priority: .utility) {
+            await earlier?.value
+            await attestor.prepare(installID: installID)
+        }
+        if isStopped { run.cancel() }
+        task = run
+        return run
+    }
+
+    func stop() {
+        isStopped = true
+        task?.cancel()
+    }
+
+    /// A new run, after the stopped one ends.
+    func resume() {
+        guard isStopped else { return }
+        isStopped = false
+        let stopped = task
+        task = nil
+        start(after: stopped)
+    }
+}
+
+/// The root as the shell's wipe steps see it: weak, so the shell (which
+/// the root owns) does not keep the root alive.
+@MainActor
+private final class WeakEnvironment {
+    weak var environment: AppEnvironment?
 }

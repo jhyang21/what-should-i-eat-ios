@@ -23,7 +23,10 @@ public enum TelemetryFlushOutcome: Sendable, Hashable {
 /// Queues events in memory and posts them to `wsie_event` in batches.
 ///
 /// - The off switch (`setEnabled(false)`) drops everything queued and stops
-///   recording; nothing is sent while off.
+///   recording; nothing is sent while off. Once it returns, no new request
+///   starts, even from a flush already under way: every request checks the
+///   switch as it goes out. A request already sent may still complete; its
+///   answer is ignored. "Delete everything" relies on this (app-spec 2.1).
 /// - Offline, events wait. Past `queueCapacity` the oldest go first, and
 ///   events too old for the server are dropped before sending.
 /// - A batch keeps its `batchId` across retries, so a retry after a lost
@@ -319,6 +322,10 @@ public actor TelemetryClient: TelemetryRecording {
     }
 
     private func post(_ body: Data, config: EdgeConfig) async -> SendOutcome {
+        // The switch may have gone off while the flush waited (on
+        // reachability, or on the answer before a resend). `.retryLater`
+        // only ends the send; the flush then sees the switch and stops.
+        guard enabled else { return .retryLater }
         let request = config.request(function: Self.functionName, body: body, timeout: Self.timeout)
         do {
             let (responseData, response) = try await transport.send(request)

@@ -7,11 +7,12 @@ final class LaunchTests: XCTestCase {
     static let launchTimeout: TimeInterval = 10
 
     /// With no fixture, the app builds `AppEnvironment.live()` and shows
-    /// the Decide home (docs/app-spec.md, 6.1, item 1).
+    /// the Decide home with the first-launch card (docs/app-spec.md, 6.1,
+    /// item 1; D11): CI's simulator is always a fresh install.
     @MainActor
     func testAppLaunchesToDecideHome() {
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(app.descendants(matching: .any)[TourID.Decide.home].waitForExistence(timeout: Self.launchTimeout))
+        XCTAssertTrue(app.descendants(matching: .any)[TourID.Decide.firstLaunch].waitForExistence(timeout: Self.launchTimeout))
     }
 }

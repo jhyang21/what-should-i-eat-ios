@@ -8,9 +8,11 @@ import WSIEDesign
 /// name in `UITests/TourRegistry.swift`.
 struct FeatureFixture {
     let name: String
-    let make: () async throws -> AnyView
+    /// On the main actor, like the shell and models it builds, wherever the
+    /// closure is written.
+    let make: @MainActor () async throws -> AnyView
 
-    init(_ name: String, make: @escaping () async throws -> AnyView) {
+    init(_ name: String, make: @escaping @MainActor () async throws -> AnyView) {
         self.name = name
         self.make = make
     }

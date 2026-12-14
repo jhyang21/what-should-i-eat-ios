@@ -45,6 +45,48 @@ final class StubTransport: Transport {
     }
 }
 
+/// A `Transport` whose first request waits until `release` opens, then
+/// answers from `inner`; `started` opens when that request arrives. Later
+/// requests go straight through. For a request sent and not yet answered.
+final class HeldTransport: Transport {
+    let started = Latch()
+    let release = Latch()
+    private let inner: StubTransport
+    private let calls = Mutex(0)
+
+    init(_ inner: StubTransport) {
+        self.inner = inner
+    }
+
+    /// Requests that reached `send`, the held one included.
+    var callCount: Int { calls.withLock { $0 } }
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let first = calls.withLock { count -> Bool in
+            count += 1
+            return count == 1
+        }
+        if first {
+            started.open()
+            await release.wait()
+        }
+        return try await inner.send(request)
+    }
+}
+
+/// Online, but the answer waits until `release` opens; `started` opens
+/// when the check is asked. For a flush waiting on the network check.
+final class HeldReachability: ReachabilityProviding {
+    let started = Latch()
+    let release = Latch()
+
+    func isOnline() async -> Bool {
+        started.open()
+        await release.wait()
+        return true
+    }
+}
+
 /// Records attestation calls and hands out fixed headers.
 final class StubAttestor: AppAttesting {
     private let headers: [String: String]

@@ -17,6 +17,12 @@ import Security
 /// `rejectionBackoff`. The back-off is kept in the Keychain with the key, so
 /// a relaunch does not reset it.
 ///
+/// A cancelled `prepare` starts no request: it checks before it begins and
+/// again just before the registration goes out, so a cancel that lands
+/// while Apple attests the key sends nothing. A request already sent may
+/// complete. "Delete everything" relies on this (app-spec 2.1): the app
+/// shell cancels the registration of the old install id before the wipe.
+///
 /// Needs the App Attest entitlement
 /// (`com.apple.developer.devicecheck.appattest-environment`) on the app
 /// target; without it `isSupported` is false and searches go unattested.
@@ -63,7 +69,7 @@ public actor AppAttestClient: AppAttesting {
 
     public func prepare(installID: InstallID) async {
         // `isSupported` is false on every simulator.
-        guard let config, keys.isSupported, !preparing else { return }
+        guard let config, keys.isSupported, !preparing, !Task.isCancelled else { return }
         var state = store.load() ?? AttestState()
         guard !state.isUsable, !isBackingOff(state) else { return }
         preparing = true
@@ -160,6 +166,8 @@ public actor AppAttestClient: AppAttesting {
             timestamp: timestamp
         )
         guard let body = try? EdgeJSON.encode(payload) else { return .retryLater }
+        // Cancelled while Apple attested the key: keep the key, send nothing.
+        guard !Task.isCancelled else { return .retryLater }
         let request = config.request(function: YelpEdgeProvider.functionName, body: body, timeout: Self.registrationTimeout)
         guard let (data, response) = try? await transport.send(request) else { return .retryLater }
 

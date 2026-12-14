@@ -14,9 +14,9 @@ enum ShellFixtures {
         // The real wipe on the fixture store, then a rebuild that throws.
         FeatureFixture("shell-restart-needed") {
             let shell = AppShell(
-                deps: try FeatureDependencies.fixture(),
+                deps: try FeatureDependencies.fixture(), stopSending: {}, resumeSending: {},
                 rebuildAfterWipe: { _ in throw RebuildFailed() })
-            let outcome = shell.hooks.deleteEverything()
+            let outcome = await shell.hooks.deleteEverything()
             guard outcome == .deletedRestartNeeded, shell.restartNeeded else {
                 throw FixtureMissedState(wanted: "deletedRestartNeeded", got: "\(outcome)")
             }
