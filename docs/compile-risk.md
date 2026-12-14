@@ -310,6 +310,26 @@ backboardd), and the `sysctl` and `ps` calls
 behind the per-state host line (load, free memory and five busiest
 processes in every tour log).
 
+### Screenshot load fixes: not yet run on a runner
+
+Every command here is from other projects' pull requests and scripts, not
+Apple's documentation. Delete each line once a screenshots run's records
+show it worked.
+
+- `quiet_sim.py`: `simctl spawn <udid> launchctl disable system/<label>`,
+  then `bootout system/<label>` (one project's code on iOS 27.0; another
+  used `user/<uid>/` for apsd). The read-back shows which domain works:
+  a wrong one leaves every service running or not disabled.
+- `quiet_sim.py`: bootout's exit status 3 for a service that is not
+  loaded, and `launchctl print-disabled system` printing
+  `"<label>" => disabled` (or `=> true`).
+- `stall_capture.py`: `/usr/bin/log show --last <n>s --style compact
+  --info --predicate 'process IN {"CoreSimulatorService", "simdiskimaged"}'`
+  on the host (another project used `--start` and `==` with `OR`), and the
+  shutdown lines it greps for.
+- `stall_capture.py`: `simctl list devices -j` giving each device a
+  `state` ("Booted", "Shutdown").
+
 ### Runtime checks the compiler will not make
 
 1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a

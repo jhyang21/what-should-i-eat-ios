@@ -1,26 +1,34 @@
 """Records the host's and the simulator's state while the tour is hung,
 before watch_tour.py stops xcodebuild (why: DesignDoc.md, section 9).
 
-The records run in three phases, each in its own file under --out: the
+The records run in four phases, each in its own file under --out: the
 cheap host and simulator lists first, so the process list shows the
 machine as the hang left it, then a sample of CoreSimulatorService, then
-the simulator's log of the processes that launch an app. Each phase is
-stopped after its own limit: a simctl call that hangs too is itself a
-finding, and the file says so.
+the simulator's log of the processes that launch an app, then the host's
+log of CoreSimulatorService and simdiskimaged, back to the simulator's
+boot. Each phase is stopped after its own limit: a simctl call that hangs
+too is itself a finding, and the file says so.
 
     python3 stall_capture.py --udid <udid> --out build/logs/stall-large-light --last 360
-    python3 stall_capture.py --udid <udid> --out build/logs/stall-check --last 360 --check
+    python3 stall_capture.py --udid <udid> --out build/logs/stall-check --last 360 --check [--no-sim-log]
+    python3 stall_capture.py --udid <udid> --out build/logs/not-booted --last 360 --require-booted
 
 With --check it reports a command that fails or runs out of time as a
 warning and in the job summary, and prints each record's time and size;
 the tour runs it before every tour so a broken capture shows before a
-stall needs it, and so the log's time is measured on the window a stall
-reads. A broken command does not fail the job; only this script failing
-to run does.
+stall needs it, and so the logs' time is measured. The check reads the
+host log over the --last window only, and with --no-sim-log skips the
+simulator's log. A broken command does not fail the job; only this script
+failing to run does.
+
+With --require-booted it reads the simulator's state; unless it is
+Booted, it runs the capture without the simulator's log and fails.
 """
 
 import argparse
+import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -65,6 +73,27 @@ STOP_GRACE = 5.0
 LAUNCH_PROCESSES = ("launchd_sim", "runningboardd", "SpringBoard", "backboardd", "testmanagerd",
                     "WhatShouldIEat", "WhatShouldIEatUITests-Runner")
 
+# Seconds the host's CoreSimulator log gets. Owner: design module; keep it
+# at least twice the slowest check's coresimulator-log time scaled from the
+# check's window to the boot's (the job log gives both).
+HOST_LOG_LIMIT = 120.0
+
+# The host processes whose log the capture keeps: the service that boots,
+# runs and shuts down simulators, and the one that mounts their runtime
+# volumes. Another project found its simulator shut down mid-job "because
+# a path is on an unmounting volume" on the same runner image. Owner:
+# design module; widen it when a not-booted capture names another process.
+HOST_LOG_PROCESSES = ("CoreSimulatorService", "simdiskimaged")
+
+# Seconds the host log reaches back before the boot step's start
+# (SIM_BOOTED_AT), so the boot itself is in it. Owner: design module.
+BOOT_LEAD = 60.0
+
+# Host log lines that say why a simulator stopped, after the other
+# project's findings. The not-booted error quotes up to MAX_SIGNS of them.
+SHUTDOWN_SIGNS = re.compile(r"Shutting down .* because|Unmounting .*attempt=0|duplicate of existing image")
+MAX_SIGNS = 5
+
 # Seconds `host_now` waits for each of sysctl and ps. At 2 s, ps ran out of
 # time in 10 of large-dark's 15 host lines in screenshots run 49211540598,
 # at load 450 to 600. Owner: design module; raise it if a tour log's host
@@ -76,17 +105,32 @@ HOST_NOW_LIMIT = 5.0
 HOST_TOP = 5
 
 
-def log_predicate():
-    names = ", ".join(f'"{name}"' for name in LAUNCH_PROCESSES)
+def log_predicate(names=LAUNCH_PROCESSES):
+    names = ", ".join(f'"{name}"' for name in names)
     return f"process IN {{{names}}}"
 
 
-def phases(udid, last):
+def boot_reach(environ, now):
+    """Seconds back to just before the boot step began (SIM_BOOTED_AT, Unix
+    seconds), or None when it is not set or not a time."""
+    try:
+        booted = float(environ["SIM_BOOTED_AT"])
+    except (KeyError, ValueError):
+        return None
+    return now - booted + BOOT_LEAD if booted <= now else None
+
+
+def phases(udid, last, sim_log=True, host_reach=None):
     """(seconds, [(file name, command)]) for each phase, in the order they
     run. `last` is the seconds of simulator log to keep, counted from when
     the capture starts: the log runs after the first two phases, so it
-    reaches back past their limits too."""
+    reaches back past their limits too. The host log reaches back
+    `host_reach` seconds, or as far as the simulator log, and past the
+    phases before it."""
     window = int(last + LISTS_LIMIT + SAMPLE_LIMIT + 2 * STOP_GRACE)
+    host_window = int(host_reach or window) + (int(LOG_LIMIT + STOP_GRACE) if sim_log else 0)
+    sim = [(LOG_LIMIT, [("simulator-log", ["xcrun", "simctl", "spawn", udid, "log", "show", "--last", f"{window}s",
+                                           "--style", "compact", "--info", "--predicate", log_predicate()])])]
     return [
         (LISTS_LIMIT, [
             ("host-processes", ["ps", "-axo", "pid,ppid,stat,pcpu,pmem,etime,command"]),
@@ -97,8 +141,10 @@ def phases(udid, last):
             ("simulator-jobs", ["xcrun", "simctl", "spawn", udid, "launchctl", "list"]),
         ]),
         (SAMPLE_LIMIT, [("coresimulator-sample", ["sample", "CoreSimulatorService", str(SAMPLE_SECONDS)])]),
-        (LOG_LIMIT, [("simulator-log", ["xcrun", "simctl", "spawn", udid, "log", "show", "--last", f"{window}s",
-                                        "--style", "compact", "--info", "--predicate", log_predicate()])]),
+    ] + (sim if sim_log else []) + [
+        (HOST_LOG_LIMIT, [("coresimulator-log", ["/usr/bin/log", "show", "--last", f"{host_window}s", "--style",
+                                                 "compact", "--info", "--predicate",
+                                                 log_predicate(HOST_LOG_PROCESSES)])]),
     ]
 
 
@@ -143,13 +189,15 @@ def record(name, command, out, limit, problems):
             problems.append(f"{name}: exited {status}")
 
 
-def capture(udid, out, last, phase_list=None):
+def capture(udid, out, last, phase_list=None, sim_log=True, since_boot=True):
     """Runs each phase in turn, its records at once, and returns the
-    problems, empty when each exited 0 in time."""
+    problems, empty when each exited 0 in time. With `since_boot` the host
+    log reaches back to the simulator's boot."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    reach = boot_reach(os.environ, time.time()) if since_boot else None
     problems = []
-    for limit, records in (phase_list or phases(udid, last)):
+    for limit, records in (phase_list or phases(udid, last, sim_log, reach)):
         threads = [threading.Thread(target=run_one, args=(name, command, out, limit, problems))
                    for name, command in records]
         for thread in threads:
@@ -157,6 +205,47 @@ def capture(udid, out, last, phase_list=None):
         for thread in threads:
             thread.join()
     return sorted(problems)
+
+
+def device_state(udid, run=subprocess.run):
+    """(state, None) for the simulator, such as "Booted" or "Shutdown", or
+    (None, why not)."""
+    try:
+        listing = json.loads(run(["xcrun", "simctl", "list", "devices", "-j"], capture_output=True, text=True,
+                                 timeout=LISTS_LIMIT, check=True).stdout)
+        for devices in listing["devices"].values():
+            for device in devices:
+                if device.get("udid") == udid:
+                    return device.get("state", "in no state"), None
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, AttributeError) as error:
+        return None, repr(error)
+    return None, "not in the simulator list"
+
+
+def signs(out):
+    """Up to MAX_SIGNS lines of the host log that say why a simulator
+    stopped."""
+    try:
+        text = (Path(out) / "coresimulator-log.txt").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    return [line.strip()[:240] for line in text.splitlines() if SHUTDOWN_SIGNS.search(line)][-MAX_SIGNS:]
+
+
+def require_booted(udid, out, last, run=subprocess.run, capture_into=None):
+    """(status, lines): 0 when the simulator is Booted or its state cannot
+    be read, else 1 after a capture without the simulator's log."""
+    state, why = device_state(udid, run)
+    if state == "Booted":
+        return 0, [f"simulator {udid} is Booted"]
+    if state is None:
+        return 0, [f"::warning::could not read simulator {udid}'s state ({why}); the tour goes on"]
+    problems = (capture_into or capture)(udid, out, last, sim_log=False)
+    lines = [f"::error::simulator {udid} is {state}, not Booted, before the tour; the host's CoreSimulator "
+             f"log and the other records are in {out} (DesignDoc.md, section 9)."]
+    lines += [f"host log: {line}" for line in signs(out)]
+    lines += [f"stall capture: {problem}" for problem in problems]
+    return 1, lines
 
 
 def host_now(run=subprocess.run):
@@ -216,11 +305,24 @@ def main(argv=None):
     parser.add_argument("--udid", required=True)
     parser.add_argument("--out", required=True, help="folder that gets one file per record")
     parser.add_argument("--last", type=float, required=True, help="seconds of simulator log to keep")
-    parser.add_argument("--check", action="store_true",
-                        help="report a failed record as a warning and in the job summary")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true",
+                      help="report a failed record as a warning and in the job summary")
+    mode.add_argument("--require-booted", action="store_true",
+                      help="fail, after a capture, unless the simulator is Booted")
+    parser.add_argument("--no-sim-log", action="store_true", help="with --check, skip the simulator's log")
     args = parser.parse_args(argv)
+    if args.no_sim_log and not args.check:
+        parser.error("--no-sim-log goes with --check")
+    if args.require_booted:
+        status, lines = require_booted(args.udid, args.out, args.last)
+        for line in lines:
+            print(line)
+        summarise([line for line in lines if line.startswith("::error::")])
+        return status
     try:
-        problems = capture(args.udid, args.out, args.last)
+        problems = capture(args.udid, args.out, args.last, sim_log=not args.no_sim_log,
+                           since_boot=not args.check)
     except OSError as error:
         problems = [f"could not write {args.out}: {error}"]
     if args.check:
@@ -232,14 +334,21 @@ def main(argv=None):
     lines = [f"stall capture: {problem} (see {args.out})" for problem in problems]
     for line in lines:
         print(f"::warning::{line}" if args.check else line)
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if args.check and lines and summary:
-        try:
-            with open(summary, "a", encoding="utf-8") as sink:
-                sink.writelines(f"- {line}\n" for line in lines)
-        except OSError as error:
-            print(f"::warning::stall capture: could not write the job summary: {error}")
+    if args.check:
+        summarise(lines)
     return 0
+
+
+def summarise(lines):
+    """Adds each line to the job summary, if there is one."""
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not (lines and summary):
+        return
+    try:
+        with open(summary, "a", encoding="utf-8") as sink:
+            sink.writelines(f"- {line.removeprefix('::error::')}\n" for line in lines)
+    except OSError as error:
+        print(f"::warning::stall capture: could not write the job summary: {error}")
 
 
 if __name__ == "__main__":

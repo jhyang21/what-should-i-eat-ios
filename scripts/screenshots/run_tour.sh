@@ -13,6 +13,11 @@
 #   TOUR_OUT    host folder the tour writes into
 #   DERIVED_DATA  the build-for-testing derived data; the tour runs from
 #                 the one .xctestrun file it holds
+#   SIM_LOG_ONLY_ON_STALL  "on": the check before the tour skips the
+#                 simulator's log, so only a stall reads it (DesignDoc.md,
+#                 section 9); anything else reads it as before
+#   SIM_BOOTED_AT  Unix seconds when the boot step began; a capture's host
+#                 log reaches back to it
 #
 # The tour also gets the Xcode version this runner selected, so it can fail
 # when an audit exemption was probed on another (AuditPolicy.xcodeProblems).
@@ -23,6 +28,15 @@ set -euo pipefail
 
 : "${UDID:?}" "${CONFIG:?}" "${APPEARANCE:?}" "${TOUR_OUT:?}" "${DERIVED_DATA:?}"
 
+# Names carry the shard, as the tour's own files do.
+NAME="$CONFIG${SHARD:+-$SHARD}"
+
+# A simulator that shut down after the build (run 49211831478, small-ax3
+# 2-of-2) fails here, after a capture of the host's CoreSimulator log back
+# to the boot, not at the first simctl call with no record of why.
+python3 -I -B scripts/screenshots/stall_capture.py --udid "$UDID" \
+  --out "build/logs/not-booted-$NAME" --last 360 --require-booted
+
 # A fixed status bar keeps screens comparable run to run.
 xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi \
   --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 \
@@ -31,8 +45,6 @@ xcrun simctl ui "$UDID" appearance "$APPEARANCE"
 mkdir -p "$TOUR_OUT" build/logs build/results
 
 XCODE=$(xcodebuild -version | awk 'NR == 1 { print $2 }')
-# Names carry the shard, as the tour's own files do.
-NAME="$CONFIG${SHARD:+-$SHARD}"
 BASELINE="$TOUR_OUT/$CONFIG/baseline${SHARD:+.$SHARD}.json"
 TIMING="$TOUR_OUT/$CONFIG/timing${SHARD:+.$SHARD}.json"
 
@@ -49,9 +61,12 @@ fi
 # here, on the same log window (watch_tour.py's SILENCE_LIMIT + LOG_LEAD),
 # so a command that no longer works on this runner shows now, as a
 # warning, not when a stall needs it, and the log's time is measured
-# (DesignDoc.md, section 9).
+# (DesignDoc.md, section 9). With SIM_LOG_ONLY_ON_STALL on it skips the
+# simulator's log.
+SIM_LOG_FLAG=""
+if [ "${SIM_LOG_ONLY_ON_STALL:-off}" = on ]; then SIM_LOG_FLAG="--no-sim-log"; fi
 python3 -I -B scripts/screenshots/stall_capture.py --udid "$UDID" \
-  --out "build/logs/stall-check-$NAME" --last 360 --check
+  --out "build/logs/stall-check-$NAME" --last 360 --check $SIM_LOG_FLAG
 
 # watch_tour.py copies the output to the log, stops the run when no test
 # step comes in time (DesignDoc.md, section 9), and writes the run's
