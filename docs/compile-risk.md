@@ -434,7 +434,10 @@ Compile:
    `WSIEStateView`, `WSIEPinnedActionLayout`, `WSIEEitherOrQuestion`,
    `WSIEStackedQuestion`, `WSIEMultiChoiceQuestion`, `WSIESoFarRow`,
    `WSIEPlateButton`, `WSIERevealTimeline`, `WSIEDietCopy`) was read from
-   those branches, not compiled against them.
+   those branches, not compiled against them. `DecideQuestionView.swift`,
+   `answers`, calls `WSIEEitherOrQuestion` without `notSureTitle` and
+   `onNotSure`: written against the optional parameters (default nil)
+   that #40 is adding, before they are on `design-gaps`.
 2. `DecideRevealView.swift`, `settle()` —
    `AccessibilityNotification.Announcement(_:).post()` (iOS 17).
 3. `DecideRevealView.swift`, `tiles(_:)` —

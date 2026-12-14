@@ -48,13 +48,11 @@ struct DecideQuestionView: View {
                     first: Self.card(pair.first),
                     second: Self.card(pair.second),
                     eitherTitle: "Either's fine",
-                    notSureTitle: "Not sure",
+                    // No "Not sure": a pair's only no-preference option in
+                    // questions.json is `either`, and no button sends an
+                    // answer it does not name.
                     onPick: { pick($0.id) },
-                    onEither: { pickEither(pair.either.id) },
-                    // A pair has no "not sure" option in questions.json;
-                    // "Not sure" gives the engine the same no-preference
-                    // answer as "Either's fine" (branch report).
-                    onNotSure: { pickEither(pair.either.id) }
+                    onEither: { pickEither(pair.either.id) }
                 )
             } else {
                 stacked
