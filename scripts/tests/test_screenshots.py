@@ -2,6 +2,7 @@
 
 import datetime
 import io
+import os
 import re
 import sys
 import json
@@ -512,7 +513,19 @@ class WatchTour(unittest.TestCase):
         for found in (out, log):
             self.assertLess(found.index("state while hung is in stall-x"), found.index("did not answer"))
 
-    def test_a_failed_capture_still_stops_xcodebuild(self):
+    def test_an_exited_xcodebuild_is_not_captured(self):
+        # xcodebuild has gone, so the simulator is no longer hung on it; a
+        # child that keeps the output open must not start a capture.
+        calls = []
+        script = (self.STEPS + "import subprocess\n"
+                  "subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(3)'], stdout=sys.stdout)\n"
+                  "sys.exit(0)\n")
+        status, out, _ = self.run_fake(script, on_stall=lambda: calls.append("capture") or [])
+        self.assertEqual(status, 1)
+        self.assertIn("did not answer for", out)
+        self.assertEqual(calls, [])
+
+    def test_a_failed_capture_still_stops_xcodebuild_and_says_why(self):
         calls = []
 
         def on_stall():
@@ -523,9 +536,12 @@ class WatchTour(unittest.TestCase):
             proc.kill()
             proc.wait()
 
-        with mock.patch.object(watch_tour, "stop", stop), self.assertRaises(OSError):
-            self.run_fake(self.STEPS + "time.sleep(60)\n", on_stall=on_stall)
+        with mock.patch.object(watch_tour, "stop", stop):
+            status, out, _ = self.run_fake(self.STEPS + "time.sleep(60)\n", on_stall=on_stall)
+        self.assertEqual(status, 1)
         self.assertEqual(calls, ["stop"])
+        self.assertIn("the stall capture failed: OSError('no room')", out)
+        self.assertIn("did not answer for", out)
 
     def test_silence_before_the_first_step_counts(self):
         status, out, _ = self.run_fake("import time\ntime.sleep(60)\n")
@@ -876,13 +892,57 @@ class StallCapture(unittest.TestCase):
         self.assertIn("360s", found["simulator-log"])
         self.assertIn("ABC", found["simulator-jobs"])
 
-    def test_check_fails_on_a_problem_and_capture_alone_does_not(self):
+    def test_a_record_that_cannot_be_written_is_a_problem(self):
+        # A folder where the record's file should go makes open() fail.
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "blocked.txt").mkdir()
+            problems = stall_capture.capture("UDID", folder, 10, [
+                ("blocked", [sys.executable, "-I", "-c", "pass"]),
+                ("fine", [sys.executable, "-I", "-c", "pass"]),
+            ])
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith("blocked: "), problems)
+
+    def test_an_output_folder_that_cannot_be_made_is_a_warning(self):
+        with tempfile.TemporaryDirectory() as folder:
+            taken = Path(folder) / "taken"
+            taken.write_text("", encoding="utf-8")
+            with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}), \
+                    mock.patch("sys.stdout", io.StringIO()) as out:
+                status = stall_capture.main(["--udid", "U", "--out", str(taken), "--last", "10", "--check"])
+        self.assertEqual(status, 0)
+        self.assertIn(f"::warning::stall capture: could not write {taken}: ", out.getvalue())
+
+    def test_check_warns_and_summarises_a_problem_without_failing(self):
+        # A broken diagnostic must not fail every screenshot job.
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            with mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                    mock.patch("sys.stdout", io.StringIO()) as out:
+                self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 0)
+                checked = out.getvalue()
+                out.seek(0)
+                out.truncate()
+                self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10"]), 0)
+                plain = out.getvalue()
+            written = summary.read_text(encoding="utf-8")
+        self.assertIn(f"::warning::stall capture: x: exited 1 (see {folder})", checked)
+        self.assertEqual(plain, f"stall capture: x: exited 1 (see {folder})\n")
+        self.assertEqual(written, f"- stall capture: x: exited 1 (see {folder})\n")
+
+    def test_a_summary_that_cannot_be_written_is_a_warning(self):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+                mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": folder}), \
                 mock.patch("sys.stdout", io.StringIO()) as out:
-            self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 1)
-            self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10"]), 0)
-        self.assertIn("::error::stall capture: x: exited 1", out.getvalue())
+            self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 0)
+        self.assertIn("::warning::stall capture: could not write the job summary: ", out.getvalue())
+
+    def test_a_bad_argument_still_fails(self):
+        with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit) as stopped:
+            stall_capture.main(["--udid", "U", "--last", "10", "--check"])
+        self.assertEqual(stopped.exception.code, 2)
 
 
 class ScreenshotTrigger(unittest.TestCase):

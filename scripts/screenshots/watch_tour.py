@@ -262,12 +262,16 @@ def follow(command, log, name, limit, out, silence, times, on_stall=None):
                 line = lines.get(timeout=max(0.0, silence.deadline() - time.monotonic()))
             except queue.Empty:
                 exited = proc.poll() is not None
-                try:
-                    if silence.ended is None and on_stall and not exited:
-                        for text in on_stall():
-                            copy(text + "\n")
-                finally:
-                    stop(proc)
+                if silence.ended is None and on_stall and not exited:
+                    # A capture that fails must not keep xcodebuild running
+                    # or lose the stop's message.
+                    try:
+                        captured = on_stall()
+                    except Exception as error:
+                        captured = [f"{name}: the stall capture failed: {error!r}"]
+                    for text in captured:
+                        copy(text + "\n")
+                stop(proc)
                 reader.join(DRAIN_WAIT)
                 while True:
                     try:

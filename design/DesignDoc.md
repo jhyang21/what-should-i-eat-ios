@@ -789,11 +789,13 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     one file each in `build/logs/stall-<config>`, which the diagnostics
     artifact uploads. All run at once within `LIMIT` (120 s); a command
     that runs out of time says so in its file. `run_tour.sh` runs the same
-    capture with a 10 s log before every tour and fails the job if any
-    command fails, so a capture that no longer works on the runner shows
-    before a stall needs it; it cannot show that a six-minute log fits in
-    `LIMIT`, so raise `LIMIT` when a stall's simulator-log file says it ran
-    out of time.
+    capture with a 10 s log before every tour and reports a command that
+    fails as a warning and in the job summary, so a capture that no longer
+    works on the runner shows before a stall needs it; a broken diagnostic
+    does not fail the job, only the script failing to run does. The check
+    cannot show that a six-minute log fits in `LIMIT`, so raise `LIMIT`
+    when a stall's simulator-log file (`stall-<config>`) says it ran out of
+    time.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the

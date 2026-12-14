@@ -1,7 +1,5 @@
 """Records the host's and the simulator's state while the tour is hung,
-before watch_tour.py stops xcodebuild. The hangs so far sat in the
-simulator's app launch, whose log the result bundle does not keep
-(DesignDoc.md, section 9).
+before watch_tour.py stops xcodebuild (why: DesignDoc.md, section 9).
 
 Every command runs at once, each in its own file under --out, and each is
 stopped after LIMIT seconds: a simctl call that hangs too is itself a
@@ -10,11 +8,14 @@ finding, and the file says so.
     python3 stall_capture.py --udid <udid> --out build/logs/stall-large-light --last 360
     python3 stall_capture.py --udid <udid> --out build/logs/stall-check --last 10 --check
 
-With --check it exits 1 when a command fails or runs out of time; the tour
-runs it before every tour so a broken capture shows before a stall needs it.
+With --check it reports a command that fails or runs out of time as a
+warning and in the job summary; the tour runs it before every tour so a
+broken capture shows before a stall needs it. A broken command does not
+fail the job; only this script failing to run does.
 """
 
 import argparse
+import os
 import subprocess
 import sys
 import threading
@@ -97,12 +98,24 @@ def main(argv=None):
     parser.add_argument("--udid", required=True)
     parser.add_argument("--out", required=True, help="folder that gets one file per record")
     parser.add_argument("--last", type=float, required=True, help="seconds of simulator log to keep")
-    parser.add_argument("--check", action="store_true", help="exit 1 when a record failed")
+    parser.add_argument("--check", action="store_true",
+                        help="report a failed record as a warning and in the job summary")
     args = parser.parse_args(argv)
-    problems = capture(args.udid, args.out, args.last)
-    for problem in problems:
-        print(f"{'::error::' if args.check else ''}stall capture: {problem} (see {args.out})")
-    return 1 if args.check and problems else 0
+    try:
+        problems = capture(args.udid, args.out, args.last)
+    except OSError as error:
+        problems = [f"could not write {args.out}: {error}"]
+    lines = [f"stall capture: {problem} (see {args.out})" for problem in problems]
+    for line in lines:
+        print(f"::warning::{line}" if args.check else line)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if args.check and lines and summary:
+        try:
+            with open(summary, "a", encoding="utf-8") as sink:
+                sink.writelines(f"- {line}\n" for line in lines)
+        except OSError as error:
+            print(f"::warning::stall capture: could not write the job summary: {error}")
+    return 0
 
 
 if __name__ == "__main__":
