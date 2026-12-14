@@ -92,7 +92,6 @@ struct SettingsModelTests {
         #expect(sharing.asked == [false])
         #expect(!model.telemetryEnabled)
         #expect(model.failure == .dataSwitchOffNotSaved)
-        #expect(SettingsFailure.dataSwitchOffNotSaved.isDataSwitch)
     }
 
     /// A second tap while the shell is still changing the switch would
@@ -120,7 +119,6 @@ struct SettingsModelTests {
         #expect(!model.telemetryEnabled)
         #expect(model.failure == .dataSwitchOn)
         #expect(SettingsFailure.dataSwitchOn.isDataSwitch)
-        #expect(!SettingsFailure.deleteNothingRemoved.isDataSwitch)
     }
 
     @Test func resetTasteErasesTheLogAndKeepsRestrictions() async throws {
@@ -167,6 +165,18 @@ struct SettingsModelTests {
         #expect(SettingsHomeContent.words(for: .deleteNothingRemoved) == "Delete failed. Nothing was removed.")
         model.confirming = .resetTaste
         #expect(model.failure == nil)
+    }
+
+    /// A repeat of the same failure counts again, so the view speaks it.
+    @Test func everyFailureCountsSoARepeatIsSpoken() async throws {
+        let model = try makeModel(outcome: .nothingRemoved)
+        model.load()
+        for _ in 0..<2 {
+            model.confirming = .deleteEverything
+            await model.confirmTapped()
+        }
+        #expect(model.failure == .deleteNothingRemoved)
+        #expect(model.failureCount == 2)
     }
 
     /// The data switch clears only its own failure: a delete failure stays

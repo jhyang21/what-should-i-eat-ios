@@ -433,7 +433,10 @@ Compile:
    the design PR (#40), written against the shapes the lead gave. None
    compiles until main has #40; this branch merges main after it lands.
    The same two views call `.onChange(of:)` with the two-value
-   `{ old, new in }` closure on `SettingsFailure?` and `Bool`.
+   no-argument closure on the models' `failureCount: Int`.
+   `SettingsModel.failure`, `RestrictionsModel.loadFailed` and
+   `saveFailed` carry `didSet` under `@Observable`, as `confirming`
+   already does.
 2. `SettingsModel.swift`, `setTelemetry(_:)`, and the fixtures and tests
    that build `ShellHooks(deleteEverything:setTelemetryEnabled:)` — the
    shell's `setTelemetryEnabled: @MainActor (Bool) async throws -> Void`
@@ -453,26 +456,35 @@ Compile:
    `@Test(arguments:)` over `WipeOutcome` and `RestrictionsEntry`, the
    `Seen` box the wipe closure reads the model through, and
    `SharingStub`, which waits on `AppShellTests.Gate`.
+   `makeModel(outcome:during:sharing:)` has the default argument
+   `SharingStub()`, a main-actor init, on a main-actor method.
    `RestrictionsModelTests` passes `answerIntro` to `RestrictionsModel`'s
    init as a trailing closure (an optional function parameter), and the
    closure captures the file's `IntroProbe` class.
-7. `SettingsArea.swift`, `RestrictionsStoredRow` — a `@ViewBuilder let
+7. `SettingsModel.swift`, `RestrictionsModel.init` —
+   `answerIntro ?? { try store.settings.setIntroDone() }`: a throwing
+   closure literal on the right of `??` (an autoclosure), capturing the
+   local `store`, not `self`, before init ends.
+8. `SettingsArea.swift`, `RestrictionsStoredRow` — a `@ViewBuilder let
    lines: Lines` stored property, so the memberwise init takes `lines` as
    a trailing closure after `entry:remove:`.
-8. `UsageDataCopyTests.swift` — `@Test(arguments: TelemetryEventType.allCases)`
+9. `UsageDataCopyTests.swift` — `@Test(arguments: TelemetryEventType.allCases)`
    in a `@MainActor` suite reading `SettingsHomeContent.usageData`.
 
 Run time (open until the named check passes):
 
-9. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
+10. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
    the one sheet between Settings and Restrictions with `router.present`.
    SwiftUI should dismiss one sheet and present the next when the item's
    id changes. Watch on a device: Edit restrictions shows Restrictions,
    and Save or Cancel shows Settings again. Removed after that pass.
-10. The custom entry field with the keyboard up over the pinned Save bar.
+11. The custom entry field with the keyboard up over the pinned Save bar.
    No tour state focuses the field. Watch on a device that the field and
    the part lines stay visible above the keyboard. Removed after that
    pass.
-11. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
+12. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
    semantics (design PR #40). Check on a device with VoiceOver that it
    reads the switch's on or off state. Removed after that pass.
+13. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
+   Check on a device with VoiceOver that each failure is heard, a repeat
+   included. Removed after that pass.

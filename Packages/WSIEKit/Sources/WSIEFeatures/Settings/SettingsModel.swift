@@ -8,8 +8,9 @@ enum SettingsConfirmation: Hashable {
     case deleteEverything
 }
 
-/// A Settings action that did not go through. Settings says so until the
-/// next action starts.
+/// A Settings action that did not go through. Settings says so until a
+/// new confirmation starts; a data switch failure also goes on the
+/// switch's next change.
 enum SettingsFailure: Hashable {
     /// The store could not be read, so Settings shows nothing it would
     /// have to guess.
@@ -24,8 +25,8 @@ enum SettingsFailure: Hashable {
     /// transaction.
     case deleteNothingRemoved
 
-    /// Shows under the data switch, not at the top, and only the switch
-    /// clears it.
+    /// Shows under the data switch, not at the top. The switch's next
+    /// change or a new confirmation clears it.
     var isDataSwitch: Bool { self == .dataSwitchOffNotSaved || self == .dataSwitchOn }
 }
 
@@ -43,10 +44,16 @@ final class SettingsModel {
     var confirming: SettingsConfirmation? {
         didSet { if confirming != nil { failure = nil } }
     }
-    var failure: SettingsFailure?
+    var failure: SettingsFailure? {
+        didSet { if failure != nil { failureCount += 1 } }
+    }
+    /// One more each time a failure is recorded, a repeat of the same one
+    /// included, so the view speaks every failure (`WSIEAnnounce`).
+    private(set) var failureCount = 0
     var sheet: SettingsSheet?
-    /// A change to the data switch is under way; taps wait for it.
-    private(set) var switching = false
+    /// A change to the data switch is under way; a tap meanwhile is
+    /// ignored.
+    private var switching = false
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
@@ -192,9 +199,16 @@ final class RestrictionsModel {
     /// so a failed read can never save an empty list over the person's
     /// restrictions.
     var loaded = false
-    var loadFailed = false
+    var loadFailed = false {
+        didSet { if loadFailed { failureCount += 1 } }
+    }
     /// The last save threw; the store kept what it had (one transaction).
-    private(set) var saveFailed = false
+    private(set) var saveFailed = false {
+        didSet { if saveFailed { failureCount += 1 } }
+    }
+    /// One more each time a read or a save fails, a repeat included, so
+    /// the view speaks every failure (`WSIEAnnounce`).
+    private(set) var failureCount = 0
     let entry: RestrictionsEntry
     let deps: FeatureDependencies
     let router: AppRouter

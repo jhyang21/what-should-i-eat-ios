@@ -693,7 +693,7 @@ measured seconds: see the end of this section.
 | settings-restrictions-load-failed | D | the model's state after a failed read | "I can't read your restrictions." with "Try again", no Save | 40 |
 | settings-data-switch-off-failed | D | sharing on; the shell's `setTelemetryEnabled` throws; switch turned off | switch off, "Sharing is off now, but I couldn't save that choice. Try again." under it | 40 |
 | settings-data-switch-on-failed | D | sharing off; the shell's `setTelemetryEnabled` throws; switch turned on | switch still off, "I couldn't turn sharing on. Nothing changed. Try again." | 40 |
-| settings-restrictions-retired | D | 2 presets and one id the catalogue does not offer (`paleo`) stored | the retired id with "I no longer offer this one…" and Remove; it stays in force until removed | 90 |
+| settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "I no longer offer this one…" and Remove; it stays in force until removed | 90 |
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the

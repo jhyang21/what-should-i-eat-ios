@@ -332,8 +332,9 @@ empty states.
    data" (`WSIEChip` carries the on/off semantics), under a line that
    names every kind of data sharing sends and what it never sends; a
    failed change shows a caution line under the chip with the state that
-   is true now. Every Settings and Restrictions failure line is also
-   spoken with `WSIEAnnounce` when it appears. Reset taste and Delete everything each open a
+   is true now. Every Settings and Restrictions failure, a read error
+   included, is also spoken with `WSIEAnnounce` each time it happens,
+   a repeat included. Reset taste and Delete everything each open a
    confirmation in the same sheet whose one primary button names the
    action. The Restrictions sheet shows the presets as toggle chips, a
    custom entry field (`WSIETextField`; a rejected entry is its problem

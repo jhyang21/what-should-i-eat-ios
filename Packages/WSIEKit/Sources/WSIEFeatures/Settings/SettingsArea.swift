@@ -55,10 +55,11 @@ struct SettingsSheetView: View {
             AcknowledgementsView(model: model)
                 .wsieSheetChrome()
         }
-        .onChange(of: model.failure) { _, failure in
-            // Each failure line is also spoken, since it appears away from
-            // VoiceOver's focus. `WSIEAnnounce` comes from the design PR (#40).
-            if let failure { WSIEAnnounce.post(SettingsHomeContent.words(for: failure)) }
+        .onChange(of: model.failureCount) {
+            // Each failure line is also spoken, a repeat included, since it
+            // appears away from VoiceOver's focus. `WSIEAnnounce` comes from
+            // the design PR (#40).
+            if let failure = model.failure { WSIEAnnounce.post(SettingsHomeContent.words(for: failure)) }
         }
         .task {
             guard loads else { return }
@@ -145,7 +146,7 @@ struct SettingsHomeContent: View {
     /// every `TelemetryEventType` and every field `TelemetryEvent` and the
     /// batch carry (docs/app-spec.md, 5); `UsageDataCopyTests` ties it to
     /// the event types.
-    static let usageData =
+    static let usageData: String =
         "When this is on, I send: when you start picking, whether you answer questions or get a dish "
             + "right away, how many questions you answer, which dishes I show, which you pick, turn down "
             + "or ask to change, whether you finish the questions or leave them, whether places came from "
@@ -270,7 +271,7 @@ struct RestrictionsSheet: View {
                         }
                         if model.loadFailed {
                             WSIEStateView(
-                                title: "I can't read your restrictions.",
+                                title: Self.loadFailedLine,
                                 message: "Nothing changed. Try again.",
                                 primary: WSIEStateAction("Try again") { model.load() }
                             )
@@ -283,8 +284,8 @@ struct RestrictionsSheet: View {
                 }
             }
         }
-        .onChange(of: model.saveFailed) { _, failed in
-            if failed { WSIEAnnounce.post(Self.saveFailedLine) }
+        .onChange(of: model.failureCount) {
+            WSIEAnnounce.post(model.loadFailed ? Self.loadFailedLine : Self.saveFailedLine)
         }
         .task {
             guard loads else { return }
@@ -293,6 +294,7 @@ struct RestrictionsSheet: View {
     }
 
     static let saveFailedLine = "I couldn't save. Your restrictions are as they were."
+    static let loadFailedLine = "I can't read your restrictions."
 }
 
 /// The Restrictions screen's content above the pinned Save.

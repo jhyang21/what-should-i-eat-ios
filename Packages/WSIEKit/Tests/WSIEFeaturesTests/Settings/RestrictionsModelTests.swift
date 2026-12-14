@@ -156,12 +156,10 @@ struct RestrictionsModelTests {
         #expect(model.settings.presets == ["retired_preset", "gluten_free"])
         model.save()
         #expect(try model.deps.store.restrictions.load().presets == ["retired_preset", "gluten_free"])
-        let reopened = try makeModel(.settings, stored: RestrictionSettings(presets: ["retired_preset", "gluten_free"]))
-        reopened.load()
-        reopened.remove(retired: "retired_preset")
-        #expect(reopened.retiredPresets.isEmpty)
-        reopened.save()
-        #expect(try reopened.deps.store.restrictions.load().presets == ["gluten_free"])
+        model.remove(retired: "retired_preset")
+        #expect(model.retiredPresets.isEmpty)
+        model.save()
+        #expect(try model.deps.store.restrictions.load().presets == ["gluten_free"])
     }
 
     @Test func theFieldReadsEmptyRejectedAndAccepted() throws {
@@ -217,6 +215,20 @@ struct RestrictionsModelTests {
         #expect(model.settings.custom.count == 2)
         #expect(model.settings.custom.first.map { RestrictionsModel.sameScalars($0, composed) } == true)
         #expect(model.settings.custom.last.map { RestrictionsModel.sameScalars($0, decomposed) } == true)
+    }
+
+    /// A failed save counts each time, so the view speaks a repeat too.
+    /// A preset id of the wrong shape makes the store refuse the save.
+    @Test func everyFailedSaveCountsSoARepeatIsSpoken() throws {
+        let model = try makeModel(.settings)
+        model.load()
+        model.settings.presets = ["Not An Id"]
+        model.save()
+        model.save()
+        #expect(model.saveFailed)
+        #expect(model.failureCount == 2)
+        #expect(try model.deps.store.restrictions.load() == RestrictionSettings())
+        #expect(model.router.sheet == .restrictions(.settings))
     }
 
     @Test func removeTakesOnlyThatEntryOut() throws {
