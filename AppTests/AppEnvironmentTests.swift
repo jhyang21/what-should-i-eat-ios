@@ -38,8 +38,8 @@ struct AppEnvironmentTests {
 }
 
 /// `AttestRegistration` over an attestor whose `prepare` waits for `gate`:
-/// a stop cancels the run under way, and a run starts only after the one
-/// before it has ended (app-spec 2.1).
+/// a stop cancels the run under way, and the run after a resume starts
+/// only once the stopped run has ended (app-spec 2.1).
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct AttestRegistrationTests {
@@ -56,19 +56,19 @@ struct AttestRegistrationTests {
         await run.value
     }
 
-    @Test func aRunWaitsForTheOneBefore() async throws {
+    @Test func aResumedRunWaitsForTheStoppedOne() async throws {
         let attestor = HeldAttestor()
-        let before = Gate()
-        let earlier = Task { await before.wait() }
         let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
-        let run = registration.start(after: earlier)
-        // Time for a run that skipped the wait to reach `prepare`.
-        try await Task.sleep(for: .milliseconds(200))
-        #expect(attestor.prepareCount == 0)
-        before.open()
+        registration.start(after: nil)
+        while attestor.prepareCount == 0 { await Task.yield() }
+        // The stopped run stays inside `prepare` until the gate opens.
+        registration.stop()
+        registration.resume()
+        let resumed = try #require(registration.task)
+        #expect(attestor.steps == ["prepare"])
         attestor.gate.open()
-        await run.value
-        #expect(attestor.prepareCount == 1)
+        await resumed.value
+        #expect(attestor.steps == ["prepare", "prepared", "prepare", "prepared"])
     }
 
     @Test func aStartAfterAStopIsCancelled() async {
@@ -108,16 +108,19 @@ final class Gate: Sendable {
     }
 }
 
-/// An attestor whose `prepare` counts the call, then waits for `gate`.
+/// An attestor whose `prepare` logs its start, waits for `gate`, then
+/// logs its end.
 final class HeldAttestor: AppAttesting {
     let gate = Gate()
-    private let prepares = Mutex(0)
+    private let log = Mutex<[String]>([])
 
-    var prepareCount: Int { prepares.withLock { $0 } }
+    var steps: [String] { log.withLock { $0 } }
+    var prepareCount: Int { steps.filter { $0 == "prepare" }.count }
 
     func prepare(installID: InstallID) async {
-        prepares.withLock { $0 += 1 }
+        log.withLock { $0.append("prepare") }
         await gate.wait()
+        log.withLock { $0.append("prepared") }
     }
 
     func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
