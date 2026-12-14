@@ -373,30 +373,21 @@ run-time entries, once the named check passes).
 
 Compile (open until a `macos` job builds them): none.
 
-Run time (CI builds them but cannot prove them until the tour runs):
+Screenshots run 49243723279 (the first full tour, every state in all
+four configurations) proved the two tour entries: every sheet and cover
+state showed at launch, `settings-acknowledgements` and
+`nearby-type-place` included, and with `.behindPresentation` on one
+`.contain` container no unpresented state failed
+`sufficientElementDescription`, each sheet or cover state found one
+`tour.end`, and the clear-top check passed in every shard. CI run
+49243723225 ran the "Release build has no gallery or fixtures" step to
+success, so the Debug app's binary holds `FeatureFixtures` and the
+Release search proves something.
 
-1. Fixture states shown in a sheet or the cover present them at launch:
-   `shell.present` and `shell.openNearby` set the route before
-   `RootScene` appears. A sheet set before the first frame may not
-   present. `settings-acknowledgements` and `nearby-type-place` set a
-   second sheet on top of the first at launch, which SwiftUI may drop.
-   Removed when the full tour shows every such state.
-2. `.behindPresentation` hides the screen under a sheet from the
-   accessibility tree, so the tour finds one `tour.end` and the clear-top
-   check reads the sheet alone. If XCUITest still sees the hidden screen,
-   the clear-top check fails on sheet states. Removed with the entry on
-   sheets at launch. `Shell/BehindPresentation.swift` sets the flag on
-   one `.contain` container. Two proofs, both in the full tour: the
-   unpresented states (decide-*, reveal-*, nearby-* but type-place) pass
-   `sufficientElementDescription`, and every sheet or cover state
-   (meals-*, settings-*, nearby-type-place) still finds one `tour.end` and
-   passes the clear-top check.
-3. `project.yml` — the App Attest entitlement
+Run time (open until the named check passes):
+
+1. `project.yml` — the App Attest entitlement
    (`com.apple.developer.devicecheck.appattest-environment: production`)
    written by XcodeGen into `Config/WhatShouldIEat.entitlements`. The App
    ID needs the App Attest capability, or the TestFlight profile refuses
    the entitlement. Removed when a TestFlight run signs with it.
-4. `.github/workflows/ci.yml` "Release build has no gallery or fixtures"
-   needs the name `FeatureFixtures` in the Debug app's binary (Swift type
-   metadata). If the Debug search finds none, the step fails loudly;
-   then search a symbol the binary keeps.

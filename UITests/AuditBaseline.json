@@ -23,7 +23,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag. Large-light is listed though not seen: its 1-of-2 shard stalled before this state, and this button flags in large-light on every state that ran. The next run checks it."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "gallery-buttons",
@@ -464,7 +464,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag. Large-light is listed though not seen: its 1-of-2 shard stalled before this state, and this button flags in large-light on every state that ran. The next run checks it."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "reveal-instant",
@@ -512,7 +512,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag. Large-light is listed though not seen: its 1-of-2 shard stalled before this state, and this button flags in large-light on every state that ran. The next run checks it."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "reveal-restricted",
@@ -524,7 +524,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag. Large-light is listed though not seen: its 1-of-2 shard stalled before this state, and this button flags in large-light on every state that ran. The next run checks it."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "settings-reset-confirm",
@@ -548,7 +548,7 @@
         "large-light",
         "small-default"
       ],
-      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in run 49227346650, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag. Large-light is listed though not seen: its 1-of-2 shard stalled before this state, and this button flags in large-light on every state that ran. The next run checks it."
+      "reason": "Primary button label: onAccent on accentFill, 9.36:1 in design/contrast.md in both modes; the small-default PNG of screenshots run 49227346650 and the large-light PNG of run 49243723279 show it as (36, 27, 18) on the (244, 182, 63) fill, 9.36:1, dark and whole. The only colour under 4.5:1 in the frame is the 2 pt accentEdge outline, (122, 82, 10) at 3.82:1 in both runs, a UI pair that meets 3:1 and is drawn in light mode only, so only the light configurations flag."
     },
     {
       "state": "shell-restart-needed",

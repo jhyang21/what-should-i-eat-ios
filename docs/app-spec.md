@@ -573,9 +573,10 @@ undoes their `accessibilityHidden(true)`; the audit's
 
 ### 4.2 Named fixtures (= tour states)
 
-Seconds are estimates at small-ax3, from the gallery's per-state mean
-(88 s, `UITests/TourWeights.json` without `gallery-longPlaces`) scaled to
-screen length. The phase 8 run replaces every estimate with a measure.
+The seconds column is the estimate made before any tour ran, at
+small-ax3, from the gallery's per-state mean (88 s, `UITests/TourWeights.json`
+without `gallery-longPlaces`) scaled to screen length. The tour now uses
+measured seconds: see the end of this section.
 
 | Name | Area | Builds (beyond 4.1) | Model state reached | Est. s |
 |---|---|---|---|---|
@@ -628,11 +629,10 @@ wrong screenshot.
 39 states, about 2,850 s at small-ax3 before measuring. One state per
 question screen keeps each screenshot addressable and rerunnable on its
 own. All 39 are registered; `UITests/TourPending.json` lists none, since
-the gaps three waited on (G3, G5, G6) have merged. Until the first full
-tour measures them, the 39 carry seeded seconds in `TourWeights.json`
-(small-ax3 as in the table, the other configurations 0.6 of it), stamped
-`"estimate"` (owner: app shell; removed by the first full tour on the
-shell branch); `tour-complete` fails while any estimate is left.
+the gaps three waited on (G3, G5, G6) have merged. The first full tour
+(screenshots run 49243723279) measured all 39 in every configuration, and
+`TourWeights.json` stamps each weight with that run; no weight is stamped
+`"estimate"`. `tour-complete` fails if one comes back.
 
 `nearby-loading` starts its search, waits until Yelp is asked, and checks
 the model still searches; the cover then starts its own search, which
