@@ -303,9 +303,12 @@ phone.
 
 ### Not yet compiled on Apple
 
-None. CI run 49160420516 and screenshots run 49160420573 compiled the
-last three (the tour's `stepDown` closures, `error as NSError`, and the
-Glyphs `.process` rule).
+None. Screenshots run 49211540598 ran the stall capture's last three:
+the simulator log's filter (34,572 and 77,114 lines in large-dark and
+small-ax3 2-of-2, all from runningboardd, SpringBoard, launchd_sim and
+backboardd), and the `sysctl` and `ps` calls
+behind the per-state host line (load, free memory and five busiest
+processes in every tour log).
 
 ### Runtime checks the compiler will not make
 
