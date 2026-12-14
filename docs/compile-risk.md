@@ -303,16 +303,9 @@ phone.
 
 ### Not yet compiled on Apple
 
-1. `UITests/ScreenshotTour.swift:475` — `getloadavg(&load, 1)` on a
-   `[Double]` through `import XCTest` (Darwin's libc), from memory. The
-   belief: it compiles in the UI test target and returns the host's load,
-   since the simulator shares the host's kernel. Check one run's
-   `<state>.calls.tsv` load column against the pre-tour check's load
-   average; "?" in every row means the call fails there.
-
-CI run 49160420516 and screenshots run 49160420573 compiled the last
-three before it (the tour's `stepDown` closures, `error as NSError`, and
-the Glyphs `.process` rule).
+None. Screenshots run 49211831478 compiled `getloadavg` in the UI test
+target, and all 995 `calls.tsv` rows in its four tour artifacts have a
+load (23 to 729).
 
 ### Runtime checks the compiler will not make
 
@@ -338,52 +331,22 @@ the Glyphs `.process` rule).
    `Font.custom` does not follow Bold Text by itself. Check one tour run
    with Bold Text on; if the text doubles in weight, remove the swap.
 
-### Yelp images fetched at build time (branch `design-gaps`, not run yet)
+### Yelp images fetched at build time (branch `design-gaps`)
 
-1. `project.yml:9` — `options.preGenCommand`, written from memory. Check
-   in the first macos run's "Generate Xcode project" step that the line
-   "Yelp assets: 12 image sets" prints, and that a failing command (exit 1)
-   stops `xcodegen generate`. If XcodeGen runs it but goes on after a
-   failure, `yelpImageIsInTheBundle` still fails the run; if XcodeGen
-   ignores the key, move the call into a workflow step in each of
-   ci.yml, screenshots.yml and testflight.yml before `xcodegen generate`.
-2. `scripts/fetch_yelp_assets.py:79-85,138-155` — the `Contents.json` it writes:
-   an `appearances` entry (`luminosity`, `dark`) for the logo's dark SVG,
-   and @2x/@3x PNGs with no @1x. Check the gallery's place-list pages in
-   dark mode show Yelp's dark-background logo, and that `actool` gives no
-   warning about the missing @1x.
-3. `Components/Yelp.swift:59` — `Double.formatted(.number.precision(
-   .fractionLength(0...1)))` inside a `Text` interpolation; a range for
-   `fractionLength` is from memory.
-4. `Tests/WSIEDesignTests/WSIEDesignModuleTests.swift:15` —
-   `UIImage(named:in:with:)` with WSIEDesign's `Bundle.module` through
-   `@testable import`.
-5. `Components/Yelp.swift:84-92` — a `Link` whose label is an image, with
-   `.accessibilityLabel` on the `Link` and the gallery's
-   `.accessibilityIdentifier` outside it. The belief: XCUITest then sees
-   one element of type `.link` carrying the identifier. The tour's
-   `yelpLogosAreLinks` check on the places pages fails if not.
-6. `.github/workflows/ci.yml:333`, `screenshots.yml:111`,
-   `testflight.yml:58` — `actions/cache` v6.1.0, its commit looked up
-   through the GitHub API on 2026-12-13; the `path` and `key` inputs are
-   from memory. Check that the first run's "Cache Yelp zips" step reports a
-   miss and saves the cache in its post step, and that a second run
-   restores it.
+1. `project.yml:9` — `options.preGenCommand`, written from memory. CI run
+   49211831555 printed "Yelp assets: 12 image sets" in the macos job, so
+   XcodeGen runs it. Not yet seen: that a failing command (exit 1) stops
+   `xcodegen generate`. If it goes on after a failure,
+   `yelpImageIsInTheBundle` still fails the run; if a run shows that,
+   move the call into a workflow step in each of ci.yml, screenshots.yml
+   and testflight.yml before `xcodegen generate`.
 
-### Dish art map (branch `design-gaps`, not run yet)
-
-1. `DishArtMap.swift:4,31` and `DishGlyph.swift:5` — the first `Decodable`
-   types in WSIEDesign, whose default isolation is MainActor. The belief:
-   a `nonisolated` struct's synthesized conformance is nonisolated, and a
-   nested type needs its own `nonisolated`. `DishArtMapTests` load the
-   file.
-2. `DishArtMap.swift:22` — `WSIEDishArtMap` stays on the main actor (the
-   module default) because SwiftPM's generated `Bundle.module` is believed
-   to take the module's default isolation; `DishArtMapTests` are
-   `@MainActor` to match.
-3. `Package.swift:84` — `.copy("Resources/DishArt.json")`, then
-   `Bundle.module.url(forResource:withExtension:)` at `DishArtMap.swift:38`
-   finding it at the bundle's top level.
+The same runs (49211831555 and screenshots 49211831478) settled the
+rest: the asset catalog's JSON (no actool warning; the dark logo on the
+dark place pages), the stars' number format, `UIImage(named:in:with:)`
+(`yelpImageIsInTheBundle`, 12 cases), the logo `Link` (the tour's
+`yelpLogosAreLinks` check), `actions/cache` (restored on its key), and
+the dish art map (`DishArtMapTests` passed on macOS).
 
 ## 5. WSIEData (branch `data-layer`)
 
