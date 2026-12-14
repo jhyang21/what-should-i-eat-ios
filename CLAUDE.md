@@ -17,9 +17,15 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 ## Layout
 
 - `App/` — thin shell and composition root (`AppEnvironment.swift`).
-- `Packages/WSIEKit/` — all real code, layered:
-  `DishCatalogue`, `DishEngine` (Foundation only; also build on Linux) ←
-  `WSIEData` (GRDB) ← `WSIEServices` ← `WSIEDesign` ← `WSIEFeatures`.
+- `Packages/WSIEKit/` (the only package) — all real code, layered:
+  `DishCatalogue` ← `DishEngine` ← `WSIEData` (GRDB) ← `WSIEServices` ←
+  `WSIEDesign` ← `WSIEFeatures`. Outside the layers: `TourAudit` (the
+  screenshot tour's audit policy, linked by the UI tests), `WSIESim` (the
+  offline evaluation, never linked into the app) and the CLIs
+  `catalogue-lint`, `wsie-sim` and `wsie-safety`. `DishCatalogue`,
+  `DishEngine`, `TourAudit`, `WSIESim` and the CLIs are Foundation only and
+  also build on Windows and Linux. `Catalogue/` holds the dish data and its
+  Python tools.
 - `UITests/` — the screenshot tour.
 - `supabase/functions/wsie_*` — edge functions on the team's shared Supabase
   project. Every object carries the `wsie_` prefix.
@@ -81,7 +87,10 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 
 ## Definition of done for a PR
 
-1. Local tests green (`scripts\swiftw.cmd test`, `deno test`).
+1. `python -I -B scripts/preflight.py --swift` green: every check CI's
+   Linux jobs run, plus the Swift package through `scripts\swiftw.cmd`
+   (`--list` shows the steps). A SKIPPED step is not a pass; install its
+   tool or say in the PR which steps were skipped.
    Engine or catalogue changes also pass the safety mutants on the changed
    files (`python -I scripts/safety-mutants.py --touching <paths>`). This is
    a local step today: no PR job runs it. The full set runs nightly on main
