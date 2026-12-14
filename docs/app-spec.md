@@ -453,7 +453,7 @@ starts from these and each fixture changes only what its row says:
 | Part | Default |
 |---|---|
 | clock | `WallClock.fixed` at a Tuesday 12:30 in `TimeZone(identifier: "America/New_York")`, the same instant as a `FixedClock` for Services |
-| store | `DataStore.inMemory(clock:makeInstallId:)` with a fixed id |
+| store | `DataStore.inMemory(clock:makeInstallId:)` with a fixed id, a lowercase UUID (the only shape `InstallID` takes) |
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
 | places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()` |
 | directions | `RecordingURLOpener()` |
@@ -557,7 +557,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
 | Every state has a way forward | none | `FixtureTests`: every error/empty fixture's screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
-| One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain (D13) | `check-hygiene.py` second-store rule (services PR 2a) | — |
+| One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain (D13) | `check-hygiene.py` (services PR 2a): no defaults-backed or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; `InstallID` has no maker; `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell) |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---
@@ -719,7 +719,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | G6 | WSIEServices | `FixtureProvider.Outcome` has no "never answers", so the loading state cannot be held for the tour | `case waitsUntilCancelled`; `CoordinatorEdgeTests.aWaitingProviderHoldsTheSearchWithoutFallback` fails if the coordinator answers or falls back to Apple while Yelp waits | shell |
 | G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEProviderAttribution` takes them as views | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |
-| G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it (D13); `check-hygiene.py` fails on `UserDefaults`, `@AppStorage` or `NSUbiquitousKeyValueStore` in kit sources or `App/`: a second store, and a required-reason API the privacy manifest does not declare | shell |
+| G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (a second store, and a required-reason API the privacy manifest does not declare), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
 | G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), with a default derived from catalogue attributes for dishes with no entry. A check in `scripts/lint_design.py` reads `catalogue.json` and the resource and fails on an unknown id or on a dish with neither an entry nor a derivable default. Shallow: no per-dish research | A, B, C |
 
 Already true, so not gaps: the location purpose string

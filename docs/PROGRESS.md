@@ -187,13 +187,17 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   must match. `NoPlaceLookup` answers nil (owner
   services; live app until PR 2b, then previews only). `FixturePlaceLookup`
   answers from `PlaceFixtures` or throws one `ProviderFailure`
-  (`meals-offline`). Answers kept by ref in `PlaceCache` come with the live
+  (`meals-offline`). A made-up Apple id is known by its ref alone
+  (`AppleSearchProvider.isSynthetic`), so a lookup answers nil for it
+  without asking. Answers kept by ref in `PlaceCache` come with the live
   lookups in PR 2b. `FixtureProvider` gains `.waitsUntilCancelled` for
-  `nearby-loading`. `InstallID.loadOrCreate` is gone (D13): it was a
-  second id store, and it read UserDefaults, a required-reason API that
-  `App/PrivacyInfo.xcprivacy` does not declare. `check-hygiene.py` now
-  fails on `UserDefaults`, `@AppStorage` and `NSUbiquitousKeyValueStore`
-  in kit sources and `App/`.
+  `nearby-loading`. `InstallID.loadOrCreate` and `InstallID.generate` are
+  gone (D13): the data layer mints the one id, and loadOrCreate read
+  UserDefaults, a required-reason API that `App/PrivacyInfo.xcprivacy`
+  does not declare. `check-hygiene.py` now fails on defaults-backed
+  stores (`UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences`)
+  and `NSUbiquitousKeyValueStore` in kit sources and `App/`, and on
+  Keychain calls outside `AppAttestClient.swift`.
 - 2026-12-10: the vocabulary now has 20 classes (the 18 above plus
   later additions; `enums.json` is the source).
 - 2026-12-10: allergen round a1 rulings. Evidence standard is the typical

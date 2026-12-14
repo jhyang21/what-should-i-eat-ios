@@ -143,7 +143,9 @@ SERVICES_DATA_FORBIDDEN = [name for name in data_public_types() if name not in S
 # code line (comments removed) that matches. Each `allowed` entry is
 # (file, text, why): with text None the file is exempt; otherwise that
 # text is removed from the file's lines before matching. Every entry
-# needs its reason.
+# needs its reason. Only `//` comments are removed: a match inside a
+# string literal or a `/* */` comment fails too. Reword the line rather
+# than teach this file Swift's grammar.
 SOURCE_RULES = [
     (
         # The store stamps every row with an injected WallClock, so tests
@@ -187,17 +189,28 @@ SOURCE_RULES = [
     ),
     (
         # User state and ids live in the data layer, so a wipe clears all
-        # of it and the install id has one source (app spec D13). The one
-        # other store is the App Attest key id in the Keychain
-        # (AppAttestClient.swift), which this rule does not match.
+        # of it and the install id has one source (app spec D13).
         # UserDefaults is also a required-reason API, and
-        # App/PrivacyInfo.xcprivacy declares none. @AppStorage and the
-        # iCloud key-value store are the same kind of second store.
+        # App/PrivacyInfo.xcprivacy declares none. AppStorage, SceneStorage
+        # and CFPreferences sit on the same defaults; the iCloud key-value
+        # store is the same kind of second store. Files written outside the
+        # data layer are not checked here (app spec section 5, owner: app
+        # shell).
         ("Packages/WSIEKit/Sources/", "App/"),
-        re.compile(r"\bUserDefaults\b|@AppStorage\b|\bNSUbiquitousKeyValueStore\b"),
+        re.compile(r"\b(?:UserDefaults|AppStorage|SceneStorage|NSUbiquitousKeyValueStore|CFPreferences\w*)\b"),
         [],
         "keeps app state in a second store; use the data layer (D13), and the privacy manifest declares no "
         "UserDefaults reason",
+    ),
+    (
+        # The one store outside the data layer is the App Attest key id in
+        # the Keychain (D13): it must outlive a wipe, since the key it names
+        # stays registered with the server.
+        ("Packages/WSIEKit/Sources/", "App/"),
+        re.compile(r"\bSecItem(?:Add|Update|CopyMatching|Delete)\b"),
+        [("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", None,
+          "keeps the App Attest key id, the one Keychain item (D13)")],
+        "uses the Keychain outside AppAttestClient.swift; user state goes in the data layer (D13)",
     ),
 ]
 
@@ -300,6 +313,7 @@ PROBE_MUST_PASS = ["zzqprobes", "zzq", "probe zzq"]
 # without a sample.
 DATA = "Packages/WSIEKit/Sources/WSIEData/X.swift"
 SERVICES = "Packages/WSIEKit/Sources/WSIEServices/X.swift"
+FEATURES = "Packages/WSIEKit/Sources/WSIEFeatures/X.swift"
 SOURCE_MUST_FAIL = [
     ("system clock", DATA, "let t: Date = .now"),
     ("system clock", DATA, "let t = Date()"),
@@ -315,9 +329,18 @@ SOURCE_MUST_FAIL = [
     ("beyond", SERVICES, "import struct GRDB.Row"),
     ("beyond", SERVICES, "let store = try DataStore.onDisk(config: config)"),
     ("beyond", SERVICES, "let meals: SavedMealRepository"),
-    ("second store", "Packages/WSIEKit/Sources/WSIEServices/X.swift", "let d = UserDefaults.standard"),
-    ("second store", "Packages/WSIEKit/Sources/WSIEFeatures/X.swift", "@AppStorage(\"seen\") var seen = false"),
+    ("second store", SERVICES, "let d = UserDefaults.standard"),
+    ("second store", "App/X.swift", "let d = UserDefaults.standard"),
+    ("second store", FEATURES, "@AppStorage(\"seen\") var seen = false"),
+    ("second store", FEATURES, "@SwiftUI.AppStorage(\"seen\") var seen = false"),
+    ("second store", FEATURES, "_seen = AppStorage(wrappedValue: false, \"seen\")"),
+    ("second store", FEATURES, "@SceneStorage(\"tab\") var tab = 0"),
     ("second store", "App/X.swift", "let kv = NSUbiquitousKeyValueStore.default"),
+    ("second store", SERVICES, "let v = CFPreferencesCopyAppValue(key, app)"),
+    ("Keychain", SERVICES, "_ = SecItemAdd(insert as CFDictionary, nil)"),
+    ("Keychain", FEATURES, "SecItemUpdate(query as CFDictionary, update as CFDictionary)"),
+    ("Keychain", "App/X.swift", "SecItemCopyMatching(query as CFDictionary, &item)"),
+    ("Keychain", SERVICES, "SecItemDelete(query as CFDictionary)"),
 ] + [("runtime's rules", DATA, f"let x = y{call}z)") for call in TEXT_CALLS + STORE_TEXT_CALLS] + [
     ("runtime's rules", DATA, sample) for samples in STORE_TEXT_PATTERNS.values() for sample in samples]
 SOURCE_MUST_PASS = [
@@ -338,9 +361,14 @@ SOURCE_MUST_PASS = [
     (SERVICES, "// A DataStore in a comment"),
     (SERVICES, "let dataStoreLike = cache"),
     ("Packages/WSIEKit/Sources/WSIEFeatures/X.swift", "let store = try DataStore.onDisk(config: config)"),
-    ("Packages/WSIEKit/Sources/WSIEServices/X.swift", "// UserDefaults in a comment"),
-    ("Packages/WSIEKit/Sources/WSIEServices/X.swift", "let s = settings.userDefaultsLike"),
+    (SERVICES, "// UserDefaults in a comment"),
+    (SERVICES, "let s = settings.userDefaultsLike"),
+    (SERVICES, "let n = NotUserDefaults()"),
+    (SERVICES, "let k = UserDefaultsLike.key"),
     ("Packages/WSIEKit/Tests/WSIEServicesTests/X.swift", "let d = UserDefaults.standard"),
+    ("UITests/X.swift", "let d = UserDefaults.standard"),
+    ("AppTests/X.swift", "let d = UserDefaults.standard"),
+    ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", "_ = SecItemAdd(insert as CFDictionary, nil)"),
     ("Packages/WSIEKit/Sources/WSIEData/AppDatabase.swift", "UUID().uuidString.lowercased()"),
     ("Packages/WSIEKit/Sources/WSIEData/WallClock.swift", "let t = Date()"),
     ("Packages/WSIEKit/Sources/DishEngine/X.swift", "let t = Date()"),

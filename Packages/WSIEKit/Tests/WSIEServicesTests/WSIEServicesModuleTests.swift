@@ -30,6 +30,13 @@ struct InstallIDTests {
         #expect(InstallID("wsie:abcdef12-3456-4789-8abc-def012345678") == nil)
         #expect(InstallID("") == nil)
     }
+
+    /// The data layer mints the only install id (D13), so its default
+    /// maker must make one the server takes.
+    @Test func theDataLayersIdIsOneTheServerTakes() throws {
+        let store = try DataStore.inMemory(clock: .system)
+        #expect(InstallID(try store.settings.installId()) != nil)
+    }
 }
 
 struct DirectionsTests {

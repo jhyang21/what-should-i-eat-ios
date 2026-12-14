@@ -567,15 +567,16 @@ struct CoordinatorEdgeTests {
         await #expect(throws: CancellationError.self) { try await task.value }
     }
 
-    /// G6, the tour's `nearby-loading` state: the coordinator waits on
-    /// Yelp and never falls back to Apple, so the screen stays on
-    /// `.searching`. Had the search answered, `task.value` would return
-    /// instead of throwing.
+    /// G6, the tour's `nearby-loading` state: the search is still running
+    /// a while after Yelp's query lands, never falls back to Apple, and
+    /// ends only when cancelled.
     @Test func aWaitingProviderHoldsTheSearchWithoutFallback() async throws {
         let yelp = FixtureProvider.yelp(.waitsUntilCancelled)
         let apple = FixtureProvider.apple()
+        let ended = Latch()
         let task = Task {
-            try await coordinator(providers: [yelp, apple])
+            defer { ended.open() }
+            return try await coordinator(providers: [yelp, apple])
                 .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
         }
         // Wait for Yelp's query. The deadline only turns a hang into a
@@ -585,6 +586,11 @@ struct CoordinatorEdgeTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         try #require(yelp.queries.count == 1)
+        // A provider that gave up at once would have ended the search by
+        // now. A slow machine can only make this window miss such a
+        // provider, never fail a waiting one.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!ended.isOpen)
         task.cancel()
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(apple.queries.isEmpty)

@@ -5,9 +5,10 @@ import WSIEData
 /// keep only the ref, and the place's details are looked up when shown.
 ///
 /// Every lookup, fixture or live, answers the same way:
-/// - Nil when the provider has no such place now, and for a place whose
-///   `hasStableID` is false: its id was made up, `Place.savableRef` never
-///   saves it, and no provider can find it again.
+/// - Nil when the provider has no such place now, and, without asking any
+///   provider, for a ref `AppleSearchProvider.isSynthetic` marks: its id was
+///   made up, `Place.savableRef` never saves it, and no provider can find
+///   it again.
 /// - An answer carries no `distanceMeters`. A lookup by id has no origin,
 ///   and neither Apple's place-id request nor Yelp's details call returns a
 ///   distance.
@@ -57,6 +58,7 @@ public final class FixturePlaceLookup: PlaceLookup {
     public func place(_ ref: PlaceRef) async throws -> Place? {
         log.withLock { $0.append(ref) }
         try Task.checkCancellation()
+        if AppleSearchProvider.isSynthetic(ref) { return nil }
         switch outcome {
         case .failure(let failure):
             throw failure

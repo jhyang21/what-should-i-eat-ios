@@ -5,7 +5,8 @@ import Foundation
 ///
 /// The data layer's id (`SettingsRepository.installId()`) is the only source
 /// (app spec D13): a second store would let telemetry from before a wipe
-/// join up with after. `check-hygiene.py` keeps UserDefaults out.
+/// join up with after. So there is no maker here, and `check-hygiene.py`
+/// keeps second stores out.
 public struct InstallID: Sendable, Hashable, CustomStringConvertible {
     public let value: String
 
@@ -14,11 +15,6 @@ public struct InstallID: Sendable, Hashable, CustomStringConvertible {
         guard value.wholeMatch(of: /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/) != nil
         else { return nil }
         self.value = value
-    }
-
-    public static func generate() -> InstallID {
-        // A lowercased UUID string always passes the check above.
-        InstallID(UUID().uuidString.lowercased())!
     }
 
     public var description: String { value }

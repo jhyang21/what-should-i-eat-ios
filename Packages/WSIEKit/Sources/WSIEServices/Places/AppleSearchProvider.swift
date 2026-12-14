@@ -119,21 +119,32 @@ public struct AppleSearchProvider: RestaurantProvider {
         return Array(places.prefix(query.filters.limit))
     }
 
-    /// The ref for a hit: Apple's place ID, or, when that is missing or
-    /// blank (by `PlaceRef`'s rule), a synthetic ID. `stable` is false for
-    /// the synthetic one.
+    /// The ref for a hit: Apple's place ID, or, when that is missing,
+    /// blank (by `PlaceRef`'s rule) or looks synthetic, a synthetic ID.
+    /// `stable` is false exactly when `isSynthetic(ref)` is true.
     static func ref(placeID: String?, name: String, at point: GeoPoint) -> (ref: PlaceRef, stable: Bool) {
-        if let ref = placeID.flatMap({ try? PlaceRef(source: .apple, id: $0) }) { return (ref, true) }
-        // Cannot throw: a synthetic ID starts with "local:", so it is never
-        // blank. `aSyntheticIDIsNeverBlank` holds that.
+        if let ref = placeID.flatMap({ try? PlaceRef(source: .apple, id: $0) }), !isSynthetic(ref) {
+            return (ref, true)
+        }
+        // Cannot throw: a synthetic ID starts with `syntheticPrefix`, so it
+        // is never blank. `aSyntheticIDIsNeverBlank` holds that.
         return (try! PlaceRef(source: .apple, id: syntheticID(name: name, at: point)), false)
     }
+
+    static let syntheticPrefix = "local:"
 
     /// An ID for a hit Apple gave none for. Good for telling places apart in
     /// one result list; never saved (`Place.savableRef` is nil).
     static func syntheticID(name: String, at point: GeoPoint) -> String {
         let p = point.rounded(toPlaces: 5)
-        return "local:\(name.lowercased())|\(p.latitude),\(p.longitude)"
+        return "\(syntheticPrefix)\(name.lowercased())|\(p.latitude),\(p.longitude)"
+    }
+
+    /// Whether `ref` holds an ID `syntheticID` made. The one test for a
+    /// made-up ID: a lookup has only the ref, not `Place.hasStableID`, and
+    /// answers nil for such a ref without asking any provider (`PlaceLookup`).
+    static func isSynthetic(_ ref: PlaceRef) -> Bool {
+        ref.source == .apple && ref.id.hasPrefix(syntheticPrefix)
     }
 }
 
