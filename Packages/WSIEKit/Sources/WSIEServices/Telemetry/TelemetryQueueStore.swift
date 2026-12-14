@@ -1,5 +1,6 @@
 import Foundation
 import Synchronization
+import WSIEData
 
 /// Where `TelemetryClient` keeps its queue between launches. The store holds
 /// opaque bytes; the client owns the format (`TelemetryQueueSnapshot`).

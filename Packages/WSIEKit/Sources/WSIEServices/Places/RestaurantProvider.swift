@@ -1,4 +1,5 @@
 import Foundation
+import WSIEData
 
 /// A source of nearby places: Yelp through `wsie_nearby`, Apple Maps, or
 /// recorded fixtures.

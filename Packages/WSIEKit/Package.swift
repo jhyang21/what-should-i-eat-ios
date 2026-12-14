@@ -1,7 +1,8 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-// Layering (each target may import only the ones to its left):
+// Layering (each target may import only the ones to its left;
+// ModuleDependencyTests reads the next line):
 //   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
 // TourAudit (the screenshot tour's audit policy and bookkeeping, linked by
@@ -70,7 +71,7 @@ targets += [
     ),
     .target(
         name: "WSIEServices",
-        dependencies: ["DishEngine"]
+        dependencies: ["DishEngine", "WSIEData"]
     ),
     .target(
         name: "WSIEDesign",
@@ -88,9 +89,13 @@ targets += [
     .testTarget(name: "WSIEDataTests", dependencies: [
         "WSIEData", "DishEngine", "DishCatalogue", .product(name: "GRDB", package: "GRDB.swift"),
     ], exclude: ["shipped-migrations"]),
-    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices"]),
+    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices", "WSIEData"]),
     .testTarget(name: "WSIEDesignTests", dependencies: ["WSIEDesign"]),
-    .testTarget(name: "WSIEFeaturesTests", dependencies: ["WSIEFeatures"]),
+    // Imports every layer: ModuleDependencyTests compares each `dependsOn`
+    // with this file.
+    .testTarget(name: "WSIEFeaturesTests", dependencies: [
+        "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures",
+    ]),
 ]
 #endif
 

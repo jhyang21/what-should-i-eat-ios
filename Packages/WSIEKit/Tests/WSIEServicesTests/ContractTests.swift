@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WSIEData
 @testable import WSIEServices
 
 /// Holds the app to `supabase/contract.json`, the file the edge functions'

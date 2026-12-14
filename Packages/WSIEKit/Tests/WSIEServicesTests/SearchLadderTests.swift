@@ -2,6 +2,7 @@ import Foundation
 import MapKit
 import Synchronization
 import Testing
+import WSIEData
 @testable import WSIEServices
 
 struct DishSearchTests {
@@ -207,6 +208,34 @@ struct AppleSearchProviderTests {
         }
         let result = try await AppleSearchProvider(local: local).search(query())
         #expect(result.places.map { $0.savableRef != nil } == [true, false, true])
+    }
+
+    /// `AppleSearchProvider.ref` force-tries the synthetic `PlaceRef`; this
+    /// holds that it cannot throw, even for a name with nothing in it.
+    @Test func aSyntheticIDIsNeverBlank() {
+        for name in ["", " ", " \u{3000}"] {
+            let found = AppleSearchProvider.ref(placeID: nil, name: name, at: TestValues.origin)
+            #expect(!found.stable)
+            #expect(found.ref.id.hasPrefix("local:"))
+        }
+    }
+
+    /// A place ID that is only spaces counts as none: the place still shows,
+    /// under a synthetic ID, and cannot be saved.
+    @Test func aBlankPlaceIDCountsAsNone() async throws {
+        let local = StubLocalSearch { _ in [Self.hit("Blank", dLat: 0.001, id: " \u{3000}")] }
+        let result = try await AppleSearchProvider(local: local).search(query())
+        let place = try #require(result.places.first)
+        #expect(place.savableRef == nil)
+        #expect(place.ref.id.hasPrefix("local:"))
+    }
+
+    @Test func aHitWithABlankNameIsDropped() async throws {
+        let local = StubLocalSearch { _ in
+            [Self.hit(" \u{3000}", dLat: 0.001, id: "I1"), Self.hit("Kept", dLat: 0.002, id: "I2")]
+        }
+        let result = try await AppleSearchProvider(local: local).search(query())
+        #expect(result.places.map(\.name) == ["Kept"])
     }
 
     @Test func priceAndHoursComeBackUnapplied() async throws {
