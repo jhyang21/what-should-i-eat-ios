@@ -158,7 +158,9 @@ location service it kept from step 8, the new client over
 `successor()` of the old client's `DataTelemetryQueueStore`. Every client
 shares the one `telemetry_queue` row; the successor retires the old store
 and clears the row, so events of the old install id are never sent under
-the new one (`DataTelemetryQueueStoreTests`). It then turns the old
+the new one (`DataTelemetryQueueStoreTests`; `check_feature_rules`
+allows one `DataTelemetryQueueStore(` call in shipped code, so the root
+cannot build a second store beside the successor). It then turns the old
 client off (`setEnabled(false)` drops its memory queue). It hands the shell
 `old.replacingInstallBound(places:telemetry:)` (**new**, public, in
 `FeatureDependencies`): the fields stay internal, so the root never reads
@@ -455,7 +457,8 @@ entries", step 7) names `restrictions.customNotRecognised`; it becomes
    its `<Area>ID` enum, and `FeatureTourID.end` equals `TourID.end`;
    `.fixture(` lines count as states in `tour_state_names` and
    `tour_state_order`. `check_feature_rules` holds the lint rows of
-   section 5 and the `behindPresentation` rule (4.1).
+   section 5, the `behindPresentation` rule (4.1) and the one-store rule
+   for the telemetry queue (2.1).
 2. `TourState.fixture(_:ready:check:)` helper beside `.gallery(_:)` in
    `UITests/TourRegistry.swift`.
 3. Per-configuration weights (4.3, D3).
@@ -616,7 +619,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
 | The session is saved when the app goes to the background (2.1, 2.5) | none (`DecideModel.saveSnapshot()` is a placeholder) | `DecideModelTests` starts a session, calls `shell.didEnterBackground()` and expects `sessionSnapshot.load() != nil` (A) |
-| Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) | — |
+| Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) for the handover; `check_feature_rules`' one-store rule (shell) for the root | — |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---

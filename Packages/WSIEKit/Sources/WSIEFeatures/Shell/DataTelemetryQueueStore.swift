@@ -19,11 +19,14 @@ import WSIEServices
 /// One row serves every client the app builds. After "Delete everything"
 /// the composition root builds the new client over `successor()`, which
 /// retires this store first: the old client's events belong to the old
-/// install id and must never be sent under the new one.
+/// install id and must never be sent under the new one. The lint
+/// (`check_feature_rules`) allows one `DataTelemetryQueueStore(` call in
+/// shipped code, the root's first store, so every later one is a
+/// successor.
 public nonisolated final class DataTelemetryQueueStore: TelemetryQueueStoring {
     private static let log = Logger(subsystem: "com.immform.whatshouldieat", category: "telemetry")
     private let settings: SettingsRepository
-    private enum State {
+    private nonisolated enum State {
         case live
         /// Writes, but reads nothing: the row may hold the old install's
         /// events.
@@ -59,7 +62,7 @@ public nonisolated final class DataTelemetryQueueStore: TelemetryQueueStoring {
 
     public func saveTelemetryQueue(_ data: Data?) {
         state.withLock { current in
-            guard current != .retired else { return }
+            if case .retired = current { return }
             write(data)
         }
     }
@@ -75,7 +78,7 @@ public nonisolated final class DataTelemetryQueueStore: TelemetryQueueStoring {
             current = .retired
             return write(nil, failure: .fault)
         }
-        return DataTelemetryQueueStore(settings: settings, state: cleared ? .live : .skipsStoredQueue)
+        return .init(settings: settings, state: cleared ? .live : .skipsStoredQueue)
     }
 
     /// True when the write landed.

@@ -58,8 +58,8 @@ when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
 when an entry of UITests/TourPending.json is malformed or names a registered
 state (check_tour_pending); when a feature fixture and the tour's
 .fixture lines or the areas' copied ids disagree (check_feature_tour); and
-when feature code breaks a rule of docs/app-spec.md, section 5
-(check_feature_rules).
+when feature code breaks a rule of docs/app-spec.md, section 5, or
+builds a second telemetry queue store (check_feature_rules).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -1022,6 +1022,7 @@ DIET_PASS = re.compile(r"\bWSIEDietNote\(\s*(?:WSIEDietNote\.Status)?\.pass\b")
 GEO_POINT = re.compile(r"\bGeoPoint\(")
 # A modifier, not a member call such as `MealsArea.sheet(`.
 PRESENTATION = re.compile(r"(?<!\w)\.(sheet|fullScreenCover)\(")
+QUEUE_STORE = re.compile(r"\bDataTelemetryQueueStore\(")
 
 
 def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
@@ -1032,11 +1033,15 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
       the list of a ForEach whose body builds one;
     - `WSIEDietNote(.pass` only under WSIEFeatures/Decide/ (places are
       suggestions, never a diet pass);
-    - no `GeoPoint(` (no default location).
+    - no `GeoPoint(` (no default location);
+    - one `DataTelemetryQueueStore(` call in all of them, the root's first
+      store; every later store is the one before's `successor()`, so one
+      install id's events are never saved under another (app-spec 2.1).
     And everywhere: a view that presents a sheet or cover applies
     `.behindPresentation(` earlier in the same chain, so the screen under it
     leaves the accessibility tree (app-spec 4.1)."""
     problems = []
+    queue_stores = []
     for root in roots:
         for path in sorted(root.rglob("*.swift")) if root.exists() else []:
             code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
@@ -1067,11 +1072,16 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                 if shipped(match.start()):
                     problems.append(f"{where}:{line_of(code, match.start())}: GeoPoint( outside #if DEBUG; the app "
                                     "never makes up a location (docs/app-spec.md, 5)")
+            queue_stores += [f"{where}:{line_of(code, match.start())}" for match in QUEUE_STORE.finditer(code)
+                             if shipped(match.start())]
             for match in PRESENTATION.finditer(code):
                 if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
                     problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "
                                     ".behindPresentation( earlier in its chain, so the screen under it leaves the "
                                     "accessibility tree (docs/app-spec.md, 4.1)")
+    if len(queue_stores) > 1:
+        problems.append(f"{', '.join(queue_stores)}: one DataTelemetryQueueStore( call, the root's first store; "
+                        "take every later one from successor() (docs/app-spec.md, 2.1)")
     return problems
 
 

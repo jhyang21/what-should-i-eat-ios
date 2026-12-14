@@ -371,19 +371,22 @@ named check passes).
 
 Compile:
 
-1. `Shell/DataTelemetryQueueStore.swift:23` — `public nonisolated final
+1. `Shell/DataTelemetryQueueStore.swift:26` — `public nonisolated final
    class` in a main-actor-by-default module, so its methods meet the
    nonisolated `TelemetryQueueStoring` the client actor calls, and it is
-   `Sendable` through its `let`s. Line 24, `os.Logger(subsystem:category:)`;
-   lines 49, 61 and 74, `Mutex.withLock` with a closure that returns a
-   value, none, or a `Bool` after setting the state; lines 54, 88 and 90,
-   interpolation with `privacy: .public`; line 87, `catch` on an enum case
-   with an associated value; line 90, `Logger.log(level:_:)` with an
+   `Sendable` through its `let`s. Line 27, `os.Logger(subsystem:category:)`;
+   line 29, a nested `nonisolated enum`, used inside the lock with
+   `if case` and `guard case`; lines 52, 64 and 77, `Mutex.withLock` with a
+   closure that returns a value, none, or a `Bool` after setting the
+   state; line 81, `.init(...)` calling the private init; lines 57, 91 and
+   93, interpolation with `privacy: .public`; line 90, `catch` on an enum
+   case with an associated value; line 93, `Logger.log(level:_:)` with an
    `OSLogType`.
 2. `WSIEFeaturesTests/Shell/DataTelemetryQueueStoreTests.swift:6` —
    `@testable import WSIEServices`, now a direct dependency of the test
    target (`Package.swift`); it needs testing enabled in the package's
-   Debug build.
+   Debug build. Line 84, `max(by:)` with a throwing closure under `try`
+   (it rethrows).
 
 Run time (CI builds them but cannot prove them until the tour runs):
 

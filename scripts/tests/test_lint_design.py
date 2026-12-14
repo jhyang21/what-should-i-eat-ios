@@ -1429,6 +1429,13 @@ class FeatureRules(unittest.TestCase):
         self.assertEqual(self.check("let here = GeoPoint(0, 0)"), [
             "View.swift:1: GeoPoint( outside #if DEBUG; the app never makes up a location (docs/app-spec.md, 5)"])
 
+    def test_one_queue_store_and_the_rest_are_successors(self):
+        self.assertEqual(self.check("let first = DataTelemetryQueueStore(store)\nlet next = first.successor()\n"
+                                    "#if DEBUG\nlet spare = DataTelemetryQueueStore(store)\n#endif"), [])
+        self.assertEqual(self.check("let a = DataTelemetryQueueStore(store)\nlet b = DataTelemetryQueueStore(store)"), [
+            "View.swift:1, View.swift:2: one DataTelemetryQueueStore( call, the root's first store; take every later "
+            "one from successor() (docs/app-spec.md, 2.1)"])
+
     def test_a_presenting_view_leaves_the_tree_behind_it(self):
         good = "Screen()\n    .behindPresentation(model.sheet != nil)\n    .sheet(item: $model.sheet) { _ in Text(\"\") }"
         self.assertEqual(self.check(good), [])

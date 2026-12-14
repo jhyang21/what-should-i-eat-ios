@@ -11,9 +11,10 @@ public struct SettingsRepository: Sendable {
     ///
     /// Owner: WSIEData. Its check is in the app shell's tests:
     /// `DataTelemetryQueueStoreTests.theLargestQueueFitsAndRestores`
-    /// encodes more than the telemetry client's largest queue
-    /// (`queueCapacity` events plus a full pending batch, every field set)
-    /// and fails if it does not fit, so a larger client queue raises this number in the same change.
+    /// encodes `queueCapacity` events plus a full pending batch, every
+    /// field set, which is more than the client ever holds, and fails if
+    /// it does not fit; so a larger client queue raises this number in the
+    /// same change.
     /// Only the shell sees both this number and the client.
     /// Removal condition: the queue moves to a table with one row per
     /// event, bounded by row count instead.

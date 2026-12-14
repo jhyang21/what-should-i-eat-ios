@@ -12,9 +12,11 @@ import WSIEData
 /// change.
 @MainActor
 struct DataTelemetryQueueStoreTests {
-    @Test func nilClearsTheRow() throws {
+    @Test func bytesRoundTripAndNilClears() throws {
         let store = DataTelemetryQueueStore(try FeatureDependencies.fixture().store)
-        store.saveTelemetryQueue(Data("queue".utf8))
+        let bytes = Data("queue".utf8)
+        store.saveTelemetryQueue(bytes)
+        #expect(store.loadTelemetryQueue() == bytes)
         store.saveTelemetryQueue(nil)
         #expect(store.loadTelemetryQueue() == nil)
     }
@@ -40,7 +42,7 @@ struct DataTelemetryQueueStoreTests {
     /// together), each the largest event `TelemetryEvent` accepts.
     @Test func theLargestQueueFitsAndRestores() async throws {
         let deps = try FeatureDependencies.fixture()
-        let event = try #require(Self.largestEvent(dishIDs: deps.catalogue.dishes.map(\.id), known: deps.knownDishIDs))
+        let event = try #require(try Self.largestEvent(dishIDs: deps.catalogue.dishes.map(\.id), known: deps.knownDishIDs))
         let pending = TelemetryBatch(
             batchID: UUID().uuidString.lowercased(),
             events: Array(repeating: event, count: TelemetryClient.batchSize),
@@ -60,11 +62,11 @@ struct DataTelemetryQueueStoreTests {
     }
 
     /// Of every event type, the one whose stored form is longest: the
-    /// catalogue's longest dish id and every other field
-    /// `TelemetryEvent.init` allows at its widest value: the time has a
-    /// fraction, as a real one does, so it encodes at full length. The init decides which fields
-    /// a type takes, so a new type or rule needs no edit here.
-    private static func largestEvent(dishIDs: [String], known: KnownDishIDs) -> TelemetryEvent? {
+    /// catalogue's longest dish id and every other field at the widest
+    /// value `TelemetryEvent.init` allows. The time has a fraction, as a
+    /// real one does, so it encodes at full length. The init decides which
+    /// fields a type takes, so a new type or rule needs no edit here.
+    private static func largestEvent(dishIDs: [String], known: KnownDishIDs) throws -> TelemetryEvent? {
         guard let longestID = dishIDs.max(by: { $0.count < $1.count }), let dish = known.id(longestID) else {
             return nil
         }
@@ -79,11 +81,11 @@ struct DataTelemetryQueueStoreTests {
         }
         // `false` is the longer flag; a type that refuses it gets none.
         let candidates = TelemetryEventType.allCases.compactMap { widest($0, first: false) ?? widest($0, first: nil) }
-        return candidates.max { storedSize($0) < storedSize($1) }
+        return try candidates.max { try storedSize($0) < storedSize($1) }
     }
 
-    private static func storedSize(_ event: TelemetryEvent) -> Int {
-        (try? JSONEncoder().encode(TelemetryQueueSnapshot.StoredEvent(event)).count) ?? 0
+    private static func storedSize(_ event: TelemetryEvent) throws -> Int {
+        try JSONEncoder().encode(TelemetryQueueSnapshot.StoredEvent(event)).count
     }
 }
 
