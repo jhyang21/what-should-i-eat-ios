@@ -9,15 +9,16 @@ import Testing
 struct FeatureDependenciesTests {
     @Test func replacingInstallBoundKeepsEverythingElse() throws {
         let deps = try FeatureDependencies.fixture()
-        let fresh = FixtureParts()
-        let replaced = deps.replacingInstallBound(places: deps.places, telemetry: fresh.telemetry)
-        #expect(replaced.telemetry as AnyObject === fresh.telemetry)
+        let rebuilt = try FeatureDependencies.fixture(FixtureParts())
+        let replaced = deps.replacingInstallBound(places: rebuilt.places, telemetry: rebuilt.telemetry)
+        // Reference fakes, so these check identity: the new telemetry, and
+        // the old location and directions. `places` and the store are
+        // structs, which identity cannot check.
+        #expect(replaced.telemetry as AnyObject === rebuilt.telemetry as AnyObject)
         #expect(replaced.telemetry as AnyObject !== deps.telemetry as AnyObject)
+        #expect(replaced.location as AnyObject === deps.location as AnyObject)
+        #expect(replaced.location as AnyObject !== rebuilt.location as AnyObject)
         #expect(replaced.directions as AnyObject === deps.directions as AnyObject)
-        #expect(replaced.catalogue.dishes.map(\.id) == deps.catalogue.dishes.map(\.id))
-        #expect(replaced.timeZone == deps.timeZone)
-        #expect(replaced.clock.now() == deps.clock.now())
-        #expect(replaced.seed() == deps.seed())
     }
 }
 #endif

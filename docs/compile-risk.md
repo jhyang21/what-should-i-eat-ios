@@ -361,8 +361,9 @@ row), and both CHECKs are tested by raw SQL.
 ## 6. App shell (phase 8, branch `app-shell`)
 
 The second macOS build (run 49187054476) compiled `WSIEFeatures`; its
-entries are gone. `App/`, `UITests/` and `WSIEFeaturesTests/Shell/` have
-not met a compiler yet. The SwiftUI and SDK calls below are written from
+entries are gone. `App/` failed there, so the compiler's later checks
+never ran on it; `UITests/` and `WSIEFeaturesTests/Shell/` have not met a
+compiler yet. The SwiftUI and SDK calls below are written from
 memory.
 Paths under `Shell/` and the area folders are in
 `Packages/WSIEKit/Sources/WSIEFeatures/`. Owner: app shell. Delete each
@@ -394,7 +395,7 @@ Compile:
    `nonisolated`: the second macOS build compiled the module with it,
    and `fixture()` copies `installId` into a local before the `@Sendable`
    closure reads it. If CI objects, put it back and keep this entry.
-9. `Tests/WSIEFeaturesTests/Shell/FeatureDependenciesTests.swift:14` —
+9. `WSIEFeaturesTests/Shell/FeatureDependenciesTests.swift:17` —
    `as AnyObject ===` on an `any TelemetryRecording` holding an actor.
 
 Run time (CI builds them but cannot prove them until the tour runs):
