@@ -61,9 +61,10 @@ jobs:
     needs: target
     runs-on: ${{ needs.target.outputs.runner }}
     # Set-up and build take about 15 minutes, quieting the simulator at most
-    # 10, the tour step at most 55, and the uploads the rest
-    # (scripts/tests/test_screenshots.py adds them up).
-    timeout-minutes: 90
+    # 11, the tour step at most 55, and the uploads get the last 10
+    # (scripts/tests/test_screenshots.py adds them up; change the 15 there
+    # when a build's time moves past it).
+    timeout-minutes: 91
     strategy:
       fail-fast: false
       matrix:
@@ -149,7 +150,7 @@ jobs:
       - name: Quiet the simulator
         if: ${{ env.QUIET_SIM == 'on' }}
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 11
         run: python3 -I -B scripts/screenshots/quiet_sim.py --udid "${{ steps.sim.outputs.udid }}" --out build/logs/quiet-sim.txt
 
       # A step limit below the job limit leaves time for the uploads, so a

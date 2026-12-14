@@ -34,8 +34,8 @@ NAME="$CONFIG${SHARD:+-$SHARD}"
 # A simulator that shut down after the build (run 49211831478, small-ax3
 # 2-of-2) fails here, after a capture of the host's CoreSimulator log back
 # to the boot, not at the first simctl call with no record of why. --last
-# is the check's window below; it is the host log's reach only when
-# SIM_BOOTED_AT is missing.
+# sets the host log's own window, as in the check below; SIM_BOOTED_AT adds
+# a second record back to the boot.
 python3 -I -B scripts/screenshots/stall_capture.py --udid "$UDID" \
   --out "build/logs/not-booted-$NAME" --last 360 --require-booted
 

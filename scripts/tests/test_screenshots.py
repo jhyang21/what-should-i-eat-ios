@@ -1018,12 +1018,13 @@ class StallCapture(unittest.TestCase):
         self.assertEqual(windows(sim_log=False), {"coresimulator-log": f"{360 + lists_and_sample}s"})
         # `log show` prints the oldest line first, so a read back to the boot
         # that runs out of time would lose the stall's own minutes: the
-        # stall's window keeps its own record (second blind review, load fix).
+        # stall's window keeps its own record.
         self.assertEqual(windows(host_reach=1500.4), {
             "coresimulator-log": f"{360 + lists_and_sample + sim_log}s",
             "coresimulator-log-since-boot": f"{1500 + lists_and_sample + sim_log}s"})
-        last = stall_capture.phases("ABC", 360, host_reach=1500.4)[-1]
-        self.assertEqual(last[0], stall_capture.HOST_LOG_LIMIT)
+        limit, records = stall_capture.phases("ABC", 360, host_reach=1500.4)[-1]
+        self.assertEqual((limit, [name for name, _ in records]),
+                         (stall_capture.HOST_LOG_LIMIT, ["coresimulator-log", "coresimulator-log-since-boot"]))
         self.assertEqual(stall_capture.boot_reach({"SIM_BOOTED_AT": "1000"}, 2000.0), 1000 + stall_capture.BOOT_LEAD)
         for environ in ({}, {"SIM_BOOTED_AT": ""}, {"SIM_BOOTED_AT": "soon"}, {"SIM_BOOTED_AT": "3000"}):
             self.assertIsNone(stall_capture.boot_reach(environ, 2000.0), environ)
@@ -1410,8 +1411,8 @@ class QuietSim(unittest.TestCase):
         self.assertIn("running again", record)
 
     def test_a_simulator_that_is_not_booted_is_left_to_the_tour_check(self):
-        # Second blind review, load fix: a simulator that shut down after the
-        # build would cost the whole launchd wait, then blame launchd.
+        # A simulator that shut down after the build would cost the whole
+        # launchd wait, then blame launchd.
         services = self.services("stop com.apple.apsd  push\n")
         with mock.patch.object(stall_capture, "device_state", lambda udid: ("Shutdown", None)), \
                 mock.patch.object(quiet_sim, "quiet", lambda *a, **k: self.fail("quieted")), \
@@ -1419,8 +1420,10 @@ class QuietSim(unittest.TestCase):
                 mock.patch("sys.stdout", io.StringIO()) as out:
             status = quiet_sim.main(["--udid", "U", "--out", str(services.parent / "q.txt"),
                                      "--services", str(services)])
+            record = (services.parent / "q.txt").read_text(encoding="utf-8")
         self.assertEqual(status, 0)
         self.assertEqual(out.getvalue(), "quiet sim: simulator U is Shutdown; no service stopped\n")
+        self.assertEqual(record, out.getvalue())
 
     def test_an_unexpected_error_is_reported_not_raised(self):
         services = self.services("stop com.apple.apsd  push\n")
@@ -1449,19 +1452,24 @@ class QuietSim(unittest.TestCase):
         stop, _ = quiet_sim.read_services()
         self.assertLess(quiet_sim.worst(len(stop)), limit)
 
-    def test_the_job_limit_leaves_the_uploads_their_time(self):
-        # Run 48675867887 hit the job limit and uploaded nothing. Set-up and
-        # build take about 15 minutes; the uploads get 10 (the job's comment).
+    def tour_job(self):
         workflow = self.WORKFLOW.read_text(encoding="utf-8")
-        job = workflow.split("\n  tour:\n", 1)[1].split("\n    steps:\n", 1)[0]
-        job_limit = int(re.search(r"timeout-minutes: (\d+)", job).group(1))
+        return workflow.split("\n  tour:\n", 1)[1].split("\n    steps:\n", 1)[0]
+
+    def test_the_job_limit_leaves_the_uploads_their_time(self):
+        # Run 48675867887 hit the job limit and uploaded nothing. The tour
+        # job's comment owns both numbers: set-up and build take about 15
+        # minutes, and the uploads get 10.
+        setup_and_build, uploads = 15, 10
+        job_limit = int(re.search(r"timeout-minutes: (\d+)", self.tour_job()).group(1))
         steps = [int(re.search(r"timeout-minutes: (\d+)", self.step(name)).group(1))
                  for name in ("Quiet the simulator", "Tour ")]
-        self.assertLessEqual(15 + sum(steps) + 10, job_limit)
+        self.assertLessEqual(setup_and_build + sum(steps) + uploads, job_limit)
+        self.assertIn("about 15 minutes", self.tour_job())
+        self.assertIn("the uploads get the last 10", self.tour_job())
 
     def test_each_load_fix_has_its_own_switch(self):
-        workflow = self.WORKFLOW.read_text(encoding="utf-8")
-        job = workflow.split("\n  tour:\n", 1)[1].split("\n    steps:\n", 1)[0]
+        job = self.tour_job()
         self.assertIn('QUIET_SIM: "on"', job)
         self.assertIn('SIM_LOG_ONLY_ON_STALL: "on"', job)
         text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")

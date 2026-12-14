@@ -6,8 +6,9 @@ cheap host and simulator lists first, so the process list shows the
 machine as the hang left it, then a sample of CoreSimulatorService, then
 the simulator's log of the processes that launch an app, then the host's
 log of CoreSimulatorService and simdiskimaged: over the capture's own
-window, and in its own record back to the simulator's boot. Each phase is stopped after its own limit: a simctl call that hangs
-too is itself a finding, and the file says so.
+window, and in its own record back to the simulator's boot. Each phase
+is stopped after its own limit: a simctl call that hangs too is itself a
+finding, and the file says so.
 
     python3 stall_capture.py --udid <udid> --out build/logs/stall-large-light --last 360
     python3 stall_capture.py --udid <udid> --out build/logs/stall-check --last 360 --check [--no-sim-log]

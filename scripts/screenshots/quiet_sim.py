@@ -24,7 +24,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.append(str(Path(__file__).resolve().parent))
 import stall_capture  # noqa: E402
 
 SERVICES = Path(__file__).with_name("quiet_services.txt")
@@ -199,9 +199,10 @@ def quiet(udid, stop, run=subprocess.run, clock=time.monotonic, sleep=time.sleep
 
 
 def worst(count):
-    """The longest a run can take, for `count` services."""
+    """The longest a run can take, for `count` services: the simulator's
+    state, the wait, the stops, the settle and the two reads back."""
     stops = -(-count // WORKERS) * 2 * CALL_LIMIT
-    return READY_CAP + CALL_LIMIT + stops + SETTLE + 2 * CALL_LIMIT
+    return stall_capture.LISTS_LIMIT + READY_CAP + CALL_LIMIT + stops + SETTLE + 2 * CALL_LIMIT
 
 
 def main(argv=None):
@@ -230,15 +231,16 @@ def main(argv=None):
 def run_and_record(udid, stop, out):
     """quiet()'s lines, each step also in the file `out`. A simulator that
     is not Booted is left alone."""
-    state, _ = stall_capture.device_state(udid)
-    if state not in (None, "Booted"):
-        return [f"quiet sim: simulator {udid} is {state}; no service stopped"]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as sink:
         def record(line):
             sink.write(line + "\n")
             sink.flush()
-        lines = quiet(udid, stop, record=record)
+        state, _ = stall_capture.device_state(udid)
+        if state in (None, "Booted"):
+            lines = quiet(udid, stop, record=record)
+        else:
+            lines = [f"quiet sim: simulator {udid} is {state}; no service stopped"]
         for line in lines:
             record(line)
     return lines
