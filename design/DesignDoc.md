@@ -742,8 +742,18 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     when no step line comes for `SILENCE_LIMIT` seconds before the test
     case ends (passed, failed or skipped, the last as run 49080437058
     printed it), stops that xcodebuild (nothing else) and fails with "the
-    simulator did not answer" and the tour state it was in; outside a state
-    it names the last step and the state before it, if any. What
+    simulator did not answer", the tour state it was in and the last step
+    inside it; outside a state it names the last step and the state before
+    it, if any. Before the first step the silence includes xcodebuild's
+    own setup, so that message
+    names no simulator: it gives xcodebuild's longest wait between lines,
+    the phase it fell in (a line of words alone, such as "Resolve Package
+    Graph") and when the test runner started. Screenshots job 151245140691
+    (run 49165853518) waited 222 s there while xcodebuild resolved the
+    package graph again, and its runner started 20 s before the stop; the
+    other jobs of that run resolved it in 11 to 22 s. So `run_tour.sh` runs
+    the tour from the `.xctestrun` file build-for-testing wrote, not the
+    project and scheme, and xcodebuild no longer opens the project there. What
     xcodebuild prints while it stops, such as the result bundle's path,
     reaches the job log and the log file before that message
     (`DRAIN_WAIT`). The uploads still run. After the test case ends,
@@ -768,7 +778,39 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     through the rule. Owner: design module. Raise the limit only with a
     passing run whose step log shows a longer normal silence, never to let
     a hang pass. A hung run is not retried; the next run tells a hang from
-    a fault.
+    a fault. Both hangs inside a state so far (runs 49073425243 and
+    49181633977) stopped at the same step, "Launch": the result bundle's
+    session log shows xcodebuild asking CoreSimulator to launch the app
+    and no answer coming, no app process starting, and the test runner
+    and xcodebuild still trading launch-status calls every 0.2 s. Why the
+    simulator did not launch the app is in its own log, which the bundle
+    does not keep. So before it stops a hung xcodebuild, the watch runs
+    `scripts/screenshots/stall_capture.py`, one file per record in
+    `build/logs/stall-<config>`, which the diagnostics artifact uploads.
+    It runs in three phases, each with its own time limit, so the process
+    list shows the machine as the hang left it: first the host's
+    processes, memory, load and disk, the simulator list and the
+    simulator's launchd jobs (`LISTS_LIMIT`); then a sample of
+    CoreSimulatorService (`SAMPLE_LIMIT`); then the simulator's log from a
+    minute before the silence, counted back past the first two phases
+    (`LOG_LIMIT`). The log keeps only the
+    processes that launch an app (`LAUNCH_PROCESSES`): unfiltered, 10 s of
+    it came to 4.9 MB, 99% from other daemons (run 49195618368), so six
+    minutes would be too big to read or upload. A command that runs out
+    of time says so in its file; it gets SIGTERM, then SIGKILL after
+    `STOP_GRACE`, because SIGKILL on simctl cannot reach the `log show` it
+    started inside the simulator. `run_tour.sh` runs the same capture,
+    on the same window, before every tour: a command that
+    fails gives a warning and a job-summary line, so a capture that no
+    longer works on the runner shows before a stall needs it, and the job
+    log gives each record's time and size, which sets `LOG_LIMIT`. A
+    broken diagnostic does not fail the job; only the script failing to
+    run does. That check also found the host loaded far past its 3 CPUs
+    (load 454, 470 and 269 over 1, 5 and 15 minutes, 75 MB free), so the
+    watch adds a line with the host's load, free memory and five busiest
+    processes (each marked as the simulator's or the runner's) at the
+    start of every tour state, to set a stalled run beside a clean one.
+    No rule acts on those numbers yet.
 - Text pairs meet 4.5:1 and UI parts 3:1; `design/contrast.md` lists every
   checked pair, and `gen_tokens.py --check` fails if one drops below. Each
   edge in `contrastEdges` is checked against the fill it outlines and the
