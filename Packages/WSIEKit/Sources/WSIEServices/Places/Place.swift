@@ -42,7 +42,8 @@ public struct Place: Sendable, Hashable, Identifiable {
     public let link: URL?
     /// Nil when the provider sent no hours: unknown, not open.
     public let isClosedNow: Bool?
-    /// False when `ref.id` was made up because the provider gave no ID.
+    /// False when `ref.id` was made up (`PlaceRef.isSynthetic`): the
+    /// provider gave no usable ID.
     public var hasStableID: Bool { !ref.isSynthetic }
 
     public init(
@@ -106,16 +107,6 @@ public struct Place: Sendable, Hashable, Identifiable {
     public static func priceLevel(fromDollars text: String?) -> Int? {
         guard let text, (1...4).contains(text.count), text.allSatisfy({ $0 == "$" }) else { return nil }
         return text.count
-    }
-}
-
-extension PlaceRef {
-    /// Whether the id was made up (`AppleSearchProvider.syntheticID`)
-    /// because the provider gave none. The one test for a made-up id: a
-    /// lookup has only the ref, and answers nil for such a ref without
-    /// asking any provider (`PlaceLookup`).
-    var isSynthetic: Bool {
-        source == .apple && id.hasPrefix(AppleSearchProvider.syntheticPrefix)
     }
 }
 

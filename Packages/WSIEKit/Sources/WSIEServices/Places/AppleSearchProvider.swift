@@ -206,3 +206,13 @@ enum MapKitErrors {
         return [error, underlying].compactMap { $0 }.map(NetworkFailureKind.init).first { $0 != .other }
     }
 }
+
+extension PlaceRef {
+    /// Whether the id was made up (`AppleSearchProvider.syntheticID`)
+    /// because the provider gave no usable one. The one test for a made-up
+    /// id: a lookup has only the ref, and answers nil for such a ref
+    /// without asking any provider (`PlaceLookup`).
+    var isSynthetic: Bool {
+        source == .apple && id.hasPrefix(AppleSearchProvider.syntheticPrefix)
+    }
+}

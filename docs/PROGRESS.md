@@ -189,9 +189,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   answers from `PlaceFixtures` or throws one `ProviderFailure`
   (`meals-offline`). A made-up Apple id is known by its ref alone
   (`PlaceRef.isSynthetic`, which `Place.hasStableID` now reads), so a
-  lookup answers nil for it without asking. Answers kept by ref in `PlaceCache` come with the live
-  lookups in PR 2b. `FixtureProvider` gains `.waitsUntilCancelled` for
-  `nearby-loading`. `InstallID.loadOrCreate` and `InstallID.generate` are
+  lookup answers nil for it without asking. Answers kept by ref in
+  `PlaceCache` come with the live lookups in PR 2b. `FixtureProvider`
+  gains `.waitsUntilCancelled` for `nearby-loading`. `InstallID.loadOrCreate` and `InstallID.generate` are
   gone (D13): the data layer mints the one id, and loadOrCreate read
   UserDefaults, a required-reason API that `App/PrivacyInfo.xcprivacy`
   does not declare. `check-hygiene.py` now fails on state kept outside
