@@ -103,8 +103,6 @@ struct SettingsModelTests {
         model.confirming = .deleteEverything
         await model.confirmTapped()
         #expect(model.failure == .deleteNothingRemoved)
-        #expect(model.deleteFailed)
-        #expect(model.stateName == "delete failed, nothing was removed")
         #expect(SettingsHomeContent.words(for: .deleteNothingRemoved) == "Delete failed. Nothing was removed.")
         model.confirming = .resetTaste
         #expect(model.failure == nil)

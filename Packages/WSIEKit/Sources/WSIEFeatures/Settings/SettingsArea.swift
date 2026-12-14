@@ -107,7 +107,7 @@ struct SettingsHomeContent: View {
 
     var body: some View {
         if let failure = model.failure {
-            SettingsFailureLine(text: Self.words(for: failure))
+            SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
         }
         VStack(alignment: .leading, spacing: WSIESpace.s3) {
             SettingsGroupHeading(
@@ -144,24 +144,6 @@ struct SettingsHomeContent: View {
         case .dataSwitch: "I couldn't change that. Try again."
         case .deleteNothingRemoved: "Delete failed. Nothing was removed."
         }
-    }
-}
-
-/// A failed action, in words with the caution icon, so color is never
-/// alone.
-struct SettingsFailureLine: View {
-    let text: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s2) {
-            Image(systemName: WSIEIcon.caution)
-                .wsieText(WSIEType.callout, color: WSIEColor.caution)
-                .accessibilityHidden(true)
-            Text(text)
-                .wsieText(WSIEType.callout, color: WSIEColor.caution)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -255,7 +237,9 @@ struct RestrictionsSheet: View {
                 } action: {
                     VStack(alignment: .leading, spacing: WSIESpace.s2) {
                         if model.saveFailed {
-                            SettingsFailureLine(text: "I couldn't save. Your restrictions are as they were.")
+                            SettingsIconLine(icon: WSIEIcon.caution,
+                                             text: "I couldn't save. Your restrictions are as they were.",
+                                             color: WSIEColor.caution)
                         }
                         WSIEPrimaryButton("Save") { model.save() }
                     }
@@ -340,8 +324,8 @@ struct RestrictionsTypedCheck: View {
         case .empty:
             EmptyView()
         case .rejected:
-            RestrictionsPartLine(icon: WSIEIcon.info, text: "That's too short for me to check. Type a longer word.",
-                                 color: WSIEColor.textSecondary)
+            SettingsIconLine(icon: WSIEIcon.info, text: "That's too short for me to check. Type a longer word.",
+                             color: WSIEColor.textSecondary)
         case let .accepted(parts):
             RestrictionsPartList(parts: parts)
             WSIESecondaryButton("Add", size: .compact) { model.addTyped() }
@@ -381,21 +365,22 @@ struct RestrictionsPartList: View {
             ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                 switch part.check {
                 case let .recognised(term):
-                    RestrictionsPartLine(icon: WSIEIcon.check, text: "“\(part.text)”: I check for \(term).",
-                                         color: WSIEColor.textSecondary)
+                    SettingsIconLine(icon: WSIEIcon.check, text: "“\(part.text)”: I check for \(term).",
+                                     color: WSIEColor.textSecondary)
                 case let .notRecognised(notice):
-                    RestrictionsPartLine(icon: WSIEIcon.caution, text: notice, color: WSIEColor.caution)
+                    SettingsIconLine(icon: WSIEIcon.caution, text: notice, color: WSIEColor.caution)
                 case .rejected:
-                    RestrictionsPartLine(icon: WSIEIcon.info, text: "“\(part.text)” is too short for me to check.",
-                                         color: WSIEColor.textSecondary)
+                    SettingsIconLine(icon: WSIEIcon.info, text: "“\(part.text)” is too short for me to check.",
+                                     color: WSIEColor.textSecondary)
                 }
             }
         }
     }
 }
 
-/// An icon and one line of words, so color is never alone.
-struct RestrictionsPartLine: View {
+/// An icon and one line of words, so color is never alone: a part of
+/// an entry, or a failed action with the caution icon.
+struct SettingsIconLine: View {
     let icon: String
     let text: String
     let color: Color
