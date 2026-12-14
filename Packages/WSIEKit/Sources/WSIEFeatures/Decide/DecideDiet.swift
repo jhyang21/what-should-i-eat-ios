@@ -38,25 +38,29 @@ enum DecideDiet {
         }
     }
 
-    /// The active restrictions that may ask (`adaptableAllowed`): the
-    /// switches, and the presets the engine resolves a custom entry to
-    /// (`Engine.checkEntry`, the resolution the filter uses, then the
-    /// recognised term's `synonyms.json` preset). Of those, the one whose
-    /// `excludes` hold all the others'.
+    /// The active restrictions that may ask: the switches, and the presets
+    /// the engine resolves a custom entry to (`Engine.checkEntry`, the
+    /// resolution the filter uses, then the recognised term's
+    /// `synonyms.json` preset). Of those, the one whose `excludes` hold all
+    /// the others'. "May ask" is the engine's own rule,
+    /// `CompiledRule.asks` (`adaptableAllowed && !allergy`), read from
+    /// `DietModel`, not a copy of it.
     static func strictestAsking(
         _ settings: RestrictionSettings, engine: Engine, vocabulary: Vocabulary
     ) -> Restriction? {
         let presetOfTerm = Dictionary(
-            vocabulary.synonyms.map { ($0.term, $0.preset) }, uniquingKeysWith: { first, _ in first })
+            vocabulary.synonyms.compactMap { synonym in synonym.preset.map { (synonym.term, $0) } },
+            uniquingKeysWith: { first, _ in first })
         var active = Set(settings.presets)
         for typed in settings.custom {
             for part in engine.checkEntry(typed) {
-                if case let .recognised(term) = part.check, let preset = presetOfTerm[term] ?? nil {
+                if case let .recognised(term) = part.check, let preset = presetOfTerm[term] {
                     active.insert(preset)
                 }
             }
         }
-        let asking = vocabulary.restrictions.filter { $0.adaptableAllowed && active.contains($0.id) }
+        let mayAsk = Set(DietModel(vocabulary).presets.filter(\.asks).map(\.id))
+        let asking = vocabulary.restrictions.filter { mayAsk.contains($0.id) && active.contains($0.id) }
         return asking.first { candidate in
             asking.allSatisfy { Set($0.excludes).isSubset(of: Set(candidate.excludes)) }
         }

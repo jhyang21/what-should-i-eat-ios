@@ -29,10 +29,11 @@ enum RevealNotice {
 /// The Decide flow's model: it steps the engine, logs the learning events
 /// of 2.4, and keeps the acts that `rebuild()` replays (2.5).
 ///
-/// Every data write goes through the epoch fence (`isEpochCurrent()`):
-/// once "Delete everything" has run, a model made before it writes
-/// nothing, the snapshot, its clear and the intro flag included (2.5,
-/// "Epoch"). The shell makes a new model after the wipe.
+/// Every data write first asks the shell's epoch reader (`mayWrite()`):
+/// once "Delete everything" has run, the reader of a model made before it
+/// throws for ever, so that model writes nothing, the snapshot, its clear
+/// and the intro flag included (2.5, "Epoch"). The model keeps no epoch of
+/// its own.
 @Observable
 final class DecideModel {
     private(set) var state: DecideState
@@ -53,6 +54,10 @@ final class DecideModel {
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
+    /// The shell's epoch reader for this model: it reads again after a
+    /// failed read, and throws `staleEpoch` for ever once Delete
+    /// everything has run.
+    let readEpoch: SnapshotEpochReader
 
     @ObservationIgnored private var start: SessionStart?
     /// Every act in the order made. A live act joins only when it changed
@@ -63,10 +68,6 @@ final class DecideModel {
     @ObservationIgnored private var appliedLive: [Bool] = []
     /// For each act, whether the last replay applied it.
     @ObservationIgnored private var applied: [Bool] = []
-    /// The store's epoch when this model was made, or the restored
-    /// snapshot's. Nil only while every read of it has failed.
-    @ObservationIgnored private var epoch: SessionSnapshotRepository.Epoch?
-    @ObservationIgnored private let readEpoch: () throws -> SessionSnapshotRepository.Epoch
     /// A revision whose reveal ended under a sheet or the Nearby cover,
     /// so not yet seen (2.4).
     @ObservationIgnored private var settledUnderCover: Int?
@@ -90,19 +91,15 @@ final class DecideModel {
     /// public; once it is in main, use it and delete this copy.
     static let maxTelemetryMilliseconds: Double = 86_400_000
 
-    /// - Parameter readEpoch: the store's epoch read; tests give one that
-    ///   fails.
     init(
-        deps: FeatureDependencies, router: AppRouter, events: StoreEvents, state: DecideState,
-        readEpoch: (() throws -> SessionSnapshotRepository.Epoch)? = nil
+        deps: FeatureDependencies, router: AppRouter, events: StoreEvents,
+        readEpoch: @escaping SnapshotEpochReader, state: DecideState
     ) {
         self.deps = deps
         self.router = router
         self.events = events
+        self.readEpoch = readEpoch
         self.state = state
-        let store = deps.store
-        self.readEpoch = readEpoch ?? { try store.sessionSnapshot.epoch() }
-        epoch = loggedEpoch()
     }
 
     /// Home, with the first-launch card while the data layer's intro flag
@@ -116,7 +113,7 @@ final class DecideModel {
     /// "Help me choose": a new session that asks.
     func helpMeChoose() {
         guard let fresh = beginSession(.guided) else { return }
-        if case let .ask(question) = fresh.nextStep, isEpochCurrent() {
+        if case let .ask(question) = fresh.nextStep, mayWrite() {
             // After `SessionStart` has read the old opener (2.5).
             write("previous opener") { try deps.store.settings.setPreviousOpener(question.question.id) }
         }
@@ -150,7 +147,7 @@ final class DecideModel {
         if let start, start.mode == .guided, primaries.isEmpty {
             send(.guidedAbandoned, mode: .guided)
         }
-        if isEpochCurrent() { write("snapshot clear") { try deps.store.sessionSnapshot.clear() } }
+        if mayWrite() { write("snapshot clear") { try deps.store.sessionSnapshot.clear() } }
         endSession()
         state = Self.homeState(deps)
     }
@@ -158,7 +155,7 @@ final class DecideModel {
     /// "Nothing to avoid" on the first-launch card: the card goes until
     /// Delete everything (D11).
     func dismissIntro() {
-        if isEpochCurrent() { write("intro flag") { try deps.store.settings.setIntroDone() } }
+        if mayWrite() { write("intro flag") { try deps.store.settings.setIntroDone() } }
         state = Self.homeState(deps)
     }
 
@@ -180,7 +177,7 @@ final class DecideModel {
         let dishId = reveal.recommendation.primary.dish.id
         markPrimaryShown(reveal)
         if kind == .notThis {
-            if isEpochCurrent() {
+            if mayWrite() {
                 write("rejected") {
                     try deps.store.events.record(.rejected, dishId: dishId, sessionId: sessionId, mode: mode)
                 }
@@ -321,14 +318,14 @@ final class DecideModel {
     }
 
     /// The sheet or the Nearby cover over Decide has gone, so a reveal that
-    /// ended under it is now on screen. The root calls it when the router
-    /// clears both.
+    /// ended under it is now on screen. The root calls it when `isCovered`
+    /// changes; `dishDidAppear` waits again while still covered.
     func coverDidClose() {
-        guard !isCovered, let pending = settledUnderCover else { return }
-        dishDidAppear(revision: pending)
+        if let pending = settledUnderCover { dishDidAppear(revision: pending) }
     }
 
-    private var isCovered: Bool {
+    /// A sheet or the Nearby cover is over Decide.
+    var isCovered: Bool {
         router.sheet != nil || router.nearby != nil
     }
 
@@ -350,7 +347,7 @@ final class DecideModel {
     /// tries again.
     @discardableResult
     func havingThis() -> Bool {
-        guard let mode, case let .revealed(reveal) = state, isEpochCurrent() else { return false }
+        guard let mode, case let .revealed(reveal) = state, mayWrite() else { return false }
         markPrimaryShown(reveal)
         let pick = reveal.recommendation.primary
         let entry: MealHistoryEntry
@@ -372,7 +369,7 @@ final class DecideModel {
     /// the toggle then stays as it was.
     @discardableResult
     func toggleSave() -> Bool {
-        guard let mode, case let .revealed(reveal) = state, isEpochCurrent() else { return false }
+        guard let mode, case let .revealed(reveal) = state, mayWrite() else { return false }
         let dishId = reveal.recommendation.primary.dish.id
         markPrimaryShown(reveal)
         do {
@@ -404,13 +401,13 @@ final class DecideModel {
 
     // MARK: Snapshot (2.5)
 
-    /// Saves the acts under the session's epoch. The shell calls it when
-    /// the app goes to the background; the model calls it after each act,
-    /// once the act has shown, so a failed save never blocks one. After
-    /// Delete everything the save throws `staleEpoch` and writes nothing,
-    /// which is expected.
+    /// Saves the acts under the epoch the shell's reader gives. The shell
+    /// calls it when the app goes to the background; the model calls it
+    /// after each act, once the act has shown, so a failed save never
+    /// blocks one. After Delete everything the reader or the save throws
+    /// `staleEpoch` and nothing is written, which is expected.
     func saveSnapshot() {
-        guard session != nil, let start, let epoch = fenceEpoch() else { return }
+        guard session != nil, let start, let epoch = writableEpoch() else { return }
         let snapshot = DecideSnapshot(
             version: DecideSnapshot.currentVersion, start: start, acts: acts, appliedLive: appliedLive,
             sessionId: sessionId, impressions: impressions.sorted(), primaries: primaries)
@@ -458,7 +455,7 @@ final class DecideModel {
         guard let snapshot = try? JSONDecoder().decode(DecideSnapshot.self, from: loaded.data),
               snapshot.version == DecideSnapshot.currentVersion,
               snapshot.appliedLive.count == snapshot.acts.count else {
-            if isEpochCurrent() { write("snapshot clear") { try deps.store.sessionSnapshot.clear() } }
+            if mayWrite() { write("snapshot clear") { try deps.store.sessionSnapshot.clear() } }
             return
         }
         let age = deps.clock.now().timeIntervalSince(loaded.savedAt)
@@ -466,7 +463,7 @@ final class DecideModel {
             if snapshot.start.mode == .guided, snapshot.primaries.isEmpty {
                 send(.guidedAbandoned, mode: .guided)
             }
-            if isEpochCurrent() { write("snapshot clear") { try deps.store.sessionSnapshot.clear() } }
+            if mayWrite() { write("snapshot clear") { try deps.store.sessionSnapshot.clear() } }
             return
         }
         start = snapshot.start
@@ -475,7 +472,6 @@ final class DecideModel {
         sessionId = snapshot.sessionId
         impressions = Set(snapshot.impressions)
         primaries = snapshot.primaries
-        epoch = loaded.epoch
         guard let replayed = replay() else {
             endSession()
             return
@@ -548,7 +544,7 @@ final class DecideModel {
     /// The session's mode: the act that began it (2.4).
     var mode: SessionMode? { start?.mode }
 
-    /// Clears the session. The epoch stays: it is the model's.
+    /// Clears the session.
     private func endSession() {
         session = nil
         start = nil
@@ -614,7 +610,7 @@ final class DecideModel {
     /// Logs an impression once per dish per session. True when it wrote.
     @discardableResult
     private func logImpression(_ dishId: String) -> Bool {
-        guard let mode, !impressions.contains(dishId), isEpochCurrent() else { return false }
+        guard let mode, !impressions.contains(dishId), mayWrite() else { return false }
         do {
             try deps.store.events.record(.impression, dishId: dishId, sessionId: sessionId, mode: mode)
         } catch {
@@ -625,24 +621,20 @@ final class DecideModel {
         return true
     }
 
-    /// False once Delete everything has run since this model read its
-    /// epoch: then the model writes nothing.
-    private func isEpochCurrent() -> Bool {
-        guard let epoch = fenceEpoch() else { return false }
-        return loggedEpoch() == epoch
+    /// Whether a write may go ahead: false once Delete everything has run
+    /// since the shell made this model, or while the epoch cannot be read.
+    private func mayWrite() -> Bool {
+        writableEpoch() != nil
     }
 
-    /// The epoch writes are fenced by. When every read so far has failed,
-    /// it reads again, so one failed read does not stop the session's
-    /// writes for good.
-    private func fenceEpoch() -> SessionSnapshotRepository.Epoch? {
-        if epoch == nil { epoch = loggedEpoch() }
-        return epoch
-    }
-
-    private func loggedEpoch() -> SessionSnapshotRepository.Epoch? {
+    /// The epoch from the shell's reader, read before each write and never
+    /// kept. Nil after a wipe (`staleEpoch`, for ever) or a failed read
+    /// (the reader reads again next time, so one failure costs one write).
+    private func writableEpoch() -> SessionSnapshotRepository.Epoch? {
         do {
             return try readEpoch()
+        } catch SessionSnapshotRepository.SaveError.staleEpoch {
+            return nil
         } catch {
             Self.logger.error("epoch read failed: \(String(describing: error), privacy: .public)")
             return nil

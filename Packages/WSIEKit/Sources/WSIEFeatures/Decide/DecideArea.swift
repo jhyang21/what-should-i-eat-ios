@@ -5,9 +5,13 @@ import WSIEDesign
 /// 3.2).
 enum DecideArea {
     /// The live Decide model: the saved session when D5's window still
-    /// holds it (2.5), else home.
-    static func makeModel(deps: FeatureDependencies, router: AppRouter, events: StoreEvents) -> DecideModel {
-        let model = DecideModel(deps: deps, router: router, events: events, state: DecideModel.homeState(deps))
+    /// holds it (2.5), else home. `readEpoch` is the shell's epoch reader
+    /// for this model (2.5, "Epoch").
+    static func makeModel(
+        deps: FeatureDependencies, router: AppRouter, events: StoreEvents, readEpoch: @escaping SnapshotEpochReader
+    ) -> DecideModel {
+        let model = DecideModel(
+            deps: deps, router: router, events: events, readEpoch: readEpoch, state: DecideModel.homeState(deps))
         model.restore()
         return model
     }
@@ -28,7 +32,7 @@ struct DecideRootView: View {
         screen
             .onChange(of: model.events.restrictionsChanged) { model.rebuild() }
             .onChange(of: model.events.mealsChanged) { model.refreshSaved() }
-            .onChange(of: model.router.sheet == nil && model.router.nearby == nil) { model.coverDidClose() }
+            .onChange(of: model.isCovered) { model.coverDidClose() }
     }
 
     @ViewBuilder private var screen: some View {

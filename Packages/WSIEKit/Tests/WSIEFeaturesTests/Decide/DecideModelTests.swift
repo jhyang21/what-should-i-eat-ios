@@ -53,8 +53,8 @@ struct DecideModelTests {
         #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
     }
 
-    /// A reveal that ends under a sheet (a rebuild under the closing
-    /// Restrictions sheet) logs once the sheet has gone, not before.
+    /// A played reveal that ends under a sheet logs once the sheet has
+    /// gone, not before.
     @Test func aRevealUnderASheetLogsOnceTheSheetHasGone() throws {
         let harness = try DecideHarness()
         let model = harness.model()
@@ -66,6 +66,35 @@ struct DecideModelTests {
         let dish = try #require(model.shown).primary.dish.id
         model.settle()
         model.coverDidClose()
+        #expect(try harness.impressions() == before)
+        harness.router.dismissSheet()
+        model.coverDidClose()
+        #expect(try harness.impressions() == before + [dish])
+    }
+
+    /// A rebuild under the open Restrictions sheet shows its dish still,
+    /// and the view reports it at once; it logs once the sheet has gone.
+    @Test func aRebuildUnderTheRestrictionsSheetLogsOnceTheSheetHasGone() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        let before = try harness.impressions()
+        let first = try #require(model.shown).primary.dish
+        var hiding: RestrictionSettings?
+        for ingredient in first.ingredients {
+            let settings = RestrictionSettings(custom: [ingredient.replacingOccurrences(of: "_", with: " ")])
+            if try !passes(first.id, settings, harness.deps) {
+                hiding = settings
+                break
+            }
+        }
+        harness.router.present(.restrictions(.settings))
+        try harness.restrict(model, try #require(hiding))
+        let dish = try #require(model.shown).primary.dish.id
+        #expect(dish != first.id)
+        #expect(!model.playsReveal)
+        model.settle()
         #expect(try harness.impressions() == before)
         harness.router.dismissSheet()
         model.coverDidClose()
@@ -116,7 +145,7 @@ struct DecideModelTests {
         let harness = try DecideHarness()
         let model = harness.model()
         model.justTellMe()
-        try harness.deps.store.deleteEverything()
+        try harness.wipe()
         model.settle()
         #expect(try harness.impressions().isEmpty)
         #expect(try harness.deps.store.sessionSnapshot.load() == nil)
@@ -127,7 +156,7 @@ struct DecideModelTests {
         let model = harness.model()
         model.justTellMe()
         model.settle()
-        try harness.deps.store.deleteEverything()
+        try harness.wipe()
         model.refine(.notThis)
         #expect(!model.toggleSave())
         #expect(!model.havingThis())
@@ -146,7 +175,7 @@ struct DecideModelTests {
     @Test func aModelFromBeforeDeleteEverythingClearsNothing() throws {
         let harness = try DecideHarness()
         let stale = harness.model()
-        try harness.deps.store.deleteEverything()
+        try harness.wipe()
         let fresh = harness.model()
         fresh.justTellMe()
         #expect(try harness.deps.store.sessionSnapshot.load() != nil)
@@ -156,21 +185,42 @@ struct DecideModelTests {
         #expect(try harness.deps.store.settings.introDone() == false)
     }
 
-    /// One failed epoch read does not stop the session's writes: the
-    /// model reads again before it writes.
-    @Test func aFailedFirstEpochReadIsReadAgain() throws {
+    /// The model asks the reader before each write and keeps nothing, so
+    /// one failed read costs one write: here the opening save.
+    @Test func oneFailedEpochReadCostsOneWrite() throws {
         let harness = try DecideHarness()
         let store = harness.deps.store
-        let failures = FailingReads(1)
-        let model = harness.model {
-            try failures.next()
-            return try store.sessionSnapshot.epoch()
-        }
+        let model = harness.model()
+        harness.failingEpochReads = 1
         model.justTellMe()
+        #expect(try store.sessionSnapshot.load() == nil)
         let dish = try #require(model.shown).primary.dish.id
         model.settle()
         #expect(try harness.impressions() == [dish])
         #expect(try store.sessionSnapshot.load() != nil)
+    }
+
+    /// When the shell's rebuild after a wipe fails, it keeps the old model
+    /// behind the restart screen. That model's reader is stale, so it
+    /// writes nothing, even when its reads had failed before the wipe.
+    @Test func aModelKeptAfterAWipeWritesNothingEvenAfterAFailedRead() throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let model = harness.model()
+        harness.failingEpochReads = 1
+        model.justTellMe()
+        try harness.wipe()
+        model.settle()
+        model.refine(.notThis)
+        #expect(!model.toggleSave())
+        #expect(!model.havingThis())
+        model.saveSnapshot()
+        model.dismissIntro()
+        #expect(try store.events.count() == 0)
+        #expect(try store.history.all().isEmpty)
+        #expect(try store.savedMeals.all().isEmpty)
+        #expect(try store.sessionSnapshot.load() == nil)
+        #expect(try store.settings.introDone() == false)
     }
 
     @Test func notThisLogsARejection() throws {
@@ -300,7 +350,7 @@ struct DecideModelTests {
         let harness = try DecideHarness()
         let model = harness.model()
         model.justTellMe()
-        try harness.deps.store.deleteEverything()
+        try harness.wipe()
         model.rebuild()
         model.refine(.lighter)
         model.saveSnapshot()
@@ -314,7 +364,7 @@ struct DecideModelTests {
         let dish = try #require(model.shown).primary.dish.id
         let acts = model.session?.actions.count ?? 0
         // After Delete everything every save throws `staleEpoch`.
-        try harness.deps.store.deleteEverything()
+        try harness.wipe()
         model.refine(.notThis)
         #expect(model.session?.actions.count == acts + 1)
         #expect(model.shown?.primary.dish.id != dish)

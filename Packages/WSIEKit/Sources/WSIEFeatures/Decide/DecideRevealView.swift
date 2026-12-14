@@ -18,6 +18,9 @@ struct DecideRevealView: View {
     /// A refine or a swap replays the layers without growing the placemat
     /// (DesignDoc.md, Refining).
     private let timeline: WSIERevealTimeline
+    /// A live act plays the reveal; a restored or rebuilt session shows
+    /// it still.
+    private let plays: Bool
     @State private var isRevealed: Bool
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
@@ -28,7 +31,8 @@ struct DecideRevealView: View {
         timeline = WSIERevealTimeline(
             toppingCount: DecideRevealCopy.art(reveal.recommendation.primary.dish.id).toppings.count,
             growsPlacemat: !model.revealCanUndo)
-        _isRevealed = State(initialValue: !model.playsReveal)
+        plays = model.playsReveal
+        _isRevealed = State(initialValue: !plays)
     }
 
     private var pick: DishPick { reveal.recommendation.primary }
@@ -49,6 +53,7 @@ struct DecideRevealView: View {
                         isRevealed: isRevealed
                     )
                     .wsieRevealHaptics(timeline, isRevealed: isRevealed)
+                    .wsieRevealSettled(timeline, isRevealed: isRevealed) { revealDidSettle() }
                     dietLines
                         .wsieRevealStep(.text(.diet), of: timeline, isRevealed: isRevealed)
                 }
@@ -66,7 +71,7 @@ struct DecideRevealView: View {
             .accessibilityIdentifier(DecideID.havingThis)
             .wsieRevealStep(.controls, of: timeline, isRevealed: isRevealed)
         }
-        .task { await settle() }
+        .task { start() }
     }
 
     /// The "Ask without" lines, the pick's notices and the restrictions'
@@ -155,19 +160,23 @@ struct DecideRevealView: View {
         model.undo()
     }
 
-    /// Plays the reveal, waits for its timeline, then tells the model the
-    /// dish is on screen and reads it out once (DesignDoc.md, The reveal).
-    /// A still reveal (a restored or rebuilt session) reports at once. The
-    /// wait is the full-motion length even under Reduce Motion, which only
-    /// WSIEDesign reads (branch report).
-    private func settle() async {
-        if !isRevealed {
+    /// Starts the reveal. A still one is on screen at once, so it tells
+    /// the model now; a played one tells it from `revealDidSettle()`.
+    private func start() {
+        if isRevealed {
+            model.dishDidAppear(revision: revision)
+        } else {
             isRevealed = true
-            try? await Task.sleep(for: .seconds(timeline.totalDuration))
-            guard !Task.isCancelled else { return }
-            let line = "\(pick.dish.name). \(pick.reason)"
-            AccessibilityNotification.Announcement(line).post()
         }
+    }
+
+    /// The played reveal has finished on screen, by WSIEDesign's clock
+    /// (the short crossfade under Reduce Motion): read the dish out once
+    /// and tell the model (DesignDoc.md, The reveal). A still reveal has
+    /// already told it.
+    private func revealDidSettle() {
+        guard plays else { return }
+        AccessibilityNotification.Announcement("\(pick.dish.name). \(pick.reason)").post()
         model.dishDidAppear(revision: revision)
     }
 }
@@ -222,11 +231,6 @@ enum DecideRevealCopy {
     /// is left out on purpose: DesignDoc's chip list has no label for it,
     /// and a label made up here would be copy the design owner has not
     /// written. It joins once DesignDoc names it.
-    /// The refinements the chips offer, in order.
-    static var refineKinds: [Refinement.Kind] {
-        refineChips.compactMap { Refinement.Kind(rawValue: $0.id) }
-    }
-
     static let refineChips: [WSIEChipItem] = [
         WSIEChipItem(id: Refinement.Kind.notThis.rawValue, title: "Not this"),
         WSIEChipItem(id: Refinement.Kind.lighter.rawValue, title: "Lighter"),
@@ -234,6 +238,11 @@ enum DecideRevealCopy {
         WSIEChipItem(id: Refinement.Kind.lessSpicy.rawValue, title: "Less spicy"),
         WSIEChipItem(id: Refinement.Kind.moreLike.rawValue, title: "More like this"),
     ]
+
+    /// The refinements the chips offer, in order.
+    static var refineKinds: [Refinement.Kind] {
+        refineChips.compactMap { Refinement.Kind(rawValue: $0.id) }
+    }
 
     /// The haptic for an act whose write may fail: its own when it took,
     /// the error one when it did not (2.4). The view keys on the act's

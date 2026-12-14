@@ -1,6 +1,7 @@
 #if DEBUG
 import DishCatalogue
 import DishEngine
+import Foundation
 import Testing
 import WSIEDesign
 @testable import WSIEFeatures
@@ -110,6 +111,23 @@ struct DecideCopyTests {
         let allergy = try #require(vocabulary.restrictions.first { !$0.adaptableAllowed })
         let settings = RestrictionSettings(presets: [allergy.id])
         #expect(DecideDiet.strictestAsking(settings, engine: engine, vocabulary: vocabulary) == nil)
+    }
+
+    /// A made-up preset that is both adaptable and an allergy never asks,
+    /// as the engine never asks for it, even when its `excludes` hold
+    /// vegan's: vegan still asks.
+    @Test func anAdaptableAllergyNeverAsks() throws {
+        let vegan = try #require(vocabulary.restrictions.first { $0.id == "vegan" })
+        let fields: [String: Any] = [
+            "id": "made_up_allergy", "label": "Made-up allergy", "excludes": vegan.excludes + ["made_up_class"],
+            "adaptableAllowed": true, "allergy": true, "disclosure": "",
+        ]
+        let madeUp = try JSONDecoder().decode(Restriction.self, from: JSONSerialization.data(withJSONObject: fields))
+        var withMadeUp = vocabulary
+        withMadeUp.restrictions.append(madeUp)
+        #expect(DietModel(withMadeUp).presets.first { $0.id == madeUp.id }?.asks == false)
+        let settings = RestrictionSettings(presets: ["vegan", madeUp.id])
+        #expect(DecideDiet.strictestAsking(settings, engine: engine, vocabulary: withMadeUp)?.id == "vegan")
     }
 
     @Test func noAskNoLines() throws {

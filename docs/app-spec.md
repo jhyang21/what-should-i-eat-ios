@@ -396,7 +396,7 @@ engine, changes when learning reads it.
 |---|---|---|---|
 | Session starts asking | `settings.setPreviousOpener(question.id)`, after `SessionStart` has read the old value (2.5) | — | `session_started` |
 | Question answered | — | — | `question_answered` (`questions`) |
-| Primary dish card on screen (end of the reveal timeline, `WSIERevealTimeline`), once per dish per session | `events.record(.impression, dishId:sessionId:mode:)` | impression | `dish_shown` (`mode`, `first`, `milliseconds` since session start) |
+| Primary dish card on screen (the reveal has settled, `.wsieRevealSettled`, which shortens under Reduce Motion; at once for a still reveal), once per dish per session | `events.record(.impression, dishId:sessionId:mode:)` | impression | `dish_shown` (`mode`, `first`, `milliseconds` since session start) |
 | Alternative tile at least half visible (`onScrollVisibilityChange`, compile risk), once per dish per session | `events.record(.impression, …)` | impression | — |
 | Alternative tile tapped | — (`session.choosing`, G1) | — | — |
 | "Not this" chip | `events.record(.rejected, dishId: <the dish>)` | rejected | `dish_rejected` |
@@ -502,31 +502,19 @@ shown, so a failed save never blocks or undoes it, and on `.background`; restore
 than D5's window; cleared by Start over and inside the Reset taste,
 Forget dish and Delete everything transactions (G4).
 
-Epoch: the model reads `sessionSnapshot.epoch()` once, when the shell
-makes it, or takes `SessionSnapshot.epoch` when a relaunch restores one,
-keeps it in memory (not in the bytes), and passes it to every `save`.
-Every other write the model makes (events, history, bookmarks, the
-opener, the intro flag, Start over's `clear()`) first checks that the
-store's epoch still equals it. A rebuild and a new session keep the epoch
-the model has: Delete everything clears the restrictions, so
-`restrictionsChanged` rebuilds the pre-wipe session, and a fresh read
-there would let it write again. Only the new model the shell makes when
-it rebuilds after a wipe reads a new one. When the read fails, the model
-reads again before its next write, so one failed read does not stop its
-writes for good. A save after Delete everything throws
-`SaveError.staleEpoch` and writes nothing; A drops the error, and the
-live session stays on screen unsaved. Reset taste and Forget dish do not
-move the epoch.
-
-Known risk: a model whose first epoch read fails, and which is still
-alive when Delete everything runs, reads the new epoch at its next write
-and so passes the fence. The pre-wipe session can then write events, the
-opener or a snapshot that a relaunch restores. It takes a failed read
-of one settings row followed by a wipe before that model's next write.
-Owner: the shell owner. Closed when the shell hands each model the epoch
-it read when it made the model (so the model never reads one itself), or
-marks a model it replaces dead so every later write is refused; then the
-re-read above and this paragraph go.
+Epoch: the shell hands the model a `SnapshotEpochReader` when it makes
+it (`DecideArea.makeModel(deps:router:events:readEpoch:)`). The model
+calls `readEpoch()` before every write and keeps no copy: it passes the
+result to `save`, and every other write (events, history, bookmarks,
+the opener, the intro flag, Start over's `clear()`) goes ahead only when
+the call returns. A read that throws costs that one write; the reader
+reads again next time. Once Delete everything has run, a reader handed
+out before it throws `SaveError.staleEpoch` for ever, even one that
+never read, so a pre-wipe model writes nothing: not when
+`restrictionsChanged` rebuilds its session after the wipe cleared the
+restrictions, and not when the shell keeps it behind the restart screen
+because its rebuild failed. A drops the error, and the live session stays
+on screen unsaved. Reset taste and Forget dish do not move the epoch.
 
 Residue: Start over (`clear()`) and each save are plain writes, so the
 bytes they remove or replace, a typed Nearby origin included, stay in
@@ -571,7 +559,7 @@ these. The shell writes all four with placeholder bodies in phase 8.
 
 | Area | Seam the shell calls | What the area may call |
 |---|---|---|
-| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:)` | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `router.sheet` and `router.nearby` (read), `events.restrictionsChanged` (read), `events.mealsChanged` (read, and `+= 1` after a bookmark) |
+| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:readEpoch:)` | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `router.sheet` and `router.nearby` (read), `events.restrictionsChanged` (read), `events.mealsChanged` (read, and `+= 1` after a bookmark) |
 | B | `NearbyArea.cover(route:deps:router:)` | `router.closeNearby()`, `events.mealsChanged += 1` |
 | C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
 | D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome` through a closure |

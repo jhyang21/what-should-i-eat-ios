@@ -428,24 +428,29 @@ run-time entries, once the named check passes.
 Compile:
 
 1. Every call into `DishEngine` (`Session.choosing`, `Refinement(_:dishId:)`,
-   `RefineResult`, `AskedQuestion.number`, `DishPick`, `NoDishes`,
-   `Engine.checkEntry(_:)`, `EntryCheck.recognised(term:)`) and into
+   `RefineResult`, `AskedQuestion.number`, `DishPick`, `NoDishes`), into
    `WSIEDesign` (`WSIEDishCard`, `WSIEAlternativeTile`, `WSIEChipRow`,
    `WSIEStateView`, `WSIEPinnedActionLayout`, `WSIEEitherOrQuestion`,
    `WSIEStackedQuestion`, `WSIEMultiChoiceQuestion`, `WSIESoFarRow`,
-   `WSIEPlateButton`, `WSIERevealTimeline`, `WSIEDietCopy`) was read from
-   those branches, not compiled against them. `DecideQuestionView.swift`,
-   `answers`, calls `WSIEEitherOrQuestion` without `notSureTitle` and
-   `onNotSure`: written against the optional parameters (default nil)
-   that #40 is adding, before they are on `design-gaps`.
-2. `DecideRevealView.swift`, `settle()` —
+   `WSIEPlateButton`, `WSIERevealTimeline`, `wsieRevealSettled`,
+   `WSIEDietCopy`) and into the shell (`SnapshotEpochReader`, and
+   `AppShell`'s call of `DecideArea.makeModel(deps:router:events:readEpoch:)`)
+   was read from those branches, or from their owners' messages, not
+   compiled against them. `DecideQuestionView.swift`, `answers`, calls
+   `WSIEEitherOrQuestion` without `notSureTitle` and `onNotSure`: written
+   against the optional parameters (default nil) that #40 is adding.
+   `Engine.checkEntry(_:)` and `EntryCheck.recognised(term:)` are on
+   main; only their call from WSIEFeatures (`DecideDiet.strictestAsking`)
+   has not compiled.
+2. `DecideRevealView.swift`, `revealDidSettle()` —
    `AccessibilityNotification.Announcement(_:).post()` (iOS 17).
 3. `DecideRevealView.swift`, `tiles(_:)` —
    `onScrollVisibilityChange(_:)` with its default threshold (iOS 18),
    inside `WSIEPinnedActionLayout`'s scroll view.
 4. `DecideArea.swift`, `DecideRootView` — `onChange(of:)` with a
    closure that takes no arguments (iOS 17), three times; the third
-   watches a `Bool` built from two `@Observable` router properties.
+   watches `model.isCovered`, a `Bool` the model computes from two
+   `@Observable` router properties.
 5. `DecideQuestionView.swift`, the multi-choice answer —
    `Binding(get:set:)` over a `@State` set.
 6. `DecideModel.swift`, `millisecondsSinceStart()` —
@@ -455,16 +460,10 @@ Run time:
 
 1. `DecideRevealView.swift`, `tiles(_:)` — `onScrollVisibilityChange`
    reports for a view inside a scroll view; the pinned "I'm having this"
-   bar may cover a tile the call counts as visible. Watch: the tour's
-   reveal states log one impression per tile in view.
-2. `DecideRevealView.swift`, `settle()` — the announcement posts once the
-   timeline ends, and VoiceOver may drop it if focus moves at the same
-   time. Watch: a VoiceOver pass on a device hears "<name>. <reason>"
-   once per new dish.
-3. Owed, not a compile risk: `DecideRevealView.swift`, `settle()` waits
-   `WSIERevealTimeline.totalDuration` before it logs the impression and
-   reads the dish out, and that is the full-motion length, so a Reduce
-   Motion user waits as long as everyone else. Only WSIEDesign reads
-   Reduce Motion, so the resolved length must come from there; the design
-   branch (`design-gaps`) owes it. Removed when `settle()` waits the
-   resolved length.
+   bar may cover a tile the call counts as visible (a known limit with an
+   owner, app-spec 2.4). Watch: the tour's reveal states log one
+   impression per tile in view.
+2. `DecideRevealView.swift`, `revealDidSettle()` — the announcement posts
+   once the reveal has settled, and VoiceOver may drop it if focus moves
+   at the same time. Watch: a VoiceOver pass on a device hears
+   "<name>. <reason>" once per new dish.

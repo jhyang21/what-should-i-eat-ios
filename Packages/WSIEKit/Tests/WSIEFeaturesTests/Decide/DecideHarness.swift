@@ -23,24 +23,6 @@ final class MovingClock: Sendable {
     }
 }
 
-/// Throws on the first `count` calls, then never.
-final class FailingReads: Sendable {
-    struct Failed: Error {}
-    private let left: Mutex<Int>
-
-    init(_ count: Int) {
-        left = Mutex(count)
-    }
-
-    func next() throws {
-        let fails = left.withLock { left in
-            defer { left = max(0, left - 1) }
-            return left > 0
-        }
-        if fails { throw Failed() }
-    }
-}
-
 /// The seed each new session reads, set by the test.
 final class SeedBox: Sendable {
     private let stored = Mutex<UInt64>(1)
@@ -62,6 +44,12 @@ final class DecideHarness {
     let deps: FeatureDependencies
     let router = AppRouter()
     let events = StoreEvents()
+    /// Epoch reads that fail, for every reader, before one succeeds.
+    var failingEpochReads = 0
+    /// Wipes so far through `wipe()`.
+    private var wipes = 0
+
+    struct EpochReadFailed: Error {}
 
     init(introDone: Bool = true) throws {
         let base = try FeatureDependencies.fixture()
@@ -80,11 +68,30 @@ final class DecideHarness {
     }
 
     /// A model at home, as the shell makes it at launch (restore included).
-    func model(readEpoch: (() throws -> SessionSnapshotRepository.Epoch)? = nil) -> DecideModel {
-        let model = DecideModel(
-            deps: deps, router: router, events: events, state: DecideModel.homeState(deps), readEpoch: readEpoch)
-        model.restore()
-        return model
+    func model() -> DecideModel {
+        DecideArea.makeModel(deps: deps, router: router, events: events, readEpoch: epochReader())
+    }
+
+    /// Stands in for the shell's epoch reader (app-spec 2.5, "Epoch"): a
+    /// reader handed out before `wipe()` throws `staleEpoch` for ever, even
+    /// one that never read, and a failed read is tried again next call.
+    func epochReader() -> SnapshotEpochReader {
+        let handedOut = wipes
+        return { [self] in
+            guard wipes == handedOut else { throw SessionSnapshotRepository.SaveError.staleEpoch }
+            if failingEpochReads > 0 {
+                failingEpochReads -= 1
+                throw EpochReadFailed()
+            }
+            return try deps.store.sessionSnapshot.epoch()
+        }
+    }
+
+    /// Delete everything, as the shell runs it: the store's erase, and
+    /// every reader handed out so far goes stale.
+    func wipe() throws {
+        try deps.store.deleteEverything()
+        wipes += 1
     }
 
     /// Saves `settings` and rebuilds `model`, as the Restrictions sheet and
