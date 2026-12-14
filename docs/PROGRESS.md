@@ -210,6 +210,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   everything" wipes (`stopOnDelete` `.root`) and restarts it after a wipe
   that threw. The root test the client half below left owed is
   `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark`.
+- 2026-12-14: services PR 2b, Yelp display rule. `YelpEdgeProvider` drops
+  a Yelp row without stars, a review count or a yelp.com link, as
+  `wsie_nearby` does, so no view draws a partial Yelp row; the asked
+  business in such a row is "gone".
 - 2026-12-13: services PR 2b, client half (app spec 6.3, G3 part 2). The
   edge half (`op: "place"` on `wsie_nearby`) is in the same branch.
   `YelpEdgeProvider.place(_:)` sends `installId`, `op` and `id` only, and

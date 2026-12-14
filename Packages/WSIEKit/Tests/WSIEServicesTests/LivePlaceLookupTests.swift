@@ -980,11 +980,14 @@ struct YelpPlaceLookupTests {
         #"{"source":"yelp","place":{"id":"otherId","name":"  "}}"#,
     ]
 
-    /// The asked business with a blank name is an answer about it: nil,
-    /// filed like "gone".
-    @Test func theAskedBusinessWithABlankNameIsGone() async throws {
-        let blank = #"{"source":"yelp","place":{"id":"synthPho0000000000001a","name":" \u00a0\t"}}"#
-        let transport = StubTransport(always: StubTransport.status(200, json: blank))
+    /// The asked business in a row no view may draw (a blank id aside, which
+    /// is another business) is an answer about it: nil, filed like "gone".
+    /// The function sends `null` for each.
+    @Test(arguments: YelpEdgeProviderTests.unshowableRows.keys.sorted().filter({ $0 != "blank id" }))
+    func theAskedBusinessThatCannotBeShownIsGone(_ label: String) async throws {
+        let changes = try #require(YelpEdgeProviderTests.unshowableRows[label])
+        let json = #"{"source":"yelp","place":"# + YelpEdgeProviderTests.yelpRow(id: Self.ref.id, changes) + "}"
+        let transport = StubTransport(always: StubTransport.status(200, json: json))
         #expect(try await Self.provider(transport).place(Self.ref) == nil)
 
         let cache = PlaceCache(clock: FixedElapsedClock())

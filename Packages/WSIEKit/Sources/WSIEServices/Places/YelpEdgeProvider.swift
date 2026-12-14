@@ -172,10 +172,10 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
         // `place: null`: an answer about this one business
         // (supabase/README.md, "place lookup").
         guard let dto = body.place else { return nil }
-        // The asked business with a blank name is an answer about it, like
-        // `null` (the function sends `null` for one): kept like "gone", so
-        // it never pauses other lookups.
-        if TextShape.isBlank(dto.name), dto.id == ref.id { return nil }
+        // The asked business with a blank name, or not showable, is an
+        // answer about it, like `null` (the function sends `null` for
+        // each): kept like "gone", so it never pauses other lookups.
+        if dto.id == ref.id, TextShape.isBlank(dto.name) || !dto.isShowable { return nil }
         // A place under another id is never filed under the asked ref; the
         // function sends `null` for that, so this is a broken answer.
         guard let place = dto.place, place.ref == ref else { throw ProviderFailure.malformed }
@@ -314,13 +314,15 @@ struct NearbyResponseBody: Decodable {
         let isClosedNow: Bool?
 
         /// Nil for a row with a blank id or name (`TextShape.isBlank`, the
-        /// rule `PlaceRef` holds ids to): the row is dropped, and nothing
-        /// counts it (no event type for it exists). `wsie_nearby` drops the
-        /// same rows (`toPlace` trims Unicode White_Space); the check stays
-        /// here too, since every ref on the client holds to `PlaceRef`'s
-        /// rule whatever the server sends.
+        /// rule `PlaceRef` holds ids to), or one that is not `isShowable`:
+        /// the row is dropped, and nothing counts it (no event type for it
+        /// exists). `wsie_nearby` drops the same rows (`toPlace`); the
+        /// checks stay here too, so every ref on the client holds to
+        /// `PlaceRef`'s rule and no view draws a partial Yelp row, whatever
+        /// the server sends.
         var place: Place? {
-            guard let ref = try? PlaceRef(source: .yelp, id: id), !TextShape.isBlank(name) else { return nil }
+            guard let ref = try? PlaceRef(source: .yelp, id: id), !TextShape.isBlank(name), isShowable
+            else { return nil }
             return Place(
                 ref: ref,
                 name: name,
@@ -334,6 +336,13 @@ struct NearbyResponseBody: Decodable {
                 link: url.flatMap(YelpLinks.yelpPage),
                 isClosedNow: isClosedNow
             )
+        }
+
+        /// Yelp's display rule: every Yelp row shows its stars, its review
+        /// count and a link to its yelp.com page (CLAUDE.md, "Yelp terms";
+        /// `wsie_nearby`'s `not_showable`).
+        var isShowable: Bool {
+            rating != nil && reviewCount != nil && url.flatMap(YelpLinks.yelpPage) != nil
         }
     }
 
