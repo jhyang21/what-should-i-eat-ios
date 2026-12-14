@@ -1,11 +1,19 @@
 """Tests for scripts/preflight.py and scripts/ci_workflow.py, and preflight's step list
 against .github/workflows/ci.yml. Run: python -m unittest discover -s scripts/tests
 
+The parity tests have two jobs: (A) a clean local pass means CI's Linux jobs would pass,
+and (B) CI cannot be weakened without a change here. Both are done the same way: fail
+closed. A key or shell form the reader does not know raises, so it cannot change unseen.
+
 The rule: every command a CI job on a Linux runner runs (in ci.yml and the local
 workflows it calls) is a `ci` line of a preflight step or a CI_ONLY entry, with the env
-CI gives it; every `uses:` in those jobs is a set-up action or a CI_ONLY entry; and every
-line preflight lists is still run. A change in either direction fails here, and so does
-any shape of workflow that ci_workflow.py cannot read.
+CI gives it; every `uses:` in those jobs is a set-up action, with the inputs
+CI_ACTION_INPUTS lists; each job's container is the one CI_CONTAINERS lists; every `if:`
+and `continue-on-error:` is one CI_CONDITIONS lists with its reason; and every line and
+setting preflight lists is still in CI. A change in either direction fails here, and so
+does any shape of workflow that ci_workflow.py cannot read. Read but not compared:
+timeout-minutes; a job's `needs:`; the workflow's `on:` triggers; action refs (@sha).
+The Python version is printed, not compared.
 """
 
 import contextlib
@@ -35,13 +43,13 @@ def linux(wf):
 
 def drift(text=None, root=ROOT):
     """(CI commands no step or CI_ONLY lists, listed lines CI no longer runs)."""
-    ran = {(c.cwd, c.line) for c in linux(ci_workflow.read(CI, root, text=text))}
+    ran = {(c.cwd, c.line) for c in linux(preflight.read_ci(CI, root, text))}
     listed = set(preflight.listed_ci_lines())
     return sorted(ran - listed), sorted(listed - ran)
 
 
 def linux_uses(text=None, root=ROOT):
-    wf = ci_workflow.read(CI, root, text=text)
+    wf = preflight.read_ci(CI, root, text)
     return {u.action for u in wf.uses if not wf.jobs[u.job].macos}
 
 
@@ -53,7 +61,7 @@ def env_drift(text=None, root=ROOT):
     """(step, CI line, CI's env, the step's env) where they differ, and (step, name) for
     each env value CI computes that the step does not substitute."""
     by_line = {}
-    for c in linux(ci_workflow.read(CI, root, text=text)):
+    for c in linux(preflight.read_ci(CI, root, text)):
         by_line.setdefault((c.cwd, c.line), set()).add(c.env)
     differ, unsubstituted = [], []
     for step in preflight.STEPS:
@@ -129,6 +137,13 @@ class ReaderTests(unittest.TestCase):
         ])
         self.assertEqual([u.action for u in wf.uses], ["actions/checkout"])
 
+    def test_container_env_reaches_its_commands_under_job_and_step_env(self):
+        text = workflow("  a:\n    runs-on: ubuntu-latest\n    container:\n      image: x\n      env:\n"
+                        "        A: box\n        B: box\n    env:\n      B: job\n    steps:\n      - run: check\n")
+        wf = ci_workflow.read("x.yml", text=text)
+        self.assertEqual(wf.containers, {"a": {"image": "x", "env": {"A": "box", "B": "box"}}})
+        self.assertEqual(wf.commands[0].env, (("A", "box"), ("B", "job")))
+
     def test_a_plain_run_continued_on_the_next_lines_is_read_whole(self):
         text = workflow("  a:\n    runs-on: ubuntu-latest\n    steps:\n"
                         "      - run: python3 check.py\n          || true\n"
@@ -181,6 +196,18 @@ class ReaderTests(unittest.TestCase):
                 "  t:\n    uses: ./.github/workflows/macos-target.yml\n"
                 "  a:\n    runs-on: ${{ needs.t.outputs.other }}\n    steps:\n      - run: a\n",
             "a variable used inside single quotes": steps + "      - run: |\n          x=a\n          grep '$x' f\n",
+            "inputs to a called workflow": "  t:\n    uses: ./.github/workflows/macos-target.yml\n"
+                                           "    with:\n      strict: false\n",
+            "inputs to a remote workflow": "  t:\n    uses: org/repo/.github/workflows/w.yml@v1\n"
+                                           "    with:\n      strict: false\n",
+            "a container key it does not know": "  a:\n    runs-on: ubuntu-latest\n    container:\n"
+                                                "      image: x\n      network: none\n    steps:\n      - run: a\n",
+            "an assignment to a name the job env gives": "  a:\n    runs-on: ubuntu-latest\n    env:\n"
+                                                         "      mode: strict\n    steps:\n"
+                                                         "      - run: |\n          mode=lax\n          check $mode\n",
+            "an assignment to a name the container env gives":
+                "  a:\n    runs-on: ubuntu-latest\n    container:\n      image: x\n      env:\n        mode: strict\n"
+                "    steps:\n      - run: |\n          mode=lax\n          check $mode\n",
         }
         for why, jobs in cases.items():
             with self.subTest(why), self.assertRaises(WorkflowError):
@@ -207,6 +234,35 @@ class ReaderTests(unittest.TestCase):
 
     def test_exit_0_is_kept(self):
         self.assertEqual(commands("if x; then\nexit 0\nfi\nexit 2"), ["if x; then", "exit 0"])
+
+    def test_an_echo_that_runs_a_command_is_kept(self):
+        self.assertEqual(commands('echo "$(check)"\necho `check`\necho "$HOME"'), ['echo "$(check)"', "echo `check`"])
+
+    def test_only_set_e_u_x_and_pipefail_are_dropped(self):
+        for line in ("set -e", "set -eu", "set -eux", "set -euo pipefail", "set -o pipefail", "set -e -o pipefail",
+                     "set -x"):
+            with self.subTest(line):
+                self.assertEqual(commands(line + "\ncheck"), ["check"])
+        for line in ("set -n", "set -o noexec", "set -eun", "set +e", "set -a", "set -o allexport", "set -f",
+                     "set", "check; set +e", "if x; then set +e; fi"):
+            with self.subTest(line), self.assertRaises(WorkflowError):
+                commands(line + "\ncheck")
+
+    def test_an_assignment_no_later_line_uses_raises(self):
+        for text in ("x=1\ncheck", "check $x\nx=1", "check\nif y; then x=1; fi", "x=1 check"):
+            with self.subTest(text), self.assertRaises(WorkflowError):
+                commands(text)
+
+    def test_an_assignment_to_a_runner_or_env_name_raises(self):
+        for name in ("PATH", "HOME", "CI", "GITHUB_WORKSPACE", "RUNNER_TEMP", "pythonLocation", "LANG"):
+            with self.subTest(name), self.assertRaises(WorkflowError):
+                commands(f"{name}=/x\ncheck ${name}")
+        for line in ("{ PATH=/x; check $PATH; }", "( PATH=/x; check $PATH )", "! PATH=/x"):
+            with self.subTest(line), self.assertRaises(WorkflowError):
+                commands(line)
+        with self.assertRaises(WorkflowError):
+            commands("mode=lax\ncheck $mode", exported={"mode"})
+        self.assertEqual(commands("mode=lax\ncheck $mode"), ["check lax"])
 
 
 class RunnerTests(unittest.TestCase):
@@ -270,7 +326,7 @@ class CiParity(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.text = CI.read_text(encoding="utf-8")
-        cls.wf = ci_workflow.read(CI)
+        cls.wf = preflight.read_ci()
 
     def test_every_ci_command_is_listed_and_every_listed_line_is_in_ci(self):
         missing, extra = drift()
@@ -310,7 +366,7 @@ class CiParity(unittest.TestCase):
         for action in ("someone/lint-action", "./.github/actions/check"):
             with self.subTest(action):
                 added = edit(self.text, anchor, f"      - uses: {action}@v1\n" + anchor)
-                self.assertEqual(unlisted_uses(added), [action])
+                self.assert_settings_drift(added, action)
 
     def test_ci_env_matches_each_steps_env(self):
         differ, unsubstituted = env_drift()
@@ -323,6 +379,74 @@ class CiParity(unittest.TestCase):
         self.assertEqual([(d[0], d[2]) for d in differ], [("tokens and contrast are current", {"STRICT": "1"})])
         _, unsubstituted = env_drift(edit(self.text, line, "        env:\n          REF: ${{ github.sha }}\n" + line))
         self.assertEqual(unsubstituted, [("tokens and contrast are current", "REF")])
+
+    def assert_settings_drift(self, edited, *words):
+        with self.assertRaises(WorkflowError) as caught:
+            preflight.read_ci(text=edited)
+        for word in words:
+            self.assertIn(word, str(caught.exception))
+
+    LINUX_JOB = "  linux:\n    runs-on: ubuntu-latest\n"
+    DESIGN_JOB = "  design:\n    runs-on: ubuntu-latest\n"
+    DIGEST = preflight.CI_CONTAINERS["linux"]["image"]
+
+    def test_a_changed_or_new_container_fails_the_check(self):
+        cases = {
+            "the Swift image": edit(self.text, self.DIGEST, "swift:5.10"),
+            "a container on another job": edit(self.text, self.DESIGN_JOB, self.DESIGN_JOB + "    container: python:3.9\n"),
+            "container env": edit(self.text, f"container: {self.DIGEST}\n",
+                                  f"container:\n      image: {self.DIGEST}\n      env:\n        STRICT: \"0\"\n"),
+        }
+        for why, edited in cases.items():
+            with self.subTest(why):
+                self.assert_settings_drift(edited, "container")
+
+    def test_a_changed_or_new_action_input_fails_the_check(self):
+        anchor = "      - name: Tokens and contrast are current\n"
+        cases = {
+            "setup-python's version": edit(self.text, '          python-version: "3.13"\n\n      - name: Unicode tables',
+                                           '          python-version: "3.10"\n\n      - name: Unicode tables'),
+            "setup-deno's version": edit(self.text, "deno-version: v2.9.5", "deno-version: v2.0.0"),
+            "a new checkout input": edit(self.text, "          fetch-depth: 2\n",
+                                         "          fetch-depth: 2\n          ref: main\n"),
+            "a listed action in another job": edit(self.text, anchor, "      - uses: actions/setup-python@x\n"
+                                                   "        with:\n          python-version: \"3.9\"\n\n" + anchor),
+        }
+        for why, edited in cases.items():
+            with self.subTest(why):
+                self.assert_settings_drift(edited, "action input")
+
+    def test_a_new_or_changed_condition_fails_the_check(self):
+        glyph = "      - name: Glyph catalog is current\n"
+        cases = {
+            "step if": edit(self.text, glyph, glyph + "        if: false\n"),
+            "step continue-on-error": edit(self.text, glyph, glyph + "        continue-on-error: true\n"),
+            "job if": edit(self.text, self.DESIGN_JOB, self.DESIGN_JOB + "    if: false\n"),
+            "job continue-on-error": edit(self.text, self.LINUX_JOB, self.LINUX_JOB + "    continue-on-error: true\n"),
+            "a listed value changed": edit(self.text, "  vouch:\n    needs: macos\n    if: ${{ needs.macos.result == 'success' }}",
+                                           "  vouch:\n    needs: macos\n    if: ${{ always() }}"),
+        }
+        for why, edited in cases.items():
+            with self.subTest(why):
+                self.assert_settings_drift(edited, "condition")
+
+    def test_a_listed_setting_ci_no_longer_has_fails_the_check(self):
+        gone = edit(self.text, "    timeout-minutes: 5\n    continue-on-error: true\n", "    timeout-minutes: 5\n")
+        self.assert_settings_drift(gone, "does not have", "'vouch', '', 'continue-on-error'")
+
+    def test_every_listed_condition_has_a_reason(self):
+        for row in preflight.CI_CONDITIONS:
+            self.assertTrue(row[4], row)
+
+    def test_every_set_up_action_has_its_inputs_listed(self):
+        self.assertEqual(set(preflight.CI_ACTIONS), {action for _, action, _ in preflight.CI_ACTION_INPUTS})
+
+    def test_ci_swift_is_the_version_ci_names_and_swiftw_runs(self):
+        named = set(re.findall(r"#\s*swift:(\d[\d.]*)\b", self.text))
+        self.assertEqual(named, {preflight.CI_SWIFT}, "ci.yml's comment beside the Swift image digest")
+        swiftw = (ROOT / "scripts" / "swiftw.cmd").read_text(encoding="utf-8")
+        used = set(re.findall(r"\\(?:Toolchains|Runtimes|Platforms)\\(\d[\d.]*)", swiftw))
+        self.assertEqual(used, {preflight.CI_SWIFT}, "scripts/swiftw.cmd's toolchain")
 
     def test_only_macos_runners_are_left_out(self):
         out = {name for name, job in self.wf.jobs.items() if job.macos}
@@ -490,6 +614,20 @@ class NeedTests(unittest.TestCase):
             self.assertRegex(ci_pin(), r"^\d+(\.\d+)+$", need)
         self.assertEqual(preflight.ci_pillow(),
                          re.search(r"pillow==([\d.]+)", CI.read_text(encoding="utf-8")).group(1))
+
+    def test_a_setup_deno_with_no_version_is_a_readable_error(self):
+        wf = ci_workflow.Workflow(uses=[ci_workflow.Uses("deno", "denoland/setup-deno", ())])
+        with mock.patch.object(preflight, "ci_workflow_read", lambda: wf), \
+                self.assertRaisesRegex(SystemExit, "no deno-version"):
+            preflight.ci_deno()
+
+    def test_swift_steps_compare_the_local_swift_with_ci_swift(self):
+        self.assertIs(preflight.VERSIONS["swift"][1], preflight.local_swift)
+        self.assertEqual(preflight.VERSIONS["swift"][0](), preflight.CI_SWIFT)
+        for out, seen in (("Swift version 6.2.4 (swift-6.2.4-RELEASE)\nTarget: x86_64-unknown-windows-msvc\n", "6.2.4"),
+                          ("odd output\n", "unknown"), (None, "unknown")):
+            with self.subTest(out), mock.patch.object(preflight, "output_of", lambda _argv: out):
+                self.assertEqual(preflight.local_swift(), seen)
 
 
 class MainTests(unittest.TestCase):

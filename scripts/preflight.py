@@ -21,7 +21,8 @@ CI_ONLY lists the lines no local step runs, with the reason; CI_ACTIONS lists ev
 its one `ci` line), one of its `ci` lines (run that one; the others set up CI's tools),
 or Internal(name) for a step whose local code in this file stands in for CI's line (a
 test ties that code to the line). `subst` names the value each $VAR in the line takes
-here, from VALUES.
+here, from VALUES. CI_CONTAINERS (with CI_SWIFT), CI_ACTION_INPUTS and CI_CONDITIONS
+write down the rest of how CI runs those jobs; read_ci() raises on any difference.
 scripts/tests/test_preflight.py reads the workflows with scripts/ci_workflow.py and fails
 on any difference; jobs on a macOS runner (as traced) are left out.
 
@@ -40,6 +41,7 @@ import sys
 import tempfile
 import time
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -198,6 +200,95 @@ CI_ACTIONS = {
     "actions/upload-artifact": "stores files from the run; checks nothing",
 }
 
+# How CI runs the Linux jobs, apart from their command lines. read_ci() compares ci.yml
+# with each table and raises on any difference, so a change there fails the tests until
+# the table (and, where it matters, a local step) follows it.
+
+# Each Linux job's `container:`, as ci_workflow reads it ({"image": ..., "env": {...}}).
+# ci.yml gives the Swift image's version only in a comment beside the digest, so
+# CI_SWIFT writes it down; a test ties scripts/swiftw.cmd's toolchain to it, and the
+# Swift steps compare `swift --version` with it.
+CI_CONTAINERS = {"linux": {"image": "swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670",
+                           "env": {}}}
+CI_SWIFT = "6.2.4"
+
+# Every `uses:` of a Linux job: (job, action, its `with:` inputs). deno's version is read
+# from ci.yml when compared (ci_deno); this table only makes its change visible here.
+CI_ACTION_INPUTS = (
+    ("linux", "actions/checkout", ()),
+    ("hygiene", "actions/checkout", ()),
+    ("hygiene", "actions/setup-python", (("python-version", "3.13"),)),
+    ("design", "actions/checkout", ()),
+    ("changes", "actions/checkout", (("fetch-depth", "0"),)),
+    ("deno", "actions/checkout", ()),
+    ("deno", "denoland/setup-deno", (("deno-version", "v2.9.5"),)),
+    ("catalogue", "actions/checkout", ()),
+    ("catalogue", "actions/setup-python", (("python-version", "3.13"),)),
+    ("target/read", "actions/checkout", (("sparse-checkout", ".github/macos.env"),
+                                         ("sparse-checkout-cone-mode", "false"))),
+    ("vouch", "actions/checkout", (("fetch-depth", "2"),)),
+    ("vouch", "actions/upload-artifact", (
+        ("if-no-files-found", "error"), ("name", "${{ steps.record.outputs.name }}"), ("overwrite", "true"),
+        ("path", "${{ steps.record.outputs.path }}"), ("retention-days", "7"))),
+)
+
+# Every `if:` and `continue-on-error:` on a Linux job or step ("" for the job), with the
+# reason it does not stop a check that preflight runs from running or failing CI.
+ALWAYS = "${{ !cancelled() }}"
+AFTER_PACKAGES = "${{ !cancelled() && steps.packages.outcome == 'success' }}"
+WHY_ALWAYS = "runs even when an earlier check failed, so one failure does not hide another"
+WHY_PACKAGES = "as above, but not when the Python packages step failed; that step fails the job then"
+WHY_CHANGES = "changes job: picks whether macos runs; a manual run skips it and a failure here means macos runs"
+WHY_VOUCH = "vouch job: records a macos pass after it; it checks nothing, so it may fail without failing the run"
+CI_CONDITIONS = (
+    ("hygiene", "macOS gate tests", "if", ALWAYS, WHY_ALWAYS),
+    ("hygiene", "Shipped-migrations check tests", "if", ALWAYS, WHY_ALWAYS),
+    ("hygiene", "Python for the Unicode tables", "if", ALWAYS, WHY_ALWAYS),
+    ("hygiene", "Unicode tables match their generator", "if", ALWAYS, WHY_ALWAYS),
+    ("changes", "Decide", "if", "${{ github.event_name != 'workflow_dispatch' }}", WHY_CHANGES),
+    ("changes", "Decide", "continue-on-error", "true", WHY_CHANGES),
+    ("catalogue", "Self-tests", "if", AFTER_PACKAGES, WHY_PACKAGES),
+    ("catalogue", "Lint and coverage of every dish file", "if", AFTER_PACKAGES, WHY_PACKAGES),
+    ("catalogue", "Obvious facts", "if", ALWAYS, WHY_ALWAYS),
+    ("catalogue", "Diet truth table", "if", AFTER_PACKAGES, WHY_PACKAGES),
+    ("catalogue", "Mutant runner", "if", ALWAYS, WHY_ALWAYS),
+    ("catalogue", "Python for the lint cases", "if", ALWAYS, WHY_ALWAYS),
+    ("catalogue", "Lint cases match the oracle", "if", ALWAYS, WHY_ALWAYS),
+    ("vouch", "", "if", "${{ needs.macos.result == 'success' }}", WHY_VOUCH),
+    ("vouch", "", "continue-on-error", "true", WHY_VOUCH),
+)
+
+
+def read_ci(path=CI_FILE, root=ROOT, text=None):
+    """ci.yml as ci_workflow reads it, after a check that its Linux jobs' containers,
+    action inputs, `if:` and `continue-on-error:` are the ones the tables above list;
+    any difference raises WorkflowError."""
+    wf = ci_workflow.read(path, root, text=text)
+    linux = {name for name, job in wf.jobs.items() if not job.macos}
+
+    def frozen(container):
+        return container["image"], tuple(sorted(container["env"].items()))
+
+    seen = {
+        "container": Counter((j, frozen(c)) for j, c in wf.containers.items() if j in linux),
+        "action input": Counter((u.job, u.action, u.inputs) for u in wf.uses if u.job in linux),
+        "condition": Counter((c.job, c.step, c.key, c.value) for c in wf.conditions if c.job in linux),
+    }
+    listed = {
+        "container": Counter((j, frozen(c)) for j, c in CI_CONTAINERS.items()),
+        "action input": Counter(CI_ACTION_INPUTS),
+        "condition": Counter(row[:4] for row in CI_CONDITIONS),
+    }
+    problems = []
+    for what in seen:
+        problems += [f"ci.yml has this {what}, which preflight.py does not list: {x}"
+                     for x in sorted((seen[what] - listed[what]).elements())]
+        problems += [f"preflight.py lists this {what}, which ci.yml does not have: {x}"
+                     for x in sorted((listed[what] - seen[what]).elements())]
+    if problems:
+        raise ci_workflow.WorkflowError("\n".join(problems))
+    return wf
+
 
 def listed_ci_lines():
     """Every (folder, line) that a step or CI_ONLY lists, duplicates kept."""
@@ -280,7 +371,10 @@ NEEDS = {
 
 @cache
 def ci_workflow_read():
-    return ci_workflow.read(CI_FILE)
+    try:
+        return ci_workflow.read(CI_FILE)
+    except ci_workflow.WorkflowError as ex:
+        raise SystemExit(f"preflight: cannot read ci.yml: {ex}") from None
 
 
 def one(found, what):
@@ -290,8 +384,22 @@ def one(found, what):
 
 
 def ci_deno():
-    pins = {dict(u.inputs).get("deno-version") for u in ci_workflow_read().uses if u.action == "denoland/setup-deno"}
+    uses = [u for u in ci_workflow_read().uses if u.action == "denoland/setup-deno"]
+    pins = {dict(u.inputs).get("deno-version") for u in uses}
+    if None in pins:
+        raise SystemExit("preflight: a denoland/setup-deno step in ci.yml has no deno-version, so CI's deno "
+                         "is whatever the action picks; pin it")
     return one(pins, "deno-version in ci.yml").lstrip("v")
+
+
+def version_of(argv, pattern):
+    """The version `pattern` finds in the output of `argv`, or "unknown"."""
+    m = re.search(pattern, output_of(argv) or "", re.M)
+    return m.group(1) if m else "unknown"
+
+
+def local_swift():
+    return version_of([*swift_launcher(), "--version"], r"Swift version (\S+)")
 
 
 def ci_pillow():
@@ -305,8 +413,7 @@ def ci_openpyxl():
 
 
 def local_deno():
-    m = re.match(r"deno (\S+)", output_of(["deno", "--version"]) or "")
-    return m.group(1) if m else "unknown"
+    return version_of(["deno", "--version"], r"\Adeno (\S+)")
 
 
 def local_module(module):
@@ -316,6 +423,7 @@ def local_module(module):
 
 # Needs whose version CI pins: (CI's pin, the local version), both read when asked.
 VERSIONS = {
+    "swift": (lambda: CI_SWIFT, local_swift),
     "deno": (ci_deno, local_deno),
     "Pillow": (ci_pillow, local_module("PIL")),
     "openpyxl": (ci_openpyxl, local_module("openpyxl")),

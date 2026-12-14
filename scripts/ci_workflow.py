@@ -7,8 +7,10 @@ the reader fails closed, so a shape it does not know fails the parity test until
 teaches this reader to read it.
 
 read(path) gives a Workflow: each job with the runner it was traced to, every command
-of every `run:` step (with its folder and env), and every `uses:` step. A local
-reusable workflow (`uses: ./...` on a job) is read too, its jobs named `job/inner`.
+of every `run:` step on a runner that is not macOS (with its folder and env), every
+`uses:` step with its inputs, each job's container, and every `if:` and
+`continue-on-error:`. A local reusable workflow (`uses: ./...` on a job) is read too,
+its jobs named `job/inner`; inputs (`with:`) to a called workflow raise.
 """
 
 import re
@@ -249,25 +251,49 @@ def load(text, name="workflow"):
 # --- run: commands -----------------------------------------------------------------
 
 ASSIGN = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(\"[^\"`$()]*\"|[^\s\"'`$;|&<>()]*)$")
-DROPPED = re.compile(r"^(?:set -[a-z]+(?: [a-z]+)*|fi|then|else|done|exit [1-9][0-9]*|echo [^|&;<>]*)$")
+# Where a command starts: a line's start, after ; & | ( { ! or after then/do/else.
+AT_COMMAND = r"(?:^|[;&|({!]\s*|\b(?:then|do|else)\s+)"
+ANY_ASSIGN = re.compile(AT_COMMAND + r"([A-Za-z_][A-Za-z0-9_]*)=")
+# A name with a capital letter may be one the runner, its image or a set-up action
+# exports (PATH, HOME, CI, GITHUB_*, RUNNER_*, pythonLocation, LANG...); setting it changes
+# what later commands see, so it raises. Local names in a run block are lower case.
+EXPORTED_LIKE = re.compile(r"[A-Z]")
+SET_COMMAND = re.compile(AT_COMMAND + r"set\b")
+# The `set` lines that only make a block stop sooner or print more: -e, -u, -x, -o pipefail.
+SET_DROPPED = re.compile(r"^set(?: -[eux]+| -[eux]*o pipefail)+$")
+# An echo that runs nothing ($( or `) and writes no file is dropped.
+DROPPED = re.compile(r"^(?:fi|then|else|done|exit [1-9][0-9]*|echo (?:[^|&;<>`$]|\$(?!\())*)$")
 # Lines that change what later commands see, in a way a list of lines cannot show, raise.
 # A write to $GITHUB_PATH does too, but it is an echo with a redirect, so it is kept as a
 # line: it must be listed in a preflight step's `ci`, where its effect is written down.
 RAISED = [
     (re.compile(r"\bGITHUB_ENV\b"), "writes to GITHUB_ENV change later steps' env"),
-    (re.compile(r"(^|[;&|]\s*)set\s+(-[a-z]*a|-o\s+allexport)"), "`set -a` exports every later assignment"),
-    (re.compile(r"(^|[;&|]\s*)export\b"), "`export` changes the env of later commands"),
-    (re.compile(r"(^|[;&|]\s*)(source|\.)\s"), "a sourced file is not read here"),
+    (re.compile(AT_COMMAND + r"export\b"), "`export` changes the env of later commands"),
+    (re.compile(AT_COMMAND + r"(source|\.)\s"), "a sourced file is not read here"),
 ]
 
 
-def commands(text):
+def _check_assignments(lines, exported):
+    """An assignment must feed a later line of its block, and must not set a name the
+    step's env gives or a name with a capital letter (see EXPORTED_LIKE)."""
+    for i, line in enumerate(lines):
+        for name in ANY_ASSIGN.findall(line):
+            if name in exported or EXPORTED_LIKE.search(name):
+                raise WorkflowError(f"not read here (sets {name}, which the env gives or may give): {line}")
+            use = re.compile(r"\$\{?" + name + r"\b")
+            if not any(use.search(later) for later in lines[i + 1:]):
+                raise WorkflowError(f"not read here (sets {name}, which no later line uses): {line}")
+
+
+def commands(text, exported=()):
     """The command lines of one `run:` block: `\\` continuations joined; blank lines,
-    comments, `set -e...` (no `a`), `echo` with no `|`, `&`, `;` or redirect, `exit N` (N > 0) and
-    lone `fi`/`then`/`else`/`done` dropped; a literal assignment made once in the block
-    dropped and its $name and ${name} uses in later lines expanded. A line that writes
-    GITHUB_ENV, exports, runs `set -a` or sources a file raises, and so does a use of such
-    a name inside single quotes, where bash would not expand it."""
+    comments, `set` with only -e, -u, -x and -o pipefail, `echo` with no `|`, `&`, `;`,
+    redirect, `$(` or backtick, `exit N` (N > 0) and lone `fi`/`then`/`else`/`done`
+    dropped; a literal assignment made once in the block dropped and its $name and
+    ${name} uses in later lines expanded. These raise: a line that writes GITHUB_ENV,
+    exports, sources a file or runs any other `set`; an assignment no later line uses, or
+    to a name in `exported` (the step's env) or with a capital letter; and a use of an expanded
+    name inside single quotes, where bash would not expand it."""
     joined, held = [], ""
     for raw in text.split("\n"):
         line = raw.strip()
@@ -283,6 +309,9 @@ def commands(text):
         for pattern, why in RAISED:
             if pattern.search(line):
                 raise WorkflowError(f"not read here ({why}): {line}")
+        if SET_COMMAND.search(line) and not SET_DROPPED.match(line):
+            raise WorkflowError(f"not read here (only set -e, -u, -x and -o pipefail are): {line}")
+    _check_assignments(lines, set(exported))
     values, out = {}, []
     for line in lines:
         for name, value in values.items():
@@ -294,7 +323,7 @@ def commands(text):
         if m and sum(len(re.findall(r"\b" + m.group(1) + "=", other)) for other in lines) == 1:
             values[m.group(1)] = m.group(2).strip('"')
             continue
-        if DROPPED.match(line):
+        if DROPPED.match(line) or SET_DROPPED.match(line):
             continue
         out.append(line)
     return out
@@ -338,11 +367,25 @@ class Job:
     macos: bool = False
 
 
+@dataclass(frozen=True)
+class Condition:
+    job: str
+    step: str  # the step's name (or id, or action); "" for the job itself
+    key: str  # "if" or "continue-on-error"
+    value: str
+
+
 @dataclass
 class Workflow:
     jobs: dict = field(default_factory=dict)
     commands: list = field(default_factory=list)
     uses: list = field(default_factory=list)
+    containers: dict = field(default_factory=dict)  # job: {"image": ..., "env": {...}}
+    conditions: list = field(default_factory=list)
+
+
+CONDITION_KEYS = ("if", "continue-on-error")
+CONTAINER_KEYS = {"image", "env"}
 
 
 def env_file(path):
@@ -387,6 +430,18 @@ def _inputs(value, where):
     return tuple(sorted(value.items()))
 
 
+def _container(value, where):
+    """A job's container as {"image": ..., "env": {...}}; a bare string is its image."""
+    if isinstance(value, str):
+        value = {"image": value}
+    _check_keys(value, CONTAINER_KEYS, where)
+    return {"image": value.get("image"), "env": _env(value.get("env"), where + " env")}
+
+
+def _conditions(job, step, mapping):
+    return [Condition(job, step, key, str(mapping[key])) for key in CONDITION_KEYS if key in mapping]
+
+
 def _cwd(value):
     value = (value or ".").strip().rstrip("/")
     return "." if value in ("", ".", "./") else value
@@ -413,14 +468,19 @@ def read(path, root=ROOT, prefix="", text=None):
         full = prefix + name
         if "uses" in job:
             ref = job["uses"]
+            if "with" in job:
+                raise WorkflowError(f"{where}: inputs to a called workflow are not read here")
+            out.conditions += _conditions(full, "", job)
             if ref.startswith("./"):
                 inner = read(root / ref[2:], root, full + "/")
                 out.jobs.update(inner.jobs)
                 out.commands += inner.commands
                 out.uses += inner.uses
+                out.containers.update(inner.containers)
+                out.conditions += inner.conditions
             else:
                 # A remote workflow cannot be read here: preflight must list it.
-                out.uses.append(Uses(full, ref.split("@")[0], _inputs(job.get("with"), where)))
+                out.uses.append(Uses(full, ref.split("@")[0], ()))
             out.jobs[full] = Job(full)
             continue
         label = runner(job.get("runs-on"), jobs, root, where)
@@ -430,21 +490,33 @@ def read(path, root=ROOT, prefix="", text=None):
             raise WorkflowError(f"{where}: runner {label} is neither Linux nor macOS; teach preflight it")
         defaults = {**wf_defaults, **_defaults(job.get("defaults"), where + " defaults")}
         job_env = {**wf_env, **_env(job.get("env"), where + " env")}
+        container_env = {}
+        if "container" in job:
+            out.containers[full] = _container(job["container"], where + " container")
+            container_env = out.containers[full]["env"]
+        out.conditions += _conditions(full, "", job)
         for n, step in enumerate(job.get("steps") or []):
-            swhere = f"{where} step {step.get('name', n + 1) if isinstance(step, dict) else n + 1}"
+            sname = (isinstance(step, dict) and (step.get("name") or step.get("id")
+                                                 or step.get("uses", "").split("@")[0])) or str(n + 1)
+            swhere = f"{where} step {sname}"
             _check_keys(step, STEP_KEYS, swhere)
+            out.conditions += _conditions(full, sname, step)
             if "uses" in step:
                 out.uses.append(Uses(full, step["uses"].split("@")[0], _inputs(step.get("with"), swhere)))
                 continue
             if "run" not in step:
                 raise WorkflowError(f"{swhere}: neither run nor uses")
+            if macos:
+                continue  # preflight compares no macOS command, so its run blocks are not read
             shell = step.get("shell", defaults.get("shell"))
             if shell not in SHELLS:
                 raise WorkflowError(f"{swhere}: shell {shell} is not read here")
             cwd = _cwd(step.get("working-directory", defaults.get("working-directory")))
-            env = tuple(sorted({**job_env, **_env(step.get("env"), swhere + " env")}.items()))
+            # Job and step env reach a container step through `docker exec -e`, over the container's.
+            step_env = {**container_env, **job_env, **_env(step.get("env"), swhere + " env")}
+            env = tuple(sorted(step_env.items()))
             try:
-                lines = commands(str(step["run"]))
+                lines = commands(str(step["run"]), step_env)
             except WorkflowError as ex:
                 raise WorkflowError(f"{swhere}: {ex}") from None
             out.commands += [Command(full, cwd, line, env) for line in lines]
