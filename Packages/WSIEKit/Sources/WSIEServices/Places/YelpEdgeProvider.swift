@@ -70,7 +70,8 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
     /// without a request, for an id the function would refuse
     /// (`PlaceLookupBody.acceptsID`). The place has no distance.
     ///
-    /// Throws `LookupRateLimit` for a 429, with the wait it asked for, and
+    /// Throws `LookupRateLimit` for a 429, with the wait it asked for, an
+    /// `upstream` reason's own failure (`UpstreamReason.failure`), and
     /// otherwise what `search` throws. A function deployed before the lookup
     /// existed refuses `op: "place"` with 400: `.badRequest`.
     public func place(_ ref: PlaceRef) async throws -> Place? {

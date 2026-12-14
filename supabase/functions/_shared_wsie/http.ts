@@ -34,8 +34,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
  * with no reason may be about the business. Never Yelp's own body or code.
  *
  * - `yelp_rate_limited` Yelp answered 429, or the day's Yelp budget is spent.
- * - `yelp_key_refused`  Yelp refused the key: a 401, or a 403 without
- *                       `BUSINESS_UNAVAILABLE`.
+ * - `yelp_key_refused`  Yelp refused the key: a 401.
  * - `yelp_unreachable`  Yelp did not answer in time, or could not be reached.
  */
 export const UPSTREAM_REASONS = ['yelp_rate_limited', 'yelp_key_refused', 'yelp_unreachable'] as const;

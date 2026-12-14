@@ -163,17 +163,18 @@ once per cache life and never pauses other lookups. Any other Yelp answer is `up
 `upstream` that is about the service, not the business, adds a `reason`, built from the status alone and never from
 Yelp's body or code:
 
-| Yelp answer                                                    | `reason`            |
-| -------------------------------------------------------------- | ------------------- |
-| 429, or the day's Yelp budget is spent                         | `yelp_rate_limited` |
-| 401, or a 403 whose `error.code` is not `BUSINESS_UNAVAILABLE` | `yelp_key_refused`  |
-| no answer within the timeout, or a network failure             | `yelp_unreachable`  |
-| a 5xx, any other 4xx, or a body that is not a JSON object      | none                |
+| Yelp answer                                                      | `reason`            |
+| ---------------------------------------------------------------- | ------------------- |
+| 429, or the day's Yelp budget is spent                           | `yelp_rate_limited` |
+| 401                                                              | `yelp_key_refused`  |
+| no answer within the timeout, or a network failure               | `yelp_unreachable`  |
+| a 5xx, a 403, any other 4xx, or a body that is not a JSON object | none                |
 
 `contract.json` (`place.upstreamReasons`) pins the reasons. What the app does with each answer, and what it costs, is
-written once, in app spec 6.3 (R2). A 403 never counts on its status alone, so a revoked key cannot make every saved
-place "gone" for a day. Only the `lookup` value and the `upstream` category are logged, never the id or Yelp's message
-text. Which 4xx Yelp sends for one business is not proven (see "Not proven").
+written once, in app spec 6.3 (R2). A 403 is never `unavailable` on its status alone, so a revoked key cannot make every
+saved place "gone" for a day; it is never `yelp_key_refused` either, as it may be one business. Only the `lookup` value
+and the `upstream` category are logged, never the id or Yelp's message text. Which 4xx Yelp sends for one business is
+not proven (see "Not proven").
 
 Checked by hand: on 2026-12-13, `https://www.yelp.com/biz/{id}` (a real business id, not the docs' sample, which gives
 404) redirected to the business's own page. The app builds a saved place's link that way when it has no fresh place
@@ -452,12 +453,11 @@ the SQL together.
   sees `lookup: moved` in the logs and finds out what Yelp meant by it.
 - **Which 4xx Yelp sends for one business.** Yelp documents 404 for an unknown id, not what details answers for a
   business it will not show. The lookup assumes, from memory and not checked, that Yelp sends a 403 with `error.code`
-  `BUSINESS_UNAVAILABLE`, and treats it, a 400 and a 410 as `lookup: unavailable`. Any other 403 is `upstream` with
-  `reason: yelp_key_refused`. If the code is wrong, a dead business's 403 reads as a refused key: each visit, its lookup
-  pauses Yelp lookups until the next `resume()`, one request a visit, and the other rows show saved data (app spec 6.3,
-  R2); if a 400 or 410 can mean a key fault, a bad key hides saved places for a cache life. Removed, or
-  `UNAVAILABLE_STATUSES` and `BUSINESS_UNAVAILABLE_CODE` changed, when the owner sees `lookup: unavailable` or
-  `yelp_status` 4xx on `op: place` in the logs and checks that business on yelp.com.
+  `BUSINESS_UNAVAILABLE`, and treats it, a 400 and a 410 as `lookup: unavailable`. Any other 403 is `upstream` with no
+  `reason`; what the app does with it, either way the code turns out, is app spec 6.3, R2. If a 400 or 410 can mean a
+  key fault, a bad key hides saved places for a cache life. Removed, or `UNAVAILABLE_STATUSES` and
+  `BUSINESS_UNAVAILABLE_CODE` changed, when the owner sees `lookup: unavailable` or `yelp_status` 4xx on `op: place` in
+  the logs and checks that business on yelp.com.
 
 ## Tests
 

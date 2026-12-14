@@ -496,9 +496,7 @@ struct LivePlaceLookupTests {
         #expect(await lookup.runningAskCount == 0)
     }
 
-    /// Being stopped bars asks, not answers already in the cache. The
-    /// stop check comes after the cache's await, so a `stop()` during it
-    /// still counts.
+    /// Being stopped bars asks, not answers already in the cache.
     @Test func aStoppedLookupStillAnswersFromTheCache() async throws {
         let cache = PlaceCache(clock: FixedElapsedClock())
         let yelp = StubRefLookup.fixtures()
@@ -528,15 +526,17 @@ struct LivePlaceLookupTests {
             await lookup.stop()
             return await lookup.runningAskCount
         }
-        try await Self.waitUntil { await lookup.stopsWaiting == 1 }
+        try await Self.waitUntil { await lookup.stopsStarted == 1 }
         finish.open()
         #expect(await stopping.value == 0)
     }
 
     /// An ask that ends because `stop()` cancelled it records nothing,
-    /// even when the provider throws a failure on cancel: after
+    /// whatever the provider throws on cancel (`cancelledAskErrors`): after
     /// `restart()` the same ref is asked again.
-    @Test func aStoppedAskRecordsNothing() async throws {
+    @Test(arguments: cancelledAskErrors.indices)
+    func aStoppedAskRecordsNothing(_ index: Int) async throws {
+        let thrown = Self.cancelledAskErrors[index]
         let failing = Shared(true)
         let cancelled = Latch()
         let yelp = StubRefLookup { _ in
@@ -546,7 +546,7 @@ struct LivePlaceLookupTests {
             } onCancel: {
                 cancelled.open()
             }
-            throw ProviderFailure.malformed
+            throw thrown
         }
         let lookup = Self.lookup([yelp])
         let asking = Task { try await lookup.place(Self.first.ref) }
@@ -561,8 +561,8 @@ struct LivePlaceLookupTests {
         #expect(yelp.asked == [Self.first.ref, Self.first.ref])
     }
 
-    /// A `restart()` while a `stop()` still waits on its asks waits for it,
-    /// so no ask starts before every stopped one has ended.
+    /// A `restart()` while a `stop()` still waits on its asks waits for
+    /// those asks too, so no ask starts before every stopped one has ended.
     @Test func restartWaitsForARunningStop() async throws {
         let finish = Latch()
         let yelp = StubRefLookup { _ in
@@ -573,7 +573,7 @@ struct LivePlaceLookupTests {
         let asking = Task { try await lookup.place(Self.first.ref) }
         try await Self.waitUntil { yelp.asked.count == 1 }
         let stopping = Task { await lookup.stop() }
-        try await Self.waitUntil { await lookup.stopsWaiting == 1 }
+        try await Self.waitUntil { await lookup.stopsStarted == 1 }
         let restarting = Task { await lookup.restart() }
         try await Self.waitUntil { await lookup.restartsWaiting == 1 }
         #expect(await lookup.isStopped)
@@ -597,11 +597,11 @@ struct LivePlaceLookupTests {
         let asking = Task { try await lookup.place(Self.first.ref) }
         try await Self.waitUntil { yelp.asked.count == 1 }
         let firstStop = Task { await lookup.stop() }
-        try await Self.waitUntil { await lookup.stopsWaiting == 1 }
+        try await Self.waitUntil { await lookup.stopsStarted == 1 }
         let restarting = Task { await lookup.restart() }
         try await Self.waitUntil { await lookup.restartsWaiting == 1 }
         let secondStop = Task { await lookup.stop() }
-        try await Self.waitUntil { await lookup.stopsWaiting == 2 }
+        try await Self.waitUntil { await lookup.stopsStarted == 2 }
 
         finish.open()
         await firstStop.value
@@ -814,15 +814,26 @@ struct LivePlaceLookupTests {
         #expect(yelp.asked.isEmpty)
     }
 
+    /// What a provider may throw as its ask is cancelled: a ref failure, a
+    /// service failure, a 429 and an error of no known kind. Each would be
+    /// recorded a different way if the ask had not been cancelled.
+    static let cancelledAskErrors: [any Error] = [
+        ProviderFailure.malformed, ProviderFailure.timeout, LookupRateLimit(wait: 120), URLError(.badServerResponse),
+    ]
+
     /// An ask that ends cancelled because every lookup on it left records
-    /// nothing, even when the provider throws a failure: a lookup of the
-    /// same ref queued behind it asks for itself, and only its failure is
-    /// remembered.
-    @Test func anAskThatEndsCancelledRecordsNothing() async throws {
+    /// nothing, whatever the provider throws: no ref failure and no pause.
+    /// A lookup of the same ref queued behind it asks for itself.
+    @Test(arguments: cancelledAskErrors.indices)
+    func anAskThatEndsCancelledRecordsNothing(_ index: Int) async throws {
+        let thrown = Self.cancelledAskErrors[index]
         let release = Latch()
-        let yelp = StubRefLookup { _ in
+        let calls = Shared(0)
+        let yelp = StubRefLookup { ref in
+            calls.update { $0 += 1 }
+            guard calls.current == 1 else { return PlaceFixtures.yelp.first { $0.ref == ref } }
             await release.wait()
-            throw ProviderFailure.malformed
+            throw thrown
         }
         let lookup = Self.lookup([yelp])
         let leaving = Task { try await lookup.place(Self.first.ref) }
@@ -834,9 +845,9 @@ struct LivePlaceLookupTests {
         try await Self.waitUntil { await lookup.asksWaitingForTheGate == 1 }
         release.open()
         await #expect(throws: CancellationError.self) { try await leaving.value }
-        await #expect(throws: ProviderFailure.malformed) { try await queued.value }
+        #expect(try await queued.value == Self.first.withoutDistance())
+        #expect(await lookup.rememberedFailureCount == 0)
         #expect(yelp.asked == [Self.first.ref, Self.first.ref])
-        #expect(await lookup.rememberedFailureCount == 1)
     }
 
     @Test func aLookupCancelledWhileWaitingAsksNothing() async throws {
@@ -1054,29 +1065,43 @@ struct YelpPlaceLookupTests {
         }
     }
 
+    /// Each reason's failure, written out (app spec 6.3, R2), so a change to
+    /// `UpstreamReason.failure` fails here. A reason missing from it fails
+    /// `anUpstreamReasonPausesLookupsAndRemembersNoRef`.
+    static let reasonFailures: [UpstreamReason: ProviderFailure] = [
+        .yelpRateLimited: .rateLimited,
+        .yelpKeyRefused: .notConfigured,
+        .yelpUnreachable: .timeout,
+    ]
+
     /// An `upstream` with a reason is about the service: it throws that
-    /// reason's failure. Without one, or with one this build does not know,
-    /// it is a plain 502.
+    /// reason's failure. Without one, with one this build does not know, or
+    /// on another status or code, the reason is not read.
     @Test func anUpstreamReasonMapsToItsServiceFailure() async {
-        var cases: [(String, ProviderFailure)] = UpstreamReason.allCases.map {
-            (#"{"error":"upstream","reason":"\#($0.rawValue)"}"#, $0.failure)
+        var cases: [(Int, String, ProviderFailure)] = Self.reasonFailures.map {
+            (502, #"{"error":"upstream","reason":"\#($0.key.rawValue)"}"#, $0.value)
         }
         cases += [
-            (#"{"error":"upstream"}"#, .server(status: 502)),
-            (#"{"error":"upstream","reason":"yelp_something_new"}"#, .server(status: 502)),
-            // A reason on another code is not read.
-            (#"{"error":"not_configured","reason":"yelp_rate_limited"}"#, .server(status: 502)),
+            (502, #"{"error":"upstream"}"#, .server(status: 502)),
+            (502, #"{"error":"upstream","reason":"yelp_something_new"}"#, .server(status: 502)),
+            (502, #"{"error":"upstream","reason":5}"#, .server(status: 502)),
+            // A reason on another code or another status is not read.
+            (502, #"{"error":"not_configured","reason":"yelp_rate_limited"}"#, .server(status: 502)),
+            (500, #"{"error":"upstream","reason":"yelp_rate_limited"}"#, .server(status: 500)),
+            // A reason that is not text still leaves the code readable.
+            (503, #"{"error":"not_configured","reason":5}"#, .notConfigured),
         ]
-        for (json, expected) in cases {
-            let transport = StubTransport(always: StubTransport.status(502, json: json))
-            await #expect(throws: expected, "\(json)") { try await Self.provider(transport).place(Self.ref) }
+        for (status, json, expected) in cases {
+            let transport = StubTransport(always: StubTransport.status(status, json: json))
+            await #expect(throws: expected, "\(status) \(json)") { try await Self.provider(transport).place(Self.ref) }
         }
     }
 
     /// Every reason pauses Yelp lookups until `resume()` and is held against
     /// no ref: after `resume()` the same ref is asked again.
     @Test(arguments: UpstreamReason.allCases)
-    func anUpstreamReasonPausesLookupsAndRemembersNoRef(_ reason: UpstreamReason) async {
+    func anUpstreamReasonPausesLookupsAndRemembersNoRef(_ reason: UpstreamReason) async throws {
+        let failure = try #require(Self.reasonFailures[reason])
         let transport = StubTransport(
             [StubTransport.status(502, json: #"{"error":"upstream","reason":"\#(reason.rawValue)"}"#)],
             fallback: StubTransport.status(200, json: Self.foundJSON)
@@ -1084,8 +1109,8 @@ struct YelpPlaceLookupTests {
         let lookup = LivePlaceLookup(
             providers: [Self.provider(transport)], cache: PlaceCache(clock: FixedElapsedClock()), activity: SearchActivity()
         )
-        await #expect(throws: reason.failure) { try await lookup.place(Self.ref) }
-        await #expect(throws: reason.failure) { try await lookup.place(PlaceFixtures.yelp[1].ref) }
+        await #expect(throws: failure) { try await lookup.place(Self.ref) }
+        await #expect(throws: failure) { try await lookup.place(PlaceFixtures.yelp[1].ref) }
         #expect(transport.callCount == 1)
         #expect(await lookup.rememberedFailureCount == 0)
         await lookup.resume()

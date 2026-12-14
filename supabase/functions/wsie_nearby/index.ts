@@ -575,8 +575,9 @@ async function guardYelpRequest(
 
 /** The reason a lookup's `upstream` names when the failure is about the
  * service, not the business asked; undefined when it may be about the
- * business (a Yelp 5xx, another 4xx, a body that is not a business). Built
- * from the category and status only: Yelp's body and code never reach it. */
+ * business (a Yelp 5xx, a 403 or another 4xx, a body that is not a
+ * business). Built from the category and status only: Yelp's body and
+ * code never reach it. */
 function upstreamReason(failure: UpstreamFailure): UpstreamReason | undefined {
   switch (failure.category) {
     case 'yelp_429':
@@ -586,9 +587,10 @@ function upstreamReason(failure: UpstreamFailure): UpstreamReason | undefined {
     case 'network':
       return 'yelp_unreachable';
     case 'yelp_4xx':
-      // A 403 that named BUSINESS_UNAVAILABLE never gets here: it is an
-      // answer about the business (`unavailableAnswer`).
-      return failure.yelpStatus === 401 || failure.yelpStatus === 403 ? 'yelp_key_refused' : undefined;
+      // Only a 401 is surely the key. A 403 may be one business Yelp will
+      // not show under a code we have not seen (supabase/README.md, "Not
+      // proven"), so it names no reason.
+      return failure.yelpStatus === 401 ? 'yelp_key_refused' : undefined;
     default:
       return undefined;
   }

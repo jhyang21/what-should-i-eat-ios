@@ -794,6 +794,8 @@ const UPSTREAM_CASES: Record<string, StubOptions> = {
   },
 };
 
+// A search carries no `reason`, even where a lookup would (429, 401,
+// timeout, network): `json` is checked whole.
 for (const [name, options] of Object.entries(UPSTREAM_CASES)) {
   Deno.test(`${name} becomes 502 upstream`, async () => {
     const { response, json, calls } = await call(searchBody(), options);
@@ -1713,7 +1715,8 @@ Deno.test('an answer for another id is a null place, logged as id_changed', asyn
 });
 
 // Each case: the stub, the log category, and the `reason` the answer carries
-// (none when the failure may be about the business asked). Yelp's own code
+// (none when the failure may be about the business asked, a 403 included:
+// only a 401 is surely the key). Yelp's own code
 // in a body never reaches the answer: `json` is checked whole.
 const LOOKUP_UPSTREAM: Record<string, [StubOptions, string, string | undefined]> = {
   'Yelp 500': [{ yelp: [() => Promise.resolve(new Response('oops', { status: 500 }))] }, 'yelp_5xx', undefined],
@@ -1725,29 +1728,29 @@ const LOOKUP_UPSTREAM: Record<string, [StubOptions, string, string | undefined]>
     'yelp_429',
     'yelp_rate_limited',
   ],
-  'Yelp 403 with another code (a bad key)': [
+  'Yelp 403 with another code (a bad key or one business)': [
     {
       yelp: [() => Promise.resolve(new Response('{"error":{"code":"TOKEN_INVALID"}}', { status: 403 }))],
     },
     'yelp_4xx',
-    'yelp_key_refused',
+    undefined,
   ],
   'Yelp 403 with no parsable body': [
     { yelp: [() => Promise.resolve(new Response('Forbidden', { status: 403 }))] },
     'yelp_4xx',
-    'yelp_key_refused',
+    undefined,
   ],
   'Yelp 403 with no body': [
     { yelp: [() => Promise.resolve(new Response('', { status: 403 }))] },
     'yelp_4xx',
-    'yelp_key_refused',
+    undefined,
   ],
   'Yelp 403 whose code is not a string': [
     {
       yelp: [() => Promise.resolve(new Response('{"error":{"code":403}}', { status: 403 }))],
     },
     'yelp_4xx',
-    'yelp_key_refused',
+    undefined,
   ],
   'Yelp 401 (bad key)': [
     {

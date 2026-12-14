@@ -546,7 +546,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
 | Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure that says nothing about the ref (a timeout, MapKit's throttle and a lookup's `upstream` that names a reason included) until `resume()`, not remembered; any other failure stops only its ref for a day, and a second ref's such failure since `resume()` pauses until `resume()`, so such failures cost at most two asks per visit; an ask that ends cancelled records nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.aFailedRefIsAskedAgainAfterADay`, `.aRepeatingTimeoutCostsOneAskPerVisitAndIsNotRemembered`, `.theOldestFailedRefIsForgottenFirst`, `.aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit`, `.aRememberedRefThrowsItsOwnFailureWhilePaused`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskThatEndsCancelledRecordsNothing`, `.aStoppedAskRecordsNothing`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessWithABlankNameIsGone`, `.anUpstreamReasonMapsToItsServiceFailure`, `.anUpstreamReasonPausesLookupsAndRemembersNoRef`; `ContractTests.theReasonsALookupsUpstreamMayCarryAreTheContract`; edge (`index_test.ts`): a 3xx on a lookup is `place: null`, `lookup: moved`; `a lookup that meets … is 502 upstream` (each Yelp failure with its reason or none; a search never carries one); `contract_test.ts` pins the reasons | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
-| "Delete everything" stops lookups (6.3): `stop()` cancels every running ask, shared or not, and returns once each has ended; until `restart()` no lookup starts an ask, though cached answers still answer; `restart()` waits for a running `stop()`, and a later `stop()` wins | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`, `.aStoppedLookupStillAnswersFromTheCache`, `.restartWaitsForARunningStop`, `.aStopCalledDuringARestartWins` | the root's `stopSending()` awaits `stop()` and `resumeSending` calls `restart()` once step 8 builds the live lookup (2.1) |
+| "Delete everything" stops lookups (6.3): `stop()` cancels every running ask, shared or not, and returns once each has ended; until `restart()` no lookup starts an ask, though cached answers still answer; `restart()` waits for the asks a `stop()` cancelled, and a later `stop()` wins | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`, `.aStoppedLookupStillAnswersFromTheCache`, `.restartWaitsForARunningStop`, `.aStopCalledDuringARestartWins` | the root's `stopSending()` awaits `stop()` and `resumeSending` calls `restart()` once step 8 builds the live lookup (2.1) |
 | A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch`, `.aSearchThatEndsNormallyEndsItsMark`, `.aMarkEndsWhetherTheSearchReturnsOrThrows`; a search is marked only through `SearchActivity.marking`, which ends the mark on every path; the coordinator's `activity` and `cache` have no default, so every caller chooses them | root test (S): the root's coordinator and `LivePlaceLookup` share one `SearchActivity`, so a lookup started during a root search waits for it |
 | No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aGoneRefPausesNothing`, `.aPlaceASearchShowedNeedsNoLookup`, `.anAskReadsTheCacheAgainInItsTurn`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers`; edge `place: null` reasons (supabase/README.md) | root test (S): a search through the root fills the `PlaceCache` the root's `LivePlaceLookup` reads, so a place it showed needs no lookup |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
@@ -629,13 +629,12 @@ asks nothing; a paused source
 throws and asks nothing; an already cancelled lookup throws and starts no
 ask; the lookup joins the ask already running for its ref, or starts one.
 Asks go one at a time. In its turn an ask waits while a search runs,
-reads the cache and the known failures (the third and fourth steps)
-again, asks the ref's own provider, and files the answer, "gone"
+reads the cache and the source's pause again, asks the ref's own provider, and files the answer, "gone"
 included, in `PlaceCache`. "Delete everything" (2.1) calls `stop()`: it
 cancels every running ask and returns once each has ended, and until
 `restart()` no lookup starts an ask. `restart()`, after a wipe that
-threw, first waits for any `stop()` still waiting; a `stop()` called
-after it began wins. Each rule has its check in section 5; R1 and R2
+threw, first waits for every ask a `stop()` cancelled to end; a
+`stop()` called after it began wins. Each rule has its check in section 5; R1 and R2
 also need the caller's `resume()` (below). R2 is written here only; the
 class doc and supabase/README.md point to it:
 
@@ -654,7 +653,8 @@ class doc and supabase/README.md point to it:
     The function names one (`UpstreamReason`, pinned in
     supabase/contract.json) for Yelp's own 429 or a spent Yelp budget
     (`yelp_rate_limited`, sorted as `.rateLimited`), Yelp refusing the
-    key (`yelp_key_refused`, as `.notConfigured`) and Yelp not answering
+    key with a 401 (`yelp_key_refused`, as `.notConfigured`) and Yelp
+    not answering
     the function or not reachable (`yelp_unreachable`, as `.timeout`);
     never Yelp's own body or code. Such a failure that repeats costs one
     lookup per visit and leaves nothing remembered. MapKit's throttle
@@ -671,8 +671,8 @@ class doc and supabase/README.md point to it:
     `resume()`, which starts the count again. The function deployed
     before the id mode refuses `op: "place"` with 400: two refs are
     asked, then the pause holds. An `upstream` with no reason (a Yelp
-    5xx, another Yelp 4xx, a body that is not a business, our own
-    database) counts here.
+    5xx, a 403 or another Yelp 4xx, a body that is not a business, our
+    own database) counts here.
   - Cost bound: such failures spend at most two lookups per source per
     Meals visit, however many rows ask, and those two rows show saved
     data for a day; a ref that always fails costs one lookup a day. A
@@ -687,8 +687,10 @@ class doc and supabase/README.md point to it:
   - An answer about one business (a Yelp 404, 400, 410 or 3xx, a 403
     with `BUSINESS_UNAVAILABLE`, or a business with no id or a blank
     name) is no failure: the function answers `place: null`, kept like
-    "gone". Any other 403 is a failure, so a revoked key never hides
-    saved places for a day (supabase/README.md, "place lookup").
+    "gone". Any other 403 is a failure that may be the ref's own (the
+    item above), so a revoked key never hides saved places for a day and
+    one dead business never pauses the rest (supabase/README.md, "place
+    lookup").
 - R3: a search goes first. The coordinator runs each search inside
   `SearchActivity.marking`, the only way to mark one, which ends the mark
   however the search ends; an ask waits for it before taking its turn at

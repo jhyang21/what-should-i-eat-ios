@@ -68,19 +68,31 @@ public struct EdgeConfig: Sendable, Hashable {
 }
 
 /// The edge functions' error body: `{ "error": "<code>" }`. A lookup's
-/// `upstream` may add a `reason` (`UpstreamReason`).
+/// `upstream` may add a `reason` (`UpstreamReason`). The reason is kept as
+/// text and read only if it is text, so no reason, known or not, can stop
+/// the code from decoding.
 struct EdgeErrorBody: Decodable {
     let error: EdgeError
+    let reason: String?
+
+    private enum CodingKeys: String, CodingKey { case error, reason }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        error = try container.decode(EdgeError.self, forKey: .error)
+        reason = try? container.decode(String.self, forKey: .reason)
+    }
 }
 
 /// The reasons a lookup's `upstream` may carry: each says the failure is
 /// about the service, not the business asked (docs/app-spec.md 6.3, R2).
 /// `ContractTests` holds them to supabase/contract.json, as the server's
 /// `contract_test.ts` holds `UPSTREAM_REASONS`.
-enum UpstreamReason: String, CaseIterable, Sendable, Decodable {
+enum UpstreamReason: String, CaseIterable, Sendable {
     /// Yelp answered 429, or the function's Yelp day budget is spent.
     case yelpRateLimited = "yelp_rate_limited"
-    /// Yelp refused the function's key.
+    /// Yelp refused the function's key: a 401 only, as a 403 may be one
+    /// business (supabase/README.md, "place lookup").
     case yelpKeyRefused = "yelp_key_refused"
     /// Yelp did not answer the function in time, or could not be reached.
     case yelpUnreachable = "yelp_unreachable"
@@ -99,13 +111,9 @@ enum UpstreamReason: String, CaseIterable, Sendable, Decodable {
     /// a reason this build does not know: that answer stays a plain
     /// `upstream`.
     static func reason(in data: Data) -> UpstreamReason? {
-        guard let body = try? JSONDecoder().decode(Body.self, from: data), body.error == .upstream else { return nil }
-        return body.reason
-    }
-
-    private struct Body: Decodable {
-        let error: EdgeError
-        let reason: UpstreamReason?
+        guard let body = try? JSONDecoder().decode(EdgeErrorBody.self, from: data), body.error == .upstream
+        else { return nil }
+        return body.reason.flatMap(UpstreamReason.init(rawValue:))
     }
 }
 

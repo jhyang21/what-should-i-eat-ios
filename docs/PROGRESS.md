@@ -201,12 +201,13 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   counts) instead of a 200 ms window, and the three lookup suites have a
   one-minute limit. Second round: on `op: "place"` the function adds an
   allow-listed `reason` to `upstream` when the failure is about the
-  service (Yelp's 429 or a spent budget, a refused key, Yelp unreachable;
-  pinned in `contract.json`), and the app sorts each into the pause
-  class, so a spent Yelp budget is never held against one ref; a search
-  carries no reason. `LivePlaceLookup.stop()` (for "Delete everything")
-  waits for every unfinished ask, and `restart()` waits for a running
-  `stop()`. The pause rule is written once, in app spec 6.3.
+  service (Yelp's 429 or a spent budget, a 401 refusing the key, Yelp
+  unreachable; pinned in `contract.json`), and the app sorts each into
+  the pause class, so a spent Yelp budget is never held against one ref.
+  A 403 names no reason: it may be one business, so it stays a failure of
+  that ref. A search carries no reason. `LivePlaceLookup.stop()` (for
+  "Delete everything") waits for every unfinished ask, and `restart()`
+  waits for those asks too. The pause rule is written once, in app spec 6.3.
 - 2026-12-13: services PR 2b, client half (app spec 6.3, G3 part 2). The
   edge half (`op: "place"` on `wsie_nearby`) is in the same branch.
   `YelpEdgeProvider.place(_:)` sends `installId`, `op` and `id` only, and

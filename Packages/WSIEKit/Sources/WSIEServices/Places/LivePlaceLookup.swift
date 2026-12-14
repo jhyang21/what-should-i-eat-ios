@@ -23,17 +23,15 @@ import WSIEData
 /// Each ask, one at a time (`gate`):
 /// 1. Waits while a search runs (`SearchActivity`): a search goes first,
 ///    and waits behind at most the one ask already at the request gate (R3).
-/// 2. Reads the cache and the known failures (lookup steps 3 and 4) again:
-///    what the asks before it learned counts, so asks queued behind a 429
-///    or a failure that paused the source send nothing.
+/// 2. Reads the cache and the source's pause again: what the asks before
+///    it learned counts, so asks queued behind a 429 or a failure that
+///    paused the source send nothing.
 /// 3. Asks the provider for the ref's source, and files the answer, "gone"
 ///    included, in the cache.
 ///
 /// Failures and pauses, per source: the rule and its cost bound are app
 /// spec 6.3, R2; `record` and `isAboutTheService` hold it. Each throw is
 /// `ProviderFailure`; the row then shows its saved data (`PlaceLookup`).
-/// An ask that ends cancelled, by `stop()` or because every lookup on it
-/// left, records nothing, whatever the provider threw.
 ///
 /// A cancelled lookup stops waiting for its ask's answer only when the ask
 /// ends, and then throws `CancellationError`. The ask itself is cancelled
@@ -83,13 +81,13 @@ public actor LivePlaceLookup: PlaceLookup {
     /// Every ask that has not ended, by id, including those no lookup waits
     /// on any more: `stop()` waits for all of them.
     private var running: [Int: Task<Place?, any Error>] = [:]
-    /// Set by `stop()`, cleared by `restart()`. Public so the composition
-    /// root's DEBUG check of a wipe (`stopStates()`) can read it.
+    /// Set by `stop()`, cleared by `restart()`. Public for the composition
+    /// root's DEBUG check that a wipe stopped every sender (app spec 2.1),
+    /// which the root swap to this lookup adds.
     public private(set) var isStopped = false
-    /// The waits of the `stop()` calls that have not returned, by number;
-    /// `restart()` waits for them.
-    private var stopWaits: [Int: Task<Void, Never>] = [:]
-    private var stopsStarted = 0
+    /// `stop()` calls made in this lookup's life, so `restart()` can tell
+    /// that one came while it waited. Internal for tests.
+    private(set) var stopsStarted = 0
     /// Refs whose ask failed in a way that may be their own, each kept for
     /// `PlaceCache.maximumLifetime` (R1's owner and removal condition) and
     /// dropped by the first `resume()` after it. At most
@@ -155,25 +153,21 @@ public actor LivePlaceLookup: PlaceLookup {
     public func stop() async {
         isStopped = true
         stopsStarted += 1
-        let number = stopsStarted
         let stopping = Array(running.values)
-        let wait = Task {
-            for task in stopping { task.cancel() }
-            for task in stopping { _ = await task.result }
-        }
-        stopWaits[number] = wait
-        await wait.value
-        stopWaits[number] = nil
+        for task in stopping { task.cancel() }
+        for task in stopping { _ = await task.result }
     }
 
     /// After a wipe that threw: the install id is unchanged, so lookups may
-    /// ask again. Waits for every `stop()` still waiting on its asks, so no
-    /// ask starts while one runs; a `stop()` called after this one began
-    /// wins, and the lookup stays stopped.
+    /// ask again. Waits for every ask a `stop()` cancelled to end (a stopped
+    /// lookup starts none, so every running ask is one), so no ask starts
+    /// while one runs; a `stop()` called after this one began wins, and the
+    /// lookup stays stopped. Does nothing when not stopped.
     public func restart() async {
+        guard isStopped else { return }
         let called = stopsStarted
         restartsWaiting += 1
-        for wait in Array(stopWaits.values) { await wait.value }
+        for task in Array(running.values) { _ = await task.result }
         restartsWaiting -= 1
         if stopsStarted == called { isStopped = false }
     }
@@ -236,10 +230,7 @@ public actor LivePlaceLookup: PlaceLookup {
     /// Asks that have not ended; for tests.
     var runningAskCount: Int { running.count }
 
-    /// `stop()` calls waiting on their asks; for tests.
-    var stopsWaiting: Int { stopWaits.count }
-
-    /// `restart()` calls waiting for a `stop()`; for tests.
+    /// `restart()` calls waiting for stopped asks to end; for tests.
     private(set) var restartsWaiting = 0
 
     /// Asks waiting for their turn at the request gate; for tests.
@@ -310,8 +301,11 @@ public actor LivePlaceLookup: PlaceLookup {
     private func askInTurn(_ ref: PlaceRef, _ provider: any ProviderPlaceLookup) async throws -> Place? {
         await activity.idle()
         try Task.checkCancellation()
-        // Asks before this one may have filed this ref, failed on it or
-        // paused the source.
+        // Asks before this one may have filed this ref or paused the
+        // source. The ref's own remembered failure never fires today: any
+        // ask before this one for the same ref was cancelled (one ask per
+        // ref at a time, R4), and a cancelled ask records nothing. Kept so
+        // a change to either rule cannot send a known failure again.
         if let known = await cache.lookedUp(ref) { return known.place }
         try checkKnownFailures(ref)
 
