@@ -686,8 +686,7 @@ class AuditPolicy(unittest.TestCase):
     ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"
     TYPOGRAPHY = 'enum WSIELineLimitID: String {\n    case one = "a.b"\n    case two = "c.d"\n}\n'
 
-    TIMEOUT = ('AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
-               '    screens: [2],\n')
+    TIMEOUT = 'AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
     TYPES = 'AuditTypePolicy(name: "contrast", rule: .ratcheted(\n'
 
     def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY):
@@ -727,20 +726,20 @@ class AuditPolicy(unittest.TestCase):
             self.assertEqual(len(problems), 1, (new, problems))
             self.assertIn(word, problems[0])
 
-    def test_timeout_screens_are_checked(self):
-        for screens in ("[]", "[0]", "[two]", "[2, -1]"):
-            problems = self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace("[2]", screens))
-            self.assertEqual(len(problems), 1, (screens, problems))
-            self.assertIn("numbers from 1", problems[0])
-        self.assertEqual(self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace("[2]", "[1, 3]")), [])
-
     def test_timeout_in_another_shape_is_caught(self):
-        # Without screens, or with its fields in another order, the regex
-        # would skip the timeout and nothing would check it.
-        for old, new in (("    screens: [2],\n", ""), ('state: "gallery-places",\n    type: "contrast"',
-                                                         'state: "gallery-places",\n    configs: [], type: "contrast"')):
+        # With its fields in another order, or configs not a literal, the
+        # regex would skip the timeout and neither this lint nor the contact
+        # sheet's floor would see it.
+        for old, new in (('state: "gallery-places",\n    type: "contrast"',
+                          'state: "gallery-places",\n    configs: [], type: "contrast"'),
+                         ('configs: ["large-light"]', "configs: lightConfigs")):
             problems = self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace(old, new))
             self.assertTrue(any("in that order" in p for p in problems), (new, problems))
+
+    def test_audit_timeouts_reads_state_type_and_configs(self):
+        self.assertEqual(lint_design.audit_timeouts(self.TIMEOUT), [("gallery-places", "contrast", ["large-light"])])
+        shipped = {(state, type_name) for state, type_name, _ in lint_design.audit_timeouts()}
+        self.assertEqual(shipped, {("gallery-places", "contrast"), ("gallery-longPlaces", "contrast")})
 
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))

@@ -83,9 +83,12 @@ public struct AuditCallError: Equatable, Sendable {
 }
 
 /// An audit call that may end without running (`AuditCallError.timeLimit`)
-/// on the named screens of one state. The tour reports such a call instead
-/// of failing; every other call that does not run fails the tour, and so
-/// does a named screen where the call ran (`AuditLedger.finish`).
+/// on any screen of one state: the tour reports such a call instead of
+/// failing, and a call that runs there is never a fault. Every other call
+/// that does not run fails the tour. The floor is in `contact_sheet.py`:
+/// across the configurations of one run, each screen of the state must run
+/// the call in at least one configuration that has the screen, or the run
+/// fails (DesignDoc.md, section 9).
 public struct AuditTimeout: Sendable {
     /// A `TourState` name.
     public let state: String
@@ -93,9 +96,6 @@ public struct AuditTimeout: Sendable {
     public let type: String
     /// Tour configurations where the call may end without running.
     public let configs: Set<String>
-    /// Screens of the state, numbered from 1 as the PNGs are, where the call
-    /// ends without running. Only those skip the stale baseline check.
-    public let screens: Set<Int>
     public let reason: String
     public let owner: String
     public let removeWhen: String
@@ -160,40 +160,43 @@ public enum AuditPolicy {
     public static let lineLimited: Set<String> = ["place.row.meta", "place.row.name"]
 
     /// Calls the tour reports, rather than fails, when they do not run.
+    /// Which screen runs out of time follows the runner's load, not the
+    /// page, so an entry covers every screen of its state.
     public static let timeouts: [AuditTimeout] = [
         AuditTimeout(
             state: "gallery-places",
             type: "contrast",
-            configs: ["large-light", "large-dark", "small-default"],
-            screens: [2],
+            configs: ["large-light", "large-dark", "small-default", "small-ax3"],
             reason: """
-                On the second screen the contrast call ended with "Audit failed to complete in time" \
-                (Code=-56) in these three configurations of runs 48758382196 and 48764898174; every \
-                other type ran there, and at AX3 every call ran on every screen. Run 48884890327, \
-                with the number badge read by VoiceOver, still saw it in small-default.
+                The contrast call ends with "Audit failed to complete in time" (Code=-56) on screens that \
+                change from run to run: on gallery-places-02 in three configurations of runs 48758382196 \
+                and 48764898174, and run 49195459523 ran it there in all three. The runners are loaded \
+                far past their 3 CPUs: the pre-tour checks of run 49195618368 read load averages of 323 \
+                to 561 with 69 to 77 MB free.
                 """,
-            owner: "design module",
+            owner: "design module maintainer",
             removeWhen: """
-                the call runs on a named screen: the tour then fails, and the screen comes out of the \
-                entry, or the entry goes when it names none
+                the cause of the runners' load is found and fixed, or two full screenshot runs in a row \
+                end with no audit call that did not run
                 """,
             probedOnXcode: "27.2"
         ),
         AuditTimeout(
             state: "gallery-longPlaces",
             type: "contrast",
-            configs: ["large-light", "large-dark"],
-            screens: [2],
+            configs: ["large-light", "large-dark", "small-default", "small-ax3"],
             reason: """
-                In screenshots run 49000989956 the contrast call ended with "Audit failed to complete in \
-                time" after 15 s on gallery-longPlaces-02 in both large configurations, while every other \
-                screen of the state ran it in under 9 s and at AX3 every screen ran it in under 1 s. \
-                Run 48923844138 ran it there.
+                The contrast call ends with "Audit failed to complete in time" (Code=-56) on screens that \
+                change from run to run: on gallery-longPlaces-02 in both large configurations of run \
+                49000989956, while run 49195459523 ran it there and ran out of time on screens 4 and 7 in \
+                small-default and 17 in small-ax3, the second call included. The runners are loaded far \
+                past their 3 CPUs: the pre-tour checks of run 49195618368 read load averages of 323 to \
+                561 with 69 to 77 MB free.
                 """,
-            owner: "design module",
+            owner: "design module maintainer",
             removeWhen: """
-                the call runs on a named screen: the tour then fails, and the screen comes out of the \
-                entry, or the entry goes when it names none
+                the cause of the runners' load is found and fixed, or two full screenshot runs in a row \
+                end with no audit call that did not run
                 """,
             probedOnXcode: "27.2"
         ),

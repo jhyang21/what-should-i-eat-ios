@@ -107,9 +107,9 @@ class ContactSheet(unittest.TestCase):
                 (folder / f"{state}.audit.txt").write_text(audit_text + "\n", encoding="utf-8")
                 (folder / f"{state}.reported.txt").write_text(reported_text + "\n", encoding="utf-8")
                 (folder / f"{state}.calls.tsv").write_text(
-                    "screen\ttype\tseconds\tresult\n"
-                    f"{state}-01\tcontrast\t2.5\tran\n{state}-02\tcontrast\t{1.0 if config == 'large-light' else 4.0}\t"
-                    f"{'did not run' if state == 'gallery-chips' else 'ran'}\n{state}-01\ttrait\t0.5\tran\n",
+                    "screen\ttype\tseconds\tresult\tload\n"
+                    f"{state}-01\tcontrast\t2.5\tran\t12\n{state}-02\tcontrast\t{1.0 if config == 'large-light' else 4.0}\t"
+                    f"{'did not run' if state == 'gallery-chips' else 'ran'}\t455\n{state}-01\ttrait\t0.5\tran\t12\n",
                     encoding="utf-8")
             (folder / "baseline.json").write_text(json.dumps({"findings": [
                 {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
@@ -118,12 +118,12 @@ class ContactSheet(unittest.TestCase):
                  "label": config, "configs": [config], "reason": ""},
             ]}), encoding="utf-8")
 
-    def summarize(self, root, *rest):
+    def summarize(self, root, *rest, **named):
         """contact_sheet.summarize on a scan of `root`, with its counts
         measured outside the clear part, as main passes them."""
         table, audits, reported, calls = contact_sheet.scan(root)
         return contact_sheet.summarize(table, audits, reported, calls,
-                                       contact_sheet.measured_outside(audits, reported), *rest)
+                                       contact_sheet.measured_outside(audits, reported), *rest, **named)
 
     # The tour's XCTest failure sites. Each is in contact_sheet.py's list of
     # failures only XCTest reports, or also writes its audit log line. A new
@@ -146,7 +146,10 @@ class ContactSheet(unittest.TestCase):
         # The summary's tables take their columns from the table; the counts
         # come from the logs, so both must name the same configurations.
         self.assertEqual((list(audits), list(reported), list(calls)), (list(table),) * 3)
-        self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, "ran"), ("contrast", 4.0, "ran"), ("trait", 0.5, "ran")])
+        self.assertEqual([(row.screen, row.type, row.seconds, row.result, row.load)
+                          for row in calls["small-ax3"]["gallery-index"]],
+                         [("gallery-index-01", "contrast", 2.5, "ran", "12"), ("gallery-index-02", "contrast", 4.0, "ran", "455"),
+                          ("gallery-index-01", "trait", 0.5, "ran", "12")])
         self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
 
     def test_config_rank_keeps_the_fixed_order_then_names(self):
@@ -214,10 +217,80 @@ class ContactSheet(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
             (Path(tmp) / "large-light" / "gallery-index.calls.tsv").write_text(
-                "screen\ttype\tseconds\tresult\ngallery-index-01\tcontrast\t18.9\tretried\n"
-                "gallery-index-01\tcontrast\t0.6\tran\n", encoding="utf-8")
+                "screen\ttype\tseconds\tresult\tload\ngallery-index-01\tcontrast\t18.9\tretried\t300\n"
+                "gallery-index-01\tcontrast\t0.6\tran\t300\n", encoding="utf-8")
             summary, _ = self.summarize(Path(tmp))
         self.assertIn("| gallery-index | 18.9 s, 1 retried | 0.5 s |", summary)
+
+    # make_shots: gallery-chips-02's contrast call did not run in either
+    # configuration; every other screen ran it.
+    CHIPS = [("gallery-chips", "contrast", ["large-light", "small-ax3"])]
+
+    def test_every_call_that_did_not_run_is_listed_with_its_load(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = self.summarize(Path(tmp), timeouts=[])
+        self.assertIn("### Audit calls that did not run", summary)
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455", summary)
+        self.assertIn("- small-ax3: gallery-chips-02 [contrast] did not run after 4.0 s, load 455", summary)
+
+    def test_a_timeout_screen_no_configuration_ran_fails_the_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            # Another type that ran on the screen does not meet the floor.
+            for config in ("large-light", "small-ax3"):
+                with (Path(tmp) / config / "gallery-chips.calls.tsv").open("a", encoding="utf-8") as tsv:
+                    tsv.write("gallery-chips-02\ttrait\t0.5\tran\t12\n")
+            _, problems = self.summarize(Path(tmp), timeouts=self.CHIPS)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("gallery-chips-02: the [contrast] audit call ran in no configuration", problems[0])
+
+    def test_one_configuration_that_ran_the_screen_meets_the_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            summary, problems = self.summarize(Path(tmp), timeouts=self.CHIPS)
+        self.assertEqual(problems, [])
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run", summary)
+        # Another type, or a timeout on another state, does not count.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            _, problems = self.summarize(Path(tmp), timeouts=[("gallery-chips", "trait", ["large-light"])])
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("gallery-chips-02: the [trait] audit call ran in no configuration", problems[0])
+
+    def test_a_screen_with_no_call_row_fails_the_floor(self):
+        # A PNG with no row of the type: the call never logged, so it never ran.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            (Path(tmp) / "small-ax3" / "gallery-index-03.png").write_bytes(b"")
+            table, audits, reported, calls = contact_sheet.scan(Path(tmp))
+            _, problems = contact_sheet.timeout_floor(table, calls, [("gallery-index", "contrast", [])])
+        self.assertEqual(problems, ["gallery-index-03: the [contrast] audit call ran in no configuration; the "
+                                    "AuditPolicy timeout on gallery-index allows a call that did not run only where "
+                                    "another configuration ran it"])
+
+    def test_the_shipped_timeouts_feed_the_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            table, audits, reported, calls = contact_sheet.scan(Path(tmp))
+        table["large-light"]["gallery-places"] = [Path("gallery-places-01.png")]
+        _, problems = contact_sheet.summarize(table, audits, reported, calls,
+                                              contact_sheet.measured_outside(audits, reported))
+        self.assertIn("gallery-places-01: the [contrast] audit call ran in no configuration", " ".join(problems))
+
+    def test_a_call_row_in_another_shape_stops_the_sheet(self):
+        for row in ("gallery-index-01\tcontrast\t2.5\tran", "gallery-index-01\tcontrast\t2.5\tskipped\t12"):
+            with self.assertRaises(ValueError):
+                contact_sheet.read_calls("screen\ttype\tseconds\tresult\tload\n" + row + "\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            (Path(tmp) / "large-light" / "gallery-index.calls.tsv").write_text(
+                "screen\ttype\tseconds\tresult\ngallery-index-01\tcontrast\t2.5\tran\n", encoding="utf-8")
+            with self.assertRaises(ValueError) as caught:
+                contact_sheet.scan(Path(tmp))
+        self.assertIn("gallery-index.calls.tsv", str(caught.exception))
 
     def test_baselines_merge_across_configs(self):
         committed = [{"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",

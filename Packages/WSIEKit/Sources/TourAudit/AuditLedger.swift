@@ -187,8 +187,6 @@ public final class AuditLedger {
     private let accessibilitySize: Bool
     private let types: [AuditTypePolicy]
     private let timeouts: [AuditTimeout]
-    /// Screens, by timeout index, where the timeout's call did not run.
-    private var timeoutHits: [Int: Set<Int>] = [:]
     private let waivers: [ClippedTextWaiver]
     private var waiverHits: [Int]
     /// Baseline elements per state and type, this configuration only.
@@ -312,14 +310,14 @@ public final class AuditLedger {
     /// The line for `<state>.audit.txt` when a call of `type` that ended
     /// with `error` on the current screen of `state`, `seconds` after it
     /// began, gets a second call; nil when it does not, and the tour passes
-    /// the error to `didNotRun`. Only for the audit's time limit on a screen
-    /// no `AuditPolicy.timeouts` entry names, once per call, and never for
+    /// the error to `didNotRun`. Only for the audit's time limit on a state
+    /// and type no `AuditPolicy.timeouts` entry names, once per call, and never for
     /// a call that judged a finding before it ended (`judged`), since the
     /// ledger already holds those verdicts. contact_sheet.py counts these
     /// lines and fails a run over its ceiling (DesignDoc.md, section 9).
     public func retry(type: String, state: String, error: AuditCallError, judged: Int,
                       seconds: TimeInterval) -> String? {
-        guard error == .timeLimit, judged == 0, timeoutIndex(type: type, state: state) == nil,
+        guard error == .timeLimit, judged == 0, !hasTimeout(type: type, state: state),
               retried.insert(type).inserted else { return nil }
         let stem = "\(state)-" + String(format: "%02d", screen)
         return "\(stem): [\(type)] retried after the audit's time limit; first call "
@@ -327,24 +325,19 @@ public final class AuditLedger {
     }
 
     /// The verdict on a call of `type` that ended with `error` on the
-    /// current screen of `state`. A time-limit error on a screen an
+    /// current screen of `state`. A time-limit error on a state and type an
     /// `AuditPolicy.timeouts` entry names is reported; any other fails.
     /// Either way the elements of this screen skip the stale check for the
-    /// type, and only they, and a timeout that names this screen counts as
-    /// met, so `finish` does not also say the call ran there.
+    /// type, and only they.
     public func didNotRun(type: String, state: String, error: AuditCallError) -> AuditVerdict {
         skipped[Pair(state: state, type: type), default: []].formUnion(present)
-        let index = timeoutIndex(type: type, state: state)
-        if let index {
-            timeoutHits[index, default: []].insert(screen)
-        }
         guard error == .timeLimit else {
             return .fails("did not run with \(error.domain) code \(error.code), not the audit's time limit")
         }
-        guard index != nil else {
-            return .fails("did not run, and no AuditPolicy timeout names \(state) \(type) screen \(screen) in \(config)")
+        guard hasTimeout(type: type, state: state) else {
+            return .fails("did not run, and no AuditPolicy timeout names \(state) \(type) in \(config)")
         }
-        return .reported("allowed by an AuditPolicy timeout")
+        return .reported("allowed by an AuditPolicy timeout; contact_sheet.py fails the run if no configuration ran it")
     }
 
     /// What fails `state` once its screens are all audited. First every
@@ -352,8 +345,9 @@ public final class AuditLedger {
     /// where its type ran: it is judged against the baseline like any
     /// finding. Then the stale baseline entries, which matched no finding,
     /// except for elements on a screen where the type's call did not run:
-    /// the missing finding may sit there. Then every waiver and timeout
-    /// screen for the state that matched nothing in this configuration.
+    /// the missing finding may sit there. Then every waiver for the state
+    /// that matched nothing in this configuration. A timeout never fails
+    /// here: a call that ran is what the tour wants.
     public func finish(state: String) -> [String] {
         var problems: [String] = []
         for type in types where type.rule != .failing {
@@ -372,17 +366,12 @@ public final class AuditLedger {
         for (index, waiver) in waivers.enumerated() where waiver.state == state && waiverHits[index] == 0 {
             problems.append("AuditWaivers.json: the \(state) \(waiver.type) waiver for '\(waiver.identifier)' matched no finding in \(config); remove \(config) from it")
         }
-        for (index, timeout) in timeouts.enumerated() where timeout.state == state {
-            for number in timeout.screens.subtracting(timeoutHits[index] ?? []).sorted() {
-                problems.append("AuditPolicy: the \(state) \(timeout.type) timeout names screen \(number), but in \(config) the call ran there or the state has no such screen; remove \(number) or \(config) from it")
-            }
-        }
         return problems
     }
 
-    /// The timeout that names `type` on the current screen of `state`.
-    private func timeoutIndex(type: String, state: String) -> Int? {
-        timeouts.firstIndex { $0.state == state && $0.type == type && $0.screens.contains(screen) }
+    /// True when a timeout names `type` on `state`.
+    private func hasTimeout(type: String, state: String) -> Bool {
+        timeouts.contains { $0.state == state && $0.type == type }
     }
 
     private func judgeAgainstBaseline(_ element: AuditElementKey, pair: Pair) -> AuditVerdict {

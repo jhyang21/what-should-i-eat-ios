@@ -8,8 +8,7 @@ import XCTest
 /// (TourAudit package target). `AuditLedger` judges each finding: it fails
 /// the tour unless its type is ratcheted and `AuditBaseline.json` lists it,
 /// or it is capped text that `AuditWaivers.json` waives for the state. A
-/// baseline entry, a waiver or a timeout screen the state no longer shows
-/// fails it too. Findings that do not fail go to `<state>.reported.txt`,
+/// baseline entry or a waiver the state no longer shows fails it too. Findings that do not fail go to `<state>.reported.txt`,
 /// each audit call's time to `<state>.calls.tsv`, and every ratcheted finding
 /// seen to `baseline.json`, this configuration's part of a proposed baseline
 /// (DesignDoc.md, section 9). A shard (one job of a configuration split
@@ -300,7 +299,7 @@ final class ScreenshotTour: XCTestCase {
              to: folder.appendingPathComponent("\(state.name).audit.txt"))
         save((reported.isEmpty ? ["none"] : reported).joined(separator: "\n") + "\n",
              to: folder.appendingPathComponent("\(state.name).reported.txt"))
-        save((["screen\ttype\tseconds\tresult"] + calls).joined(separator: "\n") + "\n",
+        save((["screen\ttype\tseconds\tresult\tload"] + calls).joined(separator: "\n") + "\n",
              to: folder.appendingPathComponent("\(state.name).calls.tsv"))
         save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
@@ -457,13 +456,23 @@ final class ScreenshotTour: XCTestCase {
                         }
                     }
                 }
-                calls.append("\(stem)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)")
+                calls.append("\(stem)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)"
+                             + "\t\(Self.hostLoad())")
                 if result != "retried" { break }
             }
             failed += fails
             reported += reports
         }
         return parts.open.size.height
+    }
+
+    /// The host's one-minute load average as a whole number, "?" when it
+    /// cannot be read. The simulator shares the host's kernel, so this is
+    /// the runner's load; contact_sheet.py lists it beside every call that
+    /// did not run (DesignDoc.md, section 9).
+    static func hostLoad() -> String {
+        var load = [0.0]
+        return getloadavg(&load, 1) == 1 ? String(format: "%.0f", load[0]) : "?"
     }
 
     /// How the audit baseline names an element. The type's name, since

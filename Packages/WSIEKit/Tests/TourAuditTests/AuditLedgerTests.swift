@@ -31,10 +31,13 @@ private func entry(state: String = "gallery-places", type: String = "contrast", 
     BaselineFinding(state: state, type: type, key: key(label, identifier: identifier), configs: configs, reason: reason)
 }
 
-private func timeout(configs: Set<String> = ["large-light"], screens: Set<Int> = [1]) -> AuditTimeout {
-    AuditTimeout(state: "gallery-places", type: "contrast", configs: configs, screens: screens, reason: "r",
+private func timeout(configs: Set<String> = ["large-light"]) -> AuditTimeout {
+    AuditTimeout(state: "gallery-places", type: "contrast", configs: configs, reason: "r",
                  owner: "o", removeWhen: "w", probedOnXcode: "27.2")
 }
+
+/// What `didNotRun` reports for a call an `AuditTimeout` allows.
+private let allowed = "allowed by an AuditPolicy timeout; contact_sheet.py fails the run if no configuration ran it"
 
 /// A 390 x 844 screen below a 63 pt status bar strip, with no pinned bar.
 private let parts = AuditScreen(clear: rect(0, 63, 390, 781), bar: nil, barElements: [])
@@ -84,7 +87,6 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     for timeout in AuditPolicy.timeouts {
         #expect(AuditPolicy.typeNames.contains(timeout.type), "\(timeout.type)")
         #expect(!timeout.configs.isEmpty)
-        #expect(!timeout.screens.isEmpty && timeout.screens.allSatisfy { $0 > 0 })
     }
 }
 
@@ -269,7 +271,7 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
 @Test func onlyAWholeScreenWhereTheSameCallRanPays() {
     let lotus = key("Lotus Thai")
     // The whole screen's contrast call did not run.
-    let notRun = ledger(timeouts: [timeout(screens: [2])])
+    let notRun = ledger(timeouts: [timeout()])
     show(notRun, cut: [lotus])
     _ = notRun.judge(finding("contrast", "Lotus Thai"), state: "gallery-places")
     notRun.didRun(type: "contrast", state: "gallery-places")
@@ -462,15 +464,15 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
 
 @Test func callThatDidNotRunSkipsTheStaleCheckForItsScreenOnly() {
     // The entry's element is on the screen where the call did not run.
-    let audit = ledger(baseline: [entry("lotus thai")], timeouts: [timeout(screens: [2])])
+    let audit = ledger(baseline: [entry("lotus thai")], timeouts: [timeout()])
     show(audit, whole: [key("Apple Maps")])
     audit.didRun(type: "contrast", state: "gallery-places")
     show(audit, 2, whole: [key("Lotus Thai")])
-    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported("allowed by an AuditPolicy timeout"))
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported(allowed))
     #expect(audit.finish(state: "gallery-places").isEmpty)
     // The entry's element is only on a screen where the call ran: stale
     // (blind review of PR 3, third round, M2).
-    let elsewhere = ledger(baseline: [entry("lotus thai")], timeouts: [timeout(screens: [2])])
+    let elsewhere = ledger(baseline: [entry("lotus thai")], timeouts: [timeout()])
     show(elsewhere, whole: [key("Lotus Thai")])
     elsewhere.didRun(type: "contrast", state: "gallery-places")
     show(elsewhere, 2, whole: [key("Apple Maps")])
@@ -480,7 +482,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(stale.first?.contains("'lotus thai'") == true)
 }
 
-@Test func callThatDidNotRunFailsWithoutATimeoutForItsScreen() {
+@Test func callThatDidNotRunFailsWithoutATimeoutForItsStateTypeAndConfig() {
     let audit = ledger(timeouts: [timeout(configs: ["large-dark"])])
     show(audit)
     #expect(failed(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)))
@@ -489,12 +491,14 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     show(dark)
     #expect(failed(dark.didNotRun(type: "trait", state: "gallery-places", error: .timeLimit)))
     #expect(failed(dark.didNotRun(type: "contrast", state: "gallery-map", error: .timeLimit)))
-    // The timeout names screen 2; screen 1 is not covered.
-    let second = ledger(timeouts: [timeout(screens: [2])])
-    show(second)
-    #expect(failed(second.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)))
-    show(second, 2)
-    #expect(!failed(second.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)))
+    // A timeout covers every screen of its state: which screen runs out of
+    // time follows the runner's load (screenshots run 49195459523).
+    let any = ledger(timeouts: [timeout()])
+    for number in [1, 7, 17] {
+        show(any, number)
+        #expect(any.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
+            == .reported(allowed))
+    }
 }
 
 @Test func onlyTheTimeLimitErrorMatchesATimeout() {
@@ -552,17 +556,17 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     #expect(retry(audit) != nil)
 }
 
-@Test func aTimeoutsScreenIsNotRetried() {
-    let audit = ledger(timeouts: [timeout(screens: [2])])
-    show(audit, 2)
-    #expect(retry(audit, "contrast") == nil)
-    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported("allowed by an AuditPolicy timeout"))
-    // The timeout's other screens, types and configurations are retried.
-    show(audit)
-    #expect(retry(audit, "contrast") != nil)
-    show(audit, 2)
+@Test func aTimeoutsTypeIsNotRetriedOnItsState() {
+    // Run 49195459523 retried gallery-longPlaces 04, 07 and 17 and each
+    // second call ran out of time too; the floor, not a retry, covers them.
+    let audit = ledger(timeouts: [timeout()])
+    for number in [1, 2] {
+        show(audit, number)
+        #expect(retry(audit, "contrast") == nil)
+    }
+    // The timeout's other types and configurations are retried.
     #expect(retry(audit, "trait") != nil)
-    let dark = ledger(config: "large-dark", timeouts: [timeout(screens: [2])])
+    let dark = ledger(config: "large-dark", timeouts: [timeout()])
     show(dark, 2)
     #expect(retry(dark, "contrast") != nil)
 }
@@ -574,18 +578,15 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     #expect(retry(audit, judged: 0) != nil)
 }
 
-@Test func unusedTimeoutScreenFailsItsState() {
-    let audit = ledger(timeouts: [timeout(screens: [1, 2])])
-    show(audit)
-    _ = audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
-    show(audit, 2)
-    audit.didRun(type: "contrast", state: "gallery-places")
-    let problems = audit.finish(state: "gallery-places")
-    #expect(problems.count == 1)
-    #expect(problems.first?.contains("screen 2") == true)
-    // Another state, or a configuration the timeout does not list, owes nothing.
-    #expect(audit.finish(state: "gallery-map").isEmpty)
-    #expect(ledger(config: "large-dark", timeouts: [timeout()]).finish(state: "gallery-places").isEmpty)
+@Test func aTimeoutWhoseCallRanEverywhereIsNoFault() {
+    // A call that ran is what the tour wants; the timeout stays until its
+    // removal condition, and contact_sheet.py lists every call that did not run.
+    let audit = ledger(timeouts: [timeout()])
+    for number in [1, 2] {
+        show(audit, number)
+        audit.didRun(type: "contrast", state: "gallery-places")
+    }
+    #expect(audit.finish(state: "gallery-places").isEmpty)
 }
 
 // MARK: - Keys more than one element carries

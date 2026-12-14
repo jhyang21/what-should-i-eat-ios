@@ -36,8 +36,11 @@ not be read, the first screen's check that only the status bar sits
 above the clear top, and what `AuditLedger.finish` fails at the end of a
 state); when a configuration retried more audit calls after the audit's
 time limit than AUDIT_RETRY_CEILING (the `retried` lines of the audit
-logs, which are not issues); when a configuration measured more findings
-outside the clear part than its ceiling in
+logs, which are not issues); when a screen of a state an AuditPolicy
+timeout names ran that timeout's audit type in no configuration (the
+floor; every call that did not run is listed with the host's load); when
+a configuration measured more findings outside the clear part than its
+ceiling in
 scripts/screenshots/measured-outside.json; or when a shard visited a
 state the design lint's predicted split gives another shard. A count under its
 ceiling warns to lower it. Time only warns: runner speed varies run to
@@ -69,12 +72,13 @@ import os
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
     AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
+    audit_timeouts, measured_outside_ceilings, minutes, split_tour, tour_configs, tour_shards, tour_state_order,
 )
 
 COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
@@ -122,22 +126,39 @@ def scan(shots):
             log.name[: -len(".reported.txt")]: log.read_text(encoding="utf-8").strip()
             for log in folder.glob("*.reported.txt")
         }
-        calls[folder.name] = {
-            log.name[: -len(".calls.tsv")]: read_calls(log.read_text(encoding="utf-8"))
-            for log in folder.glob("*.calls.tsv")
-        }
+        calls[folder.name] = {}
+        for log in folder.glob("*.calls.tsv"):
+            try:
+                calls[folder.name][log.name[: -len(".calls.tsv")]] = read_calls(log.read_text(encoding="utf-8"))
+            except ValueError as error:
+                raise ValueError(f"{log}: {error}") from None
     return table, audits, reported, calls
 
 
+class Call(NamedTuple):
+    """One row of a `<state>.calls.tsv`."""
+    screen: str
+    type: str
+    seconds: float
+    result: str
+    load: str
+
+
+CALL_RESULTS = ("ran", "did not run", "retried")
+
+
 def read_calls(text):
-    """[(type, seconds, result)] from a `<state>.calls.tsv`: a header line,
-    then screen, type, seconds and "ran", "did not run" or "retried",
-    tab-separated."""
+    """[Call] from a `<state>.calls.tsv`: a header line, then screen (the
+    PNG's stem), type, seconds, "ran", "did not run" or "retried", and the
+    host's one-minute load when the call ended, tab-separated. A row in
+    another shape raises ValueError: dropping it could hide a call that did
+    not run from the floor."""
     rows = []
-    for line in text.splitlines()[1:]:
+    for number, line in enumerate(text.splitlines()[1:], start=2):
         fields = line.split("\t")
-        if len(fields) == 4:
-            rows.append((fields[1], float(fields[2]), fields[3]))
+        if len(fields) != len(Call._fields) or fields[3] not in CALL_RESULTS:
+            raise ValueError(f"line {number} is not screen, type, seconds, result, load: {line!r}")
+        rows.append(Call(fields[0], fields[1], float(fields[2]), fields[3], fields[4]))
     return rows
 
 
@@ -232,10 +253,12 @@ def layout(count):
     return "whole" if count is None else f"{count} shards"
 
 
-def summarize(table, audits, reported, calls, outside, problems=(), timing=()):
+def summarize(table, audits, reported, calls, outside, problems=(), timing=(), timeouts=None):
     """Markdown summary and the list of problems, starting from `problems`
-    (shard_problems, matrix_problems, ceilings, tour_time), then retry_problems; `outside` is measured_outside's counts and
-    `timing` is tour_time's lines."""
+    (shard_problems, matrix_problems, ceilings, tour_time), then retry_problems and the timeout floor; `outside` is
+    measured_outside's counts, `timing` is tour_time's lines and `timeouts` the (state, type, configs) of
+    AuditPolicy.swift's timeouts."""
+    timeouts = audit_timeouts() if timeouts is None else timeouts
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
     problems = list(problems)
@@ -271,6 +294,9 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=()):
     problems += retry_problems(retried)
     lines += retry_section(retried)
     lines += call_table(states, calls)
+    floor_lines, floor_problems = timeout_floor(table, calls, timeouts)
+    lines += floor_lines
+    problems += floor_problems
     lines += timing
     if problems:
         lines += ["### Problems", "", *[f"- {p}" for p in problems], ""]
@@ -335,9 +361,9 @@ def call_table(states, calls):
     types = []
     for per_config in calls.values():
         for rows in per_config.values():
-            for type_name, _, _ in rows:
-                if type_name not in types:
-                    types.append(type_name)
+            for row in rows:
+                if row.type not in types:
+                    types.append(row.type)
     if not types:
         return []
     lines = [
@@ -353,19 +379,42 @@ def call_table(states, calls):
         rows = [row for per_config in calls.values() for row in per_config.get(state, [])]
         cells = []
         for type_name in types:
-            mine = [row for row in rows if row[0] == type_name]
+            mine = [row for row in rows if row.type == type_name]
             if not mine:
                 cells.append("-")
                 continue
-            cell = f"{max(seconds for _, seconds, _ in mine):.1f} s"
+            cell = f"{max(row.seconds for row in mine):.1f} s"
             for result in ("did not run", "retried"):
-                count = sum(1 for _, _, found in mine if found == result)
+                count = sum(1 for row in mine if row.result == result)
                 if count:
                     cell += f", {count} {result}"
             cells.append(cell)
         lines.append(f"| {state} | " + " | ".join(cells) + " |")
     lines.append("")
     return lines
+
+
+def timeout_floor(table, calls, timeouts):
+    """Markdown lines listing every audit call that did not run, with the
+    host's one-minute load when it ended, and a problem for each screen of a
+    state an AuditPolicy timeout names that ran the timeout's type in no
+    configuration. A screen is a PNG stem; one only some configurations
+    have is covered only by them (DesignDoc.md, section 9)."""
+    problems = []
+    for state, type_name, _ in timeouts:
+        screens = {png.stem for per_config in table.values() for png in per_config.get(state, [])}
+        ran = {row.screen for per_config in calls.values() for row in per_config.get(state, [])
+               if row.type == type_name and row.result == "ran"}
+        for screen in sorted(screens - ran):
+            problems.append(f"{screen}: the [{type_name}] audit call ran in no configuration; the AuditPolicy timeout "
+                            f"on {state} allows a call that did not run only where another configuration ran it")
+    missed = [f"- {config}: {row.screen} [{row.type}] did not run after {row.seconds:.1f} s, load {row.load}"
+              for config, per_config in calls.items() for _, rows in sorted(per_config.items())
+              for row in rows if row.result == "did not run"]
+    lines = ["### Audit calls that did not run", "",
+             "Each with the host's one-minute load when it ended. Allowed only where an "
+             "AuditPolicy timeout names the state and type, and only if another configuration ran the screen.", ""]
+    return lines + (missed or ["None in any configuration."]) + [""], problems
 
 
 def read_timings(shots):
@@ -516,7 +565,11 @@ def main():
         print(f"error: {shots} is not a folder", file=sys.stderr)
         return 1
     out.mkdir(parents=True, exist_ok=True)
-    table, audits, reported, calls = scan(shots)
+    try:
+        table, audits, reported, calls = scan(shots)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
     if not table:
         print(f"error: no configuration folders in {shots}", file=sys.stderr)
         return 1

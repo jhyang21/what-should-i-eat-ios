@@ -761,51 +761,68 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     fails past 10 entries; a longer list goes to the design owner first.
   - **An audit call that does not finish** (the audit gives up on its own
     clock) fails the tour, unless an `AuditTimeout` in the policy names
-    its state, type, configuration and the screens its reason names, with
-    an owner and a removal condition. A call that did not run skips the
-    stale check only for the elements that screen showed, so the rest of
-    the state is still checked. A timeout that names a screen where the
-    call ran, or a screen the state does not have, fails the tour, as an
-    unused waiver does, so the entry shrinks when the cause goes. This
-    holds while the timeouts come every run: runs 49052112064,
-    49068666906, 49080437047 and 49085178733 each showed every listed
-    timeout in every listed configuration. If a run fails only because a
-    listed timeout did not happen, unused timeouts become a warning.
-    Only the time-limit error counts (`AuditCallError.timeLimit`, the
-    domain and code such calls threw in runs 49098849350 and
-    49104220515); a call on a listed screen that ends with any other error
-    fails the tour.
-    Owner: design module. Each state's `<state>.calls.tsv` records every
-    call's time and result (ran, did not run or retried), and the run
+    its state, type and configuration, with an owner and a removal
+    condition. An entry means "this call may fail to run here", on any
+    screen of the state: which screen runs out of time follows the
+    runner's load, not the page. Run 49195459523 ran gallery-places-02's
+    contrast call in every configuration that had timed out there in
+    earlier runs, and timed out instead on gallery-longPlaces 04 and 07
+    (small-default) and 17 (small-ax3), the second call included; the
+    pre-tour checks of run 49195618368 read one-minute load averages of
+    323 to 561 with 69 to 77 MB free. A call that ran where a timeout
+    allows it not to is no fault. A call that did not run skips the stale
+    check only for the elements that screen showed, so the rest of the
+    state is still checked. Only the time-limit error counts
+    (`AuditCallError.timeLimit`, the domain and code such calls threw in
+    runs 49098849350 and 49104220515); a call that ends with any other
+    error, or on a state, type or configuration no timeout names, fails
+    the tour.
+    **The floor.** Across the configurations of one run, each screen of a
+    state a timeout names must run the timeout's type in at least one
+    configuration that has the screen (screens are matched by PNG name;
+    a screen only small-ax3 reaches has only small-ax3 to cover it), or
+    `contact_sheet.py` fails the run. It reads the timeouts from
+    `AuditPolicy.swift` with the lint's parser (`audit_timeouts`), so an
+    entry the lint cannot read fails the lint, not the floor. The run
+    summary lists every call that did not run, in any state, with the
+    host's one-minute load when it ended. Owner: design module
+    maintainer. Remove the timeouts and the floor when the cause of the
+    runners' load is found and fixed, or two full screenshot runs in a row
+    end with no audit call that did not run.
+    Each state's `<state>.calls.tsv` records every call's screen, type,
+    time, result (ran, did not run or retried) and the host's one-minute
+    load (`getloadavg`; the simulator shares the host's kernel), and the run
     summary shows the slowest call and the calls that did not run or were
-    retried per type. The `longPlaces` gallery page is a stress page for the place
-    row, not a screen: it shows as many rows as the service can return
-    (`PlaceFilters.maximumLimit`; the lint checks the two match), while
-    Nearby shows up to three (sections 2 and 3). The tour times the audit
-    on it and sees two-digit numbers there.
+    retried per type. A row in another shape stops the contact sheet, since
+    dropping it could hide a call that did not run. The `longPlaces` gallery
+    page is a stress page for the place row, not a screen: it shows as many
+    rows as the service can return (`PlaceFilters.maximumLimit`; the lint
+    checks the two match), while Nearby shows up to three (sections 2 and
+    3). The tour times the audit on it and sees two-digit numbers there.
   - **A call the host was too slow for** gets one more call. A call that
-    ends with the time-limit error on a screen and type no timeout names
+    ends with the time-limit error on a state and type no timeout names
     runs once more (`AuditLedger.retry`). If the second call finishes, its
     findings are judged as usual and `<state>.audit.txt` gets a `retried`
     line (state, screen, type and the first call's seconds), which fails no
-    test; if it times out again, it fails as above. Listed timeouts are not
-    retried, nor is a call that judged a finding before it ended, since the
-    ledger already holds those verdicts. Evidence: screenshots run
-    49149211578, attempt 1, small-ax3 shard 2 of 2: gallery-index-01's
-    elementDetection call gave up after 18.9 s, where it took 2.3 s and
-    2.2 s in that configuration in runs 49098849350 and 49104220515, and
-    1.4 to 3.0 s in every configuration of the three runs. It is not the
-    first audit after launch being slow: every state launches the app, and
-    over the three runs' 3,787 calls a first screen's calls have the same
-    median time as later screens' (elementDetection 0.7 s against 0.6 s).
-    The contact sheet lists the retried lines and fails a run that retried
-    more than `AUDIT_RETRY_CEILING` (1, in `scripts/lint_design.py`) calls
-    in one configuration, so a slow host cannot hide a screen that now
-    needs a timeout. Owner: design module. Remove the retry, the ceiling
-    and this rule when 10 screenshots runs in a row retry nothing: one
-    sighting in the three runs with call logs puts the rate near one run in
-    three, and at that rate 10 clean runs in a row come by chance under 2%
-    of the time ((2/3)^10 = 0.017).
+    test; if it times out again, it fails as above. A type a timeout names
+    is not retried on its state (run 49195459523's three second calls there
+    timed out too; the floor covers them), nor is a call that judged a
+    finding before it ended, since the ledger already holds those verdicts.
+    Evidence: screenshots run 49149211578, attempt 1, small-ax3 shard 2 of
+    2: gallery-index-01's elementDetection call gave up after 18.9 s, where
+    it took 2.3 s and 2.2 s in that configuration in runs 49098849350 and
+    49104220515, and 1.4 to 3.0 s in every configuration of the three runs.
+    It is not the first audit after launch being slow: every state launches
+    the app, and over the three runs' 3,787 calls a first screen's calls
+    have the same median time as later screens' (elementDetection 0.7 s
+    against 0.6 s). The contact sheet lists the retried lines and fails a
+    run that retried more than `AUDIT_RETRY_CEILING` (1, in
+    `scripts/lint_design.py`) calls in one configuration, so a slow host
+    cannot hide a screen that now needs a timeout. Owner: design module.
+    Remove the retry, the ceiling and this rule when 10 screenshots runs in
+    a row retry nothing: one sighting in the three runs with call logs puts
+    the rate near one run in three, and at that rate 10 clean runs in a row
+    come by chance under 2% of the time ((2/3)^10 = 0.017).
   - **A simulator that stops answering** stops the tour well before the
     step limit. XCTest prints a step line for every step;
     `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
@@ -915,8 +932,8 @@ These rules are enforced by checks, not by review.
     in its lower-case form or an unknown configuration, or repeats a state,
     type and element (section 9);
   - an `AuditTimeout` that names a state, type or configuration the tour
-    lacks, lists no screens or a screen below 1, or is written in a shape
-    the lint cannot read; a `scripts/screenshots/measured-outside.json`
+    lacks, lists no configurations, or is written in a shape the lint
+    cannot read; a `scripts/screenshots/measured-outside.json`
     that lacks a configuration, has a malformed entry, sets or raises a
     ceiling without a reason, or edits or drops an entry of the copy
     before the change (a pull request's base, or the commit a push to main
@@ -1074,7 +1091,8 @@ These rules are enforced by checks, not by review.
   counts the tour's failure sites, so a new one joins that list or the
   audit log.
   Waivers and timeouts are judged per state, so a shard judges those of
-  the states it ran.
+  the states it ran; the timeout floor needs every configuration, so the
+  contact sheet judges it.
   The `contact-sheets` artifact also holds `AuditBaseline.json`, every
   configuration's findings merged in the shape of the committed file, with
   the reasons the committed file gives and an empty reason on each new

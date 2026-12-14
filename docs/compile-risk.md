@@ -303,9 +303,16 @@ phone.
 
 ### Not yet compiled on Apple
 
-None. CI run 49160420516 and screenshots run 49160420573 compiled the
-last three (the tour's `stepDown` closures, `error as NSError`, and the
-Glyphs `.process` rule).
+1. `UITests/ScreenshotTour.swift:476` — `getloadavg(&load, 1)` on a
+   `[Double]` through `import XCTest` (Darwin's libc), from memory. The
+   belief: it compiles in the UI test target and returns the host's load,
+   since the simulator shares the host's kernel. Check one run's
+   `<state>.calls.tsv` load column against the pre-tour check's load
+   average; "?" in every row means the call fails there.
+
+CI run 49160420516 and screenshots run 49160420573 compiled the last
+three before it (the tour's `stepDown` closures, `error as NSError`, and
+the Glyphs `.process` rule).
 
 ### Runtime checks the compiler will not make
 

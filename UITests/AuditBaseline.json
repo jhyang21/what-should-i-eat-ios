@@ -120,6 +120,19 @@
       "type": "textClipped",
       "element": "staticText",
       "identifier": "",
+      "label": "one dish per format",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
+    },
+    {
+      "state": "gallery-glyphs",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
       "label": "spaghetti and meatballs",
       "configs": [
         "large-light",
@@ -135,6 +148,17 @@
       "element": "staticText",
       "identifier": "place.row.name",
       "label": "siam street food and noodle bar on the corner",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
+    },
+    {
+      "state": "gallery-longPlaces",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "siam street food and noodle bar on the corner 2",
       "configs": [
         "small-ax3"
       ],

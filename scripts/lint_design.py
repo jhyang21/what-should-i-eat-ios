@@ -1183,6 +1183,18 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
     return problems
 
 
+AUDIT_TIMEOUT = re.compile(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\],")
+
+
+def audit_timeouts(policy=None):
+    """[(state, type, [configs])] for each AuditTimeout in AuditPolicy.swift
+    written in the shape check_audit_policy holds them to. contact_sheet.py
+    reads it for the floor on calls that did not run (DesignDoc.md, section 9)."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    return [(state, type_name, re.findall(r"\"([^\"]*)\"", listed))
+            for state, type_name, listed in AUDIT_TIMEOUT.findall(policy)]
+
+
 def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None):
     """Every audit exemption and timeout was probed on the Xcode that
     .github/macos.env names, the policy's copy of the line-limited
@@ -1212,18 +1224,13 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
         problems.append(f"{where}: lineLimited {sorted(copied)} must equal WSIELineLimitID's values {sorted(capped)}")
 
     types = policy_types(policy)
-    timeouts = re.findall(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\],"
-                          r"\s*screens:\s*\[([^\]]*)\]", policy)
-    # A timeout written in another shape would go unchecked.
+    timeouts = audit_timeouts(policy)
+    # A timeout written in another shape would go unchecked, here and by the
+    # contact sheet's floor.
     if len(timeouts) != len(re.findall(r"\bAuditTimeout\(\s*state:", policy)):
-        problems.append(f"{where}: every AuditTimeout must give state, type, configs and screens in that order, "
+        problems.append(f"{where}: every AuditTimeout must give state, type and configs in that order, "
                         "each a literal, so the lint can read it")
-    for state, type_name, listed, screens in timeouts:
-        names = re.findall(r"\"([^\"]*)\"", listed)
-        numbers = [item.strip() for item in screens.split(",") if item.strip()]
-        if not numbers or not all(n.isdigit() and int(n) > 0 for n in numbers):
-            problems.append(f"{where}: the {type_name} timeout on {state} must list screens as numbers from 1, "
-                            f"not [{screens.strip()}]")
+    for state, type_name, names in timeouts:
         if state not in states:
             problems.append(f"{where}: a timeout names state '{state}', which TourRegistry.swift lacks")
         if type_name not in types:
