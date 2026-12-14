@@ -1659,12 +1659,12 @@ for (const prefix of ['n:ipd:', 'n:id:']) {
   });
 }
 
-Deno.test('a spent Yelp budget makes a lookup upstream before any Yelp call, as search does', async () => {
+Deno.test('a spent Yelp budget makes a lookup upstream before any Yelp call, with a reason the app pauses on', async () => {
   const { result: { response, json, calls }, logs } = await captureLogs(() =>
     call(placeBody(), { rate: (c) => Promise.resolve(c.key !== YELP_BUDGET_KEY) })
   );
   assertEquals(response.status, 502);
-  assertEquals(json, { error: 'upstream' });
+  assertEquals(json, { error: 'upstream', reason: 'yelp_rate_limited' });
   assertEquals(calls.yelp.length, 0);
   assertEquals(calls.rate.slice(REQUEST_CHARGES), []);
   assertStringIncludes(logs, '"upstream":"yelp_budget"');
@@ -1712,27 +1712,69 @@ Deno.test('an answer for another id is a null place, logged as id_changed', asyn
   assertFalse(logs.includes(moved), logs);
 });
 
-const LOOKUP_UPSTREAM: Record<string, [StubOptions, string]> = {
-  'Yelp 500': [{ yelp: [() => Promise.resolve(new Response('oops', { status: 500 }))] }, 'yelp_5xx'],
-  'Yelp 429': [{ yelp: [() => Promise.resolve(new Response('', { status: 429 }))] }, 'yelp_429'],
-  'Yelp 403 with another code (a bad key)': [{
-    yelp: [() => Promise.resolve(new Response('{"error":{"code":"TOKEN_INVALID"}}', { status: 403 }))],
-  }, 'yelp_4xx'],
+// Each case: the stub, the log category, and the `reason` the answer carries
+// (none when the failure may be about the business asked). Yelp's own code
+// in a body never reaches the answer: `json` is checked whole.
+const LOOKUP_UPSTREAM: Record<string, [StubOptions, string, string | undefined]> = {
+  'Yelp 500': [{ yelp: [() => Promise.resolve(new Response('oops', { status: 500 }))] }, 'yelp_5xx', undefined],
+  'Yelp 503': [{ yelp: [() => Promise.resolve(new Response('', { status: 503 }))] }, 'yelp_5xx', undefined],
+  'Yelp 429': [
+    {
+      yelp: [() => Promise.resolve(new Response('{"error":{"code":"ACCESS_LIMIT_REACHED"}}', { status: 429 }))],
+    },
+    'yelp_429',
+    'yelp_rate_limited',
+  ],
+  'Yelp 403 with another code (a bad key)': [
+    {
+      yelp: [() => Promise.resolve(new Response('{"error":{"code":"TOKEN_INVALID"}}', { status: 403 }))],
+    },
+    'yelp_4xx',
+    'yelp_key_refused',
+  ],
   'Yelp 403 with no parsable body': [
     { yelp: [() => Promise.resolve(new Response('Forbidden', { status: 403 }))] },
     'yelp_4xx',
+    'yelp_key_refused',
   ],
-  'Yelp 403 with no body': [{ yelp: [() => Promise.resolve(new Response('', { status: 403 }))] }, 'yelp_4xx'],
-  'Yelp 403 whose code is not a string': [{
-    yelp: [() => Promise.resolve(new Response('{"error":{"code":403}}', { status: 403 }))],
-  }, 'yelp_4xx'],
-  'Yelp 401 (bad key)': [{ yelp: [() => Promise.resolve(new Response('', { status: 401 }))] }, 'yelp_4xx'],
-  'a network failure': [{ yelp: [() => Promise.reject(new TypeError('error sending request'))] }, 'network'],
-  'a timeout': [{ yelp: [hangUntilAborted], yelpTimeoutMs: 20 }, 'timeout'],
-  'malformed JSON': [{ yelp: [() => Promise.resolve(new Response('{"id": ', { status: 200 }))] }, 'malformed'],
-  'an array body': [{ yelp: [() => Promise.resolve(yelpJson([business(PLACE_ID)]))] }, 'malformed'],
-  'a null body': [{ yelp: [() => Promise.resolve(yelpJson(null))] }, 'malformed'],
-  'a string body': [{ yelp: [() => Promise.resolve(yelpJson('pho'))] }, 'malformed'],
+  'Yelp 403 with no body': [
+    { yelp: [() => Promise.resolve(new Response('', { status: 403 }))] },
+    'yelp_4xx',
+    'yelp_key_refused',
+  ],
+  'Yelp 403 whose code is not a string': [
+    {
+      yelp: [() => Promise.resolve(new Response('{"error":{"code":403}}', { status: 403 }))],
+    },
+    'yelp_4xx',
+    'yelp_key_refused',
+  ],
+  'Yelp 401 (bad key)': [
+    {
+      yelp: [() => Promise.resolve(new Response('{"error":{"code":"TOKEN_INVALID"}}', { status: 401 }))],
+    },
+    'yelp_4xx',
+    'yelp_key_refused',
+  ],
+  'another Yelp 4xx': [
+    { yelp: [() => Promise.resolve(new Response('', { status: 422 }))] },
+    'yelp_4xx',
+    undefined,
+  ],
+  'a network failure': [
+    { yelp: [() => Promise.reject(new TypeError('error sending request'))] },
+    'network',
+    'yelp_unreachable',
+  ],
+  'a timeout': [{ yelp: [hangUntilAborted], yelpTimeoutMs: 20 }, 'timeout', 'yelp_unreachable'],
+  'malformed JSON': [
+    { yelp: [() => Promise.resolve(new Response('{"id": ', { status: 200 }))] },
+    'malformed',
+    undefined,
+  ],
+  'an array body': [{ yelp: [() => Promise.resolve(yelpJson([business(PLACE_ID)]))] }, 'malformed', undefined],
+  'a null body': [{ yelp: [() => Promise.resolve(yelpJson(null))] }, 'malformed', undefined],
+  'a string body': [{ yelp: [() => Promise.resolve(yelpJson('pho'))] }, 'malformed', undefined],
 };
 
 Deno.test('a business Yelp will not give is a null place, logged as unavailable, the call still spent', async () => {
@@ -1800,11 +1842,11 @@ Deno.test('a 403 with BUSINESS_UNAVAILABLE in a search is still upstream: only a
   assertEquals(logLine(logs).upstream, 'yelp_4xx');
 });
 
-for (const [name, [options, category]] of Object.entries(LOOKUP_UPSTREAM)) {
-  Deno.test(`a lookup that meets ${name} is 502 upstream`, async () => {
+for (const [name, [options, category, reason]] of Object.entries(LOOKUP_UPSTREAM)) {
+  Deno.test(`a lookup that meets ${name} is 502 upstream, ${reason ? `reason ${reason}` : 'with no reason'}`, async () => {
     const { result: { response, json, calls }, logs } = await captureLogs(() => call(placeBody(), options));
     assertEquals(response.status, 502);
-    assertEquals(json, { error: 'upstream' });
+    assertEquals(json, reason ? { error: 'upstream', reason } : { error: 'upstream' });
     assertEquals(calls.yelp.length, 1);
     assertEquals(logLine(logs).upstream, category);
   });

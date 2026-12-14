@@ -23,29 +23,17 @@ import WSIEData
 /// Each ask, one at a time (`gate`):
 /// 1. Waits while a search runs (`SearchActivity`): a search goes first,
 ///    and waits behind at most the one ask already at the request gate (R3).
-/// 2. Reads the cache, the remembered ref failures and the pause again:
+/// 2. Reads the cache and the known failures (lookup steps 3 and 4) again:
 ///    what the asks before it learned counts, so asks queued behind a 429
-///    or behind a failed ask for the same ref send nothing.
+///    or a failure that paused the source send nothing.
 /// 3. Asks the provider for the ref's source, and files the answer, "gone"
 ///    included, in the cache.
 ///
-/// Failures and pauses, per source (R2); a pause is only ever lengthened.
-/// Each throw is `ProviderFailure`; the row then shows its saved data
-/// (`PlaceLookup`).
-/// - A 429 pauses until the server's `Retry-After` (`RateLimitWait`), on the
-///   elapsed clock. Neither `resume()` nor a later failure ends it early.
-/// - A failure that says nothing about the one ref (`isAboutTheService`:
-///   offline, no answer in time, attest, not set up, MapKit's throttle)
-///   pauses until `resume()` and is not remembered against the ref.
-/// - Any other failure (5xx, malformed, refused request, anything else)
-///   came back and may be the ref's own. The ref is remembered for
-///   `PlaceCache.maximumLifetime` and not asked again before it ends, so a
-///   bad ref costs at most one ask a day. A second, different ref failing
-///   so since the last `resume()` pauses the source until `resume()`: two
-///   refs failing speak for the service. So one bad ref never stops the
-///   others, and between two `resume()` calls such failures cost at most
-///   two asks per source.
-/// - Cancellation is no failure and pauses nothing.
+/// Failures and pauses, per source: the rule and its cost bound are app
+/// spec 6.3, R2; `record` and `isAboutTheService` hold it. Each throw is
+/// `ProviderFailure`; the row then shows its saved data (`PlaceLookup`).
+/// An ask that ends cancelled, by `stop()` or because every lookup on it
+/// left, records nothing, whatever the provider threw.
 ///
 /// A cancelled lookup stops waiting for its ask's answer only when the ask
 /// ends, and then throws `CancellationError`. The ask itself is cancelled
@@ -95,8 +83,13 @@ public actor LivePlaceLookup: PlaceLookup {
     /// Every ask that has not ended, by id, including those no lookup waits
     /// on any more: `stop()` waits for all of them.
     private var running: [Int: Task<Place?, any Error>] = [:]
-    /// Set by `stop()`, cleared by `restart()`.
+    /// Set by `stop()`, cleared by `restart()`. Public so the composition
+    /// root's DEBUG check of a wipe (`stopStates()`) can read it.
     public private(set) var isStopped = false
+    /// The waits of the `stop()` calls that have not returned, by number;
+    /// `restart()` waits for them.
+    private var stopWaits: [Int: Task<Void, Never>] = [:]
+    private var stopsStarted = 0
     /// Refs whose ask failed in a way that may be their own, each kept for
     /// `PlaceCache.maximumLifetime` (R1's owner and removal condition) and
     /// dropped by the first `resume()` after it. At most
@@ -161,15 +154,28 @@ public actor LivePlaceLookup: PlaceLookup {
     /// starts after it. Until `restart()`, a lookup starts no ask.
     public func stop() async {
         isStopped = true
+        stopsStarted += 1
+        let number = stopsStarted
         let stopping = Array(running.values)
-        for task in stopping { task.cancel() }
-        for task in stopping { _ = await task.result }
+        let wait = Task {
+            for task in stopping { task.cancel() }
+            for task in stopping { _ = await task.result }
+        }
+        stopWaits[number] = wait
+        await wait.value
+        stopWaits[number] = nil
     }
 
     /// After a wipe that threw: the install id is unchanged, so lookups may
-    /// ask again.
-    public func restart() {
-        isStopped = false
+    /// ask again. Waits for every `stop()` still waiting on its asks, so no
+    /// ask starts while one runs; a `stop()` called after this one began
+    /// wins, and the lookup stays stopped.
+    public func restart() async {
+        let called = stopsStarted
+        restartsWaiting += 1
+        for wait in Array(stopWaits.values) { await wait.value }
+        restartsWaiting -= 1
+        if stopsStarted == called { isStopped = false }
     }
 
     // MARK: - Pauses
@@ -226,6 +232,15 @@ public actor LivePlaceLookup: PlaceLookup {
 
     /// Ref failures remembered now, expired ones included; for tests.
     var rememberedFailureCount: Int { refFailures.count }
+
+    /// Asks that have not ended; for tests.
+    var runningAskCount: Int { running.count }
+
+    /// `stop()` calls waiting on their asks; for tests.
+    var stopsWaiting: Int { stopWaits.count }
+
+    /// `restart()` calls waiting for a `stop()`; for tests.
+    private(set) var restartsWaiting = 0
 
     /// Asks waiting for their turn at the request gate; for tests.
     var asksWaitingForTheGate: Int {
@@ -304,17 +319,23 @@ public actor LivePlaceLookup: PlaceLookup {
             let place = try await provider.place(ref)?.withoutDistance()
             await cache.storeLookup(place, for: ref)
             return place
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch let limit as LookupRateLimit {
-            pauseForRateLimit(ref.source, wait: limit.wait)
-            throw ProviderFailure.rateLimited
-        } catch let failure as ProviderFailure {
-            record(failure, for: ref)
-            throw failure
         } catch {
-            record(.unavailable, for: ref)
-            throw ProviderFailure.unavailable
+            // A cancelled ask's failure may be the cancellation's own (a
+            // transport cut short), so it says nothing about the ref or the
+            // service: no ref failure, no pause, and `restart()` has nothing
+            // to clear.
+            if error is CancellationError || Task.isCancelled { throw CancellationError() }
+            switch error {
+            case let limit as LookupRateLimit:
+                pauseForRateLimit(ref.source, wait: limit.wait)
+                throw ProviderFailure.rateLimited
+            case let failure as ProviderFailure:
+                record(failure, for: ref)
+                throw failure
+            default:
+                record(.unavailable, for: ref)
+                throw ProviderFailure.unavailable
+            }
         }
     }
 }

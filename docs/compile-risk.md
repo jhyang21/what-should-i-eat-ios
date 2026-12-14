@@ -113,7 +113,7 @@ built):
   `@unchecked Sendable` wrapper for `MKMapItem`.
 - `Places/AppleSearchProvider.swift:170` — `@MainActor init?(mapItem:)` in
   an extension of a `Sendable` struct.
-- `Places/SearchActivity.swift:36` — `withTaskCancellationHandler` and
+- `Places/SearchActivity.swift:45` — `withTaskCancellationHandler` and
   `withCheckedContinuation` inside an actor, writing actor state from the
   continuation's body.
 

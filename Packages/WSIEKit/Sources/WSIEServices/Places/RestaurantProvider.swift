@@ -66,9 +66,11 @@ public struct ProviderResult: Sendable, Hashable {
 public enum ProviderFailure: Error, Sendable, Hashable {
     /// No network path.
     case offline
-    /// No answer in time.
+    /// No answer in time; on a lookup, also Yelp not answering the function
+    /// (`UpstreamReason.yelpUnreachable`).
     case timeout
-    /// 429; the server asked us to wait.
+    /// 429; the server asked us to wait. On a lookup, also Yelp's own 429
+    /// or a spent Yelp budget (`UpstreamReason.yelpRateLimited`).
     case rateLimited
     /// 5xx, or `upstream` (Yelp failed or its day budget is spent).
     case server(status: Int)
@@ -76,7 +78,8 @@ public enum ProviderFailure: Error, Sendable, Hashable {
     case malformed
     /// No Supabase URL or anon key in this build, the gateway refused the
     /// key (a 401 that is not `attest_failed`), or the server says
-    /// `not_configured` (no Yelp key).
+    /// `not_configured` (no Yelp key). On a lookup, also Yelp refusing the
+    /// function's key (`UpstreamReason.yelpKeyRefused`).
     case notConfigured
     /// 401 `attest_failed`, even after retrying without attestation.
     case attestRejected

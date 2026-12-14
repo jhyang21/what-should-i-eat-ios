@@ -61,6 +61,7 @@ import {
   RateLimited,
   readBody,
   servePost,
+  type UpstreamReason,
   WsieError,
 } from '../_shared_wsie/http.ts';
 import { productionAttestDeps, productionGuardDeps } from '../_shared_wsie/db.ts';
@@ -572,16 +573,43 @@ async function guardYelpRequest(
   return { apiKey, caller };
 }
 
+/** The reason a lookup's `upstream` names when the failure is about the
+ * service, not the business asked; undefined when it may be about the
+ * business (a Yelp 5xx, another 4xx, a body that is not a business). Built
+ * from the category and status only: Yelp's body and code never reach it. */
+function upstreamReason(failure: UpstreamFailure): UpstreamReason | undefined {
+  switch (failure.category) {
+    case 'yelp_429':
+    case 'yelp_budget':
+      return 'yelp_rate_limited';
+    case 'timeout':
+    case 'network':
+      return 'yelp_unreachable';
+    case 'yelp_4xx':
+      // A 403 that named BUSINESS_UNAVAILABLE never gets here: it is an
+      // answer about the business (`unavailableAnswer`).
+      return failure.yelpStatus === 401 || failure.yelpStatus === 403 ? 'yelp_key_refused' : undefined;
+    default:
+      return undefined;
+  }
+}
+
 /** Runs the Yelp work; a failed call becomes `upstream`, its category and
- * Yelp status in the log line. */
-async function asUpstream<T>(fields: Record<string, unknown>, work: () => Promise<T>): Promise<T> {
+ * Yelp status in the log line. `withReason` adds `upstreamReason` to the
+ * answer: lookups only, since a search falls back to Apple Maps on any
+ * `upstream` and has no use for it. */
+async function asUpstream<T>(
+  fields: Record<string, unknown>,
+  work: () => Promise<T>,
+  withReason = false,
+): Promise<T> {
   try {
     return await work();
   } catch (error) {
     if (error instanceof UpstreamFailure) {
       fields.upstream = error.category;
       if (error.yelpStatus) fields.yelp_status = error.yelpStatus;
-      throw new WsieError('upstream');
+      throw new WsieError('upstream', undefined, withReason ? upstreamReason(error) : undefined);
     }
     throw error;
   }
@@ -607,7 +635,7 @@ export function handleRequest(req: Request, deps: Deps): Promise<Response> {
       fields.op = PLACE_OP;
       const request = parsePlace(json);
       const { apiKey, caller } = await guardYelpRequest(req, deps, request.installId, bytes, fields);
-      const outcome = await asUpstream(fields, () => lookUpPlace(deps, apiKey, request, caller));
+      const outcome = await asUpstream(fields, () => lookUpPlace(deps, apiKey, request, caller), true);
       Object.assign(fields, { yelp_calls: 1, lookup: outcome.found });
       if (outcome.yelpStatus) fields.yelp_status = outcome.yelpStatus;
       return jsonResponse(outcome.result, 200);

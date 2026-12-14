@@ -155,11 +155,14 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
     }
 
     /// The answer to a lookup by id. A 429 throws `LookupRateLimit` with the
-    /// wait it asks for (`RateLimitWait`); other statuses map as for a
-    /// search.
+    /// wait it asks for (`RateLimitWait`); an `upstream` with a reason
+    /// throws that reason's failure; other statuses map as for a search.
     static func lookupAnswer(data: Data, response: HTTPURLResponse, asked ref: PlaceRef, now: Date) throws -> Place? {
         if response.statusCode == EdgeError.rateLimited.status {
             throw LookupRateLimit(wait: RateLimitWait.wait(after: response, now: now))
+        }
+        if response.statusCode == EdgeError.upstream.status, let reason = UpstreamReason.reason(in: data) {
+            throw reason.failure
         }
         try checkStatus(data: data, response: response)
         guard let body = try? JSONDecoder().decode(PlaceLookupResponseBody.self, from: data),

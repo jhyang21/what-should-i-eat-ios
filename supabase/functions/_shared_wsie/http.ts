@@ -26,6 +26,21 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   not_configured: 503,
 };
 
+/**
+ * The only reasons an `upstream` answer to a place lookup may carry, in a
+ * `reason` field beside `error`. Each says the failure is about the service,
+ * not about the one business asked, so the app pauses lookups instead of
+ * holding it against that business (docs/app-spec.md 6.3, R2). An `upstream`
+ * with no reason may be about the business. Never Yelp's own body or code.
+ *
+ * - `yelp_rate_limited` Yelp answered 429, or the day's Yelp budget is spent.
+ * - `yelp_key_refused`  Yelp refused the key: a 401, or a 403 without
+ *                       `BUSINESS_UNAVAILABLE`.
+ * - `yelp_unreachable`  Yelp did not answer in time, or could not be reached.
+ */
+export const UPSTREAM_REASONS = ['yelp_rate_limited', 'yelp_key_refused', 'yelp_unreachable'] as const;
+export type UpstreamReason = typeof UPSTREAM_REASONS[number];
+
 export function jsonResponse(payload: unknown, status: number): Response {
   return new Response(JSON.stringify(payload), {
     status,
@@ -38,7 +53,8 @@ export function jsonResponse(payload: unknown, status: number): Response {
 }
 
 function errorResponse(error: WsieError): Response {
-  const response = jsonResponse({ error: error.code }, ERROR_STATUS[error.code]);
+  const body = error.reason ? { error: error.code, reason: error.reason } : { error: error.code };
+  const response = jsonResponse(body, ERROR_STATUS[error.code]);
   if (error instanceof RateLimited) response.headers.set('Retry-After', String(error.retryAfter));
   return response;
 }
@@ -52,10 +68,12 @@ function errorResponse(error: WsieError): Response {
 export class WsieError extends Error {
   readonly code: ErrorCode;
   readonly detail: string | undefined;
-  constructor(code: ErrorCode, detail?: string) {
+  readonly reason: UpstreamReason | undefined;
+  constructor(code: ErrorCode, detail?: string, reason?: UpstreamReason) {
     super(detail ?? code);
     this.code = code;
     this.detail = detail;
+    this.reason = reason;
   }
 }
 

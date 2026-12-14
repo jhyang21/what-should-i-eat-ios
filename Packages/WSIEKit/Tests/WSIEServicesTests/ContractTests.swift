@@ -37,6 +37,7 @@ struct ContractTests {
             let op: String
             let fields: [String]
             let idPattern: String
+            let upstreamReasons: [String]
         }
 
         struct Attest: Decodable {
@@ -75,6 +76,10 @@ struct ContractTests {
         let errors = try contract().errors
         let client = Dictionary(uniqueKeysWithValues: EdgeError.allCases.map { ($0.rawValue, $0.status) })
         #expect(client == errors)
+    }
+
+    @Test func theReasonsALookupsUpstreamMayCarryAreTheContract() throws {
+        #expect(UpstreamReason.allCases.map(\.rawValue) == (try contract().place.upstreamReasons))
     }
 
     // MARK: - wsie_nearby

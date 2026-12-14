@@ -4,7 +4,7 @@
 
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import contract from '../../contract.json' with { type: 'json' };
-import { ERROR_STATUS } from './http.ts';
+import { ERROR_STATUS, UPSTREAM_REASONS } from './http.ts';
 import { ASSERTION_HEADER, ATTEST_FIELDS, KEY_ID_HEADER } from './guard.ts';
 import {
   MAX_LIMIT,
@@ -37,6 +37,10 @@ import {
 
 Deno.test('the error codes and statuses are the contract', () => {
   assertEquals(ERROR_STATUS, contract.errors);
+});
+
+Deno.test("the reasons a lookup's upstream may carry are the contract", () => {
+  assertEquals([...UPSTREAM_REASONS], contract.place.upstreamReasons);
 });
 
 Deno.test('wsie_nearby search takes the contract fields, words and limits', () => {
