@@ -329,10 +329,11 @@ empty states.
 6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
    (under the data switch, behind a confirmation; `docs/app-spec.md`,
    D6), acknowledgements. The data switch is a toggle chip, "Share usage
-   data". Reset taste and Delete everything each open a confirmation in
+   data", whose VoiceOver value says "On" or "Off"; a failed change shows
+   a caution line under it with the state that is true now. Reset taste and Delete everything each open a confirmation in
    the same sheet whose one primary button names the action. The
    Restrictions sheet shows the presets as toggle chips, a custom entry
-   field (a `control` outline on the sheet's own fill), one line per part
+   field (`WSIETextField`; a rejected entry is its problem message), one line per part
    of each entry (recognised, not recognised with the engine's notice, or
    too short to check) and Save pinned at the bottom. Save appears only
    once the stored restrictions are read.

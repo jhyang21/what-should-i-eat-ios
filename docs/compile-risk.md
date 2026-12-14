@@ -427,27 +427,29 @@ entries, once the named check passes).
 Compile:
 
 1. `SettingsArea.swift`, `AcknowledgementsView` — `WSIEYelpArt.acknowledgement`
-   comes from the design PR (#40, branch `design-gaps`). It does not
-   compile until main has it; this branch merges main after #40 lands.
-2. `SettingsArea.swift`, `RestrictionsField` — `TextField(_:text:prompt:)`
-   with a `String` title and a `Text` prompt styled by `foregroundStyle`;
-   `.textFieldStyle(.plain)`, `.textInputAutocapitalization(.never)`,
-   `.autocorrectionDisabled()`, `.submitLabel(.done)`, `.onSubmit(_:)`, and
-   `.wsieText` on the field.
+   and `RestrictionsContent` — `WSIETextField(_:text:prompt:id:message:onSubmit:)`
+   with `WSIEFieldMessage.problem`, both from the design PR (#40), written
+   against the shape the lead gave. Neither compiles until main has #40;
+   this branch merges main after it lands.
+2. `SettingsModel.swift`, `setTelemetry(_:)`, and the fixtures and tests
+   that build `ShellHooks(deleteEverything:setTelemetryEnabled:)` — the
+   shell's `setTelemetryEnabled: @MainActor (Bool) async throws -> Void`
+   hook lands on main in a shell PR. The memberwise label order
+   (`deleteEverything` first) is assumed; check it on the merge.
 3. `SettingsArea.swift`, `RestrictionsContent` — `@Bindable var model`
    for `$model.typed`; `ForEach` of `WSIEChip` inside `WSIEFlowLayout()`.
-4. `SettingsArea.swift`, `SettingsConfirmationView` — `Task { await
-   model.confirmTapped() }` in a button action, under the module's main
-   actor default.
-5. `SettingsFixtures.swift`, `settings(_:wanted:loads:shell:change:reached:)`
-   — a defaulted `@MainActor (FeatureDependencies) -> AppShell` parameter
-   and an `async` `change` closure; `deleteFailed()` builds
+4. `SettingsArea.swift`, `SettingsConfirmationView` and
+   `SettingsHomeContent` — `Task { await … }` in a button action, under
+   the module's main actor default; `.accessibilityValue` on `WSIEChip`.
+5. `SettingsFixtures.swift`, `settings(_:wanted:loads:sharing:shell:hooks:change:reached:)`
+   — defaulted `@MainActor` closure parameters and an `async` `change`
+   closure; `deleteFailed()` builds
    `AppShell(deps:stopSending:resumeSending:rebuildAfterWipe:wipe:)` with
    a wipe that throws.
 6. `SettingsModelTests.swift` and `RestrictionsModelTests.swift` —
-   `ShellHooks(deleteEverything:)` (memberwise), `@Test(arguments:)` over
-   `WipeOutcome` and `RestrictionsEntry`, and the `Seen` box the wipe
-   closure reads the model through.
+   `@Test(arguments:)` over `WipeOutcome` and `RestrictionsEntry`, the
+   `Seen` box the wipe closure reads the model through, and
+   `SharingStub`, which waits on `AppShellTests.Gate`.
 
 Run time (open until the named check passes):
 
@@ -456,6 +458,10 @@ Run time (open until the named check passes):
    SwiftUI should dismiss one sheet and present the next when the item's
    id changes. Watch on a device: Edit restrictions shows Restrictions,
    and Save or Cancel shows Settings again. Removed after that pass.
-8. `RestrictionsField` with the keyboard up over the pinned Save bar. No
-   tour state focuses the field. Watch on a device that the field and the
-   part lines stay visible above the keyboard. Removed after that pass.
+8. The custom entry field with the keyboard up over the pinned Save bar.
+   No tour state focuses the field. Watch on a device that the field and
+   the part lines stay visible above the keyboard. Removed after that
+   pass.
+9. The data switch chip's VoiceOver output: `.isSelected` from the chip
+   plus the "On" or "Off" value. Check on a device with VoiceOver that it
+   reads once, in that order, and not twice. Removed after that pass.

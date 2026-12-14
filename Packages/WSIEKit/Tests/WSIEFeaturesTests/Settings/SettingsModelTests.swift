@@ -10,16 +10,18 @@ import WSIEData
 @Suite(.timeLimit(.minutes(1)))
 struct SettingsModelTests {
     /// A model on fresh fixture dependencies whose Delete everything
-    /// answers `outcome` and runs `during` first.
+    /// answers `outcome` and runs `during` first, and whose data switch
+    /// change goes to `sharing`.
     private func makeModel(
         outcome: WipeOutcome = .deleted,
-        during: @escaping @MainActor () -> Void = {}
+        during: @escaping @MainActor () -> Void = {},
+        sharing: SharingStub = SharingStub()
     ) throws -> SettingsModel {
         let deps = try FeatureDependencies.fixture()
         let hooks = ShellHooks(deleteEverything: {
             during()
             return outcome
-        })
+        }, setTelemetryEnabled: { on in try await sharing.set(on) })
         return SettingsModel(deps: deps, router: AppRouter(), events: StoreEvents(), env: hooks)
     }
 
@@ -50,16 +52,63 @@ struct SettingsModelTests {
         #expect(model.restrictionSummary == "retired_preset")
     }
 
-    @Test func theDataSwitchWritesTheStore() throws {
-        let model = try makeModel()
+    /// The shell owns the live sender and the stored choice; the model
+    /// only asks it.
+    @Test func theDataSwitchGoesThroughTheShellOnly() async throws {
+        let sharing = SharingStub()
+        let model = try makeModel(sharing: sharing)
+        try model.deps.store.settings.setTelemetryEnabled(true)
         model.load()
-        model.setTelemetry(true)
-        #expect(try model.deps.store.settings.telemetryEnabled())
-        #expect(model.telemetryEnabled)
-        model.setTelemetry(false)
-        #expect(try !model.deps.store.settings.telemetryEnabled())
+        await model.setTelemetry(false)
+        #expect(sharing.asked == [false])
         #expect(!model.telemetryEnabled)
         #expect(model.failure == nil)
+        #expect(try model.deps.store.settings.telemetryEnabled())
+        await model.setTelemetry(true)
+        #expect(sharing.asked == [false, true])
+        #expect(model.telemetryEnabled)
+    }
+
+    /// The shell stopped sending before the write threw: the switch shows
+    /// off, and Settings says the choice may not last.
+    @Test func aFailedOffShowsOffAndSaysTheChoiceMayNotLast() async throws {
+        let sharing = SharingStub(fails: true)
+        let model = try makeModel(sharing: sharing)
+        try model.deps.store.settings.setTelemetryEnabled(true)
+        model.load()
+        await model.setTelemetry(false)
+        #expect(sharing.asked == [false])
+        #expect(!model.telemetryEnabled)
+        #expect(model.failure == .dataSwitchOffNotSaved)
+        #expect(SettingsHomeContent.isDataSwitch(.dataSwitchOffNotSaved))
+    }
+
+    /// A second tap while the shell is still changing the switch would
+    /// race the first; it is ignored.
+    @Test func aTapWhileTheSwitchChangesIsIgnored() async throws {
+        let gate = AppShellTests.Gate()
+        let sharing = SharingStub()
+        sharing.gate = gate
+        let model = try makeModel(sharing: sharing)
+        model.load()
+        let first = Task { await model.setTelemetry(true) }
+        while sharing.asked.isEmpty { await Task.yield() }
+        await model.setTelemetry(false)
+        #expect(sharing.asked == [true])
+        gate.open()
+        await first.value
+        #expect(model.telemetryEnabled)
+    }
+
+    @Test func aFailedOnChangesNothing() async throws {
+        let model = try makeModel(sharing: SharingStub(fails: true))
+        model.load()
+        #expect(!model.telemetryEnabled)
+        await model.setTelemetry(true)
+        #expect(!model.telemetryEnabled)
+        #expect(model.failure == .dataSwitchOn)
+        #expect(SettingsHomeContent.isDataSwitch(.dataSwitchOn))
+        #expect(!SettingsHomeContent.isDataSwitch(.deleteNothingRemoved))
     }
 
     @Test func resetTasteErasesTheLogAndKeepsRestrictions() async throws {
@@ -124,6 +173,26 @@ struct SettingsModelTests {
         #expect(model.router.sheet == .restrictions(.settings))
         model.close()
         #expect(model.router.sheet == nil)
+    }
+}
+
+/// The shell's data switch change: records each request, waits for
+/// `gate` when one is set, and throws when `fails`.
+@MainActor
+private final class SharingStub {
+    struct NotSaved: Error {}
+    let fails: Bool
+    var gate: AppShellTests.Gate?
+    private(set) var asked: [Bool] = []
+
+    init(fails: Bool = false) {
+        self.fails = fails
+    }
+
+    func set(_ on: Bool) async throws {
+        asked.append(on)
+        await gate?.wait()
+        if fails { throw NotSaved() }
     }
 }
 

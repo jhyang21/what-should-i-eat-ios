@@ -15,6 +15,7 @@ enum SettingsFixtures {
     static let customChecks: [EntryCheck] = [.recognised(term: "peanuts"), .recognised(term: "tree nuts")]
 
     struct WipeFailed: Error {}
+    struct SwitchNotSaved: Error {}
 
     static let all: [FeatureFixture] = [
         settings("settings-home", wanted: "settings, the presets, data sharing on", change: { _ in }, reached: {
@@ -45,6 +46,8 @@ enum SettingsFixtures {
             // No fixture store fails a read; the model's state after one.
             $0.failure = .load
         }, reached: { !$0.loaded && $0.failure == .load }),
+        dataSwitchFailed("settings-data-switch-off-failed", wanted: "data switch off, not saved", turningOn: false),
+        dataSwitchFailed("settings-data-switch-on-failed", wanted: "data switch on failed", turningOn: true),
         restrictions("settings-restrictions-first-launch", wanted: "restrictions from the first-launch card",
                      entry: .firstLaunch, stored: RestrictionSettings(), typed: "", reached: {
             $0.entry == .firstLaunch && $0.settings == RestrictionSettings()
@@ -59,14 +62,16 @@ enum SettingsFixtures {
         }, reached: { !$0.loaded && $0.loadFailed }),
     ]
 
-    /// Fixture dependencies with `stored` saved and data sharing on. The
-    /// first-launch card is unanswered only for the sheet it opens.
-    private static func store(_ stored: RestrictionSettings, introDone: Bool = true) throws -> FeatureDependencies {
+    /// Fixture dependencies with `stored` saved and data sharing as
+    /// `sharing`. The first-launch card is unanswered only for the sheet
+    /// it opens.
+    private static func store(_ stored: RestrictionSettings, sharing: Bool = true,
+                              introDone: Bool = true) throws -> FeatureDependencies {
         var parts = FixtureParts()
         parts.introDone = introDone
         let deps = try FeatureDependencies.fixture(parts)
         try deps.store.restrictions.save(stored)
-        try deps.store.settings.setTelemetryEnabled(true)
+        try deps.store.settings.setTelemetryEnabled(sharing)
         return deps
     }
 
@@ -76,13 +81,15 @@ enum SettingsFixtures {
         _ name: String,
         wanted: String,
         loads: Bool = true,
+        sharing: Bool = true,
         shell makeShell: @escaping @MainActor (FeatureDependencies) -> AppShell = { AppShell(fixture: $0) },
+        hooks: @escaping @MainActor (AppShell) -> ShellHooks = { $0.hooks },
         change: @escaping @MainActor (SettingsModel) async -> Void,
         reached: @escaping (SettingsModel) -> Bool
     ) -> FeatureFixture {
         FeatureFixture(name) {
-            let shell = makeShell(try store(RestrictionSettings(presets: presets)))
-            let model = SettingsModel(deps: shell.deps, router: shell.router, events: shell.events, env: shell.hooks)
+            let shell = makeShell(try store(RestrictionSettings(presets: presets), sharing: sharing))
+            let model = SettingsModel(deps: shell.deps, router: shell.router, events: shell.events, env: hooks(shell))
             if loads { model.load() }
             await change(model)
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
@@ -101,6 +108,20 @@ enum SettingsFixtures {
             model.confirming = .deleteEverything
             await model.confirmTapped()
         }, reached: { $0.confirming == nil && $0.failure == .deleteNothingRemoved })
+    }
+
+    /// The data switch tapped with a shell whose change throws: after
+    /// "off" sending stopped but the choice may not last; after "on"
+    /// nothing changed (docs/app-spec.md, 3.2).
+    private static func dataSwitchFailed(_ name: String, wanted: String, turningOn: Bool) -> FeatureFixture {
+        settings(name, wanted: wanted, sharing: !turningOn, hooks: { shell in
+            ShellHooks(deleteEverything: shell.hooks.deleteEverything,
+                       setTelemetryEnabled: { _ in throw SwitchNotSaved() })
+        }, change: { model in
+            await model.setTelemetry(turningOn)
+        }, reached: {
+            !$0.telemetryEnabled && $0.failure == (turningOn ? .dataSwitchOn : .dataSwitchOffNotSaved)
+        })
     }
 
     /// A Restrictions fixture. Labels only, no trailing closures.

@@ -15,7 +15,11 @@ enum SettingsFailure: Hashable {
     /// have to guess.
     case load
     case resetTaste
-    case dataSwitch
+    /// Turning sharing off threw after the shell stopped sending: sharing
+    /// is off for this launch, but the choice may not last past it.
+    case dataSwitchOffNotSaved
+    /// Turning sharing on threw; nothing changed.
+    case dataSwitchOn
     /// `WipeOutcome.nothingRemoved`: the wipe threw inside its one
     /// transaction.
     case deleteNothingRemoved
@@ -37,6 +41,8 @@ final class SettingsModel {
     }
     var failure: SettingsFailure?
     var sheet: SettingsSheet?
+    /// A change to the data switch is under way; taps wait for it.
+    private(set) var switching = false
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
@@ -86,15 +92,21 @@ final class SettingsModel {
         router.dismissSheet()
     }
 
-    /// Turns sharing usage data on or off. The stored switch is what the
-    /// next launch reads.
-    func setTelemetry(_ on: Bool) {
+    /// Turns sharing usage data on or off through the shell, which owns
+    /// the live sender and the stored choice (docs/app-spec.md, 3.2). The
+    /// switch then shows what is true now: off after a failed "off", since
+    /// the shell stopped sending first; unchanged after a failed "on".
+    func setTelemetry(_ on: Bool) async {
+        guard !switching else { return }
+        switching = true
+        defer { switching = false }
         failure = nil
         do {
-            try deps.store.settings.setTelemetryEnabled(on)
+            try await env.setTelemetryEnabled(on)
             telemetryEnabled = on
         } catch {
-            failure = .dataSwitch
+            if !on { telemetryEnabled = false }
+            failure = on ? .dataSwitchOn : .dataSwitchOffNotSaved
         }
     }
 
@@ -136,7 +148,8 @@ final class SettingsModel {
             switch failure {
             case .load: "settings could not load"
             case .resetTaste: "reset taste failed"
-            case .dataSwitch: "data switch failed"
+            case .dataSwitchOffNotSaved: "data switch off, not saved"
+            case .dataSwitchOn: "data switch on failed"
             case .deleteNothingRemoved: "delete failed, nothing was removed"
             case nil:
                 "settings, \(restrictions.presets.count) presets, data sharing \(telemetryEnabled ? "on" : "off")"

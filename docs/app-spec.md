@@ -691,6 +691,8 @@ measured seconds: see the end of this section.
 | settings-restrictions-first-launch | D | intro not done, nothing stored, `.firstLaunch` entry | Restrictions titled "Anything to avoid?" | 90 |
 | settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
 | settings-restrictions-load-failed | D | the model's state after a failed read | "I can't read your restrictions." with "Try again", no Save | 40 |
+| settings-data-switch-off-failed | D | sharing on; the shell's `setTelemetryEnabled` throws; switch turned off | switch off, "Sharing is off for now, but I couldn't save your choice…" under it | 40 |
+| settings-data-switch-on-failed | D | sharing off; the shell's `setTelemetryEnabled` throws; switch turned on | switch still off, "I couldn't turn sharing on. Nothing changed. Try again." | 40 |
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the
@@ -704,7 +706,7 @@ own. All 39 are registered; `UITests/TourPending.json` lists none, since
 the gaps three waited on (G3, G5, G6) have merged. The first full tour
 (screenshots run 49243723279) measured all 39 in every configuration, and
 `TourWeights.json` stamps each weight with that run. Branch D's real
-screens add six `settings-` states (45 in all), stamped `"estimate"` at
+screens add eight `settings-` states (47 in all), stamped `"estimate"` at
 25 s each with branch D as owner, until the first full tour on the ready
 Settings pull request measures them; `tour-complete` fails while any is
 left.
@@ -807,7 +809,7 @@ Phase 8 is done when all of these hold on `main`:
 | A `decide` | Decide home, first-launch card, questions, reveal, refine, swap, No dish fits, snapshot and rebuild | shell, engine PR (G1), design PR (G8, G10) | opens D's restrictions sheet and B's cover only through the router |
 | B `nearby` | Nearby cover, map, rows, place chips, location states, type a place, directions | shell, design PR (G7, G10) | needs `NearbyRoute` (shell) |
 | C `meals` | Meals sheet, Saved, History, Did you eat it, Forget dish | shell, PR 2b (live G3 lookups), design PR (G10) | reuses `WSIEPlaceRow`; no code from B |
-| D `settings` | Settings, Restrictions, Reset taste, data switch, Delete everything, acknowledgements | shell, design PR (G7 for the Yelp line in acknowledgements) | — |
+| D `settings` | Settings, Restrictions, Reset taste, data switch, Delete everything, acknowledgements | shell (the `setTelemetryEnabled` hook, through which alone the data switch changes), design PR (G7 for the Yelp line in acknowledgements; `WSIETextField` for custom entries) | — |
 
 At most 3 branches on macOS CI at once (PLAN): start A, B and D when the
 shell, engine and design PRs have merged, and C when the first of them

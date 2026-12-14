@@ -106,7 +106,7 @@ struct SettingsHomeContent: View {
     let model: SettingsModel
 
     var body: some View {
-        if let failure = model.failure {
+        if let failure = model.failure, !Self.isDataSwitch(failure) {
             SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
         }
         VStack(alignment: .leading, spacing: WSIESpace.s3) {
@@ -128,12 +128,23 @@ struct SettingsHomeContent: View {
                 title: "Usage data",
                 detail: "Which dishes I show and which you pick, with no name, location or anything you type."
             )
+            // A toggle chip reads "Selected" only when on; the value says
+            // on or off, as a switch would.
             WSIEChip(WSIEChipItem(id: "usage", title: "Share usage data", isSelected: model.telemetryEnabled)) {
-                model.setTelemetry(!model.telemetryEnabled)
+                Task { await model.setTelemetry(!model.telemetryEnabled) }
+            }
+            .accessibilityValue(model.telemetryEnabled ? "On" : "Off")
+            if let failure = model.failure, Self.isDataSwitch(failure) {
+                SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
             }
             WSIESecondaryButton("Delete everything") { model.confirming = .deleteEverything }
         }
         WSIETextButton("Acknowledgements") { model.sheet = .acknowledgements }
+    }
+
+    /// A data switch failure shows under the switch, not at the top.
+    static func isDataSwitch(_ failure: SettingsFailure) -> Bool {
+        failure == .dataSwitchOffNotSaved || failure == .dataSwitchOn
     }
 
     /// What Settings says after a failed action.
@@ -141,7 +152,10 @@ struct SettingsHomeContent: View {
         switch failure {
         case .load: "I can't read your settings."
         case .resetTaste: "Reset failed. Your taste is as it was."
-        case .dataSwitch: "I couldn't change that. Try again."
+        case .dataSwitchOffNotSaved:
+            "Sharing is off for now, but I couldn't save your choice, so it may come back on "
+                + "next time. Try again."
+        case .dataSwitchOn: "I couldn't turn sharing on. Nothing changed. Try again."
         case .deleteNothingRemoved: "Delete failed. Nothing was removed."
         }
     }
@@ -292,8 +306,16 @@ struct RestrictionsContent: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Restrictions")
             VStack(alignment: .leading, spacing: WSIESpace.s3) {
-                SettingsGroupHeading(title: "Anything else?", detail: "Type a food or an ingredient, such as peanuts.")
-                RestrictionsField(text: $model.typed, prompt: "Something to avoid") { model.addTyped() }
+                // `WSIETextField` comes from the design PR (#40).
+                WSIETextField(
+                    "Anything else to avoid?",
+                    text: $model.typed,
+                    prompt: "A food or an ingredient, such as peanuts",
+                    id: SettingsID.customEntry,
+                    message: model.typedEntry == .rejected
+                        ? .problem("That's too short for me to check. Type a longer word.") : nil,
+                    onSubmit: { model.addTyped() }
+                )
                 RestrictionsTypedCheck(model: model)
             }
             if !model.settings.custom.isEmpty {
@@ -315,17 +337,14 @@ struct RestrictionsContent: View {
 }
 
 /// What the engine made of the text in the field, with Add when it can
-/// use it. A rejected entry is refused here, with the reason.
+/// use it. A rejected entry gets no Add; the field's message says why.
 struct RestrictionsTypedCheck: View {
     let model: RestrictionsModel
 
     var body: some View {
         switch model.typedEntry {
-        case .empty:
+        case .empty, .rejected:
             EmptyView()
-        case .rejected:
-            SettingsIconLine(icon: WSIEIcon.info, text: "That's too short for me to check. Type a longer word.",
-                             color: WSIEColor.textSecondary)
         case let .accepted(parts):
             RestrictionsPartList(parts: parts)
             WSIESecondaryButton("Add", size: .compact) { model.addTyped() }
@@ -395,31 +414,5 @@ struct SettingsIconLine: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// The custom entry field: plain text on the sheet's own ground with a
-/// `control` outline, so it draws no fill of its own. Return adds the
-/// entry. Provisional home: it moves to WSIEDesign if the design module
-/// takes a text field (question open with the lead).
-struct RestrictionsField: View {
-    @Binding var text: String
-    let prompt: String
-    let submit: () -> Void
-
-    var body: some View {
-        TextField(prompt, text: $text, prompt: Text(prompt).foregroundStyle(WSIEColor.textSecondary))
-            .textFieldStyle(.plain)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .submitLabel(.done)
-            .onSubmit(submit)
-            .wsieText(WSIEType.body)
-            .padding(.horizontal, WSIESpace.s4)
-            .frame(minHeight: WSIESize.buttonHeight)
-            .overlay {
-                RoundedRectangle(cornerRadius: WSIERadius.button, style: .continuous)
-                    .strokeBorder(WSIEColor.control, lineWidth: WSIESize.controlOutlineWidth)
-            }
     }
 }
