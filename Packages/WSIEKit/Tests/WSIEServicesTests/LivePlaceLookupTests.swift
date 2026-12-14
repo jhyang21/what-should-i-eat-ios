@@ -1034,7 +1034,7 @@ struct YelpPlaceLookupTests {
         #expect(attestor.bodies.first == transport.requests.first?.httpBody)
         #expect(transport.requests.first?.value(forHTTPHeaderField: "x-wsie-key-id") == "key-1")
         #expect(transport.requests.last?.value(forHTTPHeaderField: "x-wsie-key-id") == nil)
-        #expect(attestor.invalidations == 1)
+        #expect(attestor.invalidated == [TestValues.installID])
     }
 
     /// Statuses map as for a search (`YelpEdgeProviderTests.failures`), but
