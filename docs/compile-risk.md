@@ -523,8 +523,9 @@ Compile:
     (a case with a payload used as a function); `switch` cases such as
     `case .refine(.closer)` on a nested payload; `init?(id:)` assigning
     `self` in a `nonisolated enum`.
-19. WSIEDesign API the design owner built for the copy cut, not yet in
-    main: `WSIEStateView(title:message:symbol:chips:onChip:primary:secondary:)`
+19. WSIEDesign API the design owner built for the copy cut, in PR #40,
+    not yet in main; the signatures below match its source as read, not
+    as compiled: `WSIEStateView(title:message:symbol:chips:onChip:primary:secondary:)`
     called with `message` left out, which needs its default of nil
     (`NearbyStates.swift`, `NearbyStateScreen`), `WSIEIcon.offline`,
     `WSIEChipItem(id:title:isSelected:notApplied:)` and its `notApplied`
