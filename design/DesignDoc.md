@@ -628,25 +628,67 @@ Haptics setting turns them all off; there is no in-app switch.
 
 ## 8. Voice
 
-The app talks as "I": a friend who is good at picking, short and warm,
-never cute. Plain words. Sentence case everywhere except eyebrows. No
-exclamation marks. Numbers as digits.
+Few words, short and warm, never cute; the design, motion and flow carry
+the rest (Copy, below). The app never speaks as itself. Plain words.
+Sentence case everywhere except eyebrows. No exclamation marks. Numbers as
+digits.
 
 | Do | Don't |
 |---|---|
-| Hungry? Let's settle it. | Welcome to What Should I Eat! Let's get started on your food journey. |
+| Hungry? | Welcome to What Should I Eat! Let's get started on your food journey. |
 | Noodles or rice? | Which carbohydrate base do you prefer today? |
-| I stop asking as soon as I know. | Our AI-powered algorithm adapts to you. |
-| Warm and spicy, and quick enough for a Tuesday lunch. | A perfect match based on your preferences! |
+| The row of answers grows | I stop asking as soon as I know. |
 | No peanuts in the typical recipe; confirm with the restaurant. | Peanut-free and safe for you. |
-| Nothing fits all of that. Drop one answer and I'll look again. | Error: no results found. |
-| You're offline. Your dish is ready. | Network error (-1009). |
+| Nothing fits. + Undo | Nothing fits all of that. Drop one answer and I'll look again. |
+| Offline symbol + Offline | You're offline. Your dish is ready. / Network error (-1009). |
 | I'm having this | Confirm selection |
-| Three spots close by | Restaurants Near You (3 results) |
+| (the rows, no heading) | Three spots close by / Restaurants Near You (3 results) |
 | Not this | Reject recommendation |
 
 Never call the picker "AI". Never promise a place has the dish; say what it
 serves ("does Thai"). Diet lines follow section 2, Diet note.
+
+### Copy
+
+Owner direction, 2026-12-14: "we want to have less words, and let the
+design be user-intuitive that they just get it. Less words and simpler the
+better, let the design, animation, and flow speak."
+
+These rules apply to every screen state. Feature code cites them as
+"DesignDoc, Copy". Until their checks land (a limits file, a lint on
+feature strings and app voice, and visible words per state in the contact
+sheet), reviews apply them by hand.
+
+1. **One line per state.** Outside its controls, a screen state shows at
+   most one line of text: a title of 4 words or fewer. No subtitle, no
+   explainer under a title, no caption under a button.
+2. **Controls.** 3 words or fewer, 2 where possible. No button subtitles.
+3. **No app voice.** The app never says "I", "I'll", "me" or "my" about
+   itself. First person is the user's voice only, on a control ("Just
+   tell me", "I'm having this").
+4. **Never describe what the screen shows.** No count of a list the user
+   can see. No heading for a group the layout already groups. No sentence
+   about how the flow works. No loading sentence: show a skeleton or
+   motion.
+5. **State is a symbol plus 3 words or fewer.** Offline, closed, updated,
+   a source name. A change the user caused shows as motion or a haptic,
+   not a sentence.
+6. **Dead ends and errors.** One line of 5 words or fewer, plus one
+   action. A second action only when it is a different way forward. Never
+   say what did not change, and never say "try again" in text when a
+   button says it.
+7. **Confirmations.** A title that is the question, one line of
+   consequence (what is lost), two buttons.
+8. **Words leave the screen, not VoiceOver.** When a cut line carried
+   meaning that sight now gets from layout or motion, keep it as the
+   accessibility label, hint or announcement. The audit still passes.
+9. **Kept in full:** the diet line `WSIEDietCopy.phrase` (once per screen,
+   never twice), Yelp attribution, system permission strings, the font
+   licence, and the data-sharing disclosure.
+10. **When a cut makes a state unclear, the fix is a visual, not a
+    sentence.** Propose the symbol, layout or motion. If it needs a new
+    design component, ask the design owner. If it cannot be made clear
+    without a sentence, ask the lead with the state named.
 
 ## 9. Accessibility checklist per state
 
