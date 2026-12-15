@@ -500,7 +500,10 @@ No encoded `Session`, context, history or restriction text is kept. Saved
 on each user act (acts are taps, so no debounce), after the act has
 shown, so a failed save never blocks or undoes it, and on `.background`; restored when younger
 than D5's window; cleared by Start over and inside the Reset taste,
-Forget dish and Delete everything transactions (G4).
+Forget dish and Delete everything transactions (G4). A restore clears it
+and shows home, as for another `version`, when `sessionContext(asOf:)`
+throws `HistoryMark.RebuildError.readRuleChanged` (an update changed how
+history is read since the start); any other failed read keeps it.
 
 Epoch: the shell hands the model a `SnapshotEpochReader` when it makes
 it (`DecideArea.makeModel(deps:router:events:readEpoch:)`). The model

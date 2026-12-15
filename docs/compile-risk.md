@@ -439,7 +439,8 @@ Compile:
    `DecideModel.beginSession`, `DataStore.sessionContext(asOf:)` in
    `DecideModel.replay`, `HistoryMark` in `SessionStart`,
    `SessionSnapshotRepository.save(_:epoch:mark:)` and
-   `SaveError.endedSession` in `DecideModel.saveSnapshot`, and
+   `SaveError.endedSession` in `DecideModel.saveSnapshot`,
+   `HistoryMark.RebuildError.readRuleChanged` in `DecideModel.replay`, and
    `@testable import WSIEData` for `engineHistory()` in the Decide tests)
    was read from those branches, or from their owners' messages, not
    compiled against them. `DecideQuestionView.swift`, `answers`, calls

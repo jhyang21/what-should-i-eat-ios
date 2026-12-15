@@ -212,7 +212,9 @@ final class DecideModel {
         acts.removeSubrange(last...)
         appliedLive.removeSubrange(last...)
         applied.removeSubrange(last...)
-        guard let replayed = replay() else {
+        // Within one run the read rule cannot change, so a throw is a
+        // failed read like any other.
+        guard let replayed = try? replay() else {
             (acts, appliedLive, applied) = kept
             return
         }
@@ -243,7 +245,7 @@ final class DecideModel {
             if case .home = state { state = Self.homeState(deps) }
             return
         }
-        guard let replayed = replay() else { return }
+        guard let replayed = try? replay() else { return }
         show(replayed.session, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: false)
         saveSnapshot()
     }
@@ -253,14 +255,18 @@ final class DecideModel {
     /// read the live start made (2.5, steps 1 to 4). Sets `applied`.
     /// `dropped` when an act that changed the session when made changes
     /// nothing now. Nil when the store cannot be read; the session on
-    /// screen then stays as it is.
-    private func replay() -> (session: Session, dropped: Bool)? {
+    /// screen then stays as it is. Throws `readRuleChanged` when this build
+    /// reads history by another rule than the one the session started
+    /// under (an update since): no rebuild can match the start then.
+    private func replay() throws -> (session: Session, dropped: Bool)? {
         guard let start else { return nil }
         let timeZone = TimeZone(identifier: start.timeZoneId) ?? deps.timeZone
         var context: SessionContext
         do {
             context = try deps.store.sessionContext(
                 asOf: start.historyMark, timeZone: timeZone, seed: start.seed, temperatureC: start.temperatureC)
+        } catch HistoryMark.RebuildError.readRuleChanged {
+            throw HistoryMark.RebuildError.readRuleChanged
         } catch {
             Self.logger.error("rebuild could not read the store: \(String(describing: error), privacy: .public)")
             return nil
@@ -444,7 +450,9 @@ final class DecideModel {
     }
 
     /// At launch: the saved session when it is younger than D5's window,
-    /// remade by `replay()`. An older or unreadable snapshot is cleared; an
+    /// remade by `replay()`. An older or unreadable snapshot, or one whose
+    /// history this build reads by another rule (`readRuleChanged`), is
+    /// cleared; a failed store read keeps it for the next launch. An
     /// expired guided one with no reveal sends `guided_abandoned`.
     func restore() {
         let loaded: SessionSnapshot?
@@ -475,7 +483,17 @@ final class DecideModel {
         sessionId = snapshot.sessionId
         impressions = Set(snapshot.impressions)
         primaries = snapshot.primaries
-        guard let replayed = replay() else {
+        let replayed: (session: Session, dropped: Bool)?
+        do {
+            replayed = try replay()
+        } catch {
+            // `readRuleChanged`: an update since the start; start fresh, as
+            // for a snapshot of another version.
+            endSession()
+            if mayWrite() { write("snapshot clear") { try deps.store.sessionSnapshot.clear() } }
+            return
+        }
+        guard let replayed else {
             endSession()
             return
         }
