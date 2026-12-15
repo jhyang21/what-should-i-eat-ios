@@ -12,7 +12,8 @@ finding, and the file says so.
 
     python3 stall_capture.py --udid <udid> --out build/logs/stall-large-light --last 360
     python3 stall_capture.py --udid <udid> --out build/logs/stall-check --last 360 --check [--no-sim-log]
-    python3 stall_capture.py --udid <udid> --out build/logs/not-booted --last 360 --require-booted
+    python3 stall_capture.py --udid <udid> --out build/logs/not-booted --last 360 --require-booted \
+        [--note build/tour/large-light/rebooted.txt]
 
 With --check it reports a command that fails or runs out of time as a
 warning and in the job summary, and prints each record's time and size;
@@ -23,7 +24,10 @@ simulator's log. A broken command does not fail the job; only this script
 failing to run does.
 
 With --require-booted it reads the simulator's state; unless it is
-Booted, it runs the capture without the simulator's log and fails.
+Booted, it runs the capture without the simulator's log, then boots the
+simulator again. When that leaves it Booted, the tour goes on: a warning
+says so, and --note gets one line for the contact sheet to count. When
+it does not, the script fails.
 """
 
 import argparse
@@ -40,6 +44,12 @@ from pathlib import Path
 # 1.1 s (simctl launchctl list, run 49195618368). Owner: design module;
 # raise it when a pre-tour check's list record ran out of time.
 LISTS_LIMIT = 20.0
+
+# Seconds the second boot gets (`simctl bootstatus -b`, as in the
+# workflow's boot step). Owner: design module. Raise it when a reboot line
+# in a contact sheet shows a boot that took more than half of it; remove
+# the second boot when no contact sheet has shown one in 20 runs.
+REBOOT_LIMIT = 300.0
 
 # Seconds `sample` watches CoreSimulatorService; its report goes to stdout,
 # so to the record. Owner: design module; lengthen it when a stall's
@@ -247,20 +257,48 @@ def signs(out):
     return list(dict.fromkeys(found))[-MAX_SIGNS:]
 
 
-def require_booted(udid, out, last, run=subprocess.run):
-    """(status, lines): 0 when the simulator is Booted or its state cannot
-    be read, else 1 after a capture without the simulator's log."""
+def boot_again(udid, run, clock):
+    """(seconds, None) when `simctl bootstatus -b` left the simulator
+    Booted, else (None, why not)."""
+    start = clock()
+    try:
+        run(["xcrun", "simctl", "bootstatus", udid, "-b"], capture_output=True, text=True,
+            timeout=REBOOT_LIMIT, check=True)
+    except (OSError, subprocess.SubprocessError) as error:
+        return None, repr(error)
+    state, why = device_state(udid, run)
+    if state != "Booted":
+        return None, why or f"it is {state} after the boot"
+    return clock() - start, None
+
+
+def require_booted(udid, out, last, run=subprocess.run, note=None, clock=time.monotonic):
+    """(status, lines): 0 when the simulator is Booted, its state cannot
+    be read, or a second boot after a capture leaves it Booted (with a line
+    in `note`); else 1."""
     state, why = device_state(udid, run)
     if state == "Booted":
         return 0, [f"simulator {udid} is Booted"]
     if state is None:
         return 0, [f"::warning::could not read simulator {udid}'s state ({why}); the tour goes on"]
     problems = capture(udid, out, last, sim_log=False)
-    lines = [f"::error::simulator {udid} is {state}, not Booted, before the tour; the host's CoreSimulator "
-             f"log and the other records are in {out} (DesignDoc.md, section 9)."]
+    seconds, failed = boot_again(udid, run, clock)
+    records = f"the host's CoreSimulator log and the other records are in {out} (DesignDoc.md, section 9)."
+    if failed:
+        lines = [f"::error::simulator {udid} is {state}, not Booted, before the tour, and booting it again "
+                 f"failed: {failed}; {records}"]
+        status = 1
+    else:
+        lines = [f"::warning::simulator {udid} was {state}, not Booted, before the tour; booted it again in "
+                 f"{seconds:.0f} s; {records}"]
+        status = 0
+        if note:
+            Path(note).parent.mkdir(parents=True, exist_ok=True)
+            Path(note).write_text(f"was {state} before the tour; booted again in {seconds:.0f} s\n",
+                                  encoding="utf-8")
     lines += [f"host log: {line}" for line in signs(out)]
     lines += [f"stall capture: {problem}" for problem in problems]
-    return 1, lines
+    return status, lines
 
 
 def host_now(run=subprocess.run):
@@ -326,14 +364,17 @@ def main(argv=None):
     mode.add_argument("--require-booted", action="store_true",
                       help="fail, after a capture, unless the simulator is Booted")
     parser.add_argument("--no-sim-log", action="store_true", help="with --check, skip the simulator's log")
+    parser.add_argument("--note", help="with --require-booted, the file that records a second boot")
     args = parser.parse_args(argv)
     if args.no_sim_log and not args.check:
         parser.error("--no-sim-log goes with --check")
+    if args.note and not args.require_booted:
+        parser.error("--note goes with --require-booted")
     if args.require_booted:
-        status, lines = require_booted(args.udid, args.out, args.last)
+        status, lines = require_booted(args.udid, args.out, args.last, note=args.note)
         for line in lines:
             print(line)
-        summarise([line for line in lines if line.startswith("::error::")], "stall capture")
+        summarise([line for line in lines if line.startswith(("::error::", "::warning::"))], "stall capture")
         return status
     try:
         problems = capture(args.udid, args.out, args.last, sim_log=not args.no_sim_log,
@@ -362,7 +403,7 @@ def summarise(lines, name):
         return
     try:
         with open(summary, "a", encoding="utf-8") as sink:
-            sink.writelines(f"- {line.removeprefix('::error::')}\n" for line in lines)
+            sink.writelines(f"- {line.removeprefix('::error::').removeprefix('::warning::')}\n" for line in lines)
     except OSError as error:
         print(f"::warning::{name}: could not write the job summary: {error}")
 

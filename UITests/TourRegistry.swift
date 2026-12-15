@@ -183,10 +183,16 @@ enum TourChecks {
     /// its URL on Yelp), the stars an image, the count text, and, where the
     /// page shows the link-only form, the "View on Yelp" link a link.
     /// WSIEYelpAttribution sets every id; one lost would leave its part
-    /// missing here.
+    /// missing here. It reads the screen once, after waiting for the last
+    /// part the page shows: on the places page the link-only form sits
+    /// below the three rows, under the fold. The gallery page is a plain
+    /// stack in a scroll view, so a part off screen is still in the tree;
+    /// if the page ever went lazy, the wait would fail, not pass.
     static func yelpAttribution(withLink: Bool) -> @MainActor (XCUIApplication) -> Void {
         { app in
-            guard let elements = screenElements(after: TourID.yelpLogo, app, missing: "no Yelp logo on the page",
+            guard let elements = screenElements(after: withLink ? TourID.yelpLink : TourID.yelpLogo, app,
+                                                missing: withLink ? "no \"View on Yelp\" link on the page"
+                                                    : "no Yelp logo on the page",
                                                 check: "the Yelp attribution check") else { return }
             var parts: [(id: String, type: XCUIElement.ElementType)] = [
                 (TourID.yelpLogo, .link), (TourID.yelpStars, .image), (TourID.yelpReviewCount, .staticText),

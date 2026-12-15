@@ -1167,8 +1167,12 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
 
 # HistoryMark.unbound(startedAt:) names no live start: a save under it is
 # refused and a rebuild through it throws. Fixtures and tests may use it;
-# shipped code takes its mark from DataStore.startSession.
+# shipped code takes its mark from the data store's session start. The
+# rule is HistoryMark's own doc comment (data layer); it is here before
+# that type reaches main so no feature starts to depend on it.
 UNBOUND_MARK = re.compile(r"\.unbound\s*\(")
+UNBOUND_MESSAGE = ("HistoryMark.unbound( only in *Fixtures.swift and tests; shipped code takes its mark from the "
+                   "data store's session start (HistoryMark's doc comment)")
 
 
 def check_unbound_marks(roots=None):
@@ -1184,9 +1188,7 @@ def check_unbound_marks(roots=None):
                 continue
             code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
             for match in UNBOUND_MARK.finditer(code):
-                problems.append(f"{shown(path)}:{line_of(code, match.start())}: HistoryMark.unbound( only in "
-                                "*Fixtures.swift and tests; shipped code takes its mark from DataStore.startSession "
-                                "(docs/app-spec.md, 2.5)")
+                problems.append(f"{shown(path)}:{line_of(code, match.start())}: {UNBOUND_MESSAGE}")
     return problems
 
 

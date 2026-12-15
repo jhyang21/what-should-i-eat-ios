@@ -181,9 +181,11 @@ above it. Content that scrolls under the bar is on screen but covered, so
 `WSIEPinnedActionLayout` tells its content where the bar starts
 (`wsiePinnedBarTop`, a y in `.global` coordinates; nil at accessibility
 sizes, where the action scrolls; `-infinity` until the bar is first
-measured, so nothing counts as seen before then). A feature that counts a tile as seen
-measures the part above the bar, `WSIEPinnedBar.uncovered(_:barTop:)`,
-never the tile's whole frame.
+measured, so nothing counts as seen before then). A feature that counts
+a tile as seen measures the part above the bar, never the tile's whole
+frame: `WSIEPinnedBar.isSeen(_:barTop:)` is true when at least half of it
+shows (`uncovered(_:barTop:)`), the same half as
+`onScrollVisibilityChange`'s default threshold.
 
 | State | Look |
 |---|---|
@@ -241,10 +243,14 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
 through `WSIEYelpAttribution`, in one of two forms and no others: the full
 line, `init(rating:reviewCount:business:)`, with stars, count and logo
 together; and the link-only form, `init(business:linkTitle:)`, the logo
-and a "View on Yelp" link, for a saved meal whose details could not be
-fetched again. Neither form shows stars without a count or a count
+and a "View on Yelp" link, for a place Yelp gives without a rating or a
+review count. `reviewCount` is the whole phrase ("128 reviews"); the
+component adds no word to it. A saved meal shows whichever form its
+fetched-again details allow; when the lookup fails it shows a dish-only
+row and no Yelp line (app-spec D9). Neither form shows stars without a count or a count
 without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
-WSIEDesign, so no feature builds a part on its own. To observe a tap on
+WSIEDesign on purpose, so no feature builds a part on its own; the
+compiler is the check. To observe a tap on
 either link, a feature puts `.environment(\.openURL, …)` on the whole
 attribution.
 
@@ -1049,8 +1055,14 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     first checks that the simulator is Booted: in run 49211831478 the
     simulator had shut down after the build and the tour's first simctl
     call failed with no record of why. Now a simulator in any other state
-    gets a capture and fails the job with its state, quoting the host log
-    lines that say why a simulator stopped. Another project on the same
+    gets a capture, quoting the host log lines that say why a simulator
+    stopped, then a second boot (`simctl bootstatus -b`, as in the boot
+    step). If that leaves it Booted, the tour runs and the contact sheet
+    lists the job under "Simulator booted again before the tour"; if not,
+    the job fails with the state and the reason. Run 49420479748 lost two
+    shards this way with only the build between the boot and the tour
+    (the quiet step was not in that run, and it never shuts the simulator
+    down); the workflow calls `simctl shutdown` only after the tour. Another project on the same
     runner image saw its simulator shut down "because a path is on an
     unmounting volume". Each load fix stays while the per-state host
     lines show more free memory or less load than run 49211540598 and no

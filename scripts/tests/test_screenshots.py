@@ -140,14 +140,22 @@ class ContactSheet(unittest.TestCase):
         items = set(re.findall(r"^- ([a-z-]+)[,:]", contact_sheet.__doc__, re.M))
         self.assertEqual(items, {"setup", "clear-top", "state", "file"})
         ui = SCRIPTS.parent / "UITests"
-        files = [ui / "ScreenshotTour.swift", ui / "TourRegistry.swift", *sorted((ui / "Areas").rglob("*.swift"))]
+        # Every Swift file in UITests is the tour's, so a new file is
+        # scanned without a list to keep, except these test cases, which run
+        # outside the tour and have no testTour.
+        not_tour = {"LaunchTests.swift", "NavigationTests.swift"}
+        files = sorted(ui.rglob("*.swift"))
+        for name in not_tour:
+            self.assertNotIn("func testTour", (ui / name).read_text(encoding="utf-8"))
         sites = 0
-        for path in files:
+        for path in (p for p in files if p.name not in not_tour):
             lines = path.read_text(encoding="utf-8").split("\n")
             for number, line in enumerate(lines, 1):
                 code = line.split("//", 1)[0]
                 site = re.search(r"\bXCT(?:Fail|Assert\w*)\(", code)
-                thrown = re.search(r"\btry(?![?!])\b", code)
+                # A `try` ends testTour only in its own file; elsewhere it
+                # hands its error up to a `try` here.
+                thrown = path.name == "ScreenshotTour.swift" and re.search(r"\btry(?![?!])\b", code)
                 tag = re.search(r"// tour-failure: ([a-z-]+)\s*$", line)
                 if not (site or thrown or tag):
                     continue
@@ -163,6 +171,23 @@ class ContactSheet(unittest.TestCase):
                         self.assertRegex(before, r"\b(?:failed|fails)\.append\(",
                                          "a `logged` site appends its line to the audit log just before it")
         self.assertGreater(sites, 0)
+
+    def test_the_sheet_lists_each_job_booted_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = Path(tmp)
+            for config in ("small-ax3", "large-light"):
+                (shots / config).mkdir()
+            (shots / "small-ax3" / "rebooted.2-of-4.txt").write_text("was Shutdown before the tour; booted again "
+                                                                     "in 40 s\n", encoding="utf-8")
+            (shots / "large-light" / "rebooted.txt").write_text("was Shutdown before the tour; booted again in 9 s\n",
+                                                                encoding="utf-8")
+            (shots / "large-light" / "rebooted-notes.md").write_text("not a note", encoding="utf-8")
+            lines, warnings = contact_sheet.reboot_lines(shots)
+            self.assertEqual(contact_sheet.reboot_lines(shots / "large-light"), ([], []))
+        self.assertEqual(lines, ["### Simulator booted again before the tour", "", "2 job(s):", "",
+                                 "- large-light: was Shutdown before the tour; booted again in 9 s",
+                                 "- small-ax3 2-of-4: was Shutdown before the tour; booted again in 40 s", ""])
+        self.assertEqual(len(warnings), 2)
 
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1246,7 +1271,11 @@ class RunTour(unittest.TestCase):
         text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
         check = text.index("--require-booted")
         self.assertLess(check, text.index("xcrun simctl"))
-        self.assertIn('--out "build/logs/not-booted-$NAME"', text[text.rindex("stall_capture.py", 0, check):check])
+        call = text[text.rindex("stall_capture.py", 0, check):text.index("\n\n", check)]
+        self.assertIn('--out "build/logs/not-booted-$NAME"', call)
+        # A second boot leaves its note where the contact sheet reads it.
+        self.assertIn('--note "$TOUR_OUT/$CONFIG/rebooted${SHARD:+.$SHARD}.txt"', call)
+        self.assertTrue(contact_sheet.REBOOT_FILE.match("rebooted.2-of-2.txt"))
         self.assertLess(text.index('NAME="$CONFIG'), check)
 
     def test_the_tour_checks_the_stall_capture_and_hands_it_the_simulator(self):
@@ -1460,9 +1489,53 @@ class StallCapture(unittest.TestCase):
         self.assertEqual((status, calls), (0, []))
         self.assertEqual(lines, ["simulator U is Booted"])
 
+    @staticmethod
+    def sim(states, boot_fails=False):
+        """A simctl that lists the simulator in each of `states` in turn
+        and records the calls; bootstatus fails when asked."""
+        calls, left = [], list(states)
+
+        def run(command, **_):
+            calls.append(command[2])
+            if command[2] == "bootstatus":
+                if boot_fails:
+                    raise subprocess.CalledProcessError(149, command)
+                return mock.Mock(stdout="")
+            devices = {"devices": {"rt": [{"udid": "U", "state": left.pop(0)}]}}
+            return mock.Mock(stdout=json.dumps(devices))
+        return run, calls
+
+    def test_a_simulator_booted_again_runs_the_tour_and_leaves_a_note(self):
+        # Run 49420479748, large-light and large-dark 2-of-2: Shutdown after
+        # the build, with the boot step passed.
+        run, calls = self.sim(["Shutdown", "Booted"])
+        ticks = iter([100.0, 142.4])
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(stall_capture, "capture", lambda *a, **k: []):
+            note = Path(folder) / "tour" / "large-light" / "rebooted.2-of-2.txt"
+            status, lines = stall_capture.require_booted("U", folder, 360, run, note=str(note),
+                                                         clock=lambda: next(ticks))
+            written = note.read_text(encoding="utf-8")
+        self.assertEqual((status, calls), (0, ["list", "bootstatus", "list"]))
+        self.assertTrue(lines[0].startswith("::warning::simulator U was Shutdown, not Booted, before the tour; "
+                                            "booted it again in 42 s; "), lines)
+        self.assertEqual(written, "was Shutdown before the tour; booted again in 42 s\n")
+
+    def test_a_second_boot_that_fails_stops_the_tour_without_a_note(self):
+        for run, calls in (self.sim(["Shutdown"], boot_fails=True), self.sim(["Shutdown", "Shutdown"])):
+            with tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(stall_capture, "capture", lambda *a, **k: []):
+                note = Path(folder) / "rebooted.txt"
+                status, lines = stall_capture.require_booted("U", folder, 360, run, note=str(note))
+                self.assertFalse(note.exists())
+            self.assertEqual(status, 1)
+            self.assertTrue(lines[0].startswith("::error::simulator U is Shutdown, not Booted, before the tour, and "
+                                                "booting it again failed: "), lines)
+
     def test_a_simulator_that_is_not_booted_fails_after_a_capture_without_its_log(self):
         # Run 49211831478, small-ax3 2-of-2: the build ran, then simctl said
-        # Shutdown at the tour's first call, and nothing said why.
+        # Shutdown at the tour's first call, and nothing said why. The second
+        # boot fails here too (the listing stays Shutdown).
         calls = []
         shutdown = ("2026-11-03 CoreSimulatorService: Shutting down iOS 27.2 (U) because a path is on an "
                     "unmounting volume")
@@ -1475,7 +1548,7 @@ class StallCapture(unittest.TestCase):
                 status, lines = stall_capture.require_booted("U", folder, 360, self.listing("Shutdown"))
         self.assertEqual(status, 1)
         self.assertEqual(calls, [(("U", folder, 360), {"sim_log": False})])
-        self.assertTrue(lines[0].startswith("::error::simulator U is Shutdown, not Booted, before the tour; "), lines)
+        self.assertTrue(lines[0].startswith("::error::simulator U is Shutdown, not Booted, before the tour, "), lines)
         self.assertIn(folder, lines[0])
         # Both host records are read, and a line in both is quoted once.
         self.assertEqual(lines[1:], ["host log: 2026-11-03 simdiskimaged: Unmounting /Volumes/x attempt=0",
@@ -1496,7 +1569,7 @@ class StallCapture(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             summary = Path(folder) / "summary.md"
             with mock.patch.object(stall_capture, "require_booted",
-                                   lambda *a: (1, ["::error::simulator U is Shutdown, not Booted", "host log: x"])), \
+                                   lambda *a, **k: (1, ["::error::simulator U is Shutdown, not Booted", "host log: x"])), \
                     mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
                     mock.patch("sys.stdout", io.StringIO()) as out:
                 status = stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--require-booted"])
@@ -1504,6 +1577,22 @@ class StallCapture(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("::error::simulator U is Shutdown, not Booted\nhost log: x\n", out.getvalue())
         self.assertEqual(written, "- simulator U is Shutdown, not Booted\n")
+        with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit):
+            stall_capture.main(["--udid", "U", "--out", "x", "--last", "10", "--note", "n.txt"])
+
+    def test_main_passes_the_note_and_summarises_the_warning(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            with mock.patch.object(stall_capture, "require_booted",
+                                   lambda *a, **k: seen.append(k) or (0, ["::warning::simulator U was Shutdown"])), \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                    mock.patch("sys.stdout", io.StringIO()):
+                status = stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--require-booted",
+                                             "--note", "n.txt"])
+            written = summary.read_text(encoding="utf-8")
+        self.assertEqual((status, seen), (0, [{"note": "n.txt"}]))
+        self.assertEqual(written, "- simulator U was Shutdown\n")
 
     def test_the_records_name_the_simulator_and_the_log_window(self):
         found = dict(record for _, records in stall_capture.phases("ABC", 360) for record in records)

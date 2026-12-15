@@ -77,9 +77,9 @@ carries in the Swift (`// tour-failure: <tag>`):
   not be encoded (thrown).
 A site whose failure is also a line of the audit log carries `logged`,
 and the line before it appends to `failed` or `fails`. test_screenshots.py
-fails on an assertion site in the tour's files (ScreenshotTour.swift,
-TourRegistry.swift, UITests/Areas) without a tag from this list, so a new
-one comes here or into the audit log. Each `try` in ScreenshotTour.swift
+fails on an assertion site in any UITests file but LaunchTests.swift and
+NavigationTests.swift without a tag from this list, so a new one comes
+here or into the audit log. Each `try` in ScreenshotTour.swift
 carries `setup` or `file` when its error ends testTour, or `caught` when a
 `catch` around it reports the failure (the test reads the tag, not the
 catch).
@@ -538,6 +538,28 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
     return lines + [""], problems
 
 
+REBOOT_FILE = re.compile(r"^rebooted(?:\.(?P<shard>\d+-of-\d+))?\.txt$")
+
+
+def reboot_lines(shots):
+    """(summary lines, warnings) for each job whose simulator was not
+    Booted before its tour and was booted again (stall_capture.py
+    --require-booted --note). Not a problem: the tour ran; the count shows
+    how often it happens."""
+    found = []
+    for folder in sorted((p for p in shots.iterdir() if p.is_dir()), key=lambda p: config_rank(p.name)):
+        for path in sorted(folder.iterdir()):
+            match = REBOOT_FILE.match(path.name)
+            if match:
+                job = folder.name + (f" {match['shard']}" if match["shard"] else "")
+                found.append(f"{job}: {path.read_text(encoding='utf-8', errors='replace').strip()}")
+    if not found:
+        return [], []
+    lines = ["### Simulator booted again before the tour", "", f"{len(found)} job(s):", "",
+             *[f"- {line}" for line in found], ""]
+    return lines, [f"simulator booted again before the tour: {line}" for line in found]
+
+
 def read_timings(shots):
     """{(config, shard tag or None): {"seconds": the tour in all, "states":
     {state: seconds}}} from each job's timing file (watch_tour.py)."""
@@ -725,8 +747,10 @@ def main():
     outside_warnings, outside_problems = outside_ceilings(outside, list(table), measured_outside_ceilings())
     warnings += outside_warnings
     unfinished = [*matrix_problems(shots, tour_configs(rows), shard_counts), *shard_problems(shots)]
+    reboots, reboot_warnings = reboot_lines(shots)
+    warnings += reboot_warnings
     summary, problems = summarize(table, audits, reported, calls, outside,
-                                  [*unfinished, *split_problems, *outside_problems], timing,
+                                  [*unfinished, *split_problems, *outside_problems], timing + reboots,
                                   appearances=appearances, jobs=shard_jobs(timings, shard_counts),
                                   unfinished=unfinished)
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]

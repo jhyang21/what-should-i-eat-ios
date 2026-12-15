@@ -108,7 +108,10 @@ public struct WSIEYelpAttribution: View {
 
 /// Yelp's star image for a rating, 20 pt tall like Yelp's medium stars.
 /// VoiceOver reads the rating itself, "Rated 4.3 of 5 on Yelp", not the
-/// rounded image. Internal: features show it through `WSIEYelpAttribution`.
+/// rounded image. Internal on purpose: Yelp's rules show stars only with
+/// the count and the logo, so a feature gets them only through
+/// `WSIEYelpAttribution`'s full form. Making it public lets a feature break
+/// that rule with nothing to catch it.
 struct WSIEYelpStars: View {
     private let rating: Double
 
@@ -141,8 +144,10 @@ public nonisolated struct WSIEYelpBusinessLink: Sendable, Hashable {
 
 /// Yelp's logo, with its dark-background version in dark mode. The logo
 /// is itself the link to the business's Yelp page, and it cannot be built
-/// without one. Its tap area is at least `minTapTarget` tall. Internal:
-/// features show it through `WSIEYelpAttribution`.
+/// without one. Its tap area is at least `minTapTarget` tall. Internal on
+/// purpose: a feature shows it only through `WSIEYelpAttribution`, in one
+/// of the two forms Yelp's rules allow. Making it public lets a feature
+/// break that rule with nothing to catch it.
 struct WSIEYelpLogo: View {
     private let business: WSIEYelpBusinessLink
 

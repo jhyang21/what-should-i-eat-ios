@@ -85,6 +85,19 @@ import Testing
         #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: true) == nil)
     }
 
+    @Test func aTileIsSeenWhenHalfOfItShows() {
+        let tile = CGRect(x: 16, y: 600, width: 160, height: 120)
+        // Wholly under the bar, or the bar not yet measured: not seen.
+        #expect(!WSIEPinnedBar.isSeen(tile, barTop: 600))
+        #expect(!WSIEPinnedBar.isSeen(tile, barTop: -CGFloat.infinity))
+        // Exactly half above it: seen. Just under half: not.
+        #expect(WSIEPinnedBar.isSeen(tile, barTop: 660))
+        #expect(!WSIEPinnedBar.isSeen(tile, barTop: 659))
+        // No bar: seen, unless the frame has no height.
+        #expect(WSIEPinnedBar.isSeen(tile, barTop: nil))
+        #expect(!WSIEPinnedBar.isSeen(CGRect(x: 16, y: 600, width: 160, height: 0), barTop: nil))
+    }
+
     @Test func aRevealDoesItsWorkOncePerReveal() {
         var once = WSIERevealOnce()
         #expect(!once.owed(isRevealed: false))

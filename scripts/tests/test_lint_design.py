@@ -1544,8 +1544,10 @@ class UnboundMarks(unittest.TestCase):
 
     def test_shipped_code_may_not(self):
         problems = self.check("DecideModel.swift", "let a = 1\nlet mark = HistoryMark.unbound(startedAt: x)\n")
-        self.assertEqual(problems, ["DecideModel.swift:2: HistoryMark.unbound( only in *Fixtures.swift and tests; "
-                                    "shipped code takes its mark from DataStore.startSession (docs/app-spec.md, 2.5)"])
+        self.assertEqual(problems, [f"DecideModel.swift:2: {lint_design.UNBOUND_MESSAGE}"])
+        # The message cites no spec section; the rule's source is the type's
+        # doc comment, on the data layer's branch.
+        self.assertNotIn("app-spec", lint_design.UNBOUND_MESSAGE)
         self.assertEqual(len(self.check("DecideModel.swift", "let mark: HistoryMark = .unbound (startedAt: x)\n")), 1)
 
     def test_strings_and_comments_are_not_code(self):

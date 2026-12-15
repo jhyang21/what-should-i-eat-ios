@@ -64,7 +64,7 @@ public nonisolated enum WSIEFlowSolver {
         /// stay in a row.
         case top
         /// One line of mixed parts, such as a provider's rating art, review
-        /// count and a logo with a tall tap area (WSIEProviderAttribution).
+        /// count and a logo with a tall tap area (WSIEYelpAttribution).
         case center
     }
 

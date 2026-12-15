@@ -29,8 +29,9 @@ public struct WSIEPlaceRow<Rating: View>: View {
     ///   - closedLabel: "Closed now", or nil when open.
     ///   - directionsLabel: what VoiceOver reads for the Directions button,
     ///     "Directions to Thai Basil Kitchen".
-    ///   - rating: the provider's rating line: a `WSIEYelpAttribution` for
-    ///     Yelp, a `WSIEProviderAttribution` for another provider.
+    ///   - rating: the provider's rating line: always a
+    ///     `WSIEYelpAttribution` for Yelp; `WSIEProviderAttribution` only for
+    ///     a provider other than Yelp.
     public init(
         number: Int,
         name: String,

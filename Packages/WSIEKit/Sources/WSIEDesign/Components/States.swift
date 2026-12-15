@@ -237,6 +237,17 @@ public nonisolated enum WSIEPinnedBar {
         return CGRect(x: frame.minX, y: frame.minY, width: frame.width,
                       height: max(0, min(frame.maxY, barTop) - frame.minY))
     }
+
+    /// The share of a tile that must show above the bar for it to count as
+    /// seen: half, the same as `onScrollVisibilityChange`'s default
+    /// threshold, so the two checks a feature makes agree.
+    static let seenShare: CGFloat = 0.5
+
+    /// Whether at least `seenShare` of `frame` shows above the bar. A frame
+    /// of no height is never seen.
+    public static func isSeen(_ frame: CGRect, barTop: CGFloat?) -> Bool {
+        frame.height > 0 && uncovered(frame, barTop: barTop).height >= frame.height * seenShare
+    }
 }
 
 /// Accessibility identifiers that production components carry for the
