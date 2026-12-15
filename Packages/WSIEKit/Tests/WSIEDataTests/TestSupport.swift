@@ -143,8 +143,8 @@ extension Fixture {
 }
 
 extension TasteEventRepository {
-    /// The log read at the clock's time, with no mark and no trim: what
-    /// was written, not a session's read.
+    /// The log as a session starting now would read it, with no mark and
+    /// no trim.
     func engineHistory() throws -> [HistoryEvent] {
         let now = clock.now()
         return try database.read { db in try engineHistory(db, at: now, lastEventId: .max) }

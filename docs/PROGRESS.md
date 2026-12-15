@@ -332,7 +332,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   are gone. The live start returns a `SessionInput`, the context and its
   `HistoryMark` as one value, so no caller holds one without the other;
   `sessionInput(asOf:)` reads through the mark and returns the same
-  shape, and a restored session keeps the mark saved with it. Ids are
+  shape, and a restored session keeps the mark saved with it. Decide
+  takes the value apart at once: the engine session keeps the context,
+  and the model keeps only the mark beside it. Ids are
   `AUTOINCREMENT` (v1 has not shipped), so events written after the
   start stay out whatever their stamp. A live start ends every earlier
   session: it clears the snapshot and bumps `settings.live_start_seq`,

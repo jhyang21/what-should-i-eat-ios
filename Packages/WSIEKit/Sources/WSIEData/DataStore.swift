@@ -74,7 +74,8 @@ public struct DataStore: Sendable {
     /// The input of the session that started live at `mark`, for a
     /// rebuild, bound to that same mark: `now` is the start and the history
     /// is, event for event, what the live start read, however late or after
-    /// however many writes this runs (less any events "Reset taste" or "Forget this dish" took).
+    /// however many writes this runs (less any events "Reset taste" or
+    /// "Forget this dish" took).
     /// Restrictions and the opener are read as they are now; a rebuild puts
     /// back the opener its start read (app-spec 2.5, step 2). Reads only.
     /// Throws `HistoryMark.RebuildError.readRuleChanged` when this build
@@ -95,9 +96,9 @@ public struct DataStore: Sendable {
                          seed: UInt64, temperatureC: Double?) throws -> SessionContext {
         SessionContext(
             restrictions: try RestrictionRepository.load(db), now: mark.startedAt, timeZone: timeZone,
-            region: region, history: try events.engineHistory(db, at: mark.startedAt, lastEventId: mark.lastEventId),
-            seed: seed,
-            temperatureC: temperatureC, previousOpener: try SettingsRepository.previousOpener(db))
+            region: region,
+            history: try events.engineHistory(db, at: mark.startedAt, lastEventId: mark.lastEventId),
+            seed: seed, temperatureC: temperatureC, previousOpener: try SettingsRepository.previousOpener(db))
     }
 
     // MARK: Reset paths

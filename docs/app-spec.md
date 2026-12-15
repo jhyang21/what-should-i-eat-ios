@@ -473,9 +473,11 @@ A session starts live with `let input = try
 store.startSession(timeZone:seed:temperatureC:)`. `SessionInput`
 (WSIEData) holds the context and the mark as one value; only the store
 makes one (its initializer is internal), so no caller holds a context
-without its mark. The model keeps `input` with the engine session in
-one value for the session's life, so "Start over" drops both, and puts
-`input.mark` in `SessionStart`.
+without its mark. The model takes it apart at once: `input.context`
+starts the engine session, which keeps it, and `input.mark` goes with
+that session in one value for the session's life, so "Start over" drops
+both; the save puts the mark in `SessionStart`. Nothing stores `input`,
+so no second copy of the context can drift from the session's own.
 
 **Where a restored session's mark comes from.** From the session's own
 snapshot: `SessionStart.historyMark`, saved with the session. A restore
@@ -493,7 +495,8 @@ bytes only when they were saved under it.
 2. `input.context.previousOpener = start.previousOpener` (a public `var`
    on `SessionContext`, `DishEngine/Context.swift`).
 3. `engine.startSession(context:)`, then each act through `answering`,
-   `refining`, `recommendNow` or `choosing`, in order.
+   `refining`, `recommendNow` or `choosing`, in order. The model keeps
+   `input.mark` with the rebuilt session, as at a live start.
 4. An act that changes nothing (`answering` and `recommendNow` return
    the same session, so `actions.count` does not grow; `refining` gives
    `.noStrictImprovement`; `choosing` gives nil) is dropped from the
@@ -515,8 +518,9 @@ nothing. `startSession` is one write transaction, in this order: the
 age prune (engine-spec 6), the count cap down to `historyMax`, a clear
 of the snapshot row (Nearby origin included) and a bump of
 `settings.live_start_seq`, the mark, then the history read through the
-mark. Both trims run there and nowhere else, before the read. The mark holds the start time,
-the newest event id, the new `live_start_seq` and the build's read rule.
+mark. Both trims run there and nowhere else, before the read. The
+mark holds the start time, the newest event id, the new
+`live_start_seq` and the build's read rule.
 
 A live start ends every earlier session: none can be restored or saved
 after it, so no restorable session read a row its trim deletes. The data

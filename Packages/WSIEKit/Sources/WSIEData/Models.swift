@@ -104,7 +104,9 @@ public struct MealHistoryEntry: Sendable, Hashable, Identifiable {
 /// value: the only way to get a context from the store
 /// (`DataStore.startSession`, `DataStore.sessionInput(asOf:...)`), so no
 /// caller holds a session's context without its mark (app-spec 2.5).
-/// Keep the whole value for the session's life and drop it whole.
+/// Take it apart at once: the context starts the engine session, which
+/// keeps it, and the mark stays beside that session. Store neither copy
+/// of the context.
 public struct SessionInput: Sendable, Hashable {
     /// What the engine starts from. A `var` so a rebuild can put back the
     /// opener its live start read (app-spec 2.5, step 2).

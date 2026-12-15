@@ -25,12 +25,16 @@ enum RevealNotice {
     case updatedForRestrictions
 }
 
-/// The live session with what it started from, as one value, so "Start
-/// over" drops all of it and no session lacks its mark (2.5).
+/// The live session with its id and history mark, as one value, so
+/// "Start over" drops all of it and no session lacks its mark (2.5). The
+/// context lives once, in `session.context`: the store's `SessionInput`
+/// is taken apart here, never stored, so no second copy can drift from
+/// the one a rebuild changes.
 struct LiveSession {
     /// A lowercase UUID per engine session (2.4).
     let id: String
-    let input: SessionInput
+    /// The live start it reads as of; `SessionStart.historyMark` on save.
+    let mark: HistoryMark
     var session: Session
 }
 
@@ -59,12 +63,12 @@ final class DecideModel {
     func newSession() throws -> Session {
         let input = try deps.store.startSession(timeZone: deps.timeZone, seed: deps.seed())
         let session = deps.engine.startSession(context: input.context)
-        live = LiveSession(id: UUID().uuidString.lowercased(), input: input, session: session)
+        live = LiveSession(id: UUID().uuidString.lowercased(), mark: input.mark, session: session)
         return session
     }
 
     /// Shows `session`'s next step: `session` is the live session after
-    /// zero or more acts, so it keeps the live session's id and input.
+    /// zero or more acts, so it keeps the live session's id and mark.
     func show(_ session: Session, canUndo: Bool) {
         guard live != nil else {
             assertionFailure("show(_:canUndo:) with no live session; call newSession() first")
@@ -116,7 +120,7 @@ final class DecideModel {
         else { return }
         router.openNearby(NearbyRoute(
             dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: live.id, mode: mode,
-            historyMark: live.input.mark))
+            historyMark: live.mark))
     }
 
     /// Saves the session snapshot (2.5) to `deps.store.sessionSnapshot`,
