@@ -542,7 +542,10 @@ Compile:
     DishCatalogue's `Restriction` (new `import DishCatalogue` in
     `NearbyCopy.swift`, `NearbyResults.swift` and `NearbyCopyTests.swift`).
     `NearbyCopyTests.everyDietWordFindsItsLabel` — a trailing closure
-    inside `try #require(...)`.
+    inside `try #require(...)`. `NearbyFixtures.swift` — `nonisolated struct
+    DietBlindProvider: RestaurantProvider` (an `async throws` requirement
+    in a main-actor-default module) and `dietBlindApple` rebuilding
+    `FeatureDependencies` through its init, passing `deps.seed` on.
 
 Run time (open until the named check passes):
 

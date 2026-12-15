@@ -65,7 +65,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Nearby: place not found / lookup failed | B | `.placeNotFound(text)`, `.placeLookupFailed(text)` | edit text; "Try again" (lookup failed only); "Use my location" |
 | Nearby: offline | B | `NearbyState.offline` | "Try again" |
 | Nearby: no places | B | `NearbyState.empty` | "Type a place"; Undo chip after a refinement; "Close" → reveal (D8) |
-| Nearby: places service down | B | `NearbyState.providerDown` | "Try again" |
+| Nearby: no places service answered | B | `NearbyState.providerDown` | "Try again" |
 | Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
 | Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
@@ -321,7 +321,7 @@ enum NearbyPhase {
 | `.locationNeeded(.notDetermined)` | ask screen, then `location.requestAuthorization()` |
 | `.locationNeeded(.denied / .restricted / .unavailable)` | Location state; a way to type a place always offered (denied: the field itself) |
 | `.locationNeeded(.placeNotFound(t) / .placeLookupFailed(t))` | type-a-place sheet with `t` kept |
-| `.providerDown` | Places service down state |
+| `.providerDown` | No places service answered state |
 
 The model keeps an undo stack of `(NearbyRequest, focus: Place.ID?)`.
 Closer, Cheaper and Open now call `NearbyRequest.refined(_:current:)`;
@@ -704,7 +704,7 @@ measured seconds: see the end of this section.
 | nearby-empty | B | both `.empty` | `.empty` | 60 |
 | nearby-provider-down | B | both `.failure(.unavailable)` | `.providerDown` | 50 |
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
-| nearby-refined | B | Apple results, then Cheaper | struck "Cheaper" chip, Undo | 90 |
+| nearby-refined | B | Apple results for a halal search, then Cheaper | struck "Cheaper" chip, struck "Halal" tag, Undo | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
@@ -772,7 +772,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard | `SnapshotPrivacyTests` (above); the G3 lookup answers go in `PlaceCache` only (services test) |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
-| Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit tests that every `unappliedQualifiers` word gets a struck tag and an unapplied refinement keeps its struck chip (B); the diet line `WSIEDietCopy.standalone` once under the rows, checked by reading `NearbyResultsCard` until the design owner's copy lint (DesignDoc.md, Copy) counts it |
+| Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit tests that every `unappliedQualifiers` word gets a struck tag and an unapplied refinement keeps its struck chip (B); the diet line `WSIEDietCopy.standalone` once under the rows, checked by reading `NearbyResultsCard`, a stopgap: owner the design owner, removed when the copy lint (DesignDoc.md, Copy) lands in the follow-up PR after #40 |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
 | Restrictions reach every pick | engine hard filter; `sessionContext` reads the store | `DecideRebuildTests` (2.5, D4) (A) |
 | Relaunch shows the same session | none | `DecideRebuildTests`, same step for 60 seeds (A) |

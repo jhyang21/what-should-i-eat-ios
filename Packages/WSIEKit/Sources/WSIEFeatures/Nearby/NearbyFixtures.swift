@@ -77,11 +77,12 @@ enum NearbyFixtures {
         }, reached: {
             if case .shown(.providerDown) = $0.phase { true } else { false }
         }),
-        nearby("nearby-refined", wanted: "results from apple, Cheaper not applied, Undo", parts: {
+        nearby("nearby-refined", wanted: "results from apple, Cheaper and halal not applied, Undo", parts: {
             $0.yelp = .yelp(.failure(.unavailable))
-        }, refine: .cheaper, reached: {
+        }, qualifiers: ["halal"], refine: .cheaper, reached: {
             guard case let .shown(.results(results)) = $0.phase else { return false }
-            return results.source == .apple && results.unappliedRefinements.contains(.cheaper) && !$0.undoStack.isEmpty
+            return results.source == .apple && results.unappliedRefinements.contains(.cheaper)
+                && results.unappliedQualifiers == ["halal"] && !$0.undoStack.isEmpty
         }),
         nearby("nearby-long-names", wanted: "results from yelp, long names", parts: {
             $0.yelp = .yelp(.places(longNamePlaces, rung: 0))
@@ -130,13 +131,15 @@ enum NearbyFixtures {
     }
 
     /// A Nearby fixture: fixture dependencies changed by `parts`, a route
-    /// to `dishId` with its history entry, the model started (searched
-    /// from `typed` if given, then refined by `refine` if given), then the
-    /// cover over it. Labels only, no trailing closures.
+    /// to `dishId` with its history entry and the diet words `qualifiers`,
+    /// the model started (searched from `typed` if given, then refined by
+    /// `refine` if given), then the cover over it. Labels only, no
+    /// trailing closures.
     private static func nearby(
         _ name: String,
         wanted: String,
         parts change: @escaping (inout FixtureParts) -> Void,
+        qualifiers: [String] = [],
         typed: String? = nil,
         refine: PlaceRefinement? = nil,
         then: @escaping (NearbyModel) -> Void = { _ in },
@@ -145,8 +148,8 @@ enum NearbyFixtures {
         FeatureFixture(name) {
             var parts = FixtureParts()
             change(&parts)
-            let shell = AppShell(fixture: try FeatureDependencies.fixture(parts))
-            let route = try route(shell.deps)
+            let shell = AppShell(fixture: try dietBlindApple(FeatureDependencies.fixture(parts), parts))
+            let route = try route(shell.deps, qualifiers: qualifiers)
             let model = NearbyModel(
                 route: route, deps: shell.deps, router: shell.router, events: shell.events, restored: nil, save: { _ in })
             await model.start()
@@ -186,15 +189,46 @@ enum NearbyFixtures {
         )
     }
 
-    /// The route "I'm having this" makes for `dishId` with no restrictions
-    /// set, so no diet search words.
-    private static func route(_ deps: FeatureDependencies) throws -> NearbyRoute {
+    /// `deps` with Apple's fake reporting every diet word as unapplied, as
+    /// `AppleSearchProvider` does: MapKit has no diet filter.
+    /// `FixtureProvider.apple` reports none. Owner: the services owner;
+    /// delete this, and pass `FeatureDependencies.fixture(parts)` as is,
+    /// once `FixtureProvider.apple` reports them itself.
+    private static func dietBlindApple(_ deps: FeatureDependencies, _ parts: FixtureParts) -> FeatureDependencies {
+        FeatureDependencies(
+            catalogue: deps.catalogue, engine: deps.engine, store: deps.store, knownDishIDs: deps.knownDishIDs,
+            places: RestaurantSearchCoordinator(
+                providers: [parts.yelp, DietBlindProvider(base: parts.apple)], location: parts.location,
+                geocoder: parts.geocoder, reachability: parts.reachability, cache: PlaceCache()),
+            placeLookup: deps.placeLookup, location: deps.location, directions: deps.directions,
+            telemetry: deps.telemetry, clock: deps.clock, timeZone: deps.timeZone, seed: deps.seed)
+    }
+
+    /// The route "I'm having this" makes for `dishId` with restrictions
+    /// whose diet search words are `qualifiers`.
+    private static func route(_ deps: FeatureDependencies, qualifiers: [String] = []) throws -> NearbyRoute {
         guard let dish = deps.catalogue.dishes.first(where: { $0.id == dishId }) else {
             throw FixtureMissedState(wanted: "dish \(dishId) in the catalogue", got: "none")
         }
         let sessionId = "00000000-0000-4000-8000-0000000000a1"
         let entry = try deps.store.history.record(dishId: dish.id, sessionId: sessionId, mode: .guided)
-        return NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided)
+        return NearbyRoute(dish: dish, qualifiers: qualifiers, entry: entry, sessionId: sessionId, mode: .guided)
+    }
+}
+
+/// A fake provider that applies no diet word (see
+/// `NearbyFixtures.dietBlindApple`).
+nonisolated struct DietBlindProvider: RestaurantProvider {
+    let base: FixtureProvider
+
+    var source: PlaceSource { base.source }
+
+    func search(_ query: ProviderQuery) async throws -> ProviderResult {
+        let result = try await base.search(query)
+        return ProviderResult(
+            places: result.places, matchedTerm: result.matchedTerm, rung: result.rung,
+            attribution: result.attribution, unappliedRefinements: result.unappliedRefinements,
+            unappliedQualifiers: query.search.qualifiers)
     }
 }
 #endif

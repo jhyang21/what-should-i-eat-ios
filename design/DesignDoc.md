@@ -300,8 +300,8 @@ background and corner radius from tokens; do not build a custom sheet.
 ### Empty and error states
 
 One layout for all: a glyph (empty plate on a `neutral` placemat at
-`glyphAnswer`), a `title` line, at most one `body` line (none on Nearby's
-states), one primary action, and at most one secondary. Never a dead end; every state has a way forward.
+`glyphAnswer`), a `title` line, one `body` line, one primary action, and at
+most one secondary. Never a dead end; every state has a way forward.
 
 | State | Title | Body | Actions |
 |---|---|---|---|

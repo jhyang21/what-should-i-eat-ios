@@ -61,14 +61,19 @@ struct NearbyCopyTests {
         }
     }
 
-    /// Every state's one line (DesignDoc.md, Copy). This test stands in for the design owner's copy lint; delete it once that lint covers Nearby: no app "I", "me" or "my", and
-    /// no more than 4 words besides a name the user typed.
+    /// Every state's one line (DesignDoc.md, Copy): no app "I", "me" or
+    /// "my", and no more than 4 fixed words. A name the user typed or a
+    /// search term is not counted: "Places for {term}" may wrap on a long
+    /// dish name. Controls may speak as the user ("Use my location").
+    /// A stopgap. Owner: the design owner. Delete it when the copy lint
+    /// lands, in the follow-up PR after #40.
     @Test func everyStateIsOneShortLineInNoVoiceOfItsOwn() {
         let typed = "Nowhereville"
         let needs: [LocationNeed] = [
             .notDetermined, .denied, .restricted, .unavailable, .placeNotFound(typed), .placeLookupFailed(typed),
         ]
         let titles = needs.map(NearbyCopy.locationTitle) + [NearbyCopy.offline, NearbyCopy.empty, NearbyCopy.cantSearch]
+            + [NearbyCopy.resultsTitle(Self.results(.yelp, term: typed)) ?? ""]
         for title in titles {
             let words = title.replacingOccurrences(of: typed, with: "").split(separator: " ")
             #expect(words.count <= 4, "\(title)")
