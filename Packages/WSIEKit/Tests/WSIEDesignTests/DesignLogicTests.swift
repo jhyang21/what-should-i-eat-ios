@@ -93,12 +93,6 @@ import Testing
         #expect(WSIEChipState.value(isOn: true, notApplied: "not applied") == "On, not applied")
     }
 
-    @Test func aSpokenLabelIsTheNameThenItsParts() {
-        #expect(WSIEChipState.spoken("So far", []) == "So far")
-        #expect(WSIEChipState.spoken("So far", ["Noodles", "Spicy"]) == "So far, Noodles, Spicy")
-        #expect(WSIEChipState.spoken("Just tell me", ["One tap"], separator: ". ") == "Just tell me. One tap")
-    }
-
     @Test func aTileIsSeenWhenHalfOfItShows() {
         let tile = CGRect(x: 16, y: 600, width: 160, height: 120)
         // Wholly under the bar, or the bar not yet measured: not seen.

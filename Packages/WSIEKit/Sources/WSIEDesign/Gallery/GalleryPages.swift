@@ -201,7 +201,7 @@ struct WSIEGalleryChipsPage: View {
                 WSIEFlowLayout() {
                     WSIETag("Apple Maps")
                     WSIETag("Vegetarian")
-                    WSIETag("Cheaper", isStruck: true, accessibilityValue: "not applied to this search")
+                    WSIETag("Cheaper", notApplied: "not applied to this search")
                 }
             }
             WSIEGallerySection(title: "Refine row with Undo") {
@@ -244,7 +244,7 @@ struct WSIEGalleryQuestionsPage: View {
                 WSIEEitherOrQuestion(
                     first: WSIEGallerySample.questionOptions[0],
                     second: WSIEGallerySample.questionOptions[1],
-                    eitherTitle: "Either's fine",
+                    eitherTitle: "Either",
                     onPick: { _ in }, onEither: {}
                 )
             }
@@ -446,6 +446,11 @@ struct WSIEGalleryPlacesPage: View {
             WSIEGallerySection(title: "Provider link only (no rating, or not fetched)") {
                 WSIEYelpAttribution(business: WSIEGallerySample.yelpBusiness(number: 4), linkTitle: "View on Yelp")
             }
+            // The old source header stays shown until app-spec stops
+            // naming it and it is deleted (DesignDoc.md, Rating line).
+            WSIEGallerySection(title: "Source header (going)") {
+                WSIESourceHeader("From Apple Maps")
+            }
             WSIEGallerySection(title: "Apple Maps source") {
                 WSIETag("Apple Maps")
                 WSIEPlaceRow(
@@ -547,9 +552,10 @@ struct WSIEGalleryStatesPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .states) {
             WSIEGallerySection(title: "No dish fits") {
-                WSIEStateView(title: "Nothing fits.", primary: WSIEStateAction("Undo") {})
+                WSIEStateView(title: "Nothing fits.", primary: WSIEStateAction("Undo") {},
+                              secondary: WSIEStateAction("Start over") {})
             }
-            WSIEGallerySection(title: "Location off") {
+            WSIEGallerySection(title: "Location denied") {
                 WSIEStateView(
                     title: "Location is off.",
                     primary: WSIEStateAction("Open Settings") {},
@@ -560,18 +566,18 @@ struct WSIEGalleryStatesPage: View {
                 WSIEStateView(title: "Offline", symbol: WSIEIcon.offline, secondary: WSIEStateAction("Try again") {})
             }
             WSIEGallerySection(title: "No places found") {
-                WSIEStateView(title: "Nothing close by.", primary: WSIEStateAction("Type another place") {})
+                WSIEStateView(title: "Nothing close by.", primary: WSIEStateAction("Type another place") {},
+                              secondary: WSIEStateAction("Another dish") {})
             }
             WSIEGallerySection(title: "Search fails") {
-                WSIEStateView(title: "Can't search right now.", primary: WSIEStateAction("Try again") {})
+                WSIEStateView(title: "Can't search right now.", primary: WSIEStateAction("Try again") {},
+                              secondary: WSIEStateAction("Another dish") {})
             }
             WSIEGallerySection(title: "No saved meals") {
                 WSIEStateView(title: "Nothing saved yet.")
             }
-            // The launch failure screen keeps its body line until its copy
-            // is cut; the message parameter stays for it.
             WSIEGallerySection(title: "With a body line") {
-                WSIEStateView(title: "Something went wrong.", message: "Try again.",
+                WSIEStateView(title: "Everything was deleted.", message: "The app could not restart itself.",
                               primary: WSIEStateAction("Try again") {})
             }
         }

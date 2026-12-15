@@ -137,13 +137,13 @@ a button, except a toggle chip, which is a toggle: it carries the
 so VoiceOver reads its state and that a tap changes it. The tour checks
 both on gallery-chips (`TourChecks.toggleChips`).
 
-**Tag.** `WSIETag(_:isStruck:accessibilityValue:)`: a short label on a
-place or a dish, such as a source ("Apple Maps") or a diet or refine word.
-`footnote` in `textPrimary` on a `surfaceSunken` capsule; not a button.
-Struck through in `textSecondary` when the search left it out, with the
-words as VoiceOver's value (Copy, rule 5). It replaces the "From Apple
-Maps" header (`WSIESourceHeader`, which stays until app-spec stops
-naming it).
+**Tag.** `WSIETag(_:notApplied:)`: a short label on a place or a dish,
+such as a source ("Apple Maps") or a diet or refine word. `footnote` in
+`textPrimary` on a `surfaceSunken` capsule; not a button. With
+`notApplied` it is struck through in `textSecondary` and the words are
+VoiceOver's value, so the mark never comes without them (Copy, rule 5).
+It replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
+gallery still shows until app-spec stops naming it and it is deleted.
 
 ### Answer card (question screen)
 
@@ -175,8 +175,7 @@ The empty plate on the decide screen is the "Just tell me" button: a
 `neutral` placemat at `glyphHero` with an empty plate and the label "Just
 tell me" under it, no caption (Copy, rule 2). It uses primary-button
 semantics (VoiceOver: button, "Just tell me"). "Help me choose" sits under
-it as a secondary button. `WSIEPlateButton` still requires a `subtitle`
-until the Copy follow-up.
+it as a secondary button.
 
 On the reveal the same spot shows the dish glyph at `glyphHero` (section
 4). Glyph rules live in `design/glyphs/README.md`. The glyph is decorative
@@ -342,8 +341,8 @@ fetch; `scripts/tests/test_fetch_yelp_assets.py` holds the script to the
 pins, the member table, the git ignores and the workflows' cache steps.
 
 **Rating line, Apple source**: no stars, no count. A source tag says
-"Apple Maps" (Copy, rule 5); the gallery's "From Apple Maps" header goes
-in the Copy follow-up. Apple and Yelp places never share one list.
+"Apple Maps" (`WSIETag`; Copy, rule 5). Apple and Yelp places never
+share one list.
 
 Map pins: `mapPin` fill with the number in `onMapPin`, a 2 pt `surface`
 ring, identifier `map.pin` (the row badge is `place.row.number`, so the
@@ -437,7 +436,7 @@ a 1.5 pt `control` outline, radius `tile`, `body` text, at least
 | Problem | `.problem`: the caution icon and a `footnote` line in `caution`, and the outline turns `caution`, so color is never alone. |
 
 VoiceOver reads the field as one element: the label, then the message
-("Town. I couldn't find a place by that name."), so the message is heard
+("Town. No place by that name."), so the message is heard
 wherever focus lands, and the visible label and message are hidden from it
 to avoid reading them twice. A label that ends its own sentence ("Where
 tonight?", "Search…") takes no second full stop. VoiceOver does not read a label
@@ -464,14 +463,14 @@ dead end; every state has a way forward.
 
 | State | Title | Actions |
 |---|---|---|
-| No dish fits | Nothing fits. | "Undo" |
+| No dish fits | Nothing fits. | "Undo"; "Start over" |
 | No dish fits the restrictions alone (D10) | Nothing fits your restrictions. | "Edit" |
-| Location denied | Where are you eating? | The place field; "Open Settings" |
-| Location off | Location is off. | "Open Settings"; "Type a place" |
+| Location denied (`LocationNeed.denied`) | Location is off. | "Open Settings"; "Type a place" |
+| Location restricted or unavailable (`.restricted`, `.unavailable`) | Nearby sets it under Copy | "Type a place"; "Try again" (unavailable only) |
 | Offline (nearby) | `WSIEIcon.offline` in place of the plate (`symbol:`) + "Offline" | "Try again"; the dish stays on screen above |
-| Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing (`docs/app-spec.md`, D8). The term is the ladder's: another name for the dish, or its cuisine |
-| No places found | Nothing close by. | "Type another place" |
-| Places service down, no Apple results either | Can't search right now. | "Try again" |
+| Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine. This title stands in for D8's "No {dish} nearby." line (Copy, rule 1) |
+| No places found | Nothing close by. | "Type another place"; "Another dish" |
+| Places service down, no Apple results either | Can't search right now. | "Try again"; "Another dish" |
 | Places service down, Apple results | none; a `WSIETag("Apple Maps")` over the rows | (the rows) |
 | No saved meals | Nothing saved yet. | none |
 

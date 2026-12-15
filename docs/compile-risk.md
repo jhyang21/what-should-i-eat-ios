@@ -315,7 +315,7 @@ Written on branch `design-gaps` for PR 40, from memory:
    `@MainActor` static. If it does not compile, use
    `UIAccessibility.post(notification: .announcement, argument:)` there
    and keep the lint's file rule.
-2. `Chips.swift:53` — `accessibilityAddTraits(.isToggle)` with an
+2. `Chips.swift:54` — `accessibilityAddTraits(.isToggle)` with an
    `accessibilityValue(Text(_:))`. The tour's `TourChecks.toggleChips`
    (`UITests/TourRegistry.swift:244`) expects XCUI to report the chip as
    element type `.toggle` with value "On" or "Off"; whether `.isToggle` on
@@ -372,17 +372,20 @@ Written on branch `design-gaps` for PR 40, from memory:
    feature's own `.global` frame reads, so `WSIEPinnedBar.uncovered`
    compares like with like, is from memory; the first feature that counts
    impressions should log one tile's frame and the bar's top once.
-8. `Chips.swift` — `Text.strikethrough(_:)` before `.wsieText` (in
-   `WSIEChip` and `WSIETag`); `accessibilityAddTraits` given `[]` or
-   `.isToggle` from a ternary; the `@ViewBuilder` extension
-   `wsieAccessibilityValue(_:)`. That `[]` adds no trait, so a one-shot
+8. `Chips.swift:46,103` — `Text.strikethrough(_:)` before `.wsieText` (in
+   `WSIEChip` and `WSIETag`); `Chips.swift:54` — `accessibilityAddTraits`
+   given `[]` or `.isToggle` from a ternary; `Chips.swift:62` — the
+   `@ViewBuilder` extension `wsieAccessibilityValue(_:)`. That `[]` adds no trait, so a one-shot
    chip stays a plain button, is from memory; `TourChecks.toggleChips`
    still checks the toggle chips.
-9. `Questions.swift` — `WSIESoFarRow` uses
+9. `Questions.swift:248-250` — `WSIESoFarRow` uses
    `.accessibilityElement(children: .ignore)` with one
    `.accessibilityLabel` built from the stickers (was `.combine` with an
-   on-screen heading). That VoiceOver reads the row as one element with
-   that label is from memory; check on a device with VoiceOver.
+   on-screen heading), hidden while there are none. That VoiceOver reads
+   the row as one element with that label is from memory; check on a
+   device with VoiceOver.
+10. `States.swift:57` — `WSIESymbol` at `WSIEType.display` in place of
+   the plate; its size beside the title at AX sizes is unseen.
 
 Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and

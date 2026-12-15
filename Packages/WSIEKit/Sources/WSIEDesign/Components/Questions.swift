@@ -88,7 +88,7 @@ public struct WSIEAnswerCard: View {
 }
 
 /// An either/or question: two answer cards side by side (stacked at
-/// accessibility sizes), then "Either's fine", and "Not sure" only when the
+/// accessibility sizes), then "Either", and "Not sure" only when the
 /// screen asks for it.
 public struct WSIEEitherOrQuestion: View {
     private let first: WSIEAnswerOption
@@ -100,8 +100,8 @@ public struct WSIEEitherOrQuestion: View {
     private let onNotSure: (() -> Void)?
 
     /// - Parameters:
-    ///   - notSureTitle, onNotSure: a second quiet button beside "Either's
-    ///     fine". Pass both or neither (one alone stops a debug build);
+    ///   - notSureTitle, onNotSure: a second quiet button beside
+    ///     "Either". Pass both or neither (one alone stops a debug build);
     ///     the Decide pair passes neither.
     public init(
         first: WSIEAnswerOption,
@@ -246,7 +246,8 @@ public struct WSIESoFarRow: View {
             }
             .frame(minHeight: WSIESize.minTapTarget)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(WSIEChipState.spoken(label, stickers.map(\.label)))
+            .accessibilityLabel(([label] + stickers.map(\.label)).joined(separator: ", "))
+            .accessibilityHidden(stickers.isEmpty)
             Spacer(minLength: 0)
             if let onUndo {
                 WSIETextButton(undoTitle, systemImage: WSIEIcon.undo, action: onUndo)
@@ -310,6 +311,6 @@ public struct WSIEPlateButton: View {
             .frame(maxWidth: .infinity, minHeight: WSIESize.minTapTarget)
         }
         .buttonStyle(WSIEPressStyle(.plain))
-        .accessibilityLabel(WSIEChipState.spoken(title, [subtitle].compactMap { $0 }, separator: ". "))
+        .accessibilityLabel(subtitle.map { "\(title). \($0)" } ?? title)
     }
 }

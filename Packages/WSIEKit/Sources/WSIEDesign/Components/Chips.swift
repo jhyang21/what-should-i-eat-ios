@@ -56,7 +56,7 @@ public struct WSIEChip: View {
     }
 }
 
-extension View {
+private extension View {
     /// Sets the accessibility value only when there is one, so a view with
     /// none reads as before.
     @ViewBuilder func wsieAccessibilityValue(_ value: String?) -> some View {
@@ -81,38 +81,31 @@ public nonisolated enum WSIEChipState {
         let parts = [isOn.map { $0 ? on : off }, notApplied].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
-
-    /// One spoken label from a name and its parts: "So far, Noodles,
-    /// Spicy"; the name alone when there are no parts.
-    public static func spoken(_ name: String, _ parts: [String], separator: String = ", ") -> String {
-        ([name] + parts).joined(separator: separator)
-    }
 }
 
 /// A short label on a place or a dish: a source ("Apple Maps"), a diet or
 /// refine word. Struck through in `textSecondary` when the search left it
-/// out, with the words in `accessibilityValue` ("not applied to this
-/// search"), so state is a mark plus few words (DesignDoc.md, Copy,
+/// out, with `notApplied` ("not applied to this search") as VoiceOver's
+/// value, so the mark never comes without the words (DesignDoc.md, Copy,
 /// rule 5). Not a button.
 public struct WSIETag: View {
     private let title: String
-    private let isStruck: Bool
-    private let accessibilityValue: String?
+    private let notApplied: String?
 
-    public init(_ title: String, isStruck: Bool = false, accessibilityValue: String? = nil) {
+    public init(_ title: String, notApplied: String? = nil) {
         self.title = title
-        self.isStruck = isStruck
-        self.accessibilityValue = accessibilityValue
+        self.notApplied = notApplied
     }
 
     public var body: some View {
+        let struck = notApplied != nil
         Text(title)
-            .strikethrough(isStruck)
-            .wsieText(WSIEType.footnote, color: isStruck ? WSIEColor.textSecondary : WSIEColor.textPrimary)
+            .strikethrough(struck)
+            .wsieText(WSIEType.footnote, color: struck ? WSIEColor.textSecondary : WSIEColor.textPrimary)
             .padding(.vertical, WSIESpace.s1)
             .padding(.horizontal, WSIESpace.s2)
             .background(WSIEColor.surfaceSunken, in: Capsule())
-            .wsieAccessibilityValue(accessibilityValue)
+            .wsieAccessibilityValue(notApplied)
     }
 }
 
