@@ -704,7 +704,7 @@ measured seconds: see the end of this section.
 | nearby-empty | B | both `.empty` | `.empty` | 60 |
 | nearby-provider-down | B | both `.failure(.unavailable)` | `.providerDown` | 50 |
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
-| nearby-refined | B | Apple results for a halal search, then Cheaper | struck "Cheaper" chip, struck "Halal" tag, Undo | 90 |
+| nearby-refined | B | Apple results, then Cheaper | struck "Cheaper" chip, Undo | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
