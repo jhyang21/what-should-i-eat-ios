@@ -469,22 +469,37 @@ Compile:
    lines: Lines` stored property, so the memberwise init takes `lines` as
    a trailing closure after `entry:remove:`.
 9. `UsageDataCopyTests.swift` — `@Test(arguments: TelemetryEventType.allCases)`
-   in a `@MainActor` suite reading `SettingsHomeContent.usageData`.
+   in a `@MainActor` suite reading `SettingsSharedList.items`;
+   `@testable import WSIEServices` for the internal `EventBatchBody` and
+   `EdgeJSON.encode`, read back with `JSONSerialization.jsonObject(with:)`;
+   `#require` inside a throwing static helper, not a test; `Mirror`
+   children with `displayStyle == .optional` and no children for nil.
+10. `SettingsArea.swift`, `SettingsSheetView` and `RestrictionsSheet` —
+   `WSIEStateView(title:primary:)` with no `message`. Today's init needs
+   one; the title-only shape is asked of the design owner (an optional
+   `message`). Rewrite the two calls to whatever shape lands.
+11. `SettingsModel.swift`, `stateName` — `return switch` whose `nil` case
+   is itself a `switch` expression, after an early `return`.
 
 Run time (open until the named check passes):
 
-10. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
+12. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
    the one sheet between Settings and Restrictions with `router.present`.
    SwiftUI should dismiss one sheet and present the next when the item's
-   id changes. Watch on a device: Edit restrictions shows Restrictions,
+   id changes. Watch on a device: Edit (under Restrictions) shows Restrictions,
    and Save or Cancel shows Settings again. Removed after that pass.
-11. The custom entry field with the keyboard up over the pinned Save bar.
+13. The custom entry field with the keyboard up over the pinned Save bar.
    No tour state focuses the field. Watch on a device that the field and
    the part lines stay visible above the keyboard. Removed after that
    pass.
-12. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
+14. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
    semantics (design PR #40). Check on a device with VoiceOver that it
    reads the switch's on or off state. Removed after that pass.
-13. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
+15. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
    Check on a device with VoiceOver that each failure is heard, a repeat
    included. Removed after that pass.
+16. The data switch chip springing back after a failed "on"
+   (`switchShowsOn`, `.wsieAnimation(.tap, value:)`). The fixture's shell
+   throws at once, so the tour shows only the end state. Check on a
+   device with a hook that waits that the chip shows on, then goes back
+   to off. Removed after that pass.

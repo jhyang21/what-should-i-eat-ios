@@ -17,7 +17,8 @@ enum SettingsFailure: Hashable {
     case load
     case resetTaste
     /// Turning sharing off threw after the shell stopped sending: sharing
-    /// is off for this launch, but the choice may not last past it.
+    /// is off for this launch, but the next launch reads the stored "on".
+    /// Settings offers "Try again", which saves "off" again.
     case dataSwitchOffNotSaved
     /// Turning sharing on threw; nothing changed.
     case dataSwitchOn
@@ -51,9 +52,11 @@ final class SettingsModel {
     /// included, so the view speaks every failure (`WSIEAnnounce`).
     private(set) var failureCount = 0
     var sheet: SettingsSheet?
-    /// A change to the data switch is under way; a tap meanwhile is
-    /// ignored.
-    private var switching = false
+    /// The "What's shared" list is showing in place of Settings.
+    var showingShared = false
+    /// The value a change to the data switch is under way to; nil when none
+    /// is. A tap meanwhile is ignored.
+    private var switchingTo: Bool?
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
@@ -107,16 +110,20 @@ final class SettingsModel {
         router.dismissSheet()
     }
 
+    /// What the data switch shows: the value it is under way to, then what
+    /// is true. After a failed "on" it springs back to off.
+    var switchShowsOn: Bool { switchingTo ?? telemetryEnabled }
+
     /// Turns sharing usage data on or off through the shell, which owns
     /// the live sender and the stored choice (docs/app-spec.md, 3.2). The
     /// switch then shows what is true now: off after a failed "off", since
-    /// the shell stopped sending first; unchanged after a failed "on". It
+    /// the shell stopped sending first; off again after a failed "on". It
     /// clears only its own last failure: a delete or reset failure stays
     /// until the next confirmation starts.
     func setTelemetry(_ on: Bool) async {
-        guard !switching else { return }
-        switching = true
-        defer { switching = false }
+        guard switchingTo == nil else { return }
+        switchingTo = on
+        defer { switchingTo = nil }
         if failure?.isDataSwitch == true { failure = nil }
         do {
             try await env.setTelemetryEnabled(on)
@@ -158,7 +165,8 @@ final class SettingsModel {
 
     /// The state a fixture checks and a failed one names.
     var stateName: String {
-        switch confirming {
+        if showingShared { return "what's shared" }
+        return switch confirming {
         case .resetTaste: "reset taste, confirm"
         case .deleteEverything: "delete everything, confirm"
         case nil:

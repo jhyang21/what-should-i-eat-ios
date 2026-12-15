@@ -94,6 +94,24 @@ struct SettingsModelTests {
         #expect(model.failure == .dataSwitchOffNotSaved)
     }
 
+    /// "Try again" after a failed "off" saves "off" again; the switch stays
+    /// off throughout, and a save that goes through clears the line.
+    @Test func tryAgainSavesOffAgain() async throws {
+        let sharing = SharingStub(fails: true)
+        let model = try makeModel(sharing: sharing)
+        try model.deps.store.settings.setTelemetryEnabled(true)
+        model.load()
+        await model.setTelemetry(false)
+        await model.setTelemetry(false)
+        #expect(sharing.asked == [false, false])
+        #expect(!model.switchShowsOn)
+        #expect(model.failure == .dataSwitchOffNotSaved)
+        sharing.fails = false
+        await model.setTelemetry(false)
+        #expect(!model.telemetryEnabled)
+        #expect(model.failure == nil)
+    }
+
     /// A second tap while the shell is still changing the switch would
     /// race the first; it is ignored.
     @Test func aTapWhileTheSwitchChangesIsIgnored() async throws {
@@ -111,14 +129,43 @@ struct SettingsModelTests {
         #expect(model.telemetryEnabled)
     }
 
-    @Test func aFailedOnChangesNothing() async throws {
-        let model = try makeModel(sharing: SharingStub(fails: true))
+    /// The switch shows on while the shell works, then springs back to
+    /// off when it throws; nothing changed.
+    @Test func aFailedOnSpringsBackToOff() async throws {
+        let gate = AppShellTests.Gate()
+        let sharing = SharingStub(fails: true)
+        sharing.gate = gate
+        let model = try makeModel(sharing: sharing)
         model.load()
-        #expect(!model.telemetryEnabled)
-        await model.setTelemetry(true)
+        #expect(!model.switchShowsOn)
+        let tap = Task { await model.setTelemetry(true) }
+        while sharing.asked.isEmpty { await Task.yield() }
+        #expect(model.switchShowsOn)
+        gate.open()
+        await tap.value
+        #expect(!model.switchShowsOn)
         #expect(!model.telemetryEnabled)
         #expect(model.failure == .dataSwitchOn)
-        #expect(SettingsFailure.dataSwitchOn.isDataSwitch)
+    }
+
+    /// The data switch's failure lines leave its state to the switch;
+    /// VoiceOver hears it. Every other failure is spoken as shown.
+    @Test func aDataSwitchFailureIsSpokenWithTheSwitchState() {
+        for failure in [SettingsFailure.dataSwitchOn, .dataSwitchOffNotSaved] {
+            let spoken = SettingsHomeContent.spoken(for: failure)
+            #expect(spoken.hasPrefix("Couldn't save."))
+            #expect(spoken.contains("Sharing is off."))
+        }
+        for failure in [SettingsFailure.load, .resetTaste, .deleteNothingRemoved] {
+            #expect(SettingsHomeContent.spoken(for: failure) == SettingsHomeContent.words(for: failure))
+        }
+    }
+
+    @Test func whatsSharedIsItsOwnState() throws {
+        let model = try makeModel()
+        model.load()
+        model.showingShared = true
+        #expect(model.stateName == "what's shared")
     }
 
     @Test func resetTasteErasesTheLogAndKeepsRestrictions() async throws {
@@ -162,7 +209,6 @@ struct SettingsModelTests {
         model.confirming = .deleteEverything
         await model.confirmTapped()
         #expect(model.failure == .deleteNothingRemoved)
-        #expect(SettingsHomeContent.words(for: .deleteNothingRemoved) == "Delete failed. Nothing was removed.")
         model.confirming = .resetTaste
         #expect(model.failure == nil)
     }

@@ -19,9 +19,10 @@ enum SettingsArea {
 // MARK: - Settings
 
 /// The Settings sheet (DesignDoc.md, section 3, item 6): restrictions,
-/// Reset taste, the data switch, Delete everything under it, and
-/// acknowledgements. Reset taste and Delete everything each go through a
-/// confirmation screen in the same sheet.
+/// Reset taste, the data switch with "What's shared", Delete everything,
+/// and acknowledgements. Reset taste and Delete everything each go through
+/// a confirmation screen in the same sheet; "What's shared" shows in the
+/// same sheet too.
 struct SettingsSheetView: View {
     @State var model: SettingsModel
     /// False for a fixture that loaded the model already.
@@ -32,14 +33,16 @@ struct SettingsSheetView: View {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
                 if let confirming = model.confirming {
                     SettingsConfirmationView(model: model, confirming: confirming)
+                } else if model.showingShared {
+                    SettingsSharedList(model: model)
                 } else {
                     SettingsTopRow(title: "Settings", readyID: SettingsID.home, closeTitle: "Close") { model.close() }
                     if model.loaded {
                         SettingsHomeContent(model: model)
                     } else if model.loadFailed {
+                        // The title-only shape is asked of the design owner.
                         WSIEStateView(
-                            title: "I can't read your settings.",
-                            message: "Nothing changed. Try again.",
+                            title: SettingsHomeContent.words(for: .load),
                             primary: WSIEStateAction("Try again") { model.load() }
                         )
                     }
@@ -59,7 +62,7 @@ struct SettingsSheetView: View {
             // Each failure line is also spoken, a repeat included, since it
             // appears away from VoiceOver's focus. `WSIEAnnounce` comes from
             // the design PR (#40).
-            if let failure = model.failure { WSIEAnnounce.post(SettingsHomeContent.words(for: failure)) }
+            if let failure = model.failure { WSIEAnnounce.post(SettingsHomeContent.spoken(for: failure)) }
         }
         .task {
             guard loads else { return }
@@ -90,7 +93,8 @@ struct SettingsTopRow: View {
     }
 }
 
-/// A heading and one line under it, for each Settings group.
+/// A heading and one line under it: a setting and its value, or an
+/// acknowledgement.
 struct SettingsGroupHeading: View {
     let title: String
     let detail: String
@@ -107,7 +111,8 @@ struct SettingsGroupHeading: View {
     }
 }
 
-/// Settings once the store has been read.
+/// Settings once the store has been read: one control per thing the
+/// person can change, no captions (DesignDoc.md, Copy).
 struct SettingsHomeContent: View {
     let model: SettingsModel
 
@@ -116,55 +121,98 @@ struct SettingsHomeContent: View {
             SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
         }
         VStack(alignment: .leading, spacing: WSIESpace.s3) {
-            SettingsGroupHeading(
-                title: "Restrictions",
-                detail: model.restrictionSummary ?? "None set. I show every dish."
-            )
-            WSIESecondaryButton("Edit restrictions") { model.openRestrictions() }
+            SettingsGroupHeading(title: "Restrictions", detail: model.restrictionSummary ?? "None")
+            WSIESecondaryButton("Edit") { model.openRestrictions() }
+                .accessibilityLabel("Edit restrictions")
         }
+        WSIESecondaryButton("Reset taste") { model.confirming = .resetTaste }
+            .accessibilityHint("Forgets picks and passes.")
         VStack(alignment: .leading, spacing: WSIESpace.s3) {
-            SettingsGroupHeading(
-                title: "Taste",
-                detail: "I learn from the dishes you pick and pass on. Reset to start fresh."
-            )
-            WSIESecondaryButton("Reset taste") { model.confirming = .resetTaste }
-        }
-        VStack(alignment: .leading, spacing: WSIESpace.s3) {
-            SettingsGroupHeading(title: "Usage data", detail: Self.usageData)
-            WSIEChip(WSIEChipItem(id: "usage", title: "Share usage data", isSelected: model.telemetryEnabled)) {
-                Task { await model.setTelemetry(!model.telemetryEnabled) }
+            WSIEAdaptiveStack {
+                WSIEChip(WSIEChipItem(id: "usage", title: "Share usage data", isSelected: model.switchShowsOn)) {
+                    Task { await model.setTelemetry(!model.switchShowsOn) }
+                }
+                .wsieAnimation(.tap, value: model.switchShowsOn)
+                Spacer(minLength: 0)
+                WSIETextButton("What's shared") { model.showingShared = true }
             }
             if let failure = model.failure, failure.isDataSwitch {
                 SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
+                if failure == .dataSwitchOffNotSaved {
+                    // Saves "off" again; the switch stays off meanwhile.
+                    WSIETextButton("Try again") { Task { await model.setTelemetry(false) } }
+                        .accessibilityHint("Saves sharing off.")
+                }
             }
-            WSIESecondaryButton("Delete everything") { model.confirming = .deleteEverything }
         }
+        WSIESecondaryButton("Delete everything") { model.confirming = .deleteEverything }
         WSIETextButton("Acknowledgements") { model.sheet = .acknowledgements }
     }
 
-    /// What sharing sends, by kind, and what it never sends. It must name
-    /// every `TelemetryEventType` and every field `TelemetryEvent` and the
-    /// batch carry (docs/app-spec.md, 5); `UsageDataCopyTests` ties it to
-    /// the event types.
-    static let usageData: String =
-        "When this is on, I send: when you start picking, whether you answer questions or get a dish "
-            + "right away, how many questions you answer, which dishes I show, which you pick, turn down "
-            + "or ask to change, whether you finish the questions or leave them, whether places came from "
-            + "Yelp or Apple Maps and how wide the search went, whether you open a place or get directions, "
-            + "when you save or confirm a meal, how long steps take, the app version and a random id "
-            + "made for this install. "
-            + "I never send your name, your location, anything you type or the names of places."
-
-    /// What Settings says after a failed action.
+    /// What Settings shows after a failed action: five words or fewer.
     static func words(for failure: SettingsFailure) -> String {
         switch failure {
-        case .load: "I can't read your settings."
-        case .resetTaste: "Reset failed. Your taste is as it was."
-        case .dataSwitchOffNotSaved: "Sharing is off now, but I couldn't save that choice. Try again."
-        case .dataSwitchOn: "I couldn't turn sharing on. Nothing changed. Try again."
-        case .deleteNothingRemoved: "Delete failed. Nothing was removed."
+        case .load: "Can't load settings."
+        case .resetTaste: "Reset failed."
+        case .dataSwitchOffNotSaved, .dataSwitchOn: "Couldn't save."
+        case .deleteNothingRemoved: "Delete failed."
         }
     }
+
+    /// What VoiceOver hears for a failure: the line, plus the switch's
+    /// state, which sight gets from the switch.
+    static func spoken(for failure: SettingsFailure) -> String {
+        switch failure {
+        case .dataSwitchOffNotSaved: "Couldn't save. Sharing is off for now."
+        case .dataSwitchOn: "Couldn't save. Sharing is off."
+        case .load, .resetTaste, .deleteNothingRemoved: words(for: failure)
+        }
+    }
+}
+
+/// "What's shared": what sharing sends, as short items, and what it never
+/// sends. Kept in full (DesignDoc.md, Copy). It must name every
+/// `TelemetryEventType`, every field an event and its batch carry, and
+/// what the request itself carries (docs/app-spec.md, 5);
+/// `UsageDataCopyTests` ties it to all three.
+struct SettingsSharedList: View {
+    let model: SettingsModel
+
+    var body: some View {
+        SettingsTopRow(title: "What's shared", readyID: SettingsID.shared, closeTitle: "Back") {
+            model.showingShared = false
+        }
+        VStack(alignment: .leading, spacing: WSIESpace.s2) {
+            ForEach(Self.items, id: \.self) { item in
+                Text(item)
+                    .wsieText(WSIEType.body)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Text(Self.never)
+            .wsieText(WSIEType.headline)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    static let items: [String] = [
+        "Picks started",
+        "Quick or guided",
+        "Questions answered or left",
+        "Dishes shown and picked",
+        "Dishes passed or changed",
+        "Places shown and opened",
+        "Directions opened",
+        "Yelp or Apple Maps",
+        "How far search widened",
+        "Meals saved and confirmed",
+        "Times and durations",
+        "App and iOS versions",
+        "A random install id",
+        "A random upload id",
+        "Network address, stored scrambled",
+    ]
+
+    static let never = "Never your name, location, typed text or place names."
 }
 
 /// Reset taste or Delete everything, waiting for Confirm.
@@ -174,7 +222,7 @@ struct SettingsConfirmationView: View {
 
     var body: some View {
         SettingsTopRow(title: title, readyID: SettingsID.confirm, closeTitle: "Cancel") { model.confirming = nil }
-        Text(message)
+        Text(consequence)
             .wsieText(WSIEType.body)
             .fixedSize(horizontal: false, vertical: true)
         WSIEPrimaryButton(action) {
@@ -189,14 +237,11 @@ struct SettingsConfirmationView: View {
         }
     }
 
-    private var message: String {
+    /// What is lost, in one line.
+    private var consequence: String {
         switch confirming {
-        case .resetTaste:
-            "I'll forget the dishes you picked and passed on, and learn again from scratch. "
-                + "Your restrictions, saved meals and history stay."
-        case .deleteEverything:
-            "This deletes your restrictions, saved meals, history and taste from this phone. "
-                + "It can't be undone."
+        case .resetTaste: "Picks and passes are forgotten."
+        case .deleteEverything: "Restrictions, meals, history and taste. Can't be undone."
         }
     }
 
@@ -270,9 +315,9 @@ struct RestrictionsSheet: View {
                             model.cancel()
                         }
                         if model.loadFailed {
+                            // The title-only shape is asked of the design owner.
                             WSIEStateView(
                                 title: Self.loadFailedLine,
-                                message: "Nothing changed. Try again.",
                                 primary: WSIEStateAction("Try again") { model.load() }
                             )
                         }
@@ -293,8 +338,8 @@ struct RestrictionsSheet: View {
         }
     }
 
-    static let saveFailedLine = "I couldn't save. Your restrictions are as they were."
-    static let loadFailedLine = "I can't read your restrictions."
+    static let saveFailedLine = "Couldn't save."
+    static let loadFailedLine = "Can't load restrictions."
 }
 
 /// The Restrictions screen's content above the pinned Save.
@@ -304,9 +349,6 @@ struct RestrictionsContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s6) {
             SettingsTopRow(title: title, readyID: SettingsID.restrictions, closeTitle: "Cancel") { model.cancel() }
-            Text(WSIEDietCopy.sentence(subject: "I leave out dishes with these"))
-                .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
             WSIEFlowLayout() {
                 ForEach(model.presets, id: \.id) { preset in
                     WSIEChip(WSIEChipItem(id: preset.id, title: preset.label, isSelected: model.isOn(preset))) {
@@ -316,15 +358,18 @@ struct RestrictionsContent: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Restrictions")
+            // The diet line, once on this screen (DesignDoc.md, Copy).
+            Text(WSIEDietCopy.standalone)
+                .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: WSIESpace.s3) {
                 // `WSIETextField` comes from the design PR (#40).
                 WSIETextField(
-                    "Anything else to avoid?",
+                    "Add your own",
                     text: $model.typed,
-                    prompt: "A food or an ingredient, such as peanuts",
+                    prompt: "peanuts",
                     id: SettingsID.customEntry,
-                    message: model.typedEntry == .rejected
-                        ? .problem("That's too short for me to check. Type a longer word.") : nil,
+                    message: model.typedEntry == .rejected ? .problem("Too short.") : nil,
                     onSubmit: { model.addTyped() }
                 )
                 RestrictionsTypedCheck(model: model)
@@ -334,6 +379,7 @@ struct RestrictionsContent: View {
                     ForEach(model.retiredPresets, id: \.self) { id in
                         RestrictionsStoredRow(entry: id, remove: { model.remove(retired: id) }) {
                             SettingsIconLine(icon: WSIEIcon.caution, text: Self.retiredLine, color: WSIEColor.caution)
+                                .accessibilityHint("No dish shows while it's on.")
                         }
                     }
                     ForEach(Array(model.settings.custom.enumerated()), id: \.offset) { _, entry in
@@ -351,11 +397,9 @@ struct RestrictionsContent: View {
         model.entry == .firstLaunch ? "Anything to avoid?" : "Restrictions"
     }
 
-    /// Under a stored preset the catalogue no longer offers. True to the
-    /// engine, which shows no dish while one is on.
-    static let retiredLine =
-        "I no longer offer this one, so I can't check dishes for it and show none while it's on. "
-            + "Remove it to see dishes again."
+    /// Under a stored preset the catalogue no longer offers. The engine
+    /// shows no dish while one is on, so the line asks for its removal.
+    static let retiredLine = "No longer offered. Remove it."
 }
 
 /// What the engine made of the text in the field, with Add when it can
@@ -408,12 +452,12 @@ struct RestrictionsPartList: View {
             ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                 switch part.check {
                 case let .recognised(term):
-                    SettingsIconLine(icon: WSIEIcon.check, text: "“\(part.text)”: I check for \(term).",
+                    SettingsIconLine(icon: WSIEIcon.check, text: "\(part.text): checks \(term)",
                                      color: WSIEColor.textSecondary)
                 case let .notRecognised(notice):
                     SettingsIconLine(icon: WSIEIcon.caution, text: notice, color: WSIEColor.caution)
                 case .rejected:
-                    SettingsIconLine(icon: WSIEIcon.info, text: "“\(part.text)” is too short for me to check.",
+                    SettingsIconLine(icon: WSIEIcon.info, text: "\(part.text): too short",
                                      color: WSIEColor.textSecondary)
                 }
             }

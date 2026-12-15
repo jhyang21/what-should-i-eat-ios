@@ -7,5 +7,6 @@ extension TourID {
         static let restrictions = "settings.restrictions"
         static let customEntry = "settings.customEntry"
         static let acknowledgements = "settings.acknowledgements"
+        static let shared = "settings.shared"
     }
 }

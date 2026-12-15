@@ -67,7 +67,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
 | Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
 | Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
-| Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
+| Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch with "What's shared"; Delete everything (confirm, D6); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
 | Acknowledgements | D | Settings | close |
 
@@ -534,7 +534,7 @@ told the delete failed once the wipe has gone through:
 | Outcome | When | What the person sees |
 |---|---|---|
 | `.deleted` | wipe and rebuild both went through | every sheet and the cover close (their models hold the old dependencies); Decide on a new model, the first-launch card back (D11) |
-| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed. Nothing was removed." (placeholder heading: "delete failed, nothing was removed") until the next confirmation starts; sending resumes (`resumeSending`, 2.1) and the app goes on as before |
+| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed." until the next confirmation starts; sending resumes (`resumeSending`, 2.1) and the app goes on as before |
 | `.deletedRestartNeeded` | the wipe went through, the rebuild threw (the store could not give the new install id) | every sheet and the cover close, `RootScene` shows only the restart screen and the background hook saves no session: "Everything was deleted." / "The app could not restart itself. Try again, or close and reopen it."; "Try again" runs the rebuild again. The old models are never shown again, since their data is gone, and telemetry stays off (the old client went off before the wipe, and no new one was built; 2.1) |
 
 `AppShellTests` covers the three outcomes and the order of the steps; the `shell-restart-needed` tour
@@ -686,14 +686,15 @@ measured seconds: see the end of this section.
 | settings-reset-confirm | D | Reset tapped | confirmation | 50 |
 | settings-acknowledgements | D | — | Acknowledgements | 60 |
 | settings-delete-confirm | D | Delete everything tapped | confirmation | 50 |
-| settings-delete-failed | D | a wipe that throws, then Delete everything confirmed | `.nothingRemoved`: "Delete failed. Nothing was removed." | 70 |
-| settings-load-failed | D | the model's state after a failed read (no fixture store fails one) | "I can't read your settings." with "Try again" | 40 |
+| settings-delete-failed | D | a wipe that throws, then Delete everything confirmed | `.nothingRemoved`: "Delete failed." | 70 |
+| settings-load-failed | D | the model's state after a failed read (no fixture store fails one) | "Can't load settings." with "Try again" | 40 |
 | settings-restrictions-first-launch | D | intro not done, nothing stored, `.firstLaunch` entry | Restrictions titled "Anything to avoid?" | 90 |
 | settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
-| settings-restrictions-load-failed | D | the model's state after a failed read | "I can't read your restrictions." with "Try again", no Save | 40 |
-| settings-data-switch-off-failed | D | sharing on; the shell's `setTelemetryEnabled` throws; switch turned off | switch off, "Sharing is off now, but I couldn't save that choice. Try again." under it | 40 |
-| settings-data-switch-on-failed | D | sharing off; the shell's `setTelemetryEnabled` throws; switch turned on | switch still off, "I couldn't turn sharing on. Nothing changed. Try again." | 40 |
-| settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "I no longer offer this one…" and Remove; it stays in force until removed | 90 |
+| settings-restrictions-load-failed | D | the model's state after a failed read | "Can't load restrictions." with "Try again", no Save | 40 |
+| settings-data-switch-off-failed | D | sharing on; the shell's `setTelemetryEnabled` throws; switch turned off | switch off, "Couldn't save." and a "Try again" button under it that saves "off" again. Sending stopped before the save, so nothing is sent meanwhile. If the save keeps failing, sharing stays off until the app closes; the next launch reads the stored choice, which still says on, so sharing starts again and Settings shows the switch on | 40 |
+| settings-data-switch-on-failed | D | sharing off; the shell's `setTelemetryEnabled` throws; switch turned on | switch on while the shell works, then back to off, "Couldn't save." | 40 |
+| settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "No longer offered. Remove it." and Remove; it stays in force until removed | 90 |
+| settings-whats-shared | D | "What's shared" tapped | the list of what sharing sends and the line of what it never sends | 50 |
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the
@@ -701,14 +702,14 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-48 states; `TourWeights.json` holds each one's seconds in every
+49 states; `TourWeights.json` holds each one's seconds in every
 configuration. One state per question screen keeps each screenshot
-addressable and rerunnable on its own. All 48 are registered;
+addressable and rerunnable on its own. All 49 are registered;
 `UITests/TourPending.json` lists none, since the gaps three waited on
 (G3, G5, G6) have merged. The first full tour (screenshots run
 49243723279) measured 39 of them in every configuration, and
 `TourWeights.json` stamps each of those weights with that run. Branch
-D's real screens add the other nine, all `settings-` states, stamped
+D's real screens add the other ten, all `settings-` states, stamped
 `"estimate"` at 25 s each with branch D as owner, until the first full
 tour on the ready Settings pull request measures them; `tour-complete`
 fails while any is left.
@@ -749,7 +750,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 
 | Rule | Check that fails today | Check to add (owner) |
 |---|---|---|
-| Settings' usage data copy (`SettingsHomeContent.usageData`) names every kind of data sharing sends and what it never sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to words the copy holds (a new type does not compile until mapped), and the batch's install id and app version are named | none for event fields: whoever adds a field to `TelemetryEvent` or the batch body changes the copy and that test in the same commit (owner: telemetry, in WSIEServices) |
+| Settings' "What's shared" list (`SettingsSharedList.items`) names everything sharing sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to an item (a new type does not compile until mapped); every key of an encoded batch holding one event with every stored property set maps to an item (a new field fails until mapped, and a sample that leaves one nil fails); and every item is one of those or a request item listed by hand with its reason (`transportItems`: the IP address, which the server keeps only as an HMAC in rate counters, and URLSession's default User-Agent), so the list names nothing that is not sent | the request items have no check: whoever changes the request's headers or what the server keeps of the caller updates `transportItems` and the list in the same commit (owner: services) |
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | none | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |

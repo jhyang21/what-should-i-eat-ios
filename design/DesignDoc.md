@@ -326,24 +326,33 @@ empty states.
 4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
 5. **Meals.** Saved and History in one screen with a segmented control.
    History rows ask "Did you eat it?" with Yes / No text buttons.
-6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
-   (under the data switch, behind a confirmation; `docs/app-spec.md`,
-   D6), acknowledgements. The data switch is a toggle chip, "Share usage
-   data" (`WSIEChip` carries the on/off semantics), under a line that
-   names every kind of data sharing sends and what it never sends; a
-   failed change shows a caution line under the chip with the state that
-   is true now. Every Settings and Restrictions failure, a read error
-   included, is also spoken with `WSIEAnnounce` each time it happens,
-   a repeat included. Reset taste and Delete everything each open a
-   confirmation in the same sheet whose one primary button names the
-   action. The Restrictions sheet shows the presets as toggle chips, a
-   custom entry field (`WSIETextField`; a rejected entry is its problem
-   message), each stored restriction with Remove and its lines (for a
-   custom entry, one line per part: recognised, not recognised with the
-   engine's notice, or too short to check; for a stored preset the
-   catalogue no longer offers, a caution line saying so and that no dish
-   shows while it is on) and Save pinned at the bottom. Save appears only
-   once the stored restrictions are read.
+6. **Settings.** No captions and no group headings but one: the
+   Restrictions label with its value ("None" when empty) and Edit; then
+   Reset taste, the data switch, "Delete everything" (behind a
+   confirmation; `docs/app-spec.md`, D6) and Acknowledgements. The data
+   switch is a toggle chip, "Share usage data" (`WSIEChip` carries the
+   on/off semantics), with a "What's shared" text button beside it. That
+   opens, in the same sheet, a list of short items naming everything
+   sharing sends and one line of what it never sends; this disclosure is
+   kept in full. The chip shows the value being set while the shell works
+   and then what is true: after a failed "on" it springs back to off
+   (`.tap` motion). A failed action shows one caution line of five words
+   or fewer, under the chip for the data switch; after a failed "off" a
+   "Try again" text button under it saves "off" again. Every Settings and
+   Restrictions failure, a read error included, is also spoken with
+   `WSIEAnnounce` each time it happens, a repeat included; a data switch
+   failure is spoken with the switch's state. Reset taste and Delete
+   everything each open a confirmation in the same sheet: the question,
+   one line of what is lost, Cancel and one primary button naming the
+   action. The Restrictions sheet shows the presets as toggle chips, the
+   diet line (`WSIEDietCopy.standalone`, once), a custom entry field
+   ("Add your own"; `WSIETextField`; a rejected entry is its problem
+   message, "Too short."), each stored restriction with Remove and its
+   lines (for a custom entry, one line per part: "x: checks y", the
+   engine's notice, or "x: too short"; for a stored preset the catalogue
+   no longer offers, "No longer offered. Remove it.", since no dish shows
+   while it is on) and Save pinned at the bottom. Save appears only once
+   the stored restrictions are read.
 
 ## 4. Motion
 

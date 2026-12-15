@@ -38,6 +38,9 @@ enum SettingsFixtures {
         settings("settings-reset-confirm", wanted: "reset taste, confirm", change: {
             $0.confirming = .resetTaste
         }, reached: { $0.confirming == .resetTaste }),
+        settings("settings-whats-shared", wanted: "what's shared", change: {
+            $0.showingShared = true
+        }, reached: { $0.showingShared && $0.confirming == nil }),
         settings("settings-acknowledgements", wanted: "acknowledgements sheet", change: {
             $0.sheet = .acknowledgements
         }, reached: { $0.sheet == .acknowledgements }),
