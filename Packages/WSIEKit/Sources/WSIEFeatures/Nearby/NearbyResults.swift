@@ -184,9 +184,7 @@ struct NearbyTags: View {
         if !tags.isEmpty {
             WSIEFlowLayout() {
                 ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in
-                    WSIETag(
-                        tag.title, isStruck: tag.isStruck,
-                        accessibilityValue: tag.isStruck ? NearbyCopy.notApplied : nil)
+                    WSIETag(tag.title, notApplied: tag.isStruck ? NearbyCopy.notApplied : nil)
                 }
             }
         }

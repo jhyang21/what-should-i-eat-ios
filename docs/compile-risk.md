@@ -523,14 +523,14 @@ Compile:
     (a case with a payload used as a function); `switch` cases such as
     `case .refine(.closer)` on a nested payload; `init?(id:)` assigning
     `self` in a `nonisolated enum`.
-19. WSIEDesign API asked of the design owner for the copy cut, not yet in
-    main; rename to what lands: `WSIEStateView(title:symbol:chips:onChip:primary:secondary:)`
-    with no `message` (`NearbyStates.swift`, `NearbyStateScreen`),
-    `WSIEIcon.offline`, `WSIEChipItem(id:title:isSelected:notApplied:)` and
-    its `notApplied` property (`NearbyModel.chips(for:)`,
+19. WSIEDesign API the design owner built for the copy cut, not yet in
+    main: `WSIEStateView(title:message:symbol:chips:onChip:primary:secondary:)`
+    called with `message` left out, which needs its default of nil
+    (`NearbyStates.swift`, `NearbyStateScreen`), `WSIEIcon.offline`,
+    `WSIEChipItem(id:title:isSelected:notApplied:)` and its `notApplied`
+    property (`NearbyModel.chips(for:)`,
     `NearbyModelTests.aDroppedRefinementKeepsItsChipStruck`), and
-    `WSIETag(_:isStruck:accessibilityValue:)` (`NearbyResults.swift`,
-    `NearbyTags`).
+    `WSIETag(_:notApplied:)` (`NearbyResults.swift`, `NearbyTags`).
 20. `NearbyStates.swift` — `case let .asking(need), let .shown(.locationNeeded(need)):`
     binding one name in two patterns; `NearbyPlaceForm` with
     `@Bindable var model` built from a plain `NearbyModel` in
