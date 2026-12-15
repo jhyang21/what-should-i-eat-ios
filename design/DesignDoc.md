@@ -464,19 +464,28 @@ dead end; every state has a way forward.
 | State | Title | Actions |
 |---|---|---|
 | No dish fits | Nothing fits. | "Undo"; "Edit restrictions" ("Start over" stays in the top bar) |
-| No dish fits the restrictions alone (D10) | Nothing fits your restrictions. | "Edit" |
-| Location denied (`LocationNeed.denied`) | Location is off. | "Open Settings"; "Type a place" |
-| Location restricted or unavailable (`.restricted`, `.unavailable`) | Nearby sets it under Copy | "Type a place"; "Try again" (unavailable only) |
-| Offline (nearby) | `WSIEIcon.offline` in place of the plate (`symbol:`) + "Offline" | "Try again"; the dish stays on screen above |
-| Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine. This title stands in for D8's "No {dish} nearby." line (Copy, rule 1) |
-| No places found | Nothing close by. | "Type a place"; "Undo" after a refinement. Close returns to the dish |
-| Places service down, no Apple results either | Can't search right now. | "Try again". Close returns to the dish |
-| Places service down, Apple results | none; a `WSIETag("Apple Maps")` over the rows | (the rows) |
+| No dish fits the restrictions alone (D10) | Nothing fits your restrictions. | "Edit" (no "Undo": nothing can be undone) |
+| Location never asked | Places near you? | "Use my location" (then the system prompt); "Type a place" |
+| Location denied | Where are you eating? | The place field and "Search" on the screen itself; "Open Settings" (back in the app with location on, the search runs again) |
+| Location restricted | Location is off. | "Type a place" (no "Open Settings": the person cannot lift a restriction) |
+| Location unavailable | Can't find you. | "Try again"; "Type a place" |
+| Typed place not found | Can't find Nowhereville. | In the type-a-place sheet, as the field's message, with the text kept. The sheet stays up while its search runs, "Search" busy, and closes on any other answer. Behind it after Cancel: "Type a place"; "Use my location" |
+| Place lookup failed | Can't search right now. | In the type-a-place sheet, as the field's message, with the text kept; the button reads "Try again"; "Use my location" |
+| Offline (nearby) | `WSIEIcon.offline` in place of the plate (`symbol:`) + "Offline" | "Try again" |
+| Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine |
+| No places found | Nothing close by. | "Type a place"; an "Undo" chip after a refinement, the only state screen with Undo |
+| Places service down | none | Apple's places under the "Apple Maps" tag (`WSIETag`), the whole signal; no haptic, since the user has places |
+| No places service answered | Can't search right now. | "Try again" |
 | No saved meals | Nothing saved yet. | none |
 
-Haptic `errorShown` on location denied, location off, offline and service
-down (with or without Apple results); not on
-empty states.
+"Close", at the top of every Nearby screen, goes back to the dish, so no
+state adds a second way back. On the results card, Undo is the chip row's,
+whenever there is a step to undo.
+
+Haptic `errorShown` on location denied, offline and no places service
+answered; not on empty states, and not when a fallback service answered.
+It plays once per new problem: a retry or chip that lands on the same
+problem plays nothing.
 
 ## 3. Screens (P0 flow)
 
@@ -582,7 +591,7 @@ It cannot live in WSIEServices, because Services cannot import Design.
 | `imHavingThis` | "I'm having this" | notification success |
 | `save` | Save / unsave | impact light |
 | `directions` | Directions tapped | impact light |
-| `errorShown` | Location denied, offline, service down | notification warning |
+| `errorShown` | Location denied, offline, no places service answered | notification warning |
 
 No haptic for scrolling, sheet presentation or navigation. The system
 Haptics setting turns them all off; there is no in-app switch.

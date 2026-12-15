@@ -555,12 +555,8 @@ struct WSIEGalleryStatesPage: View {
                 WSIEStateView(title: "Nothing fits.", primary: WSIEStateAction("Undo") {},
                               secondary: WSIEStateAction("Edit restrictions") {})
             }
-            WSIEGallerySection(title: "Location denied") {
-                WSIEStateView(
-                    title: "Location is off.",
-                    primary: WSIEStateAction("Open Settings") {},
-                    secondary: WSIEStateAction("Type a place") {}
-                )
+            WSIEGallerySection(title: "Location restricted") {
+                WSIEStateView(title: "Location is off.", primary: WSIEStateAction("Type a place") {})
             }
             WSIEGallerySection(title: "Offline") {
                 WSIEStateView(title: "Offline", symbol: WSIEIcon.offline, secondary: WSIEStateAction("Try again") {})
@@ -569,7 +565,7 @@ struct WSIEGalleryStatesPage: View {
                 WSIEStateView(title: "Nothing close by.",
                               primary: WSIEStateAction("Type a place", identifier: WSIEGalleryID.stateAction("noPlaces")) {})
             }
-            WSIEGallerySection(title: "Search fails") {
+            WSIEGallerySection(title: "No places service answered") {
                 WSIEStateView(title: "Can't search right now.",
                               primary: WSIEStateAction("Try again", identifier: WSIEGalleryID.stateAction("searchFails")) {})
             }
