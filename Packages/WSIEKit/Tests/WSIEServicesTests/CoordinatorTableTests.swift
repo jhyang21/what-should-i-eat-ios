@@ -233,7 +233,9 @@ private struct ThrowingGeocoder: PlaceGeocoding {
     }
 }
 
-/// Rows outside the main table: the other ways a search ends.
+/// Rows outside the main table: the other ways a search ends. The time
+/// limit bounds the tests that hold a provider open.
+@Suite(.timeLimit(.minutes(1)))
 struct CoordinatorEdgeTests {
     private func coordinator(
         providers: [any RestaurantProvider],
@@ -589,12 +591,7 @@ struct CoordinatorEdgeTests {
             return try await coordinator(providers: [yelp, apple])
                 .search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
         }
-        // Wait for Yelp's query. The deadline only turns a hang into a
-        // failure; the loop ends as soon as the query lands.
-        let deadline = ContinuousClock.now + .seconds(10)
-        while yelp.queries.isEmpty, ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(10))
-        }
+        try await Wait.until("Yelp queried") { !yelp.queries.isEmpty }
         try #require(yelp.queries.count == 1)
         // A provider that gave up at once, even by throwing
         // `CancellationError`, would have ended the search by now; the

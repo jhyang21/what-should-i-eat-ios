@@ -427,8 +427,24 @@ CI run 49272234234 (fbd31e0) built and ran the install-bound batch: the
 SHA-256 hex, and the app tests' own store folder and pool turns. CI run
 49298595437 (f49ab16) built and ran the follow-up: `AttestStateSlot`,
 the `live(storeURL:attestor:readInstallID:)` seams, the stub's
-`DCError(.invalidKey)`, and every new test, `LaunchTests` included. No
-compile entry is open.
+`DCError(.invalidKey)`, and every new test, `LaunchTests` included.
+
+Open (compile; written from memory on branch `services-place-lookup-live`):
+
+- `AppTests/Wait.swift:25-36`, and its copies at the same lines in
+  `Packages/WSIEKit/Tests/WSIEFeaturesTests/Wait.swift` and
+  `Packages/WSIEKit/Tests/WSIEServicesTests/Wait.swift` — a
+  `SourceLocation` parameter defaulted to `#_sourceLocation`, passed on
+  to `#require(_:_:sourceLocation:)` with an interpolated comment.
+- `AppTests/AppEnvironmentTests.swift:238` and
+  `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:28`,
+  `reached(_:sourceLocation:)` — `Wait.until` called with a trailing
+  closure after the defaulted `sourceLocation`; in `StepLog` the
+  `@Sendable` closure reads a main-actor property with `await`.
+- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:154`
+  — `ShellHooks { … }`, the memberwise init with a trailing closure,
+  under `@testable import`; `:151` — `defer { gate.open() }` calling a
+  main-actor method from the main-actor test.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover

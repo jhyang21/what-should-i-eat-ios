@@ -18,10 +18,16 @@ struct AppShellTests {
     struct WipeFailed: Error {}
     typealias RebuildFailed = ShellFixtures.RebuildFailed
 
-    /// The wipe steps in the order the shell ran them.
+    /// Steps in the order they ran: the shell's wipe steps, or the calls a
+    /// test makes.
     @MainActor
     final class StepLog {
         var steps: [String] = []
+
+        /// Returns once `step` is logged (`Wait.until`).
+        func reached(_ step: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+            try await Wait.until("step \(step)", sourceLocation: sourceLocation) { await self.steps.contains(step) }
+        }
     }
 
     /// A delete call the test queues from inside a wipe step.
@@ -134,19 +140,35 @@ struct AppShellTests {
     }
 
     /// Settings leaves the confirmation before it awaits the delete, so a
-    /// second tap on Confirm while sending stops starts no second wipe.
+    /// second tap on Confirm while sending stops starts no second wipe: it
+    /// returns before the first delete's stop step ends, having asked the
+    /// shell for nothing.
     @Test func aSecondConfirmDuringADeleteStartsNoSecondWipe() async throws {
         let deps = try FeatureDependencies.fixture()
         let log = StepLog()
+        let calls = StepLog()
         let gate = Gate()
+        defer { gate.open() }
         let shell = makeShell(deps, log: log, stop: { await gate.wait() })
-        let settings = SettingsModel(deps: deps, router: shell.router, events: shell.events, env: shell.hooks)
+        let hooks = shell.hooks
+        let settings = SettingsModel(deps: deps, router: shell.router, events: shell.events, env: ShellHooks {
+            calls.steps.append("delete")
+            return await hooks.deleteEverything()
+        })
         settings.confirming = .deleteEverything
         let first = Task { try await settings.confirm() }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("stop")
         #expect(settings.confirming == nil)
-        let second = Task { try await settings.confirm() }
-        for _ in 0..<10 { await Task.yield() }
+        let second = Task {
+            try await settings.confirm()
+            calls.steps.append("second returned")
+        }
+        // A second confirm that asked for a delete logs it at once, then
+        // joins the first and waits on `gate`.
+        try await Wait.until("the second confirm returned or asked for a delete") {
+            await calls.steps.count == 2
+        }
+        #expect(calls.steps == ["delete", "second returned"], "the second confirm asked the shell for a delete")
         gate.open()
         try await first.value
         try await second.value
@@ -165,12 +187,12 @@ struct AppShellTests {
         let shell = makeShell(deps, log: log, stop: { await gate.wait() })
         let hooks = shell.hooks
         let first = Task { await hooks.deleteEverything() }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("stop")
         let second = Task {
             calls.steps.append("second")
             return await hooks.deleteEverything()
         }
-        while calls.steps.isEmpty { await Task.yield() }
+        try await calls.reached("second")
         #expect(log.steps == ["stop"], "the second call started its own delete")
         gate.open()
         #expect(await first.value == .deleted)

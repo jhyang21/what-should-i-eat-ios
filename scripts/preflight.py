@@ -135,6 +135,7 @@ STEPS = (
     ), run='python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"', needs=("merge-base",),
         env={"BASE_SHA": "${{ github.event.pull_request.base.sha || github.event.before }}"},
         subst={"BASE_SHA": "merge-base"}),
+    Step("swift test waits: no yield or sleep loops, one Wait.swift", ".", ("python3 -I -B scripts/lint_test_waits.py",)),
     Step("dish files lint and coverage", CATALOGUE, ("python3 -B -I tools/dish_check.py --coverage dishes",),
          env=CATALOGUE_ENV),
     Step("obvious facts", CATALOGUE, ("python3 -B -I tools/obvious_check.py dishes",), env=CATALOGUE_ENV),

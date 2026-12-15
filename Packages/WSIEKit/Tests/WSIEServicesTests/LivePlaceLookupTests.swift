@@ -465,14 +465,14 @@ struct LivePlaceLookupTests {
         }
         let lookup = Self.lookup([yelp])
         let asking = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
 
         let stopped = Shared(false)
         let stopping = Task {
             await lookup.stop()
             stopped.set(true)
         }
-        try await Self.waitUntil { sawCancel.current }
+        try await Wait.until("the provider saw the cancel") { sawCancel.current }
         #expect(!stopped.current)
         finish.open()
         await stopping.value
@@ -518,15 +518,15 @@ struct LivePlaceLookupTests {
         }
         let lookup = Self.lookup([yelp])
         let leaving = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
         leaving.cancel()
-        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 0 }
+        try await Wait.until("no lookup waiting on the first place") { await lookup.lookupsWaiting(on: Self.first.ref) == 0 }
 
         let stopping = Task {
             await lookup.stop()
             return await lookup.runningAskCount
         }
-        try await Self.waitUntil { await lookup.stopsStarted == 1 }
+        try await Wait.until("the first stop started") { await lookup.stopsStarted == 1 }
         finish.open()
         #expect(await stopping.value == 0)
     }
@@ -550,7 +550,7 @@ struct LivePlaceLookupTests {
         }
         let lookup = Self.lookup([yelp])
         let asking = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
         await lookup.stop()
         await #expect(throws: CancellationError.self) { try await asking.value }
         #expect(await lookup.rememberedFailureCount == 0)
@@ -571,11 +571,11 @@ struct LivePlaceLookupTests {
         }
         let lookup = Self.lookup([yelp])
         let asking = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
         let stopping = Task { await lookup.stop() }
-        try await Self.waitUntil { await lookup.stopsStarted == 1 }
+        try await Wait.until("the first stop started") { await lookup.stopsStarted == 1 }
         let restarting = Task { await lookup.restart() }
-        try await Self.waitUntil { await lookup.restartsWaiting == 1 }
+        try await Wait.until("a restart waiting") { await lookup.restartsWaiting == 1 }
         #expect(await lookup.isStopped)
 
         finish.open()
@@ -595,13 +595,13 @@ struct LivePlaceLookupTests {
         }
         let lookup = Self.lookup([yelp])
         let asking = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
         let firstStop = Task { await lookup.stop() }
-        try await Self.waitUntil { await lookup.stopsStarted == 1 }
+        try await Wait.until("the first stop started") { await lookup.stopsStarted == 1 }
         let restarting = Task { await lookup.restart() }
-        try await Self.waitUntil { await lookup.restartsWaiting == 1 }
+        try await Wait.until("a restart waiting") { await lookup.restartsWaiting == 1 }
         let secondStop = Task { await lookup.stop() }
-        try await Self.waitUntil { await lookup.stopsStarted == 2 }
+        try await Wait.until("the second stop started") { await lookup.stopsStarted == 2 }
 
         finish.open()
         await firstStop.value
@@ -636,9 +636,9 @@ struct LivePlaceLookupTests {
         let lookup = Self.lookup([yelp])
 
         let limited = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
         let queued = Task { try await lookup.place(Self.second.ref) }
-        try await Self.waitUntil { await lookup.asksWaitingForTheGate == 1 }
+        try await Wait.until("an ask waiting for the gate") { await lookup.asksWaitingForTheGate == 1 }
         release.yield()
 
         await #expect(throws: ProviderFailure.rateLimited) { try await limited.value }
@@ -683,9 +683,9 @@ struct LivePlaceLookupTests {
         let lookup = Self.lookup([yelp], cache: PlaceCache(lifetime: 0, clock: FixedElapsedClock()))
 
         let one = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
         let two = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 2 }
+        try await Wait.until("two lookups waiting on the first place") { await lookup.lookupsWaiting(on: Self.first.ref) == 2 }
         release.yield()
 
         #expect(try await one.value == Self.first.withoutDistance())
@@ -705,11 +705,11 @@ struct LivePlaceLookupTests {
         let lookup = Self.lookup([yelp], cache: PlaceCache(lifetime: 0, clock: FixedElapsedClock()))
 
         let left = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
         let stayed = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 2 }
+        try await Wait.until("two lookups waiting on the first place") { await lookup.lookupsWaiting(on: Self.first.ref) == 2 }
         left.cancel()
-        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 1 }
+        try await Wait.until("one lookup waiting on the first place") { await lookup.lookupsWaiting(on: Self.first.ref) == 1 }
         release.yield()
 
         await #expect(throws: CancellationError.self) { try await left.value }
@@ -719,21 +719,10 @@ struct LivePlaceLookupTests {
 
     // MARK: R3: a search goes first
 
-    /// Polls until `condition` holds; fails the test after 10 s. Tests wait
-    /// on a state (a waiter count, a call), never on a length of time.
-    static func waitUntil(_ condition: @Sendable () async -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(10)
-        while ContinuousClock.now < deadline {
-            if await condition() { return }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        try #require(await condition())
-    }
-
     /// A search held open until `ends` opens, and once it has begun.
     private static func runningSearch(_ activity: SearchActivity, until ends: Latch) async throws -> Task<Void, Never> {
         let search = Task { await activity.marking { await ends.wait() } }
-        try await waitUntil { await activity.searchesRunning > 0 }
+        try await Wait.until("a search running") { await activity.searchesRunning > 0 }
         return search
     }
 
@@ -756,13 +745,13 @@ struct LivePlaceLookupTests {
         let secondEnds = Latch()
         let one = try await Self.runningSearch(activity, until: firstEnds)
         let two = Task { await activity.marking { await secondEnds.wait() } }
-        try await Self.waitUntil { await activity.searchesRunning == 2 }
+        try await Wait.until("two searches running") { await activity.searchesRunning == 2 }
         let woke = Shared(false)
         let waiter = Task {
             await activity.idle()
             woke.set(true)
         }
-        try await Self.waitUntil { await activity.waiterCount == 1 }
+        try await Wait.until("one lookup waiting for the search") { await activity.waiterCount == 1 }
 
         firstEnds.open()
         await one.value
@@ -784,7 +773,7 @@ struct LivePlaceLookupTests {
         let search = try await Self.runningSearch(activity, until: searchEnds)
 
         let task = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { await activity.waiterCount == 1 }
+        try await Wait.until("one lookup waiting for the search") { await activity.waiterCount == 1 }
         #expect(yelp.asked.isEmpty)
 
         searchEnds.open()
@@ -805,7 +794,7 @@ struct LivePlaceLookupTests {
         let search = try await Self.runningSearch(activity, until: searchEnds)
 
         let task = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { await activity.waiterCount == 1 }
+        try await Wait.until("one lookup waiting for the search") { await activity.waiterCount == 1 }
         await cache.storeLookup(Self.first.withoutDistance(), for: Self.first.ref)
         searchEnds.open()
         await search.value
@@ -837,12 +826,12 @@ struct LivePlaceLookupTests {
         }
         let lookup = Self.lookup([yelp])
         let leaving = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { yelp.asked.count == 1 }
+        try await Wait.until("Yelp asked once") { yelp.asked.count == 1 }
         leaving.cancel()
-        try await Self.waitUntil { await lookup.lookupsWaiting(on: Self.first.ref) == 0 }
+        try await Wait.until("no lookup waiting on the first place") { await lookup.lookupsWaiting(on: Self.first.ref) == 0 }
 
         let queued = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { await lookup.asksWaitingForTheGate == 1 }
+        try await Wait.until("an ask waiting for the gate") { await lookup.asksWaitingForTheGate == 1 }
         release.open()
         await #expect(throws: CancellationError.self) { try await leaving.value }
         #expect(try await queued.value == Self.first.withoutDistance())
@@ -858,7 +847,7 @@ struct LivePlaceLookupTests {
         let search = try await Self.runningSearch(activity, until: searchEnds)
 
         let task = Task { try await lookup.place(Self.first.ref) }
-        try await Self.waitUntil { await activity.waiterCount == 1 }
+        try await Wait.until("one lookup waiting for the search") { await activity.waiterCount == 1 }
         task.cancel()
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(yelp.asked.isEmpty)
@@ -899,10 +888,7 @@ struct LivePlaceLookupTests {
         let task = Task {
             try await coordinator.search(NearbyRequest(search: TestValues.pho, origin: .currentLocation))
         }
-        let deadline = ContinuousClock.now + .seconds(10)
-        while yelp.queries.isEmpty, ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(10))
-        }
+        try await Wait.until("Yelp queried") { !yelp.queries.isEmpty }
         try #require(yelp.queries.count == 1)
         #expect(await activity.searchesRunning == 1)
 
