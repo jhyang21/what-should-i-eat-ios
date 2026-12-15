@@ -419,9 +419,9 @@ struct DecideModelTests {
 
     /// A snapshot whose history this build reads by another rule (an
     /// update since its start) is cleared, and the relaunch shows home, as
-    /// for a snapshot of another version (2.5, "Snapshot"). The unbound
-    /// mark stands in for the old rule: its rebuild throws
-    /// `readRuleChanged`.
+    /// for a snapshot of another version (2.5, "Snapshot"). The live mark,
+    /// copied with only its read rule changed, stands in for a start made
+    /// by another build.
     @Test func aRelaunchUnderAChangedReadRuleStartsAtHome() throws {
         let harness = try DecideHarness()
         let store = harness.deps.store
@@ -431,14 +431,18 @@ struct DecideModelTests {
         let saved = try #require(try store.sessionSnapshot.load())
         let snapshot = try JSONDecoder().decode(DecideSnapshot.self, from: saved.data)
         let live = snapshot.start
+        let mark = live.historyMark
+        let otherBuild = HistoryMark(
+            startedAt: mark.startedAt, lastEventId: mark.lastEventId, startSeq: mark.startSeq,
+            readRule: mark.readRule + ";other build")
         let older = SessionStart(
-            historyMark: .unbound(startedAt: live.historyMark.startedAt), mode: live.mode, seed: live.seed,
+            historyMark: otherBuild, mode: live.mode, seed: live.seed,
             previousOpener: live.previousOpener, timeZoneId: live.timeZoneId, temperatureC: live.temperatureC)
         let changed = DecideSnapshot(
             version: snapshot.version, start: older, acts: snapshot.acts, appliedLive: snapshot.appliedLive,
             sessionId: snapshot.sessionId, impressions: snapshot.impressions, primaries: snapshot.primaries)
         try store.sessionSnapshot.save(
-            try JSONEncoder().encode(changed), epoch: try store.sessionSnapshot.epoch(), mark: live.historyMark)
+            try JSONEncoder().encode(changed), epoch: try store.sessionSnapshot.epoch(), mark: mark)
         let after = harness.model()
         #expect(after.stateName == "home")
         #expect(after.session == nil)

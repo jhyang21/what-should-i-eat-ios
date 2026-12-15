@@ -441,7 +441,7 @@ Compile:
    `SessionSnapshotRepository.save(_:epoch:mark:)` and
    `SaveError.endedSession` in `DecideModel.saveSnapshot`,
    `HistoryMark.RebuildError.readRuleChanged` in `DecideModel.replay`,
-   `HistoryMark.unbound(startedAt:)` in
+   the internal `HistoryMark(startedAt:lastEventId:startSeq:readRule:)` in
    `aRelaunchUnderAChangedReadRuleStartsAtHome`, and
    `@testable import WSIEData` for `engineHistory()` in the Decide tests)
    was read from those branches, or from their owners' messages, not
