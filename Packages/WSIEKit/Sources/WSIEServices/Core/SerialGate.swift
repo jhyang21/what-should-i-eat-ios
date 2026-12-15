@@ -7,6 +7,9 @@ actor SerialGate {
     private var busy = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
 
+    /// Callers waiting for their turn; for tests.
+    var waitingCount: Int { waiters.count }
+
     /// Throws `CancellationError` without running `work` when the caller was
     /// cancelled while it waited its turn: a search the person left must not
     /// spend a request.

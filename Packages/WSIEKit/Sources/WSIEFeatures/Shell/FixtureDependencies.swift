@@ -59,7 +59,8 @@ extension FeatureDependencies {
             location: parts.location,
             geocoder: parts.geocoder,
             reachability: parts.reachability,
-            cache: PlaceCache()
+            cache: PlaceCache(),
+            activity: SearchActivity()
         )
         let seed = parts.seed
         return FeatureDependencies(

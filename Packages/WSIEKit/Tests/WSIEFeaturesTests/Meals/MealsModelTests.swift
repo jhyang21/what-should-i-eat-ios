@@ -40,5 +40,8 @@ final class CancellingLookup: PlaceLookup {
         withUnsafeCurrentTask { $0?.cancel() }
         return nil
     }
+
+    /// Nothing to resume: it never pauses.
+    func resume() async {}
 }
 #endif

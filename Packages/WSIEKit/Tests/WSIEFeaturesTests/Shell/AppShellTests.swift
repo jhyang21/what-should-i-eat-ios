@@ -18,10 +18,16 @@ struct AppShellTests {
     struct WipeFailed: Error {}
     typealias RebuildFailed = ShellFixtures.RebuildFailed
 
-    /// The wipe steps in the order the shell ran them.
+    /// Steps in the order they ran: the shell's wipe steps, or the calls a
+    /// test makes.
     @MainActor
     final class StepLog {
         var steps: [String] = []
+
+        /// Returns once `step` is logged (`Wait.until`).
+        func reached(_ step: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+            try await Wait.until("step \(step)", sourceLocation: sourceLocation) { await self.steps.contains(step) }
+        }
     }
 
     /// A delete call the test queues from inside a wipe step.
@@ -51,6 +57,17 @@ struct AppShellTests {
     }
 
     struct WriteFailed: Error {}
+
+    /// Turns a test gives a queued call to show that it does not run yet:
+    /// each awaits a detached task, so main-actor jobs queued before it get
+    /// a turn. A best-effort early catch, not the proof: too few turns
+    /// cannot fail a correct shell, and each test's final check of the
+    /// log's order is what proves the order: the held step's end is
+    /// logged (a client's "sent" entry, or the wipe after a held stop), so
+    /// a call that ran beside it lands before that end. Do not raise it
+    /// to make the catch "sure". Owner: this suite; removed if the shell
+    /// gains a way to show that a call is queued.
+    static let settleTurns = 10
 
     /// A shell whose wipe steps and client switches write to `log`; `stop`
     /// runs inside the stop step, `client` inside the client switch, and
@@ -161,19 +178,38 @@ struct AppShellTests {
     }
 
     /// Settings leaves the confirmation before it awaits the delete, so a
-    /// second tap on Confirm while sending stops starts no second wipe.
+    /// second tap on Confirm while sending stops starts no second wipe: it
+    /// returns before the first delete's stop step ends, having asked the
+    /// shell for nothing.
     @Test func aSecondConfirmDuringADeleteStartsNoSecondWipe() async throws {
         let deps = try FeatureDependencies.fixture()
         let log = StepLog()
+        let calls = StepLog()
         let gate = Gate()
+        defer { gate.open() }
         let shell = makeShell(deps, log: log, stop: { await gate.wait() })
-        let settings = SettingsModel(deps: deps, router: shell.router, events: shell.events, env: shell.hooks)
+        let hooks = shell.hooks
+        let env = ShellHooks(
+            deleteEverything: {
+                calls.steps.append("delete")
+                return await hooks.deleteEverything()
+            },
+            setTelemetryEnabled: hooks.setTelemetryEnabled)
+        let settings = SettingsModel(deps: deps, router: shell.router, events: shell.events, env: env)
         settings.confirming = .deleteEverything
         let first = Task { try await settings.confirm() }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("stop")
         #expect(settings.confirming == nil)
-        let second = Task { try await settings.confirm() }
-        for _ in 0..<10 { await Task.yield() }
+        let second = Task {
+            try await settings.confirm()
+            calls.steps.append("second returned")
+        }
+        // A second confirm that asked for a delete logs it at once, then
+        // joins the first and waits on `gate`.
+        try await Wait.until("the second confirm returned or asked for a delete") {
+            await calls.steps.count == 2
+        }
+        #expect(calls.steps == ["delete", "second returned"], "the second confirm asked the shell for a delete")
         gate.open()
         try await first.value
         try await second.value
@@ -189,15 +225,16 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
+        defer { gate.open() }
         let shell = makeShell(deps, log: log, stop: { await gate.wait() })
         let hooks = shell.hooks
         let first = Task { await hooks.deleteEverything() }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("stop")
         let second = Task {
             calls.steps.append("second")
             return await hooks.deleteEverything()
         }
-        while calls.steps.isEmpty { await Task.yield() }
+        try await calls.reached("second")
         #expect(log.steps == ["stop"], "the second call started its own delete")
         gate.open()
         #expect(await first.value == .deleted)
@@ -400,6 +437,7 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
+        defer { gate.open() }
         let shell = makeShell(
             deps, log: log, stop: { await gate.wait() },
             rebuild: { old in
@@ -412,13 +450,13 @@ struct AppShellTests {
             })
         let hooks = shell.hooks
         let delete = Task { await hooks.deleteEverything() }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("stop")
         let change = Task {
             calls.steps.append("switch")
             try await hooks.setTelemetryEnabled(on)
         }
-        while calls.steps.isEmpty { await Task.yield() }
-        for _ in 0..<10 { await Task.yield() }
+        try await calls.reached("switch")
+        for _ in 0..<Self.settleTurns { await Task.detached {}.value }
         #expect(log.steps == ["stop"], "the switch ran beside the delete")
         gate.open()
         _ = await delete.value
@@ -441,21 +479,27 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
-        let shell = makeShell(deps, log: log, client: { _ in await gate.wait() })
+        defer { gate.open() }
+        // The held switch logs its end, so a call that ran beside it logs
+        // before that end and the final order check fails.
+        let shell = makeShell(deps, log: log, client: { on in
+            await gate.wait()
+            log.steps.append(on ? "sent on" : "sent off")
+        })
         let hooks = shell.hooks
         let change = Task { try await hooks.setTelemetryEnabled(true) }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("sending on")
         let delete = Task {
             calls.steps.append("delete")
             return await hooks.deleteEverything()
         }
-        while calls.steps.isEmpty { await Task.yield() }
-        for _ in 0..<10 { await Task.yield() }
+        try await calls.reached("delete")
+        for _ in 0..<Self.settleTurns { await Task.detached {}.value }
         #expect(log.steps == ["sending on"], "the delete started beside the switch")
         gate.open()
         try await change.value
         #expect(await delete.value == .deleted)
-        #expect(log.steps == ["sending on", "stop", "wipe", "rebuild"])
+        #expect(log.steps == ["sending on", "sent on", "stop", "wipe", "rebuild"])
     }
 
     /// Switches run one after another in the order they came, so the last
@@ -465,24 +509,30 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
-        let shell = makeShell(deps, log: log, client: { _ in await gate.wait() })
+        defer { gate.open() }
+        // The held switch logs its end, so a call that ran beside it logs
+        // before that end and the final order check fails.
+        let shell = makeShell(deps, log: log, client: { on in
+            await gate.wait()
+            log.steps.append(on ? "sent on" : "sent off")
+        })
         let hooks = shell.hooks
         let first = Task { try await hooks.setTelemetryEnabled(false) }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("sending off")
         var later: [Task<Void, Error>] = []
         for on in [true, false] {
             later.append(Task {
-                calls.steps.append("switch")
+                calls.steps.append("switch \(on)")
                 try await hooks.setTelemetryEnabled(on)
             })
-            while calls.steps.count < later.count { await Task.yield() }
+            try await calls.reached("switch \(on)")
         }
-        for _ in 0..<10 { await Task.yield() }
+        for _ in 0..<Self.settleTurns { await Task.detached {}.value }
         #expect(log.steps == ["sending off"], "a later switch ran beside the first")
         gate.open()
         try await first.value
         for run in later { try await run.value }
-        #expect(log.steps == ["sending off", "sending on", "sending off"])
+        #expect(log.steps == ["sending off", "sent off", "sending on", "sent on", "sending off", "sent off"])
         #expect(try !deps.store.settings.telemetryEnabled())
     }
 
