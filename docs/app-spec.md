@@ -397,7 +397,7 @@ engine, changes when learning reads it.
 | Session starts asking | `settings.setPreviousOpener(question.id)`, after `SessionStart` has read the old value (2.5) | — | `session_started` |
 | Question answered | — | — | `question_answered` (`questions`) |
 | Primary dish card on screen (the reveal has settled, `.wsieRevealSettled`, which shortens under Reduce Motion; at once for a still reveal), once per dish per session | `events.record(.impression, dishId:sessionId:mode:)` | impression | `dish_shown` (`mode`, `first`, `milliseconds` since session start) |
-| Alternative tile at least half visible (`onScrollVisibilityChange`, compile risk), once per dish per session | `events.record(.impression, …)` | impression | — |
+| Alternative tile seen (`DecideTileSight`: half of it in the scroll view's visible region and half above the pinned bar), once per dish per session | `events.record(.impression, …)` | impression | — |
 | Alternative tile tapped | — (`session.choosing`, G1) | — | — |
 | "Not this" chip | `events.record(.rejected, dishId: <the dish>)` | rejected | `dish_rejected` |
 | Any other dish chip | — | — | `dish_refined` |
@@ -425,17 +425,13 @@ the toggle unchanged and plays `WSIEHaptics` error feedback. A nil
 `TelemetryEvent.init?` is a bug: `assertionFailure` in Debug, dropped in
 Release. Dish ids go through `knownDishIDs.id(_:)` only.
 
-Known limit: the pinned bar may cover a tile counted as visible.
-`WSIEPinnedActionLayout` draws its bar as an overlay on the scroll view
-and only adds a bottom content margin, so the region
-`onScrollVisibilityChange` measures may still run under the bar, and a
-tile half or more under it may log an impression the user did not see.
-Only below accessibility text sizes; there the action scrolls with the
-page and no bar covers anything. Owner: the design owner, since only the
-layout knows the bar's height. Removed when the layout tells its content
-where the bar starts (or ends the scroll view's visible region there),
-A's tiles measure against that, and a test shows a tile under the bar
-logs nothing; then this paragraph goes.
+A tile counts as seen by the part of it above the pinned bar.
+`WSIEPinnedActionLayout` gives its content the bar's top
+(`wsiePinnedBarTop`, nil at accessibility text sizes, where the action
+scrolls with the page and covers nothing), and `DecideTileSight` needs
+half the tile in the scroll view's visible region and half of
+`WSIEPinnedBar.uncovered(frame, barTop:)`. Test:
+`DecideTileSightTests` (a tile under the bar is never reported).
 
 ### 2.5 Rebuild: one path for relaunch and restriction changes (D4, D15)
 

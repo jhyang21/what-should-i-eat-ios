@@ -1,5 +1,6 @@
 import DishCatalogue
 import DishEngine
+import os
 import SwiftUI
 import WSIEDesign
 
@@ -142,15 +143,14 @@ struct DecideRevealView: View {
     }
 
     /// Tiles in a row, or a list at accessibility sizes. Each reports when
-    /// at least half of it is in view (the modifier's default threshold),
-    /// for its impression (2.4).
+    /// it is seen (`DecideTileSight`), for its impression (2.4).
     private func tiles(_ picks: [DishPick]) -> some View {
         WSIEAdaptiveStack(verticalAlignment: .top) {
             ForEach(picks, id: \.dish.id) { tile in
                 WSIEAlternativeTile(DecideRevealCopy.alternative(tile, vocabulary), actionLabel: "Swap") {
                     model.choose(tile.dish.id)
                 }
-                .onScrollVisibilityChange { model.alternative(tile.dish.id, isVisible: $0) }
+                .modifier(TileSight(dishId: tile.dish.id, model: model))
             }
         }
     }
@@ -178,6 +178,59 @@ struct DecideRevealView: View {
         guard plays else { return }
         AccessibilityNotification.Announcement("\(pick.dish.name). \(pick.reason)").post()
         model.dishDidAppear(revision: revision)
+    }
+}
+
+/// Tells the model when a tile is seen, and only when that changes. The
+/// scroll view says whether enough of the tile is in its visible region;
+/// the pinned bar's top, from `WSIEPinnedActionLayout`, says how much of
+/// it the bar covers. Both read `.global` frames.
+private struct TileSight: ViewModifier {
+    let dishId: String
+    let model: DecideModel
+    @Environment(\.wsiePinnedBarTop) private var barTop: CGFloat?
+    @State private var inScroll = false
+    @State private var frame = CGRect.zero
+    @State private var seen = false
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollVisibilityChange { visible in
+                inScroll = visible
+                report()
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { newFrame in
+                frame = newFrame
+                report()
+            }
+            .onChange(of: barTop) { report() }
+    }
+
+    private func report() {
+        let now = DecideTileSight.isSeen(inScroll: inScroll, frame: frame, barTop: barTop)
+        guard now != seen else { return }
+        seen = now
+        // Checks that the tile's frame and the bar's top share one space
+        // (compile-risk 7, run time 1); goes once a macOS run shows it.
+        DecideTileSight.logger.debug(
+            "tile \(dishId, privacy: .public) seen \(now) frame \(String(describing: frame), privacy: .public) bar top \(String(describing: barTop), privacy: .public)")
+        model.alternative(dishId, isVisible: now)
+    }
+}
+
+/// When an "Or maybe" tile counts as seen, for its impression (2.4): at
+/// least half of it in the scroll view's visible region
+/// (`onScrollVisibilityChange`'s default threshold), and at least half of
+/// it above the pinned bar, that is, no less above the bar than under it.
+/// Only the part above the bar counts (`WSIEPinnedBar.uncovered`), never
+/// the full frame.
+nonisolated enum DecideTileSight {
+    static let logger = Logger(subsystem: "com.immform.whatshouldieat", category: "decide")
+
+    static func isSeen(inScroll: Bool, frame: CGRect, barTop: CGFloat?) -> Bool {
+        guard inScroll, frame.height > 0 else { return false }
+        let above = WSIEPinnedBar.uncovered(frame, barTop: barTop).height
+        return above >= frame.height - above
     }
 }
 

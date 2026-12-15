@@ -453,9 +453,11 @@ Compile:
    has not compiled.
 2. `DecideRevealView.swift`, `revealDidSettle()` —
    `AccessibilityNotification.Announcement(_:).post()` (iOS 17).
-3. `DecideRevealView.swift`, `tiles(_:)` —
-   `onScrollVisibilityChange(_:)` with its default threshold (iOS 18),
-   inside `WSIEPinnedActionLayout`'s scroll view.
+3. `DecideRevealView.swift`, `TileSight` —
+   `onScrollVisibilityChange(_:)` with its default threshold (iOS 18) inside
+   `WSIEPinnedActionLayout`'s scroll view; `onGeometryChange(for:of:action:)`
+   reading `frame(in: .global)`; the `wsiePinnedBarTop` environment value
+   and `WSIEPinnedBar.uncovered(_:barTop:)` from #40.
 4. `DecideArea.swift`, `DecideRootView` — `onChange(of:)` with a
    closure that takes no arguments (iOS 17), three times; the third
    watches `model.isCovered`, a `Bool` the model computes from two
@@ -467,11 +469,13 @@ Compile:
 
 Run time:
 
-1. `DecideRevealView.swift`, `tiles(_:)` — `onScrollVisibilityChange`
-   reports for a view inside a scroll view; the pinned "I'm having this"
-   bar may cover a tile the call counts as visible (a known limit with an
-   owner, app-spec 2.4). Watch: the tour's reveal states log one
-   impression per tile in view.
+1. `DecideRevealView.swift`, `TileSight` — the tile's `.global` frame
+   and the bar's `.global` top must be in one space, or a tile under the
+   bar counts as seen. `TileSight.report()` logs both at debug level each
+   time a tile's seen state flips. Watch: in the first macOS run, one
+   logged frame and bar top agree with the screenshot, and the tour's
+   reveal states log one impression per tile in view; then delete the
+   debug line and this entry.
 2. `DecideRevealView.swift`, `revealDidSettle()` — the announcement posts
    once the reveal has settled, and VoiceOver may drop it if focus moves
    at the same time. Watch: a VoiceOver pass on a device hears
