@@ -469,8 +469,8 @@ Open (compile; written from memory on branch `services-place-lookup-live`):
   `reached(_:sourceLocation:)` — `Wait.until` called with a trailing
   closure after the defaulted `sourceLocation`; in `StepLog` the
   `@Sendable` closure reads a main-actor property with `await`.
-- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:188`
-  (also `:227`, `:439`, `:481`, `:511`), each `Gate` test —
+- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:189`
+  (also `:228`, `:440`, `:482`, `:512`), each `Gate` test —
   `defer { gate.open() }` calling a main-actor method from the
   main-actor async test.
 - `Packages/WSIEKit/Sources/WSIEServices/Places/RestaurantProvider.swift:33`
@@ -484,8 +484,8 @@ Open (compile; written from memory on branch `services-place-lookup-live`):
   inferred; `:53` — a closure literal returning set and array literals as
   `Unapplied`; `:83` — `StubTransport(always:)` with
   `StubTransport.status(200, json:)`.
-- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:458`
-  (also `:496`, `:529`), the switch tests merged from main,
+- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:459`
+  (also `:497`, `:530`), the switch tests merged from main,
   `settleTurns` — `for _ in 0..<Self.settleTurns { await
   Task.detached {}.value }` from the main-actor suite, a `static let` on
   a `@MainActor` struct read inside its own test method.

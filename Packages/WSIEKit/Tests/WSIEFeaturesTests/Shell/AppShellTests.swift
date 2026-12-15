@@ -62,10 +62,11 @@ struct AppShellTests {
     /// each awaits a detached task, so main-actor jobs queued before it get
     /// a turn. A best-effort early catch, not the proof: too few turns
     /// cannot fail a correct shell, and each test's final check of the
-    /// log's order is what proves the order (the held step logs both its
-    /// start and its end, so a call that ran beside it lands in between). Do not raise it to make the
-    /// catch "sure". Owner: this suite; removed if the shell gains a way
-    /// to show that a call is queued.
+    /// log's order is what proves the order: the held step's end is
+    /// logged (a client's "sent" entry, or the wipe after a held stop), so
+    /// a call that ran beside it lands before that end. Do not raise it
+    /// to make the catch "sure". Owner: this suite; removed if the shell
+    /// gains a way to show that a call is queued.
     static let settleTurns = 10
 
     /// A shell whose wipe steps and client switches write to `log`; `stop`
