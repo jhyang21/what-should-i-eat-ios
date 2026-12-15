@@ -75,24 +75,28 @@ public struct AppleSearchProvider: RestaurantProvider {
             if places.count >= threshold { break ladder }
         }
 
-        // Apple has no price or opening-hours filter. Diet words go into the
-        // search text, which ranks by them but filters nothing, so none of
-        // them counts as applied.
-        let unapplied = filters.requestedRefinements
-        let diet = query.search.qualifiers
+        let (refinements, qualifiers) = Self.unapplied(query)
 
         guard let best, !best.places.isEmpty else {
             return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: nil,
-                                  unappliedRefinements: unapplied, unappliedQualifiers: diet)
+                                  unappliedRefinements: refinements, unappliedQualifiers: qualifiers)
         }
         return ProviderResult(
             places: best.places,
             matchedTerm: query.search.ladder[best.rung],
             rung: best.rung,
             attribution: nil,
-            unappliedRefinements: unapplied,
-            unappliedQualifiers: diet
+            unappliedRefinements: refinements,
+            unappliedQualifiers: qualifiers
         )
+    }
+
+    /// What this provider leaves unapplied for `query`; `FixtureProvider.apple`
+    /// reports the same. Apple has no price or opening-hours filter. Diet
+    /// words go into the search text, which ranks by them but filters
+    /// nothing, so none of them counts as applied.
+    static func unapplied(_ query: ProviderQuery) -> Unapplied {
+        (query.filters.requestedRefinements, query.search.qualifiers)
     }
 
     static func places(from hits: [LocalSearchHit], query: ProviderQuery) -> [Place] {

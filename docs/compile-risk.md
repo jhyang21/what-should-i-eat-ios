@@ -445,6 +445,17 @@ Open (compile; written from memory on branch `services-place-lookup-live`):
   — `ShellHooks { … }`, the memberwise init with a trailing closure,
   under `@testable import`; `:151` — `defer { gate.open() }` calling a
   main-actor method from the main-actor test.
+- `Packages/WSIEKit/Sources/WSIEServices/Places/RestaurantProvider.swift:33`
+  — a public typealias for a labeled tuple; `AppleSearchProvider.swift:78`
+  destructures it with `let (a, b) =`; `FixtureProvider.swift:64-66` reads
+  its labels; `YelpEdgeProvider.swift:73` returns `([], …)` for it.
+- `Packages/WSIEKit/Sources/WSIEServices/Places/FixtureProvider.swift:35` —
+  a defaulted `@escaping @Sendable` closure parameter on a public init.
+- `Packages/WSIEKit/Tests/WSIEServicesTests/FixtureProviderTests.swift:26-28`
+  — a static `flatMap`/`map` over the other two static arrays, its type
+  inferred; `:53` — a closure literal returning set and array literals as
+  `Unapplied`; `:83` — `StubTransport(always:)` with
+  `StubTransport.status(200, json:)`.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover

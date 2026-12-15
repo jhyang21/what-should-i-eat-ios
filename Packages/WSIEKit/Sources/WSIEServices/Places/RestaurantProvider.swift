@@ -28,6 +28,10 @@ public struct ProviderQuery: Sendable, Hashable {
     }
 }
 
+/// What a provider leaves unapplied for one query: the refinements, and
+/// the diet words in the search's order (`ProviderResult`).
+public typealias Unapplied = (refinements: Set<PlaceRefinement>, qualifiers: [String])
+
 /// What a provider found.
 public struct ProviderResult: Sendable, Hashable {
     public internal(set) var places: [Place]

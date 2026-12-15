@@ -20,34 +20,37 @@ public final class FixtureProvider: RestaurantProvider {
 
     public let source: PlaceSource
     private let outcome: Outcome
-    private let unsupported: Set<PlaceRefinement>
+    private let unapplied: @Sendable (ProviderQuery) -> Unapplied
     private let attribution: Attribution?
     private let log = Mutex<[ProviderQuery]>([])
 
     /// - Parameters:
-    ///   - unsupported: refinements this provider cannot apply; they come
-    ///     back in `unappliedRefinements` when asked for.
+    ///   - unapplied: what this provider leaves unapplied for a query; it
+    ///     comes back in `unappliedRefinements` and `unappliedQualifiers`,
+    ///     cut to what the query asked for, and an unapplied refinement
+    ///     filters nothing. By default it applies everything.
     public init(
         source: PlaceSource,
         outcome: Outcome,
-        unsupported: Set<PlaceRefinement> = [],
+        unapplied: @escaping @Sendable (ProviderQuery) -> Unapplied = { _ in ([], []) },
         attribution: Attribution? = nil
     ) {
         self.source = source
         self.outcome = outcome
-        self.unsupported = unsupported
+        self.unapplied = unapplied
         self.attribution = attribution
     }
 
-    /// The recorded Yelp set, with Yelp's credit line.
+    /// The recorded Yelp set, with Yelp's credit line; it leaves unapplied
+    /// what `YelpEdgeProvider` does.
     public static func yelp(_ outcome: Outcome = .places(PlaceFixtures.yelp, rung: 0)) -> FixtureProvider {
-        FixtureProvider(source: .yelp, outcome: outcome, attribution: .yelpDefault)
+        FixtureProvider(source: .yelp, outcome: outcome, unapplied: { YelpEdgeProvider.unapplied($0) }, attribution: .yelpDefault)
     }
 
-    /// The recorded Apple set; like MapKit, it cannot filter by price or
-    /// hours.
+    /// The recorded Apple set; it leaves unapplied what `AppleSearchProvider`
+    /// does.
     public static func apple(_ outcome: Outcome = .places(PlaceFixtures.apple, rung: 0)) -> FixtureProvider {
-        FixtureProvider(source: .apple, outcome: outcome, unsupported: [.cheaper, .openNow])
+        FixtureProvider(source: .apple, outcome: outcome, unapplied: { AppleSearchProvider.unapplied($0) })
     }
 
     /// Every query this provider was asked, in order.
@@ -57,8 +60,12 @@ public final class FixtureProvider: RestaurantProvider {
         log.withLock { $0.append(query) }
         try Task.checkCancellation()
         let filters = query.filters
-        let unapplied = filters.requestedRefinements.intersection(unsupported)
-        let none = ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: attribution, unappliedRefinements: unapplied)
+        // A real provider can leave unapplied only what the query asked for.
+        let rule = unapplied(query)
+        let refinements = rule.refinements.intersection(filters.requestedRefinements)
+        let qualifiers = rule.qualifiers.filter { query.search.qualifiers.contains($0) }
+        let none = ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: attribution,
+                                  unappliedRefinements: refinements, unappliedQualifiers: qualifiers)
 
         switch outcome {
         case .failure(let failure):
@@ -74,10 +81,10 @@ public final class FixtureProvider: RestaurantProvider {
             }
         case .places(let recorded, let recordedRung):
             var places = recorded
-            if let cap = filters.priceMax, !unsupported.contains(.cheaper) {
+            if let cap = filters.priceMax, !refinements.contains(.cheaper) {
                 places = places.filter { ($0.priceLevel ?? 1) <= cap }
             }
-            if filters.openNow, !unsupported.contains(.openNow) {
+            if filters.openNow, !refinements.contains(.openNow) {
                 places = places.filter { $0.isClosedNow != true }
             }
             if filters.sort == .distance {
@@ -92,7 +99,8 @@ public final class FixtureProvider: RestaurantProvider {
                 matchedTerm: ladder[rung],
                 rung: rung,
                 attribution: attribution,
-                unappliedRefinements: unapplied
+                unappliedRefinements: refinements,
+                unappliedQualifiers: qualifiers
             )
         }
     }

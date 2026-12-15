@@ -50,17 +50,27 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
 
     public func search(_ query: ProviderQuery) async throws -> ProviderResult {
         guard let config else { throw ProviderFailure.notConfigured }
+        let unapplied = Self.unapplied(query).qualifiers
         guard !query.search.ladder.isEmpty else {
-            return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: .yelpDefault)
+            return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: .yelpDefault,
+                                  unappliedQualifiers: unapplied)
         }
         let request = NearbyRequestBody(query: query, installID: installID)
         let body = try Self.encode(request)
         let ladder = query.search.ladder
-        let unapplied = query.search.qualifiers.filter { !request.sentQualifiers.contains($0) }
 
         return try await send(body, config: config) { data, response in
             try Self.result(data: data, response: response, ladder: ladder, unappliedQualifiers: unapplied)
         }
+    }
+
+    /// What this provider leaves unapplied for `query`; `FixtureProvider.yelp`
+    /// reports the same. `wsie_nearby` applies every refinement, and every
+    /// diet word it takes (`DishSearch.edgeQualifiers`, the words a request
+    /// carries); the rest go unapplied, in the search's order.
+    static func unapplied(_ query: ProviderQuery) -> Unapplied {
+        let sent = query.search.edgeQualifiers
+        return ([], query.search.qualifiers.filter { !sent.contains($0) })
     }
 
     /// One saved Yelp business again, by id (`op: "place"`, supabase/README.md
@@ -268,9 +278,6 @@ struct NearbyRequestBody: Encodable, Equatable {
     let openNow: Bool?
     let sort: String?
     let limit: Int?
-
-    /// The diet words this request carries, in preset order.
-    var sentQualifiers: [String] { qualifiers ?? [] }
 
     init(query: ProviderQuery, installID: InstallID) {
         // About 11 m: no more precise than a restaurant search needs.
