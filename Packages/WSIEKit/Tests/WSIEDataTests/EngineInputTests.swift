@@ -55,10 +55,13 @@ struct EngineInputTests {
         #expect(rebuilt.context.now == live.context.now)
     }
 
+    /// Two writes after the start, each stamped before it; with no cap in
+    /// the way, a read by time alone takes in either one, so each half
+    /// fails on its own if the id bound goes.
     @Test("an event stamped before the start but written after it stays out of the rebuild")
     func backStampedWritesStayOut() throws {
         let clock = TestClock()
-        let store = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 2))
+        let store = try Fixture.store(clock: clock)
         let meal = try store.history.record(dishId: "chosen-earlier", sessionId: "s0", mode: .guided)
         clock.advance(seconds: 1)
         try Fixture.write(store, clock, "b")
@@ -68,12 +71,10 @@ struct EngineInputTests {
         // "Yes, I ate it" in the session: `confirmedEaten` carries the
         // meal's chosen time, before the start.
         try store.history.confirm(meal.id, ate: true)
-        // A clock set back, then put right.
-        clock.advance(hours: -2)
+        // A clock set back to between b and the start, then put right.
+        clock.advance(hours: -0.5)
         try Fixture.write(store, clock, "set-back")
-        clock.advance(hours: 2)
-        // Read by time alone, the newest two before the start would now be
-        // the confirmation and b.
+        clock.advance(hours: 0.5)
         let rebuilt = try store.sessionInput(asOf: live.mark, timeZone: .gmt, seed: 1)
         #expect(rebuilt.context.history == live.context.history)
     }
@@ -300,26 +301,26 @@ struct EngineInputTests {
         #expect(try store.sessionSnapshot.load() != nil)
     }
 
-    /// The features layer keeps the mark inside its snapshot, so this coding
-    /// is part of the snapshot format: a change here breaks every saved
-    /// session (app-spec 2.5).
-    ///
-    /// The coder's date strategy is set to one that drops fractions of a
-    /// second, so a mark that went through it would come back moved.
-    @Test("a history mark's coding is pinned and ignores the coder's date strategy")
-    func historyMarkCoding() throws {
-        let mark = HistoryMark(startedAt: Date(timeIntervalSinceReferenceDate: 1000.5), lastEventId: 7,
-                               startSeq: 3, readRule: "rule")
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        encoder.dateEncodingStrategy = .iso8601
-        let json = try encoder.encode(mark)
-        #expect(String(decoding: json, as: UTF8.self)
-            == #"{"lastEventId":7,"readRule":"rule","startSeq":3,"startedAt":1000.5}"#)
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        #expect(try decoder.decode(HistoryMark.self, from: json) == mark)
-        #expect(try JSONDecoder().decode(HistoryMark.self, from: json) == mark)
+    /// The mark has one stored copy, in the snapshot row, and a restore
+    /// rebuilds through what the load returns. The start time is one the
+    /// trip through seconds since 1970 would move by its last bit, had the
+    /// live start not taken it as the row stores it. The mark is not
+    /// `Codable`, so no layer can keep a second, encoded copy.
+    @Test("a loaded mark equals the live one, to the last bit of its start")
+    func loadedMarkEqualsTheLiveOne() throws {
+        let start = Date(timeIntervalSinceReferenceDate: Fixture.start.timeIntervalSinceReferenceDate + 0x1p-23)
+        let clock = TestClock(start)
+        let store = try Fixture.store(clock: clock)
+        try Fixture.write(store, clock, "a")
+        let now = clock.now
+        #expect(Date(timeIntervalSince1970: now.timeIntervalSince1970) != now, "pick a start the trip moves")
+        let live = try store.startSession(timeZone: .gmt, seed: 1)
+        try store.sessionSnapshot.save(Data("s".utf8), epoch: store.sessionSnapshot.epoch(), mark: live.mark)
+        let loaded = try #require(try store.sessionSnapshot.load())
+        #expect(loaded.mark == live.mark)
+        #expect(try store.sessionInput(asOf: loaded.mark, timeZone: .gmt, seed: 1) == live)
+        #expect(!(HistoryMark.self is any Encodable.Type))
+        #expect(!(HistoryMark.self is any Decodable.Type))
     }
 
     @Test("after Reset taste a rebuild reads no history")

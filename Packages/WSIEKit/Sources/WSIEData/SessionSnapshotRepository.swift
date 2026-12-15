@@ -10,6 +10,10 @@ public struct SessionSnapshot: Sendable, Equatable {
     /// The store's epoch when this was read: the restored session saves
     /// with it.
     public let epoch: SessionSnapshotRepository.Epoch
+    /// The live start the saved session read as of, stored in the row with
+    /// the bytes: the one copy. The restored session rebuilds through it
+    /// (`DataStore.sessionInput(asOf:...)`) and saves with it.
+    public let mark: HistoryMark
 }
 
 /// One snapshot at most, replaced whole on each save, and beside it, in a
@@ -71,8 +75,8 @@ public struct SessionSnapshotRepository: Sendable {
         try database.read { db in try Self.epoch(db) }
     }
 
-    /// Replaces the snapshot with `data`, stamped with the store clock.
-    /// Writes nothing and throws `SaveError.staleEpoch` if "Delete
+    /// Replaces the snapshot with `data`, stamped with the store clock, and
+    /// stores `mark` beside it (`SessionSnapshot.mark`). Writes nothing and throws `SaveError.staleEpoch` if "Delete
     /// everything" ran since `epoch` was read, or `SaveError.endedSession`
     /// if `mark` is not the newest live start's; the checks and the write
     /// are one transaction. Throws for empty bytes (the table's CHECK), so
@@ -82,11 +86,15 @@ public struct SessionSnapshotRepository: Sendable {
         try write(under: epoch, mark: mark) { db in
             try db.execute(
                 sql: """
-                    INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (1, ?, ?, ?)
+                    INSERT INTO session_snapshot (id, data, saved_at, start_seq, started_at, last_event_id, read_rule)
+                    VALUES (1, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT (id) DO UPDATE SET
-                      data = excluded.data, saved_at = excluded.saved_at, start_seq = excluded.start_seq
+                      data = excluded.data, saved_at = excluded.saved_at, start_seq = excluded.start_seq,
+                      started_at = excluded.started_at, last_event_id = excluded.last_event_id,
+                      read_rule = excluded.read_rule
                     """,
-                arguments: [data, time, mark.startSeq])
+                arguments: [data, time, mark.startSeq, mark.startedAt.timeIntervalSince1970, mark.lastEventId,
+                            mark.readRule])
         }
     }
 
@@ -99,8 +107,8 @@ public struct SessionSnapshotRepository: Sendable {
         }
     }
 
-    /// The snapshot last saved, with the store's epoch read in the same
-    /// transaction, or nil. Only the newest live start's session is
+    /// The snapshot last saved, with its mark and the store's epoch read in
+    /// the same transaction, or nil. Only the newest live start's session is
     /// returned. `save` and the live start's clear already keep any other
     /// out; the filter is kept on purpose, so the rule holds in this read
     /// too (`EngineInputTests.restoreOnlyTheNewest`).
@@ -108,10 +116,16 @@ public struct SessionSnapshotRepository: Sendable {
         try database.read { db in
             let epoch = try Self.epoch(db)
             return try Row.fetchOne(
-                db, sql: "SELECT data, saved_at FROM session_snapshot WHERE id = 1 AND start_seq = ?",
+                db, sql: """
+                    SELECT data, saved_at, start_seq, started_at, last_event_id, read_rule
+                    FROM session_snapshot WHERE id = 1 AND start_seq = ?
+                    """,
                 arguments: [try Self.liveStartSeq(db)]
             ).map { row in
-                SessionSnapshot(data: row["data"], savedAt: Columns.date(row, "saved_at"), epoch: epoch)
+                SessionSnapshot(
+                    data: row["data"], savedAt: Columns.date(row, "saved_at"), epoch: epoch,
+                    mark: HistoryMark(startedAt: Columns.date(row, "started_at"), lastEventId: row["last_event_id"],
+                                      startSeq: row["start_seq"], readRule: row["read_rule"]))
             }
         }
     }

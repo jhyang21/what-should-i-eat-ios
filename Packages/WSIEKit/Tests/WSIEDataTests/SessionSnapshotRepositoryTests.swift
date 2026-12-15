@@ -15,7 +15,8 @@ struct SessionSnapshotRepositoryTests {
         let store = try Fixture.store()
         try store.sessionSnapshot.saveNow(Fixture.everyByte)
         #expect(try store.sessionSnapshot.load() == SessionSnapshot(
-            data: Fixture.everyByte, savedAt: Fixture.start, epoch: store.sessionSnapshot.epoch()))
+            data: Fixture.everyByte, savedAt: Fixture.start, epoch: store.sessionSnapshot.epoch(),
+            mark: store.sessionSnapshot.currentMark()))
     }
 
     @Test("a save replaces the one row")
@@ -24,14 +25,17 @@ struct SessionSnapshotRepositoryTests {
         let store = try Fixture.store(clock: clock)
         try store.sessionSnapshot.saveNow(Data("first".utf8))
         clock.advance(seconds: 90)
-        try store.sessionSnapshot.saveNow(Data("second".utf8))
+        let mark = try store.sessionSnapshot.currentMark()
+        try store.sessionSnapshot.save(Data("second".utf8), epoch: store.sessionSnapshot.epoch(), mark: mark)
         #expect(try store.database.rowCount("session_snapshot") == 1)
         #expect(try store.sessionSnapshot.load() == SessionSnapshot(
             data: Data("second".utf8), savedAt: Fixture.start.addingTimeInterval(90),
-            epoch: store.sessionSnapshot.epoch()))
+            epoch: store.sessionSnapshot.epoch(), mark: mark))
         #expect(throws: (any Error).self) {
             try store.database.write { db in
-                try db.execute(sql: "INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (2, X'01', 0, 0)")
+                try db.execute(sql: """
+                    INSERT INTO session_snapshot (id, data, saved_at, start_seq, started_at, last_event_id, read_rule) VALUES (2, X'01', 0, 0, 0, 0, '')
+                    """)
             }
         }
     }
@@ -52,7 +56,7 @@ struct SessionSnapshotRepositoryTests {
     func zeroLengthBlobRefused() throws {
         let store = try Fixture.store()
         for sql in [
-            "INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (1, X'', 0, 0)",
+            "INSERT INTO session_snapshot (id, data, saved_at, start_seq, started_at, last_event_id, read_rule) VALUES (1, X'', 0, 0, 0, 0, '')",
             "INSERT INTO nearby_snapshot (id, data, start_seq) VALUES (1, X'', 0)",
             "INSERT INTO telemetry_queue (id, data) VALUES (1, X'')",
         ] {

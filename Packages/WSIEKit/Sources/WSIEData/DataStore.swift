@@ -16,9 +16,10 @@ public struct DataStore: Sendable {
     public let settings: SettingsRepository
     public let sessionSnapshot: SessionSnapshotRepository
 
-    /// `config` must be the `EngineConfig` the app gives the engine: the
-    /// event log keeps what the engine reads (`historyMax`, `historyDays`)
-    /// and drops zero-signal kinds first (`signals`). Throws
+    /// `config` must be the `EngineConfig` the app gives the engine: each
+    /// live start trims the event log to what the engine reads
+    /// (`historyMax`, `historyDays`), dropping zero-signal kinds first
+    /// (`signals`); between live starts the log only grows. Throws
     /// `EngineConfigError` for a config the engine refuses
     /// (`EngineConfig.validate`), so the store never keeps a log by numbers
     /// no engine runs on.
@@ -60,7 +61,8 @@ public struct DataStore: Sendable {
     /// (app-spec 2.5).
     public func startSession(timeZone: TimeZone, region: Region = .init(), seed: UInt64,
                              temperatureC: Double? = nil) throws -> SessionInput {
-        let now = clock.now()
+        // As the snapshot row stores it, so a loaded mark equals this one.
+        let now = Date(timeIntervalSince1970: clock.now().timeIntervalSince1970)
         return try database.write { db in
             let lastEventId = try events.trimAtLiveStart(db, now: now)
             let startSeq = try SessionSnapshotRepository.endEarlierSessions(db)

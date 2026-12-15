@@ -461,7 +461,6 @@ last), and the session's start:
 
 ```swift
 struct SessionStart: Codable, Hashable {    // WSIEFeatures/Decide, A
-    let historyMark: HistoryMark    // from store.startSession; .startedAt is the store clock at the start
     let seed: UInt64
     let previousOpener: String?     // read before this session stored its own opener
     let timeZoneId: String
@@ -475,23 +474,30 @@ store.startSession(timeZone:seed:temperatureC:)`. `SessionInput`
 makes one (its initializer is internal), so no caller holds a context
 without its mark. The model takes it apart at once: `input.context`
 starts the engine session, which keeps it, and `input.mark` goes with
-that session in one value for the session's life, so "Start over" drops
-both; the save puts the mark in `SessionStart`. Nothing stores `input`,
-so no second copy of the context can drift from the session's own.
+that session in one value for the session's life (`LiveSession`), so
+"Start over" drops both. `show` refuses a session whose context is not
+the live one's, so no other session is stored against the live mark.
+Nothing stores `input`, so no second copy of the context can drift from
+the session's own. Each save passes the mark to the store, which keeps
+it in the snapshot row.
 
 **Where a restored session's mark comes from.** From the session's own
-snapshot: `SessionStart.historyMark`, saved with the session. A restore
-never takes a new mark. A new mark is a live start: it would read the
-events this session wrote after it began (its own impressions and acts),
-so the rebuilt session would differ from the saved one, and it would end
+snapshot row: `SessionSnapshot.mark`, which the store keeps beside the
+bytes, the mark's one stored copy (`HistoryMark` is not `Codable`, so
+the bytes cannot hold another). It loads back equal to the live mark:
+the live start takes its time as the row stores times. A restore never
+takes a new mark. A new mark is a live start: it would read the events
+this session wrote after it began (its own impressions and acts), so
+the rebuilt session would differ from the saved one, and it would end
 the very session being restored (2.5, "History as of the start"). The
-stored mark is always the newest live start's, since `load()` returns
-bytes only when they were saved under it.
+loaded mark is always the newest live start's: `load()` returns a row
+only when its `start_seq` is the newest, and a save under any other
+mark writes nothing.
 
-1. `var input = try store.sessionInput(asOf: start.historyMark,
+1. `var input = try store.sessionInput(asOf: snapshot.mark,
    timeZone:seed:temperatureC:)`: restrictions and custom text fresh
    from the store; `now` the session's start; the history, event for
-   event, what the live start read; `input.mark` is `start.historyMark`.
+   event, what the live start read; `input.mark` is `snapshot.mark`.
 2. `input.context.previousOpener = start.previousOpener` (a public `var`
    on `SessionContext`, `DishEngine/Context.swift`).
 3. `engine.startSession(context:)`, then each act through `answering`,
@@ -568,11 +574,12 @@ with no new live start, and every read has its limit. Owner: data
 layer. Revisit when any device, test or sim run shows a log past 10 ×
 `historyMax`: then add a ceiling that ends the restorable session
 instead of trimming under it. Tests: `EngineInputTests` (data), which
-fail under a cap on every write, a read by time alone, a launch prune,
-an earlier session's snapshot kept or saved past a live start, a
-rebuild across read rules, or reused ids, and which pin `HistoryMark`'s
-coding: it is part of the snapshot format, and it codes `startedAt` as
-seconds whatever the coder's date strategy.
+fail under a cap on every write, a read by time alone, a prune when the
+store opens (`relaunchKeepsTheEdge`), an earlier session's snapshot kept
+or saved past a live start, a rebuild across read rules, reused ids, or
+a stored mark that loads back unequal. A prune from the app at launch,
+the old shape, is kept out by the compiler, not a test:
+`TasteEventRepository.pruneExpired` is internal to WSIEData.
 
 **Snapshot** (bytes kept by G4; format owned by A):
 
@@ -592,7 +599,7 @@ everything transactions (G4).
 Epoch: the model reads `sessionSnapshot.epoch()` once, when a session
 starts, or takes `SessionSnapshot.epoch` when a relaunch restores one,
 keeps it in memory with the session (not in the bytes), and passes it to
-every `save` with the session's `historyMark`. A rebuild keeps the epoch
+every `save` with the session's mark (`LiveSession.mark`). A rebuild keeps the epoch
 it has: Delete everything clears the restrictions, so
 `restrictionsChanged` rebuilds the pre-wipe session, and a fresh read
 there would let it save again. Only a new
@@ -1135,7 +1142,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | G1 | DishEngine | No way to make an alternative the primary; DesignDoc says a tile "swaps it with the main dish" | `SessionAction.choose(dishId)` and `Session.choosing(_:) -> Session?` for any dish the session may show: a shown alternative swaps slots with the primary; another showable dish (such as the `closest` of `.noStrictImprovement`) becomes primary with alternatives recomputed; nil for the current primary, an unknown id or a dish the session may not show. A held-back dish may be chosen; engine-spec section 3's rule becomes "never the engine's own pick". Reason and contrasts recomputed, replayed like other acts; no interim app-side focus (D16) | A (lands before A starts) |
 | G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | one-row table `telemetry_queue (data BLOB)` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Empty bytes: nil or empty `Data` removes the row, so an empty queue reads back nil; the table refuses `X''`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) events, its pending batch of up to `batchSize` (50) included; `DataTelemetryQueueStoreTests` (S) builds more than that, 500 queued plus a pending batch of 50, each the largest event with the longest dish id, and fails if it does not fit | shell |
 | G3 | WSIEServices + edge | No lookup of a place by `PlaceRef`; `RestaurantProvider` only searches | `protocol PlaceLookup { func place(_ ref: PlaceRef) async throws -> Place? }`; Apple by place id (`MKMapItemRequest`, compile risk); Yelp through an id mode on `wsie_nearby` with the same field allow-list, limits and attest; a fixture lookup over `PlaceFixtures`; answers go in `PlaceCache` only (D9). 2a is in `PlaceLookup.swift`: the rules 2b's lookups must match, `NoPlaceLookup`, `FixturePlaceLookup(.recorded | .failure)` | shell (2a: protocol, fixture), C (2b: live lookups) |
-| G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL, start_seq INTEGER NOT NULL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:mark:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish`, `deleteEverything` and the live start (`startSession`, which keeps the epoch). Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing; a save under a mark older than the newest live start throws `.endedSession` and writes nothing (2.5). Residue: Start over and saves leave old bytes in the `-wal` until the next erase or open (2.5). Nearby's slot (2.5): a second one-row table, `nearby_snapshot (data BLOB, start_seq INTEGER NOT NULL)`, no save time, through `saveNearby(_:epoch:mark:) / loadNearby() / clearNearby()`, the same epoch and mark fences; `clear()`, the live start and the three erase paths delete it with the snapshot, `clearNearby()` deletes it alone | shell, A, B |
+| G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL, start_seq INTEGER NOT NULL, started_at REAL NOT NULL, last_event_id INTEGER NOT NULL, read_rule TEXT NOT NULL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:mark:) / load() / clear()`, `saved_at` from the store clock on save; the four mark columns hold the saving session's `HistoryMark`, its one stored copy, which `load()` returns as `SessionSnapshot.mark`; cleared inside `resetTaste`, `forgetDish`, `deleteEverything` and the live start (`startSession`, which keeps the epoch). Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing; a save under a mark older than the newest live start throws `.endedSession` and writes nothing (2.5). Residue: Start over, the live start's clear and saves leave old bytes in the `-wal` until the next erase or open (2.5). Nearby's slot (2.5): a second one-row table, `nearby_snapshot (data BLOB, start_seq INTEGER NOT NULL)`, no save time, through `saveNearby(_:epoch:mark:) / loadNearby() / clearNearby()`, the same epoch and mark fences; `clear()`, the live start and the three erase paths delete it with the snapshot, `clearNearby()` deletes it alone | shell, A, B |
 | G5 | WSIEData | No first-launch flag | `settings.intro_done INTEGER` in v1, `introDone()` / `setIntroDone()`; `deleteEverything` sets it back to 0, so the card shows again (D11) | shell, A |
 | G6 | WSIEServices | `FixtureProvider.Outcome` has no "never answers", so the loading state cannot be held for the tour | `case waitsUntilCancelled`; `CoordinatorEdgeTests.aWaitingProviderHoldsTheSearchWithoutFallback` fails if the coordinator answers or falls back to Apple while Yelp waits | shell |
 | G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEProviderAttribution` takes them as views | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |

@@ -89,8 +89,11 @@ struct MigrationTests {
                     """)
             try db.execute(sql: "INSERT INTO telemetry_queue (id, data) VALUES (1, X'7631')")
             try db.execute(
-                sql: "INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (1, X'7631', ?, 4)",
-                arguments: [time])
+                sql: """
+                    INSERT INTO session_snapshot (id, data, saved_at, start_seq, started_at, last_event_id, read_rule)
+                    VALUES (1, X'7631', ?, 4, ?, 9, 'seed-rule')
+                    """,
+                arguments: [time, time])
             try db.execute(sql: "INSERT INTO nearby_snapshot (id, data, start_seq) VALUES (1, X'763142', 4)")
         },
     ]

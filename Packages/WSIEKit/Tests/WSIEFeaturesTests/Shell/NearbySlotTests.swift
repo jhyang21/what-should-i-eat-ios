@@ -124,8 +124,10 @@ struct NearbySlotTests {
     }
 
     /// A new live start ends the session the cover came from: its slot
-    /// goes, and the cover, still open, saves nothing more.
-    @Test func aCoverFromAnEndedSessionSavesNothing() throws {
+    /// goes, and the cover, still open, leaves nothing to restore. That the
+    /// store writes no row is the data side's check
+    /// (`EngineInputTests.liveStartEndsEarlierSessions`).
+    @Test func aCoverFromAnEndedSessionLeavesNothingToRestore() throws {
         let deps = try FeatureDependencies.fixture()
         let shell = AppShell(fixture: deps)
         let route = try makeRoute(deps)
@@ -135,7 +137,7 @@ struct NearbySlotTests {
         _ = try deps.store.startSession(timeZone: .gmt, seed: 1)
         #expect(try deps.store.sessionSnapshot.loadNearby() == nil)
         shell.saveNearby(NearbySaved(typedOrigin: "later"), for: route)
-        #expect(try deps.store.sessionSnapshot.loadNearby() == nil, "a cover from an ended session saved")
+        #expect(try deps.store.sessionSnapshot.loadNearby() == nil, "a cover from an ended session left a slot to restore")
     }
 
     enum Refused: CaseIterable, Sendable {

@@ -124,13 +124,17 @@ public struct SessionInput: Sendable, Hashable {
 /// The mark also names its session to the snapshot saves: only the newest
 /// live start's mark may save (`SessionSnapshotRepository.save`).
 ///
-/// The features layer keeps it in the session snapshot. The snapshot stays
-/// on this device (a sync never copies it), so the event id never leaves
-/// the device; every field but `startedAt` is internal to WSIEData. Its
-/// coding is part of the snapshot format, pinned by
-/// `EngineInputTests.historyMarkCoding`.
-public struct HistoryMark: Codable, Sendable, Hashable {
-    /// The store clock at the live start: the session's `now`.
+/// The store keeps it in one place only: the snapshot row, beside the
+/// features layer's bytes (`SessionSnapshotRepository.save`), and hands it
+/// back on load (`SessionSnapshot.mark`). It is not `Codable`, so no
+/// encoded copy can drift from that one. The row stays on this device (a
+/// sync never copies it), so the event id never leaves the device; every
+/// field but `startedAt` is internal to WSIEData, and only the store makes
+/// a mark.
+public struct HistoryMark: Sendable, Hashable {
+    /// The store clock at the live start: the session's `now`. Taken as
+    /// the store writes times (seconds since 1970), so the mark reads back
+    /// from the snapshot row equal to the live one.
     public let startedAt: Date
     /// The largest `taste_event.id` at the live start, 0 for an empty log.
     /// Ids are never reused (`AUTOINCREMENT`), so every event written later
@@ -148,31 +152,6 @@ public struct HistoryMark: Codable, Sendable, Hashable {
         /// or modes) than the build that started the session: a rebuild
         /// could not read what the start read, so the caller starts fresh.
         case readRuleChanged
-    }
-}
-
-extension HistoryMark {
-    enum CodingKeys: String, CodingKey {
-        case startedAt, lastEventId, startSeq, readRule
-    }
-
-    /// `startedAt` is coded as seconds since 2001 (`Date`'s own value), not
-    /// through the coder's date strategy: a lossy strategy (ISO 8601 with
-    /// whole seconds) would move the start and change the read.
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        startedAt = Date(timeIntervalSinceReferenceDate: try container.decode(Double.self, forKey: .startedAt))
-        lastEventId = try container.decode(Int64.self, forKey: .lastEventId)
-        startSeq = try container.decode(Int64.self, forKey: .startSeq)
-        readRule = try container.decode(String.self, forKey: .readRule)
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(startedAt.timeIntervalSinceReferenceDate, forKey: .startedAt)
-        try container.encode(lastEventId, forKey: .lastEventId)
-        try container.encode(startSeq, forKey: .startSeq)
-        try container.encode(readRule, forKey: .readRule)
     }
 }
 

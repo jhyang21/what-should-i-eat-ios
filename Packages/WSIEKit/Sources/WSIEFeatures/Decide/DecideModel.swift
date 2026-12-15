@@ -33,7 +33,8 @@ enum RevealNotice {
 struct LiveSession {
     /// A lowercase UUID per engine session (2.4).
     let id: String
-    /// The live start it reads as of; `SessionStart.historyMark` on save.
+    /// The live start it reads as of; every snapshot save passes it, and
+    /// the store keeps it in the snapshot row (`SessionSnapshot.mark`).
     let mark: HistoryMark
     var session: Session
 }
@@ -68,13 +69,22 @@ final class DecideModel {
     }
 
     /// Shows `session`'s next step: `session` is the live session after
-    /// zero or more acts, so it keeps the live session's id and mark.
+    /// zero or more acts, so it keeps the live session's id and mark. Acts
+    /// keep a session's context, so one with another context is not the
+    /// live session (an older `newSession()`'s, say) and is refused: stored
+    /// here it would save against a mark it did not read through (2.5).
+    /// Branch A's rebuild, which changes the context, replaces the session
+    /// through its own path that keeps the mark.
     func show(_ session: Session, canUndo: Bool) {
-        guard live != nil else {
+        guard let live else {
             assertionFailure("show(_:canUndo:) with no live session; call newSession() first")
             return
         }
-        live?.session = session
+        guard session.context == live.session.context else {
+            assertionFailure("show(_:canUndo:) with a session that is not the live one")
+            return
+        }
+        self.live?.session = session
         switch session.nextStep {
         case let .ask(question): state = .asking(question)
         case let .recommend(recommendation): state = .revealed(RevealState(recommendation: recommendation))
@@ -133,7 +143,8 @@ final class DecideModel {
     /// The Nearby cover to reopen at launch (2.5, "Nearby's slot"): the
     /// route over this model's restored reveal, if it has one and that
     /// reveal's "I'm having this" made `historyEntryId`; else nil. Its
-    /// `historyMark` is the restored session's own, stored with it (2.5).
+    /// `historyMark` is the restored session's own, `SessionSnapshot.mark`
+    /// (2.5).
     /// The shell calls it once, just after `DecideArea.makeModel`, and
     /// checks the session and dish itself. Placeholder: A writes the body;
     /// until then nothing is restored and the cover stays closed.

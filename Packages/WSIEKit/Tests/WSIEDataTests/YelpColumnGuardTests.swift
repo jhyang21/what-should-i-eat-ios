@@ -22,7 +22,9 @@ struct YelpColumnGuardTests {
         // Bytes the features layer encodes; `SnapshotPrivacyTests`, owed by
         // that layer, will hold them free of place content. A new column
         // must not hold place content taken from these bytes.
-        "session_snapshot": ["id", "data", "saved_at", "start_seq"],
+        "session_snapshot": [
+            "id", "data", "saved_at", "start_seq", "started_at", "last_event_id", "read_rule",
+        ],
         // Nearby's filters and origin, which the features layer encodes:
         // no place, no coordinates, no provider content
         // (`NearbySlotTests` in WSIEFeaturesTests holds the shell's keys).

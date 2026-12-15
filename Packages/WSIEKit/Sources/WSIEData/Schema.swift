@@ -120,8 +120,10 @@ enum Schema {
         // The guided session in progress, so a relaunch can bring it back:
         // one row, replaced whole on each save. `data` is bytes the features
         // layer encodes; this layer never reads them. `saved_at` is the
-        // store clock at the save; `start_seq` the saving session's
-        // `HistoryMark.startSeq`. Cleared inside the "Reset taste",
+        // store clock at the save. `start_seq`, `started_at`,
+        // `last_event_id` and `read_rule` are the saving session's
+        // `HistoryMark`, its one stored copy (`SessionSnapshot.mark`).
+        // Cleared inside the "Reset taste",
         // "Forget this dish" and "Delete everything" transactions and at
         // each live start. Empty bytes are refused: GRDB may bind them as
         // NULL, so they would not read back the same on every platform.
@@ -130,7 +132,10 @@ enum Schema {
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           data BLOB NOT NULL CHECK (length(data) > 0),
           saved_at REAL NOT NULL,
-          start_seq INTEGER NOT NULL
+          start_seq INTEGER NOT NULL,
+          started_at REAL NOT NULL,
+          last_event_id INTEGER NOT NULL,
+          read_rule TEXT NOT NULL
         )
         """,
 
@@ -140,7 +145,8 @@ enum Schema {
         // so Nearby can save before the snapshot's first save and one save
         // never rewrites the other's bytes. Cleared wherever the snapshot
         // is: Start over, each live start and the three erase transactions.
-        // `start_seq` as in `session_snapshot`. The bytes may hold a place
+        // `start_seq` as in `session_snapshot`: Nearby's save is fenced by
+        // it and needs no more of the mark. The bytes may hold a place
         // the user typed, so the same `-wal` note applies. No save time:
         // nothing reads one, so none is kept.
         """
