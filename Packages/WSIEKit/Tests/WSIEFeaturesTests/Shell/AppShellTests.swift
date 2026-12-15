@@ -62,7 +62,8 @@ struct AppShellTests {
     /// each awaits a detached task, so main-actor jobs queued before it get
     /// a turn. A best-effort early catch, not the proof: too few turns
     /// cannot fail a correct shell, and each test's final check of the
-    /// log's order is what proves the order. Do not raise it to make the
+    /// log's order is what proves the order (the held step logs both its
+    /// start and its end, so a call that ran beside it lands in between). Do not raise it to make the
     /// catch "sure". Owner: this suite; removed if the shell gains a way
     /// to show that a call is queued.
     static let settleTurns = 10
@@ -478,7 +479,12 @@ struct AppShellTests {
         let calls = StepLog()
         let gate = Gate()
         defer { gate.open() }
-        let shell = makeShell(deps, log: log, client: { _ in await gate.wait() })
+        // The held switch logs its end, so a call that ran beside it logs
+        // before that end and the final order check fails.
+        let shell = makeShell(deps, log: log, client: { on in
+            await gate.wait()
+            log.steps.append(on ? "sent on" : "sent off")
+        })
         let hooks = shell.hooks
         let change = Task { try await hooks.setTelemetryEnabled(true) }
         try await log.reached("sending on")
@@ -492,7 +498,7 @@ struct AppShellTests {
         gate.open()
         try await change.value
         #expect(await delete.value == .deleted)
-        #expect(log.steps == ["sending on", "stop", "wipe", "rebuild"])
+        #expect(log.steps == ["sending on", "sent on", "stop", "wipe", "rebuild"])
     }
 
     /// Switches run one after another in the order they came, so the last
@@ -503,7 +509,12 @@ struct AppShellTests {
         let calls = StepLog()
         let gate = Gate()
         defer { gate.open() }
-        let shell = makeShell(deps, log: log, client: { _ in await gate.wait() })
+        // The held switch logs its end, so a call that ran beside it logs
+        // before that end and the final order check fails.
+        let shell = makeShell(deps, log: log, client: { on in
+            await gate.wait()
+            log.steps.append(on ? "sent on" : "sent off")
+        })
         let hooks = shell.hooks
         let first = Task { try await hooks.setTelemetryEnabled(false) }
         try await log.reached("sending off")
@@ -520,7 +531,7 @@ struct AppShellTests {
         gate.open()
         try await first.value
         for run in later { try await run.value }
-        #expect(log.steps == ["sending off", "sending on", "sending off"])
+        #expect(log.steps == ["sending off", "sent off", "sending on", "sent on", "sending off", "sent off"])
         #expect(try !deps.store.settings.telemetryEnabled())
     }
 
