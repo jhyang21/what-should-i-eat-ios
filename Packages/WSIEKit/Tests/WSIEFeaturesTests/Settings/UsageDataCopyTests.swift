@@ -15,10 +15,9 @@ import Testing
 struct UsageDataCopyTests {
     private static func item(for type: TelemetryEventType) -> String {
         switch type {
-        case .sessionStarted: "Picks started"
+        case .sessionStarted: "Picks started, quick or guided"
         case .questionAnswered, .guidedCompleted, .guidedAbandoned: "Questions answered or left"
-        case .dishShown, .dishAccepted: "Dishes shown and picked"
-        case .dishRejected, .dishRefined: "Dishes passed or changed"
+        case .dishShown, .dishAccepted, .dishRejected, .dishRefined: "Dishes shown, picked, passed or changed"
         case .placesShown, .placeOpened: "Places shown and opened"
         case .directionsOpened: "Directions opened"
         case .mealSaved, .mealConfirmed: "Meals saved and confirmed"
@@ -30,15 +29,15 @@ struct UsageDataCopyTests {
     private static let fieldItems: [String: String] = [
         "ts": "Times and durations",
         "ms": "Times and durations",
-        "dishId": "Dishes shown and picked",
-        "first": "Dishes shown and picked",
-        "mode": "Quick or guided",
+        "dishId": "Dishes shown, picked, passed or changed",
+        "first": "Dishes shown, picked, passed or changed",
+        "mode": "Picks started, quick or guided",
         "questions": "Questions answered or left",
         "rung": "How far search widened",
         "source": "Yelp or Apple Maps",
-        "installId": "A random install id",
+        "installId": "Random install and upload ids",
         "appVersion": "App and iOS versions",
-        "batchId": "A random upload id",
+        "batchId": "Random install and upload ids",
     ]
 
     /// What leaves the phone outside the JSON body, each with the reason

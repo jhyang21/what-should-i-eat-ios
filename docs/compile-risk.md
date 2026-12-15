@@ -426,8 +426,9 @@ entries, once the named check passes).
 
 Compile:
 
-1. `SettingsArea.swift`, `AcknowledgementsView` — `WSIEYelpArt.acknowledgement`
-   and `RestrictionsContent` — `WSIETextField(_:text:prompt:id:message:onSubmit:)`
+1. `Acknowledgements.swift`, `Acknowledgements.all` — `WSIEYelpArt.acknowledgement`
+   (read from a `static let` of the main-actor enum), `SettingsArea.swift`,
+   `RestrictionsContent` — `WSIETextField(_:text:prompt:id:message:onSubmit:)`
    with `WSIEFieldMessage.problem`, and `SettingsSheetView` and
    `RestrictionsSheet` — `WSIEAnnounce.post(_:)` (`@MainActor`), all from
    the design PR (#40), written against the shapes the lead gave. None
@@ -503,3 +504,7 @@ Run time (open until the named check passes):
    throws at once, so the tour shows only the end state. Check on a
    device with a hook that waits that the chip shows on, then goes back
    to off. Removed after that pass.
+17. `settings-acknowledgements` now holds GRDB's full MIT notice, about
+   three times the text it had when its tour weights were measured. Check
+   that the first tour run reaches its end line at small-ax3, and
+   measure its weight again. Removed after that run.

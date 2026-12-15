@@ -329,7 +329,8 @@ empty states.
 6. **Settings.** No captions and no group headings but one: the
    Restrictions label with its value ("None" when empty) and Edit; then
    Reset taste, the data switch, "Delete everything" (behind a
-   confirmation; `docs/app-spec.md`, D6) and Acknowledgements. The data
+   confirmation; `docs/app-spec.md`, D6) and Acknowledgements, which shows
+   each notice the app ships in full (`Acknowledgements.all`). The data
    switch is a toggle chip, "Share usage data" (`WSIEChip` carries the
    on/off semantics), with a "What's shared" text button beside it. That
    opens, in the same sheet, a list of short items naming everything

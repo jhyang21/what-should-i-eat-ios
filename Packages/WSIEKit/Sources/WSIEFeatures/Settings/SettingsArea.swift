@@ -195,11 +195,9 @@ struct SettingsSharedList: View {
     }
 
     static let items: [String] = [
-        "Picks started",
-        "Quick or guided",
+        "Picks started, quick or guided",
         "Questions answered or left",
-        "Dishes shown and picked",
-        "Dishes passed or changed",
+        "Dishes shown, picked, passed or changed",
         "Places shown and opened",
         "Directions opened",
         "Yelp or Apple Maps",
@@ -207,12 +205,11 @@ struct SettingsSharedList: View {
         "Meals saved and confirmed",
         "Times and durations",
         "App and iOS versions",
-        "A random install id",
-        "A random upload id",
+        "Random install and upload ids",
         "Network address, stored scrambled",
     ]
 
-    static let never = "Never your name, location, typed text or place names."
+    static let never = "Never your name, precise location, typed text or place names."
 }
 
 /// Reset taste or Delete everything, waiting for Confirm.
@@ -253,7 +250,7 @@ struct SettingsConfirmationView: View {
     }
 }
 
-/// The acknowledgements sheet: the font's licence and Yelp's terms.
+/// The acknowledgements sheet: every notice in `Acknowledgements.all`.
 struct AcknowledgementsView: View {
     let model: SettingsModel
 
@@ -263,14 +260,9 @@ struct AcknowledgementsView: View {
                 SettingsTopRow(title: "Acknowledgements", readyID: SettingsID.acknowledgements, closeTitle: "Close") {
                     model.sheet = nil
                 }
-                SettingsGroupHeading(
-                    title: "Bricolage Grotesque",
-                    detail: "Copyright 2022 The Bricolage Grotesque Project Authors. "
-                        + "Licensed under the SIL Open Font License, Version 1.1."
-                )
-                // PR #40 (design-gaps) adds `WSIEYelpArt.acknowledgement`;
-                // this branch merges main after it lands.
-                SettingsGroupHeading(title: "Yelp", detail: WSIEYelpArt.acknowledgement)
+                ForEach(Acknowledgements.all, id: \.title) { item in
+                    SettingsGroupHeading(title: item.title, detail: item.notice)
+                }
                 TourEndLine()
             }
             .padding(.horizontal, WSIESize.screenMargin)
