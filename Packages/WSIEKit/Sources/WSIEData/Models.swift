@@ -105,9 +105,14 @@ public struct MealHistoryEntry: Sendable, Hashable, Identifiable {
 /// history through the mark (`DataStore.sessionContext(asOf:...)`), so it
 /// gets exactly the events the live start got (app-spec 2.5).
 ///
+/// The mark also names its session to the snapshot saves: only the newest
+/// live start's mark may save (`SessionSnapshotRepository.save`).
+///
 /// The features layer keeps it in the session snapshot. The snapshot stays
-/// on this device (a sync never copies it), so the local event id it holds
-/// never leaves the device; only this layer reads it.
+/// on this device (a sync never copies it), so the event id never leaves
+/// the device; every field but `startedAt` is internal to WSIEData. Its
+/// coding is part of the snapshot format, pinned by
+/// `EngineInputTests.historyMarkCoding`.
 public struct HistoryMark: Codable, Sendable, Hashable {
     /// The store clock at the live start: the session's `now`.
     public let startedAt: Date
@@ -115,6 +120,59 @@ public struct HistoryMark: Codable, Sendable, Hashable {
     /// Ids are never reused (`AUTOINCREMENT`), so every event written later
     /// has a larger one, whatever its timestamp.
     let lastEventId: Int64
+    /// `settings.live_start_seq` after this start: the count of live starts
+    /// (and wipes) so far. A save names it, and only the newest is taken.
+    let startSeq: Int64
+    /// `EventRetention.readRule` of the build that started the session. The
+    /// read through the mark is the live read only under the same rule.
+    let readRule: String
+
+    public enum RebuildError: Error, Equatable {
+        /// This build reads the log by another rule (retention, known kinds
+        /// or modes) than the build that started the session: a rebuild
+        /// could not read what the start read, so the caller starts fresh.
+        case readRuleChanged
+    }
+}
+
+extension HistoryMark {
+    /// A mark that names no live start, for fixtures and tests that need a
+    /// route or a session without running one (a live start would clear
+    /// any snapshot they seeded). A save under it throws `endedSession` and
+    /// a rebuild through it throws `readRuleChanged`, since the start count
+    /// is never negative and no build's read rule is empty. A test that
+    /// needs a save or a rebuild to succeed takes its mark from a real
+    /// `DataStore.startSession` instead. `package`, so the app target cannot
+    /// reach it, and `scripts/lint_design.py` allows it only in
+    /// `*Fixtures.swift` and test targets.
+    package static func unbound(startedAt: Date) -> HistoryMark {
+        HistoryMark(startedAt: startedAt, lastEventId: 0, startSeq: -1, readRule: "")
+    }
+}
+
+extension HistoryMark {
+    enum CodingKeys: String, CodingKey {
+        case startedAt, lastEventId, startSeq, readRule
+    }
+
+    /// `startedAt` is coded as seconds since 2001 (`Date`'s own value), not
+    /// through the coder's date strategy: a lossy strategy (ISO 8601 with
+    /// whole seconds) would move the start and change the read.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        startedAt = Date(timeIntervalSinceReferenceDate: try container.decode(Double.self, forKey: .startedAt))
+        lastEventId = try container.decode(Int64.self, forKey: .lastEventId)
+        startSeq = try container.decode(Int64.self, forKey: .startSeq)
+        readRule = try container.decode(String.self, forKey: .readRule)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(startedAt.timeIntervalSinceReferenceDate, forKey: .startedAt)
+        try container.encode(lastEventId, forKey: .lastEventId)
+        try container.encode(startSeq, forKey: .startSeq)
+        try container.encode(readRule, forKey: .readRule)
+    }
 }
 
 /// How much of the event log to keep, taken from the `EngineConfig` the app
@@ -140,8 +198,8 @@ struct EventRetention: Sendable, Hashable {
     /// day of evidence, so nothing goes; a clock that stays wrong for three
     /// separate days is taken as the time. Waiting costs nothing: reads keep
     /// the age window, so expired events never reach the engine, and the
-    /// count cap bounds the size at each live start. Owner: data layer. Removal condition:
-    /// none; this is the rule, not a stopgap.
+    /// count cap bounds the size at each live start. Owner: data layer.
+    /// Removal condition: none; this is the rule, not a stopgap.
     static let pruneEvidenceDays = 3
 
     init(config: EngineConfig) {
@@ -149,6 +207,13 @@ struct EventRetention: Sendable, Hashable {
         maxAgeDays = config.historyDays
         // Learning reads `signals[kind] ?? 0`, so a missing weight is zero.
         zeroSignalKinds = TasteEventRepository.knownKinds.filter { (config.signals[$0] ?? 0) == 0 }
+    }
+
+    /// Everything the read through a mark depends on, as text: two builds
+    /// with the same rule read the same events through the same mark.
+    var readRule: String {
+        "max=\(maxEvents);days=\(maxAgeDays);kinds=\(TasteEventRepository.knownKinds.joined(separator: ","))"
+            + ";modes=\(TasteEventRepository.knownModes.joined(separator: ","))"
     }
 
     /// The oldest timestamp kept at `now`, in seconds since 1970.

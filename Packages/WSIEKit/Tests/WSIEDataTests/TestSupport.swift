@@ -133,9 +133,18 @@ final class TemporaryDatabaseFile {
 }
 
 extension SessionSnapshotRepository {
-    /// A save by a session that started just now.
+    /// A mark naming the newest live start, as that session's saves carry
+    /// it, without running a live start.
+    func currentMark() throws -> HistoryMark {
+        let now = clock.now()
+        return try database.read { db in
+            HistoryMark(startedAt: now, lastEventId: .max, startSeq: try Self.liveStartSeq(db), readRule: "")
+        }
+    }
+
+    /// A save by the newest session.
     func saveNow(_ data: Data) throws {
-        try save(data, epoch: epoch())
+        try save(data, epoch: epoch(), mark: currentMark())
     }
 }
 

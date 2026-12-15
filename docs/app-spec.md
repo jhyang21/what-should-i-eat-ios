@@ -453,13 +453,29 @@ Why the mark and step 2: else the session's own opener is
 (same harness): a plain fresh context reached the same step in 0 of 60
 sessions; one set back to the start in 60 of 60.
 
-**History as of the start** (data layer). The event log changes only at
-a live start and on the three erases; every other write appends.
-`startSession` is one write transaction: the age prune (engine-spec 6),
-the count cap down to `historyMax`, the mark (the start time and the
-newest event id), the history read through the mark, and a clear of any
-earlier snapshot. A live start ends the earlier session, so no session
-that can still be restored read a row this trim deletes.
+**History as of the start** (data layer). The event log shrinks only at
+a live start and on the three erases (Reset taste, Forget dish, Delete
+everything: user acts); every other write appends, and a launch deletes
+nothing. `startSession` is one write transaction: the age prune
+(engine-spec 6), the count cap down to `historyMax`, the mark, the
+history read through the mark, a clear of the snapshot row (Nearby
+origin included) and a bump of `settings.live_start_seq`. Both trims run
+there and nowhere else, before the read. The mark holds the start time,
+the newest event id, the new `live_start_seq` and the build's read rule.
+
+A live start ends every earlier session: none can be restored or saved
+after it, so no restorable session read a row its trim deletes. The data
+layer holds this itself. `sessionSnapshot.save(_:epoch:mark:)` throws
+`SaveError.endedSession` and writes nothing unless `mark` is the newest
+live start's, and `load()` returns a row only if it was saved under that
+mark; A drops the error as it drops `.staleEpoch`. Delete everything
+bumps `live_start_seq` too, so no mark is the newest until the next live
+start. Reset taste and Forget dish do not: the live session saves on
+after them. A live start does not move the epoch or end the shell's
+snapshot generation (only a wipe does), so the new session saves as
+usual. An event past `historyDays` is not read; the next live start
+deletes it once engine-spec 6's day rule allows.
+
 `sessionContext(asOf:)` reads through the same mark, with the same age
 window and limit, and never trims. It leaves out every event written
 after the start, whatever its stamp: a `confirmedEaten` carries the
@@ -467,12 +483,37 @@ meal's chosen time, and a clock can be set back. Event ids are never
 reused (`AUTOINCREMENT`), so a later event cannot fall under the mark.
 Reset taste and Forget dish remove their events from the rebuild too.
 
+Equality is promised within one build. The read also depends on the
+retention (`historyMax`, `historyDays`) and on the event kinds and modes
+the build knows; the mark records them as its read rule, and
+`sessionContext(asOf:)` throws `HistoryMark.RebuildError.readRuleChanged`
+when this build's rule differs. A treats that as a snapshot it cannot
+restore: the session starts fresh. A build that changes the engine or
+catalogue but not the read rule restores as usual; the D4 rebuild
+handles what changed.
+
+A live start is a write. It runs on the caller's actor, the main actor
+for A, and waits for the store's writer lock, which every other write
+holds for one short transaction. What bounds it: the prune and the cap
+delete at most the rows written since the last live start plus the
+expired ones, and the read returns at most `historyMax` (1,000) rows. Not
+yet timed on a device. Owner: A; move the call off the main actor if a
+device run shows a hang at a session start.
+
+The cap's order, and why: engine-spec 6.
+
 Storage bound: `historyMax` events plus those written since the last
 live start. No hard ceiling: each row is a user act, the log passes
 `historyMax` only while one session keeps being restored or rebuilt
 with no new live start, and every read has its limit. Owner: data
-layer. Tests: `EngineInputTests` (data), which fail under a cap on every
-write, a read by time alone, or reused ids.
+layer. Revisit when any device, test or sim run shows a log past 10 ×
+`historyMax`: then add a ceiling that ends the restorable session
+instead of trimming under it. Tests: `EngineInputTests` (data), which
+fail under a cap on every write, a read by time alone, a launch prune,
+an earlier session's snapshot kept or saved past a live start, a
+rebuild across read rules, or reused ids, and which pin `HistoryMark`'s
+coding: it is part of the snapshot format, and it codes `startedAt` as
+seconds whatever the coder's date strategy.
 
 **Snapshot** (bytes kept by G4; format owned by A):
 
@@ -493,19 +534,20 @@ everything transactions (G4).
 Epoch: the model reads `sessionSnapshot.epoch()` once, when a session
 starts, or takes `SessionSnapshot.epoch` when a relaunch restores one,
 keeps it in memory with the session (not in the bytes), and passes it to
-every `save`. A rebuild keeps the epoch it has: Delete everything clears
-the restrictions, so `restrictionsChanged` rebuilds the pre-wipe
-session, and a fresh read there would let it save again. Only a new
+every `save` with the session's `historyMark`. A rebuild keeps the epoch
+it has: Delete everything clears the restrictions, so
+`restrictionsChanged` rebuilds the pre-wipe session, and a fresh read
+there would let it save again. Only a new
 session reads a new epoch: after Start over, or the new models the shell
 makes when it rebuilds after a wipe. A save after Delete everything throws
 `SaveError.staleEpoch` and writes nothing; A drops the error, and the
 live session stays on screen unsaved. Reset taste and Forget dish do not
-move the epoch.
+move the epoch, and nor does a live start.
 
-Residue: Start over (`clear()`) and each save are plain writes, so the
-bytes they remove or replace, a typed Nearby origin included, stay in
-the `-wal` until the next erase or the next open. Only the three erase
-paths empty it at once.
+Residue: Start over (`clear()`), the clear at a live start and each save
+are plain writes, so the bytes they remove or replace, a typed Nearby
+origin included, stay in the `-wal` until the next erase or the next
+open. Only the three erase paths empty it at once.
 
 Tests: `DecideRebuildTests` (A), the D4 cases (7.2) plus "nothing changed:
 same step and dish for 60 seeds with a full history".
@@ -966,14 +1008,14 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | G1 | DishEngine | No way to make an alternative the primary; DesignDoc says a tile "swaps it with the main dish" | `SessionAction.choose(dishId)` and `Session.choosing(_:) -> Session?` for any dish the session may show: a shown alternative swaps slots with the primary; another showable dish (such as the `closest` of `.noStrictImprovement`) becomes primary with alternatives recomputed; nil for the current primary, an unknown id or a dish the session may not show. A held-back dish may be chosen; engine-spec section 3's rule becomes "never the engine's own pick". Reason and contrasts recomputed, replayed like other acts; no interim app-side focus (D16) | A (lands before A starts) |
 | G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | one-row table `telemetry_queue (data BLOB)` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Empty bytes: nil or empty `Data` removes the row, so an empty queue reads back nil; the table refuses `X''`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) events, its pending batch of up to `batchSize` (50) included; `DataTelemetryQueueStoreTests` (S) builds more than that, 500 queued plus a pending batch of 50, each the largest event with the longest dish id, and fails if it does not fit | shell |
 | G3 | WSIEServices + edge | No lookup of a place by `PlaceRef`; `RestaurantProvider` only searches | `protocol PlaceLookup { func place(_ ref: PlaceRef) async throws -> Place? }`; Apple by place id (`MKMapItemRequest`, compile risk); Yelp through an id mode on `wsie_nearby` with the same field allow-list, limits and attest; a fixture lookup over `PlaceFixtures`; answers go in `PlaceCache` only (D9). 2a is in `PlaceLookup.swift`: the rules 2b's lookups must match, `NoPlaceLookup`, `FixturePlaceLookup(.recorded | .failure)` | shell (2a: protocol, fixture), C (2b: live lookups) |
-| G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish` and `deleteEverything`. Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing (2.5). Residue: Start over and saves leave old bytes in the `-wal` until the next erase or open (2.5) | shell, A |
+| G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:mark:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish`, `deleteEverything` and the live start (`startSession`, which keeps the epoch). Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing; a save under a mark older than the newest live start throws `.endedSession` and writes nothing (2.5). Residue: Start over and saves leave old bytes in the `-wal` until the next erase or open (2.5) | shell, A |
 | G5 | WSIEData | No first-launch flag | `settings.intro_done INTEGER` in v1, `introDone()` / `setIntroDone()`; `deleteEverything` sets it back to 0, so the card shows again (D11) | shell, A |
 | G6 | WSIEServices | `FixtureProvider.Outcome` has no "never answers", so the loading state cannot be held for the tour | `case waitsUntilCancelled`; `CoordinatorEdgeTests.aWaitingProviderHoldsTheSearchWithoutFallback` fails if the coordinator answers or falls back to Apple while Yelp waits | shell |
 | G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEProviderAttribution` takes them as views | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |
 | G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (state outside the data layer; `UserDefaults` is also a required-reason API the privacy manifest does not declare), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
 | G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), with a default derived from catalogue attributes for dishes with no entry. A check in `scripts/lint_design.py` reads `catalogue.json` and the resource and fails on an unknown id or on a dish with neither an entry nor a derivable default. Shallow: no per-dish research | A, B, C |
-| G11 | WSIEData | A rebuild cannot read the history its live start read: every write trimmed the log to `historyMax`, and a read by time takes in events stamped before the start but written after it | `DataStore.startSession(timeZone:region:seed:temperatureC:) -> (context, mark: HistoryMark)` trims (age prune, count cap) and reads in one transaction; `sessionContext(asOf: HistoryMark, ...)` reads through the mark and never trims; writes only append; `taste_event.id` is `AUTOINCREMENT`; the launch prune goes (2.5) | A |
+| G11 | WSIEData | A rebuild cannot read the history its live start read: every write trimmed the log to `historyMax`, and a read by time takes in events stamped before the start but written after it | `DataStore.startSession(...) -> (context, mark: HistoryMark)` trims and reads in one transaction and ends earlier sessions; `sessionContext(asOf:...)` reads through the mark and never trims; writes only append; ids `AUTOINCREMENT` (2.5) | A |
 
 Already true, so not gaps: the location purpose string
 (`App/Info.plist`); `DishSearch` strips qualifiers; the data layer's id

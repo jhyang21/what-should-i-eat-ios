@@ -83,12 +83,14 @@ struct MigrationTests {
             try db.execute(
                 sql: """
                     UPDATE settings SET install_id = '5eed0001-0000-4000-8000-000000000001', previous_opener = 'seed', erase_seq = 2,
-                      taste_reset_seq = 1, activity_days = '20797', wipe_seq = 3, intro_done = 1
+                      taste_reset_seq = 1, activity_days = '20797', wipe_seq = 3, intro_done = 1,
+                      live_start_seq = 4
                     WHERE id = 1
                     """)
             try db.execute(sql: "INSERT INTO telemetry_queue (id, data) VALUES (1, X'7631')")
             try db.execute(
-                sql: "INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, X'7631', ?)", arguments: [time])
+                sql: "INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (1, X'7631', ?, 4)",
+                arguments: [time])
         },
     ]
 
@@ -186,7 +188,8 @@ struct MigrationTests {
             #expect(try store.sessionSnapshot.load()?.data == snapshot, "from \(version)")
             // A session saved before the upgrade still saves after it.
             #expect(try store.sessionSnapshot.epoch() == .init(wipeSeq: seq), "from \(version)")
-            try store.sessionSnapshot.save(Data("after upgrade".utf8), epoch: .init(wipeSeq: seq))
+            try store.sessionSnapshot.save(Data("after upgrade".utf8), epoch: .init(wipeSeq: seq),
+                                           mark: try store.sessionSnapshot.currentMark())
             #expect(try store.settings.telemetryQueue() == storedQueue, "from \(version)")
             #expect(try store.settings.introDone() == introDone, "from \(version)")
         }

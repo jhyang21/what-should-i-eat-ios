@@ -95,6 +95,9 @@ enum Schema {
         // live during a wipe never writes itself back. Like `erase_seq` it
         // is this device's alone; a sync must never copy it.
         //
+        // `live_start_seq` counts live starts and wipes and only grows
+        // (`SessionSnapshotRepository`). This device's alone.
+        //
         // `intro_done` is 1 once the user has answered the first-launch
         // card; "Delete everything" sets it back to 0.
         """
@@ -107,7 +110,8 @@ enum Schema {
           taste_reset_seq INTEGER,
           activity_days TEXT NOT NULL DEFAULT '',
           wipe_seq INTEGER NOT NULL DEFAULT 0,
-          intro_done INTEGER NOT NULL DEFAULT 0 CHECK (intro_done IN (0, 1))
+          intro_done INTEGER NOT NULL DEFAULT 0 CHECK (intro_done IN (0, 1)),
+          live_start_seq INTEGER NOT NULL DEFAULT 0
         )
         """,
         "INSERT INTO settings (id) VALUES (1)",
@@ -115,15 +119,17 @@ enum Schema {
         // The guided session in progress, so a relaunch can bring it back:
         // one row, replaced whole on each save. `data` is bytes the features
         // layer encodes; this layer never reads them. `saved_at` is the
-        // store clock at the save. Cleared inside the "Reset taste",
-        // "Forget this dish" and "Delete everything" transactions. Empty
-        // bytes are refused: GRDB may bind them as NULL, so they would not
-        // read back the same on every platform.
+        // store clock at the save; `start_seq` the saving session's
+        // `HistoryMark.startSeq`. Cleared inside the "Reset taste",
+        // "Forget this dish" and "Delete everything" transactions and at
+        // each live start. Empty bytes are refused: GRDB may bind them as
+        // NULL, so they would not read back the same on every platform.
         """
         CREATE TABLE session_snapshot (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           data BLOB NOT NULL CHECK (length(data) > 0),
-          saved_at REAL NOT NULL
+          saved_at REAL NOT NULL,
+          start_seq INTEGER NOT NULL
         )
         """,
 

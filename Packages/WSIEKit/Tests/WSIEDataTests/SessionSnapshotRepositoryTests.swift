@@ -31,7 +31,7 @@ struct SessionSnapshotRepositoryTests {
             epoch: store.sessionSnapshot.epoch()))
         #expect(throws: (any Error).self) {
             try store.database.write { db in
-                try db.execute(sql: "INSERT INTO session_snapshot (id, data, saved_at) VALUES (2, X'01', 0)")
+                try db.execute(sql: "INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (2, X'01', 0, 0)")
             }
         }
     }
@@ -52,7 +52,7 @@ struct SessionSnapshotRepositoryTests {
     func zeroLengthBlobRefused() throws {
         let store = try Fixture.store()
         for sql in [
-            "INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, X'', 0)",
+            "INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (1, X'', 0, 0)",
             "INSERT INTO telemetry_queue (id, data) VALUES (1, X'')",
         ] {
             #expect(throws: (any Error).self, "\(sql)") {
@@ -67,26 +67,34 @@ struct SessionSnapshotRepositoryTests {
     func deleteEverythingFencesTheLiveSession() throws {
         let store = try Fixture.store()
         let live = try store.sessionSnapshot.epoch()
-        try store.sessionSnapshot.save(Data("before".utf8), epoch: live)
+        let mark = try store.sessionSnapshot.currentMark()
+        try store.sessionSnapshot.save(Data("before".utf8), epoch: live, mark: mark)
         try store.deleteEverything()
         #expect(throws: SessionSnapshotRepository.SaveError.staleEpoch) {
-            try store.sessionSnapshot.save(Data("typed origin".utf8), epoch: live)
+            try store.sessionSnapshot.save(Data("typed origin".utf8), epoch: live, mark: mark)
+        }
+        // The wipe ends the mark too: a session that read the new epoch
+        // still needs a new live start.
+        #expect(throws: SessionSnapshotRepository.SaveError.endedSession) {
+            try store.sessionSnapshot.save(Data("typed origin".utf8), epoch: try store.sessionSnapshot.epoch(),
+                                           mark: mark)
         }
         #expect(try store.sessionSnapshot.load() == nil)
         let next = try store.sessionSnapshot.epoch()
-        try store.sessionSnapshot.save(Data("after".utf8), epoch: next)
+        try store.sessionSnapshot.save(Data("after".utf8), epoch: next, mark: try store.sessionSnapshot.currentMark())
         #expect(try store.sessionSnapshot.load()?.data == Data("after".utf8))
     }
 
-    @Test("Reset taste and Forget dish clear the snapshot but the live session's next save succeeds")
+    @Test("Reset taste and Forget dish clear the snapshot but keep the epoch and the mark: the next save succeeds")
     func tasteErasesKeepTheEpoch() throws {
         for (name, path) in Self.tasteErasePaths {
             let store = try Fixture.store()
             let live = try store.sessionSnapshot.epoch()
-            try store.sessionSnapshot.save(Data("before".utf8), epoch: live)
+            let mark = try store.sessionSnapshot.currentMark()
+            try store.sessionSnapshot.save(Data("before".utf8), epoch: live, mark: mark)
             try path(store)
             #expect(try store.sessionSnapshot.load() == nil, "\(name) kept the snapshot")
-            try store.sessionSnapshot.save(Data("next act".utf8), epoch: live)
+            try store.sessionSnapshot.save(Data("next act".utf8), epoch: live, mark: mark)
             #expect(try store.sessionSnapshot.load()?.data == Data("next act".utf8), "\(name)")
         }
     }

@@ -14,7 +14,7 @@ import GRDB
 /// owns it).
 ///
 /// Writes only append. The log shrinks only when a live session starts
-/// (`startSession`: the age prune, then the count cap) and on the three
+/// (`trimAtLiveStart`: the age prune, then the count cap) and on the three
 /// erases. So the rows a session's live start read stay until the next
 /// live start, and every rebuild of that session reads them again through
 /// its `HistoryMark` (app-spec 2.5). The log holds at most `maxEvents` plus
@@ -63,12 +63,12 @@ public struct TasteEventRepository: Sendable {
         }
     }
 
-    /// The log as the engine reads it: known kinds and modes inside the
-    /// retention window at the clock's time (none from the future), at most
-    /// `maxEvents`, oldest first.
-    public func engineHistory() throws -> [HistoryEvent] {
-        let now = clock.now()
-        return try database.read { db in try engineHistory(db, now: now) }
+    /// The log read at the clock's time, with no mark and no trim: not a
+    /// session's read (that is `DataStore.startSession` or
+    /// `sessionContext(asOf:)`). Tests use it to see what was written.
+    func engineHistory() throws -> [HistoryEvent] {
+        let mark = HistoryMark(startedAt: clock.now(), lastEventId: .max, startSeq: 0, readRule: "")
+        return try database.read { db in try engineHistory(db, through: mark) }
     }
 
     public func count() throws -> Int {
@@ -76,7 +76,8 @@ public struct TasteEventRepository: Sendable {
     }
 
     /// Deletes events past the retention window, and returns how many
-    /// went. Only a live start runs it (`startSession`); tests call it alone.
+    /// went. The app runs it only through `trimAtLiveStart`; tests call it
+    /// alone.
     ///
     /// An event goes only when `EventRetention.pruneEvidenceDays` distinct
     /// days with recorded events fall after its expiry, and when it is past
@@ -88,7 +89,6 @@ public struct TasteEventRepository: Sendable {
     /// Known limit: the days are clock days. A user who sets the clock to
     /// three later dates in one sitting, using the app on each, meets the
     /// rule. That user chose those dates; no network time is used.
-    @discardableResult
     func pruneExpired() throws -> Int {
         let now = clock.now()
         return try database.write { db in try pruneExpired(db, now: now) }
@@ -115,17 +115,12 @@ public struct TasteEventRepository: Sendable {
 
     // MARK: Inside a transaction
 
-    /// A session's live start, inside the caller's write transaction: the
-    /// age prune, then the count cap, then the mark and the history read
-    /// through it. Nothing else deletes events between live starts (the
-    /// erases aside), so a later read through the same mark returns the
-    /// same events.
-    func startSession(_ db: Database, now: Date) throws -> (mark: HistoryMark, history: [HistoryEvent]) {
+    /// A live start's trim, inside its write transaction: the age prune,
+    /// then the count cap. Returns the newest event id left, for the mark.
+    func trimAtLiveStart(_ db: Database, now: Date) throws -> Int64 {
         try pruneExpired(db, now: now)
         try capCount(db)
-        let mark = HistoryMark(
-            startedAt: now, lastEventId: try Int64.fetchOne(db, sql: "SELECT MAX(id) FROM taste_event") ?? 0)
-        return (mark, try engineHistory(db, through: mark))
+        return try Int64.fetchOne(db, sql: "SELECT MAX(id) FROM taste_event") ?? 0
     }
 
     /// The age prune at `now`; see `pruneExpired()`.
@@ -163,7 +158,7 @@ public struct TasteEventRepository: Sendable {
     }
 
     /// Appends one event stamped `at` and notes the day of `recordedAt`
-    /// (default: `at`) as a day with activity. Deletes nothing.
+    /// (default: `at`) as a day with activity.
     func insert(_ db: Database, kind: HistoryEvent.Kind, dishId: String, sessionId: String?,
                 mode: SessionMode, slot: String?, at time: Date, recordedAt: Date? = nil) throws {
         try db.execute(
@@ -201,7 +196,7 @@ public struct TasteEventRepository: Sendable {
     /// recording order (`id`), not by timestamp, so an event stamped by a
     /// clock set ahead does not outlive the events recorded after it.
     /// Owner of a change: the sync phase, whose imported events get new ids
-    /// and will need ranking by time. Runs only at a live start.
+    /// and will need ranking by time.
     func capCount(_ db: Database) throws {
         let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM taste_event") ?? 0
         guard count > retention.maxEvents else { return }
@@ -219,21 +214,17 @@ public struct TasteEventRepository: Sendable {
             arguments: arguments)
     }
 
-    /// The history a session reads through its mark: the events recorded
-    /// by its live start (id at most `lastEventId`; an event stamped
-    /// before the start but written after it is left out), inside the age
-    /// window at the start, none stamped after it.
+    /// The history a session reads through its mark, oldest first: the
+    /// newest `maxEvents` events recorded by its live start (id at most
+    /// `lastEventId`; an event stamped before the start but written after
+    /// it is left out), inside the age window at the start, none stamped
+    /// after it.
     func engineHistory(_ db: Database, through mark: HistoryMark) throws -> [HistoryEvent] {
-        try engineHistory(db, now: mark.startedAt, lastEventId: mark.lastEventId)
-    }
-
-    /// The log the engine reads at `now`: the newest `maxEvents` events
-    /// recorded up to `lastEventId` and inside the age window, oldest first.
-    func engineHistory(_ db: Database, now: Date, lastEventId: Int64 = .max) throws -> [HistoryEvent] {
         // Unknown kinds and modes (a newer build or a sync wrote them) are
         // filtered here, before the limit, so they never crowd out events
         // the engine can use. They stay stored.
-        var arguments: StatementArguments = [retention.cutoff(now), now.timeIntervalSince1970, lastEventId]
+        let now = mark.startedAt
+        var arguments: StatementArguments = [retention.cutoff(now), now.timeIntervalSince1970, mark.lastEventId]
         arguments += StatementArguments(Self.knownKinds)
         arguments += StatementArguments(Self.knownModes)
         arguments += [retention.maxEvents]

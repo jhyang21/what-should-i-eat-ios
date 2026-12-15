@@ -31,6 +31,17 @@ public struct SessionSnapshot: Sendable, Equatable {
 /// "Reset taste" and "Forget this dish" do not move the epoch: they clear
 /// the snapshot, but the live session is still the user's and its next
 /// save is expected.
+///
+/// A live start (`DataStore.startSession`) ends every earlier session
+/// without moving the epoch: it clears the snapshot, and each save also
+/// names its session's `HistoryMark`, taken only from the newest live
+/// start. So an earlier session's late save (a debounced one, or a model
+/// still held) writes nothing, and a restore never brings back a session
+/// whose history the new start's trim may have cut.
+///
+/// The two overlap inside `save` but fence different things: the epoch,
+/// any write after a wipe (by any model, with a session or not); the
+/// mark, a save from a session a later live start ended.
 public struct SessionSnapshotRepository: Sendable {
     /// The store's count of "Delete everything" runs (`settings.wipe_seq`)
     /// as a session read it. Only this layer makes one, so a caller cannot
@@ -42,6 +53,8 @@ public struct SessionSnapshotRepository: Sendable {
     public enum SaveError: Error, Equatable {
         /// "Delete everything" ran after the session read its epoch.
         case staleEpoch
+        /// A newer live start, or a wipe, ended the session that saves.
+        case endedSession
     }
 
     let database: AppDatabase
@@ -57,29 +70,38 @@ public struct SessionSnapshotRepository: Sendable {
     }
 
     /// Replaces the snapshot with `data`, stamped with the store clock.
-    /// Throws `SaveError.staleEpoch`, writing nothing, if "Delete
-    /// everything" ran since `epoch` was read; the check and the write are
-    /// one transaction. Throws for empty bytes (the table's CHECK), so a
-    /// snapshot that loads is never empty.
-    public func save(_ data: Data, epoch: Epoch) throws {
+    /// Writes nothing and throws `SaveError.staleEpoch` if "Delete
+    /// everything" ran since `epoch` was read, or `SaveError.endedSession`
+    /// if `mark` is not the newest live start's; the checks and the write
+    /// are one transaction. Throws for empty bytes (the table's CHECK), so
+    /// a snapshot that loads is never empty.
+    public func save(_ data: Data, epoch: Epoch, mark: HistoryMark) throws {
         let time = clock.now().timeIntervalSince1970
         try database.write { db in
             guard try Self.epoch(db) == epoch else { throw SaveError.staleEpoch }
+            guard try Self.liveStartSeq(db) == mark.startSeq else { throw SaveError.endedSession }
             try db.execute(
                 sql: """
-                    INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, ?, ?)
-                    ON CONFLICT (id) DO UPDATE SET data = excluded.data, saved_at = excluded.saved_at
+                    INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (1, ?, ?, ?)
+                    ON CONFLICT (id) DO UPDATE SET
+                      data = excluded.data, saved_at = excluded.saved_at, start_seq = excluded.start_seq
                     """,
-                arguments: [data, time])
+                arguments: [data, time, mark.startSeq])
         }
     }
 
     /// The snapshot last saved, with the store's epoch read in the same
-    /// transaction, or nil.
+    /// transaction, or nil. Only the newest live start's session is
+    /// returned. `save` and the live start's clear already keep any other
+    /// out; the filter is kept on purpose, so the rule holds in this read
+    /// too (`EngineInputTests.restoreOnlyTheNewest`).
     public func load() throws -> SessionSnapshot? {
         try database.read { db in
             let epoch = try Self.epoch(db)
-            return try Row.fetchOne(db, sql: "SELECT data, saved_at FROM session_snapshot WHERE id = 1").map { row in
+            return try Row.fetchOne(
+                db, sql: "SELECT data, saved_at FROM session_snapshot WHERE id = 1 AND start_seq = ?",
+                arguments: [try Self.liveStartSeq(db)]
+            ).map { row in
                 SessionSnapshot(data: row["data"], savedAt: Columns.date(row, "saved_at"), epoch: epoch)
             }
         }
@@ -94,6 +116,27 @@ public struct SessionSnapshotRepository: Sendable {
 
     static func clear(_ db: Database) throws {
         try db.execute(sql: "DELETE FROM session_snapshot")
+    }
+
+    /// A live start's part, inside its write transaction: clears the
+    /// snapshot and counts the start, so every earlier mark is ended.
+    /// Returns the count, for the new mark. The epoch stays.
+    static func endEarlierSessions(_ db: Database) throws -> Int64 {
+        try clear(db)
+        try bumpLiveStartSeq(db)
+        return try liveStartSeq(db)
+    }
+
+    /// Counts a live start or a wipe, which ends every mark made before it.
+    static func bumpLiveStartSeq(_ db: Database) throws {
+        try db.execute(sql: "UPDATE settings SET live_start_seq = live_start_seq + 1 WHERE id = 1")
+    }
+
+    static func liveStartSeq(_ db: Database) throws -> Int64 {
+        guard let seq = try Int64.fetchOne(db, sql: "SELECT live_start_seq FROM settings WHERE id = 1") else {
+            throw MissingRow(table: "settings", key: "live_start_seq")
+        }
+        return seq
     }
 
     static func epoch(_ db: Database) throws -> Epoch {
