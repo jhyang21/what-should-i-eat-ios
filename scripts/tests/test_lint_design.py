@@ -833,6 +833,32 @@ class AcceptedComponents(unittest.TestCase):
             self.assertIn("no WSIEDesign component sets", problems[0])
 
 
+class PrimaryLiterals(unittest.TestCase):
+    """UI tests build primary ids with AuditPolicy.primaryID
+    (check_primary_literals)."""
+
+    def check(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "UITests"
+            (root / "Areas").mkdir(parents=True)
+            (root / "Areas" / "DecideTour.swift").write_text(code, encoding="utf-8")
+            return lint_design.check_primary_literals(root)
+
+    def test_shipped_ui_tests_are_clean(self):
+        self.assertEqual(lint_design.check_primary_literals(), [])
+
+    def test_the_builder_passes(self):
+        self.assertEqual(self.check('static let havingThis = AuditPolicy.primaryID("reveal.havingThis")\n'), [])
+        self.assertEqual(self.check('let other = "wsie.primaryish"\n'), [])
+
+    def test_a_literal_is_caught(self):
+        for literal in ('"wsie.primary.reveal.havingThis"', '"wsie.primary"', '"wsie.primary.\\(id)"'):
+            problems = self.check(f"let a = 1\nstatic let havingThis = {literal}\n")
+            self.assertEqual(len(problems), 1, literal)
+            self.assertIn("DecideTour.swift:2:", problems[0])
+            self.assertIn("AuditPolicy.primaryID", problems[0])
+
+
 class AuditPolicy(unittest.TestCase):
     POLICY = 'probedOnXcode: "27.2"\nprobedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = ["a.b", "c.d"]\n'
     ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"

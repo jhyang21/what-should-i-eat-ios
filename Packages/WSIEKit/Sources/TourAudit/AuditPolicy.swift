@@ -281,29 +281,38 @@ public enum AuditPolicy {
     ]
 
     /// Findings accepted on every state (`AcceptedComponentFinding`).
-    public static let acceptedComponents: [AcceptedComponentFinding] = [
-        AcceptedComponentFinding(
-            name: "primary button outline",
-            type: "contrast",
-            element: "button",
-            identifierPrefix: "wsie.primary",
-            configs: ["large-light", "small-default", "small-ax3"],
-            reason: """
-                Light mode draws a 2 pt accentEdge stroke inside the primary button's edge, (122, 82, 10) \
-                at 3.82:1 in run 49227346650: a UI pair that meets 3:1 against the page and both fills \
-                (contrastEdges in tokens.json). The label, onAccent on accentFill, is 9.36:1 in both modes \
-                (design/contrast.md). The audit flagged the button in large-light and small-default on \
-                every state that showed a large primary in that run, and in small-ax3 on gallery-questions; \
-                dark mode draws no stroke and gave no finding.
-                """,
-            owner: "design module",
-            removeWhen: """
-                accentEdge reaches 4.5:1 against the page and both fills, or a probe on a newer Xcode shows \
-                the audit no longer flags a UI pair that meets 3:1; then any finding on a primary button is \
-                judged by the baseline again
-                """
-        ),
-    ]
+    public static let acceptedComponents: [AcceptedComponentFinding] = [primaryOutline]
+
+    /// The identifier WSIEPrimaryButton gives a button its caller names
+    /// `id` (`WSIEPrimaryID.identifier`, in WSIEDesign, which the UI tests
+    /// cannot import). UI tests build a primary button's id here: the design
+    /// lint refuses a "wsie.primary" literal in UITests/ and checks this
+    /// prefix against `WSIEPrimaryID.prefix`.
+    public static func primaryID(_ id: String) -> String {
+        "\(primaryOutline.identifierPrefix).\(id)"
+    }
+
+    static let primaryOutline = AcceptedComponentFinding(
+        name: "primary button outline",
+        type: "contrast",
+        element: "button",
+        identifierPrefix: "wsie.primary",
+        configs: ["large-light", "small-default", "small-ax3"],
+        reason: """
+            Light mode draws a 2 pt accentEdge stroke inside the primary button's edge, (122, 82, 10) \
+            at 3.82:1 in run 49227346650: a UI pair that meets 3:1 against the page and both fills \
+            (contrastEdges in tokens.json). The label, onAccent on accentFill, is 9.36:1 in both modes \
+            (design/contrast.md). The audit flagged the button in large-light and small-default on \
+            every state that showed a large primary in that run, and in small-ax3 on gallery-questions; \
+            dark mode draws no stroke and gave no finding.
+            """,
+        owner: "design module",
+        removeWhen: """
+            accentEdge reaches 4.5:1 against the page and both fills, or a probe on a newer Xcode shows \
+            the audit no longer flags a UI pair that meets 3:1; then any finding on a primary button is \
+            judged by the baseline again
+            """
+    )
 
     /// Every audit type name, in call order.
     public static var typeNames: [String] { types.map(\.name) }

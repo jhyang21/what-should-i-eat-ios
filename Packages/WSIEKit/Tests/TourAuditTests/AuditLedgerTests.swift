@@ -767,6 +767,14 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
     #expect(audit.observed.isEmpty)
 }
 
+@Test func aPrimaryIDTheUITestsBuildIsAccepted() {
+    // The exact id WSIEPrimaryButton(identifier: "reveal.havingThis") sets.
+    #expect(AuditPolicy.primaryID("reveal.havingThis") == "wsie.primary.reveal.havingThis")
+    let audit = ledger()
+    let button = primary(identifier: AuditPolicy.primaryID("reveal.havingThis"))
+    #expect(judgeWhole(audit, button, state: "decide-revealed") == .reported(accepted))
+}
+
 @Test func aPrimaryKeyTwoButtonsCarryStillFails() {
     // Two plain primaries with one title on one screen: the shared-key
     // check comes before the component rule.

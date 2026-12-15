@@ -64,8 +64,9 @@ state (check_tour_pending); when a feature fixture and the tour's
 when feature code breaks a rule of docs/app-spec.md, section 5, or
 builds a second telemetry queue store (check_feature_rules); when shipped
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
-.unbound( (check_unbound_marks); and when a
-catalogue dish has no drawn art, a dish's art names an unknown glyph or a
+.unbound( (check_unbound_marks); when a UI test writes a "wsie.primary"
+literal instead of calling AuditPolicy.primaryID (check_primary_literals);
+and when a catalogue dish has no drawn art, a dish's art names an unknown glyph or a
 protein the dish lacks, or WSIEDesign's DishArt.json is stale
 (scripts/gen_dish_art.py, check_dish_art).
 
@@ -1198,6 +1199,25 @@ def check_unbound_marks(roots=None):
     return problems
 
 
+# A string literal that opens with the primary button's identifier prefix.
+PRIMARY_LITERAL = re.compile(r'"wsie\.primary\b')
+PRIMARY_LITERAL_MESSAGE = ('"wsie.primary" literal in a UI test; build the id with AuditPolicy.primaryID(_:), '
+                           "which reads the prefix the lint checks against WSIEPrimaryID.prefix")
+
+
+def check_primary_literals(root=None):
+    """No Swift file under UITests/ spells a primary button's identifier
+    prefix: WSIEPrimaryID owns it in WSIEDesign, which the UI tests cannot
+    import, and AuditPolicy.primaryID gives them its copy."""
+    root = ROOT / "UITests" if root is None else root
+    problems = []
+    for path in sorted(root.rglob("*.swift")):
+        text = path.read_text(encoding="utf-8")
+        for match in PRIMARY_LITERAL.finditer(text):
+            problems.append(f"{shown(path)}:{line_of(text, match.start())}: {PRIMARY_LITERAL_MESSAGE}")
+    return problems
+
+
 def tour_matrix():
     """The rows of UITests/TourMatrix.json, one per full-tour job."""
     return json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))["include"]
@@ -2209,7 +2229,7 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(), *check_primary_literals(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
         print(message)

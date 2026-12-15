@@ -822,7 +822,10 @@ words under these rules and removes this sentence.
     before. `WSIEPrimaryButton` sets the identifier; a caller passes
     `identifier:`. The lint refuses `.accessibilityIdentifier` or
     `.wsieIdentifier` chained onto the button, which would replace it, but
-    not one a helper modifier sets (`wsieGalleryPressed`). It also checks
+    not one a helper modifier sets (`wsieGalleryPressed`). A UI test that
+    finds a primary by id builds it with `AuditPolicy.primaryID(_:)`, since
+    it cannot import WSIEDesign; the lint refuses a `"wsie.primary` literal
+    in UITests/. It also checks
     that a component sets and applies the rule's prefix, that the rule
     names only light configurations, and that no baseline entry lists a
     finding the rule accepts in any of them, since the tour would call that
