@@ -79,9 +79,10 @@ public struct WSIEYelpAttribution: View {
         self.business = business
     }
 
-    /// The logo and a text link alone, for a place whose rating could not
-    /// be fetched again (a saved meal): no stars and no count, never one
-    /// without the other.
+    /// The logo and a text link alone, for a place Yelp gives without a
+    /// rating or a review count: no stars and no count, never one without
+    /// the other. A saved meal whose lookup fails shows no Yelp line
+    /// (app-spec D9).
     /// - Parameter linkTitle: "View on Yelp".
     public init(business: WSIEYelpBusinessLink, linkTitle: String) {
         self.kind = .linkOnly(linkTitle: linkTitle)

@@ -183,7 +183,8 @@ class ContactSheet(unittest.TestCase):
                                                                 encoding="utf-8")
             (shots / "large-light" / "rebooted-notes.md").write_text("not a note", encoding="utf-8")
             lines, warnings = contact_sheet.reboot_lines(shots)
-            self.assertEqual(contact_sheet.reboot_lines(shots / "large-light"), ([], []))
+            (shots / "empty").mkdir()
+            self.assertEqual(contact_sheet.reboot_lines(shots / "empty"), ([], []))
         self.assertEqual(lines, ["### Simulator booted again before the tour", "", "2 job(s):", "",
                                  "- large-light: was Shutdown before the tour; booted again in 9 s",
                                  "- small-ax3 2-of-4: was Shutdown before the tour; booted again in 40 s", ""])
@@ -1520,6 +1521,17 @@ class StallCapture(unittest.TestCase):
         self.assertTrue(lines[0].startswith("::warning::simulator U was Shutdown, not Booted, before the tour; "
                                             "booted it again in 42 s; "), lines)
         self.assertEqual(written, "was Shutdown before the tour; booted again in 42 s\n")
+
+    def test_a_note_that_cannot_be_written_warns_and_the_tour_goes_on(self):
+        run, _ = self.sim(["Shutdown", "Booted"])
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(stall_capture, "capture", lambda *a, **k: []):
+            blocker = Path(folder) / "file"
+            blocker.write_text("", encoding="utf-8")
+            status, lines = stall_capture.require_booted("U", folder, 360, run, note=str(blocker / "rebooted.txt"))
+        self.assertEqual(status, 0)
+        self.assertTrue(any(line.startswith("::warning::could not write the second boot's note ") for line in lines),
+                        lines)
 
     def test_a_second_boot_that_fails_stops_the_tour_without_a_note(self):
         for run, calls in (self.sim(["Shutdown"], boot_fails=True), self.sim(["Shutdown", "Shutdown"])):

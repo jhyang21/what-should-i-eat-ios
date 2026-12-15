@@ -141,7 +141,7 @@ both on gallery-chips (`TourChecks.toggleChips`).
 The either/or pair, e.g. "Noodles / Slurp and twirl" vs "Rice / Soaks up
 the sauce". Two cards side by side, each with a glyph at `glyphTile`, a
 `headline` label and a `callout` subline in `textSecondary`. Below them:
-"Either's fine" as a secondary button. A second one, "Not sure", is
+"Either" as a secondary button. A second one, "Not sure", is
 optional (`notSureTitle` and `onNotSure`, drawn only when both are set);
 the Decide pair does not show it.
 
@@ -162,9 +162,10 @@ Haptic `undo`.
 
 The empty plate on the decide screen is the "Just tell me" button: a
 `neutral` placemat at `glyphHero` with an empty plate and the label "Just
-tell me / One tap, one dish" under it. It uses primary-button semantics
-(VoiceOver: button, "Just tell me. One tap, one dish."). "Help me choose"
-sits under it as a secondary button.
+tell me" under it, no caption (Copy, rule 2). It uses primary-button
+semantics (VoiceOver: button, "Just tell me"). "Help me choose" sits under
+it as a secondary button. `WSIEPlateButton` still requires a `subtitle`
+until the Copy follow-up.
 
 On the reveal the same spot shows the dish glyph at `glyphHero` (section
 4). Glyph rules live in `design/glyphs/README.md`. The glyph is decorative
@@ -443,28 +444,32 @@ reads its message (`TourChecks.fieldsReadTheirMessage`).
 ### Empty and error states
 
 One layout for all: a glyph (empty plate on a `neutral` placemat at
-`glyphAnswer`), a `title` line, one `body` line, one primary action, and at
-most one secondary. Never a dead end; every state has a way forward.
+`glyphAnswer`), one `title` line, one primary action, and at most one
+secondary (Copy, rules 1 and 6). No body line. Never a dead end; every
+state has a way forward.
 
-| State | Title | Body | Actions |
-|---|---|---|---|
-| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over"; "Edit restrictions" when restrictions alone pass no dish (D10) |
-| Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
-| Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
-| Dish not nearby, cuisine found | No Thai basil chicken nearby. | Here are Thai places close by. | (Shows the cuisine's places below; the search already walked down to the cuisine) |
-| No places found | No Thai basil chicken nearby. | Nothing close by matched. | "Type another place"; "Another dish" |
-| Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
-| No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
+| State | Title | Actions |
+|---|---|---|
+| No dish fits | Nothing fits. | "Undo" |
+| No dish fits the restrictions alone (D10) | Nothing fits your restrictions. | "Edit" |
+| Location denied | Where are you eating? | The place field; "Open Settings" |
+| Location off | Location is off. | "Open Settings"; "Type a place" |
+| Offline (nearby) | Offline symbol + "Offline" | none; the dish stays on screen above |
+| Dish not nearby, cuisine found | Nearby sets it under Copy (rules 1 and 4) | (Shows the cuisine's places below; the search already walked down to the cuisine) |
+| No places found | Nothing close by. | "Type another place" |
+| Search fails | Can't search right now. | "Try again" |
+| Places service down, Apple results | none; a source tag "Apple Maps" over the rows | (the rows) |
+| No saved meals | Nothing saved yet. | none |
 
 Haptic `errorShown` on location denied, offline and service down; not on
 empty states.
 
 ## 3. Screens (P0 flow)
 
-1. **Decide.** "Hungry? Let's settle it." Plate button (Just tell me), Help
+1. **Decide.** "Hungry?" Plate button (Just tell me), Help
    me choose. Meals and Settings sit in the top corners.
-2. **Question.** One question at a time, answer cards, So far row, Undo,
-   "I stop asking as soon as I know." under the first question only.
+2. **Question.** One question at a time, answer cards, So far row (no
+   heading), Undo.
 3. **Reveal.** Answer card (section 2).
 4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
 5. **Meals.** Saved and History in one screen with a segmented control.
@@ -554,7 +559,7 @@ It cannot live in WSIEServices, because Services cannot import Design.
 |---|---|---|
 | `justTellMe` | Plate button tapped | impact medium |
 | `answerPicked` | Answer card picked | selection |
-| `eitherOrNotSure` | "Either's fine" on an either/or pair (or its optional "Not sure") | selection |
+| `eitherOrNotSure` | "Either" on an either/or pair (or its optional "Not sure") | selection |
 | `undo` | Undo | impact rigid, 0.4 |
 | `plateLanded` | Placemat lands on the reveal | impact soft |
 | `foodLayer` | Each topping lands (max 3) | selection |
@@ -657,11 +662,15 @@ better, let the design, animation, and flow speak."
 These rules apply to every screen state. Feature code cites them as
 "DesignDoc, Copy". Until their checks land (a limits file, a lint on
 feature strings and app voice, and visible words per state in the contact
-sheet), reviews apply them by hand.
+sheet), reviews apply them by hand. Owner: the design module, in the PR
+after this one; that PR also brings the gallery, the component doc
+comments and `WSIEPlateButton` under these rules, and removes this
+sentence.
 
 1. **One line per state.** Outside its controls, a screen state shows at
    most one line of text: a title of 4 words or fewer. No subtitle, no
-   explainer under a title, no caption under a button.
+   explainer under a title, no caption under a button. Rules 5 to 7 and 9
+   set their own limits and win over this one.
 2. **Controls.** 3 words or fewer, 2 where possible. No button subtitles.
 3. **No app voice.** The app never says "I", "I'll", "me" or "my" about
    itself. First person is the user's voice only, on a control ("Just

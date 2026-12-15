@@ -293,9 +293,12 @@ def require_booted(udid, out, last, run=subprocess.run, note=None, clock=time.mo
                  f"{seconds:.0f} s; {records}"]
         status = 0
         if note:
-            Path(note).parent.mkdir(parents=True, exist_ok=True)
-            Path(note).write_text(f"was {state} before the tour; booted again in {seconds:.0f} s\n",
-                                  encoding="utf-8")
+            try:
+                Path(note).parent.mkdir(parents=True, exist_ok=True)
+                Path(note).write_text(f"was {state} before the tour; booted again in {seconds:.0f} s\n",
+                                      encoding="utf-8")
+            except OSError as error:
+                lines.append(f"::warning::could not write the second boot's note {note}: {error!r}")
     lines += [f"host log: {line}" for line in signs(out)]
     lines += [f"stall capture: {problem}" for problem in problems]
     return status, lines
@@ -362,7 +365,7 @@ def main(argv=None):
     mode.add_argument("--check", action="store_true",
                       help="report a failed record as a warning and in the job summary")
     mode.add_argument("--require-booted", action="store_true",
-                      help="fail, after a capture, unless the simulator is Booted")
+                      help="unless the simulator is Booted, capture, boot it again, and fail if that fails")
     parser.add_argument("--no-sim-log", action="store_true", help="with --check, skip the simulator's log")
     parser.add_argument("--note", help="with --require-booted, the file that records a second boot")
     args = parser.parse_args(argv)

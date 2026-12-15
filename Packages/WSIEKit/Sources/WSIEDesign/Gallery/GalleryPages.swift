@@ -433,7 +433,7 @@ struct WSIEGalleryPlacesPage: View {
             }
             // Only here, not on the map page, so the link's key stays one
             // element on its screen.
-            WSIEGallerySection(title: "Provider link only (a saved meal)") {
+            WSIEGallerySection(title: "Provider link only (no rating or count)") {
                 WSIEYelpAttribution(business: WSIEGallerySample.yelpBusiness(number: 4), linkTitle: "View on Yelp")
             }
             WSIEGallerySection(title: "Apple Maps source") {

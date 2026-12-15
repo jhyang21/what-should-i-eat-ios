@@ -30,7 +30,9 @@ Workflow) when a job passes the 30-minute rule, spends more than the
 overhead allowance outside its states, or measures a state far from its
 weight in UITests/TourWeights.json. OUT also gets
 `TourWeights.proposed.json`, that file with this run's seconds, to copy
-over it.
+over it. A job whose simulator had to be booted again before its tour
+leaves `rebooted.txt` (or `rebooted.<k>-of-<n>.txt`; stall_capture.py
+--note); the summary lists those jobs and warns.
 
 Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
 configuration or shard of the tour's rows (PLAN) sent no folder or no
@@ -276,7 +278,7 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
               jobs=None, tour_states=None, known=None, unfinished=()):
     """Markdown summary and the list of problems, starting from `problems`
     (shard_problems, matrix_problems, ceilings, tour_time), then retry_problems and the timeout floor; `outside` is
-    measured_outside's counts, `timing` is tour_time's lines, `timeouts` the (state, type, configs) of
+    measured_outside's counts, `timing` is tour_time's lines and then reboot_lines', `timeouts` the (state, type, configs) of
     AuditPolicy.swift's timeouts, `appearances` each configuration's colour scheme (UITests/TourMatrix.json) and `jobs`
     the shard jobs that toured each sharded (config, state) (shard_jobs), `tour_states` the states a full run
     logs (by default TourRegistry's), `known` the timeouts' known non-runs (known_non_runs), `unfinished` the
