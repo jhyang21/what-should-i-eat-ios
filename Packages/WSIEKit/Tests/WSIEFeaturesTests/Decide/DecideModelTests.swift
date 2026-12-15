@@ -21,8 +21,10 @@ struct DecideModelTests {
         try deps.store.events.record(.rejected, dishId: deps.catalogue.dishes[0].id, sessionId: nil, mode: .guided)
         let live = try model.newSession()
         #expect(first.context != live.context, "the test needs the two starts to read different histories")
+        let shown = model.stateName
         #expect(!model.show(first, canUndo: false))
         #expect(model.session?.context == live.context)
+        #expect(model.stateName == shown, "a refused session showed a step")
         #expect(model.show(live, canUndo: false))
         #expect(model.session?.context == live.context)
     }
