@@ -54,10 +54,10 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Screen | Owner | Entry points | Exits |
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
-| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
+| First-launch card (inline on Decide home, D11; one quiet row, "Anything you avoid?") | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); the dismiss control ("Nothing to avoid" to VoiceOver) → card goes until Delete everything (G5) |
 | Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
-| No dish fits | A | engine step `.noDishes` | "Undo" the last act, when the session has one (a refine ran out of dishes); "Edit restrictions" → Restrictions sheet (D10); "Start over" |
+| No dish fits | A | engine step `.noDishes` | "Undo" the last act, when the session has one (a refine ran out of dishes); "Edit restrictions" ("Edit" when restrictions alone empty the list) → Restrictions sheet (D10); "Start over" |
 | Nearby (map + place rows + place chips) | B | `router.openNearby` from "I'm having this" | Directions → Apple Maps (app backgrounds); place link → provider page; bookmark; close → reveal |
 | Nearby: location ask (explain first) | B | `LocationNeed.notDetermined` | "Use my location" → system prompt; "Type a place" |
 | Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | "Type a place"; "Open Settings" (denied only); "Try again" (unavailable) |
@@ -297,15 +297,18 @@ struct RevealState {
 Engine calls are synchronous on the main actor (2.3), so there is no
 working, pending or refining state. `RefineResult.noStrictImprovement(closest:)`
 becomes `notice`; the closest pick (if any) shows as a tile whose tap
-calls `session.choosing(closest.dish.id)` (G1). The reveal says "Nothing
-fits that better. This is the closest." above that tile, or "Nothing fits
-that better." when there is none; the dish stays and does not replay.
+calls `session.choosing(closest.dish.id)` (G1). That tile is tagged
+"Closest match" in place of its cuisine. The chip tapped leaves the row
+with the `errorShown` haptic, and VoiceOver hears "Nothing fits that
+better."; no sentence shows. The dish stays and does not replay, and the
+chip returns with the next dish (it could change nothing more for this
+one).
 
 No dish fits never follows an answer: answers only rank, and only
 restrictions and the refine chips remove dishes (engine-spec). So the state
-offers "Undo" (the refine that ran out of dishes) when `canUndo`, else only
-"Edit restrictions": "No dish fits your restrictions." / "Edit them and
-I'll look again." (DesignDoc, Empty and error states).
+offers "Nothing fits." with "Undo" (the refine that ran out of dishes) and
+"Edit restrictions" when `canUndo`, else "Nothing fits your restrictions."
+with "Edit" (DesignDoc, Empty and error states).
 
 **`NearbyModel`** (B), one per `NearbyRoute`:
 
@@ -469,8 +472,11 @@ struct SessionStart: Codable, Hashable {    // WSIEFeatures/Decide, A
    session but kept in the model's list, so loosening a restriction later
    brings it back. A drop is an act that changed the session when made
    and changes nothing now; any drop sets `notice =
-   .updatedForRestrictions` ("Updated for your restrictions"), on a
-   rebuild, a restore or an Undo. The opening "Just tell me" is kept even
+   .updatedForRestrictions`, on a rebuild, a restore or an Undo. No
+   sentence shows: a rebuild or an Undo with a drop plays the reveal (a
+   rebuild's waits until the Restrictions sheet has gone), and VoiceOver
+   hears "Updated for your restrictions." before the dish. A restore
+   shows its dish still. The opening "Just tell me" is kept even
    when it changed nothing live (one dish passes, or none), so it is no
    drop then. After a restriction change most answers drop and the user
    answers again; expected, not a bug (D17).
@@ -692,8 +698,8 @@ measured seconds: see the end of this section.
 | shell-restart-needed | S | Delete everything, then a rebuild that throws (3.2) | restart screen with "Try again" | 40 |
 | decide-first-launch | A | intro not done | `.home(firstLaunch: true)` | 60 |
 | decide-home | A | — | `.home(firstLaunch: false)` | 50 |
-| decide-questions-1 | A | guided, no answers | `.asking`, first question (with "I stop asking as soon as I know.") | 50 |
-| decide-questions-2 | A | guided, one answer (first option) | `.asking`, second question, So far row | 50 |
+| decide-questions-1 | A | guided, no answers | `.asking`, first question | 50 |
+| decide-questions-2 | A | guided, one answer (first option) | `.asking`, second question, one answer sticker | 50 |
 | decide-questions-3 | A | guided, two answers (first option each) | `.asking`, third question | 50 |
 | reveal-guided | A | three answers | `.revealed`, reason cites answers | 90 |
 | reveal-instant | A | `recommendNow()` | `.revealed`, mode instant | 90 |
@@ -877,7 +883,7 @@ the row says otherwise.
 | D1 | Sheets (Meals, Settings, Restrictions) and a full-screen cover (Nearby), each with its own top row; no tab bar, no pushed screens | one job; DesignDoc §3 already puts Meals and Settings in Decide's corners; a tab bar takes height the AX3 reveal lacks; a system bar fails `ClearTop` (DesignDoc §9) | — |
 | D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is about 11 macOS jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
-| D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts show "Updated for your restrictions"; one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
+| D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts replay the reveal (2.5); one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |

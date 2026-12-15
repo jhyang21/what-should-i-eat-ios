@@ -47,8 +47,9 @@ final class DecideModel {
     private(set) var revision = 0
     /// Whether the dish on the reveal is bookmarked (no place).
     private(set) var isPrimarySaved = false
-    /// Whether the screen shown plays the reveal. A live act plays it; a
-    /// restored or rebuilt session shows its dish still, as it was.
+    /// Whether the screen shown plays the reveal. A live act, and a
+    /// rebuild that drops an act, play it; a restored session, and a
+    /// rebuild that drops none, show the dish still.
     private(set) var playsReveal = true
 
     let deps: FeatureDependencies
@@ -171,9 +172,12 @@ final class DecideModel {
     }
 
     /// A refine chip on the reveal. The refine names the dish on screen,
-    /// so a replay refines the same dish whatever came before it.
-    func refine(_ kind: Refinement.Kind) {
-        guard let session, let mode, case let .revealed(reveal) = state else { return }
+    /// so a replay refines the same dish whatever came before it. False
+    /// when nothing fits better, so the dish stays: the view then hides
+    /// the chip, which can change nothing more for this dish.
+    @discardableResult
+    func refine(_ kind: Refinement.Kind) -> Bool {
+        guard let session, let mode, case let .revealed(reveal) = state else { return true }
         let dishId = reveal.recommendation.primary.dish.id
         markPrimaryShown(reveal)
         if kind == .notThis {
@@ -190,10 +194,12 @@ final class DecideModel {
         switch session.refining(refinement) {
         case let .refined(next):
             record(.refine(refinement), next)
+            return true
         case let .noStrictImprovement(closest):
             // Same dish, so no new revision: the reveal does not replay.
             state = .revealed(RevealState(recommendation: reveal.recommendation, notice: .noStrictImprovement(closest: closest)))
             saveSnapshot()
+            return false
         }
     }
 
@@ -239,14 +245,16 @@ final class DecideModel {
 
     /// The restrictions changed: replay every act against the new ones (D4).
     /// On home it only rereads the intro flag, which the Restrictions sheet
-    /// sets when it saves from the first-launch card.
+    /// sets when it saves from the first-launch card. A rebuild that drops
+    /// an act plays the reveal once the sheet has gone, in place of a
+    /// sentence (2.5); one that drops none shows the dish still.
     func rebuild() {
         guard session != nil else {
             if case .home = state { state = Self.homeState(deps) }
             return
         }
         guard let replayed = try? replay() else { return }
-        show(replayed.session, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: false)
+        show(replayed.session, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: replayed.dropped)
         saveSnapshot()
     }
 

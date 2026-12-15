@@ -1,9 +1,9 @@
 import SwiftUI
 import WSIEDesign
 
-/// Decide home (DesignDoc.md, section 3): the headline, the first-launch
-/// card while the intro flag is unset (D11), the plate that is "Just tell
-/// me", and "Help me choose".
+/// Decide home (DesignDoc.md, section 3): "Hungry?", the first-launch card
+/// while the intro flag is unset (D11), the plate that is "Just tell me",
+/// and "Help me choose".
 struct DecideHomeView: View {
     let model: DecideModel
     let firstLaunch: Bool
@@ -11,7 +11,7 @@ struct DecideHomeView: View {
 
     var body: some View {
         DecidePage(model: model, readyID: firstLaunch ? DecideID.firstLaunch : DecideID.home, startsOver: false) {
-            Text("Hungry? Let's settle it.")
+            Text("Hungry?")
                 .wsieText(WSIEType.display)
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
@@ -19,6 +19,10 @@ struct DecideHomeView: View {
                 DecideFirstLaunchCard(model: model)
             }
             VStack(spacing: WSIESpace.s4) {
+                // Pending: `WSIEPlateButton(title:subtitle:action:)` with a
+                // nil subtitle (asked of the design owner); the plate then
+                // shows "Just tell me" alone. Swapped at the merge of main
+                // that brings it.
                 WSIEPlateButton(title: "Just tell me", subtitle: "One tap, one dish") {
                     haptics?.play(.justTellMe)
                     model.justTellMe()
@@ -31,29 +35,31 @@ struct DecideHomeView: View {
     }
 }
 
-/// The first-launch card (D11): inline, never a modal. "Set restrictions"
-/// opens the Restrictions sheet, whose save clears the card; "Nothing to
-/// avoid" clears it here.
+/// The first-launch card (D11): inline, never a modal, one quiet row. "Set"
+/// opens the Restrictions sheet, whose save clears the card; the dismiss
+/// control ("Nothing to avoid" to VoiceOver) clears it here.
 private struct DecideFirstLaunchCard: View {
     let model: DecideModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: WSIESpace.s3) {
-            Text("Anything you don't eat?")
-                .wsieText(WSIEType.headline)
+        WSIEAdaptiveStack(spacing: WSIESpace.s2) {
+            Text("Anything you avoid?")
+                .wsieText(WSIEType.callout)
                 .accessibilityAddTraits(.isHeader)
-            Text("Tell me once and I'll skip dishes usually made with it.")
-                .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            WSIEAdaptiveStack(spacing: WSIESpace.s3) {
-                WSIESecondaryButton("Set restrictions") { model.router.present(.restrictions(.firstLaunch)) }
-                WSIETextButton("Nothing to avoid") { model.dismissIntro() }
-            }
+            Spacer(minLength: 0)
+            WSIETextButton("Set") { model.router.present(.restrictions(.firstLaunch)) }
+                .accessibilityLabel("Set restrictions")
+            // Pending: `WSIEIcon.dismiss` (asked of the design owner); the
+            // control becomes `WSIEIconButton(systemImage: WSIEIcon.dismiss,
+            // accessibilityLabel: "Nothing to avoid", isPrimary: false)` at
+            // the merge of main that brings it.
+            WSIETextButton("Nothing to avoid") { model.dismissIntro() }
         }
-        .padding(WSIESpace.s4)
+        .padding(.horizontal, WSIESpace.s4)
+        .padding(.vertical, WSIESpace.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WSIEColor.surface, in: RoundedRectangle(cornerRadius: WSIERadius.card, style: .continuous))
-        .wsieShadow(WSIEShadow.card)
         .accessibilityElement(children: .contain)
     }
 }

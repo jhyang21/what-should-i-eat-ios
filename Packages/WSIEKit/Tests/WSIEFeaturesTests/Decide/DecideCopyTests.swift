@@ -75,6 +75,19 @@ struct DecideCopyTests {
         #expect(DecideRevealCopy.words("") == "")
     }
 
+    @Test func theClosestTileIsTaggedNotItsCuisine() throws {
+        let context = SessionContext(now: Date(timeIntervalSince1970: 0), timeZone: .gmt, seed: 1)
+        guard case let .recommend(recommendation) = engine.startSession(context: context).recommendNow().nextStep else {
+            Issue.record("wanted a recommendation")
+            return
+        }
+        let pick = recommendation.primary
+        let tile = DecideRevealCopy.closest(pick, vocabulary)
+        #expect(tile.detail == DecideRevealCopy.closestTag)
+        #expect(!tile.isWildcard)
+        #expect(tile.name == pick.dish.name)
+    }
+
     @Test func everyRefineChipIsARefinement() {
         for chip in DecideRevealCopy.refineChips {
             #expect(Refinement.Kind(rawValue: chip.id) != nil, "\(chip.id)")

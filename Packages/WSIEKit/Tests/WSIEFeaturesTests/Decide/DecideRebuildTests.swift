@@ -42,8 +42,8 @@ struct DecideRebuildTests {
     }
 
     /// The rebuild's common promises: the acts kept are the acts made, in
-    /// order; the notice shows exactly when one dropped; the dish shown
-    /// passes the new restrictions.
+    /// order; the notice shows, and the reveal plays, exactly when one
+    /// dropped; the dish shown passes the new restrictions.
     private func checkRebuilt(
         _ model: DecideModel, made: [SessionAction], _ settings: RestrictionSettings, _ harness: DecideHarness
     ) throws {
@@ -51,6 +51,7 @@ struct DecideRebuildTests {
         #expect(isSubsequence(kept, of: made))
         if case .revealed = model.state {
             #expect((model.notice != nil) == (kept.count < made.count))
+            #expect(model.playsReveal == (kept.count < made.count))
         }
         if let dish = model.shown?.primary.dish.id {
             #expect(try passes(dish, settings, harness.deps))

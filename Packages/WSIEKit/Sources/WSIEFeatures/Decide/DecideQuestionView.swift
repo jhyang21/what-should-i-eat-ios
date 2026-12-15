@@ -4,8 +4,8 @@ import SwiftUI
 import WSIEDesign
 
 /// One question (DesignDoc.md, Answer card): the prompt, its answer cards,
-/// the So far row with Undo, and "Just tell me", which recommends from the
-/// answers so far.
+/// the answers so far as stickers with Undo, and "Just tell me", which
+/// recommends from them.
 struct DecideQuestionView: View {
     let model: DecideModel
     let asked: AskedQuestion
@@ -15,18 +15,20 @@ struct DecideQuestionView: View {
 
     var body: some View {
         DecidePage(model: model, readyID: DecideID.question, startsOver: true) {
-            VStack(alignment: .leading, spacing: WSIESpace.s2) {
-                Text(asked.question.prompt)
-                    .wsieText(WSIEType.title)
-                    .accessibilityAddTraits(.isHeader)
-                    .fixedSize(horizontal: false, vertical: true)
-                if asked.number == 1 {
-                    Text("I stop asking as soon as I know.")
-                        .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            // Pending: a step indicator above the prompt,
+            // `WSIEStepDots(current: asked.number, total:
+            // session.config.questionCap, accessibilityLabel:)` (asked of
+            // the design owner), shows how far the questions have gone in
+            // place of a sentence. Added at the merge of main that brings it.
+            Text(asked.question.prompt)
+                .wsieText(WSIEType.title)
+                .accessibilityAddTraits(.isHeader)
+                .fixedSize(horizontal: false, vertical: true)
             answers
+            // Pending: `WSIESoFarRow(label:stickers:undoTitle:onUndo:)`,
+            // whose label only names the group to VoiceOver (asked of the
+            // design owner); "So far" then leaves the screen. Swapped at
+            // the merge of main that brings it.
             WSIESoFarRow(
                 title: "So far",
                 stickers: DecideQuestionCopy.stickers(model.session?.actions ?? [], model.deps.catalogue.vocabulary),
@@ -47,7 +49,7 @@ struct DecideQuestionView: View {
                 WSIEEitherOrQuestion(
                     first: Self.card(pair.first),
                     second: Self.card(pair.second),
-                    eitherTitle: "Either's fine",
+                    eitherTitle: "Either",
                     // No "Not sure": a pair's only no-preference option in
                     // questions.json is `either`, and no button sends an
                     // answer it does not name.

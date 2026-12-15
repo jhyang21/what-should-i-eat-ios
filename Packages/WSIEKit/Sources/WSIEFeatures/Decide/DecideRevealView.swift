@@ -23,6 +23,12 @@ struct DecideRevealView: View {
     /// it still.
     private let plays: Bool
     @State private var isRevealed: Bool
+    /// Whether `start()` has run: once the screen is first uncovered.
+    @State private var started = false
+    /// Refine chips that found nothing better for this dish. Hidden, as an
+    /// action that cannot run is hidden (DesignDoc.md, Primary button,
+    /// Disabled); a new dish is a new view, so they return with it.
+    @State private var refused: Set<String> = []
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     init(model: DecideModel, reveal: RevealState) {
@@ -72,7 +78,10 @@ struct DecideRevealView: View {
             .accessibilityIdentifier(DecideID.havingThis)
             .wsieRevealStep(.controls, of: timeline, isRevealed: isRevealed)
         }
-        .task { start() }
+        // A reveal under a sheet waits for it to go, so a rebuild's
+        // replayed reveal is seen (2.5).
+        .task { if !model.isCovered { start() } }
+        .onChange(of: model.isCovered) { if !model.isCovered { start() } }
     }
 
     /// The "Ask without" lines, the pick's notices and the restrictions'
@@ -91,8 +100,8 @@ struct DecideRevealView: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s6) {
-            if let notice = reveal.notice {
-                noticeView(notice)
+            if case let .noStrictImprovement(closest?) = reveal.notice {
+                tiles([closest], closest: true)
                     .padding(.horizontal, WSIESize.screenMargin)
             }
             HStack(spacing: WSIESpace.s2) {
@@ -104,13 +113,12 @@ struct DecideRevealView: View {
             .padding(.horizontal, WSIESize.screenMargin)
             WSIEChipRow(
                 label: "Refine",
-                items: DecideRevealCopy.refineChips,
+                items: DecideRevealCopy.refineChips.filter { !refused.contains($0.id) },
                 undoTitle: model.revealCanUndo ? "Undo" : nil,
                 onUndo: model.revealCanUndo ? { undo() } : nil
             ) { item in
                 guard let kind = Refinement.Kind(rawValue: item.id) else { return }
-                haptics?.play(.refineChip)
-                model.refine(kind)
+                refine(kind, chip: item.id)
             }
             if !reveal.recommendation.alternatives.isEmpty {
                 VStack(alignment: .leading, spacing: WSIESpace.s3) {
@@ -124,35 +132,33 @@ struct DecideRevealView: View {
         }
     }
 
-    @ViewBuilder private func noticeView(_ notice: RevealNotice) -> some View {
-        switch notice {
-        case .updatedForRestrictions:
-            Text("Updated for your restrictions.")
-                .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        case let .noStrictImprovement(closest):
-            VStack(alignment: .leading, spacing: WSIESpace.s3) {
-                Text(closest == nil ? "Nothing fits that better." : "Nothing fits that better. This is the closest.")
-                    .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let closest {
-                    tiles([closest])
-                }
-            }
-        }
-    }
-
     /// Tiles in a row, or a list at accessibility sizes. Each reports when
-    /// it is seen (`DecideTileSight`), for its impression (2.4).
-    private func tiles(_ picks: [DishPick]) -> some View {
+    /// it is seen (`DecideTileSight`), for its impression (2.4). `closest`
+    /// tags the tile "Closest match": a refine found nothing better.
+    private func tiles(_ picks: [DishPick], closest: Bool = false) -> some View {
         WSIEAdaptiveStack(verticalAlignment: .top) {
             ForEach(picks, id: \.dish.id) { tile in
-                WSIEAlternativeTile(DecideRevealCopy.alternative(tile, vocabulary), actionLabel: "Swap") {
+                WSIEAlternativeTile(
+                    closest ? DecideRevealCopy.closest(tile, vocabulary) : DecideRevealCopy.alternative(tile, vocabulary),
+                    actionLabel: "Swap"
+                ) {
                     model.choose(tile.dish.id)
                 }
                 .modifier(TileSight(dishId: tile.dish.id, model: model))
             }
         }
+    }
+
+    /// A refine chip. One that finds nothing better leaves with the
+    /// warning haptic, and VoiceOver hears why; the dish stays.
+    private func refine(_ kind: Refinement.Kind, chip: String) {
+        guard !model.refine(kind) else {
+            haptics?.play(.refineChip)
+            return
+        }
+        haptics?.play(.errorShown)
+        withWSIEAnimation(.fade) { _ = refused.insert(chip) }
+        AccessibilityNotification.Announcement("Nothing fits that better.").post()
     }
 
     private func undo() {
@@ -163,6 +169,8 @@ struct DecideRevealView: View {
     /// Starts the reveal. A still one is on screen at once, so it tells
     /// the model now; a played one tells it from `revealDidSettle()`.
     private func start() {
+        guard !started else { return }
+        started = true
         if isRevealed {
             model.dishDidAppear(revision: revision)
         } else {
@@ -173,10 +181,16 @@ struct DecideRevealView: View {
     /// The played reveal has finished on screen, by WSIEDesign's clock
     /// (the short crossfade under Reduce Motion): read the dish out once
     /// and tell the model (DesignDoc.md, The reveal). A still reveal has
-    /// already told it.
+    /// already told it. A reveal replayed for new restrictions says so
+    /// first: sight has the motion, VoiceOver the words.
     private func revealDidSettle() {
         guard plays else { return }
-        AccessibilityNotification.Announcement("\(pick.dish.name). \(pick.reason)").post()
+        let dish = "\(pick.dish.name). \(pick.reason)"
+        if case .updatedForRestrictions = reveal.notice {
+            AccessibilityNotification.Announcement("Updated for your restrictions. \(dish)").post()
+        } else {
+            AccessibilityNotification.Announcement(dish).post()
+        }
         model.dishDidAppear(revision: revision)
     }
 }
@@ -253,11 +267,15 @@ struct DecideNoDishesView: View {
 
     var body: some View {
         DecidePage(model: model, readyID: DecideID.noDishes, startsOver: true) {
+            // One short line and a way forward. Pending:
+            // `WSIEStateView(title:message:...)` with a nil message (asked of
+            // the design owner); the empty messages go at the merge of main
+            // that brings it.
             Group {
                 if canUndo {
                     WSIEStateView(
-                        title: "Nothing fits all of that.",
-                        message: "Undo the last step and I'll look again.",
+                        title: "Nothing fits.",
+                        message: "",
                         primary: WSIEStateAction("Undo") {
                             haptics?.play(.undo)
                             model.undo()
@@ -266,9 +284,9 @@ struct DecideNoDishesView: View {
                     )
                 } else {
                     WSIEStateView(
-                        title: "No dish fits your restrictions.",
-                        message: "Edit them and I'll look again.",
-                        primary: WSIEStateAction("Edit restrictions") { editRestrictions() }
+                        title: "Nothing fits your restrictions.",
+                        message: "",
+                        primary: WSIEStateAction("Edit") { editRestrictions() }
                     )
                 }
             }
@@ -329,6 +347,14 @@ enum DecideRevealCopy {
             detail: pick.isWildcard ? "Wildcard" : cuisine(pick.dish, vocabulary) ?? words(pick.dish.format),
             isWildcard: pick.isWildcard)
     }
+
+    /// The closest dish after a refine that found nothing better: a tile
+    /// tagged "Closest match" in place of its cuisine.
+    static func closest(_ pick: DishPick, _ vocabulary: Vocabulary) -> WSIEAlternative {
+        WSIEAlternative(id: pick.dish.id, art: art(pick.dish.id), name: pick.dish.name, detail: closestTag)
+    }
+
+    static let closestTag = "Closest match"
 
     /// The label of the dish's first cuisine in `enums.json`.
     static func cuisine(_ dish: Dish, _ vocabulary: Vocabulary) -> String? {

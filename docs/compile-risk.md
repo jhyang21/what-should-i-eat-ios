@@ -451,7 +451,7 @@ Compile:
    `Engine.checkEntry(_:)` and `EntryCheck.recognised(term:)` are on
    main; only their call from WSIEFeatures (`DecideDiet.strictestAsking`)
    has not compiled.
-2. `DecideRevealView.swift`, `revealDidSettle()` —
+2. `DecideRevealView.swift`, `revealDidSettle()` and `refine(_:chip:)` —
    `AccessibilityNotification.Announcement(_:).post()` (iOS 17).
 3. `DecideRevealView.swift`, `TileSight` —
    `onScrollVisibilityChange(_:)` with its default threshold (iOS 18) inside
@@ -466,6 +466,14 @@ Compile:
    `Binding(get:set:)` over a `@State` set.
 6. `DecideModel.swift`, `millisecondsSinceStart()` —
    `Measurement<UnitDuration>.converted(to: .milliseconds)`.
+7. `DecideRevealView.swift`, `DecideRevealView.body` — `onChange(of:)`
+   with a closure that takes no arguments, watching `model.isCovered`;
+   `refine(_:chip:)` — `withWSIEAnimation(_:_:)` around a `Set.insert`
+   whose result is discarded.
+8. `DecideHomeView.swift`, `DecideFirstLaunchCard` —
+   `accessibilityLabel(_:)` with a string literal on a `WSIETextButton`.
+9. `DecideCopyTests.swift`, `theClosestTileIsTaggedNotItsCuisine` —
+   `TimeZone.gmt` (iOS 16, macOS 13).
 
 Run time:
 
@@ -480,4 +488,15 @@ Run time:
 2. `DecideRevealView.swift`, `revealDidSettle()` — the announcement posts
    once the reveal has settled, and VoiceOver may drop it if focus moves
    at the same time. Watch: a VoiceOver pass on a device hears
-   "<name>. <reason>" once per new dish.
+   "<name>. <reason>" once per new dish, with "Updated for your
+   restrictions." first after a rebuild that dropped an act, and "Nothing
+   fits that better." after a chip that found nothing better.
+3. `DecideRevealView.swift`, `DecideNoDishesView` — `WSIEStateView` gets
+   an empty `message` until #40's optional one lands. Watch: the
+   decide-no-dishes screenshots show no blank line under the title, and
+   the accessibility audit finds no empty text element. Removed with the
+   empty messages at the merge of main that brings the optional message.
+4. `DecideRevealView.swift`, `DecideRevealView.body` — a reveal under a
+   sheet starts once the sheet has gone. Watch: on a device, saving new
+   restrictions that drop an answer plays the reveal after the sheet
+   closes, and an impression is logged once.

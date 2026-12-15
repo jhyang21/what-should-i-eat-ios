@@ -73,8 +73,9 @@ struct DecideModelTests {
         #expect(try harness.impressions() == before + [dish])
     }
 
-    /// A rebuild under the open Restrictions sheet shows its dish still,
-    /// and the view reports it at once; it logs once the sheet has gone.
+    /// A rebuild under the open Restrictions sheet that drops no act shows
+    /// its dish still, and the view reports it at once; it logs once the
+    /// sheet has gone.
     @Test func aRebuildUnderTheRestrictionsSheetLogsOnceTheSheetHasGone() throws {
         let harness = try DecideHarness()
         let model = harness.model()
@@ -292,13 +293,44 @@ struct DecideModelTests {
         #expect(try harness.deps.store.savedMeals.meal(dishId: dish, place: nil) == nil)
     }
 
+    /// A refine that finds nothing better keeps the dish and its revision,
+    /// sets the notice and says so, so the view hides that chip (2.4).
+    /// Restrictions that leave the fewest dishes come first: there a refine
+    /// finds nothing better soonest.
+    @Test func aRefineThatFindsNothingBetterKeepsTheDish() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        let emptying = try emptyingRestrictions(harness.deps)
+        for count in stride(from: emptying.custom.count - 1, through: 0, by: -1) {
+            try harness.deps.store.restrictions.save(
+                RestrictionSettings(presets: emptying.presets, custom: Array(emptying.custom.prefix(count))))
+            model.startOver()
+            model.justTellMe()
+            guard let session = model.session, let dish = model.shown?.primary.dish.id else { continue }
+            let kind = DecideRevealCopy.refineKinds.first { kind in
+                if case .noStrictImprovement = session.refining(Refinement(kind, dishId: dish)) { true } else { false }
+            }
+            guard let kind else { continue }
+            let revision = model.revision
+            #expect(!model.refine(kind))
+            #expect(model.revision == revision)
+            #expect(model.shown?.primary.dish.id == dish)
+            guard case .noStrictImprovement? = model.notice else {
+                Issue.record("wanted the notice, got \(model.stateName)")
+                return
+            }
+            return
+        }
+        Issue.record("no refine found nothing better under any of the restrictions tried")
+    }
+
     @Test func undoTakesBackARefine() throws {
         let harness = try DecideHarness()
         let model = harness.model()
         model.justTellMe()
         #expect(!model.revealCanUndo)
         let first = try #require(model.shown).primary.dish.id
-        model.refine(.notThis)
+        #expect(model.refine(.notThis))
         #expect(model.revealCanUndo)
         #expect(model.shown?.primary.dish.id != first)
         model.undo()
