@@ -77,6 +77,12 @@ import Testing
         // Wholly under the bar: nothing.
         #expect(WSIEPinnedBar.uncovered(tile, barTop: 600).height == 0)
         #expect(WSIEPinnedBar.uncovered(tile, barTop: 500).height == 0)
+        // A bar not yet measured covers everything; no bar covers nothing.
+        #expect(WSIEPinnedBar.top(measured: nil, actionScrolls: false) == -.infinity)
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: -.infinity).height == 0)
+        #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: false) == 680)
+        #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: true) == nil)
+        #expect(WSIEPinnedBar.top(measured: nil, actionScrolls: true) == nil)
     }
 
     @Test func aRevealDoesItsWorkOncePerReveal() {

@@ -144,15 +144,19 @@ class ContactSheet(unittest.TestCase):
         for path in files:
             lines = path.read_text(encoding="utf-8").split("\n")
             for number, line in enumerate(lines, 1):
-                site = re.search(r"\bXCT(?:Fail|Assert\w*)\(", line)
+                code = line.split("//", 1)[0]
+                site = re.search(r"\bXCT(?:Fail|Assert\w*)\(", code)
+                thrown = re.search(r"\btry(?![?!])\b", code)
                 tag = re.search(r"// tour-failure: ([a-z-]+)\s*$", line)
-                if not (site or tag):
+                if not (site or thrown or tag):
                     continue
                 sites += 1
+                allowed = items | ({"logged"} if site else {"caught"} if thrown else set())
                 with self.subTest(site=f"{path.name}:{number}"):
-                    self.assertTrue(site and tag and tag.group(1) in items | {"logged"},
+                    self.assertTrue(tag and tag.group(1) in allowed,
                                     "a tour failure site needs `// tour-failure: <tag>` naming an item of "
-                                    "contact_sheet.py's list, or `logged` if the audit log has its line")
+                                    "contact_sheet.py's list; `logged` for an assertion the audit log has too, "
+                                    "`caught` for a `try` whose catch reports it")
                     if tag and tag.group(1) == "logged":
                         before = [text for text in lines[:number - 1] if text.strip()][-1]
                         self.assertRegex(before, r"\b(?:failed|fails)\.append\(",
@@ -607,10 +611,11 @@ class ContactSheet(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             _, err = self.run_main(tmp, json.dumps({"include": sharded}))
         self.assertIn("large-light: baselines from whole, but the matrix runs it 2 shards", err)
-        for plan in ("[]", '{"include": []}', json.dumps({"include": [{"config": "large-light"}]}), "{"):
+        for plan in ("[]", "null", '{"include": []}', json.dumps({"include": [{"config": "large-light"}]}), "{"):
             with self.subTest(plan=plan), tempfile.TemporaryDirectory() as tmp:
                 status, err = self.run_main(tmp, plan)
             self.assertEqual((status, err.startswith("error: PLAN is not the tour's matrix")), (1, True), err)
+            self.assertNotIn("TourMatrix.json", err)
 
     def test_main_stops_on_a_matrix_with_two_appearances_for_one_configuration(self):
         with tempfile.TemporaryDirectory() as tmp:

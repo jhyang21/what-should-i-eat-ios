@@ -320,6 +320,7 @@ YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets 
 
 # Vertical scrolling: only WSIEScrollPage builds it.
 SCROLL_CONTAINER = re.compile(r"(?<![\w.])(ScrollView|List|Form)\s*(?=[({])")
+DECLARATION_BEFORE = re.compile(r"\b(?:enum|struct|class|actor|protocol|typealias)\s+$")
 SCROLL_MESSAGE = ("vertical scroll container outside WSIEScrollPage; use WSIEScrollPage, which keeps scrolled "
                   "text off the status bar")
 
@@ -694,6 +695,8 @@ def lint_file(path, others=()):
 
     if path != SCROLL_PAGE_FILE:
         for match in SCROLL_CONTAINER.finditer(code):
+            if DECLARATION_BEFORE.search(code, 0, match.start()):
+                continue  # a type of that name, not SwiftUI's view
             opener = match.end()
             axes = argument_after(code, opener + 1, whole_call=True) if code[opener] == "(" else ""
             if match.group(1) == "ScrollView" and ".horizontal" in axes and ".vertical" not in axes:
@@ -1224,13 +1227,13 @@ def tour_shards(rows=None):
     return indexes, counts
 
 
-def check_tour_matrix(matrix=None):
+def check_tour_matrix(matrix=None, where="TourMatrix.json"):
     """UITests/TourMatrix.json is {"include": rows}, the shape a workflow
     matrix takes. Each row names a device, a configuration, an appearance
     and a text size, and a shard (`k-of-n`) when its configuration runs as
     shards; every row of a configuration agrees on the rest, so a shard
-    tours the same screens as its siblings."""
-    where = "TourMatrix.json"
+    tours the same screens as its siblings. `where` names the source in
+    each problem."""
     if matrix is None:
         matrix = json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))
     if not isinstance(matrix, dict) or set(matrix) != {"include"} or not isinstance(matrix["include"], list) \

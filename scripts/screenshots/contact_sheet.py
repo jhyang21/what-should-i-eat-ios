@@ -55,8 +55,8 @@ The tour jobs, not this sheet, are the gate for every failure the tour
 reports only to XCTest (UITests/ScreenshotTour.swift and the state checks
 in UITests/TourRegistry.swift). The full list, by the tag each site
 carries in the Swift (`// tour-failure: <tag>`):
-- setup, the run's setup: the output folder could not be made, the
-  waivers or baseline file could not be read (both thrown), WSIE_TOUR_ONLY matched no state, two states share a
+- setup, the run's setup: the output folder could not be made or the
+  waivers or baseline file could not be read (thrown), WSIE_TOUR_ONLY matched no state, two states share a
   name, a TourShard or TourWeights error, WSIE_TOUR_XCODE empty or an
   Xcode other than the one the audit policy was probed on, and
   AuditTypes.byName missing an AuditPolicy type;
@@ -79,8 +79,9 @@ A site whose failure is also a line of the audit log carries `logged`,
 and the line before it appends to `failed` or `fails`. test_screenshots.py
 fails on an assertion site in the tour's files (ScreenshotTour.swift,
 TourRegistry.swift, UITests/Areas) without a tag from this list, so a new
-one comes here or into the audit log. A new `try` in testTour is listed
-here by hand.
+one comes here or into the audit log. Each `try` there carries a tag
+too: `setup` or `file` when its error ends testTour, `caught` when a
+`catch` around it reports the failure.
 """
 
 import json
@@ -699,9 +700,9 @@ def main():
         try:
             plan = json.loads(sys.argv[3])
         except ValueError as error:
-            plan, problems = None, [repr(error)]
+            problems = [repr(error)]
         else:
-            problems = check_tour_matrix(plan)
+            problems = check_tour_matrix(plan, where="PLAN") if isinstance(plan, dict) else ["not an object"]
         if problems:
             print(f"error: PLAN is not the tour's matrix: {'; '.join(problems)}", file=sys.stderr)
             return 1

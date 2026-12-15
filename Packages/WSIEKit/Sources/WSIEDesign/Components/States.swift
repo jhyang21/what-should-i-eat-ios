@@ -188,7 +188,7 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
                         .padding(.bottom, WSIESpace.s4)
                 }
             }
-            .environment(\.wsiePinnedBarTop, actionScrolls ? nil : barTop)
+            .environment(\.wsiePinnedBarTop, WSIEPinnedBar.top(measured: barTop, actionScrolls: actionScrolls))
         }
         .overlay(alignment: .bottom) {
             if !actionScrolls {
@@ -210,9 +210,9 @@ public nonisolated extension EnvironmentValues {
     /// Where the pinned action bar starts, as a y in global coordinates
     /// (`.global`), for the content of a `WSIEPinnedActionLayout`. Nil when
     /// no bar covers the content: outside the layout, or at accessibility
-    /// sizes, where the action scrolls with the content; nil also before
-    /// the bar's first layout, so a feature counts nothing as seen until
-    /// the value arrives or the layout says the action scrolls.
+    /// sizes, where the action scrolls with the content. Before the bar's
+    /// first layout it is `-infinity`, so nothing counts as seen until
+    /// the bar is measured (`WSIEPinnedBar.top`).
     var wsiePinnedBarTop: CGFloat? {
         get { self[WSIEPinnedBarTopKey.self] }
         set { self[WSIEPinnedBarTopKey.self] = newValue }
@@ -221,13 +221,20 @@ public nonisolated extension EnvironmentValues {
 
 /// What the pinned action bar leaves in view.
 public nonisolated enum WSIEPinnedBar {
+    /// The `wsiePinnedBarTop` a layout passes down: nil when the action
+    /// scrolls (no bar), `-infinity` while a bar is shown but not yet
+    /// measured (it may cover anything), else its measured top.
+    static func top(measured: CGFloat?, actionScrolls: Bool) -> CGFloat? {
+        actionScrolls ? nil : (measured ?? -.infinity)
+    }
+
     /// The part of `frame` (global coordinates) above the bar that starts
     /// at `barTop` (`wsiePinnedBarTop`): the whole frame when there is no
     /// bar, an empty rect when the bar covers all of it. A tile counts as
     /// seen by this rect, never by its full frame.
     public static func uncovered(_ frame: CGRect, barTop: CGFloat?) -> CGRect {
         guard let barTop, frame.maxY > barTop else { return frame }
-        guard frame.minY < barTop else { return CGRect(x: frame.minX, y: barTop, width: frame.width, height: 0) }
+        guard frame.minY < barTop else { return CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: 0) }
         return CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: barTop - frame.minY)
     }
 }

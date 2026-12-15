@@ -180,7 +180,8 @@ stays pinned to the bottom safe area on a `background` bar with a hairline
 above it. Content that scrolls under the bar is on screen but covered, so
 `WSIEPinnedActionLayout` tells its content where the bar starts
 (`wsiePinnedBarTop`, a y in `.global` coordinates; nil at accessibility
-sizes, where the action scrolls). A feature that counts a tile as seen
+sizes, where the action scrolls; `-infinity` until the bar is first
+measured, so nothing counts as seen before then). A feature that counts a tile as seen
 measures the part above the bar, `WSIEPinnedBar.uncovered(_:barTop:)`,
 never the tile's whole frame.
 
@@ -420,7 +421,7 @@ VoiceOver reads the field as one element: the label, then the message
 ("Town. I couldn't find a place by that name."), so the message is heard
 wherever focus lands, and the visible label and message are hidden from it
 to avoid reading them twice. A label that ends its own sentence ("Where
-tonight?") takes no second full stop. VoiceOver does not read a label
+tonight?", "Search…") takes no second full stop. VoiceOver does not read a label
 again while focus stays on the field, so the field itself announces a
 problem set while it is on screen, or a change to its wording
 (`WSIEAnnounce.post`); a field that first appears with a problem is read
@@ -1310,7 +1311,8 @@ These rules are enforced by checks, not by review.
   `contact_sheet.py` docstring lists them all, each XCTest assertion site
   carries a `// tour-failure:` tag naming its item (or `logged`, when the
   audit log has its line too), and `test_screenshots.py` fails a site
-  without one; the errors `testTour` throws are listed by hand.
+  without one. So does each `try` there: `setup` or `file` when its error
+  ends `testTour`, `caught` when a `catch` reports it.
   Waivers and timeouts are judged per state, so a shard judges those of
   the states it ran; the timeout floor needs every configuration, so the
   contact sheet judges it.

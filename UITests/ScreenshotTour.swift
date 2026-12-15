@@ -72,7 +72,7 @@ final class ScreenshotTour: XCTestCase {
         continueAfterFailure = true
         let config = env["WSIE_TOUR_CONFIG"].flatMap { $0.isEmpty ? nil : $0 } ?? "local"
         let folder = URL(fileURLWithPath: out, isDirectory: true).appendingPathComponent(config, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)  // tour-failure: setup
 
         var extraArguments: [String] = []
         let textSize = env["WSIE_TOUR_TEXT_SIZE"] ?? ""
@@ -88,10 +88,10 @@ final class ScreenshotTour: XCTestCase {
         let shard: TourShard?
         let mine: [TourState]
         do {
-            shard = try TourShard.parse(env["WSIE_TOUR_SHARD"] ?? "")
+            shard = try TourShard.parse(env["WSIE_TOUR_SHARD"] ?? "")  // tour-failure: caught
             if let shard {
-                let weights = try TourWeights.decode(AuditTypes.bundled("TourWeights"))
-                mine = try shard.pick(TourRegistry.states) { try weights.weight(of: $0.name, in: config) }
+                let weights = try TourWeights.decode(AuditTypes.bundled("TourWeights"))  // tour-failure: caught
+                mine = try shard.pick(TourRegistry.states) { try weights.weight(of: $0.name, in: config) }  // tour-failure: caught
             } else {
                 mine = TourRegistry.states
             }
@@ -120,8 +120,8 @@ final class ScreenshotTour: XCTestCase {
         let ledger = AuditLedger(
             config: config,
             accessibilitySize: accessibilitySize,
-            waivers: try AuditFiles.waivers(from: AuditTypes.bundled("AuditWaivers")),
-            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))
+            waivers: try AuditFiles.waivers(from: AuditTypes.bundled("AuditWaivers")),  // tour-failure: setup
+            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))  // tour-failure: setup
         )
         guard let clearTop = clearTop(extraArguments: extraArguments) else {
             XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")  // tour-failure: clear-top
@@ -142,7 +142,7 @@ final class ScreenshotTour: XCTestCase {
         } else {
             XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")  // tour-failure: clear-top
         }
-        save(try AuditFiles.encode(ledger.observed), to: tagged("baseline", "json"))
+        save(try AuditFiles.encode(ledger.observed), to: tagged("baseline", "json"))  // tour-failure: file
     }
 
     /// The top of the screen's clear part: where the gallery index's heading
@@ -168,7 +168,7 @@ final class ScreenshotTour: XCTestCase {
         let top = frame.minY
         let windowTop = app.windows.firstMatch.frame.minY
         do {
-            for problem in Self.coverTop(Self.elements(in: try app.snapshot()), top: top, heading: frame,
+            for problem in Self.coverTop(Self.elements(in: try app.snapshot()), top: top, heading: frame,  // tour-failure: caught
                                          headingID: TourID.galleryIndex, windowTop: windowTop) {
                 XCTFail("launch: \(problem)")  // tour-failure: clear-top
             }
@@ -373,7 +373,7 @@ final class ScreenshotTour: XCTestCase {
         var parts = AuditScreen(clear: clear, bar: nil, barElements: [])
         var before: [AuditElementKey: [CGRect]] = [:]
         do {
-            let tree = try app.snapshot()
+            let tree = try app.snapshot()  // tour-failure: caught
             let all = Self.elements(in: tree)
             let bar = all.first { $0.identifier == TourID.pinnedActionBar }
             let barElements = bar.map { Self.elements(in: $0).map { Self.key($0) } } ?? []
@@ -408,7 +408,7 @@ final class ScreenshotTour: XCTestCase {
                 let started = Date()
                 var result = "ran"
                 do {
-                    try app.performAccessibilityAudit(for: type) { issue in
+                    try app.performAccessibilityAudit(for: type) { issue in  // tour-failure: caught
                         let finding: AuditFinding
                         var element = "no element"
                         if let found = issue.element {
@@ -496,7 +496,7 @@ final class ScreenshotTour: XCTestCase {
 
     private func save(_ data: Data, to url: URL) {
         do {
-            try data.write(to: url)
+            try data.write(to: url)  // tour-failure: caught
         } catch {
             XCTFail("could not write \(url.lastPathComponent): \(error)")  // tour-failure: file
         }

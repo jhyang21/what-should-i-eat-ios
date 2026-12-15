@@ -311,6 +311,9 @@ class Exemptions(unittest.TestCase):
             path = Path(tmp) / "ScrollPage.swift"
             path.write_text("ScrollView { rows }\n", encoding="utf-8")
             self.assertNotEqual(lint_design.lint_file(path), [])
+            # A type that shares a container's name is not the container.
+            path.write_text("private enum Form {\n    case a\n}\nstruct List {}\n", encoding="utf-8")
+            self.assertEqual(lint_design.lint_file(path), [])
 
     def test_diet_file_may_build_the_ask_lines(self):
         self.assertIn("made with", lint_design.DIET_FILE.read_text(encoding="utf-8"))
@@ -1511,9 +1514,9 @@ class FieldAnnouncement(unittest.TestCase):
     def test_the_field_posts_what_announcement_returns(self):
         code = lint_design.blank_strings_and_comments(
             (lint_design.DESIGN_DIR / "Components" / "Fields.swift").read_text(encoding="utf-8"))
-        self.assertRegex(code, r"\.onChange\(of:\s*message\)\s*\{\s*old,\s*new\s+in\s*"
-                               r"if\s+let\s+(\w+)\s*=\s*WSIEFieldCopy\.announcement\(from:\s*old,\s*to:\s*new\)\s*\{"
-                               r"\s*WSIEAnnounce\.post\(\1\)")
+        self.assertRegex(code, r"\.onChange\(of:\s*message\)\s*\{\s*(\w+),\s*(\w+)\s+in\s*"
+                               r"if\s+let\s+(\w+)\s*=\s*WSIEFieldCopy\.announcement\(from:\s*\1,\s*to:\s*\2\)\s*\{"
+                               r"\s*WSIEAnnounce\.post\(\3\)")
 
 
 class UnboundMarks(unittest.TestCase):
