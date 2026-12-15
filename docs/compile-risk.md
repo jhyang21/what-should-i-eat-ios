@@ -382,6 +382,34 @@ processes in every tour log). Screenshots run 49211831478 compiled
 `getloadavg` in the UI test target, and all 995 `calls.tsv` rows in its
 four tour artifacts have a load (23 to 729).
 
+### Screenshot load fixes: not yet run on a runner
+
+Every command here is from other projects' pull requests and scripts, not
+Apple's documentation. Delete each line once a screenshots run's records
+show it worked.
+
+- `quiet_sim.py`: `simctl spawn <udid> launchctl disable system/<label>`,
+  then `bootout system/<label>` (one project's code on iOS 27.0; another
+  used `user/<uid>/` for apsd). The read-back shows which domain works:
+  a wrong one leaves every service running or not disabled.
+- `quiet_sim.py`: bootout's exit status 3 for a service that is not
+  loaded, and `launchctl print-disabled system` printing
+  `"<label>" => disabled` (or `=> true`).
+- `stall_capture.py`: `/usr/bin/log show --last <n>s --style compact
+  --info --predicate 'process IN {"CoreSimulatorService", "simdiskimaged"}'`
+  on the host (another project used `--start` and `==` with `OR`), and the
+  shutdown lines it greps for.
+- `stall_capture.py`: `simctl list devices -j` giving each device a
+  `state` ("Booted", "Shutdown").
+- `screenshots.yml`, "Quiet the simulator": `continue-on-error: true`
+  letting the tour run after the step fails or reaches its
+  `timeout-minutes`. GitHub's documentation does not say so for a step
+  timeout; quiet_sim.worst() keeps the script under the limit either way.
+- `screenshots.yml`: the step-level `if: ${{ env.QUIET_SIM == 'on' }}`
+  reading the job's `env`, and `SIM_BOOTED_AT` written to `GITHUB_ENV` in
+  the boot step reaching `run_tour.sh` and `watch_tour.py`. The quiet
+  step's record and a since-boot host log in a stall's records show both.
+
 ### Runtime checks the compiler will not make
 
 1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
