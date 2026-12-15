@@ -387,6 +387,22 @@ Written on branch `design-gaps` for PR 40, from memory:
 10. `States.swift:57` — `WSIESymbol` at `WSIEType.display` in place of
    the plate; its size beside the title at AX sizes is unseen.
 
+Not compile risks, but unproven until a run shows them (PR 40):
+
+- `scripts/gen_tokens.py`, `edge_pairs` — an edge whose colours already
+  form a text pair gets no UI row of its own; its use is listed on the
+  text pair's row, since text's 4.5:1 is stricter than 3:1. Proven when a
+  screenshots run's contrast audit finds no edge the report dropped.
+- `UITests/TourWeights.json`, `gallery-fields` — the four weights are
+  estimates (`"estimate"`; owner: design module). Copy the measured
+  seconds from the first screenshots run that tours the page
+  (`TourWeights.proposed.json`) before PR 40 is marked ready.
+
+Compiled on Apple in CI run 49452727961 (4fc7710): WSIEDesign built;
+`DesignLogicTests` did not, because `#expect` holds its subject
+immutable and the test called the mutating `WSIERevealOnce.owed`
+inside it. Fixed; the rest of the list waits for the next run.
+
 Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and
 small-ax3 2-of-2, all from runningboardd, SpringBoard, launchd_sim and

@@ -107,17 +107,21 @@ import Testing
     }
 
     @Test func aRevealDoesItsWorkOncePerReveal() {
+        // #expect holds its subject immutable, so the mutating calls run
+        // outside it (macOS CI run 49452727961).
         var once = WSIERevealOnce()
-        #expect(!once.owed(isRevealed: false))
-        #expect(once.owed(isRevealed: true))
+        var owed: [Bool] = []
+        owed.append(once.owed(isRevealed: false))
+        owed.append(once.owed(isRevealed: true))
         // The view left before the end: still owed when it comes back.
-        #expect(once.owed(isRevealed: true))
+        owed.append(once.owed(isRevealed: true))
         once.finish()
         // Back on screen still revealed: done, so nothing again.
-        #expect(!once.owed(isRevealed: true))
+        owed.append(once.owed(isRevealed: true))
         // Hidden, then revealed again: a new reveal owes it again.
-        #expect(!once.owed(isRevealed: false))
-        #expect(once.owed(isRevealed: true))
+        owed.append(once.owed(isRevealed: false))
+        owed.append(once.owed(isRevealed: true))
+        #expect(owed == [false, true, true, false, false, true])
     }
 
     @Test func revealSettlesSoonerUnderReduceMotion() {
