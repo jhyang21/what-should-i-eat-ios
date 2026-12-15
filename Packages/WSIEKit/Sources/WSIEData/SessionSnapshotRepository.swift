@@ -90,9 +90,7 @@ public struct SessionSnapshotRepository: Sendable {
         }
     }
 
-    /// Runs `body` in one transaction with both checks, so a save under a
-    /// stale epoch throws `SaveError.staleEpoch`, and one under an ended
-    /// session's mark throws `SaveError.endedSession`; neither writes.
+    /// Runs `body` in one transaction after both checks (see `save`).
     private func write(under epoch: Epoch, mark: HistoryMark, _ body: (Database) throws -> Void) throws {
         try database.write { db in
             guard try Self.epoch(db) == epoch else { throw SaveError.staleEpoch }

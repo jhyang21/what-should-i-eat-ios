@@ -132,6 +132,31 @@ final class TemporaryDatabaseFile {
     }
 }
 
+extension Fixture {
+    /// Appends an event at the clock's time, then moves the clock one
+    /// second on, so each write has its own stamp.
+    static func write(_ store: DataStore, _ clock: TestClock, _ dishId: String,
+                      kind: HistoryEvent.Kind = .rejected) throws {
+        try store.events.append(kind, dishId: dishId, sessionId: nil, mode: .guided)
+        clock.advance(seconds: 1)
+    }
+}
+
+extension TasteEventRepository {
+    /// The log read at the clock's time, with no mark and no trim: what
+    /// was written, not a session's read.
+    func engineHistory() throws -> [HistoryEvent] {
+        let now = clock.now()
+        return try database.read { db in try engineHistory(db, at: now, lastEventId: .max) }
+    }
+
+    /// The age prune alone, at the clock's time.
+    func pruneExpired() throws -> Int {
+        let now = clock.now()
+        return try database.write { db in try pruneExpired(db, now: now) }
+    }
+}
+
 extension SessionSnapshotRepository {
     /// A mark naming the newest live start, as that session's saves carry
     /// it, without running a live start.

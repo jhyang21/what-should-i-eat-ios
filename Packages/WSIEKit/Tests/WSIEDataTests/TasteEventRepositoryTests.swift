@@ -160,8 +160,7 @@ struct TasteEventRepositoryTests {
         let clock = TestClock()
         let store = try Fixture.store(clock: clock, config: Fixture.config(maxEvents: 3))
         for dish in ["a", "b", "c", "d", "e"] {
-            try store.events.append(.accepted, dishId: dish, sessionId: nil, mode: .guided)
-            clock.advance(seconds: 1)
+            try Fixture.write(store, clock, dish, kind: .accepted)
         }
         #expect(try store.events.count() == 5)
         #expect(try Self.liveStart(store) == ["c", "d", "e"])

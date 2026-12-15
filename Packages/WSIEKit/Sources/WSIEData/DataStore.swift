@@ -63,18 +63,18 @@ public struct DataStore: Sendable {
         let now = clock.now()
         return try database.write { db in
             let lastEventId = try events.trimAtLiveStart(db, now: now)
-            let mark = HistoryMark(
-                startedAt: now, lastEventId: lastEventId, startSeq: try SessionSnapshotRepository.endEarlierSessions(db),
-                readRule: events.retention.readRule)
+            let startSeq = try SessionSnapshotRepository.endEarlierSessions(db)
+            let mark = HistoryMark(startedAt: now, lastEventId: lastEventId, startSeq: startSeq,
+                                   readRule: events.retention.readRule)
             return SessionInput(context: try context(db, through: mark, timeZone: timeZone, region: region,
                                                      seed: seed, temperatureC: temperatureC), mark: mark)
         }
     }
 
     /// The input of the session that started live at `mark`, for a
-    /// rebuild, bound to that same mark: `now` is the start and the history is, event for event,
-    /// what the live start read, however late or after however many writes
-    /// this runs (less any events "Reset taste" or "Forget this dish" took).
+    /// rebuild, bound to that same mark: `now` is the start and the history
+    /// is, event for event, what the live start read, however late or after
+    /// however many writes this runs (less any events "Reset taste" or "Forget this dish" took).
     /// Restrictions and the opener are read as they are now; a rebuild puts
     /// back the opener its start read (app-spec 2.5, step 2). Reads only.
     /// Throws `HistoryMark.RebuildError.readRuleChanged` when this build
@@ -95,7 +95,8 @@ public struct DataStore: Sendable {
                          seed: UInt64, temperatureC: Double?) throws -> SessionContext {
         SessionContext(
             restrictions: try RestrictionRepository.load(db), now: mark.startedAt, timeZone: timeZone,
-            region: region, history: try events.engineHistory(db, through: mark), seed: seed,
+            region: region, history: try events.engineHistory(db, at: mark.startedAt, lastEventId: mark.lastEventId),
+            seed: seed,
             temperatureC: temperatureC, previousOpener: try SettingsRepository.previousOpener(db))
     }
 

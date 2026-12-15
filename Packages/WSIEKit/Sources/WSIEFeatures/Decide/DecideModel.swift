@@ -131,8 +131,8 @@ final class DecideModel {
     /// reveal's "I'm having this" made `historyEntryId`; else nil. Its
     /// `historyMark` is the restored session's own, stored with it (2.5).
     /// The shell calls it once, just after `DecideArea.makeModel`, and
-    /// checks the session and dish itself. Placeholder: A writes the body; until
-    /// then nothing is restored and the cover stays closed.
+    /// checks the session and dish itself. Placeholder: A writes the body;
+    /// until then nothing is restored and the cover stays closed.
     func restoredRoute(for historyEntryId: NearbyRoute.ID) -> NearbyRoute? {
         nil
     }
