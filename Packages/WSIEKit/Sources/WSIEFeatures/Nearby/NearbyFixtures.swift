@@ -40,10 +40,12 @@ enum NearbyFixtures {
         }, reached: {
             if case .shown(.locationNeeded(.denied)) = $0.phase { true } else { false }
         }),
-        nearby("nearby-type-place", wanted: "denied, type-a-place sheet", parts: {
-            $0.location = FixedLocationService(authorization: .denied)
-        }, then: { $0.sheet = .typePlace }, reached: {
-            guard case .shown(.locationNeeded(.denied)) = $0.phase else { return false }
+        // The sheet over results ("Change"); the denied screen has the
+        // field itself.
+        nearby("nearby-type-place", wanted: "results, type-a-place sheet", parts: { _ in }, then: {
+            $0.sheet = .typePlace
+        }, reached: {
+            guard case .shown(.results) = $0.phase else { return false }
             return $0.sheet == .typePlace
         }),
         nearby("nearby-place-not-found", wanted: "locationNeeded(placeNotFound), type-a-place sheet", parts: {

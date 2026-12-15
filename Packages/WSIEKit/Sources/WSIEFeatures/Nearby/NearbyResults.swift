@@ -1,3 +1,4 @@
+import DishCatalogue
 import MapKit
 import SwiftUI
 import WSIEData
@@ -5,8 +6,7 @@ import WSIEDesign
 import WSIEServices
 
 /// Places on the map and the card under it (DesignDoc.md, Nearby). While a
-/// refinement runs, the card keeps its heading and skeleton rows stand in
-/// for the places.
+/// refinement runs, skeleton rows stand in for the places.
 struct NearbyResultsScreen: View {
     let model: NearbyModel
     let results: PlaceResults
@@ -21,8 +21,8 @@ struct NearbyResultsScreen: View {
     }
 }
 
-/// The card: heading, where, refine chips, up to three rows, then the
-/// lines that keep places apart from any menu claim.
+/// The card: what the places are for, where, refine chips, up to three
+/// rows, then the diet line that keeps places apart from any menu claim.
 struct NearbyResultsCard: View {
     let model: NearbyModel
     let results: PlaceResults
@@ -32,21 +32,10 @@ struct NearbyResultsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s4) {
             NearbyCloseButton(model: model)
-            VStack(alignment: .leading, spacing: WSIESpace.s1) {
-                Text(model.isSearching
-                    ? NearbyCopy.finding
-                    : NearbyCopy.heading(results, dishName: model.route.dishName, shown: rows.count))
+            if let title = NearbyCopy.resultsTitle(results) {
+                Text(title)
                     .wsieText(WSIEType.title)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier(model.isSearching ? NearbyID.searching : NearbyID.results)
-                if let subheading = NearbyCopy.subheading(results) {
-                    Text(subheading)
-                        .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
-                }
-                if let term = NearbyCopy.termLine(results) {
-                    Text(term)
-                        .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
-                }
             }
             HStack(spacing: WSIESpace.s2) {
                 Text(NearbyCopy.nearLine(results.origin))
@@ -70,16 +59,20 @@ struct NearbyResultsCard: View {
                 }
             }
             .disabled(model.isSearching)
-            NearbyNotes(results: results)
+            // The one diet line on the screen (DesignDoc.md, Copy): a
+            // place is a suggestion, never a menu or allergen claim
+            // (docs/app-spec.md, 5).
+            Text(WSIEDietCopy.standalone)
+                .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
             TourEndLine()
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(model.isSearching ? NearbyID.searching : NearbyID.results)
     }
 
     private var places: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s2) {
-            if results.source != .yelp {
-                WSIESourceHeader(NearbyCopy.sourceHeader(results.source))
-            }
+            NearbyTags(tags: NearbyCopy.tags(results, restrictions: model.deps.catalogue.vocabulary.restrictions))
             let nearest = NearbyModel.nearest(rows)
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, place in
                 NearbyPlaceRow(
@@ -90,6 +83,7 @@ struct NearbyResultsCard: View {
 
     private func tap(_ item: WSIEChipItem) {
         guard let kind = NearbyChipKind(id: item.id) else { return }
+        if case let .refine(refinement) = kind, !model.changes(refinement, in: results) { return }
         haptics?.play(.refineChip)
         switch kind {
         case let .refine(refinement): Task { await model.refine(refinement) }
@@ -181,20 +175,20 @@ struct NearbyYelpLine: View {
     }
 }
 
-/// Under the rows: what the search could not apply, and that a place is a
-/// suggestion, never a menu or allergen claim (docs/app-spec.md, 5).
-struct NearbyNotes: View {
-    let results: PlaceResults
+/// The tags over the rows (`NearbyCopy.tags`). VoiceOver reads "not
+/// applied to this search" on a struck one.
+struct NearbyTags: View {
+    let tags: [NearbyCopy.Tag]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: WSIESpace.s2) {
-            if let unapplied = NearbyCopy.unappliedLine(
-                refinements: results.unappliedRefinements, qualifiers: results.unappliedQualifiers) {
-                Text(unapplied)
-                    .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+        if !tags.isEmpty {
+            WSIEFlowLayout() {
+                ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in
+                    WSIETag(
+                        tag.title, isStruck: tag.isStruck,
+                        accessibilityValue: tag.isStruck ? NearbyCopy.notApplied : nil)
+                }
             }
-            Text(NearbyCopy.suggestionsNote)
-                .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
         }
     }
 }

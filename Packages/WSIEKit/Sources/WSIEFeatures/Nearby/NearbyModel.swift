@@ -8,12 +8,12 @@ import WSIEServices
 
 /// What Nearby shows (docs/app-spec.md, 2.2).
 enum NearbyPhase {
-    /// The explain screen, before any system prompt.
+    /// The ask screen, before any system prompt.
     case asking(LocationNeed)
-    /// A search runs. After results, their card stays with "Finding
-    /// places" as its heading and skeleton rows in place of the places;
-    /// its other lines keep the old search's text. Else the loading
-    /// screen. `previous` is the state the search started from.
+    /// A search runs. After results, their card stays, with skeleton
+    /// rows in place of the places; its other lines keep the old search's
+    /// text. Else the loading screen. `previous` is the state the search
+    /// started from.
     case searching(previous: NearbyState?)
     case shown(NearbyState)
 }
@@ -132,7 +132,7 @@ final class NearbyModel {
 
     // MARK: Acts
 
-    /// The first step: the explain screen if the search needs the
+    /// The first step: the ask screen if the search needs the
     /// location and the app has never asked, else the search. Never
     /// prompts.
     func start() async {
@@ -175,9 +175,8 @@ final class NearbyModel {
     /// Closer, Cheaper, or Open now on or off. Does nothing when the
     /// search would not change, or when no results are shown.
     func refine(_ refinement: PlaceRefinement) async {
-        guard let results = shownResults else { return }
+        guard let results = shownResults, changes(refinement, in: results) else { return }
         let next = request.toggling(refinement, current: focusedPlace(in: results))
-        guard next != request else { return }
         undoStack.append(NearbyStep(request: request, focus: focus))
         await run(next, focus: focus)
     }
@@ -309,19 +308,33 @@ final class NearbyModel {
         rows.min { ($0.distanceMeters ?? .infinity) < ($1.distanceMeters ?? .infinity) }?.id
     }
 
+    /// True when `refine(_:)` would run a new search. A struck chip may
+    /// show when it is false; tapping it then does nothing, and plays
+    /// nothing.
+    func changes(_ refinement: PlaceRefinement, in results: PlaceResults) -> Bool {
+        request.toggling(refinement, current: focusedPlace(in: results)) != request
+    }
+
     /// The refine chips for `results`. Closer and Cheaper hide once they
-    /// would change nothing; Another place shows only when some place is
-    /// off the rows.
+    /// would change nothing, unless the provider did not apply them: a
+    /// refinement the provider could not apply always shows, struck, so
+    /// the screen never hides that it was dropped (DesignDoc.md, Copy).
+    /// Another place shows only when some place is off the rows.
     func chips(for results: PlaceResults) -> [WSIEChipItem] {
-        let current = focusedPlace(in: results)
+        let unapplied = results.unappliedRefinements
+        func mark(_ refinement: PlaceRefinement) -> String? {
+            unapplied.contains(refinement) ? NearbyCopy.notApplied : nil
+        }
         var chips: [WSIEChipItem] = []
         for refinement in [PlaceRefinement.closer, .cheaper]
-        where request.toggling(refinement, current: current) != request {
-            chips.append(WSIEChipItem(id: NearbyChipKind.refine(refinement).id, title: NearbyCopy.title(refinement)))
+        where unapplied.contains(refinement) || changes(refinement, in: results) {
+            chips.append(WSIEChipItem(
+                id: NearbyChipKind.refine(refinement).id, title: NearbyCopy.title(refinement),
+                notApplied: mark(refinement)))
         }
         chips.append(WSIEChipItem(
             id: NearbyChipKind.refine(.openNow).id, title: NearbyCopy.title(.openNow),
-            isSelected: request.filters.openNow))
+            isSelected: request.filters.openNow, notApplied: mark(.openNow)))
         if results.places.count > WSIEPlaceRowSkeleton.rowCount {
             chips.append(WSIEChipItem(id: NearbyChipKind.anotherPlace.id, title: NearbyCopy.anotherPlace))
         }
@@ -335,8 +348,9 @@ final class NearbyModel {
         Self.errorKey(of: phase)
     }
 
-    /// Location denied, offline, a provider down, or results from a
-    /// fallback provider; nil on empty states. A search keeps the key of
+    /// Location denied, offline, or no provider answered; nil on empty
+    /// states and on any results, a fallback's too: the user has places,
+    /// and the "Apple Maps" tag is the whole signal. A search keeps the key of
     /// the state it started from, so a retry or refinement that lands on
     /// the same problem plays nothing.
     static func errorKey(of phase: NearbyPhase) -> String? {
@@ -350,8 +364,7 @@ final class NearbyModel {
         case .locationNeeded(.denied): return "denied"
         case .offline: return "offline"
         case .providerDown: return "providerDown"
-        case let .results(results): return NearbyCopy.firstChoiceFailed(results) ? "serviceDown" : nil
-        case .empty, .locationNeeded: return nil
+        case .results, .empty, .locationNeeded: return nil
         }
     }
 

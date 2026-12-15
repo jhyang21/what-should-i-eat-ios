@@ -236,8 +236,8 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
 - Show no other rating anywhere near it, and never sort or rank by a blend
   of Yelp and anything else.
 
-**Rating line, Apple source**: no stars, no count. The sheet header says
-"From Apple Maps". Apple and Yelp places never share one list.
+**Rating line, Apple source**: no stars, no count. A tag over the rows
+says "Apple Maps". Apple and Yelp places never share one list.
 
 Map pins: `mapPin` fill with the number in `onMapPin`, a 2 pt `surface`
 ring, identifier `map.pin` (the row badge is `place.row.number`, so the
@@ -300,32 +300,37 @@ background and corner radius from tokens; do not build a custom sheet.
 ### Empty and error states
 
 One layout for all: a glyph (empty plate on a `neutral` placemat at
-`glyphAnswer`), a `title` line, one `body` line, one primary action, and at
-most one secondary. Never a dead end; every state has a way forward.
+`glyphAnswer`), a `title` line, at most one `body` line (none on Nearby's
+states), one primary action, and at most one secondary. Never a dead end; every state has a way forward.
 
 | State | Title | Body | Actions |
 |---|---|---|---|
 | No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over"; "Edit restrictions" when restrictions alone pass no dish (D10) |
-| Location never asked | Find places near you? | I use your location only to find places close by. Or type a place. | "Use my location" (then the system prompt); "Type a place" |
-| Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" (back in the app with location on, the search runs again) |
-| Location restricted | Location is off on this phone. | Type a place to search near it. | "Type a place" |
-| Location unavailable | I can't find where you are. | Try again, or type a place. | "Try again"; "Type a place" |
-| Typed place not found | I can't find Nowhereville. | Check the spelling, or try a city or ZIP code. | In the type-a-place sheet, as the field's message, with the text kept. The sheet stays up while its search runs, "Search" busy, and closes on any other answer |
-| Place lookup failed | I can't look up places right now. | Try again in a moment, or use your location. | In the type-a-place sheet, with the text kept; "Use my location" |
-| Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
-| Dish not nearby, cuisine found | No Thai basil chicken nearby. | Places for Thai | (Shows the cuisine's places below; the search already walked down to the cuisine; the second line is "Places for {term}", docs/app-spec.md D8) |
-| No places found | No Thai basil chicken nearby. | Nothing close by matched. | "Type another place"; "Another dish"; an "Undo" chip after a refinement |
-| Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
-| No places service answered | Can't find places right now. | No places service answered. Try again in a moment. | "Try again"; "Another dish" |
+| Location never asked | Places near you? | none (the reason is the system permission string) | "Use my location" (then the system prompt); "Type a place" |
+| Location denied | Where are you eating? | none | The place field and "Search" on the screen itself; "Open Settings" (back in the app with location on, the search runs again) |
+| Location restricted | Location is off. | none | "Type a place" (no "Open Settings": the person cannot lift a restriction) |
+| Location unavailable | Can't find you. | none | "Try again"; "Type a place" |
+| Typed place not found | Can't find Nowhereville. | none | In the type-a-place sheet, as the field's message, with the text kept. The sheet stays up while its search runs, "Search" busy, and closes on any other answer |
+| Place lookup failed | Can't search right now. | none | In the type-a-place sheet, as the field's message, with the text kept; the button reads "Try again"; "Use my location" |
+| Offline (nearby) | Offline | none | The offline symbol in place of the plate; "Try again" |
+| Dish not nearby, cuisine found | Places for Thai | none | The cuisine's places below; the changed term is the only sign the dish was not found (docs/app-spec.md D8) |
+| No places found | Nothing close by. | none | "Type a place"; an "Undo" chip after a refinement |
+| Places service down | none | none | Apple's places under the "Apple Maps" tag, the whole signal; no haptic, since the user has places |
+| No places service answered | Can't search right now. | none | "Try again" |
 | No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
 
-Haptic `errorShown` on location denied, offline and service down (either
-kind); not on empty states. It plays once per new problem: a retry or
-chip that lands on the same problem plays nothing.
+Haptic `errorShown` on location denied, offline and no places service
+answered; not on empty states, and not when a fallback service answered.
+It plays once per new problem: a retry or chip that lands on the same
+problem plays nothing.
 
-Under every list of places: "Suggestions only. Check the menu with the
-restaurant." A place is a suggestion, never a claim that it serves the
-dish or suits a diet.
+Under every list of places, once: the diet line `WSIEDietCopy.standalone`
+("Typical recipe; confirm with the restaurant."). A place is a suggestion,
+never a claim that it serves the dish or suits a diet. While places load,
+skeleton rows show and nothing says so; VoiceOver reads "Finding places".
+A refinement or diet word the provider could not apply shows struck (the
+chip, or a tag per diet word under its label in the restrictions list);
+VoiceOver adds "not applied to this search".
 
 ## 3. Screens (P0 flow)
 
@@ -424,7 +429,7 @@ It cannot live in WSIEServices, because Services cannot import Design.
 | `imHavingThis` | "I'm having this" | notification success |
 | `save` | Save / unsave | impact light |
 | `directions` | Directions tapped | impact light |
-| `errorShown` | Location denied, offline, service down | notification warning |
+| `errorShown` | Location denied, offline, no places service answered | notification warning |
 
 No haptic for scrolling, sheet presentation or navigation. The system
 Haptics setting turns them all off; there is no in-app switch.
@@ -499,9 +504,9 @@ exclamation marks. Numbers as digits.
 | Warm and spicy, and quick enough for a Tuesday lunch. | A perfect match based on your preferences! |
 | No peanuts in the typical recipe; confirm with the restaurant. | Peanut-free and safe for you. |
 | Nothing fits all of that. Drop one answer and I'll look again. | Error: no results found. |
-| You're offline. Your dish is ready. | Network error (-1009). |
+| Offline | Network error (-1009). |
 | I'm having this | Confirm selection |
-| Three spots close by | Restaurants Near You (3 results) |
+| Places for pho | Restaurants Near You (3 results) |
 | Not this | Reject recommendation |
 
 Never call the picker "AI". Never promise a place has the dish; say what it

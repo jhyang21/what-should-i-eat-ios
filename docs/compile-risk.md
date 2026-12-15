@@ -449,15 +449,19 @@ Compile:
    around `WSIEYelpLogo`, and a plain `Task { … }` inside the handler
    awaiting a main-actor method. If the handler is not main-actor, the
    capture of the model is the error to look at.
-3. `NearbyResults.swift`, `NearbyResultsCard` — `ForEach(Array(rows.enumerated()), id: \.element.id)`
-   and `Text(cond ? a : b)` over two `String`s.
+3. `NearbyResults.swift`, `NearbyResultsCard` — `ForEach(Array(rows.enumerated()), id: \.element.id)`;
+   `if case let .refine(refinement) = kind, …` in `tap(_:)`.
 4. `NearbyStates.swift`, `NearbyStateScreen` —
    `UIApplication.openSettingsURLString` (with `import UIKit`) and
    `@Environment(\.openURL)` called as a function; nested enum patterns
    such as `.shown(.empty)` and `.shown(.locationNeeded(.denied))` in one
    `switch`; `case let .shown(.locationNeeded(need)) where …` in a
-   `switch` expression; the `private extension View` `nearbyPageMargins()`.
-5. `NearbyStates.swift`, `NearbyTypePlace` — `@Bindable var model` and
+   `switch` expression (now in `NearbyPlaceForm.problem`);
+   `if case … { true } else { false }` as a computed
+   property's single expression (`isDenied`, `symbol`); the
+   `private extension View` `nearbyPageMargins()`.
+5. `NearbyStates.swift`, `NearbyPlaceForm` (in the sheet and on the denied
+   screen) — `@Bindable var model` and
    `$model.typedText` into `WSIETextField(_:text:prompt:id:message:submitLabel:onSubmit:)`,
    written to the shape the lead gave before #40 has it; `.problem(_:)`
    as a `WSIEFieldMessage?` built in `Optional.map`; `submitLabel: .search`.
@@ -519,6 +523,26 @@ Compile:
     (a case with a payload used as a function); `switch` cases such as
     `case .refine(.closer)` on a nested payload; `init?(id:)` assigning
     `self` in a `nonisolated enum`.
+19. WSIEDesign API asked of the design owner for the copy cut, not yet in
+    main; rename to what lands: `WSIEStateView(title:symbol:chips:onChip:primary:secondary:)`
+    with no `message` (`NearbyStates.swift`, `NearbyStateScreen`),
+    `WSIEIcon.offline`, `WSIEChipItem(id:title:isSelected:notApplied:)` and
+    its `notApplied` property (`NearbyModel.chips(for:)`,
+    `NearbyModelTests.aDroppedRefinementKeepsItsChipStruck`), and
+    `WSIETag(_:isStruck:accessibilityValue:)` (`NearbyResults.swift`,
+    `NearbyTags`).
+20. `NearbyStates.swift` — `case let .asking(need), let .shown(.locationNeeded(need)):`
+    binding one name in two patterns; `NearbyPlaceForm` with
+    `@Bindable var model` built from a plain `NearbyModel` in
+    `NearbyStateScreen`; `.accessibilityIdentifier` on
+    `WSIEPlaceRowSkeleton` (an element that ignores its children).
+    `NearbyResults.swift` — `.accessibilityElement(children: .contain)`
+    with an identifier on the card, and `ForEach(Array(tags.enumerated()), id: \.offset)`
+    inside `WSIEFlowLayout()`. `NearbyCopy.tags(_:restrictions:)` takes
+    DishCatalogue's `Restriction` (new `import DishCatalogue` in
+    `NearbyCopy.swift`, `NearbyResults.swift` and `NearbyCopyTests.swift`).
+    `NearbyCopyTests.everyDietWordFindsItsLabel` — a trailing closure
+    inside `try #require(...)`.
 
 Run time (open until the named check passes):
 
@@ -540,3 +564,9 @@ Run time (open until the named check passes):
    again when the pins change. Check on a device or simulator that a
    refinement or Another place frames the new pins; if it stays on the
    old ones, set a region built from the pins. Removed after that pass.
+5. `NearbyResultsCard` — the ready id now sits on the card container
+   (`nearby.results`, or `nearby.searching` while a refinement runs), and
+   `nearby.searching` on the loading screen's skeleton. Check the tour
+   finds them on `nearby-yelp`, `nearby-refined` and `nearby-loading`, and
+   that the clear-top check accepts a card with no title line. Removed
+   when the tour passes every Nearby state.

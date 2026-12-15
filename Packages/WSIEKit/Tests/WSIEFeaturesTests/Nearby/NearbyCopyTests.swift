@@ -1,4 +1,5 @@
 #if DEBUG
+import DishCatalogue
 import Foundation
 import Testing
 import WSIEData
@@ -10,18 +11,77 @@ import WSIEDesign
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct NearbyCopyTests {
-    @Test func listsJoinLikeASentence() {
-        #expect(NearbyCopy.list([]) == nil)
-        #expect(NearbyCopy.list(["a"]) == "a")
-        #expect(NearbyCopy.list(["a", "b"]) == "a and b")
-        #expect(NearbyCopy.list(["a", "b", "c"]) == "a, b and c")
+    static func results(
+        _ source: PlaceSource, term: String? = "pho", rung: Int = 0, qualifiers: [String] = []
+    ) -> PlaceResults {
+        PlaceResults(
+            source: source, places: [], matchedTerm: term, rung: rung, attribution: nil,
+            unappliedQualifiers: qualifiers,
+            origin: ResolvedOrigin(point: PlaceFixtures.origin, kind: .device, label: nil), filters: .default)
     }
 
-    @Test func theUnappliedLineNamesRefinementsThenDietWords() {
-        #expect(NearbyCopy.unappliedLine(refinements: [], qualifiers: []) == nil)
-        #expect(NearbyCopy.unappliedLine(refinements: [.openNow, .cheaper], qualifiers: ["vegan"])
-            == "Cheaper, open now and vegan not applied to this search")
-        #expect(NearbyCopy.unappliedLine(refinements: [], qualifiers: ["halal"]) == "Halal not applied to this search")
+    /// The title is the matched term, so a lower rung shows the dish was
+    /// not found without a line saying so (D8).
+    @Test func theTitleIsTheTermThePlacesMatched() {
+        #expect(NearbyCopy.resultsTitle(Self.results(.yelp)) == "Places for pho")
+        #expect(NearbyCopy.resultsTitle(Self.results(.yelp, term: "Vietnamese", rung: 2)) == "Places for Vietnamese")
+        #expect(NearbyCopy.resultsTitle(Self.results(.yelp, term: nil)) == nil)
+    }
+
+    /// Every diet word the provider dropped gets a struck tag under its
+    /// restriction's label, after the source tag that Apple's places carry
+    /// and Yelp's do not.
+    @Test func everyDroppedDietWordGetsAStruckTag() throws {
+        let restrictions = try Catalogue.bundled().vocabulary.restrictions
+        func tags(_ results: PlaceResults) -> [NearbyCopy.Tag] {
+            NearbyCopy.tags(results, restrictions: restrictions)
+        }
+        #expect(tags(Self.results(.yelp)).isEmpty)
+        #expect(tags(Self.results(.apple)) == [NearbyCopy.Tag(title: "Apple Maps", isStruck: false)])
+        #expect(tags(Self.results(.yelp, qualifiers: ["kosher", "halal"])) == [
+            NearbyCopy.Tag(title: "Kosher", isStruck: true), NearbyCopy.Tag(title: "Halal", isStruck: true),
+        ])
+        #expect(tags(Self.results(.apple, qualifiers: ["halal"])).map(\.title) == ["Apple Maps", "Halal"])
+    }
+
+    /// A struck tag shows the restrictions list's label, found by the
+    /// search word. `DishSearch` trims and lowercases its words, so every
+    /// restriction's word must already be in that form, or its tag would
+    /// fall back to the raw word.
+    @Test func everyDietWordFindsItsLabel() throws {
+        let restrictions = try Catalogue.bundled().vocabulary.restrictions
+        let words = restrictions.compactMap(\.searchQualifier)
+        try #require(!words.isEmpty)
+        for word in words {
+            let search = DishSearch(term: "pho", fallback: "Vietnamese", qualifiers: [word])
+            let label = try #require(restrictions.first { $0.searchQualifier == word }?.label)
+            #expect(search.qualifiers == [word], "\(word)")
+            #expect(NearbyCopy.tags(Self.results(.yelp, qualifiers: search.qualifiers), restrictions: restrictions)
+                .map(\.title) == [label], "\(word)")
+        }
+    }
+
+    /// Every state's one line (DesignDoc.md, Copy). This test stands in for the design owner's copy lint; delete it once that lint covers Nearby: no app "I", "me" or "my", and
+    /// no more than 4 words besides a name the user typed.
+    @Test func everyStateIsOneShortLineInNoVoiceOfItsOwn() {
+        let typed = "Nowhereville"
+        let needs: [LocationNeed] = [
+            .notDetermined, .denied, .restricted, .unavailable, .placeNotFound(typed), .placeLookupFailed(typed),
+        ]
+        let titles = needs.map(NearbyCopy.locationTitle) + [NearbyCopy.offline, NearbyCopy.empty, NearbyCopy.cantSearch]
+        for title in titles {
+            let words = title.replacingOccurrences(of: typed, with: "").split(separator: " ")
+            #expect(words.count <= 4, "\(title)")
+            #expect(title.range(of: #"\b(I|I'll|I'm|me|my)\b"#, options: [.regularExpression, .caseInsensitive]) == nil, "\(title)")
+        }
+        let controls = [
+            NearbyCopy.useMyLocation, NearbyCopy.tryAgain, NearbyCopy.openSettings, NearbyCopy.typePlaceTitle,
+            NearbyCopy.search, NearbyCopy.change, NearbyCopy.undo, NearbyCopy.anotherPlace, NearbyCopy.typePlacePrompt,
+            NearbyCopy.close, NearbyCopy.cancel, NearbyCopy.changePlace, NearbyCopy.refine,
+        ] + PlaceRefinement.allCases.map(NearbyCopy.title)
+        for control in controls {
+            #expect(control.split(separator: " ").count <= 3, "\(control)")
+        }
     }
 
     @Test func aFigureNeverPartsFromItsUnit() throws {
@@ -48,10 +108,11 @@ struct NearbyCopyTests {
     }
 
     @Test func noLineClaimsADishOrADiet() {
-        let lines = [NearbyCopy.suggestionsNote, NearbyCopy.ask.message, NearbyCopy.offline.message]
-            + [LocationNeed.denied, .restricted, .unavailable].map { NearbyCopy.location($0).message }
+        let lines = [NearbyCopy.offline, NearbyCopy.empty, NearbyCopy.cantSearch]
+            + [LocationNeed.notDetermined, .denied, .restricted, .unavailable].map(NearbyCopy.locationTitle)
+            + [NearbyCopy.resultsTitle(Self.results(.yelp)) ?? ""]
         for line in lines {
-            #expect(line.range(of: #"\bsafe\b|\bserves\b|\bon the menu\b|-free\b"#, options: [.regularExpression, .caseInsensitive]) == nil, "\(line)")
+            #expect(line.range(of: #"\bsafe\b|\bserves\b|\bon the menu\b|-free\b|\bwith\b"#, options: [.regularExpression, .caseInsensitive]) == nil, "\(line)")
         }
     }
 

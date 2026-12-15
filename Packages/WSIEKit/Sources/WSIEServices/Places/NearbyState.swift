@@ -90,7 +90,7 @@ public struct PlaceResults: Sendable, Hashable {
     /// Refinements in `filters` the provider could not apply.
     public let unappliedRefinements: Set<PlaceRefinement>
     /// Diet words the provider could not apply to this search, in the
-    /// search's order. The screen says "not applied to this search".
+    /// search's order. VoiceOver reads "not applied to this search".
     public let unappliedQualifiers: [String]
     public let origin: ResolvedOrigin
     public let filters: PlaceFilters

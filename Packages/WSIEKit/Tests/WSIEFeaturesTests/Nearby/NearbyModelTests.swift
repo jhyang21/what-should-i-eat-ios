@@ -314,6 +314,23 @@ struct NearbyModelTests {
         #expect(model.undoStack.count == 2)
     }
 
+    /// A refinement the provider could not apply keeps its chip, struck,
+    /// even once tapping it again would change nothing (DesignDoc.md, Copy).
+    @Test func aDroppedRefinementKeepsItsChipStruck() async throws {
+        let (model, _, _) = try Self.make { $0.yelp = .yelp(.failure(.unavailable)) }
+        await model.start()
+        for _ in 0..<PlaceFilters.maximumPriceLevel { await model.refine(.cheaper) }
+        let steps = model.undoStack.count
+        await model.refine(.cheaper)
+        try #require(model.undoStack.count == steps, "Cheaper still changes the search")
+        let results = try #require(model.shownResults)
+        try #require(results.source == .apple && results.unappliedRefinements.contains(.cheaper))
+        #expect(!model.changes(.cheaper, in: results), "a tap on the struck chip must do nothing")
+        let chips = model.chips(for: results)
+        #expect(chips.first { $0.id == NearbyChipKind.refine(.cheaper).id }?.notApplied == NearbyCopy.notApplied)
+        #expect(chips.first { $0.id == NearbyChipKind.refine(.openNow).id }?.notApplied == nil)
+    }
+
     @Test func anotherPlaceMovesTheFocusAndUndoMovesItBack() async throws {
         let (model, parts, _) = try Self.make { $0.yelp = .yelp(.places(NearbyFixtures.longNamePlaces, rung: 0)) }
         await model.start()
@@ -555,7 +572,8 @@ struct NearbyModelTests {
         #expect(down.errorKey == "providerDown")
         let (fallback, _, _) = try Self.make { $0.yelp = .yelp(.failure(.unavailable)) }
         await fallback.start()
-        #expect(fallback.errorKey == "serviceDown")
+        #expect(fallback.shownResults?.source == .apple)
+        #expect(fallback.errorKey == nil, "a fallback with places is not an error to the user")
         let (empty, _, _) = try Self.make {
             $0.yelp = .yelp(.empty)
             $0.apple = .apple(.empty)

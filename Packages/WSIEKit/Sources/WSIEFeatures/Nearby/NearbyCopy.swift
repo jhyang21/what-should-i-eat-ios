@@ -1,47 +1,19 @@
+import DishCatalogue
 import Foundation
 import WSIEServices
 
 /// Nearby's words (DesignDoc.md, Empty and error states; Voice). Pure, so
 /// the tests read them without a view.
 nonisolated enum NearbyCopy {
-    /// A state screen's two lines.
-    nonisolated struct Lines: Equatable, Sendable {
-        let title: String
-        let message: String
-    }
-
     // MARK: Results
 
-    /// "Three spots close by", by the number of rows shown.
-    static let spotCounts = ["One spot close by", "Two spots close by", "Three spots close by"]
-
-    /// The results heading: the dish was not found (a lower rung), the
-    /// first provider failed, or how many spots the rows show.
-    static func heading(_ results: PlaceResults, dishName: String, shown: Int) -> String {
-        if (results.rung ?? 0) > 0 { return "No \(dishName) nearby." }
-        if firstChoiceFailed(results) { return "Can't reach the places service." }
-        return spotCounts[min(max(shown, 1), spotCounts.count) - 1]
-    }
-
-    /// The line under the heading. A failed first provider says whose
-    /// places these are instead; the search term follows on its own line.
-    static func subheading(_ results: PlaceResults) -> String? {
-        firstChoiceFailed(results) ? "Here's what \(sourceName(results.source)) has." : nil
-    }
-
-    /// "Places for pho": the term the places matched, never "places with"
-    /// (docs/app-spec.md, 5): a place is a suggestion, not a menu.
-    static func termLine(_ results: PlaceResults) -> String? {
+    /// The results title, "Places for pho": the term the places matched,
+    /// never "places with" (docs/app-spec.md, 5); a place is a suggestion,
+    /// not a menu. On a lower rung the term is a broader one, another name
+    /// for the dish or its cuisine ("Places for Thai"), so the title alone
+    /// shows the dish's own name found nothing (D8).
+    static func resultsTitle(_ results: PlaceResults) -> String? {
         results.matchedTerm.map { "Places for \($0)" }
-    }
-
-    /// Under every list of places: they are suggestions, not menus.
-    static let suggestionsNote = "Suggestions only. Check the menu with the restaurant."
-
-    /// True when a provider asked before this one failed (not answered
-    /// empty): the Yelp-down state (DesignDoc.md, Places service down).
-    static func firstChoiceFailed(_ results: PlaceResults) -> Bool {
-        results.isFallback && results.fallbacks.contains { $0.failure != nil }
     }
 
     /// The provider's name in copy.
@@ -51,11 +23,6 @@ nonisolated enum NearbyCopy {
         case .apple: "Apple Maps"
         default: source.rawValue
         }
-    }
-
-    /// The header over places that are not Yelp's, "From Apple Maps".
-    static func sourceHeader(_ source: PlaceSource) -> String {
-        "From \(sourceName(source))"
     }
 
     /// "Near San Francisco, CA", or "Near you" from the phone's location.
@@ -75,20 +42,29 @@ nonisolated enum NearbyCopy {
         }
     }
 
-    /// One line, "Cheaper and vegan not applied to this search", or nil
-    /// when the provider applied everything. Refinements first, in chip
-    /// order, then the diet words in the search's order.
-    static func unappliedLine(refinements: Set<PlaceRefinement>, qualifiers: [String]) -> String? {
-        let words = PlaceRefinement.allCases.filter(refinements.contains).map { title($0).lowercased() } + qualifiers
-        guard let joined = list(words) else { return nil }
-        return joined.prefix(1).uppercased() + joined.dropFirst() + " not applied to this search"
+    /// What VoiceOver adds to a struck chip or tag: a refinement or diet
+    /// word the provider could not apply. Sight gets it from the strike.
+    static let notApplied = "not applied to this search"
+
+    /// A tag over the rows.
+    nonisolated struct Tag: Equatable, Sendable {
+        let title: String
+        /// Struck: a diet word the provider could not apply.
+        let isStruck: Bool
     }
 
-    /// "a", "a and b", "a, b and c"; nil for none.
-    static func list(_ words: [String]) -> String? {
-        guard let last = words.last else { return nil }
-        let head = words.dropLast()
-        return head.isEmpty ? last : head.joined(separator: ", ") + " and " + last
+    /// The tags over the rows: whose places these are when they are not
+    /// Yelp's ("Apple Maps"; Yelp's places carry Yelp's logo on every row),
+    /// then each diet word the provider could not apply, struck, under the
+    /// label the restrictions list gives it ("halal" shows as "Halal").
+    /// Every such word gets its tag, so the screen never hides that a diet
+    /// word was dropped (docs/app-spec.md, 5); a word no restriction owns
+    /// shows as searched, which `NearbyCopyTests` keeps from happening.
+    static func tags(_ results: PlaceResults, restrictions: [Restriction]) -> [Tag] {
+        let source = results.source == .yelp ? [] : [Tag(title: sourceName(results.source), isStruck: false)]
+        return source + results.unappliedQualifiers.map { word in
+            Tag(title: restrictions.first { $0.searchQualifier == word }?.label ?? word, isStruck: true)
+        }
     }
 
     // MARK: Place rows
@@ -150,12 +126,6 @@ nonisolated enum NearbyCopy {
         text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
-    /// Both lines as one, for a field's message: "I can't find Nowhereville.
-    /// Check the spelling, or try a city or ZIP code."
-    static func sentence(_ lines: Lines) -> String {
-        "\(lines.title) \(lines.message)"
-    }
-
     static func reviewCount(_ count: Int) -> String {
         count == 1 ? "1\u{00A0}review" : "\(count.formatted())\u{00A0}reviews"
     }
@@ -172,54 +142,38 @@ nonisolated enum NearbyCopy {
 
     // MARK: States
 
+    /// What VoiceOver reads for the skeleton rows; no text on screen.
     static let finding = "Finding places"
 
-    static let ask = Lines(
-        title: "Find places near you?",
-        message: "I use your location only to find places close by. Or type a place.")
-
-    static func location(_ need: LocationNeed) -> Lines {
+    /// A state's one line (DesignDoc.md, Copy: 4 words or fewer).
+    static func locationTitle(_ need: LocationNeed) -> String {
         switch need {
-        case .notDetermined:
-            ask
-        case .denied:
-            Lines(title: "Where are you eating?", message: "I can't see your location, so type a place.")
-        case .restricted:
-            Lines(title: "Location is off on this phone.", message: "Type a place to search near it.")
-        case .unavailable:
-            Lines(title: "I can't find where you are.", message: "Try again, or type a place.")
-        case let .placeNotFound(text):
-            Lines(title: "I can't find \(text).", message: "Check the spelling, or try a city or ZIP code.")
-        case .placeLookupFailed:
-            Lines(title: "I can't look up places right now.",
-                  message: "Try again in a moment, or use your location.")
+        case .notDetermined: "Places near you?"
+        case .denied: "Where are you eating?"
+        case .restricted: "Location is off."
+        case .unavailable: "Can't find you."
+        case let .placeNotFound(text): "Can't find \(text)."
+        case .placeLookupFailed: cantSearch
         }
     }
 
-    static let offline = Lines(
-        title: "You're offline.",
-        message: "Your dish is ready. I'll find places when you're back online.")
+    static let offline = "Offline"
 
-    static func empty(dishName: String) -> Lines {
-        Lines(title: "No \(dishName) nearby.", message: "Nothing close by matched.")
-    }
+    static let empty = "Nothing close by."
 
-    static let providerDown = Lines(
-        title: "Can't find places right now.",
-        message: "No places service answered. Try again in a moment.")
+    /// A failed place lookup and no places service answering: one string.
+    static let cantSearch = "Can't search right now."
 
     static let typePlaceTitle = "Type a place"
     static let typePlaceLabel = "Place"
-    static let typePlacePrompt = "City, ZIP code or address"
+    static let typePlacePrompt = "City or ZIP"
 
     // MARK: Buttons and chips
 
     static let close = "Close"
     static let useMyLocation = "Use my location"
     static let tryAgain = "Try again"
-    static let anotherDish = "Another dish"
     static let openSettings = "Open Settings"
-    static let typeAnotherPlace = "Type another place"
     static let search = "Search"
     static let cancel = "Cancel"
     static let change = "Change"

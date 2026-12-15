@@ -5,7 +5,7 @@ import WSIEServices
 
 /// Every Nearby screen that is not places on a map: the ask, the location
 /// problems, offline, empty and no service (DesignDoc.md, Empty and error
-/// states). Each has a way forward and "Close".
+/// states). One line each, and a way forward besides "Close".
 struct NearbyStateScreen: View {
     enum Kind {
         case asking(LocationNeed)
@@ -21,14 +21,22 @@ struct NearbyStateScreen: View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
                 NearbyCloseButton(model: model)
-                WSIEStateView(
-                    title: lines.title,
-                    message: lines.message,
-                    chips: chips,
-                    onChip: { _ in Task { await model.undo() } },
-                    primary: actions.primary,
-                    secondary: actions.secondary
-                )
+                VStack(spacing: WSIESpace.s4) {
+                    WSIEStateView(
+                        title: title,
+                        symbol: symbol,
+                        chips: chips,
+                        onChip: { _ in Task { await model.undo() } },
+                        primary: actions.primary,
+                        secondary: actions.secondary
+                    )
+                    if isDenied {
+                        // Denied: the field itself, not a button to it.
+                        // Settings is the other way forward.
+                        NearbyPlaceForm(model: model)
+                        WSIESecondaryButton(NearbyCopy.openSettings, action: openSettings)
+                    }
+                }
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier(readyID)
                 TourEndLine()
@@ -37,14 +45,22 @@ struct NearbyStateScreen: View {
         }
     }
 
-    private var lines: NearbyCopy.Lines {
+    private var isDenied: Bool {
+        if case .shown(.locationNeeded(.denied)) = kind { true } else { false }
+    }
+
+    private var title: String {
         switch kind {
-        case let .asking(need): NearbyCopy.location(need)
-        case let .shown(.locationNeeded(need)): NearbyCopy.location(need)
+        case let .asking(need), let .shown(.locationNeeded(need)): NearbyCopy.locationTitle(need)
         case .shown(.offline): NearbyCopy.offline
-        case .shown(.empty): NearbyCopy.empty(dishName: model.route.dishName)
-        case .shown(.providerDown), .shown(.results): NearbyCopy.providerDown
+        case .shown(.empty): NearbyCopy.empty
+        case .shown(.providerDown), .shown(.results): NearbyCopy.cantSearch
         }
+    }
+
+    /// Offline shows its symbol in place of the empty plate.
+    private var symbol: String? {
+        if case .shown(.offline) = kind { WSIEIcon.offline } else { nil }
     }
 
     /// Undo on an empty result, so a refinement that found nothing can be
@@ -56,28 +72,25 @@ struct NearbyStateScreen: View {
 
     private static let undoChip = "undo"
 
+    /// One action, and a second only when it is another way forward.
+    /// "Close" at the top already goes back to the dish.
     private var actions: (primary: WSIEStateAction?, secondary: WSIEStateAction?) {
         let typePlace = WSIEStateAction(NearbyCopy.typePlaceTitle) { model.sheet = .typePlace }
         let useLocation = WSIEStateAction(NearbyCopy.useMyLocation) { Task { await model.useMyLocation() } }
         let tryAgain = WSIEStateAction(NearbyCopy.tryAgain) { Task { await model.retry() } }
-        let anotherDish = WSIEStateAction(NearbyCopy.anotherDish) { model.close() }
         switch kind {
         case .asking, .shown(.locationNeeded(.notDetermined)):
             return (useLocation, typePlace)
         case .shown(.locationNeeded(.denied)):
-            return (typePlace, WSIEStateAction(NearbyCopy.openSettings, action: openSettings))
-        case .shown(.locationNeeded(.restricted)):
+            return (nil, nil)
+        case .shown(.locationNeeded(.restricted)), .shown(.empty):
             return (typePlace, nil)
         case .shown(.locationNeeded(.unavailable)):
             return (tryAgain, typePlace)
         case .shown(.locationNeeded(.placeNotFound)), .shown(.locationNeeded(.placeLookupFailed)):
             return (typePlace, useLocation)
-        case .shown(.offline):
+        case .shown(.offline), .shown(.providerDown), .shown(.results):
             return (tryAgain, nil)
-        case .shown(.empty):
-            return (WSIEStateAction(NearbyCopy.typeAnotherPlace) { model.sheet = .typePlace }, anotherDish)
-        case .shown(.providerDown), .shown(.results):
-            return (tryAgain, anotherDish)
         }
     }
 
@@ -99,7 +112,8 @@ struct NearbyStateScreen: View {
     }
 }
 
-/// The first search, before any place: skeleton rows under "Finding places".
+/// The first search, before any place: skeleton rows and nothing else.
+/// VoiceOver reads them as "Finding places".
 struct NearbyLoadingScreen: View {
     let model: NearbyModel
 
@@ -107,11 +121,8 @@ struct NearbyLoadingScreen: View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
                 NearbyCloseButton(model: model)
-                Text(NearbyCopy.finding)
-                    .wsieText(WSIEType.title)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier(NearbyID.searching)
                 WSIEPlaceRowSkeleton(accessibilityLabel: NearbyCopy.finding)
+                    .accessibilityIdentifier(NearbyID.searching)
                 TourEndLine()
             }
             .nearbyPageMargins()
@@ -119,10 +130,7 @@ struct NearbyLoadingScreen: View {
     }
 }
 
-/// The type-a-place sheet: a city, ZIP code or address. It stays up while
-/// its search runs, the Search button busy. When the typed place was not
-/// found, it says so under the field and keeps the text, so one fix is
-/// one edit.
+/// The type-a-place sheet: a title, Cancel and the place form.
 struct NearbyTypePlace: View {
     @Bindable var model: NearbyModel
 
@@ -137,17 +145,35 @@ struct NearbyTypePlace: View {
                     Spacer(minLength: 0)
                     WSIETextButton(NearbyCopy.cancel) { model.sheet = nil }
                 }
-                WSIETextField(
-                    NearbyCopy.typePlaceLabel, text: $model.typedText, prompt: NearbyCopy.typePlacePrompt,
-                    id: NearbyID.typePlaceField, message: problem.map { .problem(NearbyCopy.sentence($0)) },
-                    submitLabel: .search, onSubmit: search)
-                WSIEPrimaryButton(NearbyCopy.search, isLoading: model.isFindingTypedPlace, action: search)
-                if case .shown(.locationNeeded(.placeLookupFailed)) = model.phase {
-                    WSIESecondaryButton(NearbyCopy.useMyLocation) { Task { await model.useMyLocation() } }
-                }
+                NearbyPlaceForm(model: model)
                 TourEndLine()
             }
             .nearbyPageMargins()
+        }
+    }
+}
+
+/// A city or ZIP code, and its search: in the type-a-place sheet, and in
+/// place of a button on the location-denied screen. In the sheet the button
+/// stays busy while the search runs; the denied screen gives way to the
+/// loading screen. When the typed place was not found, the field
+/// says so and keeps the text, so one fix is one edit. When the lookup
+/// failed, the button is "Try again" and "Use my location" is offered.
+struct NearbyPlaceForm: View {
+    @Bindable var model: NearbyModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: WSIESpace.s4) {
+            WSIETextField(
+                NearbyCopy.typePlaceLabel, text: $model.typedText, prompt: NearbyCopy.typePlacePrompt,
+                id: NearbyID.typePlaceField, message: problem.map { .problem(NearbyCopy.locationTitle($0)) },
+                submitLabel: .search, onSubmit: search)
+            WSIEPrimaryButton(
+                lookupFailed ? NearbyCopy.tryAgain : NearbyCopy.search,
+                isLoading: model.isFindingTypedPlace, action: search)
+            if lookupFailed {
+                WSIESecondaryButton(NearbyCopy.useMyLocation) { Task { await model.useMyLocation() } }
+            }
         }
     }
 
@@ -155,13 +181,17 @@ struct NearbyTypePlace: View {
         model.typedText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Why the sheet opened again: the typed place was not found, or the
+    /// Why the form shows again: the typed place was not found, or the
     /// lookup failed.
-    private var problem: NearbyCopy.Lines? {
+    private var problem: LocationNeed? {
         switch model.phase {
-        case let .shown(.locationNeeded(need)) where need.isTypedPlaceProblem: NearbyCopy.location(need)
+        case let .shown(.locationNeeded(need)) where need.isTypedPlaceProblem: need
         default: nil
         }
+    }
+
+    private var lookupFailed: Bool {
+        if case .placeLookupFailed = problem { true } else { false }
     }
 
     private func search() {

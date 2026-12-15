@@ -60,12 +60,12 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
 | Nearby (map + place rows + place chips) | B | `router.openNearby` from "I'm having this" | Directions → Apple Maps (app backgrounds); place link → provider page; bookmark; close → reveal |
 | Nearby: location ask (explain first) | B | `LocationNeed.notDetermined` | "Use my location" → system prompt; "Type a place" |
-| Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | "Type a place"; "Open Settings" (denied only); "Try again" (unavailable) |
-| Nearby: type a place (sheet) | B | any location state; "Change" on the "near …" line | submit → search with `OriginRequest.typed`; cancel |
+| Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | denied: the place field itself and "Open Settings"; restricted: "Type a place"; unavailable: "Try again", "Type a place" |
+| Nearby: type a place (sheet) | B | "Type a place" on a state; "Change" on the "near …" line | submit → search with `OriginRequest.typed`; cancel |
 | Nearby: place not found / lookup failed | B | `.placeNotFound(text)`, `.placeLookupFailed(text)` | edit text; "Try again" (lookup failed only); "Use my location" |
 | Nearby: offline | B | `NearbyState.offline` | "Try again" |
-| Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
-| Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
+| Nearby: no places | B | `NearbyState.empty` | "Type a place"; Undo chip after a refinement; "Close" → reveal (D8) |
+| Nearby: places service down | B | `NearbyState.providerDown` | "Try again" |
 | Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
 | Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
@@ -303,8 +303,8 @@ calls `session.choosing(closest.dish.id)` (G1).
 
 ```swift
 enum NearbyPhase {
-    case asking(LocationNeed)               // explain screen before any prompt
-    case searching(previous: NearbyState?)  // after results: their card, "Finding places", skeleton rows; else the loading screen
+    case asking(LocationNeed)               // ask screen before any prompt
+    case searching(previous: NearbyState?)  // after results: their card, skeleton rows for the places; else the loading screen (skeleton rows only)
     case shown(NearbyState)
 }
 ```
@@ -312,13 +312,14 @@ enum NearbyPhase {
 | `NearbyState` (Services) | Screen |
 |---|---|
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEProviderAttribution`) |
-| `.results(r)`, `r.source == .apple` | same, under `WSIESourceHeader("From Apple Maps")`; no rating line |
-| `.results(r)`, `r.rung > 0` | title "No {dish} nearby." then "Places for {r.matchedTerm}" (D8) |
-| `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | one line: "{words} not applied to this search" |
+| `.results(r)`, `r.source == .apple` | same, under the tag "Apple Maps"; no rating line |
+| `.results(r)` | title "Places for {r.matchedTerm}", the one title; on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
+| `.results(r)`, `r.unappliedRefinements` not empty | that chip struck, VoiceOver value "not applied to this search"; it shows even when a tap would change nothing |
+| `.results(r)`, `r.unappliedQualifiers` not empty | a struck tag per word over the rows, under its label in the restrictions list ("Halal"), same VoiceOver value |
 | `.empty` | "No places" state (D8) |
-| `.offline` | Offline state, "Try again" |
-| `.locationNeeded(.notDetermined)` | explain screen, then `location.requestAuthorization()` |
-| `.locationNeeded(.denied / .restricted / .unavailable)` | Location state; "Type a place" always offered |
+| `.offline` | offline symbol, "Offline", "Try again" |
+| `.locationNeeded(.notDetermined)` | ask screen, then `location.requestAuthorization()` |
+| `.locationNeeded(.denied / .restricted / .unavailable)` | Location state; a way to type a place always offered (denied: the field itself) |
 | `.locationNeeded(.placeNotFound(t) / .placeLookupFailed(t))` | type-a-place sheet with `t` kept |
 | `.providerDown` | Places service down state |
 
@@ -696,14 +697,14 @@ measured seconds: see the end of this section.
 | nearby-fallback-rung | B | Yelp places on rung 2 | `.results`, `rung > 0` | 70 |
 | nearby-location-ask | B | `authorization: .notDetermined` | `.asking(.notDetermined)` | 50 |
 | nearby-location-denied | B | `.denied` | `.shown(.locationNeeded(.denied))`, no provider query | 50 |
-| nearby-type-place | B | denied, sheet open | type-a-place sheet | 70 |
+| nearby-type-place | B | results, sheet open ("Change") | type-a-place sheet | 70 |
 | nearby-place-not-found | B | `FixedGeocoder([:])`, typed "Nowhereville" | `.placeNotFound` | 60 |
 | nearby-place-lookup-failed | B | `FixedGeocoder(failure: .unavailable)` | `.placeLookupFailed` | 60 |
 | nearby-offline | B | `FixedReachability(online: false)` | `.offline` | 50 |
 | nearby-empty | B | both `.empty` | `.empty` | 60 |
 | nearby-provider-down | B | both `.failure(.unavailable)` | `.providerDown` | 50 |
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
-| nearby-refined | B | Apple results, then Cheaper | unapplied "Cheaper" line, Undo | 90 |
+| nearby-refined | B | Apple results, then Cheaper | struck "Cheaper" chip, Undo | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
@@ -771,7 +772,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard | `SnapshotPrivacyTests` (above); the G3 lookup answers go in `PlaceCache` only (services test) |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
-| Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit test that `unappliedQualifiers` always shows its line (B) |
+| Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit tests that every `unappliedQualifiers` word gets a struck tag and an unapplied refinement keeps its struck chip (B); the diet line `WSIEDietCopy.standalone` once under the rows, checked by reading `NearbyResultsCard` until the design owner's copy lint (DesignDoc.md, Copy) counts it |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
 | Restrictions reach every pick | engine hard filter; `sessionContext` reads the store | `DecideRebuildTests` (2.5, D4) (A) |
 | Relaunch shows the same session | none | `DecideRebuildTests`, same step for 60 seeds (A) |
@@ -869,7 +870,7 @@ the row says otherwise.
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
-| D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
+| D8 | Rung > 0 results are titled "Places for {term}" with that rung's term (another name for the dish, or its cuisine), its places below; the changed term shows the dish's own name found nothing (no second line since the 2026-12-14 copy cut); `.empty` offers "Type a place", and "Close" goes back to the dish | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
 | D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; dish-only row on failure | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
