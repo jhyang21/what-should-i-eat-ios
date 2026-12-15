@@ -333,7 +333,7 @@ Written on branch `design-gaps` for PR 40, from memory:
    `body`; `Places.swift:247`, the internal init a public one forwards to
    with `@ViewBuilder` closures; `States.swift:311`, the `@ViewBuilder`
    extension `wsieIdentifier(_:)` that applies an optional identifier
-   (moved from `Places.swift` and now also on `WSIEStateView`'s buttons). The element types that
+   (also on `WSIEStateView`'s buttons). The element types that
    `TourChecks.yelpAttribution` (`TourRegistry.swift:191`) expects (stars
    `.image`, review count `.staticText`, logo and link `.link`) are from
    memory too. Not known (`scripts/lint_design.py`, `YELP_ID_VIEWS`):
@@ -404,8 +404,11 @@ Not compile risks, but unproven until a run shows them (PR 40):
   (`TourWeights.proposed.json`) before PR 40 is marked ready.
 
 Compiled on Apple in CI run 49452727961 (4fc7710): WSIEDesign built, so
-entries 1 to 7 compile as written; what they say about runtime (element
-types, VoiceOver, the tour's checks) waits for a tour run and a device.
+entries 1 to 7 compiled as they stood at 4fc7710; what they say about
+runtime (element types, VoiceOver, the tour's checks) waits for a tour run
+and a device. Code those entries cite changed after 4fc7710 (6fb2ba8):
+`WSIEStateAction`'s `identifier:`, `wsieIdentifier(_:)` in `States.swift`
+and its calls, and `words(_:)`; those wait for the next run too.
 `DesignLogicTests` did not build, because `#expect` holds its subject
 immutable and the test called the mutating `WSIERevealOnce.owed` inside
 it. Fixed; entries 8 to 11 wait for the next run.

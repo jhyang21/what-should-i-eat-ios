@@ -99,7 +99,7 @@ this", Directions on the nearest place (icon only). Never two on one screen.
 |---|---|
 | Rest | `accentFill`, `onAccent` label in `button` style, height `buttonHeight` (minimum, grows with text), radius `button`, `WSIEShadow.button`. Light mode adds a 2 pt `accentEdge` stroke inside the edge; the edge meets 3:1 against the page and against both fills, rest and pressed (`contrastEdges` in `tokens.json`). |
 | Pressed | `accentFillPressed`, sinks 2 pt, `pressed` shadow. |
-| Disabled | Avoid it; the style has no disabled look. Hide an action that cannot run; where a field blocks it, the field's own message says why, in 3 words or fewer. |
+| Disabled | None: the style has no disabled look. Hide an action that cannot run; where a field blocks it, the field's own message says why, in 3 words or fewer. |
 | Loading | Label stays; a small `ProgressView` tinted `onAccent` replaces the trailing icon. The button stays tappable only if a second tap is safe. |
 
 **Secondary button.** `surface` fill, 1.5 pt `control` outline,
@@ -454,12 +454,14 @@ reads its message (`TourChecks.fieldsReadTheirMessage`).
 
 ### Empty and error states
 
-One layout for all (`WSIEStateView`): a glyph (empty plate on a
+One layout for every state screen (`WSIEStateView`): a glyph (empty plate on a
 `neutral` placemat at `glyphAnswer`, or a symbol in its place via
 `symbol:`), one `title` line, one primary action, and at most one
 secondary (Copy, rules 1 and 6). No body line: `message:` is optional and
 stays only for the launch failure screen until its copy is cut. Never a
-dead end; every state has a way forward.
+dead end; every state has a way forward. Three rows are not state screens:
+location denied puts the place field on the screen, and the two
+type-a-place rows show their line as the sheet field's message.
 
 | State | Title | Actions |
 |---|---|---|
@@ -471,9 +473,9 @@ dead end; every state has a way forward.
 | Location unavailable | Can't find you. | "Try again"; "Type a place" |
 | Typed place not found | Can't find Nowhereville. | In the type-a-place sheet, as the field's message, with the text kept. The sheet stays up while its search runs, "Search" busy, and closes on any other answer. Behind it after Cancel: "Type a place"; "Use my location" |
 | Place lookup failed | Can't search right now. | In the type-a-place sheet, as the field's message, with the text kept; the button reads "Try again"; "Use my location" |
-| Offline (nearby) | `WSIEIcon.offline` in place of the plate (`symbol:`) + "Offline" | "Try again" |
+| Offline (nearby) | Offline | The offline symbol (`WSIEIcon.offline`, via `symbol:`) in place of the plate; "Try again" |
 | Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine |
-| No places found | Nothing close by. | "Type a place"; an "Undo" chip after a refinement, the only state screen with Undo |
+| No places found | Nothing close by. | "Type a place"; an "Undo" chip after a refinement |
 | Places service down | none | Apple's places under the "Apple Maps" tag (`WSIETag`), the whole signal; no haptic, since the user has places |
 | No places service answered | Can't search right now. | "Try again" |
 | No saved meals | Nothing saved yet. | none |

@@ -314,7 +314,7 @@ ANNOUNCEMENT_MESSAGE = "VoiceOver announcement outside Announce.swift; use WSIEA
 # identifier chained onto one would replace it. A wrapper that hides the
 # view from this pattern is caught by the tour's Yelp check instead.
 YELP_ID_VIEWS = {"WSIEYelpAttribution", "WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
-IDENTIFIER_CALL = re.compile(r"\.\s*accessibilityIdentifier\s*\(")
+IDENTIFIER_CALL = re.compile(r"\.\s*(?:accessibilityIdentifier|wsieIdentifier)\s*\(")
 YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets its own WSIEYelpID, "
                    "which the tour looks for")
 

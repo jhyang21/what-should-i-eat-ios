@@ -302,7 +302,7 @@ struct WSIEGalleryFieldsPage: View {
             }
             WSIEGallerySection(title: "With a problem") {
                 WSIETextField("Town", text: $problem, id: WSIEGalleryID.field(.problem),
-                              message: .problem("Place not found."))
+                              message: .problem("Can't find Atlantis."))
             }
             WSIEGallerySection(title: "Long entry and long label") {
                 WSIETextField("Where should we look for somewhere to eat tonight?", text: $long,

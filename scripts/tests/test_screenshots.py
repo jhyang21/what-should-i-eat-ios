@@ -459,19 +459,15 @@ class ContactSheet(unittest.TestCase):
         # gallery-index call ran. Only the chips timeout is held back.
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
-            summary, _ = self.summarize(Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
-                                        appearances=self.LIGHT, tour_states=self.STATES)
+            named = dict(timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])], appearances=self.LIGHT,
+                         tour_states=self.STATES)
+            summary, plain_problems = self.summarize(Path(tmp), **named)
             # A job that stopped mid-state logged only the screens it reached.
-            cut, _ = self.summarize(Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
-                                    appearances=self.LIGHT, tour_states=self.STATES,
-                                    unfinished=["small-ax3: no baseline from shard(s) 2-of-2"])
+            cut, _ = self.summarize(Path(tmp), **named, unfinished=["small-ax3: no baseline from shard(s) 2-of-2"])
             # A job booted a second time: the run counts toward no verdict,
             # and that is not a problem.
             booted, booted_problems = self.summarize(
-                Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])], appearances=self.LIGHT,
-                tour_states=self.STATES, not_counted=["small-ax3 1-of-2 booted its simulator a second time"])
-            _, plain_problems = self.summarize(Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
-                                               appearances=self.LIGHT, tour_states=self.STATES)
+                Path(tmp), **named, not_counted=["small-ax3 1-of-2 booted its simulator a second time"])
         self.assertIn("- Not a full run, so it counts toward none: small-ax3: no baseline from shard(s) 2-of-2.\n", cut)
         self.assertNotIn("every screen ran it", cut)
         self.assertIn("- Counts toward none: small-ax3 1-of-2 booted its simulator a second time.\n", booted)

@@ -219,7 +219,7 @@ enum TourChecks {
         ("empty", "Place"),
         ("filled", "Neighbourhood"),
         ("note", "Something to avoid. Type one food at a time."),
-        ("problem", "Town. Place not found."),
+        ("problem", "Town. Can't find Atlantis."),
         ("long", "Where should we look for somewhere to eat tonight? "
             + "A street corner, a neighbourhood or a whole city all work here."),
     ]

@@ -294,7 +294,9 @@ class Exemptions(unittest.TestCase):
             ".accessibilityIdentifier(\"line\")\n": True,
             "WSIEYelpAttribution(rating: 4, reviewCount: count, business: link)\n"
             "    .accessibilityIdentifier(\"line\")\n": True,
+            "WSIEYelpLogo(business: link)\n    .wsieIdentifier(\"row.1\")\n": True,
             "WSIEChip(item) {}\n    .accessibilityIdentifier(\"chip\")\n": False,
+            "WSIEChip(item) {}\n    .wsieIdentifier(\"chip\")\n": False,
         }
         for source, flagged in cases.items():
             with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
@@ -1668,20 +1670,20 @@ class TourPending(unittest.TestCase):
         self.assertEqual(self.check(self.ENTRY, self.ENTRY), ["TourPending.json: nearby-loading is listed twice"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class GalleryStatesPage(unittest.TestCase):
     def test_no_two_state_actions_share_a_key(self):
-        """The audit tells elements apart by type, identifier and label, and
-        fails any finding on a key two elements on one screen carry
-        (DesignDoc.md, section 9). The states page shows many state views,
-        so two actions with one title need identifiers of their own."""
-        source = (lint_design.SOURCES / "WSIEDesign" / "Gallery" / "GalleryPages.swift").read_text(encoding="utf-8")
+        """Two actions on the states page with one label, in the audit's
+        lower-case form, need identifiers of their own (DesignDoc.md,
+        section 9)."""
+        source = (lint_design.GALLERY_DIR / "GalleryPages.swift").read_text(encoding="utf-8")
         page = source[source.index("struct WSIEGalleryStatesPage"):source.index("// MARK: - Map")]
-        keys = re.findall(r'WSIEStateAction\("([^"]+)"(?:,\s*identifier:\s*([^{]+?))?\)\s*\{', page)
+        keys = [(lint_design.normal_label(title), identifier.strip()) for title, identifier in
+                re.findall(r'WSIEStateAction\("([^"]+)"(?:,\s*identifier:\s*([^{]+?))?\)\s*\{', page)]
         self.assertGreater(len(keys), 5, "the pattern still finds the page's actions")
         self.assertEqual(len(keys), page.count("WSIEStateAction("), "every action on the page is read")
         repeated = sorted({key for key in keys if keys.count(key) > 1})
         self.assertEqual(repeated, [], "give each repeat an identifier (WSIEGalleryID.stateAction)")
+
+
+if __name__ == "__main__":
+    unittest.main()
