@@ -1036,11 +1036,14 @@ def feature_fixtures(features_dir=None):
 
 def enum_constants(text, enum):
     """{name: value} of `static let name = "value"` lines in `enum <enum>`'s
-    braces, or None when the enum is not there."""
+    braces, or None when the enum is not there. A tour id written
+    `AuditPolicy.primaryID("value")` reads as "value": the app's id for a
+    primary button, which WSIEPrimaryButton prefixes."""
     match = re.search(rf"\benum\s+{enum}\b[^{{]*\{{(.*?)^\s*\}}", text, re.S | re.M)
     if not match:
         return None
-    return dict(re.findall(r"static\s+let\s+(\w+)\s*=\s*\"([^\"]*)\"", match.group(1)))
+    return dict(re.findall(r"static\s+let\s+(\w+)\s*=\s*(?:AuditPolicy\.primaryID\(\s*)?\"([^\"]*)\"",
+                           match.group(1)))
 
 
 def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=None, areas_dir=None):

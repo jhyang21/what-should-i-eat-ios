@@ -1624,6 +1624,12 @@ class FeatureTour(unittest.TestCase):
             "UITests/Areas/DecideTour.swift: TourID.Decide [('home', 'decide.house')] must equal "
             "DecideID [('home', 'decide.home')]"])
 
+    def test_a_primary_buttons_tour_id_is_compared_without_its_prefix(self):
+        self.assertEqual(self.check(tour_ids='static let home = AuditPolicy.primaryID("decide.home")'), [])
+        self.assertEqual(self.check(tour_ids='static let home = AuditPolicy.primaryID("decide.house")'), [
+            "UITests/Areas/DecideTour.swift: TourID.Decide [('home', 'decide.house')] must equal "
+            "DecideID [('home', 'decide.home')]"])
+
     def test_feature_end_equals_the_tours(self):
         self.assertEqual(self.check(end="feature.end"),
                          ["ShellIDs.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
