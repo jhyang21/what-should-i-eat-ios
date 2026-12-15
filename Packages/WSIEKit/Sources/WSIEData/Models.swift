@@ -140,9 +140,10 @@ extension HistoryMark {
     /// route or a session without running one (a live start would clear
     /// any snapshot they seeded). A save under it throws `endedSession` and
     /// a rebuild through it throws `readRuleChanged`, since the start count
-    /// is never negative and no build's read rule is empty. A test that
-    /// needs a save or a rebuild to succeed takes its mark from a real
-    /// `DataStore.startSession` instead. `package`, so the app target cannot
+    /// is never negative and no build's read rule is empty. Shipped code
+    /// never makes one: it takes its mark from the data store's session
+    /// start, `DataStore.startSession`, and so does a test that needs a
+    /// save or a rebuild to succeed. `package`, so the app target cannot
     /// reach it, and `scripts/lint_design.py` allows it only in
     /// `*Fixtures.swift` and test targets.
     package static func unbound(startedAt: Date) -> HistoryMark {
