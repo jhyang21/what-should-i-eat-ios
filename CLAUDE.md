@@ -68,8 +68,8 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   user paths or Supabase project refs in tracked files; CI's `hygiene` job
   (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's
   other repos go in the gitignored `docs/local-references.md`.
-- `docs/compile-risk.md`: add an entry (file:line) for every SDK call
-  written from memory; delete it once it compiles in CI.
+- `docs/compile-risk.md`: add an entry (file and symbol, no line number)
+  for every SDK call written from memory; delete it once it compiles in CI.
 
 ## Build for the long term
 

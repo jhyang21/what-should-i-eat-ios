@@ -2,8 +2,8 @@
 
 This repo is authored on Windows with no Xcode. Every SDK call, manifest
 API or build setting written from memory gets an entry here: the file and
-the symbol, which do not go stale as lines move (older entries cite
-file:line).
+the symbol, which do not go stale as lines move. Do not cite line numbers;
+older entries that do lose them when next edited.
 Delete an entry once CI proves it compiles or runs. Work top to bottom when
 a run fails; fix every error from one run in one commit.
 
