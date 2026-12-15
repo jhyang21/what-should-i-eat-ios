@@ -536,8 +536,56 @@ CI run 49272234234 (fbd31e0) built and ran the install-bound batch: the
 SHA-256 hex, and the app tests' own store folder and pool turns. CI run
 49298595437 (f49ab16) built and ran the follow-up: `AttestStateSlot`,
 the `live(storeURL:attestor:readInstallID:)` seams, the stub's
-`DCError(.invalidKey)`, and every new test, `LaunchTests` included. No
-compile entry is open.
+`DCError(.invalidKey)`, and every new test, `LaunchTests` included.
+
+Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
+and slot; app spec 2.1 and 2.5), not yet built on Apple:
+
+1. `Shell/AppShell.swift`, `setTelemetryEnabled(_:)` — a throwing
+   `Task { ... try await self.applyTelemetry(on) }` read through
+   `run.result` for the line (`lastInLine`, a `Task<Void, Never>`) and
+   `run.value` for the caller; `self` captured strongly in a `Task` on a
+   main-actor class under Swift 6.
+2. `Shell/AppShell.swift`, `hooks` — `setTelemetryEnabled: { [weak self]
+   on in try await self?.setTelemetryEnabled(on) }`: an optional-chained
+   `try await` that yields `Void?` where the hook returns `Void`.
+3. `Shell/AppShell.swift`, `init(fixture:client:)` — a default argument
+   `FixtureTelemetrySwitch()` (a main-actor class) in a main-actor init,
+   and the `@MainActor (Bool) async -> Void` closure that appends to it.
+4. `Shell/AppShell.swift`, `init(...restoredRoute:)` — a default
+   `@MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute?` closure
+   argument calling a method on `DecideModel`; `router.nearbyChanged`
+   and `restoreNearby` run after every stored property is set.
+5. `Shell/AppRouter.swift`, `nearby` — a `didSet` on a stored property of
+   an `@Observable` class, and an `@ObservationIgnored` optional
+   `@MainActor` closure property.
+6. `Shell/NearbySlot.swift`, `NearbySlot` — `Codable` on a
+   `nonisolated` struct in a module with
+   `.defaultIsolation(MainActor.self)`, used with
+   `JSONEncoder`/`JSONDecoder` from a main-actor caller.
+   `Nearby/NearbySaved.swift`, `NearbySaved`, the same.
+7. `Nearby/NearbyArea.swift`, `cover(route:deps:router:events:restored:save:)`
+   — an `@escaping @MainActor (NearbySaved) -> Void` parameter, and
+   `Shell/RootScene.swift`, `areaCover`, which passes `{
+   shell.saveNearby($0, for: route) }` (implicit `self` of the view
+   struct in an escaping closure).
+8. `Decide/DecideModel.swift`, `restoredRoute(for:)` — `NearbyRoute.ID`
+   as a parameter type in A's file.
+9. `App/AppEnvironment.swift`, the `setTelemetrySending:` closure —
+   `await ref.environment?.senders.telemetry.setEnabled(on)`, an optional
+   chain into an actor method.
+10. `Sources/WSIEData/SessionSnapshotRepository.swift`, `saveNearby`,
+    `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
+    `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
+    stand-in ran them.
+11. Tests: `AppShellTests.liveTelemetry` (the `TelemetryClient` init
+    labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
+    `AppShellTests` switch tests (`#require` on `try` inside an
+    argument list; a `@MainActor` closure handed to `makeShell`),
+    `NearbySlotTests` (`@Test(arguments:)` over `AppSheet` and a
+    `CaseIterable` enum; `JSONSerialization` casts) and
+    `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient`
+    (`await` on an actor's `isEnabled` inside `#expect`).
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover

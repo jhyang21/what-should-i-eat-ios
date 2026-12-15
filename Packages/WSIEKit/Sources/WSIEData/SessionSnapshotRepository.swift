@@ -12,13 +12,15 @@ public struct SessionSnapshot: Sendable, Equatable {
     public let epoch: SessionSnapshotRepository.Epoch
 }
 
-/// One snapshot at most, replaced whole on each save.
+/// One snapshot at most, replaced whole on each save, and beside it, in a
+/// table of its own, Nearby's bytes (`saveNearby`), which go wherever the
+/// snapshot goes.
 ///
-/// Privacy: the bytes may hold place text the user typed (a Nearby origin).
-/// `save` and `clear` are plain writes, so the bytes they replace or remove
-/// stay in the `-wal` until the next erase or the next open. The removal
-/// guarantee is the three erase paths: "Reset taste", "Forget this dish"
-/// and "Delete everything" clear the snapshot inside their erase
+/// Privacy: Nearby's bytes may hold place text the user typed (an origin).
+/// The saves and clears are plain writes, so the bytes they replace or
+/// remove stay in the `-wal` until the next erase or the next open. The
+/// removal guarantee is the three erase paths: "Reset taste", "Forget this
+/// dish" and "Delete everything" clear both tables inside their erase
 /// transactions, which also empty the `-wal` (`AppDatabase.erase`). Start
 /// over is not an erase: making it one would bump the erase count and
 /// force a truncating checkpoint on every new session.
@@ -63,14 +65,22 @@ public struct SessionSnapshotRepository: Sendable {
     /// snapshot that loads is never empty.
     public func save(_ data: Data, epoch: Epoch) throws {
         let time = clock.now().timeIntervalSince1970
-        try database.write { db in
-            guard try Self.epoch(db) == epoch else { throw SaveError.staleEpoch }
+        try write(under: epoch) { db in
             try db.execute(
                 sql: """
                     INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, ?, ?)
                     ON CONFLICT (id) DO UPDATE SET data = excluded.data, saved_at = excluded.saved_at
                     """,
                 arguments: [data, time])
+        }
+    }
+
+    /// Runs `body` in one transaction with the epoch check, so a save
+    /// under a stale epoch throws `SaveError.staleEpoch` and writes nothing.
+    private func write(under epoch: Epoch, _ body: (Database) throws -> Void) throws {
+        try database.write { db in
+            guard try Self.epoch(db) == epoch else { throw SaveError.staleEpoch }
+            try body(db)
         }
     }
 
@@ -85,15 +95,47 @@ public struct SessionSnapshotRepository: Sendable {
         }
     }
 
-    /// Removes the snapshot ("Start over"). A plain write (see the type's
-    /// privacy note); the erase paths call `clear(_:)` inside their own
-    /// transactions instead.
+    /// Removes the snapshot and Nearby's bytes ("Start over"). A plain
+    /// write (see the type's privacy note); the erase paths call
+    /// `clear(_:)` inside their own transactions instead.
     public func clear() throws {
         try database.write { db in try Self.clear(db) }
     }
 
+    /// Every path that clears the snapshot clears Nearby's bytes with it.
     static func clear(_ db: Database) throws {
         try db.execute(sql: "DELETE FROM session_snapshot")
+        try db.execute(sql: "DELETE FROM nearby_snapshot")
+    }
+
+    // MARK: Nearby's bytes
+
+    /// Replaces Nearby's bytes (its filters and origin, which the features
+    /// layer encodes) with `data`. The same epoch rule as `save`: after
+    /// "Delete everything" it throws `SaveError.staleEpoch` and writes
+    /// nothing. Throws for empty bytes.
+    public func saveNearby(_ data: Data, epoch: Epoch) throws {
+        try write(under: epoch) { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO nearby_snapshot (id, data) VALUES (1, ?)
+                    ON CONFLICT (id) DO UPDATE SET data = excluded.data
+                    """,
+                arguments: [data])
+        }
+    }
+
+    /// Nearby's bytes last saved, or nil.
+    public func loadNearby() throws -> Data? {
+        try database.read { db in
+            try Data.fetchOne(db, sql: "SELECT data FROM nearby_snapshot WHERE id = 1")
+        }
+    }
+
+    /// Removes Nearby's bytes alone (the cover closed). A plain write, as
+    /// `clear()` is.
+    public func clearNearby() throws {
+        try database.write { db in try db.execute(sql: "DELETE FROM nearby_snapshot") }
     }
 
     static func epoch(_ db: Database) throws -> Epoch {
