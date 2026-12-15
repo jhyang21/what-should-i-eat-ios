@@ -93,7 +93,8 @@ jobs:
     needs: [target, scope]
     runs-on: ${{ needs.target.outputs.runner }}
     # Set-up and build take about 15 minutes, the tour step at most 55, and
-    # the uploads the rest.
+    # the steps after it at most their own limits (TourUploads in
+    # scripts/tests/test_screenshots.py checks the sum).
     timeout-minutes: 80
     strategy:
       fail-fast: false
@@ -189,9 +190,25 @@ jobs:
           ONLY: ${{ needs.scope.outputs.only }}
           SHARD: ${{ matrix.shard }}
 
-      # always(): runs after a step timeout too.
+      # The simulator is idle now; stopping it frees the host for the
+      # uploads (run 49298902590 zipped at load 476).
+      - name: Shut the simulator down
+        if: ${{ always() }}
+        timeout-minutes: 1
+        continue-on-error: true
+        run: xcrun simctl shutdown "${{ steps.sim.outputs.udid }}"
+
+      # always(): runs after a step timeout too. Each upload has its own
+      # limit and continue-on-error, so a slow upload fails its step and
+      # the job ends with the tour's own verdict; it never runs into the job
+      # limit and turns a failed tour into a cancelled job (run 49298902590:
+      # a 256 MB screen recording took 1231 s to upload; uploads take 1 to
+      # 7 s otherwise). Owner: design module. Raise a limit only when a run
+      # shows an artifact with no recording in it taking longer.
       - name: Upload tour output
         if: ${{ always() && steps.build.outcome == 'success' }}
+        timeout-minutes: 4
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tour-${{ matrix.config }}${{ matrix.shard && format('-{0}', matrix.shard) || '' }}
@@ -200,6 +217,8 @@ jobs:
 
       - name: Upload logs and result bundles
         if: ${{ always() }}
+        timeout-minutes: 4
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: diagnostics-${{ matrix.config }}${{ matrix.shard && format('-{0}', matrix.shard) || '' }}

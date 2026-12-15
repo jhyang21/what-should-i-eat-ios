@@ -266,6 +266,40 @@ class Exemptions(unittest.TestCase):
             with mock.patch.object(lint_design, "MOTION_FILES", lint_design.MOTION_FILES | {path}):
                 self.assertNotEqual(lint_design.lint_file(path), [])
 
+    def test_announce_file_may_announce(self):
+        self.assertIn("AccessibilityNotification.Announcement", lint_design.ANNOUNCE_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(lint_design.lint_file(lint_design.ANNOUNCE_FILE), [])
+
+    def test_announcements_stay_in_announce_swift(self):
+        for source in ("AccessibilityNotification.Announcement(text).post()\n",
+                       "UIAccessibility.post(notification: .announcement, argument: text)\n",
+                       "UIAccessibility.post(notification: UIAccessibility.Notification.announcement, argument: text)\n"):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "Announce.swift"
+                path.write_text(source, encoding="utf-8")
+                messages = [message for _, message in lint_design.lint_file(path)]
+                self.assertIn(lint_design.ANNOUNCEMENT_MESSAGE, messages)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Saved.swift"
+            path.write_text("UIAccessibility.post(notification: .layoutChanged, argument: nil)\nWSIEAnnounce.post(text)\n",
+                            encoding="utf-8")
+            self.assertEqual(lint_design.lint_file(path), [])
+
+    def test_identifier_on_a_yelp_view_is_caught(self):
+        cases = {
+            "WSIEYelpLogo(business: link)\n    .accessibilityIdentifier(\"row.1\")\n": True,
+            "WSIEYelpStars(rating: 4).accessibilityIdentifier(\"stars\")\n": True,
+            "WSIEProviderAttribution(reviewCount: nil, link: nil, linkTitle: nil) {\n    art\n} logo: {\n    logo\n}\n"
+            ".accessibilityIdentifier(\"line\")\n": True,
+            "WSIEChip(item) {}\n    .accessibilityIdentifier(\"chip\")\n": False,
+        }
+        for source, flagged in cases.items():
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "Row.swift"
+                path.write_text(source, encoding="utf-8")
+                messages = [message for _, message in lint_design.lint_file(path)]
+                self.assertEqual(lint_design.YELP_ID_MESSAGE in messages, flagged, messages)
+
     def test_scroll_page_file_may_scroll(self):
         self.assertIn("ScrollView {", lint_design.SCROLL_PAGE_FILE.read_text(encoding="utf-8"))
         self.assertEqual(lint_design.lint_file(lint_design.SCROLL_PAGE_FILE), [])
@@ -360,6 +394,20 @@ class Repository(unittest.TestCase):
     def test_drifted_page_id_prefix_is_caught(self):
         problems = self.edited_registry('readyIdentifier: "gallery.\\(page)"', 'readyIdentifier: "page.\\(page)"')
         self.assertTrue(any("readyIdentifier prefix" in p for p in problems), problems)
+
+    def test_drifted_yelp_identifier_is_caught(self):
+        problems = self.edited_registry('"yelp.stars"', '"yelp.rating"')
+        self.assertTrue(any("WSIEYelpID" in p for p in problems), problems)
+
+    def test_unchecked_field_state_is_caught(self):
+        problems = self.edited_registry('("long", true)', '("longer", true)')
+        self.assertTrue(any("fieldsReadTheirMessage" in p for p in problems), problems)
+        problems = self.edited_registry('fieldPrefix = "gallery.field."', 'fieldPrefix = "gallery.fields."')
+        self.assertTrue(any("TourID.fieldPrefix" in p for p in problems), problems)
+
+    def test_drifted_chip_state_is_caught(self):
+        problems = self.edited_registry('chipStateOn = "On"', 'chipStateOn = "Selected"')
+        self.assertTrue(any("TourID.chipStateOn" in p for p in problems), problems)
 
     def test_drifted_pinned_bar_identifier_is_caught(self):
         problems = self.edited_registry('"pinned.action.bar"', '"pinned.bar"')

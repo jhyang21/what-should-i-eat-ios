@@ -135,7 +135,7 @@ class ContactSheet(unittest.TestCase):
     # The tour's XCTest failure sites. Each is in contact_sheet.py's list of
     # failures only XCTest reports, or also writes its audit log line. A new
     # site changes the count: list it (or log it), then change this.
-    TOUR_FAILURE_SITES = 31
+    TOUR_FAILURE_SITES = 39
 
     def test_every_tour_failure_is_listed_or_logged(self):
         ui = SCRIPTS.parent / "UITests"
@@ -1146,10 +1146,16 @@ class TourLogReplay(unittest.TestCase):
             times.feed(line)
         self.assertEqual(times.finish(), {"gallery-a": 2.5})
 
+    # Gallery states added after the recorded run. Owner: design module.
+    # Empty it when a newer passing run's log replaces the recorded one.
+    NEWER_THAN_RECORDED_RUN = {"gallery-fields"}
+
     def test_state_times_of_a_passing_run_cover_every_state(self):
         # The recorded run predates the feature states, so it covers every
-        # gallery state.
+        # gallery state but the newer ones.
         gallery = {name for name in watch_tour.tour_state_names() if name.startswith("gallery-")}
+        self.assertLessEqual(self.NEWER_THAN_RECORDED_RUN, gallery)
+        gallery -= self.NEWER_THAN_RECORDED_RUN
         times = watch_tour.StateTimes(watch_tour.tour_state_names())
         lines = self.lines("tour-pass-49068666906.log")
         for line in lines:
@@ -1196,6 +1202,46 @@ class RunTour(unittest.TestCase):
         self.assertIn(f"--last {window} --check", text[check:])
         workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
         self.assertRegex(workflow, r"\n\s+build/logs\n")
+
+
+class TourUploads(unittest.TestCase):
+    """A failed tour stays a failed job: the uploads after it cannot run
+    into the job limit (run 49298902590 uploaded a 256 MB screen recording
+    for 1231 s and the job was cancelled)."""
+
+    # The tour job's checkout, tools, project and build, in minutes: the
+    # figure screenshots.yml's job comment gives. Owner: design module;
+    # change it with that comment.
+    SETUP_MINUTES = 15
+
+    def tour_steps(self):
+        """The job's limit, and its steps from the tour on."""
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        job = workflow.split("\n  tour:\n", 1)[1].split("\n  contact-sheet:\n", 1)[0]
+        limit = int(re.search(r"^    timeout-minutes: (\d+)", job, re.M).group(1))
+        steps = job.split("\n      - name: ")[1:]
+        return limit, steps[[s.startswith("Tour ") for s in steps].index(True):]
+
+    def test_every_step_after_the_tour_has_a_limit_and_cannot_fail_the_job(self):
+        _, steps = self.tour_steps()
+        after = steps[1:]
+        self.assertTrue(any("actions/upload-artifact" in s for s in after))
+        for step in after:
+            with self.subTest(step=step.splitlines()[0]):
+                self.assertRegex(step, r"\n        timeout-minutes: \d+\n")
+                self.assertIn("\n        continue-on-error: true\n", step)
+                self.assertIn("always()", step)
+
+    def test_the_tour_and_the_steps_after_it_fit_in_the_job(self):
+        job_limit, steps = self.tour_steps()
+        minutes = sum(int(re.search(r"timeout-minutes: (\d+)", s).group(1)) for s in steps)
+        self.assertLessEqual(self.SETUP_MINUTES + minutes, job_limit)
+
+    def test_the_scheme_keeps_no_screen_recording(self):
+        project = (SCRIPTS.parent / "project.yml").read_text(encoding="utf-8")
+        scheme = project.split("\nschemes:\n", 1)[1]
+        test = scheme.split("\n    test:\n", 1)[1]
+        self.assertRegex(test, r"\n      captureScreenshotsAutomatically: false\n")
 
 
 class StallCapture(unittest.TestCase):

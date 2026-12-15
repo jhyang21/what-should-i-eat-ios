@@ -88,24 +88,29 @@ public struct WSIEAnswerCard: View {
 }
 
 /// An either/or question: two answer cards side by side (stacked at
-/// accessibility sizes), then "Either's fine" and "Not sure".
+/// accessibility sizes), then "Either's fine", and "Not sure" only when the
+/// screen asks for it.
 public struct WSIEEitherOrQuestion: View {
     private let first: WSIEAnswerOption
     private let second: WSIEAnswerOption
     private let eitherTitle: String
-    private let notSureTitle: String
+    private let notSureTitle: String?
     private let onPick: (WSIEAnswerOption) -> Void
     private let onEither: () -> Void
-    private let onNotSure: () -> Void
+    private let onNotSure: (() -> Void)?
 
+    /// - Parameters:
+    ///   - notSureTitle, onNotSure: a second quiet button beside "Either's
+    ///     fine". Pass both or neither (one alone stops a debug build);
+    ///     the Decide pair passes neither.
     public init(
         first: WSIEAnswerOption,
         second: WSIEAnswerOption,
         eitherTitle: String,
-        notSureTitle: String,
+        notSureTitle: String? = nil,
         onPick: @escaping (WSIEAnswerOption) -> Void,
         onEither: @escaping () -> Void,
-        onNotSure: @escaping () -> Void
+        onNotSure: (() -> Void)? = nil
     ) {
         self.first = first
         self.second = second
@@ -114,6 +119,7 @@ public struct WSIEEitherOrQuestion: View {
         self.onPick = onPick
         self.onEither = onEither
         self.onNotSure = onNotSure
+        assert((notSureTitle == nil) == (onNotSure == nil), "WSIEEitherOrQuestion: pass notSureTitle and onNotSure together")
     }
 
     public var body: some View {
@@ -124,7 +130,9 @@ public struct WSIEEitherOrQuestion: View {
             }
             WSIEAdaptiveStack(horizontalAlignment: .center) {
                 WSIESecondaryButton(eitherTitle, action: onEither)
-                WSIESecondaryButton(notSureTitle, action: onNotSure)
+                if let notSureTitle, let onNotSure {
+                    WSIESecondaryButton(notSureTitle, action: onNotSure)
+                }
             }
         }
     }

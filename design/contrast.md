@@ -35,9 +35,9 @@ against their fill and the colors around them (`contrastEdges`).
 | accentEdge on accentFillPressed | ui 3.0:1 | 3.21 ok | not drawn | primary button edge (fill) |
 | accentEdge on background | ui 3.0:1 | 6.15 ok | not drawn | primary button edge (around) |
 | accentEdge on surface | ui 3.0:1 | 6.75 ok | not drawn | primary button edge (around) |
-| control on surface | ui 3.0:1 | 4.13 ok | 3.90 ok | chip and secondary-button outline; surfaceSunken while pressed under Reduce Motion (fill) |
-| control on surfaceSunken | ui 3.0:1 | 3.38 ok | 4.67 ok | chip and secondary-button outline; surfaceSunken while pressed under Reduce Motion (fill) |
-| control on background | ui 3.0:1 | 3.76 ok | 4.42 ok | chip and secondary-button outline; surfaceSunken while pressed under Reduce Motion (around) |
+| control on surface | ui 3.0:1 | 4.13 ok | 3.90 ok | chip, secondary-button and text field outline; surfaceSunken while pressed under Reduce Motion (fill) |
+| control on surfaceSunken | ui 3.0:1 | 3.38 ok | 4.67 ok | chip, secondary-button and text field outline; surfaceSunken while pressed under Reduce Motion (fill) |
+| control on background | ui 3.0:1 | 3.76 ok | 4.42 ok | chip, secondary-button and text field outline; surfaceSunken while pressed under Reduce Motion (around) |
 | selected on surface | ui 3.0:1 | 16.53 ok | 13.75 ok | picked answer card outline and its checkmark (fill) |
 | selected on background | ui 3.0:1 | 15.06 ok | 15.57 ok | picked answer card outline and its checkmark (around) |
 | surface on mapPin | ui 3.0:1 | 16.53 ok | 13.75 ok | map pin ring (the map around it is Apple's) (fill) |

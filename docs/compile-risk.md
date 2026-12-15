@@ -308,7 +308,48 @@ phone.
 
 ### Not yet compiled on Apple
 
-None. Screenshots run 49211540598 ran the stall capture's last three:
+Written on branch `design-gaps` for PR 40, from memory:
+
+1. `Announce.swift:11` — `import Accessibility` and
+   `AccessibilityNotification.Announcement(_:).post()` called from a
+   `@MainActor` static. If it does not compile, use
+   `UIAccessibility.post(notification: .announcement, argument:)` there
+   and keep the lint's file rule.
+2. `Chips.swift:53` — `accessibilityAddTraits(.isToggle)` with an
+   `accessibilityValue(Text(_:))`. The tour's `TourChecks.toggleChips`
+   (`UITests/TourRegistry.swift:226`) expects XCUI to report the chip as
+   element type `.toggle` with value "On" or "Off"; whether `.isToggle` on
+   a button maps to `.toggle` is not cited (Apple's forum thread 762699
+   reports a change in its behavior). If the check fails on type alone,
+   read the type the tree gives and decide with the lead before changing
+   the check.
+3. `Places.swift:270` — `Logo.self == WSIEYelpLogo.self`, a metatype
+   compare on a generic parameter; `Places.swift:274`, a `@ViewBuilder`
+   extension that applies an optional identifier. The element types that
+   `TourChecks.yelpAttribution` (`TourRegistry.swift:186`) expects (stars
+   `.image`, review count `.staticText`, logo and link `.link`) are from
+   memory too.
+4. `Fields.swift:69-88` — `TextField(text:prompt:label:)` with a styled
+   `Text` prompt, `.submitLabel`, `.onSubmit`, `.focused` on a
+   `@FocusState`, and an `.accessibilityLabel` on the field that
+   `TourChecks.fieldsReadTheirMessage` (`TourRegistry.swift:211`) expects
+   as the element's label, with type `.textField`. Also from memory: that
+   `.contentShape` and `.onTapGesture` on the padded box (`:85-86`) focus
+   the field from a tap on its padding without taking the taps on the text
+   itself, and whether the audit's hit-region check then measures the box
+   or only the line of text.
+5. `RevealTimeline.swift:158,224` — `wsieRevealSettled` and its
+   `.task(id:)` modifier with a `@MainActor` closure called after
+   `Task.sleep(for:)`; `:197` and `:224` set `@State` inside `.task` so a
+   view that comes back on screen still revealed plays and calls nothing
+   again. No test covers that: it needs a view on screen.
+6. `project.yml:136` — `captureScreenshotsAutomatically: false` under the
+   scheme's `test:`. Not yet seen: that XcodeGen writes it and that it
+   reaches the `.xctestrun`. `run_tour.sh` prints the xctestrun's capture
+   settings; if they still ask for screen recordings, find the key that
+   stops them and set it there.
+
+Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and
 small-ax3 2-of-2, all from runningboardd, SpringBoard, launchd_sim and
 backboardd), and the `sysctl` and `ps` calls
@@ -355,7 +396,7 @@ The same runs (49211831555 and screenshots 49211831478) settled the
 rest: the asset catalog's JSON (no actool warning; the dark logo on the
 dark place pages), the stars' number format, `UIImage(named:in:with:)`
 (`yelpImageIsInTheBundle`, 12 cases), the logo `Link` (the tour's
-`yelpLogosAreLinks` check), `actions/cache` (restored on its key), and
+`yelpLogosAreLinks` check, now part of `yelpAttribution`), `actions/cache` (restored on its key), and
 the dish art map (`DishArtMapTests` passed on macOS).
 
 ## 5. WSIEData (branch `data-layer`)

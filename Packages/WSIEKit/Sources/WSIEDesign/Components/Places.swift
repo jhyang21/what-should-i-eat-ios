@@ -216,6 +216,10 @@ public struct WSIEPlaceRowSkeleton: View {
 /// on the provider. A container only: the provider's own artwork comes in
 /// as views (WSIEYelpStars and WSIEYelpLogo for Yelp), and WSIEDesign never
 /// draws stars of its own. Show no other rating near it.
+///
+/// With Yelp's logo (`Logo` is `WSIEYelpLogo`) the review count and the
+/// link carry their `WSIEYelpID`s, set here from the type, so a caller
+/// cannot leave them off; any other provider's line carries none.
 public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
     private let reviewCount: String?
     private let link: URL?
@@ -249,6 +253,7 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
             if let reviewCount {
                 Text(reviewCount)
                     .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                    .wsieYelpIdentifier(isYelp ? .reviewCount : nil)
             }
             logo
             if let link, let linkTitle {
@@ -257,7 +262,20 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
                         .wsieText(WSIEType.footnote, color: WSIEColor.accentText)
                         .frame(minHeight: WSIESize.minTapTarget)
                 }
+                .wsieYelpIdentifier(isYelp ? .link : nil)
             }
+        }
+    }
+
+    private var isYelp: Bool { Logo.self == WSIEYelpLogo.self }
+}
+
+private extension View {
+    @ViewBuilder func wsieYelpIdentifier(_ id: WSIEYelpID?) -> some View {
+        if let id {
+            accessibilityIdentifier(id.rawValue)
+        } else {
+            self
         }
     }
 }

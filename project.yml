@@ -129,3 +129,8 @@ schemes:
       targets:
         - WhatShouldIEatTests
         - WhatShouldIEatUITests
+      # No automatic screen recording: a failed tour kept a 35-minute,
+      # 256 MB recording in its result bundle, and its upload ran past the
+      # job limit (run 49298902590). The tour attaches its own screenshots.
+      # run_tour.sh logs what the .xctestrun file carries of this.
+      captureScreenshotsAutomatically: false

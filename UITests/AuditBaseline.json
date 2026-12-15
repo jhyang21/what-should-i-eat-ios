@@ -203,7 +203,7 @@
       "state": "gallery-map",
       "type": "contrast",
       "element": "staticText",
-      "identifier": "",
+      "identifier": "yelp.reviewCount",
       "label": "9 reviews",
       "configs": [
         "large-light",
@@ -216,7 +216,7 @@
       "state": "gallery-map",
       "type": "contrast",
       "element": "staticText",
-      "identifier": "",
+      "identifier": "yelp.reviewCount",
       "label": "42 reviews",
       "configs": [
         "large-dark"

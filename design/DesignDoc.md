@@ -131,14 +131,19 @@ breaks inside a word: when a chip is wider than the row, it takes the row
 and its label wraps between words. `WSIEFlowLayout` holds this rule, so no
 screen sets it; a chip group gets the whole row width, and anything beside
 it goes above or below it at accessibility sizes. VoiceOver: each chip is
-a button; toggle chips add the `.isSelected` trait.
+a button, except a toggle chip, which is a toggle: it carries the
+`.isToggle` trait and says "On" or "Off" as its value (`WSIEChipState`),
+so VoiceOver reads its state and that a tap changes it. The tour checks
+both on gallery-chips (`TourChecks.toggleChips`).
 
 ### Answer card (question screen)
 
 The either/or pair, e.g. "Noodles / Slurp and twirl" vs "Rice / Soaks up
 the sauce". Two cards side by side, each with a glyph at `glyphTile`, a
 `headline` label and a `callout` subline in `textSecondary`. Below them:
-"Either's fine" and "Not sure" as secondary buttons.
+"Either's fine" as a secondary button. A second one, "Not sure", is
+optional (`notSureTitle` and `onNotSure`, drawn only when both are set);
+the Decide pair does not show it.
 
 | State | Look |
 |---|---|
@@ -241,9 +246,19 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
   Display Requirements ask. `WSIEYelpLogo(business:)` cannot be built
   without a `WSIEYelpBusinessLink`, which takes only an https URL on
   yelp.com or a subdomain (the search result's `url`); its tap area is
-  `minTapTarget` tall. The tour fails if a logo on the places pages is not
-  a link (`TourChecks.yelpLogosAreLinks`). A "View on Yelp" text link may
-  sit beside it.
+  `minTapTarget` tall. A "View on Yelp" text link (`linkTitle`) may sit
+  beside it.
+- Each Yelp part sets its own accessibility identifier (`WSIEYelpID`):
+  `yelp.logo`, `yelp.stars`, `yelp.reviewCount` and `yelp.link`. Callers
+  pass none, and a row from Apple carries none. The lint fails an
+  `.accessibilityIdentifier` chained onto `WSIEYelpLogo`, `WSIEYelpStars`
+  or `WSIEProviderAttribution`, which could replace the part's own. A view
+  that wraps a part and sets an identifier on itself escapes the lint; the
+  tour catches it on the places pages, where `TourChecks.yelpAttribution`
+  fails unless each id is there with its element type (logo and link a
+  link, stars an image, the count text). The ids are the same on every
+  row, and so are the logo's and the link's labels, so an audit finding on
+  either cannot be baselined (section 9, shared keys): it must be fixed.
 - The line wraps (`WSIEFlowLayout`) and centres each part on its line, so
   the logo's art sits level with the stars and the count though its tap
   area is taller. Top alignment put it 12 pt below them (screenshots run
@@ -368,6 +383,36 @@ corners, `surface` fill, `float` shadow, `scrim` behind it. Presents on the
 `sheet` spring. Use system sheets (`.presentationDetents`) and set their
 background and corner radius from tokens; do not build a custom sheet.
 
+### Text field
+
+`WSIETextField(_:text:prompt:id:message:submitLabel:onSubmit:)`: "Type a
+place" on Nearby, "Anything else to avoid?" in Restrictions. The label
+sits above the field in `callout` and is always shown; a prompt inside the
+field gives an example, never the label's job. The field is `surface` with
+a 1.5 pt `control` outline, radius `tile`, `body` text, at least
+`minTapTarget` tall, padded `s4` across and `s3` down. Under it, a
+`WSIEFieldMessage`:
+
+| State | Look |
+|---|---|
+| Empty | Label above; the prompt in `textSecondary`. |
+| Filled | The text in `textPrimary`. A long entry scrolls inside the field. |
+| Note | `.note`: one `footnote` line in `textSecondary` under the field. |
+| Problem | `.problem`: the caution icon and a `footnote` line in `caution`, and the outline turns `caution`, so color is never alone. |
+
+VoiceOver reads the field as one element: the label, then the message
+("Town. I couldn't find a place by that name."), so the message is heard
+wherever focus lands, and the visible label and message are hidden from it
+to avoid reading them twice. VoiceOver does not read a label again while
+focus stays on the field, so a problem that appears then (after Return)
+goes unheard: the feature that sets it also posts it with
+`WSIEAnnounce.post(_:)`. The whole outlined box, padding included, takes
+the tap that starts typing. The caution outline is caution on `surface`
+and on the page, both already text pairs at 4.5:1 (`contrastEdges`).
+Gallery: the fields page shows each state and a long label, entry and
+note, which wrap at AX3; the tour checks each field is a text field and
+reads its message (`TourChecks.fieldsReadTheirMessage`).
+
 ### Empty and error states
 
 One layout for all: a glyph (empty plate on a `neutral` placemat at
@@ -453,7 +498,11 @@ Rules: under 0.9 s end to end; nothing loops or moves once text is on
 screen; at most three `foodLayer` ticks. A dish with fewer toppings ends
 sooner. The VoiceOver focus moves to the dish name when it lands, and the
 app posts one announcement: "Thai basil chicken. Warm and spicy, and quick
-enough for a Tuesday lunch."
+enough for a Tuesday lunch." A feature times both with
+`wsieRevealSettled(_:isRevealed:perform:)`, which runs its action once the
+reveal has played: the timeline's whole length, or `reducedFade` under
+Reduce Motion, so no feature reads Reduce Motion. The announcement goes
+through `WSIEAnnounce.post` (section 9, Announcements).
 
 **Reduce Motion.** The dish is drawn complete; the whole answer card
 crossfades in over `reducedFade` (0.18 s). No scale, no drop, no slide,
@@ -475,7 +524,7 @@ It cannot live in WSIEServices, because Services cannot import Design.
 |---|---|---|
 | `justTellMe` | Plate button tapped | impact medium |
 | `answerPicked` | Answer card picked | selection |
-| `eitherOrNotSure` | "Either's fine" / "Not sure" | selection |
+| `eitherOrNotSure` | "Either's fine" on an either/or pair (or its optional "Not sure") | selection |
 | `undo` | Undo | impact rigid, 0.4 |
 | `plateLanded` | Placemat lands on the reveal | impact soft |
 | `foodLayer` | Each topping lands (max 3) | selection |
@@ -969,6 +1018,12 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
   `legibilityWeight == .bold`). Whether the screens look right with them
   on is not checked. This also rests on an unverified belief that
   `Font.custom` ignores Bold Text; see `docs/compile-risk.md`, "Bold Text".
+- **Announcements.** Every VoiceOver announcement goes through
+  `WSIEAnnounce.post(_:)` (`Announce.swift`), which posts
+  `AccessibilityNotification.Announcement`; the lint fails an announcement
+  posted anywhere else (section 10), so there is one place to read them
+  all. Announce only a change the user's focus did not move to, such as
+  the revealed dish; never what they just tapped.
 
 ## 10. Checks, gallery and screenshot tour
 
@@ -976,7 +1031,9 @@ These rules are enforced by checks, not by review.
 
 - **Tokens.** `python scripts/gen_tokens.py --check` fails if the generated
   Swift or `design/contrast.md` is stale, or a text pair is under 4.5:1 (UI
-  parts and edges 3:1, skeleton shapes 1.25:1). `python scripts/gen_glyph_assets.py --check` does the same
+  parts and edges 3:1, skeleton shapes 1.25:1). An edge whose colors are
+  already a text pair is held to the text pair's 4.5:1 and gets no second
+  row. `python scripts/gen_glyph_assets.py --check` does the same
   for the glyph catalog.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
   generated files), `App/` and every target in `Package.swift` that depends
@@ -1045,6 +1102,13 @@ These rules are enforced by checks, not by review.
   - a figure and its unit joined by a plain space in copy (section 6);
   - diet claim words in copy, and "Ask without" words outside `Diet.swift`
     (section 2, Diet note);
+  - an announcement posted outside `Announce.swift` (section 9,
+    Announcements), and an `.accessibilityIdentifier` chained onto a Yelp
+    part (section 2, Rating line);
+  - a tour copy of a gallery id or value that differs from WSIEDesign's:
+    the chip ids and their "On" and "Off", the `WSIEYelpID` ids, and the
+    field id prefix, with every `WSIEGalleryFieldState` checked by
+    `TourChecks.fieldsReadTheirMessage`;
   - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
     or a gallery name outside a `#if DEBUG` block.
 
@@ -1126,6 +1190,17 @@ These rules are enforced by checks, not by review.
   shards: the rows `shard: 1-of-2` and `2-of-2` of `UITests/TourMatrix.json`
   (the full tour's jobs, which the lint holds to one shape) are the one
   place the count lives.
+  - *Uploads.* After the tour step the simulator shuts down, and each
+    upload has its own 4-minute limit and `continue-on-error`, so a slow
+    upload fails its own step and the job keeps the tour's verdict instead
+    of running into the job limit and ending cancelled. Run 49298902590
+    spent 1231 s uploading a 256 MB screen recording that the test run
+    attached by itself; the scheme now sets
+    `captureScreenshotsAutomatically: false`, and `run_tour.sh` prints the
+    xctestrun's capture settings so a run shows whether that reached the
+    test. `TourUploads` (`scripts/tests/test_screenshots.py`) holds each
+    later step to a limit, `continue-on-error` and `always()`, and the
+    set-up, tour step and later steps to the job limit.
   - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
     run's states and jobs. A draft pull request from an area's branch
     (`shell`, `decide`, `nearby`, `meals`, `settings`, or one of them and

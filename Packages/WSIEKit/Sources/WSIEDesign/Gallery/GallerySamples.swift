@@ -100,6 +100,14 @@ nonisolated enum WSIEGallerySample {
         WSIEAnswerOption(id: "rice", title: "Rice", subtitle: "Scoop", art: dish("Bibimbap").art),
     ]
 
+    /// The either-or pair with "Not sure": other options and titles than
+    /// the first pair, since two elements on one page with the same key
+    /// cannot be told apart in the audit baseline (DesignDoc.md, section 9).
+    static let notSureOptions = [
+        WSIEAnswerOption(id: "tacos", title: "Tacos", subtitle: "Fold", art: dish("Tacos al pastor").art),
+        WSIEAnswerOption(id: "salad", title: "Salad", subtitle: "Crunch", art: dish("Greek salad").art),
+    ]
+
     /// The answer cards shown alone, unlike the either-or pair.
     static let cardOptions = [
         WSIEAnswerOption(id: "soup", title: "Soup", subtitle: "Sip", art: dish("Pho bo").art),

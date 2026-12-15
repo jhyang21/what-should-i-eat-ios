@@ -117,10 +117,15 @@ def edge_pairs(tokens):
     """The pairs each edge in contrastEdges makes: the edge against every fill
     it outlines and every color around it, all as UI parts. A primary button's
     edge touches its fill as well as the page; checking only the page let a
-    2.6:1 edge-on-fill pair ship (screenshots run 48685613226)."""
+    2.6:1 edge-on-fill pair ship (screenshots run 48685613226).
+    An edge whose colors already form a text pair needs no row of its own:
+    text's 4.5:1 is stricter than a UI part's 3:1."""
     pairs = []
+    text = {(p["fg"], p["bg"]) for p in tokens["contrastPairs"] if p["kind"] == "text"}
     for edge in tokens["contrastEdges"]["edges"]:
         for bg in [*edge["fills"], *edge["around"]]:
+            if (edge["edge"], bg) in text:
+                continue
             where = "fill" if bg in edge["fills"] else "around"
             pairs.append({"fg": edge["edge"], "bg": bg, "kind": "ui", "use": f"{edge['use']} ({where})", "edge": True})
     return pairs

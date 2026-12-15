@@ -108,6 +108,9 @@ GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
+CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
+ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
+YELP_FILE = DESIGN_DIR / "Components" / "Yelp.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
 AUDIT_BASELINE = ROOT / "UITests" / "AuditBaseline.json"
 AUDIT_POLICY = SOURCES / "TourAudit" / "AuditPolicy.swift"
@@ -298,6 +301,20 @@ MOTION_ONLY = [
     (re.compile(r"\baccessibilityReduceMotion\b|\bisReduceMotionEnabled\b"),
      "Reduce Motion read outside Motion.swift; use @WSIEReduceMotion or a WSIEMotion"),
 ]
+
+# Only Announce.swift posts a VoiceOver announcement; everything else calls
+# WSIEAnnounce.post(_:).
+ANNOUNCEMENT = re.compile(r"\bAccessibilityNotification\s*\.\s*Announcement\b"
+                          r"|\bUIAccessibility\s*\.\s*post\s*\(\s*notification\s*:\s*(?:UIAccessibility\s*\.\s*Notification\s*)?\.announcement\b")
+ANNOUNCEMENT_MESSAGE = "VoiceOver announcement outside Announce.swift; use WSIEAnnounce.post(_:)"
+
+# Yelp's attribution views set their own WSIEYelpID (Yelp.swift); an
+# identifier chained onto one would replace it. A wrapper that hides the
+# view from this pattern is caught by the tour's Yelp check instead.
+YELP_ID_VIEWS = {"WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
+IDENTIFIER_CALL = re.compile(r"\.\s*accessibilityIdentifier\s*\(")
+YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets its own WSIEYelpID, "
+                   "which the tour looks for")
 
 # Vertical scrolling: only WSIEScrollPage builds it.
 SCROLL_CONTAINER = re.compile(r"(?<![\w.])(ScrollView|List|Form)\s*(?=[({])")
@@ -665,6 +682,14 @@ def lint_file(path, others=()):
                     continue
             report(match.start(), MOTION_MESSAGE)
 
+    if path != ANNOUNCE_FILE:
+        for match in ANNOUNCEMENT.finditer(code):
+            report(match.start(), ANNOUNCEMENT_MESSAGE)
+
+    for match in IDENTIFIER_CALL.finditer(code):
+        if chain_head(code, match.start()) in YELP_ID_VIEWS:
+            report(match.start(), YELP_ID_MESSAGE)
+
     if path != SCROLL_PAGE_FILE:
         for match in SCROLL_CONTAINER.finditer(code):
             opener = match.end()
@@ -936,6 +961,7 @@ def check_tour():
 
     route_file = (GALLERY_ROUTE.name, route)
     states_file = (STATES_FILE.name, STATES_FILE.read_text(encoding="utf-8"))
+    chips_file = (CHIPS_FILE.name, CHIPS_FILE.read_text(encoding="utf-8"))
     pairs = [
         ("fixtureArgument", "fixtureArgument", route_file),
         ("fixtureName", "galleryFixture", route_file),
@@ -943,7 +969,11 @@ def check_tour():
         ("index", "galleryIndex", route_file),
         ("end", "end", route_file),
         ("fonts", "fonts", route_file),
-        ("logoPrefix", "yelpLogoPrefix", route_file),
+        ("chipAction", "chipAction", route_file),
+        ("chipOff", "chipOff", route_file),
+        ("chipOn", "chipOn", route_file),
+        ("on", "chipStateOn", chips_file),
+        ("off", "chipStateOff", chips_file),
         ("pinnedActionBar", "pinnedActionBar", states_file),
     ]
     for app_name, tour_name, (app_file, app_text) in pairs:
@@ -954,6 +984,23 @@ def check_tour():
                 f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
                 f"{app_file} {app_name} ({app_value!r})"
             )
+    yelp = re.search(r"enum WSIEYelpID\b[^{]*\{(.*?)\n\}", YELP_FILE.read_text(encoding="utf-8"), re.S)
+    yelp_ids = dict(re.findall(r"^\s*case\s+(\w+)\s*=\s*\"([^\"]*)\"", yelp.group(1), re.M)) if yelp else {}
+    if not yelp_ids:
+        problems.append("Yelp.swift: WSIEYelpID cases not found")
+    tour_yelp = dict(re.findall(r"static\s+let\s+(yelp\w+)\s*=\s*\"([^\"]*)\"", registry))
+    wanted = {"yelp" + case[0].upper() + case[1:]: value for case, value in yelp_ids.items()}
+    if tour_yelp != wanted:
+        problems.append(f"TourRegistry.swift: TourID's yelp ids {sorted(tour_yelp.items())} must mirror "
+                        f"Yelp.swift WSIEYelpID {sorted(wanted.items())}")
+    field_id = re.search(r"func field\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
+    field_states = re.search(r"enum WSIEGalleryFieldState\b[^{]*\{\s*case\s+([\w\s,]+?)\s*\}", route)
+    toured_fields = re.search(r"func fieldsReadTheirMessage\b.*?\[((?:\s*\(\"\w+\",\s*(?:true|false)\),?)+)\s*\]", registry, re.S)
+    if not field_id or field_id.group(1) != string_constant(registry, "fieldPrefix"):
+        problems.append("TourRegistry.swift: TourID.fieldPrefix must match WSIEGalleryID.field's prefix")
+    if (not field_states or not toured_fields
+            or sorted(re.split(r"\s*,\s*", field_states.group(1))) != sorted(re.findall(r"\"(\w+)\"", toured_fields.group(1)))):
+        problems.append("TourRegistry.swift: TourChecks.fieldsReadTheirMessage must check every WSIEGalleryFieldState")
     page_id = re.search(r"func page\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
     tour_page_id = re.search(r"readyIdentifier:\s*\"([^\"\\]*)\\\(page\)", registry)
     if not page_id or not tour_page_id or page_id.group(1) != tour_page_id.group(1):

@@ -185,10 +185,13 @@ struct WSIEGalleryChipsPage: View {
             WSIEGallerySection(title: "One chip per state") {
                 WSIEFlowLayout() {
                     WSIEChip(WSIEChipItem(id: "rest", title: "Lighter")) {}
+                        .accessibilityIdentifier(WSIEGalleryID.chipAction)
                     WSIEChip(WSIEChipItem(id: "pressed", title: "Cheaper")) {}
                         .wsieGalleryPressed()
                     WSIEChip(WSIEChipItem(id: "off", title: "Closer", isSelected: false)) {}
+                        .accessibilityIdentifier(WSIEGalleryID.chipOff)
                     WSIEChip(WSIEChipItem(id: "on", title: "Open now", isSelected: true)) {}
+                        .accessibilityIdentifier(WSIEGalleryID.chipOn)
                 }
             }
             WSIEGallerySection(title: "Refine row with Undo") {
@@ -232,8 +235,7 @@ struct WSIEGalleryQuestionsPage: View {
                     first: WSIEGallerySample.questionOptions[0],
                     second: WSIEGallerySample.questionOptions[1],
                     eitherTitle: "Either's fine",
-                    notSureTitle: "Not sure",
-                    onPick: { _ in }, onEither: {}, onNotSure: {}
+                    onPick: { _ in }, onEither: {}
                 )
             }
             WSIEGallerySection(title: "Answer card pressed and picked") {
@@ -251,6 +253,51 @@ struct WSIEGalleryQuestionsPage: View {
             }
             WSIEGallerySection(title: "Multi-choice, none picked") {
                 WSIEMultiChoiceQuestion(options: WSIEGallerySample.otherMultiOptions, selection: $empty, doneTitle: "Done") {}
+            }
+            WSIEGallerySection(title: "Either or with Not sure") {
+                WSIEEitherOrQuestion(
+                    first: WSIEGallerySample.notSureOptions[0],
+                    second: WSIEGallerySample.notSureOptions[1],
+                    eitherTitle: "Either works",
+                    notSureTitle: "No idea",
+                    onPick: { _ in }, onEither: {}, onNotSure: {}
+                )
+            }
+        }
+    }
+}
+
+// MARK: - Fields
+
+struct WSIEGalleryFieldsPage: View {
+    @State private var empty = ""
+    @State private var filled = "Koreatown"
+    @State private var noted = ""
+    @State private var problem = "Atlantis"
+    // At AX3 the long entry runs past the field's width and the label and
+    // message wrap.
+    @State private var long = "The corner of Wilshire Boulevard and South Western Avenue, Koreatown"
+
+    var body: some View {
+        WSIEGalleryPageFrame(page: .fields) {
+            WSIEGallerySection(title: "Empty, with a prompt") {
+                WSIETextField("Place", text: $empty, prompt: "City or street", id: WSIEGalleryID.field(.empty))
+            }
+            WSIEGallerySection(title: "Filled") {
+                WSIETextField("Neighbourhood", text: $filled, id: WSIEGalleryID.field(.filled), submitLabel: .search)
+            }
+            WSIEGallerySection(title: "With a note") {
+                WSIETextField("Something to avoid", text: $noted, prompt: "A food or an ingredient",
+                              id: WSIEGalleryID.field(.note), message: .note("Type one food at a time."))
+            }
+            WSIEGallerySection(title: "With a problem") {
+                WSIETextField("Town", text: $problem, id: WSIEGalleryID.field(.problem),
+                              message: .problem("I couldn't find a place by that name. Check the spelling."))
+            }
+            WSIEGallerySection(title: "Long entry and long label") {
+                WSIETextField("Where should we look for somewhere to eat tonight?", text: $long,
+                              id: WSIEGalleryID.field(.long),
+                              message: .note("A street corner, a neighbourhood or a whole city all work here."))
             }
         }
     }
@@ -420,7 +467,10 @@ struct WSIEGalleryPlaceRows: View {
                 number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
-            ) { WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews") }
+            ) {
+                WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews",
+                                  linkTitle: "View on Yelp")
+            }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
@@ -438,19 +488,21 @@ struct WSIEGalleryPlaceRows: View {
     }
 }
 
-/// A sample row's Yelp rating line, its images named by row.
+/// A sample row's Yelp rating line. `linkTitle` adds the optional text
+/// link; the places page shows it on one row, so the tour sees every
+/// `WSIEYelpID` and the link's key stays one element on its screen.
 struct WSIEGalleryRating: View {
     let number: Int
     let rating: Double
     let reviewCount: String
+    var linkTitle: String?
 
     var body: some View {
-        WSIEProviderAttribution(reviewCount: reviewCount, link: nil, linkTitle: nil) {
+        let business = WSIEGallerySample.yelpBusiness(number: number)
+        WSIEProviderAttribution(reviewCount: reviewCount, link: business.url, linkTitle: linkTitle) {
             WSIEYelpStars(rating: rating)
-                .accessibilityIdentifier(WSIEGalleryID.ratingArt(row: number))
         } logo: {
-            WSIEYelpLogo(business: WSIEGallerySample.yelpBusiness(number: number))
-                .accessibilityIdentifier(WSIEGalleryID.logo(row: number))
+            WSIEYelpLogo(business: business)
         }
     }
 }

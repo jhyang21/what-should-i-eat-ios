@@ -46,6 +46,19 @@ import Testing
         #expect(timeline.totalDuration <= WSIEDuration.reducedFade)
     }
 
+    @Test func aFieldReadsItsMessageAfterItsLabel() {
+        #expect(WSIEFieldCopy.spokenLabel("Place", message: nil) == "Place")
+        #expect(WSIEFieldCopy.spokenLabel("Place", message: .note("City or street")) == "Place. City or street")
+        #expect(WSIEFieldCopy.spokenLabel("Place", message: .problem("No place by that name.")) == "Place. No place by that name.")
+    }
+
+    @Test func revealSettlesSoonerUnderReduceMotion() {
+        let timeline = WSIERevealTimeline(toppingCount: 3)
+        let reduced = timeline.resolved(reduceMotion: true).totalDuration
+        #expect(reduced <= WSIEDuration.reducedFade)
+        #expect(reduced < timeline.totalDuration)
+    }
+
     @Test func fewerToppingsEndSooner() {
         #expect(WSIERevealTimeline(toppingCount: 1).totalDuration < WSIERevealTimeline(toppingCount: 3).totalDuration)
     }
@@ -249,7 +262,8 @@ import Testing
     @Test func identifiersAreUnique() {
         var ids = WSIEGalleryPage.allCases.map(WSIEGalleryID.page)
         ids += [WSIEGalleryID.index, WSIEGalleryID.end, WSIEGalleryID.fonts, WSIEGalleryID.pressed,
-                WSIEGalleryID.typeSample("body"), WSIEGalleryID.ratingArt(row: 1), WSIEGalleryID.logo(row: 1)]
+                WSIEGalleryID.typeSample("body"), WSIEGalleryID.chipAction, WSIEGalleryID.chipOff, WSIEGalleryID.chipOn]
+        ids += WSIEYelpID.allCases.map(\.rawValue) + WSIEGalleryFieldState.allCases.map(WSIEGalleryID.field)
         #expect(Set(ids).count == ids.count)
     }
 

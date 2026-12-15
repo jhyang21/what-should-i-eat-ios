@@ -41,6 +41,19 @@ public nonisolated enum WSIEYelpArt {
     }
 }
 
+/// The accessibility identifiers of Yelp's required attribution. The views
+/// set them themselves, so no caller passes or replaces one: the screenshot
+/// tour finds each part by these ids on every screen that shows Yelp (its
+/// `TourID.yelp…` constants mirror them, and `scripts/lint_design.py` checks the copy
+/// and refuses an `.accessibilityIdentifier` chained onto these views).
+/// The same id repeats on every place row; the label tells rows apart.
+public nonisolated enum WSIEYelpID: String, Sendable, CaseIterable {
+    case logo = "yelp.logo"
+    case stars = "yelp.stars"
+    case reviewCount = "yelp.reviewCount"
+    case link = "yelp.link"
+}
+
 /// Yelp's star image for a rating, 20 pt tall like Yelp's medium stars.
 /// VoiceOver reads the rating itself, "Rated 4.3 of 5 on Yelp", not the
 /// rounded image. Put the review count beside it (WSIEProviderAttribution).
@@ -57,6 +70,7 @@ public struct WSIEYelpStars: View {
             .scaledToFit()
             .frame(height: WSIESize.providerArtHeight)
             .accessibilityLabel(Text("Rated \(WSIEYelpArt.shownRating(rating).formatted(.number.precision(.fractionLength(0...1)))) of 5 on Yelp"))
+            .accessibilityIdentifier(WSIEYelpID.stars.rawValue)
     }
 }
 
@@ -93,5 +107,6 @@ public struct WSIEYelpLogo: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(Text("Yelp"))
+        .accessibilityIdentifier(WSIEYelpID.logo.rawValue)
     }
 }

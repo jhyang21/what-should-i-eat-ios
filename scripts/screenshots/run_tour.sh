@@ -45,6 +45,23 @@ if [ "$found" -ne 1 ]; then
   exit 1
 fi
 
+# Whether the scheme's captureScreenshotsAutomatically: false (project.yml)
+# reached the .xctestrun file: its capture and attachment keys, if any.
+echo "xctestrun capture settings:"
+plutil -convert json -o - "$XCTESTRUN" | python3 -I -B -c '
+import json, sys
+def walk(node, path):
+    if isinstance(node, dict):
+        for key, value in node.items():
+            walk(value, path + [key])
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            walk(value, path + [str(index)])
+    elif any(word in path[-1].lower() for word in ("capture", "attachment", "screenshot", "recording")):
+        print("  " + "/".join(path) + " = " + str(node))
+walk(json.load(sys.stdin), [])
+' || echo "::warning::$NAME: could not read the capture settings from $XCTESTRUN"
+
 # The stall capture runs when the tour hangs (watch_tour.py). Run it once
 # here, on the same log window (watch_tour.py's SILENCE_LIMIT + LOG_LEAD),
 # so a command that no longer works on this runner shows now, as a

@@ -60,7 +60,16 @@ enum TourID {
     static let galleryIndex = "gallery.index"
     static let end = "tour.end"
     static let fonts = "gallery.fonts"
-    static let yelpLogoPrefix = "gallery.logo."
+    static let chipAction = "gallery.chip.action"
+    static let chipOff = "gallery.chip.off"
+    static let chipOn = "gallery.chip.on"
+    static let chipStateOn = "On"
+    static let chipStateOff = "Off"
+    static let fieldPrefix = "gallery.field."
+    static let yelpLogo = "yelp.logo"
+    static let yelpStars = "yelp.stars"
+    static let yelpReviewCount = "yelp.reviewCount"
+    static let yelpLink = "yelp.link"
     static let pinnedActionBar = "pinned.action.bar"
 }
 
@@ -86,13 +95,14 @@ enum TourRegistry {
         .gallery("colors"),
         .gallery("glyphs"),
         .gallery("buttons"),
-        .gallery("chips"),
+        .gallery("chips", check: TourChecks.toggleChips),
         .gallery("questions"),
+        .gallery("fields", check: TourChecks.fieldsReadTheirMessage),
         .gallery("dish"),
         .gallery("reveal"),
         .gallery("diet"),
-        .gallery("places", check: TourChecks.yelpLogosAreLinks),
-        .gallery("longPlaces", check: TourChecks.yelpLogosAreLinks),
+        .gallery("places", check: TourChecks.yelpAttribution(withLink: true)),
+        .gallery("longPlaces", check: TourChecks.yelpAttribution(withLink: false)),
         .gallery("states"),
         .gallery("map"),
         .gallery("coveredEnd", endLineIsCovered: true),
@@ -167,19 +177,85 @@ enum TourChecks {
         XCTAssertTrue(status.label.hasPrefix("All"), "fonts did not load: \(status.label)")
     }
 
-    /// Every Yelp logo on a places page is a link (DesignDoc.md, section 2,
-    /// Rating line); WSIEYelpBusinessLink keeps its URL on Yelp.
-    static func yelpLogosAreLinks(_ app: XCUIApplication) {
-        let first = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier BEGINSWITH %@", TourID.yelpLogoPrefix)).firstMatch
-        XCTAssertTrue(first.waitForExistence(timeout: statusTimeout), "no Yelp logo on the page")
+    /// Every part of Yelp's attribution on a places page carries its
+    /// `WSIEYelpID` and is the right kind of element (DesignDoc.md,
+    /// section 2, Rating line): the logo a link (WSIEYelpBusinessLink keeps
+    /// its URL on Yelp), the stars an image, the count text, and, where the
+    /// page shows it, the "View on Yelp" link a link. An id a caller
+    /// replaced would leave its part missing here.
+    static func yelpAttribution(withLink: Bool) -> @MainActor (XCUIApplication) -> Void {
+        { app in
+            guard let elements = screenElements(after: TourID.yelpLogo, app, missing: "no Yelp logo on the page",
+                                                check: "the Yelp attribution check") else { return }
+            var parts: [(id: String, type: XCUIElement.ElementType)] = [
+                (TourID.yelpLogo, .link), (TourID.yelpStars, .image), (TourID.yelpReviewCount, .staticText),
+            ]
+            if withLink {
+                parts.append((TourID.yelpLink, .link))
+            }
+            for part in parts {
+                let found = elements.filter { $0.identifier == part.id }
+                XCTAssertFalse(found.isEmpty, "no \(part.id) in the screen's snapshot")
+                for element in found {
+                    XCTAssertEqual(element.elementType, part.type,
+                                   "\(part.id) \"\(element.label)\": element type \(element.elementType.rawValue), "
+                                   + "expected \(part.type.rawValue)")
+                }
+            }
+        }
+    }
+
+    /// Each field on the fields page is a text field; one with a note or a
+    /// problem reads it with its label ("Town. I couldn't find..."), one
+    /// without reads the label alone (DesignDoc.md, section 2, Text field).
+    static func fieldsReadTheirMessage(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.fieldPrefix + "empty", app, missing: "no text field on the page",
+                                            check: "the text field check") else { return }
+        for (state, hasMessage) in [("empty", false), ("filled", false), ("note", true), ("problem", true), ("long", true)] {
+            let found = elements.filter { $0.identifier == TourID.fieldPrefix + state }
+            XCTAssertEqual(found.count, 1, "\(state) field: \(found.count) elements")
+            guard let field = found.first else { continue }
+            XCTAssertEqual(field.elementType, .textField, "\(state) field: element type \(field.elementType.rawValue)")
+            XCTAssertEqual(field.label.contains(". "), hasMessage, "\(state) field reads \"\(field.label)\"")
+        }
+    }
+
+    /// A toggle chip carries the toggle trait and says its state; a
+    /// one-shot chip is a plain button with no state (DesignDoc.md,
+    /// section 2, Chip).
+    static func toggleChips(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.chipOn, app, missing: "no toggle chip on the page",
+                                            check: "the toggle chip check") else { return }
+        func chip(_ id: String) -> (any XCUIElementSnapshot)? {
+            let found = elements.filter { $0.identifier == id }
+            XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")
+            return found.first
+        }
+        for (id, state) in [(TourID.chipOn, TourID.chipStateOn), (TourID.chipOff, TourID.chipStateOff)] {
+            guard let toggle = chip(id) else { continue }
+            XCTAssertEqual(toggle.elementType, .toggle,
+                           "\(id): element type \(toggle.elementType.rawValue), not a toggle")
+            XCTAssertEqual(toggle.value as? String, state, "\(id): reads \(String(describing: toggle.value))")
+        }
+        if let action = chip(TourID.chipAction) {
+            XCTAssertEqual(action.elementType, .button, "\(TourID.chipAction): element type \(action.elementType.rawValue)")
+            XCTAssertTrue((action.value as? String ?? "").isEmpty, "\(TourID.chipAction): a one-shot chip with a state")
+        }
+    }
+
+    /// Every element on screen, read in one snapshot once the element `id`
+    /// has appeared (the first, where rows repeat it); nil, with a test
+    /// failure, if it never appears or the screen cannot be read.
+    private static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
+                                       check: String) -> [any XCUIElementSnapshot]? {
+        guard app.descendants(matching: .any)[id].firstMatch.waitForExistence(timeout: statusTimeout) else {
+            XCTFail(missing)
+            return nil
+        }
         guard let screen = try? app.snapshot() else {
-            return XCTFail("could not read the screen for the Yelp logo check")
+            XCTFail("could not read the screen for \(check)")
+            return nil
         }
-        let logos = ScreenshotTour.elements(in: screen).filter { $0.identifier.hasPrefix(TourID.yelpLogoPrefix) }
-        XCTAssertFalse(logos.isEmpty, "no Yelp logo in the screen's snapshot")
-        for logo in logos {
-            XCTAssertEqual(logo.elementType, .link, "\(logo.identifier): a Yelp logo that is not a link")
-        }
+        return ScreenshotTour.elements(in: screen)
     }
 }

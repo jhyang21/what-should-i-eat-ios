@@ -11,6 +11,7 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
     case buttons
     case chips
     case questions
+    case fields
     case dish
     case reveal
     case diet
@@ -36,6 +37,7 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
         case .buttons: return "Buttons"
         case .chips: return "Chips"
         case .questions: return "Questions"
+        case .fields: return "Text fields"
         case .dish: return "Dish card"
         case .reveal: return "Reveal"
         case .diet: return "Diet notes"
@@ -65,13 +67,22 @@ public nonisolated enum WSIEGalleryID {
     /// with the same label needs an identifier of its own (DesignDoc.md,
     /// section 9).
     public static let pressed = "gallery.pressed"
+    /// The chips page's one-shot chip and its toggle chips off and on. The
+    /// tour checks the toggles' trait and state (`TourChecks.toggleChips`).
+    public static let chipAction = "gallery.chip.action"
+    public static let chipOff = "gallery.chip.off"
+    public static let chipOn = "gallery.chip.on"
+    /// The fields page's text field in one state. The tour checks each is a
+    /// text field and that a note or problem is read with it
+    /// (`TourChecks.fieldsReadTheirMessage`).
+    public static func field(_ state: WSIEGalleryFieldState) -> String { "gallery.field.\(state.rawValue)" }
     /// The type page's sample line in one text style.
     public static func typeSample(_ style: String) -> String { "gallery.type.\(style)" }
-    /// A sample place row's Yelp stars and logo, by row number. The tour
-    /// checks that each element named with `logoPrefix` is a link.
-    public static func ratingArt(row: Int) -> String { "gallery.rating.\(row)" }
-    public static func logo(row: Int) -> String { "\(logoPrefix)\(row)" }
-    public static let logoPrefix = "gallery.logo."
+}
+
+/// The states the fields page shows, one text field each.
+public nonisolated enum WSIEGalleryFieldState: String, CaseIterable, Sendable {
+    case empty, filled, note, problem, long
 }
 
 /// Which gallery the launch arguments ask for.

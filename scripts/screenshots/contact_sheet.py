@@ -57,8 +57,11 @@ in UITests/TourRegistry.swift). The full list:
   the end of the run, the clear top moved, the launch check of what sits
   above it, or a tree that could not be read for that check;
 - each state: its ready element never appeared, its own check failed (the
-  fonts' status line; on the places pages a Yelp logo missing, unreadable
-  or not a link; or a feature state with no enabled button, the way
+  fonts' status line; on the places pages a Yelp part missing, unreadable
+  or of the wrong element type; on the chips page a toggle chip that is not
+  one toggle saying On or Off; on the fields page a field that is not one
+  text field or does not read its message; or a feature state with no
+  enabled button, the way
   forward of docs/app-spec.md section 5), a step stuck, still moving or
   past the overlap, no end line, an end line off screen or under the pinned bar, the covered
   fixture's check not reporting its covered end line, and a page that

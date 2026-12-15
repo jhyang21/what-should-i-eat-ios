@@ -16,7 +16,8 @@ public nonisolated struct WSIEChipItem: Identifiable, Sendable, Hashable {
 
 /// A refine chip. A one-shot chip keeps its label after a tap and never
 /// spins; the result area shows the change. A selected toggle chip shows a
-/// checkmark as well as the `selected` fill, so color is never alone.
+/// checkmark as well as the `selected` fill, so color is never alone, and
+/// VoiceOver hears a toggle with its state, "On" or "Off".
 public struct WSIEChip: View {
     private let item: WSIEChipItem
     private let action: () -> Void
@@ -40,8 +41,28 @@ public struct WSIEChip: View {
             .frame(minHeight: WSIESize.chipHeight)
         }
         .buttonStyle(WSIEPressStyle(.chip(isSelected: selected)))
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .wsieToggleState(item.isSelected)
     }
+}
+
+private extension View {
+    /// A toggle chip carries the toggle trait and says its state; a one-shot
+    /// chip stays a plain button.
+    @ViewBuilder func wsieToggleState(_ isOn: Bool?) -> some View {
+        if let isOn {
+            accessibilityAddTraits(.isToggle)
+                .accessibilityValue(Text(isOn ? WSIEChipState.on : WSIEChipState.off))
+        } else {
+            self
+        }
+    }
+}
+
+/// What VoiceOver reads as a toggle chip's state. The tour's
+/// `TourChecks.toggleChips` checks these values on the chips page.
+public nonisolated enum WSIEChipState {
+    public static let on = "On"
+    public static let off = "Off"
 }
 
 /// A row of refine chips with an optional Undo at its start. One scrolling
