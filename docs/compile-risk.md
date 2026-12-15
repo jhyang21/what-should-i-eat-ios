@@ -469,10 +469,10 @@ Open (compile; written from memory on branch `services-place-lookup-live`):
   `reached(_:sourceLocation:)` — `Wait.until` called with a trailing
   closure after the defaulted `sourceLocation`; in `StepLog` the
   `@Sendable` closure reads a main-actor property with `await`.
-- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:154`
-  — `ShellHooks { … }`, the memberwise init with a trailing closure,
-  under `@testable import`; `:151` — `defer { gate.open() }` calling a
-  main-actor method from the main-actor test.
+- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:187`
+  (also `:226`, `:438`, `:480`, `:505`), each `Gate` test —
+  `defer { gate.open() }` calling a main-actor method from the
+  main-actor async test.
 - `Packages/WSIEKit/Sources/WSIEServices/Places/RestaurantProvider.swift:33`
   — a public typealias for a labeled tuple; `AppleSearchProvider.swift:78`
   destructures it with `let (a, b) =`; `FixtureProvider.swift:64-66` reads
@@ -484,12 +484,11 @@ Open (compile; written from memory on branch `services-place-lookup-live`):
   inferred; `:53` — a closure literal returning set and array literals as
   `Unapplied`; `:83` — `StubTransport(always:)` with
   `StubTransport.status(200, json:)`.
-- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift`,
-  the data-sharing switch tests merged from main — `Wait.until { await
-  !log.steps.isEmpty }` (a `@Sendable` closure that reads a main-actor
-  class's property), `Wait.until` called inside a `for` loop over a `let`
-  copy of a `var` array's count, and `await Task.detached {}.value` from
-  the main-actor suite.
+- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:457`
+  (also `:490`, `:518`), the switch tests merged from main,
+  `settleTurns` — `for _ in 0..<Self.settleTurns { await
+  Task.detached {}.value }` from the main-actor suite, a `static let` on
+  a `@MainActor` struct read inside its own test method.
 
 Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
 and slot; app spec 2.1 and 2.5), not yet built on Apple:

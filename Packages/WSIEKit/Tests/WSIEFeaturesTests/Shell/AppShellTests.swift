@@ -60,9 +60,11 @@ struct AppShellTests {
 
     /// Turns a test gives a queued call to show that it does not run yet:
     /// each awaits a detached task, so main-actor jobs queued before it get
-    /// a turn. A correct shell never runs the call, whatever the count.
-    /// Owner: this suite; removed if the shell gains a way to show that a
-    /// call is queued.
+    /// a turn. A best-effort early catch, not the proof: too few turns
+    /// cannot fail a correct shell, and each test's final check of the
+    /// log's order is what proves the order. Do not raise it to make the
+    /// catch "sure". Owner: this suite; removed if the shell gains a way
+    /// to show that a call is queued.
     static let settleTurns = 10
 
     /// A shell whose wipe steps and client switches write to `log`; `stop`
@@ -221,6 +223,7 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
+        defer { gate.open() }
         let shell = makeShell(deps, log: log, stop: { await gate.wait() })
         let hooks = shell.hooks
         let first = Task { await hooks.deleteEverything() }
@@ -432,6 +435,7 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
+        defer { gate.open() }
         let shell = makeShell(
             deps, log: log, stop: { await gate.wait() },
             rebuild: { old in
@@ -444,7 +448,7 @@ struct AppShellTests {
             })
         let hooks = shell.hooks
         let delete = Task { await hooks.deleteEverything() }
-        try await Wait.until("a first step") { await !log.steps.isEmpty }
+        try await log.reached("stop")
         let change = Task {
             calls.steps.append("switch")
             try await hooks.setTelemetryEnabled(on)
@@ -473,10 +477,11 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
+        defer { gate.open() }
         let shell = makeShell(deps, log: log, client: { _ in await gate.wait() })
         let hooks = shell.hooks
         let change = Task { try await hooks.setTelemetryEnabled(true) }
-        try await Wait.until("a first step") { await !log.steps.isEmpty }
+        try await log.reached("sending on")
         let delete = Task {
             calls.steps.append("delete")
             return await hooks.deleteEverything()
@@ -497,18 +502,18 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
+        defer { gate.open() }
         let shell = makeShell(deps, log: log, client: { _ in await gate.wait() })
         let hooks = shell.hooks
         let first = Task { try await hooks.setTelemetryEnabled(false) }
-        try await Wait.until("a first step") { await !log.steps.isEmpty }
+        try await log.reached("sending off")
         var later: [Task<Void, Error>] = []
         for on in [true, false] {
             later.append(Task {
-                calls.steps.append("switch")
+                calls.steps.append("switch \(on)")
                 try await hooks.setTelemetryEnabled(on)
             })
-            let count = later.count
-            try await Wait.until("switch \(count) called") { await calls.steps.count >= count }
+            try await calls.reached("switch \(on)")
         }
         for _ in 0..<Self.settleTurns { await Task.detached {}.value }
         #expect(log.steps == ["sending off"], "a later switch ran beside the first")
