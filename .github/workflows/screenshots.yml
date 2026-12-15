@@ -90,9 +90,11 @@ jobs:
   tour:
     needs: [target, scope]
     runs-on: ${{ needs.target.outputs.runner }}
-    # Set-up and build take about 15 minutes, the tour step at most 55, and
-    # the uploads the rest.
-    timeout-minutes: 80
+    # Set-up and build take about 15 minutes, quieting the simulator at most
+    # 11, the tour step at most 55, and the uploads get the last 10
+    # (scripts/tests/test_screenshots.py adds them up; change the 15 there
+    # when a build's time moves past it).
+    timeout-minutes: 91
     strategy:
       fail-fast: false
       # One configuration per job, each on a fresh simulator. Two tours in
@@ -113,6 +115,13 @@ jobs:
     env:
       DERIVED_DATA: build/DerivedData
       TOUR_OUT: ${{ github.workspace }}/build/tour
+      # Two load fixes, each with its own switch so one can be turned off
+      # when a result is unclear (DesignDoc.md, section 9). "on" stops the
+      # simulator services in scripts/screenshots/quiet_services.txt before
+      # the tour; "on" reads the simulator's log only on a stall, not in
+      # the check before the tour. Any other value turns one off.
+      QUIET_SIM: "on"
+      SIM_LOG_ONLY_ON_STALL: "on"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -139,6 +148,8 @@ jobs:
         run: |
           set -euo pipefail
           UDID="${{ steps.sim.outputs.udid }}"
+          # A capture's host log reaches back to here (stall_capture.py).
+          echo "SIM_BOOTED_AT=$(date +%s)" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$UDID" -b
           echo "Tour on ${{ steps.sim.outputs.name }}, ${{ steps.sim.outputs.runtime }}" >> "$GITHUB_STEP_SUMMARY"
 
@@ -155,6 +166,17 @@ jobs:
             -resultBundlePath build/results/build.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/logs/build.log
+
+      # Waits for the simulator's launchd, then stops the services the tour
+      # never uses. A service that will not stop is a summary line, not a
+      # failure, and a failed step still lets the tour run. The limit sits
+      # above quiet_sim.worst() for the listed services
+      # (scripts/tests/test_screenshots.py).
+      - name: Quiet the simulator
+        if: ${{ env.QUIET_SIM == 'on' }}
+        continue-on-error: true
+        timeout-minutes: 11
+        run: python3 -I -B scripts/screenshots/quiet_sim.py --udid "${{ steps.sim.outputs.udid }}" --out build/logs/quiet-sim.txt
 
       # A step limit below the job limit leaves time for the uploads, so a
       # hung tour still leaves its screens and logs (run 48675867887 hit the

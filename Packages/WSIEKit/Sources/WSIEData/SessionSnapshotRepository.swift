@@ -12,13 +12,15 @@ public struct SessionSnapshot: Sendable, Equatable {
     public let epoch: SessionSnapshotRepository.Epoch
 }
 
-/// One snapshot at most, replaced whole on each save.
+/// One snapshot at most, replaced whole on each save, and beside it, in a
+/// table of its own, Nearby's bytes (`saveNearby`), which go wherever the
+/// snapshot goes.
 ///
-/// Privacy: the bytes may hold place text the user typed (a Nearby origin).
-/// `save` and `clear` are plain writes, so the bytes they replace or remove
-/// stay in the `-wal` until the next erase or the next open. The removal
-/// guarantee is the three erase paths: "Reset taste", "Forget this dish"
-/// and "Delete everything" clear the snapshot inside their erase
+/// Privacy: Nearby's bytes may hold place text the user typed (an origin).
+/// The saves and clears are plain writes, so the bytes they replace or
+/// remove stay in the `-wal` until the next erase or the next open. The
+/// removal guarantee is the three erase paths: "Reset taste", "Forget this
+/// dish" and "Delete everything" clear both tables inside their erase
 /// transactions, which also empty the `-wal` (`AppDatabase.erase`). Start
 /// over is not an erase: making it one would bump the erase count and
 /// force a truncating checkpoint on every new session.
@@ -77,9 +79,7 @@ public struct SessionSnapshotRepository: Sendable {
     /// a snapshot that loads is never empty.
     public func save(_ data: Data, epoch: Epoch, mark: HistoryMark) throws {
         let time = clock.now().timeIntervalSince1970
-        try database.write { db in
-            guard try Self.epoch(db) == epoch else { throw SaveError.staleEpoch }
-            guard try Self.liveStartSeq(db) == mark.startSeq else { throw SaveError.endedSession }
+        try write(under: epoch, mark: mark) { db in
             try db.execute(
                 sql: """
                     INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (1, ?, ?, ?)
@@ -87,6 +87,17 @@ public struct SessionSnapshotRepository: Sendable {
                       data = excluded.data, saved_at = excluded.saved_at, start_seq = excluded.start_seq
                     """,
                 arguments: [data, time, mark.startSeq])
+        }
+    }
+
+    /// Runs `body` in one transaction with both checks, so a save under a
+    /// stale epoch throws `SaveError.staleEpoch`, and one under an ended
+    /// session's mark throws `SaveError.endedSession`; neither writes.
+    private func write(under epoch: Epoch, mark: HistoryMark, _ body: (Database) throws -> Void) throws {
+        try database.write { db in
+            guard try Self.epoch(db) == epoch else { throw SaveError.staleEpoch }
+            guard try Self.liveStartSeq(db) == mark.startSeq else { throw SaveError.endedSession }
+            try body(db)
         }
     }
 
@@ -107,15 +118,51 @@ public struct SessionSnapshotRepository: Sendable {
         }
     }
 
-    /// Removes the snapshot ("Start over"). A plain write (see the type's
-    /// privacy note); the erase paths call `clear(_:)` inside their own
-    /// transactions instead.
+    /// Removes the snapshot and Nearby's bytes ("Start over"). A plain
+    /// write (see the type's privacy note); the erase paths call
+    /// `clear(_:)` inside their own transactions instead.
     public func clear() throws {
         try database.write { db in try Self.clear(db) }
     }
 
+    /// Every path that clears the snapshot clears Nearby's bytes with it.
     static func clear(_ db: Database) throws {
         try db.execute(sql: "DELETE FROM session_snapshot")
+        try db.execute(sql: "DELETE FROM nearby_snapshot")
+    }
+
+    // MARK: Nearby's bytes
+
+    /// Replaces Nearby's bytes (its filters and origin, which the features
+    /// layer encodes) with `data`. The same rules as `save`: after "Delete
+    /// everything" it throws `SaveError.staleEpoch`, and under a mark a
+    /// later live start ended it throws `SaveError.endedSession`; neither
+    /// writes. Throws for empty bytes.
+    public func saveNearby(_ data: Data, epoch: Epoch, mark: HistoryMark) throws {
+        try write(under: epoch, mark: mark) { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO nearby_snapshot (id, data, start_seq) VALUES (1, ?, ?)
+                    ON CONFLICT (id) DO UPDATE SET data = excluded.data, start_seq = excluded.start_seq
+                    """,
+                arguments: [data, mark.startSeq])
+        }
+    }
+
+    /// Nearby's bytes last saved, or nil. Only the newest live start's are
+    /// returned, by the same rule as `load()`.
+    public func loadNearby() throws -> Data? {
+        try database.read { db in
+            try Data.fetchOne(
+                db, sql: "SELECT data FROM nearby_snapshot WHERE id = 1 AND start_seq = ?",
+                arguments: [try Self.liveStartSeq(db)])
+        }
+    }
+
+    /// Removes Nearby's bytes alone (the cover closed). A plain write, as
+    /// `clear()` is.
+    public func clearNearby() throws {
+        try database.write { db in try db.execute(sql: "DELETE FROM nearby_snapshot") }
     }
 
     /// A live start's part, inside its write transaction: clears the

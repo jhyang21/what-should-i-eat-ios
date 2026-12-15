@@ -34,6 +34,9 @@ final class DecideModel {
     var session: Session?
     /// A lowercase UUID per engine session (2.4).
     var sessionId = ""
+    /// The live session's mark from its live start (2.5); its saves carry
+    /// it.
+    var historyMark: HistoryMark?
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
@@ -45,10 +48,11 @@ final class DecideModel {
         self.state = state
     }
 
-    /// A new session from the store, as of the store's clock. The
-    /// placeholder drops the history mark; A keeps it for 2.5's rebuild.
+    /// A new session from the store, as of the store's clock, with the
+    /// mark its saves carry.
     func newSession() throws -> Session {
-        let (context, _) = try deps.store.startSession(timeZone: deps.timeZone, seed: deps.seed())
+        let (context, mark) = try deps.store.startSession(timeZone: deps.timeZone, seed: deps.seed())
+        historyMark = mark
         sessionId = UUID().uuidString.lowercased()
         return deps.engine.startSession(context: context)
     }
@@ -94,12 +98,13 @@ final class DecideModel {
 
     /// "I'm having this": records the meal, then opens Nearby (D12).
     func havingThis() {
-        guard case let .revealed(reveal) = state, let session else { return }
+        guard case let .revealed(reveal) = state, let session, let historyMark else { return }
         let pick = reveal.recommendation.primary
         guard let entry = try? deps.store.history.record(dishId: pick.dish.id, sessionId: sessionId, mode: session.mode)
         else { return }
         router.openNearby(NearbyRoute(
-            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: sessionId, mode: session.mode))
+            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: sessionId, mode: session.mode,
+            historyMark: historyMark))
     }
 
     /// Saves the session snapshot (2.5) to `deps.store.sessionSnapshot`,
@@ -108,6 +113,16 @@ final class DecideModel {
     /// Placeholder: A owns the bytes' format and writes the body; until
     /// then nothing is saved and a relaunch starts at home.
     func saveSnapshot() {}
+
+    /// The Nearby cover to reopen at launch (2.5, "Nearby's slot"): the
+    /// route over this model's restored reveal, if it has one and that
+    /// reveal's "I'm having this" made `historyEntryId`; else nil. Its
+    /// `historyMark` is the restored session's. The shell calls it once, just after `DecideArea.makeModel`, and checks
+    /// the session and dish itself. Placeholder: A writes the body; until
+    /// then nothing is restored and the cover stays closed.
+    func restoredRoute(for historyEntryId: NearbyRoute.ID) -> NearbyRoute? {
+        nil
+    }
 
     /// The heading the placeholder shows: the state, in the words of 4.2.
     var stateName: String {

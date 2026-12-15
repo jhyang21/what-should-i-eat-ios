@@ -19,19 +19,41 @@ public final class AppShell {
     private(set) var restartNeeded = false
     @ObservationIgnored private let stopSending: @MainActor () async -> Void
     @ObservationIgnored private let resumeSending: @MainActor () async -> Void
+    @ObservationIgnored private let setTelemetrySending: @MainActor (Bool) async -> Void
     @ObservationIgnored private let rebuild: (FeatureDependencies) throws -> FeatureDependencies
     /// `DataStore.deleteEverything()`; tests give one that throws.
     @ObservationIgnored private let wipe: (DataStore) throws -> Void
+    /// `SettingsRepository.setTelemetryEnabled(_:)`; tests give one that
+    /// throws.
+    @ObservationIgnored private let writeTelemetrySetting: (DataStore, Bool) throws -> Void
     /// The delete under way, which a second call joins.
     @ObservationIgnored private var deleting: Task<WipeOutcome, Never>?
+    /// The last delete or data-sharing switch to start. Each one waits for
+    /// the one before, so they run in the order they came (app-spec 2.1,
+    /// "The data-sharing switch").
+    @ObservationIgnored private var lastInLine: Task<Void, Never>?
+    /// The cover that is open, for Nearby's slot (2.5); nil while closed.
+    @ObservationIgnored private var openCover: OpenCover?
 
-    /// The composition root's part in "Delete everything" (docs/app-spec.md,
-    /// 2.1 and 3.2):
+    private struct OpenCover {
+        let routeId: NearbyRoute.ID
+        /// Read when the cover opened; nil if the read threw, and then
+        /// nothing is saved.
+        let epoch: SessionSnapshotRepository.Epoch?
+        /// The value last saved, or restored at launch.
+        var saved: NearbySaved?
+    }
+
+    /// The composition root's part in "Delete everything" and the
+    /// data-sharing switch (docs/app-spec.md, 2.1 and 3.2):
     /// - Parameters:
     ///   - stopSending: turns off every client that sends under the install
     ///     id, and returns once none of them can start a request.
     ///   - resumeSending: after a wipe that threw, puts those clients back
     ///     as the person's settings say.
+    ///   - setTelemetrySending: turns the live telemetry client on or off
+    ///     (`TelemetryClient.setEnabled(_:)`); off drops its queue. The
+    ///     shell writes the setting itself.
     ///   - rebuildAfterWipe: steps 5, 8, 9 and 10 of 2.1 again, and step
     ///     7's registration for the new id. It gets the
     ///     current dependencies and returns the new ones, or throws when
@@ -40,19 +62,26 @@ public final class AppShell {
         deps: FeatureDependencies,
         stopSending: @escaping @MainActor () async -> Void,
         resumeSending: @escaping @MainActor () async -> Void,
+        setTelemetrySending: @escaping @MainActor (Bool) async -> Void,
         rebuildAfterWipe: @escaping (FeatureDependencies) throws -> FeatureDependencies
     ) {
         self.init(
             deps: deps, stopSending: stopSending, resumeSending: resumeSending,
-            rebuildAfterWipe: rebuildAfterWipe, wipe: { try $0.deleteEverything() })
+            setTelemetrySending: setTelemetrySending, rebuildAfterWipe: rebuildAfterWipe,
+            wipe: { try $0.deleteEverything() })
     }
 
     init(
         deps: FeatureDependencies,
         stopSending: @escaping @MainActor () async -> Void,
         resumeSending: @escaping @MainActor () async -> Void,
+        setTelemetrySending: @escaping @MainActor (Bool) async -> Void,
         rebuildAfterWipe: @escaping (FeatureDependencies) throws -> FeatureDependencies,
-        wipe: @escaping (DataStore) throws -> Void
+        wipe: @escaping (DataStore) throws -> Void,
+        writeTelemetrySetting: @escaping (DataStore, Bool) throws -> Void = {
+            try $0.settings.setTelemetryEnabled($1)
+        },
+        restoredRoute: @MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute? = { $0.restoredRoute(for: $1) }
     ) {
         let router = AppRouter()
         let events = StoreEvents()
@@ -61,9 +90,61 @@ public final class AppShell {
         self.events = events
         self.stopSending = stopSending
         self.resumeSending = resumeSending
+        self.setTelemetrySending = setTelemetrySending
         self.rebuild = rebuildAfterWipe
         self.wipe = wipe
+        self.writeTelemetrySetting = writeTelemetrySetting
         self.decide = DecideArea.makeModel(deps: deps, router: router, events: events)
+        router.nearbyChanged = { [weak self] route in self?.nearbyMoved(to: route) }
+        restoreNearby(restoredRoute)
+    }
+
+    // MARK: Nearby's slot (docs/app-spec.md, 2.5)
+
+    /// What `NearbyArea.cover` starts from: the value last saved for
+    /// `route`, or restored at launch.
+    func nearbySaved(for route: NearbyRoute) -> NearbySaved? {
+        openCover?.routeId == route.id ? openCover?.saved : nil
+    }
+
+    /// Nearby's `save`: keeps `saved` for the open cover, under the epoch
+    /// read when it opened. A cover that has closed saves nothing, and
+    /// after "Delete everything" the store refuses the epoch.
+    func saveNearby(_ saved: NearbySaved, for route: NearbyRoute) {
+        guard let open = openCover, open.routeId == route.id else { return }
+        openCover?.saved = saved
+        guard let epoch = open.epoch, let data = try? NearbySlot(route: route, saved: saved).encoded() else { return }
+        // A save that fails leaves the last one; the slot is a convenience.
+        try? deps.store.sessionSnapshot.saveNearby(data, epoch: epoch, mark: route.historyMark)
+    }
+
+    /// The cover opened, closed or moved to another route. Each new cover
+    /// starts with an empty slot; a closed one leaves none. Every path to
+    /// a sheet closes the cover first (`AppRouter.present`), so a
+    /// restriction change, a taste erase or a wipe always finds the slot
+    /// gone, and so does a new session, which starts from Decide.
+    private func nearbyMoved(to route: NearbyRoute?) {
+        // `restoreNearby` sets `openCover` before it opens the cover; this
+        // keeps the slot it restored.
+        if let route, openCover?.routeId == route.id { return }
+        openCover = route.map { OpenCover(routeId: $0.id, epoch: try? deps.store.sessionSnapshot.epoch()) }
+        try? deps.store.sessionSnapshot.clearNearby()
+    }
+
+    /// At launch: reopens the cover over Decide's restored reveal when the
+    /// slot is from this build's version and that reveal is the one it was
+    /// saved over (same history entry, session and dish); else drops it.
+    private func restoreNearby(_ restoredRoute: @MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute?) {
+        let snapshots = deps.store.sessionSnapshot
+        guard let data = try? snapshots.loadNearby() else { return }
+        guard let slot = NearbySlot.decoded(data), let route = restoredRoute(decide, slot.historyEntryId),
+              slot.belongs(to: route), let epoch = try? snapshots.epoch()
+        else {
+            try? snapshots.clearNearby()
+            return
+        }
+        openCover = OpenCover(routeId: route.id, epoch: epoch, saved: slot.saved)
+        router.openNearby(route)
     }
 
     /// When the app goes to the background (docs/app-spec.md 2.1): Decide
@@ -77,19 +158,56 @@ public final class AppShell {
 
     /// The hooks Settings gets.
     var hooks: ShellHooks {
-        ShellHooks { [weak self] in await self?.deleteEverything() ?? .nothingRemoved }
+        ShellHooks(
+            deleteEverything: { [weak self] in await self?.deleteEverything() ?? .nothingRemoved },
+            setTelemetryEnabled: { [weak self] on in try await self?.setTelemetryEnabled(on) })
     }
 
     /// "Delete everything" (docs/app-spec.md, 3.2): one at a time. A call
     /// while one runs starts nothing; it waits for that one and returns its
     /// outcome. `runDelete` lets go of the task as it returns, so a call
     /// that comes once the delete is over starts its own, even before the
-    /// first caller has resumed.
+    /// first caller has resumed. A new delete waits for the switches that
+    /// came before it.
     private func deleteEverything() async -> WipeOutcome {
         if let deleting { return await deleting.value }
-        let run = Task { await self.runDelete() }
+        let before = lastInLine
+        let run = Task {
+            await before?.value
+            return await self.runDelete()
+        }
         deleting = run
+        lastInLine = Task { _ = await run.value }
         return await run.value
+    }
+
+    /// The data-sharing switch (docs/app-spec.md, 2.1, "The data-sharing
+    /// switch"), the one way to change the setting: it runs after every
+    /// delete and switch that came before it, so the last choice wins and
+    /// a delete never runs beside it.
+    private func setTelemetryEnabled(_ on: Bool) async throws {
+        let before = lastInLine
+        let run = Task {
+            await before?.value
+            try await self.applyTelemetry(on)
+        }
+        lastInLine = Task { _ = await run.result }
+        try await run.value
+    }
+
+    /// Sending goes off before the write and on only after it, so a write
+    /// that throws never leaves the client sending against the choice.
+    /// With the restart screen up there is no live client (the old one is
+    /// stopped for good), so only the setting changes; the next rebuild's
+    /// client reads it.
+    private func applyTelemetry(_ on: Bool) async throws {
+        guard !restartNeeded else {
+            try writeTelemetrySetting(deps.store, on)
+            return
+        }
+        if !on { await setTelemetrySending(false) }
+        try writeTelemetrySetting(deps.store, on)
+        if on { await setTelemetrySending(true) }
     }
 
     /// Sending stops, then the wipe, then the rebuild, so no request starts
@@ -125,6 +243,12 @@ public final class AppShell {
     public func deleteEverythingForTests() async -> Bool {
         _ = await deleteEverything()
         return restartNeeded
+    }
+
+    /// The data-sharing switch as Settings runs it, so
+    /// `AppEnvironmentTests` can check which client the root turns.
+    public func setTelemetryEnabledForTests(_ on: Bool) async throws {
+        try await setTelemetryEnabled(on)
     }
 
     /// "Try again" on the restart screen; true if it still shows.
@@ -168,9 +292,12 @@ public final class AppShell {
     @ObservationIgnored private(set) var fixtureCover: FixtureContent<NearbyRoute.ID>?
 
     /// For fixtures: a shell on `deps` whose Decide model is at home, with
-    /// no rebuild after a wipe.
-    convenience init(fixture deps: FeatureDependencies) {
-        self.init(deps: deps, stopSending: {}, resumeSending: {}, rebuildAfterWipe: { $0 })
+    /// no rebuild after a wipe. The data-sharing switch reaches `client`,
+    /// which keeps each call.
+    convenience init(fixture deps: FeatureDependencies, client: FixtureTelemetrySwitch = FixtureTelemetrySwitch()) {
+        self.init(
+            deps: deps, stopSending: {}, resumeSending: {}, setTelemetrySending: { client.calls.append($0) },
+            rebuildAfterWipe: { $0 })
     }
 
     /// Opens `sheet` over Decide with `content` in it.
@@ -186,3 +313,11 @@ public final class AppShell {
     }
     #endif
 }
+
+#if DEBUG
+/// The fixture shell's telemetry client switch: it sends nothing and keeps
+/// what the shell asked of it, in order.
+final class FixtureTelemetrySwitch {
+    var calls: [Bool] = []
+}
+#endif

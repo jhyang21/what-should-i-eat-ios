@@ -104,6 +104,8 @@ final class AppEnvironment {
             deps: deps,
             stopSending: { await ref.environment?.senders.stopSending() },
             resumeSending: { await ref.environment?.resumeSending() },
+            // The current client: after a rebuild, the new install's.
+            setTelemetrySending: { on in await ref.environment?.senders.telemetry.setEnabled(on) },
             rebuildAfterWipe: { current in try ref.environment?.rebuildAfterWipe(from: current) ?? current })
         ref.environment = self
     }

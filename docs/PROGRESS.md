@@ -316,6 +316,14 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   which proves the client's largest queue fits the bound; the features
   layer owes `SnapshotPrivacyTests`, which proves no place content goes
   into the snapshot.
+- 2026-12-14: Schema v1 (not shipped) gains `nearby_snapshot`, a second
+  one-row table of bytes for Nearby's slot (app spec 2.5): Nearby's
+  filters and origin, kept by the shell while the cover is open, so a
+  relaunch after Directions can reopen it. It keeps no save time, since
+  nothing reads one. It has the session snapshot's
+  epoch fence, and `SessionSnapshotRepository.clear(db)` deletes it with
+  the snapshot, so Start over and the three erase paths take it too. The
+  typed place it may hold stays on the phone and never goes in telemetry.
 - 2026-12-14: a session restored or rebuilt reads, event for event, the
   history its live start read (app spec 2.5, G11). The log now shrinks
   only at a live start (`DataStore.startSession`) and on the three
@@ -326,6 +334,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   has not shipped), so events written after the start stay out whatever
   their stamp. A live start ends every earlier session: it clears the
   snapshot and bumps `settings.live_start_seq`, and a save or restore
-  under an older mark gets nothing; the epoch stays. A rebuild by
+  under an older mark gets nothing; the epoch stays. Nearby's slot is
+  bound the same way: `nearby_snapshot.start_seq`, `saveNearby(_:epoch:mark:)`,
+  and `NearbyRoute.historyMark`, which the shell passes on each save. A rebuild by
   another build's read rule throws `readRuleChanged`. No hard ceiling on
   the log (app spec 2.5 says why and when to revisit).

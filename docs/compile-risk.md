@@ -315,6 +315,34 @@ backboardd), and the `sysctl` and `ps` calls
 behind the per-state host line (load, free memory and five busiest
 processes in every tour log).
 
+### Screenshot load fixes: not yet run on a runner
+
+Every command here is from other projects' pull requests and scripts, not
+Apple's documentation. Delete each line once a screenshots run's records
+show it worked.
+
+- `quiet_sim.py`: `simctl spawn <udid> launchctl disable system/<label>`,
+  then `bootout system/<label>` (one project's code on iOS 27.0; another
+  used `user/<uid>/` for apsd). The read-back shows which domain works:
+  a wrong one leaves every service running or not disabled.
+- `quiet_sim.py`: bootout's exit status 3 for a service that is not
+  loaded, and `launchctl print-disabled system` printing
+  `"<label>" => disabled` (or `=> true`).
+- `stall_capture.py`: `/usr/bin/log show --last <n>s --style compact
+  --info --predicate 'process IN {"CoreSimulatorService", "simdiskimaged"}'`
+  on the host (another project used `--start` and `==` with `OR`), and the
+  shutdown lines it greps for.
+- `stall_capture.py`: `simctl list devices -j` giving each device a
+  `state` ("Booted", "Shutdown").
+- `screenshots.yml`, "Quiet the simulator": `continue-on-error: true`
+  letting the tour run after the step fails or reaches its
+  `timeout-minutes`. GitHub's documentation does not say so for a step
+  timeout; quiet_sim.worst() keeps the script under the limit either way.
+- `screenshots.yml`: the step-level `if: ${{ env.QUIET_SIM == 'on' }}`
+  reading the job's `env`, and `SIM_BOOTED_AT` written to `GITHUB_ENV` in
+  the boot step reaching `run_tour.sh` and `watch_tour.py`. The quiet
+  step's record and a since-boot host log in a stall's records show both.
+
 ### Runtime checks the compiler will not make
 
 1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
@@ -384,8 +412,56 @@ CI run 49272234234 (fbd31e0) built and ran the install-bound batch: the
 SHA-256 hex, and the app tests' own store folder and pool turns. CI run
 49298595437 (f49ab16) built and ran the follow-up: `AttestStateSlot`,
 the `live(storeURL:attestor:readInstallID:)` seams, the stub's
-`DCError(.invalidKey)`, and every new test, `LaunchTests` included. No
-compile entry is open.
+`DCError(.invalidKey)`, and every new test, `LaunchTests` included.
+
+Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
+and slot; app spec 2.1 and 2.5), not yet built on Apple:
+
+1. `Shell/AppShell.swift`, `setTelemetryEnabled(_:)` — a throwing
+   `Task { ... try await self.applyTelemetry(on) }` read through
+   `run.result` for the line (`lastInLine`, a `Task<Void, Never>`) and
+   `run.value` for the caller; `self` captured strongly in a `Task` on a
+   main-actor class under Swift 6.
+2. `Shell/AppShell.swift`, `hooks` — `setTelemetryEnabled: { [weak self]
+   on in try await self?.setTelemetryEnabled(on) }`: an optional-chained
+   `try await` that yields `Void?` where the hook returns `Void`.
+3. `Shell/AppShell.swift`, `init(fixture:client:)` — a default argument
+   `FixtureTelemetrySwitch()` (a main-actor class) in a main-actor init,
+   and the `@MainActor (Bool) async -> Void` closure that appends to it.
+4. `Shell/AppShell.swift`, `init(...restoredRoute:)` — a default
+   `@MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute?` closure
+   argument calling a method on `DecideModel`; `router.nearbyChanged`
+   and `restoreNearby` run after every stored property is set.
+5. `Shell/AppRouter.swift`, `nearby` — a `didSet` on a stored property of
+   an `@Observable` class, and an `@ObservationIgnored` optional
+   `@MainActor` closure property.
+6. `Shell/NearbySlot.swift`, `NearbySlot` — `Codable` on a
+   `nonisolated` struct in a module with
+   `.defaultIsolation(MainActor.self)`, used with
+   `JSONEncoder`/`JSONDecoder` from a main-actor caller.
+   `Nearby/NearbySaved.swift`, `NearbySaved`, the same.
+7. `Nearby/NearbyArea.swift`, `cover(route:deps:router:events:restored:save:)`
+   — an `@escaping @MainActor (NearbySaved) -> Void` parameter, and
+   `Shell/RootScene.swift`, `areaCover`, which passes `{
+   shell.saveNearby($0, for: route) }` (implicit `self` of the view
+   struct in an escaping closure).
+8. `Decide/DecideModel.swift`, `restoredRoute(for:)` — `NearbyRoute.ID`
+   as a parameter type in A's file.
+9. `App/AppEnvironment.swift`, the `setTelemetrySending:` closure —
+   `await ref.environment?.senders.telemetry.setEnabled(on)`, an optional
+   chain into an actor method.
+10. `Sources/WSIEData/SessionSnapshotRepository.swift`, `saveNearby`,
+    `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
+    `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
+    stand-in ran them.
+11. Tests: `AppShellTests.liveTelemetry` (the `TelemetryClient` init
+    labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
+    `AppShellTests` switch tests (`#require` on `try` inside an
+    argument list; a `@MainActor` closure handed to `makeShell`),
+    `NearbySlotTests` (`@Test(arguments:)` over `AppSheet` and a
+    `CaseIterable` enum; `JSONSerialization` casts) and
+    `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient`
+    (`await` on an actor's `isEnabled` inside `#expect`).
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover

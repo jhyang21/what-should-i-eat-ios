@@ -53,6 +53,7 @@ struct SessionSnapshotRepositoryTests {
         let store = try Fixture.store()
         for sql in [
             "INSERT INTO session_snapshot (id, data, saved_at, start_seq) VALUES (1, X'', 0, 0)",
+            "INSERT INTO nearby_snapshot (id, data, start_seq) VALUES (1, X'', 0)",
             "INSERT INTO telemetry_queue (id, data) VALUES (1, X'')",
         ] {
             #expect(throws: (any Error).self, "\(sql)") {
@@ -60,7 +61,59 @@ struct SessionSnapshotRepositoryTests {
             }
         }
         #expect(try store.database.rowCount("session_snapshot") == 0)
+        #expect(try store.database.rowCount("nearby_snapshot") == 0)
         #expect(try store.database.rowCount("telemetry_queue") == 0)
+    }
+
+    // MARK: Nearby's bytes
+
+    @Test("Nearby's bytes come back unchanged, need no snapshot first and replace the one row")
+    func nearbyRoundTrips() throws {
+        let store = try Fixture.store()
+        #expect(try store.sessionSnapshot.loadNearby() == nil)
+        let epoch = try store.sessionSnapshot.epoch()
+        let mark = try store.sessionSnapshot.currentMark()
+        try store.sessionSnapshot.saveNearby(Fixture.everyByte, epoch: epoch, mark: mark)
+        #expect(try store.sessionSnapshot.load() == nil)
+        #expect(try store.sessionSnapshot.loadNearby() == Fixture.everyByte)
+        try store.sessionSnapshot.saveNearby(Data("second".utf8), epoch: epoch, mark: mark)
+        #expect(try store.database.rowCount("nearby_snapshot") == 1)
+        #expect(try store.sessionSnapshot.loadNearby() == Data("second".utf8))
+        #expect(throws: (any Error).self) { try store.sessionSnapshot.saveNearby(Data(), epoch: epoch, mark: mark) }
+        #expect(try store.sessionSnapshot.loadNearby() == Data("second".utf8))
+        #expect(throws: (any Error).self) {
+            try store.database.write { db in
+                try db.execute(sql: "INSERT INTO nearby_snapshot (id, data, start_seq) VALUES (2, X'01', 0)")
+            }
+        }
+    }
+
+    @Test("Nearby's bytes from before Delete everything are never saved after it")
+    func deleteEverythingFencesNearby() throws {
+        let store = try Fixture.store()
+        let live = try store.sessionSnapshot.epoch()
+        let mark = try store.sessionSnapshot.currentMark()
+        try store.sessionSnapshot.saveNearby(Data("before".utf8), epoch: live, mark: mark)
+        try store.deleteEverything()
+        #expect(try store.sessionSnapshot.loadNearby() == nil)
+        #expect(throws: SessionSnapshotRepository.SaveError.staleEpoch) {
+            try store.sessionSnapshot.saveNearby(Data("typed origin".utf8), epoch: live, mark: mark)
+        }
+        #expect(try store.sessionSnapshot.loadNearby() == nil)
+    }
+
+    @Test("every path that clears the snapshot clears Nearby's bytes; clearNearby leaves the snapshot")
+    func nearbyGoesWithTheSnapshot() throws {
+        let paths = Self.erasePaths + [("start over", { @Sendable in try $0.sessionSnapshot.clear() })]
+        for (name, path) in paths {
+            let store = try Self.storeWithSnapshot()
+            try path(store)
+            #expect(try store.sessionSnapshot.loadNearby() == nil, "\(name) kept Nearby's bytes")
+        }
+        let store = try Self.storeWithSnapshot()
+        try store.sessionSnapshot.clearNearby()
+        #expect(try store.sessionSnapshot.loadNearby() == nil)
+        #expect(try store.sessionSnapshot.load()?.data == Data("snapshot".utf8))
     }
 
     @Test("a session live during Delete everything never saves again; one started after it does")
@@ -133,6 +186,7 @@ struct SessionSnapshotRepositoryTests {
         let store = try Fixture.store()
         try store.events.record(.rejected, dishId: "ramen", sessionId: "s1", mode: .guided)
         try store.sessionSnapshot.saveNow(Data("snapshot".utf8))
+        try store.sessionSnapshot.saveNearbyNow(Data("nearby".utf8))
         return store
     }
 
@@ -143,6 +197,7 @@ struct SessionSnapshotRepositoryTests {
     func erasePathsAreOneTransaction() throws {
         let refusals = [
             ("snapshot", "session_snapshot"),
+            ("Nearby's bytes", "nearby_snapshot"),
             ("events", "taste_event"),
         ]
         for (name, path) in Self.erasePaths {
@@ -158,6 +213,8 @@ struct SessionSnapshotRepositoryTests {
                 #expect(try store.events.count() == 1, "\(name) removed events when the \(refused) delete failed")
                 #expect(try store.sessionSnapshot.load() != nil,
                         "\(name) removed the snapshot when the \(refused) delete failed")
+                #expect(try store.sessionSnapshot.loadNearby() != nil,
+                        "\(name) removed Nearby's bytes when the \(refused) delete failed")
             }
         }
     }

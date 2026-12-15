@@ -50,14 +50,19 @@ struct AppShellTests {
         }
     }
 
-    /// A shell whose wipe steps write to `log`; `stop` runs inside the
-    /// stop step.
+    struct WriteFailed: Error {}
+
+    /// A shell whose wipe steps and client switches write to `log`; `stop`
+    /// runs inside the stop step, `client` inside the client switch, and
+    /// `write` is the setting's write.
     private func makeShell(
         _ deps: FeatureDependencies,
         log: StepLog,
         stop: @escaping @MainActor () async -> Void = {},
+        client: @escaping @MainActor (Bool) async -> Void = { _ in },
         rebuild: @escaping (FeatureDependencies) throws -> FeatureDependencies = { $0 },
-        wipe: @escaping (DataStore) throws -> Void = { try $0.deleteEverything() }
+        wipe: @escaping (DataStore) throws -> Void = { try $0.deleteEverything() },
+        write: @escaping (DataStore, Bool) throws -> Void = { try $0.settings.setTelemetryEnabled($1) }
     ) -> AppShell {
         AppShell(
             deps: deps,
@@ -66,6 +71,10 @@ struct AppShellTests {
                 await stop()
             },
             resumeSending: { log.steps.append("resume") },
+            setTelemetrySending: { on in
+                log.steps.append(on ? "sending on" : "sending off")
+                await client(on)
+            },
             rebuildAfterWipe: { old in
                 log.steps.append("rebuild")
                 return try rebuild(old)
@@ -73,7 +82,25 @@ struct AppShellTests {
             wipe: { store in
                 log.steps.append("wipe")
                 try wipe(store)
-            })
+            },
+            writeTelemetrySetting: write)
+    }
+
+    /// A live client over `transport` and the store's queue row, with one
+    /// event queued.
+    private func liveTelemetry(_ deps: FeatureDependencies, transport: HeldTransport) async throws -> TelemetryClient {
+        let telemetry = TelemetryClient(
+            config: try #require(EdgeConfig(baseURL: try #require(URL(string: "https://example.invalid")),
+                                            anonKey: "test-anon-key")),
+            installID: try #require(InstallID(FixtureParts.installId)),
+            appVersion: "1.0",
+            transport: transport,
+            reachability: FixedReachability(online: true),
+            clock: FixedClock(HeldTransport.phoneNow),
+            enabled: true,
+            store: DataTelemetryQueueStore(deps.store))
+        await telemetry.record(try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow)))
+        return telemetry
     }
 
     @Test func theFirstLaunchCardFollowsTheIntroFlag() throws {
@@ -206,8 +233,10 @@ struct AppShellTests {
         let shell = AppShell(fixture: deps)
         let dish = try #require(deps.catalogue.dishes.first)
         let sessionId = "00000000-0000-4000-8000-0000000000b1"
+        let mark = try deps.store.startSession(timeZone: .gmt, seed: 0).mark
         let entry = try deps.store.history.record(dishId: dish.id, sessionId: sessionId, mode: .guided)
-        shell.router.openNearby(NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided))
+        shell.router.openNearby(NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided,
+                                            historyMark: mark))
         #expect(shell.router.nearby != nil)
         shell.router.present(.settings)
         #expect(shell.router.nearby == nil)
@@ -249,27 +278,20 @@ struct AppShellTests {
     /// request already sent completes.
     @Test func aWipeWaitsForTelemetryToStopAndNoSendStartsAfter() async throws {
         let transport = HeldTransport()
-        let telemetry = TelemetryClient(
-            config: try #require(EdgeConfig(baseURL: try #require(URL(string: "https://example.invalid")),
-                                            anonKey: "test-anon-key")),
-            installID: try #require(InstallID("abcdef12-3456-4789-8abc-def012345678")),
-            appVersion: "1.0",
-            transport: transport,
-            reachability: FixedReachability(online: true),
-            clock: FixedClock(HeldTransport.phoneNow),
-            enabled: true)
-        await telemetry.record(try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow)))
+        let deps = try FeatureDependencies.fixture()
+        let telemetry = try await liveTelemetry(deps, transport: transport)
         let flush = Task { await telemetry.flush() }
         await transport.waitUntilStarted()
 
         let log = StepLog()
         let shell = AppShell(
-            deps: try FeatureDependencies.fixture(),
+            deps: deps,
             stopSending: {
                 await telemetry.setEnabled(false)
                 log.steps.append("stopped")
             },
             resumeSending: {},
+            setTelemetrySending: { _ in },
             rebuildAfterWipe: { $0 },
             wipe: { store in
                 log.steps.append("wipe")
@@ -280,6 +302,202 @@ struct AppShellTests {
         transport.release()
         #expect(await flush.value == .disabled)
         #expect(transport.callCount == 1, "no request started after the wipe began")
+    }
+
+    // The data-sharing switch (app-spec 2.1, "The data-sharing switch").
+
+    /// Off: nothing queued is left, in memory or in the store's row, the
+    /// next event is not kept, and a flush sends nothing. On again: nothing
+    /// from before comes back; new events queue and go out.
+    @Test func dataSharingOffEmptiesTheQueueAndOnSendsOnlyNewEvents() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let transport = HeldTransport()
+        let telemetry = try await liveTelemetry(deps, transport: transport)
+        #expect(try deps.store.settings.telemetryQueue() != nil)
+        let log = StepLog()
+        let shell = makeShell(deps, log: log, client: { await telemetry.setEnabled($0) })
+        let event = try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow))
+
+        try await shell.hooks.setTelemetryEnabled(false)
+        #expect(try !deps.store.settings.telemetryEnabled())
+        #expect(await telemetry.queuedCount == 0)
+        #expect(try deps.store.settings.telemetryQueue() == nil)
+        await telemetry.record(event)
+        #expect(await telemetry.queuedCount == 0)
+        #expect(await telemetry.flush() == .disabled)
+        #expect(transport.callCount == 0)
+
+        try await shell.hooks.setTelemetryEnabled(true)
+        #expect(try deps.store.settings.telemetryEnabled())
+        #expect(await telemetry.queuedCount == 0, "events from before the switch came back")
+        await telemetry.record(event)
+        #expect(await telemetry.queuedCount == 1)
+        let flush = Task { await telemetry.flush() }
+        await transport.waitUntilStarted()
+        transport.release()
+        _ = await flush.value
+        #expect(transport.callCount >= 1, "sending did not resume")
+        #expect(log.steps == ["sending off", "sending on"])
+    }
+
+    /// Off while a flush has a request out: the switch does not wait for
+    /// the request, the queue is empty at once, and the batch after the
+    /// held one never goes out.
+    @Test func dataSharingOffStopsAFlushUnderWay() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let transport = HeldTransport()
+        let telemetry = try await liveTelemetry(deps, transport: transport)
+        let event = try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow))
+        // One full batch more, so the flush has a second request to make.
+        for _ in 0..<TelemetryClient.batchSize { await telemetry.record(event) }
+        let flush = Task { await telemetry.flush() }
+        await transport.waitUntilStarted()
+
+        let shell = makeShell(deps, log: StepLog(), client: { await telemetry.setEnabled($0) })
+        try await shell.hooks.setTelemetryEnabled(false)
+        #expect(await telemetry.queuedCount == 0)
+        #expect(try deps.store.settings.telemetryQueue() == nil)
+        transport.release()
+        #expect(await flush.value == .disabled)
+        #expect(transport.callCount == 1, "a request started after data sharing went off")
+        #expect(try deps.store.settings.telemetryQueue() == nil, "the ended flush saved the queue again")
+    }
+
+    /// Off goes to the client before the write, so a write that throws
+    /// still stops sending for this launch, and the caller hears of it.
+    @Test func aFailedWriteOnOffStillStopsSendingAndThrows() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let log = StepLog()
+        let shell = makeShell(deps, log: log, write: { _, _ in throw WriteFailed() })
+        await #expect(throws: WriteFailed.self) { try await shell.hooks.setTelemetryEnabled(false) }
+        #expect(log.steps == ["sending off"])
+        #expect(try deps.store.settings.telemetryEnabled())
+    }
+
+    /// On goes to the client only after the write, so a write that throws
+    /// leaves sending off.
+    @Test func aFailedWriteOnOnLeavesSendingOff() async throws {
+        let deps = try FeatureDependencies.fixture()
+        try deps.store.settings.setTelemetryEnabled(false)
+        let log = StepLog()
+        let shell = makeShell(deps, log: log, write: { _, _ in throw WriteFailed() })
+        await #expect(throws: WriteFailed.self) { try await shell.hooks.setTelemetryEnabled(true) }
+        #expect(log.steps.isEmpty, "the client went on although the write threw")
+        #expect(try !deps.store.settings.telemetryEnabled())
+    }
+
+    enum DeleteEnd: CaseIterable, Sendable {
+        case deleted, nothingRemoved, restartNeeded
+    }
+
+    /// A switch while a delete runs waits for it, then applies to the
+    /// install that is current then. The wipe keeps the setting, so the
+    /// choice holds whatever the outcome. With the restart screen up there
+    /// is no live client: only the setting changes, and the old client is
+    /// never turned.
+    @Test(arguments: DeleteEnd.allCases, [false, true])
+    func aSwitchDuringADeleteAppliesAfterIt(_ end: DeleteEnd, _ on: Bool) async throws {
+        let deps = try FeatureDependencies.fixture()
+        try deps.store.settings.setTelemetryEnabled(!on)
+        let log = StepLog()
+        let calls = StepLog()
+        let gate = Gate()
+        let shell = makeShell(
+            deps, log: log, stop: { await gate.wait() },
+            rebuild: { old in
+                if end == .restartNeeded { throw RebuildFailed() }
+                return old
+            },
+            wipe: { store in
+                if end == .nothingRemoved { throw WipeFailed() }
+                try store.deleteEverything()
+            })
+        let hooks = shell.hooks
+        let delete = Task { await hooks.deleteEverything() }
+        while log.steps.isEmpty { await Task.yield() }
+        let change = Task {
+            calls.steps.append("switch")
+            try await hooks.setTelemetryEnabled(on)
+        }
+        while calls.steps.isEmpty { await Task.yield() }
+        for _ in 0..<10 { await Task.yield() }
+        #expect(log.steps == ["stop"], "the switch ran beside the delete")
+        gate.open()
+        _ = await delete.value
+        try await change.value
+        let client = on ? "sending on" : "sending off"
+        let expected: [String] = switch end {
+        case .deleted: ["stop", "wipe", "rebuild", client]
+        case .nothingRemoved: ["stop", "wipe", "resume", client]
+        case .restartNeeded: ["stop", "wipe", "rebuild"]
+        }
+        #expect(log.steps == expected)
+        #expect(try deps.store.settings.telemetryEnabled() == on)
+    }
+
+    /// A delete that comes while a switch runs waits for it, so the stop
+    /// step never runs beside a client being turned on.
+    @Test func aDeleteDuringASwitchWaitsForIt() async throws {
+        let deps = try FeatureDependencies.fixture()
+        try deps.store.settings.setTelemetryEnabled(false)
+        let log = StepLog()
+        let calls = StepLog()
+        let gate = Gate()
+        let shell = makeShell(deps, log: log, client: { _ in await gate.wait() })
+        let hooks = shell.hooks
+        let change = Task { try await hooks.setTelemetryEnabled(true) }
+        while log.steps.isEmpty { await Task.yield() }
+        let delete = Task {
+            calls.steps.append("delete")
+            return await hooks.deleteEverything()
+        }
+        while calls.steps.isEmpty { await Task.yield() }
+        for _ in 0..<10 { await Task.yield() }
+        #expect(log.steps == ["sending on"], "the delete started beside the switch")
+        gate.open()
+        try await change.value
+        #expect(await delete.value == .deleted)
+        #expect(log.steps == ["sending on", "stop", "wipe", "rebuild"])
+    }
+
+    /// Switches run one after another in the order they came, so the last
+    /// choice is the one that stays.
+    @Test func rapidSwitchesRunInOrderAndTheLastWins() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let log = StepLog()
+        let calls = StepLog()
+        let gate = Gate()
+        let shell = makeShell(deps, log: log, client: { _ in await gate.wait() })
+        let hooks = shell.hooks
+        let first = Task { try await hooks.setTelemetryEnabled(false) }
+        while log.steps.isEmpty { await Task.yield() }
+        var later: [Task<Void, Error>] = []
+        for on in [true, false] {
+            later.append(Task {
+                calls.steps.append("switch")
+                try await hooks.setTelemetryEnabled(on)
+            })
+            while calls.steps.count < later.count { await Task.yield() }
+        }
+        for _ in 0..<10 { await Task.yield() }
+        #expect(log.steps == ["sending off"], "a later switch ran beside the first")
+        gate.open()
+        try await first.value
+        for run in later { try await run.value }
+        #expect(log.steps == ["sending off", "sending on", "sending off"])
+        #expect(try !deps.store.settings.telemetryEnabled())
+    }
+
+    /// The fixture shell's client switch keeps each call, and the setting
+    /// follows the switch.
+    @Test func theFixtureClientSwitchRecordsEachCall() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let client = FixtureTelemetrySwitch()
+        let shell = AppShell(fixture: deps, client: client)
+        try await shell.hooks.setTelemetryEnabled(false)
+        try await shell.hooks.setTelemetryEnabled(true)
+        #expect(client.calls == [false, true])
+        #expect(try deps.store.settings.telemetryEnabled())
     }
 }
 

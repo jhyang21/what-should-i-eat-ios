@@ -234,18 +234,25 @@ struct EngineInputTests {
         #expect(first.history.map(\.dishId) == ["a", "b"])
         // The first session saves (a typed Nearby origin with the rest),
         // then writes past the cap.
-        try store.sessionSnapshot.save(Data("first session, Nearby origin".utf8), epoch: epoch, mark: firstMark)
+        try store.sessionSnapshot.save(Data("first session".utf8), epoch: epoch, mark: firstMark)
+        try store.sessionSnapshot.saveNearby(Data("first session, Nearby origin".utf8), epoch: epoch, mark: firstMark)
         try Self.write(store, clock, "c")
         // The second start trims "a", which the first read; so the first
         // can no longer be restored.
         let (second, secondMark) = try store.startSession(timeZone: .gmt, seed: 2)
         #expect(second.history.map(\.dishId) == ["b", "c"])
         #expect(try store.sessionSnapshot.load() == nil)
-        // A late save from the first session (a debounced one) writes nothing.
+        #expect(try store.sessionSnapshot.loadNearby() == nil)
+        // A late save from the first session (a debounced one, or an open
+        // Nearby cover) writes nothing.
         #expect(throws: SessionSnapshotRepository.SaveError.endedSession) {
             try store.sessionSnapshot.save(Data("first, late".utf8), epoch: epoch, mark: firstMark)
         }
+        #expect(throws: SessionSnapshotRepository.SaveError.endedSession) {
+            try store.sessionSnapshot.saveNearby(Data("first, late origin".utf8), epoch: epoch, mark: firstMark)
+        }
         #expect(try store.database.rowCount("session_snapshot") == 0)
+        #expect(try store.database.rowCount("nearby_snapshot") == 0)
         // Not a wipe: the epoch stays, and the new session saves with it.
         #expect(try store.sessionSnapshot.epoch() == epoch)
         try store.sessionSnapshot.save(Data("second session".utf8), epoch: epoch, mark: secondMark)
@@ -259,10 +266,14 @@ struct EngineInputTests {
         let store = try Fixture.store()
         let mark = try store.startSession(timeZone: .gmt, seed: 1).mark
         try store.sessionSnapshot.save(Data("first".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
+        try store.sessionSnapshot.saveNearby(Data("first origin".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
         #expect(try store.sessionSnapshot.load() != nil)
+        #expect(try store.sessionSnapshot.loadNearby() != nil)
         try store.database.write { db in try SessionSnapshotRepository.bumpLiveStartSeq(db) }
         #expect(try store.database.rowCount("session_snapshot") == 1)
+        #expect(try store.database.rowCount("nearby_snapshot") == 1)
         #expect(try store.sessionSnapshot.load() == nil)
+        #expect(try store.sessionSnapshot.loadNearby() == nil)
     }
 
     @Test("an unbound mark can neither save nor rebuild, and touches nothing")
@@ -272,6 +283,9 @@ struct EngineInputTests {
         let mark = HistoryMark.unbound(startedAt: Fixture.start)
         #expect(throws: SessionSnapshotRepository.SaveError.endedSession) {
             try store.sessionSnapshot.save(Data("fixture".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
+        }
+        #expect(throws: SessionSnapshotRepository.SaveError.endedSession) {
+            try store.sessionSnapshot.saveNearby(Data("fixture".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
         }
         #expect(throws: HistoryMark.RebuildError.readRuleChanged) {
             try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1)

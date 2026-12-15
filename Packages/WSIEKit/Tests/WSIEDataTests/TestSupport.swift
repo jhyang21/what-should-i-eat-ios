@@ -146,6 +146,11 @@ extension SessionSnapshotRepository {
     func saveNow(_ data: Data) throws {
         try save(data, epoch: epoch(), mark: currentMark())
     }
+
+    /// Nearby's save by the newest session.
+    func saveNearbyNow(_ data: Data) throws {
+        try saveNearby(data, epoch: epoch(), mark: currentMark())
+    }
 }
 
 /// Schema introspection for the guard and reset tests.

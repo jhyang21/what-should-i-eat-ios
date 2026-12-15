@@ -80,6 +80,13 @@ struct ShellHooks {
     /// of everything that holds the install id. Settings shows each outcome
     /// in its own words.
     let deleteEverything: @MainActor () async -> WipeOutcome
+    /// The data-sharing switch, the only way a feature changes the setting
+    /// (`check_feature_rules`): it writes the setting and turns the live
+    /// telemetry client with it; off drops every event not yet sent. It
+    /// throws when the write fails: sending is then off for this launch
+    /// if the person turned it off, and stays as it was if they turned it
+    /// on (docs/app-spec.md, 2.1).
+    let setTelemetryEnabled: @MainActor (Bool) async throws -> Void
 }
 
 /// How "Delete everything" ended (docs/app-spec.md, 3.2).
