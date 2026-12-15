@@ -810,9 +810,13 @@ words under these rules and removes this sentence.
     One finding passes on every state instead
     (`AuditPolicy.acceptedComponents`): contrast on a button whose
     identifier is `wsie.primary` or starts with `wsie.primary.`, in the
-    three light configurations. Light mode draws the primary button's 2 pt
-    `accentEdge` stroke at 3.82:1 (run 49227346650), a UI pair that needs
-    3:1; the label is 9.36:1, and dark mode draws no stroke. The rule keys
+    three light configurations. It is not a failure let through: what
+    the audit measures there is not text. Light mode draws a 2 pt
+    `accentEdge` outline inside the button's edge, at 3.82:1 (run
+    49227346650), above the 3:1 bar for non-text parts such as a control's
+    edge (WCAG 1.4.11), while the audit holds the button to the 4.5:1 text
+    bar. The text on the button, `onAccent` on `accentFill`, is 9.36:1,
+    and dark mode draws no outline and gives no finding. The rule keys
     on the component, not the state, so a new screen with a primary button
     needs no entry, and every other finding on the screen is judged as
     before. `WSIEPrimaryButton` sets the identifier; a caller passes
