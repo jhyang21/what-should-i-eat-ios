@@ -192,7 +192,7 @@ shows (`uncovered(_:barTop:)`), the same half as
 |---|---|
 | Revealed | As above. |
 | Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
-| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer. When restrictions alone pass no dish, "Edit restrictions" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
+| No dish fits | Empty state (below): "Nothing fits." with "Undo". When restrictions alone pass no dish, "Nothing fits your restrictions." with "Edit" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
 
 ### Alternative tile
 
@@ -330,8 +330,9 @@ license"). The Fusion display page that older guides cite
 fetch; `scripts/tests/test_fetch_yelp_assets.py` holds the script to the
 pins, the member table, the git ignores and the workflows' cache steps.
 
-**Rating line, Apple source**: no stars, no count. The sheet header says
-"From Apple Maps". Apple and Yelp places never share one list.
+**Rating line, Apple source**: no stars, no count. A source tag says
+"Apple Maps" (Copy, rule 5); the gallery's "From Apple Maps" header goes
+in the Copy follow-up. Apple and Yelp places never share one list.
 
 Map pins: `mapPin` fill with the number in `onMapPin`, a 2 pt `surface`
 ring, identifier `map.pin` (the row badge is `place.row.number`, so the
@@ -454,14 +455,15 @@ state has a way forward.
 | No dish fits the restrictions alone (D10) | Nothing fits your restrictions. | "Edit" |
 | Location denied | Where are you eating? | The place field; "Open Settings" |
 | Location off | Location is off. | "Open Settings"; "Type a place" |
-| Offline (nearby) | Offline symbol + "Offline" | none; the dish stays on screen above |
+| Offline (nearby) | Offline symbol + "Offline" | "Try again"; the dish stays on screen above |
 | Dish not nearby, cuisine found | Nearby sets it under Copy (rules 1 and 4) | (Shows the cuisine's places below; the search already walked down to the cuisine) |
-| No places found | Nothing close by. | "Type another place" |
-| Search fails | Can't search right now. | "Try again" |
+| No places found | Nothing close by. | "Type another place"; "Another dish" |
+| Places service down, no Apple results either | Can't search right now. | "Try again" |
 | Places service down, Apple results | none; a source tag "Apple Maps" over the rows | (the rows) |
 | No saved meals | Nothing saved yet. | none |
 
-Haptic `errorShown` on location denied, offline and service down; not on
+Haptic `errorShown` on location denied, location off, offline and service
+down (with or without Apple results); not on
 empty states.
 
 ## 3. Screens (P0 flow)
@@ -662,15 +664,20 @@ better, let the design, animation, and flow speak."
 These rules apply to every screen state. Feature code cites them as
 "DesignDoc, Copy". Until their checks land (a limits file, a lint on
 feature strings and app voice, and visible words per state in the contact
-sheet), reviews apply them by hand. Owner: the design module, in the PR
-after this one; that PR also brings the gallery, the component doc
+sheet), reviews apply them by hand. Where app-spec quotes a string that breaks
+these rules (its Nearby state table, D8, and the tour states' expected
+text), these rules win; the lead brings app-spec in line. Owner: the
+design module, in the PR after this one; that PR also brings the gallery, the component doc
 comments and `WSIEPlateButton` under these rules, and removes this
 sentence.
 
 1. **One line per state.** Outside its controls, a screen state shows at
    most one line of text: a title of 4 words or fewer. No subtitle, no
    explainer under a title, no caption under a button. Rules 5 to 7 and 9
-   set their own limits and win over this one.
+   set their own limits and win over this one. Dish and place data (dish
+   and place names, the native name, the reason line, a place's details)
+   are content, not copy: this rule covers the words around them. "Or
+   maybe" stays (the lead's ruling).
 2. **Controls.** 3 words or fewer, 2 where possible. No button subtitles.
 3. **No app voice.** The app never says "I", "I'll", "me" or "my" about
    itself. First person is the user's voice only, on a control ("Just
@@ -1109,7 +1116,9 @@ sentence.
     gets a capture, quoting the host log lines that say why a simulator
     stopped, then a second boot (`simctl bootstatus -b`, as in the boot
     step). If that leaves it Booted, the tour runs and the contact sheet
-    lists the job under "Simulator booted again before the tour"; if not,
+    lists the job under "Simulator booted again before the tour", noting
+    that the quiet step did not run again, so that job's timings are not a
+    quiet simulator's; if not,
     the job fails with the state and the reason. Run 49420479748 lost two
     shards this way with only the build between the boot and the tour
     (the quiet step was not in that run, and it never shuts the simulator

@@ -295,8 +295,8 @@ def require_booted(udid, out, last, run=subprocess.run, note=None, clock=time.mo
         if note:
             try:
                 Path(note).parent.mkdir(parents=True, exist_ok=True)
-                Path(note).write_text(f"was {state} before the tour; booted again in {seconds:.0f} s\n",
-                                      encoding="utf-8")
+                Path(note).write_text(f"was {state} before the tour; booted again in {seconds:.0f} s; "
+                                      "the quiet step did not run again\n", encoding="utf-8")
             except OSError as error:
                 lines.append(f"::warning::could not write the second boot's note {note}: {error!r}")
     lines += [f"host log: {line}" for line in signs(out)]

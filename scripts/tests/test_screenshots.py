@@ -1520,7 +1520,8 @@ class StallCapture(unittest.TestCase):
         self.assertEqual((status, calls), (0, ["list", "bootstatus", "list"]))
         self.assertTrue(lines[0].startswith("::warning::simulator U was Shutdown, not Booted, before the tour; "
                                             "booted it again in 42 s; "), lines)
-        self.assertEqual(written, "was Shutdown before the tour; booted again in 42 s\n")
+        self.assertEqual(written, "was Shutdown before the tour; booted again in 42 s; the quiet step did not run "
+                                  "again\n")
 
     def test_a_note_that_cannot_be_written_warns_and_the_tour_goes_on(self):
         run, _ = self.sim(["Shutdown", "Booted"])

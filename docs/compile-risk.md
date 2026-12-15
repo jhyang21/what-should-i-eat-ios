@@ -317,7 +317,7 @@ Written on branch `design-gaps` for PR 40, from memory:
    and keep the lint's file rule.
 2. `Chips.swift:53` — `accessibilityAddTraits(.isToggle)` with an
    `accessibilityValue(Text(_:))`. The tour's `TourChecks.toggleChips`
-   (`UITests/TourRegistry.swift:238`) expects XCUI to report the chip as
+   (`UITests/TourRegistry.swift:244`) expects XCUI to report the chip as
    element type `.toggle` with value "On" or "Off"; whether `.isToggle` on
    a button maps to `.toggle` is not cited (Apple's forum thread 762699
    reports a change in its behavior). If the check fails on type alone,
@@ -333,7 +333,7 @@ Written on branch `design-gaps` for PR 40, from memory:
    `body`; `Places.swift:247`, the internal init a public one forwards to
    with `@ViewBuilder` closures; `Places.swift:288`, a `@ViewBuilder`
    extension that applies an optional identifier. The element types that
-   `TourChecks.yelpAttribution` (`TourRegistry.swift:187`) expects (stars
+   `TourChecks.yelpAttribution` (`TourRegistry.swift:191`) expects (stars
    `.image`, review count `.staticText`, logo and link `.link`) are from
    memory too. Not known (`scripts/lint_design.py`, `YELP_ID_VIEWS`):
    whether an outer `.accessibilityIdentifier` replaces the one a Yelp part
@@ -342,7 +342,7 @@ Written on branch `design-gaps` for PR 40, from memory:
 4. `Fields.swift:69-93` — `TextField(text:prompt:label:)` with a styled
    `Text` prompt, `.submitLabel`, `.onSubmit`, `.focused` on a
    `@FocusState`, and an `.accessibilityLabel` on the field that
-   `TourChecks.fieldsReadTheirMessage` (`TourRegistry.swift:223`) expects
+   `TourChecks.fieldsReadTheirMessage` (`TourRegistry.swift:229`) expects
    as the element's label, with type `.textField`. Also from memory: that
    `.contentShape` and `.onTapGesture` on the padded box (`:85-86`) focus
    the field from a tap on its padding without taking the taps on the text
