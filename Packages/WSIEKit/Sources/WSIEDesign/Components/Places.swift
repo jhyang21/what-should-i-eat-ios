@@ -270,7 +270,7 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
             if let reviewCount {
                 Text(reviewCount)
                     .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                    .wsieYelpIdentifier(yelpIDs ? .reviewCount : nil)
+                    .wsieIdentifier(yelpIDs ? WSIEYelpID.reviewCount.rawValue : nil)
             }
             logo
             if let link, let linkTitle {
@@ -279,18 +279,8 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
                         .wsieText(WSIEType.footnote, color: WSIEColor.accentText)
                         .frame(minHeight: WSIESize.minTapTarget)
                 }
-                .wsieYelpIdentifier(yelpIDs ? .link : nil)
+                .wsieIdentifier(yelpIDs ? WSIEYelpID.link.rawValue : nil)
             }
-        }
-    }
-}
-
-private extension View {
-    @ViewBuilder func wsieYelpIdentifier(_ id: WSIEYelpID?) -> some View {
-        if let id {
-            accessibilityIdentifier(id.rawValue)
-        } else {
-            self
         }
     }
 }

@@ -67,6 +67,9 @@ public nonisolated enum WSIEGalleryID {
     /// with the same label needs an identifier of its own (DesignDoc.md,
     /// section 9).
     public static let pressed = "gallery.pressed"
+    /// A states page action whose title another action on the page also
+    /// shows, so the audit can tell the two apart.
+    public static func stateAction(_ state: String) -> String { "gallery.state.\(state)" }
     /// The chips page's one-shot chip and its toggle chips off and on. The
     /// tour checks the toggles' trait and state (`TourChecks.toggleChips`).
     public static let chipAction = "gallery.chip.action"

@@ -34,7 +34,7 @@ over it. A job whose simulator had to be booted again before its tour
 leaves `rebooted.txt` (or `rebooted.<k>-of-<n>.txt`; stall_capture.py
 --note); the summary lists those jobs and warns, and their seconds stay
 out of the proposed weights and the run out of the timeout and known
-non-run verdicts: a second boot is not the load those read.
+non-run verdicts, which judge the runner's load: a fresh boot adds its own.
 
 Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
 configuration or shard of the tour's rows (PLAN) sent no folder or no
@@ -524,19 +524,18 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
         if gaps:
             unlogged.append(f"{config} (every state)" if len(gaps) == len(tour_states)
                             else ", ".join(f"{config} {state}" for state in gaps))
-    why = ([f"no calls were logged for {', '.join(unlogged)}"] if unlogged else []) + list(unfinished) \
-        + list(not_counted)
-    partial = f"Not a full run, so it counts toward none: {'; '.join(why)}."
+    not_full = ([f"no calls were logged for {', '.join(unlogged)}"] if unlogged else []) + list(unfinished)
+    held = ([f"- Not a full run, so it counts toward none: {'; '.join(not_full)}."] if not_full else []) \
+        + ([f"- Counts toward none: {'; '.join(not_counted)}."] if not_counted else [])
     if shrink:
         lines += ["Known non-runs (AuditPolicy.swift) that ran or are gone this run; after two full runs in a row "
-                  "that show it, the design module maintainer takes the entry out:", "", *shrink,
-                  *([f"- {partial}"] if why else []), ""]
+                  "that show it, the design module maintainer takes the entry out:", "", *shrink, *held, ""]
     if not timeouts:
         return lines, problems
     lines += ["Toward removing each timeout (its `removeWhen` in AuditPolicy.swift; the design module maintainer "
               "removes it after two full runs in a row meet that):", ""]
-    if why:
-        return lines + [f"- {partial}", ""], problems
+    if held:
+        return lines + [*held, ""], problems
     for state, type_name, _ in timeouts:
         unran = [f"{config} {png.stem}" for config, per_config in table.items() for png in per_config.get(state, [])
                  if not any(row.screen == png.stem and row.type == type_name and row.result == "ran"

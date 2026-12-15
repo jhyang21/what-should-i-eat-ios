@@ -465,19 +465,17 @@ class ContactSheet(unittest.TestCase):
             cut, _ = self.summarize(Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
                                     appearances=self.LIGHT, tour_states=self.STATES,
                                     unfinished=["small-ax3: no baseline from shard(s) 2-of-2"])
+            # A job booted a second time: the run counts toward no verdict,
+            # and that is not a problem.
+            booted, booted_problems = self.summarize(
+                Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])], appearances=self.LIGHT,
+                tour_states=self.STATES, not_counted=["small-ax3 1-of-2 booted its simulator a second time"])
+            _, plain_problems = self.summarize(Path(tmp), timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
+                                               appearances=self.LIGHT, tour_states=self.STATES)
         self.assertIn("- Not a full run, so it counts toward none: small-ax3: no baseline from shard(s) 2-of-2.\n", cut)
         self.assertNotIn("every screen ran it", cut)
-        # A job booted a second time: the run counts toward no verdict, and
-        # that is not a problem.
-        with tempfile.TemporaryDirectory() as tmp:
-            self.make_shots(Path(tmp))
-            named = dict(timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])], appearances=self.LIGHT,
-                         tour_states=self.STATES)
-            _, plain_problems = self.summarize(Path(tmp), **named)
-            booted, booted_problems = self.summarize(
-                Path(tmp), not_counted=["small-ax3 1-of-2 booted its simulator a second time"], **named)
-        self.assertIn("- Not a full run, so it counts toward none: small-ax3 1-of-2 booted its simulator a second "
-                      "time.\n", booted)
+        self.assertIn("- Counts toward none: small-ax3 1-of-2 booted its simulator a second time.\n", booted)
+        self.assertNotIn("Not a full run", booted)
         self.assertNotIn("every screen ran it", booted)
         self.assertEqual(booted_problems, plain_problems)
         self.assertIn("- small-ax3: gallery-chips-02 [contrast] did not run after 4.0 s, load 455; "

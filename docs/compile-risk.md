@@ -331,8 +331,9 @@ Written on branch `design-gaps` for PR 40, from memory:
    `WSIEProviderAttribution` types (its rating art is `WSIEYelpStars` in
    one, `EmptyView` in the other) under the implicit `@ViewBuilder` of
    `body`; `Places.swift:247`, the internal init a public one forwards to
-   with `@ViewBuilder` closures; `Places.swift:288`, a `@ViewBuilder`
-   extension that applies an optional identifier. The element types that
+   with `@ViewBuilder` closures; `States.swift:311`, the `@ViewBuilder`
+   extension `wsieIdentifier(_:)` that applies an optional identifier
+   (moved from `Places.swift` and now also on `WSIEStateView`'s buttons). The element types that
    `TourChecks.yelpAttribution` (`TourRegistry.swift:191`) expects (stars
    `.image`, review count `.staticText`, logo and link `.link`) are from
    memory too. Not known (`scripts/lint_design.py`, `YELP_ID_VIEWS`):
@@ -365,7 +366,7 @@ Written on branch `design-gaps` for PR 40, from memory:
    settings; if they still ask for screen recordings, find the key that
    stops them and set it there. Keep this entry until a failed tour's
    result bundle shows no video.
-7. `States.swift:191-209` — `WSIEPinnedActionLayout` reads the bar's
+7. `States.swift:211-229` — `WSIEPinnedActionLayout` reads the bar's
    frame with `.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) }`
    and passes its top down through a custom `EnvironmentKey` with a
    `CGFloat?` default (`wsiePinnedBarTop`). That `.global` is the space a
@@ -384,7 +385,7 @@ Written on branch `design-gaps` for PR 40, from memory:
    on-screen heading), hidden while there are none. That VoiceOver reads
    the row as one element with that label is from memory; check on a
    device with VoiceOver.
-10. `States.swift:57` — `WSIESymbol` at `WSIEType.display` in place of
+10. `States.swift:61` — `WSIESymbol` at `WSIEType.display` in place of
    the plate; its size beside the title at AX sizes is unseen.
 11. `Questions.swift:63` — `.accessibilityHint(_:)` given a `String`
    (`option.hint ?? ""`). That an empty hint speaks nothing, and that
@@ -402,10 +403,12 @@ Not compile risks, but unproven until a run shows them (PR 40):
   seconds from the first screenshots run that tours the page
   (`TourWeights.proposed.json`) before PR 40 is marked ready.
 
-Compiled on Apple in CI run 49452727961 (4fc7710): WSIEDesign built;
-`DesignLogicTests` did not, because `#expect` holds its subject
-immutable and the test called the mutating `WSIERevealOnce.owed`
-inside it. Fixed; the rest of the list waits for the next run.
+Compiled on Apple in CI run 49452727961 (4fc7710): WSIEDesign built, so
+entries 1 to 7 compile as written; what they say about runtime (element
+types, VoiceOver, the tour's checks) waits for a tour run and a device.
+`DesignLogicTests` did not build, because `#expect` holds its subject
+immutable and the test called the mutating `WSIERevealOnce.owed` inside
+it. Fixed; entries 8 to 11 wait for the next run.
 
 Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and

@@ -99,7 +99,7 @@ this", Directions on the nearest place (icon only). Never two on one screen.
 |---|---|
 | Rest | `accentFill`, `onAccent` label in `button` style, height `buttonHeight` (minimum, grows with text), radius `button`, `WSIEShadow.button`. Light mode adds a 2 pt `accentEdge` stroke inside the edge; the edge meets 3:1 against the page and against both fills, rest and pressed (`contrastEdges` in `tokens.json`). |
 | Pressed | `accentFillPressed`, sinks 2 pt, `pressed` shadow. |
-| Disabled | Avoid a disabled primary. Where a field blocks it, the field's own message says why, in 3 words or fewer. |
+| Disabled | Avoid it; the style has no disabled look. Hide an action that cannot run; where a field blocks it, the field's own message says why, in 3 words or fewer. |
 | Loading | Label stays; a small `ProgressView` tinted `onAccent` replaces the trailing icon. The button stays tappable only if a second tap is safe. |
 
 **Secondary button.** `surface` fill, 1.5 pt `control` outline,
@@ -683,9 +683,9 @@ stay review rules after the checks land. The components take no words they do no
 need: `WSIEStateView`'s message and `WSIEPlateButton`'s subtitle are
 optional, the So far row's label and an answer's hint are spoken only,
 and a dropped word is a struck chip or tag. Where app-spec quotes a string
-that breaks these rules (on 2026-12-14, lines 60, 653 and 315 to 317: its
-Nearby state table, D8, and the tour states' expected text), these rules
-win, and each feature owner fixes those lines in the commit that changes
+that breaks these rules (on 2026-12-14: its Decide "No dish fits" row,
+the Nearby state table, D8, and the tour states' expected text), these
+rules win, and each feature owner fixes those lines in the commit that changes
 the screen. The design module's next PR brings the rest of the gallery's
 words under these rules and removes this sentence.
 
@@ -775,7 +775,10 @@ words under these rules and removes this sentence.
     exactly, so a read a fraction of a point past an edge fails them: a
     false failure, never a false pass. The fix is an identifier or a label of
     its own: the gallery shows a pressed copy
-    with `gallery.pressed`, names each sample row's Yelp stars and logo by
+    with `gallery.pressed`, gives a states page action whose title another
+    action there shows `WSIEGalleryID.stateAction` (`WSIEStateAction`'s
+    `identifier:`; `GalleryStatesPage` in `scripts/tests/test_lint_design.py`
+    checks the page), names each sample row's Yelp stars and logo by
     its number, and gives each copy of a component its own sample, with text
     none of its twins shows (`sampleCopiesShowTheirOwnText`). That test is
     also the guard where the rule is blind: the rule sees one screen at a

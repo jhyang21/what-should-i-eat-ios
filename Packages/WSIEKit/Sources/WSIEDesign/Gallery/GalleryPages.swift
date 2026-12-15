@@ -302,7 +302,7 @@ struct WSIEGalleryFieldsPage: View {
             }
             WSIEGallerySection(title: "With a problem") {
                 WSIETextField("Town", text: $problem, id: WSIEGalleryID.field(.problem),
-                              message: .problem("I couldn't find a place by that name. Check the spelling."))
+                              message: .problem("Place not found."))
             }
             WSIEGallerySection(title: "Long entry and long label") {
                 WSIETextField("Where should we look for somewhere to eat tonight?", text: $long,
@@ -566,17 +566,19 @@ struct WSIEGalleryStatesPage: View {
                 WSIEStateView(title: "Offline", symbol: WSIEIcon.offline, secondary: WSIEStateAction("Try again") {})
             }
             WSIEGallerySection(title: "No places found") {
-                WSIEStateView(title: "Nothing close by.", primary: WSIEStateAction("Type a place") {})
+                WSIEStateView(title: "Nothing close by.",
+                              primary: WSIEStateAction("Type a place", identifier: WSIEGalleryID.stateAction("noPlaces")) {})
             }
             WSIEGallerySection(title: "Search fails") {
-                WSIEStateView(title: "Can't search right now.", primary: WSIEStateAction("Try again") {})
+                WSIEStateView(title: "Can't search right now.",
+                              primary: WSIEStateAction("Try again", identifier: WSIEGalleryID.stateAction("searchFails")) {})
             }
             WSIEGallerySection(title: "No saved meals") {
                 WSIEStateView(title: "Nothing saved yet.")
             }
             WSIEGallerySection(title: "With a body line") {
                 WSIEStateView(title: "Everything was deleted.", message: "The app could not restart itself.",
-                              primary: WSIEStateAction("Try again") {})
+                              primary: WSIEStateAction("Try again", identifier: WSIEGalleryID.stateAction("bodyLine")) {})
             }
         }
     }

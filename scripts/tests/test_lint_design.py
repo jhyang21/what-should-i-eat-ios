@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -1669,3 +1670,18 @@ class TourPending(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GalleryStatesPage(unittest.TestCase):
+    def test_no_two_state_actions_share_a_key(self):
+        """The audit tells elements apart by type, identifier and label, and
+        fails any finding on a key two elements on one screen carry
+        (DesignDoc.md, section 9). The states page shows many state views,
+        so two actions with one title need identifiers of their own."""
+        source = (lint_design.SOURCES / "WSIEDesign" / "Gallery" / "GalleryPages.swift").read_text(encoding="utf-8")
+        page = source[source.index("struct WSIEGalleryStatesPage"):source.index("// MARK: - Map")]
+        keys = re.findall(r'WSIEStateAction\("([^"]+)"(?:,\s*identifier:\s*([^{]+?))?\)\s*\{', page)
+        self.assertGreater(len(keys), 5, "the pattern still finds the page's actions")
+        self.assertEqual(len(keys), page.count("WSIEStateAction("), "every action on the page is read")
+        repeated = sorted({key for key in keys if keys.count(key) > 1})
+        self.assertEqual(repeated, [], "give each repeat an identifier (WSIEGalleryID.stateAction)")

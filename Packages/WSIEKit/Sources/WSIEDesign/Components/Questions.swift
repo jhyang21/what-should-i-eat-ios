@@ -42,14 +42,14 @@ public struct WSIEAnswerCard: View {
                 if asRow {
                     HStack(spacing: WSIESpace.s3) {
                         glyph
-                        words(alignment: .leading)
+                        words(.leading)
                         Spacer(minLength: 0)
                         check
                     }
                 } else {
                     VStack(spacing: WSIESpace.s2) {
                         glyph
-                        words(alignment: .center)
+                        words(.center)
                     }
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .topTrailing) { check }
@@ -70,10 +70,10 @@ public struct WSIEAnswerCard: View {
         }
     }
 
-    private func words(alignment: HorizontalAlignment) -> some View {
+    private func words(_ alignment: TextAlignment) -> some View {
         Text(option.title)
             .wsieText(WSIEType.headline)
-            .multilineTextAlignment(alignment == .center ? .center : .leading)
+            .multilineTextAlignment(alignment)
     }
 
     @ViewBuilder private var check: some View {

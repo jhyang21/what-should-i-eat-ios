@@ -3,10 +3,14 @@ import SwiftUI
 /// An action on a state view.
 public nonisolated struct WSIEStateAction {
     public let title: String
+    /// An accessibility identifier for the button, where two buttons on one
+    /// screen share a title (DesignDoc.md, section 9).
+    public let identifier: String?
     public let action: @MainActor () -> Void
 
-    public init(_ title: String, action: @escaping @MainActor () -> Void) {
+    public init(_ title: String, identifier: String? = nil, action: @escaping @MainActor () -> Void) {
         self.title = title
+        self.identifier = identifier
         self.action = action
     }
 }
@@ -82,9 +86,11 @@ public struct WSIEStateView: View {
             }
             if let primary {
                 WSIEPrimaryButton(primary.title, action: primary.action)
+                    .wsieIdentifier(primary.identifier)
             }
             if let secondary {
                 WSIESecondaryButton(secondary.title, action: secondary.action)
+                    .wsieIdentifier(secondary.identifier)
             }
         }
         .frame(maxWidth: .infinity)
@@ -297,5 +303,16 @@ struct WSIEPinnedActionBar<Action: View>: View {
         .background(WSIEColor.background)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(WSIETourID.pinnedActionBar)
+    }
+}
+
+extension View {
+    /// `accessibilityIdentifier` when `id` is set; otherwise the view as is.
+    @ViewBuilder func wsieIdentifier(_ id: String?) -> some View {
+        if let id {
+            accessibilityIdentifier(id)
+        } else {
+            self
+        }
     }
 }
