@@ -12,6 +12,8 @@ public nonisolated enum WSIEIcon {
     public static let bookmarkFilled = "bookmark.fill"
     public static let closed = "clock"
     public static let forward = "arrow.right"
+    public static let offline = "wifi.slash"
+    public static let dismiss = "xmark"
 }
 
 /// An SF Symbol set in a text style, hidden from VoiceOver: the words beside

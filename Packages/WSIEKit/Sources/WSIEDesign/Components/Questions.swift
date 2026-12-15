@@ -213,16 +213,20 @@ public nonisolated struct WSIESticker: Identifiable, Sendable, Hashable {
 }
 
 /// The answers given so far, as stickers, not a bar or a score; with Undo
-/// to take the last one back.
+/// to take the last one back. No heading on screen (DesignDoc.md, Copy,
+/// rule 4): `label` names the group to VoiceOver only.
 public struct WSIESoFarRow: View {
-    private let title: String
+    private let label: String
     private let stickers: [WSIESticker]
     private let undoTitle: String
     private let onUndo: (() -> Void)?
 
-    /// - Parameter onUndo: nil hides Undo (nothing to take back).
-    public init(title: String, stickers: [WSIESticker], undoTitle: String, onUndo: (() -> Void)?) {
-        self.title = title
+    /// - Parameters:
+    ///   - label: what VoiceOver calls the row ("So far"), read before the
+    ///     stickers.
+    ///   - onUndo: nil hides Undo (nothing to take back).
+    public init(label: String, stickers: [WSIESticker], undoTitle: String, onUndo: (() -> Void)?) {
+        self.label = label
         self.stickers = stickers
         self.undoTitle = undoTitle
         self.onUndo = onUndo
@@ -232,16 +236,17 @@ public struct WSIESoFarRow: View {
         // Undo goes under the stickers at accessibility sizes, so the flow
         // keeps the full row (WSIEFlowLayout).
         WSIEAdaptiveStack(spacing: WSIESpace.s2) {
+            // The row keeps its height with no stickers, so the first one
+            // does not push the question down.
             WSIEFlowLayout() {
-                Text(title)
-                    .wsieText(WSIEType.eyebrow, color: WSIEColor.textSecondary)
-                    .frame(minHeight: WSIESize.minTapTarget)
                 ForEach(Array(stickers.enumerated()), id: \.element.id) { index, sticker in
                     WSIEStickerView(sticker: sticker, tilt: index.isMultiple(of: 2) ? -WSIEMove.stickerTilt : WSIEMove.stickerTilt)
                         .transition(.wsieChipChange)
                 }
             }
-            .accessibilityElement(children: .combine)
+            .frame(minHeight: WSIESize.minTapTarget)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(WSIEChipState.spoken(label, stickers.map(\.label)))
             Spacer(minLength: 0)
             if let onUndo {
                 WSIETextButton(undoTitle, systemImage: WSIEIcon.undo, action: onUndo)
@@ -273,14 +278,16 @@ private struct WSIEStickerView: View {
 }
 
 /// The empty plate that is the "Just tell me" button on the decide screen.
-/// Primary-button semantics; VoiceOver reads "Just tell me. One tap, one dish."
+/// Primary-button semantics; VoiceOver reads the title, then the subtitle
+/// when there is one. The Copy rules give it none (DesignDoc.md, Copy,
+/// rule 2).
 public struct WSIEPlateButton: View {
     private let title: String
-    private let subtitle: String
+    private let subtitle: String?
     private let action: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    public init(title: String, subtitle: String, action: @escaping () -> Void) {
+    public init(title: String, subtitle: String? = nil, action: @escaping () -> Void) {
         self.title = title
         self.subtitle = subtitle
         self.action = action
@@ -293,14 +300,16 @@ public struct WSIEPlateButton: View {
                 VStack(spacing: WSIESpace.s1) {
                     Text(title)
                         .wsieText(WSIEType.headline)
-                    Text(subtitle)
-                        .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
+                    if let subtitle {
+                        Text(subtitle)
+                            .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
+                    }
                 }
                 .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: WSIESize.minTapTarget)
         }
         .buttonStyle(WSIEPressStyle(.plain))
-        .accessibilityLabel("\(title). \(subtitle)")
+        .accessibilityLabel(WSIEChipState.spoken(title, [subtitle].compactMap { $0 }, separator: ". "))
     }
 }

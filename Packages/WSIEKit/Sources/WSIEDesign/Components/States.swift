@@ -12,12 +12,13 @@ public nonisolated struct WSIEStateAction {
 }
 
 /// The one layout for empty, offline and error states (DesignDoc.md, Empty
-/// and error states): the empty plate on a `neutral` placemat, a `title`
-/// line, one `body` line, then a way forward. Never a dead end: give it a
-/// primary action, chips, or both, except where the doc lists none.
+/// and error states): the empty plate on a `neutral` placemat, or a symbol
+/// in its place, a `title` line, then a way forward. Never a dead end: give
+/// it a primary action, chips, or both, except where the doc lists none.
 public struct WSIEStateView: View {
     private let title: String
-    private let message: String
+    private let message: String?
+    private let symbol: String?
     private let chips: [WSIEChipItem]
     private let onChip: (WSIEChipItem) -> Void
     private let primary: WSIEStateAction?
@@ -25,11 +26,17 @@ public struct WSIEStateView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
-    ///   - chips: one per answer the user can drop ("No dish fits").
+    ///   - message: a `body` line under the title. The Copy rules allow none
+    ///     on a screen state (DesignDoc.md, Copy, rule 1); the launch
+    ///     failure screen keeps one until its copy is cut.
+    ///   - symbol: an SF Symbol (`WSIEIcon`) drawn in place of the plate,
+    ///     hidden from VoiceOver: the title says the same ("Offline").
+    ///   - chips: one per answer the user can drop.
     ///   - primary, secondary: at most one of each.
     public init(
         title: String,
-        message: String,
+        message: String? = nil,
+        symbol: String? = nil,
         chips: [WSIEChipItem] = [],
         onChip: @escaping (WSIEChipItem) -> Void = { _ in },
         primary: WSIEStateAction? = nil,
@@ -37,6 +44,7 @@ public struct WSIEStateView: View {
     ) {
         self.title = title
         self.message = message
+        self.symbol = symbol
         self.chips = chips
         self.onChip = onChip
         self.primary = primary
@@ -45,16 +53,22 @@ public struct WSIEStateView: View {
 
     public var body: some View {
         VStack(spacing: WSIESpace.s4) {
-            WSIEDishGlyph(
-                .emptyPlate,
-                size: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) ? WSIESize.glyphTile : WSIESize.glyphAnswer
-            )
+            if let symbol {
+                WSIESymbol(symbol, style: WSIEType.display, color: WSIEColor.textSecondary)
+            } else {
+                WSIEDishGlyph(
+                    .emptyPlate,
+                    size: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) ? WSIESize.glyphTile : WSIESize.glyphAnswer
+                )
+            }
             VStack(spacing: WSIESpace.s2) {
                 Text(title)
                     .wsieText(WSIEType.title)
                     .accessibilityAddTraits(.isHeader)
-                Text(message)
-                    .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+                if let message {
+                    Text(message)
+                        .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+                }
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)

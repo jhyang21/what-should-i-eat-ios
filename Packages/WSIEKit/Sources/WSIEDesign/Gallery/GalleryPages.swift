@@ -168,7 +168,7 @@ struct WSIEGalleryButtonsPage: View {
                 WSIETextButton("Not now") {}
             }
             WSIEGallerySection(title: "Plate") {
-                WSIEPlateButton(title: "Just tell me", subtitle: "One tap, one dish") {}
+                WSIEPlateButton(title: "Just tell me") {}
             }
         }
     }
@@ -192,6 +192,16 @@ struct WSIEGalleryChipsPage: View {
                         .accessibilityIdentifier(WSIEGalleryID.chipOff)
                     WSIEChip(WSIEChipItem(id: "on", title: "Open now", isSelected: true)) {}
                         .accessibilityIdentifier(WSIEGalleryID.chipOn)
+                    WSIEChip(WSIEChipItem(id: "struck", title: "Cheaper", notApplied: "not applied to this search")) {}
+                    WSIEChip(WSIEChipItem(id: "struckOn", title: "Open now", isSelected: true,
+                                          notApplied: "not applied to this search")) {}
+                }
+            }
+            WSIEGallerySection(title: "Tags") {
+                WSIEFlowLayout() {
+                    WSIETag("Apple Maps")
+                    WSIETag("Vegetarian")
+                    WSIETag("Cheaper", isStruck: true, accessibilityValue: "not applied to this search")
                 }
             }
             WSIEGallerySection(title: "Refine row with Undo") {
@@ -225,8 +235,8 @@ struct WSIEGalleryQuestionsPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .questions) {
             WSIEGallerySection(title: "Answers so far") {
-                WSIESoFarRow(title: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
-                WSIESoFarRow(title: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
+                WSIESoFarRow(label: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
+                WSIESoFarRow(label: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
             }
             WSIEGallerySection(title: "Either or") {
                 Text("Noodles or rice?")
@@ -433,11 +443,11 @@ struct WSIEGalleryPlacesPage: View {
             }
             // Only here, not on the map page, so the link's key stays one
             // element on its screen.
-            WSIEGallerySection(title: "Provider link only (no rating or count)") {
+            WSIEGallerySection(title: "Provider link only (no rating, or not fetched)") {
                 WSIEYelpAttribution(business: WSIEGallerySample.yelpBusiness(number: 4), linkTitle: "View on Yelp")
             }
             WSIEGallerySection(title: "Apple Maps source") {
-                WSIESourceHeader("From Apple Maps")
+                WSIETag("Apple Maps")
                 WSIEPlaceRow(
                     number: 1, name: "Corner Noodle House", meta: "0.5\u{00A0}mi · 10\u{00A0}min walk",
                     isNearest: true, directionsLabel: "Directions to Corner Noodle House", onDirections: {}
@@ -537,46 +547,32 @@ struct WSIEGalleryStatesPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .states) {
             WSIEGallerySection(title: "No dish fits") {
-                WSIEStateView(
-                    title: "Nothing fits all of that.",
-                    message: "Drop one answer and I'll look again.",
-                    chips: [
-                        WSIEChipItem(id: "noodles", title: "Not noodles"),
-                        WSIEChipItem(id: "spicy", title: "Not spicy"),
-                        WSIEChipItem(id: "peanuts", title: "Peanuts okay"),
-                    ],
-                    secondary: WSIEStateAction("Start over") {}
-                )
+                WSIEStateView(title: "Nothing fits.", primary: WSIEStateAction("Undo") {})
             }
-            WSIEGallerySection(title: "Location denied") {
+            WSIEGallerySection(title: "Location off") {
                 WSIEStateView(
-                    title: "Where are you eating?",
-                    message: "I can't see your location, so type a place.",
-                    primary: WSIEStateAction("Type a place") {},
-                    secondary: WSIEStateAction("Open Settings") {}
+                    title: "Location is off.",
+                    primary: WSIEStateAction("Open Settings") {},
+                    secondary: WSIEStateAction("Type a place") {}
                 )
             }
             WSIEGallerySection(title: "Offline") {
-                WSIEStateView(
-                    title: "You're offline.",
-                    message: "Your dish is ready. I'll find places when you're back online.",
-                    secondary: WSIEStateAction("Try again") {}
-                )
+                WSIEStateView(title: "Offline", symbol: WSIEIcon.offline, secondary: WSIEStateAction("Try again") {})
             }
             WSIEGallerySection(title: "No places found") {
-                WSIEStateView(
-                    title: "No Thai basil chicken nearby.",
-                    message: "Try somewhere close by that does Thai.",
-                    primary: WSIEStateAction("Show Thai places") {},
-                    secondary: WSIEStateAction("Another dish") {}
-                )
+                WSIEStateView(title: "Nothing close by.", primary: WSIEStateAction("Type another place") {})
             }
-            WSIEGallerySection(title: "Places service down") {
-                WSIEStateView(title: "Can't reach the places service.", message: "Here's what Apple Maps has.")
-                WSIESourceHeader("From Apple Maps")
+            WSIEGallerySection(title: "Search fails") {
+                WSIEStateView(title: "Can't search right now.", primary: WSIEStateAction("Try again") {})
             }
             WSIEGallerySection(title: "No saved meals") {
-                WSIEStateView(title: "Nothing saved yet.", message: "Tap the bookmark on any dish to keep it here.")
+                WSIEStateView(title: "Nothing saved yet.")
+            }
+            // The launch failure screen keeps its body line until its copy
+            // is cut; the message parameter stays for it.
+            WSIEGallerySection(title: "With a body line") {
+                WSIEStateView(title: "Something went wrong.", message: "Try again.",
+                              primary: WSIEStateAction("Try again") {})
             }
         }
     }
@@ -607,8 +603,6 @@ struct WSIEGalleryMapPage: View {
         } card: {
             VStack(alignment: .leading, spacing: WSIESpace.s3) {
                 WSIEGalleryHeading(page: .map)
-                Text("Three spots close by")
-                    .wsieText(WSIEType.headline)
                 WSIEGalleryPlaceRows(saved: $saved)
                 WSIEGalleryEnd()
             }

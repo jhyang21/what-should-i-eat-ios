@@ -679,7 +679,7 @@ measured seconds: see the end of this section.
 | meals-saved-empty | C | empty store | empty state | 40 |
 | meals-history | C | 4 entries: 2 pending, 1 eaten, 1 not | `.history` list | 90 |
 | meals-history-empty | C | empty store | empty state | 40 |
-| meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9) | 60 |
+| meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9); a Yelp place's row may carry the link-only Yelp line (logo and "View on Yelp"), and nothing else of Yelp's | 60 |
 | settings-home | D | 2 presets, telemetry on | Settings | 70 |
 | settings-restrictions | D | presets on | Restrictions | 90 |
 | settings-restrictions-not-recognised | D | custom "durian, PB&J" typed | entry parts: recognised + not recognised | 80 |
@@ -840,7 +840,7 @@ the row says otherwise.
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
 | D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
-| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; dish-only row on failure | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
+| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; dish-only row on failure, except that a saved-meal row for a Yelp place may carry the link-only Yelp line (logo and "View on Yelp") when its details cannot be fetched, and nothing else of Yelp's | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |

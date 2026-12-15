@@ -372,6 +372,17 @@ Written on branch `design-gaps` for PR 40, from memory:
    feature's own `.global` frame reads, so `WSIEPinnedBar.uncovered`
    compares like with like, is from memory; the first feature that counts
    impressions should log one tile's frame and the bar's top once.
+8. `Chips.swift` — `Text.strikethrough(_:)` before `.wsieText` (in
+   `WSIEChip` and `WSIETag`); `accessibilityAddTraits` given `[]` or
+   `.isToggle` from a ternary; the `@ViewBuilder` extension
+   `wsieAccessibilityValue(_:)`. That `[]` adds no trait, so a one-shot
+   chip stays a plain button, is from memory; `TourChecks.toggleChips`
+   still checks the toggle chips.
+9. `Questions.swift` — `WSIESoFarRow` uses
+   `.accessibilityElement(children: .ignore)` with one
+   `.accessibilityLabel` built from the stickers (was `.combine` with an
+   on-screen heading). That VoiceOver reads the row as one element with
+   that label is from memory; check on a device with VoiceOver.
 
 Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and

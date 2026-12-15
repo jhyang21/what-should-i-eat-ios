@@ -124,6 +124,7 @@ this"; "Closer", "Cheaper", "Open now", "Another place").
 | Pressed | Sinks 2 pt. |
 | Selected (toggle chips like "Open now") | `selected` fill, `onSelected` label, a leading checkmark. Never color alone. |
 | Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
+| Not applied (`notApplied:`) | The last search left this chip's words out: the label is struck through, in `textSecondary` (or `onSelected` when selected). The words ("not applied to this search") are VoiceOver's value, after "On" or "Off" on a toggle (`WSIEChipState.value`). Copy, rule 5. |
 
 Chips sit in one horizontal scrolling row with `screenMargin` insets. At
 accessibility sizes they wrap instead (section 6). A chip label never
@@ -135,6 +136,14 @@ a button, except a toggle chip, which is a toggle: it carries the
 `.isToggle` trait and says "On" or "Off" as its value (`WSIEChipState`),
 so VoiceOver reads its state and that a tap changes it. The tour checks
 both on gallery-chips (`TourChecks.toggleChips`).
+
+**Tag.** `WSIETag(_:isStruck:accessibilityValue:)`: a short label on a
+place or a dish, such as a source ("Apple Maps") or a diet or refine word.
+`footnote` in `textPrimary` on a `surfaceSunken` capsule; not a button.
+Struck through in `textSecondary` when the search left it out, with the
+words as VoiceOver's value (Copy, rule 5). It replaces the "From Apple
+Maps" header (`WSIESourceHeader`, which stays until app-spec stops
+naming it).
 
 ### Answer card (question screen)
 
@@ -154,7 +163,9 @@ the Decide pair does not show it.
 | Multi-choice question | Up to 6 cards in a 2-column grid; tapping toggles `selected` outline (2 pt `selected` stroke and a checkmark); a primary "Done" appears once one is chosen. |
 
 **So far row.** The answers given, as small stickers (glyph at
-`glyphInline` + label), not a bar or score. "Undo" (text button) takes the
+`glyphInline` + label), not a bar or score. No heading on screen (Copy,
+rule 4): its `label` ("So far") names the row to VoiceOver, read before
+the stickers, and the row keeps one tap target's height with none. "Undo" (text button) takes the
 last one back: the sticker drops out and the previous question returns.
 Haptic `undo`.
 
@@ -245,11 +256,11 @@ through `WSIEYelpAttribution`, in one of two forms and no others: the full
 line, `init(rating:reviewCount:business:)`, with stars, count and logo
 together; and the link-only form, `init(business:linkTitle:)`, the logo
 and a "View on Yelp" link, for a place Yelp gives without a rating or a
-review count. `reviewCount` is the whole phrase ("128 reviews"); the
-component adds no word to it. A saved meal shows whichever form its
-fetched-again details allow; when the lookup fails it shows a dish-only
-row and no Yelp line (app-spec D9). Neither form shows stars without a count or a count
-without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
+review count, or for a saved meal's Yelp place whose details cannot be
+fetched again (app-spec D9: that row may carry the link-only line and
+nothing else of Yelp's). `reviewCount` is the whole phrase ("128
+reviews"); the component adds no word to it. Neither form shows stars
+without a count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
 WSIEDesign on purpose, so no feature builds a part on its own; the
 compiler is the check. To observe a tap on
 either link, a feature puts `.environment(\.openURL, …)` on the whole
@@ -444,10 +455,12 @@ reads its message (`TourChecks.fieldsReadTheirMessage`).
 
 ### Empty and error states
 
-One layout for all: a glyph (empty plate on a `neutral` placemat at
-`glyphAnswer`), one `title` line, one primary action, and at most one
-secondary (Copy, rules 1 and 6). No body line. Never a dead end; every
-state has a way forward.
+One layout for all (`WSIEStateView`): a glyph (empty plate on a
+`neutral` placemat at `glyphAnswer`, or a symbol in its place via
+`symbol:`), one `title` line, one primary action, and at most one
+secondary (Copy, rules 1 and 6). No body line: `message:` is optional and
+stays only for the launch failure screen until its copy is cut. Never a
+dead end; every state has a way forward.
 
 | State | Title | Actions |
 |---|---|---|
@@ -455,11 +468,11 @@ state has a way forward.
 | No dish fits the restrictions alone (D10) | Nothing fits your restrictions. | "Edit" |
 | Location denied | Where are you eating? | The place field; "Open Settings" |
 | Location off | Location is off. | "Open Settings"; "Type a place" |
-| Offline (nearby) | Offline symbol + "Offline" | "Try again"; the dish stays on screen above |
-| Dish not nearby, cuisine found | Nearby sets it under Copy (rules 1 and 4) | (Shows the cuisine's places below; the search already walked down to the cuisine) |
-| No places found | Nothing close by. | "Type another place"; "Another dish" |
+| Offline (nearby) | `WSIEIcon.offline` in place of the plate (`symbol:`) + "Offline" | "Try again"; the dish stays on screen above |
+| Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing (`docs/app-spec.md`, D8). The term is the ladder's: another name for the dish, or its cuisine |
+| No places found | Nothing close by. | "Type another place" |
 | Places service down, no Apple results either | Can't search right now. | "Try again" |
-| Places service down, Apple results | none; a source tag "Apple Maps" over the rows | (the rows) |
+| Places service down, Apple results | none; a `WSIETag("Apple Maps")` over the rows | (the rows) |
 | No saved meals | Nothing saved yet. | none |
 
 Haptic `errorShown` on location denied, location off, offline and service
@@ -664,12 +677,14 @@ better, let the design, animation, and flow speak."
 These rules apply to every screen state. Feature code cites them as
 "DesignDoc, Copy". Until their checks land (a limits file, a lint on
 feature strings and app voice, and visible words per state in the contact
-sheet), reviews apply them by hand. Where app-spec quotes a string that breaks
+sheet), reviews apply them by hand. The components take no words they do not
+need: `WSIEStateView`'s message and `WSIEPlateButton`'s subtitle are
+optional, the So far row's label is spoken only, and a dropped word is a
+struck chip or tag. Where app-spec quotes a string that breaks
 these rules (its Nearby state table, D8, and the tour states' expected
 text), these rules win; the lead brings app-spec in line. Owner: the
-design module, in the PR after this one; that PR also brings the gallery, the component doc
-comments and `WSIEPlateButton` under these rules, and removes this
-sentence.
+design module, in the PR after this one; that PR also brings the rest of the gallery's
+words under these rules, and removes this sentence.
 
 1. **One line per state.** Outside its controls, a screen state shows at
    most one line of text: a title of 4 words or fewer. No subtitle, no
