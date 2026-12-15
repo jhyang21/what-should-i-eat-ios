@@ -17,18 +17,18 @@ struct EngineInputTests {
         clock.advance(days: 1)
 
         let timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
-        let (context, mark) = try store.startSession(timeZone: timeZone, region: Region(hemisphere: .south), seed: 42)
-        #expect(mark.startedAt == context.now)
-        #expect(context.restrictions == restrictions)
-        #expect(context.history == [
+        let start = try store.startSession(timeZone: timeZone, region: Region(hemisphere: .south), seed: 42)
+        #expect(start.mark.startedAt == start.context.now)
+        #expect(start.context.restrictions == restrictions)
+        #expect(start.context.history == [
             HistoryEvent(dishId: "pho-bo", type: .accepted, timestamp: Fixture.start, slot: "lunch", mode: .guided),
         ])
-        #expect(context.previousOpener == "warm-cold")
-        #expect(context.now == Fixture.start.addingTimeInterval(86_400))
-        #expect(context.timeZone == timeZone)
-        #expect(context.region.hemisphere == .south)
-        #expect(context.seed == 42)
-        #expect(context.temperatureC == nil)
+        #expect(start.context.previousOpener == "warm-cold")
+        #expect(start.context.now == Fixture.start.addingTimeInterval(86_400))
+        #expect(start.context.timeZone == timeZone)
+        #expect(start.context.region.hemisphere == .south)
+        #expect(start.context.seed == 42)
+        #expect(start.context.temperatureC == nil)
     }
 
     /// Appends a signal-carrying event at the clock's time, then moves the
@@ -45,9 +45,9 @@ struct EngineInputTests {
         for dish in ["a", "b", "c", "d"] {
             try Self.write(store, clock, dish)
         }
-        let (live, mark) = try store.startSession(timeZone: .gmt, seed: 1)
+        let live = try store.startSession(timeZone: .gmt, seed: 1)
         // The cap was full: the live start trimmed to the newest three.
-        #expect(live.history.map(\.dishId) == ["b", "c", "d"])
+        #expect(live.context.history.map(\.dishId) == ["b", "c", "d"])
         #expect(try store.events.count() == 3)
         // The session's own signal-carrying writes, well past the cap.
         // Under a cap on every write they would delete b, c and d.
@@ -56,9 +56,10 @@ struct EngineInputTests {
         }
         #expect(try store.events.count() == 13, "writes only append")
         clock.advance(hours: 2)
-        let rebuilt = try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1)
-        #expect(rebuilt.history == live.history)
-        #expect(rebuilt.now == live.now)
+        let rebuilt = try store.sessionInput(asOf: live.mark, timeZone: .gmt, seed: 1)
+        #expect(rebuilt.mark == live.mark)
+        #expect(rebuilt.context.history == live.context.history)
+        #expect(rebuilt.context.now == live.context.now)
     }
 
     @Test("an event stamped before the start but written after it stays out of the rebuild")
@@ -69,8 +70,8 @@ struct EngineInputTests {
         clock.advance(seconds: 1)
         try Self.write(store, clock, "b")
         clock.advance(hours: 1)
-        let (live, mark) = try store.startSession(timeZone: .gmt, seed: 1)
-        #expect(live.history.map(\.type) == [.accepted, .rejected])
+        let live = try store.startSession(timeZone: .gmt, seed: 1)
+        #expect(live.context.history.map(\.type) == [.accepted, .rejected])
         // "Yes, I ate it" in the session: `confirmedEaten` carries the
         // meal's chosen time, before the start.
         try store.history.confirm(meal.id, ate: true)
@@ -80,8 +81,8 @@ struct EngineInputTests {
         clock.advance(hours: 2)
         // Read by time alone, the newest two before the start would now be
         // the confirmation and b.
-        let rebuilt = try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1)
-        #expect(rebuilt.history == live.history)
+        let rebuilt = try store.sessionInput(asOf: live.mark, timeZone: .gmt, seed: 1)
+        #expect(rebuilt.context.history == live.context.history)
     }
 
     @Test("an event written after Forget dish removed the newest row stays out of the rebuild")
@@ -90,14 +91,14 @@ struct EngineInputTests {
         let store = try Fixture.store(clock: clock)
         try Self.write(store, clock, "a")
         try Self.write(store, clock, "b")
-        let (live, mark) = try store.startSession(timeZone: .gmt, seed: 1)
-        #expect(live.history.map(\.dishId) == ["a", "b"])
+        let live = try store.startSession(timeZone: .gmt, seed: 1)
+        #expect(live.context.history.map(\.dishId) == ["a", "b"])
         try store.events.forgetDish("b")
         // Stamped before the start, so only the id keeps it out. A reused
         // id (b's) would fall under the mark.
         clock.advance(seconds: -1)
         try Self.write(store, clock, "c")
-        #expect(try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1).history.map(\.dishId) == ["a"])
+        #expect(try store.sessionInput(asOf: live.mark, timeZone: .gmt, seed: 1).context.history.map(\.dishId) == ["a"])
     }
 
     /// The cap does not bind here (ten allowed, three stored), so only the
@@ -116,14 +117,15 @@ struct EngineInputTests {
         try event("a", at: start.addingTimeInterval(-9 * 86_400))
         try event("b", at: start.addingTimeInterval(-86_400))
         clock.advance(seconds: start.timeIntervalSince(clock.now))
-        let (live, mark) = try store.startSession(timeZone: .gmt, seed: 1)
+        let live = try store.startSession(timeZone: .gmt, seed: 1)
         #expect(try store.events.count() == 3, "too few days of activity after too-old's expiry to prune it")
-        #expect(live.history.map(\.dishId) == ["a", "b"])
+        #expect(live.context.history.map(\.dishId) == ["a", "b"])
         // Two days on, "a" is past the window counted from the clock, not
         // from the start; the rebuild still reads it.
         try event("next", at: start.addingTimeInterval(86_400))
         try event("later", at: start.addingTimeInterval(2 * 86_400))
-        #expect(try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1).history == live.history)
+        let rebuilt = try store.sessionInput(asOf: live.mark, timeZone: .gmt, seed: 1)
+        #expect(rebuilt.context.history == live.context.history)
     }
 
     /// The live start's cap already leaves at most `maxEvents`; this shows
@@ -150,9 +152,9 @@ struct EngineInputTests {
             try Self.write(store, clock, "new-\(day)")
         }
         #expect(try store.events.count() == 4, "a write deletes nothing")
-        let (live, _) = try store.startSession(timeZone: .gmt, seed: 1)
+        let live = try store.startSession(timeZone: .gmt, seed: 1)
         #expect(try store.events.count() == 3)
-        #expect(live.history.map(\.dishId) == ["new-1", "new-2", "new-3"])
+        #expect(live.context.history.map(\.dishId) == ["new-1", "new-2", "new-3"])
     }
 
     @Test("a relaunch days later deletes nothing, so a rebuild still reads an event at the window's edge")
@@ -163,8 +165,8 @@ struct EngineInputTests {
         let store = try DataStore.onDisk(url: file.url, clock: clock.wall, config: config)
         try Self.write(store, clock, "edge")
         clock.advance(days: 10, hours: -1)
-        let (live, mark) = try store.startSession(timeZone: .gmt, seed: 1)
-        #expect(live.history.map(\.dishId) == ["edge"])
+        let live = try store.startSession(timeZone: .gmt, seed: 1)
+        #expect(live.context.history.map(\.dishId) == ["edge"])
         // The session runs on through enough days of activity for an age
         // prune at the clock to delete "edge".
         for day in 1...EventRetention.pruneEvidenceDays {
@@ -173,7 +175,8 @@ struct EngineInputTests {
         }
         let relaunched = try DataStore.onDisk(url: file.url, clock: clock.wall, config: config)
         #expect(try relaunched.events.count() == 4)
-        #expect(try relaunched.sessionContext(asOf: mark, timeZone: .gmt, seed: 1).history == live.history)
+        let rebuilt = try relaunched.sessionInput(asOf: live.mark, timeZone: .gmt, seed: 1)
+        #expect(rebuilt.context.history == live.context.history)
         // The next live start deletes it.
         _ = try relaunched.startSession(timeZone: .gmt, seed: 2)
         #expect(try relaunched.events.count() == 3)
@@ -214,7 +217,7 @@ struct EngineInputTests {
         try store.sessionSnapshot.clear()
         let mark = HistoryMark(startedAt: clock.now, lastEventId: .max, startSeq: 0,
                                readRule: store.events.retention.readRule)
-        _ = try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1)
+        _ = try store.sessionInput(asOf: mark, timeZone: .gmt, seed: 1)
         _ = try store.events.engineHistory()
         // Any delete would have thrown; the writes only appended.
         #expect(try store.events.count() > before)
@@ -230,32 +233,32 @@ struct EngineInputTests {
         try Self.write(store, clock, "a")
         try Self.write(store, clock, "b")
         let epoch = try store.sessionSnapshot.epoch()
-        let (first, firstMark) = try store.startSession(timeZone: .gmt, seed: 1)
-        #expect(first.history.map(\.dishId) == ["a", "b"])
+        let first = try store.startSession(timeZone: .gmt, seed: 1)
+        #expect(first.context.history.map(\.dishId) == ["a", "b"])
         // The first session saves (a typed Nearby origin with the rest),
         // then writes past the cap.
-        try store.sessionSnapshot.save(Data("first session".utf8), epoch: epoch, mark: firstMark)
-        try store.sessionSnapshot.saveNearby(Data("first session, Nearby origin".utf8), epoch: epoch, mark: firstMark)
+        try store.sessionSnapshot.save(Data("first session".utf8), epoch: epoch, mark: first.mark)
+        try store.sessionSnapshot.saveNearby(Data("first session, Nearby origin".utf8), epoch: epoch, mark: first.mark)
         try Self.write(store, clock, "c")
         // The second start trims "a", which the first read; so the first
         // can no longer be restored.
-        let (second, secondMark) = try store.startSession(timeZone: .gmt, seed: 2)
-        #expect(second.history.map(\.dishId) == ["b", "c"])
+        let second = try store.startSession(timeZone: .gmt, seed: 2)
+        #expect(second.context.history.map(\.dishId) == ["b", "c"])
         #expect(try store.sessionSnapshot.load() == nil)
         #expect(try store.sessionSnapshot.loadNearby() == nil)
         // A late save from the first session (a debounced one, or an open
         // Nearby cover) writes nothing.
         #expect(throws: SessionSnapshotRepository.SaveError.endedSession) {
-            try store.sessionSnapshot.save(Data("first, late".utf8), epoch: epoch, mark: firstMark)
+            try store.sessionSnapshot.save(Data("first, late".utf8), epoch: epoch, mark: first.mark)
         }
         #expect(throws: SessionSnapshotRepository.SaveError.endedSession) {
-            try store.sessionSnapshot.saveNearby(Data("first, late origin".utf8), epoch: epoch, mark: firstMark)
+            try store.sessionSnapshot.saveNearby(Data("first, late origin".utf8), epoch: epoch, mark: first.mark)
         }
         #expect(try store.database.rowCount("session_snapshot") == 0)
         #expect(try store.database.rowCount("nearby_snapshot") == 0)
         // Not a wipe: the epoch stays, and the new session saves with it.
         #expect(try store.sessionSnapshot.epoch() == epoch)
-        try store.sessionSnapshot.save(Data("second session".utf8), epoch: epoch, mark: secondMark)
+        try store.sessionSnapshot.save(Data("second session".utf8), epoch: epoch, mark: second.mark)
         #expect(try store.sessionSnapshot.load()?.data == Data("second session".utf8))
     }
 
@@ -266,7 +269,8 @@ struct EngineInputTests {
         let store = try Fixture.store()
         let mark = try store.startSession(timeZone: .gmt, seed: 1).mark
         try store.sessionSnapshot.save(Data("first".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
-        try store.sessionSnapshot.saveNearby(Data("first origin".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
+        try store.sessionSnapshot.saveNearby(Data("first origin".utf8), epoch: try store.sessionSnapshot.epoch(),
+                                             mark: mark)
         #expect(try store.sessionSnapshot.load() != nil)
         #expect(try store.sessionSnapshot.loadNearby() != nil)
         try store.database.write { db in try SessionSnapshotRepository.bumpLiveStartSeq(db) }
@@ -285,10 +289,11 @@ struct EngineInputTests {
             try store.sessionSnapshot.save(Data("fixture".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
         }
         #expect(throws: SessionSnapshotRepository.SaveError.endedSession) {
-            try store.sessionSnapshot.saveNearby(Data("fixture".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
+            try store.sessionSnapshot.saveNearby(Data("fixture".utf8), epoch: try store.sessionSnapshot.epoch(),
+                                                 mark: mark)
         }
         #expect(throws: HistoryMark.RebuildError.readRuleChanged) {
-            try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1)
+            try store.sessionInput(asOf: mark, timeZone: .gmt, seed: 1)
         }
         #expect(try store.sessionSnapshot.load()?.data == Data("seeded".utf8))
     }
@@ -303,17 +308,18 @@ struct EngineInputTests {
         try Self.write(store, clock, "a")
         try Self.write(store, clock, "b")
         let mark = try store.startSession(timeZone: .gmt, seed: 1).mark
-        #expect(try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1).history.count == 2)
+        #expect(try store.sessionInput(asOf: mark, timeZone: .gmt, seed: 1).context.history.count == 2)
         try store.sessionSnapshot.save(Data("old build".utf8), epoch: try store.sessionSnapshot.epoch(), mark: mark)
         let newBuild = try DataStore.onDisk(url: file.url, clock: clock.wall, config: Fixture.config(maxEvents: 1))
         #expect(throws: HistoryMark.RebuildError.readRuleChanged) {
-            try newBuild.sessionContext(asOf: mark, timeZone: .gmt, seed: 1)
+            try newBuild.sessionInput(asOf: mark, timeZone: .gmt, seed: 1)
         }
         #expect(try newBuild.events.count() == 2, "a refused rebuild deletes nothing")
         #expect(try newBuild.sessionSnapshot.load() != nil, "the caller, not the read, drops the snapshot")
         let fresh = try newBuild.startSession(timeZone: .gmt, seed: 2)
         #expect(fresh.context.history.map(\.dishId) == ["b"])
-        #expect(try newBuild.sessionContext(asOf: fresh.mark, timeZone: .gmt, seed: 2).history == fresh.context.history)
+        let rebuilt = try newBuild.sessionInput(asOf: fresh.mark, timeZone: .gmt, seed: 2)
+        #expect(rebuilt.context.history == fresh.context.history)
     }
 
     @Test("a live start that cannot clear the snapshot trims nothing")
@@ -361,10 +367,10 @@ struct EngineInputTests {
         let clock = TestClock()
         let store = try Fixture.store(clock: clock)
         try Self.write(store, clock, "a")
-        let (live, mark) = try store.startSession(timeZone: .gmt, seed: 1)
-        #expect(live.history.count == 1)
+        let live = try store.startSession(timeZone: .gmt, seed: 1)
+        #expect(live.context.history.count == 1)
         try store.resetTaste()
-        #expect(try store.sessionContext(asOf: mark, timeZone: .gmt, seed: 1).history.isEmpty)
+        #expect(try store.sessionInput(asOf: live.mark, timeZone: .gmt, seed: 1).context.history.isEmpty)
     }
 
     @Test("after Reset taste the context is a cold start with the restrictions kept")

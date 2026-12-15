@@ -329,13 +329,16 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   only at a live start (`DataStore.startSession`) and on the three
   erases. Per-write trimming let a session's own writes delete rows its
   start had read, and the launch prune cut rows at the age edge, so both
-  are gone. The live start returns a `HistoryMark`, and
-  `sessionContext(asOf:)` reads through it; ids are `AUTOINCREMENT` (v1
-  has not shipped), so events written after the start stay out whatever
-  their stamp. A live start ends every earlier session: it clears the
-  snapshot and bumps `settings.live_start_seq`, and a save or restore
-  under an older mark gets nothing; the epoch stays. Nearby's slot is
-  bound the same way: `nearby_snapshot.start_seq`, `saveNearby(_:epoch:mark:)`,
-  and `NearbyRoute.historyMark`, which the shell passes on each save. A rebuild by
-  another build's read rule throws `readRuleChanged`. No hard ceiling on
-  the log (app spec 2.5 says why and when to revisit).
+  are gone. The live start returns a `SessionInput`, the context and its
+  `HistoryMark` as one value, so no caller holds one without the other;
+  `sessionInput(asOf:)` reads through the mark and returns the same
+  shape, and a restored session keeps the mark saved with it. Ids are
+  `AUTOINCREMENT` (v1 has not shipped), so events written after the
+  start stay out whatever their stamp. A live start ends every earlier
+  session: it clears the snapshot and bumps `settings.live_start_seq`,
+  and a save or restore under an older mark gets nothing; the epoch
+  stays. Nearby's slot is bound the same way:
+  `nearby_snapshot.start_seq`, `saveNearby(_:epoch:mark:)`, and
+  `NearbyRoute.historyMark`, which the shell passes on each save. A
+  rebuild by another build's read rule throws `readRuleChanged`. No hard
+  ceiling on the log (app spec 2.5 says why and when to revisit).

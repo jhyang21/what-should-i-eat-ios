@@ -100,9 +100,23 @@ public struct MealHistoryEntry: Sendable, Hashable, Identifiable {
     public let confirmedAt: Date?
 }
 
+/// A session's engine input and the live start it reads as of, as one
+/// value: the only way to get a context from the store
+/// (`DataStore.startSession`, `DataStore.sessionInput(asOf:...)`), so no
+/// caller holds a session's context without its mark (app-spec 2.5).
+/// Keep the whole value for the session's life and drop it whole.
+public struct SessionInput: Sendable, Hashable {
+    /// What the engine starts from. A `var` so a rebuild can put back the
+    /// opener its live start read (app-spec 2.5, step 2).
+    public var context: SessionContext
+    /// The live start: every rebuild reads through it and every save
+    /// names it.
+    public let mark: HistoryMark
+}
+
 /// Where the event log stood when a session started live
 /// (`DataStore.startSession`). Every rebuild of the session reads its
-/// history through the mark (`DataStore.sessionContext(asOf:...)`), so it
+/// history through the mark (`DataStore.sessionInput(asOf:...)`), so it
 /// gets exactly the events the live start got (app-spec 2.5).
 ///
 /// The mark also names its session to the snapshot saves: only the newest

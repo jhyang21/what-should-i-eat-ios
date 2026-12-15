@@ -55,34 +55,36 @@ public struct DataStore: Sendable {
     /// A new session's live start, in one write transaction: trims the
     /// event log (`TasteEventRepository.trimAtLiveStart`), ends every
     /// earlier session (`SessionSnapshotRepository.endEarlierSessions`), and
-    /// reads the context at the clock's time. Keep the mark for every
-    /// rebuild (`sessionContext(asOf:...)`) and every save (app-spec 2.5).
+    /// reads the context at the clock's time. The mark in the result is
+    /// for every rebuild (`sessionInput(asOf:...)`) and every save
+    /// (app-spec 2.5).
     public func startSession(timeZone: TimeZone, region: Region = .init(), seed: UInt64,
-                             temperatureC: Double? = nil) throws -> (context: SessionContext, mark: HistoryMark) {
+                             temperatureC: Double? = nil) throws -> SessionInput {
         let now = clock.now()
         return try database.write { db in
             let lastEventId = try events.trimAtLiveStart(db, now: now)
             let mark = HistoryMark(
                 startedAt: now, lastEventId: lastEventId, startSeq: try SessionSnapshotRepository.endEarlierSessions(db),
                 readRule: events.retention.readRule)
-            return (try context(db, through: mark, timeZone: timeZone, region: region, seed: seed,
-                                temperatureC: temperatureC), mark)
+            return SessionInput(context: try context(db, through: mark, timeZone: timeZone, region: region,
+                                                     seed: seed, temperatureC: temperatureC), mark: mark)
         }
     }
 
-    /// The context of the session that started live at `mark`, for a
-    /// rebuild: `now` is the start and the history is, event for event,
+    /// The input of the session that started live at `mark`, for a
+    /// rebuild, bound to that same mark: `now` is the start and the history is, event for event,
     /// what the live start read, however late or after however many writes
     /// this runs (less any events "Reset taste" or "Forget this dish" took).
     /// Restrictions and the opener are read as they are now; a rebuild puts
     /// back the opener its start read (app-spec 2.5, step 2). Reads only.
     /// Throws `HistoryMark.RebuildError.readRuleChanged` when this build
     /// reads the log by another rule than the start's build.
-    public func sessionContext(asOf mark: HistoryMark, timeZone: TimeZone, region: Region = .init(),
-                               seed: UInt64, temperatureC: Double? = nil) throws -> SessionContext {
+    public func sessionInput(asOf mark: HistoryMark, timeZone: TimeZone, region: Region = .init(),
+                             seed: UInt64, temperatureC: Double? = nil) throws -> SessionInput {
         guard mark.readRule == events.retention.readRule else { throw HistoryMark.RebuildError.readRuleChanged }
         return try database.read { db in
-            try context(db, through: mark, timeZone: timeZone, region: region, seed: seed, temperatureC: temperatureC)
+            SessionInput(context: try context(db, through: mark, timeZone: timeZone, region: region, seed: seed,
+                                              temperatureC: temperatureC), mark: mark)
         }
     }
 

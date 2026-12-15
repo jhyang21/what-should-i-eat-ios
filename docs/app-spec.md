@@ -469,16 +469,29 @@ struct SessionStart: Codable, Hashable {    // WSIEFeatures/Decide, A
 }
 ```
 
-A session starts live with `let (context, mark) = try
-store.startSession(timeZone:seed:temperatureC:)`, and the model keeps
-`mark` in `SessionStart`.
+A session starts live with `let input = try
+store.startSession(timeZone:seed:temperatureC:)`. `SessionInput`
+(WSIEData) holds the context and the mark as one value; only the store
+makes one (its initializer is internal), so no caller holds a context
+without its mark. The model keeps `input` with the engine session in
+one value for the session's life, so "Start over" drops both, and puts
+`input.mark` in `SessionStart`.
 
-1. `var context = try store.sessionContext(asOf: start.historyMark,
+**Where a restored session's mark comes from.** From the session's own
+snapshot: `SessionStart.historyMark`, saved with the session. A restore
+never takes a new mark. A new mark is a live start: it would read the
+events this session wrote after it began (its own impressions and acts),
+so the rebuilt session would differ from the saved one, and it would end
+the very session being restored (2.5, "History as of the start"). The
+stored mark is always the newest live start's, since `load()` returns
+bytes only when they were saved under it.
+
+1. `var input = try store.sessionInput(asOf: start.historyMark,
    timeZone:seed:temperatureC:)`: restrictions and custom text fresh
    from the store; `now` the session's start; the history, event for
-   event, what the live start read.
-2. `context.previousOpener = start.previousOpener` (a public `var` on
-   `SessionContext`, `DishEngine/Context.swift`).
+   event, what the live start read; `input.mark` is `start.historyMark`.
+2. `input.context.previousOpener = start.previousOpener` (a public `var`
+   on `SessionContext`, `DishEngine/Context.swift`).
 3. `engine.startSession(context:)`, then each act through `answering`,
    `refining`, `recommendNow` or `choosing`, in order.
 4. An act that changes nothing (`answering` and `recommendNow` return
@@ -518,7 +531,7 @@ snapshot generation (only a wipe does), so the new session saves as
 usual. An event past `historyDays` is not read; the next live start
 deletes it once engine-spec 6's day rule allows.
 
-`sessionContext(asOf:)` reads through the same mark, with the same age
+`sessionInput(asOf:)` reads through the same mark, with the same age
 window and limit, and never trims. It leaves out every event written
 after the start, whatever its stamp: a `confirmedEaten` carries the
 meal's chosen time, and a clock can be set back. Event ids are never
@@ -528,7 +541,7 @@ Reset taste and Forget dish remove their events from the rebuild too.
 Equality is promised within one build. The read also depends on the
 retention (`historyMax`, `historyDays`) and on the event kinds and modes
 the build knows; the mark records them as its read rule, and
-`sessionContext(asOf:)` throws `HistoryMark.RebuildError.readRuleChanged`
+`sessionInput(asOf:)` throws `HistoryMark.RebuildError.readRuleChanged`
 when this build's rule differs. A treats that as a snapshot it cannot
 restore: the session starts fresh. A build that changes the engine or
 catalogue but not the read rule restores as usual; the D4 rebuild
@@ -918,7 +931,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
 | Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit test that `unappliedQualifiers` always shows its line (B) |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
-| Restrictions reach every pick | engine hard filter; `startSession` and `sessionContext(asOf:)` read the store | `DecideRebuildTests` (2.5, D4) (A) |
+| Restrictions reach every pick | engine hard filter; `startSession` and `sessionInput(asOf:)` read the store | `DecideRebuildTests` (2.5, D4) (A) |
 | A rebuild reads the history its live start read | `EngineInputTests` (data, 2.5) | — |
 | Relaunch shows the same session | none | `DecideRebuildTests`, same step for 60 seeds (A) |
 | Engine steps stay fast enough for the main actor | none (timing printed, not gated) | `wsie-sim --gates` timing gates in the `linux` job (engine, 2.3) |
@@ -1125,7 +1138,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |
 | G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (state outside the data layer; `UserDefaults` is also a required-reason API the privacy manifest does not declare), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
 | G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), with a default derived from catalogue attributes for dishes with no entry. A check in `scripts/lint_design.py` reads `catalogue.json` and the resource and fails on an unknown id or on a dish with neither an entry nor a derivable default. Shallow: no per-dish research | A, B, C |
-| G11 | WSIEData | A rebuild cannot read the history its live start read: every write trimmed the log to `historyMax`, and a read by time takes in events stamped before the start but written after it | `DataStore.startSession(...) -> (context, mark: HistoryMark)` trims and reads in one transaction and ends earlier sessions; `sessionContext(asOf:...)` reads through the mark and never trims; writes only append; ids `AUTOINCREMENT` (2.5) | A |
+| G11 | WSIEData | A rebuild cannot read the history its live start read: every write trimmed the log to `historyMax`, and a read by time takes in events stamped before the start but written after it | `DataStore.startSession(...) -> SessionInput` (the context and its `HistoryMark` as one value) trims and reads in one transaction and ends earlier sessions; `sessionInput(asOf:...)` reads through the mark, bound to it, and never trims; writes only append; ids `AUTOINCREMENT` (2.5) | A |
 
 Already true, so not gaps: the location purpose string
 (`App/Info.plist`); `DishSearch` strips qualifiers; the data layer's id

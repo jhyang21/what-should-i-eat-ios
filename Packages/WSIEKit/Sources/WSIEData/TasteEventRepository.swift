@@ -65,7 +65,7 @@ public struct TasteEventRepository: Sendable {
 
     /// The log read at the clock's time, with no mark and no trim: not a
     /// session's read (that is `DataStore.startSession` or
-    /// `sessionContext(asOf:)`). Tests use it to see what was written.
+    /// `sessionInput(asOf:)`). Tests use it to see what was written.
     func engineHistory() throws -> [HistoryEvent] {
         let mark = HistoryMark(startedAt: clock.now(), lastEventId: .max, startSeq: 0, readRule: "")
         return try database.read { db in try engineHistory(db, through: mark) }
