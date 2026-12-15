@@ -210,10 +210,13 @@ private struct TileSight: ViewModifier {
         let now = DecideTileSight.isSeen(inScroll: inScroll, frame: frame, barTop: barTop)
         guard now != seen else { return }
         seen = now
+        #if DEBUG
         // Checks that the tile's frame and the bar's top share one space
-        // (compile-risk 7, run time 1); goes once a macOS run shows it.
+        // (compile-risk 7, run time 1); deleted after the screenshot run
+        // on this branch's ready PR shows they do.
         DecideTileSight.logger.debug(
             "tile \(dishId, privacy: .public) seen \(now) frame \(String(describing: frame), privacy: .public) bar top \(String(describing: barTop), privacy: .public)")
+        #endif
         model.alternative(dishId, isVisible: now)
     }
 }
@@ -221,14 +224,19 @@ private struct TileSight: ViewModifier {
 /// When an "Or maybe" tile counts as seen, for its impression (2.4): at
 /// least half of it in the scroll view's visible region
 /// (`onScrollVisibilityChange`'s default threshold), and at least half of
-/// it above the pinned bar, that is, no less above the bar than under it.
-/// Only the part above the bar counts (`WSIEPinnedBar.uncovered`), never
-/// the full frame.
+/// it above the pinned bar. Only the part above the bar counts
+/// (`WSIEPinnedBar.uncovered`), never the full frame.
 nonisolated enum DecideTileSight {
+    #if DEBUG
     static let logger = Logger(subsystem: "com.immform.whatshouldieat", category: "decide")
+    #endif
 
     static func isSeen(inScroll: Bool, frame: CGRect, barTop: CGFloat?) -> Bool {
         guard inScroll, frame.height > 0 else { return false }
+        // Pending: the half belongs with the measure, as
+        // `WSIEPinnedBar.isSeen(_:barTop:)` in WSIEDesign (asked of the
+        // design owner). Until it lands this states it here; the call
+        // replaces these two lines at the merge of main that brings it.
         let above = WSIEPinnedBar.uncovered(frame, barTop: barTop).height
         return above >= frame.height - above
     }

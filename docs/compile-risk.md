@@ -472,10 +472,11 @@ Run time:
 1. `DecideRevealView.swift`, `TileSight` — the tile's `.global` frame
    and the bar's `.global` top must be in one space, or a tile under the
    bar counts as seen. `TileSight.report()` logs both at debug level each
-   time a tile's seen state flips. Watch: in the first macOS run, one
-   logged frame and bar top agree with the screenshot, and the tour's
-   reveal states log one impression per tile in view; then delete the
-   debug line and this entry.
+   time a tile's seen state flips (DEBUG builds only). Watch: in the
+   screenshot run on this branch's ready PR, one logged frame and bar
+   top agree with the screenshot, and the tour's reveal states log one
+   impression per tile in view. That run removes it: delete the debug
+   line and this entry in the PR's next commit.
 2. `DecideRevealView.swift`, `revealDidSettle()` — the announcement posts
    once the reveal has settled, and VoiceOver may drop it if focus moves
    at the same time. Watch: a VoiceOver pass on a device hears
