@@ -1,21 +1,22 @@
 import SwiftUI
 
-/// One answer to a question.
+/// One answer to a question. `hint` is spoken only, as the VoiceOver hint
+/// (DesignDoc, Copy, rule 8): the card shows the title and the art.
 public nonisolated struct WSIEAnswerOption: Identifiable, Sendable, Hashable {
     public let id: String
     public let title: String
-    public let subtitle: String?
+    public let hint: String?
     public let art: WSIEDishArt?
 
-    public init(id: String, title: String, subtitle: String? = nil, art: WSIEDishArt? = nil) {
+    public init(id: String, title: String, hint: String? = nil, art: WSIEDishArt? = nil) {
         self.id = id
         self.title = title
-        self.subtitle = subtitle
+        self.hint = hint
         self.art = art
     }
 }
 
-/// An answer card: glyph, `headline` label, `callout` subline. A tile (glyph
+/// An answer card: glyph and `headline` label, no subline. A tile (glyph
 /// above) in pairs and grids; a row (glyph beside) when stacked, and always
 /// a row at accessibility sizes.
 public struct WSIEAnswerCard: View {
@@ -58,7 +59,8 @@ public struct WSIEAnswerCard: View {
             .frame(maxWidth: .infinity, minHeight: WSIESize.minTapTarget)
         }
         .buttonStyle(WSIEPressStyle(.card(radius: WSIERadius.card, isSelected: isSelected)))
-        .accessibilityLabel([option.title, option.subtitle].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(option.title)
+        .accessibilityHint(option.hint ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -69,15 +71,9 @@ public struct WSIEAnswerCard: View {
     }
 
     private func words(alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: WSIESpace.s1) {
-            Text(option.title)
-                .wsieText(WSIEType.headline)
-            if let subtitle = option.subtitle {
-                Text(subtitle)
-                    .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
-            }
-        }
-        .multilineTextAlignment(alignment == .center ? .center : .leading)
+        Text(option.title)
+            .wsieText(WSIEType.headline)
+            .multilineTextAlignment(alignment == .center ? .center : .leading)
     }
 
     @ViewBuilder private var check: some View {

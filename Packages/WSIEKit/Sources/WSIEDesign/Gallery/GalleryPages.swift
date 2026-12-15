@@ -443,7 +443,7 @@ struct WSIEGalleryPlacesPage: View {
             }
             // Only here, not on the map page, so the link's key stays one
             // element on its screen.
-            WSIEGallerySection(title: "Provider link only (no rating, or not fetched)") {
+            WSIEGallerySection(title: "Provider link only (no rating or count)") {
                 WSIEYelpAttribution(business: WSIEGallerySample.yelpBusiness(number: 4), linkTitle: "View on Yelp")
             }
             // The old source header stays shown until app-spec stops
@@ -553,7 +553,7 @@ struct WSIEGalleryStatesPage: View {
         WSIEGalleryPageFrame(page: .states) {
             WSIEGallerySection(title: "No dish fits") {
                 WSIEStateView(title: "Nothing fits.", primary: WSIEStateAction("Undo") {},
-                              secondary: WSIEStateAction("Start over") {})
+                              secondary: WSIEStateAction("Edit restrictions") {})
             }
             WSIEGallerySection(title: "Location denied") {
                 WSIEStateView(
@@ -566,12 +566,10 @@ struct WSIEGalleryStatesPage: View {
                 WSIEStateView(title: "Offline", symbol: WSIEIcon.offline, secondary: WSIEStateAction("Try again") {})
             }
             WSIEGallerySection(title: "No places found") {
-                WSIEStateView(title: "Nothing close by.", primary: WSIEStateAction("Type another place") {},
-                              secondary: WSIEStateAction("Another dish") {})
+                WSIEStateView(title: "Nothing close by.", primary: WSIEStateAction("Type a place") {})
             }
             WSIEGallerySection(title: "Search fails") {
-                WSIEStateView(title: "Can't search right now.", primary: WSIEStateAction("Try again") {},
-                              secondary: WSIEStateAction("Another dish") {})
+                WSIEStateView(title: "Can't search right now.", primary: WSIEStateAction("Try again") {})
             }
             WSIEGallerySection(title: "No saved meals") {
                 WSIEStateView(title: "Nothing saved yet.")

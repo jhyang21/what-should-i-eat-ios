@@ -96,27 +96,27 @@ nonisolated enum WSIEGallerySample {
     static let pangram = "Hungry? Let's settle it."
 
     static let questionOptions = [
-        WSIEAnswerOption(id: "noodles", title: "Noodles", subtitle: "Slurp", art: dish("Tonkotsu ramen").art),
-        WSIEAnswerOption(id: "rice", title: "Rice", subtitle: "Scoop", art: dish("Bibimbap").art),
+        WSIEAnswerOption(id: "noodles", title: "Noodles", hint: "Slurp", art: dish("Tonkotsu ramen").art),
+        WSIEAnswerOption(id: "rice", title: "Rice", hint: "Scoop", art: dish("Bibimbap").art),
     ]
 
     /// The either-or pair with "Not sure": other options and titles than
     /// the first pair, since two elements on one page with the same key
     /// cannot be told apart in the audit baseline (DesignDoc.md, section 9).
     static let notSureOptions = [
-        WSIEAnswerOption(id: "tacos", title: "Tacos", subtitle: "Fold", art: dish("Tacos al pastor").art),
-        WSIEAnswerOption(id: "salad", title: "Salad", subtitle: "Crunch", art: dish("Greek salad").art),
+        WSIEAnswerOption(id: "tacos", title: "Tacos", hint: "Fold", art: dish("Tacos al pastor").art),
+        WSIEAnswerOption(id: "salad", title: "Salad", hint: "Crunch", art: dish("Greek salad").art),
     ]
 
     /// The answer cards shown alone, unlike the either-or pair.
     static let cardOptions = [
-        WSIEAnswerOption(id: "soup", title: "Soup", subtitle: "Sip", art: dish("Pho bo").art),
-        WSIEAnswerOption(id: "bread", title: "Bread", subtitle: "Tear", art: dish("Banh mi").art),
+        WSIEAnswerOption(id: "soup", title: "Soup", hint: "Sip", art: dish("Pho bo").art),
+        WSIEAnswerOption(id: "bread", title: "Bread", hint: "Tear", art: dish("Banh mi").art),
     ]
 
     static let yesNoOptions = [
-        WSIEAnswerOption(id: "yes", title: "Yes", subtitle: "Bring the heat"),
-        WSIEAnswerOption(id: "no", title: "No", subtitle: "Keep it mild"),
+        WSIEAnswerOption(id: "yes", title: "Yes", hint: "Bring the heat"),
+        WSIEAnswerOption(id: "no", title: "No", hint: "Keep it mild"),
         WSIEAnswerOption(id: "notSure", title: "Not sure"),
     ]
 

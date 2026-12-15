@@ -182,13 +182,31 @@ class ContactSheet(unittest.TestCase):
             (shots / "large-light" / "rebooted.txt").write_text("was Shutdown before the tour; booted again in 9 s\n",
                                                                 encoding="utf-8")
             (shots / "large-light" / "rebooted-notes.md").write_text("not a note", encoding="utf-8")
-            lines, warnings = contact_sheet.reboot_lines(shots)
+            rebooted = contact_sheet.rebooted_jobs(shots)
             (shots / "empty").mkdir()
-            self.assertEqual(contact_sheet.reboot_lines(shots / "empty"), ([], []))
-        self.assertEqual(lines, ["### Simulator booted again before the tour", "", "2 job(s):", "",
+            self.assertEqual(contact_sheet.rebooted_jobs(shots / "empty"), {})
+        self.assertEqual(list(rebooted), [("large-light", None), ("small-ax3", "2-of-4")])
+        lines, warnings = contact_sheet.reboot_lines(rebooted)
+        self.assertEqual(lines, ["### Simulator booted again before the tour", "",
+                                 "2 job(s), left out of TourWeights.proposed.json and of the timeout and known "
+                                 "non-run verdicts:", "",
                                  "- large-light: was Shutdown before the tour; booted again in 9 s",
                                  "- small-ax3 2-of-4: was Shutdown before the tour; booted again in 40 s", ""])
         self.assertEqual(len(warnings), 2)
+        self.assertEqual(contact_sheet.reboot_lines({}), ([], []))
+        self.assertEqual(contact_sheet.reboot_reasons(rebooted),
+                         ["large-light booted its simulator a second time",
+                          "small-ax3 2-of-4 booted its simulator a second time"])
+
+    def test_a_job_booted_again_stays_out_of_the_weights(self):
+        timings = {("small-ax3", "1-of-2"): {"seconds": 1, "states": {"gallery-a": 500.0}},
+                   ("small-ax3", "2-of-2"): {"seconds": 1, "states": {"gallery-b": 300.0}}}
+        proposed = contact_sheet.proposed_weights(timings, self.WEIGHTS, 7, {("small-ax3", "1-of-2"): "note"})
+        self.assertEqual(proposed["configs"]["small-ax3"]["seconds"]["gallery-a"],
+                         self.WEIGHTS["configs"]["small-ax3"]["seconds"]["gallery-a"])
+        self.assertEqual(proposed["configs"]["small-ax3"]["runs"]["gallery-a"],
+                         self.WEIGHTS["configs"]["small-ax3"]["runs"]["gallery-a"])
+        self.assertEqual(proposed["configs"]["small-ax3"]["seconds"]["gallery-b"], 300)
 
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -449,6 +467,19 @@ class ContactSheet(unittest.TestCase):
                                     unfinished=["small-ax3: no baseline from shard(s) 2-of-2"])
         self.assertIn("- Not a full run, so it counts toward none: small-ax3: no baseline from shard(s) 2-of-2.\n", cut)
         self.assertNotIn("every screen ran it", cut)
+        # A job booted a second time: the run counts toward no verdict, and
+        # that is not a problem.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            named = dict(timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])], appearances=self.LIGHT,
+                         tour_states=self.STATES)
+            _, plain_problems = self.summarize(Path(tmp), **named)
+            booted, booted_problems = self.summarize(
+                Path(tmp), not_counted=["small-ax3 1-of-2 booted its simulator a second time"], **named)
+        self.assertIn("- Not a full run, so it counts toward none: small-ax3 1-of-2 booted its simulator a second "
+                      "time.\n", booted)
+        self.assertNotIn("every screen ran it", booted)
+        self.assertEqual(booted_problems, plain_problems)
         self.assertIn("- small-ax3: gallery-chips-02 [contrast] did not run after 4.0 s, load 455; "
                       "not judged in light this run\n", summary)
         self.assertIn("- gallery-chips [contrast]: no call ran for large-light gallery-chips-02, "
@@ -609,6 +640,26 @@ class ContactSheet(unittest.TestCase):
                       err.getvalue())
         # The summary's table shows the same counts the ceilings judged.
         self.assertIn("| contrast | 2 | 2 |", out.getvalue())
+
+    def test_main_leaves_a_job_booted_again_out_of_the_weights_and_verdicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots, out = Path(tmp) / "shots", Path(tmp) / "out"
+            self.make_shots(shots)
+            (shots / "large-light" / "timing.json").write_text('{"seconds": 800, "states": {"gallery-index": 777}}',
+                                                              encoding="utf-8")
+            (shots / "large-light" / "rebooted.txt").write_text("was Shutdown before the tour\n", encoding="utf-8")
+            stdout = io.StringIO()
+            with mock.patch.object(sys, "argv", ["contact_sheet.py", str(shots), str(out)]), \
+                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", stdout), \
+                    mock.patch("sys.stderr", io.StringIO()), \
+                    mock.patch.object(contact_sheet, "audit_timeouts",
+                                      return_value=[("gallery-index", "contrast", [])]):
+                contact_sheet.main()
+            proposed = json.loads((out / "TourWeights.proposed.json").read_text(encoding="utf-8"))
+        committed = json.loads(contact_sheet.TOUR_WEIGHTS.read_text(encoding="utf-8"))
+        self.assertEqual(proposed["configs"]["large-light"]["seconds"]["gallery-index"],
+                         committed["configs"]["large-light"]["seconds"]["gallery-index"])
+        self.assertIn("large-light booted its simulator a second time", stdout.getvalue())
 
     def run_main(self, tmp, *plan):
         """contact_sheet.main on make_shots's two configurations; its status

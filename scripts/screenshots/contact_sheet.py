@@ -32,7 +32,9 @@ weight in UITests/TourWeights.json. OUT also gets
 `TourWeights.proposed.json`, that file with this run's seconds, to copy
 over it. A job whose simulator had to be booted again before its tour
 leaves `rebooted.txt` (or `rebooted.<k>-of-<n>.txt`; stall_capture.py
---note); the summary lists those jobs and warns.
+--note); the summary lists those jobs and warns, and their seconds stay
+out of the proposed weights and the run out of the timeout and known
+non-run verdicts: a second boot is not the load those read.
 
 Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
 configuration or shard of the tour's rows (PLAN) sent no folder or no
@@ -275,14 +277,15 @@ def layout(count):
 
 
 def summarize(table, audits, reported, calls, outside, problems=(), timing=(), timeouts=None, appearances=None,
-              jobs=None, tour_states=None, known=None, unfinished=()):
+              jobs=None, tour_states=None, known=None, unfinished=(), not_counted=()):
     """Markdown summary and the list of problems, starting from `problems`
     (shard_problems, matrix_problems, ceilings, tour_time), then retry_problems and the timeout floor; `outside` is
     measured_outside's counts, `timing` is tour_time's lines and then reboot_lines', `timeouts` the (state, type, configs) of
     AuditPolicy.swift's timeouts, `appearances` each configuration's colour scheme (UITests/TourMatrix.json) and `jobs`
     the shard jobs that toured each sharded (config, state) (shard_jobs), `tour_states` the states a full run
     logs (by default TourRegistry's), `known` the timeouts' known non-runs (known_non_runs), `unfinished` the
-    matrix_problems and shard_problems, which also make the run not full."""
+    matrix_problems and shard_problems, which also make the run not full, and `not_counted` other reasons the run
+    counts toward no verdict without being a problem (reboot_reasons)."""
     timeouts = audit_timeouts() if timeouts is None else timeouts
     appearances = tour_appearances() if appearances is None else appearances
     configs = list(table)
@@ -321,7 +324,7 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
     lines += retry_section(retried)
     lines += call_table(states, calls)
     floor_lines, floor_problems = timeout_floor(table, calls, timeouts, appearances, jobs, tour_states, known,
-                                                unfinished)
+                                                unfinished, not_counted)
     lines += floor_lines
     problems += floor_problems
     lines += timing
@@ -434,7 +437,8 @@ def shard_jobs(timings, counts):
     return jobs
 
 
-def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=None, known=None, unfinished=()):
+def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=None, known=None, unfinished=(),
+                  not_counted=()):
     """Markdown lines listing every audit call that did not run, with the
     host's one-minute load when it ended, each marked when no configuration
     of its colour scheme (`appearances`) ran that screen; and a problem for
@@ -452,8 +456,9 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
     logged calls for every tour state (`tour_states`, by default
     TourRegistry's) and no job stopped short (`unfinished`, the
     matrix_problems and shard_problems of the run: a shard that stopped
-    mid-state logged only the screens it reached) (DesignDoc.md,
-    section 9)."""
+    mid-state logged only the screens it reached), and nothing in
+    `not_counted` holds it back (a job booted a second time)
+    (DesignDoc.md, section 9)."""
     jobs = jobs or {}
     tour_states = tour_state_order() if tour_states is None else tour_states
     known = known_non_runs() if known is None else known
@@ -519,7 +524,8 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
         if gaps:
             unlogged.append(f"{config} (every state)" if len(gaps) == len(tour_states)
                             else ", ".join(f"{config} {state}" for state in gaps))
-    why = ([f"no calls were logged for {', '.join(unlogged)}"] if unlogged else []) + list(unfinished)
+    why = ([f"no calls were logged for {', '.join(unlogged)}"] if unlogged else []) + list(unfinished) \
+        + list(not_counted)
     partial = f"Not a full run, so it counts toward none: {'; '.join(why)}."
     if shrink:
         lines += ["Known non-runs (AuditPolicy.swift) that ran or are gone this run; after two full runs in a row "
@@ -543,23 +549,42 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
 REBOOT_FILE = re.compile(r"^rebooted(?:\.(?P<shard>\d+-of-\d+))?\.txt$")
 
 
-def reboot_lines(shots):
-    """(summary lines, warnings) for each job whose simulator was not
-    Booted before its tour and was booted again (stall_capture.py
-    --require-booted --note). Not a problem: the tour ran; the count shows
-    how often it happens."""
-    found = []
+def rebooted_jobs(shots):
+    """{(config, shard tag or None): the note} for each job whose
+    simulator was not Booted before its tour and was booted again
+    (stall_capture.py --require-booted --note), keyed as read_timings
+    keys its jobs, in the sheet's configuration order."""
+    found = {}
     for folder in sorted((p for p in shots.iterdir() if p.is_dir()), key=lambda p: config_rank(p.name)):
         for path in sorted(folder.iterdir()):
             match = REBOOT_FILE.match(path.name)
             if match:
-                job = folder.name + (f" {match['shard']}" if match["shard"] else "")
-                found.append(f"{job}: {path.read_text(encoding='utf-8', errors='replace').strip()}")
+                found[(folder.name, match["shard"])] = path.read_text(encoding="utf-8", errors="replace").strip()
+    return found
+
+
+def job_name(config, tag):
+    return f"{config} {tag}" if tag else config
+
+
+def reboot_lines(rebooted):
+    """(summary lines, warnings) for each job in `rebooted`
+    (rebooted_jobs). Not a problem: the tour ran; the count shows how
+    often it happens."""
+    found = [f"{job_name(*key)}: {note}" for key, note in rebooted.items()]
     if not found:
         return [], []
-    lines = ["### Simulator booted again before the tour", "", f"{len(found)} job(s):", "",
+    lines = ["### Simulator booted again before the tour", "", f"{len(found)} job(s), left out of "
+             "TourWeights.proposed.json and of the timeout and known non-run verdicts:", "",
              *[f"- {line}" for line in found], ""]
     return lines, [f"simulator booted again before the tour: {line}" for line in found]
+
+
+def reboot_reasons(rebooted):
+    """Why a run with a job in `rebooted` counts toward no timeout or
+    known non-run verdict: those read the runner's load, and a second boot
+    is not it."""
+    return [f"{job_name(*key)} booted its simulator a second time" for key in rebooted]
 
 
 def read_timings(shots):
@@ -587,7 +612,7 @@ def tour_time(timings, weights, order):
              "| Job | Tour | States | Outside |", "|---|---|---|---|"]
     warnings, problems = [], []
     for (config, tag), timing in sorted(timings.items(), key=lambda i: (*config_rank(i[0][0]), i[0][1] or "")):
-        job = f"{config} {tag}" if tag else config
+        job = job_name(config, tag)
         inside = sum(timing["states"].values())
         outside = timing["seconds"] - inside
         lines.append(f"| {job} | {minutes(timing['seconds'])} min | {minutes(inside)} min | {outside:.0f} s |")
@@ -623,18 +648,20 @@ def tour_time(timings, weights, order):
     return lines, warnings, problems
 
 
-def proposed_weights(timings, weights, run):
+def proposed_weights(timings, weights, run, rebooted=()):
     """UITests/TourWeights.json with the seconds this run measured, per
     configuration, to whole seconds. Only a state the run measured gets its
     seconds and this run's id; every other state keeps its seconds and its
     stamp (an older run's id, or "estimate"), so a scoped run claims only
-    what it measured. The estimates note goes once no state is stamped
-    "estimate". `run` is this run's id, None outside Actions (the design
-    lint refuses that, so a local run cannot be copied in)."""
+    what it measured. A job in `rebooted` (rebooted_jobs) measured a cold
+    simulator, so its states keep theirs too. The estimates note goes once
+    no state is stamped "estimate". `run` is this run's id, None outside
+    Actions (the design lint refuses that, so a local run cannot be copied
+    in)."""
     configs = {config: {"runs": dict(entry["runs"]), "seconds": dict(entry["seconds"])}
                for config, entry in weights["configs"].items()}
-    for (config, _), timing in sorted(timings.items(), key=lambda i: (i[0][0], i[0][1] or "")):
-        if config not in configs:
+    for (config, tag), timing in sorted(timings.items(), key=lambda i: (i[0][0], i[0][1] or "")):
+        if config not in configs or (config, tag) in rebooted:
             continue
         for state, measured in timing["states"].items():
             configs[config]["seconds"][state] = max(1, round(measured))
@@ -749,17 +776,18 @@ def main():
     outside_warnings, outside_problems = outside_ceilings(outside, list(table), measured_outside_ceilings())
     warnings += outside_warnings
     unfinished = [*matrix_problems(shots, tour_configs(rows), shard_counts), *shard_problems(shots)]
-    reboots, reboot_warnings = reboot_lines(shots)
+    rebooted = rebooted_jobs(shots)
+    reboots, reboot_warnings = reboot_lines(rebooted)
     warnings += reboot_warnings
     summary, problems = summarize(table, audits, reported, calls, outside,
                                   [*unfinished, *split_problems, *outside_problems], timing + reboots,
                                   appearances=appearances, jobs=shard_jobs(timings, shard_counts),
-                                  unfinished=unfinished)
+                                  unfinished=unfinished, not_counted=reboot_reasons(rebooted))
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")
     run = int(os.environ["GITHUB_RUN_ID"]) if os.environ.get("GITHUB_RUN_ID") else None
-    proposed = json.dumps(proposed_weights(timings, weights, run), indent=2, sort_keys=True) + "\n"
+    proposed = json.dumps(proposed_weights(timings, weights, run, rebooted), indent=2, sort_keys=True) + "\n"
     (out / "TourWeights.proposed.json").write_text(proposed, encoding="utf-8")
     states = sorted({state for per_config in table.values() for state in per_config})
     for state in states:

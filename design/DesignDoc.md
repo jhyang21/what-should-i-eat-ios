@@ -99,7 +99,7 @@ this", Directions on the nearest place (icon only). Never two on one screen.
 |---|---|
 | Rest | `accentFill`, `onAccent` label in `button` style, height `buttonHeight` (minimum, grows with text), radius `button`, `WSIEShadow.button`. Light mode adds a 2 pt `accentEdge` stroke inside the edge; the edge meets 3:1 against the page and against both fills, rest and pressed (`contrastEdges` in `tokens.json`). |
 | Pressed | `accentFillPressed`, sinks 2 pt, `pressed` shadow. |
-| Disabled | Not used. If an action cannot run, hide it or say why in text. |
+| Disabled | Avoid a disabled primary. Where a field blocks it, the field's own message says why, in 3 words or fewer. |
 | Loading | Label stays; a small `ProgressView` tinted `onAccent` replaces the trailing icon. The button stays tappable only if a second tap is safe. |
 
 **Secondary button.** `surface` fill, 1.5 pt `control` outline,
@@ -147,9 +147,9 @@ gallery still shows until app-spec stops naming it and it is deleted.
 
 ### Answer card (question screen)
 
-The either/or pair, e.g. "Noodles / Slurp and twirl" vs "Rice / Soaks up
-the sauce". Two cards side by side, each with a glyph at `glyphTile`, a
-`headline` label and a `callout` subline in `textSecondary`. Below them:
+The either/or pair, e.g. "Noodles" vs "Rice". Two cards side by side,
+each with a glyph at `glyphTile` and a `headline` label; no subline. An
+option's `hint` is the VoiceOver hint only (Copy, rule 8). Below them:
 "Either" as a secondary button. A second one, "Not sure", is
 optional (`notSureTitle` and `onNotSure`, drawn only when both are set);
 the Decide pair does not show it.
@@ -202,7 +202,7 @@ shows (`uncovered(_:barTop:)`), the same half as
 |---|---|
 | Revealed | As above. |
 | Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
-| No dish fits | Empty state (below): "Nothing fits." with "Undo". When restrictions alone pass no dish, "Nothing fits your restrictions." with "Edit" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
+| No dish fits | Empty state (below): "Nothing fits." with "Undo" and "Edit restrictions". When restrictions alone pass no dish, "Nothing fits your restrictions." with "Edit" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
 
 ### Alternative tile
 
@@ -255,9 +255,9 @@ through `WSIEYelpAttribution`, in one of two forms and no others: the full
 line, `init(rating:reviewCount:business:)`, with stars, count and logo
 together; and the link-only form, `init(business:linkTitle:)`, the logo
 and a "View on Yelp" link, for a place Yelp gives without a rating or a
-review count, or for a saved meal's Yelp place whose details cannot be
-fetched again (app-spec D9: that row may carry the link-only line and
-nothing else of Yelp's). `reviewCount` is the whole phrase ("128
+review count. A saved meal whose lookup fails shows a dish-only row and
+no Yelp line (app-spec D9): it keeps only the place's id, and no Yelp
+link is built from an id. `reviewCount` is the whole phrase ("128
 reviews"); the component adds no word to it. Neither form shows stars
 without a count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
 WSIEDesign on purpose, so no feature builds a part on its own; the
@@ -463,14 +463,14 @@ dead end; every state has a way forward.
 
 | State | Title | Actions |
 |---|---|---|
-| No dish fits | Nothing fits. | "Undo"; "Start over" |
+| No dish fits | Nothing fits. | "Undo"; "Edit restrictions" ("Start over" stays in the top bar) |
 | No dish fits the restrictions alone (D10) | Nothing fits your restrictions. | "Edit" |
 | Location denied (`LocationNeed.denied`) | Location is off. | "Open Settings"; "Type a place" |
 | Location restricted or unavailable (`.restricted`, `.unavailable`) | Nearby sets it under Copy | "Type a place"; "Try again" (unavailable only) |
 | Offline (nearby) | `WSIEIcon.offline` in place of the plate (`symbol:`) + "Offline" | "Try again"; the dish stays on screen above |
 | Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine. This title stands in for D8's "No {dish} nearby." line (Copy, rule 1) |
-| No places found | Nothing close by. | "Type another place"; "Another dish" |
-| Places service down, no Apple results either | Can't search right now. | "Try again"; "Another dish" |
+| No places found | Nothing close by. | "Type a place"; "Undo" after a refinement. Close returns to the dish |
+| Places service down, no Apple results either | Can't search right now. | "Try again". Close returns to the dish |
 | Places service down, Apple results | none; a `WSIETag("Apple Maps")` over the rows | (the rows) |
 | No saved meals | Nothing saved yet. | none |
 
@@ -676,14 +676,18 @@ better, let the design, animation, and flow speak."
 These rules apply to every screen state. Feature code cites them as
 "DesignDoc, Copy". Until their checks land (a limits file, a lint on
 feature strings and app voice, and visible words per state in the contact
-sheet), reviews apply them by hand. The components take no words they do not
+sheet), the reviewer of each screen's PR applies them by hand; for a
+design component that is the design module owner. Rules 4 and 10, and the
+part of rule 8 that asks whether sight now carries a cut line's meaning,
+stay review rules after the checks land. The components take no words they do not
 need: `WSIEStateView`'s message and `WSIEPlateButton`'s subtitle are
-optional, the So far row's label is spoken only, and a dropped word is a
-struck chip or tag. Where app-spec quotes a string that breaks
-these rules (its Nearby state table, D8, and the tour states' expected
-text), these rules win; the lead brings app-spec in line. Owner: the
-design module, in the PR after this one; that PR also brings the rest of the gallery's
-words under these rules, and removes this sentence.
+optional, the So far row's label and an answer's hint are spoken only,
+and a dropped word is a struck chip or tag. Where app-spec quotes a string
+that breaks these rules (on 2026-12-14, lines 60, 653 and 315 to 317: its
+Nearby state table, D8, and the tour states' expected text), these rules
+win, and each feature owner fixes those lines in the commit that changes
+the screen. The design module's next PR brings the rest of the gallery's
+words under these rules and removes this sentence.
 
 1. **One line per state.** Outside its controls, a screen state shows at
    most one line of text: a title of 4 words or fewer. No subtitle, no
@@ -984,8 +988,9 @@ words under these rules, and removes this sentence.
     condition reads. It says so only for a full run, where every
     configuration in the matrix logged calls for every tour state and
     every job left its baseline; an `only:` run, a run with a job's
-    artifact missing, or one with a job that stopped partway through a
-    state counts toward no timeout. Owner: design module maintainer, who removes a timeout after
+    artifact missing, one with a job that stopped partway through a
+    state, or one with a job whose simulator booted a second time
+    counts toward no timeout. Owner: design module maintainer, who removes a timeout after
     two full runs in a row meet its removal condition. The floor goes
     with the last timeout.
     Each state's `<state>.calls.tsv` records every call's screen, type,
@@ -1132,7 +1137,9 @@ words under these rules, and removes this sentence.
     step). If that leaves it Booted, the tour runs and the contact sheet
     lists the job under "Simulator booted again before the tour", noting
     that the quiet step did not run again, so that job's timings are not a
-    quiet simulator's; if not,
+    quiet simulator's. Its seconds stay out of `TourWeights.proposed.json`,
+    and the run counts toward no timeout or known non-run verdict, since
+    those read the runner's load (`rebooted_jobs`); if not,
     the job fails with the state and the reason. Run 49420479748 lost two
     shards this way with only the build between the boot and the tour
     (the quiet step was not in that run, and it never shuts the simulator

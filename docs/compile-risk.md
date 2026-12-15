@@ -378,7 +378,7 @@ Written on branch `design-gaps` for PR 40, from memory:
    `@ViewBuilder` extension `wsieAccessibilityValue(_:)`. That `[]` adds no trait, so a one-shot
    chip stays a plain button, is from memory; `TourChecks.toggleChips`
    still checks the toggle chips.
-9. `Questions.swift:248-250` — `WSIESoFarRow` uses
+9. `Questions.swift:244-246` — `WSIESoFarRow` uses
    `.accessibilityElement(children: .ignore)` with one
    `.accessibilityLabel` built from the stickers (was `.combine` with an
    on-screen heading), hidden while there are none. That VoiceOver reads
@@ -386,6 +386,10 @@ Written on branch `design-gaps` for PR 40, from memory:
    device with VoiceOver.
 10. `States.swift:57` — `WSIESymbol` at `WSIEType.display` in place of
    the plate; its size beside the title at AX sizes is unseen.
+11. `Questions.swift:63` — `.accessibilityHint(_:)` given a `String`
+   (`option.hint ?? ""`). That an empty hint speaks nothing, and that
+   VoiceOver reads the card's label and then its hint, is from memory;
+   check on a device with VoiceOver.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 
