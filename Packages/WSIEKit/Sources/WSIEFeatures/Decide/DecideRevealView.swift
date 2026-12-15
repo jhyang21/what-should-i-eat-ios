@@ -267,7 +267,7 @@ struct DecideNoDishesView: View {
 
     var body: some View {
         DecidePage(model: model, readyID: DecideID.noDishes, startsOver: true) {
-            // One short line and a way forward. Pending:
+            // One short line and a way forward (DesignDoc, Copy). Pending:
             // `WSIEStateView(title:message:...)` with a nil message (asked of
             // the design owner); the empty messages go at the merge of main
             // that brings it.
