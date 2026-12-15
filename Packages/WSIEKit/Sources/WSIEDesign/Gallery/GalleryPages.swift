@@ -116,6 +116,18 @@ struct WSIEGalleryGlyphsPage: View {
                     }
                 }
             }
+            WSIEGallerySection(title: "One dish per format") {
+                WSIEFlowLayout(spacing: WSIESpace.s4, lineSpacing: WSIESpace.s4) {
+                    ForEach(WSIEDishArtMap.formatSamples, id: \.format) { sample in
+                        VStack(spacing: WSIESpace.s1) {
+                            WSIEDishGlyph(WSIEDishArtMap.art(forDish: sample.dish) ?? .emptyPlate, size: WSIESize.glyphTile)
+                            Text(sample.name)
+                                .wsieText(WSIEType.footnote)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
             WSIEGallerySection(title: "Sizes") {
                 WSIEFlowLayout(spacing: WSIESpace.s4, lineSpacing: WSIESpace.s4) {
                     ForEach([WSIESize.glyphInline, WSIESize.glyphTile, WSIESize.glyphAnswer, WSIESize.glyphHero], id: \.self) { size in
@@ -156,7 +168,7 @@ struct WSIEGalleryButtonsPage: View {
                 WSIETextButton("Not now") {}
             }
             WSIEGallerySection(title: "Plate") {
-                WSIEPlateButton(title: "Just tell me", subtitle: "One tap, one dish") {}
+                WSIEPlateButton(title: "Just tell me") {}
             }
         }
     }
@@ -173,10 +185,23 @@ struct WSIEGalleryChipsPage: View {
             WSIEGallerySection(title: "One chip per state") {
                 WSIEFlowLayout() {
                     WSIEChip(WSIEChipItem(id: "rest", title: "Lighter")) {}
+                        .accessibilityIdentifier(WSIEGalleryID.chipAction)
                     WSIEChip(WSIEChipItem(id: "pressed", title: "Cheaper")) {}
                         .wsieGalleryPressed()
                     WSIEChip(WSIEChipItem(id: "off", title: "Closer", isSelected: false)) {}
+                        .accessibilityIdentifier(WSIEGalleryID.chipOff)
                     WSIEChip(WSIEChipItem(id: "on", title: "Open now", isSelected: true)) {}
+                        .accessibilityIdentifier(WSIEGalleryID.chipOn)
+                    WSIEChip(WSIEChipItem(id: "struck", title: "Cheaper", notApplied: "not applied to this search")) {}
+                    WSIEChip(WSIEChipItem(id: "struckOn", title: "Open now", isSelected: true,
+                                          notApplied: "not applied to this search")) {}
+                }
+            }
+            WSIEGallerySection(title: "Tags") {
+                WSIEFlowLayout() {
+                    WSIETag("Apple Maps")
+                    WSIETag("Vegetarian")
+                    WSIETag("Cheaper", notApplied: "not applied to this search")
                 }
             }
             WSIEGallerySection(title: "Refine row with Undo") {
@@ -210,8 +235,8 @@ struct WSIEGalleryQuestionsPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .questions) {
             WSIEGallerySection(title: "Answers so far") {
-                WSIESoFarRow(title: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
-                WSIESoFarRow(title: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
+                WSIESoFarRow(label: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
+                WSIESoFarRow(label: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
             }
             WSIEGallerySection(title: "Either or") {
                 Text("Noodles or rice?")
@@ -219,9 +244,8 @@ struct WSIEGalleryQuestionsPage: View {
                 WSIEEitherOrQuestion(
                     first: WSIEGallerySample.questionOptions[0],
                     second: WSIEGallerySample.questionOptions[1],
-                    eitherTitle: "Either's fine",
-                    notSureTitle: "Not sure",
-                    onPick: { _ in }, onEither: {}, onNotSure: {}
+                    eitherTitle: "Either",
+                    onPick: { _ in }, onEither: {}
                 )
             }
             WSIEGallerySection(title: "Answer card pressed and picked") {
@@ -239,6 +263,51 @@ struct WSIEGalleryQuestionsPage: View {
             }
             WSIEGallerySection(title: "Multi-choice, none picked") {
                 WSIEMultiChoiceQuestion(options: WSIEGallerySample.otherMultiOptions, selection: $empty, doneTitle: "Done") {}
+            }
+            WSIEGallerySection(title: "Either or with Not sure") {
+                WSIEEitherOrQuestion(
+                    first: WSIEGallerySample.notSureOptions[0],
+                    second: WSIEGallerySample.notSureOptions[1],
+                    eitherTitle: "Either works",
+                    notSureTitle: "No idea",
+                    onPick: { _ in }, onEither: {}, onNotSure: {}
+                )
+            }
+        }
+    }
+}
+
+// MARK: - Fields
+
+struct WSIEGalleryFieldsPage: View {
+    @State private var empty = ""
+    @State private var filled = "Koreatown"
+    @State private var noted = ""
+    @State private var problem = "Atlantis"
+    // At AX3 the long entry runs past the field's width and the label and
+    // message wrap.
+    @State private var long = "The corner of Wilshire Boulevard and South Western Avenue, Koreatown"
+
+    var body: some View {
+        WSIEGalleryPageFrame(page: .fields) {
+            WSIEGallerySection(title: "Empty, with a prompt") {
+                WSIETextField("Place", text: $empty, prompt: "City or street", id: WSIEGalleryID.field(.empty))
+            }
+            WSIEGallerySection(title: "Filled") {
+                WSIETextField("Neighbourhood", text: $filled, id: WSIEGalleryID.field(.filled), submitLabel: .search)
+            }
+            WSIEGallerySection(title: "With a note") {
+                WSIETextField("Something to avoid", text: $noted, prompt: "A food or an ingredient",
+                              id: WSIEGalleryID.field(.note), message: .note("Type one food at a time."))
+            }
+            WSIEGallerySection(title: "With a problem") {
+                WSIETextField("Town", text: $problem, id: WSIEGalleryID.field(.problem),
+                              message: .problem("Can't find Atlantis."))
+            }
+            WSIEGallerySection(title: "Long entry and long label") {
+                WSIETextField("Where should we look for somewhere to eat tonight?", text: $long,
+                              id: WSIEGalleryID.field(.long),
+                              message: .note("A street corner, a neighbourhood or a whole city all work here."))
             }
         }
     }
@@ -372,8 +441,18 @@ struct WSIEGalleryPlacesPage: View {
             WSIEGallerySection(title: "Provider source") {
                 WSIEGalleryPlaceRows(saved: $saved)
             }
-            WSIEGallerySection(title: "Apple Maps source") {
+            // Only here, not on the map page, so the link's key stays one
+            // element on its screen.
+            WSIEGallerySection(title: "Provider link only (no rating or count)") {
+                WSIEYelpAttribution(business: WSIEGallerySample.yelpBusiness(number: 4), linkTitle: "View on Yelp")
+            }
+            // The old source header stays shown until app-spec stops
+            // naming it and it is deleted (DesignDoc.md, Rating line).
+            WSIEGallerySection(title: "Source header (going)") {
                 WSIESourceHeader("From Apple Maps")
+            }
+            WSIEGallerySection(title: "Apple Maps source") {
+                WSIETag("Apple Maps")
                 WSIEPlaceRow(
                     number: 1, name: "Corner Noodle House", meta: "0.5\u{00A0}mi · 10\u{00A0}min walk",
                     isNearest: true, directionsLabel: "Directions to Corner Noodle House", onDirections: {}
@@ -408,35 +487,35 @@ struct WSIEGalleryPlaceRows: View {
                 number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
-            ) { WSIEGalleryRating(number: 1, reviewCount: "128 reviews") }
+            ) {
+                WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews")
+            }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
                 isNearest: false, directionsLabel: "Directions to Siam Street Food and Noodle Bar on the Corner", onDirections: {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
-            ) { WSIEGalleryRating(number: 2, reviewCount: "42 reviews") }
+            ) { WSIEGalleryRating(number: 2, rating: WSIEGallerySample.yelpRating(number: 2), reviewCount: "42 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
                 closedLabel: "Closed now",
                 isNearest: false, directionsLabel: "Directions to Lotus Thai", onDirections: {}
-            ) { WSIEGalleryRating(number: 3, reviewCount: "9 reviews") }
+            ) { WSIEGalleryRating(number: 3, rating: WSIEGallerySample.yelpRating(number: 3), reviewCount: "9 reviews") }
         }
     }
 }
 
-/// A sample row's rating line, with stand-in provider art named by row.
+/// A sample row's full Yelp rating line.
 struct WSIEGalleryRating: View {
     let number: Int
+    let rating: Double
     let reviewCount: String
 
     var body: some View {
-        WSIEProviderAttribution(reviewCount: reviewCount, link: nil, linkTitle: nil) {
-            WSIEGalleryProviderArt(label: "Rating art", identifier: WSIEGalleryID.ratingArt(row: number))
-        } logo: {
-            WSIEGalleryProviderArt(label: "Logo", identifier: WSIEGalleryID.logo(row: number))
-        }
+        WSIEYelpAttribution(rating: rating, reviewCount: reviewCount,
+                            business: WSIEGallerySample.yelpBusiness(number: number))
     }
 }
 
@@ -456,26 +535,14 @@ struct WSIEGalleryLongPlacesPage: View {
                             number: number, name: name, meta: "\(number)\u{00A0}min walk · $$",
                             metaAccessibilityLabel: "\(number) minute walk, moderately priced",
                             isNearest: number == 1, directionsLabel: "Directions to \(name)", onDirections: {}
-                        ) { WSIEGalleryRating(number: number, reviewCount: "\(number) reviews") }
+                        ) {
+                            WSIEGalleryRating(number: number, rating: WSIEGallerySample.longListRating(number),
+                                              reviewCount: "\(number) reviews")
+                        }
                     }
                 }
             }
         }
-    }
-}
-
-/// Stands in for a provider's own artwork in the gallery. Real screens pass
-/// the provider's images; WSIEDesign never draws them.
-struct WSIEGalleryProviderArt: View {
-    let label: String
-    let identifier: String
-
-    var body: some View {
-        Text(label)
-            .wsieText(WSIEType.footnote)
-            .padding(.horizontal, WSIESpace.s2)
-            .background(WSIEColor.surfaceSunken, in: Capsule())
-            .accessibilityIdentifier(identifier)
     }
 }
 
@@ -485,46 +552,29 @@ struct WSIEGalleryStatesPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .states) {
             WSIEGallerySection(title: "No dish fits") {
-                WSIEStateView(
-                    title: "Nothing fits all of that.",
-                    message: "Drop one answer and I'll look again.",
-                    chips: [
-                        WSIEChipItem(id: "noodles", title: "Not noodles"),
-                        WSIEChipItem(id: "spicy", title: "Not spicy"),
-                        WSIEChipItem(id: "peanuts", title: "Peanuts okay"),
-                    ],
-                    secondary: WSIEStateAction("Start over") {}
-                )
+                WSIEStateView(title: "Nothing fits.", primary: WSIEStateAction("Undo") {},
+                              secondary: WSIEStateAction("Edit restrictions") {})
             }
-            WSIEGallerySection(title: "Location denied") {
-                WSIEStateView(
-                    title: "Where are you eating?",
-                    message: "I can't see your location, so type a place.",
-                    primary: WSIEStateAction("Type a place") {},
-                    secondary: WSIEStateAction("Open Settings") {}
-                )
+            WSIEGallerySection(title: "Location restricted") {
+                WSIEStateView(title: "Location is off.", primary: WSIEStateAction("Type a place") {})
             }
             WSIEGallerySection(title: "Offline") {
-                WSIEStateView(
-                    title: "You're offline.",
-                    message: "Your dish is ready. I'll find places when you're back online.",
-                    secondary: WSIEStateAction("Try again") {}
-                )
+                WSIEStateView(title: "Offline", symbol: WSIEIcon.offline, secondary: WSIEStateAction("Try again") {})
             }
             WSIEGallerySection(title: "No places found") {
-                WSIEStateView(
-                    title: "No Thai basil chicken nearby.",
-                    message: "Try somewhere close by that does Thai.",
-                    primary: WSIEStateAction("Show Thai places") {},
-                    secondary: WSIEStateAction("Another dish") {}
-                )
+                WSIEStateView(title: "Nothing close by.",
+                              primary: WSIEStateAction("Type a place", identifier: WSIEGalleryID.stateAction("noPlaces")) {})
             }
-            WSIEGallerySection(title: "Places service down") {
-                WSIEStateView(title: "Can't reach the places service.", message: "Here's what Apple Maps has.")
-                WSIESourceHeader("From Apple Maps")
+            WSIEGallerySection(title: "No places service answered") {
+                WSIEStateView(title: "Can't search right now.",
+                              primary: WSIEStateAction("Try again", identifier: WSIEGalleryID.stateAction("searchFails")) {})
             }
             WSIEGallerySection(title: "No saved meals") {
-                WSIEStateView(title: "Nothing saved yet.", message: "Tap the bookmark on any dish to keep it here.")
+                WSIEStateView(title: "Nothing saved yet.")
+            }
+            WSIEGallerySection(title: "With a body line") {
+                WSIEStateView(title: "Everything was deleted.", message: "The app could not restart itself.",
+                              primary: WSIEStateAction("Try again", identifier: WSIEGalleryID.stateAction("bodyLine")) {})
             }
         }
     }
@@ -555,8 +605,6 @@ struct WSIEGalleryMapPage: View {
         } card: {
             VStack(alignment: .leading, spacing: WSIESpace.s3) {
                 WSIEGalleryHeading(page: .map)
-                Text("Three spots close by")
-                    .wsieText(WSIEType.headline)
                 WSIEGalleryPlaceRows(saved: $saved)
                 WSIEGalleryEnd()
             }

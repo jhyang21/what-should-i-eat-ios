@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 @testable import WSIEDesign
 
@@ -43,6 +44,91 @@ import Testing
         #expect(timeline.delay(for: .topping(2)) == 0)
         #expect(timeline.delay(for: .controls) == 0)
         #expect(timeline.totalDuration <= WSIEDuration.reducedFade)
+    }
+
+    @Test func aFieldReadsItsMessageAfterItsLabel() {
+        #expect(WSIEFieldCopy.spokenLabel("Place", message: nil) == "Place")
+        #expect(WSIEFieldCopy.spokenLabel("Place", message: .note("City or street")) == "Place. City or street")
+        #expect(WSIEFieldCopy.spokenLabel("Place", message: .problem("No place by that name.")) == "Place. No place by that name.")
+        // A label that ends its own sentence takes no second mark: not "tonight?.".
+        #expect(WSIEFieldCopy.spokenLabel("Where tonight?", message: .note("A street.")) == "Where tonight? A street.")
+        #expect(WSIEFieldCopy.spokenLabel("Near St.", message: .note("A street.")) == "Near St. A street.")
+        #expect(WSIEFieldCopy.spokenLabel("Search…", message: .note("A street.")) == "Search… A street.")
+    }
+
+    @Test func aFieldAnnouncesANewProblemOnly() {
+        let problem = WSIEFieldMessage.problem("No place by that name.")
+        #expect(WSIEFieldCopy.announcement(from: nil, to: problem) == "No place by that name.")
+        #expect(WSIEFieldCopy.announcement(from: .note("City or street"), to: problem) == "No place by that name.")
+        #expect(WSIEFieldCopy.announcement(from: problem, to: .problem("Check the spelling.")) == "Check the spelling.")
+        #expect(WSIEFieldCopy.announcement(from: problem, to: problem) == nil)
+        #expect(WSIEFieldCopy.announcement(from: nil, to: .note("City or street")) == nil)
+        #expect(WSIEFieldCopy.announcement(from: problem, to: nil) == nil)
+    }
+
+    @Test func thePinnedBarHidesWhatIsUnderIt() {
+        let tile = CGRect(x: 16, y: 600, width: 160, height: 120)
+        // No bar: all of it.
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: nil) == tile)
+        // The bar starts below it: all of it.
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 720) == tile)
+        // The bar covers its lower 40 pt.
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 680) == CGRect(x: 16, y: 600, width: 160, height: 80))
+        // Wholly under the bar: an empty rect at the tile's own top.
+        let none = CGRect(x: 16, y: 600, width: 160, height: 0)
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 600) == none)
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 500) == none)
+        // A bar not yet measured covers everything; no bar covers nothing.
+        #expect(WSIEPinnedBar.top(measured: nil, actionScrolls: false) == -CGFloat.infinity)
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: -CGFloat.infinity) == none)
+        #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: false) == 680)
+        #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: true) == nil)
+    }
+
+    @Test func aChipSaysItsStateThenWhatWasNotApplied() {
+        #expect(WSIEChipState.value(isOn: nil, notApplied: nil) == nil)
+        #expect(WSIEChipState.value(isOn: true, notApplied: nil) == "On")
+        #expect(WSIEChipState.value(isOn: false, notApplied: nil) == "Off")
+        #expect(WSIEChipState.value(isOn: nil, notApplied: "not applied") == "not applied")
+        #expect(WSIEChipState.value(isOn: true, notApplied: "not applied") == "On, not applied")
+    }
+
+    @Test func aTileIsSeenWhenHalfOfItShows() {
+        let tile = CGRect(x: 16, y: 600, width: 160, height: 120)
+        // Wholly under the bar, or the bar not yet measured: not seen.
+        #expect(!WSIEPinnedBar.isSeen(tile, barTop: 600))
+        #expect(!WSIEPinnedBar.isSeen(tile, barTop: -CGFloat.infinity))
+        // Exactly half above it: seen. Just under half: not.
+        #expect(WSIEPinnedBar.isSeen(tile, barTop: 660))
+        #expect(!WSIEPinnedBar.isSeen(tile, barTop: 659))
+        // No bar: seen, unless the frame has no height.
+        #expect(WSIEPinnedBar.isSeen(tile, barTop: nil))
+        #expect(!WSIEPinnedBar.isSeen(CGRect(x: 16, y: 600, width: 160, height: 0), barTop: nil))
+    }
+
+    @Test func aRevealDoesItsWorkOncePerReveal() {
+        // #expect holds its subject immutable, so the mutating calls run
+        // outside it (macOS CI run 49452727961).
+        var once = WSIERevealOnce()
+        var owed: [Bool] = []
+        owed.append(once.owed(isRevealed: false))
+        owed.append(once.owed(isRevealed: true))
+        // The view left before the end: still owed when it comes back.
+        owed.append(once.owed(isRevealed: true))
+        once.finish()
+        // Back on screen still revealed: done, so nothing again.
+        owed.append(once.owed(isRevealed: true))
+        // Hidden, then revealed again: a new reveal owes it again.
+        owed.append(once.owed(isRevealed: false))
+        owed.append(once.owed(isRevealed: true))
+        #expect(owed == [false, true, true, false, false, true])
+    }
+
+    @Test func revealSettlesSoonerUnderReduceMotion() {
+        let timeline = WSIERevealTimeline(toppingCount: 3)
+        let reduced = timeline.resolved(reduceMotion: true).totalDuration
+        #expect(reduced <= WSIEDuration.reducedFade)
+        #expect(reduced < timeline.totalDuration)
     }
 
     @Test func fewerToppingsEndSooner() {
@@ -139,6 +225,25 @@ import Testing
         #expect(result.origins.map(\.y) == [0, 12, 24])
     }
 
+    @Test func topAlignmentKeepsEveryItemAtTheLineTop() {
+        let result = WSIEFlowSolver.solve(
+            sizes: [CGSize(width: 40, height: 20), CGSize(width: 40, height: 44), CGSize(width: 40, height: 10)],
+            maxWidth: 100, spacing: 8, lineSpacing: 6
+        )
+        #expect(result.origins.map(\.y) == [0, 0, 50])
+    }
+
+    @Test func centerAlignmentCentresEachItemOnItsOwnLine() {
+        // A 20 pt stars image, a 44 pt logo tap area, then a wrapped item
+        // whose line is only as tall as itself.
+        let result = WSIEFlowSolver.solve(
+            sizes: [CGSize(width: 40, height: 20), CGSize(width: 40, height: 44), CGSize(width: 40, height: 10)],
+            maxWidth: 100, spacing: 8, lineSpacing: 6, alignment: .center
+        )
+        #expect(result.origins.map(\.y) == [12, 0, 50])
+        #expect(result.size == CGSize(width: 88, height: 60))
+    }
+
     @Test func noItemsTakeNoSpace() {
         #expect(WSIEFlowSolver.solve(sizes: [], maxWidth: 100, spacing: 8, lineSpacing: 8).size == .zero)
     }
@@ -151,6 +256,50 @@ import Testing
 
     @Test func sentenceReadsWhole() {
         #expect(WSIEDietCopy.sentence(subject: "Subject") == "Subject in the typical recipe; confirm with the restaurant.")
+    }
+
+    @Test func askWithoutReadsAsTheEngineSpecSays() {
+        // docs/engine-spec.md, "Ask without". Callers pass the catalogue name.
+        #expect(WSIEDietCopy.askWithout(item: "Bacon", sometimes: false) == "Usually made with bacon. Ask for it without.")
+        #expect(WSIEDietCopy.askWithout(item: "Worcestershire sauce", sometimes: true)
+            == "Sometimes made with Worcestershire sauce. Ask for it without.")
+    }
+
+    @Test func askVersionNamesTheRestriction() {
+        #expect(WSIEDietCopy.askVersion(restriction: "Vegan") == "Ask for the vegan version.")
+        #expect(WSIEDietCopy.askVersion(restriction: "Gluten-free") == "Ask for the gluten-free version.")
+    }
+
+    @Test(arguments: [
+        ("Bacon", "bacon"), ("Soy sauce", "soy sauce"), ("Char siu (Chinese BBQ pork)", "char siu (Chinese BBQ pork)"),
+        ("'Nduja", "'nduja"), ("Açaí", "açaí"),
+        ("Thai basil", "Thai basil"), ("Sichuan peppercorn", "Sichuan peppercorn"), ("Dijon mustard", "Dijon mustard"),
+        ("MSG", "MSG"), ("BBQ sauce", "BBQ sauce"), ("XO sauce", "XO sauce"),
+    ])
+    func aNameReadsMidSentence(name: String, shown: String) {
+        #expect(WSIEDietCopy.midSentence(name) == shown)
+    }
+
+    /// Every name the ask lines can carry: the catalogue's ingredient names
+    /// and restriction labels. Only the first letter may change, and every
+    /// proper-noun word must start some name, so the list holds no dead entry.
+    @Test func everyCatalogueNameReadsMidSentence() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../Sources/DishCatalogue/Resources/catalogue.json")
+        let vocabulary = try #require(
+            (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])?["vocabulary"] as? [String: Any])
+        let ingredients = try #require(vocabulary["ingredients"] as? [[String: Any]]).compactMap { $0["name"] as? String }
+        let restrictions = try #require(vocabulary["restrictions"] as? [[String: Any]]).compactMap { $0["label"] as? String }
+        #expect(ingredients.count > 100)
+        var firstWords = Set<String>()
+        for name in ingredients + restrictions {
+            let shown = WSIEDietCopy.midSentence(name)
+            firstWords.insert(String(name.prefix { !$0.isWhitespace }))
+            #expect(shown.count == name.count && shown.lowercased() == name.lowercased(), "\(name)")
+            #expect(shown.filter(\.isUppercase).count >= name.filter(\.isUppercase).count - 1, "\(name)")
+        }
+        let dead = WSIEDietCopy.properNounFirstWords.subtracting(firstWords)
+        #expect(dead.isEmpty, "proper-noun words no catalogue name starts with: \(dead.sorted())")
     }
 
     @Test func phraseMatchesTheRule() {
@@ -185,7 +334,8 @@ import Testing
     @Test func identifiersAreUnique() {
         var ids = WSIEGalleryPage.allCases.map(WSIEGalleryID.page)
         ids += [WSIEGalleryID.index, WSIEGalleryID.end, WSIEGalleryID.fonts, WSIEGalleryID.pressed,
-                WSIEGalleryID.typeSample("body"), WSIEGalleryID.ratingArt(row: 1), WSIEGalleryID.logo(row: 1)]
+                WSIEGalleryID.typeSample("body"), WSIEGalleryID.chipAction, WSIEGalleryID.chipOff, WSIEGalleryID.chipOn]
+        ids += WSIEYelpID.allCases.map(\.rawValue) + WSIEGalleryFieldState.allCases.map(WSIEGalleryID.field)
         #expect(Set(ids).count == ids.count)
     }
 
@@ -288,6 +438,41 @@ import Testing
     }
 }
 
+@MainActor @Suite struct DishArtMapTests {
+    @Test func theBundledMapLoads() {
+        #expect(WSIEDishArtMap.file != nil, "Resources/DishArt.json is missing or malformed; run python -I -B scripts/gen_dish_art.py")
+        #expect(WSIEDishArtMap.file?.dishes.isEmpty == false)
+    }
+
+    @Test func everyEntryDrawsWhatItNames() throws {
+        let file = try #require(WSIEDishArtMap.file)
+        for id in file.dishes.keys.sorted() {
+            let art = try #require(WSIEDishArtMap.art(forDish: id))
+            let spec = try #require(WSIEGlyphCatalog.vessels[art.vessel], "\(id)")
+            #expect(art.fill.map { spec.fills.contains($0) } ?? true, "\(id)")
+            #expect(WSIEGlyphLayers(art: art, side: WSIESize.glyphHero).toppings.count == art.toppings.count, "\(id)")
+        }
+    }
+
+    /// A hand map (an example with a catalogue id) wins over the rules.
+    @Test func aHandMapIsTheDishsArt() {
+        let pho = WSIEGlyphCatalog.examples.first { $0.dish == "Pho bo" }
+        #expect(pho != nil)
+        #expect(WSIEDishArtMap.art(forDish: "pho-bo") == pho?.art)
+    }
+
+    @Test func everyFormatSampleHasArt() {
+        #expect(!WSIEDishArtMap.formatSamples.isEmpty)
+        for sample in WSIEDishArtMap.formatSamples {
+            #expect(WSIEDishArtMap.art(forDish: sample.dish) != nil, "\(sample.dish)")
+        }
+    }
+
+    @Test func anIdTheCatalogueLacksHasNoArt() {
+        #expect(WSIEDishArtMap.art(forDish: "no-such-dish") == nil)
+    }
+}
+
 @Suite struct TypeTests {
     @Test func boldTextMovesEachFaceOneStep() {
         #expect(WSIEBoldText.face(for: WSIEFontFace.regular, boldText: true) == WSIEFontFace.medium)
@@ -306,5 +491,46 @@ import Testing
         #expect(!WSIEAdaptive.usesAccessibilityLayout(.xxxLarge))
         #expect(WSIEAdaptive.usesAccessibilityLayout(.accessibility1))
         #expect(WSIEAdaptive.revealGlyphSize(.accessibility3) < WSIEAdaptive.revealGlyphSize(.large))
+    }
+}
+
+@Suite struct YelpArtTests {
+    @Test(arguments: [
+        (0.0, "yelp-stars-0"), (0.5, "yelp-stars-1"), (1.5, "yelp-stars-3"), (4.0, "yelp-stars-8"),
+        (4.3, "yelp-stars-8"), (4.49, "yelp-stars-8"), (4.5, "yelp-stars-9"), (5.0, "yelp-stars-10"),
+    ])
+    func aRatingRoundsDownToTheHalfStar(rating: Double, asset: String) {
+        #expect(WSIEYelpArt.starsAssetName(rating: rating) == asset)
+    }
+
+    @Test(arguments: [(-1.0, "yelp-stars-0"), (7.0, "yelp-stars-10"), (Double.nan, "yelp-stars-0"),
+                      (Double.infinity, "yelp-stars-10"), (-Double.infinity, "yelp-stars-0")])
+    func aRatingOutOfRangeClamps(rating: Double, asset: String) {
+        #expect(WSIEYelpArt.starsAssetName(rating: rating) == asset)
+    }
+
+    /// VoiceOver reads the same clamped rating the image shows.
+    @Test(arguments: [(-1.0, 0.0), (7.0, 5.0), (Double.nan, 0.0), (4.3, 4.3)])
+    func theSpokenRatingIsTheShownRating(rating: Double, shown: Double) {
+        #expect(WSIEYelpArt.shownRating(rating) == shown)
+    }
+
+    @Test(arguments: ["https://www.yelp.com/biz/thai-basil-kitchen?utm_source=x", "https://yelp.com/biz/a",
+                      "https://m.yelp.com/biz/a", "HTTPS://WWW.YELP.COM/biz/a"])
+    func aYelpPageIsABusinessLink(string: String) throws {
+        let url = try #require(URL(string: string))
+        #expect(WSIEYelpBusinessLink(url)?.url == url)
+    }
+
+    @Test(arguments: ["http://www.yelp.com/biz/a", "https://notyelp.com/biz/a", "https://yelp.com.example.com/biz/a",
+                      "https://example.com/www.yelp.com", "yelp://biz/a", "https://www.yelp.co.uk/biz/a"])
+    func anyOtherURLIsNot(string: String) throws {
+        #expect(WSIEYelpBusinessLink(try #require(URL(string: string))) == nil)
+    }
+
+    /// The gallery's sample rows build their links with a precondition.
+    @Test(arguments: 1...WSIEGallerySample.longestPlaceList)
+    func everySampleRowHasAYelpLink(number: Int) {
+        #expect(WSIEGallerySample.yelpBusiness(number: number).url.host() == "www.yelp.com")
     }
 }

@@ -685,6 +685,8 @@ SOURCE_TREE_READERS = {
     f"{PACKAGE_DIR}/Tests/DishEngineTests/Support.swift":
         [f"{PACKAGE_DIR}/Catalogue/synonyms.json", f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json",
          f"{PACKAGE_DIR}/Sources/DishEngine/Restrictions.swift"],
+    f"{PACKAGE_DIR}/Tests/WSIEDesignTests/DesignLogicTests.swift":
+        [f"{PACKAGE_DIR}/Sources/DishCatalogue/Resources/catalogue.json"],
     f"{PACKAGE_DIR}/Tests/WSIEDataTests/MigrationTests.swift":
         [f"{PACKAGE_DIR}/Tests/WSIEDataTests/shipped-migrations"],
     f"{PACKAGE_DIR}/Tests/WSIEFeaturesTests/ModuleDependencyTests.swift":

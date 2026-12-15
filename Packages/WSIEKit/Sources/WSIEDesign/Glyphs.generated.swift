@@ -140,7 +140,7 @@ public nonisolated enum WSIEGlyphCatalog {
         WSIEGlyphExample(dish: "Tonkotsu ramen", cuisine: "japanese", art: WSIEDishArt(vessel: "noodle_soup_bowl", fill: "creamy", toppings: ["chashu", "soft_egg", "nori"], placemat: "japanese")),
         WSIEGlyphExample(dish: "Bibimbap", cuisine: "korean", art: WSIEDishArt(vessel: "rice_bowl", toppings: ["fried_egg", "kimchi", "sesame"], placemat: "korean")),
         WSIEGlyphExample(dish: "Tacos al pastor", cuisine: "mexican", art: WSIEDishArt(vessel: "taco", toppings: ["pulled_pork", "red_onion", "cilantro"], placemat: "mexican")),
-        WSIEGlyphExample(dish: "Cheeseburger", cuisine: "american", art: WSIEDishArt(vessel: "burger", toppings: ["melted_cheese", "tomato", "bacon"], placemat: "american")),
+        WSIEGlyphExample(dish: "Cheeseburger", cuisine: "american", art: WSIEDishArt(vessel: "burger", toppings: ["melted_cheese", "tomato", "lettuce"], placemat: "american")),
         WSIEGlyphExample(dish: "Margherita slice", cuisine: "italian", art: WSIEDishArt(vessel: "slice", toppings: ["tomato", "basil"], placemat: "italian")),
         WSIEGlyphExample(dish: "Spaghetti and meatballs", cuisine: "italian", art: WSIEDishArt(vessel: "noodle_plate", fill: "red", toppings: ["meatballs", "basil", "cheese_shreds"], placemat: "italian")),
         WSIEGlyphExample(dish: "Doro wat", cuisine: "ethiopian", art: WSIEDishArt(vessel: "flatbread", fill: "injera", toppings: ["stew", "soft_egg", "cabbage_slaw"], placemat: "ethiopian")),
@@ -154,7 +154,7 @@ public nonisolated enum WSIEGlyphCatalog {
         WSIEGlyphExample(dish: "Lomo saltado", cuisine: "peruvian", art: WSIEDishArt(vessel: "rice_plate", toppings: ["beef_chunks", "fries", "red_onion"], placemat: "peruvian")),
         WSIEGlyphExample(dish: "Poke bowl", cuisine: "hawaiian", art: WSIEDishArt(vessel: "rice_bowl", toppings: ["tuna", "avocado", "sesame"], placemat: "hawaiian")),
         WSIEGlyphExample(dish: "Tapas", cuisine: "spanish", art: WSIEDishArt(vessel: "board", toppings: ["calamari", "olives", "sausage"], placemat: "spanish")),
-        WSIEGlyphExample(dish: "Ropa vieja", cuisine: "cuban", art: WSIEDishArt(vessel: "rice_plate", toppings: ["pulled_pork", "beans", "plantain"], placemat: "cuban")),
+        WSIEGlyphExample(dish: "Ropa vieja", cuisine: "cuban", art: WSIEDishArt(vessel: "rice_plate", toppings: ["beef_slices", "tomato", "plantain"], placemat: "cuban")),
     ]
 
     /// Asset name of a vessel layer (`back` or `front`).
