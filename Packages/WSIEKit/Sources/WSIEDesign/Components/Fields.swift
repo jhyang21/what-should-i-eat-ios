@@ -22,9 +22,9 @@ public nonisolated enum WSIEFieldMessage: Sendable, Hashable {
 /// The one text field (DesignDoc.md, section 2, Text field). Its label is
 /// always shown above it, never only a prompt inside it. VoiceOver reads
 /// the label and the message with the field, as one element, so the
-/// message is heard wherever focus lands on the field. A problem set while
-/// focus is already on the field is not read again: post it with
-/// `WSIEAnnounce.post(_:)` too.
+/// message is heard wherever focus lands on the field. VoiceOver does not
+/// read the label again while focus stays on the field, so the field
+/// announces a new problem itself; the feature posts nothing.
 public struct WSIETextField: View {
     private let label: String
     @Binding private var text: String
@@ -86,6 +86,11 @@ public struct WSIETextField: View {
             .onTapGesture { isFocused = true }
             .accessibilityLabel(WSIEFieldCopy.spokenLabel(label, message: message))
             .accessibilityIdentifier(id)
+            .onChange(of: message) { old, new in
+                if let text = WSIEFieldCopy.announcement(from: old, to: new) {
+                    WSIEAnnounce.post(text)
+                }
+            }
             if let message {
                 HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
                     if hasProblem {
@@ -101,10 +106,21 @@ public struct WSIETextField: View {
     }
 }
 
-/// What VoiceOver reads as a field's name: the label, then the message.
 nonisolated enum WSIEFieldCopy {
+    /// What VoiceOver reads as a field's name: the label, then the message,
+    /// as two sentences. A label that already ends a sentence ("Where
+    /// tonight?") takes no second mark.
     static func spokenLabel(_ label: String, message: WSIEFieldMessage?) -> String {
         guard let message else { return label }
-        return "\(label). \(message.text)"
+        let ended = label.last.map { ".?!".contains($0) } ?? false
+        return "\(label)\(ended ? "" : ".") \(message.text)"
+    }
+
+    /// What to announce when the message changes: a problem that is new or
+    /// reworded. A note, a cleared message or the same problem again says
+    /// nothing.
+    static func announcement(from old: WSIEFieldMessage?, to new: WSIEFieldMessage?) -> String? {
+        guard let new, new.isProblem, new != old else { return nil }
+        return new.text
     }
 }

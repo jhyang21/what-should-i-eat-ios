@@ -154,7 +154,10 @@ public extension View {
 /// large text.
 ///
 /// The bar is an overlay, and the content gets a bottom margin of the bar's
-/// measured height so its end clears the bar.
+/// measured height so its end clears the bar. Content that scrolls under
+/// the bar is on screen but covered, so the layout tells its content where
+/// the bar starts (`wsiePinnedBarTop`); a feature that counts what is seen
+/// measures against it with `WSIEPinnedBar.uncovered(_:barTop:)`.
 ///
 /// One scroll view at every size: only the action moves. The audit raises
 /// the text size while it checks clipped text; when this layout swapped
@@ -167,6 +170,7 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
     private let action: Action
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var barHeight: CGFloat = 0
+    @State private var barTop: CGFloat?
 
     public init(@ViewBuilder content: () -> Content, @ViewBuilder action: () -> Action) {
         self.content = content()
@@ -184,13 +188,45 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
                         .padding(.bottom, WSIESpace.s4)
                 }
             }
+            .environment(\.wsiePinnedBarTop, actionScrolls ? nil : barTop)
         }
         .overlay(alignment: .bottom) {
             if !actionScrolls {
                 WSIEPinnedActionBar { action }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                        barHeight = frame.height
+                        barTop = frame.minY
+                    }
             }
         }
+    }
+}
+
+private nonisolated struct WSIEPinnedBarTopKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+public nonisolated extension EnvironmentValues {
+    /// Where the pinned action bar starts, as a y in global coordinates
+    /// (`.global`), for the content of a `WSIEPinnedActionLayout`. Nil when
+    /// no bar covers the content: outside the layout, or at accessibility
+    /// sizes, where the action scrolls with the content.
+    var wsiePinnedBarTop: CGFloat? {
+        get { self[WSIEPinnedBarTopKey.self] }
+        set { self[WSIEPinnedBarTopKey.self] = newValue }
+    }
+}
+
+/// What the pinned action bar leaves in view.
+public nonisolated enum WSIEPinnedBar {
+    /// The part of `frame` (global coordinates) above the bar that starts
+    /// at `barTop` (`wsiePinnedBarTop`): the whole frame when there is no
+    /// bar, an empty rect when the bar covers all of it. A tile counts as
+    /// seen by this rect, never by its full frame.
+    public static func uncovered(_ frame: CGRect, barTop: CGFloat?) -> CGRect {
+        guard let barTop, frame.maxY > barTop else { return frame }
+        guard frame.minY < barTop else { return CGRect(x: frame.minX, y: barTop, width: frame.width, height: 0) }
+        return CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: barTop - frame.minY)
     }
 }
 

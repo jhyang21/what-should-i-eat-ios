@@ -96,26 +96,26 @@ final class ScreenshotTour: XCTestCase {
                 mine = TourRegistry.states
             }
         } catch {
-            XCTFail("\(error)")
+            XCTFail("\(error)")  // tour-failure: setup
             return
         }
         let named = { (state: TourState) in only?.contains(state.name) ?? true }
-        XCTAssertTrue(TourRegistry.states.contains(where: named), "WSIE_TOUR_ONLY matched no state")
+        XCTAssertTrue(TourRegistry.states.contains(where: named), "WSIE_TOUR_ONLY matched no state")  // tour-failure: setup
         // Shard first, then filter, so a state's shard does not depend on
         // WSIE_TOUR_ONLY. A shard may then have nothing to visit.
         let states = mine.filter(named)
         let tagged = { (stem: String, ext: String) in
             folder.appendingPathComponent(shard.map { "\(stem).\($0.tag).\(ext)" } ?? "\(stem).\(ext)")
         }
-        XCTAssertEqual(Set(TourRegistry.states.map(\.name)).count, TourRegistry.states.count, "state names must be unique")
+        XCTAssertEqual(Set(TourRegistry.states.map(\.name)).count, TourRegistry.states.count, "state names must be unique")  // tour-failure: setup
 
         // An exemption holds only on the Xcode its probe ran on.
         let xcode = env["WSIE_TOUR_XCODE"] ?? ""
-        XCTAssertFalse(xcode.isEmpty, "WSIE_TOUR_XCODE is empty; run_tour.sh passes the Xcode version")
+        XCTAssertFalse(xcode.isEmpty, "WSIE_TOUR_XCODE is empty; run_tour.sh passes the Xcode version")  // tour-failure: setup
         for problem in AuditPolicy.xcodeProblems(running: xcode) {
-            XCTFail(problem)
+            XCTFail(problem)  // tour-failure: setup
         }
-        XCTAssertEqual(Set(AuditPolicy.typeNames), Set(AuditTypes.byName.keys), "AuditTypes.byName must map every AuditPolicy type")
+        XCTAssertEqual(Set(AuditPolicy.typeNames), Set(AuditTypes.byName.keys), "AuditTypes.byName must map every AuditPolicy type")  // tour-failure: setup
 
         let ledger = AuditLedger(
             config: config,
@@ -124,7 +124,7 @@ final class ScreenshotTour: XCTestCase {
             baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))
         )
         guard let clearTop = clearTop(extraArguments: extraArguments) else {
-            XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")
+            XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")  // tour-failure: clear-top
             return
         }
         save("clear top y \(clearTop)\n", to: tagged("clear-top", "txt"))
@@ -137,10 +137,10 @@ final class ScreenshotTour: XCTestCase {
         if let again = self.clearTop(extraArguments: extraArguments) {
             save("clear top y \(clearTop)\nsecond read y \(again)\n", to: tagged("clear-top", "txt"))
             if ClearTop.moved(clearTop, again) {
-                XCTFail("the clear top read \(clearTop) at the start of the run and \(again) at the end, so the gallery index heading no longer marks where the status bar ends (DesignDoc.md, section 9)")
+                XCTFail("the clear top read \(clearTop) at the start of the run and \(again) at the end, so the gallery index heading no longer marks where the status bar ends (DesignDoc.md, section 9)")  // tour-failure: clear-top
             }
         } else {
-            XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")
+            XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")  // tour-failure: clear-top
         }
         save(try AuditFiles.encode(ledger.observed), to: tagged("baseline", "json"))
     }
@@ -170,10 +170,10 @@ final class ScreenshotTour: XCTestCase {
         do {
             for problem in Self.coverTop(Self.elements(in: try app.snapshot()), top: top, heading: frame,
                                          headingID: TourID.galleryIndex, windowTop: windowTop) {
-                XCTFail("launch: \(problem)")
+                XCTFail("launch: \(problem)")  // tour-failure: clear-top
             }
         } catch {
-            XCTFail("could not read the accessibility tree to check what sits above \(TourID.galleryIndex): \(error)")
+            XCTFail("could not read the accessibility tree to check what sits above \(TourID.galleryIndex): \(error)")  // tour-failure: clear-top
         }
         return top
     }
@@ -209,7 +209,7 @@ final class ScreenshotTour: XCTestCase {
 
         let ready = app.descendants(matching: .any)[state.readyIdentifier]
         guard ready.waitForExistence(timeout: Self.readyTimeout) else {
-            XCTFail("\(state.name): \(state.readyIdentifier) never appeared")
+            XCTFail("\(state.name): \(state.readyIdentifier) never appeared")  // tour-failure: state
             save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
             return
         }
@@ -256,15 +256,15 @@ final class ScreenshotTour: XCTestCase {
             case .rests(let y):
                 nextY = y
             case .stuck:
-                XCTFail("\(stem): \(Self.maxDragsPerStep) drags did not move the page a step down")
+                XCTFail("\(stem): \(Self.maxDragsPerStep) drags did not move the page a step down")  // tour-failure: state
                 break screens
             case .moving(let drags):
                 let when = drags == 0 ? "after the audit" : "after drag \(drags) of the step"
-                XCTFail("\(stem): the end line still moved \(Self.maxRestReads) reads \(when), so the tour stopped rather than step from or shoot a moving page")
+                XCTFail("\(stem): the end line still moved \(Self.maxRestReads) reads \(when), so the tour stopped rather than step from or shoot a moving page")  // tour-failure: state
                 break screens
             case .pastOverlap(let y, let drags):
                 let by = drags == 0 ? "the audit" : "drag \(drags) of the step"
-                XCTFail("\(stem): \(by) left the end line at y \(y), \(shownY - y) pt past y \(shownY) where this screen showed it (y \(auditedY) after the audit), and the clear part is \(maxStep) pt high, so the next screen would not overlap this one and a strip of the page would be neither shot nor judged")
+                XCTFail("\(stem): \(by) left the end line at y \(y), \(shownY - y) pt past y \(shownY) where this screen showed it (y \(auditedY) after the audit), and the clear part is \(maxStep) pt high, so the next screen would not overlap this one and a strip of the page would be neither shot nor judged")  // tour-failure: state
                 break screens
             }
             if TourStep.isBottom(restY: nextY, shownY: shownY) {
@@ -274,24 +274,24 @@ final class ScreenshotTour: XCTestCase {
         }
 
         if !end.exists {
-            XCTFail("\(state.name): the page has no \(TourID.end) line")
+            XCTFail("\(state.name): the page has no \(TourID.end) line")  // tour-failure: state
         } else if reachedBottom {
             let problem = endLineProblem(app, end: end)
             if state.endLineIsCovered {
                 // The fixture proves the check can fail.
-                XCTAssertEqual(problem, .coveredByPinnedBar, "\(state.name): the end-line check did not report the covered end line")
+                XCTAssertEqual(problem, .coveredByPinnedBar, "\(state.name): the end-line check did not report the covered end line")  // tour-failure: state
             } else if let problem {
-                XCTFail("\(state.name): at the bottom of the page, \(TourID.end) \(problem.rawValue)")
+                XCTFail("\(state.name): at the bottom of the page, \(TourID.end) \(problem.rawValue)")  // tour-failure: state
             }
         } else {
-            XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")
+            XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")  // tour-failure: state
         }
         // Here, not in testTour: only a state whose screens were all
         // audited can settle what it owes and call its baseline entries
         // stale.
         for problem in ledger.finish(state: state.name) {
             failed.append(problem)
-            XCTFail(problem)
+            XCTFail(problem)  // tour-failure: logged
         }
 
         save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
@@ -389,14 +389,14 @@ final class ScreenshotTour: XCTestCase {
                 } ?? ["\(id) is not in the tree, so the clear top cannot be checked here"]
                 for problem in problems {
                     failed.append("\(stem): \(problem)")
-                    XCTFail("\(stem): \(problem)")
+                    XCTFail("\(stem): \(problem)")  // tour-failure: logged
                 }
             }
         } catch {
             ledger.showScreen(screen, elements: [:], parts: parts)
             let line = "\(stem): could not read the accessibility tree, so every finding here is owed: \(error)"
             failed.append(line)
-            XCTFail(line)
+            XCTFail(line)  // tour-failure: logged
         }
         for policy in AuditPolicy.types {
             let name = policy.name
@@ -450,7 +450,7 @@ final class ScreenshotTour: XCTestCase {
                         switch ledger.didNotRun(type: name, state: state, error: callError) {
                         case .fails(let why):
                             fails.append("\(line) | \(why)")
-                            XCTFail("\(line) | \(why)")
+                            XCTFail("\(line) | \(why)")  // tour-failure: logged
                         case .reported(let why):
                             reports.append("\(line) | \(why)")
                         }
@@ -498,7 +498,7 @@ final class ScreenshotTour: XCTestCase {
         do {
             try data.write(to: url)
         } catch {
-            XCTFail("could not write \(url.lastPathComponent): \(error)")
+            XCTFail("could not write \(url.lastPathComponent): \(error)")  // tour-failure: file
         }
     }
 }

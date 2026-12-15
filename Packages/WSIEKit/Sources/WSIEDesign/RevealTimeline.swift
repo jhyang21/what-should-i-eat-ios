@@ -184,19 +184,40 @@ struct WSIERevealStepModifier: ViewModifier {
     }
 }
 
+/// Work a reveal owes once: the haptics, the settled action. `.task` runs
+/// again each time the view appears, so a view that comes back still
+/// revealed (a pop back, a closed sheet) must not redo it.
+struct WSIERevealOnce: Equatable {
+    private(set) var done = false
+
+    /// Called as the view's task starts. Whether the work is still owed:
+    /// only while revealed and not yet done. Hiding clears it, so the
+    /// next reveal does it again.
+    mutating func owed(isRevealed: Bool) -> Bool {
+        guard isRevealed else {
+            done = false
+            return false
+        }
+        return !done
+    }
+
+    /// The work ran to its end. Work cut short (the view left, the reveal
+    /// was hidden) stays owed.
+    mutating func finish() {
+        done = true
+    }
+}
+
 struct WSIERevealHapticsModifier: ViewModifier {
     let timeline: WSIERevealTimeline
     let isRevealed: Bool
     @WSIEReduceMotion private var reduceMotion
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
-    /// Set when the last beat plays and cleared when `isRevealed` turns
-    /// false, because `.task` runs again each time the view appears.
-    @State private var played = false
+    @State private var once = WSIERevealOnce()
 
     func body(content: Content) -> some View {
         content.task(id: isRevealed) {
-            guard isRevealed else { played = false; return }
-            guard !played, let haptics else { return }
+            guard once.owed(isRevealed: isRevealed), let haptics else { return }
             var elapsed: TimeInterval = 0
             for beat in timeline.resolved(reduceMotion: reduceMotion).beats {
                 if beat.time > elapsed {
@@ -206,7 +227,7 @@ struct WSIERevealHapticsModifier: ViewModifier {
                 elapsed = beat.time
                 haptics.play(beat.event)
             }
-            played = true
+            once.finish()
         }
     }
 }
@@ -216,17 +237,14 @@ struct WSIERevealSettledModifier: ViewModifier {
     let isRevealed: Bool
     let action: @MainActor () -> Void
     @WSIEReduceMotion private var reduceMotion
-    /// Set when `action` runs and cleared when `isRevealed` turns false,
-    /// because `.task` runs again each time the view appears.
-    @State private var settled = false
+    @State private var once = WSIERevealOnce()
 
     func body(content: Content) -> some View {
         content.task(id: isRevealed) {
-            guard isRevealed else { settled = false; return }
-            guard !settled else { return }
+            guard once.owed(isRevealed: isRevealed) else { return }
             try? await Task.sleep(for: .seconds(timeline.resolved(reduceMotion: reduceMotion).totalDuration))
             guard !Task.isCancelled else { return }
-            settled = true
+            once.finish()
             action()
         }
     }

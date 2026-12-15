@@ -400,7 +400,9 @@ class Repository(unittest.TestCase):
         self.assertTrue(any("WSIEYelpID" in p for p in problems), problems)
 
     def test_unchecked_field_state_is_caught(self):
-        problems = self.edited_registry('("long", true)', '("longer", true)')
+        problems = self.edited_registry('("long", "Where', '("longer", "Where')
+        self.assertTrue(any("fieldsReadTheirMessage" in p for p in problems), problems)
+        problems = self.edited_registry("for (state, spoken) in fieldLabels", "for (state, spoken) in [(\"empty\", \"\")]")
         self.assertTrue(any("fieldsReadTheirMessage" in p for p in problems), problems)
         problems = self.edited_registry('fieldPrefix = "gallery.field."', 'fieldPrefix = "gallery.fields."')
         self.assertTrue(any("TourID.fieldPrefix" in p for p in problems), problems)
@@ -417,7 +419,8 @@ class Repository(unittest.TestCase):
 class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
               "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside",
-              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules")
+              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules",
+              "check_unbound_marks")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -1495,6 +1498,46 @@ class FeatureTour(unittest.TestCase):
     def test_feature_end_equals_the_tours(self):
         self.assertEqual(self.check(end="feature.end"),
                          ["ShellIDs.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
+
+
+class UnboundMarks(unittest.TestCase):
+    """HistoryMark.unbound( only in *Fixtures.swift and tests
+    (check_unbound_marks)."""
+
+    def check(self, name, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "WSIEFeatures"
+            root.mkdir()
+            (root / name).write_text(code, encoding="utf-8")
+            return lint_design.check_unbound_marks([root])
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_unbound_marks(), [])
+
+    def test_a_fixture_may_use_it(self):
+        self.assertEqual(self.check("NearbyFixtures.swift", "let mark = HistoryMark.unbound(startedAt: x)\n"
+                                    "let other: HistoryMark = .unbound(startedAt: x)\n"), [])
+
+    def test_shipped_code_may_not(self):
+        problems = self.check("DecideModel.swift", "let a = 1\nlet mark = HistoryMark.unbound(startedAt: x)\n")
+        self.assertEqual(problems, ["DecideModel.swift:2: HistoryMark.unbound( only in *Fixtures.swift and tests; "
+                                    "shipped code takes its mark from DataStore.startSession (docs/app-spec.md, 2.5)"])
+        self.assertEqual(len(self.check("DecideModel.swift", "let mark: HistoryMark = .unbound (startedAt: x)\n")), 1)
+
+    def test_strings_and_comments_are_not_code(self):
+        self.assertEqual(self.check("DecideModel.swift", 'let note = "HistoryMark.unbound(startedAt:)"\n'
+                                    "// never HistoryMark.unbound(startedAt: x) here\n"), [])
+
+    def test_the_declaring_target_is_not_scanned(self):
+        code = "let mark = HistoryMark.unbound(startedAt: x)\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            sources, app = Path(tmp) / "Sources", Path(tmp) / "App"
+            for folder in (sources / "WSIEData", sources / "WSIEFeatures", app):
+                folder.mkdir(parents=True)
+                (folder / "Mark.swift").write_text(code, encoding="utf-8")
+            with mock.patch.object(lint_design, "SOURCES", sources), mock.patch.object(lint_design, "APP_DIR", app):
+                problems = lint_design.check_unbound_marks()
+        self.assertEqual(len(problems), 2, problems)
 
 
 class FeatureRules(unittest.TestCase):

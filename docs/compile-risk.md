@@ -317,37 +317,58 @@ Written on branch `design-gaps` for PR 40, from memory:
    and keep the lint's file rule.
 2. `Chips.swift:53` — `accessibilityAddTraits(.isToggle)` with an
    `accessibilityValue(Text(_:))`. The tour's `TourChecks.toggleChips`
-   (`UITests/TourRegistry.swift:226`) expects XCUI to report the chip as
+   (`UITests/TourRegistry.swift:238`) expects XCUI to report the chip as
    element type `.toggle` with value "On" or "Off"; whether `.isToggle` on
    a button maps to `.toggle` is not cited (Apple's forum thread 762699
    reports a change in its behavior). If the check fails on type alone,
    read the type the tree gives and decide with the lead before changing
-   the check.
-3. `Places.swift:270` — `Logo.self == WSIEYelpLogo.self`, a metatype
-   compare on a generic parameter; `Places.swift:274`, a `@ViewBuilder`
+   the check. Also not known (`WSIEChip`, the toggle branch): whether
+   VoiceOver reads the "On"/"Off" value and then the toggle trait's own
+   state, so the state twice; and the chip no longer adds `.isSelected`,
+   which changes what VoiceOver says for every selected chip. Settle both
+   on a device with VoiceOver on.
+3. `Yelp.swift:92-104` — `WSIEYelpAttribution.body` switches between two
+   `WSIEProviderAttribution` types (its rating art is `WSIEYelpStars` in
+   one, `EmptyView` in the other) under the implicit `@ViewBuilder` of
+   `body`; `Places.swift:245`, the internal init a public one forwards to
+   with `@ViewBuilder` closures; `Places.swift:286`, a `@ViewBuilder`
    extension that applies an optional identifier. The element types that
-   `TourChecks.yelpAttribution` (`TourRegistry.swift:186`) expects (stars
+   `TourChecks.yelpAttribution` (`TourRegistry.swift:187`) expects (stars
    `.image`, review count `.staticText`, logo and link `.link`) are from
-   memory too.
-4. `Fields.swift:69-88` — `TextField(text:prompt:label:)` with a styled
+   memory too. Not known (`scripts/lint_design.py`, `YELP_ID_VIEWS`):
+   whether an outer `.accessibilityIdentifier` replaces the one a Yelp part
+   sets inside; the lint refuses one on `WSIEYelpAttribution` on the
+   belief that it does.
+4. `Fields.swift:69-93` — `TextField(text:prompt:label:)` with a styled
    `Text` prompt, `.submitLabel`, `.onSubmit`, `.focused` on a
    `@FocusState`, and an `.accessibilityLabel` on the field that
-   `TourChecks.fieldsReadTheirMessage` (`TourRegistry.swift:211`) expects
+   `TourChecks.fieldsReadTheirMessage` (`TourRegistry.swift:223`) expects
    as the element's label, with type `.textField`. Also from memory: that
    `.contentShape` and `.onTapGesture` on the padded box (`:85-86`) focus
    the field from a tap on its padding without taking the taps on the text
    itself, and whether the audit's hit-region check then measures the box
-   or only the line of text.
-5. `RevealTimeline.swift:158,224` — `wsieRevealSettled` and its
+   or only the line of text; and `.onChange(of:)` with the two-value
+   closure (`:89`), posting `WSIEAnnounce` when a problem appears. A device
+   pass with VoiceOver should hear the problem once.
+5. `RevealTimeline.swift:158,219,243` — `wsieRevealSettled` and its
    `.task(id:)` modifier with a `@MainActor` closure called after
-   `Task.sleep(for:)`; `:197` and `:224` set `@State` inside `.task` so a
-   view that comes back on screen still revealed plays and calls nothing
-   again. No test covers that: it needs a view on screen.
+   `Task.sleep(for:)`; both modifiers mutate a `@State` `WSIERevealOnce`
+   inside `.task` (`:230`, `:247`). `aRevealDoesItsWorkOncePerReveal`
+   tests the once-per-reveal rule; that `.task` runs again on reappear,
+   which the rule answers, is from memory.
 6. `project.yml:136` — `captureScreenshotsAutomatically: false` under the
    scheme's `test:`. Not yet seen: that XcodeGen writes it and that it
    reaches the `.xctestrun`. `run_tour.sh` prints the xctestrun's capture
    settings; if they still ask for screen recordings, find the key that
-   stops them and set it there.
+   stops them and set it there. Keep this entry until a failed tour's
+   result bundle shows no video.
+7. `States.swift:191-209` — `WSIEPinnedActionLayout` reads the bar's
+   frame with `.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) }`
+   and passes its top down through a custom `EnvironmentKey` with a
+   `CGFloat?` default (`wsiePinnedBarTop`). That `.global` is the space a
+   feature's own `.global` frame reads, so `WSIEPinnedBar.uncovered`
+   compares like with like, is from memory; the first feature that counts
+   impressions should log one tile's frame and the bar's top once.
 
 Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and

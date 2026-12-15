@@ -431,6 +431,11 @@ struct WSIEGalleryPlacesPage: View {
             WSIEGallerySection(title: "Provider source") {
                 WSIEGalleryPlaceRows(saved: $saved)
             }
+            // Only here, not on the map page, so the link's key stays one
+            // element on its screen.
+            WSIEGallerySection(title: "Provider link only (a saved meal)") {
+                WSIEYelpAttribution(business: WSIEGallerySample.yelpBusiness(number: 4), linkTitle: "View on Yelp")
+            }
             WSIEGallerySection(title: "Apple Maps source") {
                 WSIESourceHeader("From Apple Maps")
                 WSIEPlaceRow(
@@ -468,8 +473,7 @@ struct WSIEGalleryPlaceRows: View {
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
             ) {
-                WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews",
-                                  linkTitle: "View on Yelp")
+                WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews")
             }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
@@ -488,22 +492,15 @@ struct WSIEGalleryPlaceRows: View {
     }
 }
 
-/// A sample row's Yelp rating line. `linkTitle` adds the optional text
-/// link; the places page shows it on one row, so the tour sees every
-/// `WSIEYelpID` and the link's key stays one element on its screen.
+/// A sample row's full Yelp rating line.
 struct WSIEGalleryRating: View {
     let number: Int
     let rating: Double
     let reviewCount: String
-    var linkTitle: String?
 
     var body: some View {
-        let business = WSIEGallerySample.yelpBusiness(number: number)
-        WSIEProviderAttribution(reviewCount: reviewCount, link: business.url, linkTitle: linkTitle) {
-            WSIEYelpStars(rating: rating)
-        } logo: {
-            WSIEYelpLogo(business: business)
-        }
+        WSIEYelpAttribution(rating: rating, reviewCount: reviewCount,
+                            business: WSIEGallerySample.yelpBusiness(number: number))
     }
 }
 

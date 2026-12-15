@@ -166,23 +166,24 @@ enum TourChecks {
     /// out of the tree (`behindPresentation`), so its buttons do not count.
     static func wayForward(_ app: XCUIApplication, state: String) {
         let enabled = app.buttons.allElementsBoundByIndex.contains { $0.isEnabled }
-        XCTAssertTrue(enabled, "\(state): no enabled button, so the screen has no way forward")
+        XCTAssertTrue(enabled, "\(state): no enabled button, so the screen has no way forward")  // tour-failure: state
     }
 
     /// The type page prints "All 4 fonts loaded" only when UIKit can load
     /// every Bricolage face; otherwise it names the missing ones.
     static func fontsLoaded(_ app: XCUIApplication) {
         let status = app.staticTexts[TourID.fonts]
-        XCTAssertTrue(status.waitForExistence(timeout: statusTimeout), "font status line missing")
-        XCTAssertTrue(status.label.hasPrefix("All"), "fonts did not load: \(status.label)")
+        XCTAssertTrue(status.waitForExistence(timeout: statusTimeout), "font status line missing")  // tour-failure: state
+        XCTAssertTrue(status.label.hasPrefix("All"), "fonts did not load: \(status.label)")  // tour-failure: state
     }
 
     /// Every part of Yelp's attribution on a places page carries its
     /// `WSIEYelpID` and is the right kind of element (DesignDoc.md,
     /// section 2, Rating line): the logo a link (WSIEYelpBusinessLink keeps
     /// its URL on Yelp), the stars an image, the count text, and, where the
-    /// page shows it, the "View on Yelp" link a link. An id a caller
-    /// replaced would leave its part missing here.
+    /// page shows the link-only form, the "View on Yelp" link a link.
+    /// WSIEYelpAttribution sets every id; one lost would leave its part
+    /// missing here.
     static func yelpAttribution(withLink: Bool) -> @MainActor (XCUIApplication) -> Void {
         { app in
             guard let elements = screenElements(after: TourID.yelpLogo, app, missing: "no Yelp logo on the page",
@@ -195,9 +196,9 @@ enum TourChecks {
             }
             for part in parts {
                 let found = elements.filter { $0.identifier == part.id }
-                XCTAssertFalse(found.isEmpty, "no \(part.id) in the screen's snapshot")
+                XCTAssertFalse(found.isEmpty, "no \(part.id) in the screen's snapshot")  // tour-failure: state
                 for element in found {
-                    XCTAssertEqual(element.elementType, part.type,
+                    XCTAssertEqual(element.elementType, part.type,  // tour-failure: state
                                    "\(part.id) \"\(element.label)\": element type \(element.elementType.rawValue), "
                                    + "expected \(part.type.rawValue)")
                 }
@@ -205,18 +206,29 @@ enum TourChecks {
         }
     }
 
-    /// Each field on the fields page is a text field; one with a note or a
-    /// problem reads it with its label ("Town. I couldn't find..."), one
-    /// without reads the label alone (DesignDoc.md, section 2, Text field).
+    /// What each field on the fields page reads as its name: the label,
+    /// then any message (GalleryPages.swift, the fields page). Whole
+    /// strings, so a label that holds ". " cannot pass by chance.
+    static let fieldLabels = [
+        ("empty", "Place"),
+        ("filled", "Neighbourhood"),
+        ("note", "Something to avoid. Type one food at a time."),
+        ("problem", "Town. I couldn't find a place by that name. Check the spelling."),
+        ("long", "Where should we look for somewhere to eat tonight? "
+            + "A street corner, a neighbourhood or a whole city all work here."),
+    ]
+
+    /// Each field on the fields page is a text field that reads its label,
+    /// then its message, as one name (DesignDoc.md, section 2, Text field).
     static func fieldsReadTheirMessage(_ app: XCUIApplication) {
         guard let elements = screenElements(after: TourID.fieldPrefix + "empty", app, missing: "no text field on the page",
                                             check: "the text field check") else { return }
-        for (state, hasMessage) in [("empty", false), ("filled", false), ("note", true), ("problem", true), ("long", true)] {
+        for (state, spoken) in fieldLabels {
             let found = elements.filter { $0.identifier == TourID.fieldPrefix + state }
-            XCTAssertEqual(found.count, 1, "\(state) field: \(found.count) elements")
+            XCTAssertEqual(found.count, 1, "\(state) field: \(found.count) elements")  // tour-failure: state
             guard let field = found.first else { continue }
-            XCTAssertEqual(field.elementType, .textField, "\(state) field: element type \(field.elementType.rawValue)")
-            XCTAssertEqual(field.label.contains(". "), hasMessage, "\(state) field reads \"\(field.label)\"")
+            XCTAssertEqual(field.elementType, .textField, "\(state) field: element type \(field.elementType.rawValue)")  // tour-failure: state
+            XCTAssertEqual(field.label, spoken, "\(state) field reads \"\(field.label)\"")  // tour-failure: state
         }
     }
 
@@ -228,18 +240,18 @@ enum TourChecks {
                                             check: "the toggle chip check") else { return }
         func chip(_ id: String) -> (any XCUIElementSnapshot)? {
             let found = elements.filter { $0.identifier == id }
-            XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")
+            XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")  // tour-failure: state
             return found.first
         }
         for (id, state) in [(TourID.chipOn, TourID.chipStateOn), (TourID.chipOff, TourID.chipStateOff)] {
             guard let toggle = chip(id) else { continue }
-            XCTAssertEqual(toggle.elementType, .toggle,
+            XCTAssertEqual(toggle.elementType, .toggle,  // tour-failure: state
                            "\(id): element type \(toggle.elementType.rawValue), not a toggle")
-            XCTAssertEqual(toggle.value as? String, state, "\(id): reads \(String(describing: toggle.value))")
+            XCTAssertEqual(toggle.value as? String, state, "\(id): reads \(String(describing: toggle.value))")  // tour-failure: state
         }
         if let action = chip(TourID.chipAction) {
-            XCTAssertEqual(action.elementType, .button, "\(TourID.chipAction): element type \(action.elementType.rawValue)")
-            XCTAssertTrue((action.value as? String ?? "").isEmpty, "\(TourID.chipAction): a one-shot chip with a state")
+            XCTAssertEqual(action.elementType, .button, "\(TourID.chipAction): element type \(action.elementType.rawValue)")  // tour-failure: state
+            XCTAssertTrue((action.value as? String ?? "").isEmpty, "\(TourID.chipAction): a one-shot chip with a state")  // tour-failure: state
         }
     }
 
@@ -249,11 +261,11 @@ enum TourChecks {
     private static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
                                        check: String) -> [any XCUIElementSnapshot]? {
         guard app.descendants(matching: .any)[id].firstMatch.waitForExistence(timeout: statusTimeout) else {
-            XCTFail(missing)
+            XCTFail(missing)  // tour-failure: state
             return nil
         }
         guard let screen = try? app.snapshot() else {
-            XCTFail("could not read the screen for \(check)")
+            XCTFail("could not read the screen for \(check)")  // tour-failure: state
             return nil
         }
         return ScreenshotTour.elements(in: screen)

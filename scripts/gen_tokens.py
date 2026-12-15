@@ -119,21 +119,34 @@ def edge_pairs(tokens):
     edge touches its fill as well as the page; checking only the page let a
     2.6:1 edge-on-fill pair ship (screenshots run 48685613226).
     An edge whose colors already form a text pair needs no row of its own:
-    text's 4.5:1 is stricter than a UI part's 3:1."""
-    pairs = []
+    text's 4.5:1 is stricter than a UI part's 3:1. Its use goes on the text
+    pair's row instead (`edge_uses_on_text`)."""
     text = {(p["fg"], p["bg"]) for p in tokens["contrastPairs"] if p["kind"] == "text"}
-    for edge in tokens["contrastEdges"]["edges"]:
-        for bg in [*edge["fills"], *edge["around"]]:
-            if (edge["edge"], bg) in text:
-                continue
-            where = "fill" if bg in edge["fills"] else "around"
-            pairs.append({"fg": edge["edge"], "bg": bg, "kind": "ui", "use": f"{edge['use']} ({where})", "edge": True})
-    return pairs
+    return [{"fg": fg, "bg": bg, "kind": "ui", "use": use, "edge": True}
+            for fg, bg, use in edge_uses(tokens) if (fg, bg) not in text]
+
+
+def edge_uses(tokens):
+    """(edge, color, use) for each color each edge in contrastEdges meets."""
+    return [(edge["edge"], bg, f"{edge['use']} ({'fill' if bg in edge['fills'] else 'around'})")
+            for edge in tokens["contrastEdges"]["edges"] for bg in [*edge["fills"], *edge["around"]]]
+
+
+def edge_uses_on_text(tokens):
+    """{(fg, bg): [use]} for the edges whose colors already form a text pair,
+    so the report shows where else that pair is drawn."""
+    text = {(p["fg"], p["bg"]) for p in tokens["contrastPairs"] if p["kind"] == "text"}
+    uses = {}
+    for fg, bg, use in edge_uses(tokens):
+        if (fg, bg) in text:
+            uses.setdefault((fg, bg), []).append(use)
+    return uses
 
 
 def contrast_report(tokens):
     colors = tokens["color"]
     rows, failures, seen = [], [], set()
+    on_text = edge_uses_on_text(tokens)
     for pair in [*tokens["contrastPairs"], *edge_pairs(tokens)]:
         key = (pair["fg"], pair["bg"])
         if key in seen:
@@ -156,7 +169,8 @@ def contrast_report(tokens):
             cells.append(f"{value:.2f} {'ok' if ok else 'FAIL'}")
             if not ok:
                 failures.append(f"{mode}: {pair['fg']} on {pair['bg']} = {value:.2f}, needs {need}")
-        rows.append(f"| {pair['fg']} on {pair['bg']} | {pair['kind']} {need}:1 | {cells[0]} | {cells[1]} | {pair['use']} |")
+        use = "; ".join([pair["use"], *on_text.get(key, [])]) if pair["kind"] == "text" else pair["use"]
+        rows.append(f"| {pair['fg']} on {pair['bg']} | {pair['kind']} {need}:1 | {cells[0]} | {cells[1]} | {use} |")
     lines = [
         "# Contrast report",
         "",

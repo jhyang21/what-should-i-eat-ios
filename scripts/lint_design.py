@@ -62,7 +62,9 @@ when an entry of UITests/TourPending.json is malformed or names a registered
 state (check_tour_pending); when a feature fixture and the tour's
 .fixture lines or the areas' copied ids disagree (check_feature_tour);
 when feature code breaks a rule of docs/app-spec.md, section 5, or
-builds a second telemetry queue store (check_feature_rules); and when a
+builds a second telemetry queue store (check_feature_rules); when shipped
+code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
+.unbound( (check_unbound_marks); and when a
 catalogue dish has no drawn art, a dish's art names an unknown glyph or a
 protein the dish lacks, or WSIEDesign's DishArt.json is stale
 (scripts/gen_dish_art.py, check_dish_art).
@@ -311,7 +313,7 @@ ANNOUNCEMENT_MESSAGE = "VoiceOver announcement outside Announce.swift; use WSIEA
 # Yelp's attribution views set their own WSIEYelpID (Yelp.swift); an
 # identifier chained onto one would replace it. A wrapper that hides the
 # view from this pattern is caught by the tour's Yelp check instead.
-YELP_ID_VIEWS = {"WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
+YELP_ID_VIEWS = {"WSIEYelpAttribution", "WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
 IDENTIFIER_CALL = re.compile(r"\.\s*accessibilityIdentifier\s*\(")
 YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets its own WSIEYelpID, "
                    "which the tour looks for")
@@ -995,11 +997,14 @@ def check_tour():
                         f"Yelp.swift WSIEYelpID {sorted(wanted.items())}")
     field_id = re.search(r"func field\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
     field_states = re.search(r"enum WSIEGalleryFieldState\b[^{]*\{\s*case\s+([\w\s,]+?)\s*\}", route)
-    toured_fields = re.search(r"func fieldsReadTheirMessage\b.*?\[((?:\s*\(\"\w+\",\s*(?:true|false)\),?)+)\s*\]", registry, re.S)
+    toured_fields = re.search(r"static\s+let\s+fieldLabels\s*=\s*\[(.*?)\n\s*\]", registry, re.S)
+    if not re.search(r"func fieldsReadTheirMessage\b(?:(?!\bfunc\b).)*?\bin\s+fieldLabels\b", registry, re.S):
+        toured_fields = None
     if not field_id or field_id.group(1) != string_constant(registry, "fieldPrefix"):
         problems.append("TourRegistry.swift: TourID.fieldPrefix must match WSIEGalleryID.field's prefix")
     if (not field_states or not toured_fields
-            or sorted(re.split(r"\s*,\s*", field_states.group(1))) != sorted(re.findall(r"\"(\w+)\"", toured_fields.group(1)))):
+            or sorted(re.split(r"\s*,\s*", field_states.group(1)))
+            != sorted(re.findall(r"\(\s*\"(\w+)\",", toured_fields.group(1)))):
         problems.append("TourRegistry.swift: TourChecks.fieldsReadTheirMessage must check every WSIEGalleryFieldState")
     page_id = re.search(r"func page\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
     tour_page_id = re.search(r"readyIdentifier:\s*\"([^\"\\]*)\\\(page\)", registry)
@@ -1154,6 +1159,31 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
     if len(queue_stores) > 1:
         problems.append(f"{', '.join(queue_stores)}: one DataTelemetryQueueStore( call, the root's first store; "
                         "take every later one from successor() (docs/app-spec.md, 2.1)")
+    return problems
+
+
+# HistoryMark.unbound(startedAt:) names no live start: a save under it is
+# refused and a rebuild through it throws. Fixtures and tests may use it;
+# shipped code takes its mark from DataStore.startSession.
+UNBOUND_MARK = re.compile(r"\.unbound\s*\(")
+
+
+def check_unbound_marks(roots=None):
+    """`.unbound(` only in files named *Fixtures.swift, over every target in
+    Sources but WSIEData (which declares it) and App/. Test targets are not
+    scanned."""
+    if roots is None:
+        roots = [path for path in sorted(SOURCES.iterdir()) if path.is_dir() and path.name != "WSIEData"] + [APP_DIR]
+    problems = []
+    for root in roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            if path.name.endswith("Fixtures.swift"):
+                continue
+            code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+            for match in UNBOUND_MARK.finditer(code):
+                problems.append(f"{shown(path)}:{line_of(code, match.start())}: HistoryMark.unbound( only in "
+                                "*Fixtures.swift and tests; shipped code takes its mark from DataStore.startSession "
+                                "(docs/app-spec.md, 2.5)")
     return problems
 
 
@@ -2090,7 +2120,7 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
         print(message)

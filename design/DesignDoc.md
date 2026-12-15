@@ -177,7 +177,12 @@ the native name if any (`callout`, `textSecondary`), the reason line
 (`body`), the diet note, the refine chips, "Or maybe" alternatives, then
 "I'm having this". On small phones the content scrolls; the primary button
 stays pinned to the bottom safe area on a `background` bar with a hairline
-above it.
+above it. Content that scrolls under the bar is on screen but covered, so
+`WSIEPinnedActionLayout` tells its content where the bar starts
+(`wsiePinnedBarTop`, a y in `.global` coordinates; nil at accessibility
+sizes, where the action scrolls). A feature that counts a tile as seen
+measures the part above the bar, `WSIEPinnedBar.uncovered(_:barTop:)`,
+never the tile's whole frame.
 
 | State | Look |
 |---|---|
@@ -231,7 +236,16 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
 | Loading | Three skeleton rows in `skeleton`, no shimmer (static). `skeleton` is checked at 1.25:1 against the page and the card in both modes, so the rows show in dark mode. |
 | Saved | Save toggles a bookmark icon; haptic `save`. |
 
-**Rating line, Yelp source** (Yelp display rules):
+**Rating line, Yelp source** (Yelp display rules). Features show it only
+through `WSIEYelpAttribution`, in one of two forms and no others: the full
+line, `init(rating:reviewCount:business:)`, with stars, count and logo
+together; and the link-only form, `init(business:linkTitle:)`, the logo
+and a "View on Yelp" link, for a saved meal whose details could not be
+fetched again. Neither form shows stars without a count or a count
+without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
+WSIEDesign, so no feature builds a part on its own. To observe a tap on
+either link, a feature puts `.environment(\.openURL, …)` on the whole
+attribution.
 
 - Yelp star image for the rating (Yelp's own artwork, from the asset
   catalog, chosen by the rating in half steps). Never draw our own stars.
@@ -246,17 +260,19 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
   Display Requirements ask. `WSIEYelpLogo(business:)` cannot be built
   without a `WSIEYelpBusinessLink`, which takes only an https URL on
   yelp.com or a subdomain (the search result's `url`); its tap area is
-  `minTapTarget` tall. A "View on Yelp" text link (`linkTitle`) may sit
-  beside it.
-- Each Yelp part sets its own accessibility identifier (`WSIEYelpID`):
-  `yelp.logo`, `yelp.stars`, `yelp.reviewCount` and `yelp.link`. Callers
-  pass none, and a row from Apple carries none. The lint fails an
-  `.accessibilityIdentifier` chained onto `WSIEYelpLogo`, `WSIEYelpStars`
-  or `WSIEProviderAttribution`, which could replace the part's own. A view
-  that wraps a part and sets an identifier on itself escapes the lint; the
-  tour catches it on the places pages, where `TourChecks.yelpAttribution`
-  fails unless each id is there with its element type (logo and link a
-  link, stars an image, the count text). The ids are the same on every
+  `minTapTarget` tall. In the link-only form a "View on Yelp" text link
+  (`linkTitle`) sits beside it.
+- Each Yelp part carries its accessibility identifier (`WSIEYelpID`):
+  `yelp.logo`, `yelp.stars`, `yelp.reviewCount` and `yelp.link`.
+  `WSIEYelpAttribution` sets all of them, by an explicit value, not by
+  the type of the logo it holds, so no caller can drop one by wrapping a
+  part; a `WSIEProviderAttribution` built directly (another provider)
+  carries none. The lint fails an `.accessibilityIdentifier` chained onto
+  `WSIEYelpAttribution`, `WSIEYelpLogo`, `WSIEYelpStars` or
+  `WSIEProviderAttribution`, which could replace the part's own. The tour
+  checks it on the places pages, where `TourChecks.yelpAttribution` fails
+  unless each id is there with its element type (logo and link a link,
+  stars an image, the count text); the places page shows both forms. The ids are the same on every
   row, and so are the logo's and the link's labels, so an audit finding on
   either cannot be baselined (section 9, shared keys): it must be fixed.
 - The line wraps (`WSIEFlowLayout`) and centres each part on its line, so
@@ -403,10 +419,12 @@ a 1.5 pt `control` outline, radius `tile`, `body` text, at least
 VoiceOver reads the field as one element: the label, then the message
 ("Town. I couldn't find a place by that name."), so the message is heard
 wherever focus lands, and the visible label and message are hidden from it
-to avoid reading them twice. VoiceOver does not read a label again while
-focus stays on the field, so a problem that appears then (after Return)
-goes unheard: the feature that sets it also posts it with
-`WSIEAnnounce.post(_:)`. The whole outlined box, padding included, takes
+to avoid reading them twice. A label that ends its own sentence ("Where
+tonight?") takes no second full stop. VoiceOver does not read a label
+again while focus stays on the field, so the field itself announces a
+problem when it appears or its wording changes (`WSIEAnnounce.post`); a
+note, a cleared message or the same problem again says nothing, and the
+feature posts nothing. The whole outlined box, padding included, takes
 the tap that starts typing. The caution outline is caution on `surface`
 and on the page, both already text pairs at 4.5:1 (`contrastEdges`).
 Gallery: the fields page shows each state and a long label, entry and
@@ -501,7 +519,10 @@ app posts one announcement: "Thai basil chicken. Warm and spicy, and quick
 enough for a Tuesday lunch." A feature times both with
 `wsieRevealSettled(_:isRevealed:perform:)`, which runs its action once the
 reveal has played: the timeline's whole length, or `reducedFade` under
-Reduce Motion, so no feature reads Reduce Motion. The announcement goes
+Reduce Motion, so no feature reads Reduce Motion. It runs once per reveal,
+as do the reveal's haptics: not again when the view comes back on screen
+still revealed, and again only after the reveal is hidden and replayed;
+a reveal cut short (the view left first) stays owed (`WSIERevealOnce`). The announcement goes
 through `WSIEAnnounce.post` (section 9, Announcements).
 
 **Reduce Motion.** The dish is drawn complete; the whole answer card
@@ -1278,14 +1299,16 @@ These rules are enforced by checks, not by review.
     module. Raise it if the warning fires on runs where the states did
     not change; lower it if a real change hides under it.
   A shard tags its whole-configuration files (`baseline.1-of-2.json`), and
-  the contact sheet fails when a configuration of the matrix sent no
-  folder or lacks one of its n baselines, so a lost job is an error, not
+  the contact sheet fails when a configuration of the rows the `scope`
+  job chose sent no folder or lacks one of its n baselines (a draft's
+  one job per configuration is whole, not sharded), so a lost job is an error, not
   a short proposed baseline. The sheet judges what reached the files:
   audit findings, retried calls, shards, ceilings and timing. The tour
   jobs are the gate for every failure the tour reports only to XCTest; the
-  `contact_sheet.py` docstring lists them all, and `test_screenshots.py`
-  counts the tour's failure sites, so a new one joins that list or the
-  audit log.
+  `contact_sheet.py` docstring lists them all, each XCTest failure site
+  carries a `// tour-failure:` tag naming its item (or `logged`, when the
+  audit log has its line too), and `test_screenshots.py` fails a site
+  without one.
   Waivers and timeouts are judged per state, so a shard judges those of
   the states it ran; the timeout floor needs every configuration, so the
   contact sheet judges it.

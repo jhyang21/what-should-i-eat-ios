@@ -23,8 +23,8 @@ against their fill and the colors around them (`contrastEdges`).
 | positive on surface | text 4.5:1 | 6.78 ok | 9.04 ok | pass words on a card |
 | positive on surfaceSunken | text 4.5:1 | 5.56 ok | 10.81 ok | pass words on a sunken tile |
 | caution on cautionFill | text 4.5:1 | 5.83 ok | 7.18 ok | caution and error notes |
-| caution on surface | text 4.5:1 | 6.89 ok | 7.87 ok | Closed now on a place row |
-| caution on background | text 4.5:1 | 6.27 ok | 8.90 ok | caution notice rows on the page |
+| caution on surface | text 4.5:1 | 6.89 ok | 7.87 ok | Closed now on a place row; text field outline with a problem (fill) |
+| caution on background | text 4.5:1 | 6.27 ok | 8.90 ok | caution notice rows on the page; text field outline with a problem (around) |
 | caution on surfaceSunken | text 4.5:1 | 5.64 ok | 9.41 ok | caution words on a sunken tile |
 | selected on surfaceSunken | ui 3.0:1 | 13.55 ok | 16.45 ok | picked checkmark on a card pressed under Reduce Motion |
 | onSelected on selected | text 4.5:1 | 16.53 ok | 15.57 ok | selected chip, So-far sticker |

@@ -41,11 +41,12 @@ public nonisolated enum WSIEYelpArt {
     }
 }
 
-/// The accessibility identifiers of Yelp's required attribution. The views
-/// set them themselves, so no caller passes or replaces one: the screenshot
-/// tour finds each part by these ids on every screen that shows Yelp (its
-/// `TourID.yelp…` constants mirror them, and `scripts/lint_design.py` checks the copy
-/// and refuses an `.accessibilityIdentifier` chained onto these views).
+/// The accessibility identifiers of Yelp's required attribution. Only
+/// `WSIEYelpAttribution` builds Yelp's parts, and it sets every id itself,
+/// so no caller passes, drops or replaces one: the screenshot tour finds
+/// each part by these ids on the gallery places pages (its `TourID.yelp…`
+/// constants mirror them, and `scripts/lint_design.py` checks the copy and
+/// refuses an `.accessibilityIdentifier` chained onto the attribution).
 /// The same id repeats on every place row; the label tells rows apart.
 public nonisolated enum WSIEYelpID: String, Sendable, CaseIterable {
     case logo = "yelp.logo"
@@ -54,17 +55,68 @@ public nonisolated enum WSIEYelpID: String, Sendable, CaseIterable {
     case link = "yelp.link"
 }
 
-/// Yelp's star image for a rating, 20 pt tall like Yelp's medium stars.
-/// VoiceOver reads the rating itself, "Rated 4.3 of 5 on Yelp", not the
-/// rounded image. Put the review count beside it (WSIEProviderAttribution).
-public struct WSIEYelpStars: View {
-    private let rating: Double
+/// Yelp's required attribution for one place (DesignDoc.md, section 2,
+/// Rating line), in its two legal forms and no others. It builds Yelp's
+/// stars and logo itself and sets every part's `WSIEYelpID`, so a feature
+/// cannot wrap, drop or re-identify a part. Put `.environment(\.openURL, …)`
+/// on the whole view to observe the links.
+public struct WSIEYelpAttribution: View {
+    private enum Form: Equatable {
+        case full(rating: Double, reviewCount: String)
+        case linkOnly(linkTitle: String)
+    }
 
-    public init(rating: Double) {
-        self.rating = rating
+    private let form: Form
+    private let business: WSIEYelpBusinessLink
+
+    /// The full line: Yelp's stars, the review count and the logo, which
+    /// links to the business. A Yelp place shows all three together.
+    /// - Parameters:
+    ///   - rating: Yelp's rating, 0 to 5.
+    ///   - reviewCount: "128 reviews".
+    public init(rating: Double, reviewCount: String, business: WSIEYelpBusinessLink) {
+        self.form = .full(rating: rating, reviewCount: reviewCount)
+        self.business = business
+    }
+
+    /// The logo and a text link alone, for a place whose rating could not
+    /// be fetched again (a saved meal): no stars and no count, never one
+    /// without the other.
+    /// - Parameter linkTitle: "View on Yelp".
+    public init(business: WSIEYelpBusinessLink, linkTitle: String) {
+        self.form = .linkOnly(linkTitle: linkTitle)
+        self.business = business
     }
 
     public var body: some View {
+        switch form {
+        case let .full(rating, reviewCount):
+            WSIEProviderAttribution(reviewCount: reviewCount, link: nil, linkTitle: nil, yelpIDs: true) {
+                WSIEYelpStars(rating: rating)
+            } logo: {
+                WSIEYelpLogo(business: business)
+            }
+        case let .linkOnly(linkTitle):
+            WSIEProviderAttribution(reviewCount: nil, link: business.url, linkTitle: linkTitle, yelpIDs: true) {
+                EmptyView()
+            } logo: {
+                WSIEYelpLogo(business: business)
+            }
+        }
+    }
+}
+
+/// Yelp's star image for a rating, 20 pt tall like Yelp's medium stars.
+/// VoiceOver reads the rating itself, "Rated 4.3 of 5 on Yelp", not the
+/// rounded image. Internal: features show it through `WSIEYelpAttribution`.
+struct WSIEYelpStars: View {
+    private let rating: Double
+
+    init(rating: Double) {
+        self.rating = rating
+    }
+
+    var body: some View {
         Image(WSIEYelpArt.starsAssetName(rating: rating), bundle: .module)
             .resizable()
             .scaledToFit()
@@ -89,15 +141,16 @@ public nonisolated struct WSIEYelpBusinessLink: Sendable, Hashable {
 
 /// Yelp's logo, with its dark-background version in dark mode. The logo
 /// is itself the link to the business's Yelp page, and it cannot be built
-/// without one. Its tap area is at least `minTapTarget` tall.
-public struct WSIEYelpLogo: View {
+/// without one. Its tap area is at least `minTapTarget` tall. Internal:
+/// features show it through `WSIEYelpAttribution`.
+struct WSIEYelpLogo: View {
     private let business: WSIEYelpBusinessLink
 
-    public init(business: WSIEYelpBusinessLink) {
+    init(business: WSIEYelpBusinessLink) {
         self.business = business
     }
 
-    public var body: some View {
+    var body: some View {
         Link(destination: business.url) {
             Image(WSIEYelpArt.logoAssetName, bundle: .module)
                 .resizable()

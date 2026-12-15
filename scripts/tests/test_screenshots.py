@@ -132,18 +132,25 @@ class ContactSheet(unittest.TestCase):
         return contact_sheet.summarize(table, audits, reported, calls,
                                        contact_sheet.measured_outside(audits, reported), *rest, **named)
 
-    # The tour's XCTest failure sites. Each is in contact_sheet.py's list of
-    # failures only XCTest reports, or also writes its audit log line. A new
-    # site changes the count: list it (or log it), then change this.
-    TOUR_FAILURE_SITES = 39
-
     def test_every_tour_failure_is_listed_or_logged(self):
+        """Each XCTest failure site in the tour carries a tag: an item of
+        contact_sheet.py's list of failures only XCTest reports, or
+        `logged` for one also written to the audit log."""
+        items = set(re.findall(r"^- ([a-z-]+)[,:]", contact_sheet.__doc__, re.M))
+        self.assertEqual(items, {"setup", "clear-top", "state", "file"})
         ui = SCRIPTS.parent / "UITests"
-        sites = sum(len(re.findall(r"\bXCT(?:Fail|Assert\w*)\(", (ui / name).read_text(encoding="utf-8")))
-                    for name in ("ScreenshotTour.swift", "TourRegistry.swift"))
-        self.assertEqual(sites, self.TOUR_FAILURE_SITES,
-                         "the tour's failure sites changed: add a new one to contact_sheet.py's list of "
-                         "failures only XCTest reports, or to the audit log, then update TOUR_FAILURE_SITES")
+        sites = 0
+        for name in ("ScreenshotTour.swift", "TourRegistry.swift"):
+            for number, line in enumerate((ui / name).read_text(encoding="utf-8").split("\n"), 1):
+                site = re.search(r"\bXCT(?:Fail|Assert\w*)\(", line)
+                tag = re.search(r"// tour-failure: ([a-z-]+)\s*$", line)
+                if site or tag:
+                    sites += 1
+                    with self.subTest(site=f"{name}:{number}"):
+                        self.assertTrue(site and tag and tag.group(1) in items | {"logged"},
+                                        "a tour failure site needs `// tour-failure: <tag>` naming an item of "
+                                        "contact_sheet.py's list, or `logged` if the audit log has its line")
+        self.assertGreater(sites, 0)
 
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -564,6 +571,37 @@ class ContactSheet(unittest.TestCase):
                       err.getvalue())
         # The summary's table shows the same counts the ceilings judged.
         self.assertIn("| contrast | 2 | 2 |", out.getvalue())
+
+    def run_main(self, tmp, *plan):
+        """contact_sheet.main on make_shots's two configurations; its status
+        and stderr."""
+        self.make_shots(Path(tmp) / "shots")
+        err = io.StringIO()
+        with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out"),
+                                             *plan]), \
+                mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", io.StringIO()), \
+                mock.patch("sys.stderr", err):
+            return contact_sheet.main(), err.getvalue()
+
+    def test_a_draft_is_judged_by_the_plan_it_ran(self):
+        # Draft run 49404624620: the scope job ran large-light whole, and the
+        # sheet judged it by TourMatrix.json's shards.
+        rows = [{"device": "d", "config": config, "appearance": "light", "text_size": "t"}
+                for config in ("large-light", "small-ax3")]
+        with tempfile.TemporaryDirectory() as tmp:
+            _, err = self.run_main(tmp)
+        self.assertIn("large-light: baselines from whole, but the matrix runs it 2 shards", err)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, err = self.run_main(tmp, json.dumps({"include": rows}))
+        self.assertNotIn("but the matrix runs it", err)
+        self.assertNotIn("no folder", err)
+        sharded = [dict(rows[0], shard="1-of-2"), dict(rows[0], shard="2-of-2"), rows[1]]
+        with tempfile.TemporaryDirectory() as tmp:
+            _, err = self.run_main(tmp, json.dumps({"include": sharded}))
+        self.assertIn("large-light: baselines from whole, but the matrix runs it 2 shards", err)
+        with tempfile.TemporaryDirectory() as tmp:
+            status, err = self.run_main(tmp, "[]")
+        self.assertEqual((status, err.startswith("error: PLAN is not the tour's matrix")), (1, True))
 
     def test_main_stops_on_a_matrix_with_two_appearances_for_one_configuration(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1596,6 +1634,12 @@ class ScopeWiring(unittest.TestCase):
         self.assertNotIn("inputs.only", tour)
         self.assertNotIn("config:", tour, "the rows live in UITests/TourMatrix.json")
         self.assertIn("python3 -I -B scripts/screenshots/tour_scope.py", self.job("scope"))
+
+    def test_the_contact_sheet_judges_the_rows_the_tour_ran(self):
+        sheet = self.job("contact-sheet")
+        self.assertIn("needs: [scope, tour]", sheet)
+        self.assertIn("TOUR_PLAN: ${{ needs.scope.outputs.matrix }}", sheet)
+        self.assertIn('contact_sheet.py build/shots build/contact "$TOUR_PLAN"', sheet)
 
     def test_tour_complete_runs_off_drafts_whatever_the_tour_did(self):
         # A skipped tour-complete is not a pass, so on a ready pull request

@@ -191,7 +191,12 @@ jobs:
           SHARD: ${{ matrix.shard }}
 
       # The simulator is idle now; stopping it frees the host for the
-      # uploads (run 49298902590 zipped at load 476).
+      # uploads (run 49298902590 zipped at load 476). It must stay after
+      # the tour step, which runs the stall capture and collects the logs
+      # (run_tour.sh) before it ends. One minute: a shutdown takes seconds,
+      # and a hung one must not eat the uploads' time. Owner: design
+      # module. Raise the limit only when a run's log shows a shutdown
+      # that finished after more than 30 s.
       - name: Shut the simulator down
         if: ${{ always() }}
         timeout-minutes: 1
@@ -228,7 +233,7 @@ jobs:
           if-no-files-found: warn
 
   contact-sheet:
-    needs: tour
+    needs: [scope, tour]
     if: ${{ !cancelled() && needs.tour.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -249,10 +254,13 @@ jobs:
           .venv/bin/pip install --quiet "pillow==12.3.0"
 
       - name: Build contact sheets
+        env:
+          # The rows the tour ran: a draft runs each configuration whole.
+          TOUR_PLAN: ${{ needs.scope.outputs.matrix }}
         run: |
           set -euo pipefail
           status=0
-          .venv/bin/python scripts/screenshots/contact_sheet.py build/shots build/contact || status=$?
+          .venv/bin/python scripts/screenshots/contact_sheet.py build/shots build/contact "$TOUR_PLAN" || status=$?
           cat build/contact/summary.md >> "$GITHUB_STEP_SUMMARY" || true
           exit $status
 

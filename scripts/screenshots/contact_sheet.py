@@ -1,6 +1,11 @@
 """Contact sheets and a summary for the screenshot tour.
 
-    python3 scripts/screenshots/contact_sheet.py SHOTS OUT
+    python3 scripts/screenshots/contact_sheet.py SHOTS OUT [PLAN]
+
+PLAN is the tour job's matrix as JSON (`{"include": rows}`), the rows the
+workflow's scope job chose (tour_scope.py): a draft runs each
+configuration as one job, so it is judged against those rows, not
+UITests/TourMatrix.json. Without PLAN the sheet reads TourMatrix.json.
 
 SHOTS holds one folder per configuration (large-light, large-dark,
 small-default, small-ax3), each with the tour's `<state>-NN.png`,
@@ -28,7 +33,7 @@ weight in UITests/TourWeights.json. OUT also gets
 over it.
 
 Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
-configuration or shard of the screenshots.yml matrix sent no folder or no
+configuration or shard of the tour's rows (PLAN) sent no folder or no
 baseline, a configuration is missing a state another one has, or an audit
 log is missing; when an audit log reports issues (findings the ledger
 fails, calls that did not run and no timeout allows, a tree that could
@@ -48,15 +53,16 @@ run, and the design lint already holds the weights to the rule.
 
 The tour jobs, not this sheet, are the gate for every failure the tour
 reports only to XCTest (UITests/ScreenshotTour.swift and the state checks
-in UITests/TourRegistry.swift). The full list:
-- the run's setup: WSIE_TOUR_ONLY matched no state, two states share a
+in UITests/TourRegistry.swift). The full list, by the tag each site
+carries in the Swift (`// tour-failure: <tag>`):
+- setup, the run's setup: WSIE_TOUR_ONLY matched no state, two states share a
   name, a TourShard or TourWeights error, WSIE_TOUR_XCODE empty or an
   Xcode other than the one the audit policy was probed on, and
   AuditTypes.byName missing an AuditPolicy type;
-- the clear top: the gallery index heading never appeared at the start or
+- clear-top: the gallery index heading never appeared at the start or
   the end of the run, the clear top moved, the launch check of what sits
   above it, or a tree that could not be read for that check;
-- each state: its ready element never appeared, its own check failed (the
+- state, each state: its ready element never appeared, its own check failed (the
   fonts' status line; on the places pages a Yelp part missing, unreadable
   or of the wrong element type; on the chips page a toggle chip that is not
   one toggle saying On or Off; on the fields page a field that is not one
@@ -66,9 +72,10 @@ in UITests/TourRegistry.swift). The full list:
   past the overlap, no end line, an end line off screen or under the pinned bar, the covered
   fixture's check not reporting its covered end line, and a page that
   never reached its bottom;
-- a file the tour could not write.
-test_screenshots.py counts the tour's failure sites, so a new one comes
-here or into the audit log.
+- file: a file the tour could not write.
+A site whose failure is also a line of the audit log carries `logged`.
+test_screenshots.py fails on a site without a tag from this list, so a
+new one comes here or into the audit log.
 """
 
 import json
@@ -231,7 +238,7 @@ def shard_problems(shots):
 
 
 def matrix_problems(shots, configs, shard_counts):
-    """Every configuration in `configs` (the screenshots.yml matrix) must
+    """Every configuration in `configs` (the tour job's rows) must
     arrive as a folder, with the baselines its rows run: `baseline.json`, or
     one per shard of the `shard_counts[config]` the matrix gives. A job
     whose build failed uploads nothing, and the other checks here only read
@@ -666,15 +673,16 @@ def sheet(state, table):
     return canvas
 
 
-def matrix_shard_counts():
-    """{config: n} for each configuration the screenshots.yml matrix runs
-    as n shards; the design lint holds each to one n."""
-    return {config: max(counts) for config, counts in tour_shards()[1].items()}
+def matrix_shard_counts(rows=None):
+    """{config: n} for each configuration the tour's rows (by default
+    UITests/TourMatrix.json) run as n shards; the design lint holds each to
+    one n."""
+    return {config: max(counts) for config, counts in tour_shards(rows)[1].items()}
 
 
 def main():
-    if len(sys.argv) != 3:
-        print("usage: contact_sheet.py SHOTS OUT", file=sys.stderr)
+    if len(sys.argv) not in (3, 4):
+        print("usage: contact_sheet.py SHOTS OUT [PLAN]", file=sys.stderr)
         return 2
     shots, out = Path(sys.argv[1]), Path(sys.argv[2])
     if not shots.is_dir():
@@ -682,8 +690,13 @@ def main():
         return 1
     out.mkdir(parents=True, exist_ok=True)
     try:
+        rows = json.loads(sys.argv[3])["include"] if len(sys.argv) == 4 else None
+    except (ValueError, KeyError, TypeError) as error:
+        print(f"error: PLAN is not the tour's matrix ({{\"include\": rows}}): {error!r}", file=sys.stderr)
+        return 1
+    try:
         table, audits, reported, calls = scan(shots)
-        appearances = tour_appearances()
+        appearances = tour_appearances(rows)
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -693,11 +706,11 @@ def main():
     weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
     timings = read_timings(shots)
     timing, warnings, split_problems = tour_time(timings, weights, tour_state_order())
-    shard_counts = matrix_shard_counts()
+    shard_counts = matrix_shard_counts(rows)
     outside = measured_outside(audits, reported)
     outside_warnings, outside_problems = outside_ceilings(outside, list(table), measured_outside_ceilings())
     warnings += outside_warnings
-    unfinished = [*matrix_problems(shots, tour_configs(), shard_counts), *shard_problems(shots)]
+    unfinished = [*matrix_problems(shots, tour_configs(rows), shard_counts), *shard_problems(shots)]
     summary, problems = summarize(table, audits, reported, calls, outside,
                                   [*unfinished, *split_problems, *outside_problems], timing,
                                   appearances=appearances, jobs=shard_jobs(timings, shard_counts),

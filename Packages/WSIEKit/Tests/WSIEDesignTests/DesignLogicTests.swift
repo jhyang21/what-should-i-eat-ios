@@ -50,6 +50,46 @@ import Testing
         #expect(WSIEFieldCopy.spokenLabel("Place", message: nil) == "Place")
         #expect(WSIEFieldCopy.spokenLabel("Place", message: .note("City or street")) == "Place. City or street")
         #expect(WSIEFieldCopy.spokenLabel("Place", message: .problem("No place by that name.")) == "Place. No place by that name.")
+        // A label that ends its own sentence takes no second mark: not "tonight?.".
+        #expect(WSIEFieldCopy.spokenLabel("Where tonight?", message: .note("A street.")) == "Where tonight? A street.")
+        #expect(WSIEFieldCopy.spokenLabel("Near St.", message: .note("A street.")) == "Near St. A street.")
+    }
+
+    @Test func aFieldAnnouncesANewProblemOnly() {
+        let problem = WSIEFieldMessage.problem("No place by that name.")
+        #expect(WSIEFieldCopy.announcement(from: nil, to: problem) == "No place by that name.")
+        #expect(WSIEFieldCopy.announcement(from: .note("City or street"), to: problem) == "No place by that name.")
+        #expect(WSIEFieldCopy.announcement(from: problem, to: .problem("Check the spelling.")) == "Check the spelling.")
+        #expect(WSIEFieldCopy.announcement(from: problem, to: problem) == nil)
+        #expect(WSIEFieldCopy.announcement(from: nil, to: .note("City or street")) == nil)
+        #expect(WSIEFieldCopy.announcement(from: problem, to: nil) == nil)
+    }
+
+    @Test func thePinnedBarHidesWhatIsUnderIt() {
+        let tile = CGRect(x: 16, y: 600, width: 160, height: 120)
+        // No bar: all of it.
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: nil) == tile)
+        // The bar starts below it: all of it.
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 720) == tile)
+        // The bar covers its lower 40 pt.
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 680) == CGRect(x: 16, y: 600, width: 160, height: 80))
+        // Wholly under the bar: nothing.
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 600).height == 0)
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 500).height == 0)
+    }
+
+    @Test func aRevealDoesItsWorkOncePerReveal() {
+        var once = WSIERevealOnce()
+        #expect(!once.owed(isRevealed: false))
+        #expect(once.owed(isRevealed: true))
+        // The view left before the end: still owed when it comes back.
+        #expect(once.owed(isRevealed: true))
+        once.finish()
+        // Back on screen still revealed: done, so nothing again.
+        #expect(!once.owed(isRevealed: true))
+        // Hidden, then revealed again: a new reveal owes it again.
+        #expect(!once.owed(isRevealed: false))
+        #expect(once.owed(isRevealed: true))
     }
 
     @Test func revealSettlesSoonerUnderReduceMotion() {

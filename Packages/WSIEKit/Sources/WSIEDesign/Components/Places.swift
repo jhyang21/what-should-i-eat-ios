@@ -214,16 +214,14 @@ public struct WSIEPlaceRowSkeleton: View {
 /// The required attribution of a ratings provider, laid out as one line:
 /// its rating art, its review count, its logo, and a link to the business
 /// on the provider. A container only: the provider's own artwork comes in
-/// as views (WSIEYelpStars and WSIEYelpLogo for Yelp), and WSIEDesign never
-/// draws stars of its own. Show no other rating near it.
-///
-/// With Yelp's logo (`Logo` is `WSIEYelpLogo`) the review count and the
-/// link carry their `WSIEYelpID`s, set here from the type, so a caller
-/// cannot leave them off; any other provider's line carries none.
+/// as views, and WSIEDesign never draws stars of its own. Show no other
+/// rating near it. Yelp's line is `WSIEYelpAttribution`, which builds this
+/// with Yelp's ids; a line built here directly carries none.
 public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
     private let reviewCount: String?
     private let link: URL?
     private let linkTitle: String?
+    private let yelpIDs: Bool
     private let ratingArt: RatingArt
     private let logo: Logo
 
@@ -237,9 +235,25 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
         @ViewBuilder ratingArt: () -> RatingArt,
         @ViewBuilder logo: () -> Logo
     ) {
+        self.init(reviewCount: reviewCount, link: link, linkTitle: linkTitle, yelpIDs: false,
+                  ratingArt: ratingArt, logo: logo)
+    }
+
+    /// `yelpIDs`: the count and the link carry their `WSIEYelpID`s. Only
+    /// `WSIEYelpAttribution` passes true, so the ids follow an explicit
+    /// value, never the logo's type.
+    init(
+        reviewCount: String?,
+        link: URL?,
+        linkTitle: String?,
+        yelpIDs: Bool,
+        @ViewBuilder ratingArt: () -> RatingArt,
+        @ViewBuilder logo: () -> Logo
+    ) {
         self.reviewCount = reviewCount
         self.link = link
         self.linkTitle = linkTitle
+        self.yelpIDs = yelpIDs
         self.ratingArt = ratingArt()
         self.logo = logo()
     }
@@ -253,7 +267,7 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
             if let reviewCount {
                 Text(reviewCount)
                     .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                    .wsieYelpIdentifier(isYelp ? .reviewCount : nil)
+                    .wsieYelpIdentifier(yelpIDs ? .reviewCount : nil)
             }
             logo
             if let link, let linkTitle {
@@ -262,12 +276,10 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
                         .wsieText(WSIEType.footnote, color: WSIEColor.accentText)
                         .frame(minHeight: WSIESize.minTapTarget)
                 }
-                .wsieYelpIdentifier(isYelp ? .link : nil)
+                .wsieYelpIdentifier(yelpIDs ? .link : nil)
             }
         }
     }
-
-    private var isYelp: Bool { Logo.self == WSIEYelpLogo.self }
 }
 
 private extension View {
