@@ -389,8 +389,13 @@ show it worked.
    `import WSIEData` for `SessionInput` and `HistoryMark`;
    `Tests/WSIEFeaturesTests/Decide/DecideModelTests.swift`,
    `showRefusesASessionThatIsNotTheLiveOne` — `DecideModel(deps:router:
-   events:state:)` with `AppRouter()` and `StoreEvents()`, `context.seed
-   &+= 1` on a `var` copy, `model.deps.engine.startSession(context:)`.
+   events:state:)` with `AppRouter()` and `StoreEvents()`, then
+   `deps.store.events.record(.rejected, …, mode: .guided)` between two
+   `newSession()` calls. `EngineInputTests.loadedMarkEqualsTheLiveOne`:
+   `HistoryMark.self is any Encodable.Type` (and `Decodable`) may draw an
+   "always false" warning; if a macOS run warns or fails on it, move the
+   check into a generic probe, `func conforms<T>(_: T.Type) -> Bool {
+   T.self is any Encodable.Type }`, which the compiler cannot fold.
    In WSIEData, `SessionSnapshotRepository.load` reads
    `row["last_event_id"]`, `row["start_seq"]` and `row["read_rule"]` into
    typed locals for GRDB's generic `Row` subscript (compiled on the
