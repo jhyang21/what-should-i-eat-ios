@@ -109,10 +109,10 @@ public struct WSIETextField: View {
 nonisolated enum WSIEFieldCopy {
     /// What VoiceOver reads as a field's name: the label, then the message,
     /// as two sentences. A label that already ends a sentence ("Where
-    /// tonight?") takes no second mark.
+    /// tonight?", "Search…") takes no second mark.
     static func spokenLabel(_ label: String, message: WSIEFieldMessage?) -> String {
         guard let message else { return label }
-        let ended = label.last.map { ".?!".contains($0) } ?? false
+        let ended = label.last.map { ".?!…".contains($0) } ?? false
         return "\(label)\(ended ? "" : ".") \(message.text)"
     }
 

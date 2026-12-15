@@ -139,17 +139,24 @@ class ContactSheet(unittest.TestCase):
         items = set(re.findall(r"^- ([a-z-]+)[,:]", contact_sheet.__doc__, re.M))
         self.assertEqual(items, {"setup", "clear-top", "state", "file"})
         ui = SCRIPTS.parent / "UITests"
+        files = [ui / "ScreenshotTour.swift", ui / "TourRegistry.swift", *sorted((ui / "Areas").rglob("*.swift"))]
         sites = 0
-        for name in ("ScreenshotTour.swift", "TourRegistry.swift"):
-            for number, line in enumerate((ui / name).read_text(encoding="utf-8").split("\n"), 1):
+        for path in files:
+            lines = path.read_text(encoding="utf-8").split("\n")
+            for number, line in enumerate(lines, 1):
                 site = re.search(r"\bXCT(?:Fail|Assert\w*)\(", line)
                 tag = re.search(r"// tour-failure: ([a-z-]+)\s*$", line)
-                if site or tag:
-                    sites += 1
-                    with self.subTest(site=f"{name}:{number}"):
-                        self.assertTrue(site and tag and tag.group(1) in items | {"logged"},
-                                        "a tour failure site needs `// tour-failure: <tag>` naming an item of "
-                                        "contact_sheet.py's list, or `logged` if the audit log has its line")
+                if not (site or tag):
+                    continue
+                sites += 1
+                with self.subTest(site=f"{path.name}:{number}"):
+                    self.assertTrue(site and tag and tag.group(1) in items | {"logged"},
+                                    "a tour failure site needs `// tour-failure: <tag>` naming an item of "
+                                    "contact_sheet.py's list, or `logged` if the audit log has its line")
+                    if tag and tag.group(1) == "logged":
+                        before = [text for text in lines[:number - 1] if text.strip()][-1]
+                        self.assertRegex(before, r"\b(?:failed|fails)\.append\(",
+                                         "a `logged` site appends its line to the audit log just before it")
         self.assertGreater(sites, 0)
 
     def test_configs_keep_the_fixed_order(self):
@@ -586,8 +593,9 @@ class ContactSheet(unittest.TestCase):
     def test_a_draft_is_judged_by_the_plan_it_ran(self):
         # Draft run 49404624620: the scope job ran large-light whole, and the
         # sheet judged it by TourMatrix.json's shards.
-        rows = [{"device": "d", "config": config, "appearance": "light", "text_size": "t"}
-                for config in ("large-light", "small-ax3")]
+        # The draft's rows, one job per configuration, for make_shots's two.
+        rows = [row for row in tour_scope.one_job_each(lint_design.tour_matrix())
+                if row["config"] in ("large-light", "small-ax3")]
         with tempfile.TemporaryDirectory() as tmp:
             _, err = self.run_main(tmp)
         self.assertIn("large-light: baselines from whole, but the matrix runs it 2 shards", err)
@@ -599,9 +607,10 @@ class ContactSheet(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             _, err = self.run_main(tmp, json.dumps({"include": sharded}))
         self.assertIn("large-light: baselines from whole, but the matrix runs it 2 shards", err)
-        with tempfile.TemporaryDirectory() as tmp:
-            status, err = self.run_main(tmp, "[]")
-        self.assertEqual((status, err.startswith("error: PLAN is not the tour's matrix")), (1, True))
+        for plan in ("[]", '{"include": []}', json.dumps({"include": [{"config": "large-light"}]}), "{"):
+            with self.subTest(plan=plan), tempfile.TemporaryDirectory() as tmp:
+                status, err = self.run_main(tmp, plan)
+            self.assertEqual((status, err.startswith("error: PLAN is not the tour's matrix")), (1, True), err)
 
     def test_main_stops_on_a_matrix_with_two_appearances_for_one_configuration(self):
         with tempfile.TemporaryDirectory() as tmp:

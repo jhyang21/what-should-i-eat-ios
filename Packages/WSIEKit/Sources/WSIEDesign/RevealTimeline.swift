@@ -187,8 +187,8 @@ struct WSIERevealStepModifier: ViewModifier {
 /// Work a reveal owes once: the haptics, the settled action. `.task` runs
 /// again each time the view appears, so a view that comes back still
 /// revealed (a pop back, a closed sheet) must not redo it.
-struct WSIERevealOnce: Equatable {
-    private(set) var done = false
+nonisolated struct WSIERevealOnce {
+    private var done = false
 
     /// Called as the view's task starts. Whether the work is still owed:
     /// only while revealed and not yet done. Hiding clears it, so the

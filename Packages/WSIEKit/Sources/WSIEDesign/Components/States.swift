@@ -210,7 +210,9 @@ public nonisolated extension EnvironmentValues {
     /// Where the pinned action bar starts, as a y in global coordinates
     /// (`.global`), for the content of a `WSIEPinnedActionLayout`. Nil when
     /// no bar covers the content: outside the layout, or at accessibility
-    /// sizes, where the action scrolls with the content.
+    /// sizes, where the action scrolls with the content; nil also before
+    /// the bar's first layout, so a feature counts nothing as seen until
+    /// the value arrives or the layout says the action scrolls.
     var wsiePinnedBarTop: CGFloat? {
         get { self[WSIEPinnedBarTopKey.self] }
         set { self[WSIEPinnedBarTopKey.self] = newValue }

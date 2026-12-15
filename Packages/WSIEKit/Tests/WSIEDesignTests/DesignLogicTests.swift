@@ -53,6 +53,7 @@ import Testing
         // A label that ends its own sentence takes no second mark: not "tonight?.".
         #expect(WSIEFieldCopy.spokenLabel("Where tonight?", message: .note("A street.")) == "Where tonight? A street.")
         #expect(WSIEFieldCopy.spokenLabel("Near St.", message: .note("A street.")) == "Near St. A street.")
+        #expect(WSIEFieldCopy.spokenLabel("Search…", message: .note("A street.")) == "Search… A street.")
     }
 
     @Test func aFieldAnnouncesANewProblemOnly() {

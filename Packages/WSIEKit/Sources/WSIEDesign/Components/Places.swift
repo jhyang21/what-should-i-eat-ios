@@ -29,7 +29,8 @@ public struct WSIEPlaceRow<Rating: View>: View {
     ///   - closedLabel: "Closed now", or nil when open.
     ///   - directionsLabel: what VoiceOver reads for the Directions button,
     ///     "Directions to Thai Basil Kitchen".
-    ///   - rating: the provider's rating line, built in a `WSIEProviderAttribution`.
+    ///   - rating: the provider's rating line: a `WSIEYelpAttribution` for
+    ///     Yelp, a `WSIEProviderAttribution` for another provider.
     public init(
         number: Int,
         name: String,
@@ -227,7 +228,8 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
 
     /// - Parameters:
     ///   - reviewCount: "128 reviews".
-    ///   - link, linkTitle: the business on the provider, "View on Yelp".
+    ///   - link, linkTitle: the business on the provider's site and the
+    ///     words of the link to it.
     public init(
         reviewCount: String?,
         link: URL?,

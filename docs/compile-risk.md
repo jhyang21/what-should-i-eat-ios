@@ -330,8 +330,8 @@ Written on branch `design-gaps` for PR 40, from memory:
 3. `Yelp.swift:92-104` — `WSIEYelpAttribution.body` switches between two
    `WSIEProviderAttribution` types (its rating art is `WSIEYelpStars` in
    one, `EmptyView` in the other) under the implicit `@ViewBuilder` of
-   `body`; `Places.swift:245`, the internal init a public one forwards to
-   with `@ViewBuilder` closures; `Places.swift:286`, a `@ViewBuilder`
+   `body`; `Places.swift:247`, the internal init a public one forwards to
+   with `@ViewBuilder` closures; `Places.swift:288`, a `@ViewBuilder`
    extension that applies an optional identifier. The element types that
    `TourChecks.yelpAttribution` (`TourRegistry.swift:187`) expects (stars
    `.image`, review count `.staticText`, logo and link `.link`) are from
@@ -355,7 +355,10 @@ Written on branch `design-gaps` for PR 40, from memory:
    `Task.sleep(for:)`; both modifiers mutate a `@State` `WSIERevealOnce`
    inside `.task` (`:230`, `:247`). `aRevealDoesItsWorkOncePerReveal`
    tests the once-per-reveal rule; that `.task` runs again on reappear,
-   which the rule answers, is from memory.
+   which the rule answers, is from memory. `WSIERevealOnce` (`:190`) is
+   `nonisolated` because WSIEDesign defaults to the main actor and that
+   test suite is not; that a `nonisolated` struct sits in `@State` and is
+   mutated from the main-actor `.task` without a warning is unchecked.
 6. `project.yml:136` — `captureScreenshotsAutomatically: false` under the
    scheme's `test:`. Not yet seen: that XcodeGen writes it and that it
    reaches the `.xctestrun`. `run_tour.sh` prints the xctestrun's capture

@@ -55,7 +55,8 @@ The tour jobs, not this sheet, are the gate for every failure the tour
 reports only to XCTest (UITests/ScreenshotTour.swift and the state checks
 in UITests/TourRegistry.swift). The full list, by the tag each site
 carries in the Swift (`// tour-failure: <tag>`):
-- setup, the run's setup: WSIE_TOUR_ONLY matched no state, two states share a
+- setup, the run's setup: the output folder could not be made, the
+  waivers or baseline file could not be read (both thrown), WSIE_TOUR_ONLY matched no state, two states share a
   name, a TourShard or TourWeights error, WSIE_TOUR_XCODE empty or an
   Xcode other than the one the audit policy was probed on, and
   AuditTypes.byName missing an AuditPolicy type;
@@ -72,10 +73,14 @@ carries in the Swift (`// tour-failure: <tag>`):
   past the overlap, no end line, an end line off screen or under the pinned bar, the covered
   fixture's check not reporting its covered end line, and a page that
   never reached its bottom;
-- file: a file the tour could not write.
-A site whose failure is also a line of the audit log carries `logged`.
-test_screenshots.py fails on a site without a tag from this list, so a
-new one comes here or into the audit log.
+- file: a file the tour could not write, or the observed baseline could
+  not be encoded (thrown).
+A site whose failure is also a line of the audit log carries `logged`,
+and the line before it appends to `failed` or `fails`. test_screenshots.py
+fails on an assertion site in the tour's files (ScreenshotTour.swift,
+TourRegistry.swift, UITests/Areas) without a tag from this list, so a new
+one comes here or into the audit log. A new `try` in testTour is listed
+here by hand.
 """
 
 import json
@@ -90,7 +95,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lint_design import (  # noqa: E402
     AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
     audit_timeouts, estimated_states, known_non_runs, measured_outside_ceilings, minutes, split_tour,
-    tour_appearances, tour_configs, tour_shards, tour_state_order,
+    check_tour_matrix, tour_appearances, tour_configs, tour_shards, tour_state_order,
 )
 
 COMMITTED_BASELINE = Path(__file__).resolve().parents[2] / "UITests" / "AuditBaseline.json"
@@ -689,11 +694,18 @@ def main():
         print(f"error: {shots} is not a folder", file=sys.stderr)
         return 1
     out.mkdir(parents=True, exist_ok=True)
-    try:
-        rows = json.loads(sys.argv[3])["include"] if len(sys.argv) == 4 else None
-    except (ValueError, KeyError, TypeError) as error:
-        print(f"error: PLAN is not the tour's matrix ({{\"include\": rows}}): {error!r}", file=sys.stderr)
-        return 1
+    rows = None
+    if len(sys.argv) == 4:
+        try:
+            plan = json.loads(sys.argv[3])
+        except ValueError as error:
+            plan, problems = None, [repr(error)]
+        else:
+            problems = check_tour_matrix(plan)
+        if problems:
+            print(f"error: PLAN is not the tour's matrix: {'; '.join(problems)}", file=sys.stderr)
+            return 1
+        rows = plan["include"]
     try:
         table, audits, reported, calls = scan(shots)
         appearances = tour_appearances(rows)

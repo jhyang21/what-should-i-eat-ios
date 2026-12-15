@@ -291,6 +291,8 @@ class Exemptions(unittest.TestCase):
             "WSIEYelpStars(rating: 4).accessibilityIdentifier(\"stars\")\n": True,
             "WSIEProviderAttribution(reviewCount: nil, link: nil, linkTitle: nil) {\n    art\n} logo: {\n    logo\n}\n"
             ".accessibilityIdentifier(\"line\")\n": True,
+            "WSIEYelpAttribution(rating: 4, reviewCount: count, business: link)\n"
+            "    .accessibilityIdentifier(\"line\")\n": True,
             "WSIEChip(item) {}\n    .accessibilityIdentifier(\"chip\")\n": False,
         }
         for source, flagged in cases.items():
@@ -1498,6 +1500,20 @@ class FeatureTour(unittest.TestCase):
     def test_feature_end_equals_the_tours(self):
         self.assertEqual(self.check(end="feature.end"),
                          ["ShellIDs.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
+
+
+class FieldAnnouncement(unittest.TestCase):
+    """VoiceOver does not read a field's label again while focus stays on
+    it, so WSIETextField posts a new problem itself (DesignDoc.md, section
+    2, Text field). The tour cannot hear an announcement; this holds the
+    wiring that WSIEFieldCopy.announcement's unit test cannot."""
+
+    def test_the_field_posts_what_announcement_returns(self):
+        code = lint_design.blank_strings_and_comments(
+            (lint_design.DESIGN_DIR / "Components" / "Fields.swift").read_text(encoding="utf-8"))
+        self.assertRegex(code, r"\.onChange\(of:\s*message\)\s*\{\s*old,\s*new\s+in\s*"
+                               r"if\s+let\s+(\w+)\s*=\s*WSIEFieldCopy\.announcement\(from:\s*old,\s*to:\s*new\)\s*\{"
+                               r"\s*WSIEAnnounce\.post\(\1\)")
 
 
 class UnboundMarks(unittest.TestCase):

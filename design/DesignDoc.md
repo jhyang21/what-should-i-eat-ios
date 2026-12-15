@@ -422,7 +422,9 @@ wherever focus lands, and the visible label and message are hidden from it
 to avoid reading them twice. A label that ends its own sentence ("Where
 tonight?") takes no second full stop. VoiceOver does not read a label
 again while focus stays on the field, so the field itself announces a
-problem when it appears or its wording changes (`WSIEAnnounce.post`); a
+problem set while it is on screen, or a change to its wording
+(`WSIEAnnounce.post`); a field that first appears with a problem is read
+with its label when focus reaches it; a
 note, a cleared message or the same problem again says nothing, and the
 feature posts nothing. The whole outlined box, padding included, takes
 the tap that starts typing. The caution outline is caution on `surface`
@@ -1305,10 +1307,10 @@ These rules are enforced by checks, not by review.
   a short proposed baseline. The sheet judges what reached the files:
   audit findings, retried calls, shards, ceilings and timing. The tour
   jobs are the gate for every failure the tour reports only to XCTest; the
-  `contact_sheet.py` docstring lists them all, each XCTest failure site
+  `contact_sheet.py` docstring lists them all, each XCTest assertion site
   carries a `// tour-failure:` tag naming its item (or `logged`, when the
   audit log has its line too), and `test_screenshots.py` fails a site
-  without one.
+  without one; the errors `testTour` throws are listed by hand.
   Waivers and timeouts are judged per state, so a shard judges those of
   the states it ran; the timeout floor needs every configuration, so the
   contact sheet judges it.

@@ -121,9 +121,9 @@ def edge_pairs(tokens):
     An edge whose colors already form a text pair needs no row of its own:
     text's 4.5:1 is stricter than a UI part's 3:1. Its use goes on the text
     pair's row instead (`edge_uses_on_text`)."""
-    text = {(p["fg"], p["bg"]) for p in tokens["contrastPairs"] if p["kind"] == "text"}
+    on_text = edge_uses_on_text(tokens)
     return [{"fg": fg, "bg": bg, "kind": "ui", "use": use, "edge": True}
-            for fg, bg, use in edge_uses(tokens) if (fg, bg) not in text]
+            for fg, bg, use in edge_uses(tokens) if (fg, bg) not in on_text]
 
 
 def edge_uses(tokens):
@@ -169,7 +169,7 @@ def contrast_report(tokens):
             cells.append(f"{value:.2f} {'ok' if ok else 'FAIL'}")
             if not ok:
                 failures.append(f"{mode}: {pair['fg']} on {pair['bg']} = {value:.2f}, needs {need}")
-        use = "; ".join([pair["use"], *on_text.get(key, [])]) if pair["kind"] == "text" else pair["use"]
+        use = "; ".join([pair["use"], *on_text.get(key, [])])
         rows.append(f"| {pair['fg']} on {pair['bg']} | {pair['kind']} {need}:1 | {cells[0]} | {cells[1]} | {use} |")
     lines = [
         "# Contrast report",

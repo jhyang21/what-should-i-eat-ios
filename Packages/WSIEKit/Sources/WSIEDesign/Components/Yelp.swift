@@ -61,12 +61,12 @@ public nonisolated enum WSIEYelpID: String, Sendable, CaseIterable {
 /// cannot wrap, drop or re-identify a part. Put `.environment(\.openURL, …)`
 /// on the whole view to observe the links.
 public struct WSIEYelpAttribution: View {
-    private enum Form: Equatable {
+    private enum Kind {
         case full(rating: Double, reviewCount: String)
         case linkOnly(linkTitle: String)
     }
 
-    private let form: Form
+    private let kind: Kind
     private let business: WSIEYelpBusinessLink
 
     /// The full line: Yelp's stars, the review count and the logo, which
@@ -75,7 +75,7 @@ public struct WSIEYelpAttribution: View {
     ///   - rating: Yelp's rating, 0 to 5.
     ///   - reviewCount: "128 reviews".
     public init(rating: Double, reviewCount: String, business: WSIEYelpBusinessLink) {
-        self.form = .full(rating: rating, reviewCount: reviewCount)
+        self.kind = .full(rating: rating, reviewCount: reviewCount)
         self.business = business
     }
 
@@ -84,12 +84,12 @@ public struct WSIEYelpAttribution: View {
     /// without the other.
     /// - Parameter linkTitle: "View on Yelp".
     public init(business: WSIEYelpBusinessLink, linkTitle: String) {
-        self.form = .linkOnly(linkTitle: linkTitle)
+        self.kind = .linkOnly(linkTitle: linkTitle)
         self.business = business
     }
 
     public var body: some View {
-        switch form {
+        switch kind {
         case let .full(rating, reviewCount):
             WSIEProviderAttribution(reviewCount: reviewCount, link: nil, linkTitle: nil, yelpIDs: true) {
                 WSIEYelpStars(rating: rating)
