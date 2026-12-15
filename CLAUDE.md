@@ -88,12 +88,15 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 ## Definition of done for a PR
 
 1. `python -I -B scripts/preflight.py --swift` exits 0: every check CI's
-   Linux jobs run, plus the Swift package through `scripts\swiftw.cmd`
-   (`--list` shows the steps). Exit 1 means a step failed; exit 2 means
-   none failed but a step was SKIPPED or ran on a tool version that
-   differs from CI's pin. Neither is a pass: install the tool, or say in
-   the PR which steps were skipped or ran on another version. Preflight
-   prints the local Python version but does not compare it with CI's.
+   Linux jobs run, the Swift package through `scripts\swiftw.cmd`, and
+   one check CI cannot make: every workflow loads in PyYAML as
+   `scripts/ci_workflow.py` reads it, since a workflow that does not
+   parse runs no job (`--list` shows the steps). Exit 1 means a step
+   failed; exit 2 means none failed but a step was SKIPPED or ran on a
+   tool version that differs from CI's pin. Neither is a pass: install
+   the tool, or say in the PR which steps were skipped or ran on another
+   version. Preflight prints the local Python version but does not
+   compare it with CI's.
    Engine or catalogue changes also pass the safety mutants on the changed
    files (`python -I scripts/safety-mutants.py --touching <paths>`). This is
    a local step today: no PR job runs it. The full set runs nightly on main
