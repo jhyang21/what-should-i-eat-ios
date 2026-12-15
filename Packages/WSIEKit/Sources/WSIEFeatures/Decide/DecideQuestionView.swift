@@ -15,13 +15,12 @@ struct DecideQuestionView: View {
 
     var body: some View {
         DecidePage(model: model, readyID: DecideID.question, startsOver: true) {
-            // Pending: a step indicator above the prompt,
-            // `WSIEStepDots(current: asked.number, total:
-            // session.config.questionCap, accessibilityLabel:)` (asked of
-            // the design owner), shows how far the questions have gone in
-            // place of a sentence. Added at the merge of main that brings it.
+            // No step indicator: the row of answers that grows is the
+            // progress. VoiceOver hears the question's number, with no
+            // total, since the questions stop once the dish is clear.
             Text(asked.question.prompt)
                 .wsieText(WSIEType.title)
+                .accessibilityLabel("Question \(asked.number). \(asked.question.prompt)")
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
             answers

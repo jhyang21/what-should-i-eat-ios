@@ -21,6 +21,12 @@ struct DecideTileSightTests {
         #expect(DecideTileSight.isSeen(inScroll: true, frame: tile, barTop: 900))
     }
 
+    /// Before the bar's first layout its top is minus infinity: nothing
+    /// is uncovered, so no tile is seen yet.
+    @Test func beforeTheBarIsMeasuredNoTileIsSeen() {
+        #expect(!DecideTileSight.isSeen(inScroll: true, frame: tile, barTop: -.infinity))
+    }
+
     /// No bar (accessibility sizes, or outside the layout): the scroll
     /// view alone decides.
     @Test func withNoBarTheScrollViewDecides() {

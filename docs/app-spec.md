@@ -55,7 +55,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
 | First-launch card (inline on Decide home, D11; one quiet row, "Anything you avoid?") | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); the dismiss control ("Nothing to avoid" to VoiceOver) → card goes until Delete everything (G5) |
-| Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
+| Question (no step indicator: the answers so far show progress; VoiceOver hears "Question 2" before the prompt, with no total) | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
 | No dish fits | A | engine step `.noDishes` | "Undo" the last act, when the session has one (a refine ran out of dishes); "Edit restrictions" ("Edit" when restrictions alone empty the list) → Restrictions sheet (D10); "Start over" |
 | Nearby (map + place rows + place chips) | B | `router.openNearby` from "I'm having this" | Directions → Apple Maps (app backgrounds); place link → provider page; bookmark; close → reveal |
@@ -431,7 +431,9 @@ Release. Dish ids go through `knownDishIDs.id(_:)` only.
 A tile counts as seen by the part of it above the pinned bar.
 `WSIEPinnedActionLayout` gives its content the bar's top
 (`wsiePinnedBarTop`, nil at accessibility text sizes, where the action
-scrolls with the page and covers nothing), and `DecideTileSight` needs
+scrolls with the page and covers nothing, and minus infinity until the
+bar is first measured, so no tile counts as seen before then), and
+`DecideTileSight` needs
 half the tile in the scroll view's visible region and half of
 `WSIEPinnedBar.uncovered(frame, barTop:)`. Test:
 `DecideTileSightTests` (a tile under the bar is never reported).

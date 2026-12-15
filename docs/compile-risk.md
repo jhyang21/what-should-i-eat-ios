@@ -471,7 +471,9 @@ Compile:
    `refine(_:chip:)` — `withWSIEAnimation(_:_:)` around a `Set.insert`
    whose result is discarded.
 8. `DecideHomeView.swift`, `DecideFirstLaunchCard` —
-   `accessibilityLabel(_:)` with a string literal on a `WSIETextButton`.
+   `accessibilityLabel(_:)` with a string literal on a `WSIETextButton`;
+   `DecideQuestionView.swift`, `body` — `accessibilityLabel(_:)` with an
+   interpolated string on the prompt's `Text`.
 9. `DecideCopyTests.swift`, `theClosestTileIsTaggedNotItsCuisine` —
    `TimeZone.gmt` (iOS 16, macOS 13).
 
