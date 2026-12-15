@@ -694,6 +694,75 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     #expect(audit.observed == [entry("apple maps", reason: ""), entry("lotus thai", reason: "")])
 }
 
+// MARK: - Accepted components
+
+private let outline = AuditPolicy.acceptedComponents[0]
+private let accepted = "accepted on every state: primary button outline (AuditPolicy.acceptedComponents)"
+
+private func primary(_ type: String = "contrast", _ label: String = "I'm having this",
+                     identifier: String = "wsie.primary", measuredWhole: Bool = true) -> AuditFinding {
+    finding(type, label, element: "button", identifier: identifier, measuredWhole: measuredWhole)
+}
+
+@Test func primaryOutlineIsAcceptedOnEveryStateInLightMode() {
+    #expect(outline.name == "primary button outline")
+    for config in ["large-light", "small-default", "small-ax3"] {
+        let audit = ledger(config: config, accessibilitySize: config == "small-ax3")
+        #expect(audit.componentHits == [outline.name: 0])
+        for (state, identifier) in [("gallery-buttons", "wsie.primary"), ("decide-revealed", "wsie.primary.retry")] {
+            #expect(judgeWhole(audit, primary(identifier: identifier), state: state) == .reported(accepted))
+        }
+        #expect(audit.componentHits == [outline.name: 2])
+        // Never in a proposed baseline, and no entry to go stale.
+        #expect(audit.observed.isEmpty)
+        #expect(audit.finish(state: "gallery-buttons").isEmpty)
+    }
+}
+
+@Test func anotherContrastFindingOnTheSameScreenStillFails() {
+    let audit = ledger()
+    #expect(judgeWhole(audit, primary(), state: "gallery-buttons") == .reported(accepted))
+    #expect(failed(judgeWhole(audit, finding("contrast", "Typical recipe"), state: "gallery-buttons")))
+    #expect(audit.componentHits == [outline.name: 1])
+}
+
+@Test func onlyTheComponentsKeyTypeAndConfigsAreAccepted() {
+    // Another identifier, one that only starts with the prefix's letters,
+    // another element type, another audit type, or dark mode.
+    let cases: [(String, AuditFinding)] = [
+        ("large-light", primary(identifier: "")),
+        ("large-light", primary(identifier: "wsie.primaryX")),
+        ("large-light", primary(identifier: "gallery.pressed")),
+        ("large-light", finding("contrast", "I'm having this", identifier: "wsie.primary")),
+        ("large-light", primary("textClipped")),
+        ("large-dark", primary()),
+    ]
+    for (config, finding) in cases {
+        let audit = ledger(config: config)
+        #expect(failed(judgeWhole(audit, finding, state: "gallery-buttons")), "\(config) \(finding.element!)")
+        #expect(audit.componentHits.values.allSatisfy { $0 == 0 })
+    }
+    #expect(ledger(config: "large-dark").componentHits.isEmpty)
+}
+
+@Test func anOwedPrimaryOutlineIsAcceptedAtTheEnd() {
+    let audit = ledger()
+    #expect(!failed(judgeWhole(audit, primary(measuredWhole: false), state: "gallery-buttons")))
+    audit.didRun(type: "contrast", state: "gallery-buttons")
+    #expect(audit.finish(state: "gallery-buttons").isEmpty)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test func aPrimaryKeyTwoButtonsCarryStillFails() {
+    // Two plain primaries with one title on one screen: the shared-key
+    // check comes before the component rule.
+    let button = key("I'm having this", element: "button", identifier: "wsie.primary")
+    let audit = ledger()
+    audit.showScreen(1, elements: [button: [rect(24, 100, 342, 58), rect(24, 300, 342, 58)]], parts: parts)
+    #expect(failed(audit.judge(primary(), state: "gallery-buttons")))
+    #expect(audit.componentHits == [outline.name: 0])
+}
+
 // MARK: - Files
 
 @Test func keyLowersAndJoinsTheLabel() {

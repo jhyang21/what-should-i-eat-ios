@@ -63,6 +63,39 @@ public struct AuditTypePolicy: Sendable {
     }
 }
 
+/// A finding the tour accepts on every state, keyed on the component that
+/// draws it rather than on a state: one audit type, on one element type,
+/// whose accessibility identifier is `identifierPrefix` or starts with it
+/// and a dot, in the configurations listed. Any other finding on the same
+/// screen is judged as before. The finding names the element, not the
+/// colours it measured, so the static gate (`gen_tokens.py --check`) keeps
+/// the component's text pair; this rule cannot see a change there
+/// (DesignDoc.md, section 9). The tour writes how many findings each rule
+/// accepted to `components.txt`.
+public struct AcceptedComponentFinding: Sendable {
+    /// What the tour's reports call it.
+    public let name: String
+    /// An `AuditPolicy.types` name whose rule is ratcheted.
+    public let type: String
+    /// `AuditElementKey.element`, "button".
+    public let element: String
+    /// A copy of the component's identifier prefix, which this target does
+    /// not import; the design lint checks the two match.
+    public let identifierPrefix: String
+    /// Tour configurations, each in light mode (the design lint checks the
+    /// tour matrix).
+    public let configs: Set<String>
+    public let reason: String
+    public let owner: String
+    public let removeWhen: String
+
+    /// True when the rule accepts a finding of `type` on `element` in `config`.
+    public func accepts(_ element: AuditElementKey, type: String, config: String) -> Bool {
+        type == self.type && element.element == self.element && configs.contains(config)
+            && (element.identifier == identifierPrefix || element.identifier.hasPrefix(identifierPrefix + "."))
+    }
+}
+
 /// The domain and code of the error an audit call ended with, read from the
 /// `NSError` the call throws.
 public struct AuditCallError: Equatable, Sendable {
@@ -243,6 +276,31 @@ public enum AuditPolicy {
                 every contrast call on the page
                 """,
             probedOnXcode: "27.2"
+        ),
+    ]
+
+    /// Findings accepted on every state (`AcceptedComponentFinding`).
+    public static let acceptedComponents: [AcceptedComponentFinding] = [
+        AcceptedComponentFinding(
+            name: "primary button outline",
+            type: "contrast",
+            element: "button",
+            identifierPrefix: "wsie.primary",
+            configs: ["large-light", "small-default", "small-ax3"],
+            reason: """
+                Light mode draws a 2 pt accentEdge stroke inside the primary button's edge, (122, 82, 10) \
+                at 3.82:1 in run 49227346650: a UI pair that meets 3:1 against the page and both fills \
+                (contrastEdges in tokens.json). The label, onAccent on accentFill, is 9.36:1 in both modes \
+                (design/contrast.md). The audit flagged the button in large-light and small-default on \
+                every state that showed a large primary in that run, and in small-ax3 on gallery-questions; \
+                dark mode draws no stroke and gave no finding.
+                """,
+            owner: "design module",
+            removeWhen: """
+                accentEdge reaches 4.5:1 against the page and both fills, or a probe on a newer Xcode shows \
+                the audit no longer flags a UI pair that meets 3:1; then any finding on a primary button is \
+                judged by the baseline again
+                """
         ),
     ]
 

@@ -146,7 +146,9 @@ struct WSIEGalleryButtonsPage: View {
         WSIEGalleryPageFrame(page: .buttons) {
             WSIEGallerySection(title: "Primary") {
                 WSIEPrimaryButton("I'm having this") {}
-                WSIEPrimaryButton("I'm having this") {}
+                // The identifier keeps the pressed copy's key apart from the
+                // plain one's whichever of the two identifiers SwiftUI keeps.
+                WSIEPrimaryButton("I'm having this", identifier: WSIEGalleryID.pressed) {}
                     .wsieGalleryPressed()
                 WSIEPrimaryButton("Finding places", isLoading: true) {}
                 WSIEPrimaryButton("Type a place", systemImage: WSIEIcon.forward, size: .compact) {}

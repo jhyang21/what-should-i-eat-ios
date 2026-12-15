@@ -94,6 +94,9 @@ Use one `ButtonStyle` for this; never animate press by hand in a feature.
 
 The one "go" on a screen: "Just tell me" (the plate, below), "I'm having
 this", Directions on the nearest place (icon only). Never two on one screen.
+It carries the identifier `wsie.primary`, or `wsie.primary.<id>` given
+`identifier:` (`WSIEPrimaryID`); the tour accepts its light-mode outline
+finding by that prefix (section 9).
 
 | State | Look |
 |---|---|
@@ -803,7 +806,30 @@ words under these rules and removes this sentence.
     part, and the first finding on one fails the tour and names the key.
     A new finding fails the tour. A baseline entry that no finding matched
     in a configuration it lists fails as stale, so the file only shrinks
-    unless someone adds to it in a reviewed commit. Before each screen's
+    unless someone adds to it in a reviewed commit.
+    One finding passes on every state instead
+    (`AuditPolicy.acceptedComponents`): contrast on a button whose
+    identifier is `wsie.primary` or starts with `wsie.primary.`, in the
+    three light configurations. Light mode draws the primary button's 2 pt
+    `accentEdge` stroke at 3.82:1 (run 49227346650), a UI pair that needs
+    3:1; the label is 9.36:1, and dark mode draws no stroke. The rule keys
+    on the component, not the state, so a new screen with a primary button
+    needs no entry, and every other finding on the screen (on text, on a
+    button without the prefix, in dark mode, or of another type) is judged
+    as before. `WSIEPrimaryButton` sets the identifier; a caller passes
+    `identifier:`, and the lint refuses one chained onto the button, which
+    would replace it. The lint also checks that the rule's prefix is one a
+    component sets, that it names only light configurations, and that no
+    baseline entry lists a finding it accepts. The rule's limit: a finding
+    names the element, not the colours measured, so a lighter label or a
+    weaker stroke on a primary button also passes here; `gen_tokens.py
+    --check` guards those pairs. Each job writes how many findings the rule
+    accepted to `components.txt`, and the run summary sums them and warns
+    when a rule accepted none. Owner: design module. The rule goes when
+    `accentEdge` reaches 4.5:1 against the page and both fills, or when a
+    probe on a newer Xcode shows the audit no longer flags a UI pair at
+    3:1; a full tour that warns the rule accepted none means one of those
+    has happened, or the identifier no longer reaches the button. Before each screen's
     audit the tour reads the element tree and tells the ledger which
     elements the screen shows whole (the frames read inside the audit's
     handler come after the audit scrolls, so they are not what the

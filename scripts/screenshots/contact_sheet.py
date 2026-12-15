@@ -24,6 +24,10 @@ A configuration that ran as shards (TourAudit/TourShard.swift) arrives as
 one folder whose whole-configuration files carry the shard,
 `baseline.1-of-2.json` and so on; the shards' artifacts merge into it.
 
+Each job's `components.txt` gives, per AuditPolicy.acceptedComponents
+rule that applies to its configuration, the findings the rule accepted;
+the summary sums them and warns on a rule that accepted none.
+
 Each job's `timing.json` (watch_tour.py) gives its tour's seconds, in all
 and per state. The summary lists them and warns (DesignDoc.md, section 10,
 Workflow) when a job passes the 30-minute rule, spends more than the
@@ -114,6 +118,9 @@ BASELINE_FILE = re.compile(r"^baseline(?:\.(?P<index>\d+)-of-(?P<count>\d+))?\.j
 # from it counts as an issue, so a change to either side fails the run.
 RETRIED = re.compile(r"^\S+: \[\w+\] retried after the audit's time limit; first call \d+\.\d s$")
 TIMING_FILE = re.compile(r"^timing(?:\.(?P<tag>\d+-of-\d+))?\.json$")
+COMPONENTS_FILE = re.compile(r"^components(?:\.\d+-of-\d+)?\.txt$")
+# The line ScreenshotTour writes per AuditLedger.componentHits entry.
+COMPONENT_LINE = re.compile(r"^(?P<name>.+): (?P<count>\d+)$")
 CELL_WIDTH = 280
 GAP = 12
 LABEL_HEIGHT = 22
@@ -586,6 +593,43 @@ def reboot_reasons(rebooted):
     return [f"{job_name(*key)} booted its simulator a second time" for key in rebooted]
 
 
+def component_hits(shots):
+    """{rule name: {config: findings accepted}} from each job's
+    components file, shards summed. A line in another shape raises
+    ValueError, so a change to either side fails the run."""
+    found = {}
+    for path in sorted(shots.glob("*/components*.txt"), key=lambda p: (config_rank(p.parent.name), p.name)):
+        if not COMPONENTS_FILE.match(path.name):
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            match = COMPONENT_LINE.match(line)
+            if not match:
+                raise ValueError(f"{path.parent.name}/{path.name}: unreadable line {line!r}")
+            per_config = found.setdefault(match["name"], {})
+            per_config[path.parent.name] = per_config.get(path.parent.name, 0) + int(match["count"])
+    return found
+
+
+def component_lines(hits):
+    """(summary lines, warnings) for `hits` (component_hits). A rule that
+    accepted no finding warns rather than fails: a draft tours one area,
+    which may show no primary button. On a ready PR's run it means the
+    outline is fixed or the rule no longer sees the button; either way it
+    is due for removal (DesignDoc.md, section 9)."""
+    if not hits:
+        return [], []
+    lines = ["### Findings accepted on every state", "",
+             "AuditPolicy.acceptedComponents; no baseline entry lists them:", ""]
+    warnings = []
+    for name, per_config in sorted(hits.items()):
+        counts = ", ".join(f"{config} {count}" for config, count in per_config.items())
+        lines.append(f"- {name}: {sum(per_config.values())} ({counts})")
+        if not sum(per_config.values()):
+            warnings.append(f"AuditPolicy.acceptedComponents '{name}' accepted no finding in {', '.join(per_config)}; "
+                            "on a full tour, remove the rule (DesignDoc.md, section 9)")
+    return lines + [""], warnings
+
+
 def read_timings(shots):
     """{(config, shard tag or None): {"seconds": the tour in all, "states":
     {state: seconds}}} from each job's timing file (watch_tour.py)."""
@@ -761,6 +805,7 @@ def main():
     try:
         table, audits, reported, calls = scan(shots)
         appearances = tour_appearances(rows)
+        components, component_warnings = component_lines(component_hits(shots))
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -777,9 +822,9 @@ def main():
     unfinished = [*matrix_problems(shots, tour_configs(rows), shard_counts), *shard_problems(shots)]
     rebooted = rebooted_jobs(shots)
     reboots, reboot_warnings = reboot_lines(rebooted)
-    warnings += reboot_warnings
+    warnings += reboot_warnings + component_warnings
     summary, problems = summarize(table, audits, reported, calls, outside,
-                                  [*unfinished, *split_problems, *outside_problems], timing + reboots,
+                                  [*unfinished, *split_problems, *outside_problems], timing + reboots + components,
                                   appearances=appearances, jobs=shard_jobs(timings, shard_counts),
                                   unfinished=unfinished, not_counted=reboot_reasons(rebooted))
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]

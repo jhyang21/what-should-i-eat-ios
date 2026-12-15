@@ -310,13 +310,18 @@ ANNOUNCEMENT = re.compile(r"\bAccessibilityNotification\s*\.\s*Announcement\b"
                           r"|\bUIAccessibility\s*\.\s*post\s*\(\s*notification\s*:\s*(?:UIAccessibility\s*\.\s*Notification\s*)?\.announcement\b")
 ANNOUNCEMENT_MESSAGE = "VoiceOver announcement outside Announce.swift; use WSIEAnnounce.post(_:)"
 
-# Yelp's attribution views set their own WSIEYelpID (Yelp.swift); an
-# identifier chained onto one would replace it. A wrapper that hides the
-# view from this pattern is caught by the tour's Yelp check instead.
+# Views that set their own identifier, which one chained onto them would
+# replace. Yelp's attribution views set their WSIEYelpID (Yelp.swift); a
+# wrapper that hides the view from this pattern is caught by the tour's Yelp
+# check instead. WSIEPrimaryButton sets WSIEPrimaryID's prefix, which
+# AuditPolicy.acceptedComponents reads; it takes `identifier:` instead.
 YELP_ID_VIEWS = {"WSIEYelpAttribution", "WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
 IDENTIFIER_CALL = re.compile(r"\.\s*(?:accessibilityIdentifier|wsieIdentifier)\s*\(")
 YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets its own WSIEYelpID, "
                    "which the tour looks for")
+PRIMARY_ID_MESSAGE = ("accessibilityIdentifier on WSIEPrimaryButton; pass identifier: instead, so the button "
+                      "keeps WSIEPrimaryID's prefix, which the audit policy reads")
+OWN_ID_VIEWS = {**{view: YELP_ID_MESSAGE for view in YELP_ID_VIEWS}, "WSIEPrimaryButton": PRIMARY_ID_MESSAGE}
 
 # Vertical scrolling: only WSIEScrollPage builds it.
 SCROLL_CONTAINER = re.compile(r"(?<![\w.])(ScrollView|List|Form)\s*(?=[({])")
@@ -690,8 +695,9 @@ def lint_file(path, others=()):
             report(match.start(), ANNOUNCEMENT_MESSAGE)
 
     for match in IDENTIFIER_CALL.finditer(code):
-        if chain_head(code, match.start()) in YELP_ID_VIEWS:
-            report(match.start(), YELP_ID_MESSAGE)
+        message = OWN_ID_VIEWS.get(chain_head(code, match.start()))
+        if message:
+            report(match.start(), message)
 
     if path != SCROLL_PAGE_FILE:
         for match in SCROLL_CONTAINER.finditer(code):
@@ -1570,23 +1576,88 @@ def policy_types(policy=None):
     return dict(re.findall(r"AuditTypePolicy\(\s*name:\s*\"(\w+)\",\s*rule:\s*\.(\w+)", policy))
 
 
+ACCEPTED_COMPONENT = re.compile(
+    r"AcceptedComponentFinding\(\s*name:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*element:\s*\"([^\"]*)\","
+    r"\s*identifierPrefix:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\]")
+ID_PREFIX = re.compile(r"\bstatic\s+let\s+prefix\s*=\s*\"([^\"]+)\"")
+
+
+def accepted_components(policy=None):
+    """[(name, type, element, identifier prefix, [configs])] from
+    AuditPolicy.acceptedComponents."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    return [(name, type_name, element, prefix, re.findall(r"\"([^\"]+)\"", configs))
+            for name, type_name, element, prefix, configs in ACCEPTED_COMPONENT.findall(policy)]
+
+
+def component_accepts(component, entry):
+    """True when `component` (accepted_components) accepts every
+    configuration of baseline `entry`, as AcceptedComponentFinding.accepts
+    does."""
+    _, type_name, element, prefix, configs = component
+    identifier = entry["identifier"]
+    return (entry["type"] == type_name and entry["element"] == element
+            and (identifier == prefix or identifier.startswith(prefix + "."))
+            and all(config in configs for config in entry["configs"]))
+
+
+def check_accepted_components(policy=None, components_source=None, appearances=None, ratcheted=None):
+    """Every AuditPolicy.acceptedComponents entry is written so the lint
+    can read it, names a ratcheted type, an element type, an identifier
+    prefix some WSIEDesign component sets (`static let prefix`), and tour
+    configurations in light mode only, since the finding it accepts is the
+    light-mode outline (DesignDoc.md, section 9)."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    if components_source is None:
+        components_source = "".join(path.read_text(encoding="utf-8")
+                                    for path in sorted((DESIGN_DIR / "Components").glob("*.swift")))
+    appearances = tour_appearances() if appearances is None else appearances
+    if ratcheted is None:
+        ratcheted = {name for name, rule in policy_types(policy).items() if rule != "failing"}
+    where = "AuditPolicy.swift"
+    components = accepted_components(policy)
+    problems = []
+    if len(components) != len(re.findall(r"\bAcceptedComponentFinding\(\s*name:", policy)):
+        problems.append(f"{where}: every AcceptedComponentFinding must give name, type, element, identifierPrefix "
+                        "and configs in that order, each a literal, so the lint can read it")
+    prefixes = set(ID_PREFIX.findall(components_source))
+    for name, type_name, element, prefix, configs in components:
+        what = f"{where}: the accepted component '{name}'"
+        if type_name not in ratcheted:
+            problems.append(f"{what} names type '{type_name}', which AuditPolicy does not ratchet")
+        if not element:
+            problems.append(f"{what} names no element type")
+        if prefix not in prefixes:
+            problems.append(f"{what} names identifier prefix '{prefix}', which no WSIEDesign component sets "
+                            "(static let prefix)")
+        if not configs:
+            problems.append(f"{what} lists no configs")
+        for config in configs:
+            if appearances.get(config) != "light":
+                problems.append(f"{what} names configuration '{config}', which TourMatrix.json does not run "
+                                "in light mode")
+    return problems
+
+
 def normal_label(label):
     """The label as `AuditElementKey` keeps it: lower case, every run of
     white space one space."""
     return " ".join(label.lower().split())
 
 
-def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
+def check_baseline(entries=None, states=None, ratcheted=None, configs=None, components=None):
     """Every audit baseline entry names a toured state, a ratcheted audit
     type, an element type, a label in its normal form and tour
-    configurations, gives a reason, and is the only entry for its state,
-    type and element."""
+    configurations, gives a reason, is the only entry for its state, type
+    and element, and is not a finding AuditPolicy.acceptedComponents
+    already accepts on every state."""
     if entries is None:
         entries = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
     states = tour_state_names() if states is None else states
     if ratcheted is None:
         ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
     configs = tour_configs() if configs is None else configs
+    components = accepted_components() if components is None else components
     where = "AuditBaseline.json"
     problems = []
     seen = set()
@@ -1620,6 +1691,10 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
             for config in entry["configs"]:
                 if config not in configs:
                     problems.append(f"{label} names configuration '{config}', which TourMatrix.json lacks")
+        for component in components:
+            if isinstance(entry["configs"], list) and component_accepts(component, entry):
+                problems.append(f"{label}: AuditPolicy.acceptedComponents '{component[0]}' accepts it on every "
+                                "state; remove the entry")
         key = (entry["state"], entry["type"], entry["element"], entry["identifier"], entry["label"])
         if key in seen:
             problems.append(f"{label} repeats {entry['state']} {entry['type']} {entry['element']} "
@@ -2123,7 +2198,7 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
         print(message)

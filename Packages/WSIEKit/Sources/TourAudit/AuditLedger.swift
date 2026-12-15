@@ -187,6 +187,9 @@ public final class AuditLedger {
     private let accessibilitySize: Bool
     private let types: [AuditTypePolicy]
     private let timeouts: [AuditTimeout]
+    private let components: [AcceptedComponentFinding]
+    /// Findings each `AcceptedComponentFinding` accepted, by name.
+    public private(set) var componentHits: [String: Int] = [:]
     private let waivers: [ClippedTextWaiver]
     private var waiverHits: [Int]
     /// Baseline elements per state and type, this configuration only.
@@ -227,12 +230,17 @@ public final class AuditLedger {
         waivers: [ClippedTextWaiver],
         baseline: [BaselineFinding],
         types: [AuditTypePolicy] = AuditPolicy.types,
-        timeouts: [AuditTimeout] = AuditPolicy.timeouts
+        timeouts: [AuditTimeout] = AuditPolicy.timeouts,
+        components: [AcceptedComponentFinding] = AuditPolicy.acceptedComponents
     ) {
         self.config = config
         self.accessibilitySize = accessibilitySize
         self.types = types
         self.timeouts = timeouts.filter { $0.configs.contains(config) }
+        self.components = components
+        for component in components where component.configs.contains(config) {
+            componentHits[component.name] = 0
+        }
         self.waivers = waivers.filter { $0.configs.contains(config) }
         self.waiverHits = Array(repeating: 0, count: self.waivers.count)
         var keys: [Pair: Set<AuditElementKey>] = [:]
@@ -388,7 +396,13 @@ public final class AuditLedger {
         timeouts.contains { $0.state == state && $0.type == type }
     }
 
+    /// A finding an `AcceptedComponentFinding` accepts passes here and stays
+    /// out of `observed`, so a proposed baseline never lists it.
     private func judgeAgainstBaseline(_ element: AuditElementKey, pair: Pair) -> AuditVerdict {
+        if let component = components.first(where: { $0.accepts(element, type: pair.type, config: config) }) {
+            componentHits[component.name, default: 0] += 1
+            return .reported("accepted on every state: \(component.name) (AuditPolicy.acceptedComponents)")
+        }
         seen[pair, default: []].insert(element)
         if baseline[pair]?.contains(element) == true {
             return .reported("in the baseline")

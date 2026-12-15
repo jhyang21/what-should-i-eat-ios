@@ -143,6 +143,8 @@ final class ScreenshotTour: XCTestCase {
             XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")  // tour-failure: clear-top
         }
         save(try AuditFiles.encode(ledger.observed), to: tagged("baseline", "json"))  // tour-failure: file
+        save(ledger.componentHits.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)\n" }.joined(),
+             to: tagged("components", "txt"))
     }
 
     /// The top of the screen's clear part: where the gallery index's heading

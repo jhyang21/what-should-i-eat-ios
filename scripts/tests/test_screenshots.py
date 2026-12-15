@@ -172,6 +172,39 @@ class ContactSheet(unittest.TestCase):
                                          "a `logged` site appends its line to the audit log just before it")
         self.assertGreater(sites, 0)
 
+    def test_the_sheet_sums_each_accepted_component(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = Path(tmp)
+            for config in ("small-default", "large-light", "large-dark"):
+                (shots / config).mkdir()
+            (shots / "small-default" / "components.1-of-2.txt").write_text("primary button outline: 3\n"
+                                                                          "unused rule: 0\n", encoding="utf-8")
+            (shots / "small-default" / "components.2-of-2.txt").write_text("primary button outline: 4\n",
+                                                                          encoding="utf-8")
+            (shots / "large-light" / "components.txt").write_text("primary button outline: 0\n", encoding="utf-8")
+            (shots / "large-dark" / "components.txt").write_text("", encoding="utf-8")
+            (shots / "large-light" / "components-notes.md").write_text("not a count", encoding="utf-8")
+            hits = contact_sheet.component_hits(shots)
+            (shots / "large-dark" / "components.txt").write_text("primary button outline 3\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "large-dark/components.txt: unreadable line"):
+                contact_sheet.component_hits(shots)
+        self.assertEqual(hits, {"primary button outline": {"large-light": 0, "small-default": 7},
+                                "unused rule": {"small-default": 0}})
+        lines, warnings = contact_sheet.component_lines(hits)
+        self.assertEqual(lines, ["### Findings accepted on every state", "",
+                                 "AuditPolicy.acceptedComponents; no baseline entry lists them:", "",
+                                 "- primary button outline: 7 (large-light 0, small-default 7)",
+                                 "- unused rule: 0 (small-default 0)", ""])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("'unused rule' accepted no finding in small-default", warnings[0])
+        self.assertEqual(contact_sheet.component_lines({}), ([], []))
+
+    def test_the_tour_writes_the_line_the_sheet_reads(self):
+        tour = (SCRIPTS.parent / "UITests" / "ScreenshotTour.swift").read_text(encoding="utf-8")
+        self.assertIn('"\\($0.key): \\($0.value)\\n"', tour)
+        self.assertIn('tagged("components", "txt")', tour)
+        self.assertTrue(contact_sheet.COMPONENT_LINE.match("primary button outline: 12"))
+
     def test_the_sheet_lists_each_job_booted_again(self):
         with tempfile.TemporaryDirectory() as tmp:
             shots = Path(tmp)

@@ -305,6 +305,21 @@ class Exemptions(unittest.TestCase):
                 messages = [message for _, message in lint_design.lint_file(path)]
                 self.assertEqual(lint_design.YELP_ID_MESSAGE in messages, flagged, messages)
 
+    def test_identifier_on_a_primary_button_is_caught(self):
+        cases = {
+            "WSIEPrimaryButton(\"Done\") {}\n    .accessibilityIdentifier(\"done\")\n": True,
+            "WSIEPrimaryButton(title, action: run).wsieIdentifier(\"retry\")\n": True,
+            "WSIEPrimaryButton(\"Done\", identifier: \"done\") {}\n": False,
+            "WSIESecondaryButton(\"Done\") {}\n    .wsieIdentifier(\"done\")\n": False,
+        }
+        for source, flagged in cases.items():
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "Row.swift"
+                path.write_text(source, encoding="utf-8")
+                messages = [message for _, message in lint_design.lint_file(path)]
+                self.assertEqual(lint_design.PRIMARY_ID_MESSAGE in messages, flagged, messages)
+                self.assertNotIn(lint_design.YELP_ID_MESSAGE, messages)
+
     def test_scroll_page_file_may_scroll(self):
         self.assertIn("ScrollView {", lint_design.SCROLL_PAGE_FILE.read_text(encoding="utf-8"))
         self.assertEqual(lint_design.lint_file(lint_design.SCROLL_PAGE_FILE), [])
@@ -708,6 +723,29 @@ class Baseline(unittest.TestCase):
             self.assertEqual(len(problems), 1, (key, value, problems))
             self.assertIn(word, problems[0])
 
+    def test_entry_an_accepted_component_covers_is_caught(self):
+        component = ("primary button outline", "contrast", "button", "wsie.primary", ["large-light", "small-ax3"])
+        primary = dict(self.GOOD, element="button", identifier="wsie.primary.retry", label="try again")
+
+        def check(entry):
+            return lint_design.check_baseline([entry], states={"gallery-places"}, ratcheted={"contrast", "textClipped"},
+                                              configs=self.CONFIGS, components=[component])
+
+        for identifier in ("wsie.primary", "wsie.primary.retry"):
+            problems = check(dict(primary, identifier=identifier))
+            self.assertEqual(len(problems), 1, (identifier, problems))
+            self.assertIn("'primary button outline' accepts it on every state", problems[0])
+        # Not covered: another identifier, element or type, or a config the
+        # rule does not name.
+        for changes in ({"identifier": "wsie.primaryx"}, {"identifier": ""}, {"element": "staticText"},
+                        {"type": "textClipped"}, {"configs": ["large-light", "small-default"]}):
+            entry = dict(primary, **changes)
+            configs = dict(self.CONFIGS, **{"small-default": False})
+            problems = lint_design.check_baseline([entry], states={"gallery-places"},
+                                                  ratcheted={"contrast", "textClipped"}, configs=configs,
+                                                  components=[component])
+            self.assertEqual(problems, [], changes)
+
     def test_repeat_is_caught(self):
         problems = self.check([dict(self.GOOD), dict(self.GOOD, configs=["small-ax3"])])
         self.assertTrue(any("repeats" in p for p in problems), problems)
@@ -741,6 +779,49 @@ class LongList(unittest.TestCase):
         for samples in ("static let longestPlaceList = 5\n", ""):
             problems = lint_design.check_long_list(filters, samples)
             self.assertEqual(len(problems), 1, (samples, problems))
+
+
+class AcceptedComponents(unittest.TestCase):
+    POLICY = ('AuditTypePolicy(name: "contrast", rule: .ratcheted(\n'
+              'AuditTypePolicy(name: "trait", rule: .failing),\n'
+              'AcceptedComponentFinding(\n    name: "primary button outline",\n    type: "contrast",\n'
+              '    element: "button",\n    identifierPrefix: "wsie.primary",\n'
+              '    configs: ["large-light", "small-default"],\n')
+    BUTTONS = 'public enum WSIEPrimaryID {\n    public static let prefix = "wsie.primary"\n'
+    APPEARANCES = {"large-light": "light", "small-default": "light", "large-dark": "dark"}
+
+    def check(self, policy=POLICY, buttons=BUTTONS):
+        return lint_design.check_accepted_components(policy, buttons, self.APPEARANCES)
+
+    def test_shipped_rules_are_well_formed(self):
+        self.assertEqual(lint_design.check_accepted_components(), [])
+        names = [component[0] for component in lint_design.accepted_components()]
+        self.assertEqual(names, ["primary button outline"])
+
+    def test_good_rule_passes(self):
+        self.assertEqual(self.check(), [])
+        self.assertEqual(lint_design.accepted_components(self.POLICY),
+                         [("primary button outline", "contrast", "button", "wsie.primary",
+                           ["large-light", "small-default"])])
+
+    def test_faults_are_caught(self):
+        cases = (('identifierPrefix: "wsie.primary"', 'identifierPrefix: "wsie.primry"', "no WSIEDesign component"),
+                 ('"large-light", "small-default"', '"large-light", "large-dark"', "not run in light mode"),
+                 ('"large-light", "small-default"', '"large-light", "huge-light"', "not run in light mode"),
+                 ('"large-light", "small-default"', "", "lists no configs"),
+                 ('type: "contrast"', 'type: "trait"', "does not ratchet"),
+                 ('element: "button"', 'element: ""', "no element type"),
+                 ('    type: "contrast",\n', '    type: kind,\n', "so the lint can read it"))
+        for old, new, word in cases:
+            policy = self.POLICY.replace(old, new)
+            self.assertNotEqual(policy, self.POLICY, old)
+            problems = self.check(policy)
+            self.assertEqual(len(problems), 1, (new, problems))
+            self.assertIn(word, problems[0])
+
+    def test_prefix_must_be_a_components_own(self):
+        problems = self.check(buttons=self.BUTTONS.replace('"wsie.primary"', '"wsie.main"'))
+        self.assertEqual(len(problems), 1, problems)
 
 
 class AuditPolicy(unittest.TestCase):

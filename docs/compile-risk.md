@@ -391,6 +391,15 @@ Written on branch `design-gaps` for PR 40, from memory:
    (`option.hint ?? ""`). That an empty hint speaks nothing, and that
    VoiceOver reads the card's label and then its hint, is from memory;
    check on a device with VoiceOver.
+12. `Buttons.swift:59` — `.accessibilityIdentifier` after `.buttonStyle` on
+   `WSIEPrimaryButton`'s `Button`. From memory: that the identifier lands
+   on the XCUI button element the audit names, and that the gallery's
+   outer `WSIEGalleryID.pressed` on the pressed copy
+   (`GalleryPages.swift:151`) replaces it or is replaced, either way a key
+   apart from the plain copy's. Proven when the first tour's
+   `components.txt` counts the outline findings and no primary button
+   fails as new. `ScreenshotTour.swift:146`, writing `componentHits`, is
+   new code in the UI test target.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 
