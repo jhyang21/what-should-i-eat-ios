@@ -1460,6 +1460,35 @@ class FeatureRules(unittest.TestCase):
                     mock.patch.object(lint_design, "TELEMETRY_OWNER", features / "Shell" / "AppShell.swift"):
                 self.assertEqual(lint_design.check_feature_rules((features,)), [])
 
+    def test_the_data_sharing_setting_is_read_only_through_the_marker(self):
+        for code in ("telemetryEnabled = env.telemetryEnabled()",
+                     "let on = hooks.telemetryEnabled()",
+                     "enabled: sharingOff.telemetryEnabled(store)",
+                     "func telemetryEnabled() -> Bool { true }",
+                     "#if DEBUG\nlet on = try deps.store.settings.telemetryEnabled()\n#endif"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code, folder="Settings"), [])
+        problems = self.check("let a = try deps.store.settings.telemetryEnabled()\n"
+                              "let s = store.settings\nlet b = try s.telemetryEnabled()\n"
+                              "let c = (try? store.settings\n    .telemetryEnabled()) ?? false\n"
+                              "let d = self.telemetryEnabled()", folder="Settings")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in problems],
+                         ["View.swift:1", "View.swift:3", "View.swift:5", "View.swift:6"])
+        self.assertIn("through the shell's hook (env.telemetryEnabled)", problems[0])
+
+    def test_the_marker_and_the_shell_may_read_the_data_sharing_setting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            (features / "Shell").mkdir(parents=True)
+            (features / "Shell" / "SharingOffMarker.swift").write_text(
+                "!isSet && ((try? store.settings.telemetryEnabled()) ?? false)", encoding="utf-8")
+            (features / "Shell" / "AppShell.swift").write_text(
+                "{ [weak self] in self?.telemetryEnabled() ?? false }", encoding="utf-8")
+            with mock.patch.object(lint_design, "FEATURES_DIR", features), \
+                    mock.patch.object(lint_design, "TELEMETRY_OWNER", features / "Shell" / "AppShell.swift"), \
+                    mock.patch.object(lint_design, "TELEMETRY_READ_OWNER", features / "Shell" / "SharingOffMarker.swift"):
+                self.assertEqual(lint_design.check_feature_rules((features,)), [])
+
     def test_a_presenting_view_leaves_the_tree_behind_it(self):
         good = "Screen()\n    .behindPresentation(model.sheet != nil)\n    .sheet(item: $model.sheet) { _ in Text(\"\") }"
         self.assertEqual(self.check(good), [])

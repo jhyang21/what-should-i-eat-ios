@@ -1032,6 +1032,11 @@ QUEUE_STORE = re.compile(r"\bDataTelemetryQueueStore\(")
 # shell names it (`hooks`).
 TELEMETRY_WRITE = re.compile(r"(\b(?:env|hooks)\s*)?\.setTelemetryEnabled\(")
 TELEMETRY_OWNER = FEATURES_DIR / "Shell" / "AppShell.swift"
+# A read of the setting: through the shell's hook, the shell itself (`self`,
+# in TELEMETRY_OWNER only) or the marker, which all count a waiting "off"
+# (app-spec 2.1).
+TELEMETRY_READ = re.compile(r"(?:\b(env|hooks|sharingOff|self)\s*\??\s*)?\.telemetryEnabled\(")
+TELEMETRY_READ_OWNER = FEATURES_DIR / "Shell" / "SharingOffMarker.swift"
 
 
 def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
@@ -1048,7 +1053,11 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
       install id's events are never saved under another (app-spec 2.1);
     - `.setTelemetryEnabled(` only in Shell/AppShell.swift or on the
       shell's hook (`env.` or `hooks.`), so the live client hears of every
-      change to the setting (app-spec 2.1, "The data-sharing switch").
+      change to the setting (app-spec 2.1, "The data-sharing switch");
+    - `.telemetryEnabled(` only in Shell/SharingOffMarker.swift or on the
+      shell's hook, the shell or the marker (`env.`, `hooks.`,
+      `sharingOff.`, and `self.` in Shell/AppShell.swift), so no client starts and no screen shows "on" while
+      an "off" waits outside the store (same section).
     And everywhere: a view that presents a sheet or cover applies
     `.behindPresentation(` earlier in the same chain, so the screen under it
     leaves the accessibility tree (app-spec 4.1)."""
@@ -1092,6 +1101,15 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                         problems.append(f"{where}:{line_of(code, match.start())}: the data-sharing setting changes "
                                         "only through the shell's hook (env.setTelemetryEnabled), which also turns "
                                         "the live client (docs/app-spec.md, 2.1)")
+            if path != TELEMETRY_READ_OWNER:
+                for match in TELEMETRY_READ.finditer(code):
+                    receiver = match.group(1)
+                    if shipped(match.start()) and (receiver is None or (receiver == "self"
+                                                                         and path != TELEMETRY_OWNER)):
+                        problems.append(f"{where}:{line_of(code, match.start())}: read the data-sharing setting "
+                                        "through the shell's hook (env.telemetryEnabled) or "
+                                        "SharingOffMarker.telemetryEnabled(_:), which count an off the store could "
+                                        "not keep (docs/app-spec.md, 2.1)")
             for match in PRESENTATION.finditer(code):
                 if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
                     problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "

@@ -19,14 +19,18 @@ It also holds SOURCE_RULES: code patterns that may appear only in named
 files, such as reading the system clock outside the one clock type, or
 reading user text by the runtime's Unicode rules in WSIEData (the engine's
 banned list, read from BannedTextCallTests.swift, plus the store's own
-calls and SQL that folds, trims or pattern-matches text).
+calls and SQL that folds, trims or pattern-matches text). The privacy
+manifest declares the UserDefaults reason exactly when that rule allows
+UserDefaults in some file (manifest_problems).
 """
 
 import hashlib
+import plistlib
 import re
 import subprocess
 import sys
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 BLOCKED_WORD_HASHES = {
     # Sibling products.
@@ -189,19 +193,22 @@ SOURCE_RULES = [
     ),
     (
         # User state and ids live in the data layer, so a wipe clears all
-        # of it and the install id has one source (app spec D13).
-        # UserDefaults is also a required-reason API, and
-        # App/PrivacyInfo.xcprivacy declares none. AppStorage and
-        # CFPreferences sit on the same defaults. SceneStorage is per-scene
-        # state the system keeps outside the data layer, and the iCloud
-        # key-value store is another second store. Files written outside the
-        # data layer are not checked here (app spec section 5, owner: app
-        # shell).
+        # of it and the install id has one source (app spec D13). The one
+        # exception is the data-sharing marker: an "off" the store could not
+        # keep, so it cannot live in the store (app spec 2.1, "The
+        # data-sharing switch"). UserDefaults is a required-reason API;
+        # App/PrivacyInfo.xcprivacy declares CA92.1 for that marker alone.
+        # AppStorage and CFPreferences sit on the same defaults.
+        # SceneStorage is per-scene state the system keeps outside the data
+        # layer, and the iCloud key-value store is another second store.
+        # Files written outside the data layer are not checked here (app
+        # spec section 5, owner: app shell).
         ("Packages/WSIEKit/Sources/", "App/"),
         re.compile(r"\b(?:UserDefaults|AppStorage|SceneStorage|NSUbiquitousKeyValueStore|CFPreferences\w*)\b"),
-        [],
-        "keeps app state in a second store; use the data layer (D13), and the privacy manifest declares no "
-        "UserDefaults reason",
+        [("Packages/WSIEKit/Sources/WSIEFeatures/Shell/SharingOffMarker.swift", "UserDefaults",
+          "keeps a data-sharing off the store could not keep (app spec 2.1); the manifest's CA92.1 reason")],
+        "keeps app state in a second store; use the data layer (D13). The privacy manifest's UserDefaults "
+        "reason covers SharingOffMarker.swift alone",
     ),
     (
         # The one store outside the data layer is the App Attest key id in
@@ -302,6 +309,46 @@ def check_source(path: str, text: str) -> list[tuple[int, str]]:
     return found
 
 
+PRIVACY_MANIFEST = "App/PrivacyInfo.xcprivacy"
+DEFAULTS_CATEGORY = "NSPrivacyAccessedAPICategoryUserDefaults"
+# Apple's reason for data only the app itself reads and writes; the
+# allowed defaults (SharingOffMarker.swift) never leave the phone.
+DEFAULTS_REASON = "CA92.1"
+
+
+def defaults_allowed() -> bool:
+    """True when the second-store rule allows UserDefaults in some file."""
+    return any(allowed for _, pattern, allowed, _ in SOURCE_RULES if pattern.search("UserDefaults"))
+
+
+def manifest_problems(data: bytes, defaults_used: bool) -> list[str]:
+    """The manifest declares UserDefaults, with DEFAULTS_REASON alone, if
+    and only if a source may use it: an API used but not declared fails App
+    Review, and one declared but not used claims more than the app does."""
+    try:
+        manifest = plistlib.loads(data)
+    except (ValueError, ExpatError) as error:
+        return [f"{PRIVACY_MANIFEST} does not parse: {error}"]
+    declared = {entry.get("NSPrivacyAccessedAPIType"): entry.get("NSPrivacyAccessedAPITypeReasons")
+                for entry in manifest.get("NSPrivacyAccessedAPITypes", [])}
+    reasons = declared.get(DEFAULTS_CATEGORY)
+    if defaults_used and reasons != [DEFAULTS_REASON]:
+        return [f"{PRIVACY_MANIFEST} must declare {DEFAULTS_CATEGORY} with the one reason {DEFAULTS_REASON}: "
+                "the second-store rule allows UserDefaults"]
+    if not defaults_used and DEFAULTS_CATEGORY in declared:
+        return [f"{PRIVACY_MANIFEST} declares {DEFAULTS_CATEGORY}, but no source may use UserDefaults"]
+    return []
+
+
+def manifest_sample(reason: str | None = None) -> bytes:
+    """A manifest for the self-test: UserDefaults with `reason`, or no API."""
+    entry = "" if reason is None else (
+        f"<dict><key>NSPrivacyAccessedAPIType</key><string>{DEFAULTS_CATEGORY}</string>"
+        f"<key>NSPrivacyAccessedAPITypeReasons</key><array><string>{reason}</string></array></dict>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict>'
+            f"<key>NSPrivacyAccessedAPITypes</key><array>{entry}</array></dict></plist>").encode()
+
+
 # One line per pattern label that must be caught, and lines that must pass.
 # main() skips this file, so the samples may spell the paths out. A new
 # pattern needs a sample here: the self-test fails for a label without one.
@@ -354,6 +401,9 @@ SOURCE_MUST_FAIL = [
     ("beyond", SERVICES, "let meals: SavedMealRepository"),
     ("second store", SERVICES, "let d = UserDefaults.standard"),
     ("second store", "App/X.swift", "let d = UserDefaults.standard"),
+    ("second store", FEATURES, "let d = UserDefaults.standard"),
+    ("second store", "Packages/WSIEKit/Sources/WSIEFeatures/Shell/SharingOffMarker.swift",
+     "@AppStorage(\"seen\") var seen = false"),
     ("second store", FEATURES, "@AppStorage(\"seen\") var seen = false"),
     ("second store", FEATURES, "@SwiftUI.AppStorage(\"seen\") var seen = false"),
     ("second store", FEATURES, "_seen = AppStorage(wrappedValue: false, \"seen\")"),
@@ -395,6 +445,7 @@ SOURCE_MUST_PASS = [
     ("Packages/WSIEKit/Tests/WSIEServicesTests/X.swift", "let d = UserDefaults.standard"),
     ("UITests/X.swift", "let d = UserDefaults.standard"),
     ("AppTests/X.swift", "let d = UserDefaults.standard"),
+    ("Packages/WSIEKit/Sources/WSIEFeatures/Shell/SharingOffMarker.swift", "private let defaults: UserDefaults?"),
     ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", "_ = SecItemAdd(insert as CFDictionary, nil)"),
     ("Packages/WSIEKit/Sources/WSIEServices/Attest/AppAttestClient.swift", "protocol AttestStateStoring: Sendable {"),
     ("Packages/WSIEKit/Sources/WSIEServices/Telemetry/TelemetryQueueStore.swift",
@@ -480,6 +531,16 @@ def self_test() -> int:
         found = check_source(path, line)
         if found:
             faults.append(f"source rule wrongly caught {found}: {path}: {line}")
+    for name, data, used, ok in [
+        ("declared and used", manifest_sample(DEFAULTS_REASON), True, True),
+        ("neither", manifest_sample(), False, True),
+        ("used, not declared", manifest_sample(), True, False),
+        ("used, another reason", manifest_sample("C56D.1"), True, False),
+        ("declared, not used", manifest_sample(DEFAULTS_REASON), False, False),
+        ("not a plist", b"<plist", True, False),
+    ]:
+        if (manifest_problems(data, used) == []) != ok:
+            faults.append(f"manifest check got '{name}' wrong")
     for fault in faults:
         print(f"::error::{fault}")
     print("Hygiene self-test " + ("FAILED." if faults else "passed."))
@@ -515,6 +576,10 @@ def main() -> int:
         for n, what in check_source(path, text):
             print(f"::error file={path},line={n}::{what}")
             source_problems += 1
+
+    for what in manifest_problems((ROOT / PRIVACY_MANIFEST).read_bytes(), defaults_allowed()):
+        print(f"::error file={PRIVACY_MANIFEST}::{what}")
+        source_problems += 1
 
     if problems:
         print(f"{problems} hygiene problem(s). This repo is public: use roles "

@@ -136,7 +136,7 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 7 | attestor: `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator | `WSIEServices/Attest/` | grace mode; never throws |
 | 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `CoreLocationService()`, `MapKitGeocoder()`, `PlaceCache()`, and the `PlaceLookup` (G3): `NoPlaceLookup()` until PR 2b swaps in the live lookup over that cache; it holds the install id then, so a wipe rebuilds it with step 9 | `WSIEServices/Places/`, `Location/` | — |
 | 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:)` | `Places/RestaurantSearchCoordinator.swift` | — |
-| 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: store.settings.telemetryEnabled(), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2. Every client, the rebuild's too, reads the stored switch here, once; later changes reach it only through the shell (below, "The data-sharing switch") | — |
+| 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: sharingOff.telemetryEnabled(store), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2. Every client, the rebuild's too, reads the switch here, once, through the marker (off while an "off" waits outside the store); later changes reach it only through the shell (below, "The data-sharing switch") | — |
 | 11 | `FeatureDependencies`, `AppRouter`, `StoreEvents`, flow models | WSIEFeatures | — |
 
 The adapter sits in `WSIEFeatures/Shell/`: the lowest target that sees
@@ -151,18 +151,22 @@ that "Delete everything" cancels (below). They start once per launch,
 from the root view's first `.task`. On `scenePhase == .background`: save the session
 snapshot (2.5; G4) through `AppShell.didEnterBackground()`, which calls
 `DecideModel.saveSnapshot()` (A writes its body), then `telemetry.flush()`.
+Once after the first frame, started first, and on each
+`scenePhase == .active`: `AppShell.retrySharingOff()` (below, "The
+data-sharing switch").
 
 `App/RootView.swift` decides the launch before building anything: with
 the gallery or a fixture argument (DEBUG only) it builds no live object;
 otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
 screen, whose "Try again" calls `live()` again. The app-hosted
 `AppEnvironmentTests` run inside the app, so they call
-`live(storeURL:attestor:readInstallID:)` with a store file of their own.
-The app's default store refuses to open under them (DEBUG: `live()`
-with no store file throws `HostedTests.DefaultStoreRefused` once a
-`.xctest` bundle is loaded), so no call a test makes, `Launch.attempt()`
-and `Launch.atStart()` included, reads or writes the host app's store or
-its telemetry row
+`live(storeURL:attestor:readInstallID:sharingOff:)` with a store file and
+a data-sharing marker of their own. The app's default store and defaults
+refuse to open under them (DEBUG: `live()` with no store file or no
+marker throws `HostedTests.DefaultStoreRefused` once a `.xctest` bundle
+is loaded), so no call a test makes, `Launch.attempt()` and
+`Launch.atStart()` included, reads or writes the host app's store, its
+telemetry row or the app's defaults
 (`AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests`). The
 guard does not cover the host app's own launch, which builds the app
 before the tests run: if the test bundle loads after it, the host opens
@@ -198,36 +202,77 @@ it turns the new one. `check_feature_rules` fails a shipped
 `Shell/AppShell.swift` and the shell's hook (`env.` or `hooks.`), so no
 feature can write the setting without the client hearing of it.
 
+A privacy choice fails closed, so "off" holds even when the store cannot
+keep it. `SharingOffMarker` (`Shell/SharingOffMarker.swift`) is a flag in
+`UserDefaults`, outside the store, since the store is what failed; the
+privacy manifest declares reason CA92.1 for it (only the app reads and
+writes it), and `check-hygiene.py` allows defaults in that file alone and
+fails if the manifest and that allow list disagree. The effective value
+is on only if the store says on and the marker is clear
+(`SharingOffMarker.telemetryEnabled(_:)`). Every client starts from it
+(step 10, and `resumeSending`), and Settings reads it through the
+shell's hook, `env.telemetryEnabled()`. `check_feature_rules` fails a
+shipped `.telemetryEnabled(` read in WSIEFeatures or App outside
+`Shell/SharingOffMarker.swift`, unless called on `env.`, `hooks.`,
+`self.` or `sharingOff.`, so no raw store read can start a client or
+show "on" while an "off" waits.
+
 - Off: the client goes off first, then the write. `setEnabled(false)`
   drops the queue, in memory and in the store, so nothing recorded
   before the switch leaves the phone after it, and a flush under way
   starts nothing more while the switch stays off (if it is turned on
   again before that flush's request returns, the flush goes on, with
-  only events recorded after "on"). If the write throws, the client stays off and the
-  call throws, so Settings can show the stored value again.
+  only events recorded after "on"). If the write throws, the shell sets
+  the marker and the call returns: the choice holds, so Settings shows
+  sharing off and says nothing. A write that goes through clears the
+  marker. The marker logs one line when it is set and one when it is
+  cleared.
 - On: the write first, then the client. Nothing is sent from before the
-  switch, since off left no queue. If the write throws, the client stays
-  as it was (off) and the call throws.
+  switch, since off left no queue. If the write throws, the client and
+  the marker stay as they were (sharing off) and the call throws. If it
+  goes through, the marker clears, then the client goes on.
+- Retry: at launch (`AppEnvironment.afterFirstFrame`) and on each return
+  to the foreground (`didBecomeActive`), `AppShell.retrySharingOff()`
+  writes "off" again while the marker is set, in the same line as the
+  deletes and switches, and reads the marker only when its turn comes.
+  Once the write goes through, the marker clears; while it throws, the
+  marker stays for the next try. A retry behind a switch to "on" finds
+  the marker gone and writes nothing; one behind a failed "off" writes
+  it again. The two call sites have no test of their own
+  (`docs/compile-risk.md`, section 6, run time);
+  `AppEnvironmentTests` drives `didBecomeActive()`.
 - Order: deletes and switches wait in one line, each for the one before,
   so the last switch wins and no switch runs beside a delete. A switch
   that comes during a delete applies after it, to the client the rebuild
-  built. The wipe leaves the setting as it is
-  (`DataStore.deleteEverything()` never writes `telemetry_enabled`), so a
+  built. The wipe leaves data sharing as it was, and "as it was" is the
+  effective value: `DataStore.deleteEverything()` never writes
+  `telemetry_enabled`, and nothing in a delete touches the marker, so a
   delete alone neither turns sharing off nor back on (a fresh install
-  starts with it on, `DEFAULT 1`); the new client reads the stored value
-  (step 10). A delete that throws resumes sending at the stored
-  value (`resumeSending`), then the switch applies. With the restart
-  screen up there is no live client, so the switch writes the setting
-  only and the retried rebuild's client reads it.
+  starts with it on, `DEFAULT 1`), and an "off" that waits for the store
+  still holds after it. The new client reads the effective value (step
+  10). A delete that throws resumes sending at the effective value
+  (`resumeSending`), then the switch applies. With the restart screen up
+  there is no live client, so the switch writes the setting only (or
+  sets the marker, for an "off" that fails) and the retried rebuild's
+  client reads it.
 
 Checks: `AppShellTests.dataSharingOffEmptiesTheQueueAndOnSendsOnlyNewEvents`,
-`dataSharingOffStopsAFlushUnderWay`, `aFailedWriteOnOffStillStopsSendingAndThrows`,
-`aFailedWriteOnOnLeavesSendingOff`, `aSwitchDuringADeleteAppliesAfterIt`
-(each outcome), `aDeleteDuringASwitchWaitsForIt`,
+`dataSharingOffStopsAFlushUnderWay`, `aFailedWriteOfOffSetsTheMarkerAndReturns`,
+`aFailedWriteOfOnLeavesTheClientAndTheMarker`,
+`aWriteThatGoesThroughClearsTheMarker`,
+`theRetryClearsTheMarkerOnceTheStoreHoldsOff`,
+`aRetryBehindASwitchToOnWritesNothing`,
+`aRetryBehindAFailingSwitchToOffWritesItAgain`, `aWipeKeepsAWaitingOff` (each
+outcome), `aSwitchDuringADeleteAppliesAfterIt` (each outcome),
+`aDeleteDuringASwitchWaitsForIt`,
 `rapidSwitchesRunInOrderAndTheLastWins`,
-`theFixtureClientSwitchRecordsEachCall`; and
+`theFixtureClientSwitchRecordsEachCall`;
 `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the
-root's wiring across a rebuild.
+root's wiring across a rebuild, and
+`theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` for the launch's and
+the rebuild's clients and the foreground retry; the lint tests
+`FeatureRules.test_the_data_sharing_setting_is_read_only_through_the_marker`
+and the hygiene self-test for the manifest.
 
 Every sender that carries the install id, and who stops it. The root's
 senders are the fields of `InstallBound`, and its `stopOnDelete` table
@@ -634,7 +679,7 @@ these. The shell writes all four with placeholder bodies in phase 8.
 | A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:readEpoch:)`, with `readEpoch: @escaping SnapshotEpochReader` (2.5, "Epoch"); on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
 | B | `NearbyArea.cover(route:deps:router:events:restored:save:)`, with `restored: NearbySaved?` and `save: @MainActor (NearbySaved) -> Void` (2.5, "Nearby's slot") | `router.closeNearby()`, `events.mealsChanged += 1`, `save` |
 | C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
-| D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome` and `try await env.setTelemetryEnabled(_:)` (2.1, "The data-sharing switch"), each through a closure |
+| D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome`, `try await env.setTelemetryEnabled(_:)` and `env.telemetryEnabled() -> Bool` (2.1, "The data-sharing switch"), each through a closure |
 
 `check_seams` (`scripts/lint_design.py`) holds this table to the code: each
 `Area.name(labels:)` in a row is a `static func` of that enum in its
@@ -890,9 +935,9 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Delete everything runs once at a time | `AppShellTests.aSecondDeleteJoinsTheOneUnderWay`, `aCallAfterTheDeleteEndedStartsItsOwn` (shell) | — |
 | The app-hosted tests never open the host app's store | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | — |
 | No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after; owed by branch C: a Meals test starts a lookup over a held transport, closes the sheet, and expects the lookup cancelled and no request after. Neither touches `App/`: the `InstallBound.stopOnDelete` rows already name the area model |
-| One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install (D13) | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
+| One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install, and the data-sharing marker in defaults (D13; 2.1, "The data-sharing switch") | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/` (defaults only in `SharingOffMarker.swift`), and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
 | Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
-| The data-sharing setting changes only with the live client (2.1, "The data-sharing switch") | `check_feature_rules`: `.setTelemetryEnabled(` only in `Shell/AppShell.swift` or on the shell's hook; `AppShellTests` for the order and each failure; `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the root's closure (shell) | — |
+| The data-sharing setting changes only with the live client, and "off" holds when the store cannot keep it (2.1, "The data-sharing switch") | `check_feature_rules`: `.setTelemetryEnabled(` only in `Shell/AppShell.swift` or on the shell's hook, and `.telemetryEnabled(` only in `Shell/SharingOffMarker.swift` or through the hook, the shell or the marker; `AppShellTests` for the order, each failure and the marker; `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` and `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` for the root's closures; `check-hygiene.py` for the manifest's UserDefaults reason (shell) | — |
 | Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data) | owed by branch B: a `NearbySaved` test that its encoded keys hold no `Place` field, coordinate or Yelp text |
 | The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |
 | Every area's haptics reach the phone, once (3.2, "Haptics") | `check_haptics_host` (`lint_design.py`, shell): `RootScene` hosts `.wsieHaptics(shell.haptics)` exactly once, no other shipped code in WSIEFeatures or `App/` hosts one, and only `AppShell` makes a `WSIEHaptics`; `AppShellTests.onlyTheLiveShellPlaysHaptics` | a device check that a haptic played from inside the Nearby cover is felt (the host sits under the cover's presenter); owner: the phone pass (section 8) |
@@ -1080,7 +1125,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | G6 | WSIEServices | `FixtureProvider.Outcome` has no "never answers", so the loading state cannot be held for the tour | `case waitsUntilCancelled`; `CoordinatorEdgeTests.aWaitingProviderHoldsTheSearchWithoutFallback` fails if the coordinator answers or falls back to Apple while Yelp waits | shell |
 | G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEProviderAttribution` takes them as views | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |
-| G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (state outside the data layer; `UserDefaults` is also a required-reason API the privacy manifest does not declare), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
+| G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (state outside the data layer, apart from `SharingOffMarker.swift`; `UserDefaults` is also a required-reason API, which the privacy manifest declares for that file alone), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
 | G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), with a default derived from catalogue attributes for dishes with no entry. A check in `scripts/lint_design.py` reads `catalogue.json` and the resource and fails on an unknown id or on a dish with neither an entry nor a derivable default. Shallow: no per-dish research | A, B, C |
 
 Already true, so not gaps: the location purpose string

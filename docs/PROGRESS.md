@@ -334,3 +334,12 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   the new install. `check_nonisolated_identifiable` fails on an
   `Identifiable` type in WSIEFeatures that is not `nonisolated`, the
   Swift 6 error branch B hit.
+- 2026-12-14: Data sharing fails closed. Before, if the store could not
+  write "off", sharing stayed off for that launch only. Now a marker in
+  `UserDefaults` (`SharingOffMarker`, the one defaults user; the privacy
+  manifest declares reason CA92.1) keeps the "off", every client starts
+  from it, and the shell writes "off" again at launch and on each return
+  to the foreground until the store holds it. A failed "off" no longer
+  throws, so the Settings branch drops its "off failed" state. `check_feature_rules` fails a raw `.telemetryEnabled(` read, and
+  `check-hygiene.py` fails if the manifest's UserDefaults entry and the
+  files allowed to use defaults disagree.

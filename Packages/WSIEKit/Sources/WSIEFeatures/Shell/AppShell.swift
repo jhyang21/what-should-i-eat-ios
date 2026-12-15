@@ -36,6 +36,8 @@ public final class AppShell {
     /// `SettingsRepository.setTelemetryEnabled(_:)`; tests give one that
     /// throws.
     @ObservationIgnored private let writeTelemetrySetting: (DataStore, Bool) throws -> Void
+    /// "Off" the store could not keep (2.1, "The data-sharing switch").
+    @ObservationIgnored private let sharingOff: SharingOffMarker
     /// Hands out the epoch readers (2.5, "Epoch").
     @ObservationIgnored private let epochs: SnapshotEpochs
     /// The delete under way, which a second call joins.
@@ -69,6 +71,8 @@ public final class AppShell {
     ///     7's registration for the new id. It gets the
     ///     current dependencies and returns the new ones, or throws when
     ///     the store cannot give the new install id.
+    ///   - sharingOff: the marker the root's clients start from
+    ///     (`SharingOffMarker.telemetryEnabled(_:)`).
     ///
     /// This is the app's shell, the only one whose haptics play; fixtures
     /// and tests use `init(fixture:)` or the internal init.
@@ -77,12 +81,13 @@ public final class AppShell {
         stopSending: @escaping @MainActor () async -> Void,
         resumeSending: @escaping @MainActor () async -> Void,
         setTelemetrySending: @escaping @MainActor (Bool) async -> Void,
-        rebuildAfterWipe: @escaping (FeatureDependencies) throws -> FeatureDependencies
+        rebuildAfterWipe: @escaping (FeatureDependencies) throws -> FeatureDependencies,
+        sharingOff: SharingOffMarker
     ) {
         self.init(
             deps: deps, stopSending: stopSending, resumeSending: resumeSending,
             setTelemetrySending: setTelemetrySending, rebuildAfterWipe: rebuildAfterWipe,
-            wipe: { try $0.deleteEverything() }, playsHaptics: true)
+            wipe: { try $0.deleteEverything() }, sharingOff: sharingOff, playsHaptics: true)
     }
 
     init(
@@ -99,6 +104,7 @@ public final class AppShell {
         readEpoch: @escaping (DataStore) throws -> SessionSnapshotRepository.Epoch = {
             try $0.sessionSnapshot.epoch()
         },
+        sharingOff: SharingOffMarker = SharingOffMarker(),
         playsHaptics: Bool = false
     ) {
         let router = AppRouter()
@@ -112,6 +118,7 @@ public final class AppShell {
         self.rebuild = rebuildAfterWipe
         self.wipe = wipe
         self.writeTelemetrySetting = writeTelemetrySetting
+        self.sharingOff = sharingOff
         self.haptics = WSIEHaptics(isEnabled: playsHaptics)
         let epochs = SnapshotEpochs(read: readEpoch)
         self.epochs = epochs
@@ -183,7 +190,14 @@ public final class AppShell {
     var hooks: ShellHooks {
         ShellHooks(
             deleteEverything: { [weak self] in await self?.deleteEverything() ?? .nothingRemoved },
-            setTelemetryEnabled: { [weak self] on in try await self?.setTelemetryEnabled(on) })
+            setTelemetryEnabled: { [weak self] on in try await self?.setTelemetryEnabled(on) },
+            telemetryEnabled: { [weak self] in self?.telemetryEnabled() ?? false })
+    }
+
+    /// Data sharing as Settings shows it: off while an "off" waits for the
+    /// store (2.1, "The data-sharing switch").
+    func telemetryEnabled() -> Bool {
+        sharingOff.telemetryEnabled(deps.store)
     }
 
     /// "Delete everything" (docs/app-spec.md, 3.2): one at a time. A call
@@ -219,18 +233,44 @@ public final class AppShell {
     }
 
     /// Sending goes off before the write and on only after it, so a write
-    /// that throws never leaves the client sending against the choice.
+    /// that throws never leaves the client sending against the choice. A
+    /// failed write of "off" still holds: the marker keeps it, and the
+    /// call returns. A failed write of "on" throws and changes nothing.
     /// With the restart screen up there is no live client (the old one is
     /// stopped for good), so only the setting changes; the next rebuild's
     /// client reads it.
     private func applyTelemetry(_ on: Bool) async throws {
-        guard !restartNeeded else {
+        let live = !restartNeeded
+        if !on, live { await setTelemetrySending(false) }
+        do {
             try writeTelemetrySetting(deps.store, on)
+        } catch {
+            guard !on else { throw error }
+            sharingOff.set()
             return
         }
-        if !on { await setTelemetrySending(false) }
-        try writeTelemetrySetting(deps.store, on)
-        if on { await setTelemetrySending(true) }
+        sharingOff.clear()
+        if on, live { await setTelemetrySending(true) }
+    }
+
+    /// At launch and on each return to the foreground: an "off" the store
+    /// could not keep is written again, in line with the deletes and
+    /// switches, and the marker goes once the store holds it. A write that
+    /// throws again keeps the marker for the next try. The marker is read
+    /// in line, so a retry behind a switch sees that switch's outcome.
+    public func retrySharingOff() async {
+        let before = lastInLine
+        let run = Task {
+            await before?.value
+            self.writePendingOff()
+        }
+        lastInLine = run
+        await run.value
+    }
+
+    private func writePendingOff() {
+        guard sharingOff.isSet, (try? writeTelemetrySetting(deps.store, false)) != nil else { return }
+        sharingOff.clear()
     }
 
     /// Sending stops, then the wipe, then the rebuild, so no request starts
@@ -275,6 +315,12 @@ public final class AppShell {
     /// `AppEnvironmentTests` can check which client the root turns.
     public func setTelemetryEnabledForTests(_ on: Bool) async throws {
         try await setTelemetryEnabled(on)
+    }
+
+    /// Data sharing as Settings shows it, so `AppEnvironmentTests` can
+    /// check the marker's part.
+    public func telemetryEnabledForTests() -> Bool {
+        telemetryEnabled()
     }
 
     /// "Try again" on the restart screen; true if it still shows.

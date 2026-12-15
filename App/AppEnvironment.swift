@@ -31,6 +31,9 @@ final class AppEnvironment {
     /// Step 10's queue store; `rebuildAfterWipe` hands over to its
     /// successor.
     private var telemetryStore: DataTelemetryQueueStore
+    /// "Off" for data sharing that the store could not keep; every client
+    /// starts from it (app-spec 2.1, "The data-sharing switch").
+    private let sharingOff: SharingOffMarker
     private var startedLaunchWork = false
 
     /// Throws when step 1 or step 3 fails; the caller shows the launch
@@ -38,14 +41,17 @@ final class AppEnvironment {
     /// passes no arguments, so the store opens at its default place. The
     /// app-hosted tests pass a store file of their own (the default place
     /// refuses to open under them, `HostedTests`), and may pass an attestor
-    /// and a step 5 read to drive the wipe.
+    /// and a step 5 read to drive the wipe. The data-sharing marker is on
+    /// the standard defaults unless the caller passes one; the hosted tests
+    /// must pass one on a suite of their own.
     static func live(
         storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
-        readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil
+        readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
+        sharingOff: SharingOffMarker? = nil
     ) throws -> AppEnvironment {
         #if DEBUG
-        if storeURL == nil, HostedTests.areLoaded { throw HostedTests.DefaultStoreRefused() }
+        if storeURL == nil || sharingOff == nil, HostedTests.areLoaded { throw HostedTests.DefaultStoreRefused() }
         #endif
         let readInstallID: @MainActor (DataStore) throws -> InstallID = readInstallID ?? Self.installID
         // 1, 2
@@ -67,9 +73,11 @@ final class AppEnvironment {
         // 8 to 10, then 11 in `init`.
         let location = CoreLocationService()
         let telemetryStore = DataTelemetryQueueStore(store)
+        let sharingOff = sharingOff ?? SharingOffMarker(defaults: .standard)
         let senders = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
-            reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
+            reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore,
+            sharingOff: sharingOff)
         let deps = FeatureDependencies(
             catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
             places: senders.places, placeLookup: senders.placeLookup, location: location, directions: SystemURLOpener(),
@@ -78,14 +86,14 @@ final class AppEnvironment {
         return AppEnvironment(
             deps: deps, store: store, config: config, transport: transport, reachability: reachability,
             attestor: attestor, readInstallID: readInstallID, location: location, senders: senders,
-            telemetryStore: telemetryStore)
+            telemetryStore: telemetryStore, sharingOff: sharingOff)
     }
 
     private init(
         deps: FeatureDependencies, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
         reachability: NetworkReachability, attestor: any AppAttesting,
         readInstallID: @escaping @MainActor (DataStore) throws -> InstallID, location: any LocationProviding,
-        senders: InstallBound, telemetryStore: DataTelemetryQueueStore
+        senders: InstallBound, telemetryStore: DataTelemetryQueueStore, sharingOff: SharingOffMarker
     ) {
         self.store = store
         self.config = config
@@ -96,6 +104,7 @@ final class AppEnvironment {
         self.location = location
         self.senders = senders
         self.telemetryStore = telemetryStore
+        self.sharingOff = sharingOff
         // 11. The wipe steps reach `self` weakly, through `ref`, once
         // `shell` is set. A main-actor closure is Sendable, so it captures
         // a constant reference, not a local var.
@@ -106,7 +115,8 @@ final class AppEnvironment {
             resumeSending: { await ref.environment?.resumeSending() },
             // The current client: after a rebuild, the new install's.
             setTelemetrySending: { on in await ref.environment?.senders.telemetry.setEnabled(on) },
-            rebuildAfterWipe: { current in try ref.environment?.rebuildAfterWipe(from: current) ?? current })
+            rebuildAfterWipe: { current in try ref.environment?.rebuildAfterWipe(from: current) ?? current },
+            sharingOff: sharingOff)
         ref.environment = self
     }
 
@@ -118,6 +128,7 @@ final class AppEnvironment {
     func afterFirstFrame() {
         guard !startedLaunchWork else { return }
         startedLaunchWork = true
+        retrySharingOff()
         let store = store, telemetry = senders.telemetry
         let prune = Task.detached(priority: .utility) { _ = try? store.events.pruneExpired() }
         let attest = senders.attest.start(after: prune)
@@ -130,7 +141,19 @@ final class AppEnvironment {
     /// After a wipe that threw: the same id, so every sender goes back as
     /// it was, telemetry to the person's setting.
     private func resumeSending() async {
-        await senders.resumeSending(telemetryEnabled: (try? store.settings.telemetryEnabled()) ?? false)
+        await senders.resumeSending(telemetryEnabled: sharingOff.telemetryEnabled(store))
+    }
+
+    /// Each return to the foreground: an "off" the store could not keep is
+    /// written again. The task is for the hosted tests.
+    @discardableResult
+    func didBecomeActive() -> Task<Void, Never> {
+        retrySharingOff()
+    }
+
+    @discardableResult
+    private func retrySharingOff() -> Task<Void, Never> {
+        Task { [shell] in await shell.retrySharingOff() }
     }
 
     /// When the app goes to the background: the session snapshot first
@@ -173,7 +196,8 @@ final class AppEnvironment {
         attestClear = nil
         senders = Self.installBound(
             installID: installID, store: store, config: config, transport: transport,
-            reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore)
+            reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore,
+            sharingOff: sharingOff)
         senders.attest.start(after: cleared)
         return old.replacingInstallBound(
             places: senders.places, placeLookup: senders.placeLookup, telemetry: senders.telemetry)
@@ -206,7 +230,7 @@ final class AppEnvironment {
     private static func installBound(
         installID: InstallID, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
         reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
-        telemetryStore: DataTelemetryQueueStore
+        telemetryStore: DataTelemetryQueueStore, sharingOff: SharingOffMarker
     ) -> InstallBound {
         // 8. G3 part 2: services PR 2b swaps `NoPlaceLookup()` for the live
         // lookup over the cache step 9 shares (docs/app-spec.md, 6.3).
@@ -223,7 +247,7 @@ final class AppEnvironment {
         let telemetry = TelemetryClient(
             config: config, installID: installID, appVersion: AppVersion.current(),
             transport: transport, reachability: reachability,
-            enabled: (try? store.settings.telemetryEnabled()) ?? false,
+            enabled: sharingOff.telemetryEnabled(store),
             store: telemetryStore)
         return InstallBound(
             places: places, placeLookup: placeLookup, telemetry: telemetry,
@@ -339,9 +363,10 @@ private final class WeakEnvironment {
 
 #if DEBUG
 /// The app-hosted tests run inside the app, on the simulator's one copy of
-/// the app's store. Under them, `AppEnvironment.live()` without a store
-/// file of the test's own throws, so no test (and no path such as
-/// `Launch.attempt()`) reads or writes that store or its telemetry row.
+/// the app's store and defaults. Under them, `AppEnvironment.live()`
+/// without a store file and a data-sharing marker of the test's own
+/// throws, so no test (and no path such as `Launch.attempt()`) reads or
+/// writes that store, its telemetry row or the app's marker.
 enum HostedTests {
     struct DefaultStoreRefused: Error {}
 

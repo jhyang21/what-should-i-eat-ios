@@ -466,6 +466,36 @@ Compile time, the haptics host and the install epoch (app spec 2.5,
     around a `@MainActor` closure call; the internal `retryRebuild()`) and
     the reader check added to `aWipeThatThrowsRemovesNothingAndSaysSo`;
     `import WSIEDesign` for `tick` and `.answerPicked`.
+17. `Shell/SharingOffMarker.swift` — `import os` and a `static let` of
+    `Logger` in a class under the package's default main-actor
+    isolation; `UserDefaults` held as an optional `let` in a non-Sendable
+    class; `bool(forKey:)`, `set(_:forKey:)`, `removeObject(forKey:)`;
+    `log.notice` with a plain string; `public static let key`.
+18. `Shell/AppShell.swift`, `applyTelemetry(_:)` — `do { try … } catch
+    { guard !on else { throw error }; … }` in an `async throws` method;
+    `retrySharingOff()`, a `public … async` method that sets
+    `lastInLine` to a `Task<Void, Never>` and awaits `run.value`;
+    `writePendingOff()`, `(try? writeTelemetrySetting(…, false)) != nil`
+    on a `Void`-returning throwing closure; the `telemetryEnabled:` hook
+    closure `{ [weak self] in self?.telemetryEnabled() ?? false }`.
+19. `Shell/FeatureDependencies.swift`, `ShellHooks.telemetryEnabled` — a
+    third stored closure, `@MainActor () -> Bool`, in the memberwise
+    init.
+20. `App/AppEnvironment.swift` — `SharingOffMarker(defaults: .standard)`
+    from the app target (a public init of WSIEFeatures taking
+    `UserDefaults`); `@discardableResult` on `didBecomeActive() ->
+    Task<Void, Never>` and the private `retrySharingOff()`, a `[shell]`
+    capture list in its `Task`; the extra
+    `sharingOff` parameter through `live`, `init` and `installBound`.
+21. `App/RootView.swift`, `.onChange(of: scenePhase)` — a `switch` over
+    `ScenePhase` with `.background`, `.active` and `default`.
+22. Tests: `AppShellTests.SettingWrites` (a `@MainActor` class whose
+    method a closure passed as `write:` calls), `makeShell(…marker:)`, the
+    internal `SharingOffMarker()` and `set()` through `@testable`;
+    `AppEnvironmentTests.newMarker(pending:)` (`try #require(UserDefaults(suiteName:))`
+    in a static throwing func), `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff`
+    (`await environment.didBecomeActive().value`), and the public
+    `telemetryEnabledForTests()` in `#if DEBUG`.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
@@ -496,3 +526,12 @@ Run time (open until the named check passes):
    checks in CI run 49298595437,
    `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
    `LaunchTests.testAppLaunchesToDecideHome`.)
+4. `App/AppEnvironment.swift`, `afterFirstFrame()`, and
+   `App/RootView.swift`, the `.active` case — the two calls that start
+   `AppShell.retrySharingOff()`. No test drives either:
+   `afterFirstFrame` also starts the attest and flush, and the scene
+   phase comes only from a real scene. Watch: on a device, with the
+   marker set by hand in a debug build, launch, and come back from the
+   background; the log shows "marker cleared" each time it was set.
+   Removed once a hosted test drives `afterFirstFrame` or that pass is
+   done.

@@ -54,8 +54,8 @@ struct AppShellTests {
     struct WriteFailed: Error {}
 
     /// A shell whose wipe steps and client switches write to `log`; `stop`
-    /// runs inside the stop step, `client` inside the client switch, and
-    /// `write` is the setting's write.
+    /// runs inside the stop step, `client` inside the client switch,
+    /// `write` is the setting's write and `marker` the data-sharing marker.
     private func makeShell(
         _ deps: FeatureDependencies,
         log: StepLog,
@@ -63,7 +63,8 @@ struct AppShellTests {
         client: @escaping @MainActor (Bool) async -> Void = { _ in },
         rebuild: @escaping (FeatureDependencies) throws -> FeatureDependencies = { $0 },
         wipe: @escaping (DataStore) throws -> Void = { try $0.deleteEverything() },
-        write: @escaping (DataStore, Bool) throws -> Void = { try $0.settings.setTelemetryEnabled($1) }
+        write: @escaping (DataStore, Bool) throws -> Void = { try $0.settings.setTelemetryEnabled($1) },
+        marker: SharingOffMarker = SharingOffMarker()
     ) -> AppShell {
         AppShell(
             deps: deps,
@@ -84,7 +85,24 @@ struct AppShellTests {
                 log.steps.append("wipe")
                 try wipe(store)
             },
-            writeTelemetrySetting: write)
+            writeTelemetrySetting: write,
+            sharingOff: marker)
+    }
+
+    /// The setting's write, logged; the next `fails` writes throw.
+    @MainActor
+    final class SettingWrites {
+        var fails = 0
+        var log: [String] = []
+
+        func write(_ store: DataStore, _ on: Bool) throws {
+            log.append(on ? "write on" : "write off")
+            if fails > 0 {
+                fails -= 1
+                throw WriteFailed()
+            }
+            try store.settings.setTelemetryEnabled(on)
+        }
     }
 
     /// A live client over `transport` and the store's queue row, with one
@@ -363,27 +381,168 @@ struct AppShellTests {
         #expect(try deps.store.settings.telemetryQueue() == nil, "the ended flush saved the queue again")
     }
 
-    /// Off goes to the client before the write, so a write that throws
-    /// still stops sending for this launch, and the caller hears of it.
-    @Test func aFailedWriteOnOffStillStopsSendingAndThrows() async throws {
+    /// Off goes to the client before the write. A write that throws still
+    /// holds the choice: the marker keeps "off", the call returns, and
+    /// Settings shows sharing off (app-spec 2.1, "The data-sharing
+    /// switch").
+    @Test func aFailedWriteOfOffSetsTheMarkerAndReturns() async throws {
         let deps = try FeatureDependencies.fixture()
         let log = StepLog()
-        let shell = makeShell(deps, log: log, write: { _, _ in throw WriteFailed() })
-        await #expect(throws: WriteFailed.self) { try await shell.hooks.setTelemetryEnabled(false) }
+        let marker = SharingOffMarker()
+        let shell = makeShell(deps, log: log, write: { _, _ in throw WriteFailed() }, marker: marker)
+        try await shell.hooks.setTelemetryEnabled(false)
         #expect(log.steps == ["sending off"])
-        #expect(try deps.store.settings.telemetryEnabled())
+        #expect(marker.isSet)
+        #expect(try deps.store.settings.telemetryEnabled(), "the test's write should not reach the store")
+        #expect(!shell.hooks.telemetryEnabled(), "Settings shows the store's on, not the person's off")
     }
 
     /// On goes to the client only after the write, so a write that throws
-    /// leaves sending off.
-    @Test func aFailedWriteOnOnLeavesSendingOff() async throws {
+    /// leaves sending off, and the marker as it was: a waiting "off" still
+    /// holds.
+    @Test(arguments: [false, true])
+    func aFailedWriteOfOnLeavesTheClientAndTheMarker(_ markerSet: Bool) async throws {
         let deps = try FeatureDependencies.fixture()
-        try deps.store.settings.setTelemetryEnabled(false)
+        try deps.store.settings.setTelemetryEnabled(markerSet)
         let log = StepLog()
-        let shell = makeShell(deps, log: log, write: { _, _ in throw WriteFailed() })
+        let marker = SharingOffMarker()
+        if markerSet { marker.set() }
+        let shell = makeShell(deps, log: log, write: { _, _ in throw WriteFailed() }, marker: marker)
         await #expect(throws: WriteFailed.self) { try await shell.hooks.setTelemetryEnabled(true) }
         #expect(log.steps.isEmpty, "the client went on although the write threw")
+        #expect(marker.isSet == markerSet)
+        #expect(!shell.hooks.telemetryEnabled())
+    }
+
+    /// A write that goes through clears the marker: the store holds the
+    /// choice again, whichever it is.
+    @Test(arguments: [false, true])
+    func aWriteThatGoesThroughClearsTheMarker(_ on: Bool) async throws {
+        let deps = try FeatureDependencies.fixture()
+        let marker = SharingOffMarker()
+        marker.set()
+        let shell = makeShell(deps, log: StepLog(), marker: marker)
+        try await shell.hooks.setTelemetryEnabled(on)
+        #expect(!marker.isSet)
+        #expect(try deps.store.settings.telemetryEnabled() == on)
+        #expect(shell.hooks.telemetryEnabled() == on)
+    }
+
+    /// The retry writes "off" while the marker is set, keeps the marker
+    /// while the write throws, and clears it once the store takes "off".
+    /// It never turns the client (already off), and with no marker it
+    /// writes nothing.
+    @Test func theRetryClearsTheMarkerOnceTheStoreHoldsOff() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let log = StepLog()
+        let writes = SettingWrites()
+        // The switch's write, then the first retry's.
+        writes.fails = 2
+        let marker = SharingOffMarker()
+        let shell = makeShell(deps, log: log, write: { try writes.write($0, $1) }, marker: marker)
+        try await shell.hooks.setTelemetryEnabled(false)
+        await shell.retrySharingOff()
+        #expect(marker.isSet, "a retry that threw cleared the marker")
+        #expect(try deps.store.settings.telemetryEnabled())
+
+        await shell.retrySharingOff()
+        #expect(!marker.isSet)
         #expect(try !deps.store.settings.telemetryEnabled())
+        await shell.retrySharingOff()
+        #expect(writes.log == ["write off", "write off", "write off"])
+        #expect(log.steps == ["sending off"])
+        #expect(!shell.hooks.telemetryEnabled())
+    }
+
+    /// A retry runs in line behind the switches before it. One queued
+    /// behind a switch to on finds the marker gone and writes nothing, so
+    /// it never stores "off" under a client that sends. One queued behind
+    /// a failing switch to off writes "off" again.
+    @Test func aRetryBehindASwitchToOnWritesNothing() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let log = StepLog()
+        let calls = StepLog()
+        let gate = Gate()
+        let writes = SettingWrites()
+        let marker = SharingOffMarker()
+        marker.set()
+        let shell = makeShell(
+            deps, log: log, stop: { await gate.wait() }, write: { try writes.write($0, $1) }, marker: marker)
+        let hooks = shell.hooks
+        let delete = Task { await hooks.deleteEverything() }
+        while log.steps.isEmpty { await Task.yield() }
+        let change = Task {
+            calls.steps.append("switch")
+            try await hooks.setTelemetryEnabled(true)
+        }
+        while calls.steps.isEmpty { await Task.yield() }
+        let retry = Task { await shell.retrySharingOff() }
+        for _ in 0..<10 { await Task.yield() }
+        gate.open()
+        _ = await delete.value
+        try await change.value
+        await retry.value
+        #expect(writes.log == ["write on"])
+        #expect(!marker.isSet)
+        #expect(try deps.store.settings.telemetryEnabled())
+        #expect(log.steps.last == "sending on")
+    }
+
+    /// A retry queued behind a switch to off whose write throws reads the
+    /// marker only when its turn comes, so it writes "off" again.
+    @Test func aRetryBehindAFailingSwitchToOffWritesItAgain() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let log = StepLog()
+        let calls = StepLog()
+        let gate = Gate()
+        let writes = SettingWrites()
+        writes.fails = 1
+        let marker = SharingOffMarker()
+        let shell = makeShell(
+            deps, log: log, stop: { await gate.wait() }, write: { try writes.write($0, $1) }, marker: marker)
+        let hooks = shell.hooks
+        let delete = Task { await hooks.deleteEverything() }
+        while log.steps.isEmpty { await Task.yield() }
+        let change = Task {
+            calls.steps.append("switch")
+            try await hooks.setTelemetryEnabled(false)
+        }
+        while calls.steps.isEmpty { await Task.yield() }
+        let retry = Task { await shell.retrySharingOff() }
+        for _ in 0..<10 { await Task.yield() }
+        #expect(!marker.isSet, "the switch ran beside the delete")
+        gate.open()
+        _ = await delete.value
+        try await change.value
+        await retry.value
+        #expect(writes.log == ["write off", "write off"])
+        #expect(!marker.isSet)
+        #expect(try !deps.store.settings.telemetryEnabled())
+    }
+
+    /// "Delete everything" leaves data sharing as it was: the effective
+    /// value, so a set marker stays set and sharing stays off, whatever
+    /// the wipe's outcome.
+    @Test(arguments: DeleteEnd.allCases)
+    func aWipeKeepsAWaitingOff(_ end: DeleteEnd) async throws {
+        let deps = try FeatureDependencies.fixture()
+        let marker = SharingOffMarker()
+        marker.set()
+        let shell = makeShell(
+            deps, log: StepLog(),
+            rebuild: { old in
+                if end == .restartNeeded { throw RebuildFailed() }
+                return old
+            },
+            wipe: { store in
+                if end == .nothingRemoved { throw WipeFailed() }
+                try store.deleteEverything()
+            },
+            marker: marker)
+        _ = await shell.hooks.deleteEverything()
+        #expect(marker.isSet)
+        #expect(try deps.store.settings.telemetryEnabled(), "the wipe wrote the setting")
+        #expect(!shell.hooks.telemetryEnabled())
     }
 
     enum DeleteEnd: CaseIterable, Sendable {
@@ -505,7 +664,7 @@ struct AppShellTests {
     @Test func onlyTheLiveShellPlaysHaptics() throws {
         let live = AppShell(
             deps: try FeatureDependencies.fixture(), stopSending: {}, resumeSending: {},
-            setTelemetrySending: { _ in }, rebuildAfterWipe: { $0 })
+            setTelemetrySending: { _ in }, rebuildAfterWipe: { $0 }, sharingOff: SharingOffMarker())
         let fixture = AppShell(fixture: try FeatureDependencies.fixture())
         for shell in [live, fixture] { shell.haptics.play(.answerPicked) }
         #expect(live.haptics.tick == 1)
