@@ -380,3 +380,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   which proves the client's largest queue fits the bound; the features
   layer owes `SnapshotPrivacyTests`, which proves no place content goes
   into the snapshot.
+- 2026-12-14: Schema v1 (not shipped) gains `nearby_snapshot`, a second
+  one-row table of bytes for Nearby's slot (app spec 2.5): Nearby's
+  filters and origin, kept by the shell while the cover is open, so a
+  relaunch after Directions can reopen it. It keeps no save time, since
+  nothing reads one. It has the session snapshot's
+  epoch fence, and `SessionSnapshotRepository.clear(db)` deletes it with
+  the snapshot, so Start over and the three erase paths take it too. The
+  typed place it may hold stays on the phone and never goes in telemetry.

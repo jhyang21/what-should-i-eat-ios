@@ -18,8 +18,9 @@ no test-support target is shared by the kit's test targets and the app tests; ke
 the same keeps one interval and one deadline.
 
 Outside the rule: a loop of `await Task.detached {}.value` (the `poolTurns` loops in
-`AppTests/AppEnvironmentTests.swift`), which gives the pool turns to show that a step does
-not happen, something `Wait.until` cannot show.
+`AppTests/AppEnvironmentTests.swift`, the `settleTurns` loops in
+`Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift`), which gives the pool
+turns to show that a step does not happen, something `Wait.until` cannot show.
 
 Not caught: a poll by other means (a timer, a free `sleep()` or `usleep()` call, a recursive
 function). Flagged though not a spin: a `Task.yield()` inside a closure that a loop only

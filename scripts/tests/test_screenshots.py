@@ -20,6 +20,7 @@ sys.path.insert(0, str(SCRIPTS))
 import check_full_tour  # noqa: E402
 import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
+import quiet_sim  # noqa: E402
 import stall_capture  # noqa: E402
 import tour_scope  # noqa: E402
 import watch_tour  # noqa: E402
@@ -946,9 +947,18 @@ class RunTour(unittest.TestCase):
         for flag in ("-project", "-scheme", "-workspace", "-derivedDataPath"):
             self.assertNotIn(flag, call)
 
+    def test_the_tour_stops_first_on_a_simulator_that_is_not_booted(self):
+        # Run 49211831478, small-ax3 2-of-2: the first simctl call found the
+        # simulator Shutdown and the job left no record of why.
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        check = text.index("--require-booted")
+        self.assertLess(check, text.index("xcrun simctl"))
+        self.assertIn('--out "build/logs/not-booted-$NAME"', text[text.rindex("stall_capture.py", 0, check):check])
+        self.assertLess(text.index('NAME="$CONFIG'), check)
+
     def test_the_tour_checks_the_stall_capture_and_hands_it_the_simulator(self):
         text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
-        check = text.index("stall_capture.py")
+        check = text.rindex("stall_capture.py", 0, text.index(" --check"))
         self.assertLess(check, text.index("xcodebuild test-without-building"))
         self.assertIn("--check", text[check:text.index("\n\n", check)])
         watch = text[text.index("watch_tour.py"):text.index("xcodebuild test-without-building")]
@@ -1039,7 +1049,118 @@ class StallCapture(unittest.TestCase):
         # the sample's or the log's own work.
         order = [[name for name, _ in records] for _, records in stall_capture.phases("ABC", 360)]
         self.assertEqual(order[0][0], "host-processes")
-        self.assertEqual(order[1:], [["coresimulator-sample"], ["simulator-log"]])
+        self.assertEqual(order[1:], [["coresimulator-sample"], ["simulator-log"], ["coresimulator-log"]])
+
+    def test_the_check_can_skip_the_simulator_log_and_the_host_log_comes_last(self):
+        # SIM_LOG_ONLY_ON_STALL: the check before the tour reads no
+        # simulator log; a stall still does.
+        order = [[name for name, _ in records] for _, records in stall_capture.phases("ABC", 360, sim_log=False)]
+        self.assertEqual(order[1:], [["coresimulator-sample"], ["coresimulator-log"]])
+        found = dict(record for _, records in stall_capture.phases("ABC", 360, sim_log=False) for record in records)
+        host = found["coresimulator-log"]
+        self.assertEqual(host[:2], ["/usr/bin/log", "show"])
+        predicate = host[host.index("--predicate") + 1]
+        self.assertEqual(predicate, 'process IN {"CoreSimulatorService", "simdiskimaged"}')
+
+    def test_the_host_log_reaches_back_to_the_boot_and_past_the_phases_before_it(self):
+        def windows(**k):
+            found = dict(record for _, records in stall_capture.phases("ABC", 360, **k) for record in records)
+            return {name: command[command.index("--last") + 1] for name, command in found.items()
+                    if name.startswith("coresimulator-log")}
+        lists_and_sample = int(stall_capture.LISTS_LIMIT + stall_capture.SAMPLE_LIMIT + 2 * stall_capture.STOP_GRACE)
+        sim_log = int(stall_capture.LOG_LIMIT + stall_capture.STOP_GRACE)
+        self.assertEqual(windows(), {"coresimulator-log": f"{360 + lists_and_sample + sim_log}s"})
+        self.assertEqual(windows(sim_log=False), {"coresimulator-log": f"{360 + lists_and_sample}s"})
+        # `log show` prints the oldest line first, so a read back to the boot
+        # that runs out of time would lose the stall's own minutes: the
+        # stall's window keeps its own record.
+        self.assertEqual(windows(host_reach=1500.4), {
+            "coresimulator-log": f"{360 + lists_and_sample + sim_log}s",
+            "coresimulator-log-since-boot": f"{1500 + lists_and_sample + sim_log}s"})
+        limit, records = stall_capture.phases("ABC", 360, host_reach=1500.4)[-1]
+        self.assertEqual((limit, [name for name, _ in records]),
+                         (stall_capture.HOST_LOG_LIMIT, ["coresimulator-log", "coresimulator-log-since-boot"]))
+        self.assertEqual(stall_capture.boot_reach({"SIM_BOOTED_AT": "1000"}, 2000.0), 1000 + stall_capture.BOOT_LEAD)
+        for environ in ({}, {"SIM_BOOTED_AT": ""}, {"SIM_BOOTED_AT": "soon"}, {"SIM_BOOTED_AT": "3000"}):
+            self.assertIsNone(stall_capture.boot_reach(environ, 2000.0), environ)
+
+    def test_a_capture_reaches_back_to_the_boot_and_the_check_does_not(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.dict(os.environ, {"SIM_BOOTED_AT": "1000"}), \
+                mock.patch.object(stall_capture.time, "time", lambda: 2000.0), \
+                mock.patch.object(stall_capture, "phases", lambda *a: seen.append(a) or []):
+            stall_capture.capture("U", folder, 10)
+            stall_capture.capture("U", folder, 10, sim_log=False, since_boot=False)
+        self.assertEqual(seen, [("U", 10, True, 1000 + stall_capture.BOOT_LEAD), ("U", 10, False, None)])
+
+    def test_main_check_skips_the_simulator_log_only_when_asked(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as folder, mock.patch("sys.stdout", io.StringIO()), \
+                mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch.object(stall_capture, "capture", lambda *a, **k: seen.append(k) or []):
+            stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"])
+            stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check", "--no-sim-log"])
+        self.assertEqual(seen, [{"sim_log": True, "since_boot": False}, {"sim_log": False, "since_boot": False}])
+        with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit):
+            stall_capture.main(["--udid", "U", "--out", "x", "--last", "10", "--no-sim-log"])
+
+    @staticmethod
+    def listing(state):
+        devices = {"devices": {"rt": [{"udid": "OTHER", "state": "Booted"}, {"udid": "U", "state": state}]}}
+        return lambda command, **_: mock.Mock(stdout=json.dumps(devices))
+
+    def test_a_booted_simulator_passes_without_a_capture(self):
+        calls = []
+        with mock.patch.object(stall_capture, "capture", lambda *a, **k: calls.append(a) or []):
+            status, lines = stall_capture.require_booted("U", "out", 360, self.listing("Booted"))
+        self.assertEqual((status, calls), (0, []))
+        self.assertEqual(lines, ["simulator U is Booted"])
+
+    def test_a_simulator_that_is_not_booted_fails_after_a_capture_without_its_log(self):
+        # Run 49211831478, small-ax3 2-of-2: the build ran, then simctl said
+        # Shutdown at the tour's first call, and nothing said why.
+        calls = []
+        shutdown = ("2026-11-03 CoreSimulatorService: Shutting down iOS 27.2 (U) because a path is on an "
+                    "unmounting volume")
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "coresimulator-log-since-boot.txt").write_text(
+                "2026-11-03 simdiskimaged: Unmounting /Volumes/x attempt=0\n" + shutdown + "\n", encoding="utf-8")
+            (Path(folder) / "coresimulator-log.txt").write_text("noise\n" + shutdown + "\n", encoding="utf-8")
+            with mock.patch.object(stall_capture, "capture",
+                                   lambda *a, **k: calls.append((a, k)) or ["sample: exited 1"]):
+                status, lines = stall_capture.require_booted("U", folder, 360, self.listing("Shutdown"))
+        self.assertEqual(status, 1)
+        self.assertEqual(calls, [(("U", folder, 360), {"sim_log": False})])
+        self.assertTrue(lines[0].startswith("::error::simulator U is Shutdown, not Booted, before the tour; "), lines)
+        self.assertIn(folder, lines[0])
+        # Both host records are read, and a line in both is quoted once.
+        self.assertEqual(lines[1:], ["host log: 2026-11-03 simdiskimaged: Unmounting /Volumes/x attempt=0",
+                                     f"host log: {shutdown}", "stall capture: sample: exited 1"])
+
+    def test_an_unreadable_state_does_not_stop_the_tour(self):
+        def hangs(command, **_):
+            raise subprocess.TimeoutExpired(command, 20)
+        for run in (hangs, lambda command, **_: mock.Mock(stdout="not json"),
+                    lambda command, **_: mock.Mock(stdout="[]"),
+                    lambda command, **_: mock.Mock(stdout='{"devices": {"rt": []}}')):
+            with mock.patch.object(stall_capture, "capture", lambda *a, **k: self.fail("captured")):
+                status, lines = stall_capture.require_booted("U", "out", 360, run)
+            self.assertEqual(status, 0)
+            self.assertTrue(lines[0].startswith("::warning::could not read simulator U's state ("), lines)
+
+    def test_main_require_booted_fails_and_writes_the_summary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            with mock.patch.object(stall_capture, "require_booted",
+                                   lambda *a: (1, ["::error::simulator U is Shutdown, not Booted", "host log: x"])), \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                    mock.patch("sys.stdout", io.StringIO()) as out:
+                status = stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--require-booted"])
+            written = summary.read_text(encoding="utf-8")
+        self.assertEqual(status, 1)
+        self.assertIn("::error::simulator U is Shutdown, not Booted\nhost log: x\n", out.getvalue())
+        self.assertEqual(written, "- simulator U is Shutdown, not Booted\n")
 
     def test_the_records_name_the_simulator_and_the_log_window(self):
         found = dict(record for _, records in stall_capture.phases("ABC", 360) for record in records)
@@ -1145,7 +1266,7 @@ class StallCapture(unittest.TestCase):
         # A broken diagnostic must not fail every screenshot job.
         with tempfile.TemporaryDirectory() as folder:
             summary = Path(folder) / "summary.md"
-            with mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+            with mock.patch.object(stall_capture, "capture", lambda *a, **k: ["x: exited 1"]), \
                     mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
                     mock.patch("sys.stdout", io.StringIO()) as out:
                 self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 0)
@@ -1161,7 +1282,7 @@ class StallCapture(unittest.TestCase):
 
     def test_a_summary_that_cannot_be_written_is_a_warning(self):
         with tempfile.TemporaryDirectory() as folder, \
-                mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+                mock.patch.object(stall_capture, "capture", lambda *a, **k: ["x: exited 1"]), \
                 mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": folder}), \
                 mock.patch("sys.stdout", io.StringIO()) as out:
             self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 0)
@@ -1171,6 +1292,248 @@ class StallCapture(unittest.TestCase):
         with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit) as stopped:
             stall_capture.main(["--udid", "U", "--last", "10", "--check"])
         self.assertEqual(stopped.exception.code, 2)
+
+
+class QuietSim(unittest.TestCase):
+    WORKFLOW = SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml"
+
+    def services(self, text):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "services.txt"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_the_services_file_keeps_what_the_tour_needs(self):
+        stop, keep = quiet_sim.read_services()
+        self.assertGreater(len(stop), 0)
+        for label, reason in stop:
+            self.assertTrue(label.startswith("com.apple."), label)
+            self.assertGreater(len(reason.split()), 1, label)
+        # The services the tour runs through (the lead's list); the map
+        # states ask for the location.
+        for needed in ("com.apple.SpringBoard", "com.apple.backboardd", "com.apple.runningboardd",
+                       "com.apple.testmanagerd", "com.apple.accessibility.axAuditDaemon.deviceservice",
+                       "com.apple.AccessibilityUIServer", "com.apple.locationd"):
+            self.assertTrue(any(quiet_sim.kept(needed, pattern) for pattern in keep), needed)
+
+    def test_a_services_file_that_breaks_its_rules_is_refused(self):
+        cases = {
+            "keep com.apple.accessibility.*  needed\nstop com.apple.accessibility.heard  no\n":
+                "com.apple.accessibility.heard: the tour needs it (keep com.apple.accessibility.*)",
+            "keep com.apple.SpringBoard  needed\nstop com.apple.SpringBoard  no\n":
+                "com.apple.SpringBoard: the tour needs it",
+            "stop com.apple.chronod  widgets\nstop com.apple.chronod  again\n": "com.apple.chronod is listed twice",
+            "stop com.apple.chronod\n": "line 1: want 'stop' or 'keep', a label and a reason",
+            "halt com.apple.chronod  widgets\n": "line 1: want 'stop' or 'keep'",
+            "stop com.apple.health*  all of it\n": "a stop entry names one label",
+            "stop UIKitApplication:x[fe85]  one copy\n": "a stop entry names one label",
+        }
+        for text, error in cases.items():
+            with self.assertRaises(quiet_sim.ServicesError) as raised:
+                quiet_sim.read_services(self.services(text))
+            self.assertIn(error, str(raised.exception), text)
+        stop, keep = quiet_sim.read_services(self.services(
+            "# a comment\n\nkeep com.apple.SpringBoard  needed\nstop\tcom.apple.chronod\tWidget timelines; none.\n"))
+        self.assertEqual((stop, keep), ([("com.apple.chronod", "Widget timelines; none.")], ["com.apple.SpringBoard"]))
+
+    def test_main_fails_on_a_bad_services_file(self):
+        bad = self.services("keep com.apple.SpringBoard  x\nstop com.apple.SpringBoard  y\n")
+        with mock.patch("sys.stdout", io.StringIO()) as out:
+            status = quiet_sim.main(["--udid", "U", "--out", str(bad.parent / "q.txt"), "--services", str(bad)])
+        self.assertEqual(status, 1)
+        self.assertIn("::error::quiet sim: ", out.getvalue())
+
+    class Sim:
+        """A fake subprocess.run for `simctl spawn U launchctl ...`, with a
+        clock that each call and sleep moves on."""
+        def __init__(self, answers_after=0, running=("com.apple.chronod", "com.apple.apsd"), back=(),
+                     fail_disable=(), not_loaded=(), off=None, disabled_word="disabled"):
+            self.now, self.calls, self.lists = 0.0, [], 0
+            self.answers_after, self.running, self.back = answers_after, set(running), set(back)
+            self.fail_disable, self.not_loaded, self.off = set(fail_disable), set(not_loaded), off
+            self.stopped, self.disabled_word = set(), disabled_word
+
+        def clock(self):
+            return self.now
+
+        def sleep(self, seconds):
+            self.now += seconds
+
+        def __call__(self, command, **_):
+            self.now += 1
+            self.assert_spawn(command)
+            verb, args = command[5], command[6:]
+            self.calls.append((verb, *args))
+            if verb == "list":
+                self.lists += 1
+                if self.now < self.answers_after:
+                    raise subprocess.TimeoutExpired(command, quiet_sim.CALL_LIMIT)
+                rows = ["PID\tStatus\tLabel", "1\t0\tcom.apple.SpringBoard"]
+                for label in sorted(self.running | self.back):
+                    pid = "-" if label in self.stopped and label not in self.back else "77"
+                    rows.append(f"{pid}\t0\t{label}")
+                return mock.Mock(returncode=0, stdout="\n".join(rows) + "\n", stderr="")
+            if verb == "disable":
+                label = args[0].removeprefix("system/")
+                return mock.Mock(returncode=1 if label in self.fail_disable else 0, stdout="",
+                                 stderr="Could not disable" if label in self.fail_disable else "")
+            if verb == "bootout":
+                label = args[0].removeprefix("system/")
+                self.stopped.add(label)
+                return mock.Mock(returncode=3 if label in self.not_loaded else 0, stdout="",
+                                 stderr="No such process" if label in self.not_loaded else "")
+            if verb == "print-disabled":
+                off = self.off if self.off is not None else {
+                    call[1].removeprefix("system/") for call in self.calls if call[0] == "disable"}
+                text = "disabled services = {\n" + "".join(f'\t"{label}" => {self.disabled_word}\n' for label in sorted(off))
+                return mock.Mock(returncode=0, stdout=text + "}\n", stderr="")
+            raise AssertionError(command)
+
+        @staticmethod
+        def assert_spawn(command):
+            assert command[:5] == ["xcrun", "simctl", "spawn", "U", "launchctl"], command
+
+    STOP = [("com.apple.chronod", "widgets"), ("com.apple.apsd", "push"), ("com.apple.remindd", "reminders")]
+
+    def quiet(self, sim, stop=STOP):
+        recorded = []
+        lines = quiet_sim.quiet("U", stop, run=sim, clock=sim.clock, sleep=sim.sleep, record=recorded.append)
+        return lines, recorded
+
+    def test_it_waits_for_launchd_then_disables_and_boots_out_each_service(self):
+        # Another project's runners answered 135 to 406 s into boot.
+        sim = self.Sim(answers_after=40, not_loaded={"com.apple.remindd"})
+        lines, recorded = self.quiet(sim)
+        self.assertEqual(sim.lists, 5)  # three without an answer, one with, one after the stops
+        self.assertTrue(recorded[0].startswith("launchctl list after 1 s: no answer (did not finish in 20 s)"), recorded)
+        for label, _ in self.STOP:
+            disable = sim.calls.index(("disable", f"system/{label}"))
+            self.assertLess(disable, sim.calls.index(("bootout", f"system/{label}")))
+        self.assertEqual(len(lines), 1, lines)
+        self.assertRegex(lines[0], r"^quiet sim: 3 of 3 services stopped and disabled \(2 were running\) "
+                                   r"after \d+ s waiting for launchd, \d+ s in all$")
+
+    def test_an_older_disabled_list_counts_too(self):
+        lines, _ = self.quiet(self.Sim(disabled_word="true"))
+        self.assertTrue(lines[0].startswith("quiet sim: 3 of 3 services stopped and disabled"), lines)
+        self.assertEqual(len(lines), 1, lines)
+
+    def test_a_call_that_runs_out_of_time_says_so_once(self):
+        def hangs(command, **_):
+            raise subprocess.TimeoutExpired(command, quiet_sim.CALL_LIMIT)
+        self.assertEqual(quiet_sim.stop_one("U", "com.apple.apsd", hangs), [
+            f"disable did not finish in {quiet_sim.CALL_LIMIT:g} s",
+            f"bootout did not finish in {quiet_sim.CALL_LIMIT:g} s"])
+
+    def test_launchd_that_never_answers_stops_nothing_and_says_so(self):
+        sim = self.Sim(answers_after=10 ** 6)
+        lines, _ = self.quiet(sim)
+        self.assertEqual(lines, [f"quiet sim: the simulator's launchd did not answer in "
+                                 f"{quiet_sim.READY_CAP:g} s; no service stopped"])
+        self.assertEqual({verb for verb, *_ in sim.calls}, {"list"})
+        self.assertLessEqual(sim.now, quiet_sim.READY_CAP + quiet_sim.CALL_LIMIT)
+
+    def test_a_service_that_fails_or_comes_back_is_named(self):
+        sim = self.Sim(back={"com.apple.apsd"}, fail_disable={"com.apple.chronod"},
+                       off={"com.apple.apsd", "com.apple.remindd"})
+        lines, _ = self.quiet(sim)
+        self.assertTrue(lines[0].startswith("quiet sim: 1 of 3 services stopped and disabled"), lines[0])
+        self.assertEqual(lines[1:], [
+            "quiet sim: com.apple.chronod: disable exited 1: Could not disable",
+            "quiet sim: com.apple.chronod: not in the disabled list",
+            "quiet sim: com.apple.apsd: running again (pid 77)",
+        ])
+
+    def test_main_warns_and_summarises_but_never_fails_on_a_stop(self):
+        sim = self.Sim(back={"com.apple.apsd"})
+        services = self.services("stop com.apple.apsd  push\n")
+        summary = services.parent / "summary.md"
+        real = quiet_sim.quiet
+        with mock.patch.object(quiet_sim, "quiet", lambda udid, stop, record: real(
+                    udid, stop, run=sim, clock=sim.clock, sleep=sim.sleep, record=record)), \
+                mock.patch.object(stall_capture, "device_state", lambda udid: ("Booted", None)), \
+                mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                mock.patch("sys.stdout", io.StringIO()) as out:
+            status = quiet_sim.main(["--udid", "U", "--out", str(services.parent / "logs" / "q.txt"),
+                                     "--services", str(services)])
+        self.assertEqual(status, 0)
+        self.assertIn("::warning::quiet sim: com.apple.apsd: running again (pid 77)", out.getvalue())
+        written = summary.read_text(encoding="utf-8")
+        self.assertTrue(written.startswith("- quiet sim: 0 of 1 services stopped"), written)
+        record = (services.parent / "logs" / "q.txt").read_text(encoding="utf-8")
+        self.assertIn("launchctl list after 1 s: 3 jobs", record)
+        self.assertIn("running again", record)
+
+    def test_a_simulator_that_is_not_booted_is_left_to_the_tour_check(self):
+        # A simulator that shut down after the build would cost the whole
+        # launchd wait, then blame launchd.
+        services = self.services("stop com.apple.apsd  push\n")
+        with mock.patch.object(stall_capture, "device_state", lambda udid: ("Shutdown", None)), \
+                mock.patch.object(quiet_sim, "quiet", lambda *a, **k: self.fail("quieted")), \
+                mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch("sys.stdout", io.StringIO()) as out:
+            status = quiet_sim.main(["--udid", "U", "--out", str(services.parent / "q.txt"),
+                                     "--services", str(services)])
+            record = (services.parent / "q.txt").read_text(encoding="utf-8")
+        self.assertEqual(status, 0)
+        self.assertEqual(out.getvalue(), "quiet sim: simulator U is Shutdown; no service stopped\n")
+        self.assertEqual(record, out.getvalue())
+
+    def test_an_unexpected_error_is_reported_not_raised(self):
+        services = self.services("stop com.apple.apsd  push\n")
+        with mock.patch.object(quiet_sim, "run_and_record", mock.Mock(side_effect=UnicodeDecodeError(
+                    "utf-8", b"\xff", 0, 1, "bad"))), \
+                mock.patch("sys.stdout", io.StringIO()) as out:
+            status = quiet_sim.main(["--udid", "U", "--out", "q.txt", "--services", str(services)])
+        self.assertEqual(status, 1)
+        self.assertTrue(out.getvalue().startswith("::error::quiet sim: stopped by UnicodeDecodeError("), out.getvalue())
+
+    def step(self, name):
+        workflow = self.WORKFLOW.read_text(encoding="utf-8")
+        return workflow.split(f"      - name: {name}", 1)[1].split("\n      - ", 1)[0]
+
+    def test_the_quiet_step_runs_between_the_build_and_the_tour_within_its_limit(self):
+        workflow = self.WORKFLOW.read_text(encoding="utf-8")
+        at = workflow.index("- name: Quiet the simulator")
+        self.assertLess(workflow.index("- name: Build app and UI tests"), at)
+        self.assertLess(at, workflow.index("- name: Tour "))
+        step = self.step("Quiet the simulator")
+        self.assertIn("if: ${{ env.QUIET_SIM == 'on' }}", step)
+        # A crash or a step timeout must not cost the tour.
+        self.assertIn("continue-on-error: true", step)
+        self.assertIn("scripts/screenshots/quiet_sim.py --udid \"${{ steps.sim.outputs.udid }}\"", step)
+        limit = int(re.search(r"timeout-minutes: (\d+)", step).group(1)) * 60
+        stop, _ = quiet_sim.read_services()
+        self.assertLess(quiet_sim.worst(len(stop)), limit)
+
+    def tour_job(self):
+        workflow = self.WORKFLOW.read_text(encoding="utf-8")
+        return workflow.split("\n  tour:\n", 1)[1].split("\n    steps:\n", 1)[0]
+
+    def test_the_job_limit_leaves_the_uploads_their_time(self):
+        # Run 48675867887 hit the job limit and uploaded nothing. The tour
+        # job's comment owns both numbers: set-up and build take about 15
+        # minutes, and the uploads get 10.
+        setup_and_build, uploads = 15, 10
+        job_limit = int(re.search(r"timeout-minutes: (\d+)", self.tour_job()).group(1))
+        steps = [int(re.search(r"timeout-minutes: (\d+)", self.step(name)).group(1))
+                 for name in ("Quiet the simulator", "Tour ")]
+        self.assertLessEqual(setup_and_build + sum(steps) + uploads, job_limit)
+        self.assertIn("about 15 minutes", self.tour_job())
+        self.assertIn("the uploads get the last 10", self.tour_job())
+
+    def test_each_load_fix_has_its_own_switch(self):
+        job = self.tour_job()
+        self.assertIn('QUIET_SIM: "on"', job)
+        self.assertIn('SIM_LOG_ONLY_ON_STALL: "on"', job)
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        self.assertIn('if [ "${SIM_LOG_ONLY_ON_STALL:-off}" = on ]; then SIM_LOG_FLAG="--no-sim-log"; fi', text)
+        self.assertIn("--check $SIM_LOG_FLAG", text)
+
+    def test_the_boot_step_marks_the_time_the_host_log_reaches_back_to(self):
+        step = self.step("Boot the simulator")
+        self.assertLess(step.index('echo "SIM_BOOTED_AT=$(date +%s)" >> "$GITHUB_ENV"'), step.index("bootstatus"))
 
 
 class ScreenshotTrigger(unittest.TestCase):

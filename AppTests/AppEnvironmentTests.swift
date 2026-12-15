@@ -75,6 +75,24 @@ struct AppEnvironmentTests {
         #expect(senders.places.activity === senders.placeLookup.activity)
     }
 
+    /// The data-sharing switch reaches the client that sends now: the
+    /// launch's, then, after a wipe, the new install's, which starts from
+    /// the stored setting (the wipe keeps it).
+    @Test func theDataSharingSwitchTurnsTheCurrentClient() async throws {
+        let environment = try Self.live()
+        #expect(await environment.senders.telemetry.isEnabled, "a fresh store has data sharing on")
+        try await environment.shell.setTelemetryEnabledForTests(false)
+        #expect(!(await environment.senders.telemetry.isEnabled))
+
+        let launchClient = environment.senders.telemetry
+        #expect(!(await environment.shell.deleteEverythingForTests()))
+        #expect(environment.senders.telemetry !== launchClient)
+        #expect(!(await environment.senders.telemetry.isEnabled), "the new client ignored the stored setting")
+        try await environment.shell.setTelemetryEnabledForTests(true)
+        #expect(await environment.senders.telemetry.isEnabled)
+        #expect(!(await launchClient.isEnabled), "the switch turned the old install's client back on")
+    }
+
     struct ReadFailed: Error {}
 
     /// "Delete everything" through the shell and the root's own
