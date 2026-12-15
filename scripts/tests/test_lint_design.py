@@ -312,7 +312,7 @@ class Exemptions(unittest.TestCase):
             path.write_text("ScrollView { rows }\n", encoding="utf-8")
             self.assertNotEqual(lint_design.lint_file(path), [])
             # A type that shares a container's name is not the container.
-            path.write_text("private enum Form {\n    case a\n}\nstruct List {}\n", encoding="utf-8")
+            path.write_text("private enum Form {\n    case a\n}\nstruct List {}\nextension List {}\n", encoding="utf-8")
             self.assertEqual(lint_design.lint_file(path), [])
 
     def test_diet_file_may_build_the_ask_lines(self):
@@ -1372,7 +1372,12 @@ class TourMatrix(unittest.TestCase):
         return lint_design.check_tour_matrix({"include": list(rows)})
 
     def test_shipped_matrix_is_well_formed(self):
-        self.assertEqual(lint_design.check_tour_matrix(), [])
+        shipped = json.loads(lint_design.TOUR_MATRIX.read_text(encoding="utf-8"))
+        self.assertEqual(lint_design.check_tour_matrix(shipped), [])
+        # Only a matrix object passes; nothing stands in for the file.
+        for bad in (None, [], "rows"):
+            self.assertEqual(lint_design.check_tour_matrix(bad, where="PLAN"),
+                             ['PLAN: must be {"include": [rows]} with at least one row'])
         self.assertEqual(lint_design.tour_configs(),
                          {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True})
 

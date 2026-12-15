@@ -233,9 +233,9 @@ public nonisolated enum WSIEPinnedBar {
     /// bar, an empty rect when the bar covers all of it. A tile counts as
     /// seen by this rect, never by its full frame.
     public static func uncovered(_ frame: CGRect, barTop: CGFloat?) -> CGRect {
-        guard let barTop, frame.maxY > barTop else { return frame }
-        guard frame.minY < barTop else { return CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: 0) }
-        return CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: barTop - frame.minY)
+        guard let barTop else { return frame }
+        return CGRect(x: frame.minX, y: frame.minY, width: frame.width,
+                      height: max(0, min(frame.maxY, barTop) - frame.minY))
     }
 }
 

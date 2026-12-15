@@ -320,7 +320,7 @@ YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets 
 
 # Vertical scrolling: only WSIEScrollPage builds it.
 SCROLL_CONTAINER = re.compile(r"(?<![\w.])(ScrollView|List|Form)\s*(?=[({])")
-DECLARATION_BEFORE = re.compile(r"\b(?:enum|struct|class|actor|protocol|typealias)\s+$")
+DECLARATION_BEFORE = re.compile(r"\b(?:enum|struct|class|actor|protocol|extension)\s+$")
 SCROLL_MESSAGE = ("vertical scroll container outside WSIEScrollPage; use WSIEScrollPage, which keeps scrolled "
                   "text off the status bar")
 
@@ -1227,15 +1227,13 @@ def tour_shards(rows=None):
     return indexes, counts
 
 
-def check_tour_matrix(matrix=None, where="TourMatrix.json"):
+def check_tour_matrix(matrix, where="TourMatrix.json"):
     """UITests/TourMatrix.json is {"include": rows}, the shape a workflow
     matrix takes. Each row names a device, a configuration, an appearance
     and a text size, and a shard (`k-of-n`) when its configuration runs as
     shards; every row of a configuration agrees on the rest, so a shard
     tours the same screens as its siblings. `where` names the source in
     each problem."""
-    if matrix is None:
-        matrix = json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))
     if not isinstance(matrix, dict) or set(matrix) != {"include"} or not isinstance(matrix["include"], list) \
             or not matrix["include"]:
         return [f"{where}: must be {{\"include\": [rows]}} with at least one row"]
@@ -2110,7 +2108,7 @@ def main(argv=()):
         kept = check_measured_outside_kept(base)
     # The checks below read the matrix's configurations, so a malformed
     # matrix stops here.
-    matrix_problems = check_tour_matrix()
+    matrix_problems = check_tour_matrix(json.loads(TOUR_MATRIX.read_text(encoding="utf-8")))
     if matrix_problems:
         print("\n".join(matrix_problems))
         print(f"design lint: {len(matrix_problems)} problem(s) in the tour matrix", file=sys.stderr)

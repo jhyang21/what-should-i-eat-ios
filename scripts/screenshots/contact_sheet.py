@@ -79,9 +79,10 @@ A site whose failure is also a line of the audit log carries `logged`,
 and the line before it appends to `failed` or `fails`. test_screenshots.py
 fails on an assertion site in the tour's files (ScreenshotTour.swift,
 TourRegistry.swift, UITests/Areas) without a tag from this list, so a new
-one comes here or into the audit log. Each `try` there carries a tag
-too: `setup` or `file` when its error ends testTour, `caught` when a
-`catch` around it reports the failure.
+one comes here or into the audit log. Each `try` in ScreenshotTour.swift
+carries `setup` or `file` when its error ends testTour, or `caught` when a
+`catch` around it reports the failure (the test reads the tag, not the
+catch).
 """
 
 import json
@@ -702,7 +703,7 @@ def main():
         except ValueError as error:
             problems = [repr(error)]
         else:
-            problems = check_tour_matrix(plan, where="PLAN") if isinstance(plan, dict) else ["not an object"]
+            problems = check_tour_matrix(plan, where="PLAN")
         if problems:
             print(f"error: PLAN is not the tour's matrix: {'; '.join(problems)}", file=sys.stderr)
             return 1

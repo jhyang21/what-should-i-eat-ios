@@ -152,7 +152,7 @@ class ContactSheet(unittest.TestCase):
                 if not (site or thrown or tag):
                     continue
                 sites += 1
-                allowed = items | ({"logged"} if site else {"caught"} if thrown else set())
+                allowed = items | {"logged"} if site else {"setup", "file", "caught"} if thrown else set()
                 with self.subTest(site=f"{path.name}:{number}"):
                     self.assertTrue(tag and tag.group(1) in allowed,
                                     "a tour failure site needs `// tour-failure: <tag>` naming an item of "
@@ -1297,12 +1297,17 @@ class TourUploads(unittest.TestCase):
                 self.assertIn("always()", step)
 
     def test_the_tour_and_the_steps_after_it_fit_in_the_job(self):
-        job_limit, comment, steps = self.tour_steps()
+        job_limit, header, steps = self.tour_steps()
         self.assertEqual([s.split("\n", 1)[0] for s in steps][:2],
                          ["Quiet the simulator", "Tour ${{ matrix.config }} ${{ matrix.shard }}"])
         minutes = sum(int(re.search(r"timeout-minutes: (\d+)", s).group(1)) for s in steps)
         self.assertLessEqual(self.SETUP_MINUTES + minutes, job_limit)
-        self.assertIn(f"about {self.SETUP_MINUTES} minutes", comment)
+        # The job's comment gives each figure the sum uses.
+        comment = " ".join(line.strip().lstrip("#").strip() for line in header.splitlines())
+        quiet, tour = (int(re.search(r"timeout-minutes: (\d+)", s).group(1)) for s in steps[:2])
+        for figure in (f"about {self.SETUP_MINUTES} minutes", f"simulator at most {quiet},",
+                       f"tour step at most {tour},"):
+            self.assertIn(figure, comment)
 
     def test_the_scheme_keeps_no_screen_recording(self):
         project = (SCRIPTS.parent / "project.yml").read_text(encoding="utf-8")

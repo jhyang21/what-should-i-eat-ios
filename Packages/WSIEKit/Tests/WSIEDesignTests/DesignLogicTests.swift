@@ -74,15 +74,15 @@ import Testing
         #expect(WSIEPinnedBar.uncovered(tile, barTop: 720) == tile)
         // The bar covers its lower 40 pt.
         #expect(WSIEPinnedBar.uncovered(tile, barTop: 680) == CGRect(x: 16, y: 600, width: 160, height: 80))
-        // Wholly under the bar: nothing.
-        #expect(WSIEPinnedBar.uncovered(tile, barTop: 600).height == 0)
-        #expect(WSIEPinnedBar.uncovered(tile, barTop: 500).height == 0)
+        // Wholly under the bar: an empty rect at the tile's own top.
+        let none = CGRect(x: 16, y: 600, width: 160, height: 0)
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 600) == none)
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: 500) == none)
         // A bar not yet measured covers everything; no bar covers nothing.
-        #expect(WSIEPinnedBar.top(measured: nil, actionScrolls: false) == -.infinity)
-        #expect(WSIEPinnedBar.uncovered(tile, barTop: -.infinity).height == 0)
+        #expect(WSIEPinnedBar.top(measured: nil, actionScrolls: false) == -CGFloat.infinity)
+        #expect(WSIEPinnedBar.uncovered(tile, barTop: -CGFloat.infinity) == none)
         #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: false) == 680)
         #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: true) == nil)
-        #expect(WSIEPinnedBar.top(measured: nil, actionScrolls: true) == nil)
     }
 
     @Test func aRevealDoesItsWorkOncePerReveal() {

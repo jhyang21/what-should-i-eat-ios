@@ -1262,7 +1262,8 @@ These rules are enforced by checks, not by review.
     xctestrun's capture settings so a run shows whether that reached the
     test. `TourUploads` (`scripts/tests/test_screenshots.py`) holds each
     later step to a limit, `continue-on-error` and `always()`, and the
-    set-up, tour step and later steps to the job limit.
+    set-up, simulator quieting, tour step and later steps to the job
+    limit, with the job's comment giving the same figures.
   - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
     run's states and jobs. A draft pull request from an area's branch
     (`shell`, `decide`, `nearby`, `meals`, `settings`, or one of them and
