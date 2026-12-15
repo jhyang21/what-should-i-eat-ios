@@ -70,26 +70,26 @@ final class DecideModel {
 
     /// Shows `session`'s next step: `session` is the live session after
     /// zero or more acts, so it keeps the live session's id and mark. Acts
-    /// keep a session's context, so one with another context is not the
-    /// live session (an older `newSession()`'s, say) and is refused: stored
-    /// here it would save against a mark it did not read through (2.5).
-    /// Branch A's rebuild, which changes the context, replaces the session
-    /// through its own path that keeps the mark.
-    func show(_ session: Session, canUndo: Bool) {
+    /// keep a session's context, so one whose context is not the live
+    /// one's read a different history and is refused (returns false,
+    /// stores and shows nothing): stored here it would save against a mark
+    /// it did not read through (2.5). Branch A's rebuild, which changes the
+    /// context, replaces the session through its own path that keeps the
+    /// mark.
+    @discardableResult
+    func show(_ session: Session, canUndo: Bool) -> Bool {
         guard let live else {
             assertionFailure("show(_:canUndo:) with no live session; call newSession() first")
-            return
+            return false
         }
-        guard session.context == live.session.context else {
-            assertionFailure("show(_:canUndo:) with a session that is not the live one")
-            return
-        }
+        guard session.context == live.session.context else { return false }
         self.live?.session = session
         switch session.nextStep {
         case let .ask(question): state = .asking(question)
         case let .recommend(recommendation): state = .revealed(RevealState(recommendation: recommendation))
         case let .noDishes(none): state = .noDishes(none, canUndo: canUndo)
         }
+        return true
     }
 
     func helpMeChoose() {

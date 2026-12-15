@@ -338,7 +338,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `Codable`, so the feature's bytes cannot hold another. Decide takes
   the value apart at once: the engine session keeps the context, the
   model keeps only the mark beside it, and `show` refuses a session
-  that is not the live one. Ids are
+  whose context is not the live one's, so no session that read a
+  different history is stored against the live mark. Ids are
   `AUTOINCREMENT` (v1 has not shipped), so events written after the
   start stay out whatever their stamp. A live start ends every earlier
   session: it clears the snapshot and bumps `settings.live_start_seq`,

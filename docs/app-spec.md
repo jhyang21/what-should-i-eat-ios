@@ -476,7 +476,9 @@ without its mark. The model takes it apart at once: `input.context`
 starts the engine session, which keeps it, and `input.mark` goes with
 that session in one value for the session's life (`LiveSession`), so
 "Start over" drops both. `show` refuses a session whose context is not
-the live one's, so no other session is stored against the live mark.
+the live one's (it returns false and stores nothing), so no session that
+read a different history is stored against the live mark
+(`DecideModelTests.showRefusesASessionThatIsNotTheLiveOne`).
 Nothing stores `input`, so no second copy of the context can drift from
 the session's own. Each save passes the mark to the store, which keeps
 it in the snapshot row.
@@ -589,8 +591,9 @@ the old shape, is kept out by the compiler, not a test:
 | `SessionStart`, the acts | input to `rebuild()` |
 | `sessionId`, dish ids already logged as impressions | a relaunch does not log twice |
 | none: the age is G4's `saved_at` column (store clock); the bytes keep no second copy | the restore window (D5) |
+| none: the mark is G4's four mark columns (`SessionSnapshot.mark`) | rebuild and save (2.5) |
 
-No encoded `Session`, context, history or restriction text is kept. Saved
+No encoded `Session`, mark, context, history or restriction text is kept. Saved
 on each user act (debounced) and on `.background`; restored when younger
 than D5's window; cleared by Start over, by the next live start
 (`startSession`), and inside the Reset taste, Forget dish and Delete

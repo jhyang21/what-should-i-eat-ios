@@ -305,16 +305,24 @@ struct EngineInputTests {
     /// rebuilds through what the load returns. The start time is one the
     /// trip through seconds since 1970 would move by its last bit, had the
     /// live start not taken it as the row stores it. The mark is not
-    /// `Codable`, so no layer can keep a second, encoded copy.
+    /// `Codable`, so no layer can keep a second, encoded copy. The start
+    /// keeps a fraction of a second, and an earlier live start and a second
+    /// event make `startSeq` (2) and `lastEventId` (3) differ, so a store
+    /// that drops the fraction or swaps two columns fails.
     @Test("a loaded mark equals the live one, to the last bit of its start")
     func loadedMarkEqualsTheLiveOne() throws {
-        let start = Date(timeIntervalSinceReferenceDate: Fixture.start.timeIntervalSinceReferenceDate + 0x1p-23)
+        let start = Date(
+            timeIntervalSinceReferenceDate: Fixture.start.timeIntervalSinceReferenceDate + 0.25 + 0x1p-23)
         let clock = TestClock(start)
         let store = try Fixture.store(clock: clock)
         try Fixture.write(store, clock, "a")
+        _ = try store.startSession(timeZone: .gmt, seed: 1)
+        try Fixture.write(store, clock, "b")
+        try Fixture.write(store, clock, "c")
         let now = clock.now
         #expect(Date(timeIntervalSince1970: now.timeIntervalSince1970) != now, "pick a start the trip moves")
         let live = try store.startSession(timeZone: .gmt, seed: 1)
+        #expect(live.mark.startSeq == 2 && live.mark.lastEventId == 3, "the test needs the two to differ")
         try store.sessionSnapshot.save(Data("s".utf8), epoch: store.sessionSnapshot.epoch(), mark: live.mark)
         let loaded = try #require(try store.sessionSnapshot.load())
         #expect(loaded.mark == live.mark)

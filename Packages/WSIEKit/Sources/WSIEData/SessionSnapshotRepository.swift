@@ -76,11 +76,12 @@ public struct SessionSnapshotRepository: Sendable {
     }
 
     /// Replaces the snapshot with `data`, stamped with the store clock, and
-    /// stores `mark` beside it (`SessionSnapshot.mark`). Writes nothing and throws `SaveError.staleEpoch` if "Delete
-    /// everything" ran since `epoch` was read, or `SaveError.endedSession`
-    /// if `mark` is not the newest live start's; the checks and the write
-    /// are one transaction. Throws for empty bytes (the table's CHECK), so
-    /// a snapshot that loads is never empty.
+    /// stores `mark` beside it (`SessionSnapshot.mark`). Writes nothing and
+    /// throws `SaveError.staleEpoch` if "Delete everything" ran since
+    /// `epoch` was read, or `SaveError.endedSession` if `mark` is not the
+    /// newest live start's; the checks and the write are one transaction.
+    /// Throws for empty bytes (the table's CHECK), so a snapshot that loads
+    /// is never empty.
     public func save(_ data: Data, epoch: Epoch, mark: HistoryMark) throws {
         let time = clock.now().timeIntervalSince1970
         try write(under: epoch, mark: mark) { db in
@@ -122,10 +123,13 @@ public struct SessionSnapshotRepository: Sendable {
                     """,
                 arguments: [try Self.liveStartSeq(db)]
             ).map { row in
-                SessionSnapshot(
+                let lastEventId: Int64 = row["last_event_id"]
+                let startSeq: Int64 = row["start_seq"]
+                let readRule: String = row["read_rule"]
+                return SessionSnapshot(
                     data: row["data"], savedAt: Columns.date(row, "saved_at"), epoch: epoch,
-                    mark: HistoryMark(startedAt: Columns.date(row, "started_at"), lastEventId: row["last_event_id"],
-                                      startSeq: row["start_seq"], readRule: row["read_rule"]))
+                    mark: HistoryMark(startedAt: Columns.date(row, "started_at"), lastEventId: lastEventId,
+                                      startSeq: startSeq, readRule: readRule))
             }
         }
     }

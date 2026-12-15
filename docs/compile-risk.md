@@ -380,17 +380,21 @@ show it worked.
    accepts only catalogue-id text (`TextShape.isCatalogueId`).
 2. Branch `data-history-as-of-start`, compiled only by macOS CI
    (WSIEFeatures): `Sources/WSIEFeatures/Decide/DecideModel.swift`,
-   `DecideModel.show(_:canUndo:)` — `guard let live else` on a stored
-   property of an `@Observable` class, then `self.live?.session = session`
-   past the shadowing local; `session.context == live.session.context`
+   `DecideModel.show(_:canUndo:)` — `@discardableResult` on a `Bool`
+   return, `guard let live else` on a stored property of an
+   `@Observable` class, then `self.live?.session = session` past the
+   shadowing local; `session.context == live.session.context`
    (`SessionContext` is `Hashable`); `DecideModel.havingThis` — `guard
    case let .revealed(reveal) = state, let live else`; the file's new
-   `import WSIEData` for `SessionInput` and `HistoryMark`. In WSIEData,
-   `SessionSnapshotRepository.load` passes `row["last_event_id"]`,
-   `row["start_seq"]` and `row["read_rule"]` straight to `HistoryMark`'s
-   memberwise init, so GRDB's generic `Row` subscript is typed by the
-   parameter (compiled on the stand-in only). Delete once a macOS run
-   compiles it.
+   `import WSIEData` for `SessionInput` and `HistoryMark`;
+   `Tests/WSIEFeaturesTests/Decide/DecideModelTests.swift`,
+   `showRefusesASessionThatIsNotTheLiveOne` — `DecideModel(deps:router:
+   events:state:)` with `AppRouter()` and `StoreEvents()`, `context.seed
+   &+= 1` on a `var` copy, `model.deps.engine.startSession(context:)`.
+   In WSIEData, `SessionSnapshotRepository.load` reads
+   `row["last_event_id"]`, `row["start_seq"]` and `row["read_rule"]` into
+   typed locals for GRDB's generic `Row` subscript (compiled on the
+   stand-in only). Delete once a macOS run compiles it.
 
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
