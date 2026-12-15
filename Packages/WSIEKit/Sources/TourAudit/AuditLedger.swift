@@ -221,7 +221,8 @@ public final class AuditLedger {
         let type: String
     }
 
-    /// Keeps only the waivers, timeouts and baseline entries for `config`.
+    /// Keeps only the waivers, timeouts, accepted components and baseline
+    /// entries for `config`.
     /// `accessibilitySize` is true when the configuration runs at an
     /// accessibility text size, where `.wsieLineLimit` lifts every cap.
     public init(
@@ -237,8 +238,8 @@ public final class AuditLedger {
         self.accessibilitySize = accessibilitySize
         self.types = types
         self.timeouts = timeouts.filter { $0.configs.contains(config) }
-        self.components = components
-        for component in components where component.configs.contains(config) {
+        self.components = components.filter { $0.configs.contains(config) }
+        for component in self.components {
             componentHits[component.name] = 0
         }
         self.waivers = waivers.filter { $0.configs.contains(config) }
@@ -399,7 +400,7 @@ public final class AuditLedger {
     /// A finding an `AcceptedComponentFinding` accepts passes here and stays
     /// out of `observed`, so a proposed baseline never lists it.
     private func judgeAgainstBaseline(_ element: AuditElementKey, pair: Pair) -> AuditVerdict {
-        if let component = components.first(where: { $0.accepts(element, type: pair.type, config: config) }) {
+        if let component = components.first(where: { $0.accepts(element, type: pair.type) }) {
             componentHits[component.name, default: 0] += 1
             return .reported("accepted on every state: \(component.name) (AuditPolicy.acceptedComponents)")
         }

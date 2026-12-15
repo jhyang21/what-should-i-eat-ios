@@ -727,24 +727,26 @@ class Baseline(unittest.TestCase):
         component = ("primary button outline", "contrast", "button", "wsie.primary", ["large-light", "small-ax3"])
         primary = dict(self.GOOD, element="button", identifier="wsie.primary.retry", label="try again")
 
+        configs = dict(self.CONFIGS, **{"large-dark": False})
+
         def check(entry):
             return lint_design.check_baseline([entry], states={"gallery-places"}, ratcheted={"contrast", "textClipped"},
-                                              configs=self.CONFIGS, components=[component])
+                                              configs=configs, components=[component])
 
-        for identifier in ("wsie.primary", "wsie.primary.retry"):
-            problems = check(dict(primary, identifier=identifier))
-            self.assertEqual(len(problems), 1, (identifier, problems))
-            self.assertIn("'primary button outline' accepts it on every state", problems[0])
-        # Not covered: another identifier, element or type, or a config the
-        # rule does not name.
+        # Covered in any config the rule names, even beside one it does not.
+        for changes, covered in (({"identifier": "wsie.primary"}, "large-light"), ({}, "large-light"),
+                                 ({"configs": ["large-dark", "small-ax3"]}, "small-ax3"),
+                                 ({"configs": ["large-light", "small-ax3"]}, "large-light, small-ax3")):
+            problems = check(dict(primary, **changes))
+            self.assertEqual(len(problems), 1, (changes, problems))
+            self.assertIn(f"'primary button outline' accepts it in {covered},", problems[0])
+        # Not covered: another identifier, element or type, or only configs
+        # the rule does not name.
         for changes in ({"identifier": "wsie.primaryx"}, {"identifier": ""}, {"element": "staticText"},
-                        {"type": "textClipped"}, {"configs": ["large-light", "small-default"]}):
-            entry = dict(primary, **changes)
-            configs = dict(self.CONFIGS, **{"small-default": False})
-            problems = lint_design.check_baseline([entry], states={"gallery-places"},
-                                                  ratcheted={"contrast", "textClipped"}, configs=configs,
-                                                  components=[component])
-            self.assertEqual(problems, [], changes)
+                        {"type": "textClipped"}, {"configs": ["large-dark"]}):
+            self.assertEqual(check(dict(primary, **changes)), [], changes)
+        # An entry with no configs is only that fault.
+        self.assertEqual(len(check(dict(primary, configs=[]))), 1)
 
     def test_repeat_is_caught(self):
         problems = self.check([dict(self.GOOD), dict(self.GOOD, configs=["small-ax3"])])
@@ -787,7 +789,8 @@ class AcceptedComponents(unittest.TestCase):
               'AcceptedComponentFinding(\n    name: "primary button outline",\n    type: "contrast",\n'
               '    element: "button",\n    identifierPrefix: "wsie.primary",\n'
               '    configs: ["large-light", "small-default"],\n')
-    BUTTONS = 'public enum WSIEPrimaryID {\n    public static let prefix = "wsie.primary"\n'
+    BUTTONS = ('public nonisolated enum WSIEPrimaryID {\n    public static let prefix = "wsie.primary"\n}\n'
+               '        .accessibilityIdentifier(WSIEPrimaryID.identifier(identifier))\n')
     APPEARANCES = {"large-light": "light", "small-default": "light", "large-dark": "dark"}
 
     def check(self, policy=POLICY, buttons=BUTTONS):
@@ -811,7 +814,10 @@ class AcceptedComponents(unittest.TestCase):
                  ('"large-light", "small-default"', "", "lists no configs"),
                  ('type: "contrast"', 'type: "trait"', "does not ratchet"),
                  ('element: "button"', 'element: ""', "no element type"),
-                 ('    type: "contrast",\n', '    type: kind,\n', "so the lint can read it"))
+                 ('    type: "contrast",\n', '    type: kind,\n', "so the lint can read it"),
+                 ('AcceptedComponentFinding(\n', 'AcceptedComponentFinding(\n    name: "primary button outline",\n'
+                  '    type: "contrast",\n    element: "button",\n    identifierPrefix: "wsie.primary",\n'
+                  '    configs: ["large-light"],\n),\nAcceptedComponentFinding(\n', "more than one"))
         for old, new, word in cases:
             policy = self.POLICY.replace(old, new)
             self.assertNotEqual(policy, self.POLICY, old)
@@ -819,9 +825,12 @@ class AcceptedComponents(unittest.TestCase):
             self.assertEqual(len(problems), 1, (new, problems))
             self.assertIn(word, problems[0])
 
-    def test_prefix_must_be_a_components_own(self):
-        problems = self.check(buttons=self.BUTTONS.replace('"wsie.primary"', '"wsie.main"'))
-        self.assertEqual(len(problems), 1, problems)
+    def test_prefix_must_be_set_and_applied_by_a_component(self):
+        for old, new in (('"wsie.primary"', '"wsie.main"'), ("accessibilityIdentifier(WSIEPrimaryID.",
+                                                             "accessibilityIdentifier(identifier ?? ")):
+            problems = self.check(buttons=self.BUTTONS.replace(old, new))
+            self.assertEqual(len(problems), 1, (new, problems))
+            self.assertIn("no WSIEDesign component sets", problems[0])
 
 
 class AuditPolicy(unittest.TestCase):

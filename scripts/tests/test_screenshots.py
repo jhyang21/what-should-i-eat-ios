@@ -183,7 +183,7 @@ class ContactSheet(unittest.TestCase):
                                                                           encoding="utf-8")
             (shots / "large-light" / "components.txt").write_text("primary button outline: 0\n", encoding="utf-8")
             (shots / "large-dark" / "components.txt").write_text("", encoding="utf-8")
-            (shots / "large-light" / "components-notes.md").write_text("not a count", encoding="utf-8")
+            (shots / "large-light" / "components-notes.txt").write_text("not a count", encoding="utf-8")
             hits = contact_sheet.component_hits(shots)
             (shots / "large-dark" / "components.txt").write_text("primary button outline 3\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "large-dark/components.txt: unreadable line"):
@@ -195,15 +195,15 @@ class ContactSheet(unittest.TestCase):
                                  "AuditPolicy.acceptedComponents; no baseline entry lists them:", "",
                                  "- primary button outline: 7 (large-light 0, small-default 7)",
                                  "- unused rule: 0 (small-default 0)", ""])
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("'unused rule' accepted no finding in small-default", warnings[0])
+        self.assertEqual(len(warnings), 2)
+        self.assertIn("'primary button outline' accepted no finding in large-light;", warnings[0])
+        self.assertIn("'unused rule' accepted no finding in small-default;", warnings[1])
         self.assertEqual(contact_sheet.component_lines({}), ([], []))
 
     def test_the_tour_writes_the_line_the_sheet_reads(self):
         tour = (SCRIPTS.parent / "UITests" / "ScreenshotTour.swift").read_text(encoding="utf-8")
         self.assertIn('"\\($0.key): \\($0.value)\\n"', tour)
         self.assertIn('tagged("components", "txt")', tour)
-        self.assertTrue(contact_sheet.COMPONENT_LINE.match("primary button outline: 12"))
 
     def test_the_sheet_lists_each_job_booted_again(self):
         with tempfile.TemporaryDirectory() as tmp:

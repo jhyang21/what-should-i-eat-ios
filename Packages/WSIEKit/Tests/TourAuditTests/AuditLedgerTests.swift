@@ -699,13 +699,22 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
 private let outline = AuditPolicy.acceptedComponents[0]
 private let accepted = "accepted on every state: primary button outline (AuditPolicy.acceptedComponents)"
 
-private func primary(_ type: String = "contrast", _ label: String = "I'm having this",
-                     identifier: String = "wsie.primary", measuredWhole: Bool = true) -> AuditFinding {
-    finding(type, label, element: "button", identifier: identifier, measuredWhole: measuredWhole)
+private func primary(_ type: String = "contrast", identifier: String = "wsie.primary",
+                     measuredWhole: Bool = true) -> AuditFinding {
+    finding(type, "I'm having this", element: "button", identifier: identifier, measuredWhole: measuredWhole)
+}
+
+@Test func acceptedComponentsGiveTheirOwnerAndRemovalCondition() {
+    let names = AuditPolicy.acceptedComponents.map(\.name)
+    #expect(Set(names).count == names.count)
+    for component in AuditPolicy.acceptedComponents {
+        for field in [component.name, component.reason, component.owner, component.removeWhen] {
+            #expect(!field.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(component.name)")
+        }
+    }
 }
 
 @Test func primaryOutlineIsAcceptedOnEveryStateInLightMode() {
-    #expect(outline.name == "primary button outline")
     for config in ["large-light", "small-default", "small-ax3"] {
         let audit = ledger(config: config, accessibilitySize: config == "small-ax3")
         #expect(audit.componentHits == [outline.name: 0])
@@ -746,10 +755,15 @@ private func primary(_ type: String = "contrast", _ label: String = "I'm having 
 }
 
 @Test func anOwedPrimaryOutlineIsAcceptedAtTheEnd() {
+    // Never whole on a screen of the state, so `finish` judges it.
+    let button = primary()
     let audit = ledger()
-    #expect(!failed(judgeWhole(audit, primary(measuredWhole: false), state: "gallery-buttons")))
+    show(audit, whole: [key("Other")], cut: [button.element!])
+    #expect(!failed(audit.judge(button, state: "gallery-buttons")))
     audit.didRun(type: "contrast", state: "gallery-buttons")
+    #expect(audit.componentHits == [outline.name: 0])
     #expect(audit.finish(state: "gallery-buttons").isEmpty)
+    #expect(audit.componentHits == [outline.name: 1])
     #expect(audit.observed.isEmpty)
 }
 

@@ -814,23 +814,26 @@ words under these rules and removes this sentence.
     `accentEdge` stroke at 3.82:1 (run 49227346650), a UI pair that needs
     3:1; the label is 9.36:1, and dark mode draws no stroke. The rule keys
     on the component, not the state, so a new screen with a primary button
-    needs no entry, and every other finding on the screen (on text, on a
-    button without the prefix, in dark mode, or of another type) is judged
-    as before. `WSIEPrimaryButton` sets the identifier; a caller passes
-    `identifier:`, and the lint refuses one chained onto the button, which
-    would replace it. The lint also checks that the rule's prefix is one a
-    component sets, that it names only light configurations, and that no
-    baseline entry lists a finding it accepts. The rule's limit: a finding
+    needs no entry, and every other finding on the screen is judged as
+    before. `WSIEPrimaryButton` sets the identifier; a caller passes
+    `identifier:`. The lint refuses `.accessibilityIdentifier` or
+    `.wsieIdentifier` chained onto the button, which would replace it, but
+    not one a helper modifier sets (`wsieGalleryPressed`). It also checks
+    that a component sets and applies the rule's prefix, that the rule
+    names only light configurations, and that no baseline entry lists a
+    finding the rule accepts in any of them, since the tour would call that
+    entry stale. The rule's limit: a finding
     names the element, not the colours measured, so a lighter label or a
     weaker stroke on a primary button also passes here; `gen_tokens.py
     --check` guards those pairs. Each job writes how many findings the rule
     accepted to `components.txt`, and the run summary sums them and warns
-    when a rule accepted none. Owner: design module. The rule goes when
-    `accentEdge` reaches 4.5:1 against the page and both fills, or when a
-    probe on a newer Xcode shows the audit no longer flags a UI pair at
-    3:1; a full tour that warns the rule accepted none means one of those
-    has happened, or the identifier no longer reaches the button. Before each screen's
-    audit the tour reads the element tree and tells the ledger which
+    for each configuration where a rule accepted none. Owner: design
+    module. The rule goes when `accentEdge` reaches 4.5:1 against the page
+    and both fills, or when a probe on a newer Xcode shows the audit no
+    longer flags a UI pair at 3:1. On a full tour, a configuration that
+    warns means one of those has happened there, or the identifier no
+    longer reaches the button.
+    Before each screen's audit the tour reads the element tree and tells the ledger which
     elements the screen shows whole (the frames read inside the audit's
     handler come after the audit scrolls, so they are not what the
     screenshot shows). Whole means inside the clear part of

@@ -612,10 +612,11 @@ def component_hits(shots):
 
 def component_lines(hits):
     """(summary lines, warnings) for `hits` (component_hits). A rule that
-    accepted no finding warns rather than fails: a draft tours one area,
-    which may show no primary button. On a ready PR's run it means the
-    outline is fixed or the rule no longer sees the button; either way it
-    is due for removal (DesignDoc.md, section 9)."""
+    accepted no finding in a configuration warns rather than fails: a
+    draft tours one area, which may show no primary button. On a full tour
+    it means the finding is gone there or the rule no longer sees the
+    button; either way that configuration, or the rule, is due for removal
+    (DesignDoc.md, section 9)."""
     if not hits:
         return [], []
     lines = ["### Findings accepted on every state", "",
@@ -624,9 +625,10 @@ def component_lines(hits):
     for name, per_config in sorted(hits.items()):
         counts = ", ".join(f"{config} {count}" for config, count in per_config.items())
         lines.append(f"- {name}: {sum(per_config.values())} ({counts})")
-        if not sum(per_config.values()):
-            warnings.append(f"AuditPolicy.acceptedComponents '{name}' accepted no finding in {', '.join(per_config)}; "
-                            "on a full tour, remove the rule (DesignDoc.md, section 9)")
+        none = [config for config, count in per_config.items() if not count]
+        if none:
+            warnings.append(f"AuditPolicy.acceptedComponents '{name}' accepted no finding in {', '.join(none)}; "
+                            "on a full tour, remove those configurations from the rule (DesignDoc.md, section 9)")
     return lines + [""], warnings
 
 

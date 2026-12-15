@@ -398,8 +398,11 @@ Written on branch `design-gaps` for PR 40, from memory:
    (`GalleryPages.swift:151`) replaces it or is replaced, either way a key
    apart from the plain copy's. Proven when the first tour's
    `components.txt` counts the outline findings and no primary button
-   fails as new. `ScreenshotTour.swift:146`, writing `componentHits`, is
-   new code in the UI test target.
+   fails as new. Also from memory: that `NavigationTests.swift:28-29`'s
+   `app.buttons["I'm having this"]` and `app.buttons["Type a place"]`
+   still find the buttons by label now that they carry an identifier.
+   `ScreenshotTour.swift:146`, writing `componentHits`, is new code in the
+   UI test target.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 

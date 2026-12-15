@@ -1579,7 +1579,8 @@ def policy_types(policy=None):
 ACCEPTED_COMPONENT = re.compile(
     r"AcceptedComponentFinding\(\s*name:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*element:\s*\"([^\"]*)\","
     r"\s*identifierPrefix:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\]")
-ID_PREFIX = re.compile(r"\bstatic\s+let\s+prefix\s*=\s*\"([^\"]+)\"")
+# An enum whose body opens with `static let prefix = "..."`, as WSIEPrimaryID.
+ID_PREFIX = re.compile(r"\benum\s+(\w+)[^{]*\{\s*(?:public\s+)?static\s+let\s+prefix\s*=\s*\"([^\"]+)\"")
 
 
 def accepted_components(policy=None):
@@ -1590,15 +1591,17 @@ def accepted_components(policy=None):
             for name, type_name, element, prefix, configs in ACCEPTED_COMPONENT.findall(policy)]
 
 
-def component_accepts(component, entry):
-    """True when `component` (accepted_components) accepts every
-    configuration of baseline `entry`, as AcceptedComponentFinding.accepts
-    does."""
+def component_covers(component, entry):
+    """The configurations of baseline `entry` in which `component`
+    (accepted_components) accepts its finding, as
+    AcceptedComponentFinding.accepts does. The ledger never matches an
+    entry there, so the tour would call it stale."""
     _, type_name, element, prefix, configs = component
     identifier = entry["identifier"]
-    return (entry["type"] == type_name and entry["element"] == element
-            and (identifier == prefix or identifier.startswith(prefix + "."))
-            and all(config in configs for config in entry["configs"]))
+    if (entry["type"] != type_name or entry["element"] != element
+            or not (identifier == prefix or identifier.startswith(prefix + "."))):
+        return []
+    return [config for config in entry["configs"] if config in configs]
 
 
 def check_accepted_components(policy=None, components_source=None, appearances=None, ratcheted=None):
@@ -1606,7 +1609,9 @@ def check_accepted_components(policy=None, components_source=None, appearances=N
     can read it, names a ratcheted type, an element type, an identifier
     prefix some WSIEDesign component sets (`static let prefix`), and tour
     configurations in light mode only, since the finding it accepts is the
-    light-mode outline (DesignDoc.md, section 9)."""
+    light-mode outline (DesignDoc.md, section 9). The component must apply
+    the enum that holds the prefix (`.accessibilityIdentifier(Enum.`), so
+    dropping that call fails here rather than on every state of a tour."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     if components_source is None:
         components_source = "".join(path.read_text(encoding="utf-8")
@@ -1620,7 +1625,11 @@ def check_accepted_components(policy=None, components_source=None, appearances=N
     if len(components) != len(re.findall(r"\bAcceptedComponentFinding\(\s*name:", policy)):
         problems.append(f"{where}: every AcceptedComponentFinding must give name, type, element, identifierPrefix "
                         "and configs in that order, each a literal, so the lint can read it")
-    prefixes = set(ID_PREFIX.findall(components_source))
+    prefixes = {prefix for name, prefix in ID_PREFIX.findall(components_source)
+                if re.search(rf"\.accessibilityIdentifier\(\s*{name}\.", components_source)}
+    names = [component[0] for component in components]
+    problems += [f"{where}: more than one accepted component is named '{name}'"
+                 for name in sorted({name for name in names if names.count(name) > 1})]
     for name, type_name, element, prefix, configs in components:
         what = f"{where}: the accepted component '{name}'"
         if type_name not in ratcheted:
@@ -1629,7 +1638,7 @@ def check_accepted_components(policy=None, components_source=None, appearances=N
             problems.append(f"{what} names no element type")
         if prefix not in prefixes:
             problems.append(f"{what} names identifier prefix '{prefix}', which no WSIEDesign component sets "
-                            "(static let prefix)")
+                            "(an enum's static let prefix, applied with .accessibilityIdentifier(Enum.)")
         if not configs:
             problems.append(f"{what} lists no configs")
         for config in configs:
@@ -1691,10 +1700,12 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None, comp
             for config in entry["configs"]:
                 if config not in configs:
                     problems.append(f"{label} names configuration '{config}', which TourMatrix.json lacks")
-        for component in components:
-            if isinstance(entry["configs"], list) and component_accepts(component, entry):
-                problems.append(f"{label}: AuditPolicy.acceptedComponents '{component[0]}' accepts it on every "
-                                "state; remove the entry")
+            for component in components:
+                covered = component_covers(component, entry)
+                if covered:
+                    problems.append(f"{label}: AuditPolicy.acceptedComponents '{component[0]}' accepts it in "
+                                    f"{', '.join(covered)}, where the tour would call the entry stale; remove "
+                                    "those configs")
         key = (entry["state"], entry["type"], entry["element"], entry["identifier"], entry["label"])
         if key in seen:
             problems.append(f"{label} repeats {entry['state']} {entry['type']} {entry['element']} "

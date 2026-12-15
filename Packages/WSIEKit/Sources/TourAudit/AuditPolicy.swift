@@ -89,9 +89,10 @@ public struct AcceptedComponentFinding: Sendable {
     public let owner: String
     public let removeWhen: String
 
-    /// True when the rule accepts a finding of `type` on `element` in `config`.
-    public func accepts(_ element: AuditElementKey, type: String, config: String) -> Bool {
-        type == self.type && element.element == self.element && configs.contains(config)
+    /// True when the rule accepts a finding of `type` on `element`; the
+    /// ledger keeps only the rules for its configuration.
+    public func accepts(_ element: AuditElementKey, type: String) -> Bool {
+        type == self.type && element.element == self.element
             && (element.identifier == identifierPrefix || element.identifier.hasPrefix(identifierPrefix + "."))
     }
 }
