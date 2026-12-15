@@ -185,10 +185,13 @@ struct AppShellTests {
         defer { gate.open() }
         let shell = makeShell(deps, log: log, stop: { await gate.wait() })
         let hooks = shell.hooks
-        let settings = SettingsModel(deps: deps, router: shell.router, events: shell.events, env: ShellHooks {
-            calls.steps.append("delete")
-            return await hooks.deleteEverything()
-        })
+        let env = ShellHooks(
+            deleteEverything: {
+                calls.steps.append("delete")
+                return await hooks.deleteEverything()
+            },
+            setTelemetryEnabled: hooks.setTelemetryEnabled)
+        let settings = SettingsModel(deps: deps, router: shell.router, events: shell.events, env: env)
         settings.confirming = .deleteEverything
         let first = Task { try await settings.confirm() }
         try await log.reached("stop")
