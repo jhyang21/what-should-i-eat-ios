@@ -417,6 +417,34 @@ struct DecideModelTests {
         #expect(!after.playsReveal)
     }
 
+    /// A snapshot whose history this build reads by another rule (an
+    /// update since its start) is cleared, and the relaunch shows home, as
+    /// for a snapshot of another version (2.5, "Snapshot"). The unbound
+    /// mark stands in for the old rule: its rebuild throws
+    /// `readRuleChanged`.
+    @Test func aRelaunchUnderAChangedReadRuleStartsAtHome() throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let before = harness.model()
+        before.justTellMe()
+        before.settle()
+        let saved = try #require(try store.sessionSnapshot.load())
+        let snapshot = try JSONDecoder().decode(DecideSnapshot.self, from: saved.data)
+        let live = snapshot.start
+        let older = SessionStart(
+            historyMark: .unbound(startedAt: live.historyMark.startedAt), mode: live.mode, seed: live.seed,
+            previousOpener: live.previousOpener, timeZoneId: live.timeZoneId, temperatureC: live.temperatureC)
+        let changed = DecideSnapshot(
+            version: snapshot.version, start: older, acts: snapshot.acts, appliedLive: snapshot.appliedLive,
+            sessionId: snapshot.sessionId, impressions: snapshot.impressions, primaries: snapshot.primaries)
+        try store.sessionSnapshot.save(
+            try JSONEncoder().encode(changed), epoch: try store.sessionSnapshot.epoch(), mark: live.historyMark)
+        let after = harness.model()
+        #expect(after.stateName == "home")
+        #expect(after.session == nil)
+        #expect(try store.sessionSnapshot.load() == nil)
+    }
+
     @Test func aRelaunchPastTheWindowStartsAtHome() async throws {
         let harness = try DecideHarness()
         let before = harness.model()
