@@ -21,7 +21,7 @@ struct ResetTests {
         try store.settings.setTelemetryQueue(Data("queue".utf8))
         try store.settings.setIntroDone()
         try store.sessionSnapshot.saveNow(Data("snapshot".utf8))
-        try store.sessionSnapshot.saveNearby(Data("nearby".utf8), epoch: store.sessionSnapshot.epoch())
+        try store.sessionSnapshot.saveNearbyNow(Data("nearby".utf8))
         _ = try store.settings.installId()
         return store
     }
@@ -153,11 +153,10 @@ struct EraseTests {
             let file = try TemporaryDatabaseFile()
             let marker = "marker-\(UUID().uuidString)"
             let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
-            let epoch = try store.sessionSnapshot.epoch()
             try store.sessionSnapshot.saveNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-1"))
             try store.sessionSnapshot.saveNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-2"))
-            try store.sessionSnapshot.saveNearby(Fixture.bytes(Self.largeValueBytes, around: marker + "-3"), epoch: epoch)
-            try store.sessionSnapshot.saveNearby(Fixture.bytes(Self.largeValueBytes, around: marker + "-4"), epoch: epoch)
+            try store.sessionSnapshot.saveNearbyNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-3"))
+            try store.sessionSnapshot.saveNearbyNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-4"))
             #expect(!file.filesContaining(marker + "-1").isEmpty, "the replaced copy never reached the disk")
             #expect(!file.filesContaining(marker + "-3").isEmpty, "Nearby's replaced copy never reached the disk")
             try path(store)

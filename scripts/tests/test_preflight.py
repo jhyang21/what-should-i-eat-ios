@@ -151,6 +151,11 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual([c.line for c in ci_workflow.read("x.yml", text=text).commands],
                          ["python3 check.py || true", "one && two"])
 
+    def test_colons_yaml_allows_are_kept(self):
+        text = workflow("  a:\n    runs-on: ubuntu-latest\n    steps:\n"
+                        "      - name: 'Lint: no loops'\n        run: curl https://x/a:b # c: d\n")
+        self.assertEqual([c.line for c in ci_workflow.read("x.yml", text=text).commands], ["curl https://x/a:b"])
+
     def test_shapes_it_cannot_read_raise(self):
         steps = "  a:\n    runs-on: ubuntu-latest\n    steps:\n"
         cases = {
@@ -158,6 +163,11 @@ class ReaderTests(unittest.TestCase):
             "an anchor": steps + "      - run: &x check\n",
             "a flow mapping": steps + "      - with: {a: 1}\n        uses: x/y@1\n",
             "a comment inside a plain run": steps + "      - run: check\n          # c\n          more\n",
+            "': ' inside a plain name": steps + "      - name: Lint: no loops\n        run: a\n",
+            "':' ending a plain run": steps + "      - run: a:\n",
+            "':' then a tab in a plain run": steps + "      - run: a:\tb\n",
+            "': ' on a continued plain line": steps + "      - run: a\n          b: c\n",
+            "': ' inside a flow item": steps + "      - run: a\n        with:\n          x: [a: b]\n",
             "a key twice": steps + "      - run: a\n        run: b\n",
             "an unknown step key": steps + "      - run: a\n        services: b\n",
             "an unknown job key": "  a:\n    runs-on: ubuntu-latest\n    services:\n      - run: make\n",
@@ -458,10 +468,14 @@ class CiParity(unittest.TestCase):
 
 class StepTableTests(unittest.TestCase):
     def test_names_are_unique_and_each_step_stands_for_ci_lines(self):
-        names = [step.name for step in preflight.STEPS]
+        names = [step.name for step in preflight.STEPS + preflight.LOCAL_STEPS]
         self.assertEqual(len(names), len(set(names)))
         for step in preflight.STEPS:
             self.assertTrue(step.ci, step.name)
+        for step in preflight.LOCAL_STEPS:
+            self.assertEqual(step.ci, (), step.name)
+            self.assertIsInstance(step.run, preflight.Internal, step.name)
+            self.assertIn(step.run.name, preflight.INTERNAL, step.name)
         for cwd, line, why in preflight.CI_ONLY:
             self.assertTrue(why, line)
 
@@ -483,7 +497,7 @@ class StepTableTests(unittest.TestCase):
             preflight.argv_of(step, preflight.VALUES)
 
     def test_every_need_is_known(self):
-        for step in preflight.STEPS:
+        for step in preflight.STEPS + preflight.LOCAL_STEPS:
             for need in step.needs:
                 self.assertIn(need, preflight.NEEDS, step.name)
 
@@ -491,7 +505,7 @@ class StepTableTests(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(preflight.main(["--list"]), 0)
-        for step in preflight.STEPS:
+        for step in preflight.STEPS + preflight.LOCAL_STEPS:
             self.assertIn(step.name, out.getvalue())
 
 
@@ -547,6 +561,58 @@ class InternalCheckTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             return fn(*args), out.getvalue()
 
+    def workflow_file(self, text, name="w.yml"):
+        folder = self.root / preflight.WORKFLOWS
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+
+    WORKFLOW = "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          x\n"
+    # What PyYAML gives for WORKFLOW: YAML 1.1 reads `on` as true and keeps the block's
+    # last line break.
+    LOADED = {True: "push", "jobs": {"a": {"runs-on": "ubuntu-latest", "steps": [{"run": "x\n"}]}}}
+
+    def test_workflows_that_load_alike_pass(self):
+        self.workflow_file(self.WORKFLOW)
+        self.assertEqual(self.run_quiet(preflight.check_workflow_yaml, self.root, lambda _: self.LOADED)[0], 0)
+
+    def test_a_workflow_pyyaml_refuses_fails(self):
+        self.workflow_file(self.WORKFLOW)
+
+        def refuse(_):
+            raise ValueError("mapping values are not allowed here")
+        code, out = self.run_quiet(preflight.check_workflow_yaml, self.root, refuse)
+        self.assertEqual(code, 1)
+        self.assertIn("w.yml: PyYAML refuses it", out)
+
+    def test_a_workflow_the_reader_refuses_fails(self):
+        self.workflow_file("on: push\njobs:\n  a:\n    steps:\n      - run: &x a\n")
+        code, out = self.run_quiet(preflight.check_workflow_yaml, self.root, lambda _: {})
+        self.assertEqual(code, 1)
+        self.assertIn("w.yml: ci_workflow refuses it", out)
+
+    def test_a_workflow_read_otherwise_fails_and_names_where(self):
+        self.workflow_file(self.WORKFLOW)
+        other = {True: "push", "jobs": {"a": {"runs-on": "ubuntu-latest", "steps": [{"run": "y\n"}]}}}
+        code, out = self.run_quiet(preflight.check_workflow_yaml, self.root, lambda _: other)
+        self.assertEqual(code, 1)
+        self.assertIn(".jobs.a.steps[0].run: 'y' against 'x'", out)
+
+    def test_a_difference_names_the_side_and_the_types(self):
+        cases = [
+            ({"a": "x", "b": "y"}, {"a": "x"}, ".b: only in PyYAML"),
+            ({"a": "x"}, {"a": "x", "b": "y"}, ".b: only in ci_workflow"),
+            ({"a": ["x"]}, {"a": {"x": "y"}}, ".a: list against dict"),
+            ({"a": "x"}, {"a": ["x"]}, ".a: str against list"),
+            ({"a": ["x", "y"]}, {"a": ["x"]}, ".a: 2 items against 1"),
+        ]
+        for real, read, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(preflight.first_difference(real, read), expected)
+        self.assertIsNone(preflight.first_difference({"a": ["x"]}, {"a": ["x"]}))
+
+    def test_no_workflows_fails(self):
+        self.assertEqual(self.run_quiet(preflight.check_workflow_yaml, self.root, lambda _: {})[0], 1)
+
     def test_esm_sh_walk_finds_an_import_in_any_file(self):
         self.assertEqual(self.run_quiet(preflight.check_esm_sh, self.root)[0], 0)
         deep = self.root / "supabase" / "functions" / "f" / "deep" / "x.ts"
@@ -593,6 +659,15 @@ class NeedTests(unittest.TestCase):
         with mock.patch.dict(preflight.NEEDS, {"deno": ("deno", lambda: True)}):
             self.assertIsNone(preflight.missing_need(s, ARGS, {}))
 
+    def test_pyyaml_is_probed_as_the_check_runs_and_a_skip_says_why(self):
+        s = preflight.Step("x", ".", (), run=preflight.Internal("workflow-yaml"), needs=("PyYAML",))
+        calls = []
+        with mock.patch.object(preflight, "output_of", lambda argv: calls.append(argv)):
+            skipped = preflight.missing_need(s, ARGS, {})
+        self.assertEqual(calls, [[preflight.sys.executable, "-I", "-c", "import yaml"]])
+        self.assertIn("-I cannot import yaml", skipped)
+        self.assertIn("pip --user copy is not seen", skipped)
+
     def test_swift_needs_the_flag(self):
         s = preflight.Step("x", ".", ("swift build",), needs=("swift",))
         self.assertEqual(preflight.missing_need(s, preflight.argparse.Namespace(swift=False), {}),
@@ -635,7 +710,7 @@ class MainTests(unittest.TestCase):
 
     def run_main(self, steps, needs=None, versions=None):
         out = io.StringIO()
-        with mock.patch.object(preflight, "STEPS", steps), \
+        with mock.patch.object(preflight, "STEPS", steps), mock.patch.object(preflight, "LOCAL_STEPS", ()), \
                 mock.patch.object(preflight, "merge_base", lambda: "base"), \
                 mock.patch.dict(preflight.NEEDS, needs or {}), \
                 mock.patch.dict(preflight.VERSIONS, versions or {}), \

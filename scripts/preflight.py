@@ -23,10 +23,13 @@ or Internal(name) for a step whose local code in this file stands in for CI's li
 test ties that code to the line). `subst` names the value each $VAR in the line takes
 here, from VALUES. CI_CONTAINERS (with CI_SWIFT), CI_ACTION_INPUTS and CI_CONDITIONS
 write down the rest of how CI runs those jobs; read_ci() raises on any difference.
+LOCAL_STEPS are checks CI cannot make, so no CI line stands for them: a workflow that
+does not parse runs no job, so no CI run reports it.
 scripts/tests/test_preflight.py reads the workflows with scripts/ci_workflow.py and fails
 on any difference; jobs on a macOS runner (as traced) are left out.
 
-Standard library only. To run a CI line here, its first word is swapped for this Python
+Standard library only (the PyYAML step uses PyYAML where it is installed, and is
+SKIPPED where it is not). To run a CI line here, its first word is swapped for this Python
 (python3, python, .venv/bin/python), the Swift launcher (scripts\\swiftw.cmd on Windows,
 swift elsewhere), deno, or this script's cmp.
 """
@@ -50,7 +53,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_workflow  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-CI_FILE = ROOT / ".github" / "workflows" / "ci.yml"
+WORKFLOWS = ".github/workflows"
+CI_FILE = ROOT / WORKFLOWS / "ci.yml"
 KIT = "Packages/WSIEKit"
 CATALOGUE = "Packages/WSIEKit/Catalogue"
 UNICODE_SCRIPT = ROOT / "scripts" / "gen-unicode-tables.py"
@@ -135,6 +139,7 @@ STEPS = (
     ), run='python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"', needs=("merge-base",),
         env={"BASE_SHA": "${{ github.event.pull_request.base.sha || github.event.before }}"},
         subst={"BASE_SHA": "merge-base"}),
+    Step("swift test waits: no yield or sleep loops, one Wait.swift", ".", ("python3 -I -B scripts/lint_test_waits.py",)),
     Step("dish files lint and coverage", CATALOGUE, ("python3 -B -I tools/dish_check.py --coverage dishes",),
          env=CATALOGUE_ENV),
     Step("obvious facts", CATALOGUE, ("python3 -B -I tools/obvious_check.py dishes",), env=CATALOGUE_ENV),
@@ -174,6 +179,12 @@ STEPS = (
          needs=("swift",)),
     Step("bundle safety gates", KIT, ("swift run -c release wsie-safety --gates safety-gates.json",),
          needs=("swift",)),
+)
+
+# Checks CI cannot make: Internal steps with no CI line.
+LOCAL_STEPS = (
+    Step("workflows load in PyYAML as ci_workflow reads them", ".", (), run=Internal("workflow-yaml"),
+         needs=("PyYAML",)),
 )
 
 # CI lines in Linux jobs that no local step runs: (folder, line, reason).
@@ -366,6 +377,10 @@ NEEDS = {
                 lambda: unicodedata.unidata_version == UNICODE_PIN),
     "merge-base": ("a merge base with origin/main: no origin/main here; run git fetch origin",
                    lambda: bool(merge_base())),
+    # The check runs under -I, so the probe does too. Preflight installs nothing.
+    "PyYAML": (f"PyYAML: {Path(sys.executable).name} -I cannot import yaml; -I leaves out user "
+               "site-packages, so a pip --user copy is not seen",
+               lambda: output_of([sys.executable, "-I", "-c", "import yaml"]) is not None),
 }
 
 
@@ -482,7 +497,76 @@ def check_cmp(first, second):
     return 0
 
 
-INTERNAL = {"esm-sh": check_esm_sh, "macos-runner": check_macos_runner, "cmp": check_cmp}
+def as_reader_reads(value):
+    """A loaded YAML value in ci_workflow's terms: every scalar as text, with no last line
+    break (the reader drops a block's last one; no step reads it), and the key YAML 1.1
+    reads as true named `on`, as GitHub reads it."""
+    if isinstance(value, dict):
+        return {"on" if k is True else as_reader_reads(k): as_reader_reads(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [as_reader_reads(v) for v in value]
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return None if value is None else str(value).rstrip("\n")
+
+
+def first_difference(a, b, path=""):
+    """Where two values from as_reader_reads first differ, or None; `a` is PyYAML's."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        for key in sorted(a.keys() | b.keys(), key=str):
+            if key not in a or key not in b:
+                return f"{path}.{key}: only in {'PyYAML' if key in a else 'ci_workflow'}"
+            found = first_difference(a[key], b[key], f"{path}.{key}")
+            if found:
+                return found
+        return None
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return f"{path}: {len(a)} items against {len(b)}"
+        for i, (x, y) in enumerate(zip(a, b)):
+            found = first_difference(x, y, f"{path}[{i}]")
+            if found:
+                return found
+        return None
+    if isinstance(a, (dict, list)) or isinstance(b, (dict, list)):
+        return f"{path}: {type(a).__name__} against {type(b).__name__}"
+    return None if a == b else f"{path}: {a!r} against {b!r}"
+
+
+def check_workflow_yaml(root=ROOT, yaml_load=None):
+    """Every workflow loads in PyYAML and in ci_workflow, to the same values. GitHub runs
+    no job of a workflow that does not parse, so CI cannot catch one; ci_workflow reads a
+    subset and could take a line real YAML refuses."""
+    if yaml_load is None:
+        import yaml
+        yaml_load = yaml.safe_load
+    folder = root / WORKFLOWS
+    paths = sorted(p for p in folder.glob("*") if p.suffix in (".yml", ".yaml"))
+    problems = [] if paths else [f"no workflows in {folder}"]
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        try:
+            real = yaml_load(text)
+        except Exception as ex:  # any error PyYAML raises is a refusal
+            problems.append(f"{path.name}: PyYAML refuses it: {ex}")
+            continue
+        try:
+            read = ci_workflow.load(text, path.name)
+        except ci_workflow.WorkflowError as ex:
+            problems.append(f"{path.name}: ci_workflow refuses it: {ex}")
+            continue
+        found = first_difference(as_reader_reads(real), as_reader_reads(read))
+        if found:
+            problems.append(f"{path.name}: PyYAML and ci_workflow differ at {found}")
+    for problem in problems:
+        print(problem)
+    if not problems:
+        print(f"{len(paths)} workflows load in PyYAML as ci_workflow reads them")
+    return 1 if problems else 0
+
+
+INTERNAL = {"esm-sh": check_esm_sh, "macos-runner": check_macos_runner, "cmp": check_cmp,
+            "workflow-yaml": check_workflow_yaml}
 
 
 def missing_need(step, args, found):
@@ -527,7 +611,7 @@ def main(argv):
     if args.internal:
         return INTERNAL[args.internal](*args.args)
     if args.list:
-        for step in STEPS:
+        for step in STEPS + LOCAL_STEPS:
             needs = f"  [needs {', '.join(step.needs)}]" if step.needs else ""
             shown = (shlex.join(argv_of(step, VALUES)).replace(shlex.quote(sys.executable), "python")
                      .replace(str(ROOT) + os.sep, ""))
@@ -541,7 +625,7 @@ def main(argv):
     results, found, seen, started = [], {}, {}, time.monotonic()
     with tempfile.TemporaryDirectory() as runner_temp:
         values = {"merge-base": merge_base(), "runner-temp": runner_temp}
-        for step in STEPS:
+        for step in STEPS + LOCAL_STEPS:
             skipped = missing_need(step, args, found)
             if skipped:
                 results.append((step.name, "SKIPPED", skipped))

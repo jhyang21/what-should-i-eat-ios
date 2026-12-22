@@ -1,6 +1,7 @@
 import DishEngine
 import Foundation
 import Observation
+import WSIEData
 import WSIEServices
 
 /// What Decide shows (docs/app-spec.md, 2.2). Engine calls are synchronous
@@ -24,6 +25,20 @@ enum RevealNotice {
     case updatedForRestrictions
 }
 
+/// The live session with its id and history mark, as one value, so
+/// "Start over" drops all of it and no session lacks its mark (2.5). The
+/// context lives once, in `session.context`: the store's `SessionInput`
+/// is taken apart here, never stored, so no second copy can drift from
+/// the one a rebuild changes.
+struct LiveSession {
+    /// A lowercase UUID per engine session (2.4).
+    let id: String
+    /// The live start it reads as of; every snapshot save passes it, and
+    /// the store keeps it in the snapshot row (`SessionSnapshot.mark`).
+    let mark: HistoryMark
+    var session: Session
+}
+
 /// The Decide flow's model. Phase 8 placeholder (owner: branch A, which
 /// replaces the bodies): it holds the real state and steps the real
 /// engine, with none of 2.4's logging or 2.5's rebuild yet.
@@ -31,9 +46,8 @@ enum RevealNotice {
 final class DecideModel {
     var state: DecideState
     /// The live session, nil on the home screen.
-    var session: Session?
-    /// A lowercase UUID per engine session (2.4).
-    var sessionId = ""
+    private(set) var live: LiveSession?
+    var session: Session? { live?.session }
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
@@ -52,21 +66,37 @@ final class DecideModel {
         self.state = state
     }
 
-    /// A new session from the store, as of the store's clock.
+    /// A new live session from the store, as of the store's clock; it
+    /// replaces the one before.
     func newSession() throws -> Session {
-        let context = try deps.store.sessionContext(timeZone: deps.timeZone, seed: deps.seed())
-        sessionId = UUID().uuidString.lowercased()
-        return deps.engine.startSession(context: context)
+        let input = try deps.store.startSession(timeZone: deps.timeZone, seed: deps.seed())
+        let session = deps.engine.startSession(context: input.context)
+        live = LiveSession(id: UUID().uuidString.lowercased(), mark: input.mark, session: session)
+        return session
     }
 
-    /// Shows `session`'s next step.
-    func show(_ session: Session, canUndo: Bool) {
-        self.session = session
+    /// Shows `session`'s next step: `session` is the live session after
+    /// zero or more acts, so it keeps the live session's id and mark. Acts
+    /// keep a session's context, so one whose context is not the live
+    /// one's read a different history and is refused (returns false,
+    /// stores and shows nothing): stored here it would save against a mark
+    /// it did not read through (2.5). Branch A's rebuild, which changes the
+    /// context, replaces the session through its own path that keeps the
+    /// mark.
+    @discardableResult
+    func show(_ session: Session, canUndo: Bool) -> Bool {
+        guard let live else {
+            assertionFailure("show(_:canUndo:) with no live session; call newSession() first")
+            return false
+        }
+        guard session.context == live.session.context else { return false }
+        self.live?.session = session
         switch session.nextStep {
         case let .ask(question): state = .asking(question)
         case let .recommend(recommendation): state = .revealed(RevealState(recommendation: recommendation))
         case let .noDishes(none): state = .noDishes(none, canUndo: canUndo)
         }
+        return true
     }
 
     func helpMeChoose() {
@@ -80,7 +110,7 @@ final class DecideModel {
     }
 
     func startOver() {
-        session = nil
+        live = nil
         state = Self.homeState(deps)
     }
 
@@ -100,12 +130,14 @@ final class DecideModel {
 
     /// "I'm having this": records the meal, then opens Nearby (D12).
     func havingThis() {
-        guard case let .revealed(reveal) = state, let session else { return }
+        guard case let .revealed(reveal) = state, let live else { return }
         let pick = reveal.recommendation.primary
-        guard let entry = try? deps.store.history.record(dishId: pick.dish.id, sessionId: sessionId, mode: session.mode)
+        let mode = live.session.mode
+        guard let entry = try? deps.store.history.record(dishId: pick.dish.id, sessionId: live.id, mode: mode)
         else { return }
         router.openNearby(NearbyRoute(
-            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: sessionId, mode: session.mode))
+            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: live.id, mode: mode,
+            historyMark: live.mark))
     }
 
     /// Saves the session snapshot (2.5) to `deps.store.sessionSnapshot`,
@@ -117,10 +149,12 @@ final class DecideModel {
 
     /// The Nearby cover to reopen at launch (2.5, "Nearby's slot"): the
     /// route over this model's restored reveal, if it has one and that
-    /// reveal's "I'm having this" made `historyEntryId`; else nil. The
-    /// shell calls it once, just after `DecideArea.makeModel`, and checks
-    /// the session and dish itself. Placeholder: A writes the body; until
-    /// then nothing is restored and the cover stays closed.
+    /// reveal's "I'm having this" made `historyEntryId`; else nil. Its
+    /// `historyMark` is the restored session's own, `SessionSnapshot.mark`
+    /// (2.5).
+    /// The shell calls it once, just after `DecideArea.makeModel`, and
+    /// checks the session and dish itself. Placeholder: A writes the body;
+    /// until then nothing is restored and the cover stays closed.
     func restoredRoute(for historyEntryId: NearbyRoute.ID) -> NearbyRoute? {
         nil
     }
