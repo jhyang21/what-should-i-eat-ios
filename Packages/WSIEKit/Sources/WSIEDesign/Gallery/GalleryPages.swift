@@ -455,7 +455,7 @@ struct WSIEGalleryPlacesPage: View {
                 WSIETag("Apple Maps")
                 WSIEPlaceRow(
                     number: 1, name: "Corner Noodle House", meta: "0.5\u{00A0}mi · 10\u{00A0}min walk",
-                    isNearest: true, directionsLabel: "Directions to Corner Noodle House", onDirections: {}
+                    isNearest: true, directions: WSIEDirectionsAction(label: "Directions to Corner Noodle House") {}
                 ) { EmptyView() }
             }
             WSIEGallerySection(title: "Loading") {
@@ -486,7 +486,7 @@ struct WSIEGalleryPlaceRows: View {
             WSIEPlaceRow(
                 number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
-                isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
+                isNearest: true, directions: WSIEDirectionsAction(label: "Directions to Thai Basil Kitchen") {}
             ) {
                 WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews")
             }
@@ -494,14 +494,14 @@ struct WSIEGalleryPlaceRows: View {
             WSIEPlaceRow(
                 number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
-                isNearest: false, directionsLabel: "Directions to Siam Street Food and Noodle Bar on the Corner", onDirections: {},
+                isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Siam Street Food and Noodle Bar on the Corner") {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
             ) { WSIEGalleryRating(number: 2, rating: WSIEGallerySample.yelpRating(number: 2), reviewCount: "42 reviews") }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
                 closedLabel: "Closed now",
-                isNearest: false, directionsLabel: "Directions to Lotus Thai", onDirections: {}
+                isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Lotus Thai") {}
             ) { WSIEGalleryRating(number: 3, rating: WSIEGallerySample.yelpRating(number: 3), reviewCount: "9 reviews") }
         }
     }
@@ -534,7 +534,7 @@ struct WSIEGalleryLongPlacesPage: View {
                         WSIEPlaceRow(
                             number: number, name: name, meta: "\(number)\u{00A0}min walk · $$",
                             metaAccessibilityLabel: "\(number) minute walk, moderately priced",
-                            isNearest: number == 1, directionsLabel: "Directions to \(name)", onDirections: {}
+                            isNearest: number == 1, directions: WSIEDirectionsAction(label: "Directions to \(name)") {}
                         ) {
                             WSIEGalleryRating(number: number, rating: WSIEGallerySample.longListRating(number),
                                               reviewCount: "\(number) reviews")
@@ -578,19 +578,22 @@ struct WSIEGalleryMealsPage: View {
                     options: [(value: "lunch", label: "Lunch"), (value: "dinner", label: "Dinner")],
                     identifier: WSIEGalleryID.segmentedPressed
                 )
+                // Not wsieGalleryPressed(): its identifier would replace the
+                // one TourChecks.mealsParts reads.
                 .environment(\.wsieForcePressed, true)
+                .accessibilityHint("Shown pressed")
             }
             WSIEGallerySection(title: "Place row, no number") {
                 WSIEPlaceRow(
                     number: nil, name: "Golden Dumpling House", meta: "0.4\u{00A0}mi · 8\u{00A0}min walk · $",
                     metaAccessibilityLabel: "0.4 miles, 8 minute walk, inexpensive",
-                    isNearest: false, directionsLabel: "Directions to Golden Dumpling House", onDirections: {}
+                    isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Golden Dumpling House") {}
                 ) { EmptyView() }
             }
             WSIEGallerySection(title: "Place row, no Directions") {
                 WSIEPlaceRow(
                     number: nil, name: "Pho Saigon Noodle", meta: "Saved Tuesday",
-                    isNearest: false, directionsLabel: "", onDirections: nil,
+                    isNearest: false, directions: nil,
                     save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
                 ) { EmptyView() }
             }

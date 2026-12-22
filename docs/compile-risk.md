@@ -459,6 +459,11 @@ Written on branch `design-meals-parts` for the Meals parts, from memory:
 4. `UITests/TourRegistry.swift`, `TourChecks.mealsParts` —
    `isSelected` on an `XCUIElementSnapshot`. That a `Menu` reads as a
    `.button` element with its label is from memory; the tour shows it.
+5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
+   `WSIEDirectionsAction` called from a closure passed to
+   `WSIEIconButton`'s `() -> Void` action. That the closure takes the
+   view's main-actor isolation, so the call needs no `await`, is from
+   memory.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 

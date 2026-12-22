@@ -172,11 +172,12 @@ does not, they stack, each the full width, and a label wraps between
 words, never truncates (`WSIESegmentLayout`). This is a fit rule, not
 the size switch of section 6. Every segment keeps room for the
 checkmark, so a tap never moves the control between row and stack. A
-change of selection fades the fill over `tap`.
+change of selection fades the fill over `tap`. The checkmark's room is
+kept on both sides of every label, so labels sit centred.
 VoiceOver: each segment is a button, with the selected trait on the
 chosen one and its place, "1 of 2", as its value (`WSIESegmentState`).
 The control's identifier is on the group and `<identifier>.<n>` on each
-segment, counted from 1. Any other count stops the app
+segment, counted from 1. A count other than two or three stops the app
 (`WSIESegmentState.counts`). The tour checks each segment's role and
 value and that one is selected, on gallery-meals
 (`TourChecks.mealsParts`).
@@ -258,7 +259,7 @@ icon-only Directions button (the standard directions symbol, 44 pt
 minimum, labelled "Directions to <place name>"). The nearest row's
 Directions is primary; others are secondary. Where no map shows (Meals),
 the row has no number (`number: nil`) and the name takes the badge's
-width; a row with no route to give has no Directions (`onDirections:
+width; a row with no route to give has no Directions (`directions:
 nil`). A list uses one form: every row numbered, or none.
 
 Every row in a list has this one layout at every size, so the name column

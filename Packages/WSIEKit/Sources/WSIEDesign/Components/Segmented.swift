@@ -57,14 +57,16 @@ private struct WSIESegment: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: WSIESpace.s1) {
-                // Every segment keeps the check's room, so its width, and
-                // with it the row-or-stack choice, stays the same when the
-                // selection moves.
+                // Every segment keeps the check's room on both sides, so its
+                // width, and with it the row-or-stack choice, stays the same
+                // when the selection moves, and every label sits centred.
                 WSIESymbol(WSIEIcon.check, style: WSIEType.callout, color: WSIEColor.onSelected)
                     .opacity(isSelected ? 1 : 0)
                 Text(label)
                     .wsieText(WSIEType.callout, color: isSelected ? WSIEColor.onSelected : WSIEColor.textPrimary)
                     .multilineTextAlignment(.center)
+                WSIESymbol(WSIEIcon.check, style: WSIEType.callout, color: WSIEColor.onSelected)
+                    .opacity(0)
             }
             .padding(.horizontal, WSIESpace.s3)
             .frame(maxWidth: .infinity, minHeight: WSIESize.minTapTarget)
@@ -78,16 +80,16 @@ private struct WSIESegment: View {
 /// Segments side by side at equal widths while the widest one's one-line
 /// width fits its share of the row (`WSIESegmentSolver`); otherwise one
 /// above another at the full width, where a label wraps between words.
-/// A fit rule, not the size switch of `WSIEAdaptive`: two short labels may
-/// stay side by side at AX3. Equal shares sized from the widest label keep
-/// any label from wrapping, or breaking inside a word, in the row.
+/// A fit rule, not the size switch of `WSIEAdaptive`. Equal shares sized
+/// from the widest label keep any label from wrapping, or breaking inside
+/// a word, in the row.
 nonisolated struct WSIESegmentLayout: Layout {
     let spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let ideal = idealWidths(subviews)
-        let row = WSIESegmentSolver.rowWidth(ideal, spacing: spacing)
-        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? row
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+            ?? WSIESegmentSolver.rowWidth(ideal, spacing: spacing)
         return frames(width: width, ideal: ideal, subviews: subviews).size
     }
 

@@ -19,8 +19,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
     private let metaAccessibilityLabel: String?
     private let closedLabel: String?
     private let isNearest: Bool
-    private let directionsLabel: String
-    private let onDirections: (() -> Void)?
+    private let directions: WSIEDirectionsAction?
     private let save: WSIESaveAction?
     private let rating: Rating
 
@@ -30,9 +29,8 @@ public struct WSIEPlaceRow<Rating: View>: View {
     ///   - meta: "0.3 mi · 6 min walk · $$". Wraps to a second line rather
     ///     than cut a figure; pass the full words in `metaAccessibilityLabel`.
     ///   - closedLabel: "Closed now", or nil when open.
-    ///   - directionsLabel: what VoiceOver reads for the Directions button,
-    ///     "Directions to Thai Basil Kitchen". Unused when `onDirections` is nil.
-    ///   - onDirections: nil hides the Directions button.
+    ///   - directions: nil where there is no route to give, which hides
+    ///     the Directions button.
     ///   - rating: the provider's rating line: always a
     ///     `WSIEYelpAttribution` for Yelp; `WSIEProviderAttribution` only for
     ///     a provider other than Yelp.
@@ -43,8 +41,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
         metaAccessibilityLabel: String? = nil,
         closedLabel: String? = nil,
         isNearest: Bool,
-        directionsLabel: String,
-        onDirections: (() -> Void)?,
+        directions: WSIEDirectionsAction?,
         save: WSIESaveAction? = nil,
         @ViewBuilder rating: () -> Rating
     ) {
@@ -54,8 +51,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
         self.metaAccessibilityLabel = metaAccessibilityLabel
         self.closedLabel = closedLabel
         self.isNearest = isNearest
-        self.directionsLabel = directionsLabel
-        self.onDirections = onDirections
+        self.directions = directions
         self.save = save
         self.rating = rating()
     }
@@ -85,18 +81,17 @@ public struct WSIEPlaceRow<Rating: View>: View {
                 rating
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if save != nil || onDirections != nil {
+            if save != nil || directions != nil {
                 HStack(alignment: .top, spacing: WSIESpace.s2) {
                     if let save {
                         WSIESaveToggle(save)
                     }
-                    if let onDirections {
+                    if let directions {
                         WSIEIconButton(
                             systemImage: WSIEIcon.directions,
-                            accessibilityLabel: directionsLabel,
-                            isPrimary: isNearest,
-                            action: onDirections
-                        )
+                            accessibilityLabel: directions.label,
+                            isPrimary: isNearest
+                        ) { directions.action() }
                     }
                 }
             }
@@ -123,6 +118,19 @@ public nonisolated struct WSIESaveAction {
 
     public init(isSaved: Bool, label: String, action: @escaping @MainActor () -> Void) {
         self.isSaved = isSaved
+        self.label = label
+        self.action = action
+    }
+}
+
+/// What the Directions button on a place row reads and does. One value, so
+/// a row cannot hold a label with no action.
+public nonisolated struct WSIEDirectionsAction {
+    /// VoiceOver label, "Directions to Thai Basil Kitchen".
+    public let label: String
+    public let action: @MainActor () -> Void
+
+    public init(label: String, action: @escaping @MainActor () -> Void) {
         self.label = label
         self.action = action
     }
