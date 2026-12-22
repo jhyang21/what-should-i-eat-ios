@@ -43,7 +43,8 @@ struct AppEnvironmentTests {
     /// wipe (app-spec 2.1). A sender added to `InstallBound` fails here
     /// until `stopOnDelete` names who stops it, and a `.root` one fails
     /// until `stopStates()` reports it and the shell's stop step, as the
-    /// root wired it, stops it.
+    /// root wired it, stops it. After a wipe that threw,
+    /// `InstallBound.resumeSending` puts every one back.
     @Test func stopSendingReachesEverySenderOfTheInstallID() async throws {
         let environment = try Self.live()
         let senders = environment.senders
@@ -58,6 +59,20 @@ struct AppEnvironmentTests {
         await environment.shell.stopSendingForTests()
         let states = await senders.stopStates()
         #expect(states.values.allSatisfy { $0 }, "still running: \(states.filter { !$0.value }.keys.sorted())")
+
+        await senders.resumeSending(telemetryEnabled: true)
+        let resumed = await senders.stopStates()
+        #expect(resumed.values.allSatisfy { !$0 }, "still stopped: \(resumed.filter { $0.value }.keys.sorted())")
+    }
+
+    /// The root's search and its lookups by ref share one cache and one
+    /// search mark (app spec 6.3): a place a search showed needs no lookup,
+    /// and a lookup waits for a running search. `LivePlaceLookupTests`
+    /// proves both over one shared pair; this proves the root builds one.
+    @Test func theSearchAndTheLookupShareTheCacheAndTheSearchMark() throws {
+        let senders = try Self.live().senders
+        #expect(senders.places.cache === senders.placeLookup.cache)
+        #expect(senders.places.activity === senders.placeLookup.activity)
     }
 
     /// The data-sharing switch reaches the client that sends now: the
@@ -97,13 +112,13 @@ struct AppEnvironmentTests {
             return id
         })
         environment.senders.attest.start(after: nil)
-        while attestor.steps.isEmpty { await Task.yield() }
+        try await attestor.reached("prepare")
 
         #expect(await environment.shell.deleteEverythingForTests(), "the first rebuild should throw")
         #expect(!environment.shell.retryRebuildForTests())
         // The stopped registration is still in `prepare`.
         attestor.gate.open()
-        while !attestor.steps.contains("forget") { await Task.yield() }
+        try await attestor.reached("forget")
         for _ in 0..<AttestRegistrationTests.poolTurns { await Task.detached {}.value }
         #expect(attestor.steps == ["prepare", "prepared", "forget"],
                 "a second clear, or the new registration, started before the clear ended")
@@ -158,7 +173,7 @@ struct AttestRegistrationTests {
         let attestor = HeldAttestor()
         let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
         let run = registration.start(after: nil)
-        while attestor.steps.isEmpty { await Task.yield() }
+        try await attestor.reached("prepare")
         registration.stop()
         #expect(run.isCancelled)
         attestor.gate.open()
@@ -176,7 +191,7 @@ struct AttestRegistrationTests {
         let attestor = HeldAttestor()
         let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
         registration.start(after: nil)
-        while attestor.steps.isEmpty { await Task.yield() }
+        try await attestor.reached("prepare")
         // The stopped run stays inside `prepare` until the gate opens.
         registration.stop()
         registration.resume()
@@ -236,6 +251,11 @@ final class HeldAttestor: AppAttesting {
     var steps: [String] { log.withLock { $0.steps } }
     /// The install id of each `prepare`, in order.
     var preparedIDs: [InstallID] { log.withLock { $0.ids } }
+
+    /// Returns once `step` is logged (`Wait.until`).
+    func reached(_ step: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+        try await Wait.until("attestor step \(step)", sourceLocation: sourceLocation) { self.steps.contains(step) }
+    }
 
     func prepare(installID: InstallID) async {
         log.withLock {
