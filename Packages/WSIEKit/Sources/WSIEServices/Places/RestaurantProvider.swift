@@ -28,6 +28,10 @@ public struct ProviderQuery: Sendable, Hashable {
     }
 }
 
+/// What a provider leaves unapplied for one query: the refinements, and
+/// the diet words in the search's order (`ProviderResult`).
+public typealias Unapplied = (refinements: Set<PlaceRefinement>, qualifiers: [String])
+
 /// What a provider found.
 public struct ProviderResult: Sendable, Hashable {
     public internal(set) var places: [Place]
@@ -70,7 +74,8 @@ public enum ProviderFailure: Error, Sendable, Hashable {
     case timeout
     /// 429; the server asked us to wait.
     case rateLimited
-    /// 5xx, or `upstream` (Yelp failed or its day budget is spent).
+    /// 5xx, or an `upstream` with no `UpstreamReason`: Yelp failed, or on a
+    /// search its day budget is spent.
     case server(status: Int)
     /// A body that is not the documented shape.
     case malformed

@@ -1,10 +1,12 @@
-// Yelp business search: building the request and reducing the response to
-// the allow-list. Import-safe and pure; the handler owns fetch and secrets.
+// Yelp business search and business details: building the request and
+// reducing the response to the allow-list. Import-safe and pure; the handler
+// owns fetch and secrets.
 //
 // Yelp terms this file serves: nothing from Yelp is stored or cached, and only
 // the fields below leave this function. No photos, no review text, no phone.
 
 const YELP_SEARCH_URL = 'https://api.yelp.com/v3/businesses/search';
+const YELP_BUSINESS_URL = 'https://api.yelp.com/v3/businesses/';
 
 export const SORTS = ['best_match', 'distance', 'rating'] as const;
 export type Sort = typeof SORTS[number];
@@ -55,6 +57,12 @@ export function searchUrl(term: string, filters: SearchFilters): string {
   return `${YELP_SEARCH_URL}?${params.toString()}`;
 }
 
+/** The details URL for one business. The handler only passes ids that match
+ * its own pattern, but the id is still encoded, so no id can change the path. */
+export function businessUrl(id: string): string {
+  return YELP_BUSINESS_URL + encodeURIComponent(id);
+}
+
 /** Thrown when Yelp's body is not the documented shape. */
 class MalformedYelpResponse extends Error {}
 
@@ -76,8 +84,9 @@ function yelpUrlOrNull(value: unknown): string | null {
   }
 }
 
-/** Yelp documents `business_hours` as an array but its own example shows an
- * object, so both are read. Unknown is null, not "open". */
+/** Search documents `business_hours` and details documents `hours`. Each is
+ * an array in Yelp's schema but an object in Yelp's own example, so both
+ * names and both shapes are read. Unknown is null, not "open". */
 function closedNow(value: unknown): boolean | null {
   const hours = Array.isArray(value) ? value[0] : value;
   if (hours === null || typeof hours !== 'object') return null;
@@ -85,21 +94,39 @@ function closedNow(value: unknown): boolean | null {
   return typeof isOpen === 'boolean' ? !isOpen : null;
 }
 
+/** Text with something in it once Unicode White_Space is trimmed from both
+ * ends, or null. The app's rule for ids and names (`TextShape.isBlank`)
+ * uses the same property, so a name the function sends is never one the
+ * app drops. */
+function trimmedOrNull(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/** Why a Yelp business gives no place:
+ * - `invalid`: not an object, or no id or no name (blank counts as none).
+ * - `closed`: Yelp marks it permanently closed.
+ * - `not_showable`: it lacks what Yelp's display rules require the app to
+ *   show: a yelp.com link, the star rating and the review count. A place the
+ *   app cannot attribute is a place it cannot show. */
+export type NoPlace = 'invalid' | 'closed' | 'not_showable';
+
 /**
- * One Yelp business reduced to the allow-list, or null when it lacks an id or
- * a name, Yelp marks it permanently closed, or it lacks what Yelp's display
- * rules require the app to show: a yelp.com link, the star rating and the
- * review count. A place the app cannot attribute is a place it cannot show.
+ * One Yelp business, from search or from details, reduced to the allow-list,
+ * or the reason it gives no place. The only allow-list: search and the id
+ * lookup both go through it.
  */
-function toPlace(raw: unknown): Place | null {
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
+export function toPlace(raw: unknown): Place | NoPlace {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return 'invalid';
   const b = raw as Record<string, unknown>;
-  if (typeof b.id !== 'string' || b.id.length === 0 || typeof b.name !== 'string' || b.name.length === 0) return null;
-  if (b.is_closed === true) return null;
+  const name = trimmedOrNull(b.name);
+  if (typeof b.id !== 'string' || trimmedOrNull(b.id) === null || name === null) return 'invalid';
+  if (b.is_closed === true) return 'closed';
   const url = yelpUrlOrNull(b.url);
   const rating = finiteOrNull(b.rating);
   const reviewCount = finiteOrNull(b.review_count);
-  if (url === null || rating === null || reviewCount === null) return null;
+  if (url === null || rating === null || reviewCount === null) return 'not_showable';
 
   const coordinates = (b.coordinates ?? {}) as Record<string, unknown>;
   const location = (b.location ?? {}) as Record<string, unknown>;
@@ -115,7 +142,7 @@ function toPlace(raw: unknown): Place | null {
 
   return {
     id: b.id,
-    name: b.name,
+    name,
     rating,
     reviewCount: Math.round(reviewCount),
     price: typeof b.price === 'string' && /^\${1,4}$/.test(b.price) ? b.price : null,
@@ -125,7 +152,7 @@ function toPlace(raw: unknown): Place | null {
     address: displayAddress.length > 0 ? displayAddress.join(', ') : null,
     categories,
     url,
-    isClosedNow: closedNow(b.business_hours),
+    isClosedNow: closedNow(b.hours) ?? closedNow(b.business_hours),
   };
 }
 
@@ -139,7 +166,7 @@ export function toPlaces(body: unknown, limit: number): Place[] {
   const places: Place[] = [];
   for (const raw of businesses) {
     const place = toPlace(raw);
-    if (place) places.push(place);
+    if (typeof place === 'object') places.push(place);
     if (places.length >= limit) break;
   }
   return places;
