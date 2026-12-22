@@ -133,6 +133,9 @@ enum TourRegistry {
         .fixture("meals-history", ready: TourID.Meals.history),
         .fixture("meals-history-empty", ready: TourID.Meals.history),
         .fixture("meals-offline", ready: TourID.Meals.saved),
+        .fixture("meals-forget-confirm", ready: TourID.Meals.saved, check: TourChecks.mealsForgetAsked),
+        .fixture("meals-load-failed", ready: TourID.Meals.saved, check: TourChecks.mealsLoadFailed),
+        .fixture("meals-act-failed", ready: TourID.Meals.saved, check: TourChecks.mealsActFailed),
         // Settings (branch D)
         .fixture("settings-home", ready: TourID.Settings.home),
         .fixture("settings-restrictions", ready: TourID.Settings.restrictions),

@@ -29,9 +29,7 @@ struct MealsSheet: View {
                               (value: MealsSegment.history, label: MealsCopy.history)],
                     identifier: MealsID.segment)
                 if let failure = model.failure, failure != .load || model.loaded {
-                    Text(MealsCopy.words(for: failure))
-                        .wsieText(WSIEType.body, color: WSIEColor.caution)
-                        .fixedSize(horizontal: false, vertical: true)
+                    MealsFailureLine(failure: failure) { model.load() }
                 }
                 MealsContent(model: model)
                 TourEndLine()
@@ -49,6 +47,9 @@ struct MealsSheet: View {
             Button(MealsCopy.forget, role: .destructive) { model.forget(forgetting.dishId) }
                 .accessibilityLabel(MealsCopy.forgetLabel(forgetting.name))
             Button(MealsCopy.cancel, role: .cancel) { model.forgetting = nil }
+        } message: { forgetting in
+            // Several rows can share a screen: the dialog names its dish.
+            Text(forgetting.name)
         }
         .onChange(of: model.failureCount) {
             // Each failure plays the error haptic and is spoken, a repeat
@@ -62,7 +63,10 @@ struct MealsSheet: View {
             if loads { model.load() }
         }
         .task(id: scenePhase) {
-            // On open and each return to the foreground (app-spec 6.3).
+            // On open, and each time the scene becomes active again: a
+            // return to the foreground, and also the end of a pause such as
+            // Control Center (inactive to active). That extra call costs a
+            // store read; the lookup's cache answers the rows (app-spec 6.3).
             guard loads, scenePhase == .active else { return }
             await model.resume()
         }
@@ -97,7 +101,28 @@ struct MealsTopRow: View {
     }
 }
 
-/// The list the segment names, its empty state, or the read error.
+/// The line a failed act leaves above the rows. A failed read after the
+/// first one keeps the old rows and offers "Try again" here, so no state
+/// is a dead end (DesignDoc.md, section 2).
+struct MealsFailureLine: View {
+    let failure: MealsFailure
+    let tryAgain: () -> Void
+
+    var body: some View {
+        WSIEAdaptiveStack(verticalAlignment: .firstTextBaseline) {
+            Text(MealsCopy.words(for: failure))
+                .wsieText(WSIEType.body, color: WSIEColor.caution)
+                .fixedSize(horizontal: false, vertical: true)
+            if failure == .load {
+                Spacer(minLength: 0)
+                WSIETextButton(MealsCopy.tryAgain, action: tryAgain)
+            }
+        }
+    }
+}
+
+/// The list the segment names, its empty state, or the read error. Before
+/// the first read nothing shows here, and no words stand in for rows.
 struct MealsContent: View {
     let model: MealsModel
 

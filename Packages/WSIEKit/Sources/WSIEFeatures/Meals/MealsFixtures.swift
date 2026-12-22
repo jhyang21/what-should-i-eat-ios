@@ -4,16 +4,18 @@ import WSIEData
 import WSIEServices
 
 /// Meals' named states (docs/app-spec.md, 4.2). Each writes its rows to the
-/// fixture store, loads the model, looks up its places, checks it, and
-/// shows it in the Meals sheet over Decide.
+/// fixture store, opens the model (`resume()`), looks up its places, acts
+/// on a row if it needs to, checks it, and shows it in the Meals sheet
+/// over Decide. A failure state comes from the store's own fault hook, so
+/// the model's real path runs; none sets the model's state by hand.
 enum MealsFixtures {
     static let all: [FeatureFixture] = [
         meals("meals-saved", wanted: "saved meals, the first ones with places found", segment: .saved,
               write: { try saveMeals($0) }, reached: {
-            $0.saved.count == savedRows && $0.places.count == placedRows
+            $0.loaded && $0.saved.count == savedRows && $0.places.count == placedRows
         }),
         meals("meals-saved-empty", wanted: "saved, empty", segment: .saved, write: { _ in }, reached: {
-            $0.saved.isEmpty
+            $0.loaded && $0.saved.isEmpty
         }),
         meals("meals-history", wanted: "history, pending, eaten and not eaten", segment: .history, write: { deps in
             var entries = try firstDishes(deps, count: historyEntries).map {
@@ -22,16 +24,40 @@ enum MealsFixtures {
             // The last two answered, one eaten and one not; the rest pending.
             try deps.store.history.confirm(entries.removeLast().id, ate: false)
             try deps.store.history.confirm(entries.removeLast().id, ate: true)
-        }, reached: { $0.history.count == historyEntries }),
+        }, reached: { $0.loaded && $0.history.count == historyEntries }),
         meals("meals-history-empty", wanted: "history, empty", segment: .history, write: { _ in }, reached: {
-            $0.history.isEmpty
+            $0.loaded && $0.history.isEmpty
         }),
         // Both places asked for and neither found: dish-only rows (D9).
         meals("meals-offline", wanted: "saved meals, both places asked for, none found", segment: .saved, parts: {
             $0.placeLookup = FixturePlaceLookup(.failure(.unavailable))
         }, write: { try saveMeals($0) }, reached: {
-            $0.saved.count == savedRows && $0.places.isEmpty
+            $0.loaded && $0.saved.count == savedRows && $0.places.isEmpty
                 && ($0.deps.placeLookup as? FixturePlaceLookup)?.lookups.count == placedRows
+        }),
+        meals("meals-forget-confirm", wanted: "saved meals, Forget asked for the first", segment: .saved,
+              write: { try saveMeals($0) }, act: { _, model in
+            guard let first = model.saved.first else { return }
+            model.askToForget(first.dishId)
+        }, reached: {
+            $0.saved.count == savedRows && $0.forgetting?.dishId == $0.saved.first?.dishId
+        }),
+        // Meals' first read throws: the error and "Try again", no rows. One
+        // read only, armed once the shell is built, so Decide behind the
+        // sheet reads as usual.
+        meals("meals-load-failed", wanted: "the first read failed", segment: .saved,
+              write: { try saveMeals($0) }, beforeOpen: { try faults($0).arm(.read) }, reached: {
+            !$0.loaded && $0.failure == .load && $0.deps.store.faults?.thrown == 1
+        }),
+        // The next write throws: Remove fails, the rows stay, one line says so.
+        meals("meals-act-failed", wanted: "saved meals, Remove failed", segment: .saved,
+              write: { try saveMeals($0) }, act: { deps, model in
+            guard let first = model.saved.first else { return }
+            try faults(deps).arm(.write)
+            model.remove(first)
+        }, reached: {
+            $0.failure == .remove && $0.saved.count == savedRows && $0.places.count == placedRows
+                && $0.deps.store.faults?.thrown == 1
         }),
     ]
 
@@ -54,6 +80,15 @@ enum MealsFixtures {
         }
     }
 
+    /// The fixture store's fault hook; fixture stores are in memory, so a
+    /// missing hook fails the fixture rather than showing a working store.
+    private static func faults(_ deps: FeatureDependencies) throws -> StoreFaults {
+        guard let faults = deps.store.faults else {
+            throw FixtureMissedState(wanted: "a store with a fault hook", got: "no fault hook")
+        }
+        return faults
+    }
+
     /// The first `count` dish ids in catalogue order.
     private static func firstDishes(_ deps: FeatureDependencies, count: Int) throws -> [String] {
         let ids = deps.catalogue.dishes.prefix(count).map(\.id)
@@ -63,14 +98,18 @@ enum MealsFixtures {
         return ids
     }
 
-    /// A Meals fixture: fixture dependencies changed by `parts`. Labels
-    /// only, no trailing closures.
+    /// A Meals fixture: fixture dependencies changed by `parts`; `write`
+    /// fills the store before the shell is built, `beforeOpen` runs just
+    /// before the model opens, and `act` once its places were looked up.
+    /// Labels only, no trailing closures.
     private static func meals(
         _ name: String,
         wanted: String,
         segment: MealsSegment,
         parts change: @escaping (inout FixtureParts) -> Void = { _ in },
         write: @escaping (FeatureDependencies) throws -> Void,
+        beforeOpen: @escaping (FeatureDependencies) throws -> Void = { _ in },
+        act: @escaping (FeatureDependencies, MealsModel) throws -> Void = { _, _ in },
         reached: @escaping (MealsModel) -> Bool
     ) -> FeatureFixture {
         FeatureFixture(name) {
@@ -81,9 +120,11 @@ enum MealsFixtures {
             let shell = AppShell(fixture: deps)
             let model = MealsModel(deps: deps, router: shell.router, events: shell.events)
             model.segment = segment
-            model.load()
+            try beforeOpen(deps)
+            await model.resume()
             await model.lookUpPlaces()
-            guard model.loaded, reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
+            try act(deps, model)
+            guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
             shell.present(.meals, fixture: MealsSheet(model: model, loads: false))
             return AnyView(RootScene(shell: shell))
         }

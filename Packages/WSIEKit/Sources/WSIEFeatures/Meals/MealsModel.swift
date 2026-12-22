@@ -3,6 +3,7 @@ import Foundation
 import Observation
 import os
 import WSIEData
+import WSIEDesign
 import WSIEServices
 
 nonisolated enum MealsSegment: Hashable {
@@ -36,6 +37,39 @@ nonisolated struct MealsLookupKey: Hashable {
     let load: Int
 }
 
+/// What a saved meal's row shows under the dish (D9; app-spec 5, Yelp
+/// terms). The one place this is decided.
+nonisolated enum MealsPlaceLine: Hashable {
+    /// No place line: none saved, none found, the lookup failed, or the
+    /// place cannot carry its source's attribution.
+    case dishOnly
+    /// A Yelp place with Yelp's full attribution: the logo linking to the
+    /// business page, the stars and the review count.
+    case yelp(WSIEYelpBusinessLink, stars: Double, reviewCount: Int)
+    /// An Apple Maps place, with the "Apple Maps" tag.
+    case apple
+
+    /// A Yelp place shows only with all of Yelp's attribution: a link that
+    /// parses as a Yelp business page, a rating and a review count. Missing
+    /// any one, the row is dish-only, as for a failed lookup. A source with
+    /// no attribution rule here is dish-only too, so a new provider shows
+    /// nothing until its rule is written.
+    static func of(_ place: Place?) -> MealsPlaceLine {
+        guard let place else { return .dishOnly }
+        switch place.source {
+        case .yelp:
+            guard let business = place.link.flatMap(WSIEYelpBusinessLink.init),
+                  let rating = place.rating, let count = rating.reviewCount
+            else { return .dishOnly }
+            return .yelp(business, stars: rating.stars, reviewCount: count)
+        case .apple:
+            return .apple
+        default:
+            return .dishOnly
+        }
+    }
+}
+
 /// The Meals sheet's model (docs/app-spec.md, 2.2 and 2.4): saved meals and
 /// history from the store, each saved place looked up again by its ref
 /// (D9), and the acts on a row.
@@ -63,10 +97,19 @@ final class MealsModel {
     /// One more per load. A lookup answer from an earlier load is dropped,
     /// and rows ask again under the new number (`MealsLookupKey`).
     private(set) var loadCount = 0
+    /// False until the first `resume()` let the lookup's paused sources
+    /// ask again; until then rows show their dishes and ask nothing.
+    private(set) var lookupsOpen = false
     var forgetting: MealsForgetting?
-    /// Refs asked for in this load; a ref is asked at most once per load.
+    /// Refs whose lookup finished un-cancelled in this load; each is asked
+    /// at most once per load. Calls that overlap all reach the lookup,
+    /// which joins them into one ask per ref (`LivePlaceLookup`, R4).
     @ObservationIgnored private var asked: Set<PlaceRef> = []
-    @ObservationIgnored private let dishNames: [String: String]
+    /// Built on first use, so only the model the sheet keeps builds it
+    /// (`MealsArea.sheet` makes a model on each evaluation; `@State` keeps
+    /// the first).
+    @ObservationIgnored private lazy var dishNames: [String: String] = Dictionary(
+        deps.catalogue.dishes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
@@ -77,7 +120,6 @@ final class MealsModel {
         self.deps = deps
         self.router = router
         self.events = events
-        dishNames = Dictionary(deps.catalogue.dishes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     }
 
     // MARK: Reading
@@ -105,40 +147,47 @@ final class MealsModel {
         places = places.filter { refs.contains($0.key) }
     }
 
-    /// When Meals opens and each time the app returns to the foreground
-    /// (docs/app-spec.md, 6.3): lets lookups that a failure paused ask
-    /// again, then reads the store, so each row on screen asks once more.
+    /// When Meals opens and each time its scene becomes active again
+    /// (docs/app-spec.md, 6.3). Until a read went through, the store is
+    /// read first, so the rows show at once and ask nothing yet. Then the
+    /// lookup's paused sources may ask again, and only after that do rows
+    /// ask: on open `lookupsOpen` starts them, later a new read does. The
+    /// other order would let rows ask a source still paused by an old
+    /// failure and stay dish-only for the whole load. One read per call,
+    /// so a store that fails shows its error once.
     func resume() async {
+        let opening = !loaded
+        if opening { load() }
         await deps.placeLookup.resume()
-        load()
+        lookupsOpen = true
+        if !opening { load() }
     }
 
     /// Asks the lookup for one saved place, at most once per load. The
     /// row on screen calls it (6.3: look up only rows on screen). A nil
     /// answer or any failure leaves a dish-only row, with no error state
-    /// (D9). Once its task is cancelled (the row left the screen or the
-    /// sheet closed) it asks nothing and files nothing; the row asks again
-    /// when it shows. An answer from an earlier load is dropped.
+    /// (D9). A ref counts as asked only once a lookup for it finished
+    /// un-cancelled. A cancelled call (the row left the screen or the
+    /// sheet closed) asks nothing if cancelled first and files nothing if
+    /// cancelled while it waited, so the row asks again when it shows. An
+    /// answer from an earlier load is dropped.
     func lookUp(_ ref: PlaceRef) async {
-        guard !Task.isCancelled, saved.contains(where: { $0.place == ref }), asked.insert(ref).inserted else { return }
+        guard lookupsOpen, !Task.isCancelled, !asked.contains(ref), saved.contains(where: { $0.place == ref })
+        else { return }
         let load = loadCount
         // A failure is no error state: the row stays dish-only (D9). Its
         // text may name the place, so it is not logged.
         let place = try? await deps.placeLookup.place(ref)
-        guard load == loadCount else { return }
-        if Task.isCancelled {
-            asked.remove(ref)
-            return
-        }
+        guard load == loadCount, !Task.isCancelled else { return }
+        asked.insert(ref)
         places[ref] = place
     }
 
-    /// Asks for every saved place in turn, as rows would; stops once its
-    /// task is cancelled, so no further ref is asked for. Fixtures and
-    /// tests call it.
+    /// Asks for every saved place in turn, as rows would. Once its task is
+    /// cancelled, `lookUp` asks for no further ref. Fixtures and tests
+    /// call it.
     func lookUpPlaces() async {
         for ref in placeRefs {
-            guard !Task.isCancelled else { return }
             await lookUp(ref)
         }
     }
@@ -231,7 +280,8 @@ final class MealsModel {
 
     /// Directions to a saved meal's place in Apple Maps. Not a session
     /// choice: no taste event and no history change. `directions_opened`
-    /// goes only when Apple Maps opened. False when nothing opened.
+    /// goes only when Apple Maps opened. False when nothing opened. The
+    /// row offers it only when `DirectionsLink.url(for:)` has a URL.
     @discardableResult
     func openDirections(to place: Place, dishId: String) async -> Bool {
         guard let url = DirectionsLink.url(for: place) else { return false }
@@ -269,9 +319,12 @@ final class MealsModel {
     /// What a fixture reached, for `FixtureMissedState`.
     var stateName: String {
         guard loaded else { return failure == .load ? "load failed" : "not loaded" }
-        return switch segment {
+        let list = switch segment {
         case .saved: saved.isEmpty ? "saved, empty" : "saved, \(saved.count) meals, \(places.count) places found"
         case .history: history.isEmpty ? "history, empty" : "history, \(history.count) entries"
         }
+        let asking = forgetting.map { ", forget \($0.dishId) asked" } ?? ""
+        let failed = failure.map { ", \($0) failed" } ?? ""
+        return list + asking + failed
     }
 }

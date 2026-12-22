@@ -5,8 +5,10 @@ import WSIEDesign
 import WSIEServices
 
 /// One saved meal: the dish, its "More" menu, and under them its place as
-/// looked up now. With no place found, or none saved, the row is the dish
-/// alone (D9). The row asks for its place once it is on screen.
+/// looked up now. With no place found, none saved, or a place that cannot
+/// carry its source's attribution (`MealsPlaceLine`), the row is the dish
+/// alone (D9). The row asks for its place once it is on screen and the
+/// lookup has resumed.
 struct MealsSavedRow: View {
     let model: MealsModel
     let meal: SavedMeal
@@ -19,11 +21,11 @@ struct MealsSavedRow: View {
                 Button(MealsCopy.forget, role: .destructive) { model.askToForget(meal.dishId) }
             }
             if let place = meal.place.flatMap({ model.places[$0] }) {
-                MealsPlaceRow(model: model, place: place, dishId: meal.dishId)
+                MealsPlaceRow(model: model, place: place, line: MealsPlaceLine.of(place), dishId: meal.dishId)
             }
         }
         .accessibilityElement(children: .contain)
-        .task(id: meal.place.map { MealsLookupKey(ref: $0, load: model.loadCount) }) {
+        .task(id: model.lookupsOpen ? meal.place.map { MealsLookupKey(ref: $0, load: model.loadCount) } : nil) {
             guard let ref = meal.place else { return }
             await model.lookUp(ref)
         }
@@ -57,7 +59,9 @@ struct MealsHistoryRow: View {
                         .accessibilityLabel(MealsCopy.spokenQuestion(name))
                     WSIEAdaptiveStack {
                         WSIETextButton(MealsCopy.yes) { Task { await model.answer(entry, ate: true) } }
+                            .accessibilityLabel(MealsCopy.yesLabel(name))
                         WSIETextButton(MealsCopy.no) { Task { await model.answer(entry, ate: false) } }
+                            .accessibilityLabel(MealsCopy.noLabel(name))
                         Spacer(minLength: 0)
                     }
                 }
@@ -110,15 +114,33 @@ struct MealsRowHeading<Items: View>: View {
 }
 
 /// A saved meal's place as looked up now, through the design module's
-/// place row with no number (Meals has no map). Its provider's line: Yelp's
-/// attribution for a Yelp place, the "Apple Maps" tag for an Apple one.
+/// place row with no number (Meals has no map), under its provider's line:
+/// Yelp's full attribution or the "Apple Maps" tag. A `.dishOnly` line
+/// shows nothing at all. Directions shows only when Apple Maps can be
+/// given an address or a coordinate.
 struct MealsPlaceRow: View {
     let model: MealsModel
     let place: Place
+    let line: MealsPlaceLine
     let dishId: String
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
+        switch line {
+        case .dishOnly:
+            EmptyView()
+        case let .yelp(business, stars, reviewCount):
+            row(WSIEYelpAttribution(rating: stars, reviewCount: MealsCopy.reviewCount(reviewCount), business: business)
+                .environment(\.openURL, OpenURLAction { _ in
+                    Task { await model.providerLinkOpened(.yelp, dishId: dishId) }
+                    return .systemAction
+                }))
+        case .apple:
+            row(WSIETag(MealsCopy.appleMaps))
+        }
+    }
+
+    private func row<ProviderLine: View>(_ providerLine: ProviderLine) -> some View {
         WSIEPlaceRow(
             number: nil,
             name: place.name,
@@ -127,36 +149,17 @@ struct MealsPlaceRow: View {
             closedLabel: place.isClosedNow == true ? MealsCopy.closedNow : nil,
             isNearest: false,
             directionsLabel: MealsCopy.directionsLabel(place.name),
-            onDirections: directions
-        ) {
-            if place.source == .yelp {
-                if let business = place.link.flatMap(WSIEYelpBusinessLink.init) {
-                    yelpLine(business)
-                        .environment(\.openURL, OpenURLAction { _ in
-                            Task { await model.providerLinkOpened(.yelp, dishId: dishId) }
-                            return .systemAction
-                        })
-                }
-            } else if place.source == .apple {
-                WSIETag(MealsCopy.appleMaps)
-            }
-        }
+            onDirections: DirectionsLink.url(for: place) == nil ? nil : directions,
+            rating: { providerLine }
+        )
     }
 
-    /// Yelp's full line when Yelp gave a rating and a count; else the
-    /// logo and link alone.
-    @ViewBuilder
-    private func yelpLine(_ business: WSIEYelpBusinessLink) -> some View {
-        if let rating = place.rating, let count = rating.reviewCount {
-            WSIEYelpAttribution(rating: rating.stars, reviewCount: MealsCopy.reviewCount(count), business: business)
-        } else {
-            WSIEYelpAttribution(business: business, linkTitle: MealsCopy.viewOnYelp)
-        }
-    }
-
+    /// The haptic plays only once Apple Maps opened.
     private func directions() {
-        haptics?.play(.directions)
-        Task { await model.openDirections(to: place, dishId: dishId) }
+        Task {
+            guard await model.openDirections(to: place, dishId: dishId) else { return }
+            haptics?.play(.directions)
+        }
     }
 }
 
@@ -180,7 +183,6 @@ enum MealsCopy {
     static let no = "No"
     static let closedNow = "Closed now"
     static let appleMaps = "Apple Maps"
-    static let viewOnYelp = "View on Yelp"
 
     static func words(for failure: MealsFailure) -> String {
         switch failure {
@@ -200,7 +202,11 @@ enum MealsCopy {
     }
 
     static func moreLabel(_ dish: String) -> String { "More for \(dish)" }
-    static func forgetLabel(_ dish: String) -> String { "Forget \(dish)" }
+    /// Each label starts with its control's visible words (WCAG 2.2, SC
+    /// 2.5.3 Label in Name), then names the dish.
+    static func forgetLabel(_ dish: String) -> String { "\(forget), \(dish)" }
+    static func yesLabel(_ dish: String) -> String { "\(yes), \(dish)" }
+    static func noLabel(_ dish: String) -> String { "\(no), \(dish)" }
     static func spokenQuestion(_ dish: String) -> String { "Did you eat \(dish)?" }
     static func directionsLabel(_ place: String) -> String { "Directions to \(place)" }
 

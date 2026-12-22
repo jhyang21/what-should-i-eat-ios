@@ -4,8 +4,8 @@ import Foundation
 import Synchronization
 import Testing
 import WSIEData
-import WSIEServices
 @testable import WSIEFeatures
+@testable import WSIEServices
 
 /// The Meals model (docs/app-spec.md 2.2 and 2.4, 6.3, D9): each Meals row
 /// of the act table, the place lookup rules and the lookup's cancellation
@@ -15,46 +15,68 @@ import WSIEServices
 struct MealsModelTests {
     // MARK: Place lookups (6.3, D9, 2.1)
 
+    /// Until the lookup resumed, a row shows its dish and asks nothing.
+    @Test func aRowAsksNothingBeforeTheLookupResumed() async throws {
+        let lookup = ScriptedLookup()
+        let ref = try #require(PlaceFixtures.yelp.first).ref
+        let meals = try await Meals(lookup: lookup, opens: false) { try save($0, places: [ref]) }
+        meals.model.load()
+        await meals.model.lookUp(ref)
+        #expect(lookup.steps.isEmpty, "a row asked before the lookup resumed")
+        #expect(meals.model.places.isEmpty)
+    }
+
+    /// The sheet closes while its rows ask: no further ref is asked for.
     @Test func aCancelledLookupAsksForNoFurtherRef() async throws {
-        let fixture = try FeatureDependencies.fixture()
         let lookup = CancellingLookup()
-        let deps = fixture.replacingInstallBound(
-            places: fixture.places, placeLookup: lookup, telemetry: fixture.telemetry)
-        let refs = PlaceFixtures.yelp.prefix(2).map(\.ref)
-        for (dish, ref) in zip(deps.catalogue.dishes.prefix(2), refs) {
-            try deps.store.savedMeals.save(dishId: dish.id, place: ref, sessionId: nil, mode: .guided)
-        }
-        let shell = AppShell(fixture: deps)
-        let model = MealsModel(deps: deps, router: shell.router, events: shell.events)
-        model.load()
-        #expect(model.saved.compactMap(\.place).count == 2)
-        await Task { await model.lookUpPlaces() }.value
+        let meals = try await Meals(lookup: lookup) { try save($0, places: PlaceFixtures.yelp.prefix(2).map(\.ref)) }
+        #expect(meals.model.placeRefs.count == 2)
+        await Task { await meals.model.lookUpPlaces() }.value
         #expect(lookup.lookups.count == 1)
     }
 
-    /// Closing the sheet cancels the rows' tasks while a live lookup's
-    /// request is in flight: the answer is dropped and no further ref is
-    /// asked for.
-    @Test func closingTheSheetCancelsALookupOverAHeldTransport() async throws {
-        let transport = HeldTransport()
-        defer { transport.release() }
-        let yelp = YelpEdgeProvider(
-            config: try #require(EdgeConfig(baseURL: try #require(URL(string: "https://example.invalid")),
-                                            anonKey: "test-anon-key")),
-            installID: try #require(InstallID(FixtureParts.installId)),
-            transport: transport)
-        let lookup = LivePlaceLookup(providers: [yelp], cache: PlaceCache(), activity: SearchActivity())
-        let meals = try Meals(lookup: lookup) { deps in
-            try save(deps, places: PlaceFixtures.yelp.prefix(2).map(\.ref))
-        }
-        let sheet = Task { await meals.model.lookUpPlaces() }
-        await transport.waitUntilStarted()
-        sheet.cancel()
-        transport.release()
-        await sheet.value
-        #expect(transport.callCount == 1, "a ref was asked for after the sheet closed")
-        #expect(meals.model.places.isEmpty)
-        #expect(meals.model.failure == nil)
+    /// A row that leaves the screen while its ask waits files nothing, and
+    /// asks again when it shows.
+    @Test func aRowCancelledWhileItWaitsFilesNothingAndAsksAgain() async throws {
+        let lookup = ScriptedLookup(holdsFirst: true)
+        defer { lookup.release() }
+        let ref = try #require(PlaceFixtures.yelp.first).ref
+        let meals = try await Meals(lookup: lookup) { try save($0, places: [ref]) }
+        let row = Task { await meals.model.lookUp(ref) }
+        try await Wait.until("the row asks") { lookup.placeAsks.count == 1 }
+        row.cancel()
+        // The held ask ends on the cancellation and answers the place anyway.
+        await row.value
+        #expect(meals.model.places.isEmpty, "a cancelled row filed its answer")
+        await meals.model.lookUp(ref)
+        #expect(lookup.placeAsks.count == 2, "the row did not ask again")
+        #expect(meals.model.places[ref]?.name == PlaceFixtures.yelp.first?.name)
+    }
+
+    /// A row shows again while its cancelled ask still waits in the
+    /// provider: its new call reaches the lookup and gets the place. Over
+    /// the live lookup: ask A was the only waiter on its ask, so leaving
+    /// cancels that ask, and ask B starts a second one (R4).
+    @Test func aRowAskingAgainWhileItsCancelledAskWaitsGetsItsPlace() async throws {
+        let provider = HeldProvider()
+        defer { provider.open() }
+        let lookup = LivePlaceLookup(providers: [provider], cache: PlaceCache(), activity: SearchActivity())
+        let ref = try #require(PlaceFixtures.yelp.first).ref
+        let meals = try await Meals(lookup: lookup) { try save($0, places: [ref]) }
+        let first = Task { await meals.model.lookUp(ref) }
+        try await Wait.until("ask A reaches the provider") { provider.requests == 1 }
+        first.cancel()
+        try await Wait.until("ask A leaves its ask") { await lookup.lookupsWaiting(on: ref) == 0 }
+        let second = Task { await meals.model.lookUp(ref) }
+        try await Wait.until("ask B starts a second ask") { await lookup.asksStarted == 2 }
+        provider.open()
+        await first.value
+        await second.value
+        #expect(meals.model.places[ref]?.name == PlaceFixtures.yelp.first?.name, "the row stayed dish-only")
+        // The cancelled ask's provider call still answered and filed the
+        // place in the cache; the second ask reads the cache in its turn
+        // and sends nothing. One request.
+        #expect(provider.requests == 1)
     }
 
     /// Rows ask once per load, however often they show; a new load asks
@@ -62,24 +84,20 @@ struct MealsModelTests {
     @Test func eachSavedPlaceIsAskedOncePerLoad() async throws {
         let lookup = ScriptedLookup()
         let refs = PlaceFixtures.yelp.prefix(2).map(\.ref)
-        let meals = try Meals(lookup: lookup) { deps in
-            try save(deps, places: [refs[0], refs[1], refs[0]])
-        }
+        let meals = try await Meals(lookup: lookup) { try save($0, places: [refs[0], refs[1], refs[0]]) }
         await meals.model.lookUpPlaces()
         await meals.model.lookUpPlaces()
-        #expect(lookup.steps == ["place \(refs[0].id)", "place \(refs[1].id)"])
+        #expect(lookup.placeAsks == ["place \(refs[0].id)", "place \(refs[1].id)"])
         #expect(Set(meals.model.places.keys) == Set(refs))
         meals.model.load()
         await meals.model.lookUp(refs[1])
-        #expect(lookup.steps.count == 3)
+        #expect(lookup.placeAsks.count == 3)
     }
 
     /// A failure is no error state: the row stays dish-only (D9).
     @Test func aLookupThatThrowsLeavesADishOnlyRow() async throws {
         let ref = try #require(PlaceFixtures.yelp.first).ref
-        let meals = try Meals(lookup: FixturePlaceLookup(.failure(.unavailable))) { deps in
-            try save(deps, places: [ref])
-        }
+        let meals = try await Meals(lookup: FixturePlaceLookup(.failure(.unavailable))) { try save($0, places: [ref]) }
         await meals.model.lookUpPlaces()
         #expect(meals.model.saved.count == 1)
         #expect(meals.model.places.isEmpty)
@@ -90,7 +108,7 @@ struct MealsModelTests {
     @Test func aLookupThatFindsNothingLeavesADishOnlyRow() async throws {
         let ref = try PlaceRef(source: .yelp, id: "no-such-fixture-place")
         let lookup = FixturePlaceLookup()
-        let meals = try Meals(lookup: lookup) { deps in try save(deps, places: [ref]) }
+        let meals = try await Meals(lookup: lookup) { try save($0, places: [ref]) }
         await meals.model.lookUpPlaces()
         #expect(lookup.lookups == [ref])
         #expect(meals.model.places.isEmpty)
@@ -103,53 +121,178 @@ struct MealsModelTests {
         let lookup = ScriptedLookup(holdsFirst: true)
         defer { lookup.release() }
         let ref = try #require(PlaceFixtures.yelp.first).ref
-        let meals = try Meals(lookup: lookup) { deps in try save(deps, places: [ref]) }
+        let meals = try await Meals(lookup: lookup) { try save($0, places: [ref]) }
         let row = Task { await meals.model.lookUp(ref) }
-        try await Wait.until("the first ask") { lookup.steps.count == 1 }
+        try await Wait.until("the first ask") { lookup.placeAsks.count == 1 }
         meals.model.load()
         lookup.release()
         await row.value
         #expect(meals.model.places.isEmpty, "an answer from the earlier load was kept")
         await meals.model.lookUp(ref)
-        #expect(lookup.steps.count == 2)
+        #expect(lookup.placeAsks.count == 2)
         #expect(meals.model.places[ref]?.name == PlaceFixtures.yelp.first?.name)
     }
 
-    /// Meals calls `resume()` on open and on return to the foreground
-    /// (6.3; 5, R2): the lookup resumes first, then each row asks again.
-    @Test func resumeResumesTheLookupThenEachRowAsksAgain() async throws {
+    /// Meals opening (6.3; R2): the rows show from the store at once, and
+    /// may ask only once the lookup resumed.
+    @Test func openingShowsTheRowsThenResumesTheLookupBeforeTheyAsk() async throws {
         let lookup = ScriptedLookup()
+        defer { lookup.release() }
         let ref = try #require(PlaceFixtures.yelp.first).ref
-        let meals = try Meals(lookup: lookup) { deps in try save(deps, places: [ref]) }
-        await meals.model.lookUpPlaces()
-        await meals.model.resume()
-        await meals.model.lookUpPlaces()
-        #expect(lookup.steps == ["place \(ref.id)", "resume", "place \(ref.id)"])
-        #expect(meals.model.places[ref] != nil)
+        let meals = try await Meals(lookup: lookup, opens: false) { try save($0, places: [ref]) }
+        lookup.holdResumes()
+        let opening = Task { await meals.model.resume() }
+        try await Wait.until("the lookup resumes") { lookup.steps == ["resume"] }
+        #expect(meals.model.saved.count == 1, "the rows waited for the lookup")
+        #expect(!meals.model.lookupsOpen, "rows may ask a source still paused")
+        lookup.release()
+        await opening.value
+        #expect(meals.model.lookupsOpen)
+        #expect(meals.model.loadCount == 1, "opening read the store twice")
     }
 
-    /// Another area saved a meal and bumped `mealsChanged`: the next load
-    /// shows it, and its row asks for its place.
-    @Test func aReloadShowsAnotherAreasSaveAndAsksForItsPlace() async throws {
+    /// Back in the foreground (6.3; R2): the lookup resumes before the
+    /// store is read again, so the rows' new asks reach a source no old
+    /// failure pauses.
+    @Test func aReturnResumesTheLookupBeforeReadingTheStore() async throws {
         let lookup = ScriptedLookup()
-        let meals = try Meals(lookup: lookup)
-        #expect(meals.model.saved.isEmpty)
+        defer { lookup.release() }
         let ref = try #require(PlaceFixtures.yelp.first).ref
-        try save(meals.deps, places: [ref])
-        meals.events.mealsChanged += 1
-        meals.model.load()
+        let meals = try await Meals(lookup: lookup) { try save($0, places: [ref]) }
+        let loads = meals.model.loadCount
+        lookup.holdResumes()
+        let returning = Task { await meals.model.resume() }
+        try await Wait.until("the lookup resumes again") { lookup.steps.count(where: { $0 == "resume" }) == 2 }
+        #expect(meals.model.loadCount == loads, "the store was read before the lookup resumed")
+        lookup.release()
+        await returning.value
+        #expect(meals.model.loadCount == loads + 1)
+    }
+
+    /// One rule decides a saved place's line. A Yelp place needs a Yelp
+    /// business link, stars and a review count; missing any one, the row
+    /// is dish-only (app-spec 5, D9).
+    @Test func aYelpPlaceShowsOnlyWithAllOfItsAttribution() throws {
+        let yelp = try PlaceRef(source: .yelp, id: "synthPho0000000000001a")
+        let link = try #require(URL(string: "https://www.yelp.com/biz/synthPho0000000000001a"))
+        func place(_ ref: PlaceRef, link: URL?, stars: Double?, count: Int?) -> Place {
+            Place(ref: ref, name: "Pho Synthetic One", address: "100 Example St", rating: stars,
+                  reviewCount: count, link: link)
+        }
+        let line = MealsPlaceLine.of(place(yelp, link: link, stars: 4.5, count: 812))
+        guard case let .yelp(business, stars, count) = line else {
+            Issue.record("a full Yelp place showed \(line)")
+            return
+        }
+        #expect(business.url == link)
+        #expect(stars == 4.5)
+        #expect(count == 812)
+        let notYelps = try #require(URL(string: "https://example.com/biz/synthPho0000000000001a"))
+        #expect(MealsPlaceLine.of(place(yelp, link: nil, stars: 4.5, count: 812)) == .dishOnly, "no link")
+        #expect(MealsPlaceLine.of(place(yelp, link: notYelps, stars: 4.5, count: 812)) == .dishOnly, "not Yelp's link")
+        #expect(MealsPlaceLine.of(place(yelp, link: link, stars: nil, count: 812)) == .dishOnly, "no stars")
+        #expect(MealsPlaceLine.of(place(yelp, link: link, stars: 4.5, count: nil)) == .dishOnly, "no count")
+        #expect(MealsPlaceLine.of(nil) == .dishOnly, "no place")
+        let apple = try PlaceRef(source: .apple, id: "I0000000000000A01")
+        #expect(MealsPlaceLine.of(place(apple, link: nil, stars: nil, count: nil)) == .apple)
+        let other = try PlaceRef(source: PlaceSource(rawValue: "other"), id: "1")
+        #expect(MealsPlaceLine.of(place(other, link: link, stars: 4.5, count: 812)) == .dishOnly,
+                "a source with no attribution rule showed a place")
+    }
+
+    // MARK: Failures (2.4)
+
+    /// Meals' first read fails: no rows, the error once, and nothing asked;
+    /// "Try again" reads again.
+    @Test func aFailedFirstReadShowsOnlyTheErrorAndTryAgainLoads() async throws {
+        let lookup = ScriptedLookup()
+        let ref = try #require(PlaceFixtures.yelp.first).ref
+        let meals = try await Meals(lookup: lookup, opens: false) { try save($0, places: [ref]) }
+        let faults = try #require(meals.deps.store.faults)
+        faults.arm(.read)
+        await meals.model.resume()
+        #expect(!meals.model.loaded)
+        #expect(meals.model.failure == .load)
+        #expect(meals.model.failureCount == 1, "one failed open spoke its error twice")
+        #expect(meals.model.saved.isEmpty)
+        #expect(faults.thrown == 1)
         await meals.model.lookUpPlaces()
+        #expect(lookup.placeAsks.isEmpty)
+        meals.model.load()
+        #expect(meals.model.loaded)
+        #expect(meals.model.failure == nil)
         #expect(meals.model.saved.count == 1)
-        #expect(lookup.steps == ["place \(ref.id)"])
+    }
+
+    /// A read after the first one fails: the rows shown stay, the error
+    /// line shows, and "Try again" loads.
+    @Test func tryAgainAfterAFailedReloadLoads() async throws {
+        let meals = try await Meals { deps in
+            try save(deps, places: [nil])
+            try record(deps, count: 1)
+        }
+        let saved = meals.model.saved
+        let history = meals.model.history
+        let faults = try #require(meals.deps.store.faults)
+        faults.arm(.read)
+        meals.model.load()
+        #expect(meals.model.loaded)
+        #expect(meals.model.failure == .load)
+        #expect(meals.model.failureCount == 1)
+        #expect(meals.model.saved == saved)
+        #expect(meals.model.history == history)
+        #expect(faults.thrown == 1)
+        meals.model.load()
+        #expect(meals.model.failure == nil)
+        #expect(meals.model.saved == saved)
+    }
+
+    /// Each act whose write throws: the store and the rows stay as they
+    /// were, one line names the act (the view plays the error haptic and
+    /// speaks it on `failureCount`), and nothing is sent. The same act
+    /// again goes through and clears the line.
+    @Test(arguments: MealsAct.allCases)
+    func aFailedWriteChangesNothingAndSaysSo(_ act: MealsAct) async throws {
+        let lookup = ScriptedLookup()
+        let ref = try #require(PlaceFixtures.yelp.first).ref
+        let meals = try await Meals(lookup: lookup) { deps in
+            try save(deps, places: [ref])
+            try record(deps, count: 1)
+        }
+        await meals.model.lookUpPlaces()
+        let meal = try #require(meals.model.saved.first)
+        let entry = try #require(meals.model.history.first)
+        let store = try (meals.deps.store.savedMeals.all(), meals.deps.store.history.all(),
+                         meals.deps.store.events.engineHistory())
+        let places = meals.model.places
+        let faults = try #require(meals.deps.store.faults)
+        faults.arm(.write)
+        await act.perform(on: meals.model, meal: meal, entry: entry)
+        #expect(meals.model.failure == act.failure)
+        #expect(meals.model.failureCount == 1)
+        #expect(faults.thrown == 1)
+        #expect(try meals.deps.store.savedMeals.all() == store.0)
+        #expect(try meals.deps.store.history.all() == store.1)
+        #expect(try meals.deps.store.events.engineHistory() == store.2)
+        #expect(meals.model.saved == store.0)
+        #expect(meals.model.history == store.1)
+        #expect(meals.model.places == places)
+        #expect(meals.model.forgetting == nil)
+        #expect(meals.events.tasteErased == 0)
+        #expect(await meals.telemetry.events.isEmpty)
+        await act.perform(on: meals.model, meal: meal, entry: entry)
+        #expect(meals.model.failure == nil, "the next act left the error line")
+        #expect(meals.model.failureCount == 1)
     }
 
     // MARK: Acts (2.4)
 
     /// Unsave removes the meal and its looked-up place; its `saved`
-    /// event stays.
+    /// event stays, and a row still on its way out asks for nothing.
     @Test func unsaveRemovesTheMealAndKeepsItsSavedEvent() async throws {
+        let lookup = ScriptedLookup()
         let ref = try #require(PlaceFixtures.yelp.first).ref
-        let meals = try Meals { deps in try save(deps, places: [ref]) }
+        let meals = try await Meals(lookup: lookup) { try save($0, places: [ref]) }
         await meals.model.lookUpPlaces()
         let meal = try #require(meals.model.saved.first)
         meals.model.remove(meal)
@@ -158,11 +301,13 @@ struct MealsModelTests {
         #expect(meals.model.places.isEmpty)
         #expect(try kinds(meals.deps, meal.dishId) == [.saved])
         #expect(meals.model.failure == nil)
+        await meals.model.lookUp(ref)
+        #expect(lookup.placeAsks.count == 1, "a ref no saved meal names was asked for")
     }
 
     /// Remove on a history row: the entry goes, its taste events stay.
-    @Test func removingAHistoryEntryKeepsItsTasteEvents() throws {
-        let meals = try Meals { deps in try record(deps, count: 2) }
+    @Test func removingAHistoryEntryKeepsItsTasteEvents() async throws {
+        let meals = try await Meals { deps in try record(deps, count: 2) }
         let entry = try #require(meals.model.history.first)
         meals.model.remove(entry)
         #expect(try meals.deps.store.history.all().map(\.id) == meals.model.history.map(\.id))
@@ -174,7 +319,7 @@ struct MealsModelTests {
     /// Yes: the entry is eaten, `confirmedEaten` is logged and
     /// `meal_confirmed` goes once, with the dish and the mode.
     @Test func yesConfirmsAndSendsMealConfirmed() async throws {
-        let meals = try Meals { deps in try record(deps, count: 1) }
+        let meals = try await Meals { deps in try record(deps, count: 1) }
         let entry = try #require(meals.model.history.first)
         await meals.model.answer(entry, ate: true)
         await meals.model.answer(entry, ate: true)
@@ -188,7 +333,7 @@ struct MealsModelTests {
 
     /// No: the entry is not eaten; nothing to learn from, nothing sent.
     @Test func noConfirmsWithoutALearningEventOrTelemetry() async throws {
-        let meals = try Meals { deps in try record(deps, count: 1) }
+        let meals = try await Meals { deps in try record(deps, count: 1) }
         let entry = try #require(meals.model.history.first)
         await meals.model.answer(entry, ate: false)
         #expect(meals.model.history.first?.confirmation == .notEaten)
@@ -199,8 +344,8 @@ struct MealsModelTests {
     /// Forget, confirmed: the dish's taste events and the session snapshot
     /// go and Decide hears `tasteErased`; other dishes' events, and the
     /// dish's own history, stay.
-    @Test func forgetClearsTheDishsEventsAndTheSnapshotAndBumpsTasteErased() throws {
-        let meals = try Meals { deps in
+    @Test func forgetClearsTheDishsEventsAndTheSnapshotAndBumpsTasteErased() async throws {
+        let meals = try await Meals { deps in
             try record(deps, count: 2)
             try deps.store.sessionSnapshot.save(Data("{}".utf8), epoch: deps.store.sessionSnapshot.epoch())
         }
@@ -222,7 +367,7 @@ struct MealsModelTests {
     /// `directions_opened` goes, with no taste event and no history change.
     @Test func directionsSendDirectionsOpenedAndChangeNoHistory() async throws {
         let ref = try #require(PlaceFixtures.yelp.first).ref
-        let meals = try Meals { deps in
+        let meals = try await Meals { deps in
             try save(deps, places: [ref])
             try record(deps, count: 1)
         }
@@ -242,7 +387,7 @@ struct MealsModelTests {
     }
 
     @Test func aProviderLinkSendsPlaceOpened() async throws {
-        let meals = try Meals { deps in try save(deps, places: [nil]) }
+        let meals = try await Meals { deps in try save(deps, places: [nil]) }
         let dishId = try #require(meals.model.saved.first).dishId
         await meals.model.providerLinkOpened(.yelp, dishId: dishId)
         let sent = await meals.telemetry.events
@@ -252,8 +397,9 @@ struct MealsModelTests {
 
     // MARK: Helpers
 
-    /// A loaded model over fixture dependencies, after `write`, with the
-    /// fixture's telemetry and directions recorders.
+    /// A model over fixture dependencies, after `write`, with the fixture's
+    /// telemetry and directions recorders. `opens`: Meals opened it
+    /// (`resume()`), so it read the store and its rows may ask.
     private struct Meals {
         let model: MealsModel
         let deps: FeatureDependencies
@@ -262,7 +408,10 @@ struct MealsModelTests {
         let directions: RecordingURLOpener
 
         @MainActor
-        init(lookup: (any PlaceLookup)? = nil, write: (FeatureDependencies) throws -> Void = { _ in }) throws {
+        init(
+            lookup: (any PlaceLookup)? = nil, opens: Bool = true,
+            write: (FeatureDependencies) throws -> Void = { _ in }
+        ) async throws {
             let parts = FixtureParts()
             var deps = try FeatureDependencies.fixture(parts)
             if let lookup {
@@ -271,11 +420,11 @@ struct MealsModelTests {
             try write(deps)
             let shell = AppShell(fixture: deps)
             model = MealsModel(deps: deps, router: shell.router, events: shell.events)
-            model.load()
             self.deps = deps
             events = shell.events
             telemetry = parts.telemetry
             directions = parts.directions
+            if opens { await model.resume() }
         }
     }
 
@@ -318,10 +467,12 @@ final class CancellingLookup: PlaceLookup {
 
 /// A lookup that answers the fixture places and logs each ask and each
 /// `resume()` in order. With `holdsFirst`, the first ask waits until
-/// `release()` (or until its task is cancelled).
+/// `release()` (or until its task is cancelled); after `holdResumes()`,
+/// each `resume()` does too.
 final class ScriptedLookup: PlaceLookup {
     private let log = Mutex<[String]>([])
     private let holdsFirst: Bool
+    private let holdingResumes = Mutex(false)
     private let gate: AsyncStream<Void>
     private let gateSignal: AsyncStream<Void>.Continuation
     private let places: [PlaceRef: Place]
@@ -337,6 +488,14 @@ final class ScriptedLookup: PlaceLookup {
     /// "place <id>" per ask and "resume" per `resume()`, in order.
     var steps: [String] { log.withLock { $0 } }
 
+    /// The asks alone, in order.
+    var placeAsks: [String] { steps.filter { $0.hasPrefix("place ") } }
+
+    func holdResumes() {
+        holdingResumes.withLock { $0 = true }
+    }
+
+    /// Ends every hold, now and later.
     func release() {
         gateSignal.finish()
     }
@@ -354,6 +513,76 @@ final class ScriptedLookup: PlaceLookup {
 
     func resume() async {
         log.withLock { $0.append("resume") }
+        if holdingResumes.withLock({ $0 }) {
+            for await _ in gate {}
+        }
+    }
+}
+
+/// A Yelp provider for the live lookup that holds every request until
+/// `open()`, through cancellation, as a request already on the wire would;
+/// then answers the fixture place. Counts the requests.
+final class HeldProvider: ProviderPlaceLookup {
+    private struct State {
+        var isOpen = false
+        var waiting: [CheckedContinuation<Void, Never>] = []
+        var requests = 0
+    }
+
+    let source = PlaceSource.yelp
+    private let state = Mutex(State())
+
+    var requests: Int { state.withLock { $0.requests } }
+
+    func open() {
+        let waiting = state.withLock { state -> [CheckedContinuation<Void, Never>] in
+            state.isOpen = true
+            defer { state.waiting = [] }
+            return state.waiting
+        }
+        for request in waiting { request.resume() }
+    }
+
+    func place(_ ref: PlaceRef) async throws -> Place? {
+        await withCheckedContinuation { request in
+            let answers = state.withLock { state -> Bool in
+                state.requests += 1
+                if !state.isOpen { state.waiting.append(request) }
+                return state.isOpen
+            }
+            if answers { request.resume() }
+        }
+        return PlaceFixtures.yelp.first { $0.ref == ref }
+    }
+}
+
+/// The Meals acts that write, for `aFailedWriteChangesNothingAndSaysSo`.
+enum MealsAct: CaseIterable, Sendable {
+    case removeSaved
+    case removeHistory
+    case yes
+    case no
+    case forget
+
+    var failure: MealsFailure {
+        switch self {
+        case .removeSaved, .removeHistory: .remove
+        case .yes, .no: .answer
+        case .forget: .forget
+        }
+    }
+
+    @MainActor
+    func perform(on model: MealsModel, meal: SavedMeal, entry: MealHistoryEntry) async {
+        switch self {
+        case .removeSaved: model.remove(meal)
+        case .removeHistory: model.remove(entry)
+        case .yes: await model.answer(entry, ate: true)
+        case .no: await model.answer(entry, ate: false)
+        case .forget:
+            model.askToForget(entry.dishId)
+            model.forget(entry.dishId)
+        }
     }
 }
 #endif
