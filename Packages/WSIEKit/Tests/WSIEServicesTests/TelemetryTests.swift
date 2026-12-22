@@ -323,12 +323,12 @@ struct TelemetryTests {
         await telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
-        clock.advance(by: TelemetryClient.defaultRetryAfter - 1)
+        clock.advance(by: RateLimitWait.defaultRetryAfter - 1)
         #expect(await telemetry.flush() == .deferred)
         #expect(transport.callCount == 1)
         clock.advance(by: 2)
         #expect(await telemetry.flush() == .sent(accepted: 1))
-        #expect(TelemetryClient.defaultRetryAfter == 60)
+        #expect(RateLimitWait.defaultRetryAfter == 60)
     }
 
     @Test(arguments: ["-5", "Fri, 15 Jan 2027 07:00:00 GMT"])
@@ -431,7 +431,7 @@ struct TelemetryTests {
         await telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
-        let longest = TelemetryClient.secondsUntilUTCDayEnds(Self.now) + TelemetryClient.dayEndMargin
+        let longest = RateLimitWait.secondsUntilUTCDayEnds(Self.now) + RateLimitWait.dayEndMargin
         #expect(abs(longest - (57_599.877 + 300)) < 0.001)
         clock.advance(by: longest - 1)
         #expect(await telemetry.flush() == .deferred)
@@ -448,7 +448,7 @@ struct TelemetryTests {
         await telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
-        clock.set(Self.now.addingTimeInterval(-2 * TelemetryClient.secondsPerDay))
+        clock.set(Self.now.addingTimeInterval(-2 * RateLimitWait.secondsPerDay))
         #expect(await telemetry.flush() == .sent(accepted: 1))
     }
 
@@ -458,7 +458,7 @@ struct TelemetryTests {
         (1_800_057_599.5, 0.5), // half a second before midnight
     ] as [(TimeInterval, TimeInterval)])
     func theUTCDayEndsAtMidnight(_ seconds: TimeInterval, _ expected: TimeInterval) {
-        #expect(TelemetryClient.secondsUntilUTCDayEnds(Date(timeIntervalSince1970: seconds)) == expected)
+        #expect(RateLimitWait.secondsUntilUTCDayEnds(Date(timeIntervalSince1970: seconds)) == expected)
     }
 
     @Test func aFastPhoneClockIsClampedToTheServers() async throws {

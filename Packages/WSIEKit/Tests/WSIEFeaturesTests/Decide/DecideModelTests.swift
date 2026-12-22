@@ -231,10 +231,13 @@ struct DecideModelTests {
         #expect(try store.settings.introDone() == false)
     }
 
-    /// A live start ends every earlier session: a model still showing one
-    /// saves nothing over the new session's snapshot, whatever it does
-    /// next (2.5, "Snapshot"; the store refuses the old mark).
-    @Test func anEarlierSessionSavesNothingAfterANewStart() throws {
+    /// Two models on one store, as two scenes are: a live start ends every
+    /// earlier session, so the model still showing one saves nothing over
+    /// the newer session's snapshot, whatever it does next (2.5,
+    /// "Snapshot"; the store refuses its mark as `endedSession`). The
+    /// snapshot that loads is the newer one's, under its id and mark, and
+    /// a relaunch shows it.
+    @Test func twoModelsOneStoreOnlyTheNewerStartSaves() throws {
         let harness = try DecideHarness()
         let store = harness.deps.store
         let earlier = harness.model()
@@ -244,13 +247,21 @@ struct DecideModelTests {
         let later = harness.model()
         later.justTellMe()
         later.settle()
+        let laterMark = try #require(later.mark)
+        #expect(earlier.mark != laterMark)
         let saved = try #require(try store.sessionSnapshot.load())
         harness.clock.advance(1)
         earlier.refine(.notThis)
         earlier.settle()
         _ = earlier.toggleSave()
         earlier.saveSnapshot()
-        #expect(try store.sessionSnapshot.load() == saved)
+        let loaded = try #require(try store.sessionSnapshot.load())
+        #expect(loaded == saved)
+        #expect(loaded.mark == laterMark)
+        #expect(try JSONDecoder().decode(DecideSnapshot.self, from: loaded.data).sessionId == later.sessionId)
+        let relaunched = harness.model()
+        #expect(relaunched.sessionId == later.sessionId)
+        #expect(relaunched.mark == laterMark)
     }
 
     @Test func notThisLogsARejection() throws {
@@ -451,9 +462,10 @@ struct DecideModelTests {
 
     /// A snapshot whose history this build reads by another rule (an
     /// update since its start) is cleared, and the relaunch shows home, as
-    /// for a snapshot of another version (2.5, "Snapshot"). The live mark,
-    /// copied with only its read rule changed, stands in for a start made
-    /// by another build.
+    /// for a snapshot of another version (2.5, "Snapshot"). The same bytes
+    /// saved under the live mark with only its read rule changed stand in
+    /// for a start made by another build: the row keeps the mark, the
+    /// bytes hold none.
     @Test func aRelaunchUnderAChangedReadRuleStartsAtHome() throws {
         let harness = try DecideHarness()
         let store = harness.deps.store
@@ -461,24 +473,53 @@ struct DecideModelTests {
         before.justTellMe()
         before.settle()
         let saved = try #require(try store.sessionSnapshot.load())
-        let snapshot = try JSONDecoder().decode(DecideSnapshot.self, from: saved.data)
-        let live = snapshot.start
-        let mark = live.historyMark
+        let mark = saved.mark
         let otherBuild = HistoryMark(
             startedAt: mark.startedAt, lastEventId: mark.lastEventId, startSeq: mark.startSeq,
             readRule: mark.readRule + ";other build")
-        let older = SessionStart(
-            historyMark: otherBuild, mode: live.mode, seed: live.seed,
-            previousOpener: live.previousOpener, timeZoneId: live.timeZoneId, temperatureC: live.temperatureC)
-        let changed = DecideSnapshot(
-            version: snapshot.version, start: older, acts: snapshot.acts, appliedLive: snapshot.appliedLive,
-            sessionId: snapshot.sessionId, impressions: snapshot.impressions, primaries: snapshot.primaries)
-        try store.sessionSnapshot.save(
-            try JSONEncoder().encode(changed), epoch: try store.sessionSnapshot.epoch(), mark: mark)
+        try store.sessionSnapshot.save(saved.data, epoch: saved.epoch, mark: otherBuild)
+        #expect(try store.sessionSnapshot.load()?.mark == otherBuild)
         let after = harness.model()
         #expect(after.stateName == "home")
         #expect(after.session == nil)
         #expect(try store.sessionSnapshot.load() == nil)
+    }
+
+    /// Every path that remakes the session keeps the live start's id and
+    /// mark: a step, a rebuild, an undo and a restore. Each reads the
+    /// history through that mark, so a write since the start (the "Not
+    /// this" here) never reaches the rebuilt context, and every save names
+    /// the same mark.
+    @Test func everyRebuildKeepsTheStartsMark() throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let model = harness.model()
+        model.justTellMe()
+        let mark = try #require(model.mark)
+        let id = model.sessionId
+        let history = try #require(model.session).context.history
+        #expect(model.session?.context.now == mark.startedAt)
+        #expect(try store.sessionSnapshot.load()?.mark == mark)
+        harness.clock.advance(1)
+        #expect(model.refine(.notThis))
+        #expect(model.mark == mark)
+        harness.clock.advance(1)
+        try harness.restrict(model, RestrictionSettings(presets: ["vegetarian"]))
+        #expect(model.mark == mark)
+        #expect(model.sessionId == id)
+        #expect(model.session?.context.history == history)
+        let revision = model.revision
+        model.undo()
+        #expect(model.revision > revision, "undo had no applied act to take back")
+        #expect(model.mark == mark)
+        #expect(model.sessionId == id)
+        #expect(try store.sessionSnapshot.load()?.mark == mark)
+        harness.clock.advance(60)
+        let relaunched = harness.model()
+        #expect(relaunched.mark == mark)
+        #expect(relaunched.sessionId == id)
+        #expect(relaunched.session?.context.now == mark.startedAt)
+        #expect(relaunched.session?.context.history == history)
     }
 
     @Test func aRelaunchPastTheWindowStartsAtHome() async throws {

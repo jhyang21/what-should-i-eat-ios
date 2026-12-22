@@ -22,8 +22,8 @@ struct Migration: Sendable {
 ///   `StableValueTests.withoutUid` and `withoutUpdatedAt`: the restriction
 ///   tables are sets replaced whole on each save, keyed by their value,
 ///   `taste_event` rows never change, so they have no `updated_at`, and
-///   `session_snapshot` and `telemetry_queue` are one row each on this
-///   device that a sync never copies.
+///   `session_snapshot`, `nearby_snapshot` and `telemetry_queue` are one
+///   row each on this device that a sync never copies.
 /// - `taste_event` is append-only: a trigger refuses updates. Rows leave
 ///   only by retention, "Forget this dish" or a reset.
 /// - Enumerations are `TEXT` with no list of allowed values. An older build
@@ -37,9 +37,10 @@ struct Migration: Sendable {
 /// The column keeps its v1 name; Swift calls it `PlaceRef.source`.
 /// `YelpColumnGuardTests` holds the exact column list of every table and
 /// checks column names only. No check reads values: that `note`,
-/// `place_id`, `session_id`, `slot`, `telemetry_queue.data` and
-/// `session_snapshot.data` never hold provider text is a rule for the
-/// layers that write them. The queue's events hold no free text, only
+/// `place_id`, `session_id`, `slot`, `telemetry_queue.data`,
+/// `session_snapshot.data` and `nearby_snapshot.data` never hold provider
+/// text is a rule for the layers that write them. The queue's events hold
+/// no free text, only
 /// enums, numbers, a catalogue dish id and a place source
 /// (`TelemetryQueueSnapshot.StoredEvent` in WSIEServices, built only from a
 /// `TelemetryEvent`, which has no field for any text); the snapshot's
@@ -65,7 +66,7 @@ enum Schema {
     /// Tables that hold the user's data, in the order `deleteEverything`
     /// clears them. `settings` is reset, not cleared.
     static let userTables = [
-        "session_snapshot", "telemetry_queue", "taste_event", "forgotten_dish", "meal_history", "saved_meal", "restriction_preset", "restriction_custom",
+        "session_snapshot", "nearby_snapshot", "telemetry_queue", "taste_event", "forgotten_dish", "meal_history", "saved_meal", "restriction_preset", "restriction_custom",
     ]
 
     // MARK: v1
@@ -95,6 +96,9 @@ enum Schema {
         // live during a wipe never writes itself back. Like `erase_seq` it
         // is this device's alone; a sync must never copy it.
         //
+        // `live_start_seq` counts live starts and wipes and only grows
+        // (`SessionSnapshotRepository`). This device's alone.
+        //
         // `intro_done` is 1 once the user has answered the first-launch
         // card; "Delete everything" sets it back to 0.
         """
@@ -107,7 +111,8 @@ enum Schema {
           taste_reset_seq INTEGER,
           activity_days TEXT NOT NULL DEFAULT '',
           wipe_seq INTEGER NOT NULL DEFAULT 0,
-          intro_done INTEGER NOT NULL DEFAULT 0 CHECK (intro_done IN (0, 1))
+          intro_done INTEGER NOT NULL DEFAULT 0 CHECK (intro_done IN (0, 1)),
+          live_start_seq INTEGER NOT NULL DEFAULT 0
         )
         """,
         "INSERT INTO settings (id) VALUES (1)",
@@ -115,15 +120,40 @@ enum Schema {
         // The guided session in progress, so a relaunch can bring it back:
         // one row, replaced whole on each save. `data` is bytes the features
         // layer encodes; this layer never reads them. `saved_at` is the
-        // store clock at the save. Cleared inside the "Reset taste",
-        // "Forget this dish" and "Delete everything" transactions. Empty
-        // bytes are refused: GRDB may bind them as NULL, so they would not
-        // read back the same on every platform.
+        // store clock at the save. `start_seq`, `started_at`,
+        // `last_event_id` and `read_rule` are the saving session's
+        // `HistoryMark`, its one stored copy (`SessionSnapshot.mark`).
+        // Cleared inside the "Reset taste",
+        // "Forget this dish" and "Delete everything" transactions and at
+        // each live start. Empty bytes are refused: GRDB may bind them as
+        // NULL, so they would not read back the same on every platform.
         """
         CREATE TABLE session_snapshot (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           data BLOB NOT NULL CHECK (length(data) > 0),
-          saved_at REAL NOT NULL
+          saved_at REAL NOT NULL,
+          start_seq INTEGER NOT NULL,
+          started_at REAL NOT NULL,
+          last_event_id INTEGER NOT NULL,
+          read_rule TEXT NOT NULL
+        )
+        """,
+
+        // Nearby's part of the session in progress, beside the snapshot:
+        // one row, replaced whole on each save, as bytes the features layer
+        // encodes (`SessionSnapshotRepository.saveNearby`). Its own table,
+        // so Nearby can save before the snapshot's first save and one save
+        // never rewrites the other's bytes. Cleared wherever the snapshot
+        // is: Start over, each live start and the three erase transactions.
+        // `start_seq` as in `session_snapshot`: Nearby's save is fenced by
+        // it and needs no more of the mark. The bytes may hold a place
+        // the user typed, so the same `-wal` note applies. No save time:
+        // nothing reads one, so none is kept.
+        """
+        CREATE TABLE nearby_snapshot (
+          id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+          data BLOB NOT NULL CHECK (length(data) > 0),
+          start_seq INTEGER NOT NULL
         )
         """,
 
@@ -162,10 +192,15 @@ enum Schema {
         """,
 
         // The engine's feedback log (`HistoryEvent`). `kind` and `mode` hold
-        // the raw values of `HistoryEvent.Kind` and `SessionMode`.
+        // the raw values of `HistoryEvent.Kind` and `SessionMode`. `id` is
+        // `AUTOINCREMENT` so an id is never reused, even after the newest
+        // row is deleted: a `HistoryMark` holds the last id a session's
+        // start saw, and a later event must never fall under it. SQLite keeps
+        // the high-water id in `sqlite_sequence`; it is a count, not user
+        // data, and "Delete everything" leaves it.
         """
         CREATE TABLE taste_event (
-          id INTEGER PRIMARY KEY NOT NULL,
+          id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
           uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
           dish_id TEXT NOT NULL CHECK (dish_id <> ''),
           kind TEXT NOT NULL CHECK (kind <> ''),

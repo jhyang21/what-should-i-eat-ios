@@ -37,10 +37,17 @@ enum RevealNotice {
 @Observable
 final class DecideModel {
     private(set) var state: DecideState
+    /// The session on screen with its id and live start, nil on home. The
+    /// only value `show` takes, so no session from another start can
+    /// show, be saved or log under this one's mark.
+    private var live: LiveSession?
     /// The live session, nil on the home screen.
-    private(set) var session: Session?
-    /// A lowercase UUID per engine session (2.4).
-    private(set) var sessionId = ""
+    var session: Session? { live?.session }
+    /// A lowercase UUID per engine session (2.4), empty on home.
+    var sessionId: String { live?.id ?? "" }
+    /// The live start every rebuild reads through and every save names
+    /// (2.5), nil on home.
+    var mark: HistoryMark? { live?.mark }
     /// Counts every screen the model shows. The reveal passes it back to
     /// `dishDidAppear(revision:)`, so an animation that finishes after a
     /// rebuild, an undo or a new act logs nothing.
@@ -114,7 +121,7 @@ final class DecideModel {
     /// "Help me choose": a new session that asks.
     func helpMeChoose() {
         guard let fresh = beginSession(.guided) else { return }
-        if case let .ask(question) = fresh.nextStep, mayWrite() {
+        if case let .ask(question) = fresh.session.nextStep, mayWrite() {
             // After `SessionStart` has read the old opener (2.5).
             write("previous opener") { try deps.store.settings.setPreviousOpener(question.question.id) }
         }
@@ -126,8 +133,8 @@ final class DecideModel {
     /// "Just tell me": from home a new instant session, or from a question
     /// a recommendation from the answers so far.
     func justTellMe() {
-        if let session, case .ask = session.nextStep {
-            if let next = Self.apply(.recommendNow, to: session) { record(.recommendNow, next) }
+        if let live, case .ask = live.session.nextStep {
+            if let next = live.applying(.recommendNow) { record(.recommendNow, next) }
             return
         }
         guard let fresh = beginSession(.instant) else { return }
@@ -135,7 +142,7 @@ final class DecideModel {
         // (one dish passes, or none): once the restrictions change, the
         // rebuild gives the dish it asked for. The session is instant
         // either way; the mode is the person's act, not the engine's step.
-        let next = Self.apply(.recommendNow, to: fresh)
+        let next = fresh.applying(.recommendNow)
         acts = [.recommendNow]
         appliedLive = [next != nil]
         applied = appliedLive
@@ -163,11 +170,10 @@ final class DecideModel {
     // MARK: Acts
 
     func answer(_ optionId: String) {
-        guard let session, case let .ask(question) = session.nextStep else { return }
+        guard let live, case let .ask(question) = live.session.nextStep else { return }
         let answer = question.answer(optionId)
-        let next = session.answering(answer)
-        guard next.actions.count > session.actions.count else { return }
-        send(.questionAnswered, mode: mode, questions: next.questionsAnswered)
+        guard let next = live.applying(.answer(answer)) else { return }
+        send(.questionAnswered, mode: mode, questions: next.session.questionsAnswered)
         record(.answer(answer), next)
     }
 
@@ -177,7 +183,7 @@ final class DecideModel {
     /// the chip, which can change nothing more for this dish.
     @discardableResult
     func refine(_ kind: Refinement.Kind) -> Bool {
-        guard let session, let mode, case let .revealed(reveal) = state else { return true }
+        guard let live, let mode, case let .revealed(reveal) = state else { return true }
         let dishId = reveal.recommendation.primary.dish.id
         markPrimaryShown(reveal)
         if kind == .notThis {
@@ -191,7 +197,7 @@ final class DecideModel {
             send(.dishRefined, dishId: dishId, mode: mode)
         }
         let refinement = Refinement(kind, dishId: dishId)
-        switch session.refining(refinement) {
+        switch live.refining(refinement) {
         case let .refined(next):
             record(.refine(refinement), next)
             return true
@@ -205,7 +211,8 @@ final class DecideModel {
 
     /// A tile tap: `dishId` leads (D16).
     func choose(_ dishId: String) {
-        guard let session, case let .revealed(reveal) = state, let next = session.choosing(dishId) else { return }
+        guard let live, case let .revealed(reveal) = state, let next = live.applying(.choose(dishId: dishId))
+        else { return }
         markPrimaryShown(reveal)
         record(.choose(dishId: dishId), next)
     }
@@ -213,18 +220,18 @@ final class DecideModel {
     /// Undo pops the last act that applied, and any dropped acts after it.
     /// An act dropped before that one still shows the notice.
     func undo() {
-        guard session != nil, let last = applied.lastIndex(of: true) else { return }
+        guard let live, let last = applied.lastIndex(of: true) else { return }
         let kept = (acts, appliedLive, applied)
         acts.removeSubrange(last...)
         appliedLive.removeSubrange(last...)
         applied.removeSubrange(last...)
         // Within one run the read rule cannot change, so a throw is a
         // failed read like any other.
-        guard let replayed = try? replay() else {
+        guard let replayed = try? replay(id: live.id, mark: live.mark) else {
             (acts, appliedLive, applied) = kept
             return
         }
-        show(replayed.session, notice: replayed.dropped ? .updatedForRestrictions : nil)
+        show(replayed.live, notice: replayed.dropped ? .updatedForRestrictions : nil)
         saveSnapshot()
     }
 
@@ -249,30 +256,31 @@ final class DecideModel {
     /// an act plays the reveal once the sheet has gone, in place of a
     /// sentence (2.5); one that drops none shows the dish still.
     func rebuild() {
-        guard session != nil else {
+        guard let live else {
             if case .home = state { state = Self.homeState(deps) }
             return
         }
-        guard let replayed = try? replay() else { return }
-        show(replayed.session, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: replayed.dropped)
+        guard let replayed = try? replay(id: live.id, mark: live.mark) else { return }
+        show(replayed.live, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: replayed.dropped)
         saveSnapshot()
     }
 
-    /// The session remade from `start` and `acts` with the store's current
-    /// restrictions, and its history as of the session's start: the same
-    /// read the live start made (2.5, steps 1 to 4). Sets `applied`.
-    /// `dropped` when an act that changed the session when made changes
-    /// nothing now. Nil when the store cannot be read; the session on
-    /// screen then stays as it is. Throws `readRuleChanged` when this build
-    /// reads history by another rule than the one the session started
-    /// under (an update since): no rebuild can match the start then.
-    private func replay() throws -> (session: Session, dropped: Bool)? {
+    /// The session `id` remade from `start` and `acts` with the store's
+    /// current restrictions, and its history through `mark`: the same read
+    /// the live start made (2.5, steps 1 to 4), so the result keeps `id`
+    /// and `mark`. Sets `applied`. `dropped` when an act that changed the
+    /// session when made changes nothing now. Nil when the store cannot be
+    /// read; the session on screen then stays as it is. Throws
+    /// `readRuleChanged` when this build reads history by another rule than
+    /// the one the session started under (an update since): no rebuild can
+    /// match the start then.
+    private func replay(id: String, mark: HistoryMark) throws -> (live: LiveSession, dropped: Bool)? {
         guard let start else { return nil }
         let timeZone = TimeZone(identifier: start.timeZoneId) ?? deps.timeZone
-        var context: SessionContext
+        var input: SessionInput
         do {
-            context = try deps.store.sessionContext(
-                asOf: start.historyMark, timeZone: timeZone, seed: start.seed, temperatureC: start.temperatureC)
+            input = try deps.store.sessionInput(
+                asOf: mark, timeZone: timeZone, seed: start.seed, temperatureC: start.temperatureC)
         } catch HistoryMark.RebuildError.readRuleChanged {
             throw HistoryMark.RebuildError.readRuleChanged
         } catch {
@@ -280,16 +288,16 @@ final class DecideModel {
             return nil
         }
         // The opener this session stored has replaced the one it read.
-        context.previousOpener = start.previousOpener
-        var session = deps.engine.startSession(context: context)
+        input.context.previousOpener = start.previousOpener
+        var replayed = LiveSession(id: id, input: input, engine: deps.engine)
         applied = []
         for act in acts {
-            let next = Self.apply(act, to: session)
+            let next = replayed.applying(act)
             applied.append(next != nil)
-            if let next { session = next }
+            if let next { replayed = next }
         }
         let dropped = zip(appliedLive, applied).contains { live, now in live && !now }
-        return (session, dropped)
+        return (replayed, dropped)
     }
 
     /// `act` on `session`, or nil when it changes nothing (2.5, step 4).
@@ -361,12 +369,12 @@ final class DecideModel {
     /// tries again.
     @discardableResult
     func havingThis() -> Bool {
-        guard let mode, case let .revealed(reveal) = state, mayWrite() else { return false }
+        guard let live, let mode, case let .revealed(reveal) = state, mayWrite() else { return false }
         markPrimaryShown(reveal)
         let pick = reveal.recommendation.primary
         let entry: MealHistoryEntry
         do {
-            entry = try deps.store.history.record(dishId: pick.dish.id, sessionId: sessionId, mode: mode)
+            entry = try deps.store.history.record(dishId: pick.dish.id, sessionId: live.id, mode: mode)
         } catch {
             Self.logger.error("history write failed: \(String(describing: error), privacy: .public)")
             return false
@@ -375,7 +383,8 @@ final class DecideModel {
         if mode == .guided { send(.guidedCompleted, mode: mode) }
         saveSnapshot()
         router.openNearby(NearbyRoute(
-            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: sessionId, mode: mode))
+            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: live.id, mode: mode,
+            historyMark: live.mark))
         return true
     }
 
@@ -418,18 +427,18 @@ final class DecideModel {
     /// Saves the acts under the epoch the shell's reader gives. The shell
     /// calls it when the app goes to the background; the model calls it
     /// after each act, once the act has shown, so a failed save never
-    /// blocks one. Each save names the session's `HistoryMark`. After
-    /// Delete everything the reader or the save throws `staleEpoch`, and
-    /// after a newer live start the save throws `endedSession`; either way
-    /// nothing is written, which is expected.
+    /// blocks one. Each save names the live session's mark, which the
+    /// store keeps in the row beside the bytes. After Delete everything
+    /// the reader or the save throws `staleEpoch`, and after a newer live
+    /// start the save throws `endedSession`; either way nothing is written,
+    /// which is expected.
     func saveSnapshot() {
-        guard session != nil, let start, let epoch = writableEpoch() else { return }
+        guard let live, let start, let epoch = writableEpoch() else { return }
         let snapshot = DecideSnapshot(
             version: DecideSnapshot.currentVersion, start: start, acts: acts, appliedLive: appliedLive,
-            sessionId: sessionId, impressions: impressions.sorted(), primaries: primaries)
+            sessionId: live.id, impressions: impressions.sorted(), primaries: primaries)
         do {
-            try deps.store.sessionSnapshot.save(
-                try JSONEncoder().encode(snapshot), epoch: epoch, mark: start.historyMark)
+            try deps.store.sessionSnapshot.save(try JSONEncoder().encode(snapshot), epoch: epoch, mark: live.mark)
         } catch SessionSnapshotRepository.SaveError.staleEpoch, SessionSnapshotRepository.SaveError.endedSession {
             return
         } catch {
@@ -443,7 +452,7 @@ final class DecideModel {
     /// "I'm having this" for the dish on screen and still exists; nil
     /// otherwise, and the person sees the reveal.
     func restoredRoute(for historyEntryId: NearbyRoute.ID) -> NearbyRoute? {
-        guard let mode, case let .revealed(reveal) = state else { return nil }
+        guard let live, let mode, case let .revealed(reveal) = state else { return nil }
         let pick = reveal.recommendation.primary
         let entry: MealHistoryEntry?
         do {
@@ -452,13 +461,15 @@ final class DecideModel {
             Self.logger.error("history read failed: \(String(describing: error), privacy: .public)")
             return nil
         }
-        guard let entry, entry.sessionId == sessionId, entry.dishId == pick.dish.id else { return nil }
+        guard let entry, entry.sessionId == live.id, entry.dishId == pick.dish.id else { return nil }
         return NearbyRoute(
-            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: sessionId, mode: mode)
+            dish: pick.dish, qualifiers: pick.search.qualifiers, entry: entry, sessionId: live.id, mode: mode,
+            historyMark: live.mark)
     }
 
     /// At launch: the saved session when it is younger than D5's window,
-    /// remade by `replay()`. An older or unreadable snapshot, or one whose
+    /// remade by `replay` through the mark the store kept in the row (the
+    /// bytes hold none). An older or unreadable snapshot, or one whose
     /// history this build reads by another rule (`readRuleChanged`), is
     /// cleared; a failed store read keeps it for the next launch. An
     /// expired guided one with no reveal sends `guided_abandoned`.
@@ -488,12 +499,11 @@ final class DecideModel {
         start = snapshot.start
         acts = snapshot.acts
         appliedLive = snapshot.appliedLive
-        sessionId = snapshot.sessionId
         impressions = Set(snapshot.impressions)
         primaries = snapshot.primaries
-        let replayed: (session: Session, dropped: Bool)?
+        let replayed: (live: LiveSession, dropped: Bool)?
         do {
-            replayed = try replay()
+            replayed = try replay(id: snapshot.sessionId, mark: loaded.mark)
         } catch {
             // `readRuleChanged`: an update since the start; start fresh, as
             // for a snapshot of another version.
@@ -505,7 +515,7 @@ final class DecideModel {
             endSession()
             return
         }
-        show(replayed.session, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: false)
+        show(replayed.live, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: false)
     }
 
     // MARK: Telemetry
@@ -538,8 +548,8 @@ final class DecideModel {
     /// Milliseconds from the session's start to now, or nil outside the
     /// range telemetry takes.
     private func millisecondsSinceStart() -> Int? {
-        guard let start else { return nil }
-        let seconds = deps.clock.now().timeIntervalSince(start.historyMark.startedAt)
+        guard let live else { return nil }
+        let seconds = deps.clock.now().timeIntervalSince(live.mark.startedAt)
         // A unit conversion, not a literal: the design lint refuses a bare
         // number that reaches telemetry.
         let milliseconds = Measurement(value: seconds, unit: UnitDuration.seconds).converted(to: .milliseconds).value
@@ -551,27 +561,25 @@ final class DecideModel {
 
     /// A new session in `mode`, started live with a fresh id and logs:
     /// the only `startSession` call. In one transaction the store trims the
-    /// event log, clears any earlier snapshot and reads the context; the
-    /// mark it returns is what `replay()` reads through. The caller saves
-    /// after it. A write, so fenced: nil, and nothing starts, when the
-    /// epoch cannot be read or the store fails.
-    private func beginSession(_ mode: SessionMode) -> Session? {
+    /// event log, ends every earlier session and reads the context; the
+    /// mark it returns is what `replay` reads through and every save names.
+    /// The caller shows it, then saves. A write, so fenced: nil, and
+    /// nothing starts, when the epoch cannot be read or the store fails.
+    private func beginSession(_ mode: SessionMode) -> LiveSession? {
         guard mayWrite() else { return nil }
         let seed = deps.seed()
-        let started: (context: SessionContext, mark: HistoryMark)
+        let input: SessionInput
         do {
-            started = try deps.store.startSession(timeZone: deps.timeZone, seed: seed)
+            input = try deps.store.startSession(timeZone: deps.timeZone, seed: seed)
         } catch {
             Self.logger.error("session start failed: \(String(describing: error), privacy: .public)")
             return nil
         }
-        let context = started.context
         endSession()
         start = SessionStart(
-            historyMark: started.mark, mode: mode, seed: seed, previousOpener: context.previousOpener,
-            timeZoneId: deps.timeZone.identifier, temperatureC: context.temperatureC)
-        sessionId = UUID().uuidString.lowercased()
-        return deps.engine.startSession(context: context)
+            mode: mode, seed: seed, previousOpener: input.context.previousOpener,
+            timeZoneId: deps.timeZone.identifier, temperatureC: input.context.temperatureC)
+        return LiveSession(id: UUID().uuidString.lowercased(), input: input, engine: deps.engine)
     }
 
     /// The session's mode: the act that began it (2.4).
@@ -579,9 +587,8 @@ final class DecideModel {
 
     /// Clears the session.
     private func endSession() {
-        session = nil
+        live = nil
         start = nil
-        sessionId = ""
         acts = []
         appliedLive = []
         applied = []
@@ -594,7 +601,7 @@ final class DecideModel {
     }
 
     /// A live act that changed the session: kept, shown and saved.
-    private func record(_ act: SessionAction, _ next: Session) {
+    private func record(_ act: SessionAction, _ next: LiveSession) {
         acts.append(act)
         appliedLive.append(true)
         applied.append(true)
@@ -602,12 +609,15 @@ final class DecideModel {
         saveSnapshot()
     }
 
-    private func show(_ next: Session, notice: RevealNotice? = nil, plays: Bool = true) {
-        session = next
+    /// Puts `next` on screen. It takes the whole live value, which only a
+    /// start, a step of the live one, a rebuild or a restore can make, so
+    /// it needs no check that `next` belongs to the live start.
+    private func show(_ next: LiveSession, notice: RevealNotice? = nil, plays: Bool = true) {
+        live = next
         playsReveal = plays
         revision += 1
         settledRevision = nil
-        switch next.nextStep {
+        switch next.session.nextStep {
         case let .ask(question):
             state = .asking(question)
         case let .recommend(recommendation):
@@ -615,7 +625,7 @@ final class DecideModel {
             state = .revealed(reveal)
             visibleAlternatives.formIntersection(Self.tileIds(reveal))
         case let .noDishes(none):
-            state = .noDishes(none, canUndo: !next.actions.isEmpty)
+            state = .noDishes(none, canUndo: !next.session.actions.isEmpty)
         }
         refreshSaved()
     }
@@ -708,6 +718,50 @@ final class DecideModel {
         switch notice {
         case .noStrictImprovement: "no strict improvement"
         case .updatedForRestrictions: "updated for restrictions"
+        }
+    }
+}
+
+/// The session on screen with its id and the live start it came from
+/// (docs/app-spec.md, 2.5). Only this file sees the type, and it has two
+/// ways in: a store `SessionInput` (a live start, a rebuild or a restore,
+/// each with the mark the store handed back), or a step of a value that
+/// already exists, which keeps its id and mark. So a session that is not
+/// the live start's cannot reach `show`, a save or a log, and no runtime
+/// check is needed.
+private struct LiveSession {
+    let id: String
+    let mark: HistoryMark
+    let session: Session
+
+    /// The engine session `input` starts, under `input`'s mark.
+    init(id: String, input: SessionInput, engine: Engine) {
+        self.init(id: id, mark: input.mark, session: engine.startSession(context: input.context))
+    }
+
+    private init(id: String, mark: HistoryMark, session: Session) {
+        self.id = id
+        self.mark = mark
+        self.session = session
+    }
+
+    /// `act` on this session, or nil when it changes nothing (2.5, step 4).
+    func applying(_ act: SessionAction) -> LiveSession? {
+        DecideModel.apply(act, to: session).map { LiveSession(id: id, mark: mark, session: $0) }
+    }
+
+    enum Refined {
+        case refined(LiveSession)
+        /// Nothing fits better; the session stays as it is.
+        case noStrictImprovement(closest: DishPick?)
+    }
+
+    /// A refine of this session, with the closest dish when nothing fits
+    /// better.
+    func refining(_ refinement: Refinement) -> Refined {
+        switch session.refining(refinement) {
+        case let .refined(next): .refined(LiveSession(id: id, mark: mark, session: next))
+        case let .noStrictImprovement(closest): .noStrictImprovement(closest: closest)
         }
     }
 }

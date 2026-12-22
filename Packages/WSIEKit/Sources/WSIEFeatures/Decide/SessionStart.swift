@@ -1,16 +1,13 @@
 import DishEngine
 import Foundation
-import WSIEData
 
-/// What `DecideModel.rebuild()` needs besides the acts to remake a session
-/// (docs/app-spec.md, 2.5). Never the context itself: restrictions and
-/// custom text are read fresh on every rebuild (D15), and the event log
-/// through `historyMark`, as the live start read it.
+/// What `DecideModel.rebuild()` needs besides the acts and the live
+/// start's mark to remake a session (docs/app-spec.md, 2.5). Never the
+/// context itself: restrictions and custom text are read fresh on every
+/// rebuild (D15), and the event log through the mark, as the live start
+/// read it. The mark is not here: the store keeps its one copy in the
+/// snapshot row and hands it back on load.
 struct SessionStart: Codable, Hashable {
-    /// From `DataStore.startSession`: the store clock at the start
-    /// (`startedAt`, the session's `now`) and where the event log stood.
-    /// Its keys are part of the snapshot format.
-    let historyMark: HistoryMark
     /// "Help me choose" is guided, "Just tell me" instant. The engine's own
     /// mode stays guided when "Just tell me" changes nothing, so events
     /// read this one.
@@ -27,8 +24,9 @@ struct SessionStart: Codable, Hashable {
 struct DecideSnapshot: Codable, Equatable {
     /// Bumped on any change to these fields once a build has shipped with
     /// them; a snapshot of another version is dropped, as the telemetry
-    /// queue does. Still 1: no build has shipped a snapshot, so the move
-    /// from `startedAt` to `historyMark` changed no stored bytes (2.5).
+    /// queue does. Still 1: no build has shipped a snapshot, so moving
+    /// the start's time and mark out to the row changed no stored bytes
+    /// (2.5).
     static let currentVersion = 1
 
     let version: Int

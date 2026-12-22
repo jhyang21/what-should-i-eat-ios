@@ -21,16 +21,18 @@ struct ResetTests {
         try store.settings.setTelemetryQueue(Data("queue".utf8))
         try store.settings.setIntroDone()
         try store.sessionSnapshot.saveNow(Data("snapshot".utf8))
+        try store.sessionSnapshot.saveNearbyNow(Data("nearby".utf8))
         _ = try store.settings.installId()
         return store
     }
 
-    @Test("Reset taste clears the event log and the session snapshot, and nothing else")
+    @Test("Reset taste clears the event log, the session snapshot and Nearby's bytes, and nothing else")
     func resetTaste() throws {
         let store = try Self.filledStore()
         try store.resetTaste()
         #expect(try store.events.count() == 0)
         #expect(try store.sessionSnapshot.load() == nil)
+        #expect(try store.sessionSnapshot.loadNearby() == nil)
         #expect(try store.settings.telemetryQueue() == Data("queue".utf8))
         #expect(try store.settings.introDone())
         #expect(try store.restrictions.load() ==
@@ -141,10 +143,11 @@ struct EraseTests {
     /// those too. `snapshotLeavesDisk` checks it is more than a page.
     static let largeValueBytes = 64 * 1024
 
-    @Test("a session snapshot larger than a page leaves the disk on each erase path")
+    @Test("a session snapshot and Nearby's bytes larger than a page leave the disk on each erase path")
     func snapshotLeavesDisk() throws {
-        // The snapshot may hold a typed Nearby origin, so it is user text.
-        // Saved twice, so the replaced copy's pages must go too.
+        // Nearby's bytes may hold a typed origin; the snapshot gets the
+        // same check.
+        // Each saved twice, so the replaced copy's pages must go too.
         #expect(Self.largeValueBytes > (try Fixture.store().database.pageSize()))
         for (name, path) in SessionSnapshotRepositoryTests.erasePaths {
             let file = try TemporaryDatabaseFile()
@@ -152,9 +155,12 @@ struct EraseTests {
             let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
             try store.sessionSnapshot.saveNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-1"))
             try store.sessionSnapshot.saveNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-2"))
+            try store.sessionSnapshot.saveNearbyNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-3"))
+            try store.sessionSnapshot.saveNearbyNow(Fixture.bytes(Self.largeValueBytes, around: marker + "-4"))
             #expect(!file.filesContaining(marker + "-1").isEmpty, "the replaced copy never reached the disk")
+            #expect(!file.filesContaining(marker + "-3").isEmpty, "Nearby's replaced copy never reached the disk")
             try path(store)
-            #expect(file.filesContaining(marker) == [], "\(name) left the snapshot on disk")
+            #expect(file.filesContaining(marker) == [], "\(name) left the snapshot or Nearby's bytes on disk")
         }
     }
 

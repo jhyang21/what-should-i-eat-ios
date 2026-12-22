@@ -1,8 +1,9 @@
 """Read GitHub workflow files for scripts/preflight.py and scripts/tests/test_preflight.py.
 
 Standard library only, so it reads a YAML subset: block mappings and sequences, plain
-scalars (also over several lines), one-line quoted scalars, one-line flow sequences of
-scalars, `|` and `>` block scalars, and comments. Anything else raises WorkflowError:
+scalars (also over several lines; this reader refuses one with ':' before a space or tab
+or at a line's end, which YAML refuses too in a block value), one-line quoted scalars,
+one-line flow sequences of scalars, `|` and `>` block scalars, and comments. Anything else raises WorkflowError:
 the reader fails closed, so a shape it does not know fails the parity test until someone
 teaches this reader to read it.
 
@@ -47,6 +48,18 @@ def _cut_comment(text):
     return (text[:m.start()] if m else text).rstrip()
 
 
+def _plain(text, where):
+    """A plain scalar's line without its comment. This reader refuses the line if it holds
+    ':' before a space or tab or at its end. In a block value YAML refuses it too, and
+    GitHub then runs no job of the workflow; elsewhere YAML may read a mapping, which this
+    reader does not read."""
+    text = _cut_comment(text)
+    if re.search(r":(?:\s|$)", text):
+        raise WorkflowError(f"{where}: this reader refuses ':' then a space or tab, or ':' at a "
+                            "line's end, in a plain scalar; quote the scalar")
+    return text
+
+
 def _quoted(text, where):
     """(value, rest) for a scalar that opens with a quote on this line."""
     q = text[0]
@@ -85,7 +98,7 @@ def _scalar_word(text, where):
         return value
     if text[0] in "&*!%@`{[|>?":
         raise WorkflowError(f"{where}: {text[0]!r} is not read here")
-    return text
+    return _plain(text, where)
 
 
 class _Reader:
@@ -197,7 +210,7 @@ class _Reader:
         if rest[0] in "&*!%@`{?":
             raise WorkflowError(f"{self.where(start)}: {rest[0]!r} is not read here")
         # A plain scalar continues on every following line indented deeper than its key.
-        parts = [_cut_comment(rest)]
+        parts = [_plain(rest, self.where(start))]
         while self.i < len(self.lines):
             raw = self.lines[self.i]
             body = raw.lstrip(" ")
@@ -209,7 +222,7 @@ class _Reader:
                 break
             if body.startswith("#"):
                 raise WorkflowError(f"{self.where()}: comment inside a plain scalar")
-            parts.append(_cut_comment(body))
+            parts.append(_plain(body, self.where()))
             self.i += 1
         while parts and not parts[-1]:
             parts.pop()

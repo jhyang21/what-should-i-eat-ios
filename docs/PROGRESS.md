@@ -9,10 +9,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc and glyph spec feed Phase 6. |
 | 3 | Engine + catalogue | Merged | Catalogue merged (PR #9, 1d3103d): 470 dishes, all approved; lint, coverage and the obvious-facts checks pass in CI; open questions are a plain list in `Packages/WSIEKit/Catalogue/reviews/backlog.md`. Diet rules: truth table merged (PR #4, 51b4c2f) on the catalogue's Ask-without model, with the typed-entry rules; two blind passes. Engine merged (PR #27, d2cee6d, 2026-12-13) after two blind review rounds with no diet-safety defect: typed-entry lookup, Ask without, one showable ranking for stop rules, primary and alternatives, load errors on unknown vocabulary references, and text folding from a pinned, generated Unicode table (checked against Unicode 15.1.0 on every scalar), so matching does not depend on the platform. 206 tests, 77 safety mutants, sweep of 382,631 shown dishes with 0 violations. Catalogue data and fixtures the macOS tests read are Apple build inputs. Follow-up PR owed (`engine-followups`): banned-call scan gaps, mutant lock clean-up, one Python tool's fold, a nightly mutant workflow. The next-engine research track is stopped (2026-12-10); its state is in `research/engine-next/STATUS.md` on `engine-next-harness` and it ships nothing. |
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
-| 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups: PR #34 (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift and the layer order) and PR #35, merged 5f047f1 (telemetry queue, session snapshot with its erase epoch, intro flag in schema v1). Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
+| 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups: PR #34 (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift and the layer order) and PR #35, merged 5f047f1 (telemetry queue, session snapshot with its erase epoch, intro flag in schema v1). Phase 8 owes: impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
 | 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
-| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34, merged dde3d22); PR 2a (#41; `PlaceLookup`, G6, G9), merged 36139cc. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence (all on branch `app-shell`, PR #39). Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
-| 8 | App shell | In progress (branch `app-shell`, draft PR #39) | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 39 tour states, all registered, decisions D1 to D18, gaps G1 to G10 with owners. Built locally: the composition root and launch work, the router, the four area seams with placeholders, 39 fixtures shown through `RootScene` (the restart screen after a wipe whose rebuild throws, the first-launch card from the G5 intro flag, the loading state held by G6, Meals rows looked up through `placeLookup`, G3), per-configuration weights stamped per state with the run that measured them (screenshots run 49243723279, the first full tour: every state in all four configurations), the scoped tour and the `tour-complete` gate (runs on every ready pull request unless the whole run was cancelled; manual runs report only), the lint checks of 3.4 and section 5, the App Attest entitlement, the telemetry queue kept in the data store (G2 adapter and its bound test), the background hook that calls `DecideModel.saveSnapshot()` (G4; branch A writes the body), and install-bound state (app-spec 2.1: the attest state and the stored telemetry queue carry the install's tag and are dropped on a mismatch, so neither crosses "Delete everything" or a reinstall; follow-up branch `install-bound-followup`: every attest write is checked against the tag it read, one attest clear per wipe across "Try again", and the default store refuses to open under the app-hosted tests). The full tour passes in CI; the compile entries for the install tag and the two run-time entries (the App Attest entitlement, proved by a TestFlight run, and the cover-then-sheet watch item) are in `docs/compile-risk.md`, section 6. Before the shell, all merged: the data PR (#35; G2, G4, G5), the `PlaceRef` swap (#34) and services PR 2a (#41; `PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
+| 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34, merged dde3d22); PR 2a (#41; `PlaceLookup`, G6, G9), merged 36139cc. PR 2b (live lookups by ref, `wsie_nearby` `op: "place"`, and the root swap to `LivePlaceLookup`) is draft PR #42 on branch `services-place-lookup-live`. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence (all on branch `app-shell`, PR #39). Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
+| 8 | App shell | Merged (PR #39, 4c04396, 2026-12-14) | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 39 tour states, all registered, decisions D1 to D18, gaps G1 to G10 with owners. Built locally: the composition root and launch work, the router, the four area seams with placeholders, 39 fixtures shown through `RootScene` (the restart screen after a wipe whose rebuild throws, the first-launch card from the G5 intro flag, the loading state held by G6, Meals rows looked up through `placeLookup`, G3), per-configuration weights stamped per state with the run that measured them (screenshots run 49243723279, the first full tour: every state in all four configurations), the scoped tour and the `tour-complete` gate (runs on every ready pull request unless the whole run was cancelled; manual runs report only), the lint checks of 3.4 and section 5, the App Attest entitlement, the telemetry queue kept in the data store (G2 adapter and its bound test), the background hook that calls `DecideModel.saveSnapshot()` (G4; branch A writes the body), and install-bound state (app-spec 2.1: the attest state and the stored telemetry queue carry the install's tag and are dropped on a mismatch, so neither crosses "Delete everything" or a reinstall; follow-up branch `install-bound-followup`: every attest write is checked against the tag it read, one attest clear per wipe across "Try again", and the default store refuses to open under the app-hosted tests). The full tour passes in CI; the compile entries for the install tag and the two run-time entries (the App Attest entitlement, proved by a TestFlight run, and the cover-then-sheet watch item) are in `docs/compile-risk.md`, section 6. Before the shell, all merged: the data PR (#35; G2, G4, G5), the `PlaceRef` swap (#34) and services PR 2a (#41; `PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
 | 9 | Features | Not started | |
 | 10 | Hardening | Not started | |
 | 11 | TestFlight | Not started | Checkpoint 2 |
@@ -179,6 +179,70 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `dependsOn` and its Package.swift `dependencies:` differ, when a layer
   uses one to its right in the manifest's layer line, or when a `.target`
   is neither a layer nor one that stands apart (TourAudit, WSIESim).
+- 2026-12-14: PR #42 blind-review fixes. A failure that may be one ref's
+  own (5xx, malformed, refused, anything else that came back) no longer
+  pauses Yelp lookups: the ref is remembered for a day
+  (`PlaceCache.maximumLifetime`) and not asked again before it, and the
+  source pauses until `resume()` only when a second ref fails so, so such
+  failures cost at most two lookups per visit (app spec 6.3, R2).
+  Offline, a timeout, attest, not set up and MapKit's throttle pause at
+  once and hold nothing against the ref. The function asks Yelp with
+  `redirect: 'manual'` and answers a 3xx on a lookup with `place: null`,
+  `lookup: moved` and `yelp_status`, never following it; a search's 3xx
+  stays `upstream`. Names are trimmed of White_Space on the server, and a
+  blank one is `unavailable`; the app files the asked business with a
+  blank name as gone. A search is marked only through
+  `SearchActivity.marking`, which ends the mark on every path. An already
+  cancelled lookup starts no ask, and an ask that ends cancelled records
+  nothing. The lookup tests wait on states (waiter
+  counts) instead of a 200 ms window, and the three lookup suites have a
+  one-minute limit. Second round: on `op: "place"` the function adds an
+  allow-listed `reason` to `upstream` when the failure is about the
+  service (Yelp's 429 or a spent budget, a 401 refusing the key, Yelp
+  unreachable; pinned in `contract.json`), and the app sorts each into
+  the pause class, so a spent Yelp budget is never held against one ref.
+  A 403 names no reason: it may be one business, so it stays a failure of
+  that ref. A search carries no reason. `LivePlaceLookup.stop()` (for
+  "Delete everything") waits for every unfinished ask, and `restart()`
+  waits for those asks too. The pause rule is written once, in app spec 6.3.
+  With the shell in main, step 8 builds `LivePlaceLookup` over the cache
+  and search mark step 9 shares; the root stops it before "Delete
+  everything" wipes (`stopOnDelete` `.root`) and restarts it after a wipe
+  that threw. The root test the client half below left owed is
+  `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark`.
+- 2026-12-14: services PR 2b, Yelp display rule. `YelpEdgeProvider` drops
+  a Yelp row without stars, a review count or a yelp.com link, as
+  `wsie_nearby` does, so no view draws a partial Yelp row; the asked
+  business in such a row is "gone".
+- 2026-12-13: services PR 2b, client half (app spec 6.3, G3 part 2). The
+  edge half (`op: "place"` on `wsie_nearby`) is in the same branch.
+  `YelpEdgeProvider.place(_:)` sends `installId`, `op` and `id` only, and
+  shares one send path (the process gate, attest headers, the headerless
+  retry, the enforce memory) and one status map with search. A null place
+  is nil; a place under another id is `.malformed` and never filed under
+  the asked ref; an id outside the contract's pattern is never sent.
+  `ApplePlaceLookup` asks MapKit by place id (`MKMapItemRequest`, a compile
+  risk), with "not found" as nil. `LivePlaceLookup` adds the steps and the
+  rules R1 to R4 (app spec 6.3 and section 5): answers by ref in
+  `PlaceCache` only, "gone" included, one ask per ref per cache lifetime;
+  a 429 pauses that source's lookups until its `Retry-After`, any other
+  failure until `resume()`, and a pause only grows; a search goes first
+  (`SearchActivity`). Asks go one at a time and read the pause again in
+  their turn; lookups of one ref share one ask. Meals owes `resume()` on
+  open and on return to the foreground. The 429 clamp moved from `TelemetryClient` to `RateLimitWait`,
+  shared by both. `PlaceLookup` gains `resume()`, a requirement every
+  lookup implements; on the live one it also drops expired answers. Step 8 now
+  builds `LivePlaceLookup`; the shell and 2b may land in either order.
+  Open for the owner: lookups spend the install's daily Yelp share (15 by
+  default) with no reserve for search; measure calls per Meals visit
+  first. The edge lookup answers `place: null` for a Yelp 404 (`gone`)
+  and for a 400, a 410, a 403 with `BUSINESS_UNAVAILABLE` or a business
+  with no id or name (`unavailable`); 401, any other 403, 429, 5xx,
+  redirects, timeouts and network failures stay `upstream`
+  (supabase/README.md). The coordinator's `cache` and `activity` have no
+  default; the shell owes a root test that one search fills the cache
+  the lookup reads and marks the activity it waits on (app spec
+  section 5).
 - 2026-12-13: services PR 2a (app spec 6.3). `PlaceLookup` finds a saved
   place by ref; its doc comment holds the rules the live lookups in PR 2b
   must match. `NoPlaceLookup` answers nil (owner
@@ -316,3 +380,36 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   which proves the client's largest queue fits the bound; the features
   layer owes `SnapshotPrivacyTests`, which proves no place content goes
   into the snapshot.
+- 2026-12-14: Schema v1 (not shipped) gains `nearby_snapshot`, a second
+  one-row table of bytes for Nearby's slot (app spec 2.5): Nearby's
+  filters and origin, kept by the shell while the cover is open, so a
+  relaunch after Directions can reopen it. It keeps no save time, since
+  nothing reads one. It has the session snapshot's
+  epoch fence, and `SessionSnapshotRepository.clear(db)` deletes it with
+  the snapshot, so Start over and the three erase paths take it too. The
+  typed place it may hold stays on the phone and never goes in telemetry.
+- 2026-12-14: a session restored or rebuilt reads, event for event, the
+  history its live start read (app spec 2.5, G11). The log now shrinks
+  only at a live start (`DataStore.startSession`) and on the three
+  erases. Per-write trimming let a session's own writes delete rows its
+  start had read, and the launch prune cut rows at the age edge, so both
+  are gone. The live start returns a `SessionInput`, the context and its
+  `HistoryMark` as one value, so no caller holds one without the other;
+  `sessionInput(asOf:)` reads through the mark and returns the same
+  shape. The mark has one stored copy: the snapshot row keeps it beside
+  the bytes, `load()` returns it as `SessionSnapshot.mark`, and a
+  restored session rebuilds and saves through it; `HistoryMark` is not
+  `Codable`, so the feature's bytes cannot hold another. Decide takes
+  the value apart at once: the engine session keeps the context, the
+  model keeps only the mark beside it, and `show` refuses a session
+  whose context is not the live one's, so no session that read a
+  different history is stored against the live mark. Ids are
+  `AUTOINCREMENT` (v1 has not shipped), so events written after the
+  start stay out whatever their stamp. A live start ends every earlier
+  session: it clears the snapshot and bumps `settings.live_start_seq`,
+  and a save or restore under an older mark gets nothing; the epoch
+  stays. Nearby's slot is bound the same way:
+  `nearby_snapshot.start_seq`, `saveNearby(_:epoch:mark:)`, and
+  `NearbyRoute.historyMark`, which the shell passes on each save. A
+  rebuild by another build's read rule throws `readRuleChanged`. No hard
+  ceiling on the log (app spec 2.5 says why and when to revisit).
