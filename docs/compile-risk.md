@@ -432,7 +432,8 @@ show it worked.
    `import WSIEData` for `SessionInput` and `HistoryMark`;
    `Tests/WSIEFeaturesTests/Decide/DecideModelTests.swift`,
    `showRefusesASessionThatIsNotTheLiveOne` — `DecideModel(deps:router:
-   events:state:)` with `AppRouter()` and `StoreEvents()`, then
+   events:readEpoch:state:)` with `AppRouter()`, `StoreEvents()` and a
+   `{ try deps.store.sessionSnapshot.epoch() }` reader, then
    `deps.store.events.record(.rejected, …, mode: .guided)` between two
    `newSession()` calls. `EngineInputTests.loadedMarkEqualsTheLiveOne`:
    `HistoryMark.self is any Encodable.Type` (and `Decodable`) may draw an
