@@ -65,6 +65,9 @@ enum TourID {
     static let chipOn = "gallery.chip.on"
     static let chipStateOn = "On"
     static let chipStateOff = "Off"
+    static let segmentedTwo = "gallery.segmented.two"
+    static let segmentedThree = "gallery.segmented.three"
+    static let segmentPositionJoin = " of "
     static let fieldPrefix = "gallery.field."
     static let yelpLogo = "yelp.logo"
     static let yelpStars = "yelp.stars"
@@ -105,6 +108,7 @@ enum TourRegistry {
         .gallery("longPlaces", check: TourChecks.yelpAttribution(withLink: false)),
         .gallery("states"),
         .gallery("map"),
+        .gallery("meals", check: TourChecks.segmentedControls),
         .gallery("coveredEnd", endLineIsCovered: true),
         // Shell
         .fixture("shell-launch-failure", ready: TourID.Shell.launchFailure),
@@ -261,6 +265,33 @@ enum TourChecks {
         if let action = chip(TourID.chipAction) {
             XCTAssertEqual(action.elementType, .button, "\(TourID.chipAction): element type \(action.elementType.rawValue)")  // tour-failure: state
             XCTAssertTrue((action.value as? String ?? "").isEmpty, "\(TourID.chipAction): a one-shot chip with a state")  // tour-failure: state
+        }
+    }
+
+    /// Each segmented control on the meals page reads as the system
+    /// segmented picker does (DesignDoc.md, Segmented control): every
+    /// segment a button whose value is its place, "1 of 2", and exactly one
+    /// selected. Segment ids are the control's, a dot and the place
+    /// (`WSIESegmentState.identifier`).
+    static func segmentedControls(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.segmentedTwo + ".1", app,
+                                            missing: "no segmented control on the page",
+                                            check: "the segmented control check") else { return }
+        for (control, count) in [(TourID.segmentedTwo, 2), (TourID.segmentedThree, 3)] {
+            var selected = 0
+            for position in 1...count {
+                let id = "\(control).\(position)"
+                let found = elements.filter { $0.identifier == id }
+                XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")  // tour-failure: state
+                guard let segment = found.first else { continue }
+                XCTAssertEqual(segment.elementType, .button, "\(id): element type \(segment.elementType.rawValue)")  // tour-failure: state
+                XCTAssertEqual(segment.value as? String, "\(position)\(TourID.segmentPositionJoin)\(count)",  // tour-failure: state
+                               "\(id): reads \(String(describing: segment.value))")
+                if segment.isSelected {
+                    selected += 1
+                }
+            }
+            XCTAssertEqual(selected, 1, "\(control): \(selected) segments selected")  // tour-failure: state
         }
     }
 

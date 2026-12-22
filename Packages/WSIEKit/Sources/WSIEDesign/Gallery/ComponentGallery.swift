@@ -72,6 +72,7 @@ struct WSIEGalleryPageView: View {
         case .longPlaces: WSIEGalleryLongPlacesPage()
         case .states: WSIEGalleryStatesPage()
         case .map: WSIEGalleryMapPage()
+        case .meals: WSIEGalleryMealsPage()
         case .coveredEnd: WSIEGalleryCoveredEndPage()
         }
     }

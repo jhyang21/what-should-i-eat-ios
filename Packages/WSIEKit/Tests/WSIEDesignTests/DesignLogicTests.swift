@@ -102,6 +102,15 @@ import Testing
         #expect(WSIEChipState.traits(isOn: nil).isEmpty)
     }
 
+    // What TourChecks.segmentedControls reads on the gallery's meals page.
+    @Test func aSegmentReadsItsPlaceAndIdentifier() {
+        #expect(WSIESegmentState.position(1, of: 2) == "1 of 2")
+        #expect(WSIESegmentState.identifier("meals.list", position: 2) == "meals.list.2")
+        #expect(!WSIESegmentState.counts.contains(1))
+        #expect(WSIESegmentState.counts.contains(2) && WSIESegmentState.counts.contains(3))
+        #expect(!WSIESegmentState.counts.contains(4))
+    }
+
     @Test func aTileIsSeenWhenHalfOfItShows() {
         let tile = CGRect(x: 16, y: 600, width: 160, height: 120)
         // Wholly under the bar, or the bar not yet measured: not seen.

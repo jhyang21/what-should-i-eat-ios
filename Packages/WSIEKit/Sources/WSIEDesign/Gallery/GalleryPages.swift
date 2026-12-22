@@ -546,6 +546,55 @@ struct WSIEGalleryLongPlacesPage: View {
     }
 }
 
+// MARK: - Meals parts
+
+struct WSIEGalleryMealsPage: View {
+    @State private var list = "saved"
+    @State private var source = "history"
+    @State private var saved = true
+
+    var body: some View {
+        WSIEGalleryPageFrame(page: .meals) {
+            WSIEGallerySection(title: "Segmented, two") {
+                WSIESegmentedControl(
+                    selection: $list,
+                    options: [(value: "saved", label: "Saved"), (value: "history", label: "History")],
+                    identifier: WSIEGalleryID.segmentedTwo
+                )
+            }
+            // At AX3 the three labels do not fit side by side, so they stack.
+            WSIEGallerySection(title: "Segmented, three") {
+                WSIESegmentedControl(
+                    selection: $source,
+                    options: [(value: "kept", label: "Kept for later"), (value: "history", label: "Eaten before"),
+                              (value: "near", label: "Close by")],
+                    identifier: WSIEGalleryID.segmentedThree
+                )
+            }
+            WSIEGallerySection(title: "Place row, no number") {
+                WSIEPlaceRow(
+                    number: nil, name: "Golden Dumpling House", meta: "0.4\u{00A0}mi · 8\u{00A0}min walk · $",
+                    metaAccessibilityLabel: "0.4 miles, 8 minute walk, inexpensive",
+                    isNearest: false, directionsLabel: "Directions to Golden Dumpling House", onDirections: {}
+                ) { EmptyView() }
+            }
+            WSIEGallerySection(title: "Place row, no Directions") {
+                WSIEPlaceRow(
+                    number: nil, name: "Pho Saigon Noodle", meta: "Saved Tuesday",
+                    isNearest: false, directionsLabel: "", onDirections: nil,
+                    save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
+                ) { EmptyView() }
+            }
+            WSIEGallerySection(title: "Icon menu") {
+                WSIEIconMenu(systemImage: WSIEIcon.more, accessibilityLabel: "More for Pho Saigon Noodle") {
+                    Button("Remove") {}
+                    Button("Forget this dish", role: .destructive) {}
+                }
+            }
+        }
+    }
+}
+
 // MARK: - States
 
 struct WSIEGalleryStatesPage: View {

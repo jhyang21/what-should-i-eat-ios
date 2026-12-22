@@ -113,6 +113,7 @@ GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
+SEGMENTED_FILE = DESIGN_DIR / "Components" / "Segmented.swift"
 ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
 YELP_FILE = DESIGN_DIR / "Components" / "Yelp.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
@@ -969,6 +970,7 @@ def check_tour():
     route_file = (GALLERY_ROUTE.name, route)
     states_file = (STATES_FILE.name, STATES_FILE.read_text(encoding="utf-8"))
     chips_file = (CHIPS_FILE.name, CHIPS_FILE.read_text(encoding="utf-8"))
+    segmented_file = (SEGMENTED_FILE.name, SEGMENTED_FILE.read_text(encoding="utf-8"))
     pairs = [
         ("fixtureArgument", "fixtureArgument", route_file),
         ("fixtureName", "galleryFixture", route_file),
@@ -981,6 +983,9 @@ def check_tour():
         ("chipOn", "chipOn", route_file),
         ("on", "chipStateOn", chips_file),
         ("off", "chipStateOff", chips_file),
+        ("segmentedTwo", "segmentedTwo", route_file),
+        ("segmentedThree", "segmentedThree", route_file),
+        ("positionJoin", "segmentPositionJoin", segmented_file),
         ("pinnedActionBar", "pinnedActionBar", states_file),
     ]
     for app_name, tour_name, (app_file, app_text) in pairs:

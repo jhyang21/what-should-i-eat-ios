@@ -111,6 +111,10 @@ Directions on the 2nd and 3rd place, "Try again", "Type a place".
 ("Directions to Thai Basil Kitchen"). Used where a row repeats one action
 for each item: place rows.
 
+**Icon menu.** `WSIEIconMenu`: a secondary icon button that opens a system
+menu, labelled the same way ("More for Pho Saigon Noodle"). Its items are
+plain system buttons; one that deletes takes the destructive role.
+
 **Text button.** `accentText` label, no fill. "Undo", "Not now".
 
 ### Chip
@@ -146,6 +150,33 @@ such as a source ("Apple Maps") or a diet or refine word. `footnote` in
 VoiceOver's value, so the mark never comes without them (Copy, rule 5).
 It replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
 gallery still shows until app-spec stops naming it and it is deleted.
+
+### Segmented control
+
+`WSIESegmentedControl(selection:options:identifier:)`: two or three views
+of one screen, such as Saved and History on Meals (section 3). It reads to
+VoiceOver as the system segmented picker does.
+
+| State | Look |
+|---|---|
+| Track | `surfaceSunken`, radius `button`, `s1` inside. |
+| Rest | No fill; `callout` label in `textPrimary`. |
+| Selected | `selected` fill, `onSelected` label and a leading checkmark, so color is never alone. The fill meets 3:1 against the track (`selected` on `surfaceSunken`). |
+| Pressed | Sinks 2 pt. |
+
+Each segment is a button at least 44 pt tall, and the segments share the
+row's width. They sit side by side while every label fits on one line;
+when one does not, they stack, each the full width, and a label wraps
+between words, never truncates. This is a fit rule, not a size rule: two
+short labels stay side by side at AX3, and three stack there
+(gallery-meals). A change of selection fades the fill over `tap`.
+VoiceOver: each segment is a button, with the selected trait on the
+chosen one and its place, "1 of 2", as its value (`WSIESegmentState`).
+The control's identifier is on the group and `<identifier>.<n>` on each
+segment, counted from 1. Two or three options only
+(`WSIESegmentState.counts`); any other count stops the app. The tour
+checks each segment's role and value and that one is selected, on
+gallery-meals (`TourChecks.segmentedControls`).
 
 ### Answer card (question screen)
 
@@ -222,7 +253,10 @@ map pins. Each row: number badge, place name (`headline`), one meta line
 at the trailing edge the bookmark (when the place can be saved) and an
 icon-only Directions button (the standard directions symbol, 44 pt
 minimum, labelled "Directions to <place name>"). The nearest row's
-Directions is primary; others are secondary.
+Directions is primary; others are secondary. Where no map shows (Meals),
+the row has no number (`number: nil`) and the name takes the badge's
+width; a row with no route to give has no Directions (`onDirections:
+nil`).
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the

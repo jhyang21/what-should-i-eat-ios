@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// One place on the nearby sheet: number badge (matching its map pin), name,
-/// meta line, "Closed now" when closed, the provider's rating line, then the
-/// bookmark and an icon-only Directions button (primary on the nearest place
-/// only). At default sizes the buttons sit at the trailing edge; at
+/// One place on the nearby sheet or a Meals list: number badge (matching its
+/// map pin; none where no map shows), name, meta line, "Closed now" when
+/// closed, the provider's rating line, then the bookmark and an icon-only
+/// Directions button (primary on the nearest place only; none when there is
+/// no route to give). At default sizes the buttons sit at the trailing edge; at
 /// accessibility sizes the row stacks, badge above and buttons below, so the
 /// name has the row's full width (DesignDoc.md, Place row).
 public struct WSIEPlaceRow<Rating: View>: View {
@@ -12,35 +13,38 @@ public struct WSIEPlaceRow<Rating: View>: View {
     /// VoiceOver still reads it whole. At accessibility sizes they wrap in full.
     private static var maxTextLines: Int { 2 }
 
-    private let number: Int
+    private let number: Int?
     private let name: String
     private let meta: String
     private let metaAccessibilityLabel: String?
     private let closedLabel: String?
     private let isNearest: Bool
     private let directionsLabel: String
-    private let onDirections: () -> Void
+    private let onDirections: (() -> Void)?
     private let save: WSIESaveAction?
     private let rating: Rating
 
     /// - Parameters:
+    ///   - number: the map pin's number; nil where no map shows (Meals),
+    ///     which hides the badge and gives its width to the name.
     ///   - meta: "0.3 mi · 6 min walk · $$". Wraps to a second line rather
     ///     than cut a figure; pass the full words in `metaAccessibilityLabel`.
     ///   - closedLabel: "Closed now", or nil when open.
     ///   - directionsLabel: what VoiceOver reads for the Directions button,
-    ///     "Directions to Thai Basil Kitchen".
+    ///     "Directions to Thai Basil Kitchen". Unused when `onDirections` is nil.
+    ///   - onDirections: nil hides the Directions button.
     ///   - rating: the provider's rating line: always a
     ///     `WSIEYelpAttribution` for Yelp; `WSIEProviderAttribution` only for
     ///     a provider other than Yelp.
     public init(
-        number: Int,
+        number: Int?,
         name: String,
         meta: String,
         metaAccessibilityLabel: String? = nil,
         closedLabel: String? = nil,
         isNearest: Bool,
         directionsLabel: String,
-        onDirections: @escaping () -> Void,
+        onDirections: (() -> Void)?,
         save: WSIESaveAction? = nil,
         @ViewBuilder rating: () -> Rating
     ) {
@@ -58,7 +62,9 @@ public struct WSIEPlaceRow<Rating: View>: View {
 
     public var body: some View {
         WSIEAdaptiveStack(verticalAlignment: .top) {
-            WSIENumberBadge(number: number, id: WSIEPlaceID.rowNumber)
+            if let number {
+                WSIENumberBadge(number: number, id: WSIEPlaceID.rowNumber)
+            }
             VStack(alignment: .leading, spacing: WSIESpace.s1) {
                 Text(name)
                     .wsieText(WSIEType.headline)
@@ -79,16 +85,20 @@ public struct WSIEPlaceRow<Rating: View>: View {
                 rating
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(alignment: .top, spacing: WSIESpace.s2) {
-                if let save {
-                    WSIESaveToggle(save)
+            if save != nil || onDirections != nil {
+                HStack(alignment: .top, spacing: WSIESpace.s2) {
+                    if let save {
+                        WSIESaveToggle(save)
+                    }
+                    if let onDirections {
+                        WSIEIconButton(
+                            systemImage: WSIEIcon.directions,
+                            accessibilityLabel: directionsLabel,
+                            isPrimary: isNearest,
+                            action: onDirections
+                        )
+                    }
                 }
-                WSIEIconButton(
-                    systemImage: WSIEIcon.directions,
-                    accessibilityLabel: directionsLabel,
-                    isPrimary: isNearest,
-                    action: onDirections
-                )
             }
         }
         .padding(.vertical, WSIESpace.s3)

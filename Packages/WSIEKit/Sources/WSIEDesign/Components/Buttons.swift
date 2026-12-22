@@ -89,6 +89,35 @@ public struct WSIEIconButton: View {
     }
 }
 
+/// A secondary icon button that opens a system menu: "More" on a saved
+/// meal. 44 pt, and `accessibilityLabel` names the whole target ("More for
+/// Thai Basil Kitchen"). `items` are plain system `Button`s; one that
+/// deletes takes `role: .destructive`. Set an identifier with
+/// `.accessibilityIdentifier(_:)` on the menu.
+public struct WSIEIconMenu<Items: View>: View {
+    private let systemImage: String
+    private let accessibilityLabel: String
+    private let items: Items
+
+    public init(systemImage: String, accessibilityLabel: String, @ViewBuilder items: () -> Items) {
+        self.systemImage = systemImage
+        self.accessibilityLabel = accessibilityLabel
+        self.items = items()
+    }
+
+    public var body: some View {
+        Menu {
+            items
+        } label: {
+            WSIESymbol(systemImage, style: WSIEType.button, color: WSIEColor.textPrimary)
+                .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
+        }
+        .menuStyle(.button)
+        .buttonStyle(WSIEPressStyle(.secondary))
+        .accessibilityLabel(accessibilityLabel)
+    }
+}
+
 /// "Undo", "Not now": an `accentText` label with no fill.
 public struct WSIETextButton: View {
     private let title: String

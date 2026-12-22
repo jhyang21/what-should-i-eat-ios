@@ -434,6 +434,29 @@ Written on branch `design-gaps` for PR 40, from memory:
    nothing, and that VoiceOver reads the card's label and then its hint,
    is from memory; check on a device with VoiceOver.
 
+Written on branch `design-meals-parts` for the Meals parts, from memory:
+
+1. `Segmented.swift`, `WSIESegmentedControl.body` — `ViewThatFits(in:
+   .horizontal)` choosing between an `HStack` and a `VStack` of one
+   `ForEach` over `Array(options.enumerated())` with `id: \.offset`. That
+   it takes the stack only when a label would not fit on one line is from
+   memory; gallery-meals at AX3 shows it.
+2. `Segmented.swift`, `WSIESegment.body` — `.accessibilityAddTraits` with
+   `.isSelected` or `[]`, and `.accessibilityValue(Text(_:))`, on a
+   `Button`. That `.accessibilityIdentifier` on the group made by
+   `.accessibilityElement(children: .contain)` does not replace the
+   segments' own is from memory; `TourChecks.segmentedControls` counts
+   each segment id. What VoiceOver says ("Saved, 1 of 2, selected,
+   button" or another order) waits for a device with VoiceOver.
+3. `Buttons.swift`, `WSIEIconMenu.body` — `Menu(content:label:)` with
+   `.menuStyle(.button)` and `.buttonStyle(WSIEPressStyle(.secondary))`.
+   That the button style draws the menu's label is from memory; if the
+   label shows no outline on gallery-meals, draw the secondary surface
+   around the label in the view instead. The gallery's items use
+   `Button(_:role:action:)` with `.destructive`.
+4. `UITests/TourRegistry.swift`, `TourChecks.segmentedControls` —
+   `isSelected` on an `XCUIElementSnapshot`.
+
 Not compile risks, but unproven until a run shows them (PR 40):
 
 - `scripts/gen_tokens.py`, `edge_pairs` — an edge whose colours already
