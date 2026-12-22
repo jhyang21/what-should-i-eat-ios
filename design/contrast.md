@@ -9,7 +9,7 @@ against their fill and the colors around them (`contrastEdges`).
 |---|---|---|---|---|
 | textPrimary on background | text 4.5:1 | 15.06 ok | 15.57 ok | all primary text |
 | textSecondary on background | text 4.5:1 | 6.12 ok | 8.86 ok | secondary text, captions |
-| textPrimary on surface | text 4.5:1 | 16.53 ok | 13.75 ok | card text; chip and icon-button label at rest |
+| textPrimary on surface | text 4.5:1 | 16.53 ok | 13.75 ok | card text; chip, icon-button and icon-menu label at rest; segment label pressed under Reduce Motion |
 | textSecondary on surface | text 4.5:1 | 6.71 ok | 7.83 ok | card secondary text; a struck chip's label at rest |
 | textPrimary on surfaceSunken | text 4.5:1 | 13.55 ok | 16.45 ok | sunken tile text; chip and secondary-button label while pressed under Reduce Motion; unselected segment label |
 | textSecondary on surfaceSunken | text 4.5:1 | 5.50 ok | 9.36 ok | sunken tile secondary text; a struck chip's label while pressed under Reduce Motion |

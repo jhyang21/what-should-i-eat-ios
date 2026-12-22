@@ -102,13 +102,19 @@ import Testing
         #expect(WSIEChipState.traits(isOn: nil).isEmpty)
     }
 
-    // What TourChecks.segmentedControls reads on the gallery's meals page.
+    // What TourChecks.mealsParts reads on the gallery's meals page.
     @Test func aSegmentReadsItsPlaceAndIdentifier() {
         #expect(WSIESegmentState.position(1, of: 2) == "1 of 2")
         #expect(WSIESegmentState.identifier("meals.list", position: 2) == "meals.list.2")
-        #expect(!WSIESegmentState.counts.contains(1))
-        #expect(WSIESegmentState.counts.contains(2) && WSIESegmentState.counts.contains(3))
-        #expect(!WSIESegmentState.counts.contains(4))
+        #expect(WSIESegmentState.counts == 2...3)
+    }
+
+    // Every segment gets the widest one's width, so no label wraps in a row.
+    @Test func segmentsStackWhenTheWidestLabelOutgrowsItsShare() {
+        #expect(WSIESegmentSolver.rowWidth([60, 100], spacing: 8) == 208)
+        #expect(WSIESegmentSolver.fitsInRow([60, 100], spacing: 8, width: 208))
+        #expect(!WSIESegmentSolver.fitsInRow([60, 100], spacing: 8, width: 207))
+        #expect(WSIESegmentSolver.share(count: 2, spacing: 8, width: 208) == 100)
     }
 
     @Test func aTileIsSeenWhenHalfOfItShows() {
@@ -352,7 +358,9 @@ import Testing
     @Test func identifiersAreUnique() {
         var ids = WSIEGalleryPage.allCases.map(WSIEGalleryID.page)
         ids += [WSIEGalleryID.index, WSIEGalleryID.end, WSIEGalleryID.fonts, WSIEGalleryID.pressed,
-                WSIEGalleryID.typeSample("body"), WSIEGalleryID.chipAction, WSIEGalleryID.chipOff, WSIEGalleryID.chipOn]
+                WSIEGalleryID.typeSample("body"), WSIEGalleryID.chipAction, WSIEGalleryID.chipOff, WSIEGalleryID.chipOn,
+                WSIEGalleryID.segmentedTwo, WSIEGalleryID.segmentedThree, WSIEGalleryID.segmentedPressed,
+                WSIEGalleryID.iconMenu]
         ids += WSIEYelpID.allCases.map(\.rawValue) + WSIEGalleryFieldState.allCases.map(WSIEGalleryID.field)
         #expect(Set(ids).count == ids.count)
     }

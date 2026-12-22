@@ -436,26 +436,29 @@ Written on branch `design-gaps` for PR 40, from memory:
 
 Written on branch `design-meals-parts` for the Meals parts, from memory:
 
-1. `Segmented.swift`, `WSIESegmentedControl.body` — `ViewThatFits(in:
-   .horizontal)` choosing between an `HStack` and a `VStack` of one
-   `ForEach` over `Array(options.enumerated())` with `id: \.offset`. That
-   it takes the stack only when a label would not fit on one line is from
-   memory; gallery-meals at AX3 shows it.
+1. `Segmented.swift`, `WSIESegmentLayout` — a segment's one-line width
+   read as `sizeThatFits(.unspecified)` through its
+   `.frame(maxWidth: .infinity, minHeight:)`, and a `ForEach` over
+   `Array(options.enumerated())` with `id: \.offset` as the layout's
+   subviews. That the unspecified proposal gives the label's one-line
+   width is from memory; gallery-meals shows whether a row label wraps.
 2. `Segmented.swift`, `WSIESegment.body` — `.accessibilityAddTraits` with
    `.isSelected` or `[]`, and `.accessibilityValue(Text(_:))`, on a
    `Button`. That `.accessibilityIdentifier` on the group made by
    `.accessibilityElement(children: .contain)` does not replace the
-   segments' own is from memory; `TourChecks.segmentedControls` counts
+   segments' own is from memory; `TourChecks.mealsParts` counts
    each segment id. What VoiceOver says ("Saved, 1 of 2, selected,
    button" or another order) waits for a device with VoiceOver.
 3. `Buttons.swift`, `WSIEIconMenu.body` — `Menu(content:label:)` with
    `.menuStyle(.button)` and `.buttonStyle(WSIEPressStyle(.secondary))`.
    That the button style draws the menu's label is from memory; if the
    label shows no outline on gallery-meals, draw the secondary surface
-   around the label in the view instead. The gallery's items use
-   `Button(_:role:action:)` with `.destructive`.
-4. `UITests/TourRegistry.swift`, `TourChecks.segmentedControls` —
-   `isSelected` on an `XCUIElementSnapshot`.
+   around the label in the view instead. Also from memory: that
+   `wsieForcePressed` reaches the label, so the pressed copy sinks. The
+   gallery's items use `Button(_:role:action:)` with `.destructive`.
+4. `UITests/TourRegistry.swift`, `TourChecks.mealsParts` —
+   `isSelected` on an `XCUIElementSnapshot`. That a `Menu` reads as a
+   `.button` element with its label is from memory; the tour shows it.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 

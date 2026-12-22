@@ -5,9 +5,10 @@ import SwiftUI
 /// selected one carries the `selected` fill, an `onSelected` label and a
 /// leading checkmark, so color is never alone, and VoiceOver hears a button
 /// with the selected trait and its place, "1 of 2", as the system segmented
-/// picker reads. The segments sit side by side while every label fits on
-/// one line; otherwise they stack, full width, and labels wrap between
-/// words, never truncate. A change of selection fades the fill over `tap`.
+/// picker reads. The segments sit side by side at equal widths while the
+/// widest label fits its share on one line; otherwise they stack, full
+/// width, and labels wrap between words (`WSIESegmentLayout`). A change of
+/// selection fades the fill over `tap`.
 public struct WSIESegmentedControl<Value: Hashable>: View {
     private let selection: Binding<Value>
     private let options: [(value: Value, label: String)]
@@ -27,28 +28,23 @@ public struct WSIESegmentedControl<Value: Hashable>: View {
     }
 
     public var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: WSIESpace.s1) { segments }
-            VStack(spacing: WSIESpace.s1) { segments }
+        WSIESegmentLayout(spacing: WSIESpace.s2) {
+            ForEach(Array(options.enumerated()), id: \.offset) { entry in
+                WSIESegment(
+                    label: entry.element.label,
+                    isSelected: entry.element.value == selection.wrappedValue,
+                    position: WSIESegmentState.position(entry.offset + 1, of: options.count)
+                ) {
+                    selection.wrappedValue = entry.element.value
+                }
+                .accessibilityIdentifier(WSIESegmentState.identifier(identifier, position: entry.offset + 1))
+            }
         }
         .padding(WSIESpace.s1)
         .background(WSIEColor.surfaceSunken, in: RoundedRectangle(cornerRadius: WSIERadius.button, style: .continuous))
         .wsieAnimation(.tap, value: selection.wrappedValue)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(identifier)
-    }
-
-    private var segments: some View {
-        ForEach(Array(options.enumerated()), id: \.offset) { entry in
-            WSIESegment(
-                label: entry.element.label,
-                isSelected: entry.element.value == selection.wrappedValue,
-                position: WSIESegmentState.position(entry.offset + 1, of: options.count)
-            ) {
-                selection.wrappedValue = entry.element.value
-            }
-            .accessibilityIdentifier(WSIESegmentState.identifier(identifier, position: entry.offset + 1))
-        }
     }
 }
 
@@ -61,30 +57,91 @@ private struct WSIESegment: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: WSIESpace.s1) {
-                if isSelected {
-                    WSIESymbol(WSIEIcon.check, style: WSIEType.callout, color: WSIEColor.onSelected)
-                }
+                // Every segment keeps the check's room, so its width, and
+                // with it the row-or-stack choice, stays the same when the
+                // selection moves.
+                WSIESymbol(WSIEIcon.check, style: WSIEType.callout, color: WSIEColor.onSelected)
+                    .opacity(isSelected ? 1 : 0)
                 Text(label)
                     .wsieText(WSIEType.callout, color: isSelected ? WSIEColor.onSelected : WSIEColor.textPrimary)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, WSIESpace.s3)
             .frame(maxWidth: .infinity, minHeight: WSIESize.minTapTarget)
-            .background {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: WSIERadius.button, style: .continuous)
-                        .fill(WSIEColor.selected)
-                }
-            }
         }
-        .buttonStyle(WSIEPressStyle(.plain))
+        .buttonStyle(WSIEPressStyle(.segment(isSelected: isSelected)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityValue(Text(position))
     }
 }
 
+/// Segments side by side at equal widths while the widest one's one-line
+/// width fits its share of the row (`WSIESegmentSolver`); otherwise one
+/// above another at the full width, where a label wraps between words.
+/// A fit rule, not the size switch of `WSIEAdaptive`: two short labels may
+/// stay side by side at AX3. Equal shares sized from the widest label keep
+/// any label from wrapping, or breaking inside a word, in the row.
+nonisolated struct WSIESegmentLayout: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = idealWidths(subviews)
+        let row = WSIESegmentSolver.rowWidth(ideal, spacing: spacing)
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? row
+        return frames(width: width, ideal: ideal, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let plan = frames(width: bounds.width, ideal: idealWidths(subviews), subviews: subviews)
+        for (subview, frame) in zip(subviews, plan.frames) {
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                          anchor: .topLeading, proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func idealWidths(_ subviews: Subviews) -> [CGFloat] {
+        subviews.map { $0.sizeThatFits(.unspecified).width }
+    }
+
+    private func frames(width: CGFloat, ideal: [CGFloat], subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
+        if WSIESegmentSolver.fitsInRow(ideal, spacing: spacing, width: width) {
+            let share = WSIESegmentSolver.share(count: subviews.count, spacing: spacing, width: width)
+            let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: share, height: nil)).height }.max() ?? 0
+            let frames = subviews.indices.map { index in
+                CGRect(x: CGFloat(index) * (share + spacing), y: 0, width: share, height: height)
+            }
+            return (frames, CGSize(width: width, height: height))
+        }
+        var frames: [CGRect] = []
+        var y: CGFloat = 0
+        for subview in subviews {
+            let height = subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+            frames.append(CGRect(x: 0, y: y, width: width, height: height))
+            y += height + spacing
+        }
+        return (frames, CGSize(width: width, height: max(0, y - spacing)))
+    }
+}
+
+/// The row-or-stack choice of `WSIESegmentLayout`. Pure, for tests.
+nonisolated enum WSIESegmentSolver {
+    /// The narrowest row in which every segment gets the widest one's width.
+    static func rowWidth(_ ideal: [CGFloat], spacing: CGFloat) -> CGFloat {
+        (ideal.max() ?? 0) * CGFloat(ideal.count) + spacing * CGFloat(max(ideal.count - 1, 0))
+    }
+
+    static func fitsInRow(_ ideal: [CGFloat], spacing: CGFloat, width: CGFloat) -> Bool {
+        rowWidth(ideal, spacing: spacing) <= width
+    }
+
+    /// Each segment's width in a row of `width`.
+    static func share(count: Int, spacing: CGFloat, width: CGFloat) -> CGFloat {
+        (width - spacing * CGFloat(count - 1)) / CGFloat(count)
+    }
+}
+
 /// What the tour and VoiceOver read on a segmented control. The tour's
-/// `TourChecks.segmentedControls` checks these on the gallery's meals page.
+/// `TourChecks.mealsParts` checks these on the gallery's meals page.
 public nonisolated enum WSIESegmentState {
     /// How many segments a control may have (DesignDoc.md, Segmented
     /// control): one is not a choice, and Meals needs two. No gallery
@@ -92,6 +149,7 @@ public nonisolated enum WSIESegmentState {
     /// widen it only with a gallery state that shows the new count.
     public static let counts = 2...3 // design-lint: allow a count of segments, not a size
     public static let positionJoin = " of "
+    public static let identifierJoin = "."
 
     /// A segment's place, "1 of 2", read as its accessibility value.
     public static func position(_ position: Int, of count: Int) -> String {
@@ -100,6 +158,6 @@ public nonisolated enum WSIESegmentState {
 
     /// A segment's accessibility identifier: the control's, then its place.
     public static func identifier(_ control: String, position: Int) -> String {
-        "\(control).\(position)"
+        "\(control)\(identifierJoin)\(position)"
     }
 }

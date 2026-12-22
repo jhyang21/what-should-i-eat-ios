@@ -67,7 +67,11 @@ enum TourID {
     static let chipStateOff = "Off"
     static let segmentedTwo = "gallery.segmented.two"
     static let segmentedThree = "gallery.segmented.three"
+    static let segmentedPressed = "gallery.segmented.pressed"
     static let segmentPositionJoin = " of "
+    static let segmentIdentifierJoin = "."
+    static let iconMenu = "gallery.iconMenu"
+    static let iconMenuLabel = "More for Pho Saigon Noodle"
     static let fieldPrefix = "gallery.field."
     static let yelpLogo = "yelp.logo"
     static let yelpStars = "yelp.stars"
@@ -108,7 +112,7 @@ enum TourRegistry {
         .gallery("longPlaces", check: TourChecks.yelpAttribution(withLink: false)),
         .gallery("states"),
         .gallery("map"),
-        .gallery("meals", check: TourChecks.segmentedControls),
+        .gallery("meals", check: TourChecks.mealsParts),
         .gallery("coveredEnd", endLineIsCovered: true),
         // Shell
         .fixture("shell-launch-failure", ready: TourID.Shell.launchFailure),
@@ -268,19 +272,23 @@ enum TourChecks {
         }
     }
 
-    /// Each segmented control on the meals page reads as the system
+    /// The meals page. Each segmented control reads as the system
     /// segmented picker does (DesignDoc.md, Segmented control): every
     /// segment a button whose value is its place, "1 of 2", and exactly one
-    /// selected. Segment ids are the control's, a dot and the place
-    /// (`WSIESegmentState.identifier`).
-    static func segmentedControls(_ app: XCUIApplication) {
-        guard let elements = screenElements(after: TourID.segmentedTwo + ".1", app,
+    /// selected. Segment ids are the control's, the join and the place
+    /// (`WSIESegmentState.identifier`). The icon menu is a button that
+    /// reads its accessibility label, since its symbol is hidden.
+    static func mealsParts(_ app: XCUIApplication) {
+        func segmentID(_ control: String, _ position: Int) -> String {
+            control + TourID.segmentIdentifierJoin + String(position)
+        }
+        guard let elements = screenElements(after: segmentID(TourID.segmentedTwo, 1), app,
                                             missing: "no segmented control on the page",
                                             check: "the segmented control check") else { return }
-        for (control, count) in [(TourID.segmentedTwo, 2), (TourID.segmentedThree, 3)] {
+        for (control, count) in [(TourID.segmentedTwo, 2), (TourID.segmentedThree, 3), (TourID.segmentedPressed, 2)] {
             var selected = 0
             for position in 1...count {
-                let id = "\(control).\(position)"
+                let id = segmentID(control, position)
                 let found = elements.filter { $0.identifier == id }
                 XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")  // tour-failure: state
                 guard let segment = found.first else { continue }
@@ -292,6 +300,12 @@ enum TourChecks {
                 }
             }
             XCTAssertEqual(selected, 1, "\(control): \(selected) segments selected")  // tour-failure: state
+        }
+        let menus = elements.filter { $0.identifier == TourID.iconMenu }
+        XCTAssertEqual(menus.count, 1, "\(TourID.iconMenu): \(menus.count) elements")  // tour-failure: state
+        if let menu = menus.first {
+            XCTAssertEqual(menu.elementType, .button, "\(TourID.iconMenu): element type \(menu.elementType.rawValue)")  // tour-failure: state
+            XCTAssertEqual(menu.label, TourID.iconMenuLabel, "\(TourID.iconMenu): reads \(menu.label)")  // tour-failure: state
         }
     }
 

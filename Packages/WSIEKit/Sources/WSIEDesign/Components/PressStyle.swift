@@ -14,6 +14,10 @@ public struct WSIEPressStyle: ButtonStyle {
         case secondary
         /// No fill; for text buttons and the plate button.
         case plain
+        /// A segment of a segmented control; `isSelected` adds the
+        /// `selected` fill. At rest an unselected one has no fill, and
+        /// `surface` while pressed under Reduce Motion.
+        case segment(isSelected: Bool)
         /// A raised card or tile; `isSelected` adds the selected outline.
         case card(radius: CGFloat, isSelected: Bool)
         /// A chip; `isSelected` swaps to the `selected` fill.
@@ -54,7 +58,7 @@ private struct WSIEPressBody<Label: View>: View {
 
     private var radius: CGFloat {
         switch surface {
-        case .primary, .secondary: return WSIERadius.button
+        case .primary, .secondary, .segment: return WSIERadius.button
         case .chip: return WSIERadius.chip
         case .card(let radius, _): return radius
         case .plain: return 0
@@ -75,6 +79,14 @@ private struct WSIEPressBody<Label: View>: View {
                 .overlay { shape.strokeBorder(WSIEColor.control, lineWidth: WSIESize.controlOutlineWidth) }
         case .plain:
             Color.clear
+        case .segment(let isSelected):
+            if isSelected {
+                shape.fill(WSIEColor.selected)
+            } else if pressed && reduceMotion {
+                shape.fill(WSIEColor.surface)
+            } else {
+                Color.clear
+            }
         case .card(_, let isSelected):
             shape
                 .fill(restingFill)

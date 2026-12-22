@@ -985,7 +985,11 @@ def check_tour():
         ("off", "chipStateOff", chips_file),
         ("segmentedTwo", "segmentedTwo", route_file),
         ("segmentedThree", "segmentedThree", route_file),
+        ("segmentedPressed", "segmentedPressed", route_file),
+        ("iconMenu", "iconMenu", route_file),
+        ("iconMenuLabel", "iconMenuLabel", route_file),
         ("positionJoin", "segmentPositionJoin", segmented_file),
+        ("identifierJoin", "segmentIdentifierJoin", segmented_file),
         ("pinnedActionBar", "pinnedActionBar", states_file),
     ]
     for app_name, tour_name, (app_file, app_text) in pairs:

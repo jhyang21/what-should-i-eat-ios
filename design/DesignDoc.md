@@ -113,7 +113,8 @@ for each item: place rows.
 
 **Icon menu.** `WSIEIconMenu`: a secondary icon button that opens a system
 menu, labelled the same way ("More for Pho Saigon Noodle"). Its items are
-plain system buttons; one that deletes takes the destructive role.
+plain system buttons; one that deletes takes the destructive role. The
+tour checks it is a button that reads its label (`TourChecks.mealsParts`).
 
 **Text button.** `accentText` label, no fill. "Undo", "Not now".
 
@@ -162,21 +163,23 @@ VoiceOver as the system segmented picker does.
 | Track | `surfaceSunken`, radius `button`, `s1` inside. |
 | Rest | No fill; `callout` label in `textPrimary`. |
 | Selected | `selected` fill, `onSelected` label and a leading checkmark, so color is never alone. The fill meets 3:1 against the track (`selected` on `surfaceSunken`). |
-| Pressed | Sinks 2 pt. |
+| Pressed | Sinks 2 pt. Under Reduce Motion an unselected segment takes the `surface` fill instead; a selected one keeps its fill, as a selected chip does. |
 
-Each segment is a button at least 44 pt tall, and the segments share the
-row's width. They sit side by side while every label fits on one line;
-when one does not, they stack, each the full width, and a label wraps
-between words, never truncates. This is a fit rule, not a size rule: two
-short labels stay side by side at AX3, and three stack there
-(gallery-meals). A change of selection fades the fill over `tap`.
+Each segment is a button at least 44 pt tall, `s2` from the next. In a
+row every segment takes the widest one's width, so the segments sit side
+by side only while the widest label fits its share on one line; when it
+does not, they stack, each the full width, and a label wraps between
+words, never truncates (`WSIESegmentLayout`). This is a fit rule, not
+the size switch of section 6. Every segment keeps room for the
+checkmark, so a tap never moves the control between row and stack. A
+change of selection fades the fill over `tap`.
 VoiceOver: each segment is a button, with the selected trait on the
 chosen one and its place, "1 of 2", as its value (`WSIESegmentState`).
 The control's identifier is on the group and `<identifier>.<n>` on each
-segment, counted from 1. Two or three options only
-(`WSIESegmentState.counts`); any other count stops the app. The tour
-checks each segment's role and value and that one is selected, on
-gallery-meals (`TourChecks.segmentedControls`).
+segment, counted from 1. Any other count stops the app
+(`WSIESegmentState.counts`). The tour checks each segment's role and
+value and that one is selected, on gallery-meals
+(`TourChecks.mealsParts`).
 
 ### Answer card (question screen)
 
@@ -256,7 +259,7 @@ minimum, labelled "Directions to <place name>"). The nearest row's
 Directions is primary; others are secondary. Where no map shows (Meals),
 the row has no number (`number: nil`) and the name takes the badge's
 width; a row with no route to give has no Directions (`onDirections:
-nil`).
+nil`). A list uses one form: every row numbered, or none.
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the
@@ -1311,9 +1314,10 @@ These rules are enforced by checks, not by review.
     Announcements), and an `.accessibilityIdentifier` chained onto a Yelp
     part (section 2, Rating line);
   - a tour copy of a gallery id or value that differs from WSIEDesign's:
-    the chip ids and their "On" and "Off", the `WSIEYelpID` ids, and the
-    field id prefix, with every `WSIEGalleryFieldState` checked by
-    `TourChecks.fieldsReadTheirMessage`;
+    the chip ids and their "On" and "Off", the segmented control ids and
+    the joins of a segment's id and value, the icon menu's id and label,
+    the `WSIEYelpID` ids, and the field id prefix, with every
+    `WSIEGalleryFieldState` checked by `TourChecks.fieldsReadTheirMessage`;
   - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
     or a gallery name outside a `#if DEBUG` block.
 

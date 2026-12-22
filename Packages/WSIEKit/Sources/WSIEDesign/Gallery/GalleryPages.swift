@@ -551,6 +551,7 @@ struct WSIEGalleryLongPlacesPage: View {
 struct WSIEGalleryMealsPage: View {
     @State private var list = "saved"
     @State private var source = "history"
+    @State private var meal = "lunch"
     @State private var saved = true
 
     var body: some View {
@@ -562,7 +563,7 @@ struct WSIEGalleryMealsPage: View {
                     identifier: WSIEGalleryID.segmentedTwo
                 )
             }
-            // At AX3 the three labels do not fit side by side, so they stack.
+            // Stacks where the widest of the three labels outgrows its share.
             WSIEGallerySection(title: "Segmented, three") {
                 WSIESegmentedControl(
                     selection: $source,
@@ -570,6 +571,14 @@ struct WSIEGalleryMealsPage: View {
                               (value: "near", label: "Close by")],
                     identifier: WSIEGalleryID.segmentedThree
                 )
+            }
+            WSIEGallerySection(title: "Segmented, shown pressed") {
+                WSIESegmentedControl(
+                    selection: $meal,
+                    options: [(value: "lunch", label: "Lunch"), (value: "dinner", label: "Dinner")],
+                    identifier: WSIEGalleryID.segmentedPressed
+                )
+                .environment(\.wsieForcePressed, true)
             }
             WSIEGallerySection(title: "Place row, no number") {
                 WSIEPlaceRow(
@@ -586,9 +595,16 @@ struct WSIEGalleryMealsPage: View {
                 ) { EmptyView() }
             }
             WSIEGallerySection(title: "Icon menu") {
-                WSIEIconMenu(systemImage: WSIEIcon.more, accessibilityLabel: "More for Pho Saigon Noodle") {
-                    Button("Remove") {}
-                    Button("Forget this dish", role: .destructive) {}
+                HStack(spacing: WSIESpace.s3) {
+                    WSIEIconMenu(systemImage: WSIEIcon.more, accessibilityLabel: WSIEGalleryID.iconMenuLabel) {
+                        Button("Remove") {}
+                        Button("Forget this dish", role: .destructive) {}
+                    }
+                    .accessibilityIdentifier(WSIEGalleryID.iconMenu)
+                    WSIEIconMenu(systemImage: WSIEIcon.more, accessibilityLabel: "More for Golden Dumpling House") {
+                        Button("Remove") {}
+                    }
+                    .wsieGalleryPressed()
                 }
             }
         }

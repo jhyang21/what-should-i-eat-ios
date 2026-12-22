@@ -92,8 +92,7 @@ public struct WSIEIconButton: View {
 /// A secondary icon button that opens a system menu: "More" on a saved
 /// meal. 44 pt, and `accessibilityLabel` names the whole target ("More for
 /// Thai Basil Kitchen"). `items` are plain system `Button`s; one that
-/// deletes takes `role: .destructive`. Set an identifier with
-/// `.accessibilityIdentifier(_:)` on the menu.
+/// deletes takes `role: .destructive`.
 public struct WSIEIconMenu<Items: View>: View {
     private let systemImage: String
     private let accessibilityLabel: String
