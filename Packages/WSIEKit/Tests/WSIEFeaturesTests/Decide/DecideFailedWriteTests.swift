@@ -112,13 +112,14 @@ struct DecideFailedWriteTests {
         #expect(model.session == nil)
         let kept = try #require(try store.sessionSnapshot.load())
         #expect(try JSONDecoder().decode(DecideSnapshot.self, from: kept.data).sessionId == left)
-        let relaunched = harness.model()
-        #expect(relaunched.sessionId == left)
-        relaunched.startOver()
-        relaunched.justTellMe()
+        // A relaunch now would restore the session left.
+        #expect(harness.model().sessionId == left)
+        // The next start, from the home the person is on, clears it.
+        #expect(model.justTellMe())
+        #expect(model.sessionId != left)
         let next = try #require(try store.sessionSnapshot.load())
-        #expect(try JSONDecoder().decode(DecideSnapshot.self, from: next.data).sessionId == relaunched.sessionId)
-        #expect(relaunched.sessionId != left)
+        #expect(try JSONDecoder().decode(DecideSnapshot.self, from: next.data).sessionId == model.sessionId)
+        #expect(harness.model().sessionId == model.sessionId)
     }
 
     // MARK: The write is beside the act
