@@ -102,7 +102,9 @@ nonisolated struct WSIESegmentLayout: Layout {
     }
 
     private func idealWidths(_ subviews: Subviews) -> [CGFloat] {
-        subviews.map { $0.sizeThatFits(.unspecified).width }
+        // Rounded up to whole points, so a share equal to the widest
+        // fractional width cannot fall a hair short and wrap the label.
+        subviews.map { $0.sizeThatFits(.unspecified).width.rounded(.up) }
     }
 
     private func frames(width: CGFloat, ideal: [CGFloat], subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
@@ -129,7 +131,7 @@ nonisolated struct WSIESegmentLayout: Layout {
 nonisolated enum WSIESegmentSolver {
     /// The narrowest row in which every segment gets the widest one's width.
     static func rowWidth(_ ideal: [CGFloat], spacing: CGFloat) -> CGFloat {
-        (ideal.max() ?? 0) * CGFloat(ideal.count) + spacing * CGFloat(max(ideal.count - 1, 0))
+        (ideal.max() ?? 0) * CGFloat(ideal.count) + spacing * CGFloat(ideal.count - 1)
     }
 
     static func fitsInRow(_ ideal: [CGFloat], spacing: CGFloat, width: CGFloat) -> Bool {

@@ -579,9 +579,9 @@ struct WSIEGalleryMealsPage: View {
                     identifier: WSIEGalleryID.segmentedPressed
                 )
                 // Not wsieGalleryPressed(): its identifier would replace the
-                // one TourChecks.mealsParts reads.
+                // group's, and its hint would sit on the group, which
+                // VoiceOver does not focus.
                 .environment(\.wsieForcePressed, true)
-                .accessibilityHint("Shown pressed")
             }
             WSIEGallerySection(title: "Place row, no number") {
                 WSIEPlaceRow(
