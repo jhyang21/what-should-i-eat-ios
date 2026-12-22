@@ -118,9 +118,12 @@ final class DecideModel {
 
     // MARK: Starting and leaving
 
-    /// "Help me choose": a new session that asks.
-    func helpMeChoose() {
-        guard let fresh = beginSession(.guided) else { return }
+    /// "Help me choose": a new session that asks. False when none could
+    /// start (the start is a write): home stays, and the view plays the
+    /// error haptic (2.4).
+    @discardableResult
+    func helpMeChoose() -> Bool {
+        guard let fresh = beginSession(.guided) else { return false }
         if case let .ask(question) = fresh.session.nextStep, mayWrite() {
             // After `SessionStart` has read the old opener (2.5).
             write("previous opener") { try deps.store.settings.setPreviousOpener(question.question.id) }
@@ -128,16 +131,19 @@ final class DecideModel {
         send(.sessionStarted, mode: .guided)
         show(fresh)
         saveSnapshot()
+        return true
     }
 
     /// "Just tell me": from home a new instant session, or from a question
-    /// a recommendation from the answers so far.
-    func justTellMe() {
+    /// a recommendation from the answers so far. False when no session
+    /// could start, as for `helpMeChoose()`.
+    @discardableResult
+    func justTellMe() -> Bool {
         if let live, case .ask = live.session.nextStep {
             if let next = live.applying(.recommendNow) { record(.recommendNow, next) }
-            return
+            return true
         }
-        guard let fresh = beginSession(.instant) else { return }
+        guard let fresh = beginSession(.instant) else { return false }
         // The opening "Just tell me" is kept even when it changes nothing
         // (one dish passes, or none): once the restrictions change, the
         // rebuild gives the dish it asked for. The session is instant
@@ -149,6 +155,7 @@ final class DecideModel {
         send(.sessionStarted, mode: .instant)
         show(next ?? fresh)
         saveSnapshot()
+        return true
     }
 
     func startOver() {
@@ -161,10 +168,21 @@ final class DecideModel {
     }
 
     /// "Nothing to avoid" on the first-launch card: the card goes until
-    /// Delete everything (D11).
-    func dismissIntro() {
-        if mayWrite() { write("intro flag") { try deps.store.settings.setIntroDone() } }
+    /// Delete everything (D11). False when the flag was not written: the
+    /// card stays, and the view plays the error haptic (2.4).
+    @discardableResult
+    func dismissIntro() -> Bool {
+        var written = false
+        if mayWrite() {
+            do {
+                try deps.store.settings.setIntroDone()
+                written = true
+            } catch {
+                Self.logger.error("intro flag write failed: \(String(describing: error), privacy: .public)")
+            }
+        }
         state = Self.homeState(deps)
+        return written
     }
 
     // MARK: Acts

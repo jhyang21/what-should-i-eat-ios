@@ -468,8 +468,11 @@ PLAN); the model keeps a `Set` of ids logged this session. A reveal that
 ends under a sheet or the Nearby cover (a rebuild under a closing
 Restrictions sheet) is not on screen: it logs when the router clears
 both, through `model.coverDidClose()`, never on a timer. A write error
-is logged and never blocks the screen; a failed save or confirm leaves
-the toggle unchanged and plays `WSIEHaptics` error feedback. A nil
+is logged. When the write is the act (a session start, "I'm having
+this", the bookmark, the intro flag, a confirm), a failure changes
+nothing on screen and plays `WSIEHaptics` error feedback; a write beside
+an act (an event, the snapshot) never blocks it
+(`DecideFailedWriteTests`, through the data layer's fault hook). A nil
 `TelemetryEvent.init?` is a bug: `assertionFailure` in Debug, dropped in
 Release. Dish ids go through `knownDishIDs.id(_:)` only.
 

@@ -24,11 +24,12 @@ struct DecideHomeView: View {
                 // shows "Just tell me" alone. Swapped at the merge of main
                 // that brings it.
                 WSIEPlateButton(title: "Just tell me", subtitle: "One tap, one dish") {
-                    haptics?.play(.justTellMe)
-                    model.justTellMe()
+                    haptics?.play(DecideRevealCopy.feedback(model.justTellMe(), .justTellMe))
                 }
                 .accessibilityIdentifier(DecideID.justTellMe)
-                WSIESecondaryButton("Help me choose") { model.helpMeChoose() }
+                WSIESecondaryButton("Help me choose") {
+                    if !model.helpMeChoose() { haptics?.play(.errorShown) }
+                }
             }
             .frame(maxWidth: .infinity)
         }
@@ -40,6 +41,7 @@ struct DecideHomeView: View {
 /// control ("Nothing to avoid" to VoiceOver) clears it here.
 private struct DecideFirstLaunchCard: View {
     let model: DecideModel
+    @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
         WSIEAdaptiveStack(spacing: WSIESpace.s2) {
@@ -54,7 +56,9 @@ private struct DecideFirstLaunchCard: View {
             // control becomes `WSIEIconButton(systemImage: WSIEIcon.dismiss,
             // accessibilityLabel: "Nothing to avoid", isPrimary: false)` at
             // the merge of main that brings it.
-            WSIETextButton("Nothing to avoid") { model.dismissIntro() }
+            WSIETextButton("Nothing to avoid") {
+                if !model.dismissIntro() { haptics?.play(.errorShown) }
+            }
         }
         .padding(.horizontal, WSIESpace.s4)
         .padding(.vertical, WSIESpace.s2)

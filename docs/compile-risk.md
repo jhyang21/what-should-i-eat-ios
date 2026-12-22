@@ -625,6 +625,19 @@ Compile:
    interpolated string on the prompt's `Text`.
 9. `DecideCopyTests.swift`, `theClosestTileIsTaggedNotItsCuisine` —
    `TimeZone.gmt` (iOS 16, macOS 13).
+10. `Tests/WSIEFeaturesTests/Decide/DecideFailedWriteTests.swift`, every
+    test — the data layer's fault hook, written from the data owner's
+    message before it reached any branch: `DataStore.faults` (optional,
+    set on in-memory stores), `arm(_:code:skip:repeats:)` with `.write`
+    and `code: .diskFull` or `.ioError`, `disarm()`, and `thrown` read as
+    an `Int`. `aFailedStartStaysHomeAndSaysSo` —
+    `@Test(arguments: [SessionMode.guided, .instant])` and a local
+    closure over the `@MainActor` model. Owner: branch A; fix the names
+    at the merge that brings the hook.
+11. `DecideHomeView.swift` — `DecideRevealCopy.feedback(_:_:)` taking
+    `model.justTellMe()`'s `Bool`; `DecideFirstLaunchCard` reads
+    `@Environment(WSIEHaptics.self)` as an optional, as `DecideHomeView`
+    does.
 
 Run time:
 
