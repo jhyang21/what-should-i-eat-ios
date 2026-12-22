@@ -464,6 +464,10 @@ Written on branch `design-meals-parts` for the Meals parts, from memory:
    `WSIEIconButton`'s `() -> Void` action. That the closure takes the
    view's main-actor isolation, so the call needs no `await`, is from
    memory.
+6. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
+   on a button style's label reaching the button's element is from
+   memory; gallery pressed copies show it. `Segmented.swift`,
+   `WSIESegmentedControl` — `@Environment(\.displayScale)`.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 

@@ -257,10 +257,10 @@ map pins. Each row: number badge, place name (`headline`), one meta line
 at the trailing edge the bookmark (when the place can be saved) and an
 icon-only Directions button (the standard directions symbol, 44 pt
 minimum, labelled "Directions to <place name>"). The nearest row's
-Directions is primary; others are secondary. Where no map shows (Meals),
-the row has no number (`number: nil`) and the name takes the badge's
-width; a row with no route to give has no Directions (`directions:
-nil`).
+Directions is primary; others are secondary. The number is the place's
+map pin number; where no map shows (Meals) there is no pin, so the row
+has no number (`number: nil`) and the name takes the badge's width; a
+row with no route to give has no Directions (`directions: nil`).
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the

@@ -115,6 +115,8 @@ import Testing
         #expect(WSIESegmentSolver.fitsInRow([60, 100], spacing: 8, width: 208))
         #expect(!WSIESegmentSolver.fitsInRow([60, 100], spacing: 8, width: 207))
         #expect(WSIESegmentSolver.share(count: 2, spacing: 8, width: 208) == 100)
+        #expect(WSIESegmentSolver.roundedUp(100.2, scale: 3) == 301.0 / 3)
+        #expect(WSIESegmentSolver.roundedUp(100, scale: 3) == 100)
     }
 
     @Test func aTileIsSeenWhenHalfOfItShows() {

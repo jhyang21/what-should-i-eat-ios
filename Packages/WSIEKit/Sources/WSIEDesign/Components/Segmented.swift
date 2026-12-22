@@ -13,6 +13,7 @@ public struct WSIESegmentedControl<Value: Hashable>: View {
     private let selection: Binding<Value>
     private let options: [(value: Value, label: String)]
     private let identifier: String
+    @Environment(\.displayScale) private var displayScale
 
     /// - Parameters:
     ///   - options: two or three, in reading order; any other count stops
@@ -28,7 +29,7 @@ public struct WSIESegmentedControl<Value: Hashable>: View {
     }
 
     public var body: some View {
-        WSIESegmentLayout(spacing: WSIESpace.s2) {
+        WSIESegmentLayout(spacing: WSIESpace.s2, scale: displayScale) {
             ForEach(Array(options.enumerated()), id: \.offset) { entry in
                 WSIESegment(
                     label: entry.element.label,
@@ -82,9 +83,12 @@ private struct WSIESegment: View {
 /// above another at the full width, where a label wraps between words.
 /// A fit rule, not the size switch of `WSIEAdaptive`. Equal shares sized
 /// from the widest label keep any label from wrapping, or breaking inside
-/// a word, in the row.
+/// a word, in the row. With no width proposed it asks for the row's
+/// width; given one, it takes all of it.
 nonisolated struct WSIESegmentLayout: Layout {
     let spacing: CGFloat
+    /// The display scale, to round widths up to whole pixels.
+    let scale: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let ideal = idealWidths(subviews)
@@ -102,9 +106,7 @@ nonisolated struct WSIESegmentLayout: Layout {
     }
 
     private func idealWidths(_ subviews: Subviews) -> [CGFloat] {
-        // Rounded up to whole points, so a share equal to the widest
-        // fractional width cannot fall a hair short and wrap the label.
-        subviews.map { $0.sizeThatFits(.unspecified).width.rounded(.up) }
+        subviews.map { WSIESegmentSolver.roundedUp($0.sizeThatFits(.unspecified).width, scale: scale) }
     }
 
     private func frames(width: CGFloat, ideal: [CGFloat], subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
@@ -136,6 +138,12 @@ nonisolated enum WSIESegmentSolver {
 
     static func fitsInRow(_ ideal: [CGFloat], spacing: CGFloat, width: CGFloat) -> Bool {
         rowWidth(ideal, spacing: spacing) <= width
+    }
+
+    /// `width` rounded up to whole pixels, so a share equal to the widest
+    /// segment cannot fall a fraction short and wrap its label.
+    static func roundedUp(_ width: CGFloat, scale: CGFloat) -> CGFloat {
+        (width * scale).rounded(.up) / scale
     }
 
     /// Each segment's width in a row of `width`.

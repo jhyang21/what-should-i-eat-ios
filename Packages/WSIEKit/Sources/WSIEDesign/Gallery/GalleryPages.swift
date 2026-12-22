@@ -9,10 +9,10 @@ import UIKit
 // (DesignDoc.md, section 9).
 
 extension View {
-    /// Shows a component held down, beside its resting copy.
+    /// Shows a component held down, beside its resting copy. The press
+    /// style adds the "Shown pressed" hint.
     func wsieGalleryPressed() -> some View {
         environment(\.wsieForcePressed, true)
-            .accessibilityHint("Shown pressed")
             .accessibilityIdentifier(WSIEGalleryID.pressed)
     }
 }
@@ -579,8 +579,7 @@ struct WSIEGalleryMealsPage: View {
                     identifier: WSIEGalleryID.segmentedPressed
                 )
                 // Not wsieGalleryPressed(): its identifier would replace the
-                // group's, and its hint would sit on the group, which
-                // VoiceOver does not focus.
+                // group's.
                 .environment(\.wsieForcePressed, true)
             }
             WSIEGallerySection(title: "Place row, no number") {

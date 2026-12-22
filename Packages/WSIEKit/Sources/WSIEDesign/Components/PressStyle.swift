@@ -50,6 +50,7 @@ private struct WSIEPressBody<Label: View>: View {
             .contentShape(shape)
             .offset(y: pressed && !reduceMotion ? WSIESpring.pressDepth : 0)
             .animation(WSIEMotion.press.curve(reduceMotion: reduceMotion).animation, value: pressed)
+            .modifier(WSIEForcedPressHint(isOn: forcePressed))
     }
 
     private var shape: RoundedRectangle {
@@ -114,12 +115,28 @@ private struct WSIEPressBody<Label: View>: View {
     }
 }
 
+/// Tells VoiceOver that a button drawn pressed by `wsieForcePressed` is a
+/// held-down copy. Adds nothing otherwise, so a caller's own hint stands.
+private struct WSIEForcedPressHint: ViewModifier {
+    static let hint = "Shown pressed"
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.accessibilityHint(Self.hint)
+        } else {
+            content
+        }
+    }
+}
+
 private nonisolated struct WSIEForcePressedKey: EnvironmentKey {
     static let defaultValue = false
 }
 
 nonisolated extension EnvironmentValues {
-    /// Draws every WSIEDesign button as pressed. For the gallery only.
+    /// Draws every WSIEDesign button as pressed, with the hint "Shown
+    /// pressed". For the gallery only.
     var wsieForcePressed: Bool {
         get { self[WSIEForcePressedKey.self] }
         set { self[WSIEForcePressedKey.self] = newValue }
