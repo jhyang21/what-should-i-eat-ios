@@ -314,7 +314,7 @@ final class DecideModel {
             applied.append(next != nil)
             if let next { replayed = next }
         }
-        let dropped = zip(appliedLive, applied).contains { live, now in live && !now }
+        let dropped = zip(appliedLive, applied).contains { made, now in made && !now }
         return (replayed, dropped)
     }
 
