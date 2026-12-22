@@ -234,7 +234,10 @@ public enum AuditPolicy {
                 as the service returns, 6 or 7 screens at default sizes and 21 at AX3, each audited by \
                 every type. Those screens are the known non-runs; their text, measured by hand from the \
                 PNGs of run 49211831478, passes 4.5:1 everywhere: lowest 6.12:1 in light and 8.86:1 in \
-                dark, the row meta and review count.
+                dark, the row meta and review count. The runner image matters too: on xcode-27-arm64 \
+                20261123.0387.2 the call ran on gallery-longPlaces-04 in small-ax3 (run 49476728481), as \
+                in the 20 earlier small-ax3 runs checked; on 20261216.0451.1 both calls there, retry included, hit \
+                the limit in both attempts of run 50986232940.
                 """,
             owner: "design module maintainer",
             removeWhen: """

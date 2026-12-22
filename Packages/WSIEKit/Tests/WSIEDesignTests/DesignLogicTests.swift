@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import SwiftUI
 import Testing
 @testable import WSIEDesign
 
@@ -91,6 +92,14 @@ import Testing
         #expect(WSIEChipState.value(isOn: false, notApplied: nil) == "Off")
         #expect(WSIEChipState.value(isOn: nil, notApplied: "not applied") == "not applied")
         #expect(WSIEChipState.value(isOn: true, notApplied: "not applied") == "On, not applied")
+    }
+
+    // The trait side of TourChecks.toggleChips, which sees only the element
+    // type XCUI derives from it.
+    @Test func onlyAToggleChipCarriesTheToggleTrait() {
+        #expect(WSIEChipState.traits(isOn: true).contains(.isToggle))
+        #expect(WSIEChipState.traits(isOn: false).contains(.isToggle))
+        #expect(WSIEChipState.traits(isOn: nil).isEmpty)
     }
 
     @Test func aTileIsSeenWhenHalfOfItShows() {

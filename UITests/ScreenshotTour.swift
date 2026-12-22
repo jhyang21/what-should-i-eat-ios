@@ -358,8 +358,9 @@ final class ScreenshotTour: XCTestCase {
     /// A finding the ledger fails goes to `failed` and fails the test (the
     /// handler returns false); the others go to `reported`. A call the
     /// ledger gives a second call (`AuditLedger.retry`) adds its line to
-    /// `retried`. Each call's time and whether it ran, did not run or was
-    /// retried go to `calls`, one tab-separated line each. Returns the
+    /// `retried` and prints it to the job log. Each call's time and whether
+    /// it ran, did not run or was retried go to `calls`, one tab-separated
+    /// line each. Returns the
     /// height of the screen's clear part above the pinned bar, which the
     /// next screen must overlap (`TourStep.down`).
     @MainActor
@@ -443,6 +444,7 @@ final class ScreenshotTour: XCTestCase {
                     if let line = ledger.retry(type: name, state: state, error: callError,
                                                judged: fails.count + reports.count, seconds: seconds) {
                         retried.append(line)
+                        print(line)
                         result = "retried"
                     } else {
                         result = "did not run"
