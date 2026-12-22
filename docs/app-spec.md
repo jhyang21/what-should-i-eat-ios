@@ -66,7 +66,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Nearby: offline | B | `NearbyState.offline` | "Try again" |
 | Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
 | Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
-| Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
+| Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; each row's "More" menu: Remove, "Forget this dish" (asks once; no swipe in v1); a saved place shows its looked-up place row with Directions, or a dish-only row (D9); close |
 | Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
 | Acknowledgements | D | Settings | close |
@@ -377,9 +377,12 @@ for a request the user has since replaced is dropped.
 
 **`MealsModel`** (C): `segment: .saved | .history`, `saved: [SavedMeal]`,
 `history: [MealHistoryEntry]` (`MealHistoryRepository.defaultLimit`),
-`places: [PlaceRef: PlaceDisplay]` filled by `placeLookup` (G3, D9); a
-ref with no entry is a dish-only row. The phase 8 placeholder keeps the
-lookup's `Place` there and asks once per ref after each load.
+`places: [PlaceRef: Place]` filled by `placeLookup` (G3, D9), in memory
+only; a ref with no entry is a dish-only row. Each saved row on screen
+asks for its ref once per load (`lookUp`); an answer from an earlier load
+is dropped, and a cancelled ask stores nothing and asks no further ref.
+`resume()` resumes the lookup, then loads. Remove has no undo: saving
+again makes a new meal and a new `saved` event.
 
 **`SettingsModel`** and **`RestrictionsModel`** (D): restrictions as
 `RestrictionSettings`, preset rows from `catalogue.vocabulary.restrictions`
@@ -445,9 +448,11 @@ engine, changes when learning reads it.
 | Provider link opened | — | — | `place_opened` (`source`) |
 | "Did you eat it?" Yes | `history.confirm(id, ate: true)` (logs `confirmedEaten` only if `mayLearn`) | confirmedEaten | `meal_confirmed` |
 | "Did you eat it?" No | `history.confirm(id, ate: false)` | — | — |
+| Remove (Meals history row) | `history.remove(id)` | — (the events stay) | — |
+| Directions (Meals saved row) | — (not a session choice: no event, no `attachPlace`) | — | `directions_opened` (`source`) |
 | Leaves a guided session with no reveal (Start over, or the snapshot expires) | — | — | `guided_abandoned` |
 | Reset taste | `store.resetTaste()`; snapshot cleared | — | — |
-| Forget this dish (Meals row) | `events.forgetDish(dishId)`; snapshot cleared | — | — |
+| Forget this dish (Meals row, after one confirmation) | `events.forgetDish(dishId)`; snapshot cleared; `tasteErased += 1` | — | — |
 
 Impressions come only from the view's `model.dishDidAppear(_:)`, never
 from model code that runs before the dish shows (the old prototype's bug,
@@ -990,8 +995,8 @@ class doc and supabase/README.md point to it:
     5xx, a 403 or another Yelp 4xx, a body that is not a business, our
     own database) counts here.
   - Cost bound: such failures spend at most two lookups per source per
-    Meals visit, however many rows ask, and those two rows show saved
-    data for a day; a ref that always fails costs one lookup a day. A
+    Meals visit, however many rows ask, and those two rows stay
+    dish-only for a day; a ref that always fails costs one lookup a day. A
     definite answer about one business is different: it is kept like
     "gone" (the last item).
   - Cancellation is no failure. An ask that ends cancelled, by `stop()`
@@ -1027,10 +1032,9 @@ of R2's pauses depend on the second:
   daily Yelp share.
 - Call `resume()` when Meals opens and when the app returns to the
   foreground.
-- On nil, a dish-only row. On a throw, the row shows its saved data and,
-  for a Yelp ref, the link `YelpLinks.businessPage(for:)` builds
-  (`https://www.yelp.com/biz/{id}`), with no error state. That link is
-  Yelp website behaviour (checked 2026-12-13), not an API promise.
+- On nil or on any throw, a dish-only row: no place line, no Yelp line
+  and no error state. A ref is all Meals stores, so there is no saved
+  place data to show, and a Yelp line needs Yelp's own content.
 
 Open item for the owner (product): each Yelp lookup spends one unit of
 the install's daily Yelp share (a tenth of the daily cap, 15 at the
@@ -1059,7 +1063,7 @@ the row says otherwise.
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
 | D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
-| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil a dish-only row, on a failure the saved data plus, for Yelp, the `/biz/{id}` link, with no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
+| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil or on any failure a dish-only row, with no Yelp line and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |

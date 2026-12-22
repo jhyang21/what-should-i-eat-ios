@@ -4,4 +4,7 @@
 nonisolated enum MealsID {
     static let saved = "meals.saved"
     static let history = "meals.history"
+    /// The Saved / History control; its segments are `meals.segment.1`
+    /// and `meals.segment.2`.
+    static let segment = "meals.segment"
 }

@@ -81,9 +81,9 @@ enum MealsFixtures {
             let shell = AppShell(fixture: deps)
             let model = MealsModel(deps: deps, router: shell.router, events: shell.events)
             model.segment = segment
-            try model.load()
+            model.load()
             await model.lookUpPlaces()
-            guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
+            guard model.loaded, reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
             shell.present(.meals, fixture: MealsSheet(model: model, loads: false))
             return AnyView(RootScene(shell: shell))
         }

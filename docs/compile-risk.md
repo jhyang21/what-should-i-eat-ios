@@ -568,3 +568,51 @@ Run time (open until the named check passes):
    checks in CI run 49298595437,
    `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
    `LaunchTests.testAppLaunchesToDecideHome`.)
+
+## 7. Meals (branch `feature-meals`)
+
+Compile, all in `WSIEFeatures/Meals/` (open until CI's macOS build passes):
+
+1. Design parts promised but not on `main` when written (design-gaps and
+   the follow-up design PR): `WSIESegmentedControl(selection:options:identifier:)`
+   in `MealsArea.swift` (`MealsSheet`); `WSIEPlaceRow(number: nil, …)`,
+   `WSIEIconMenu(systemImage:accessibilityLabel:items:)`, `WSIEIcon.more`,
+   `WSIEYelpAttribution` (both inits), `WSIEYelpBusinessLink.init?(_:)`
+   and `WSIETag` in `MealsRows.swift`; `WSIEStateView(title:primary:)`,
+   `WSIEStateView(title:)`, `WSIEStateAction(_:action:)` and
+   `WSIEAnnounce.post(_:)` in `MealsArea.swift`. Removed when Meals
+   builds on a `main` that has them.
+2. `MealsArea.swift`, `MealsSheet.body`: `.confirmationDialog(_:isPresented:titleVisibility:presenting:actions:)`
+   with a `Button(role: .destructive)` and a `.cancel` button;
+   `@Environment(\.scenePhase)` read by `.task(id: scenePhase)`;
+   `.onChange(of:)` with a zero-argument closure.
+3. `MealsRows.swift`, `MealsPlaceRow`: `.environment(\.openURL, OpenURLAction { _ in … return .systemAction })`
+   around the Yelp line, so a tap on the logo or link records
+   `place_opened` and still opens Yelp.
+4. `MealsRows.swift`, `MealsCopy.day(_:timeZone:)`:
+   `Date.FormatStyle(date: .abbreviated, time: .omitted)` with its
+   `timeZone` set, then `date.formatted(style)`.
+5. `MealsModel.swift`: `Logger(subsystem:category:)` from `os`, with a
+   `String(describing: error)` interpolation; `private(set) var` and
+   `@ObservationIgnored` inside `@Observable`; the `nonisolated` value types
+   (`MealsSegment`, `MealsFailure`, `MealsForgetting`, `MealsLookupKey`)
+   used from main-actor views as `.task(id:)` and `confirmationDialog`
+   values.
+6. `Tests/WSIEFeaturesTests/Meals/MealsModelTests.swift`: `Array.count(where:)`
+   in `ScriptedLookup.place(_:)`; `[PlaceRef]` passed where `[PlaceRef?]`
+   is expected (`save(_:places:)`); `HeldTransport` from
+   `AppShellTests.swift` driving a `YelpEdgeProvider` inside
+   `LivePlaceLookup`.
+
+Run time (open until the named check passes):
+
+1. `MealsSheet`: `.task(id: scenePhase)` runs `resume()` on open and on
+   each return to `.active`, and `.onChange(of: model.events.mealsChanged)`
+   reloads. No test reaches the view; `MealsModelTests` covers what each
+   calls. Removed when a device pass shows a meal saved in Nearby appear in
+   an open Meals sheet, and a lookup again after the app returns from the
+   background.
+2. `MealsSavedRow`: `.task(id: MealsLookupKey)` inside a `LazyVStack`, so
+   only rows on screen ask, once per load. Removed when a device run with
+   more saved Yelp meals than fit on screen shows asks only for the rows
+   shown (6.3).
