@@ -485,116 +485,87 @@ its entries on macOS: the `Wait` and `StepLog.reached` helpers, the
 typealias in `RestaurantProvider.swift` and the `FixtureProvider` init
 and tests.
 
-Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
-and slot; app spec 2.1 and 2.5), not yet built on Apple:
+That tree holds the phase 9 seams (9ce3db0: the data-sharing switch,
+Nearby's events and slot), so the same run built them too: the switch's
+`Task` line in `Shell/AppShell.swift`, `AppRouter.nearby`'s `didSet`,
+`NearbySlot` and `NearbySaved`, `NearbyArea.cover(...save:)`,
+`SessionSnapshotRepository.saveNearby` and their tests. Their entries
+are gone.
 
-1. `Shell/AppShell.swift`, `setTelemetryEnabled(_:)` — a throwing
-   `Task { ... try await self.applyTelemetry(on) }` read through
-   `run.result` for the line (`lastInLine`, a `Task<Void, Never>`) and
-   `run.value` for the caller; `self` captured strongly in a `Task` on a
-   main-actor class under Swift 6.
-2. `Shell/AppShell.swift`, `hooks` — `setTelemetryEnabled: { [weak self]
-   on in try await self?.setTelemetryEnabled(on) }`: an optional-chained
-   `try await` that yields `Void?` where the hook returns `Void`.
-3. `Shell/AppShell.swift`, `init(fixture:client:)` — a default argument
-   `FixtureTelemetrySwitch()` (a main-actor class) in a main-actor init,
-   and the `@MainActor (Bool) async -> Void` closure that appends to it.
-4. `Shell/AppShell.swift`, `init(...restoredRoute:)` — a default
-   `@MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute?` closure
-   argument calling a method on `DecideModel`; `router.nearbyChanged`
-   and `restoreNearby` run after every stored property is set.
-5. `Shell/AppRouter.swift`, `nearby` — a `didSet` on a stored property of
-   an `@Observable` class, and an `@ObservationIgnored` optional
-   `@MainActor` closure property.
-6. `Shell/NearbySlot.swift`, `NearbySlot` — `Codable` on a
-   `nonisolated` struct in a module with
-   `.defaultIsolation(MainActor.self)`, used with
-   `JSONEncoder`/`JSONDecoder` from a main-actor caller.
-   `Nearby/NearbySaved.swift`, `NearbySaved`, the same.
-7. `Nearby/NearbyArea.swift`, `cover(route:deps:router:events:restored:save:)`
-   — an `@escaping @MainActor (NearbySaved) -> Void` parameter, and
-   `Shell/RootScene.swift`, `areaCover`, which passes `{
-   shell.saveNearby($0, for: route) }` (implicit `self` of the view
-   struct in an escaping closure).
-8. `Decide/DecideModel.swift`, `restoredRoute(for:)` — `NearbyRoute.ID`
-   as a parameter type in A's file.
-9. `App/AppEnvironment.swift`, the `setTelemetrySending:` closure —
-   `await ref.environment?.senders.telemetry.setEnabled(on)`, an optional
-   chain into an actor method.
-10. `Sources/WSIEData/SessionSnapshotRepository.swift`, `saveNearby`,
-    `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
-    `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
-    stand-in ran them.
-11. Tests: `AppShellTests.liveTelemetry` (the `TelemetryClient` init
-    labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
-    `AppShellTests` switch tests (`#require` on `try` inside an
-    argument list; a `@MainActor` closure handed to `makeShell`),
-    `NearbySlotTests` (`@Test(arguments:)` over `AppSheet` and a
-    `CaseIterable` enum; `JSONSerialization` casts) and
-    `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient`
-    (`await` on an actor's `isEnabled` inside `#expect`).
+Compile time, the haptics host, the install epoch and the data-sharing
+marker (app spec 2.1, "The data-sharing switch"; 2.5, "Epoch"; 3.2,
+"Haptics"), branch `shell/haptics-host`, not yet built on Apple:
 
-Compile time, the haptics host and the install epoch (app spec 2.5,
-"Epoch", and 3.2, "Haptics"), not yet built on Apple:
-
-12. `Shell/AppShell.swift`, `haptics` — a `let` of `WSIEHaptics` (a
-    WSIEDesign `@Observable` class) on the `@Observable` shell, made in
-    the init from `playsHaptics: Bool = false`; `import WSIEDesign`.
-13. `Shell/AppShell.swift`, `init(...readEpoch:playsHaptics:)` — a default
-    `@escaping (DataStore) throws -> SessionSnapshotRepository.Epoch`
-    closure argument, handed to `SnapshotEpochs` before every stored
-    property is set; `SnapshotEpochReader`, a typealias of a
-    `@MainActor () throws ->` function type; `SnapshotEpochs.reader(on:)`,
-    `_ = try?` on a throwing call, then a `[weak self]` closure that
-    captures a `DataStore`, throws a WSIEData error case and calls a
-    `private` method; `if let cached` shorthand on a stored property; a
-    `private` class as the type of an `@ObservationIgnored private let`.
-14. `Shell/RootScene.swift`, `body` — `Group { if … else … }` with
-    `.wsieHaptics(shell.haptics)` on it.
-15. `Decide/DecideArea.swift`, `makeModel(deps:router:events:readEpoch:)`,
-    and `Decide/DecideModel.swift`, `readEpoch` and
-    `init(deps:router:events:readEpoch:state:)` — an `@escaping`
-    parameter of the shell's typealias, kept in a `let`.
-16. Tests: `AppShellTests.onlyTheLiveShellPlaysHaptics` (the public
-    convenience init from a test), `aFailedEpochReadIsTriedAgainAndThenKept`
-    (a throwing `readEpoch` closure that appends to a `@MainActor` log; a
-    `@MainActor` reader called inside `#expect`),
-    `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (`@Test(arguments:)`;
-    a rebuild closure that reads the test's argument and a log;
-    `#expect(throws: SessionSnapshotRepository.SaveError.staleEpoch)`
-    around a `@MainActor` closure call; the internal `retryRebuild()`) and
-    the reader check added to `aWipeThatThrowsRemovesNothingAndSaysSo`;
-    `import WSIEDesign` for `tick` and `.answerPicked`.
-17. `Shell/SharingOffMarker.swift` — `import os` and a `static let` of
-    `Logger` in a class under the package's default main-actor
-    isolation; `UserDefaults` held as an optional `let` in a non-Sendable
-    class; `bool(forKey:)`, `set(_:forKey:)`, `removeObject(forKey:)`;
-    `log.notice` with a plain string; `public static let key`.
-18. `Shell/AppShell.swift`, `applyTelemetry(_:)` — `do { try … } catch
-    { guard !on else { throw error }; … }` in an `async throws` method;
-    `retrySharingOff()`, a `public … async` method that sets
-    `lastInLine` to a `Task<Void, Never>` and awaits `run.value`;
-    `writePendingOff()`, `(try? writeTelemetrySetting(…, false)) != nil`
-    on a `Void`-returning throwing closure; the `telemetryEnabled:` hook
-    closure `{ [weak self] in self?.telemetryEnabled() ?? false }`.
-19. `Shell/FeatureDependencies.swift`, `ShellHooks.telemetryEnabled` — a
-    third stored closure, `@MainActor () -> Bool`, in the memberwise
-    init.
-20. `App/AppEnvironment.swift` — `SharingOffMarker(defaults: .standard)`
-    from the app target (a public init of WSIEFeatures taking
-    `UserDefaults`); `@discardableResult` on `didBecomeActive() ->
-    Task<Void, Never>` and the private `retrySharingOff()`, a `[shell]`
-    capture list in its `Task`; the extra
-    `sharingOff` parameter through `live`, `init` and `installBound`.
-21. `App/RootView.swift`, `.onChange(of: scenePhase)` — a `switch` over
-    `ScenePhase` with `.background`, `.active` and `default`.
-22. Tests: `AppShellTests.SettingWrites` (a `@MainActor` class whose
-    method a closure passed as `write:` calls), `makeShell(…marker:)`, the
-    internal `SharingOffMarker()` and `set()` through `@testable`;
-    `AppEnvironmentTests.newMarker(pending:)` (`try #require(UserDefaults(suiteName:))`
-    in a static throwing func), `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff`
-    (`await environment.didBecomeActive().value`), and the public
-    `telemetryEnabledForTests()` in `#if DEBUG`.
+1. `Shell/AppShell.swift`, `AppShell.haptics` — a `let` of `WSIEHaptics`
+   (a WSIEDesign `@Observable` class) on the `@Observable` shell, made in
+   the init from `playsHaptics: Bool = false`; `import WSIEDesign`.
+2. `Shell/AppShell.swift`, `AppShell.init(...readEpoch:sharingOff:playsHaptics:)`
+   — a default `@escaping (DataStore) throws ->
+   SessionSnapshotRepository.Epoch` closure argument, handed to
+   `SnapshotEpochs` before every stored property is set;
+   `SnapshotEpochReader`, a typealias of a `@MainActor () throws ->`
+   function type; `SnapshotEpochs.reader(on:)`, `_ = try?` on a throwing
+   call, then a `[weak self]` closure that captures a `DataStore`, throws
+   a WSIEData error case and calls a `private` method;
+   `SnapshotEpochs.epoch(_:)`, `if let cached` shorthand on a stored
+   property; a `private` class as the type of an `@ObservationIgnored
+   private let`.
+3. `Shell/RootScene.swift`, `RootScene.body` — `Group { if … else … }`
+   with `.wsieHaptics(shell.haptics)` on it.
+4. `Decide/DecideArea.swift`, `DecideArea.makeModel(deps:router:events:readEpoch:)`,
+   and `Decide/DecideModel.swift`, `DecideModel.readEpoch` and
+   `DecideModel.init(deps:router:events:readEpoch:state:)` — an
+   `@escaping` parameter of the shell's typealias, kept in a `let`.
+5. `Tests/WSIEFeaturesTests/Shell/AppShellTests.swift`,
+   `onlyTheLiveShellPlaysHaptics` (the public convenience init from a
+   test), `aFailedEpochReadIsTriedAgainAndThenKept` (a throwing
+   `readEpoch` closure that appends to a `@MainActor` log; a `@MainActor`
+   reader called inside `#expect`),
+   `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (`@Test(arguments:)`; a
+   rebuild closure that reads the test's argument and a log;
+   `#expect(throws: SessionSnapshotRepository.SaveError.staleEpoch)`
+   around a `@MainActor` closure call; the internal `retryRebuild()`) and
+   the reader check in `aWipeThatThrowsRemovesNothingAndSaysSo`;
+   `import WSIEDesign` for `tick` and `.answerPicked`.
+6. `Shell/SharingOffMarker.swift`, `SharingOffMarker` — `import os` and a
+   `static let` of `Logger` in a class under the package's default
+   main-actor isolation; `UserDefaults` held as an optional `let` in a
+   non-Sendable class; `bool(forKey:)`, `set(_:forKey:)`,
+   `removeObject(forKey:)`; `log.notice` with a plain string; `public
+   static let key`.
+7. `Shell/AppShell.swift`, `AppShell.applyTelemetry(_:)` — `do { try … }
+   catch { guard !on else { throw error }; … }` in an `async throws`
+   method; `AppShell.retrySharingOff()`, a `public … async` method that
+   sets `lastInLine` to a `Task<Void, Never>` and awaits `run.value`;
+   `AppShell.writePendingOff()`, `(try? writeTelemetrySetting(…, false))
+   != nil` on a `Void`-returning throwing closure; `AppShell.hooks`, the
+   `telemetryEnabled:` closure `{ [weak self] in self?.telemetryEnabled()
+   ?? false }`.
+8. `Shell/FeatureDependencies.swift`, `ShellHooks.telemetryEnabled` — a
+   third stored closure, `@MainActor () -> Bool`, in the memberwise init.
+9. `App/AppEnvironment.swift`, `AppEnvironment.live(...sharingOff:)` —
+   `SharingOffMarker(defaults: .standard)` from the app target (a public
+   init of WSIEFeatures taking `UserDefaults`), and the extra
+   `sharingOff` parameter through `init` and `installBound`;
+   `AppEnvironment.didBecomeActive()` — `@discardableResult` on a
+   `Task<Void, Never>` return; the private
+   `AppEnvironment.retrySharingOff()`, a `[shell]` capture list in its
+   `Task`.
+10. `App/RootView.swift`, `RootView.body`, `.onChange(of: scenePhase)` —
+    a `switch` over `ScenePhase` with `.background`, `.active` and
+    `default`.
+11. Tests: `AppShellTests.SettingWrites` (a `@MainActor` class with
+    `init(log: StepLog = StepLog())`, a default argument of a main-actor
+    class, whose method a closure passed as `write:` calls),
+    `AppShellTests.makeShell(…marker:)`, the internal `SharingOffMarker()`
+    and `set()` through `@testable`, and the `ShellHooks(...)` call in
+    `aSecondConfirmDuringADeleteStartsNoSecondWipe` that passes
+    `telemetryEnabled: hooks.telemetryEnabled`;
+    `AppTests/AppEnvironmentTests.swift`, `newMarker(pending:)` (`try
+    #require(UserDefaults(suiteName:))` in a static throwing func),
+    `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` (`await
+    environment.didBecomeActive().value`), and the public
+    `AppShell.telemetryEnabledForTests()` in `#if DEBUG`.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover

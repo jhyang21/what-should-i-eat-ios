@@ -64,10 +64,11 @@ struct AppShellTests {
     /// a turn. A best-effort early catch, not the proof: too few turns
     /// cannot fail a correct shell, and each test's final check of the
     /// log's order is what proves the order: the held step's end is
-    /// logged (a client's "sent" entry, or the wipe after a held stop), so
-    /// a call that ran beside it lands before that end. Do not raise it
-    /// to make the catch "sure". Owner: this suite; removed if the shell
-    /// gains a way to show that a call is queued.
+    /// logged (a client's "sent" entry, or the wipe after a held stop), and
+    /// so is each queued call's work (a client switch, or the setting
+    /// writes), so a call that ran beside the held step lands before that
+    /// end. Do not raise it to make the catch "sure". Owner: this suite;
+    /// removed if the shell gains a way to show that a call is queued.
     static let settleTurns = 10
 
     /// A shell whose wipe steps and client switches write to `log`; `stop`
@@ -106,14 +107,19 @@ struct AppShellTests {
             sharingOff: marker)
     }
 
-    /// The setting's write, logged; the next `fails` writes throw.
+    /// The setting's write, logged to `log` (pass the shell's step log to
+    /// get one order for both); the next `fails` writes throw.
     @MainActor
     final class SettingWrites {
         var fails = 0
-        var log: [String] = []
+        let log: StepLog
+
+        init(log: StepLog = StepLog()) {
+            self.log = log
+        }
 
         func write(_ store: DataStore, _ on: Bool) throws {
-            log.append(on ? "write on" : "write off")
+            log.steps.append(on ? "write on" : "write off")
             if fails > 0 {
                 fails -= 1
                 throw WriteFailed()
@@ -489,43 +495,50 @@ struct AppShellTests {
         #expect(!marker.isSet)
         #expect(try !deps.store.settings.telemetryEnabled())
         await shell.retrySharingOff()
-        #expect(writes.log == ["write off", "write off", "write off"])
+        #expect(writes.log.steps == ["write off", "write off", "write off"])
         #expect(log.steps == ["sending off"])
         #expect(!shell.hooks.telemetryEnabled())
     }
 
     /// A retry runs in line behind the switches before it. One queued
     /// behind a switch to on finds the marker gone and writes nothing, so
-    /// it never stores "off" under a client that sends. One queued behind
-    /// a failing switch to off writes "off" again.
+    /// it never stores "off" under a client that sends. The delete holds
+    /// the line open while the switch and the retry queue behind it.
     @Test func aRetryBehindASwitchToOnWritesNothing() async throws {
         let deps = try FeatureDependencies.fixture()
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
-        let writes = SettingWrites()
+        defer { gate.open() }
+        let writes = SettingWrites(log: log)
         let marker = SharingOffMarker()
         marker.set()
         let shell = makeShell(
             deps, log: log, stop: { await gate.wait() }, write: { try writes.write($0, $1) }, marker: marker)
         let hooks = shell.hooks
         let delete = Task { await hooks.deleteEverything() }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("stop")
         let change = Task {
             calls.steps.append("switch")
             try await hooks.setTelemetryEnabled(true)
         }
-        while calls.steps.isEmpty { await Task.yield() }
-        let retry = Task { await shell.retrySharingOff() }
-        for _ in 0..<10 { await Task.yield() }
+        try await calls.reached("switch")
+        let retry = Task {
+            calls.steps.append("retry")
+            await shell.retrySharingOff()
+        }
+        try await calls.reached("retry")
+        for _ in 0..<Self.settleTurns { await Task.detached {}.value }
+        #expect(log.steps == ["stop"], "the switch or the retry ran beside the delete")
         gate.open()
-        _ = await delete.value
+        #expect(await delete.value == .deleted)
         try await change.value
         await retry.value
-        #expect(writes.log == ["write on"])
         #expect(!marker.isSet)
         #expect(try deps.store.settings.telemetryEnabled())
-        #expect(log.steps.last == "sending on")
+        // A retry that ran beside the delete or ahead of the switch found
+        // the marker set and logs a "write off" before "write on".
+        #expect(log.steps == ["stop", "wipe", "rebuild", "write on", "sending on"])
     }
 
     /// A retry queued behind a switch to off whose write throws reads the
@@ -535,29 +548,36 @@ struct AppShellTests {
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
-        let writes = SettingWrites()
+        defer { gate.open() }
+        let writes = SettingWrites(log: log)
         writes.fails = 1
         let marker = SharingOffMarker()
         let shell = makeShell(
             deps, log: log, stop: { await gate.wait() }, write: { try writes.write($0, $1) }, marker: marker)
         let hooks = shell.hooks
         let delete = Task { await hooks.deleteEverything() }
-        while log.steps.isEmpty { await Task.yield() }
+        try await log.reached("stop")
         let change = Task {
             calls.steps.append("switch")
             try await hooks.setTelemetryEnabled(false)
         }
-        while calls.steps.isEmpty { await Task.yield() }
-        let retry = Task { await shell.retrySharingOff() }
-        for _ in 0..<10 { await Task.yield() }
-        #expect(!marker.isSet, "the switch ran beside the delete")
+        try await calls.reached("switch")
+        let retry = Task {
+            calls.steps.append("retry")
+            await shell.retrySharingOff()
+        }
+        try await calls.reached("retry")
+        for _ in 0..<Self.settleTurns { await Task.detached {}.value }
+        #expect(log.steps == ["stop"], "the switch or the retry ran beside the delete")
         gate.open()
-        _ = await delete.value
+        #expect(await delete.value == .deleted)
         try await change.value
         await retry.value
-        #expect(writes.log == ["write off", "write off"])
         #expect(!marker.isSet)
         #expect(try !deps.store.settings.telemetryEnabled())
+        // A retry that ran ahead of the switch found no marker and wrote
+        // nothing, so the second "write off" is missing.
+        #expect(log.steps == ["stop", "wipe", "rebuild", "sending off", "write off", "write off"])
     }
 
     /// "Delete everything" leaves data sharing as it was: the effective
