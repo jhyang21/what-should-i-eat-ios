@@ -148,8 +148,9 @@ struct MealsPlaceRow: View {
             metaAccessibilityLabel: MealsCopy.spokenMeta(place),
             closedLabel: place.isClosedNow == true ? MealsCopy.closedNow : nil,
             isNearest: false,
-            directionsLabel: MealsCopy.directionsLabel(place.name),
-            onDirections: DirectionsLink.url(for: place) == nil ? nil : directions,
+            // No URL, no Directions button.
+            directions: DirectionsLink.url(for: place) == nil
+                ? nil : WSIEDirectionsAction(label: MealsCopy.directionsLabel(place.name), action: directions),
             rating: { providerLine }
         )
     }

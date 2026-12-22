@@ -576,8 +576,8 @@ Compile, all in `WSIEFeatures/Meals/` (open until CI's macOS build passes):
 1. Design parts promised but not on `main` when written (design-gaps and
    the follow-up design PR): `WSIESegmentedControl(selection:options:identifier:)`
    in `MealsArea.swift` (`MealsSheet`); `WSIEPlaceRow(number: nil, …)`
-   with `onDirections` an optional closure (nil hides Directions) and no
-   `save:` argument, `WSIEIconMenu(systemImage:accessibilityLabel:items:)`,
+   with `directions: WSIEDirectionsAction?` (`init(label:action:)`; nil
+   hides Directions) and no `save:` argument, `WSIEIconMenu(systemImage:accessibilityLabel:items:)`,
    `WSIEIcon.more`, `WSIEYelpAttribution(rating:reviewCount:business:)`
    and `WSIETag` in `MealsRows.swift`; `WSIEYelpBusinessLink.init?(_:)`,
    its `url` and its `Hashable` conformance (an associated value of
