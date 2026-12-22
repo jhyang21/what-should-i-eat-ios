@@ -36,7 +36,7 @@ final class SettingsModel {
 
     func load() throws {
         restrictions = try deps.store.restrictions.load()
-        telemetryEnabled = try deps.store.settings.telemetryEnabled()
+        telemetryEnabled = env.telemetryEnabled()
     }
 
     func confirm() async throws {

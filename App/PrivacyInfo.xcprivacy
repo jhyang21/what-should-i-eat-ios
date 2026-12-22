@@ -9,12 +9,25 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 
-	<!-- Required-reason APIs and collected data are empty while the app is
-	     a blank shell. Phase 10 (hardening) fills both in step with the App
-	     Privacy answers in App Store Connect. CI checks this file reaches
-	     the app bundle. -->
+	<!-- Required-reason APIs: UserDefaults, for the data-sharing marker
+	     alone (SharingOffMarker.swift: an "off" the store could not keep).
+	     CA92.1: only the app reads and writes it, and it never leaves the
+	     phone. check-hygiene.py fails if this entry and the sources that
+	     may use UserDefaults disagree. Collected data stays empty until
+	     Phase 10 (hardening) fills it, and checks the APIs again, in step
+	     with the App Privacy answers in App Store Connect. CI checks this
+	     file reaches the app bundle. -->
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 </dict>

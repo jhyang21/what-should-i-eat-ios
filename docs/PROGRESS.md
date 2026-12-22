@@ -388,6 +388,26 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   epoch fence, and `SessionSnapshotRepository.clear(db)` deletes it with
   the snapshot, so Start over and the three erase paths take it too. The
   typed place it may hold stays on the phone and never goes in telemetry.
+- 2026-12-14: The shell hosts the one haptics player at the root
+  (`RootScene`, `.wsieHaptics(shell.haptics)`); before, no area's haptics
+  played. `check_haptics_host` fails if the host goes or a second one
+  comes. The shell now hands each model a session-snapshot epoch reader.
+  It reads the epoch at launch; a failed read is tried again on the next
+  call, and once "Delete everything" has gone through every earlier
+  reader throws `staleEpoch`, so a replaced model can never save into
+  the new install. `check_nonisolated_identifiable` fails on an
+  `Identifiable` type in WSIEFeatures that is not `nonisolated`, the
+  Swift 6 error branch B hit.
+- 2026-12-14: Data sharing fails closed. Before, if the store could not
+  write "off", sharing stayed off for that launch only. Now a marker in
+  `UserDefaults` (`SharingOffMarker`, the one defaults user; the privacy
+  manifest declares reason CA92.1) keeps the "off", every client starts
+  from it, and the shell writes "off" again at launch and on each return
+  to the foreground until the store holds it. A failed "off" no longer
+  throws, so the Settings branch drops its "off failed" state.
+  `check_feature_rules` fails a raw `.telemetryEnabled(` read, and
+  `check-hygiene.py` fails if the manifest's UserDefaults entry and the
+  files allowed to use defaults disagree.
 - 2026-12-14: a session restored or rebuilt reads, event for event, the
   history its live start read (app spec 2.5, G11). The log now shrinks
   only at a live start (`DataStore.startSession`) and on the three

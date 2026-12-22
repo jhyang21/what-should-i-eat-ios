@@ -7,8 +7,8 @@ public struct SessionSnapshot: Sendable, Equatable {
     public let data: Data
     /// The store clock when `data` was saved.
     public let savedAt: Date
-    /// The store's epoch when this was read: the restored session saves
-    /// with it.
+    /// The store's epoch when this was read. It equals the install's
+    /// epoch, since "Delete everything" clears the snapshot.
     public let epoch: SessionSnapshotRepository.Epoch
     /// The live start the saved session read as of, stored in the row with
     /// the bytes: the one copy. The restored session rebuilds through it
@@ -31,9 +31,9 @@ public struct SessionSnapshot: Sendable, Equatable {
 ///
 /// A session can be live during an erase (Settings is a sheet over
 /// Decide), so the store checks each save, and callers need no lock or
-/// flag: each save
-/// carries the `Epoch` its session read at start, and a save after
-/// "Delete everything" throws `SaveError.staleEpoch` and writes nothing.
+/// flag: each save carries the `Epoch` read for its install (`epoch()`),
+/// and a save after "Delete everything" throws `SaveError.staleEpoch` and
+/// writes nothing.
 /// "Reset taste" and "Forget this dish" do not move the epoch: they clear
 /// the snapshot, but the live session is still the user's and its next
 /// save is expected.
@@ -66,11 +66,11 @@ public struct SessionSnapshotRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
 
-    /// The epoch a new session saves with. Read it once, when the session
-    /// starts; a restored session takes `SessionSnapshot.epoch` instead. A
-    /// rebuild keeps the epoch it has: "Delete everything" sets off a
-    /// rebuild of the live session, and a fresh read there would let it
-    /// save again. Only a new session reads a new one.
+    /// The epoch the sessions of one install save with. The features layer
+    /// reads it through readers it hands its models, and a reader handed
+    /// out before a "Delete everything" refuses to read afterwards
+    /// (docs/app-spec.md, 2.5, "Epoch"): a plain read there would give the
+    /// new install's epoch, and the old session could save into it.
     public func epoch() throws -> Epoch {
         try database.read { db in try Self.epoch(db) }
     }

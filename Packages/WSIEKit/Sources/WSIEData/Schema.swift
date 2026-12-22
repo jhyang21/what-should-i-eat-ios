@@ -90,10 +90,11 @@ enum Schema {
         // at most `EventRetention.pruneEvidenceDays` of them. The age prune
         // needs that many days after an event's expiry before it deletes it.
         //
-        // `wipe_seq` counts "Delete everything" runs and only grows. A
-        // session reads it when it starts and saves its snapshot only while
-        // it is unchanged (`SessionSnapshotRepository.Epoch`), so a session
-        // live during a wipe never writes itself back. Like `erase_seq` it
+        // `wipe_seq` counts "Delete everything" runs and only grows. Each
+        // save carries the value its install read and goes through only
+        // while it is unchanged
+        // (`SessionSnapshotRepository.Epoch`), so a session live during a
+        // wipe never writes itself back. Like `erase_seq` it
         // is this device's alone; a sync must never copy it.
         //
         // `live_start_seq` counts live starts and wipes and only grows

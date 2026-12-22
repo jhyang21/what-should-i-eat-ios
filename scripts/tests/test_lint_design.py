@@ -1460,6 +1460,35 @@ class FeatureRules(unittest.TestCase):
                     mock.patch.object(lint_design, "TELEMETRY_OWNER", features / "Shell" / "AppShell.swift"):
                 self.assertEqual(lint_design.check_feature_rules((features,)), [])
 
+    def test_the_data_sharing_setting_is_read_only_through_the_marker(self):
+        for code in ("telemetryEnabled = env.telemetryEnabled()",
+                     "let on = hooks.telemetryEnabled()",
+                     "enabled: sharingOff.telemetryEnabled(store)",
+                     "func telemetryEnabled() -> Bool { true }",
+                     "#if DEBUG\nlet on = try deps.store.settings.telemetryEnabled()\n#endif"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code, folder="Settings"), [])
+        problems = self.check("let a = try deps.store.settings.telemetryEnabled()\n"
+                              "let s = store.settings\nlet b = try s.telemetryEnabled()\n"
+                              "let c = (try? store.settings\n    .telemetryEnabled()) ?? false\n"
+                              "let d = self.telemetryEnabled()", folder="Settings")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in problems],
+                         ["View.swift:1", "View.swift:3", "View.swift:5", "View.swift:6"])
+        self.assertIn("through the shell's hook (env.telemetryEnabled)", problems[0])
+
+    def test_the_marker_and_the_shell_may_read_the_data_sharing_setting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            (features / "Shell").mkdir(parents=True)
+            (features / "Shell" / "SharingOffMarker.swift").write_text(
+                "!isSet && ((try? store.settings.telemetryEnabled()) ?? false)", encoding="utf-8")
+            (features / "Shell" / "AppShell.swift").write_text(
+                "{ [weak self] in self?.telemetryEnabled() ?? false }", encoding="utf-8")
+            with mock.patch.object(lint_design, "FEATURES_DIR", features), \
+                    mock.patch.object(lint_design, "TELEMETRY_OWNER", features / "Shell" / "AppShell.swift"), \
+                    mock.patch.object(lint_design, "TELEMETRY_READ_OWNER", features / "Shell" / "SharingOffMarker.swift"):
+                self.assertEqual(lint_design.check_feature_rules((features,)), [])
+
     def test_a_presenting_view_leaves_the_tree_behind_it(self):
         good = "Screen()\n    .behindPresentation(model.sheet != nil)\n    .sheet(item: $model.sheet) { _ in Text(\"\") }"
         self.assertEqual(self.check(good), [])
@@ -1531,6 +1560,116 @@ class Seams(unittest.TestCase):
 
     def test_the_shipped_spec_and_areas_agree(self):
         self.assertEqual(lint_design.check_seams(), [])
+
+
+class NonisolatedIdentifiable(unittest.TestCase):
+    """An Identifiable type in WSIEFeatures is nonisolated, since the
+    target's main-actor default isolates the conformance and Swift 6
+    rejects it (check_nonisolated_identifiable)."""
+
+    def check(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            (features / "Nearby").mkdir(parents=True)
+            (features / "Nearby" / "Route.swift").write_text(code, encoding="utf-8")
+            return lint_design.check_nonisolated_identifiable(features)
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_nonisolated_identifiable(), [])
+
+    def test_a_conformance_without_nonisolated_fails(self):
+        for code in ("struct Row: Identifiable {\n    let id: String\n}",
+                     "enum Sheet: Hashable, Identifiable { case a }",
+                     "final class Box: Swift.Identifiable { let id = 0 }",
+                     "open class Box: Identifiable { let id = 0 }",
+                     "public struct Row<T>: Identifiable where T: Hashable { let id: T }",
+                     "struct Row: @MainActor Identifiable { let id = 0 }",
+                     "extension Place: Identifiable {}",
+                     "private struct Row:\n    Hashable,\n    Identifiable\n{\n    let id = 0\n}",
+                     "#if DEBUG\nstruct Row: Identifiable { let id = 0 }\n#endif"):
+            with self.subTest(code=code):
+                problems = self.check(code)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("conforms to Identifiable, so mark it nonisolated", problems[0])
+
+    def test_nonisolated_passes(self):
+        for code in ("nonisolated struct Row: Identifiable { let id = 0 }",
+                     "public nonisolated enum Sheet: Hashable, Identifiable { case a }",
+                     "nonisolated extension Place: Identifiable {}",
+                     "@available(iOS 26, *)\nnonisolated struct Row: Identifiable { let id = 0 }",
+                     "struct Row: Hashable { let id = 0 }",
+                     "struct Row: IdentifiableThing { let id = 0 }",
+                     "// struct Row: Identifiable {}\nlet text = \"struct Row: Identifiable {\""):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
+
+    def test_the_problem_names_the_line_and_type(self):
+        self.assertEqual(self.check("import SwiftUI\n\nstruct Row: Identifiable { let id = 0 }"), [
+            "Route.swift:3: struct Row conforms to Identifiable, so mark it nonisolated; under the target's "
+            "main-actor default the conformance is isolated and Swift 6 rejects it (docs/app-spec.md, 1.2)"])
+
+
+class HapticsHost(unittest.TestCase):
+    """One haptics player, hosted once at the root (check_haptics_host)."""
+
+    HOST = "var body: some View {\n    Group { areas }\n        .wsieHaptics(shell.haptics)\n}"
+    OWNER = "let haptics: WSIEHaptics\ninit() { haptics = WSIEHaptics(isEnabled: true) }"
+
+    def check(self, host=HOST, owner=OWNER, others=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            (features / "Shell").mkdir(parents=True)
+            (features / "Decide").mkdir()
+            (features / "Shell" / "RootScene.swift").write_text(host, encoding="utf-8")
+            (features / "Shell" / "AppShell.swift").write_text(owner, encoding="utf-8")
+            for name, code in (others or {}).items():
+                (features / "Decide" / name).write_text(code, encoding="utf-8")
+            return lint_design.check_haptics_host((features, Path(tmp) / "App"))
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_haptics_host(), [])
+
+    def test_the_root_host_and_the_shells_player_pass(self):
+        self.assertEqual(self.check(), [])
+        reader = "@Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?\nhaptics?.play(.undo)"
+        self.assertEqual(self.check(others={"View.swift": reader}), [])
+
+    def test_a_missing_or_doubled_host_fails(self):
+        for host in ("var body: some View { areas }",
+                     "// .wsieHaptics(shell.haptics)\nvar body: some View { areas }",
+                     "#if DEBUG\nvar body: some View { areas.wsieHaptics(shell.haptics) }\n#endif",
+                     self.HOST + "\n.wsieHaptics(shell.haptics)"):
+            with self.subTest(host=host):
+                problems = self.check(host=host)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("RootScene.swift: hosts .wsieHaptics(shell.haptics)", problems[0])
+                self.assertIn("not once", problems[0])
+
+    def test_another_host_fails_outside_debug_code(self):
+        problems = self.check(others={"View.swift": "Text(\"a\").wsieHaptics(player)"})
+        self.assertEqual(problems, [
+            "View.swift:1: .wsieHaptics( only in RootScene, on shell.haptics; a second host plays each event "
+            "twice (docs/app-spec.md, 3.2)"])
+        self.assertEqual(self.check(host=self.HOST + "\nsheet.wsieHaptics(other)"), [
+            "RootScene.swift:5: .wsieHaptics( only in RootScene, on shell.haptics; a second host plays each "
+            "event twice (docs/app-spec.md, 3.2)"])
+        self.assertEqual(self.check(others={"Preview.swift": "#if DEBUG\nText(\"a\").wsieHaptics(WSIEHaptics(isEnabled: false))\n#endif"}), [])
+
+    def test_a_host_or_player_in_the_app_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            features, app = Path(tmp) / "WSIEFeatures", Path(tmp) / "App"
+            (features / "Shell").mkdir(parents=True)
+            app.mkdir()
+            (features / "Shell" / "RootScene.swift").write_text(self.HOST, encoding="utf-8")
+            (app / "RootView.swift").write_text("RootScene(shell: shell).wsieHaptics(WSIEHaptics())", encoding="utf-8")
+            problems = lint_design.check_haptics_host((features, app))
+        self.assertEqual([problem.split(": ", 1)[0] for problem in problems], ["RootView.swift:1", "RootView.swift:1"])
+
+    def test_a_player_outside_the_shell_fails(self):
+        problems = self.check(others={"Model.swift": "let haptics = WSIEHaptics()"})
+        self.assertEqual(problems, [
+            "Model.swift:1: WSIEHaptics( only in AppShell; read the player from the environment "
+            "(docs/app-spec.md, 3.2)"])
 
 
 class TourPending(unittest.TestCase):
