@@ -647,7 +647,12 @@ over, by the next live start (`startSession`), and inside the Reset
 taste, Forget dish and Delete everything transactions (G4). A restore
 clears it and shows home, as for another `version`, when
 `sessionInput(asOf:)` throws `HistoryMark.RebuildError.readRuleChanged` (an update changed how
-history is read since the start); any other failed read keeps it.
+history is read since the start); any other failed read keeps it. If
+Start over's `clear()` fails, the screen still goes home with no error
+haptic (leaving, the act asked for, is done on screen, and the person can
+do nothing about the fault), the snapshot of the session they had stays
+for a relaunch inside D5's window to restore, and the next live start
+clears it (`DecideFailedWriteTests.aFailedClearStillGoesHomeAndTheNextStartClears`).
 
 Epoch: the shell hands the model a `SnapshotEpochReader` when it makes
 it (`DecideArea.makeModel(deps:router:events:readEpoch:)`). The model

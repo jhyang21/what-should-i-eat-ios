@@ -627,10 +627,10 @@ Compile:
    `TimeZone.gmt` (iOS 16, macOS 13).
 10. `Tests/WSIEFeaturesTests/Decide/DecideFailedWriteTests.swift`, every
     test — the data layer's fault hook, written from the data owner's
-    message before it reached any branch: `DataStore.faults` (optional,
-    set on in-memory stores), `arm(_:code:skip:repeats:)` with `.write`
-    and `code: .diskFull` or `.ioError`, `disarm()`, and `thrown` read as
-    an `Int`. `aFailedStartStaysHomeAndSaysSo` —
+    message before it reached any branch (names final per the lead):
+    `DataStore.faults` (a `StoreFaults?`, set on in-memory stores),
+    `arm(_:code:skip:repeats:)` with `.write` and `code: .diskFull` or
+    `.ioError`, `disarm()`, and `thrown` read as an `Int`. `aFailedStartStaysHomeAndSaysSo` —
     `@Test(arguments: [SessionMode.guided, .instant])` and a local
     closure over the `@MainActor` model. Owner: branch A; fix the names
     at the merge that brings the hook.

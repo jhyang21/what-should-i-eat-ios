@@ -91,6 +91,36 @@ struct DecideFailedWriteTests {
         #expect(model.stateName == "home")
     }
 
+    // MARK: Start over
+
+    /// Start over always goes home and plays no error haptic: the act the
+    /// person asked for, leaving, is done on screen. A failed clear only
+    /// leaves the snapshot of a session they really had; a relaunch inside
+    /// D5's window restores it, and the next start clears it (2.5).
+    @Test func aFailedClearStillGoesHomeAndTheNextStartClears() throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let faults = try #require(store.faults)
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        let left = model.sessionId
+        faults.arm(.write, code: .diskFull)
+        model.startOver()
+        #expect(faults.thrown == 1)
+        #expect(model.stateName == "home")
+        #expect(model.session == nil)
+        let kept = try #require(try store.sessionSnapshot.load())
+        #expect(try JSONDecoder().decode(DecideSnapshot.self, from: kept.data).sessionId == left)
+        let relaunched = harness.model()
+        #expect(relaunched.sessionId == left)
+        relaunched.startOver()
+        relaunched.justTellMe()
+        let next = try #require(try store.sessionSnapshot.load())
+        #expect(try JSONDecoder().decode(DecideSnapshot.self, from: next.data).sessionId == relaunched.sessionId)
+        #expect(relaunched.sessionId != left)
+    }
+
     // MARK: The write is beside the act
 
     /// A failed snapshot save never blocks an answer; the next act's save
