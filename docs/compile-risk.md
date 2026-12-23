@@ -443,6 +443,13 @@ show it worked.
    `row["last_event_id"]`, `row["start_seq"]` and `row["read_rule"]` into
    typed locals for GRDB's generic `Row` subscript (compiled on the
    stand-in only). Delete once a macOS run compiles it.
+3. Branch `data-fault-hook`, not compiled locally (WSIEData builds only on
+   macOS): `Sources/WSIEData/StoreFaults.swift`, `StoreFaults.check` —
+   `DatabaseError(resultCode:message:)` and the `ResultCode` statics
+   `.SQLITE_FULL` and `.SQLITE_IOERR` (read against the GRDB 7.11.1
+   source, not compiled); `Tests/WSIEDataTests/StoreFaultTests.swift` —
+   `#require(throws: DatabaseError.self)` used for its returned error.
+   Delete once a macOS run compiles them.
 
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the

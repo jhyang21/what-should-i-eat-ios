@@ -814,6 +814,7 @@ starts from these and each fixture changes only what its row says:
 |---|---|
 | clock | `WallClock.fixed` at a Tuesday 12:30 in `TimeZone(identifier: "America/New_York")`, the same instant as a `FixedClock` for Services |
 | store | `DataStore.inMemory(clock:makeInstallId:)` with a fixed id, a lowercase UUID (the only shape `InstallID` takes) |
+| store faults | none armed: `deps.store.faults` (`StoreFaults`, below) is there and passes every call |
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
 | places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider leaves unapplied what its real provider does, by the same rule (`AppleSearchProvider.unapplied`, `YelpEdgeProvider.unapplied`; `FixtureProviderTests`). |
 | directions | `RecordingURLOpener()` |
@@ -821,6 +822,31 @@ starts from these and each fixture changes only what its row says:
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
 | place lookup | `FixturePlaceLookup()` over `PlaceFixtures` (`.recorded`) |
 | intro | done (`FixtureParts.introDone`), so Decide behind every sheet and cover shows its plain home |
+
+**Store faults (the test hook).** A state or test for "a read or write
+throws: nothing on screen changes, the error shows" makes the real store
+throw; it never fakes the failure in model state. `StoreFaults`
+(`Sources/WSIEData/StoreFaults.swift`) sits at `AppDatabase`'s entry
+points (`read`, `write`, `erase`, `write(erasingIf:)`; the writer is
+private), so the real repositories, SQL and transactions run and only
+the planned call fails:
+
+- `deps.store.faults?.arm(.read, repeats: true)`: every read throws
+  until `disarm()` (a load error). `arm(.write)`: the next write throws
+  once (a failed act). `skip: n` lets n calls of that access pass first;
+  `code:` is `.diskFull` (`SQLITE_FULL`, the default) or `.ioError`
+  (`SQLITE_IOERR`), thrown as GRDB's `DatabaseError`, as on a device.
+  `faults.thrown` counts the faults thrown, so a test can tell the store
+  threw.
+- A read fault throws before the read. A write fault throws inside the
+  transaction after its statements, so the whole write rolls back and an
+  erase's log scrub does not run. `StoreFaultTests` holds this for the
+  writes of more than one statement (a save with its `saved` event, a
+  choice with its `accepted` event, "Forget this dish") and shows each is
+  one write.
+- A fixture builds its data first, then arms. Only `DataStore.inMemory`
+  has the hook; the store on disk has `faults == nil`, and `package`
+  access keeps `StoreFaults` and `DataStore.faults` out of the app target.
 
 The root reads `-uitest-fixture <name>`: `gallery` goes to
 `WSIEGalleryRoute` (`App/RootView.swift`), other names to
