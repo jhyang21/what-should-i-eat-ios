@@ -78,7 +78,7 @@ for k in sim.metrics.keys.sorted() { print("  \(k) = \(FixedFormat.fixed(sim.met
 // joins only the gate check.
 let timingMetrics = ["timing.stepMeanMs": timing.stepMean, "timing.stepMaxMs": timing.stepMax,
                      "timing.replayMaxMs": timing.replayMax]
-print("  timing (1,000 dishes, \(config.historyMax) history events, lowest of 3 runs per call, ms):")
+print("  timing (1,000 dishes, \(EngineConfig.default.historyMax) history events, lowest of 3 runs per call, ms):")
 for k in timingMetrics.keys.sorted() { print("  \(k) = \(FixedFormat.fixed(timingMetrics[k]!, 3))") }
 print("trace fnv1a \(hash)")
 print("ran in \(FixedFormat.fixed(seconds, 1)) s")

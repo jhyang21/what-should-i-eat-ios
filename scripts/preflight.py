@@ -174,6 +174,8 @@ STEPS = (
          needs=("swift",)),
     Step("bundle safety gates", KIT, ("swift run -c release wsie-safety --gates safety-gates.json",),
          needs=("swift",)),
+    Step("bundle quality gates", KIT, ("swift run -c release wsie-sim --gates quality-gates.json",),
+         needs=("swift",)),
 )
 
 # CI lines in Linux jobs that no local step runs: (folder, line, reason).

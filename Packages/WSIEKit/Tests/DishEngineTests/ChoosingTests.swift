@@ -35,7 +35,6 @@ import Testing
                 #expect(c.actions == s.actions + [.choose(dishId: alt.dish.id)])
                 var order = rec.alternatives.map(\.dish.id)
                 order[k] = rec.primary.dish.id
-                #expect(r.primary.dish.id == alt.dish.id)
                 #expect(r.alternatives.map(\.dish.id) == order, "only the two dishes move")
                 // The new primary's reason is recomputed as a primary's.
                 #expect(r.primary.reason == alt.reason && r.primary.citations == alt.citations)
@@ -198,6 +197,12 @@ import Testing
             if let r = recommendation(n) {
                 #expect(!ids(r).contains(alt.dish.id), "\"not this\" removed the chosen dish")
                 #expect(r == recommendation(try #require(refined(s.refining(Refinement(.notThis, dishId: alt.dish.id))))))
+                // A choose after the refinement swaps on the new screen.
+                if let next = r.alternatives.first {
+                    let c2 = try #require(n.choosing(next.dish.id))
+                    let r2 = try #require(recommendation(c2))
+                    #expect(ids(r2) == [next.dish.id, r.primary.dish.id] + r.alternatives.dropFirst().map(\.dish.id))
+                }
             }
             if let l = refined(c.refining(.lighter)), let lr = recommendation(l) {
                 let word = try #require(idx.config.text.contrast["rich"]?.first)

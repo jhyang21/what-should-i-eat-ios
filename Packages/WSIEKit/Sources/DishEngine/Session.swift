@@ -347,7 +347,7 @@ struct SessionState: Sendable {
     /// Nil when no dish that is not held back is left to lead with.
     func recommendation(_ post: Posterior, _ base: SessionBase) -> Recommendation? {
         let input = recommenderInput(post, base)
-        return (layout ?? Recommender.layout(input)).map { Recommender.build($0, input) }
+        return Recommender.layout(input).map { Recommender.build($0, input) }
     }
 
     func recommenderInput(_ post: Posterior, _ base: SessionBase) -> Recommender.Input {

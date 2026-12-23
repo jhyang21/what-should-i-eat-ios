@@ -8,7 +8,7 @@ import Foundation
 /// call is timed on its own; each runs three times on the same value
 /// (sessions are values, so the work is the same) and the lowest counts,
 /// so a pause on a shared runner does not read as a slow step. Steps are
-/// the calls a tap makes: start, an answer, "skip the rest", a choose and
+/// the calls a tap makes: start, an answer, instant mode, a choose and
 /// a refinement. Replays remake a session from its acts: undo, and a
 /// rebuild through the public calls as the app's rebuild does.
 public enum Timing {
@@ -88,23 +88,18 @@ public enum Timing {
             var session = start
             while case let .ask(q) = session.nextStep {
                 let o = q.options[rng.nextInt(below: q.options.count)].id
-                let now = session
-                session = step { now.answering(q.answer(o)) }
+                session = step { session.answering(q.answer(o)) }
             }
             guard case let .recommend(rec) = session.nextStep else { continue }
-            let done = session
-            if let alt = rec.alternatives.first?.dish.id, let c = step({ done.choosing(alt) }) { session = c }
+            if let alt = rec.alternatives.first?.dish.id, let c = step({ session.choosing(alt) }) { session = c }
             // A dish off screen leads with alternatives picked around it.
             let other = dishes[rng.nextInt(below: dishes.count)].id
-            let swapped = session
-            if let c = step({ swapped.choosing(other) }) { session = c }
+            if let c = step({ session.choosing(other) }) { session = c }
             for op in [Refinement.notThis, .lighter] {
-                let now = session
-                if case let .refined(n) = step({ now.refining(op) }) { session = n }
+                if case let .refined(n) = step({ session.refining(op) }) { session = n }
             }
-            let last = session
-            let (_, undo) = lowest { last.undoing() }
-            let (_, remade) = lowest { rebuild(engine, last) }
+            let (_, undo) = lowest { session.undoing() }
+            let (_, remade) = lowest { rebuild(engine, session) }
             replays += [undo, remade]
         }
         return Result(stepMean: steps.reduce(0, +) / Double(Swift.max(steps.count, 1)), stepMax: steps.max() ?? 0,

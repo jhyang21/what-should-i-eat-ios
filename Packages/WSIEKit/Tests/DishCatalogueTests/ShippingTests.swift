@@ -82,8 +82,8 @@ import Testing
         #expect(!app.contains("WSIESim"))
     }
 
-    /// CI sweeps the drafts and gates the bundle on every push (engine-spec
-    /// section 7).
+    /// CI sweeps the drafts and gates the bundle, safety and quality with
+    /// its timing gates, on every push (engine-spec section 7).
     @Test func ciRunsTheSafetySweeps() throws {
         let ci = try String(contentsOf: Paths.packageRoot.appendingPathComponent("../../.github/workflows/ci.yml"),
                             encoding: .utf8)
@@ -92,5 +92,6 @@ import Testing
         func runs(_ command: String) -> Bool { lines.contains { $0.hasSuffix(command) } }
         #expect(runs("wsie-safety --dishes Catalogue/dishes --as-approved"))
         #expect(runs("wsie-safety --gates safety-gates.json"))
+        #expect(runs("wsie-sim --gates quality-gates.json"))
     }
 }
