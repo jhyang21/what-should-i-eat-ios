@@ -87,6 +87,10 @@ final class DecideModel {
     /// The revision whose reveal has finished on screen, if the current
     /// one has. Observed: the reveal's controls take taps only once it has.
     private var settledRevision: Int?
+    /// Rebuilds that could not read and ended the session (2.5, "A rebuild
+    /// that cannot read"). Each one makes the root play the error haptic
+    /// and post the announcement, so the jump home is never silent.
+    private(set) var failedRebuilds = 0
     /// Telemetry records run one after another, in the order sent.
     @ObservationIgnored private var telemetryTail: Task<Void, Never>?
 
@@ -297,7 +301,8 @@ final class DecideModel {
     /// It fails closed: when the store cannot be read (or reads by another
     /// rule), no session built under the old restrictions may stay on
     /// screen or take another act, so the session ends and home shows.
-    /// False then, and the root plays the error haptic (2.5, "A rebuild that cannot read").
+    /// False then, and `failedRebuilds` grows, which the root watches (2.5,
+    /// "A rebuild that cannot read").
     @discardableResult
     func rebuild() -> Bool {
         guard let live else {
@@ -306,6 +311,7 @@ final class DecideModel {
         }
         guard let replayed = try? replay(id: live.id, mark: live.mark) else {
             leave()
+            failedRebuilds += 1
             return false
         }
         show(replayed.live, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: replayed.dropped)

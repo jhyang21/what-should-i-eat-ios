@@ -189,8 +189,9 @@ struct DecideFailedWriteTests {
 
     /// A rebuild that cannot read the store fails closed (2.5, "A rebuild that cannot read"):
     /// no session built under the old restrictions stays on screen or
-    /// takes another act. The session ends, home shows, the root plays the
-    /// error haptic, and a relaunch does not bring it back. Fails if the
+    /// takes another act. The session ends, home shows, `failedRebuilds`
+    /// grows (the root's error haptic and announcement), and a relaunch
+    /// does not bring it back. Fails if the
     /// `leave()` call in `DecideModel.rebuild()`'s failure branch goes.
     @Test func aRebuildThatCannotReadLeavesTheSession() async throws {
         let harness = try DecideHarness()
@@ -199,11 +200,17 @@ struct DecideFailedWriteTests {
         let model = harness.model()
         model.justTellMe()
         model.settle()
+        // A rebuild that reads is no failure.
+        #expect(model.rebuild())
+        #expect(model.failedRebuilds == 0)
+        model.settle()
         let seen = try harness.impressions()
         try store.restrictions.save(RestrictionSettings(presets: ["vegetarian"]))
         faults.arm(.read, code: .ioError)
         #expect(!model.rebuild())
         #expect(faults.thrown == 1)
+        // What the root's haptic and announcement watch.
+        #expect(model.failedRebuilds == 1)
         #expect(model.stateName == "home")
         #expect(model.session == nil)
         #expect(model.shown == nil)

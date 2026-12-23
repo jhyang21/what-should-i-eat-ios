@@ -186,4 +186,27 @@ func emptyingRestrictions(_ deps: FeatureDependencies) throws -> RestrictionSett
     }
     return settings
 }
+
+/// Restrictions under which exactly one dish passes the hard filter, built
+/// from the catalogue: the emptying set less its last entry, then for each
+/// other dish an ingredient the kept dish lacks. The kept dish is never a
+/// held-back course. Nil when no dish can be kept alone that way.
+@MainActor
+func onlyOneDishPasses(_ deps: FeatureDependencies) throws -> RestrictionSettings? {
+    var base = try emptyingRestrictions(deps)
+    guard base.custom.popLast() != nil else { return nil }
+    let dishes = deps.catalogue.dishes
+    let passing = dishes.filter { passes($0.id, base, deps) }
+    let core = deps.engine.core
+    // A held-back course is never the primary, so it cannot be the one left.
+    for kept in passing where core.indexById[kept.id].map({ !core.isHeld[$0] }) ?? false {
+        var settings = base
+        for other in passing where other.id != kept.id {
+            guard let entry = other.ingredients.first(where: { !kept.ingredients.contains($0) }) else { break }
+            settings.custom.append(entry.replacingOccurrences(of: "_", with: " "))
+        }
+        if dishes.filter({ passes($0.id, settings, deps) }).map(\.id) == [kept.id] { return settings }
+    }
+    return nil
+}
 #endif

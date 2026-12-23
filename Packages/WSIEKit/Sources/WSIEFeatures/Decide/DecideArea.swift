@@ -23,7 +23,8 @@ enum DecideArea {
 
 /// Decide's one screen at a time: home, a question, the reveal or No dish
 /// fits (1.2). It reruns the session when the restrictions change (D4),
-/// with the error haptic when that failed and the session ended (2.5),
+/// with the error haptic and an announcement when that failed and the
+/// session ended (2.5),
 /// rereads the bookmark when Meals changes, and tells the model when the
 /// sheet or cover over it has gone (2.4).
 struct DecideRootView: View {
@@ -32,8 +33,11 @@ struct DecideRootView: View {
 
     var body: some View {
         screen
-            .onChange(of: model.events.restrictionsChanged) {
-                if !model.rebuild() { haptics?.play(.errorShown) }
+            .onChange(of: model.events.restrictionsChanged) { model.rebuild() }
+            .onChange(of: model.failedRebuilds) {
+                haptics?.play(.errorShown)
+                // D7's line: no copy names this case, and home shows no text.
+                AccessibilityNotification.Announcement("Something went wrong.").post()
             }
             .onChange(of: model.events.mealsChanged) { model.refreshSaved() }
             .onChange(of: model.isCovered) { model.coverDidClose() }

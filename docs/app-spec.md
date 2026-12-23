@@ -625,8 +625,9 @@ anything shows, so no session built under the old restrictions may stay
 on screen or take another act. When `sessionInput(asOf:)` throws after a
 restriction change, the model leaves the session as Start over does
 (snapshot cleared, `guided_abandoned` if a guided session showed no
-dish), home shows, and the root plays the error haptic; no sentence
-shows. An Undo that cannot read changes nothing and returns false
+dish), home shows, and the root plays the error haptic and VoiceOver
+hears "Something went wrong." (D7's line; no copy names this case), both
+driven by `DecideModel.failedRebuilds`; no sentence shows. An Undo that cannot read changes nothing and returns false
 (`DecideFailedWriteTests.aRebuildThatCannotReadLeavesTheSession`,
 `anUndoThatCannotReadKeepsTheScreen`).
 

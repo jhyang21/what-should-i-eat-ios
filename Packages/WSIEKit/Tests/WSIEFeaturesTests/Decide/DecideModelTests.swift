@@ -392,6 +392,37 @@ struct DecideModelTests {
         Issue.record("no refine found nothing better under any of the restrictions tried")
     }
 
+    /// A refine that finds nothing better when no other dish could stand
+    /// in (one dish passes): the notice comes with no closest dish, so no
+    /// tile is added and the dish stays. The view then hides the chip and
+    /// announces, as for any `noStrictImprovement`.
+    @Test func aRefineWithNoClosestDishAddsNoTile() throws {
+        let harness = try DecideHarness()
+        let settings = try #require(try onlyOneDishPasses(harness.deps), "no restrictions leave one dish alone")
+        try harness.deps.store.restrictions.save(settings)
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        let session = try #require(model.session)
+        let dish = try #require(model.shown).primary.dish.id
+        let kind = try #require(DecideRevealCopy.refineKinds.first { kind in
+            if case .noStrictImprovement(closest: nil) = session.refining(Refinement(kind, dishId: dish)) {
+                true
+            } else {
+                false
+            }
+        }, "no refine found nothing better with no closest dish")
+        let revision = model.revision
+        #expect(!model.refine(kind))
+        #expect(model.revision == revision)
+        #expect(model.shown?.primary.dish.id == dish)
+        guard case let .revealed(reveal) = model.state, case .noStrictImprovement(closest: nil)? = reveal.notice else {
+            Issue.record("wanted the notice with no closest dish, got \(model.stateName)")
+            return
+        }
+        #expect(DecideModel.tileIds(reveal) == Set(reveal.recommendation.alternatives.map(\.dish.id)))
+    }
+
     @Test func undoTakesBackARefine() throws {
         let harness = try DecideHarness()
         let model = harness.model()

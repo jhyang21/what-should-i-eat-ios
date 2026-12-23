@@ -683,12 +683,18 @@ Compile:
     `accessibilityHidden(_:)` with a `Bool` read from the `@Observable`
     model, used through `.modifier(_:)` after `wsieRevealStep(_:)`.
 13. `DecideArea.swift`, `DecideRootView` — `@Environment(WSIEHaptics.self)`
-    read as an optional, and `onChange(of: model.events.restrictionsChanged)`
-    using `model.rebuild()`'s `Bool` in an `if`.
+    read as an optional; a fourth `onChange(of:)` with a closure that takes
+    no arguments, watching `model.failedRebuilds`, which posts
+    `AccessibilityNotification.Announcement(_:)`; `model.rebuild()`'s
+    discardable `Bool` dropped in the `restrictionsChanged` closure.
+    `DecideModelTests.aRefineWithNoClosestDishAddsNoTile` — the pattern
+    `.noStrictImprovement(closest: nil)` on a non-`Equatable`
+    `DishPick?`.
 14. `Tests/WSIEFeaturesTests/Decide/DecideHarness.swift`, `passes(_:_:_:)` —
     `@testable import DishEngine` for the internal `Engine.core`,
     `CatalogueIndex.indexById`, `HardFilter.init(_:core:)` and
-    `HardFilter.allows(_:_:)`, read from the engine source on this branch.
+    `HardFilter.allows(_:_:)`, read from the engine source on this branch;
+    `onlyOneDishPasses(_:)` also reads the internal `CatalogueIndex.isHeld`.
 
 Run time:
 
@@ -706,6 +712,11 @@ Run time:
    "<name>. <reason>" once per new dish, with "Updated for your
    restrictions." first after a rebuild that dropped an act, and "Nothing
    fits that better." after a chip that found nothing better.
+   `DecideArea.swift`, `DecideRootView` — "Something went wrong." after a
+   rebuild that could not read posts while the Restrictions sheet closes,
+   and VoiceOver may drop it as focus moves. Watch: the same device pass
+   hears it once (forced with the data layer's fault hook in a debug
+   build).
 3. `DecideRevealView.swift`, `DecideNoDishesView` — `WSIEStateView` gets
    an empty `message` until #40's optional one lands. Watch: the
    decide-no-dishes screenshots show no blank line under the title, and
