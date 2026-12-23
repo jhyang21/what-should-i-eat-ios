@@ -21,7 +21,7 @@ struct MealsSavedRow: View {
                 Button(MealsCopy.forget, role: .destructive) { model.askToForget(meal.dishId) }
             }
             if let place = meal.place.flatMap({ model.places[$0] }) {
-                MealsPlaceRow(model: model, place: place, line: MealsPlaceLine.of(place), dishId: meal.dishId)
+                MealsPlaceRow(model: model, place: place, dishId: meal.dishId)
             }
         }
         .accessibilityElement(children: .contain)
@@ -83,14 +83,7 @@ struct MealsRowHeading<Items: View>: View {
     let title: String
     let detail: String?
     let menuLabel: String
-    let items: Items
-
-    init(title: String, detail: String?, menuLabel: String, @ViewBuilder items: () -> Items) {
-        self.title = title
-        self.detail = detail
-        self.menuLabel = menuLabel
-        self.items = items()
-    }
+    @ViewBuilder let items: Items
 
     var body: some View {
         WSIEAdaptiveStack(verticalAlignment: .top) {
@@ -121,12 +114,11 @@ struct MealsRowHeading<Items: View>: View {
 struct MealsPlaceRow: View {
     let model: MealsModel
     let place: Place
-    let line: MealsPlaceLine
     let dishId: String
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
-        switch line {
+        switch MealsPlaceLine.of(place) {
         case .dishOnly:
             EmptyView()
         case let .yelp(business, stars, reviewCount):
@@ -148,7 +140,6 @@ struct MealsPlaceRow: View {
             metaAccessibilityLabel: MealsCopy.spokenMeta(place),
             closedLabel: place.isClosedNow == true ? MealsCopy.closedNow : nil,
             isNearest: false,
-            // No URL, no Directions button.
             directions: DirectionsLink.url(for: place) == nil
                 ? nil : WSIEDirectionsAction(label: MealsCopy.directionsLabel(place.name), action: directions),
             rating: { providerLine }

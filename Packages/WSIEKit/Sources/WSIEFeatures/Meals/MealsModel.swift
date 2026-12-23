@@ -282,7 +282,6 @@ final class MealsModel {
     /// choice: no taste event and no history change. `directions_opened`
     /// goes only when Apple Maps opened. False when nothing opened. The
     /// row offers it only when `DirectionsLink.url(for:)` has a URL.
-    @discardableResult
     func openDirections(to place: Place, dishId: String) async -> Bool {
         guard let url = DirectionsLink.url(for: place) else { return false }
         guard await deps.directions.open(url) else { return false }
