@@ -525,6 +525,13 @@ an act (an event, the snapshot) never blocks it
 `TelemetryEvent.init?` is a bug: `assertionFailure` in Debug, dropped in
 Release. Dish ids go through `knownDishIDs.id(_:)` only.
 
+No act on the reveal (a chip, a tile, the bookmark, "I'm having this")
+runs before the reveal has settled uncovered
+(`DecideModel.isRevealSettled`), so none logs an impression,
+`dish_shown` or `dish_accepted` for a dish not yet seen; until then the
+view takes no tap and VoiceOver skips those controls
+(`DecideModelTests.noRevealActRunsBeforeTheRevealHasSettled`).
+
 A tile counts as seen by the part of it above the pinned bar.
 `WSIEPinnedActionLayout` gives its content the bar's top
 (`wsiePinnedBarTop`, nil at accessibility text sizes, where the action
@@ -612,6 +619,16 @@ Why the mark and step 2: else the session's own opener is
 (`Planner.swift:170`), and its own impressions are in history. Measured
 (same harness): a plain fresh context reached the same step in 0 of 60
 sessions; one set back to the start in 60 of 60.
+
+**A rebuild that cannot read** fails closed: the hard filter runs before
+anything shows, so no session built under the old restrictions may stay
+on screen or take another act. When `sessionInput(asOf:)` throws after a
+restriction change, the model leaves the session as Start over does
+(snapshot cleared, `guided_abandoned` if a guided session showed no
+dish), home shows, and the root plays the error haptic; no sentence
+shows. An Undo that cannot read changes nothing and returns false
+(`DecideFailedWriteTests.aRebuildThatCannotReadLeavesTheSession`,
+`anUndoThatCannotReadKeepsTheScreen`).
 
 **History as of the start** (data layer). The event log shrinks only at
 a live start and on the three erases (Reset taste, Forget dish, Delete
@@ -860,6 +877,10 @@ cover read it from the environment too. An area reads it as
 calls `play`; it never makes or hosts a player. Only the app's shell
 (the public init) plays; a shell from the internal init, which fixtures
 and most tests use, gets a silent player that still records `lastEvent`.
+A haptic confirms an act after it has run: Decide's acts return whether
+they ran (`answer`, `undo`, `refine`, `justTellMe`, `rebuild`), and the
+view plays the act's haptic only on true (or the error haptic where the
+act was asked for and failed).
 
 **Delete everything** belongs to the shell (`AppShell.deleteEverything()`,
 reached through `env`, async): the root's `stopSending` (awaited; 2.1),

@@ -86,7 +86,7 @@ struct DecideModelTests {
         var hiding: RestrictionSettings?
         for ingredient in first.ingredients {
             let settings = RestrictionSettings(custom: [ingredient.replacingOccurrences(of: "_", with: " ")])
-            if try !passes(first.id, settings, harness.deps) {
+            if !passes(first.id, settings, harness.deps) {
                 hiding = settings
                 break
             }
@@ -113,6 +113,53 @@ struct DecideModelTests {
         #expect(try harness.impressions().isEmpty)
         model.settle()
         #expect(try Set(harness.impressions()) == [shown.primary.dish.id, tile])
+    }
+
+    /// A tile seen while a sheet covers the settled reveal logs once the
+    /// sheet has gone, not before.
+    @Test func aTileSeenUnderASheetLogsOnceTheSheetHasGone() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        let shown = try #require(model.shown)
+        let tile = try #require(shown.alternatives.first).dish.id
+        harness.router.present(.settings)
+        model.alternative(tile, isVisible: true)
+        #expect(try harness.impressions() == [shown.primary.dish.id])
+        harness.router.dismissSheet()
+        model.coverDidClose()
+        #expect(try Set(harness.impressions()) == [shown.primary.dish.id, tile])
+    }
+
+    /// No act on the reveal runs before it has settled on screen, so none
+    /// logs an impression, `dish_shown` or `dish_accepted` for a dish not
+    /// yet seen (2.4). The view takes no tap until then either.
+    @Test func noRevealActRunsBeforeTheRevealHasSettled() async throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let model = harness.model()
+        model.justTellMe()
+        let shown = try #require(model.shown)
+        let tile = try #require(shown.alternatives.first).dish.id
+        let revision = model.revision
+        #expect(!model.isRevealSettled)
+        #expect(!model.havingThis())
+        #expect(!model.toggleSave())
+        #expect(!model.refine(.notThis))
+        model.choose(tile)
+        #expect(model.revision == revision)
+        #expect(model.session?.actions == [.recommendNow])
+        #expect(!model.isPrimarySaved)
+        #expect(harness.router.nearby == nil)
+        #expect(try store.events.count() == 0)
+        #expect(try store.history.all().isEmpty)
+        #expect(try store.savedMeals.all().isEmpty)
+        #expect(await harness.sent(model) == [.sessionStarted])
+        model.settle()
+        #expect(model.isRevealSettled)
+        #expect(model.havingThis())
+        #expect(await harness.sent(model) == [.sessionStarted, .dishShown, .dishAccepted])
     }
 
     @Test func aTileOutOfViewLogsNothing() throws {
@@ -160,6 +207,8 @@ struct DecideModelTests {
         model.settle()
         try harness.wipe()
         model.refine(.notThis)
+        // Settled, so the acts below fail for the stale epoch alone.
+        model.settle()
         #expect(!model.toggleSave())
         #expect(!model.havingThis())
         #expect(try harness.deps.store.events.count() == 0)
@@ -214,6 +263,7 @@ struct DecideModelTests {
         try harness.wipe()
         model.settle()
         model.refine(.notThis)
+        model.settle()
         #expect(!model.toggleSave())
         #expect(!model.havingThis())
         model.saveSnapshot()
@@ -269,11 +319,10 @@ struct DecideModelTests {
         let model = harness.model()
         model.justTellMe()
         let dish = try #require(model.shown).primary.dish.id
+        model.settle()
         model.refine(.notThis)
         let rejected = try harness.deps.store.events.engineHistory().filter { $0.type == .rejected }.map(\.dishId)
         #expect(rejected == [dish])
-        // Acting on the reveal shows the dish was seen.
-        #expect(try harness.impressions().contains(dish))
     }
 
     // MARK: Acts
@@ -283,6 +332,7 @@ struct DecideModelTests {
         let model = harness.model()
         model.justTellMe()
         let dish = try #require(model.shown).primary.dish.id
+        model.settle()
         #expect(model.havingThis())
         let entry = try #require(try harness.deps.store.history.all().first)
         #expect(entry.dishId == dish)
@@ -295,6 +345,7 @@ struct DecideModelTests {
         let model = harness.model()
         model.justTellMe()
         let dish = try #require(model.shown).primary.dish.id
+        model.settle()
         #expect(model.toggleSave())
         #expect(model.isPrimarySaved)
         #expect(try harness.deps.store.savedMeals.meal(dishId: dish, place: nil) != nil)
@@ -313,10 +364,11 @@ struct DecideModelTests {
         let model = harness.model()
         let emptying = try emptyingRestrictions(harness.deps)
         for count in stride(from: emptying.custom.count - 1, through: 0, by: -1) {
-            try harness.deps.store.restrictions.save(
-                RestrictionSettings(presets: emptying.presets, custom: Array(emptying.custom.prefix(count))))
+            let settings = RestrictionSettings(presets: emptying.presets, custom: Array(emptying.custom.prefix(count)))
+            try harness.deps.store.restrictions.save(settings)
             model.startOver()
             model.justTellMe()
+            model.settle()
             guard let session = model.session, let dish = model.shown?.primary.dish.id else { continue }
             let kind = DecideRevealCopy.refineKinds.first { kind in
                 if case .noStrictImprovement = session.refining(Refinement(kind, dishId: dish)) { true } else { false }
@@ -326,9 +378,14 @@ struct DecideModelTests {
             #expect(!model.refine(kind))
             #expect(model.revision == revision)
             #expect(model.shown?.primary.dish.id == dish)
-            guard case .noStrictImprovement? = model.notice else {
+            guard case let .noStrictImprovement(closest)? = model.notice else {
                 Issue.record("wanted the notice, got \(model.stateName)")
                 return
+            }
+            // The closest dish shows as a tile, so it too passes the
+            // restrictions, by the hard filter itself.
+            if let closest {
+                #expect(passes(closest.dish.id, settings, harness.deps), "\(closest.dish.id)")
             }
             return
         }
@@ -341,10 +398,11 @@ struct DecideModelTests {
         model.justTellMe()
         #expect(!model.revealCanUndo)
         let first = try #require(model.shown).primary.dish.id
+        model.settle()
         #expect(model.refine(.notThis))
         #expect(model.revealCanUndo)
         #expect(model.shown?.primary.dish.id != first)
-        model.undo()
+        #expect(model.undo())
         #expect(model.shown?.primary.dish.id == first)
         #expect(!model.revealCanUndo)
     }
@@ -355,6 +413,7 @@ struct DecideModelTests {
         model.justTellMe()
         let shown = try #require(model.shown)
         let tile = try #require(shown.alternatives.first).dish.id
+        model.settle()
         model.choose(tile)
         #expect(model.shown?.primary.dish.id == tile)
         #expect(model.revealCanUndo)
@@ -371,14 +430,14 @@ struct DecideModelTests {
             Issue.record("wanted a question, got \(model.stateName)")
             return
         }
-        model.answer(option.id)
+        #expect(model.answer(option.id))
         // The engine asks at least `minQuestions` (two).
         guard case .asking = model.state else {
             Issue.record("wanted a second question, got \(model.stateName)")
             return
         }
         #expect(model.questionCanUndo)
-        model.undo()
+        #expect(model.undo())
         guard case let .asking(again) = model.state else {
             Issue.record("wanted a question, got \(model.stateName)")
             return
@@ -393,6 +452,7 @@ struct DecideModelTests {
         try harness.deps.store.restrictions.save(settings)
         let model = harness.model()
         model.justTellMe()
+        model.settle()
         model.refine(.notThis)
         guard case .refine? = model.session?.actions.last else {
             Issue.record("Not this found nothing better: \(model.stateName)")
@@ -401,7 +461,7 @@ struct DecideModelTests {
         #expect(model.session?.context.restrictions == settings)
         let refined = try #require(model.shown)
         for pick in [refined.primary] + refined.alternatives {
-            #expect(try passes(pick.dish.id, settings, harness.deps), "\(pick.dish.id)")
+            #expect(passes(pick.dish.id, settings, harness.deps), "\(pick.dish.id)")
         }
     }
 
@@ -424,6 +484,7 @@ struct DecideModelTests {
         model.justTellMe()
         try harness.wipe()
         model.rebuild()
+        model.settle()
         model.refine(.lighter)
         model.saveSnapshot()
         #expect(try harness.deps.store.sessionSnapshot.load() == nil)
@@ -434,6 +495,7 @@ struct DecideModelTests {
         let model = harness.model()
         model.justTellMe()
         let dish = try #require(model.shown).primary.dish.id
+        model.settle()
         let acts = model.session?.actions.count ?? 0
         // After Delete everything every save throws `staleEpoch`.
         try harness.wipe()
@@ -501,6 +563,7 @@ struct DecideModelTests {
         #expect(model.session?.context.now == mark.startedAt)
         #expect(try store.sessionSnapshot.load()?.mark == mark)
         harness.clock.advance(1)
+        model.settle()
         #expect(model.refine(.notThis))
         #expect(model.mark == mark)
         harness.clock.advance(1)
@@ -509,8 +572,8 @@ struct DecideModelTests {
         #expect(model.sessionId == id)
         #expect(model.session?.context.history == history)
         let revision = model.revision
-        model.undo()
-        #expect(model.revision > revision, "undo had no applied act to take back")
+        #expect(model.undo(), "undo had no applied act to take back")
+        #expect(model.revision > revision)
         #expect(model.mark == mark)
         #expect(model.sessionId == id)
         #expect(try store.sessionSnapshot.load()?.mark == mark)
@@ -555,6 +618,7 @@ struct DecideModelTests {
         let harness = try DecideHarness()
         let before = harness.model()
         before.justTellMe()
+        before.settle()
         #expect(before.havingThis())
         let route = try #require(harness.router.nearby)
         let after = harness.model()
@@ -565,6 +629,7 @@ struct DecideModelTests {
         let harness = try DecideHarness()
         let before = harness.model()
         before.justTellMe()
+        before.settle()
         #expect(before.havingThis())
         let route = try #require(harness.router.nearby)
         try harness.deps.store.restrictions.save(try emptyingRestrictions(harness.deps))
@@ -600,6 +665,7 @@ struct DecideModelTests {
         let harness = try DecideHarness()
         let before = harness.model()
         before.justTellMe()
+        before.settle()
         #expect(before.havingThis())
         let route = try #require(harness.router.nearby)
         #expect(try harness.deps.store.history.remove(route.historyEntryId))

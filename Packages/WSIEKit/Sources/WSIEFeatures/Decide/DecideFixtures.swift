@@ -33,6 +33,7 @@ enum DecideFixtures {
         ),
         decide("reveal-refined", wanted: "revealed after Lighter", drive: { model in
             guided(model)
+            seen(model)
             model.refine(.lighter)
         }, reached: {
             guard revealed($0, mode: .guided), case let .refine(refinement)? = $0.session?.actions.last else { return false }
@@ -47,7 +48,10 @@ enum DecideFixtures {
             let kind = DecideRevealCopy.refineKinds.first { kind in
                 if case .noStrictImprovement = session.refining(Refinement(kind, dishId: dishId)) { true } else { false }
             }
-            if let kind { model.refine(kind) }
+            if let kind {
+                seen(model)
+                model.refine(kind)
+            }
         }, reached: {
             guard case let .revealed(reveal) = $0.state, case .noStrictImprovement = reveal.notice else { return false }
             return true
@@ -62,6 +66,7 @@ enum DecideFixtures {
             model.justTellMe()
             for _ in model.deps.catalogue.dishes {
                 guard case .revealed = model.state else { break }
+                seen(model)
                 model.refine(.notThis)
             }
         }, reached: {
@@ -104,6 +109,12 @@ enum DecideFixtures {
     private static func guided(_ model: DecideModel) {
         answeringFirst(model, count: guidedAnswers)
         if case .asking = model.state { model.justTellMe() }
+    }
+
+    /// The reveal has settled on screen, as the view reports it: a reveal
+    /// act runs only then (2.4).
+    private static func seen(_ model: DecideModel) {
+        model.dishDidAppear(revision: model.revision)
     }
 
     /// "Help me choose", then up to `count` questions answered, each with

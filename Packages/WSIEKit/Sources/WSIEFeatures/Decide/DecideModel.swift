@@ -84,8 +84,9 @@ final class DecideModel {
     @ObservationIgnored private var primaries: [String] = []
     /// Alternative tiles the view reports at least half visible.
     @ObservationIgnored private var visibleAlternatives: Set<String> = []
-    /// The revision whose reveal has finished, if the current one has.
-    @ObservationIgnored private var settledRevision: Int?
+    /// The revision whose reveal has finished on screen, if the current
+    /// one has. Observed: the reveal's controls take taps only once it has.
+    private var settledRevision: Int?
     /// Telemetry records run one after another, in the order sent.
     @ObservationIgnored private var telemetryTail: Task<Void, Never>?
 
@@ -159,6 +160,13 @@ final class DecideModel {
     }
 
     func startOver() {
+        leave()
+    }
+
+    /// Ends the session and goes home: Start over, and a rebuild that
+    /// failed. A guided session that showed no dish was abandoned. A
+    /// failed clear leaves the snapshot for the next start to clear (2.5).
+    private func leave() {
         if let start, start.mode == .guided, primaries.isEmpty {
             send(.guidedAbandoned, mode: .guided)
         }
@@ -187,23 +195,30 @@ final class DecideModel {
 
     // MARK: Acts
 
-    func answer(_ optionId: String) {
-        guard let live, case let .ask(question) = live.session.nextStep else { return }
+    /// False when the answer changed nothing; the view then plays no
+    /// haptic, since feedback follows a result (2.4).
+    @discardableResult
+    func answer(_ optionId: String) -> Bool {
+        guard let live, case let .ask(question) = live.session.nextStep else { return false }
         let answer = question.answer(optionId)
-        guard let next = live.applying(.answer(answer)) else { return }
+        guard let next = live.applying(.answer(answer)) else { return false }
         send(.questionAnswered, mode: mode, questions: next.session.questionsAnswered)
         record(.answer(answer), next)
+        return true
     }
 
     /// A refine chip on the reveal. The refine names the dish on screen,
     /// so a replay refines the same dish whatever came before it. False
-    /// when nothing fits better, so the dish stays: the view then hides
-    /// the chip, which can change nothing more for this dish.
+    /// when nothing fits better, so the dish stays (the view then hides
+    /// the chip, which can change nothing more for this dish), and when
+    /// no settled reveal is on screen, so nothing ran.
     @discardableResult
     func refine(_ kind: Refinement.Kind) -> Bool {
-        guard let live, let mode, case let .revealed(reveal) = state else { return true }
+        guard let live, let mode, case let .revealed(reveal) = state, isRevealSettled else { return false }
         let dishId = reveal.recommendation.primary.dish.id
         markPrimaryShown(reveal)
+        // "Not this" is a taste signal whether or not the dish leaves, so
+        // the rejection is logged before the engine answers (2.4).
         if kind == .notThis {
             if mayWrite() {
                 write("rejected") {
@@ -229,16 +244,20 @@ final class DecideModel {
 
     /// A tile tap: `dishId` leads (D16).
     func choose(_ dishId: String) {
-        guard let live, case let .revealed(reveal) = state, let next = live.applying(.choose(dishId: dishId))
+        guard let live, case let .revealed(reveal) = state, isRevealSettled,
+              let next = live.applying(.choose(dishId: dishId))
         else { return }
         markPrimaryShown(reveal)
         record(.choose(dishId: dishId), next)
     }
 
     /// Undo pops the last act that applied, and any dropped acts after it.
-    /// An act dropped before that one still shows the notice.
-    func undo() {
-        guard let live, let last = applied.lastIndex(of: true) else { return }
+    /// An act dropped before that one still shows the notice. False when
+    /// nothing was undone (no act, or the store could not be read); the
+    /// screen then stays and the view plays no haptic.
+    @discardableResult
+    func undo() -> Bool {
+        guard let live, let last = applied.lastIndex(of: true) else { return false }
         let kept = (acts, appliedLive, applied)
         acts.removeSubrange(last...)
         appliedLive.removeSubrange(last...)
@@ -247,10 +266,11 @@ final class DecideModel {
         // failed read like any other.
         guard let replayed = try? replay(id: live.id, mark: live.mark) else {
             (acts, appliedLive, applied) = kept
-            return
+            return false
         }
         show(replayed.live, notice: replayed.dropped ? .updatedForRestrictions : nil)
         saveSnapshot()
+        return true
     }
 
     /// Undo on the reveal: only after a refine or a tile swap. Undoing the
@@ -273,14 +293,24 @@ final class DecideModel {
     /// sets when it saves from the first-launch card. A rebuild that drops
     /// an act plays the reveal once the sheet has gone, in place of a
     /// sentence (2.5); one that drops none shows the dish still.
-    func rebuild() {
+    ///
+    /// It fails closed: when the store cannot be read (or reads by another
+    /// rule), no session built under the old restrictions may stay on
+    /// screen or take another act, so the session ends and home shows.
+    /// False then, and the root plays the error haptic (2.5, "A rebuild that cannot read").
+    @discardableResult
+    func rebuild() -> Bool {
         guard let live else {
             if case .home = state { state = Self.homeState(deps) }
-            return
+            return true
         }
-        guard let replayed = try? replay(id: live.id, mark: live.mark) else { return }
+        guard let replayed = try? replay(id: live.id, mark: live.mark) else {
+            leave()
+            return false
+        }
         show(replayed.live, notice: replayed.dropped ? .updatedForRestrictions : nil, plays: replayed.dropped)
         saveSnapshot()
+        return true
     }
 
     /// The session `id` remade from `start` and `acts` with the store's
@@ -288,7 +318,7 @@ final class DecideModel {
     /// the live start made (2.5, steps 1 to 4), so the result keeps `id`
     /// and `mark`. Sets `applied`. `dropped` when an act that changed the
     /// session when made changes nothing now. Nil when the store cannot be
-    /// read; the session on screen then stays as it is. Throws
+    /// read. Throws
     /// `readRuleChanged` when this build reads history by another rule than
     /// the one the session started under (an update since): no rebuild can
     /// match the start then.
@@ -360,8 +390,24 @@ final class DecideModel {
     /// The sheet or the Nearby cover over Decide has gone, so a reveal that
     /// ended under it is now on screen. The root calls it when `isCovered`
     /// changes; `dishDidAppear` waits again while still covered.
+    /// A tile seen while covered logs now.
     func coverDidClose() {
-        if let pending = settledUnderCover { dishDidAppear(revision: pending) }
+        if let pending = settledUnderCover {
+            dishDidAppear(revision: pending)
+            return
+        }
+        guard isRevealSettled, !isCovered, case let .revealed(reveal) = state else { return }
+        var wrote = false
+        for id in Self.tileIds(reveal) where visibleAlternatives.contains(id) {
+            wrote = logImpression(id) || wrote
+        }
+        if wrote { saveSnapshot() }
+    }
+
+    /// The reveal on screen has finished and is uncovered: only then may an
+    /// act on it run, so nothing logs a dish not yet seen (2.4).
+    var isRevealSettled: Bool {
+        settledRevision == revision
     }
 
     /// A sheet or the Nearby cover is over Decide.
@@ -370,14 +416,14 @@ final class DecideModel {
     }
 
     /// A tile is at least half visible, or no longer is. Logged once the
-    /// reveal has settled.
+    /// reveal has settled and nothing covers it.
     func alternative(_ dishId: String, isVisible: Bool) {
         guard isVisible else {
             visibleAlternatives.remove(dishId)
             return
         }
         visibleAlternatives.insert(dishId)
-        guard settledRevision == revision, case let .revealed(reveal) = state,
+        guard isRevealSettled, !isCovered, case let .revealed(reveal) = state,
               Self.tileIds(reveal).contains(dishId) else { return }
         if logImpression(dishId) { saveSnapshot() }
     }
@@ -387,7 +433,9 @@ final class DecideModel {
     /// tries again.
     @discardableResult
     func havingThis() -> Bool {
-        guard let live, let mode, case let .revealed(reveal) = state, mayWrite() else { return false }
+        guard let live, let mode, case let .revealed(reveal) = state, isRevealSettled, mayWrite() else {
+            return false
+        }
         markPrimaryShown(reveal)
         let pick = reveal.recommendation.primary
         let entry: MealHistoryEntry
@@ -407,14 +455,16 @@ final class DecideModel {
     }
 
     /// The bookmark on the reveal (no place). False when the write failed;
-    /// the toggle then stays as it was.
+    /// the toggle then stays as it was. A good write sets the toggle
+    /// itself, with no read after it that could fail.
     @discardableResult
     func toggleSave() -> Bool {
-        guard let mode, case let .revealed(reveal) = state, mayWrite() else { return false }
+        guard let mode, case let .revealed(reveal) = state, isRevealSettled, mayWrite() else { return false }
         let dishId = reveal.recommendation.primary.dish.id
         markPrimaryShown(reveal)
+        let wasSaved = isPrimarySaved
         do {
-            if isPrimarySaved {
+            if wasSaved {
                 _ = try deps.store.savedMeals.remove(dishId: dishId, place: nil)
             } else {
                 let saved = try deps.store.savedMeals.save(dishId: dishId, sessionId: sessionId, mode: mode)
@@ -424,20 +474,25 @@ final class DecideModel {
             Self.logger.error("bookmark write failed: \(String(describing: error), privacy: .public)")
             return false
         }
+        isPrimarySaved = !wasSaved
         events.mealsChanged += 1
-        refreshSaved()
         saveSnapshot()
         return true
     }
 
-    /// Rereads the bookmark after Meals changed.
+    /// Rereads the bookmark after Meals changed. A failed read keeps the
+    /// toggle as it is, so it never turns off a save that worked.
     func refreshSaved() {
         guard case let .revealed(reveal) = state else {
             isPrimarySaved = false
             return
         }
         let dishId = reveal.recommendation.primary.dish.id
-        isPrimarySaved = (try? deps.store.savedMeals.meal(dishId: dishId, place: nil)) != nil
+        do {
+            isPrimarySaved = try deps.store.savedMeals.meal(dishId: dishId, place: nil) != nil
+        } catch {
+            Self.logger.error("bookmark read failed: \(String(describing: error), privacy: .public)")
+        }
     }
 
     // MARK: Snapshot (2.5)
@@ -635,13 +690,15 @@ final class DecideModel {
         playsReveal = plays
         revision += 1
         settledRevision = nil
+        // Each revision is a new view, whose tiles report from unseen.
+        visibleAlternatives = []
+        // A new dish starts unsaved; a failed read keeps it so.
+        isPrimarySaved = false
         switch next.session.nextStep {
         case let .ask(question):
             state = .asking(question)
         case let .recommend(recommendation):
-            let reveal = RevealState(recommendation: recommendation, notice: notice)
-            state = .revealed(reveal)
-            visibleAlternatives.formIntersection(Self.tileIds(reveal))
+            state = .revealed(RevealState(recommendation: recommendation, notice: notice))
         case let .noDishes(none):
             state = .noDishes(none, canUndo: !next.session.actions.isEmpty)
         }

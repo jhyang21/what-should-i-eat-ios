@@ -35,8 +35,7 @@ struct DecideQuestionView: View {
                 onUndo: model.questionCanUndo ? { undo() } : nil
             )
             WSIESecondaryButton("Just tell me") {
-                haptics?.play(.justTellMe)
-                model.justTellMe()
+                haptics?.play(DecideRevealCopy.feedback(model.justTellMe(), .justTellMe))
             }
         }
     }
@@ -81,19 +80,18 @@ struct DecideQuestionView: View {
         WSIEStackedQuestion(options: asked.options.map(Self.card)) { pick($0.id) }
     }
 
+    /// Each haptic follows its act and plays only when the act happened:
+    /// feedback confirms a result (3.2, "Haptics").
     private func pick(_ optionId: String) {
-        haptics?.play(.answerPicked)
-        model.answer(optionId)
+        if model.answer(optionId) { haptics?.play(.answerPicked) }
     }
 
     private func pickEither(_ optionId: String) {
-        haptics?.play(.eitherOrNotSure)
-        model.answer(optionId)
+        if model.answer(optionId) { haptics?.play(.eitherOrNotSure) }
     }
 
     private func undo() {
-        haptics?.play(.undo)
-        model.undo()
+        if model.undo() { haptics?.play(.undo) }
     }
 
     /// No question art yet: `WSIEDishArtMap` draws dishes only (branch report).

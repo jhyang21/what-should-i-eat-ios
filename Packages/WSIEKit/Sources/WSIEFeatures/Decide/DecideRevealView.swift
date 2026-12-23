@@ -67,6 +67,7 @@ struct DecideRevealView: View {
                 .padding(.horizontal, WSIESize.screenMargin)
                 controls
                     .wsieRevealStep(.controls, of: timeline, isRevealed: isRevealed)
+                    .modifier(TakesActsOnceSettled(model: model))
                 TourEndLine()
                     .padding(.horizontal, WSIESize.screenMargin)
             }
@@ -77,6 +78,7 @@ struct DecideRevealView: View {
             }
             .accessibilityIdentifier(DecideID.havingThis)
             .wsieRevealStep(.controls, of: timeline, isRevealed: isRevealed)
+            .modifier(TakesActsOnceSettled(model: model))
         }
         // A reveal under a sheet waits for it to go, so a rebuild's
         // replayed reveal is seen (2.5).
@@ -150,20 +152,20 @@ struct DecideRevealView: View {
     }
 
     /// A refine chip. One that finds nothing better leaves with the
-    /// warning haptic, and VoiceOver hears why; the dish stays.
+    /// warning haptic, and VoiceOver hears why; the dish stays. One that
+    /// did not run (the reveal had already gone) plays the warning only.
     private func refine(_ kind: Refinement.Kind, chip: String) {
-        guard !model.refine(kind) else {
-            haptics?.play(.refineChip)
-            return
-        }
-        haptics?.play(.errorShown)
+        let refined = model.refine(kind)
+        haptics?.play(DecideRevealCopy.feedback(refined, .refineChip))
+        guard !refined, model.revision == revision, case let .revealed(now) = model.state,
+              case .noStrictImprovement = now.notice else { return }
         withWSIEAnimation(.fade) { _ = refused.insert(chip) }
         AccessibilityNotification.Announcement("Nothing fits that better.").post()
     }
 
+    /// The haptic confirms the undo, so it plays only once one happened.
     private func undo() {
-        haptics?.play(.undo)
-        model.undo()
+        if model.undo() { haptics?.play(.undo) }
     }
 
     /// Starts the reveal. A still one is on screen at once, so it tells
@@ -192,6 +194,19 @@ struct DecideRevealView: View {
             AccessibilityNotification.Announcement(dish).post()
         }
         model.dishDidAppear(revision: revision)
+    }
+}
+
+/// The reveal's controls and "I'm having this" take no tap and stay out of
+/// VoiceOver until the reveal has settled on screen, so no act logs a dish
+/// not yet seen (2.4). The model refuses such an act too.
+private struct TakesActsOnceSettled: ViewModifier {
+    let model: DecideModel
+
+    func body(content: Content) -> some View {
+        content
+            .allowsHitTesting(model.isRevealSettled)
+            .accessibilityHidden(!model.isRevealSettled)
     }
 }
 
@@ -277,8 +292,7 @@ struct DecideNoDishesView: View {
                         title: "Nothing fits.",
                         message: "",
                         primary: WSIEStateAction("Undo") {
-                            haptics?.play(.undo)
-                            model.undo()
+                            if model.undo() { haptics?.play(.undo) }
                         },
                         secondary: WSIEStateAction("Edit restrictions") { editRestrictions() }
                     )

@@ -1,6 +1,8 @@
 #if DEBUG
 import DishCatalogue
-import DishEngine
+// `HardFilter`, `Engine.core` and `CatalogueIndex.indexById` are internal:
+// the oracle in `passes` filters with them directly.
+@testable import DishEngine
 import Foundation
 import Synchronization
 // `engineHistory()` is internal: a read with no mark, for checks only.
@@ -142,10 +144,22 @@ func freshContext(_ deps: FeatureDependencies, seed: UInt64) throws -> SessionCo
         previousOpener: try deps.store.settings.previousOpener())
 }
 
-/// Whether `dishId` passes `settings`, asked of the engine itself: a new
-/// instant session under them shows it, or may lead with it.
+/// Whether `dishId` passes `settings` by the hard filter itself (the
+/// predicate every session applies before anything shows), not by a
+/// session's choosing: the oracle for "no dish on screen breaks the
+/// restrictions". An unknown id fails.
 @MainActor
-func passes(_ dishId: String, _ settings: RestrictionSettings, _ deps: FeatureDependencies) throws -> Bool {
+func passes(_ dishId: String, _ settings: RestrictionSettings, _ deps: FeatureDependencies) -> Bool {
+    let core = deps.engine.core
+    guard let index = core.indexById[dishId] else { return false }
+    return HardFilter(settings, core: core).allows(index, core)
+}
+
+/// Whether a new instant session under `settings` shows `dishId` or may
+/// lead with it, asked of the engine: for the choose act, which may also
+/// refuse a dish the filter passes.
+@MainActor
+func canLead(_ dishId: String, _ settings: RestrictionSettings, _ deps: FeatureDependencies) throws -> Bool {
     var restricted = try freshContext(deps, seed: 1)
     restricted.restrictions = settings
     let session = deps.engine.startSession(context: restricted).recommendNow()

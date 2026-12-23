@@ -6,8 +6,8 @@ import Testing
 @testable import WSIEData
 @testable import WSIEFeatures
 
-/// A write the store fails (docs/app-spec.md, 2.4), through the data
-/// layer's fault hook on the harness's in-memory store. An act whose
+/// A write or a read the store fails (docs/app-spec.md, 2.4, 2.5), through
+/// the data layer's fault hook on the harness's in-memory store. An act whose
 /// result is the write (a start, "I'm having this", the bookmark, the
 /// intro flag) changes nothing on screen and says so: it returns false,
 /// and the view plays the error haptic. A write that only logs or saves
@@ -183,6 +183,82 @@ struct DecideFailedWriteTests {
         model.settle()
         #expect(try harness.impressions() == [dish])
         #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+    }
+
+    // MARK: A read fails
+
+    /// A rebuild that cannot read the store fails closed (2.5, "A rebuild that cannot read"):
+    /// no session built under the old restrictions stays on screen or
+    /// takes another act. The session ends, home shows, the root plays the
+    /// error haptic, and a relaunch does not bring it back. Fails if the
+    /// `leave()` call in `DecideModel.rebuild()`'s failure branch goes.
+    @Test func aRebuildThatCannotReadLeavesTheSession() async throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let faults = try #require(store.faults)
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        let seen = try harness.impressions()
+        try store.restrictions.save(RestrictionSettings(presets: ["vegetarian"]))
+        faults.arm(.read, code: .ioError)
+        #expect(!model.rebuild())
+        #expect(faults.thrown == 1)
+        #expect(model.stateName == "home")
+        #expect(model.session == nil)
+        #expect(model.shown == nil)
+        // No act runs on the session left.
+        model.settle()
+        #expect(!model.havingThis())
+        #expect(!model.refine(.notThis))
+        #expect(!model.toggleSave())
+        #expect(!model.undo())
+        #expect(harness.router.nearby == nil)
+        #expect(try store.history.all().isEmpty)
+        #expect(try store.savedMeals.all().isEmpty)
+        #expect(try store.events.engineHistory().allSatisfy { $0.type == .impression })
+        #expect(try harness.impressions() == seen)
+        #expect(try store.sessionSnapshot.load() == nil)
+        #expect(harness.model().session == nil)
+        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+    }
+
+    /// An undo that cannot read the store changes nothing and says so; the
+    /// acts stay whole, so the next undo takes the refine back.
+    @Test func anUndoThatCannotReadKeepsTheScreen() throws {
+        let harness = try DecideHarness()
+        let faults = try #require(harness.deps.store.faults)
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        #expect(model.refine(.notThis))
+        let revision = model.revision
+        let actions = model.session?.actions
+        let dish = model.shown?.primary.dish.id
+        faults.arm(.read, code: .ioError)
+        #expect(!model.undo())
+        #expect(faults.thrown == 1)
+        #expect(model.revision == revision)
+        #expect(model.session?.actions == actions)
+        #expect(model.shown?.primary.dish.id == dish)
+        #expect(model.undo())
+        #expect(model.session?.actions == [.recommendNow])
+    }
+
+    /// The bookmark a good save set stays on when the reread after
+    /// `mealsChanged` (the root's `refreshSaved()`) cannot read.
+    @Test func aFailedBookmarkReadKeepsWhatTheSaveSet() throws {
+        let harness = try DecideHarness()
+        let faults = try #require(harness.deps.store.faults)
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        #expect(model.toggleSave())
+        #expect(model.isPrimarySaved)
+        faults.arm(.read, code: .ioError)
+        model.refreshSaved()
+        #expect(faults.thrown == 1)
+        #expect(model.isPrimarySaved)
     }
 }
 #endif

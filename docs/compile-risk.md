@@ -669,8 +669,8 @@ Compile:
     test — the data layer's fault hook, written from the data owner's
     message before it reached any branch (names final per the lead):
     `DataStore.faults` (a `StoreFaults?`, set on in-memory stores),
-    `arm(_:code:skip:repeats:)` with `.write` and `code: .diskFull` or
-    `.ioError`, `disarm()`, and `thrown` read as an `Int`. `aFailedStartStaysHomeAndSaysSo` —
+    `arm(_:code:skip:repeats:)` with `.write` or `.read` and `code:
+    .diskFull` or `.ioError`, `disarm()`, and `thrown` read as an `Int`. `aFailedStartStaysHomeAndSaysSo` —
     `@Test(arguments: [SessionMode.guided, .instant])` and a local
     closure over the `@MainActor` model. Owner: branch A; fix the names
     at the merge that brings the hook.
@@ -678,6 +678,17 @@ Compile:
     `model.justTellMe()`'s `Bool`; `DecideFirstLaunchCard` reads
     `@Environment(WSIEHaptics.self)` as an optional, as `DecideHomeView`
     does.
+12. `DecideRevealView.swift`, `TakesActsOnceSettled` — a private
+    `ViewModifier` applying `allowsHitTesting(_:)` and
+    `accessibilityHidden(_:)` with a `Bool` read from the `@Observable`
+    model, used through `.modifier(_:)` after `wsieRevealStep(_:)`.
+13. `DecideArea.swift`, `DecideRootView` — `@Environment(WSIEHaptics.self)`
+    read as an optional, and `onChange(of: model.events.restrictionsChanged)`
+    using `model.rebuild()`'s `Bool` in an `if`.
+14. `Tests/WSIEFeaturesTests/Decide/DecideHarness.swift`, `passes(_:_:_:)` —
+    `@testable import DishEngine` for the internal `Engine.core`,
+    `CatalogueIndex.indexById`, `HardFilter.init(_:core:)` and
+    `HardFilter.allows(_:_:)`, read from the engine source on this branch.
 
 Run time:
 
