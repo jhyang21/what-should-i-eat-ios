@@ -2,8 +2,8 @@
 
 This repo is authored on Windows with no Xcode. Every SDK call, manifest
 API or build setting written from memory gets an entry here: the file and
-the symbol, which do not go stale as lines move (older entries cite
-file:line).
+the symbol, which do not go stale as lines move. Do not cite line numbers;
+older entries that do lose them when next edited.
 Delete an entry once CI proves it compiles or runs. Work top to bottom when
 a run fails; fix every error from one run in one commit.
 
@@ -91,7 +91,7 @@ built):
 - `Network/HTTPTiming.swift:8,14` — `HTTPURLResponse.value(forHTTPHeaderField:)`;
   `:24-27` — `DateFormatter` with `en_US_POSIX`, GMT and the RFC 1123
   pattern for `Date` and `Retry-After`.
-- `Places/AppleSearchProvider.swift:191` — `userInfo[NSUnderlyingErrorKey]`
+- `Places/AppleSearchProvider.swift:210` — `userInfo[NSUnderlyingErrorKey]`
   cast to `any Error`, then `as? URLError` on the bridged value.
 - `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
   `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
@@ -100,6 +100,24 @@ built):
   `.timeLimit(.minutes(1))` suite trait. (The `AppAttestClientTests`
   half of this entry, and its `DCError(.serverUnavailable)` entry, closed:
   CI run 49298595437 built and ran that suite.)
+- `Places/ApplePlaceLookup.swift:80` — `MKMapItem.Identifier(rawValue:)`.
+  Written from memory, unsure whether it can fail; the result is typed
+  optional so the line compiles either way.
+- `Places/ApplePlaceLookup.swift:82` — `MKMapItemRequest(mapItemIdentifier:)`
+  (iOS 18+).
+- `Places/ApplePlaceLookup.swift:139` — `getMapItem(completionHandler:)`
+  with an `(MKMapItem?, (any Error)?)` handler, written `@Sendable` (open
+  item 8); `:172` `MKMapItemRequest.cancel()`.
+- `Places/ApplePlaceLookup.swift:83-89,99-183` — the checked continuation
+  inside `withTaskCancellationHandler` from a `@MainActor` function,
+  calling the `@MainActor` `MapItemCall.start` from the continuation's
+  body; `Mutex<State>` holding a `CheckedContinuation`; the
+  `@unchecked Sendable` wrapper for `MKMapItem`.
+- `Places/AppleSearchProvider.swift:170` — `@MainActor init?(mapItem:)` in
+  an extension of a `Sendable` struct.
+- `Places/SearchActivity.swift:45` — `withTaskCancellationHandler` and
+  `withCheckedContinuation` inside an actor, writing actor state from the
+  continuation's body.
 
 Open (run-time only; CI cannot prove them):
 
@@ -135,11 +153,31 @@ Open (run-time only; CI cannot prove them):
    then the composition root builds `KnownDishIDs` from the catalogue's
    IDs; removed when a `DishCatalogue` ID type exists and
    `CatalogueDishID` wraps it.
-6. MapKit's offline error: `Places/AppleSearchProvider.swift:164-193`
+6. MapKit's offline error: `Places/AppleSearchProvider.swift:183-213`
    reads it as an `MKError` with a `URLError` under
    `NSUnderlyingErrorKey`, from memory. If MapKit reports no network some
    other way, the person sees "Apple Maps is down" instead of "offline".
    Removed when a device run with networking off shows `.offline`.
+7. MapKit's "no such place" for a lookup by id:
+   `Places/ApplePlaceLookup.swift:44` reads it as
+   `MKError.placemarkNotFound` (nil, a dish-only row), from memory. If
+   MapKit reports it another way, a gone Apple place throws `.unavailable`
+   and pauses Apple lookups until `resume()`, and the row shows its saved
+   data. Removed when a device run with a made-up Apple place id shows nil.
+8. `Places/ApplePlaceLookup.swift:139`: the `getMapItem` handler is
+   `@Sendable`, so it is not main-actor code. A closure made in a
+   `@MainActor` function without it would be main-actor code, and Swift 6
+   traps at run time if MapKit calls it off the main thread; a compile
+   cannot show that, and the services tests stub MapKit out. Owed by the
+   Meals branch (C): a tour state or test that runs the real
+   `MapKitMapItemLookup` path for a saved Apple place, before any
+   TestFlight build with Meals. Removed when that run passes.
+9. `Places/ApplePlaceLookup.swift:99-183`: `MapItemCall` (about 75 lines)
+   bridges `getMapItem` to a continuation with its own cancel, because
+   what MapKit does with a cancelled request (calls the handler with an
+   error, or never) is not known. Owner: services. Removed, for a plain
+   `try await request.mapItem` and a small cancel box, when a CI or device
+   run shows that MapKit calls the handler after `cancel()`.
 
 Settled (from Apple's documents or source, with a CI guard):
 
@@ -182,12 +220,17 @@ Contract notes (not compile risks)
   sends each active word the function accepts, in catalogue preset order,
   and reports the rest in `unappliedQualifiers`. The function no longer
   takes a one-word `qualifier`; no build ever sent one.
-- `wsie_nearby` 429: the provider reads no `Retry-After`. The search
-  falls back to Apple, and each later search asks `wsie_nearby` again, so
-  a spent day share costs one refused request per search until the UTC
-  day ends. Not changed: the client cannot tell the install's share from
-  the IP's, and the IP's share no longer applies once the phone changes
-  network.
+- `wsie_nearby` 429 on a search: the provider reads no `Retry-After`. The
+  search falls back to Apple, and each later search asks `wsie_nearby`
+  again, so a spent day share costs one refused request per search until
+  the UTC day ends. Not changed: the client cannot tell the install's share
+  from the IP's, and the IP's share no longer applies once the phone
+  changes network.
+- `wsie_nearby` 429 on a lookup by id: `LivePlaceLookup` reads
+  `Retry-After` through `RateLimitWait` (the clamp telemetry uses) and asks
+  no more Yelp lookups until it passes, on the elapsed clock. A search is
+  not held back by it. The pause lives in memory, so a relaunch may spend
+  one refused request.
 - `wsie_event` refuses a whole batch (400) when one event's `ts` is more
   than 5 minutes ahead of the server clock. The client reads the server's
   `Date` header on every answer and clamps each `ts` to the server's time
@@ -198,7 +241,7 @@ Contract notes (not compile risks)
   counts toward `TelemetryClient.maxBatchAttempts` (5); at the cap the
   batch is dropped. Network errors do not count. A 429 waits for its
   full `Retry-After` (default 60 s), up to the end of the server's UTC day
-  plus `TelemetryClient.dayEndMargin` (5 min); a day window's 429 is not
+  plus `RateLimitWait.dayEndMargin` (5 min); a day window's 429 is not
   retried before the day ends. The wait is a span from the 429: a clock
   moved back before the 429 ends it.
 - The 429 wait lives in memory, so after a day window's 429 each launch
@@ -315,6 +358,34 @@ backboardd), and the `sysctl` and `ps` calls
 behind the per-state host line (load, free memory and five busiest
 processes in every tour log).
 
+### Screenshot load fixes: not yet run on a runner
+
+Every command here is from other projects' pull requests and scripts, not
+Apple's documentation. Delete each line once a screenshots run's records
+show it worked.
+
+- `quiet_sim.py`: `simctl spawn <udid> launchctl disable system/<label>`,
+  then `bootout system/<label>` (one project's code on iOS 27.0; another
+  used `user/<uid>/` for apsd). The read-back shows which domain works:
+  a wrong one leaves every service running or not disabled.
+- `quiet_sim.py`: bootout's exit status 3 for a service that is not
+  loaded, and `launchctl print-disabled system` printing
+  `"<label>" => disabled` (or `=> true`).
+- `stall_capture.py`: `/usr/bin/log show --last <n>s --style compact
+  --info --predicate 'process IN {"CoreSimulatorService", "simdiskimaged"}'`
+  on the host (another project used `--start` and `==` with `OR`), and the
+  shutdown lines it greps for.
+- `stall_capture.py`: `simctl list devices -j` giving each device a
+  `state` ("Booted", "Shutdown").
+- `screenshots.yml`, "Quiet the simulator": `continue-on-error: true`
+  letting the tour run after the step fails or reaches its
+  `timeout-minutes`. GitHub's documentation does not say so for a step
+  timeout; quiet_sim.worst() keeps the script under the limit either way.
+- `screenshots.yml`: the step-level `if: ${{ env.QUIET_SIM == 'on' }}`
+  reading the job's `env`, and `SIM_BOOTED_AT` written to `GITHUB_ENV` in
+  the boot step reaching `run_tour.sh` and `watch_tour.py`. The quiet
+  step's record and a since-boot host log in a stall's records show both.
+
 ### Runtime checks the compiler will not make
 
 1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a
@@ -384,8 +455,89 @@ CI run 49272234234 (fbd31e0) built and ran the install-bound batch: the
 SHA-256 hex, and the app tests' own store folder and pool turns. CI run
 49298595437 (f49ab16) built and ran the follow-up: `AttestStateSlot`,
 the `live(storeURL:attestor:readInstallID:)` seams, the stub's
-`DCError(.invalidKey)`, and every new test, `LaunchTests` included. No
-compile entry is open.
+`DCError(.invalidKey)`, and every new test, `LaunchTests` included.
+
+Open (compile; written from memory on branch `services-place-lookup-live`):
+
+- `AppTests/Wait.swift:25-36`, and its copies at the same lines in
+  `Packages/WSIEKit/Tests/WSIEFeaturesTests/Wait.swift` and
+  `Packages/WSIEKit/Tests/WSIEServicesTests/Wait.swift` — a
+  `SourceLocation` parameter defaulted to `#_sourceLocation`, passed on
+  to `#require(_:_:sourceLocation:)` with an interpolated comment.
+- `AppTests/AppEnvironmentTests.swift:238` and
+  `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:28`,
+  `reached(_:sourceLocation:)` — `Wait.until` called with a trailing
+  closure after the defaulted `sourceLocation`; in `StepLog` the
+  `@Sendable` closure reads a main-actor property with `await`.
+- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:189`
+  (also `:228`, `:440`, `:482`, `:512`), each `Gate` test —
+  `defer { gate.open() }` calling a main-actor method from the
+  main-actor async test.
+- `Packages/WSIEKit/Sources/WSIEServices/Places/RestaurantProvider.swift:33`
+  — a public typealias for a labeled tuple; `AppleSearchProvider.swift:78`
+  destructures it with `let (a, b) =`; `FixtureProvider.swift:64-66` reads
+  its labels; `YelpEdgeProvider.swift:73` returns `([], …)` for it.
+- `Packages/WSIEKit/Sources/WSIEServices/Places/FixtureProvider.swift:35` —
+  a defaulted `@escaping @Sendable` closure parameter on a public init.
+- `Packages/WSIEKit/Tests/WSIEServicesTests/FixtureProviderTests.swift:26-28`
+  — a static `flatMap`/`map` over the other two static arrays, its type
+  inferred; `:53` — a closure literal returning set and array literals as
+  `Unapplied`; `:83` — `StubTransport(always:)` with
+  `StubTransport.status(200, json:)`.
+- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:459`
+  (also `:497`, `:530`), the switch tests merged from main,
+  `settleTurns` — `for _ in 0..<Self.settleTurns { await
+  Task.detached {}.value }` from the main-actor suite, a `static let` on
+  a `@MainActor` struct read inside its own test method.
+
+Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
+and slot; app spec 2.1 and 2.5), not yet built on Apple:
+
+1. `Shell/AppShell.swift`, `setTelemetryEnabled(_:)` — a throwing
+   `Task { ... try await self.applyTelemetry(on) }` read through
+   `run.result` for the line (`lastInLine`, a `Task<Void, Never>`) and
+   `run.value` for the caller; `self` captured strongly in a `Task` on a
+   main-actor class under Swift 6.
+2. `Shell/AppShell.swift`, `hooks` — `setTelemetryEnabled: { [weak self]
+   on in try await self?.setTelemetryEnabled(on) }`: an optional-chained
+   `try await` that yields `Void?` where the hook returns `Void`.
+3. `Shell/AppShell.swift`, `init(fixture:client:)` — a default argument
+   `FixtureTelemetrySwitch()` (a main-actor class) in a main-actor init,
+   and the `@MainActor (Bool) async -> Void` closure that appends to it.
+4. `Shell/AppShell.swift`, `init(...restoredRoute:)` — a default
+   `@MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute?` closure
+   argument calling a method on `DecideModel`; `router.nearbyChanged`
+   and `restoreNearby` run after every stored property is set.
+5. `Shell/AppRouter.swift`, `nearby` — a `didSet` on a stored property of
+   an `@Observable` class, and an `@ObservationIgnored` optional
+   `@MainActor` closure property.
+6. `Shell/NearbySlot.swift`, `NearbySlot` — `Codable` on a
+   `nonisolated` struct in a module with
+   `.defaultIsolation(MainActor.self)`, used with
+   `JSONEncoder`/`JSONDecoder` from a main-actor caller.
+   `Nearby/NearbySaved.swift`, `NearbySaved`, the same.
+7. `Nearby/NearbyArea.swift`, `cover(route:deps:router:events:restored:save:)`
+   — an `@escaping @MainActor (NearbySaved) -> Void` parameter, and
+   `Shell/RootScene.swift`, `areaCover`, which passes `{
+   shell.saveNearby($0, for: route) }` (implicit `self` of the view
+   struct in an escaping closure).
+8. `Decide/DecideModel.swift`, `restoredRoute(for:)` — `NearbyRoute.ID`
+   as a parameter type in A's file.
+9. `App/AppEnvironment.swift`, the `setTelemetrySending:` closure —
+   `await ref.environment?.senders.telemetry.setEnabled(on)`, an optional
+   chain into an actor method.
+10. `Sources/WSIEData/SessionSnapshotRepository.swift`, `saveNearby`,
+    `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
+    `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
+    stand-in ran them.
+11. Tests: `AppShellTests.liveTelemetry` (the `TelemetryClient` init
+    labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
+    `AppShellTests` switch tests (`#require` on `try` inside an
+    argument list; a `@MainActor` closure handed to `makeShell`),
+    `NearbySlotTests` (`@Test(arguments:)` over `AppSheet` and a
+    `CaseIterable` enum; `JSONSerialization` casts) and
+    `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient`
+    (`await` on an actor's `isEnabled` inside `#expect`).
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover

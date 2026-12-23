@@ -1436,6 +1436,30 @@ class FeatureRules(unittest.TestCase):
             "View.swift:1, View.swift:2: one DataTelemetryQueueStore( call, the root's first store; take every later "
             "one from successor() (docs/app-spec.md, 2.1)"])
 
+    def test_the_data_sharing_setting_changes_only_through_the_shell(self):
+        for code in ("try await env.setTelemetryEnabled(false)",
+                     "try await env\n    .setTelemetryEnabled(on)",
+                     "try await hooks.setTelemetryEnabled(on)",
+                     "#if DEBUG\ntry deps.store.settings.setTelemetryEnabled(true)\n#endif"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code, folder="Settings"), [])
+        problems = self.check("try deps.store.settings.setTelemetryEnabled(false)\n"
+                              "let s = deps.store.settings\ntry s.setTelemetryEnabled(true)\n"
+                              "try environment.setTelemetryEnabled(true)", folder="Settings")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in problems],
+                         ["View.swift:1", "View.swift:3", "View.swift:4"])
+        self.assertIn("only through the shell's hook (env.setTelemetryEnabled)", problems[0])
+
+    def test_the_shell_may_write_the_data_sharing_setting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            (features / "Shell").mkdir(parents=True)
+            (features / "Shell" / "AppShell.swift").write_text(
+                "try store.settings.setTelemetryEnabled(on)", encoding="utf-8")
+            with mock.patch.object(lint_design, "FEATURES_DIR", features), \
+                    mock.patch.object(lint_design, "TELEMETRY_OWNER", features / "Shell" / "AppShell.swift"):
+                self.assertEqual(lint_design.check_feature_rules((features,)), [])
+
     def test_a_presenting_view_leaves_the_tree_behind_it(self):
         good = "Screen()\n    .behindPresentation(model.sheet != nil)\n    .sheet(item: $model.sheet) { _ in Text(\"\") }"
         self.assertEqual(self.check(good), [])
@@ -1443,6 +1467,70 @@ class FeatureRules(unittest.TestCase):
         problems = self.check("Screen()\n    .padding()\n    .fullScreenCover(item: $route) { _ in Text(\"\") }")
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("View.swift:3: .fullScreenCover needs .behindPresentation("), problems)
+
+
+class Seams(unittest.TestCase):
+    """The seam table of docs/app-spec.md, 3.2 against each area's
+    `*Area.swift` (check_seams)."""
+
+    SPEC = """### 3.2 Seams per area
+
+| Area | Seam the shell calls | What the area may call |
+|---|---|---|
+| B | `NearbyArea.cover(route:events:save:)`; on the model, `hook(for:)` | `router.closeNearby()` |
+
+`NearbyArea.later(x:)` is after the table, so it is no seam.
+"""
+    CODE = """enum NearbyArea {
+    /// `NearbyArea.inAComment(x:)`
+    static func cover(
+        route: NearbyRoute, events: StoreEvents,
+        save: @escaping @MainActor (NearbySaved) -> Void
+    ) -> some View {
+        helper(route)
+    }
+
+    private static func helper(_ route: NearbyRoute) -> some View { Text("") }
+    fileprivate static func other(_ route: NearbyRoute) -> some View { Text("") }
+}
+"""
+
+    def seams(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "Nearby"
+            folder.mkdir()
+            (folder / "NearbyArea.swift").write_text(code, encoding="utf-8")
+            return lint_design.code_seams(Path(tmp))
+
+    def test_the_table_and_the_code_agree(self):
+        spec = lint_design.spec_seams(self.SPEC)
+        self.assertEqual(spec, {"NearbyArea.cover(route:events:save:)"})
+        self.assertEqual(lint_design.check_seams(self.SPEC, self.seams(self.CODE)), [])
+
+    def test_a_label_the_table_lacks_fails_both_ways(self):
+        code = self.CODE.replace("route: NearbyRoute,", "route: NearbyRoute, deps: FeatureDependencies,")
+        problems = lint_design.check_seams(self.SPEC, self.seams(code))
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("NearbyArea.cover(route:events:save:) has no matching static func", problems[0])
+        self.assertIn("NearbyArea.cover(route:deps:events:save:) is not in the seam table", problems[1])
+        self.assertTrue(problems[1].endswith("docs/app-spec.md, 3.2"), problems[1])
+
+    def test_an_external_label_counts(self):
+        code = self.CODE.replace("route: NearbyRoute,", "for route: NearbyRoute,")
+        self.assertIn("NearbyArea.cover(for:events:save:)", self.seams(code))
+
+    def test_a_seam_with_modifiers_counts(self):
+        for modifier in ("public ", "@MainActor ", "nonisolated ", "@MainActor public "):
+            with self.subTest(modifier=modifier):
+                code = self.CODE.replace("    static func cover(", f"    {modifier}static func cover(")
+                self.assertEqual(set(self.seams(code)), {"NearbyArea.cover(route:events:save:)"})
+
+    def test_a_missing_heading_fails(self):
+        self.assertEqual(lint_design.check_seams("no table here", {}),
+                         ["docs/app-spec.md: no '### 3.2 Seams per area' heading to read the seams from"])
+
+    def test_the_shipped_spec_and_areas_agree(self):
+        self.assertEqual(lint_design.check_seams(), [])
 
 
 class TourPending(unittest.TestCase):

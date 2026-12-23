@@ -99,7 +99,8 @@ jobs:
   # Design rules on every pull request, UI change or not: generated tokens,
   # contrast and glyph catalog are current; the design lint (tokens only in
   # views, diet claims, gallery Debug-only, every gallery page on the tour);
-  # the script tests.
+  # no yield or sleep loops in the Swift tests, and every Wait.swift the
+  # same; the script tests.
   design:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -126,6 +127,9 @@ jobs:
             git fetch --no-tags --depth=1 origin "$BASE_SHA"
           fi
           python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"
+
+      - name: "Swift test waits: no yield or sleep loops, one Wait.swift"
+        run: python3 -I -B scripts/lint_test_waits.py
 
       # Pillow for the contact-sheet tests; the runner's Python is
       # externally managed (PEP 668), so it goes in a venv.
