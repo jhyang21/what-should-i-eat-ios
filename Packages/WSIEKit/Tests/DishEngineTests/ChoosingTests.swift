@@ -248,6 +248,49 @@ import Testing
         #expect(checked > 10)
     }
 
+    /// A refinement with no strictly better dish offers its closest dish
+    /// for the diner to tap, so that dish must be one the session may show
+    /// (spec section 5, "Refinement"): inside the current strict rule, not
+    /// the refined dish, not the dish leading now, never held back.
+    /// Checked on guided, instant and already-refined screens, for the
+    /// primary and for each named alternative.
+    static func everyClosestIsChoosable(_ e: Engine, seeds: Range<UInt64>) -> (picks: Int, bad: [String]) {
+        let directions: [Refinement.Kind] = [.lighter, .cheaper, .lessSpicy, .warmer]
+        var picks = 0
+        var bad: [String] = []
+        for seed in seeds {
+            let (g, _) = run(e, context(seed: seed), pick: randomPick(seed))
+            var screens = [g, e.startSession(context: context(seed: seed)).recommendNow()]
+            screens += directions.compactMap { refined(g.refining(Refinement($0))) }
+            for s in screens {
+                guard let rec = recommendation(s) else { continue }
+                for kind in directions {
+                    for named in [nil] + rec.alternatives.map(\.dish.id) {
+                        guard case let .noStrictImprovement(c?) = s.refining(Refinement(kind, dishId: named)) else { continue }
+                        picks += 1
+                        let held = e.core.isHeld[e.core.indexById[c.dish.id]!]
+                        if held || s.choosing(c.dish.id) == nil {
+                            bad.append("seed \(seed) \(kind) on \(named ?? "primary"): \(c.dish.id)\(held ? " (held back)" : "")")
+                        }
+                    }
+                }
+            }
+        }
+        return (picks, bad)
+    }
+
+    @Test func everyClosestDishIsChoosable() {
+        let (picks, bad) = Self.everyClosestIsChoosable(engine, seeds: 0..<60)
+        #expect(picks > 200)
+        #expect(bad.count == 0, "of \(picks): \(bad.prefix(3))")
+    }
+
+    @Test func everyClosestDishIsChoosableWithHeldBackCourses() {
+        let (picks, bad) = Self.everyClosestIsChoosable(HeldBackTests.engine(HeldBackTests.vocabulary), seeds: 0..<60)
+        #expect(picks > 200)
+        #expect(bad.count == 0, "of \(picks): \(bad.prefix(3))")
+    }
+
     /// The acts are the app's saved session (its snapshot keeps them), so
     /// their JSON is pinned: a change here needs a new snapshot version.
     @Test func actionEncodingIsPinned() throws {

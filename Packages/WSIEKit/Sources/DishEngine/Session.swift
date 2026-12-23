@@ -100,9 +100,12 @@ public struct Refinement: Sendable, Hashable, Codable {
 public enum RefineResult: Sendable {
     case refined(Session)
     /// No remaining dish is strictly better on that attribute. The session
-    /// is unchanged; `closest` is the shown dish that comes nearest, built
-    /// like every other pick (ask, notices, reason, contrast with the
-    /// refined dish) and never a held-back course.
+    /// is unchanged; `closest` is the dish that comes nearest, built like
+    /// every other pick (ask, notices, reason, contrast with the refined
+    /// dish). It is a dish the session may show (inside the current strict
+    /// rule), never the refined dish, the one leading now or a held-back
+    /// course, so on a recommendation `choosing` accepts it. Nil when no
+    /// such dish is left.
     case noStrictImprovement(closest: DishPick?)
 }
 
@@ -486,10 +489,18 @@ struct SessionState: Sendable {
             next.strict = nil
             // A held-back course is never the primary, so it can neither
             // satisfy the refinement nor stand in for it.
-            var others = next.candidates(base).filter { $0 != star && !core.isHeld[$0] }
+            let others = next.candidates(base).filter { $0 != star && !core.isHeld[$0] }
             if !others.contains(where: { rule.passes(core.attr($0, axis.attribute)) }) {
-                let post = Posterior(logw: logw, candidates: others)
-                others.sort { a, b in
+                // The closest dish is offered for the diner to tap, so it
+                // comes from what `choosing` accepts on this screen: inside
+                // the current strict rule, neither the refined dish nor the
+                // one leading now.
+                var lead: Int?
+                if case let .recommend(r) = step { lead = core.indexById[r.primary.dish.id] }
+                let shown = recommenderInput(posterior(base), base).post.indices
+                var pool = shown.filter { $0 != star && $0 != lead && !core.isHeld[$0] }
+                let post = Posterior(logw: logw, candidates: pool)
+                pool.sort { a, b in
                     let da = abs(core.attr(a, axis.attribute) - ref)
                     let db = abs(core.attr(b, axis.attribute) - ref)
                     if da != db { return da < db }
@@ -500,7 +511,7 @@ struct SessionState: Sendable {
                 let input = Recommender.Input(
                     post: post, base: base, answers: asked, indifferent: indifferent, mode: mode,
                     allowed: { _ in true }, primaryReason: nil, primaryPosition: nil)
-                return .failure(RefineFailure(closest: others.first.map {
+                return .failure(RefineFailure(closest: pool.first.map {
                     Recommender.pick($0, input, contrastTo: star, wildcard: false, reasonOverride: nil)
                 }))
             }
