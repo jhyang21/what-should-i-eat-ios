@@ -113,6 +113,16 @@ for each item: place rows.
 
 **Text button.** `accentText` label, no fill. "Undo", "Not now".
 
+**Top bar.** `WSIETopBar`: the text buttons at the top of a screen. One row,
+the first button at the leading edge and the rest at the trailing edge, while
+every label fits on one line. When they do not fit, the first takes its own
+line and the rest wrap below it by whole buttons. The words, their order and
+the 44 pt targets stay the same. It measures the labels instead of testing
+the text size, so where the row gives way depends on the phone, the words and
+Bold Text. A label wider than the screen would still break; "Start over",
+"Meals" and "Settings" each fit the smallest iPhone at AX5. Two text buttons
+never share a plain `HStack` (section 10).
+
 ### Chip
 
 Refine choices ("Not this", "Lighter", "Cheaper", "Less spicy", "More like
@@ -644,6 +654,7 @@ Haptics setting turns them all off; there is no in-app switch.
   - The reveal glyph drops from `glyphHero` to `glyphTile`, so the name
     and reason come first.
   - Alternative tiles become a vertical list of rows.
+  - A top bar that no longer fits one row takes more lines (section 2).
   - Place rows stack: badge, then the name at full width, then the
     bookmark and Directions in a row.
   - The pinned primary button scrolls with the content instead of pinning.
@@ -1283,13 +1294,17 @@ These rules are enforced by checks, not by review.
     each of those pairs in `views`, so a child's color on a parent's fill
     is checked like the parent's own;
   - a figure and its unit joined by a plain space in copy (section 6);
+  - two or more text buttons in one `HStack` in feature code (section 2, Top
+    bar);
   - diet claim words in copy, and "Ask without" words outside `Diet.swift`
     (section 2, Diet note);
   - an announcement posted outside `Announce.swift` (section 9,
     Announcements), and an `.accessibilityIdentifier` chained onto a Yelp
     part (section 2, Rating line);
   - a tour copy of a gallery id or value that differs from WSIEDesign's:
-    the chip ids and their "On" and "Off", the `WSIEYelpID` ids, and the
+    the chip ids and their "On" and "Off", the one-line text button's id,
+    the top bar ids, each checked by `TourChecks.topBarLabelsStayOnOneLine`,
+    the `WSIEYelpID` ids, and the
     field id prefix, with every `WSIEGalleryFieldState` checked by
     `TourChecks.fieldsReadTheirMessage`;
   - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
@@ -1315,6 +1330,11 @@ These rules are enforced by checks, not by review.
   - Number flow. The lint follows a constant by name across scanned files,
     not through function returns, initialisers or targets outside the scan
     list; the allowed count calls are matched by name, not by type.
+  - Rows of buttons. The rule counts `WSIETextButton(` written inside an
+    `HStack`; it cannot see one drawn by a `ForEach`, by a view the row
+    names, or by an `HStackLayout`, two compact buttons side by side, or a
+    row whose `{` starts its own line. It counts both branches of an
+    `if`/`else`; where only one shows, use the allow marker.
   The owner of each list is the design module; a rule moves to an
   allowlist when the lint can read types (for example through
   SwiftSyntax), which removes these gaps.

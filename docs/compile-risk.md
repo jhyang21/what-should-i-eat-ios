@@ -439,6 +439,14 @@ Written on branch `design-gaps` for PR 40, from memory:
    nothing, and that VoiceOver reads the card's label and then its hint,
    is from memory; check on a device with VoiceOver.
 
+Written on branch `shell/top-bar-fit`, from memory:
+
+11. `TopBar.swift`, `WSIETopBar` — the calls are `WSIEFlowLayout`'s,
+   which compiles on Apple. From memory: that a `Button` given
+   `ProposedViewSize(width: nil, height: nil)` answers with its label on one
+   line, so the row gives way before a label wraps. gallery-buttons at
+   small-ax3 shows it: `TourChecks.topBarLabelsStayOnOneLine` fails if not.
+
 Not compile risks, but unproven until a run shows them (PR 40):
 
 - `scripts/gen_tokens.py`, `edge_pairs` — an edge whose colours already

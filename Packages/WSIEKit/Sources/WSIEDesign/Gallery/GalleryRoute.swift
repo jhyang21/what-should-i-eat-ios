@@ -79,6 +79,12 @@ public nonisolated enum WSIEGalleryID {
     /// text field and that a note or problem is read with it
     /// (`TourChecks.fieldsReadTheirMessage`).
     public static func field(_ state: WSIEGalleryFieldState) -> String { "gallery.field.\(state.rawValue)" }
+    /// The buttons page's text button with a row to itself, so its label is
+    /// one line. The tour holds every top bar button to its height
+    /// (`TourChecks.topBarLabelsStayOnOneLine`).
+    public static let oneLineTextButton = "gallery.textButton.oneLine"
+    /// One button of a top bar on the buttons page.
+    public static func topBar(_ button: String) -> String { "gallery.topBar.\(button)" }
     /// The type page's sample line in one text style.
     public static func typeSample(_ style: String) -> String { "gallery.type.\(style)" }
 }
