@@ -87,8 +87,7 @@ final class MealsModel {
     /// A ref with no entry shows a dish-only row: the lookup answered nil,
     /// threw, or has not answered yet.
     private(set) var places: [PlaceRef: Place] = [:]
-    /// When each of `places` was filed, on `elapsed`. A load drops those
-    /// older than `PlaceCache.defaultLifetime`.
+    /// When each of `places` was filed, on `elapsed` (`dropAgedPlaces`).
     @ObservationIgnored private var filedAt: [PlaceRef: TimeInterval] = [:]
     /// False until a read of the store went through; nothing that shows a
     /// stored row appears before then.
@@ -115,8 +114,8 @@ final class MealsModel {
     /// at most once per load. Calls that overlap all reach the lookup,
     /// which joins them into one ask per ref (`LivePlaceLookup`, R4).
     @ObservationIgnored private var asked: Set<PlaceRef> = []
-    /// `openDirections` is waiting for Apple Maps to open.
-    @ObservationIgnored private var openingDirections = false
+    /// Places whose `openDirections` is waiting for Apple Maps to open.
+    @ObservationIgnored private var openingDirections: Set<PlaceRef> = []
     /// Built on first use, so only the model the sheet keeps builds it
     /// (`MealsArea.sheet` makes a model on each evaluation; `@State` keeps
     /// the first).
@@ -147,13 +146,11 @@ final class MealsModel {
     /// error and "Try again". Places no saved meal names any more are
     /// dropped; the rest stay on screen while their rows ask again. A
     /// place past the cache's lifetime goes first, even if the read fails:
-    /// a row off screen does not ask again, so nothing else would drop it
+    /// a row off screen does not ask again, so its place would stay
     /// (Yelp's 24 hours, app-spec 5). Rows ask again after a failed read
     /// too, so a place dropped then comes back.
     func load() {
-        let now = elapsed.elapsed()
-        filedAt = filedAt.filter { now - $0.value < PlaceCache.defaultLifetime }
-        places = places.filter { filedAt[$0.key] != nil }
+        dropAgedPlaces()
         loadCount += 1
         asked = []
         do {
@@ -172,6 +169,13 @@ final class MealsModel {
         places = places.filter { refs.contains($0.key) }
     }
 
+    /// Takes places older than `PlaceCache.defaultLifetime` off the screen.
+    private func dropAgedPlaces() {
+        let now = elapsed.elapsed()
+        filedAt = filedAt.filter { now - $0.value < PlaceCache.defaultLifetime }
+        places = places.filter { filedAt[$0.key] != nil }
+    }
+
     /// When Meals opens and each time its scene becomes active again
     /// (docs/app-spec.md, 6.3). Until a read went through, the store is
     /// read first, so the rows show at once and ask nothing yet. Then the
@@ -179,10 +183,11 @@ final class MealsModel {
     /// ask: on open `lookupsOpen` starts them, later a new read does. The
     /// other order would let rows ask a source still paused by an old
     /// failure and stay dish-only for the whole load. One read per call,
-    /// so a store that fails shows its error once.
+    /// so a store that fails shows its error once. Aged places go before
+    /// the wait for the lookup, so none shows while it resumes.
     func resume() async {
         let opening = !loaded
-        if opening { load() }
+        if opening { load() } else { dropAgedPlaces() }
         await deps.placeLookup.resume()
         lookupsOpen = true
         if !opening { load() }
@@ -307,13 +312,13 @@ final class MealsModel {
     /// Directions to a saved meal's place in Apple Maps. Not a session
     /// choice: no taste event and no history change. `directions_opened`
     /// goes only when Apple Maps opened. False when nothing opened, and for
-    /// a tap while an earlier one is still opening, so a double tap opens
-    /// and records once. The row offers it only when
+    /// a tap while an earlier one for the same place is still opening, so a
+    /// double tap opens and records once. The row offers it only when
     /// `DirectionsLink.url(for:)` has a URL.
     func openDirections(to place: Place, dishId: String) async -> Bool {
-        guard !openingDirections, let url = DirectionsLink.url(for: place) else { return false }
-        openingDirections = true
-        defer { openingDirections = false }
+        guard let url = DirectionsLink.url(for: place), openingDirections.insert(place.ref).inserted
+        else { return false }
+        defer { openingDirections.remove(place.ref) }
         guard await deps.directions.open(url) else { return false }
         record(.directionsOpened, dishId: dishId, source: place.source)
         return true

@@ -600,6 +600,12 @@ struct WSIEGalleryMealsPage: View {
                     isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Golden Dumpling House") {}
                 ) { EmptyView() }
             }
+            WSIEGallerySection(title: "Place row, no line under the name") {
+                WSIEPlaceRow(
+                    number: nil, name: "Little Lantern Cafe", meta: nil,
+                    isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Little Lantern Cafe") {}
+                ) { EmptyView() }
+            }
             WSIEGallerySection(title: "Place row, no Directions") {
                 WSIEPlaceRow(
                     number: nil, name: "Pho Saigon Noodle", meta: "Saved Tuesday",

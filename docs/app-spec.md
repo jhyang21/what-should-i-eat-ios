@@ -474,14 +474,17 @@ ask stores nothing and asks no further ref, and the row asks again when it shows
 and each time the scene becomes active: until a read went through it
 reads the store first, so the rows show at once; then it resumes the
 lookup, and only then may rows ask (`lookupsOpen`, then a new read on
-each later call). One read per call, so a failing store shows its error
-once. One rule (`MealsPlaceLine.of`) decides a place's line: a Yelp place
+each later call). A later call drops aged places before it waits for the
+lookup, so none shows after a long suspension. One read per call, so a
+failing store shows its error once. One rule (`MealsPlaceLine.of`)
+decides a place's line: a Yelp place
 shows only with a Yelp business link, stars and a review count (5);
 missing any one, or a source with no rule, the row is dish-only. An Apple
 place shows the "Apple Maps" tag. Directions shows only when
 `DirectionsLink` has a URL, and its haptic plays once Apple Maps opened; a
-second tap while Apple Maps is opening does nothing. A place with no
-price, category or address has no line under its name.
+second tap for the same place while Apple Maps is opening does nothing. A
+place with no price, category or address (blank counts as none) has no line
+under its name.
 A failed read after the first keeps the rows and offers "Try again" on
 the error line. The model holds a failed read (`loadFailed`) apart from a
 failed act (`actFailure`): only a read that goes through clears the first,

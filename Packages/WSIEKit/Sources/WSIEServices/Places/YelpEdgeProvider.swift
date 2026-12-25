@@ -403,25 +403,12 @@ struct LookupRateLimit: Error {
     let wait: TimeInterval
 }
 
-public enum YelpLinks {
+enum YelpLinks {
     /// Only an https page on yelp.com opens; anything else is dropped.
     static func yelpPage(_ raw: String) -> URL? {
         guard let url = URL(string: raw), url.scheme == "https", let host = url.host()?.lowercased(),
               host == "yelp.com" || host.hasSuffix(".yelp.com")
         else { return nil }
         return url
-    }
-
-    /// The Yelp page of a saved business, built from its id alone:
-    /// `https://www.yelp.com/biz/{id}`. A Meals row shows it when no fresh
-    /// place is at hand (app-spec 6.3). Nil for a ref of another source or
-    /// an id the lookup pattern refuses, so no other text lands in the path.
-    ///
-    /// `/biz/{id}` redirecting to the business page is Yelp website
-    /// behaviour (checked 2026-12-13), not an API promise. Owner: services;
-    /// changes if Yelp stops serving it.
-    public static func businessPage(for ref: PlaceRef) -> URL? {
-        guard ref.source == .yelp, PlaceLookupBody.acceptsID(ref.id) else { return nil }
-        return yelpPage("https://www.yelp.com/biz/\(ref.id)")
     }
 }

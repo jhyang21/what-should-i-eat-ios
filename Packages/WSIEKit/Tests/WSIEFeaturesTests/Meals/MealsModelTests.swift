@@ -195,6 +195,29 @@ struct MealsModelTests {
         #expect(meals.model.loadCount == loads + 1)
     }
 
+    /// Back after a long suspension: a place past the cache's lifetime is
+    /// off the screen before the lookup resumed (Yelp's 24 hours,
+    /// app-spec 5); a younger one stays.
+    @Test func aReturnDropsAgedPlacesBeforeTheLookupResumes() async throws {
+        let lookup = ScriptedLookup()
+        defer { lookup.release() }
+        let clock = FixedElapsedClock()
+        let refs = PlaceFixtures.yelp.prefix(2).map(\.ref)
+        try #require(refs.count == 2)
+        let meals = try await Meals(lookup: lookup, elapsed: clock) { try save($0, places: refs) }
+        await meals.model.lookUp(refs[0])
+        clock.advance(by: 1)
+        await meals.model.lookUp(refs[1])
+        clock.advance(by: PlaceCache.defaultLifetime - 1)
+        #expect(Set(meals.model.places.keys) == Set(refs))
+        lookup.holdResumes()
+        let returning = Task { await meals.model.resume() }
+        try await Wait.until("the lookup resumes again") { lookup.steps.count(where: { $0 == "resume" }) == 2 }
+        #expect(Array(meals.model.places.keys) == [refs[1]])
+        lookup.release()
+        await returning.value
+    }
+
     /// One rule decides a saved place's line. A Yelp place needs a Yelp
     /// business link, stars and a review count; missing any one, the row
     /// is dish-only (app-spec 5, D9).
@@ -240,6 +263,22 @@ struct MealsModelTests {
                          categories: ["Thai"])
         #expect(MealsCopy.meta(full) == "$$ · Thai")
         #expect(MealsCopy.spokenMeta(full) == "Price 2 of 4, Thai")
+    }
+
+    /// Blank text from a provider counts as none: no empty line, and no
+    /// separator with nothing after it.
+    @Test(arguments: ["", " \n"])
+    func blankTextNeverMakesAMetaLine(_ blank: String) throws {
+        let ref = try PlaceRef(source: .apple, id: "I0000000000000A01")
+        let bare = Place(ref: ref, name: "Pho Synthetic One", address: blank, categories: [blank])
+        #expect(MealsCopy.meta(bare) == nil)
+        #expect(MealsCopy.spokenMeta(bare) == nil)
+        let addressed = Place(ref: ref, name: "Pho Synthetic One", address: "100 Example St", categories: [blank])
+        #expect(MealsCopy.meta(addressed) == "100 Example St")
+        #expect(MealsCopy.spokenMeta(addressed) == "100 Example St")
+        let priced = Place(ref: ref, name: "Pho Synthetic One", priceLevel: 2, categories: [blank])
+        #expect(MealsCopy.meta(priced) == "$$")
+        #expect(MealsCopy.spokenMeta(priced) == "Price 2 of 4")
     }
 
     // MARK: Failures (2.4)
@@ -482,6 +521,34 @@ struct MealsModelTests {
         #expect(opener.opens == 2)
     }
 
+    /// Directions to one place while another's is still opening: both open.
+    @Test func directionsToAnotherPlaceOpenWhileOneIsOpening() async throws {
+        let opener = HeldOpener()
+        defer { opener.release() }
+        let places = Array(PlaceFixtures.yelp.prefix(2))
+        try #require(places.count == 2)
+        let meals = try await Meals(opener: opener) { try save($0, places: places.map(\.ref)) }
+        let dishId = try #require(meals.model.saved.first).dishId
+        let first = Task { await meals.model.openDirections(to: places[0], dishId: dishId) }
+        try await Wait.until("the first place opens Apple Maps") { opener.opens == 1 }
+        #expect(await meals.model.openDirections(to: places[1], dishId: dishId), "the other place opened nothing")
+        opener.release()
+        #expect(await first.value)
+    }
+
+    /// Apple Maps did not open: nothing recorded, and a retry opens.
+    @Test func directionsThatDidNotOpenCanBeTriedAgain() async throws {
+        let opener = HeldOpener(firstAnswer: false)
+        opener.release()
+        let place = try #require(PlaceFixtures.yelp.first)
+        let meals = try await Meals(opener: opener) { try save($0, places: [place.ref]) }
+        let dishId = try #require(meals.model.saved.first).dishId
+        #expect(await !meals.model.openDirections(to: place, dishId: dishId))
+        #expect(meals.telemetry.events.isEmpty)
+        #expect(await meals.model.openDirections(to: place, dishId: dishId), "the retry opened nothing")
+        #expect(meals.telemetry.events.map(\.type) == [.directionsOpened])
+    }
+
     @Test func aProviderLinkSendsPlaceOpened() async throws {
         let meals = try await Meals { deps in try save(deps, places: [nil]) }
         let dishId = try #require(meals.model.saved.first).dishId
@@ -632,13 +699,16 @@ final class ScriptedLookup: PlaceLookup {
 }
 
 /// An opener whose first open waits until `release()`, as Apple Maps
-/// takes a moment to open. Counts the opens.
+/// takes a moment to open, then answers `firstAnswer`; later opens answer
+/// true at once. Counts the opens.
 final class HeldOpener: DirectionsOpening {
     private let count = Mutex(0)
+    private let firstAnswer: Bool
     private let gate: AsyncStream<Void>
     private let gateSignal: AsyncStream<Void>.Continuation
 
-    init() {
+    init(firstAnswer: Bool = true) {
+        self.firstAnswer = firstAnswer
         let pair = AsyncStream<Void>.makeStream()
         gate = pair.stream
         gateSignal = pair.continuation
@@ -655,10 +725,9 @@ final class HeldOpener: DirectionsOpening {
             count += 1
             return count == 1
         }
-        if first {
-            for await _ in gate {}
-        }
-        return true
+        guard first else { return true }
+        for await _ in gate {}
+        return firstAnswer
     }
 }
 

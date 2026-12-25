@@ -211,15 +211,25 @@ enum MealsCopy {
 
     /// "$$ · Thai": the price and the first category. A lookup by id has no
     /// distance (`PlaceLookup`), so there is none to show. With neither,
-    /// the address, else nil, which leaves the line out.
+    /// the address, else nil, which leaves the line out. Blank text counts
+    /// as none.
     static func meta(_ place: Place) -> String? {
-        let parts = [place.priceText, place.categories.first].compactMap { $0 }
-        return parts.isEmpty ? place.address : parts.joined(separator: " · ")
+        metaLine(place, price: place.priceText, separator: " · ")
     }
 
     /// The meta line in words: "Price 2 of 4, Thai".
     static func spokenMeta(_ place: Place) -> String? {
-        let parts = [place.priceLevel.map { "Price \($0) of 4" }, place.categories.first].compactMap { $0 }
-        return parts.isEmpty ? place.address : parts.joined(separator: ", ")
+        metaLine(place, price: place.priceLevel.map { "Price \($0) of 4" }, separator: ", ")
+    }
+
+    private static func metaLine(_ place: Place, price: String?, separator: String) -> String? {
+        let parts = [price, filled(place.categories.first)].compactMap { $0 }
+        return parts.isEmpty ? filled(place.address) : parts.joined(separator: separator)
+    }
+
+    /// `text` without the space around it; nil when nothing is left.
+    private static func filled(_ text: String?) -> String? {
+        guard let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return trimmed
     }
 }
