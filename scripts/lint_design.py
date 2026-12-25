@@ -1136,10 +1136,12 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
     - `.setTelemetryEnabled(` only in Shell/AppShell.swift or on the
       shell's hook (`env.` or `hooks.`), so the live client hears of every
       change to the setting (app-spec 2.1, "The data-sharing switch");
-    - `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in Shell/SharingOffMarker.swift or on the
-      shell's hook, the shell or the marker (`env.`, `hooks.`,
-      `sharingOff.`, and `self.` in Shell/AppShell.swift), so no client starts and no screen shows "on" while
-      an "off" waits outside the store (same section);
+    - `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in
+      Shell/SharingOffMarker.swift or on the shell's hook, the shell or the
+      marker (`env.`, `hooks.`, `sharingOff.`, and `self.` in
+      Shell/AppShell.swift), so no client starts and no screen shows "on"
+      while an "off" waits outside the store (same section). The marker reads
+      only `.telemetryEnabledOrOff(`, so a read that fails counts as off;
     - no `await` on `telemetry.record(`: it is synchronous, so the event is
       in the client before a later "off" (app-spec 2.1).
     And everywhere: a view that presents a sheet or cover applies
@@ -1185,7 +1187,13 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                         problems.append(f"{where}:{line_of(code, match.start())}: the data-sharing setting changes "
                                         "only through the shell's hook (env.setTelemetryEnabled), which also turns "
                                         "the live client (docs/app-spec.md, 2.1)")
-            if path != TELEMETRY_READ_OWNER:
+            if path == TELEMETRY_READ_OWNER:
+                for match in TELEMETRY_READ.finditer(code):
+                    if shipped(match.start()) and "OrOff" not in match.group():
+                        problems.append(f"{where}:{line_of(code, match.start())}: read the data-sharing setting with "
+                                        "telemetryEnabledOrOff(), so a read that fails counts as off "
+                                        "(docs/app-spec.md, 2.1)")
+            else:
                 for match in TELEMETRY_READ.finditer(code):
                     receiver = match.group(1)
                     if shipped(match.start()) and (receiver is None or (receiver == "self"

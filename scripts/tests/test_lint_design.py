@@ -1673,6 +1673,18 @@ class FeatureRules(unittest.TestCase):
                     mock.patch.object(lint_design, "TELEMETRY_READ_OWNER", features / "Shell" / "SharingOffMarker.swift"):
                 self.assertEqual(lint_design.check_feature_rules((features,)), [])
 
+    def test_the_marker_takes_a_setting_read_that_fails_as_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            marker = features / "Shell" / "SharingOffMarker.swift"
+            marker.parent.mkdir(parents=True)
+            marker.write_text("!isSet && ((try? store.settings.telemetryEnabled()) ?? true)", encoding="utf-8")
+            with mock.patch.object(lint_design, "FEATURES_DIR", features), \
+                    mock.patch.object(lint_design, "TELEMETRY_READ_OWNER", marker):
+                problems = lint_design.check_feature_rules((features,))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("with telemetryEnabledOrOff()", problems[0])
+
     def test_telemetry_is_recorded_without_a_hop(self):
         self.assertEqual(self.check("deps.telemetry.record(event)\nawait telemetry.flush()"), [])
         for code in ("Task { await telemetry.record(event) }", "await deps.telemetry.record(event)",

@@ -215,7 +215,8 @@ shipped `.telemetryEnabled(` or `.telemetryEnabledOrOff(` read in
 WSIEFeatures or App outside `Shell/SharingOffMarker.swift`, unless
 called on `env.`, `hooks.` or `sharingOff.`, or on `self.` in
 `Shell/AppShell.swift`, so no raw store read can start a client or show
-"on" while an "off" waits.
+"on" while an "off" waits. The marker itself may read only
+`telemetryEnabledOrOff()`, so a read that fails counts as off.
 
 - Default: off (`telemetry_enabled`, `DEFAULT 0`). App Review Guideline
   5.1.1(ii) asks for consent even for anonymous data, so until the user
@@ -251,7 +252,8 @@ called on `env.`, `hooks.` or `sharingOff.`, or on `self.` in
   launch with sharing off, by the setting or the marker, never loads it
   and clears it again. A launch with sharing on sends it: after an "off"
   that neither the store nor the marker kept, or after an off and on (a
-  delete that throws included) with no save since.
+  delete that throws included) with no save since. `docs/PROGRESS.md` has
+  the open item.
 - On: the write first, then the client. The client sends nothing from
   before the switch, since off emptied its queue (Limits has the stored
   one the phone could not clear). If the write throws, the client and
