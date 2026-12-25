@@ -10,22 +10,42 @@ import WSIEServices
 @Suite(.timeLimit(.minutes(1)))
 struct AppEnvironmentTests {
     /// The live build order over a store file of the test's own, in a new
-    /// folder, so the tests never read or write the host app's store.
+    /// folder, and a data-sharing marker on a defaults suite of its own, so
+    /// the tests never read or write the host app's store or defaults.
     static func live(
+        storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
-        readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil
+        readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
+        sharingOff: SharingOffMarker? = nil
     ) throws -> AppEnvironment {
+        try AppEnvironment.live(
+            storeURL: storeURL ?? newStoreURL(), attestor: attestor, readInstallID: readInstallID,
+            sharingOff: sharingOff ?? newMarker())
+    }
+
+    static func newStoreURL() throws -> URL {
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "AppEnvironmentTests-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return try AppEnvironment.live(
-            storeURL: folder.appending(path: "store.sqlite"), attestor: attestor, readInstallID: readInstallID)
+        return folder.appending(path: "store.sqlite")
+    }
+
+    /// A marker on a new defaults suite; `pending` starts it set, as after
+    /// a failed write of "off".
+    static func newMarker(pending: Bool = false) throws -> SharingOffMarker {
+        let defaults = try #require(UserDefaults(suiteName: "AppEnvironmentTests-\(UUID().uuidString)"))
+        if pending { defaults.set(true, forKey: SharingOffMarker.key) }
+        return SharingOffMarker(defaults: defaults)
     }
 
     /// Under the app-hosted tests the app's default store refuses to open,
     /// by every path that would open it.
-    @Test func theDefaultStoreRefusesToOpenUnderTests() {
+    @Test func theDefaultStoreRefusesToOpenUnderTests() throws {
         #expect(throws: HostedTests.DefaultStoreRefused.self) { try AppEnvironment.live() }
+        let storeURL = try Self.newStoreURL()
+        #expect(throws: HostedTests.DefaultStoreRefused.self, "the host app's defaults") {
+            try AppEnvironment.live(storeURL: storeURL)
+        }
         // `atStart()` calls `attempt()` here: no fixture argument.
         if case .failed = Launch.atStart() {} else {
             Issue.record("Launch.atStart() built the live app over the default store")
@@ -77,20 +97,53 @@ struct AppEnvironmentTests {
 
     /// The data-sharing switch reaches the client that sends now: the
     /// launch's, then, after a wipe, the new install's, which starts from
-    /// the stored setting (the wipe keeps it).
+    /// the stored setting (the wipe keeps it). A fresh store starts off.
     @Test func theDataSharingSwitchTurnsTheCurrentClient() async throws {
         let environment = try Self.live()
-        #expect(await environment.senders.telemetry.isEnabled, "a fresh store has data sharing on")
-        try await environment.shell.setTelemetryEnabledForTests(false)
-        #expect(!(await environment.senders.telemetry.isEnabled))
+        #expect(!(await environment.senders.telemetry.isEnabled), "data sharing is on before the user turned it on")
+        try await environment.shell.setTelemetryEnabledForTests(true)
+        #expect(await environment.senders.telemetry.isEnabled)
 
+        // Wiped while on, then while off: a wipe that wrote either value
+        // fails one of them.
         let launchClient = environment.senders.telemetry
         #expect(!(await environment.shell.deleteEverythingForTests()))
         #expect(environment.senders.telemetry !== launchClient)
-        #expect(!(await environment.senders.telemetry.isEnabled), "the new client ignored the stored setting")
+        #expect(await environment.senders.telemetry.isEnabled, "the new client ignored the stored setting")
+        try await environment.shell.setTelemetryEnabledForTests(false)
+        #expect(!(await environment.senders.telemetry.isEnabled))
+        #expect(!(await environment.shell.deleteEverythingForTests()))
+        #expect(!(await environment.senders.telemetry.isEnabled), "the wipe turned data sharing on")
         try await environment.shell.setTelemetryEnabledForTests(true)
         #expect(await environment.senders.telemetry.isEnabled)
         #expect(!(await launchClient.isEnabled), "the switch turned the old install's client back on")
+    }
+
+    /// An "off" the store could not keep (app-spec 2.1, "The data-sharing
+    /// switch"): with the marker set, the launch's client starts off
+    /// though the store says on, and so does the client a wipe builds.
+    /// The foreground retry writes "off" to the store and clears the
+    /// marker; sharing stays off.
+    @Test func theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff() async throws {
+        // The store says on before the launch, so only the marker keeps
+        // the clients off.
+        let storeURL = try Self.newStoreURL()
+        try DataStore.onDisk(url: storeURL).settings.setTelemetryEnabled(true)
+        let marker = try Self.newMarker(pending: true)
+        #expect(marker.isSet)
+        let environment = try Self.live(storeURL: storeURL, sharingOff: marker)
+        #expect(!(await environment.senders.telemetry.isEnabled), "the launch's client ignored the marker")
+        #expect(!environment.shell.telemetryEnabledForTests())
+
+        #expect(!(await environment.shell.deleteEverythingForTests()))
+        #expect(marker.isSet, "the wipe cleared the marker")
+        #expect(!(await environment.senders.telemetry.isEnabled), "the new client ignored the marker")
+
+        await environment.didBecomeActive().value
+        #expect(!marker.isSet, "the retry left the marker")
+        // Marker clear and sharing off: the store holds off.
+        #expect(!environment.shell.telemetryEnabledForTests())
+        #expect(!(await environment.senders.telemetry.isEnabled))
     }
 
     struct ReadFailed: Error {}

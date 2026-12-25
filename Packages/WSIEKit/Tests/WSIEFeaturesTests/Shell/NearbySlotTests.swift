@@ -13,11 +13,14 @@ struct NearbySlotTests {
     static let sessionId = "00000000-0000-4000-8000-0000000000c1"
     static let typed = NearbySaved(typedOrigin: "corner of 5th and Main")
 
-    /// A route over a real history entry, as "I'm having this" makes one.
-    func makeRoute(_ deps: FeatureDependencies, dish index: Int = 0) throws -> NearbyRoute {
+    /// A route over a real history entry, as "I'm having this" makes one:
+    /// in the session that `mark` names, or in a new live start's.
+    func makeRoute(_ deps: FeatureDependencies, dish index: Int = 0, mark: HistoryMark? = nil) throws -> NearbyRoute {
         let dish = deps.catalogue.dishes[index]
+        let mark = try mark ?? deps.store.startSession(timeZone: .gmt, seed: 0).mark
         let entry = try deps.store.history.record(dishId: dish.id, sessionId: Self.sessionId, mode: .guided)
-        return NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: Self.sessionId, mode: .guided)
+        return NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: Self.sessionId, mode: .guided,
+                           historyMark: mark)
     }
 
     func stored(_ deps: FeatureDependencies) throws -> NearbySlot? {
@@ -32,8 +35,8 @@ struct NearbySlotTests {
             restoredRoute: { _, id in reveal?.id == id ? reveal : nil })
     }
 
-    func storeSlot(_ deps: FeatureDependencies, _ data: Data) throws {
-        try deps.store.sessionSnapshot.saveNearby(data, epoch: deps.store.sessionSnapshot.epoch())
+    func storeSlot(_ deps: FeatureDependencies, _ data: Data, mark: HistoryMark) throws {
+        try deps.store.sessionSnapshot.saveNearby(data, epoch: deps.store.sessionSnapshot.epoch(), mark: mark)
     }
 
     @Test func anOpenCoverKeepsWhatNearbySavesAndAClosedOneLeavesNothing() throws {
@@ -97,7 +100,7 @@ struct NearbySlotTests {
         let deps = try FeatureDependencies.fixture()
         let shell = AppShell(fixture: deps)
         let first = try makeRoute(deps)
-        let second = try makeRoute(deps, dish: 1)
+        let second = try makeRoute(deps, dish: 1, mark: first.historyMark)
         shell.router.openNearby(first)
         shell.saveNearby(Self.typed, for: first)
         shell.router.openNearby(second)
@@ -110,7 +113,7 @@ struct NearbySlotTests {
     @Test func aLaunchReopensTheCoverOverTheSameReveal() throws {
         let deps = try FeatureDependencies.fixture()
         let route = try makeRoute(deps)
-        try storeSlot(deps, NearbySlot(route: route, saved: Self.typed).encoded())
+        try storeSlot(deps, NearbySlot(route: route, saved: Self.typed).encoded(), mark: route.historyMark)
         let shell = launch(deps, reveal: route)
         #expect(shell.router.nearby == route)
         #expect(shell.nearbySaved(for: route) == Self.typed)
@@ -118,6 +121,23 @@ struct NearbySlotTests {
         let moved = NearbySaved(typedOrigin: nil)
         shell.saveNearby(moved, for: route)
         #expect(try stored(deps)?.saved == moved)
+    }
+
+    /// A new live start ends the session the cover came from: its slot
+    /// goes, and the cover, still open, leaves nothing to restore. That the
+    /// store writes no row is the data side's check
+    /// (`EngineInputTests.liveStartEndsEarlierSessions`).
+    @Test func aCoverFromAnEndedSessionLeavesNothingToRestore() throws {
+        let deps = try FeatureDependencies.fixture()
+        let shell = AppShell(fixture: deps)
+        let route = try makeRoute(deps)
+        shell.router.openNearby(route)
+        shell.saveNearby(Self.typed, for: route)
+        #expect(try stored(deps) != nil)
+        _ = try deps.store.startSession(timeZone: .gmt, seed: 1)
+        #expect(try deps.store.sessionSnapshot.loadNearby() == nil)
+        shell.saveNearby(NearbySaved(typedOrigin: "later"), for: route)
+        #expect(try deps.store.sessionSnapshot.loadNearby() == nil, "a cover from an ended session left a slot to restore")
     }
 
     enum Refused: CaseIterable, Sendable {
@@ -128,24 +148,26 @@ struct NearbySlotTests {
     func aLaunchDropsASlotItCannotTrust(_ refused: Refused) throws {
         let deps = try FeatureDependencies.fixture()
         let route = try makeRoute(deps)
-        let other = try makeRoute(deps, dish: 1)
+        let other = try makeRoute(deps, dish: 1, mark: route.historyMark)
         var data = try NearbySlot(route: route, saved: Self.typed).encoded()
         var reveal: NearbyRoute? = route
         switch refused {
         case .noReveal: reveal = nil
         case .anotherSession:
             reveal = NearbyRoute(dishId: route.dishId, dishName: route.dishName, search: route.search,
-                                 historyEntryId: route.historyEntryId, sessionId: "another", mode: route.mode)
+                                 historyEntryId: route.historyEntryId, sessionId: "another", mode: route.mode,
+                                 historyMark: route.historyMark)
         case .anotherDish:
             reveal = NearbyRoute(dishId: other.dishId, dishName: other.dishName, search: other.search,
-                                 historyEntryId: route.historyEntryId, sessionId: route.sessionId, mode: route.mode)
+                                 historyEntryId: route.historyEntryId, sessionId: route.sessionId, mode: route.mode,
+                                 historyMark: route.historyMark)
         case .anotherVersion:
             var object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
             object["version"] = NearbySaved.version + 1
             data = try JSONSerialization.data(withJSONObject: object)
         case .unreadable: data = Data("not json".utf8)
         }
-        try storeSlot(deps, data)
+        try storeSlot(deps, data, mark: route.historyMark)
         let shell = launch(deps, reveal: reveal)
         #expect(shell.router.nearby == nil)
         #expect(try deps.store.sessionSnapshot.loadNearby() == nil, "the slot outlived a launch that dropped it")
