@@ -771,10 +771,10 @@ Compile:
 2. `NearbyResults.swift`, `NearbyYelpLine` —
    `.environment(\.openURL, OpenURLAction { _ in … return .systemAction })`
    around `WSIEYelpAttribution`, whose handler calls the main-actor
-   `NearbyModel.providerLinkOpened(_:)` with no `Task`. It compiles if the
-   closure takes the view's isolation; if the SDK marks the handler
-   `@Sendable`, that call is the error to look at. `attribution` returns
-   from an `if let …, let … { } else { }` expression.
+   `NearbyModel.providerLinkOpened(_:)` with no `Task`. Apple documents
+   the init as `@MainActor @preconcurrency` with a handler that is not
+   `@Sendable`, so the closure takes the view's isolation. `attribution`
+   returns from an `if let …, let … { } else { }` expression.
 3. `NearbyResults.swift`, `NearbyResultsCard` — `ForEach(Array(rows.enumerated()), id: \.element.id)`;
    `if case let .refine(refinement) = kind, …` in `tap(_:)`.
 4. `NearbyStates.swift`, `NearbyStateScreen` —
@@ -875,8 +875,8 @@ Run time (open until the named check passes):
    The map stays inside the safe area (`WSIEMapCardShell` adds no
    `ignoresSafeArea`). Removed when the screenshot tour passes every
    Nearby state.
-2. `NearbyYelpLine` — the `openURL` override sends `place_opened`
-   and still opens the page (`.systemAction`). Watch on a device: tap the
+2. `NearbyYelpLine` — the `openURL` override on the whole attribution
+   sends `place_opened` and still opens the page (`.systemAction`). Watch on a device: tap the
    Yelp logo, Yelp opens. Removed after that pass.
 3. `TourChecks.nearbyYelpLine` (`UITests/Areas/NearbyTour.swift`) —
    expects one element each with `TourID.yelpStars`, `yelpReviewCount` and
