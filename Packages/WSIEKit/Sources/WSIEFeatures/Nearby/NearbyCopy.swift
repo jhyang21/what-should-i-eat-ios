@@ -1,5 +1,6 @@
 import DishCatalogue
 import Foundation
+import WSIEData
 import WSIEServices
 
 /// Nearby's words (DesignDoc.md, Empty and error states; Voice). Pure, so
