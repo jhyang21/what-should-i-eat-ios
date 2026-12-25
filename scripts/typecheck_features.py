@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""Compile WSIEFeatures and its tests without Xcode, on Windows or Linux.
+
+    python -I -B scripts/typecheck_features.py --fetch  clone GRDB at Package.swift's version, once
+    python -I -B scripts/typecheck_features.py          write the package, then build it
+
+It writes a copy of the package under Packages/WSIEKit/.build/typecheck/: the real
+sources of every layer, less what scripts/typecheck/cuts.json lists, with the stand-ins
+in scripts/typecheck/stand-ins/ in place of Apple's modules. `swift build --build-tests`
+then compiles it. Nothing is run.
+
+A pass proves that the feature code and its tests agree with the declarations in
+WSIEData, WSIEServices and WSIEDesign (names, types, isolation, missing imports). It
+proves nothing about an Apple API: the stand-ins are written from memory. Only a Mac
+build retires an entry in docs/compile-risk.md. See docs/app-spec.md, 7.4.
+
+Every cut is an entry in cuts.json with its reason. An entry that names a file that is
+gone, or that finds nothing to cut, fails the run. Standard library only; only --fetch
+uses the network.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KIT = ROOT / "Packages" / "WSIEKit"
+STAND_INS = ROOT / "scripts" / "typecheck" / "stand-ins"
+CUTS = ROOT / "scripts" / "typecheck" / "cuts.json"
+WORK = KIT / ".build" / "typecheck"
+# Short names here and in manifest(): Windows cannot link a path over 260 characters.
+PACKAGE = WORK / "p"
+GRDB_URL = "https://github.com/groue/GRDB.swift.git"
+
+LAYERS = ("DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures")
+TESTS = "WSIEFeaturesTests"
+# Asset catalogs need Xcode's actool; the generated manifest does not declare them.
+SKIPPED_SUFFIX = ".xcassets"
+
+# Foundation splits its URL loading types into this module off Apple platforms.
+NETWORKING = re.compile(r"\b(URLRequest|URLSession|HTTPURLResponse)\b")
+
+GUIDANCE = """\
+typecheck: the build failed. Stand-in or real? For each error above:
+  - It names a type or member of this repo (WSIEData, WSIEServices, WSIEDesign, the feature
+    itself), a missing import of one of them, or main-actor isolation: real. Fix the code.
+  - It says an Apple symbol is missing or takes other arguments: look the symbol up in Apple's
+    documentation. If the call is right, add the symbol to scripts/typecheck/stand-ins/, no
+    wider than the call needs. If the call is wrong, it is real. Never bend a correct call to
+    suit a stand-in.
+  - It says a Foundation symbol is missing: this platform's Foundation may lack it. Check
+    Apple's documentation, then add it to stand-ins/SwiftUI/, or add a cut with its reason.
+  - No error is listed at all: the toolchain stopped (low memory, or another build running).
+    Run it again on its own.
+A new Apple call still needs its entry in docs/compile-risk.md; a pass here does not retire one."""
+
+
+class CutError(Exception):
+    pass
+
+
+def grdb_version(manifest=None):
+    text = manifest if manifest is not None else (KIT / "Package.swift").read_text(encoding="utf-8")
+    found = re.findall(r'GRDB\.swift\.git", exact: "([0-9.]+)"', text)
+    if len(found) != 1:
+        raise CutError(f"expected one exact GRDB version in Package.swift, found {found}")
+    return found[0]
+
+
+def grdb_checkout():
+    return WORK / f"GRDB-{grdb_version()}"
+
+
+def remove(folder):
+    """Deletes a clone; git marks its objects read-only, which stops rmtree on Windows."""
+    def retry(call, path, _):
+        os.chmod(path, 0o700)
+        call(path)
+    if folder.exists():
+        shutil.rmtree(folder, onerror=retry)
+
+
+def fetch():
+    folder = grdb_checkout()
+    if folder.is_dir():
+        return 0
+    # Under another name until the clone is whole, so a broken one is never used.
+    partial = folder.with_name(folder.name + ".partial")
+    remove(partial)
+    partial.parent.mkdir(parents=True, exist_ok=True)
+    code = subprocess.run(["git", "-c", "advice.detachedHead=false", "-c", "core.longpaths=true", "clone", "--quiet",
+                           "--depth", "1", "--branch", f"v{grdb_version()}", GRDB_URL, str(partial)]).returncode
+    if code == 0:
+        partial.rename(folder)
+    return code
+
+
+def closing_brace(text, start):
+    """The index of the brace that closes the one at `start`, past strings and // comments."""
+    depth, i = 0, start
+    while i < len(text):
+        if text.startswith("//", i):
+            i = text.index("\n", i)
+            continue
+        c = text[i]
+        if c == '"':
+            i += 1
+            while text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    raise CutError("no closing brace")
+
+
+VIEW_BODY = re.compile(r"some View( where [^{]*)? \{")
+
+
+def blank_view_bodies(text):
+    out, at = "", 0
+    while found := VIEW_BODY.search(text, at):
+        end = closing_brace(text, found.end() - 1)
+        # Line breaks stay, so an error's line number is the real file's.
+        out += text[at:found.end()] + " EmptyView() " + "\n" * text.count("\n", found.end(), end) + "}"
+        at = end + 1
+    if not at:
+        raise CutError("has no view body to blank")
+    return out + text[at:]
+
+
+def apply_cut(entry, text):
+    """`text` after `entry`, or None when the file is left out."""
+    if entry["cut"] == "file":
+        return None
+    if entry["cut"] == "view-bodies":
+        return blank_view_bodies(text)
+    if entry["cut"] == "text":
+        start, end = entry["from"], entry.get("upTo")
+        if text.count(start) != 1:
+            raise CutError(f"holds {start!r} {text.count(start)} times, not once")
+        i = text.index(start)
+        j = i + len(start) if end is None else text.find(end, i)
+        if j < 0:
+            raise CutError(f"has no {end!r} after {start!r}")
+        return text[:i] + "\n" * text.count("\n", i, j) + text[j:]
+    raise CutError(f"has an unknown cut {entry['cut']!r}")
+
+
+def read_cuts(path=CUTS):
+    entries = json.loads(path.read_text(encoding="utf-8"))["cuts"]
+    for entry in entries:
+        if not entry.get("reason", "").strip():
+            raise CutError(f"{entry.get('file')}: no reason given")
+    return entries
+
+
+def sources(kit=KIT, cuts=None):
+    """{path in the generated package: bytes} for the kit's files after the cuts."""
+    files, problems = {}, []
+    for folder in [f"Sources/{n}" for n in LAYERS] + [f"Tests/{TESTS}"]:
+        for path in sorted((kit / folder).rglob("*")):
+            if path.is_file() and not any(p.endswith(SKIPPED_SUFFIX) for p in path.parts):
+                files[path.relative_to(kit).as_posix()] = path.read_bytes()
+    for entry in read_cuts() if cuts is None else cuts:
+        name = entry["file"]
+        if name not in files:
+            problems.append(f"cuts.json names {name}, which " +
+                            ("an earlier entry left out" if (kit / name).is_file() else "does not exist"))
+            continue
+        try:
+            text = apply_cut(entry, files[name].decode("utf-8").replace("\r\n", "\n"))
+        except CutError as ex:
+            problems.append(f"cuts.json: {name} {ex}")
+            continue
+        if text is None:
+            del files[name]
+        else:
+            files[name] = text.encode("utf-8")
+    if problems:
+        raise CutError("\n".join(problems) + "\nEach entry in scripts/typecheck/cuts.json must match the source; "
+                       "update it, or delete it if the cut is no longer needed.")
+    for name, data in files.items():
+        if name.endswith(".swift"):
+            text = data.decode("utf-8")
+            if NETWORKING.search(text):
+                # On the first line, so line numbers stay the real file's.
+                files[name] = ("import FoundationNetworking; " + text).encode("utf-8")
+    return files
+
+
+def stand_ins():
+    """A folder named like a layer adds its files to that layer; any other is a module."""
+    return {f"Sources/{p.relative_to(STAND_INS).as_posix()}": p.read_bytes()
+            for p in sorted(STAND_INS.rglob("*.swift"))}
+
+
+def manifest():
+    modules = sorted(p.name for p in STAND_INS.iterdir() if p.is_dir() and p.name not in LAYERS)
+    # The stand-ins that import another stand-in.
+    needs = {"SwiftUI": ["UIKit"], "MapKit": ["SwiftUI"]}
+    lines = [f"  .target(name: {json.dumps(m)}, dependencies: {json.dumps(needs.get(m, []))})," for m in modules]
+    apple = json.dumps(modules)
+    return f"""// swift-tools-version: 6.2
+// Written by scripts/typecheck_features.py. Do not edit.
+import PackageDescription
+let ui: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
+let apple: [Target.Dependency] = {apple}
+let grdb: Target.Dependency = .product(name: "GRDB", package: "GRDB")
+let package = Package(name: "TC", dependencies: [.package(path: "GRDB")], targets: [
+{chr(10).join(lines)}
+  .target(name: "DishCatalogue", resources: [.copy("Resources/catalogue.json")]),
+  .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
+  .target(name: "WSIEData", dependencies: ["DishCatalogue", "DishEngine", grdb] + apple),
+  .target(name: "WSIEServices", dependencies: ["DishEngine", "WSIEData"] + apple),
+  .target(name: "WSIEDesign", dependencies: apple, resources: [.copy("Resources/DishArt.json")], swiftSettings: ui),
+  .target(name: "WSIEFeatures",
+          dependencies: ["DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign"] + apple,
+          swiftSettings: ui),
+  .testTarget(name: "{TESTS}", dependencies: [
+    "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures"] + apple),
+], swiftLanguageModes: [.v6])
+"""
+
+
+def grdb_files(checkout, windows):
+    """GRDB's own sources and manifest, less its tests. Windows has no system SQLite
+    package, so there GRDB builds against the winsqlite3 in the Windows SDK."""
+    files = {}
+    for folder in ("GRDB", "Sources/GRDBSQLite"):
+        for path in sorted((checkout / folder).rglob("*")):
+            if path.is_file():
+                files[f"GRDB/{path.relative_to(checkout).as_posix()}"] = path.read_bytes()
+    text = (checkout / "Package.swift").read_text(encoding="utf-8")
+    start, end = text.index("        .testTarget("), text.index("    ],\n    swiftLanguageModes")
+    text = text[:start] + text[end:]
+    if windows:
+        linux = ".when(platforms: [.linux])"
+        if linux not in text:
+            raise CutError("GRDB's manifest no longer turns WAL snapshots off for Linux; see grdb_files")
+        text = text.replace(linux, ".when(platforms: [.linux, .windows])")
+        module = "GRDB/Sources/GRDBSQLite/module.modulemap"
+        files[module] = files[module].replace(b'link "sqlite3"', b'link "winsqlite3"')
+        files["GRDB/Sources/GRDBSQLite/sqlite3.h"] = b"#include <winsqlite/winsqlite3.h>\n"
+        shim = "GRDB/Sources/GRDBSQLite/shim.h"
+        files[shim] = files[shim].replace(b"#include <sqlite3.h>", b'#include "sqlite3.h"')
+    files["GRDB/Package.swift"] = text.encode("utf-8")
+    return files
+
+
+def write_tree(folder, files):
+    """Makes `folder` hold exactly `files`, touching only what changed, so an unchanged
+    module is not compiled again. SwiftPM's own .build stays."""
+    for path in sorted(folder.rglob("*"), reverse=True) if folder.is_dir() else []:
+        parts = path.relative_to(folder)
+        if parts.parts[0] == ".build":
+            continue
+        if path.is_file() and parts.as_posix() not in files:
+            path.unlink()
+        elif path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+    for name, data in files.items():
+        path = folder / name
+        if not path.is_file() or path.read_bytes() != data:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(description="Compile WSIEFeatures and its tests without Xcode.")
+    parser.add_argument("--fetch", action="store_true", help="clone GRDB at Package.swift's version; build nothing")
+    args = parser.parse_args(argv)
+    try:
+        if args.fetch:
+            return fetch()
+        checkout = grdb_checkout()
+        if not checkout.is_dir():
+            print("typecheck: no GRDB checkout; run python -I -B scripts/typecheck_features.py --fetch")
+            return 1
+        write_tree(PACKAGE, {**sources(), **stand_ins(), **grdb_files(checkout, os.name == "nt"),
+                             "Package.swift": manifest().encode("utf-8")})
+    except CutError as ex:
+        print(f"typecheck: {ex}")
+        return 1
+    swift = [str(ROOT / "scripts" / "swiftw.cmd")] if os.name == "nt" else ["swift"]
+    code = subprocess.run([*swift, "build", "--build-tests"], cwd=PACKAGE).returncode
+    if code:
+        print(GUIDANCE)
+    return 1 if code else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

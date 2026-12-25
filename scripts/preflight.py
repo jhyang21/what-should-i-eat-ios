@@ -3,7 +3,7 @@
 the local workflows it calls).
 
     python -I -B scripts/preflight.py           every step but the Swift package
-    python -I -B scripts/preflight.py --swift   also the Swift package build, tests and safety runs (slow)
+    python -I -B scripts/preflight.py --swift   also the Swift package build, tests and safety runs, and the features typecheck (slow)
     python -I -B scripts/preflight.py --list    print the steps; run nothing
 
 Each step runs as its own process, from the folder CI runs it in, and prints one line:
@@ -51,6 +51,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_workflow  # noqa: E402
+import typecheck_features  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ".github/workflows"
@@ -181,6 +182,9 @@ STEPS = (
          needs=("swift",)),
     Step("bundle quality gates", KIT, ("swift run -c release wsie-sim --gates quality-gates.json",),
          needs=("swift",)),
+
+    # features-typecheck job
+    Step("features compile", ".", ("python3 -I -B scripts/typecheck_features.py",), needs=("swift", "GRDB")),
 )
 
 # Checks CI cannot make: Internal steps with no CI line.
@@ -192,6 +196,10 @@ LOCAL_STEPS = (
 # CI lines in Linux jobs that no local step runs: (folder, line, reason).
 CI_ONLY = (
     (KIT, "swift --version", "prints the toolchain version; checks nothing"),
+    (".", "apt-get update", "features-typecheck job: installs what the Swift image lacks; checks nothing"),
+    (".", "apt-get install --yes --no-install-recommends git libsqlite3-dev python3", "as above"),
+    (".", "python3 -I -B scripts/typecheck_features.py --fetch",
+     "features-typecheck job: clones GRDB; preflight uses no network, so its GRDB need names this command"),
     (".", "judge=HEAD", "changes job: decides from the pull request and GitHub's run records whether macos runs"),
     (".", 'if [ "$GITHUB_EVENT_NAME" = pull_request ]; then judge=HEAD^1; fi', "changes job, as above"),
     (".", 'git show "$judge:scripts/ci/engine_only.py" > "$RUNNER_TEMP/engine_only.py"', "changes job, as above"),
@@ -221,14 +229,16 @@ CI_ACTIONS = {
 # ci.yml gives the Swift image's version only in a comment beside the digest, so
 # CI_SWIFT writes it down; a test ties scripts/swiftw.cmd's toolchain to it, and the
 # Swift steps compare `swift --version` with it.
-CI_CONTAINERS = {"linux": {"image": "swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670",
-                           "env": {}}}
+CI_SWIFT_IMAGE = "swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670"
+CI_CONTAINERS = {"linux": {"image": CI_SWIFT_IMAGE, "env": {}},
+                 "features-typecheck": {"image": CI_SWIFT_IMAGE, "env": {}}}
 CI_SWIFT = "6.2.4"
 
 # Every `uses:` of a Linux job: (job, action, its `with:` inputs). deno's version is read
 # from ci.yml when compared (ci_deno); this table only makes its change visible here.
 CI_ACTION_INPUTS = (
     ("linux", "actions/checkout", ()),
+    ("features-typecheck", "actions/checkout", ()),
     ("hygiene", "actions/checkout", ()),
     ("hygiene", "actions/setup-python", (("python-version", "3.13"),)),
     ("design", "actions/checkout", ()),
@@ -368,6 +378,9 @@ def merge_base():
 NEEDS = {
     "swift": (f"Swift toolchain ({Path(swift_launcher()[0]).name} --version failed)",
               lambda: output_of([*swift_launcher(), "--version"]) is not None),
+    "GRDB": (lambda: f"GRDB {typecheck_features.grdb_version()} sources; run python -I -B "
+                     "scripts/typecheck_features.py --fetch",
+             lambda: typecheck_features.grdb_checkout().is_dir()),
     "deno": ("deno", lambda: shutil.which("deno") is not None),
     "Pillow": ("Pillow (pip install pillow)", lambda: output_of([sys.executable, "-c", "import PIL"]) is not None),
     "openpyxl": (f"openpyxl (pip install -r {CATALOGUE}/tools/requirements.txt)",

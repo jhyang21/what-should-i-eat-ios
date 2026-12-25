@@ -1,0 +1,150 @@
+{
+  "_note": "Everything scripts/typecheck_features.py leaves out of the real sources, in order. cut: \"file\" leaves the file out, \"view-bodies\" empties each `some View` body, \"text\" removes `from` (once in the file), up to `upTo` when given. An entry that no longer matches fails the check.",
+  "cuts": [
+    {
+      "file": "Sources/WSIEServices/Attest/AppAttestClient.swift",
+      "cut": "file",
+      "reason": "DeviceCheck and Security calls; features see AppAttesting only"
+    },
+    {
+      "file": "Sources/WSIEServices/Location/CoreLocationService.swift",
+      "cut": "file",
+      "reason": "CoreLocation delegate and session calls; features see LocationProviding only"
+    },
+    {
+      "file": "Sources/WSIEServices/Location/MapKitGeocoder.swift",
+      "cut": "file",
+      "reason": "MapKit geocoding calls; features see the protocol only"
+    },
+    {
+      "file": "Sources/WSIEServices/Places/ApplePlaceLookup.swift",
+      "cut": "file",
+      "reason": "MapKit lookup calls; features see PlaceLookup only"
+    },
+    {
+      "file": "Sources/WSIEServices/Places/AppleSearchProvider.swift",
+      "cut": "text",
+      "from": "import CoreLocation\n",
+      "reason": "MapKit search calls; the provider and its mapping stay, and stand-ins/WSIEServices gives MapKitErrors"
+    },
+    {
+      "file": "Sources/WSIEServices/Places/AppleSearchProvider.swift",
+      "cut": "text",
+      "from": " = MapKitLocalSearch()",
+      "reason": "MapKit search calls; the provider and its mapping stay, and stand-ins/WSIEServices gives MapKitErrors"
+    },
+    {
+      "file": "Sources/WSIEServices/Places/AppleSearchProvider.swift",
+      "cut": "text",
+      "from": "/// `MKLocalSearch`, restricted",
+      "upTo": "extension PlaceRef {",
+      "reason": "MapKit search calls; the provider and its mapping stay, and stand-ins/WSIEServices gives MapKitErrors"
+    },
+    {
+      "file": "Sources/WSIEServices/Network/Transport.swift",
+      "cut": "text",
+      "from": "        configuration.waitsForConnectivity = false\n",
+      "reason": "Foundation off Apple platforms lacks waitsForConnectivity"
+    },
+    {
+      "file": "Sources/WSIEDesign/Gallery/ComponentGallery.swift",
+      "cut": "file",
+      "reason": "the gallery draws WSIEDesign for the tour; no feature uses it. GalleryRoute.swift stays: the launch arguments need it"
+    },
+    {
+      "file": "Sources/WSIEDesign/Gallery/GalleryPages.swift",
+      "cut": "file",
+      "reason": "the gallery draws WSIEDesign for the tour; no feature uses it. GalleryRoute.swift stays: the launch arguments need it"
+    },
+    {
+      "file": "Sources/WSIEDesign/Gallery/GallerySamples.swift",
+      "cut": "file",
+      "reason": "the gallery draws WSIEDesign for the tour; no feature uses it. GalleryRoute.swift stays: the launch arguments need it"
+    },
+    {
+      "file": "Sources/WSIEDesign/AdaptiveLayout.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/Buttons.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/Chips.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/Diet.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/Dish.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/Fields.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/Places.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/PressStyle.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/Questions.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/ScrollPage.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/States.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/Yelp.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/DishGlyph.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Elevation.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Motion.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/RevealTimeline.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Typography.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    }
+  ]
+}

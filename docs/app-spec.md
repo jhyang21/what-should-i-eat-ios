@@ -1283,6 +1283,29 @@ In `DecideRebuildTests` (A):
   `rebuild()` reads the history through the live start's `HistoryMark`
   and sets the opener back (2.5, steps 1 and 2).
 
+### 7.4 The features typecheck
+
+`scripts/typecheck_features.py` compiles `WSIEFeatures` and its tests on
+Windows and Linux, before any macOS job runs. It copies the package under
+`.build/`, puts the stand-ins in `scripts/typecheck/stand-ins/` in place of
+Apple's modules, and builds it against the real GRDB and the real
+declarations of every layer. Preflight runs it with `--swift`; CI runs it
+in the `features-typecheck` job. It runs no test.
+
+- **A pass proves** that the feature code and its tests agree with
+  `WSIEData`, `WSIEServices` and `WSIEDesign`: names, types, missing
+  imports of those modules, and actor isolation.
+- **A pass does not prove** that any Apple symbol exists, takes those
+  arguments or behaves so: the stand-ins are written from memory. It does
+  not check what `scripts/typecheck/cuts.json` leaves out, a layout, or a
+  test's result. Only a Mac build retires an entry in
+  `docs/compile-risk.md`.
+- `cuts.json` is the one list of what is left out of the real sources, each
+  entry with its reason. An entry whose file is gone, or that finds nothing
+  to cut, fails the check.
+- When a correct Apple call fails for want of a stand-in, add the stand-in,
+  no wider than the call. Never change a correct call to suit one.
+
 ---
 
 ## 8. Owner's phone pass
