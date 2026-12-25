@@ -28,6 +28,15 @@ struct FixtureParts {
     /// accepts.
     static let installId = "00000000-0000-4000-8000-000000000001"
 
+    /// The bundled catalogue and its engine, built once for every fixture:
+    /// an engine takes about a quarter second to build (debug), and one per
+    /// fixture held the main actor so long, with the tests side by side,
+    /// that a test waiting there for another task ran past `Wait.deadline`.
+    static let bundled = Result {
+        let catalogue = try Catalogue.bundled()
+        return (catalogue: catalogue, engine: Engine(catalogue: catalogue))
+    }
+
     /// nil: the bundled catalogue.
     var catalogue: Catalogue?
     var seed: UInt64 = 1
@@ -45,18 +54,11 @@ struct FixtureParts {
 }
 
 extension FeatureDependencies {
-    /// The bundled catalogue and the engine over it, decoded and indexed
-    /// once a process: neither changes, and most fixtures and tests want
-    /// this pair.
-    private static let bundled = Result {
-        let catalogue = try Catalogue.bundled()
-        return (catalogue, Engine(catalogue: catalogue))
-    }
-
     /// Dependencies built from fakes, with an empty store in memory. No
     /// network, no GPS, no system clock.
     static func fixture(_ parts: FixtureParts = FixtureParts()) throws -> FeatureDependencies {
-        let (catalogue, engine) = try parts.catalogue.map { ($0, Engine(catalogue: $0)) } ?? bundled.get()
+        let (catalogue, engine) = try parts.catalogue.map { ($0, Engine(catalogue: $0)) }
+            ?? FixtureParts.bundled.get()
         let clock = WallClock.fixed(FixtureParts.now)
         let installId = FixtureParts.installId
         let store = try DataStore.inMemory(clock: clock, config: engine.config, makeInstallId: { installId })
