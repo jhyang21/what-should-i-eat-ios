@@ -349,6 +349,30 @@ struct AppShellTests {
         #expect(transport.callCount == 1, "no request started after the wipe began")
     }
 
+    /// A wipe that throws turns telemetry off and on again under the same
+    /// id. The request out meanwhile gets a 400 that would resend its
+    /// batch; the events from before the delete are gone, so nothing goes.
+    @Test func aWipeThatThrowsLeavesTheFlushUnderWayNothingToResend() async throws {
+        let transport = HeldTransport()
+        let deps = try FeatureDependencies.fixture()
+        let telemetry = try await liveTelemetry(deps, transport: transport)
+        let flush = Task { await telemetry.flush() }
+        await transport.waitUntilStarted()
+
+        let shell = AppShell(
+            deps: deps,
+            stopSending: { await telemetry.setEnabled(false) },
+            resumeSending: { await telemetry.setEnabled(true) },
+            setTelemetrySending: { _ in },
+            rebuildAfterWipe: { $0 },
+            wipe: { _ in throw WipeFailed() })
+        #expect(await shell.hooks.deleteEverything() == .nothingRemoved)
+        #expect(await telemetry.isEnabled)
+        transport.release()
+        #expect(await flush.value == .nothingToSend)
+        #expect(transport.callCount == 1, "events from before the delete went out again")
+    }
+
     // The data-sharing switch (app-spec 2.1, "The data-sharing switch").
 
     /// Consent first (Guideline 5.1.1(ii)): with the settings of a fresh

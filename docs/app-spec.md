@@ -199,11 +199,19 @@ feature can write the setting without the client hearing of it.
   no request, and so no install id. An upgrade keeps the user's choice.
 - Off: the client goes off first, then the write. `setEnabled(false)`
   drops the queue, in memory and in the store, so nothing recorded
-  before the switch leaves the phone after it, and a flush under way
-  starts nothing more while the switch stays off (if it is turned on
-  again before that flush's request returns, the flush goes on, with
-  only events recorded after "on"). If the write throws, the client stays off and the
-  call throws, so Settings can show the stored value again.
+  before the switch leaves the phone after it. A flush under way starts
+  nothing more while the switch stays off. If it is turned on again
+  before that flush's wait ends (the network check or a request), the
+  batch the flush holds is dropped, not sent, resent or queued again:
+  each off raises the client's consent epoch, and a batch from an
+  earlier epoch is dead. The flush may go on, with only events recorded
+  after "on". A delete that throws (`stopSending`, then `resumeSending`)
+  is the same off and on. Two limits: a request already sent may
+  complete; and if the phone can write neither the cleared queue nor the
+  setting, and the app ends before a later save, the next launch still
+  reads "on" and sends the stored queue. If the write throws, the client
+  stays off and the call throws, so Settings can show the stored value
+  again.
 - On: the write first, then the client. Nothing is sent from before the
   switch, since off left no queue. If the write throws, the client stays
   as it was (off) and the call throws.
@@ -223,10 +231,14 @@ Checks: `AppShellTests.withTheDefaultSettingsNothingIsKeptOrSent`,
 `MigrationTests` (an upgrade keeps the choice),
 `AppShellTests.dataSharingOffEmptiesTheQueueAndOnSendsOnlyNewEvents`,
 `dataSharingOffStopsAFlushUnderWay`, `aFailedWriteOnOffStillStopsSendingAndThrows`,
+`aWipeThatThrowsLeavesTheFlushUnderWayNothingToResend`,
 `aFailedWriteOnOnLeavesSendingOff`, `aSwitchDuringADeleteAppliesAfterIt`
 (each outcome), `aDeleteDuringASwitchWaitsForIt`,
 `rapidSwitchesRunInOrderAndTheLastWins`,
-`theFixtureClientSwitchRecordsEachCall`; and
+`theFixtureClientSwitchRecordsEachCall`;
+`TelemetryTests.offThenOnDuringTheNetworkCheckSendsOnlyNewEvents`,
+`offThenOnBeforeA400ResendsNothingFromBefore`,
+`offThenOnBeforeA500QueuesNothingFromBefore`; and
 `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the
 root's wiring across a rebuild.
 
@@ -238,7 +250,7 @@ fails on a field the table misses and on a root sender the shell's
 
 | Sender | Stopped on delete by | Check |
 |---|---|---|
-| Telemetry (`TelemetryClient`) | root: `setEnabled(false)`, awaited. It drops the queue, stored events too, and every request checks the switch as it goes out, so a flush under way starts nothing more | `TelemetryTests.turningItOffStopsAFlushUnderWay`, `TelemetryTests.turningItOffWhileTheFlushChecksTheNetworkSendsNothing` |
+| Telemetry (`TelemetryClient`) | root: `setEnabled(false)`, awaited. It drops the queue, stored events too, and every request checks its batch's consent epoch as it goes out, so a flush under way sends nothing from before | `TelemetryTests.turningItOffStopsAFlushUnderWay`, `TelemetryTests.turningItOffWhileTheFlushChecksTheNetworkSendsNothing` |
 | Attest registration (`AppAttestClient.prepare`, run by `AttestRegistration`) | root: cancels the task. A cancelled `prepare` starts no request, even once Apple has attested the key | `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `AttestRegistrationTests` |
 | Yelp search (`places`, through `YelpEdgeProvider`) | `.nearbyModel` (branch B): `NearbyModel` cancels its search when the cover closes | owed by branch B (5) |
 | Place lookup (`placeLookup`, `LivePlaceLookup`) | root: `stop()`, awaited (6.3; section 5). The Meals model also cancels its lookups when the sheet closes | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`; `MealsModelTests.aCancelledLookupAsksForNoFurtherRef` |

@@ -127,6 +127,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   migration in `Schema.swift`. Until the first such TestFlight build, v1 may
   still change; from then on it is frozen. Listed 2026-12-24, before the
   first upload, with the data-sharing default already off.
+- 2026-12-24, open: turning data sharing off can leave old events for the
+  next launch when the phone can write neither the cleared queue nor the
+  setting (a full disk) and the app ends before a later save (app-spec
+  2.1). Owner: the data-layer maintainer; closed when a failed clear can
+  no longer send at the next launch, with a test.
 - 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
   place) as well as on `uid`: the same meal saved on two devices gets two
   uids, and the table allows one row per dish and place. Owner: the sync
