@@ -120,23 +120,31 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - 2026-12-10: the migration freeze is a check. `shipped-migrations` (in
   `WSIEDataTests`) lists each shipped migration id with its
   fingerprint, and the test fails when a listed migration changes.
+- 2026-12-24: one rule for the freeze: v1 is frozen now, before the first
+  TestFlight build. A schema change is a new migration (v2), listed after
+  it. CI runs `scripts/ci/check_shipped_migrations.py --frozen-only` on
+  every pull request and push to main: the list only grows, held to its own
+  history on main; listed migrations keep their SQL and come first, in the
+  list's order; `Schema.migrator` stands as the script pins it and nothing
+  else registers a migration; a statement has no SQL comment.
 - 2026-12-13: the TestFlight workflow runs
-  `scripts/ci/check_shipped_migrations.py` before it builds. It fails while
-  the app target links a WSIEKit product that reaches WSIEData (directly or
-  through another target) and `shipped-migrations` does not list every
-  migration in `Schema.swift`. It also fails, whatever the app links,
-  when a listed migration's fingerprint, computed from the source, is not
-  the listed one. Until the first such TestFlight build, v1 may
-  still change; from then on it is frozen. Listed 2026-12-24, before the
-  first upload, with the data-sharing default already off.
-- 2026-12-24, open: turning data sharing off can leave old events for the
-  next launch when the phone can write neither the cleared queue nor the
-  setting (a full disk) and the app ends before a later save (app-spec
-  2.1). Narrowed by the marker (`SharingOffMarker`): the next launch then
-  starts off and drops the queue, unless the marker was not kept either;
-  a queue left by an off and on, or by a delete that threw with sharing
-  on, is still sent. Owner: the data-layer maintainer; closed when a failed clear can
-  no longer send at the next launch, with a test.
+  `scripts/ci/check_shipped_migrations.py` before it builds: the checks
+  above (a dispatched build waits for no CI run), and it fails while the
+  app target links a WSIEKit product that reaches WSIEData (directly or
+  through another target) and main's `shipped-migrations` does not list
+  every migration in `Schema.swift`. So a build with a new migration goes
+  out only once main has its line. v1 was listed 2026-12-24, with the
+  data-sharing default already off.
+- 2026-12-24, open: when the phone cannot write the cleared queue (a full
+  disk) and the app ends before a later save, the next launch with sharing
+  on sends the old events (app-spec 2.1, "Limits"). Three ways: an off
+  that neither the setting nor the marker (`SharingOffMarker`) kept; a
+  "Delete everything" that throws with sharing on, which writes no
+  setting; an off and then on whose setting writes both work. The marker
+  covers an off whose setting write alone fails: the next launch starts
+  off and drops the queue. Owner: the data-layer maintainer; closed when a failed clear can no
+  longer send at the next launch, with a test for each of: an off, a delete
+  that throws, and an off then on, each with every queue clear failing.
 - 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
   place) as well as on `uid`: the same meal saved on two devices gets two
   uids, and the table allows one row per dish and place. Owner: the sync

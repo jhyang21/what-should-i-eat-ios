@@ -108,6 +108,8 @@ STEPS = (
     # Python tests (hygiene, design and catalogue jobs)
     Step("macOS gate tests", ".", ("python3 -I -B scripts/ci/test_engine_only.py",)),
     Step("shipped-migrations check tests", ".", ("python3 -I -B scripts/ci/test_check_shipped_migrations.py",)),
+    Step("shipped migrations are frozen", ".", ("python3 -I -B scripts/ci/check_shipped_migrations.py --frozen-only",),
+         needs=("merge-base",)),
     Step("script tests", ".", (
         "python3 -m venv .venv",
         '.venv/bin/pip install --quiet "pillow==12.3.0"',
@@ -227,7 +229,7 @@ CI_SWIFT = "6.2.4"
 # from ci.yml when compared (ci_deno); this table only makes its change visible here.
 CI_ACTION_INPUTS = (
     ("linux", "actions/checkout", ()),
-    ("hygiene", "actions/checkout", ()),
+    ("hygiene", "actions/checkout", (("fetch-depth", "0"),)),
     ("hygiene", "actions/setup-python", (("python-version", "3.13"),)),
     ("design", "actions/checkout", ()),
     ("changes", "actions/checkout", (("fetch-depth", "0"),)),
@@ -254,6 +256,7 @@ WHY_VOUCH = "vouch job: records a macos pass after it; it checks nothing, so it 
 CI_CONDITIONS = (
     ("hygiene", "macOS gate tests", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Shipped-migrations check tests", "if", ALWAYS, WHY_ALWAYS),
+    ("hygiene", "Shipped migrations are frozen", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Python for the Unicode tables", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Unicode tables match their generator", "if", ALWAYS, WHY_ALWAYS),
     ("changes", "Decide", "if", "${{ github.event_name != 'workflow_dispatch' }}", WHY_CHANGES),

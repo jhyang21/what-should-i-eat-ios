@@ -54,7 +54,9 @@ struct DataTelemetryQueueStoreTests {
                 enabled: true, store: store)
         }
         let first = DataTelemetryQueueStore(deps.store)
-        await client(oldID, first).record(event)
+        let old = client(oldID, first)
+        old.record(event)
+        #expect(await old.queuedCount == 1)
         let left = try #require(first.loadTelemetryQueue())
         let successor = first.successor()
 

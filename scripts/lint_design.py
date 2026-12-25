@@ -1117,6 +1117,8 @@ TELEMETRY_OWNER = FEATURES_DIR / "Shell" / "AppShell.swift"
 # (app-spec 2.1).
 TELEMETRY_READ = re.compile(r"(?:\b(env|hooks|sharingOff|self)\s*\??\s*)?\.telemetryEnabled(?:OrOff)?\(")
 TELEMETRY_READ_OWNER = FEATURES_DIR / "Shell" / "SharingOffMarker.swift"
+# `record` is synchronous, so an `await` on it is left from a Task hop.
+TELEMETRY_HOP = re.compile(r"\bawait\s+(?:\w+\??\s*\.\s*)*telemetry\??\s*\.\s*record\(")
 
 
 def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
@@ -1134,10 +1136,14 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
     - `.setTelemetryEnabled(` only in Shell/AppShell.swift or on the
       shell's hook (`env.` or `hooks.`), so the live client hears of every
       change to the setting (app-spec 2.1, "The data-sharing switch");
-    - `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in Shell/SharingOffMarker.swift or on the
-      shell's hook, the shell or the marker (`env.`, `hooks.`,
-      `sharingOff.`, and `self.` in Shell/AppShell.swift), so no client starts and no screen shows "on" while
-      an "off" waits outside the store (same section).
+    - `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in
+      Shell/SharingOffMarker.swift or on the shell's hook, the shell or the
+      marker (`env.`, `hooks.`, `sharingOff.`, and `self.` in
+      Shell/AppShell.swift), so no client starts and no screen shows "on"
+      while an "off" waits outside the store (same section). The marker reads
+      only `.telemetryEnabledOrOff(`, so a read that fails counts as off;
+    - no `await` on `telemetry.record(`: it is synchronous, so the event is
+      in the client before a later "off" (app-spec 2.1).
     And everywhere: a view that presents a sheet or cover applies
     `.behindPresentation(` earlier in the same chain, so the screen under it
     leaves the accessibility tree (app-spec 4.1)."""
@@ -1181,7 +1187,13 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                         problems.append(f"{where}:{line_of(code, match.start())}: the data-sharing setting changes "
                                         "only through the shell's hook (env.setTelemetryEnabled), which also turns "
                                         "the live client (docs/app-spec.md, 2.1)")
-            if path != TELEMETRY_READ_OWNER:
+            if path == TELEMETRY_READ_OWNER:
+                for match in TELEMETRY_READ.finditer(code):
+                    if shipped(match.start()) and "OrOff" not in match.group():
+                        problems.append(f"{where}:{line_of(code, match.start())}: read the data-sharing setting with "
+                                        "telemetryEnabledOrOff(), so a read that fails counts as off "
+                                        "(docs/app-spec.md, 2.1)")
+            else:
                 for match in TELEMETRY_READ.finditer(code):
                     receiver = match.group(1)
                     if shipped(match.start()) and (receiver is None or (receiver == "self"
@@ -1190,6 +1202,11 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                                         "through the shell's hook (env.telemetryEnabled) or "
                                         "SharingOffMarker.telemetryEnabled(_:), which count an off the store could "
                                         "not keep (docs/app-spec.md, 2.1)")
+            for match in TELEMETRY_HOP.finditer(code):
+                if shipped(match.start()):
+                    problems.append(f"{where}:{line_of(code, match.start())}: telemetry.record( is synchronous: call "
+                                    "it where the event happens, with no await and no Task around it, or an event "
+                                    "from before an off can land after the next on (docs/app-spec.md, 2.1)")
             for match in PRESENTATION.finditer(code):
                 if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
                     problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "

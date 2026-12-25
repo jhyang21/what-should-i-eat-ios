@@ -215,7 +215,8 @@ shipped `.telemetryEnabled(` or `.telemetryEnabledOrOff(` read in
 WSIEFeatures or App outside `Shell/SharingOffMarker.swift`, unless
 called on `env.`, `hooks.` or `sharingOff.`, or on `self.` in
 `Shell/AppShell.swift`, so no raw store read can start a client or show
-"on" while an "off" waits.
+"on" while an "off" waits. The marker itself may read only
+`telemetryEnabledOrOff()`, so a read that fails counts as off.
 
 - Default: off (`telemetry_enabled`, `DEFAULT 0`). App Review Guideline
   5.1.1(ii) asks for consent even for anonymous data, so until the user
@@ -230,7 +231,14 @@ called on `env.`, `hooks.` or `sharingOff.`, or on `self.` in
   each off raises the client's consent epoch, and a batch from an
   earlier epoch is dead. The flush may go on, with only events recorded
   after "on". A delete that throws (`stopSending`, then `resumeSending`)
-  is the same off and on. If the write throws, the shell sets the marker
+  is the same off and on. An event is on one side of the switch or the
+  other when it is recorded: `TelemetryRecording.record(_:)` is
+  synchronous, and the client's `record` and `setEnabled` take one lock,
+  so an off drops every event recorded before it. Feature code calls it
+  where the event happens. A call inside a `Task` started for it can run
+  after an off and on and be kept, and nothing needs one;
+  `check_feature_rules` refuses the `await` such a hop had.
+  If the write throws, the shell sets the marker
   and the call returns: the choice holds, so Settings shows sharing off
   and says nothing. A write that goes through clears the marker. The
   marker logs one line when it is set and one when it is cleared.
@@ -244,7 +252,8 @@ called on `env.`, `hooks.` or `sharingOff.`, or on `self.` in
   launch with sharing off, by the setting or the marker, never loads it
   and clears it again. A launch with sharing on sends it: after an "off"
   that neither the store nor the marker kept, or after an off and on (a
-  delete that throws included) with no save since.
+  delete that throws included) with no save since. `docs/PROGRESS.md` has
+  the open item.
 - On: the write first, then the client. The client sends nothing from
   before the switch, since off emptied its queue (Limits has the stored
   one the phone could not clear). If the write throws, the client and
@@ -291,6 +300,7 @@ outcome), `aSwitchDuringADeleteAppliesAfterIt` (each outcome),
 `rapidSwitchesRunInOrderAndTheLastWins`,
 `theFixtureClientSwitchRecordsEachCall`;
 `TelemetryTests.offThenOnDuringTheNetworkCheckSendsOnlyNewEvents`,
+`anEventRecordedBeforeAnOffAndOnIsNeverKept`,
 `offThenOnBeforeA400ResendsNothingFromBefore`,
 `offThenOnBeforeA500QueuesNothingFromBefore`; and
 `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the

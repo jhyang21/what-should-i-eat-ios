@@ -543,36 +543,6 @@ the dish art map (`DishArtMapTests` passed on macOS).
    entry once someone reads GRDB's `String` binding or a test on Apple
    shows it. Preset ids do not lean on it: `RestrictionRepository.save`
    accepts only catalogue-id text (`TextShape.isCatalogueId`).
-2. Branch `data-history-as-of-start`, compiled only by macOS CI
-   (WSIEFeatures): `Sources/WSIEFeatures/Decide/DecideModel.swift`,
-   `DecideModel.show(_:canUndo:)` — `@discardableResult` on a `Bool`
-   return, `guard let live else` on a stored property of an
-   `@Observable` class, then `self.live?.session = session` past the
-   shadowing local; `session.context == live.session.context`
-   (`SessionContext` is `Hashable`); `DecideModel.havingThis` — `guard
-   case let .revealed(reveal) = state, let live else`; the file's new
-   `import WSIEData` for `SessionInput` and `HistoryMark`;
-   `Tests/WSIEFeaturesTests/Decide/DecideModelTests.swift`,
-   `showRefusesASessionThatIsNotTheLiveOne` — `DecideModel(deps:router:
-   events:readEpoch:state:)` with `AppRouter()`, `StoreEvents()` and a
-   `{ try deps.store.sessionSnapshot.epoch() }` reader, then
-   `deps.store.events.record(.rejected, …, mode: .guided)` between two
-   `newSession()` calls. `EngineInputTests.loadedMarkEqualsTheLiveOne`:
-   `HistoryMark.self is any Encodable.Type` (and `Decodable`) may draw an
-   "always false" warning; if a macOS run warns or fails on it, move the
-   check into a generic probe, `func conforms<T>(_: T.Type) -> Bool {
-   T.self is any Encodable.Type }`, which the compiler cannot fold.
-   In WSIEData, `SessionSnapshotRepository.load` reads
-   `row["last_event_id"]`, `row["start_seq"]` and `row["read_rule"]` into
-   typed locals for GRDB's generic `Row` subscript (compiled on the
-   stand-in only). Delete once a macOS run compiles it.
-3. Branch `data-fault-hook`, not compiled locally (WSIEData builds only on
-   macOS): `Sources/WSIEData/StoreFaults.swift`, `StoreFaults.check` —
-   `DatabaseError(resultCode:message:)` and the `ResultCode` statics
-   `.SQLITE_FULL` and `.SQLITE_IOERR` (read against the GRDB 7.11.1
-   source, not compiled); `Tests/WSIEDataTests/StoreFaultTests.swift` —
-   `#require(throws: DatabaseError.self)` used for its returned error.
-   Delete once a macOS run compiles them.
 
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
@@ -584,7 +554,10 @@ the `#filePath` read of `shipped-migrations`; the third ran
 mathematical bold capitals) comes back from a file through real GRDB
 scalar for scalar; the fourth compiled the BLOB code (`Data` arguments,
 `Data.fetchOne`, a `Row` subscript to `Data`). No GRDB call behaved
-differently from the Windows stand-in. Not known: whether GRDB on Apple
+differently from the Windows stand-in. The macOS job on 1c19013
+(PR 52) built the `data-history-as-of-start` and `data-fault-hook`
+batches: `SessionSnapshotRepository.load`'s typed `Row` reads,
+`DecideModel.show(_:canUndo:)`, and `StoreFaults` with its tests. Not known: whether GRDB on Apple
 binds an empty `Data` as NULL or as a zero-length BLOB (the stand-in does
 the latter). Nothing relies on it: the snapshot table refuses both NULL
 and `X''`, the queue repository never sends empty bytes (it deletes the
