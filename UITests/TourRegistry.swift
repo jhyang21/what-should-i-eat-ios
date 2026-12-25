@@ -65,6 +65,14 @@ enum TourID {
     static let chipOn = "gallery.chip.on"
     static let chipStateOn = "On"
     static let chipStateOff = "Off"
+    static let segmentedTwo = "gallery.segmented.two"
+    static let segmentedThree = "gallery.segmented.three"
+    static let segmentedThreeShort = "gallery.segmented.threeShort"
+    static let segmentedPressed = "gallery.segmented.pressed"
+    static let segmentPositionJoin = " of "
+    static let segmentIdentifierJoin = "."
+    static let iconMenu = "gallery.iconMenu"
+    static let iconMenuLabel = "More for Pho Saigon Noodle"
     static let fieldPrefix = "gallery.field."
     static let yelpLogo = "yelp.logo"
     static let yelpStars = "yelp.stars"
@@ -105,6 +113,7 @@ enum TourRegistry {
         .gallery("longPlaces", check: TourChecks.yelpAttribution(withLink: false)),
         .gallery("states"),
         .gallery("map"),
+        .gallery("meals", check: TourChecks.mealsParts),
         .gallery("coveredEnd", endLineIsCovered: true),
         // Shell
         .fixture("shell-launch-failure", ready: TourID.Shell.launchFailure),
@@ -264,6 +273,48 @@ enum TourChecks {
         if let action = chip(TourID.chipAction) {
             XCTAssertEqual(action.elementType, .button, "\(TourID.chipAction): element type \(action.elementType.rawValue)")  // tour-failure: state
             XCTAssertTrue((action.value as? String ?? "").isEmpty, "\(TourID.chipAction): a one-shot chip with a state")  // tour-failure: state
+        }
+    }
+
+    /// The meals page. Each segmented control reads as the system
+    /// segmented picker does (DesignDoc.md, Segmented control): every
+    /// segment a button whose value is its place, "1 of 2", and only the one
+    /// the page chose selected. The chosen places here are the starting
+    /// selections in `WSIEGalleryMealsPage`; change both together.
+    /// Segment ids are the control's, the join and the place
+    /// (`WSIESegmentState.identifier`). The icon menu is a button that
+    /// reads its accessibility label, since its symbol is hidden.
+    static func mealsParts(_ app: XCUIApplication) {
+        func segmentID(_ control: String, _ position: Int) -> String {
+            control + TourID.segmentIdentifierJoin + String(position)
+        }
+        guard let elements = screenElements(after: segmentID(TourID.segmentedTwo, 1), app,
+                                            missing: "no segmented control on the page",
+                                            check: "the segmented control check") else { return }
+        let controls = [
+            (id: TourID.segmentedTwo, count: 2, chosen: 1),
+            (id: TourID.segmentedThree, count: 3, chosen: 2),
+            (id: TourID.segmentedThreeShort, count: 3, chosen: 3),
+            (id: TourID.segmentedPressed, count: 2, chosen: 1),
+        ]
+        for (control, count, chosen) in controls {
+            for position in 1...count {
+                let id = segmentID(control, position)
+                let found = elements.filter { $0.identifier == id }
+                XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")  // tour-failure: state
+                guard let segment = found.first else { continue }
+                XCTAssertEqual(segment.elementType, .button, "\(id): element type \(segment.elementType.rawValue)")  // tour-failure: state
+                XCTAssertEqual(segment.value as? String, "\(position)\(TourID.segmentPositionJoin)\(count)",  // tour-failure: state
+                               "\(id): reads \(String(describing: segment.value))")
+                XCTAssertEqual(segment.isSelected, position == chosen,  // tour-failure: state
+                               "\(id): selected is \(segment.isSelected), and segment \(chosen) is the chosen one")
+            }
+        }
+        let menus = elements.filter { $0.identifier == TourID.iconMenu }
+        XCTAssertEqual(menus.count, 1, "\(TourID.iconMenu): \(menus.count) elements")  // tour-failure: state
+        if let menu = menus.first {
+            XCTAssertEqual(menu.elementType, .button, "\(TourID.iconMenu): element type \(menu.elementType.rawValue)")  // tour-failure: state
+            XCTAssertEqual(menu.label, TourID.iconMenuLabel, "\(TourID.iconMenu): reads \(menu.label)")  // tour-failure: state
         }
     }
 
