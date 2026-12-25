@@ -731,8 +731,8 @@ Run time (open until the named check passes):
 
 ## 7. Decide (branch `feature-decide`)
 
-The APIs it calls are on main and compile there; Decide's calls to them
-have not been built yet. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
+No macOS job has built Decide yet; the APIs it calls were read from their
+source. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
 Owner: branch A. Delete each entry once the `macos` job builds it, or, for
 run-time entries, once the named check passes.
 
