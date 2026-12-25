@@ -30,9 +30,11 @@ https://developer.apple.com/app-store/app-privacy-details/
 search words to `wsie_nearby` and on to Yelp, and adds Precise Location and
 Search History, both collected, not linked. It also turns on App Attest,
 which sends the install ID from first launch, whatever the sharing setting.
-The Yelp-on text of this page, the policy, the support page, the review notes and the manifest is on
-`main` at 9d17696. `scripts/tests/test_yelp_switch.py` fails while any of
-them does not match the switch.
+`docs/store/yelp-on.patch` holds the switch and the Yelp-on text of this
+page, the policy, the support page, the review notes, the description and
+the manifest; its top lines say how to apply it and keep it current.
+`scripts/tests/test_yelp_switch.py` fails while a text does not match the
+switch, or the patch no longer turns it.
 
 ## Do you or your third-party partners collect data from this app?
 
@@ -101,17 +103,18 @@ them does not match the switch.
 | Precise Location, Coarse Location | No location reaches our server. The search point goes from the phone to Apple Maps (`AppleSearchProvider.swift`), and a typed place to Apple (`MapKitGeocoder.swift`). Usage events have no field for it. The stored IP hash is never used for location. |
 | Search History | The dish's search words go from the phone to Apple Maps, never to our server. |
 | Health & Fitness, Sensitive Info | Diet restrictions never reach our server. When set, the word "halal" or "kosher" (`enums.json`, `restrictions[].searchQualifier`) goes to Apple Maps with the search words. |
-| Diagnostics (crash, performance, other) | No crash or performance SDK. Log lines in the edge functions hold an install tag (12 hex characters of the HMAC), status and timings; they live in the host's log store (see below). Apple's own crash reports are Apple's. |
+| Diagnostics (crash, performance, other) | No crash or performance SDK. Log lines in the edge functions hold an install tag (12 hex characters of the HMAC), status, error labels, timings and counts (`servePost` in `_shared_wsie/http.ts` and the `fields` each handler adds), never the raw install ID or the IP. The privacy policy says so in section 5. They live in the host's log store (see below). Apple's own crash reports are Apple's. |
 | Other Usage Data, Advertising Data | None. |
 
 ## Hosting provider logs
 
-The host's gateway logs record each request, including the client IP and
-the User-Agent (which carries the iOS version), for the plan's log
-retention (`supabase/README.md`). This is the platform's service log, not
-data we read for any purpose. It is covered by the Device ID row (App
-Functionality) and named in the privacy policy. If the owner wants a
-stricter reading, add Other Diagnostic Data (App Functionality, not linked).
+The host's gateway logs record each request for the plan's log retention
+(`supabase/README.md`). They may hold the client IP, its country and city,
+and the User-Agent (which carries the app and iOS version). This is the
+platform's service log, not data we read for any purpose. It is covered by
+the Device ID row (App Functionality) and named in the privacy policy, in
+the same section as our own log lines. If the owner wants a stricter
+reading, add Other Diagnostic Data (App Functionality, not linked).
 
 ## Tracking
 

@@ -134,13 +134,14 @@ struct YelpTermsTests {
             source: .yelp,
             places: PlaceFixtures.apple + PlaceFixtures.yelp,
             matchedTerm: "pho", rung: 0, attribution: .yelpDefault,
-            origin: origin, filters: .default
+            supportedRefinements: [], origin: origin, filters: .default
         )
         #expect(mixed.places.map(\.ref) == PlaceFixtures.yelp.map(\.ref))
 
         let apple = PlaceResults(
             source: .apple, places: PlaceFixtures.apple + PlaceFixtures.yelp,
-            matchedTerm: "pho", rung: 0, attribution: nil, origin: origin, filters: .default
+            matchedTerm: "pho", rung: 0, attribution: nil,
+            supportedRefinements: [], origin: origin, filters: .default
         )
         #expect(apple.places.allSatisfy { $0.rating == nil })
     }

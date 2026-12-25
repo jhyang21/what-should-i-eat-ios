@@ -134,7 +134,7 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 4 | `KnownDishIDs(catalogue.dishes.map(\.id))` | `WSIEServices/Telemetry/CatalogueDishID.swift` | — |
 | 5 | `InstallID(store.settings.installId())` | `WSIEServices/Network/InstallID.swift`, `WSIEData/SettingsRepository.swift` | the only source (D13). Nil cannot happen: WSIEData mints and keeps only ids that pass `TextShape.isLowerHexUUID`, the one check `InstallID.init?` makes too. The shell unwraps with a `preconditionFailure` whose message names `InstallIDTests.theDataLayersIdIsOneTheServerTakes`; the constructors take a non-optional `InstallID`, and there is no silent path. A throw from `installId()` (a database error, or a refused mint) goes to the launch failure screen, as in step 3 |
 | 6 | `EdgeConfig(infoDictionary:)`, the Yelp switch (`asksYelp(_:)`, below), `URLSessionTransport()`, `NetworkReachability()` | `WSIEServices/Network/` | nil config is allowed: Yelp, if the switch is on, fails `.notConfigured`, and Apple answers |
-| 7 | attestor: with the Yelp switch on, `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator; off, `NoAppAttest.clearingStoredKey()` | `WSIEServices/Attest/` | grace mode; never throws |
+| 7 | attestor: with the Yelp switch on, `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator; off, `NoAppAttest(clearing:)` over the Keychain | `WSIEServices/Attest/` | grace mode; never throws |
 | 8 | with the Yelp switch on, one `YelpEdgeProvider(config:installID:transport:attestor:)`; `AppleSearchProvider()`, `ApplePlaceLookup()`, `CoreLocationService()`, `MapKitGeocoder()`, one `PlaceCache()`, one `SearchActivity()`, and the `PlaceLookup` (G3): `LivePlaceLookup(providers: [yelp, applePlaceLookup], cache:activity:)`, or `[applePlaceLookup]` with the switch off, over that cache and activity. `NoPlaceLookup()` is for previews only. The lookup holds the install id through Yelp, so a wipe rebuilds it, its cache and its search mark with step 9 | `WSIEServices/Places/`, `Location/` | — |
 | 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:activity:)`, or `[apple]` with the switch off, with step 8's cache and activity | `Places/RestaurantSearchCoordinator.swift` | — |
 | 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: sharingOff.telemetryEnabled(store), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2. Every client, the rebuild's too, reads the switch here, once, through the marker (off while an "off" waits outside the store); later changes reach it only through the shell (below, "The data-sharing switch") | — |
@@ -148,34 +148,36 @@ both WSIEData and WSIEServices, so its G2 bound test can run. Steps 1 and
 YES or NO, says whether the build may ask Yelp. It reaches the app as
 `YelpProviderEnabled` in Info.plist; `live()` reads it once, in step 6, and
 a rebuild after a wipe keeps that read. Only `YES` is on; anything else,
-a missing value too, is off. It ships as `NO`, since Yelp's terms forbid a
-public release on the free trial. Off: there is no `YelpEdgeProvider`, so
+a missing value too, is off. The first public release ships `NO`, since
+Yelp's terms forbid one on the free trial; `docs/store/yelp-on.patch` turns
+it on, with every text that must change. Off: there is no `YelpEdgeProvider`, so
 no search point, dish word or saved-place id goes to `wsie_nearby`, and
 Apple Maps is the one source, not a fallback (`isFallback` is false).
 A Yelp place saved by an earlier build is not looked up: the lookup throws
-`.notConfigured`, and the row is dish-only, as after any failure (6.3).
-Only Yelp requests carry App Attest headers, so off, nothing registers
-and App Attest sends nothing; the launch step and "Delete everything"
-delete a key an earlier build left in the Keychain, a local call. So the
-install id leaves the phone only with usage data, while sharing is on.
-`wsie_event` does not depend on the switch. The store texts and the
-privacy manifest do, and so does copy that names or credits Yelp: it
-reads `FeatureDependencies.asksYelp`, which is the search's own source
-list (design/DesignDoc.md, "With Yelp off in the build"). The `beta`
-lane uploads no archive whose value differs from the file's
-(`scripts/ci/check_archive_switch.py`). Fixtures build their own
-provider lists, so the tour shows both sources whatever the switch says.
-Checks: section 5.
+`.notConfigured`, and the row shows the dish only, as after any failure
+(6.3). Only Yelp requests carry App Attest headers, so
+off, nothing registers and App Attest sends nothing; the launch step
+and "Delete everything" delete a key an earlier build left in the Keychain,
+a local call. So the install id leaves the phone only with usage data, while
+sharing is on. `wsie_event` does not depend on the switch. The store texts
+and the privacy manifest do, and so does copy that names or credits Yelp: it
+reads `FeatureDependencies.asksYelp`, which is the search's own source list
+(design/DesignDoc.md, "With Yelp off in the build"). The `beta` lane
+uploads no archive whose value differs from the file's
+(`scripts/ci/check_archive_switch.py`). Fixtures build their own provider
+lists, so the tour shows both sources whatever the switch says. Checks:
+section 5.
 
 After the first frame, detached tasks run, each after the one before:
 `attestor.prepare(installID:)` (Services owes "launch-time attest"),
 `telemetry.flush()`. The attest step is the `AttestRegistration` task
-that "Delete everything" cancels (below). They start once per launch,
-from the root view's first `.task`. On `scenePhase == .background`: save the session
-snapshot (2.5; G4) through `AppShell.didEnterBackground()`, which calls
-`DecideModel.saveSnapshot()` (A writes its body), then `telemetry.flush()`.
-Once after the first frame, started first, and on each
-`scenePhase == .active`: `AppShell.retrySharingOff()` (below, "The
+that "Delete everything" cancels (below). They run at `.utility` and
+start once per launch, from the root view's first `.task`. On
+`scenePhase == .background`: save the session snapshot (2.5; G4) through
+`AppShell.didEnterBackground()`, which calls
+`DecideModel.saveSnapshot()` (A writes its body), then
+`telemetry.flush()`. Once after the first frame, started first, and on
+each `scenePhase == .active`: `AppShell.retrySharingOff()` (below, "The
 data-sharing switch").
 
 `App/RootView.swift` decides the launch before building anything: with
@@ -183,19 +185,23 @@ the gallery or a fixture argument (DEBUG only) it builds no live object;
 otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
 screen, whose "Try again" calls `live()` again. The app-hosted
 `AppEnvironmentTests` run inside the app, so they call
-`live(storeURL:attestor:readInstallID:sharingOff:infoDictionary:)` with a store file and
-a data-sharing marker of their own. The app's default store and defaults
-refuse to open under them (DEBUG: `live()` with no store file or no
-marker throws `HostedTests.DefaultStoreRefused` once a `.xctest` bundle
-is loaded), so no call a test makes, `Launch.attempt()` and
-`Launch.atStart()` included, reads or writes the host app's store, its
-telemetry row or the app's defaults
-(`AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests`). The
-guard does not cover the host app's own launch, which builds the app
-before the tests run: if the test bundle loads after it, the host opens
-its default store as it did before, and no check says in which order
-they load. A UI test's app loads no test bundle, so `LaunchTests` still
-builds the live app.
+`live(storeURL:attestor:clearAttestKey:readInstallID:sharingOff:infoDictionary:backgroundPriority:)`
+with a store file, a data-sharing marker and an attest key clear of
+their own. The app's default store, defaults and Keychain refuse to open
+under them (DEBUG: `live()` with any of the three missing throws
+`HostedTests.DefaultStoreRefused`), so no call a test makes,
+`Launch.attempt()` and `Launch.atStart()` included, reads or writes the
+host app's store, its telemetry row, the app's defaults or its Keychain
+item (`AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests`).
+The guard reads `WSIE_HOSTED_TESTS`, which the scheme's test action sets
+(`project.yml`). A process has its environment from its start, so the
+host app's own launch is refused too and shows the D7 screen behind the
+tests. The app a UI test launches does not get the variable, so
+`LaunchTests` still builds the live app. Known limit: the hosted tests
+are for the simulator, which has no App Attest. On a device, with the
+Yelp switch on and no attestor passed, `live()` builds `AppAttestClient`
+over the real Keychain. Owner: app shell; close it before any run of
+these tests on a device.
 
 "Delete everything" is a promise: once the wipe begins, no request
 starts under the old install id. The one limit: the app cannot recall a
@@ -470,6 +476,7 @@ enum NearbyPhase {
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
 | `.results(r)`, `r.source == .apple` | same, with the tag "Apple Maps" (`WSIETag`); no rating line |
 | `.results(r)`, `r.rung > 0` | title "No {dish} nearby." then "Places for {r.matchedTerm}" (D8) |
+| `.results(r)`, refine chips | Closer, Cheaper and Open now only when in `r.supportedRefinements`, what the provider that answered can apply: Yelp all three, Apple Closer alone |
 | `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | one line: "{words} not applied to this search" |
 | `.empty` | "No places" state (D8) |
 | `.offline` | Offline state, "Try again" |
@@ -984,7 +991,7 @@ starts from these and each fixture changes only what its row says:
 | store | `DataStore.inMemory(clock:makeInstallId:)` with a fixed id, a lowercase UUID (the only shape `InstallID` takes) |
 | store faults | none armed: `deps.store.faults` (`StoreFaults`, below) is there and passes every call |
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
-| places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider leaves unapplied what its real provider does, by the same rule (`AppleSearchProvider.unapplied`, `YelpEdgeProvider.unapplied`; `FixtureProviderTests`). |
+| places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider supports the refinements its real provider does and leaves the same diet words unapplied, by the same rule (`supportedRefinements`, `unappliedQualifiers`; `FixtureProviderTests`). With `parts.asksYelp` false, search and the place lookup ask Apple alone, as with the Yelp switch off (2.1). |
 | directions | `RecordingURLOpener()` |
 | telemetry | `RecordingTelemetry()` |
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
@@ -1073,7 +1080,7 @@ measured seconds: see the end of this section.
 | nearby-empty | B | both `.empty` | `.empty` | 60 |
 | nearby-provider-down | B | both `.failure(.unavailable)` | `.providerDown` | 50 |
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
-| nearby-refined | B | Apple results, then Cheaper | unapplied "Cheaper" line, Undo | 90 |
+| nearby-refined | B | Yelp down after Cheaper was asked: Apple results | unapplied "Cheaper" line, Undo, no Cheaper or Open now chip | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
 | meals-apple | C | 3 saved meals, 2 with Apple places | `.saved` list, each place tagged "Apple Maps" | 80 |
@@ -1177,11 +1184,11 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) for the handover; `check_feature_rules`' one-store rule (shell) for the root; the install tag (2.1, "Install-bound state"): `TelemetryTests.aQueueAnotherInstallStoredIsDropped` (services) and `DataTelemetryQueueStoreTests.aRowTheWipeLeftIsNeverSentUnderTheNewID` (shell) for a row the wipe failed to clear | — |
 | One install's attest key never signs for another (2.1, "Install-bound state") | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `aLateFailedAssertionOfTheOldInstallKeepsTheNewKey`, `aLateWriteOfTheOldInstallKeepsTheNewState` (each write in `prepare`), `theSlotWritesOnlyOverTheTagTheCallerSaw`, `forgetClearsTheStoredState` (services); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration`, `eachWipeClearsBeforeItsRegistration` (shell, the root's wiring); `check-hygiene.py`'s storage-protocol rule for the next store (shell), a name check only: it misses a store protocol named otherwise, a concrete store type, a store outside WSIEServices and a listed store that stops tagging (2.1) | — |
 | Delete everything runs once at a time | `AppShellTests.aSecondDeleteJoinsTheOneUnderWay`, `aCallAfterTheDeleteEndedStartsItsOwn` (shell) | — |
-| The app-hosted tests never open the host app's store | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | — |
+| The app-hosted tests never open the host app's store, defaults or Keychain | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | no test covers the host app's own launch: it rests on the guard reading the process environment, which is set before launch. Nor a device run (2.1, known limit). Owner: app shell |
 | No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after. It does not touch `App/`: the `InstallBound.stopOnDelete` row already names the area model. The place lookup needs no area test: the root stops it |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install, and the data-sharing marker in defaults (D13; 2.1, "The data-sharing switch") | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/` (defaults only in `SharingOffMarker.swift`), and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
 | Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
-| A test waits for another task's step through its target's `Wait.until`, which sleeps between checks and fails at a deadline with an issue that names the step | `scripts/lint_test_waits.py` (`design` job and preflight; its tests in `scripts/tests/`), over `AppTests/` and the kit tests: no `for`, `while` or `repeat` loop whose body awaits `Task.yield()`; no such loop that calls a `.sleep(` (`Task.sleep`, a clock's `sleep`) outside a `Wait.swift`; and every `Wait.swift` holds the same bytes, so one interval and one deadline hold for all (no test-support target is shared by the kit's test targets and the app tests). It does not see a poll by other means, such as a timer or a recursive function. Outside the rule: the loops of `await Task.detached {}.value` (`poolTurns` in `AppTests/AppEnvironmentTests.swift`, `settleTurns` in `AppShellTests`), which show that a step does not happen. The step logs' `reached(_:)` (`HeldAttestor`, `AppShellTests.StepLog`) wait through `Wait.until` | — |
+| A test waits for another task's step through its target's `Wait.until`, which sleeps between checks and fails at a deadline with an issue that names the step; only the sleeps count towards it, so time queued for a busy main actor does not | `WaitTests`; `scripts/lint_test_waits.py` (`design` job and preflight; its tests in `scripts/tests/`), over `AppTests/` and the kit tests: no `for`, `while` or `repeat` loop whose body awaits `Task.yield()`; no such loop that calls a `.sleep(` (`Task.sleep`, a clock's `sleep`) outside a `Wait.swift`; and every `Wait.swift` holds the same bytes, so one interval and one default deadline hold for all; only `WaitTests` passes its own (no test-support target is shared by the kit's test targets and the app tests). It does not see a poll by other means, such as a timer or a recursive function. Outside the rule: the loops of `await Task.detached {}.value` (`poolTurns` in `AppTests/AppEnvironmentTests.swift`, `settleTurns` in `AppShellTests`), which show that a step does not happen. The step logs' `reached(_:)` (`HeldAttestor`, `AppShellTests.StepLog`) wait through `Wait.until`. A wait does not raise the priority of the task it waits for, and a busy runner can start a `.utility` task seconds late, so the hosted tests start the root's attest work at `.userInitiated` (`AppEnvironment.live(backgroundPriority:)`); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration` checks it | — |
 | The data-sharing setting changes only with the live client, and "off" holds when the store cannot keep it (2.1, "The data-sharing switch") | `check_feature_rules`: `.setTelemetryEnabled(` only in `Shell/AppShell.swift` or on the shell's hook, and `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in `Shell/SharingOffMarker.swift` or through the hook, the shell or the marker; `AppShellTests` for the order, each failure and the marker; `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` and `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` for the root's closures; `check-hygiene.py` for the manifest's UserDefaults reason (shell) | — |
 | Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data) | owed by branch B: a `NearbySaved` test that its encoded keys hold no `Place` field, coordinate or Yelp text |
 | The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |
@@ -1345,7 +1352,9 @@ of R2's pauses depend on the second:
   review count is dish-only too: its name never shows without Yelp's
   full attribution (5). With the Yelp switch off (2.1), so is every Yelp
   place. A ref is all Meals stores, so there is no saved
-  place data to show, and a Yelp line needs Yelp's own content.
+  place data to show, and a Yelp line needs Yelp's own content. No link
+  is ever made from an id: a Yelp link comes only with a place Yelp has
+  just given.
 
 Open item for the owner (product): each Yelp lookup spends one unit of
 the install's daily Yelp share (a tenth of the daily cap, 15 at the
@@ -1374,7 +1383,7 @@ the row says otherwise.
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
 | D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
-| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil, on any failure, or for a Yelp place missing its link, stars or review count or met with the Yelp switch off, a dish-only row, with no Yelp line and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
+| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil, on any failure, or for a Yelp place missing its link, stars or review count or met with the Yelp switch off, a dish-only row, with no Yelp line, no link made from the id and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |

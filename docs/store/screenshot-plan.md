@@ -20,8 +20,8 @@ title screen, and the first frame should show a result.
 
 ## Why shot 5 uses the Apple Maps state
 
-With Yelp off in the build (`Config/App.xcconfig`), Apple Maps is the only
-source the app has, so no other Nearby state may be shown. The tour state's
+With Yelp off (`Config/App.xcconfig`), as in the first release, Apple Maps is
+the only source the app has, so no other Nearby state may be shown. The tour state's
 result is marked a fallback, which the shipped app's never is; Nearby shows
 no sign of it. With Yelp on:
 

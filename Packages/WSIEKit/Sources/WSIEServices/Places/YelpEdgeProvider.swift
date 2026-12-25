@@ -12,6 +12,8 @@ import WSIEData
 /// arrive out of order.
 public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
     public let source = PlaceSource.yelp
+    /// `wsie_nearby` applies every refinement.
+    public let supportedRefinements = Set(PlaceRefinement.allCases)
 
     static let functionName = "wsie_nearby"
     /// The server gives the whole ladder, or one lookup, 8 s; this leaves
@@ -50,7 +52,7 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
 
     public func search(_ query: ProviderQuery) async throws -> ProviderResult {
         guard let config else { throw ProviderFailure.notConfigured }
-        let unapplied = Self.unapplied(query).qualifiers
+        let unapplied = Self.unappliedQualifiers(query)
         guard !query.search.ladder.isEmpty else {
             return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: .yelpDefault,
                                   unappliedQualifiers: unapplied)
@@ -64,13 +66,13 @@ public struct YelpEdgeProvider: RestaurantProvider, ProviderPlaceLookup {
         }
     }
 
-    /// What this provider leaves unapplied for `query`; `FixtureProvider.yelp`
-    /// reports the same. `wsie_nearby` applies every refinement, and every
-    /// diet word it takes (`DishSearch.edgeQualifiers`, the words a request
-    /// carries); the rest go unapplied, in the search's order.
-    static func unapplied(_ query: ProviderQuery) -> Unapplied {
+    /// The diet words this provider leaves unapplied for `query`, in the
+    /// search's order; `FixtureProvider.yelp` reports the same. `wsie_nearby`
+    /// applies every word it takes (`DishSearch.edgeQualifiers`, the words a
+    /// request carries).
+    static func unappliedQualifiers(_ query: ProviderQuery) -> [String] {
         let sent = query.search.edgeQualifiers
-        return ([], query.search.qualifiers.filter { !sent.contains($0) })
+        return query.search.qualifiers.filter { !sent.contains($0) }
     }
 
     /// One saved Yelp business again, by id (`op: "place"`, supabase/README.md

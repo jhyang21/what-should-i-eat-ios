@@ -87,8 +87,10 @@ public struct PlaceResults: Sendable, Hashable {
     public let matchedTerm: String?
     public let rung: Int?
     public let attribution: Attribution?
-    /// Refinements in `filters` the provider could not apply.
-    public let unappliedRefinements: Set<PlaceRefinement>
+    /// The refinements `source` can apply
+    /// (`RestaurantProvider.supportedRefinements`): the only ones to offer
+    /// on these results.
+    public let supportedRefinements: Set<PlaceRefinement>
     /// Diet words the provider could not apply to this search, in the
     /// search's order. The screen says "not applied to this search".
     public let unappliedQualifiers: [String]
@@ -107,7 +109,7 @@ public struct PlaceResults: Sendable, Hashable {
         matchedTerm: String?,
         rung: Int?,
         attribution: Attribution?,
-        unappliedRefinements: Set<PlaceRefinement> = [],
+        supportedRefinements: Set<PlaceRefinement>,
         unappliedQualifiers: [String] = [],
         origin: ResolvedOrigin,
         filters: PlaceFilters,
@@ -119,12 +121,19 @@ public struct PlaceResults: Sendable, Hashable {
         self.matchedTerm = matchedTerm
         self.rung = rung
         self.attribution = attribution
-        self.unappliedRefinements = unappliedRefinements
+        self.supportedRefinements = supportedRefinements
         self.unappliedQualifiers = unappliedQualifiers
         self.origin = origin
         self.filters = filters
         self.fallbacks = fallbacks
         self.isFallback = isFallback
+    }
+
+    /// Refinements in `filters` the provider could not apply. The screen
+    /// says so rather than pretending: a search can ask Yelp for "cheaper"
+    /// and get Apple's answer.
+    public var unappliedRefinements: Set<PlaceRefinement> {
+        filters.requestedRefinements.subtracting(supportedRefinements)
     }
 
     /// "Another place": the place after `current`, wrapping to the first.

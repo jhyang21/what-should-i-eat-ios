@@ -328,6 +328,33 @@ struct CoordinatorEdgeTests {
         #expect(results.unappliedQualifiers == ["pescatarian"])
     }
 
+    /// The results offer what the provider that answered can apply, and name
+    /// what else was asked for: "cheaper" and "open now", asked of Yelp, are
+    /// said to be left out once Apple answers. Empty results do the same.
+    @Test(arguments: [false, true])
+    func theResultsCarryTheAnsweringProvidersRefinements(empty: Bool) async throws {
+        let filters = PlaceFilters.default.refined(.cheaper).refined(.openNow)
+        let request = NearbyRequest(search: TestValues.pho, origin: .currentLocation, filters: filters)
+        func results(_ providers: [any RestaurantProvider]) async throws -> PlaceResults {
+            switch try await coordinator(providers: providers).search(request) {
+            case .results(let results) where !empty: return results
+            case .empty(let results) where empty: return results
+            case let state: throw UnexpectedState(state: state)
+            }
+        }
+        let yelp = try await results([empty ? FixtureProvider.yelp(.empty) : FixtureProvider.yelp()])
+        #expect(yelp.supportedRefinements == [.closer, .cheaper, .openNow])
+        #expect(yelp.unappliedRefinements.isEmpty)
+
+        let apple = try await results([
+            FixtureProvider.yelp(.failure(.timeout)), empty ? FixtureProvider.apple(.empty) : FixtureProvider.apple(),
+        ])
+        #expect(apple.supportedRefinements == [.closer])
+        #expect(apple.unappliedRefinements == [.cheaper, .openNow])
+    }
+
+    private struct UnexpectedState: Error { let state: NearbyState }
+
     @Test func aTransportOfflineFailureEndsTheSearchAsOffline() async throws {
         let transport = StubTransport(always: StubTransport.failing(.notConnectedToInternet))
         let yelp = YelpEdgeProvider(config: TestValues.config, installID: TestValues.installID, transport: transport)

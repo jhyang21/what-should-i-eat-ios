@@ -31,7 +31,7 @@ import WSIEData
 ///
 /// Failures and pauses, per source: the rule and its cost bound are app
 /// spec 6.3, R2; `record` and `isAboutTheService` hold it. Each throw is
-/// `ProviderFailure`; the row is then dish-only (`PlaceLookup`).
+/// `ProviderFailure`; the row then shows the dish only (`PlaceLookup`).
 ///
 /// A cancelled lookup stops waiting for its ask's answer only when the ask
 /// ends, and then throws `CancellationError`. The ask itself is cancelled

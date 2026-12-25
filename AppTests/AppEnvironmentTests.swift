@@ -11,18 +11,28 @@ import WSIEServices
 struct AppEnvironmentTests {
     /// The live build order over a store file of the test's own, in a new
     /// folder, and a data-sharing marker on a defaults suite of its own, so
-    /// the tests never read or write the host app's store or defaults.
+    /// the tests never read or write the host app's store, defaults or
+    /// Keychain. The attest work runs at `priority`, not the app's `.utility`.
     static func live(
         storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
+        clearAttestKey: @escaping @Sendable () -> Void = {},
         readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
         sharingOff: SharingOffMarker? = nil,
         infoDictionary: [String: Any]? = Bundle.main.infoDictionary
     ) throws -> AppEnvironment {
         try AppEnvironment.live(
-            storeURL: storeURL ?? newStoreURL(), attestor: attestor, readInstallID: readInstallID,
-            sharingOff: sharingOff ?? newMarker(), infoDictionary: infoDictionary)
+            storeURL: storeURL ?? newStoreURL(), attestor: attestor, clearAttestKey: clearAttestKey,
+            readInstallID: readInstallID,
+            sharingOff: sharingOff ?? newMarker(), infoDictionary: infoDictionary,
+            backgroundPriority: priority)
     }
+
+    /// For work a test waits for: a busy CI runner can start `.utility`
+    /// tasks seconds late, and `Wait.until` cannot raise a task's priority.
+    /// `aRetriedRebuildClearsOnceBeforeTheNewRegistration` checks that the
+    /// attest work started at it.
+    nonisolated static let priority = TaskPriority.userInitiated
 
     static func newStoreURL() throws -> URL {
         let folder = FileManager.default.temporaryDirectory
@@ -45,7 +55,11 @@ struct AppEnvironmentTests {
         #expect(throws: HostedTests.DefaultStoreRefused.self) { try AppEnvironment.live() }
         let storeURL = try Self.newStoreURL()
         #expect(throws: HostedTests.DefaultStoreRefused.self, "the host app's defaults") {
-            try AppEnvironment.live(storeURL: storeURL)
+            try AppEnvironment.live(storeURL: storeURL, clearAttestKey: {})
+        }
+        let marker = try Self.newMarker()
+        #expect(throws: HostedTests.DefaultStoreRefused.self, "the host app's Keychain") {
+            try AppEnvironment.live(storeURL: storeURL, sharingOff: marker)
         }
         // `atStart()` calls `attempt()` here: no fixture argument.
         if case .failed = Launch.atStart() {} else {
@@ -103,12 +117,12 @@ struct AppEnvironmentTests {
     func theYelpSwitchDecidesTheSourcesAndAppAttest(value: String?) async throws {
         var info: [String: Any] = [:]
         info["YelpProviderEnabled"] = value
-        let environment = try Self.live(infoDictionary: info)
+        let clears = Mutex(0)
+        let environment = try Self.live(clearAttestKey: { clears.withLock { $0 += 1 } }, infoDictionary: info)
         let expected: [PlaceSource] = value == "YES" ? [.yelp, .apple] : [.apple]
         #expect(environment.senders.places.sources == expected)
         #expect(environment.senders.placeLookup.sources == Set(expected))
-        // Off: no App Attest, and an earlier build's key goes. (On, the
-        // simulator has none either, but it clears nothing.)
+        // Off: no App Attest, and an earlier build's key goes.
         #expect((environment.attestor as? NoAppAttest)?.clearsStoredKey == (value != "YES"))
 
         let launchSearch = environment.senders.places
@@ -116,11 +130,14 @@ struct AppEnvironmentTests {
         #expect(environment.senders.places.cache !== launchSearch.cache, "the wipe rebuilt nothing")
         #expect(environment.senders.places.sources == expected, "after a wipe")
         #expect(environment.senders.placeLookup.sources == Set(expected), "after a wipe")
+        // The wipe's clear, then the new registration's `prepare`.
+        await environment.senders.attest.task?.value
+        #expect(clears.withLock { $0 } == (value == "YES" ? 0 : 2))
     }
 
     /// A Yelp place saved by an earlier build, with the switch off: the
-    /// lookup has no one to ask and throws `.notConfigured`, which leaves a
-    /// dish-only row, with no error (app-spec 6.3).
+    /// lookup has no one to ask and throws `.notConfigured`, which a row
+    /// shows as the dish only, with no error (app-spec 6.3).
     @Test func aSavedYelpPlaceIsNotAskedForWithYelpOff() async throws {
         let lookup = try Self.live(infoDictionary: ["YelpProviderEnabled": "NO"]).senders.placeLookup
         let saved = try PlaceRef(source: .yelp, id: "savedByAnEarlierBuild")
@@ -220,6 +237,7 @@ struct AppEnvironmentTests {
         // The old install's id, then the one the wipe gave.
         #expect(attestor.preparedIDs == reads.ids)
         #expect(Set(reads.ids).count == 2)
+        #expect(attestor.priorities == [Self.priority, Self.priority, Self.priority])
     }
 
     /// Each wipe gets a clear of its own: once a rebuild has gone through,
@@ -263,7 +281,8 @@ struct AttestRegistrationTests {
 
     @Test func aStopCancelsTheRunUnderWay() async throws {
         let attestor = HeldAttestor()
-        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        let registration = AttestRegistration(
+            attestor: attestor, installID: Self.installID, priority: AppEnvironmentTests.priority)
         let run = registration.start(after: nil)
         try await attestor.reached("prepare")
         registration.stop()
@@ -281,7 +300,8 @@ struct AttestRegistrationTests {
 
     @Test func aResumedRunWaitsForTheStoppedOne() async throws {
         let attestor = HeldAttestor()
-        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        let registration = AttestRegistration(
+            attestor: attestor, installID: Self.installID, priority: AppEnvironmentTests.priority)
         registration.start(after: nil)
         try await attestor.reached("prepare")
         // The stopped run stays inside `prepare` until the gate opens.
@@ -297,7 +317,8 @@ struct AttestRegistrationTests {
 
     @Test func aStartAfterAStopIsCancelled() async {
         let attestor = HeldAttestor()
-        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        let registration = AttestRegistration(
+            attestor: attestor, installID: Self.installID, priority: AppEnvironmentTests.priority)
         registration.stop()
         let run = registration.start(after: nil)
         #expect(run.isCancelled)
@@ -338,11 +359,14 @@ final class Gate: Sendable {
 final class HeldAttestor: AppAttesting {
     let gate = Gate()
     let forgetGate = Gate()
-    private let log = Mutex<(steps: [String], ids: [InstallID])>(([], []))
+    private let log = Mutex<(steps: [String], ids: [InstallID], priorities: [TaskPriority?])>(([], [], []))
 
     var steps: [String] { log.withLock { $0.steps } }
     /// The install id of each `prepare`, in order.
     var preparedIDs: [InstallID] { log.withLock { $0.ids } }
+    /// The priority each `prepare` and `forget` was started at; the base
+    /// one, since an awaited task's current one may be raised.
+    var priorities: [TaskPriority?] { log.withLock { $0.priorities } }
 
     /// Returns once `step` is logged (`Wait.until`).
     func reached(_ step: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
@@ -350,7 +374,9 @@ final class HeldAttestor: AppAttesting {
     }
 
     func prepare(installID: InstallID) async {
+        let priority = Task.basePriority
         log.withLock {
+            $0.priorities.append(priority)
             $0.steps.append("prepare")
             $0.ids.append(installID)
         }
@@ -363,7 +389,11 @@ final class HeldAttestor: AppAttesting {
     func invalidate(installID: InstallID) async {}
 
     func forget() async {
-        log.withLock { $0.steps.append("forget") }
+        let priority = Task.basePriority
+        log.withLock {
+            $0.priorities.append(priority)
+            $0.steps.append("forget")
+        }
         await forgetGate.wait()
         log.withLock { $0.steps.append("forgotten") }
     }

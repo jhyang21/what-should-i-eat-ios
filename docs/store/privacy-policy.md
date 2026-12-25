@@ -1,6 +1,6 @@
 # What Should I Eat? Privacy Policy
 
-Effective: PLACEHOLDER-OWNER (date of first release)
+Effective: PLACEHOLDER-OWNER (the date this page goes live)
 
 This policy covers the What Should I Eat? iPhone app ("the app") and the
 server it talks to. "We" means PLACEHOLDER-OWNER (the developer's legal
@@ -11,8 +11,10 @@ name, as on the App Store).
 - No account. We never ask for your name, email or phone number.
 - No ads and no tracking. We sell nothing and share nothing with data
   brokers or ad networks.
-- Your saved meals, history and taste stay on your phone, and so do your
-  restrictions, except a halal or kosher search word (see below).
+- The app keeps your saved meals, history, taste and restrictions on your
+  phone. Three things leave it: a halal or kosher search word and a saved
+  place's Apple Maps ID go to Apple, and the IDs of dishes come to us if
+  you share usage data (see below).
 - When you look for places, your phone asks Apple Maps. Your location and
   the dish's search words go to Apple, not to us.
 - Sharing usage data (which dishes the app showed, which buttons you used)
@@ -50,8 +52,9 @@ The app sends the ID with usage data, and only while sharing is on. It lets
 the server group the records of one install and limit how many one install
 sends.
 
-Our server never stores the ID itself. It stores only a scrambled form
-(a keyed hash, HMAC-SHA256) that cannot be turned back into the ID.
+Our server never stores or logs the ID itself. It stores only a scrambled
+form (a keyed hash, HMAC-SHA256) that cannot be turned back into the ID,
+and its request logs hold the first 12 characters of that form (see 5).
 
 **Delete everything** makes a new install ID, so nothing sent before can be
 tied to what is sent after.
@@ -101,8 +104,18 @@ Maps ID, not its name or address. To show those, it asks Apple Maps.
 Every request to our server carries your phone's network (IP) address,
 as every internet request does. Our code keeps only a scrambled form of
 it, to limit how many requests come from one address. Our hosting
-provider's request logs may hold the address itself for a short time (see
-"How long we keep data").
+provider's logs may hold the address itself for a short time (see 5).
+
+### 5. Request logs
+
+Our server writes log lines for each request, to find faults and abuse:
+the first 12 characters of the scrambled install ID, whether the request
+worked, how long it took, and counts such as how many records it took in.
+They never hold the install ID itself or your network address.
+
+Our hosting provider also keeps its own log of each request. It may hold
+your network address, the country and city that address points to, and the
+app and iOS version. We cannot turn that log off.
 
 ## Who else receives data
 
@@ -122,7 +135,7 @@ as this policy does.
 |---|---|
 | Usage records | 180 days from the time on your phone, then deleted |
 | Rate-limit counts (scrambled install ID or network address) | 2 days |
-| Hosting provider request logs (may include network address) | set by the provider's plan, at most 90 days |
+| Request logs, ours and the hosting provider's (see 5) | set by the provider's plan, at most 90 days |
 | Location and search words | never sent to us |
 
 ## Your choices

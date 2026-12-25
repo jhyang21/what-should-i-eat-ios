@@ -35,6 +35,8 @@ STORE_PAGE = "fastlane/metadata/en-US/"
 DESCRIPTION = STORE_PAGE + "description.txt"
 POLICY = "docs/store/privacy-policy.md"
 REVIEW_NOTES = "fastlane/metadata/review_information/notes.txt"
+# Turns the switch and every text with it, forward to on and in reverse to off.
+YELP_ON = "docs/store/yelp-on.patch"
 # Reads the value that ships, so it names both.
 ARCHIVE_CHECK = "scripts/ci/check_archive_switch.py"
 # Each names Yelp exactly when the app may ask it.
@@ -150,6 +152,8 @@ def problems(files):
             found.append(f"{name}: names Yelp, but Yelp is off")
     if not asks_yelp and re.search(r"\b(price|rating)", files[DESCRIPTION], re.IGNORECASE):
         found.append(f"{DESCRIPTION}: promises a price or rating, which only Yelp gives, but Yelp is off")
+    if asks_yelp and "price" not in files[DESCRIPTION].lower():
+        found.append(f"{DESCRIPTION}: does not say that places show a price, but Yelp is on")
     return found
 
 
@@ -177,8 +181,25 @@ class YelpSwitch(unittest.TestCase):
         value = re.search(rf"^{SETTING} = (YES|NO)$", self.files[CONFIG], re.MULTILINE)[1]
         flipped = "NO" if value == "YES" else "YES"
         found = self.after(CONFIG, f"{SETTING} = {value}", f"{SETTING} = {flipped}")
-        for name in (MANIFEST, ANSWERS, *PUBLIC_TEXTS):
+        for name in (MANIFEST, ANSWERS, DESCRIPTION, *PUBLIC_TEXTS):
             self.assert_names(name, found)
+
+    def test_the_patch_turns_the_switch_and_every_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            # A repository of its own: inside another one, git apply would skip every file.
+            subprocess.run(["git", "init", "-q", folder], check=True)
+            names = re.findall(r"^diff --git a/(\S+)", (ROOT / YELP_ON).read_text(encoding="utf-8"), re.MULTILINE)
+            for name in names:
+                path = Path(folder, name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(self.files[name], encoding="utf-8", newline="\n")
+            on = f"{SETTING} = YES" in self.files[CONFIG]
+            done = subprocess.run(["git", "-c", "core.autocrlf=false", "apply", *(["-R"] if on else []), ROOT / YELP_ON],
+                                  cwd=folder, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(done.returncode, 0, f"{YELP_ON} no longer applies (its top lines say how to refresh it):\n{done.stderr}")
+            turned = {**self.files, **{name: Path(folder, name).read_text(encoding="utf-8") for name in names}}
+        self.assertIn(f"\n{SETTING} = {'NO' if on else 'YES'}\n", turned[CONFIG])
+        self.assertEqual(problems(turned), [])
 
     def test_a_second_setter(self):
         for name in ("project.yml", ".github/workflows/testflight.yml", "Config/Secrets.example.xcconfig",
