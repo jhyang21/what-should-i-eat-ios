@@ -61,10 +61,18 @@ public struct SettingsRepository: Sendable {
         }
     }
 
+    /// Whether the user has turned data sharing on. Off until they do,
+    /// and off if the row cannot say (`Schema`, v1's settings note).
     public func telemetryEnabled() throws -> Bool {
         try database.read { db in
-            try Bool.fetchOne(db, sql: "SELECT telemetry_enabled FROM settings WHERE id = 1") ?? true
+            try Bool.fetchOne(db, sql: "SELECT telemetry_enabled FROM settings WHERE id = 1") ?? false
         }
+    }
+
+    /// The same for a caller that starts sending: a read that fails counts
+    /// as off, since nothing is sent without a yes that can be read.
+    public func telemetryEnabledOrOff() -> Bool {
+        (try? telemetryEnabled()) ?? false
     }
 
     public func setTelemetryEnabled(_ enabled: Bool) throws {

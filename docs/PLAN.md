@@ -45,7 +45,7 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 
 - **Dish engine** (full spec goes to `docs/engine-spec.md` in Phase 1): log-space posterior over dishes that pass the hard filter; next question = most expected information per second; stop at confidence, or at 6 questions. Catalogue ≈ 400 dishes / 24 cuisines as JSON per cuisine, US launch market. Each dish carries ingredients, attributes (temp, spice, richness, price, …), meal-slot weights, and `search {term, alt[], fallback}`.
 - **Restaurant layer:** search ladder `term` → `alt` → `fallback` cuisine. Yelp is reached only through Supabase edge function `wsie_nearby` (key server-side, field allow-list, per-install and per-IP limits, App Attest in `grace` mode). Yelp results show Yelp logo, Yelp stars, review count and a link; saved meals keep only the Yelp business ID (or Apple place ID) plus our own dish data, and refetch details when online.
-- **Supabase:** reuse the team's shared Supabase project with a `wsie_` prefix, as another app on the team does. Also `wsie_event`: anonymous counts for the PRD metrics (install ID, event type, dish ID, timings; **no location, no free text**), with an in-app off switch.
+- **Supabase:** reuse the team's shared Supabase project with a `wsie_` prefix, as another app on the team does. Also `wsie_event`: anonymous counts for the PRD metrics (install ID, event type, dish ID, timings; **no location, no free text**), off until the user turns it on in Settings.
 - **Not used:** Yelp AI API, any LLM in the P0 app, accounts. P1 hook only: a plain `CravingIntent` struct in the engine that a Foundation Models adapter can fill later.
 
 ## Patterns to copy (do not reinvent)
@@ -104,7 +104,7 @@ Create the public GitHub repo · install Swift in WSL · push branches, open and
 
 ## Open items (do not block the build)
 
-- **Yelp plan ($229+/month) before public launch** — the owner's call after the beta; the app runs on Apple search without it.
+- **Yelp plan ($229+/month) before a public release that asks Yelp** — the owner's call after the beta. The first public release ships with Yelp off in the build (`Config/App.xcconfig`; app-spec 2.1) and runs on Apple search.
 - Does Yelp's "no generative AI" clause cover on-device models? Matters only for P1; ask Yelp then.
 - Halal/kosher: the filter excludes obvious ingredients and adds a search word; it never claims certification.
 - Sim thresholds marked provisional get set from the first baseline run; a small human "think of a dish" test is still needed in beta.

@@ -12,10 +12,12 @@ enum ShellFixtures {
             AnyView(LaunchFailureView(retry: {}))
         },
         // The real wipe on the fixture store, then a rebuild that throws.
+        // The internal init (`wipe:`), so the shell's haptics stay silent.
         FeatureFixture("shell-restart-needed") {
             let shell = AppShell(
                 deps: try FeatureDependencies.fixture(), stopSending: {}, resumeSending: {},
-                setTelemetrySending: { _ in }, rebuildAfterWipe: { _ in throw RebuildFailed() })
+                setTelemetrySending: { _ in }, rebuildAfterWipe: { _ in throw RebuildFailed() },
+                wipe: { try $0.deleteEverything() })
             let outcome = await shell.hooks.deleteEverything()
             guard outcome == .deletedRestartNeeded, shell.restartNeeded else {
                 throw FixtureMissedState(wanted: "deletedRestartNeeded", got: "\(outcome)")
