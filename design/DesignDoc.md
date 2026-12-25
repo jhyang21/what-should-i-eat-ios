@@ -215,7 +215,9 @@ The empty plate on the decide screen is the "Just tell me" button: a
 `neutral` placemat at `glyphHero` with an empty plate and the label "Just
 tell me" under it, no caption (Copy, rule 2). It uses primary-button
 semantics (VoiceOver: button, "Just tell me"). "Help me choose" sits under
-it as a secondary button.
+it as a secondary button. The title carries the identifier `wsie.plate`
+(`WSIEPlateID`), by which the tour accepts the contrast finding on it
+(section 9); an identifier a caller sets names the button.
 
 On the reveal the same spot shows the dish glyph at `glyphHero` (section
 4). Glyph rules live in `design/glyphs/README.md`. The glyph is decorative
@@ -860,8 +862,25 @@ words under these rules and removes this sentence.
     A new finding fails the tour. A baseline entry that no finding matched
     in a configuration it lists fails as stale, so the file only shrinks
     unless someone adds to it in a reviewed commit.
-    One finding passes on every state instead
-    (`AuditPolicy.acceptedComponents`): contrast on a button whose
+    Two findings pass on every state instead
+    (`AuditPolicy.acceptedComponents`), each keyed on the component that
+    draws it, never on its words. A rule states the token pairs the
+    component draws, with the ratio measured in each appearance
+    (`measured`). It may cover a configuration, light or dark, only with a
+    text pair for that appearance. The lint computes each pair again from
+    `tokens.json`; it fails one under its WCAG 2.2 bar (4.5:1 for text, 3:1
+    for large text, SC 1.4.3; 3:1 for an edge, SC 1.4.11), and one that is
+    no longer the ratio stated, so a colour change asks for a new
+    measurement. It also checks that a component sets the rule's identifier
+    on the view that draws the rule's element type, and that no baseline
+    entry lists a finding the rule accepts, since the tour would call that
+    entry stale. The rules' limit: a finding names the element, not the
+    colours measured, so a component that starts to draw another pair also
+    passes here; `gen_tokens.py --check` guards every declared pair. Each
+    job writes how many findings each rule accepted to `components.txt`,
+    and the run summary sums them and warns for each configuration where a
+    rule accepted none.
+    *Primary button outline.* Contrast on a button whose
     identifier is `wsie.primary` or starts with `wsie.primary.`, in the
     three light configurations. It is not a failure let through: what
     the audit measures there is not text. Light mode draws a 2 pt
@@ -878,21 +897,23 @@ words under these rules and removes this sentence.
     not one a helper modifier sets (`wsieGalleryPressed`). A UI test that
     finds a primary by id builds it with `AuditPolicy.primaryID(_:)`, since
     it cannot import WSIEDesign; the lint refuses a `"wsie.primary` literal
-    in UITests/. It also checks
-    that a component sets and applies the rule's prefix, that the rule
-    names only light configurations, and that no baseline entry lists a
-    finding the rule accepts in any of them, since the tour would call that
-    entry stale. The rule's limit: a finding
-    names the element, not the colours measured, so a lighter label or a
-    weaker stroke on a primary button also passes here; `gen_tokens.py
-    --check` guards those pairs. Each job writes how many findings the rule
-    accepted to `components.txt`, and the run summary sums them and warns
-    for each configuration where a rule accepted none. Owner: design
+    in UITests/. Owner: design
     module. The rule goes when `accentEdge` reaches 4.5:1 against the page
     and both fills, or when a probe on a newer Xcode shows the audit no
     longer flags a UI pair at 3:1. On a full tour, a configuration that
     warns means one of those has happened there, or the identifier no
     longer reaches the button.
+    *Plate button title.* Contrast on a static text whose identifier is
+    `wsie.plate`, in all four configurations. The title is `textPrimary`
+    on `background`, 15.06:1 in light and 15.57:1 in dark, and the PNGs of
+    run 49464321026 show it whole, with the art 31.7 pt or more above it.
+    The frame the audit gives the title is the whole button's, art
+    included, and the art against the page is 1.12:1 (plate) and 1.27:1
+    (circle) in light and 1.39:1 in dark; it holds no text. A clip on the
+    title still fails, and so does contrast on a subtitle, which carries no
+    identifier. Owner: design module maintainer. The rule goes when the
+    title's element gets a frame of its own, clear of the art, or when a
+    probe on a newer Xcode shows no contrast finding on it.
     Before each screen's audit the tour reads the element tree and tells the ledger which
     elements the screen shows whole (the frames read inside the audit's
     handler come after the audit scrolls, so they are not what the

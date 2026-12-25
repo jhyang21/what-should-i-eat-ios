@@ -1797,7 +1797,13 @@ def policy_types(policy=None):
 
 ACCEPTED_COMPONENT = re.compile(
     r"AcceptedComponentFinding\(\s*name:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*element:\s*\"([^\"]*)\","
-    r"\s*identifierPrefix:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\]")
+    r"\s*identifierPrefix:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\],\s*measured:\s*\[([^\]]*)\]")
+MEASURED_PAIR = re.compile(
+    r"MeasuredPair\(\s*foreground:\s*\"(\w+)\",\s*background:\s*\"(\w+)\",\s*bar:\s*\.(\w+)"
+    r"(?:,\s*light:\s*([\d.]+))?(?:,\s*dark:\s*([\d.]+))?\s*\)")
+TEXT_BARS = {"text": gen_tokens.MIN_RATIO["text"], "largeText": 3.0}
+MEASURED_BARS = {**TEXT_BARS, "ui": gen_tokens.MIN_RATIO["ui"]}
+ELEMENT_VIEWS = {"button": "Button", "staticText": "Text"}
 # An enum whose body opens with `static let prefix = "..."`, as WSIEPrimaryID.
 ID_PREFIX = re.compile(r"\benum\s+(\w+)[^{]*\{\s*(?:public\s+)?static\s+let\s+prefix\s*=\s*\"([^\"]+)\"")
 
@@ -1807,7 +1813,65 @@ def accepted_components(policy=None):
     AuditPolicy.acceptedComponents."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     return [(name, type_name, element, prefix, re.findall(r"\"([^\"]+)\"", configs))
-            for name, type_name, element, prefix, configs in ACCEPTED_COMPONENT.findall(policy)]
+            for name, type_name, element, prefix, configs, _ in ACCEPTED_COMPONENT.findall(policy)]
+
+
+def measured_pairs(policy=None):
+    """{component name: [(foreground, background, bar, {mode: stated
+    ratio})]} from AuditPolicy.acceptedComponents."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    return {found[0]: [(fg, bg, bar, {mode: float(stated) for mode, stated in (("light", light), ("dark", dark))
+                                      if stated})
+                       for fg, bg, bar, light, dark in MEASURED_PAIR.findall(found[5])]
+            for found in ACCEPTED_COMPONENT.findall(policy)}
+
+
+def token_ratio(palette, foreground, background):
+    """The WCAG contrast ratio of two color tokens in one mode's palette."""
+    return gen_tokens.ratio(gen_tokens.rgba(palette[foreground], foreground),
+                            gen_tokens.rgba(palette[background], background))
+
+
+def check_measured_pairs(pairs, modes, colors):
+    """Problems with the pairs one accepted component states against
+    WCAG 2.2 (SC 1.4.3 for text and large text, 1.4.11 for a control's
+    edge): every appearance in `modes` needs a text ratio, and every
+    stated ratio must meet its bar as computed from `colors` (tokens.json)
+    and be the one computed, so a colour change asks for a new
+    measurement."""
+    problems = [f"states no measured text ratio for {mode} mode, which its configs cover" for mode in sorted(modes)
+                if not any(bar in TEXT_BARS and mode in ratios for _, _, bar, ratios in pairs)]
+    for foreground, background, bar, ratios in pairs:
+        if bar not in MEASURED_BARS:
+            problems.append(f"gives {foreground} on {background} the bar '{bar}', not one of "
+                            f"{', '.join(MEASURED_BARS)}")
+            continue
+        if not ratios:
+            problems.append(f"states no measured ratio for {foreground} on {background}")
+        for mode, stated in ratios.items():
+            unknown = [token for token in (foreground, background) if token not in colors[mode]]
+            if unknown:
+                problems.append(f"names color token {', '.join(unknown)}, which tokens.json lacks in {mode} mode")
+                continue
+            computed = token_ratio(colors[mode], foreground, background)
+            pair = f"{foreground} on {background} in {mode} mode"
+            if computed < MEASURED_BARS[bar]:
+                problems.append(f"covers {pair}, which tokens.json puts at {computed:.2f}:1, under the "
+                                f"{MEASURED_BARS[bar]}:1 {bar} bar; fix the colors, since the finding is then real")
+            elif f"{computed:.2f}" != f"{stated:.2f}":
+                problems.append(f"states {stated:.2f}:1 for {pair}, but tokens.json gives {computed:.2f}:1; "
+                                "measure the PNG again and update it")
+    return problems
+
+
+def component_id_views(source):
+    """{identifier prefix: {views it is applied to}} for each enum with a
+    `static let prefix` that `source` applies with
+    `.accessibilityIdentifier(Enum.`."""
+    code = blank_strings_and_comments(source)
+    return {prefix: {chain_head(code, use.start())
+                     for use in re.finditer(rf"\.accessibilityIdentifier\(\s*{name}\.", code)}
+            for name, prefix in ID_PREFIX.findall(source)}
 
 
 def component_covers(component, entry):
@@ -1823,14 +1887,16 @@ def component_covers(component, entry):
     return [config for config in entry["configs"] if config in configs]
 
 
-def check_accepted_components(policy=None, components_source=None, appearances=None, ratcheted=None):
+def check_accepted_components(policy=None, components_source=None, appearances=None, ratcheted=None, colors=None):
     """Every AuditPolicy.acceptedComponents entry is written so the lint
     can read it, names a ratcheted type, an element type, an identifier
-    prefix some WSIEDesign component sets (`static let prefix`), and tour
-    configurations in light mode only, since the finding it accepts is the
-    light-mode outline (DesignDoc.md, section 9). The component must apply
-    the enum that holds the prefix (`.accessibilityIdentifier(Enum.`), so
-    dropping that call fails here rather than on every state of a tour."""
+    prefix some WSIEDesign component sets (`static let prefix`), tour
+    configurations, and measured token pairs that hold in each appearance
+    those configurations run in (check_measured_pairs; DesignDoc.md,
+    section 9). The component must apply the enum that holds the prefix
+    (`.accessibilityIdentifier(Enum.`) to the view that draws the rule's
+    element type, so dropping or moving that call fails here rather than on
+    every state of a tour."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     if components_source is None:
         components_source = "".join(path.read_text(encoding="utf-8")
@@ -1838,14 +1904,18 @@ def check_accepted_components(policy=None, components_source=None, appearances=N
     appearances = tour_appearances() if appearances is None else appearances
     if ratcheted is None:
         ratcheted = {name for name, rule in policy_types(policy).items() if rule != "failing"}
+    colors = json.loads(TOKENS.read_text(encoding="utf-8"))["color"] if colors is None else colors
     where = "AuditPolicy.swift"
     components = accepted_components(policy)
+    measured = measured_pairs(policy)
     problems = []
     if len(components) != len(re.findall(r"\bAcceptedComponentFinding\(\s*name:", policy)):
-        problems.append(f"{where}: every AcceptedComponentFinding must give name, type, element, identifierPrefix "
-                        "and configs in that order, each a literal, so the lint can read it")
-    prefixes = {prefix for name, prefix in ID_PREFIX.findall(components_source)
-                if re.search(rf"\.accessibilityIdentifier\(\s*{name}\.", components_source)}
+        problems.append(f"{where}: every AcceptedComponentFinding must give name, type, element, identifierPrefix, "
+                        "configs and measured in that order, each a literal, so the lint can read it")
+    if len(re.findall(r"\bMeasuredPair\(", policy)) != len(MEASURED_PAIR.findall(policy)):
+        problems.append(f"{where}: every MeasuredPair must give foreground, background, bar, then light, dark or "
+                        "both, each a literal, so the lint can read it")
+    id_views = component_id_views(components_source)
     names = [component[0] for component in components]
     problems += [f"{where}: more than one accepted component is named '{name}'"
                  for name in sorted({name for name in names if names.count(name) > 1})]
@@ -1853,17 +1923,20 @@ def check_accepted_components(policy=None, components_source=None, appearances=N
         what = f"{where}: the accepted component '{name}'"
         if type_name not in ratcheted:
             problems.append(f"{what} names type '{type_name}', which AuditPolicy does not ratchet")
-        if not element:
-            problems.append(f"{what} names no element type")
-        if prefix not in prefixes:
+        if element not in ELEMENT_VIEWS:
+            problems.append(f"{what} names element type '{element}', not one of {', '.join(ELEMENT_VIEWS)}")
+        elif not id_views.get(prefix):
             problems.append(f"{what} names identifier prefix '{prefix}', which no WSIEDesign component sets "
                             "(an enum's static let prefix, applied with .accessibilityIdentifier(Enum.)")
+        elif id_views[prefix] != {ELEMENT_VIEWS[element]}:
+            problems.append(f"{what} accepts a {element}, but its identifier is set on "
+                            f"{', '.join(sorted(id_views[prefix]))}, not on {ELEMENT_VIEWS[element]}")
         if not configs:
             problems.append(f"{what} lists no configs")
-        for config in configs:
-            if appearances.get(config) != "light":
-                problems.append(f"{what} names configuration '{config}', which TourMatrix.json does not run "
-                                "in light mode")
+        problems += [f"{what} names configuration '{config}', which TourMatrix.json lacks"
+                     for config in configs if config not in appearances]
+        modes = {appearances[config] for config in configs if config in appearances}
+        problems += [f"{what} {problem}" for problem in check_measured_pairs(measured[name], modes, colors)]
     return problems
 
 

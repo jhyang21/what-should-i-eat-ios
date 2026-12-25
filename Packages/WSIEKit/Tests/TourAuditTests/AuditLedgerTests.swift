@@ -696,7 +696,8 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
 
 // MARK: - Accepted components
 
-private let outline = AuditPolicy.acceptedComponents[0]
+private let outline = AuditPolicy.primaryOutline
+private let plate = AuditPolicy.plateTitle
 private let accepted = "accepted on every state: primary button outline (AuditPolicy.acceptedComponents)"
 
 private func primary(_ type: String = "contrast", identifier: String = "wsie.primary",
@@ -717,11 +718,11 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
 @Test func primaryOutlineIsAcceptedOnEveryStateInLightMode() {
     for config in ["large-light", "small-default", "small-ax3"] {
         let audit = ledger(config: config, accessibilitySize: config == "small-ax3")
-        #expect(audit.componentHits == [outline.name: 0])
+        #expect(audit.componentHits[outline.name] == 0)
         for (state, identifier) in [("gallery-buttons", "wsie.primary"), ("decide-revealed", "wsie.primary.retry")] {
             #expect(judgeWhole(audit, primary(identifier: identifier), state: state) == .reported(accepted))
         }
-        #expect(audit.componentHits == [outline.name: 2])
+        #expect(audit.componentHits[outline.name] == 2)
         // Never in a proposed baseline, and no entry to go stale.
         #expect(audit.observed.isEmpty)
         #expect(audit.finish(state: "gallery-buttons").isEmpty)
@@ -732,7 +733,7 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
     let audit = ledger()
     #expect(judgeWhole(audit, primary(), state: "gallery-buttons") == .reported(accepted))
     #expect(failed(judgeWhole(audit, finding("contrast", "Typical recipe"), state: "gallery-buttons")))
-    #expect(audit.componentHits == [outline.name: 1])
+    #expect(audit.componentHits[outline.name] == 1)
 }
 
 @Test func onlyTheComponentsKeyTypeAndConfigsAreAccepted() {
@@ -751,7 +752,7 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
         #expect(failed(judgeWhole(audit, finding, state: "gallery-buttons")), "\(config) \(finding.element!)")
         #expect(audit.componentHits.values.allSatisfy { $0 == 0 })
     }
-    #expect(ledger(config: "large-dark").componentHits.isEmpty)
+    #expect(ledger(config: "large-dark").componentHits[outline.name] == nil)
 }
 
 @Test func anOwedPrimaryOutlineIsAcceptedAtTheEnd() {
@@ -761,9 +762,9 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
     show(audit, whole: [key("Other")], cut: [button.element!])
     #expect(!failed(audit.judge(button, state: "gallery-buttons")))
     audit.didRun(type: "contrast", state: "gallery-buttons")
-    #expect(audit.componentHits == [outline.name: 0])
+    #expect(audit.componentHits[outline.name] == 0)
     #expect(audit.finish(state: "gallery-buttons").isEmpty)
-    #expect(audit.componentHits == [outline.name: 1])
+    #expect(audit.componentHits[outline.name] == 1)
     #expect(audit.observed.isEmpty)
 }
 
@@ -782,7 +783,40 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
     let audit = ledger()
     audit.showScreen(1, elements: [button: [rect(24, 100, 342, 58), rect(24, 300, 342, 58)]], parts: parts)
     #expect(failed(audit.judge(primary(), state: "gallery-buttons")))
-    #expect(audit.componentHits == [outline.name: 0])
+    #expect(audit.componentHits[outline.name] == 0)
+}
+
+private func plateFinding(_ type: String = "contrast", _ label: String = "Just tell me",
+                          element: String = "staticText", identifier: String = "wsie.plate") -> AuditFinding {
+    finding(type, label, element: element, identifier: identifier)
+}
+
+@Test(arguments: ["large-light", "large-dark", "small-default", "small-ax3"])
+func plateTitleIsAcceptedOnEveryStateWhateverItsWords(config: String) {
+    let audit = ledger(config: config, accessibilitySize: config == "small-ax3")
+    #expect(audit.componentHits[plate.name] == 0)
+    for (state, title) in [("gallery-buttons", "Just tell me"), ("decide-home", "Pick for me")] {
+        let verdict = judgeWhole(audit, plateFinding("contrast", title), state: state)
+        #expect(verdict == .reported("accepted on every state: plate button title (AuditPolicy.acceptedComponents)"))
+        #expect(audit.finish(state: state).isEmpty)
+    }
+    #expect(audit.componentHits[plate.name] == 2)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test(arguments: [
+    plateFinding(identifier: ""),
+    plateFinding(identifier: "wsie.plates"),
+    plateFinding(identifier: "decide.justTellMe"),
+    plateFinding(element: "button"),
+    plateFinding("textClipped"),
+])
+func aFindingOffThePlateTitlesKeyStillFails(finding: AuditFinding) {
+    for config in ["large-light", "large-dark"] {
+        let audit = ledger(config: config)
+        #expect(failed(judgeWhole(audit, finding, state: "gallery-buttons")), "\(config)")
+        #expect(audit.componentHits[plate.name] == 0)
+    }
 }
 
 // MARK: - Files

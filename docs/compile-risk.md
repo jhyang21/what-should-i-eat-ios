@@ -492,6 +492,16 @@ memory:
    still finds the buttons by label now that they carry an identifier.
    `ScreenshotTour.testTour`, writing `componentHits` to `components.txt`,
    is new code in the UI test target.
+2. `Questions.swift`, `WSIEPlateButton.body` — `.accessibilityIdentifier`
+   on the title `Text` inside the `Button`'s label. The tour's element
+   trees show that `Text` as a `staticText` child of the button, with the
+   button's whole frame and no identifier, and an identifier on the button
+   does not reach it. From memory: that one set on the `Text` does reach
+   that child, and stays off the button. Proven when the first tour's
+   `components.txt` counts plate title findings in all four
+   configurations. If the id does not arrive, 'just tell me' fails
+   gallery-buttons as a new contrast finding, since its baseline entry is
+   gone.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 

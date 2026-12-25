@@ -789,18 +789,23 @@ class AcceptedComponents(unittest.TestCase):
               'AuditTypePolicy(name: "trait", rule: .failing),\n'
               'AcceptedComponentFinding(\n    name: "primary button outline",\n    type: "contrast",\n'
               '    element: "button",\n    identifierPrefix: "wsie.primary",\n'
-              '    configs: ["large-light", "small-default"],\n')
+              '    configs: ["large-light", "small-default"],\n'
+              '    measured: [\n        MeasuredPair(foreground: "ink", background: "fill", bar: .text, light: 5.10),\n'
+              '        MeasuredPair(foreground: "edge", background: "fill", bar: .ui, light: 4.12),\n    ],\n')
+    COLORS = {"light": {"ink": "#000000", "fill": "#7D7D7D", "edge": "#FFFFFF"},
+              "dark": {"ink": "#000000", "fill": "#7D7D7D", "edge": "#FFFFFF00"}}
     BUTTONS = ('public nonisolated enum WSIEPrimaryID {\n    public static let prefix = "wsie.primary"\n}\n'
+               '        Button(action: action) {}\n'
                '        .accessibilityIdentifier(WSIEPrimaryID.identifier(identifier))\n')
     APPEARANCES = {"large-light": "light", "small-default": "light", "large-dark": "dark"}
 
-    def check(self, policy=POLICY, buttons=BUTTONS):
-        return lint_design.check_accepted_components(policy, buttons, self.APPEARANCES)
+    def check(self, policy=POLICY, buttons=BUTTONS, colors=COLORS):
+        return lint_design.check_accepted_components(policy, buttons, self.APPEARANCES, colors=colors)
 
     def test_shipped_rules_are_well_formed(self):
         self.assertEqual(lint_design.check_accepted_components(), [])
         names = [component[0] for component in lint_design.accepted_components()]
-        self.assertEqual(names, ["primary button outline"])
+        self.assertEqual(names, ["primary button outline", "plate button title"])
 
     def test_good_rule_passes(self):
         self.assertEqual(self.check(), [])
@@ -810,15 +815,22 @@ class AcceptedComponents(unittest.TestCase):
 
     def test_faults_are_caught(self):
         cases = (('identifierPrefix: "wsie.primary"', 'identifierPrefix: "wsie.primry"', "no WSIEDesign component"),
-                 ('"large-light", "small-default"', '"large-light", "large-dark"', "not run in light mode"),
-                 ('"large-light", "small-default"', '"large-light", "huge-light"', "not run in light mode"),
+                 ('"large-light", "small-default"', '"large-light", "large-dark"', "no measured text ratio for dark"),
+                 ('"large-light", "small-default"', '"large-light", "huge-light"', "TourMatrix.json lacks"),
                  ('"large-light", "small-default"', "", "lists no configs"),
+                 ('bar: .text', 'bar: .ui', "no measured text ratio for light"),
+                 ('bar: .ui', 'bar: .shape', "the bar 'shape'"),
+                 ('bar: .ui, light: 4.12', 'bar: .ui', "no measured ratio for edge on fill"),
+                 ('foreground: "edge"', 'foreground: "rim"', "tokens.json lacks in light mode"),
+                 ('bar: .ui, light: 4.12', 'bar: .ui, light: outline', "every MeasuredPair must give"),
                  ('type: "contrast"', 'type: "trait"', "does not ratchet"),
-                 ('element: "button"', 'element: ""', "no element type"),
+                 ('element: "button"', 'element: ""', "names element type ''"),
+                 ('element: "button"', 'element: "staticText"', "is set on Button, not on Text"),
                  ('    type: "contrast",\n', '    type: kind,\n', "so the lint can read it"),
                  ('AcceptedComponentFinding(\n', 'AcceptedComponentFinding(\n    name: "primary button outline",\n'
                   '    type: "contrast",\n    element: "button",\n    identifierPrefix: "wsie.primary",\n'
-                  '    configs: ["large-light"],\n),\nAcceptedComponentFinding(\n', "more than one"))
+                  '    configs: ["large-light"],\n    measured: [MeasuredPair(foreground: "ink", background: "fill", '
+                  'bar: .text, light: 5.10)],\n),\nAcceptedComponentFinding(\n', "more than one"))
         for old, new, word in cases:
             policy = self.POLICY.replace(old, new)
             self.assertNotEqual(policy, self.POLICY, old)
@@ -832,6 +844,50 @@ class AcceptedComponents(unittest.TestCase):
             problems = self.check(buttons=self.BUTTONS.replace(old, new))
             self.assertEqual(len(problems), 1, (new, problems))
             self.assertIn("no WSIEDesign component sets", problems[0])
+
+    def test_a_rule_covers_dark_only_with_a_dark_text_ratio_that_holds(self):
+        dark = self.POLICY.replace('"small-default"', '"large-dark"')
+        stated = dark.replace("light: 5.10", "light: 5.10, dark: 5.00")
+        self.assertIn("no measured text ratio for dark", self.check(dark)[0])
+        self.assertIn("measure the PNG again", self.check(stated)[0])
+        self.assertEqual(self.check(dark.replace("light: 5.10", "light: 5.10, dark: 5.10")), [])
+
+    def test_a_stated_ratio_never_excuses_colors_under_the_bar(self):
+        for bar, need, fill in (("text", "4.5:1", "#747474"), ("largeText", "3.0:1", "#585858")):
+            colors = {"light": {"ink": "#000000", "fill": fill}}
+            ratio = lint_design.token_ratio(colors["light"], "ink", "fill")
+            self.assertLess(ratio, float(need[:-2]))
+            pairs = [("ink", "fill", bar, {"light": round(ratio, 2)})]
+            problems = lint_design.check_measured_pairs(pairs, {"light"}, colors)
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn(f"under the {need} {bar} bar", problems[0])
+
+    def test_shipped_pairs_meet_their_bar_in_every_mode_the_rule_covers(self):
+        colors = json.loads(lint_design.TOKENS.read_text(encoding="utf-8"))["color"]
+        appearances = lint_design.tour_appearances()
+        measured = lint_design.measured_pairs()
+        self.assertEqual(measured["plate button title"],
+                         [("textPrimary", "background", "text", {"light": 15.06, "dark": 15.57})])
+        self.assertEqual(measured["primary button outline"],
+                         [("onAccent", "accentFill", "text", {"light": 9.36}),
+                          ("accentEdge", "accentFill", "ui", {"light": 3.82})])
+        for name, _, _, _, configs in lint_design.accepted_components():
+            modes = {appearances[config] for config in configs}
+            self.assertEqual(lint_design.check_measured_pairs(measured[name], modes, colors), [], name)
+
+    def test_a_shipped_token_that_fades_fails_its_rule(self):
+        for token, mode, name in (("textPrimary", "light", "plate button title"),
+                                  ("textPrimary", "dark", "plate button title"),
+                                  ("onAccent", "light", "primary button outline"),
+                                  ("accentEdge", "light", "primary button outline")):
+            with self.subTest(token=token, mode=mode):
+                colors = json.loads(lint_design.TOKENS.read_text(encoding="utf-8"))["color"]
+                background = "background" if token == "textPrimary" else "accentFill"
+                colors[mode][token] = colors[mode][background]
+                problems = lint_design.check_accepted_components(colors=colors)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(name, problems[0])
+                self.assertIn(f"{token} on {background} in {mode} mode, which tokens.json puts at 1.00:1", problems[0])
 
 
 class PrimaryLiterals(unittest.TestCase):

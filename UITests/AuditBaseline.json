@@ -2,20 +2,6 @@
   "_rule": "Findings of the ratcheted audit types (contrast, textClipped on uncapped text) that a reviewer accepted, per tour state, audit type, element (its type, accessibility identifier and label in lower case) and configuration, each with the reviewer's reason. The tour fails on a finding this list lacks and on an entry its state no longer shows. The contact-sheet job writes the run's findings in this shape (AuditBaseline.json in the contact-sheets artifact), keeping the reasons of entries this file already has; diff it against this file and give every new entry a reason. Rules: DesignDoc.md, section 9. scripts/lint_design.py checks the fields.",
   "findings": [
     {
-      "state": "gallery-buttons",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "",
-      "label": "just tell me",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default",
-        "small-ax3"
-      ],
-      "reason": "Plate button label: textPrimary on background, 15.06:1 light and 15.57:1 dark in design/contrast.md. In the PNGs of screenshots run 49464321026 (gallery-buttons-02 at large-light, large-dark and small-default, -03 at small-ax3) every glyph sits on the bare page background, with no art within 2 pt of the text (the art ends 31.7 pt or more above it), and measures 15.06:1 light and 15.57:1 dark, whole: the pixels behind the text meet WCAG 1.4.3. The audit's text frame is the whole button, plate art included, and the art against the page is 1.12:1 (white plate) and 1.27:1 (tan circle) light, 1.39:1 dark; it holds no text. The entry is for contrast only, so a clip on this label still fails."
-    },
-    {
       "state": "gallery-coveredEnd",
       "type": "contrast",
       "element": "staticText",
