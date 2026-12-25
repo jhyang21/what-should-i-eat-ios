@@ -1402,13 +1402,26 @@ the row says otherwise.
   It does not rerun a run with a real failure or a job cancelled after it
   started, a run that a person or a newer push cancelled (such a run ends
   as `cancelled`, and those two jobs never start), a run whose branch has
-  moved on or has a newer run, a fork's run, or a run at its last attempt
+  moved on or has a newer run, a run whose pull request is closed or
+  merged, a fork's run, or a run at its last attempt
   (`TOUR_ATTEMPTS` in `.github/macos.env`, with its owner and the
   condition that removes it all). The rule is `decide` in
   `scripts/ci/retry_tour.py`; `scripts/tests/test_retry_tour.py` runs it
   on recorded runs and holds the workflow to its two permissions and to
   main's code. A rerun must still pass `tour-complete`. Past the last
   attempt, rerun by hand: `gh run rerun <id> --failed`.
+  If `contact-sheet` or `tour-complete` also has a fault of its own, the
+  rerun does not see it, because either one fails when the tour is not
+  whole. The fault costs at most the attempts left, and it still fails the
+  run once the tour is whole; that run is not rerun.
+  One gap stays open: a push, or a new run on the same commit (the pull
+  request marked ready or reopened), after the check that would see it (the
+  branch's commit, the newest run) and before the rerun request. The rerun
+  then cancels that one newer tour, which ends as `cancelled`, so nothing
+  reruns it: a person must (`gh run rerun <id>`). On the same commit
+  `tour-complete` may then show as skipped, which is not a pass. The gap is
+  the time of two API calls at most, so there is no lock. Owner: the repo
+  owner; add one if this happens.
   Not shown yet: that the end of an attempt this workflow started starts
   it again. GitHub's docs ("Triggering a workflow", read 2026-12-25) say
   "events triggered by the `GITHUB_TOKEN` will not create a new workflow

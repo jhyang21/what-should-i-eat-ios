@@ -3,7 +3,7 @@ Run: python -m unittest discover -s scripts/tests
 
 fixtures/tour-runs.json holds five Screenshots run attempts as GitHub's API gave them
 on 2026-12-25 (runs 51790453496, 51779706016 and 51781325848), cut to the fields the
-script reads and to each job's first step. Ids, commits, branches and runner names are
+script or these tests read and to each job's first step. Ids, commits, branches and runner names are
 made up; Fixture holds the file to that."""
 
 import copy
@@ -33,7 +33,7 @@ ATTEMPT_1, ATTEMPT_2 = "queue-attempt-1", "queue-attempt-2"
 class Fixture(unittest.TestCase):
     """GitHub's raw answers name people, so only listed fields may be committed."""
 
-    def test_it_holds_only_the_fields_the_script_reads(self):
+    def test_it_holds_only_the_listed_fields(self):
         for name, case in RECORDED.items():
             with self.subTest(name):
                 self.assertEqual(set(case), {"run", "jobs"})
@@ -62,8 +62,8 @@ class Decide(unittest.TestCase):
     def decide(self, name, change=lambda run, jobs: None, **given):
         case = copy.deepcopy(RECORDED[name])
         run, jobs = case["run"], case["jobs"]
-        args = {"attempt": run["run_attempt"], "limit": 3, "head": run["head_sha"], "latest": run["run_number"],
-                **given}
+        args = {"attempt": run["run_attempt"], "limit": 3, "pulls": ["open"], "head": run["head_sha"],
+                "latest": run["run_number"], **given}
         change(run, jobs)
         return retry_tour.decide(run=run, jobs=jobs, **args)
 
@@ -107,7 +107,7 @@ class Decide(unittest.TestCase):
         for conclusion in ("skipped", "failure"):
             with self.subTest(conclusion):
                 self.refused("1 job(s) failed", ATTEMPT_1, lambda run, jobs: self.job(jobs, "cancelled").update(
-                    conclusion=conclusion, runner_name="", steps=[]))
+                    conclusion=conclusion))
 
     def test_a_job_cancelled_after_it_started_stops_it(self):
         started = [{"started_at": "2026-12-25T12:07:32Z"}]
@@ -129,6 +129,13 @@ class Decide(unittest.TestCase):
         for given in ({"head": "0" * 40}, {"head": None}, {"latest": number + 1}, {"latest": None}):
             with self.subTest(given):
                 self.refused("newer push or run", ATTEMPT_1, **given)
+
+    def test_a_closed_pull_request_is_not_rerun(self):
+        # GitHub calls a merged one closed too.
+        self.refused("pull request is closed", ATTEMPT_1, pulls=["closed"])
+        for pulls in (["closed", "open"], []):
+            with self.subTest(pulls):
+                self.assertTrue(self.decide(ATTEMPT_1, pulls=pulls)[0])
 
     def test_the_last_attempt_is_not_rerun(self):
         self.refused("attempt 2 of at most 2", ATTEMPT_2, limit=2)
@@ -156,7 +163,7 @@ class Decide(unittest.TestCase):
 class Main(unittest.TestCase):
     """main() against a stand-in for the API."""
 
-    def run_main(self, newer=(), total=None, name=ATTEMPT_1, branch="a/b c", attempt=None):
+    def run_main(self, newer=(), total=None, name=ATTEMPT_1, branch="a/b c", attempt=None, pulls=("open",)):
         case = copy.deepcopy(RECORDED[name])
         run, jobs = case["run"], case["jobs"]
         run["run_attempt"] = attempt or run["run_attempt"]
@@ -171,12 +178,15 @@ class Main(unittest.TestCase):
                 return run
             if path.startswith("actions/workflows/screenshots.yml/runs?"):
                 return {"workflow_runs": [*newer, run]}
+            if path.startswith("pulls?"):  # and one closed at an older commit of the branch
+                return [*({"state": state, "head": {"sha": run["head_sha"]}} for state in pulls),
+                        {"state": "closed", "head": {"sha": "0" * 40}}]
             if path.startswith("git/matching-refs/heads/"):
                 return [{"ref": f"refs/heads/{branch}-2", "object": {"sha": "0" * 40}},
                         {"ref": f"refs/heads/{branch}", "object": {"sha": run["head_sha"]}}]
             self.assertEqual((path, *options), (f"actions/runs/{self.id}/rerun-failed-jobs", "--method", "POST"))
 
-        env = {"RUN_ID": str(self.id), "RUN_ATTEMPT": str(run["run_attempt"])}
+        env = {"RUN_ID": str(self.id), "RUN_ATTEMPT": str(run["run_attempt"]), "GITHUB_REPOSITORY": "o/r"}
         with mock.patch.dict(os.environ, env), redirect_stdout(io.StringIO()) as out:
             retry_tour.main(api)
         return calls, out.getvalue()
@@ -187,6 +197,19 @@ class Main(unittest.TestCase):
         self.assertIn(("git/matching-refs/heads/a/b%20c",), calls)
         self.assertTrue(any("branch=a%2Fb+c&event=pull_request" in call[0] for call in calls))
         self.assertIn("attempt 1: rerun", out)
+
+    def test_the_checks_for_a_newer_push_come_last(self):
+        calls, _ = self.run_main()
+        for (path, *_), start in zip(calls[-3:], ("actions/workflows/", "git/matching-refs/", "actions/runs/")):
+            self.assertTrue(path.startswith(start), path)
+
+    def test_the_pull_request_is_read_from_the_api(self):
+        calls, out = self.run_main(pulls=["closed"])
+        self.assertIn(("pulls?head=o%3Aa%2Fb+c&state=all&per_page=100",), calls)
+        self.assertFalse(any("POST" in call for call in calls))
+        self.assertIn("pull request is closed", out)
+        calls, _ = self.run_main(pulls=[])
+        self.assertIn("POST", calls[-1])
 
     def test_a_newer_run_stops_it_and_a_forks_does_not(self):
         run = RECORDED[ATTEMPT_1]["run"]
@@ -208,11 +231,11 @@ class Main(unittest.TestCase):
         case = RECORDED[ATTEMPT_1]
         run = {**case["run"], "head_branch": "CHOSEN"}
         answers = {"/jobs?": {"total_count": len(case["jobs"]), "jobs": case["jobs"]},
-                   "/runs?": {"workflow_runs": [run]}, "matching-refs": [], "actions/runs/1": run}
+                   "/runs?": {"workflow_runs": [run]}, "pulls?": [], "matching-refs": [], "actions/runs/1": run}
         env = {"RUN_ID": "1", "RUN_ATTEMPT": "1", "GITHUB_REPOSITORY": "o/r"}
         errors = (subprocess.CalledProcessError(1, "gh CHOSEN", b"CHOSEN", b"CHOSEN"),
                   subprocess.TimeoutExpired("gh CHOSEN", 60, b"CHOSEN", b"CHOSEN"))
-        for failing in ("/runs?", "matching-refs"):
+        for failing in ("/runs?", "pulls?", "matching-refs"):
             for error in errors:
                 def gh(command, **options):
                     self.assertTrue(options["capture_output"], "gh's own message shows the path")
@@ -229,19 +252,15 @@ class Main(unittest.TestCase):
                         retry_tour.main()
                     # Python prints a SystemExit's text to stderr, with no traceback, and exits 1.
                     self.assertRegex(stopped.exception.code, r"^error: the API call failed or timed out: [a-z ]+$")
-                    self.assertNotIn("CHOSEN", stopped.exception.code + out.getvalue() + err.getvalue())
+                    self.assertNotIn("CHOSEN", out.getvalue() + err.getvalue())
 
-    def test_a_run_gets_two_or_three_attempts(self):
+    def test_a_run_gets_at_most_three_attempts(self):
         # GitHub's docs do not say whether the end of a rerun made with GITHUB_TOKEN starts
-        # this workflow again (docs/app-spec.md, 7.1). Either way the bound holds.
-        for starts_again, attempts in ((False, 2), (True, 3)):
-            with self.subTest(starts_again=starts_again):
-                attempt, started = 1, True
-                while started:
-                    calls, _ = self.run_main(attempt=attempt)
-                    started = starts_again and "POST" in calls[-1]
-                    attempt += "POST" in calls[-1]
-                self.assertEqual(attempt, attempts)
+        # this workflow again (docs/app-spec.md, 7.1). If not, a run stops at two.
+        for attempt, rerun in ((1, True), (2, True), (3, False)):
+            with self.subTest(attempt):
+                calls, _ = self.run_main(attempt=attempt)
+                self.assertEqual("POST" in calls[-1], rerun)
 
     def test_a_job_list_cut_short_is_an_error(self):
         with self.assertRaises(SystemExit):
