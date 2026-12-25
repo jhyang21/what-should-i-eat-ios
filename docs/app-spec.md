@@ -1087,22 +1087,28 @@ asked for both places and found neither.
 The rule (DesignDoc §10, Workflow): no tour step passes 30 minutes; the
 heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
 `TOUR_STEP_BUDGET` (1,800 s), so each shard holds at most 1,380 s of
-states. The table is the plan made for 39 states before any tour ran, and
-it does not follow later states: `TourWeights.json` holds the seconds in
-force, `TourMatrix.json` the shards, and the lint checks one against the
-other.
+states. The table sums `TourWeights.json` for the 61 registered states (17
+gallery, 44 from 4.2) and splits them over the shards of
+`TourMatrix.json`. Those two files are in force and the lint checks one
+against the other; a change to either updates this table.
 
-| Configuration | Gallery now | Feature states (est.) | Total | Shards needed |
-|---|---|---|---|---|
-| small-ax3 | 2,383 s | 2,850 s | 5,233 s | 4 (1,308 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
-| small default | 759–874 s | ~1,710 s (0.6 of AX3) | ~2,580 s | 2 |
-| large light | ~870 s | ~1,710 s | ~2,580 s | 2 |
-| large dark | ~870 s | ~1,710 s | ~2,580 s | 2 |
+| Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
+|---|---|---|---|---|---|
+| small-ax3 | 2,705 s | 1,040 s | 3,745 s | 4 | 1,170 s (`gallery-longPlaces` alone) |
+| small-default | 1,062 s | 1,058 s | 2,120 s | 2 | 1,068 s |
+| large-light | 949 s | 1,163 s | 2,112 s | 2 | 1,056 s |
+| large-dark | 1,039 s | 1,168 s | 2,207 s | 2 | 1,113 s |
 
-Full-tour jobs per run go from 5 to about 11. `TourWeights.json` holds
+The 4.2 states measured far below their estimates: about 1,040 s at
+small-ax3, not 3,200 s. The estimates would have needed a fifth small-ax3
+shard; the seconds in force do not, and a fifth would not shorten the
+heaviest, which is one state. Six states per configuration are still
+estimates (`gallery-meals` and five Meals states, stamped `"estimate"`).
+
+A full tour is 10 macOS jobs, one per matrix row. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
-configuration by its own (D3; the gallery seconds of large-light,
-large-dark and small-default come from run 49160420573). Draft pushes run
+configuration by its own (D3); `runs` there names the run that measured
+each. Draft pushes run
 a scoped tour (D2).
 
 ---
@@ -1331,7 +1337,7 @@ the row says otherwise.
 | # | Decision | Reason | Doc change |
 |---|---|---|---|
 | D1 | Sheets (Meals, Settings, Restrictions) and a full-screen cover (Nearby), each with its own top row; no tab bar, no pushed screens | one job; DesignDoc §3 already puts Meals and Settings in Decide's corners; a tab bar takes height the AX3 reveal lacks; a system bar fails `ClearTop` (DesignDoc §9) | — |
-| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is about 11 macOS jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
+| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 10 macOS jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
 | D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts show "Updated for your restrictions"; one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |

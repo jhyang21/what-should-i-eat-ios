@@ -4,8 +4,9 @@ This repo is authored on Windows with no Xcode. Every SDK call, manifest
 API or build setting written from memory gets an entry here: the file and
 the symbol, which do not go stale as lines move. Do not cite line numbers;
 older entries that do lose them when next edited.
-Delete an entry once CI proves it compiles or runs. Work top to bottom when
-a run fails; fix every error from one run in one commit.
+Delete an entry once CI compiles or runs the code it names; the same call
+compiling elsewhere does not remove it. Work top to bottom when a run fails;
+fix every error from one run in one commit.
 
 ## 0. Get it building
 
