@@ -66,6 +66,36 @@ enum SimFixture {
         for k in Simulator.faultMetrics { #expect(failures.contains { $0.hasPrefix(k + " = ") }, "\(k)") }
     }
 
+    /// The sweep lets a held-back dish lead only while the last act is the
+    /// choose that put it there (spec section 7, safety); "not this" hands
+    /// the lead back to the engine and ends it. The restriction checks
+    /// exempt nothing.
+    @Test func heldBackExemptionEndsWithTheNextAct() throws {
+        let c = SimFixture.catalogue
+        let course = try #require(c.vocabulary.heldBack.first)
+        let held = try c.dishes.prefix(4).map { d in
+            var o = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(d)) as? [String: Any])
+            o["id"] = d.id + "-held"
+            o["course"] = course
+            return try JSONDecoder().decode(Dish.self, from: JSONSerialization.data(withJSONObject: o))
+        }
+        let sim = Simulator(catalogue: Catalogue(vocabulary: c.vocabulary, dishes: c.dishes + held), seed: 1)
+        let ctx = SessionContext(now: Date(timeIntervalSince1970: 1_767_000_000), timeZone: TimeZone(secondsFromGMT: 0)!,
+                                 seed: 3)
+        let s = sim.engine.startSession(context: ctx).recommendNow()
+        let chosen = try #require(s.choosing(held[0].id))
+        guard case let .recommend(rec) = chosen.nextStep else { Issue.record("no recommendation"); return }
+        #expect(rec.primary.dish.id == held[0].id)
+        #expect(Simulator.chosenLead(chosen) == held[0].id)
+        var t = Simulator.RefineTally()
+        sim.checkShown(chosen, RestrictionSettings(), &t)
+        #expect(t.heldBackViolations == 0 && t.violations == 0 && t.checks > 0)
+
+        guard case let .refined(next) = chosen.refining(.notThis) else { Issue.record("not this failed"); return }
+        #expect(Simulator.chosenLead(next) == nil)
+        #expect(Simulator.chosenLead(s) == nil)
+    }
+
     /// A custom miss matches scalar by scalar (spec section 1, custom
     /// entries step 6), in the oracle as in the engine. U+0903 is a
     /// spacing mark the fold keeps; it joins the "n" before it into one

@@ -1,0 +1,51 @@
+# Simulator services quiet_sim.py stops before the tour (DesignDoc.md,
+# section 9). One entry per line: kind, launchd label, reason, split by
+# tabs or runs of spaces (the reason runs to the end of the line).
+#
+# stop: a service the app and the tour never use. Each label was running in
+#   the launchd job list of screenshots run 49232062527 (large-dark's
+#   pre-tour check), and each held memory or CPU there or in run
+#   49211540598's per-state host lines. Labels with an instance suffix
+#   (UIKitApplication:...[fe85]) change every boot and cannot be listed.
+# keep: a service the tour needs; quiet_sim.py refuses to run when a stop
+#   entry matches one. A label ending in * keeps every label it begins.
+#
+# Owner: design module. Add a stop entry only for a label seen running in a
+# tour job's simulator-jobs.txt, with the app feature that proves the app
+# never calls it. Remove one when the app starts to use what it serves.
+
+keep  com.apple.SpringBoard            Hosts the app's scenes; the tour launches the app through it.
+keep  com.apple.backboardd             Delivers touches and draws the screen.
+keep  com.apple.runningboardd          Starts and tracks app processes, the app and the test runner among them.
+keep  com.apple.testmanagerd           Carries the test runner's requests to the app.
+keep  com.apple.accessibility.*        The accessibility audit and element queries go through these.
+keep  com.apple.AccessibilityUIServer  The accessibility audit's UI server.
+keep  com.apple.locationd              The nearby states ask for the location.
+keep  com.apple.geod                   Map tiles for the map states.
+keep  com.apple.Maps.*                 Map services; the map states are the slowest pages, so nothing near them changes.
+keep  com.apple.trustd                 Checks certificates.
+keep  com.apple.securityd              Keychain and certificates.
+keep  com.apple.cfprefsd.*             Reads every process's preferences.
+keep  com.apple.assistantd             Another project found the simulator stops working without it.
+keep  com.apple.sharingd               Another project found the simulator stops working without it.
+
+stop  com.apple.chronod                Widget timelines; the app has no widget.
+stop  com.apple.PosterBoard            Lock Screen and wallpaper posters; the tour never shows the Lock Screen.
+stop  com.apple.healthd                HealthKit; the app does not use it.
+stop  com.apple.healthappd             The Health app.
+stop  com.apple.healthcontentd         Health articles.
+stop  com.apple.fitnessintelligenced   Fitness suggestions.
+stop  com.apple.siriactionsd           Shortcuts actions; the app has no App Intents.
+stop  com.apple.amsengagementd         App Store promotions; the app sells nothing.
+stop  com.apple.ap.promotedcontentd    App Store ads.
+stop  com.apple.email.maild            The Mail app.
+stop  com.apple.icloudmailagent        iCloud Mail.
+stop  com.apple.parsecd                Spotlight and Siri web suggestions; the app offers none.
+stop  com.apple.intelligenceflowd      Apple Intelligence; the app does not use it.
+stop  com.apple.intelligencecontextd   Apple Intelligence context.
+stop  com.apple.calaccessd             Calendar access; the app does not use EventKit.
+stop  com.apple.remindd                The Reminders app.
+stop  com.apple.apsd                   Push notifications; the app registers for none.
+stop  com.apple.ScreenTimeAgent        Screen Time.
+stop  com.apple.homed                  HomeKit; the app does not use it.
+stop  com.apple.photoanalysisd         Photo library analysis; the app reads no photos.

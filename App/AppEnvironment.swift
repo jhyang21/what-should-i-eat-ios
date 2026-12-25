@@ -104,6 +104,8 @@ final class AppEnvironment {
             deps: deps,
             stopSending: { await ref.environment?.senders.stopSending() },
             resumeSending: { await ref.environment?.resumeSending() },
+            // The current client: after a rebuild, the new install's.
+            setTelemetrySending: { on in await ref.environment?.senders.telemetry.setEnabled(on) },
             rebuildAfterWipe: { current in try ref.environment?.rebuildAfterWipe(from: current) ?? current })
         ref.environment = self
     }
@@ -206,17 +208,21 @@ final class AppEnvironment {
         reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
         telemetryStore: DataTelemetryQueueStore
     ) -> InstallBound {
-        // 8. G3 part 2: services PR 2b swaps `NoPlaceLookup()` for the live
-        // lookup over the cache step 9 shares (docs/app-spec.md, 6.3).
-        let placeLookup = NoPlaceLookup()
+        // 8. The lookup by ref and step 9's search share one cache and one
+        // search mark (docs/app-spec.md, 6.3): a place a search showed
+        // needs no lookup, and a search goes ahead of lookups.
         let yelp = YelpEdgeProvider(config: config, installID: installID, transport: transport, attestor: attestor)
+        let cache = PlaceCache()
+        let activity = SearchActivity()
+        let placeLookup = LivePlaceLookup(providers: [yelp, ApplePlaceLookup()], cache: cache, activity: activity)
         // 9
         let places = RestaurantSearchCoordinator(
             providers: [yelp, AppleSearchProvider()],
             location: location,
             geocoder: MapKitGeocoder(),
             reachability: reachability,
-            cache: PlaceCache())
+            cache: cache,
+            activity: activity)
         // 10
         let telemetry = TelemetryClient(
             config: config, installID: installID, appVersion: AppVersion.current(),
@@ -235,7 +241,7 @@ final class AppEnvironment {
 @MainActor
 struct InstallBound {
     let places: RestaurantSearchCoordinator
-    let placeLookup: any PlaceLookup
+    let placeLookup: LivePlaceLookup
     let telemetry: TelemetryClient
     let attest: AttestRegistration
 
@@ -245,30 +251,37 @@ struct InstallBound {
     static let stopOnDelete: [String: DeleteStop] = [
         "telemetry": .root,
         "attest": .root,
+        "placeLookup": .root,
         "places": .nearbyModel,
-        "placeLookup": .mealsModel,
     ]
 
     /// Returns once every `.root` sender is off. Telemetry's switch stops
-    /// a flush under way; a cancelled registration sends nothing. Neither
-    /// waits on a request, so neither can hang.
+    /// a flush under way; a cancelled registration sends nothing; the
+    /// lookup cancels its asks and returns once each has ended, so none
+    /// sends after it (app-spec 2.1 says why that cannot hang).
     func stopSending() async {
         attest.stop()
         await telemetry.setEnabled(false)
+        await placeLookup.stop()
     }
 
     /// After a wipe that threw: the same id, so telemetry goes back to the
-    /// person's setting (its queue was dropped when it went off) and the
-    /// registration starts again.
+    /// person's setting (its queue was dropped when it went off), the
+    /// registration starts again and lookups may ask again.
     func resumeSending(telemetryEnabled: Bool) async {
         attest.resume()
         await telemetry.setEnabled(telemetryEnabled)
+        await placeLookup.restart()
     }
 
     #if DEBUG
     /// For each `.root` field, whether it is stopped.
     func stopStates() async -> [String: Bool] {
-        ["telemetry": !(await telemetry.isEnabled), "attest": attest.task?.isCancelled ?? attest.isStopped]
+        [
+            "telemetry": !(await telemetry.isEnabled),
+            "attest": attest.task?.isCancelled ?? attest.isStopped,
+            "placeLookup": await placeLookup.isStopped,
+        ]
     }
     #endif
 }
@@ -280,8 +293,6 @@ enum DeleteStop {
     case root
     /// Branch B's `NearbyModel`.
     case nearbyModel
-    /// Branch C's Meals model.
-    case mealsModel
 }
 
 /// Step 7's registration of one install id, as a task "Delete everything"

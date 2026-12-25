@@ -130,9 +130,9 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 5 | `InstallID(store.settings.installId())` | `WSIEServices/Network/InstallID.swift`, `WSIEData/SettingsRepository.swift` | the only source (D13). Nil cannot happen: WSIEData mints and keeps only ids that pass `TextShape.isLowerHexUUID`, the one check `InstallID.init?` makes too. The shell unwraps with a `preconditionFailure` whose message names `InstallIDTests.theDataLayersIdIsOneTheServerTakes`; the constructors take a non-optional `InstallID`, and there is no silent path. A throw from `installId()` (a database error, or a refused mint) goes to the launch failure screen, as in step 3 |
 | 6 | `EdgeConfig(infoDictionary:)`, `URLSessionTransport()`, `NetworkReachability()` | `WSIEServices/Network/` | nil config is allowed: Yelp fails `.notConfigured`, Apple answers |
 | 7 | attestor: `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator | `WSIEServices/Attest/` | grace mode; never throws |
-| 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `CoreLocationService()`, `MapKitGeocoder()`, `PlaceCache()`, and the `PlaceLookup` (G3): `NoPlaceLookup()` until PR 2b swaps in the live lookup over that cache; it holds the install id then, so a wipe rebuilds it with step 9 | `WSIEServices/Places/`, `Location/` | — |
-| 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:)` | `Places/RestaurantSearchCoordinator.swift` | — |
-| 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: store.settings.telemetryEnabled(), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2 | — |
+| 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `ApplePlaceLookup()`, `CoreLocationService()`, `MapKitGeocoder()`, one `PlaceCache()`, one `SearchActivity()`, and the `PlaceLookup` (G3): `LivePlaceLookup(providers: [yelp, applePlaceLookup], cache:activity:)` over that cache and activity. `NoPlaceLookup()` is for previews only. The lookup holds the install id through Yelp, so a wipe rebuilds it, its cache and its search mark with step 9 | `WSIEServices/Places/`, `Location/` | — |
+| 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:activity:)`, with step 8's cache and activity | `Places/RestaurantSearchCoordinator.swift` | — |
+| 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: store.settings.telemetryEnabled(), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2. Every client, the rebuild's too, reads the stored switch here, once; later changes reach it only through the shell (below, "The data-sharing switch") | — |
 | 11 | `FeatureDependencies`, `AppRouter`, `StoreEvents`, flow models | WSIEFeatures | — |
 
 The adapter sits in `WSIEFeatures/Shell/`: the lowest target that sees
@@ -170,8 +170,9 @@ builds the live app.
 starts under the old install id. The one limit: the app cannot recall a
 request already sent, so it may complete; the app ignores its answer.
 
-The root hands the shell three closures, `stopSending`, `resumeSending`
-and `rebuildAfterWipe`. The shell runs `stopSending` and awaits it, then
+The root hands the shell four closures, `stopSending`, `resumeSending`,
+`setTelemetrySending` (below, "The data-sharing switch") and
+`rebuildAfterWipe`. The shell runs `stopSending` and awaits it, then
 the wipe, then the rebuild (`AppShell.deleteEverything()`, 3.2;
 `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` keeps
 a telemetry request unanswered and checks the order). If the wipe throws, the
@@ -182,6 +183,47 @@ one's outcome (`AppShellTests.aSecondDeleteJoinsTheOneUnderWay`), whoever
 calls. The delete lets go of itself as it returns, so a call that comes
 after it starts its own and never takes a finished outcome
 (`AppShellTests.aCallAfterTheDeleteEndedStartsItsOwn`).
+
+**The data-sharing switch.** One path changes the setting: Settings
+calls `try await env.setTelemetryEnabled(_:)` (3.2), and the shell
+(`AppShell.setTelemetryEnabled`) writes the setting and turns the live
+client through the root's fourth closure, `setTelemetrySending`, which
+calls `setEnabled` on the client the root holds now, so after a rebuild
+it turns the new one. `check_feature_rules` fails a shipped
+`.setTelemetryEnabled(` call in WSIEFeatures or App anywhere but
+`Shell/AppShell.swift` and the shell's hook (`env.` or `hooks.`), so no
+feature can write the setting without the client hearing of it.
+
+- Off: the client goes off first, then the write. `setEnabled(false)`
+  drops the queue, in memory and in the store, so nothing recorded
+  before the switch leaves the phone after it, and a flush under way
+  starts nothing more while the switch stays off (if it is turned on
+  again before that flush's request returns, the flush goes on, with
+  only events recorded after "on"). If the write throws, the client stays off and the
+  call throws, so Settings can show the stored value again.
+- On: the write first, then the client. Nothing is sent from before the
+  switch, since off left no queue. If the write throws, the client stays
+  as it was (off) and the call throws.
+- Order: deletes and switches wait in one line, each for the one before,
+  so the last switch wins and no switch runs beside a delete. A switch
+  that comes during a delete applies after it, to the client the rebuild
+  built. The wipe leaves the setting as it is
+  (`DataStore.deleteEverything()` never writes `telemetry_enabled`), so a
+  delete alone neither turns sharing off nor back on (a fresh install
+  starts with it on, `DEFAULT 1`); the new client reads the stored value
+  (step 10). A delete that throws resumes sending at the stored
+  value (`resumeSending`), then the switch applies. With the restart
+  screen up there is no live client, so the switch writes the setting
+  only and the retried rebuild's client reads it.
+
+Checks: `AppShellTests.dataSharingOffEmptiesTheQueueAndOnSendsOnlyNewEvents`,
+`dataSharingOffStopsAFlushUnderWay`, `aFailedWriteOnOffStillStopsSendingAndThrows`,
+`aFailedWriteOnOnLeavesSendingOff`, `aSwitchDuringADeleteAppliesAfterIt`
+(each outcome), `aDeleteDuringASwitchWaitsForIt`,
+`rapidSwitchesRunInOrderAndTheLastWins`,
+`theFixtureClientSwitchRecordsEachCall`; and
+`AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the
+root's wiring across a rebuild.
 
 Every sender that carries the install id, and who stops it. The root's
 senders are the fields of `InstallBound`, and its `stopOnDelete` table
@@ -194,20 +236,24 @@ fails on a field the table misses and on a root sender the shell's
 | Telemetry (`TelemetryClient`) | root: `setEnabled(false)`, awaited. It drops the queue, stored events too, and every request checks the switch as it goes out, so a flush under way starts nothing more | `TelemetryTests.turningItOffStopsAFlushUnderWay`, `TelemetryTests.turningItOffWhileTheFlushChecksTheNetworkSendsNothing` |
 | Attest registration (`AppAttestClient.prepare`, run by `AttestRegistration`) | root: cancels the task. A cancelled `prepare` starts no request, even once Apple has attested the key | `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `AttestRegistrationTests` |
 | Yelp search (`places`, through `YelpEdgeProvider`) | `.nearbyModel` (branch B): `NearbyModel` cancels its search when the cover closes | owed by branch B (5) |
-| Place lookup (`placeLookup`) | `.mealsModel` (branch C): the Meals model cancels its lookups when the sheet closes; a cancelled `lookUpPlaces` asks for no further ref | the loop: `MealsModelTests.aCancelledLookupAsksForNoFurtherRef`; the rest owed by branch C (5) |
+| Place lookup (`placeLookup`, `LivePlaceLookup`) | root: `stop()`, awaited (6.3; section 5). The Meals model also cancels its lookups when the sheet closes | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`; `MealsModelTests.aCancelledLookupAsksForNoFurtherRef` |
 
 Every sheet closes Nearby (`AppRouter.present`;
 `AppShellTests.aSheetClosesNearby`), and the router shows one sheet at a
 time. So by the time Settings can start a delete, the cover and the
 Meals sheet have closed and their stops have run.
 
-Neither root stop waits on a request: the telemetry actor runs
-`setEnabled` while a flush is suspended, and a cancel returns at once. So
-a transport that never answers cannot delay the wipe, and no timer is
-needed.
+No root stop waits on a request to answer: the telemetry actor runs
+`setEnabled` while a flush is suspended, and a cancel returns at once.
+The lookup's `stop()` waits for its cancelled asks to end. In an ask, the
+search mark, URLSession's request and MapKit's request end on cancel. The
+two request gates (the lookup's, and Yelp's for the whole app) do not, but
+each passes on once the ask ahead ends, and that ask was cancelled too (a
+Nearby search, by the cover closing). So a transport that never answers
+cannot delay the wipe, and no timer is needed.
 
 The wipe changes the install ID; steps 5, 8 (Yelp and the
-place lookup, which holds Yelp once PR 2b lands), 9 and 10 hold it, so
+place lookup, which holds Yelp), 9 and 10 hold it, so
 `rebuildAfterWipe()` (**new**) rebuilds them over the
 location service it kept from step 8, the new client over
 `successor()` of the old client's `DataTelemetryQueueStore`. Every client
@@ -311,7 +357,7 @@ enum NearbyPhase {
 
 | `NearbyState` (Services) | Screen |
 |---|---|
-| `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEProviderAttribution`) |
+| `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
 | `.results(r)`, `r.source == .apple` | same, under the tag "Apple Maps"; no rating line |
 | `.results(r)` | title "Places for {r.matchedTerm}", the one title; on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
 | `.results(r)`, `r.unappliedRefinements` not empty | that chip struck, VoiceOver value "not applied to this search"; it shows even when a tap would change nothing |
@@ -402,9 +448,11 @@ gains a 1,000-event history, `undoing()` and the rebuild replay. It runs
 each act 3 times and keeps the lowest, then prints the slowest act as
 `timing.stepMaxMs` and `timing.replayMaxMs` (not the max over all
 samples); `quality-gates.json` gates both in the `linux` job (`swift run
--c release wsie-sim --gates quality-gates.json`; today no workflow runs
-it). The engine PR sets the bounds at 2 × the CI max, `owner: engine`,
-`removeWhen: bounds reset from the first 10 linux CI runs`.
+-c release wsie-sim --gates quality-gates.json`). Owner engine. The engine
+PR sets the first bounds at 2 × a local release max, since no CI run had
+measured them; the engine resets them to 2 × the most of the first 10
+`linux` runs on main, and removes the gates once device timing replaces
+the runner bound (engine-spec section 7, "Timing").
 
 ### 2.4 When each learning event is logged
 
@@ -487,7 +535,6 @@ context reached the same step in 0 of 60 sessions; step 2's in 60 of 60.
 | `version` | any other version is dropped, as the telemetry queue does |
 | `SessionStart`, the acts | input to `rebuild()` |
 | `sessionId`, dish ids already logged as impressions | a relaunch does not log twice |
-| Nearby open: filters, origin as `.currentLocation` or the typed text | Directions sends the user to Apple Maps; the app may be killed there. The route is rebuilt from the replayed reveal; no coordinates and no `Place` are kept |
 | none: the age is G4's `saved_at` column (store clock); the bytes keep no second copy | the restore window (D5) |
 
 No encoded `Session`, context, history or restriction text is kept. Saved
@@ -507,10 +554,62 @@ makes when it rebuilds after a wipe. A save after Delete everything throws
 live session stays on screen unsaved. Reset taste and Forget dish do not
 move the epoch.
 
-Residue: Start over (`clear()`) and each save are plain writes, so the
-bytes they remove or replace, a typed Nearby origin included, stay in
+Residue: Start over (`clear()`), each save, and the shell's
+`saveNearby`/`clearNearby` for Nearby's slot (below) are plain writes, so
+the bytes they remove or replace, a typed Nearby origin included, stay in
 the `-wal` until the next erase or the next open. Only the three erase
 paths empty it at once.
+
+**Nearby's slot.** The snapshot holds A's state only. Nearby's own state
+(its filters and origin) is B's, so it has a slot of its own, which the
+shell owns: Directions sends the person to Apple Maps, and the app may be
+killed there.
+
+- **What B hands over.** `NearbySaved` (B's type, `Nearby/NearbySaved.swift`):
+  a small `Codable` value with its own `version`, holding the filters and
+  the origin, `.currentLocation` or the typed place. No `Place`, no
+  coordinates and no Yelp content, which may not be stored. B calls
+  `save` each time the value changes, and gets the last one back as
+  `restored` when the cover is built (3.2).
+- **The typed place** is the person's own text. It is stored only on the
+  phone, in the app's store, never sent in telemetry or to any server,
+  and goes with Reset taste and Delete everything (and with every other
+  clear below). Like the rest of the store (notes, custom restrictions,
+  history), it is in the phone's own iCloud or computer backup; no file
+  in the app opts the store out of backup today.
+- **Where it lives.** The shell wraps the value in `NearbySlot`
+  (`Shell/NearbySlot.swift`: the value's version, the session id, the
+  history entry id and the dish id) and hands the JSON bytes to
+  `SessionSnapshotRepository.saveNearby(_:epoch:)`, which keeps them in
+  their own one-row table, `nearby_snapshot`. WSIEData never reads the
+  bytes. The shell reads the epoch when the cover opens and saves under
+  it, so a save after Delete everything throws `staleEpoch` and writes
+  nothing.
+- **When it goes.** The slot lives exactly as long as the cover:
+  - the cover closes, by any path (`AppRouter.nearby` tells the shell);
+    every sheet closes the cover first (`AppRouter.present`), so a
+    restriction change (the Restrictions sheet), Reset taste and Forget
+    dish (Meals) and Delete everything (Settings) all find it gone;
+  - the cover moves to another route: the new cover starts empty;
+  - `SessionSnapshotRepository.clear(db)` deletes it with the snapshot,
+    so Start over and the Reset taste, Forget dish and Delete everything
+    transactions clear it even if the cover were open; a new session
+    starts from Decide, with the cover closed.
+  The slot dies with the install: the wipe deletes it, the epoch refuses
+  a late save, and it is never written under a new install.
+- **Restore.** At launch, after `DecideArea.makeModel`, the shell loads the
+  slot and asks A for `DecideModel.restoredRoute(for: historyEntryId)`:
+  the route over A's restored reveal, or nil (A owns the body). It reopens
+  the cover only when the slot's version is this build's
+  `NearbySaved.version` and the route's session, history entry and dish
+  all match the slot; else it deletes the slot. The shell never decodes
+  A's bytes, and A never sees B's.
+
+Checks: `NearbySlotTests` (each clear path, a stale epoch, a version
+mismatch, unreadable bytes, each refused restore, a restore, and the keys
+the shell adds to B's value); `SessionSnapshotRepositoryTests.nearbyRoundTrips`,
+`deleteEverythingFencesNearby`, `nearbyGoesWithTheSnapshot`;
+`ResetTests`; `YelpColumnGuardTests` lists the table's columns.
 
 Tests: `DecideRebuildTests` (A), the D4 cases (7.2) plus "nothing changed:
 same step and dish for 60 seeds with a full history".
@@ -527,9 +626,10 @@ Packages/WSIEKit/Sources/WSIEFeatures/
                    DataTelemetryQueueStore, AppShell, RootScene (switches
                    on router state), BehindPresentation, LaunchFailureView,
                    ShellIDs (ShellID, FeatureTourID), TourEndLine,
-                   FeatureFixtures (the list), ShellFixtures
+                   FeatureFixtures (the list), ShellFixtures, NearbySlot
+                   (Nearby's slot, 2.5)
   Decide/       A  DecideModel, SessionStart, Decide*View, Reveal*View, DecideArea.swift, DecideFixtures.swift
-  Nearby/       B  NearbyModel, Nearby*View, NearbyArea.swift, NearbyFixtures.swift
+  Nearby/       B  NearbyModel, NearbySaved (what the slot keeps, 2.5), Nearby*View, NearbyArea.swift, NearbyFixtures.swift
   Meals/        C  MealsModel, Meals*View, MealsArea.swift, MealsFixtures.swift
   Settings/     D  SettingsModel, RestrictionsModel, views, SettingsArea.swift, SettingsFixtures.swift
 Packages/WSIEKit/Tests/WSIEFeaturesTests/
@@ -550,10 +650,16 @@ these. The shell writes all four with placeholder bodies in phase 8.
 
 | Area | Seam the shell calls | What the area may call |
 |---|---|---|
-| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:)` | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
-| B | `NearbyArea.cover(route:deps:router:)` | `router.closeNearby()`, `events.mealsChanged += 1` |
+| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:)`; on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
+| B | `NearbyArea.cover(route:deps:router:events:restored:save:)`, with `restored: NearbySaved?` and `save: @MainActor (NearbySaved) -> Void` (2.5, "Nearby's slot") | `router.closeNearby()`, `events.mealsChanged += 1`, `save` |
 | C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
-| D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome` through a closure |
+| D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome` and `try await env.setTelemetryEnabled(_:)` (2.1, "The data-sharing switch"), each through a closure |
+
+`check_seams` (`scripts/lint_design.py`) holds this table to the code: each
+`Area.name(labels:)` in a row is a `static func` of that enum in its
+`*Area.swift` with those labels, in order, and each `static func` there
+that is not `private` or `fileprivate` is in the table. It reads names and labels only, not types;
+the hook on `DecideModel` is not an `*Area` seam and is not checked.
 
 **Delete everything** belongs to the shell (`AppShell.deleteEverything()`,
 reached through `env`, async): the root's `stopSending` (awaited; 2.1),
@@ -612,8 +718,10 @@ entries", step 7) names `restrictions.customNotRecognised`; it becomes
    its `<Area>ID` enum, and `FeatureTourID.end` equals `TourID.end`;
    `.fixture(` lines count as states in `tour_state_names` and
    `tour_state_order`. `check_feature_rules` holds the lint rows of
-   section 5, the `behindPresentation` rule (4.1) and the one-store rule
-   for the telemetry queue (2.1).
+   section 5, the `behindPresentation` rule (4.1), the one-store rule
+   for the telemetry queue (2.1) and the one path for the data-sharing
+   setting (2.1). `check_seams` holds the seam table of 3.2 to the
+   areas' `*Area.swift`.
 2. `TourState.fixture(_:ready:check:)` helper beside `.gallery(_:)` in
    `UITests/TourRegistry.swift`.
 3. Per-configuration weights (4.3, D3).
@@ -640,7 +748,7 @@ starts from these and each fixture changes only what its row says:
 | clock | `WallClock.fixed` at a Tuesday 12:30 in `TimeZone(identifier: "America/New_York")`, the same instant as a `FixedClock` for Services |
 | store | `DataStore.inMemory(clock:makeInstallId:)` with a fixed id, a lowercase UUID (the only shape `InstallID` takes) |
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
-| places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()` |
+| places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider leaves unapplied what its real provider does, by the same rule (`AppleSearchProvider.unapplied`, `YelpEdgeProvider.unapplied`; `FixtureProviderTests`). |
 | directions | `RecordingURLOpener()` |
 | telemetry | `RecordingTelemetry()` |
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
@@ -768,9 +876,13 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Rule | Check that fails today | Check to add (owner) |
 |---|---|---|
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
-| Yelp shown with logo, Yelp stars, review count, link | none | `TourChecks.nearbyYelpLine` on `nearby-yelp` and `nearby-long-names`: as many `yelp.stars`, `yelp.reviewCount` and `yelp.logo` as place rows, each logo a link to the business. The Yelp components set these ids themselves (`WSIEYelpID`, WSIEDesign); B tags nothing (B); `NearbyCopyTests` checks the services and the logo accept the same Yelp hosts; assets are G7 |
+| Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | `TourChecks.nearbyYelpLine` on `nearby-yelp` and `nearby-long-names`: as many `yelp.stars`, `yelp.reviewCount` and `yelp.logo` as place rows, each logo a link to the business. `WSIEYelpAttribution` sets these ids itself (`WSIEYelpID`); B tags nothing (B); `NearbyCopyTests` checks the services and the logo accept the same Yelp hosts; assets are G7 |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
-| Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard | `SnapshotPrivacyTests` (above); the G3 lookup answers go in `PlaceCache` only (services test) |
+| Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
+| Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure that says nothing about the ref (a timeout, MapKit's throttle and a lookup's `upstream` that names a reason included) until `resume()`, not remembered; any other failure stops only its ref for a day, and a second ref's such failure since `resume()` pauses until `resume()`, so such failures cost at most two asks per visit; an ask that ends cancelled records nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.aFailedRefIsAskedAgainAfterADay`, `.aRepeatingTimeoutCostsOneAskPerVisitAndIsNotRemembered`, `.theOldestFailedRefIsForgottenFirst`, `.aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit`, `.aRememberedRefThrowsItsOwnFailureWhilePaused`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskThatEndsCancelledRecordsNothing`, `.aStoppedAskRecordsNothing`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessThatCannotBeShownIsGone`, `.anUpstreamReasonMapsToItsServiceFailure`, `.anUpstreamReasonPausesLookupsAndRemembersNoRef`; `ContractTests.theReasonsALookupsUpstreamMayCarryAreTheContract`; edge (`index_test.ts`): a 3xx on a lookup is `place: null`, `lookup: moved`; `a lookup that meets … is 502 upstream` (each Yelp failure with its reason or none; a search never carries one); `contract_test.ts` pins the reasons | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
+| "Delete everything" stops lookups (6.3): `stop()` cancels every running ask, shared or not, and returns once each has ended; until `restart()` no lookup starts an ask, though cached answers still answer; `restart()` waits for the asks a `stop()` cancelled, and a later `stop()` wins | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`, `.aStoppedLookupStillAnswersFromTheCache`, `.restartWaitsForARunningStop`, `.aStopCalledDuringARestartWins`; root: `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (`stopSending()` awaits `stop()`, `resumeSending` awaits `restart()`; 2.1) | — |
+| A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch`, `.aSearchThatEndsNormallyEndsItsMark`, `.aMarkEndsWhetherTheSearchReturnsOrThrows`; a search is marked only through `SearchActivity.marking`, which ends the mark on every path; the coordinator's `activity` and `cache` have no default, so every caller chooses them; root: `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark` (one `SearchActivity`) | — |
+| No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aGoneRefPausesNothing`, `.aPlaceASearchShowedNeedsNoLookup`, `.anAskReadsTheCacheAgainInItsTurn`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers`; edge `place: null` reasons (supabase/README.md); root: `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark` (one `PlaceCache`) | — |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
 | Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit tests that every `unappliedQualifiers` word gets a struck tag and an unapplied refinement keeps its struck chip (B); the diet line `WSIEDietCopy.standalone` once under the rows, checked by reading `NearbyResultsCard`, a stopgap: owner the design owner, removed when the copy lint (DesignDoc.md, Copy) lands in the follow-up PR after #40 |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
@@ -789,9 +901,13 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | One install's attest key never signs for another (2.1, "Install-bound state") | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `aLateFailedAssertionOfTheOldInstallKeepsTheNewKey`, `aLateWriteOfTheOldInstallKeepsTheNewState` (each write in `prepare`), `theSlotWritesOnlyOverTheTagTheCallerSaw`, `forgetClearsTheStoredState` (services); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration`, `eachWipeClearsBeforeItsRegistration` (shell, the root's wiring); `check-hygiene.py`'s storage-protocol rule for the next store (shell), a name check only: it misses a store protocol named otherwise, a concrete store type, a store outside WSIEServices and a listed store that stops tagging (2.1) | — |
 | Delete everything runs once at a time | `AppShellTests.aSecondDeleteJoinsTheOneUnderWay`, `aCallAfterTheDeleteEndedStartsItsOwn` (shell) | — |
 | The app-hosted tests never open the host app's store | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | — |
-| No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after; owed by branch C: a Meals test starts a lookup over a held transport, closes the sheet, and expects the lookup cancelled and no request after. Neither touches `App/`: the `InstallBound.stopOnDelete` rows already name the area model |
+| No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after. It does not touch `App/`: the `InstallBound.stopOnDelete` row already names the area model. The place lookup needs no area test: the root stops it |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install (D13) | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/`, and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
 | Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
+| A test waits for another task's step through its target's `Wait.until`, which sleeps between checks and fails at a deadline with an issue that names the step | `scripts/lint_test_waits.py` (`design` job and preflight; its tests in `scripts/tests/`), over `AppTests/` and the kit tests: no `for`, `while` or `repeat` loop whose body awaits `Task.yield()`; no such loop that calls a `.sleep(` (`Task.sleep`, a clock's `sleep`) outside a `Wait.swift`; and every `Wait.swift` holds the same bytes, so one interval and one deadline hold for all (no test-support target is shared by the kit's test targets and the app tests). It does not see a poll by other means, such as a timer or a recursive function. Outside the rule: the loops of `await Task.detached {}.value` (`poolTurns` in `AppTests/AppEnvironmentTests.swift`, `settleTurns` in `AppShellTests`), which show that a step does not happen. The step logs' `reached(_:)` (`HeldAttestor`, `AppShellTests.StepLog`) wait through `Wait.until` | — |
+| The data-sharing setting changes only with the live client (2.1, "The data-sharing switch") | `check_feature_rules`: `.setTelemetryEnabled(` only in `Shell/AppShell.swift` or on the shell's hook; `AppShellTests` for the order and each failure; `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the root's closure (shell) | — |
+| Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data) | owed by branch B: a `NearbySaved` test that its encoded keys hold no `Place` field, coordinate or Yelp text |
+| The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
 
 ---
@@ -844,15 +960,120 @@ Owners are roles.
 |---|---|---|---|---|
 | 1 | data | data layer | G2 (telemetry queue bytes and the byte bound), G4 (snapshot store), G5 (intro flag), all in schema v1, on PR #5 or after it merges | **the shell**: step 10's adapter, the erase paths that clear the snapshot, the `decide-first-launch` fixture |
 | 2a | services | services | G3 part 1 (`PlaceLookup` protocol, `NoPlaceLookup`, the fixture lookup over `PlaceFixtures`), G6 (`waitsUntilCancelled`), G9 (remove `InstallID.loadOrCreate` and `InstallID.generate()`; the data layer owns the id's shape, `TextShape.isLowerHexUUID`) | **the shell**: `FeatureDependencies.placeLookup`, the `nearby-loading` fixture, step 5 |
-| 2b | services + edge | services | G3 part 2: the Apple lookup by place id, the Yelp lookup, the `wsie_nearby` id mode, and step 8's swap from `NoPlaceLookup` to the live lookup | branch C only |
+| 2b | services + edge | services | G3 part 2: the Apple lookup by place id (`ApplePlaceLookup`), the Yelp lookup (`YelpEdgeProvider.place`), the `wsie_nearby` id mode (`op: "place"`), `LivePlaceLookup` with its cache, pauses and search priority, and step 8's swap from `NoPlaceLookup` to the live lookup | branch C only |
 | 3 | engine | engine | G1 (`SessionAction.choose`, `Session.choosing`), the timing gates (2.3) | branch A only |
 | 4 | design | design | G7 (Yelp assets), G8 (Ask-without copy), G10 (dish-art map and its check) | branches A, B, C, D (G7: B, D; G8: A; G10: A, B, C) |
 
 The shell PR starts on `main` with placeholders where PRs 1 and 2a land,
 and merges after both. PRs 2b, 3 and 4 do not block the shell.
 `NoPlaceLookup` answers nil, so Meals shows dish-only rows (D9's failure
-path); owner services; removed from step 8 when PR 2b merges, and kept
-for previews only.
+path); owner services; for previews only. Step 8 builds `LivePlaceLookup`
+(PR 2b made the swap).
+
+Lookups by ref (PR 2b, `LivePlaceLookup.swift`). Each lookup, in order:
+a synthetic ref answers nil and asks nothing; a fresh cache answer, "gone"
+included, answers and asks nothing; a ref whose ask failed in the last
+day, in a way that may be its own (R2), throws that failure again and
+asks nothing; a paused source
+throws and asks nothing; an already cancelled lookup throws and starts no
+ask; the lookup joins the ask already running for its ref, or starts one.
+Asks go one at a time. In its turn an ask waits while a search runs,
+reads the cache and the source's pause again, asks the ref's own provider, and files the answer, "gone"
+included, in `PlaceCache`. "Delete everything" (2.1) calls `stop()`: it
+cancels every running ask and returns once each has ended, and until
+`restart()` no lookup starts an ask. `restart()`, after a wipe that
+threw, first waits for every ask a `stop()` cancelled to end; a
+`stop()` called after it began wins. Each rule has its check in section 5; R1 and R2
+also need the caller's `resume()` (below). R2 is written here only; the
+class doc and supabase/README.md point to it:
+
+- R1: answers live in `PlaceCache` only, never served past 24 h;
+  dropped at the next cache use or `resume()`; past the cache's lifetime
+  the next lookup asks again. Only the ref reaches the store.
+- R2: a failure tied to one ref must not stop other refs, visit after
+  visit, whatever its cause; a pause rests on signals about the service.
+  - A 429 pauses that source's lookups until the server's `Retry-After`
+    (`RateLimitWait`, shared with telemetry).
+  - A failure that says nothing about the one ref pauses them until
+    `resume()` and is not remembered against the ref
+    (`LivePlaceLookup.isAboutTheService`, an exhaustive switch): offline,
+    a timeout (no answer from the function in time), attest, not set up,
+    MapKit's throttle, and a lookup's `upstream` that names a reason.
+    The function names one (`UpstreamReason`, pinned in
+    supabase/contract.json) for Yelp's own 429 or a spent Yelp budget
+    (`yelp_rate_limited`, sorted as `.rateLimited`), Yelp refusing the
+    key with a 401 (`yelp_key_refused`, as `.notConfigured`) and Yelp
+    not answering
+    the function or not reachable (`yelp_unreachable`, as `.timeout`);
+    never Yelp's own body or code. Such a failure that repeats costs one
+    lookup per visit and leaves nothing remembered. MapKit's throttle
+    (`MKError.loadingThrottled`, `.rateLimited`) gives no wait: no timer
+    and no number.
+  - Any other failure (5xx, malformed, a refused request, anything else)
+    came back and may be about the one ref or about the service; the app
+    cannot tell which. The ref is remembered for
+    `PlaceCache.maximumLifetime` (R1's owner and removal condition; the
+    first `resume()` after it drops the entry; at most
+    `PlaceCache.refCapacity` refs, oldest forgotten first) and not asked
+    again before it ends. A second, different ref failing so since the
+    last `resume()` speaks for the service and pauses the source until
+    `resume()`, which starts the count again. The function deployed
+    before the id mode refuses `op: "place"` with 400: two refs are
+    asked, then the pause holds. An `upstream` with no reason (a Yelp
+    5xx, a 403 or another Yelp 4xx, a body that is not a business, our
+    own database) counts here.
+  - Cost bound: such failures spend at most two lookups per source per
+    Meals visit, however many rows ask, and those two rows show saved
+    data for a day; a ref that always fails costs one lookup a day. A
+    definite answer about one business is different: it is kept like
+    "gone" (the last item).
+  - Cancellation is no failure. An ask that ends cancelled, by `stop()`
+    or because every lookup on it left, records nothing, whatever the
+    provider threw: no ref failure and no pause.
+  - A pause only grows: a later failure never replaces a 429's wait,
+    `resume()` never ends one early, and asks queued behind a 429 send
+    nothing.
+  - An answer about one business (a Yelp 404, 400, 410 or 3xx, a 403
+    with `BUSINESS_UNAVAILABLE`, or a business with no id or a blank
+    name) is no failure: the function answers `place: null`, kept like
+    "gone". Any other 403 is a failure that may be the ref's own (the
+    item above), so a revoked key never hides saved places for a day and
+    one dead business never pauses the rest (supabase/README.md, "place
+    lookup").
+- R3: a search goes first. The coordinator runs each search inside
+  `SearchActivity.marking`, the only way to mark one, which ends the mark
+  however the search ends; an ask waits for it before taking its turn at
+  the request gate. Asks go one at a time and an ask already at the gate
+  finishes, so a search waits behind at most one lookup call.
+- R4: a ref is asked at most once per cache lifetime, found or gone, and
+  lookups of a ref while its ask runs share that ask. A lookup cancelled
+  while others wait leaves the ask to them; the ask is cancelled when
+  every lookup waiting on it was. A search answer also files each place
+  with a stable id by ref, without distance, so a place a search just
+  showed needs no lookup.
+
+The caller's rules (Meals, the app shell; `PlaceLookup.swift` says the
+same). The first keeps cost down; R1's drop of expired answers and the end
+of R2's pauses depend on the second:
+
+- Look up only rows on screen: each Yelp lookup spends the install's
+  daily Yelp share.
+- Call `resume()` when Meals opens and when the app returns to the
+  foreground.
+- On nil, a dish-only row. On a throw, the row shows its saved data and,
+  for a Yelp ref, the link `YelpLinks.businessPage(for:)` builds
+  (`https://www.yelp.com/biz/{id}`), with no error state. That link is
+  Yelp website behaviour (checked 2026-12-13), not an API promise.
+
+Open item for the owner (product): each Yelp lookup spends one unit of
+the install's daily Yelp share (a tenth of the daily cap, 15 at the
+default 150), the same share a search spends, and one of the install's
+10 `wsie_nearby` requests a minute (`INSTALL_PER_MINUTE`). Lookups can
+use up the day's share before the person searches, and a Meals screen
+with about 10 Yelp rows can make the next search that minute get a 429
+and fall back to Apple. Nothing holds a reserve for search. No reserve
+number is set now: measure calls per Meals visit once Meals fixtures
+exist, then decide.
 
 ---
 
@@ -871,7 +1092,7 @@ the row says otherwise.
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
 | D8 | Rung > 0 results are titled "Places for {term}" with that rung's term (another name for the dish, or its cuisine), its places below; the changed term shows the dish's own name found nothing (no second line since the 2026-12-14 copy cut); `.empty` offers "Type a place", and "Close" goes back to the dish | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
-| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; dish-only row on failure | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
+| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil a dish-only row, on a failure the saved data plus, for Yelp, the `/biz/{id}` link, with no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |
@@ -968,11 +1189,11 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 |---|---|---|---|---|
 | G1 | DishEngine | No way to make an alternative the primary; DesignDoc says a tile "swaps it with the main dish" | `SessionAction.choose(dishId)` and `Session.choosing(_:) -> Session?` for any dish the session may show: a shown alternative swaps slots with the primary; another showable dish (such as the `closest` of `.noStrictImprovement`) becomes primary with alternatives recomputed; nil for the current primary, an unknown id or a dish the session may not show. A held-back dish may be chosen; engine-spec section 3's rule becomes "never the engine's own pick". Reason and contrasts recomputed, replayed like other acts; no interim app-side focus (D16) | A (lands before A starts) |
 | G2 | WSIEData | No storage for the telemetry queue bytes (`TelemetryQueueStoring`, Services) | one-row table `telemetry_queue (data BLOB)` in v1 (`shipped-migrations` is empty), `SettingsRepository.telemetryQueue()` / `setTelemetryQueue(_:)`, cleared by `deleteEverything`. Empty bytes: nil or empty `Data` removes the row, so an empty queue reads back nil; the table refuses `X''`. Bound: `SettingsRepository.telemetryQueueMaxBytes = 262_144`; the repository enforces it, throwing `.tooLarge` and keeping the old bytes, and the adapter logs and lets the client keep its queue in memory. Size: the client holds at most `queueCapacity` (500) events, its pending batch of up to `batchSize` (50) included; `DataTelemetryQueueStoreTests` (S) builds more than that, 500 queued plus a pending batch of 50, each the largest event with the longest dish id, and fails if it does not fit | shell |
-| G3 | WSIEServices + edge | No lookup of a place by `PlaceRef`; `RestaurantProvider` only searches | `protocol PlaceLookup { func place(_ ref: PlaceRef) async throws -> Place? }`; Apple by place id (`MKMapItemRequest`, compile risk); Yelp through an id mode on `wsie_nearby` with the same field allow-list, limits and attest; a fixture lookup over `PlaceFixtures`; answers go in `PlaceCache` only (D9). 2a is in `PlaceLookup.swift`: the rules 2b's lookups must match, `NoPlaceLookup`, `FixturePlaceLookup(.recorded | .failure)` | shell (2a: protocol, fixture), C (2b: live lookups) |
-| G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish` and `deleteEverything`. Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing (2.5). Residue: Start over and saves leave old bytes in the `-wal` until the next erase or open (2.5) | shell, A |
+| G3 | WSIEServices + edge | No lookup of a place by `PlaceRef`; `RestaurantProvider` only searches | `protocol PlaceLookup { func place(_ ref: PlaceRef) async throws -> Place? }`; Apple by place id (`MKMapItemRequest`, compile risk); Yelp through an id mode on `wsie_nearby` with the same field allow-list, limits and attest; a fixture lookup over `PlaceFixtures`; answers go in `PlaceCache` only (D9). 2a is in `PlaceLookup.swift`: the rules 2b's lookups must match, `NoPlaceLookup`, `FixturePlaceLookup(.recorded | .failure)`. 2b: `YelpEdgeProvider.place`, `ApplePlaceLookup`, `LivePlaceLookup` (pauses, search priority, cache by ref; 6.3), and `PlaceLookup.resume()` | shell (2a: protocol, fixture), C (2b: live lookups) |
+| G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:) / load() / clear()`, `saved_at` from the store clock on save; cleared inside `resetTaste`, `forgetDish` and `deleteEverything`. Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing (2.5). Residue: Start over and saves leave old bytes in the `-wal` until the next erase or open (2.5). Nearby's slot (2.5): a second one-row table, `nearby_snapshot (data BLOB)`, no save time, through `saveNearby(_:epoch:) / loadNearby() / clearNearby()`, the same epoch fence; `clear()` and the three erase paths delete it with the snapshot, `clearNearby()` deletes it alone | shell, A, B |
 | G5 | WSIEData | No first-launch flag | `settings.intro_done INTEGER` in v1, `introDone()` / `setIntroDone()`; `deleteEverything` sets it back to 0, so the card shows again (D11) | shell, A |
 | G6 | WSIEServices | `FixtureProvider.Outcome` has no "never answers", so the loading state cannot be held for the tour | `case waitsUntilCancelled`; `CoordinatorEdgeTests.aWaitingProviderHoldsTheSearchWithoutFallback` fails if the coordinator answers or falls back to Apple while Yelp waits | shell |
-| G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEProviderAttribution` takes them as views | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
+| G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEYelpAttribution` draws them, in its two forms (the full line; the link-only form) | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |
 | G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (state outside the data layer; `UserDefaults` is also a required-reason API the privacy manifest does not declare), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
 | G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), with a default derived from catalogue attributes for dishes with no entry. A check in `scripts/lint_design.py` reads `catalogue.json` and the resource and fails on an unknown id or on a dish with neither an entry nor a derivable default. Shallow: no per-dish research | A, B, C |

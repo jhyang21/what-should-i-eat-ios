@@ -22,8 +22,8 @@ struct Migration: Sendable {
 ///   `StableValueTests.withoutUid` and `withoutUpdatedAt`: the restriction
 ///   tables are sets replaced whole on each save, keyed by their value,
 ///   `taste_event` rows never change, so they have no `updated_at`, and
-///   `session_snapshot` and `telemetry_queue` are one row each on this
-///   device that a sync never copies.
+///   `session_snapshot`, `nearby_snapshot` and `telemetry_queue` are one
+///   row each on this device that a sync never copies.
 /// - `taste_event` is append-only: a trigger refuses updates. Rows leave
 ///   only by retention, "Forget this dish" or a reset.
 /// - Enumerations are `TEXT` with no list of allowed values. An older build
@@ -37,9 +37,10 @@ struct Migration: Sendable {
 /// The column keeps its v1 name; Swift calls it `PlaceRef.source`.
 /// `YelpColumnGuardTests` holds the exact column list of every table and
 /// checks column names only. No check reads values: that `note`,
-/// `place_id`, `session_id`, `slot`, `telemetry_queue.data` and
-/// `session_snapshot.data` never hold provider text is a rule for the
-/// layers that write them. The queue's events hold no free text, only
+/// `place_id`, `session_id`, `slot`, `telemetry_queue.data`,
+/// `session_snapshot.data` and `nearby_snapshot.data` never hold provider
+/// text is a rule for the layers that write them. The queue's events hold
+/// no free text, only
 /// enums, numbers, a catalogue dish id and a place source
 /// (`TelemetryQueueSnapshot.StoredEvent` in WSIEServices, built only from a
 /// `TelemetryEvent`, which has no field for any text); the snapshot's
@@ -65,7 +66,7 @@ enum Schema {
     /// Tables that hold the user's data, in the order `deleteEverything`
     /// clears them. `settings` is reset, not cleared.
     static let userTables = [
-        "session_snapshot", "telemetry_queue", "taste_event", "forgotten_dish", "meal_history", "saved_meal", "restriction_preset", "restriction_custom",
+        "session_snapshot", "nearby_snapshot", "telemetry_queue", "taste_event", "forgotten_dish", "meal_history", "saved_meal", "restriction_preset", "restriction_custom",
     ]
 
     // MARK: v1
@@ -124,6 +125,21 @@ enum Schema {
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           data BLOB NOT NULL CHECK (length(data) > 0),
           saved_at REAL NOT NULL
+        )
+        """,
+
+        // Nearby's part of the session in progress, beside the snapshot:
+        // one row, replaced whole on each save, as bytes the features layer
+        // encodes (`SessionSnapshotRepository.saveNearby`). Its own table,
+        // so Nearby can save before the snapshot's first save and one save
+        // never rewrites the other's bytes. Cleared wherever the snapshot
+        // is: Start over and the three erase transactions. The bytes may
+        // hold a place the user typed, so the same `-wal` note applies. No
+        // save time: nothing reads one, so none is kept.
+        """
+        CREATE TABLE nearby_snapshot (
+          id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+          data BLOB NOT NULL CHECK (length(data) > 0)
         )
         """,
 

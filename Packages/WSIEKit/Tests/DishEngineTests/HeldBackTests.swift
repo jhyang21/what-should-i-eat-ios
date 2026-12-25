@@ -4,10 +4,11 @@ import Testing
 @testable import DishEngine
 
 /// The held-back rule (spec section 3, "Held-back courses"): a dish whose
-/// course is in `questions.json` → `heldBack` is never the primary or the
-/// instant pick; at most one alternative is held back, and only after an
-/// answer whose `admits` names its course. Every course and answer id here
-/// comes from the vocabulary.
+/// course is in `questions.json` → `heldBack` is never the engine's own
+/// primary or instant pick (the diner may still choose one to lead;
+/// `ChoosingTests`); at most one alternative is held back, and only after
+/// an answer whose `admits` names its course. Every course and answer id
+/// here comes from the vocabulary.
 @Suite struct HeldBackTests {
     static let vocabulary = Fixture.catalogue.vocabulary
 

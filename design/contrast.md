@@ -10,9 +10,9 @@ against their fill and the colors around them (`contrastEdges`).
 | textPrimary on background | text 4.5:1 | 15.06 ok | 15.57 ok | all primary text |
 | textSecondary on background | text 4.5:1 | 6.12 ok | 8.86 ok | secondary text, captions |
 | textPrimary on surface | text 4.5:1 | 16.53 ok | 13.75 ok | card text; chip and icon-button label at rest |
-| textSecondary on surface | text 4.5:1 | 6.71 ok | 7.83 ok | card secondary text |
+| textSecondary on surface | text 4.5:1 | 6.71 ok | 7.83 ok | card secondary text; a struck chip's label at rest |
 | textPrimary on surfaceSunken | text 4.5:1 | 13.55 ok | 16.45 ok | sunken tile text; chip and secondary-button label while pressed under Reduce Motion |
-| textSecondary on surfaceSunken | text 4.5:1 | 5.50 ok | 9.36 ok | sunken tile secondary text |
+| textSecondary on surfaceSunken | text 4.5:1 | 5.50 ok | 9.36 ok | sunken tile secondary text; a struck chip's label while pressed under Reduce Motion |
 | onAccent on accentFill | text 4.5:1 | 9.36 ok | 9.36 ok | primary button label |
 | onAccent on accentFillPressed | text 4.5:1 | 7.86 ok | 7.86 ok | primary button label, pressed |
 | accentText on background | text 4.5:1 | 5.77 ok | 11.36 ok | text buttons (Undo) |
@@ -23,8 +23,8 @@ against their fill and the colors around them (`contrastEdges`).
 | positive on surface | text 4.5:1 | 6.78 ok | 9.04 ok | pass words on a card |
 | positive on surfaceSunken | text 4.5:1 | 5.56 ok | 10.81 ok | pass words on a sunken tile |
 | caution on cautionFill | text 4.5:1 | 5.83 ok | 7.18 ok | caution and error notes |
-| caution on surface | text 4.5:1 | 6.89 ok | 7.87 ok | Closed now on a place row |
-| caution on background | text 4.5:1 | 6.27 ok | 8.90 ok | caution notice rows on the page |
+| caution on surface | text 4.5:1 | 6.89 ok | 7.87 ok | Closed now on a place row; text field outline with a problem (fill) |
+| caution on background | text 4.5:1 | 6.27 ok | 8.90 ok | caution notice rows on the page; text field outline with a problem (around) |
 | caution on surfaceSunken | text 4.5:1 | 5.64 ok | 9.41 ok | caution words on a sunken tile |
 | selected on surfaceSunken | ui 3.0:1 | 13.55 ok | 16.45 ok | picked checkmark on a card pressed under Reduce Motion |
 | onSelected on selected | text 4.5:1 | 16.53 ok | 15.57 ok | selected chip, So-far sticker |
@@ -35,9 +35,9 @@ against their fill and the colors around them (`contrastEdges`).
 | accentEdge on accentFillPressed | ui 3.0:1 | 3.21 ok | not drawn | primary button edge (fill) |
 | accentEdge on background | ui 3.0:1 | 6.15 ok | not drawn | primary button edge (around) |
 | accentEdge on surface | ui 3.0:1 | 6.75 ok | not drawn | primary button edge (around) |
-| control on surface | ui 3.0:1 | 4.13 ok | 3.90 ok | chip and secondary-button outline; surfaceSunken while pressed under Reduce Motion (fill) |
-| control on surfaceSunken | ui 3.0:1 | 3.38 ok | 4.67 ok | chip and secondary-button outline; surfaceSunken while pressed under Reduce Motion (fill) |
-| control on background | ui 3.0:1 | 3.76 ok | 4.42 ok | chip and secondary-button outline; surfaceSunken while pressed under Reduce Motion (around) |
+| control on surface | ui 3.0:1 | 4.13 ok | 3.90 ok | chip, secondary-button and text field outline; surfaceSunken while pressed under Reduce Motion (fill) |
+| control on surfaceSunken | ui 3.0:1 | 3.38 ok | 4.67 ok | chip, secondary-button and text field outline; surfaceSunken while pressed under Reduce Motion (fill) |
+| control on background | ui 3.0:1 | 3.76 ok | 4.42 ok | chip, secondary-button and text field outline; surfaceSunken while pressed under Reduce Motion (around) |
 | selected on surface | ui 3.0:1 | 16.53 ok | 13.75 ok | picked answer card outline and its checkmark (fill) |
 | selected on background | ui 3.0:1 | 15.06 ok | 15.57 ok | picked answer card outline and its checkmark (around) |
 | surface on mapPin | ui 3.0:1 | 16.53 ok | 13.75 ok | map pin ring (the map around it is Apple's) (fill) |

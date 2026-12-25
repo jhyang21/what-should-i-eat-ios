@@ -75,24 +75,28 @@ public struct AppleSearchProvider: RestaurantProvider {
             if places.count >= threshold { break ladder }
         }
 
-        // Apple has no price or opening-hours filter. Diet words go into the
-        // search text, which ranks by them but filters nothing, so none of
-        // them counts as applied.
-        let unapplied = filters.requestedRefinements
-        let diet = query.search.qualifiers
+        let (refinements, qualifiers) = Self.unapplied(query)
 
         guard let best, !best.places.isEmpty else {
             return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: nil,
-                                  unappliedRefinements: unapplied, unappliedQualifiers: diet)
+                                  unappliedRefinements: refinements, unappliedQualifiers: qualifiers)
         }
         return ProviderResult(
             places: best.places,
             matchedTerm: query.search.ladder[best.rung],
             rung: best.rung,
             attribution: nil,
-            unappliedRefinements: unapplied,
-            unappliedQualifiers: diet
+            unappliedRefinements: refinements,
+            unappliedQualifiers: qualifiers
         )
+    }
+
+    /// What this provider leaves unapplied for `query`; `FixtureProvider.apple`
+    /// reports the same. Apple has no price or opening-hours filter. Diet
+    /// words go into the search text, which ranks by them but filters
+    /// nothing, so none of them counts as applied.
+    static func unapplied(_ query: ProviderQuery) -> Unapplied {
+        (query.filters.requestedRefinements, query.search.qualifiers)
     }
 
     static func places(from hits: [LocalSearchHit], query: ProviderQuery) -> [Place] {
@@ -160,18 +164,23 @@ public struct MapKitLocalSearch: LocalSearching {
         request.pointOfInterestFilter = MKPointOfInterestFilter(including: [.restaurant, .cafe, .bakery, .foodMarket])
 
         let response = try await MKLocalSearch(request: request).start()
-        return response.mapItems.compactMap { item -> LocalSearchHit? in
-            // `places(from:query:)` drops a blank name.
-            guard let name = item.name else { return nil }
-            let coordinate = item.location.coordinate
-            return LocalSearchHit(
-                name: name,
-                coordinate: GeoPoint(latitude: coordinate.latitude, longitude: coordinate.longitude),
-                address: item.address?.shortAddress ?? item.address?.fullAddress,
-                website: item.url,
-                placeID: item.identifier?.rawValue
-            )
-        }
+        return response.mapItems.compactMap { LocalSearchHit(mapItem: $0) }
+    }
+}
+
+extension LocalSearchHit {
+    /// Nil for an item without a name; callers drop a blank one.
+    @MainActor
+    init?(mapItem item: MKMapItem) {
+        guard let name = item.name else { return nil }
+        let coordinate = item.location.coordinate
+        self.init(
+            name: name,
+            coordinate: GeoPoint(latitude: coordinate.latitude, longitude: coordinate.longitude),
+            address: item.address?.shortAddress ?? item.address?.fullAddress,
+            website: item.url,
+            placeID: item.identifier?.rawValue
+        )
     }
 }
 

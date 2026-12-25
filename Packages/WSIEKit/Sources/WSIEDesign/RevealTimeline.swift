@@ -140,10 +140,27 @@ public extension View {
         modifier(WSIERevealStepModifier(element: element, timeline: timeline, isRevealed: isRevealed))
     }
 
-    /// Plays the reveal's haptics on the timeline once `isRevealed` turns true.
-    /// Needs a `WSIEHaptics` host above (`.wsieHaptics(_:)`); silent without one.
+    /// Plays the reveal's haptics on the timeline once `isRevealed` turns true,
+    /// once per reveal: a view that comes back on screen still revealed (a
+    /// pushed screen popped) plays nothing. Needs a `WSIEHaptics` host above
+    /// (`.wsieHaptics(_:)`); silent without one.
     func wsieRevealHaptics(_ timeline: WSIERevealTimeline, isRevealed: Bool) -> some View {
         modifier(WSIERevealHapticsModifier(timeline: timeline, isRevealed: isRevealed))
+    }
+
+    /// Calls `action` once the reveal has finished on screen: the timeline's
+    /// length after `isRevealed` turns true, or the short crossfade under
+    /// Reduce Motion. A feature moves on (announces, shows the next step)
+    /// here, so it never holds a timer or reads the setting itself. Called
+    /// once per reveal: not again when the view comes back on screen still
+    /// revealed, and not if `isRevealed` turns false first or the view
+    /// leaves before the end (it then waits again when the view returns).
+    func wsieRevealSettled(
+        _ timeline: WSIERevealTimeline,
+        isRevealed: Bool,
+        perform action: @escaping @MainActor () -> Void
+    ) -> some View {
+        modifier(WSIERevealSettledModifier(timeline: timeline, isRevealed: isRevealed, action: action))
     }
 }
 
@@ -167,15 +184,40 @@ struct WSIERevealStepModifier: ViewModifier {
     }
 }
 
+/// Work a reveal owes once: the haptics, the settled action. `.task` runs
+/// again each time the view appears, so a view that comes back still
+/// revealed (a pop back, a closed sheet) must not redo it.
+nonisolated struct WSIERevealOnce {
+    private var done = false
+
+    /// Called as the view's task starts. Whether the work is still owed:
+    /// only while revealed and not yet done. Hiding clears it, so the
+    /// next reveal does it again.
+    mutating func owed(isRevealed: Bool) -> Bool {
+        guard isRevealed else {
+            done = false
+            return false
+        }
+        return !done
+    }
+
+    /// The work ran to its end. Work cut short (the view left, the reveal
+    /// was hidden) stays owed.
+    mutating func finish() {
+        done = true
+    }
+}
+
 struct WSIERevealHapticsModifier: ViewModifier {
     let timeline: WSIERevealTimeline
     let isRevealed: Bool
     @WSIEReduceMotion private var reduceMotion
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
+    @State private var once = WSIERevealOnce()
 
     func body(content: Content) -> some View {
         content.task(id: isRevealed) {
-            guard isRevealed, let haptics else { return }
+            guard once.owed(isRevealed: isRevealed), let haptics else { return }
             var elapsed: TimeInterval = 0
             for beat in timeline.resolved(reduceMotion: reduceMotion).beats {
                 if beat.time > elapsed {
@@ -185,6 +227,25 @@ struct WSIERevealHapticsModifier: ViewModifier {
                 elapsed = beat.time
                 haptics.play(beat.event)
             }
+            once.finish()
+        }
+    }
+}
+
+struct WSIERevealSettledModifier: ViewModifier {
+    let timeline: WSIERevealTimeline
+    let isRevealed: Bool
+    let action: @MainActor () -> Void
+    @WSIEReduceMotion private var reduceMotion
+    @State private var once = WSIERevealOnce()
+
+    func body(content: Content) -> some View {
+        content.task(id: isRevealed) {
+            guard once.owed(isRevealed: isRevealed) else { return }
+            try? await Task.sleep(for: .seconds(timeline.resolved(reduceMotion: reduceMotion).totalDuration))
+            guard !Task.isCancelled else { return }
+            once.finish()
+            action()
         }
     }
 }

@@ -58,16 +58,39 @@ public nonisolated enum WSIEFlowSolver {
         public let size: CGSize
     }
 
+    /// Where an item shorter than its line sits.
+    public nonisolated enum LineAlignment: Sendable {
+        /// Tiles whose labels may wrap to different heights: the glyphs
+        /// stay in a row.
+        case top
+        /// One line of mixed parts, such as a provider's rating art, review
+        /// count and a logo with a tall tap area (WSIEYelpAttribution).
+        case center
+    }
+
     /// Places items left to right, starting a new line when the next item
     /// would pass `maxWidth`. An item wider than `maxWidth` gets a line alone.
-    public static func solve(sizes: [CGSize], maxWidth: CGFloat, spacing: CGFloat, lineSpacing: CGFloat) -> Result {
+    public static func solve(
+        sizes: [CGSize], maxWidth: CGFloat, spacing: CGFloat, lineSpacing: CGFloat,
+        alignment: LineAlignment = .top
+    ) -> Result {
         var origins: [CGPoint] = []
         var x: CGFloat = 0
         var y: CGFloat = 0
         var lineHeight: CGFloat = 0
+        var lineStart = 0
         var width: CGFloat = 0
+        func endLine() {
+            if alignment == .center {
+                for index in lineStart..<origins.count {
+                    origins[index].y += (lineHeight - sizes[index].height) / 2 // design-lint: allow halving the gap, not a size
+                }
+            }
+            lineStart = origins.count
+        }
         for size in sizes {
             if x > 0, x + size.width > maxWidth {
+                endLine()
                 y += lineHeight + lineSpacing
                 x = 0
                 lineHeight = 0
@@ -77,6 +100,7 @@ public nonisolated enum WSIEFlowSolver {
             x += size.width + spacing
             lineHeight = max(lineHeight, size.height)
         }
+        endLine()
         return Result(origins: origins, size: CGSize(width: width, height: sizes.isEmpty ? 0 : y + lineHeight))
     }
 }
@@ -93,28 +117,31 @@ public nonisolated enum WSIEFlowSolver {
 public nonisolated struct WSIEFlowLayout: Layout {
     public var spacing: CGFloat
     public var lineSpacing: CGFloat
+    public var alignment: WSIEFlowSolver.LineAlignment
 
     /// Items and lines `s2` apart.
     public init() {
         self.init(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s2)
     }
 
-    public init(spacing: CGFloat, lineSpacing: CGFloat) {
+    public init(spacing: CGFloat, lineSpacing: CGFloat, alignment: WSIEFlowSolver.LineAlignment = .top) {
         self.spacing = spacing
         self.lineSpacing = lineSpacing
+        self.alignment = alignment
     }
 
     public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let maxWidth = proposal.width ?? .infinity
         return WSIEFlowSolver.solve(
             sizes: sizes(of: subviews, maxWidth: maxWidth),
-            maxWidth: maxWidth, spacing: spacing, lineSpacing: lineSpacing
+            maxWidth: maxWidth, spacing: spacing, lineSpacing: lineSpacing, alignment: alignment
         ).size
     }
 
     public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let sizes = sizes(of: subviews, maxWidth: bounds.width)
-        let result = WSIEFlowSolver.solve(sizes: sizes, maxWidth: bounds.width, spacing: spacing, lineSpacing: lineSpacing)
+        let result = WSIEFlowSolver.solve(sizes: sizes, maxWidth: bounds.width, spacing: spacing,
+                                          lineSpacing: lineSpacing, alignment: alignment)
         for (index, subview) in subviews.enumerated() {
             let origin = result.origins[index]
             subview.place(

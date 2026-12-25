@@ -17,12 +17,10 @@ form with no flags. While working, run the mutants on the files you changed:
 
     python -I scripts/safety-mutants.py --touching $(git diff --name-only main)
 
-The full set runs each night on main (.github/workflows/mutants.yml).
-Until the nightly workflow has passed once on main, a full local run before
-the pull request is also required; the engine maintainer (a role) removes
-this sentence once it has. The nightly workflow splits the set into the
-shard count in the spec's "nightly" entry, which also holds the mutant
-step's time limit:
+The full set runs each night on main (.github/workflows/mutants.yml), so
+no full local run is needed before a pull request. The nightly workflow
+splits the set into the shard count in the spec's "nightly" entry, which
+also holds the mutant step's time limit:
 --nightly-plan prints both for the workflow, and --shard K keeps the K-th
 shard (every count-th mutant from the K-th, counted from 1). --shard K/N
 uses N shards instead of the spec's count. The shard is taken from the
