@@ -117,7 +117,8 @@ struct MealsModelTests {
 
     /// A row off screen never asks again, so the load itself drops a place
     /// past the cache's lifetime, even when the read fails; a younger one
-    /// stays on screen (Yelp's 24 hours, app-spec 5).
+    /// stays on screen (Yelp's 24 hours, app-spec 5). The row then asks
+    /// again.
     @Test(arguments: [false, true])
     func aLoadDropsAPlacePastTheCachesLifetime(readFails: Bool) async throws {
         let clock = FixedElapsedClock()
@@ -132,6 +133,8 @@ struct MealsModelTests {
         meals.model.load()
         #expect(meals.model.places.isEmpty)
         #expect(meals.model.saved.map(\.place) == [ref])
+        await meals.model.lookUp(ref)
+        #expect(meals.model.places[ref] != nil, "the row did not ask again")
     }
 
     /// An answer that arrives after the store was read again is dropped;

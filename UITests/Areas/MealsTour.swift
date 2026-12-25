@@ -13,13 +13,17 @@ extension TourID {
 /// Meals' checks beyond the ready id, which names only the sheet's segment.
 /// The words mirror `MealsCopy`. Owner: branch C.
 extension TourChecks {
+    private static func first(_ query: XCUIElementQuery, startingWith words: String) -> XCUIElement {
+        query.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
+    }
+
     /// A pending meal asks "Did you eat it?", its Yes and No each labelled
     /// with the visible word and then the dish.
     static func mealsAsksDidYouEatIt(_ app: XCUIApplication) {
-        let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Did you eat ")).firstMatch
+        let question = first(app.staticTexts, startingWith: "Did you eat ")
         XCTAssertTrue(question.waitForExistence(timeout: statusTimeout), "meals-history: no question")  // tour-failure: state
         for word in ["Yes, ", "No, "] {
-            let answer = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", word)).firstMatch
+            let answer = first(app.buttons, startingWith: word)
             XCTAssertTrue(answer.waitForExistence(timeout: statusTimeout), "meals-history: no button \(word)")  // tour-failure: state
         }
     }
@@ -27,7 +31,7 @@ extension TourChecks {
     /// The Forget confirmation is up, its button labelled with its visible
     /// words and then the dish.
     static func mealsForgetAsked(_ app: XCUIApplication) {
-        let forget = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Forget this dish, ")).firstMatch
+        let forget = first(app.buttons, startingWith: "Forget this dish, ")
         XCTAssertTrue(forget.waitForExistence(timeout: statusTimeout), "meals-forget-confirm: no Forget confirmation")  // tour-failure: state
     }
 

@@ -97,8 +97,9 @@ final class MealsModel {
     /// One more each time a failure is recorded, a repeat included, so the
     /// view plays the error haptic and speaks the line every time.
     private(set) var failureCount = 0
-    /// One more per load. A lookup answer from an earlier load is dropped,
-    /// and rows ask again under the new number (`MealsLookupKey`).
+    /// One more per load, a failed read included. A lookup answer from an
+    /// earlier load is dropped, and rows ask again under the new number
+    /// (`MealsLookupKey`).
     private(set) var loadCount = 0
     /// False until the first `resume()` let the lookup's paused sources
     /// ask again; until then rows show their dishes and ask nothing.
@@ -139,10 +140,14 @@ final class MealsModel {
     /// dropped; the rest stay on screen while their rows ask again. A
     /// place past the cache's lifetime goes first, even if the read fails:
     /// a row off screen does not ask again, so nothing else would drop it
-    /// (Yelp's 24 hours, app-spec 5).
+    /// (Yelp's 24 hours, app-spec 5). Rows ask again after a failed read
+    /// too, so a place dropped then comes back.
     func load() {
         let now = elapsed.elapsed()
-        places = places.filter { ref, _ in filedAt[ref].map { now - $0 < PlaceCache.defaultLifetime } ?? false }
+        filedAt = filedAt.filter { now - $0.value < PlaceCache.defaultLifetime }
+        places = places.filter { filedAt[$0.key] != nil }
+        loadCount += 1
+        asked = []
         do {
             let newSaved = try deps.store.savedMeals.all()
             let newHistory = try deps.store.history.all()
@@ -155,8 +160,6 @@ final class MealsModel {
             fail(.load)
             return
         }
-        loadCount += 1
-        asked = []
         let refs = Set(saved.compactMap(\.place))
         places = places.filter { refs.contains($0.key) }
     }

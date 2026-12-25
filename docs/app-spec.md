@@ -469,8 +469,8 @@ a lookup for it finished un-cancelled, and calls that overlap all reach
 the lookup, which joins them into one ask per ref (R4). An answer from an
 earlier load is dropped, and each load drops places older than
 `PlaceCache.defaultLifetime`, so a row off screen keeps no old Yelp
-content; a cancelled ask stores nothing and asks no
-further ref, and the row asks again when it shows. `resume()`, on open
+content, and lets rows ask again, even if its read fails; a cancelled
+ask stores nothing and asks no further ref, and the row asks again when it shows. `resume()`, on open
 and each time the scene becomes active: until a read went through it
 reads the store first, so the rows show at once; then it resumes the
 lookup, and only then may rows ask (`lookupsOpen`, then a new read on
