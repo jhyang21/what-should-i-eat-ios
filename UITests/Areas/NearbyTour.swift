@@ -20,6 +20,18 @@ extension TourChecks {
     /// Mirrors `WSIEPlaceID.rowNumber`: the number badge of a place row.
     private static let placeRowNumber = "place.row.number"
 
+    /// With Yelp off in the build, no element on the screen names or
+    /// credits Yelp, by its label, value or id (DesignDoc.md, section 2,
+    /// "With Yelp off in the build").
+    static func nearbyNamesNoYelp(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on the Apple screen",
+                                            check: "the no-Yelp check")
+        else { return }
+        let texts = elements.flatMap { [$0.label, $0.value as? String ?? "", $0.identifier] }
+        let yelp = texts.filter { $0.localizedCaseInsensitiveContains("yelp") }
+        XCTAssertTrue(yelp.isEmpty, "the Apple screen names Yelp: \(yelp)")  // tour-failure: state
+    }
+
     /// Yelp's display rules on a Yelp results screen (docs/app-spec.md, 5):
     /// every place row carries Yelp's stars, the review count and the Yelp
     /// logo, and each logo is a link to the business.

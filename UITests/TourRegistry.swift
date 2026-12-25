@@ -145,6 +145,8 @@ enum TourRegistry {
         .fixture("nearby-empty", ready: TourID.Nearby.empty),
         .fixture("nearby-provider-down", ready: TourID.Nearby.providerDown),
         .fixture("nearby-refined", ready: TourID.Nearby.results),
+        .fixture("nearby-apple", ready: TourID.Nearby.results, check: TourChecks.nearbyNamesNoYelp),
+        .fixture("nearby-apple-refined", ready: TourID.Nearby.results, check: TourChecks.nearbyNamesNoYelp),
         .fixture("nearby-long-names", ready: TourID.Nearby.results, check: TourChecks.nearbyYelpLine),
         .fixture("nearby-loading", ready: TourID.Nearby.searching),
         // Meals (branch C)
@@ -318,8 +320,8 @@ enum TourChecks {
     /// Every element on screen, read in one snapshot once the element `id`
     /// has appeared (the first, where rows repeat it); nil, with a test
     /// failure, if it never appears or the screen cannot be read.
-    private static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
-                                       check: String) -> [any XCUIElementSnapshot]? {
+    static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
+                               check: String) -> [any XCUIElementSnapshot]? {
         guard app.descendants(matching: .any)[id].firstMatch.waitForExistence(timeout: statusTimeout) else {
             XCTFail(missing)  // tour-failure: state
             return nil

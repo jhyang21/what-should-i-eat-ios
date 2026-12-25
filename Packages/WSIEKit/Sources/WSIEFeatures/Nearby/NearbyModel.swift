@@ -307,33 +307,22 @@ final class NearbyModel {
         rows.min { ($0.distanceMeters ?? .infinity) < ($1.distanceMeters ?? .infinity) }?.id
     }
 
-    /// True when `refine(_:)` would run a new search. A struck chip may
-    /// show when it is false; tapping it then does nothing, and plays
-    /// nothing.
-    func changes(_ refinement: PlaceRefinement, in results: PlaceResults) -> Bool {
-        request.toggling(refinement, current: focusedPlace(in: results)) != request
+    /// True when `refine(_:)` would run a new search: the provider that
+    /// answered can apply the refinement, and the search would differ.
+    private func changes(_ refinement: PlaceRefinement, in results: PlaceResults) -> Bool {
+        results.supportedRefinements.contains(refinement)
+            && request.toggling(refinement, current: focusedPlace(in: results)) != request
     }
 
-    /// The refine chips for `results`. Closer and Cheaper hide once they
-    /// would change nothing, unless the provider did not apply them: a
-    /// refinement the provider could not apply always shows, struck, so
-    /// the screen never hides that it was dropped (DesignDoc.md, Copy).
+    /// The refine chips for `results`: those that would run a new search.
+    /// Open now is a toggle, so it stays while the provider supports it.
     /// Another place shows only when some place is off the rows.
     func chips(for results: PlaceResults) -> [WSIEChipItem] {
-        let unapplied = results.unappliedRefinements
-        func mark(_ refinement: PlaceRefinement) -> String? {
-            unapplied.contains(refinement) ? NearbyCopy.notApplied : nil
-        }
-        var chips: [WSIEChipItem] = []
-        for refinement in [PlaceRefinement.closer, .cheaper]
-        where unapplied.contains(refinement) || changes(refinement, in: results) {
-            chips.append(WSIEChipItem(
+        var chips = PlaceRefinement.allCases.filter { changes($0, in: results) }.map { refinement in
+            WSIEChipItem(
                 id: NearbyChipKind.refine(refinement).id, title: NearbyCopy.title(refinement),
-                notApplied: mark(refinement)))
+                isSelected: refinement == .openNow ? request.filters.openNow : nil)
         }
-        chips.append(WSIEChipItem(
-            id: NearbyChipKind.refine(.openNow).id, title: NearbyCopy.title(.openNow),
-            isSelected: request.filters.openNow, notApplied: mark(.openNow)))
         if results.places.count > WSIEPlaceRowSkeleton.rowCount {
             chips.append(WSIEChipItem(id: NearbyChipKind.anotherPlace.id, title: NearbyCopy.anotherPlace))
         }

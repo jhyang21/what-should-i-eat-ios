@@ -144,7 +144,7 @@ struct PlaceFiltersTests {
     @Test func anotherPlaceWalksTheListAndWraps() throws {
         let origin = ResolvedOrigin(point: PlaceFixtures.origin, kind: .device, label: nil)
         let results = PlaceResults(source: .yelp, places: PlaceFixtures.yelp, matchedTerm: "pho", rung: 0,
-                                   attribution: .yelpDefault, origin: origin, filters: .default)
+                                   attribution: .yelpDefault, supportedRefinements: [], origin: origin, filters: .default)
         let first = try #require(results.places.first)
         let second = try #require(results.place(after: first))
         #expect(second.id == results.places[1].id)
@@ -152,18 +152,17 @@ struct PlaceFiltersTests {
         #expect(results.place(after: last)?.id == first.id)
 
         let single = PlaceResults(source: .yelp, places: [first], matchedTerm: "pho", rung: 0,
-                                  attribution: nil, origin: origin, filters: .default)
+                                  attribution: nil, supportedRefinements: [], origin: origin, filters: .default)
         #expect(single.place(after: first) == nil)
     }
 }
 
 struct AppleSearchProviderTests {
-    private func query(limit: Int = 10, radius: Int = 3_000, sort: PlaceSort = .bestMatch,
-                       priceMax: Int? = nil, openNow: Bool = false) -> ProviderQuery {
+    private func query(limit: Int = 10, radius: Int = 3_000, sort: PlaceSort = .bestMatch) -> ProviderQuery {
         ProviderQuery(
             search: DishSearch(term: "pho", alt: ["beef noodle soup"], fallback: "vietnamese", qualifiers: ["halal"]),
             origin: TestValues.origin,
-            filters: PlaceFilters(radiusMeters: radius, sort: sort, priceMax: priceMax, openNow: openNow, limit: limit)
+            filters: PlaceFilters(radiusMeters: radius, sort: sort, priceMax: nil, openNow: false, limit: limit)
         )
     }
 
@@ -246,12 +245,6 @@ struct AppleSearchProviderTests {
         }
         let result = try await AppleSearchProvider(local: local).search(query())
         #expect(result.places.map(\.name) == ["Kept"])
-    }
-
-    @Test func priceAndHoursComeBackUnapplied() async throws {
-        let local = StubLocalSearch { _ in (1...3).map { Self.hit("P\($0)", dLat: 0.001, id: "p\($0)") } }
-        let result = try await AppleSearchProvider(local: local).search(query(priceMax: 2, openNow: true))
-        #expect(result.unappliedRefinements == [.cheaper, .openNow])
     }
 
     @Test func dietWordsComeBackUnappliedWithOrWithoutPlaces() async throws {

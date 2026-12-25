@@ -12,12 +12,14 @@ import WSIEDesign
 @Suite(.timeLimit(.minutes(1)))
 struct NearbyCopyTests {
     static func results(
-        _ source: PlaceSource, term: String? = "pho", rung: Int = 0, qualifiers: [String] = []
+        _ source: PlaceSource, term: String? = "pho", rung: Int = 0, qualifiers: [String] = [],
+        filters: PlaceFilters = .default
     ) -> PlaceResults {
         PlaceResults(
             source: source, places: [], matchedTerm: term, rung: rung, attribution: nil,
+            supportedRefinements: source == .apple ? AppleSearchProvider.refinements : Set(PlaceRefinement.allCases),
             unappliedQualifiers: qualifiers,
-            origin: ResolvedOrigin(point: PlaceFixtures.origin, kind: .device, label: nil), filters: .default)
+            origin: ResolvedOrigin(point: PlaceFixtures.origin, kind: .device, label: nil), filters: filters)
     }
 
     /// The title is the matched term, so a lower rung shows the dish was
@@ -42,6 +44,21 @@ struct NearbyCopyTests {
             NearbyCopy.Tag(title: "Kosher", isStruck: true), NearbyCopy.Tag(title: "Halal", isStruck: true),
         ])
         #expect(tags(Self.results(.apple, qualifiers: ["halal"])).map(\.title) == ["Apple Maps", "Halal"])
+    }
+
+    /// Every refinement the provider dropped gets a struck tag under its
+    /// chip's title, before the diet words: the chip itself is gone.
+    @Test func everyDroppedRefinementGetsAStruckTag() throws {
+        let restrictions = try Catalogue.bundled().vocabulary.restrictions
+        let asked = PlaceFilters.default.refined(.closer).refined(.cheaper).refined(.openNow)
+        func tags(_ source: PlaceSource) -> [NearbyCopy.Tag] {
+            NearbyCopy.tags(Self.results(source, qualifiers: ["halal"], filters: asked), restrictions: restrictions)
+        }
+        #expect(tags(.apple) == [
+            NearbyCopy.Tag(title: "Apple Maps", isStruck: false), NearbyCopy.Tag(title: "Cheaper", isStruck: true),
+            NearbyCopy.Tag(title: "Open now", isStruck: true), NearbyCopy.Tag(title: "Halal", isStruck: true),
+        ])
+        #expect(tags(.yelp).map(\.title) == ["Halal"])
     }
 
     /// A struck tag shows the restrictions list's label, found by the

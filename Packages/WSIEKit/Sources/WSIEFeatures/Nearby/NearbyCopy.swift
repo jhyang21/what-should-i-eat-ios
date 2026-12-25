@@ -43,29 +43,32 @@ nonisolated enum NearbyCopy {
         }
     }
 
-    /// What VoiceOver adds to a struck chip or tag: a refinement or diet
-    /// word the provider could not apply. Sight gets it from the strike.
+    /// What VoiceOver adds to a struck tag: a refinement or diet word the
+    /// provider could not apply. Sight gets it from the strike.
     static let notApplied = "not applied to this search"
 
     /// A tag over the rows.
     nonisolated struct Tag: Equatable, Sendable {
         let title: String
-        /// Struck: a diet word the provider could not apply.
+        /// Struck: a refinement or diet word the provider could not apply.
         let isStruck: Bool
     }
 
     /// The tags over the rows: whose places these are when they are not
     /// Yelp's ("Apple Maps"; Yelp's places carry Yelp's logo on every row),
-    /// then each diet word the provider could not apply, struck, under the
+    /// then, struck, each refinement and each diet word the provider could
+    /// not apply. A refinement has its chip's title; a diet word has the
     /// label the restrictions list gives it ("halal" shows as "Halal").
-    /// Every such word gets its tag, so the screen never hides that a diet
-    /// word was dropped (docs/app-spec.md, 5); a word no restriction owns
-    /// shows as searched, which `NearbyCopyTests` keeps from happening.
+    /// Each gets its tag, so the screen never hides that it was dropped
+    /// (docs/app-spec.md, 5); a diet word no restriction owns shows as
+    /// searched, which `NearbyCopyTests` keeps from happening.
     static func tags(_ results: PlaceResults, restrictions: [Restriction]) -> [Tag] {
         let source = results.source == .yelp ? [] : [Tag(title: sourceName(results.source), isStruck: false)]
-        return source + results.unappliedQualifiers.map { word in
-            Tag(title: restrictions.first { $0.searchQualifier == word }?.label ?? word, isStruck: true)
+        let refinements = PlaceRefinement.allCases.filter(results.unappliedRefinements.contains).map(title)
+        let dietWords = results.unappliedQualifiers.map { word in
+            restrictions.first { $0.searchQualifier == word }?.label ?? word
         }
+        return source + (refinements + dietWords).map { Tag(title: $0, isStruck: true) }
     }
 
     // MARK: Place rows

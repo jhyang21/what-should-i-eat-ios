@@ -295,12 +295,13 @@ through `WSIEYelpAttribution`, in one of two forms and no others: the full
 line, `init(rating:reviewCount:business:)`, with stars, count and logo
 together; and the link-only form, `init(business:linkTitle:)`, the logo
 and a "View on Yelp" link, for a place Yelp gives without a rating or a
-review count. A saved meal whose lookup fails shows a dish-only row and
-no Yelp line (app-spec D9): it keeps only the place's id, and no Yelp
-link is built from an id. `reviewCount` is the number alone; the
-component writes the words (`WSIEReviewCopy`), so no caller words a count
-of one wrong. Neither form shows stars without a count or a count without
-stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
+review count. A saved Yelp meal whose lookup fails, or that Yelp no longer
+lists, shows a dish-only row and no Yelp line (app-spec 6.3, D9): it keeps
+only the place's id, and no Yelp link is built from an id. `reviewCount`
+is the number alone; the component writes the words (`WSIEReviewCopy`), so
+no caller words a count of one wrong. Neither form shows stars without a
+count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are
+internal to
 WSIEDesign on purpose, so no feature builds a part on its own; the
 compiler is the check. To observe a tap on
 either link, a feature puts `.environment(\.openURL, …)` on the whole
@@ -381,6 +382,17 @@ license"). The Fusion display page that older guides cite
 `yelpImageIsInTheBundle` (WSIEDesignTests) fails when a build skipped the
 fetch; `scripts/tests/test_fetch_yelp_assets.py` holds the script to the
 pins, the member table, the git ignores and the workflows' cache steps.
+
+**With Yelp off in the build** (app-spec 2.1, "The Yelp switch"; the first
+release), nothing on screen may name or credit Yelp: no Yelp line, logo, star
+or link in Nearby or Meals, no Yelp in "What's shared", and no Yelp entry in
+Acknowledgements. Every place comes from Apple. Copy that would name Yelp
+reads `FeatureDependencies.asksYelp`. Cheaper and Open now hide in Nearby,
+since Apple can apply neither: each refine chip shows only when the provider
+that answered supports it (`PlaceResults.supportedRefinements`). The logo
+and star images stay in the bundle, unused: leaving resources out per
+setting costs more than it saves.
+Owner: the repo owner, who looks at this rule again when Yelp goes on.
 
 **Rating line, Apple source**: no stars, no count. A source tag says
 "Apple Maps" (`WSIETag`; Copy, rule 5). Apple and Yelp places never
@@ -534,9 +546,8 @@ problem plays nothing.
 Under every list of places, once: the diet line `WSIEDietCopy.standalone`
 ("Typical recipe; confirm with the restaurant."). A place is a suggestion,
 never a claim that it serves the dish or suits a diet. A refinement the
-provider could not apply shows as a struck chip, and a diet word it could
-not apply as a struck tag under its label in the restrictions list
-(section 2, Chip and Tag).
+provider could not apply loses its chip and shows as a struck tag, as does
+a diet word, under its label in the restrictions list (section 2, Tag).
 
 ## 3. Screens (P0 flow)
 
@@ -742,7 +753,7 @@ part of rule 8 that asks whether sight now carries a cut line's meaning,
 stay review rules after the checks land. The components take no words they do not
 need: `WSIEStateView`'s message and `WSIEPlateButton`'s subtitle are
 optional, the So far row's label and an answer's hint are spoken only,
-and a dropped word is a struck chip or tag. Where app-spec quotes a string
+and a dropped word is a struck tag. Where app-spec quotes a string
 that breaks these rules (on 2026-12-14: its Decide "No dish fits" row,
 the Nearby state table, D8, and the tour states' expected text), these
 rules win, and each feature owner fixes those lines in the commit that changes

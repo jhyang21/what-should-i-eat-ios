@@ -30,6 +30,8 @@ struct NearbyResultsCard: View {
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
+        let chips = model.chips(for: results)
+        let canUndo = !model.undoStack.isEmpty
         VStack(alignment: .leading, spacing: WSIESpace.s4) {
             NearbyCloseButton(model: model)
             if let title = NearbyCopy.resultsTitle(results) {
@@ -44,14 +46,18 @@ struct NearbyResultsCard: View {
                     .accessibilityLabel(NearbyCopy.changePlace)
             }
             Group {
-                WSIEChipRow(
-                    label: NearbyCopy.refine,
-                    items: model.chips(for: results),
-                    undoTitle: model.undoStack.isEmpty ? nil : NearbyCopy.undo,
-                    onUndo: undo,
-                    onTap: tap
-                )
-                .padding(.horizontal, -WSIESize.screenMargin)
+                // No chip and no Undo: no row, or VoiceOver would stop on
+                // an empty "Refine" group.
+                if !chips.isEmpty || canUndo {
+                    WSIEChipRow(
+                        label: NearbyCopy.refine,
+                        items: chips,
+                        undoTitle: canUndo ? NearbyCopy.undo : nil,
+                        onUndo: undo,
+                        onTap: tap
+                    )
+                    .padding(.horizontal, -WSIESize.screenMargin)
+                }
                 if model.isSearching {
                     WSIEPlaceRowSkeleton(accessibilityLabel: NearbyCopy.finding)
                 } else {
@@ -83,7 +89,6 @@ struct NearbyResultsCard: View {
 
     private func tap(_ item: WSIEChipItem) {
         guard let kind = NearbyChipKind(id: item.id) else { return }
-        if case let .refine(refinement) = kind, !model.changes(refinement, in: results) { return }
         haptics?.play(.refineChip)
         switch kind {
         case let .refine(refinement): Task { await model.refine(refinement) }

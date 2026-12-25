@@ -314,21 +314,60 @@ struct NearbyModelTests {
         #expect(model.undoStack.count == 2)
     }
 
-    /// A refinement the provider could not apply keeps its chip, struck,
-    /// even once tapping it again would change nothing (DesignDoc.md, Copy).
-    @Test func aDroppedRefinementKeepsItsChipStruck() async throws {
-        let (model, _, _) = try Self.make { $0.yelp = .yelp(.failure(.unavailable)) }
+    /// Each refine chip shows only while the provider that answered can
+    /// apply it: Yelp all three, Apple Closer alone. Only Open now is a
+    /// toggle; the others have no "On" or "Off" for VoiceOver to read.
+    @Test(arguments: [true, false])
+    func onlyWhatTheProviderCanApplyIsOffered(asksYelp: Bool) async throws {
+        let (model, _, _) = try Self.make { $0.asksYelp = asksYelp }
         await model.start()
-        for _ in 0..<PlaceFilters.maximumPriceLevel { await model.refine(.cheaper) }
-        let steps = model.undoStack.count
-        await model.refine(.cheaper)
-        try #require(model.undoStack.count == steps, "Cheaper still changes the search")
         let results = try #require(model.shownResults)
-        try #require(results.source == .apple && results.unappliedRefinements.contains(.cheaper))
-        #expect(!model.changes(.cheaper, in: results), "a tap on the struck chip must do nothing")
+        #expect(results.source == (asksYelp ? .yelp : .apple))
+        #expect(!results.isFallback)
         let chips = model.chips(for: results)
-        #expect(chips.first { $0.id == NearbyChipKind.refine(.cheaper).id }?.notApplied == NearbyCopy.notApplied)
-        #expect(chips.first { $0.id == NearbyChipKind.refine(.openNow).id }?.notApplied == nil)
+        #expect(chips.map(\.title) == (asksYelp ? ["Closer", "Cheaper", "Open now"] : ["Closer"]))
+        #expect(chips.map(\.isSelected) == (asksYelp ? [nil, nil, false] : [nil]))
+    }
+
+    @Test func aRefinementTheProviderCannotApplySearchesNothing() async throws {
+        let (model, parts, _) = try Self.make { $0.asksYelp = false }
+        await model.start()
+        await model.refine(.cheaper)
+        await model.refine(.openNow)
+        #expect(model.undoStack.isEmpty)
+        #expect(parts.apple.queries.count == 1)
+        await model.refine(.closer)
+        #expect(model.undoStack.count == 1)
+        #expect(parts.apple.queries.count == 2)
+    }
+
+    /// A relaunch at the smallest radius with Apple alone leaves no chip and
+    /// no Undo, so the card shows no chip row (`NearbyResultsCard`).
+    @Test func appleAtTheSmallestRadiusOffersNothing() async throws {
+        var filters = PlaceFilters.default
+        while filters != filters.refined(.closer) { filters = filters.refined(.closer) }
+        let (model, _, _) = try Self.make(restored: NearbySaved(typedOrigin: nil, filters: filters)) {
+            $0.asksYelp = false
+        }
+        await model.start()
+        let results = try #require(model.shownResults)
+        #expect(model.chips(for: results).isEmpty)
+        #expect(model.undoStack.isEmpty)
+    }
+
+    /// Yelp goes down with Cheaper on: Apple answers, the Cheaper chip
+    /// goes, and the results still say it was not applied, for the struck
+    /// tag (`NearbyCopy.tags`).
+    @Test func aRefinementAFallbackDropsLosesItsChipNotItsMark() async throws {
+        let cheaper = NearbySaved(typedOrigin: nil, filters: PlaceFilters.default.refined(.cheaper))
+        let (model, _, _) = try Self.make(restored: cheaper) { $0.yelp = .yelp(.failure(.unavailable)) }
+        await model.start()
+        let results = try #require(model.shownResults)
+        try #require(results.source == .apple && results.isFallback)
+        #expect(results.unappliedRefinements == [.cheaper])
+        #expect(model.chips(for: results).map(\.title) == ["Closer"])
+        let tags = NearbyCopy.tags(results, restrictions: model.deps.catalogue.vocabulary.restrictions)
+        #expect(tags.contains(NearbyCopy.Tag(title: "Cheaper", isStruck: true)))
     }
 
     @Test func anotherPlaceMovesTheFocusAndUndoMovesItBack() async throws {
@@ -632,7 +671,7 @@ struct NearbyModelTests {
                 catalogue: fixture.catalogue, engine: fixture.engine, store: fixture.store,
                 knownDishIDs: fixture.knownDishIDs,
                 places: RestaurantSearchCoordinator(
-                    providers: [parts.yelp, parts.apple], location: location, geocoder: parts.geocoder,
+                    providers: parts.asksYelp ? [parts.yelp, parts.apple] : [parts.apple], location: location, geocoder: parts.geocoder,
                     reachability: parts.reachability, cache: PlaceCache(), activity: SearchActivity()),
                 placeLookup: fixture.placeLookup, location: location, directions: directions ?? parts.directions,
                 telemetry: fixture.telemetry, clock: fixture.clock, timeZone: fixture.timeZone, seed: fixture.seed)

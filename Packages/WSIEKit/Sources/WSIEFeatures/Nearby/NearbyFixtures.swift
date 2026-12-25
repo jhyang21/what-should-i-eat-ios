@@ -77,12 +77,23 @@ enum NearbyFixtures {
         }, reached: {
             if case .shown(.providerDown) = $0.phase { true } else { false }
         }),
+        // Cheaper asked for while Yelp answered, kept across a relaunch;
+        // Yelp is down now, so Apple answers and cannot apply it.
         nearby("nearby-refined", wanted: "results from apple, Cheaper not applied, Undo", parts: {
             $0.yelp = .yelp(.failure(.unavailable))
-        }, refine: .cheaper, reached: {
+        }, restored: NearbySaved(typedOrigin: nil, filters: PlaceFilters.default.refined(.cheaper)),
+        refine: .closer, reached: {
             guard case let .shown(.results(results)) = $0.phase else { return false }
-            return results.source == .apple && results.unappliedRefinements.contains(.cheaper) && !$0.undoStack.isEmpty
+            return results.source == .apple && results.unappliedRefinements == [.cheaper] && !$0.undoStack.isEmpty
         }),
+        // Yelp off in the build, as in the first release: Apple is the one
+        // source, so its answer is no fallback.
+        nearby("nearby-apple", wanted: "results from apple, no fallback", parts: {
+            $0.asksYelp = false
+        }, reached: { isApplesOwnAnswer($0) }),
+        nearby("nearby-apple-refined", wanted: "results from apple, no fallback, Undo", parts: {
+            $0.asksYelp = false
+        }, refine: .closer, reached: { isApplesOwnAnswer($0) && !$0.undoStack.isEmpty }),
         nearby("nearby-long-names", wanted: "results from yelp, long names", parts: {
             $0.yelp = .yelp(.places(longNamePlaces, rung: 0))
         }, reached: {
@@ -91,6 +102,12 @@ enum NearbyFixtures {
         }),
         loading(),
     ]
+
+    /// Apple answered, and nothing was asked before it.
+    private static func isApplesOwnAnswer(_ model: NearbyModel) -> Bool {
+        guard let results = model.shownResults else { return false }
+        return results.source == .apple && !results.isFallback
+    }
 
     /// How long `nearby-loading` waits for its search to ask Yelp, and how
     /// often it looks. Owner: app shell. A bound, not a wait: the fakes
@@ -130,13 +147,14 @@ enum NearbyFixtures {
     }
 
     /// A Nearby fixture: fixture dependencies changed by `parts`, a route
-    /// to `dishId` with its history entry, the model started (searched
-    /// from `typed` if given, then refined by `refine` if given), then the
-    /// cover over it. Labels only, no trailing closures.
+    /// to `dishId` with its history entry, the model started from
+    /// `restored` (searched from `typed` if given, then refined by `refine`
+    /// if given), then the cover over it. Labels only, no trailing closures.
     private static func nearby(
         _ name: String,
         wanted: String,
         parts change: @escaping (inout FixtureParts) -> Void,
+        restored: NearbySaved? = nil,
         typed: String? = nil,
         refine: PlaceRefinement? = nil,
         then: @escaping (NearbyModel) -> Void = { _ in },
@@ -148,7 +166,8 @@ enum NearbyFixtures {
             let shell = AppShell(fixture: try FeatureDependencies.fixture(parts))
             let route = try route(shell.deps)
             let model = NearbyModel(
-                route: route, deps: shell.deps, router: shell.router, events: shell.events, restored: nil, save: { _ in })
+                route: route, deps: shell.deps, router: shell.router, events: shell.events, restored: restored,
+                save: { _ in })
             await model.start()
             if let typed { await model.searchTyped(typed) }
             if let refine { await model.refine(refine) }

@@ -3,7 +3,8 @@ import Testing
 import WSIEData
 @testable import WSIEServices
 
-/// Each provider's `search` reports its own `unapplied` rule on every path
+/// Each fixture supports what its real provider supports. Each provider's
+/// `search` reports its own `unappliedQualifiers` rule on every path
 /// (places found, none found, an empty ladder), and each fixture reports the
 /// same, so a fixture cannot show a "not applied" state the app never
 /// reaches or miss one it does. `theRulesLeaveUnappliedWhatEachProviderCannotDo`
@@ -31,14 +32,33 @@ struct FixtureProviderTests {
         let query = ProviderQuery(
             search: DishSearch(term: "shawarma", fallback: "middle eastern", qualifiers: ["halal", "pescatarian", "kosher"]),
             origin: TestValues.origin,
-            filters: PlaceFilters.default.refined(.cheaper).refined(.openNow)
+            filters: .default
         )
-        let apple = AppleSearchProvider.unapplied(query)
-        #expect(apple.refinements == [.cheaper, .openNow])
-        #expect(apple.qualifiers == ["halal", "pescatarian", "kosher"])
-        let yelp = YelpEdgeProvider.unapplied(query)
-        #expect(yelp.refinements.isEmpty)
-        #expect(yelp.qualifiers == ["pescatarian"])
+        #expect(AppleSearchProvider.unappliedQualifiers(query) == ["halal", "pescatarian", "kosher"])
+        #expect(YelpEdgeProvider.unappliedQualifiers(query) == ["pescatarian"])
+    }
+
+    /// Apple has no price or opening-hours filter; `wsie_nearby` has both.
+    @Test func eachProviderSupportsWhatItCanApply() {
+        #expect(AppleSearchProvider().supportedRefinements == [.closer])
+        #expect(FixtureProvider.apple().supportedRefinements == [.closer])
+        let yelp = YelpEdgeProvider(config: nil, installID: TestValues.installID, transport: StubTransport(always: StubTransport.failing(.timedOut)))
+        #expect(yelp.supportedRefinements == [.closer, .cheaper, .openNow])
+        #expect(FixtureProvider.yelp().supportedRefinements == yelp.supportedRefinements)
+    }
+
+    /// The recorded Yelp set holds a place over the price cap and a closed
+    /// one. A fixture that supports neither filter shows both.
+    @Test func aRefinementAFixtureDoesNotSupportFiltersNothing() async throws {
+        let filters = PlaceFilters(radiusMeters: 3_000, sort: .bestMatch, priceMax: 1, openNow: true, limit: 10)
+        let query = ProviderQuery(search: Self.searches[0], origin: TestValues.origin, filters: filters)
+        let counts: [(supported: Set<PlaceRefinement>, shown: Int)] = [
+            ([.closer, .cheaper, .openNow], 1), ([.cheaper], 2), ([.openNow], 2), ([.closer], 3),
+        ]
+        for (supported, shown) in counts {
+            let fixture = FixtureProvider(source: .yelp, outcome: .places(PlaceFixtures.yelp, rung: 0), supportedRefinements: supported)
+            #expect(try await fixture.search(query).places.count == shown, "\(supported)")
+        }
     }
 
     /// A fixture reports only what the query asked for, whatever its rule
@@ -50,9 +70,8 @@ struct FixtureProviderTests {
         let outcomes: [FixtureProvider.Outcome] = [.places(PlaceFixtures.apple, rung: 0), .empty]
         for outcome in outcomes {
             let fixture = FixtureProvider(source: .apple, outcome: outcome,
-                                          unapplied: { _ in ([.cheaper, .openNow], ["halal"]) })
+                                          unappliedQualifiers: { _ in ["halal"] })
             let result = try await fixture.search(query)
-            #expect(result.unappliedRefinements.isEmpty)
             #expect(result.unappliedQualifiers.isEmpty)
         }
     }
@@ -95,7 +114,6 @@ struct FixtureProviderTests {
         let want = try await real.search(query)
         let got = try await fixture.search(query)
         #expect(got.places.isEmpty == want.places.isEmpty, "\(query)", sourceLocation: sourceLocation)
-        #expect(got.unappliedRefinements == want.unappliedRefinements, "\(query)", sourceLocation: sourceLocation)
         #expect(got.unappliedQualifiers == want.unappliedQualifiers, "\(query)", sourceLocation: sourceLocation)
     }
 }
