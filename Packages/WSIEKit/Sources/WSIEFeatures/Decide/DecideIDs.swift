@@ -7,4 +7,9 @@ nonisolated enum DecideID {
     static let question = "decide.question"
     static let reveal = "reveal.dish"
     static let noDishes = "decide.noDishes"
+    /// The plate button on home. The question screen has a "Just tell me"
+    /// too, so UI tests find this one by its id, not by its words.
+    static let justTellMe = "decide.justTellMe"
+    /// "I'm having this" on the reveal, the one way into Nearby.
+    static let havingThis = "reveal.havingThis"
 }

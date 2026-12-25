@@ -654,3 +654,138 @@ Run time (open until the named check passes):
    `scripts/ci/check_archive_switch.py` — written from memory of fastlane
    (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
    Removed once the first `beta` run passes it.
+
+## 7. Decide (branch `feature-decide`)
+
+No macOS job has built Decide yet; the APIs it calls were read from their
+source. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
+Owner: branch A. Delete each entry once the `macos` job builds it, or, for
+run-time entries, once the named check passes.
+
+Compile:
+
+1. Every call into `DishEngine` (`Session.choosing`, `Refinement(_:dishId:)`,
+   `RefineResult`, `AskedQuestion.number`, `DishPick`, `NoDishes`), into
+   `WSIEDesign` (`WSIEDishCard`, `WSIEAlternativeTile`, `WSIEChipRow`,
+   `WSIEStateView`, `WSIEPinnedActionLayout`, `WSIEEitherOrQuestion`,
+   `WSIEStackedQuestion`, `WSIEMultiChoiceQuestion`, `WSIESoFarRow`,
+   `WSIEPlateButton`, `WSIERevealTimeline`, `wsieRevealSettled`,
+   `WSIEDietCopy`) and into the data layer (`DataStore.startSession(timeZone:seed:)`
+   returning `SessionInput` in `DecideModel.beginSession`,
+   `DataStore.sessionInput(asOf:timeZone:seed:temperatureC:)` and
+   `input.context.previousOpener = …` on a `var` in `DecideModel.replay`,
+   `SessionSnapshot.mark` in `DecideModel.restore`,
+   `SessionSnapshotRepository.save(_:epoch:mark:)` and
+   `SaveError.endedSession` in `DecideModel.saveSnapshot`,
+   `NearbyRoute(…historyMark:)` in `DecideModel.havingThis` and
+   `restoredRoute(for:)`, `HistoryMark.RebuildError.readRuleChanged` in
+   `DecideModel.replay`, the internal
+   `HistoryMark(startedAt:lastEventId:startSeq:readRule:)` and
+   `HistoryMark`'s internal fields in
+   `aRelaunchUnderAChangedReadRuleStartsAtHome`, and
+   `DataStore.contextNow` in the Decide tests)
+   was read from the source on main, not compiled against it; so were
+   `Engine.checkEntry(_:)` and `EntryCheck.recognised(term:)`
+   (`DecideDiet.strictestAsking`).
+2. `DecideRevealView.swift`, `TileSight` —
+   `onScrollVisibilityChange(_:)` with its default threshold (iOS 18) inside
+   `WSIEPinnedActionLayout`'s scroll view; `onGeometryChange(for:of:action:)`
+   reading `frame(in: .global)`; the `wsiePinnedBarTop` environment value
+   and `WSIEPinnedBar.isSeen(_:barTop:)`.
+3. `DecideArea.swift`, `DecideRootView` — `onChange(of:)` with a
+   closure that takes no arguments (iOS 17), four times; the last
+   watches `model.isCovered`, a `Bool` the model computes from two
+   `@Observable` router properties.
+4. `DecideQuestionView.swift`, the multi-choice answer —
+   `Binding(get:set:)` over a `@State` set.
+5. `DecideModel.swift`, `LiveSession` — a file-private struct as the type
+   of `DecideModel.live`, a `private` stored property of an `@Observable`
+   class (the macro makes its storage and accessors at that access); its
+   `private init(id:mark:session:)` called from its own methods and from
+   its file-private `init(id:input:engine:)`; `Refined`, an enum nested in
+   it, switched on in `DecideModel.refine`; `DecideModel.apply(_:to:)`
+   called from it. `millisecondsSinceStart()` —
+   `Measurement<UnitDuration>.converted(to: .milliseconds)`.
+6. `DecideRevealView.swift`, `DecideRevealView.body` — `onChange(of:)`
+   with a closure that takes no arguments, watching `model.isCovered`;
+   `controls` — `wsieAnimation(_:value:)` with a
+   `Set<Refinement.Kind>` as the value.
+7. `DecideHomeView.swift`, `DecideFirstLaunchCard` —
+   `accessibilityLabel(_:)` with a string literal on a `WSIETextButton`;
+   `DecideQuestionView.swift`, `body` — `accessibilityLabel(_:)` with an
+   interpolated string on the prompt's `Text`.
+8. `Tests/WSIEFeaturesTests/Decide/DecideFailedWriteTests.swift`, every
+   test — the data layer's fault hook (`StoreFaults.swift`, `package`
+   access), read from its source:
+   `DataStore.faults` (a `StoreFaults?`, set on in-memory stores),
+   `arm(_:code:skip:repeats:)` with `.write` or `.read` and `code:
+   .diskFull` or `.ioError`, `disarm()`, and `thrown` read as an `Int`. `aFailedStartStaysHomeAndSaysSo` —
+   `@Test(arguments: [SessionMode.guided, .instant])` and a local
+   closure over the `@MainActor` model.
+9. `DecideRevealView.swift` — `WSIEHaptics.confirm(_:_:)`, an extension
+   in WSIEFeatures on WSIEDesign's `@Observable` class.
+   `DecideHomeView.swift` — `DecideFirstLaunchCard` reads
+   `@Environment(WSIEHaptics.self)` as an optional, as `DecideHomeView`
+   does.
+10. `DecideRevealView.swift`, `TakesActsOnceSettled` — a
+    `ViewModifier` applying `allowsHitTesting(_:)` and, on a `.contain`
+    element, `accessibilityHidden(_:)`, each with a `Bool` the `@Observable`
+    model computes (`takesActs`, `isSettled`), used through
+    `.modifier(_:)` after `wsieRevealStep(_:)`, and on the top bar's
+    Start over.
+11. `DecideArea.swift`, `DecideRootView` — `@Environment(WSIEHaptics.self)`
+    read as an optional; `model.rebuild()`'s discardable `Bool` dropped in the `restrictionsChanged` closure.
+    `DecideArea.root(model:)` — `id(_:)` with an `ObjectIdentifier`;
+    `DecideModelTests.theRootIsKeyedByItsModel` reads the view's type
+    name with `type(of:)`, which shows it only if SwiftUI's `id(_:)`
+    keeps the id's type in the view's.
+    `DecideModel.init` — the static method `WSIEAnnounce.post` as the
+    default for a `@MainActor (String) -> Void` parameter.
+    `MealHistoryRepository.recordOnce` — a labelled tuple returned from
+    the `database.write` closure.
+    `DecideFixtures.decide` — the `nonisolated` functions `longestNames`
+    and `withLeaveOffs` passed as an optional `(Catalogue) -> Catalogue`.
+    `DecideModelTests.aRefineWithNoClosestDishAddsNoTile` — the pattern
+    `.noStrictImprovement(closest: nil)` on a non-`Equatable`
+    `DishPick?`.
+12. `Tests/WSIEFeaturesTests/Decide/DecideHarness.swift`, `passes(_:_:_:)` —
+    `@testable import DishEngine` for the internal `Engine.core`,
+    `CatalogueIndex.indexById`, `HardFilter.init(_:core:)` and
+    `HardFilter.allows(_:_:)`, read from the engine source on this branch;
+    `findOneDish(_:)` also reads the internal `CatalogueIndex.isHeld`, and
+    `restrictionsLeaving(_:_:)` the internal `CatalogueIndex.dishes`.
+    `DecideRebuildTests.swift`, `dishesNoBetter(_:than:_:)` — the internal
+    `StrictBetter.init(attribute:reference:lower:)`,
+    `StrictBetter.passes(_:)`, `CatalogueIndex.attr(_:_:)` and
+    `CatalogueIndex.config`.
+13. `Sources/WSIEServices/Telemetry/TelemetryClient.swift`,
+    `TelemetryClient.inbox` — a `private let` `Mutex` of a private struct
+    in an actor, set in its `init`; `record(_:)`, a `nonisolated` witness
+    of `TelemetryRecording` that starts `Task { await takeRecorded() }`.
+
+Run time:
+
+1. `DecideRevealView.swift`, `TileSight` — the tile's `.global` frame
+   and the bar's `.global` top must be in one space, or a tile under the
+   bar counts as seen. `TileSight.report()` logs both at debug level each
+   time a tile's seen state flips (DEBUG builds only). Watch: in the
+   screenshot run on this branch's ready PR, one logged frame and bar
+   top agree with the screenshot, and the tour's reveal states log one
+   impression per tile in view. That run removes it: delete the debug
+   line and this entry in the PR's next commit.
+2. `DecideModel.swift`, `dishDidAppear(revision:)` — the announcement
+   posts once the reveal has settled, or as a sheet over it closes, and
+   VoiceOver may drop it if focus moves at the same time (`.id(revision)`
+   replaces the view after a chip or a tile tap). Watch: a VoiceOver
+   pass on a device hears "<name>. <reason>" once per new dish, with "Updated for your
+   restrictions." first after a rebuild that dropped an act, and "Nothing
+   fits that better." after a chip that found nothing better.
+   `DecideModel.swift`, `rebuild()` — "Something went wrong." after a
+   rebuild that could not read posts while the Restrictions sheet closes,
+   and VoiceOver may drop it as focus moves. Watch: the same device pass
+   hears it once (forced with the data layer's fault hook in a debug
+   build).
+3. `DecideRevealView.swift`, `DecideRevealView.body` — a reveal under a
+   sheet starts once the sheet has gone. Watch: on a device, saving new
+   restrictions that drop an answer plays the reveal after the sheet
+   closes, and an impression is logged once.

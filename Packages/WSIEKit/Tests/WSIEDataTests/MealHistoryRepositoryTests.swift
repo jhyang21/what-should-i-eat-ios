@@ -30,6 +30,40 @@ struct MealHistoryRepositoryTests {
         #expect(try store.database.rowCount("meal_history") == 0)
     }
 
+    @Test("a session's second choice of a dish returns the first entry and writes nothing")
+    func recordOncePerSessionAndDish() throws {
+        let clock = TestClock()
+        let store = try Fixture.store(clock: clock)
+        let first = try store.history.recordOnce(dishId: "pho-bo", sessionId: "s1", mode: .guided)
+        #expect(first.isNew)
+        clock.advance(hours: 1)
+        let again = try store.history.recordOnce(dishId: "pho-bo", sessionId: "s1", mode: .guided)
+        #expect(!again.isNew)
+        #expect(again.entry == first.entry)
+        #expect(try store.history.record(dishId: "pho-bo", sessionId: "s1", mode: .guided).id == first.entry.id)
+        #expect(try store.database.rowCount("meal_history") == 1)
+        #expect(try store.events.engineHistory().map(\.type) == [.accepted])
+        // An answered entry is still the session's, so nothing asks twice.
+        #expect(try store.history.confirm(first.entry.id, ate: true))
+        let answered = try store.history.recordOnce(dishId: "pho-bo", sessionId: "s1", mode: .guided)
+        #expect(!answered.isNew)
+        #expect(answered.entry.confirmation != .pending)
+        #expect(try store.history.pending().isEmpty)
+    }
+
+    @Test("another dish, another session, no session or a removed entry adds one")
+    func recordOnceKeys() throws {
+        let store = try Fixture.store()
+        let first = try store.history.recordOnce(dishId: "pho-bo", sessionId: "s1", mode: .guided)
+        #expect(try store.history.recordOnce(dishId: "ramen", sessionId: "s1", mode: .guided).isNew)
+        #expect(try store.history.recordOnce(dishId: "pho-bo", sessionId: "s2", mode: .guided).isNew)
+        #expect(try store.history.recordOnce(dishId: "pho-bo", sessionId: nil, mode: .guided).isNew)
+        #expect(try store.history.recordOnce(dishId: "pho-bo", sessionId: nil, mode: .guided).isNew)
+        #expect(try store.history.remove(first.entry.id))
+        #expect(try store.history.recordOnce(dishId: "pho-bo", sessionId: "s1", mode: .guided).isNew)
+        #expect(try store.database.rowCount("meal_history") == 5)
+    }
+
     @Test("pending is capped by its limit")
     func pendingLimit() throws {
         let clock = TestClock()

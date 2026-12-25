@@ -58,10 +58,10 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Screen | Owner | Entry points | Exits |
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
-| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
-| Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
+| First-launch card (inline on Decide home, D11; one quiet row, "Anything you avoid?") | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); the dismiss control ("Nothing to avoid" to VoiceOver) → card goes until Delete everything (G5) |
+| Question (no step indicator: the answers so far show progress; VoiceOver hears "Question 2" before the prompt, with no total) | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
-| No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
+| No dish fits | A | engine step `.noDishes` | "Undo" the last act, when the session has one (a refine ran out of dishes); "Edit restrictions" ("Edit" when restrictions alone empty the list) → Restrictions sheet (D10); "Start over" |
 | Nearby (map + place rows + place chips) | B | `router.openNearby` from "I'm having this" | Directions → Apple Maps (app backgrounds); place link → provider page; bookmark; close → reveal |
 | Nearby: location ask (explain first) | B | `LocationNeed.notDetermined` | "Use my location" → system prompt; "Type a place" |
 | Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | "Type a place"; "Open Settings" (denied only); "Try again" (unavailable) |
@@ -459,7 +459,19 @@ struct RevealState {
 Engine calls are synchronous on the main actor (2.3), so there is no
 working, pending or refining state. `RefineResult.noStrictImprovement(closest:)`
 becomes `notice`; the closest pick (if any) shows as a tile whose tap
-calls `session.choosing(closest.dish.id)` (G1).
+calls `session.choosing(closest.dish.id)` (G1). That tile is tagged
+"Closest match" in place of its cuisine; a dish already in "Or maybe"
+leaves that row, so it shows once. The chip tapped leaves the row
+with the `errorShown` haptic, and VoiceOver hears "Nothing fits that
+better."; no sentence shows. The dish stays and does not replay, and the
+chip returns with the next dish (it could change nothing more for this
+one).
+
+No dish fits never follows an answer: answers only rank, and only
+restrictions and the refine chips remove dishes (engine-spec). So the state
+offers "Nothing fits." with "Undo" (the refine that ran out of dishes) and
+"Edit restrictions" when `canUndo`, else "Nothing fits your restrictions."
+with "Edit" (DesignDoc, Empty and error states).
 
 **`NearbyModel`** (B), one per `NearbyRoute`:
 
@@ -542,7 +554,10 @@ the runner bound (engine-spec section 7, "Timing").
 
 ### 2.4 When each learning event is logged
 
-`sessionId`: a lowercase UUID per engine session. `mode`: `Session.mode`.
+`sessionId`: a lowercase UUID per engine session. `mode`: the act that
+began the session, kept in `SessionStart.mode`: guided for "Help me
+choose", instant for "Just tell me". Not `Session.mode`, which stays
+guided when "Just tell me" changes nothing (one dish passes, or none).
 `slot`: always nil, since no engine code reads `HistoryEvent.slot`; owner
 engine, changes when learning reads it.
 
@@ -550,12 +565,12 @@ engine, changes when learning reads it.
 |---|---|---|---|
 | Session starts asking | `settings.setPreviousOpener(question.id)`, after `SessionStart` has read the old value (2.5) | — | `session_started` |
 | Question answered | — | — | `question_answered` (`questions`) |
-| Primary dish card on screen (end of the reveal timeline, `WSIERevealTimeline`), once per dish per session | `events.record(.impression, dishId:sessionId:mode:)` | impression | `dish_shown` (`mode`, `first`, `milliseconds` since session start) |
-| Alternative tile at least half visible (`onScrollVisibilityChange`, compile risk), once per dish per session | `events.record(.impression, …)` | impression | — |
+| Primary dish card on screen (the reveal has settled, `.wsieRevealSettled`, which shortens under Reduce Motion; at once for a still reveal), once per dish per session | `events.record(.impression, dishId:sessionId:mode:)` | impression | `dish_shown` (`mode`, `first`, `milliseconds` since session start) |
+| Alternative tile seen (`DecideTileSight`: half of it in the scroll view's visible region and half above the pinned bar), once per dish per session | `events.record(.impression, …)` | impression | — |
 | Alternative tile tapped | — (`session.choosing`, G1) | — | — |
 | "Not this" chip | `events.record(.rejected, dishId: <the dish>)` | rejected | `dish_rejected` |
 | Any other dish chip | — | — | `dish_refined` |
-| "I'm having this" | `history.record(dishId:sessionId:mode:)` (writes `accepted` in the same transaction) | accepted | `dish_accepted`; `guided_completed` when guided |
+| "I'm having this", once per session and dish: a later tap opens Nearby over the same entry and writes and sends nothing | `history.recordOnce(dishId:sessionId:mode:)` (writes `accepted` in the same transaction) | accepted, only when `isNew` | `dish_accepted`, only when `isNew`; with it, `guided_completed` once per guided session, however many dishes it accepts |
 | Bookmark on reveal | `savedMeals.save(dishId:place: nil, sessionId:mode:)`; `saved` only when `isNew` | saved | `meal_saved` |
 | Bookmark on a place row | `savedMeals.save(dishId:place: place.savableRef, …)`; hidden when `savableRef` is nil | saved | `meal_saved` |
 | Unsave | `savedMeals.remove(dishId:place:)` | — (the event stays) | — |
@@ -570,11 +585,69 @@ engine, changes when learning reads it.
 
 Impressions come only from the view's `model.dishDidAppear(_:)`, never
 from model code that runs before the dish shows (the old prototype's bug,
-PLAN); the model keeps a `Set` of ids logged this session. A write error
-is logged and never blocks the screen; a failed save or confirm leaves
-the toggle unchanged and plays `WSIEHaptics` error feedback. A nil
+PLAN); the model keeps a `Set` of ids logged this session. A reveal that
+ends under a sheet or the Nearby cover (a rebuild under a closing
+Restrictions sheet) is not on screen: it logs when the router clears
+both, through `model.coverDidClose()`, never on a timer. A write error
+is logged. When the write is the act (a session start, "I'm having
+this", the bookmark, the intro flag, a confirm), a failure changes
+nothing on screen and plays `WSIEHaptics` error feedback; a write beside
+an act (an event, the snapshot) never blocks it
+(`DecideFailedWriteTests`, through the data layer's fault hook). A nil
 `TelemetryEvent.init?` is a bug: `assertionFailure` in Debug, dropped in
 Release. Dish ids go through `knownDishIDs.id(_:)` only.
+
+No act on the reveal (a chip, a tile, Undo, the bookmark, "I'm having
+this", Start over) runs before the reveal has settled uncovered, or while
+a sheet or the Nearby cover is over it, so none logs an impression,
+`dish_shown` or `dish_accepted` for a dish not yet seen, and a second tap
+as Nearby opens does nothing: it cannot change or end the session Nearby
+was opened for. One rule holds every act of every Decide screen to this
+and to the revision below (`DecideModel.takesAct(on:)`), and a new act
+starts with it. On the reveal the view also takes no tap
+while an act may not run, and VoiceOver skips those controls until the
+reveal has settled
+(`DecideModelTests.noRevealActRunsBeforeTheRevealHasSettled`,
+`noRevealActRunsUnderASheet`).
+
+"I'm having this" is one decision per dish and session. The rule sits in
+the store, not in the model: `MealHistoryRepository.recordOnce` looks for
+the session's entry for the dish in the transaction that would add one,
+so it holds for every caller and across a relaunch, which keeps the
+session's id. An answered entry is reused; one removed in Meals no longer
+counts, so the next tap adds one (`MealHistoryRepositoryTests`,
+`DecideModelTests.havingThisAgainReopensNearbyOverTheSameEntry`).
+
+`guided_completed` belongs to the session, not to the dish: the model
+sends it with the session's first accepted dish and keeps that in the
+snapshot, as it does the dishes sent as `dish_shown`
+(`DecideModelTests.aGuidedSessionCompletesOnce`).
+
+Every `DecideModel` act a view sends names the screen it was drawn on.
+`DecideModel.revision` counts
+the screens shown, home too; the root hands each screen its revision as a
+value, each act passes it back (`on:`), and the model refuses an act whose
+screen has been replaced (`isShowing(_:)`). So a late second tap never
+answers the next question, starts a second session or acts on a dish not
+yet seen. A tap on a screen already drawn is that screen's own. A refine
+that found nothing better keeps its screen, so the model also refuses a
+second tap on its chip (`refusedRefinements`). A refused act is silent; only one that ran and failed plays the
+error haptic (`DecideActResult`). A new act takes `on:` and joins
+`DecideModelTests.LateAct`, which every rule here is tested over, or has
+its own test if a reveal cannot take it (`anActOnAReplacedScreenDoesNothing`,
+`aDoubleTapStartsOneSession`,
+`aLateSecondTapLeavesTheNextQuestionUnanswered`).
+
+A tile counts as seen by the part of it above the pinned bar.
+`WSIEPinnedActionLayout` gives its content the bar's top
+(`wsiePinnedBarTop`, nil at accessibility text sizes, where the action
+scrolls with the page and covers nothing, and minus infinity until the
+bar is first measured, so no tile counts as seen before then), and
+`DecideTileSight` needs
+half the tile in the scroll view's visible region and
+`WSIEPinnedBar.isSeen(frame, barTop:)`, which asks for half above the
+bar. Test:
+`DecideTileSightTests` (a tile under the bar is never reported).
 
 ### 2.5 Rebuild: one path for relaunch and restriction changes (D4, D15)
 
@@ -585,6 +658,7 @@ last), and the session's start:
 
 ```swift
 struct SessionStart: Codable, Hashable {    // WSIEFeatures/Decide, A
+    let mode: SessionMode           // the act that began it (2.4)
     let seed: UInt64
     let previousOpener: String?     // read before this session stored its own opener
     let timeZoneId: String
@@ -597,12 +671,15 @@ store.startSession(timeZone:seed:temperatureC:)`. `SessionInput`
 (WSIEData) holds the context and the mark as one value; only the store
 makes one (its initializer is internal), so no caller holds a context
 without its mark. The model takes it apart at once: `input.context`
-starts the engine session, which keeps it, and `input.mark` goes with
-that session in one value for the session's life (`LiveSession`), so
-"Start over" drops both. `show` refuses a session whose context is not
-the live one's (it returns false and stores nothing), so no session that
-read a different history is stored against the live mark
-(`DecideModelTests.showRefusesASessionThatIsNotTheLiveOne`).
+starts the engine session, which keeps it, and that session, its id and
+`input.mark` become one value for the session's life (`LiveSession`,
+private to `DecideModel.swift`), so "Start over" drops all three. Only
+two things make one: a `SessionInput` (a live start, a rebuild or a
+restore) and a step of the live one, which keeps its id and mark. `show`
+takes only that value, so no session that read a different history can
+show, save or log against the live mark, and no check at run time is
+needed (`DecideModelTests.everyRebuildKeepsTheStartsMark`,
+`twoModelsOneStoreOnlyTheNewerStartSaves`).
 Nothing stores `input`, so no second copy of the context can drift from
 the session's own. Each save passes the mark to the store, which keeps
 it in the snapshot row.
@@ -633,15 +710,36 @@ mark writes nothing.
    the same session, so `actions.count` does not grow; `refining` gives
    `.noStrictImprovement`; `choosing` gives nil) is dropped from the
    session but kept in the model's list, so loosening a restriction later
-   brings it back. Any drop sets `notice = .updatedForRestrictions`
-   ("Updated for your restrictions"). After a restriction change most
-   answers drop and the user answers again; expected, not a bug (D17).
+   brings it back. A drop is an act that changed the session when made
+   and changes nothing now; any drop sets `notice =
+   .updatedForRestrictions`, on a rebuild, a restore or an Undo. No
+   sentence shows: a rebuild or an Undo with a drop plays the reveal (a
+   rebuild's waits until the Restrictions sheet has gone), and VoiceOver
+   hears "Updated for your restrictions." before the dish. A restore
+   shows its dish still. The opening "Just tell me" is kept even
+   when it changed nothing live (one dish passes, or none), so it is no
+   drop then. After a restriction change most answers drop and the user
+   answers again; expected, not a bug (D17).
 
 Why the mark and step 2: else the session's own opener is
 `previousOpener`, which the planner skips as a first question
 (`Planner.swift:170`), and its own impressions are in history. Measured
 (same harness): a plain fresh context reached the same step in 0 of 60
 sessions; one set back to the start in 60 of 60.
+
+**A rebuild that cannot read** fails closed: the hard filter runs before
+anything shows, so no session built under the old restrictions may stay
+on screen or take another act. When `sessionInput(asOf:)` throws after a
+restriction change, the model leaves the session as Start over does
+(snapshot cleared, `guided_abandoned` if a guided session showed no
+dish), home shows, the model announces "Something went wrong." to
+VoiceOver (D7's line; no copy names this case), and the root plays the
+error haptic when `DecideModel.failedRebuilds` changes; no sentence
+shows. `DecideArea.root` is keyed by its model, so the new model that
+Delete everything brings is a new view, and no counter is compared across
+two models. An Undo that cannot read changes nothing and returns false
+(`DecideFailedWriteTests.aRebuildThatCannotReadLeavesTheSession`,
+`anUndoThatCannotReadKeepsTheScreen`).
 
 **History as of the start** (data layer). The event log shrinks only at
 a live start and on the three erases (Reset taste, Forget dish, Delete
@@ -711,43 +809,61 @@ the old shape, is kept out by the compiler, not a test:
 
 | Field | Why |
 |---|---|
-| `version` | any other version is dropped, as the telemetry queue does |
-| `SessionStart`, the acts | input to `rebuild()` |
+| `version` | any other version is dropped, as the telemetry queue does. Still 1: it moves only once a build has shipped a snapshot, and none has, so a changed field makes only a developer's own snapshot unreadable, and that one is dropped too |
+| `SessionStart`, the acts, and for each act whether it changed the session when made | input to `rebuild()`; only an act that applied live counts as a drop |
 | `sessionId`, dish ids already logged as impressions | a relaunch does not log twice |
+| dish ids already sent as `dish_shown`, in order | a relaunch does not send `dish_shown` twice, keeps `first` right, and knows a guided session showed a dish (no `guided_abandoned`) |
+| whether `guided_completed` was sent | a relaunch does not send it twice |
 | none: the age is G4's `saved_at` column (store clock); the bytes keep no second copy | the restore window (D5) |
 | none: the mark is G4's four mark columns (`SessionSnapshot.mark`) | rebuild and save (2.5) |
 
-No encoded `Session`, mark, context, history or restriction text is kept. Saved
-on each user act (debounced) and on `.background`; restored when younger
-than D5's window; cleared by Start over, by the next live start
-(`startSession`), and inside the Reset taste, Forget dish and Delete
-everything transactions (G4).
+No encoded `Session`, mark, context, history or restriction text is
+kept. Saved on each user act (acts are taps, so no debounce), after the
+act has shown, so a failed save never blocks or undoes it, and on
+`.background`; restored when younger than D5's window; cleared by Start
+over, by the next live start (`startSession`), and inside the Reset
+taste, Forget dish and Delete everything transactions (G4). A restore
+clears it and shows home, as for another `version`, when
+`sessionInput(asOf:)` throws `HistoryMark.RebuildError.readRuleChanged` (an update changed how
+history is read since the start); any other failed read keeps it. If
+Start over's `clear()` fails, the screen still goes home with no error
+haptic (leaving, the act asked for, is done on screen, and the person can
+do nothing about the fault), the snapshot of the session they had stays
+for a relaunch inside D5's window to restore, and the next live start
+clears it (`DecideFailedWriteTests.aFailedClearStillGoesHomeAndTheNextStartClears`).
 
 Epoch: the shell hands each area model a reader,
 `readEpoch: SnapshotEpochReader` (`@MainActor () throws ->
 SessionSnapshotRepository.Epoch`, in `Shell/AppShell.swift`), through
 `DecideArea.makeModel(deps:router:events:readEpoch:)`; the Nearby
 cover's saves go through the shell, which takes a reader for each cover.
-The model calls it before each `save` and passes the result (not in the
-bytes) with the session's mark (`LiveSession.mark`), from every session
-it starts, Start over and rebuilds included; it never calls
+The model calls `readEpoch()` before every write and keeps no copy: it
+passes the result to `save` (not in the bytes) with the live session's
+mark (`LiveSession.mark`), and every other write (events, history,
+bookmarks, the opener, the intro flag, Start over's `clear()`, and the
+live start, since `startSession` trims the log and clears the snapshot)
+goes ahead only when the call returns; it never calls
 `sessionSnapshot.epoch()` itself. The readers of one
 install share one cached epoch, read from the shell's store. The shell
 reads it when it hands out a reader and none is cached, so the epoch is
 pinned at launch (or at the rebuild after a wipe), before any later
 save. A read that throws leaves it empty, so the next call reads again
-and one failed read costs at most one save, not the rest of the run.
+and one failed read costs at most one write, not the rest of the run.
 Only Delete everything moves the epoch, and only through the shell, so a
 read that comes late still gets the launch's epoch. Once the wipe of Delete
 everything has gone through, before the rebuild, the shell ends the
 generation: every reader handed out before throws `SaveError.staleEpoch`
 for ever, even one that never read, so a replaced model can never take
-the new install's epoch. This covers the rebuild a wipe sets off:
+the new install's epoch and writes nothing. This covers the rebuild a wipe sets off:
 Delete everything clears the restrictions, so `restrictionsChanged`
-rebuilds the pre-wipe session, and its reader refuses. The new models
+rebuilds the pre-wipe session, and its reader refuses; so does the
+reader of a model the shell keeps behind the restart screen because its
+rebuild failed. The new models
 get new readers. A save after Delete everything throws `staleEpoch` and
 writes nothing; A drops the error, and the live session stays on screen
-unsaved. Reset taste and Forget dish do not move the epoch, and nor does
+unsaved. Once a newer live start has run, the store refuses a save under
+an older mark (`endedSession`), and A drops that error the same way.
+Reset taste and Forget dish do not move the epoch, and nor does
 a live start. A relaunch that restores a
 `SessionSnapshot` saves under the reader's epoch too: the store holds
 only the current install's snapshot (Delete everything clears it), so
@@ -854,7 +970,7 @@ these. The shell writes all four with placeholder bodies in phase 8.
 
 | Area | Seam the shell calls | What the area may call |
 |---|---|---|
-| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:readEpoch:)`, with `readEpoch: @escaping SnapshotEpochReader` (2.5, "Epoch"); on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
+| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:readEpoch:)`, with `readEpoch: @escaping SnapshotEpochReader` (2.5, "Epoch"); on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `router.sheet` and `router.nearby` (read), `events.restrictionsChanged` (read), `events.mealsChanged` (read, and `+= 1` after a bookmark) |
 | B | `NearbyArea.cover(route:deps:router:events:restored:save:)`, with `restored: NearbySaved?` and `save: @MainActor (NearbySaved) -> Void` (2.5, "Nearby's slot") | `router.closeNearby()`, `events.mealsChanged += 1`, `save` |
 | C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
 | D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome`, `try await env.setTelemetryEnabled(_:)` and `env.telemetryEnabled() -> Bool` (2.1, "The data-sharing switch"), each through a closure |
@@ -873,6 +989,10 @@ cover read it from the environment too. An area reads it as
 calls `play`; it never makes or hosts a player. Only the app's shell
 (the public init) plays; a shell from the internal init, which fixtures
 and most tests use, gets a silent player that still records `lastEvent`.
+A haptic confirms an act after it has run: Decide's acts return whether
+they took (`Bool`, or `DecideActResult` where a failure has the error
+haptic), and the view plays the act's haptic only then. An act refused
+because its screen has gone plays nothing (2.4).
 
 **Delete everything** belongs to the shell (`AppShell.deleteEverything()`,
 reached through `env`, async): the root's `stopSending` (awaited; 2.1),
@@ -1030,14 +1150,16 @@ measured seconds: see the end of this section.
 | shell-restart-needed | S | Delete everything, then a rebuild that throws (3.2) | restart screen with "Try again" | 40 |
 | decide-first-launch | A | intro not done | `.home(firstLaunch: true)` | 60 |
 | decide-home | A | — | `.home(firstLaunch: false)` | 50 |
-| decide-questions-1 | A | guided, no answers | `.asking`, first question (with "I stop asking as soon as I know.") | 50 |
-| decide-questions-2 | A | guided, one answer (first option) | `.asking`, second question, So far row | 50 |
+| decide-questions-1 | A | guided, no answers | `.asking`, first question | 50 |
+| decide-questions-2 | A | guided, one answer (first option) | `.asking`, second question, one answer sticker | 50 |
 | decide-questions-3 | A | guided, two answers (first option each) | `.asking`, third question | 50 |
 | reveal-guided | A | three answers | `.revealed`, reason cites answers | 90 |
 | reveal-instant | A | `recommendNow()` | `.revealed`, mode instant | 90 |
-| reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, "Ask without", disclosures, miss notice | 100 |
+| reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, disclosures, miss notice | 100 |
 | reveal-refined | A | then `.lighter` | `.revealed`, contrast reason, Undo | 90 |
-| reveal-no-improvement | A | a refine that has none | `.revealed` with `notice` | 70 |
+| reveal-no-improvement | A | "Lighter" until no lighter dish is left | `.revealed` with a "Closest match" tile | 70 |
+| reveal-updated | A | a tile swap, then a custom entry the swapped dish breaks | `.revealed`, `notice` updated for restrictions | 90 |
+| reveal-ask-without | A | vegan, engine over the dishes with an item to leave off | `.revealed` with an "Ask without" line | 90 |
 | reveal-long-names | A | engine over `Catalogue(vocabulary:dishes:)` holding the 12 longest names | `.revealed` | 150 |
 | decide-no-dishes | A | every preset, then "Not this" until no dish is left | `.noDishes(canUndo: true)` | 60 |
 | decide-no-dishes-restrictions | A | every preset, then each pick's first ingredient as a custom entry until no dish passes | `.noDishes(canUndo: false)` | 60 |
@@ -1135,7 +1257,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Telemetry queue fits its store | `DataTelemetryQueueStoreTests` (shell) and the repository bound (data), G2 | — |
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
 | Every dish has art | none | dish-art coverage check (design, G10) |
-| VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
+| VoiceOver labels | tour audit (element description) | `DecideModelTests`: each new dish is announced once, when its reveal has settled uncovered (DesignDoc, The reveal); the app moves no focus (D16), so the owner's phone pass (8) hears what focus does (A) |
 | Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
 | The session is saved when the app goes to the background (2.1, 2.5) | none (`DecideModel.saveSnapshot()` is a placeholder) | `DecideModelTests` starts a session, calls `shell.didEnterBackground()` and expects `sessionSnapshot.load() != nil` (A) |
@@ -1153,8 +1275,8 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |
 | Every area's haptics reach the phone, once (3.2, "Haptics") | `check_haptics_host` (`lint_design.py`, shell): `RootScene` hosts `.wsieHaptics(shell.haptics)` exactly once, no other shipped code in WSIEFeatures or `App/` hosts one, and only `AppShell` makes a `WSIEHaptics`; `AppShellTests.onlyTheLiveShellPlaysHaptics` | a device check that a haptic played from inside the Nearby cover is felt (the host sits under the cover's presenter); owner: the phone pass (section 8) |
 | An `Identifiable` type in WSIEFeatures is `nonisolated` (1.2) | `check_nonisolated_identifiable` (`lint_design.py`, shell) | — |
-| One failed epoch read costs at most one save; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell) | — |
-| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
+| One failed epoch read costs at most one write: a save, or a start, which then stays on home; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell); `DecideModelTests.oneFailedEpochReadCostsOneWrite`, `oneFailedEpochReadCostsOneStart`, `aModelKeptAfterAWipeWritesNothingEvenAfterAFailedRead` (Decide) | — |
+| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side), `DecideModelTests.noWritesAfterDeleteEverything` (Decide) | — |
 
 ---
 
@@ -1331,7 +1453,7 @@ the row says otherwise.
 | D1 | Sheets (Meals, Settings, Restrictions) and a full-screen cover (Nearby), each with its own top row; no tab bar, no pushed screens | one job; DesignDoc §3 already puts Meals and Settings in Decide's corners; a tab bar takes height the AX3 reveal lacks; a system bar fails `ClearTop` (DesignDoc §9) | — |
 | D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is about 11 macOS jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
-| D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts show "Updated for your restrictions"; one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
+| D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts replay the reveal (2.5); one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
@@ -1423,6 +1545,21 @@ people who only want to look? Telemetry that sizes it: `dish_accepted` →
 `session_started`, read per install in time order (events carry no
 session id; a cover closed at the location ask leaves no `places_shown`,
 and closing the cover logs nothing; D18).
+
+VoiceOver on: after a refine chip or a tile tap, the phone reads the new
+dish's name and reason once. The app moves no focus (D16), and the new
+dish is a new view, so check too that focus does not land somewhere
+unhelpful, such as the top bar.
+
+Haptics, which no test or screenshot shows: the error tap when a rebuild
+fails, and none after Delete everything.
+
+Taps at the edge of a screen change. Start over, like every control on
+the reveal, takes no tap until the reveal settles: does it feel stuck?
+Tap "I'm having this", then Meals or Settings at once, as Nearby opens:
+which screen shows, and does closing it lead somewhere sensible? Start
+over sits where Meals sits on the home screen: does a double tap on Start
+over open Meals?
 
 ---
 

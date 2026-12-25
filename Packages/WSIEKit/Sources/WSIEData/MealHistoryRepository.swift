@@ -23,14 +23,34 @@ public struct MealHistoryRepository: Sendable {
         self.events = events
     }
 
-    /// "I'm having this": adds a pending entry stamped with the clock's
-    /// time and logs one `accepted` taste event, in one transaction.
+    /// "I'm having this": the session's entry for the dish, as
+    /// `recordOnce` gives it.
     @discardableResult
     public func record(dishId: String, sessionId: String?, mode: SessionMode, slot: String? = nil,
                        place: PlaceRef? = nil) throws -> MealHistoryEntry {
+        try recordOnce(dishId: dishId, sessionId: sessionId, mode: mode, slot: slot, place: place).entry
+    }
+
+    /// "I'm having this", once per session and dish. The first call adds a
+    /// pending entry stamped with the clock's time and logs one `accepted`
+    /// taste event, in one transaction. A later call for the same session
+    /// and dish writes nothing and returns that entry as it is, answered or
+    /// not, with `isNew` false. The key is the stored row, so it holds for
+    /// every caller and across a relaunch; an entry removed in Meals no
+    /// longer counts, and a nil session always adds.
+    public func recordOnce(
+        dishId: String, sessionId: String?, mode: SessionMode, slot: String? = nil, place: PlaceRef? = nil
+    ) throws -> (entry: MealHistoryEntry, isNew: Bool) {
         let now = clock.now()
         let time = now.timeIntervalSince1970
         return try database.write { db in
+            if let sessionId,
+               let entry = try Row.fetchOne(
+                   db,
+                   sql: "SELECT * FROM meal_history WHERE session_id = ? AND dish_id = ? ORDER BY id DESC LIMIT 1",
+                   arguments: [sessionId, dishId]).flatMap(Self.mapRow) {
+                return (entry, false)
+            }
             let uid = Columns.newUid()
             try db.execute(
                 sql: """
@@ -44,7 +64,7 @@ public struct MealHistoryRepository: Sendable {
             try events.insert(db, kind: .accepted, dishId: dishId, sessionId: sessionId, mode: mode, slot: slot,
                               at: now)
             guard let entry = try Self.fetch(db, uid: uid) else { throw MissingRow(table: "meal_history", key: uid) }
-            return entry
+            return (entry, true)
         }
     }
 

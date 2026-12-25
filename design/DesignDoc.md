@@ -373,8 +373,11 @@ status bar, hidden the pins and left a map strip below it).
 
 ### Diet note
 
-Shown on every reveal where the user has restrictions, and on the dish
-detail. A rounded `positiveFill` box with a check icon and `positive` text,
+Shown on the dish detail. The reveal shows no pass note: a line that
+says a dish passed reads as a safety claim. The reveal shows only the
+ask line ("Ask for it without", "Ask for the vegan version"), the
+engine's notices and its disclosures, each with the framing below. A
+rounded `positiveFill` box with a check icon and `positive` text,
 or `cautionFill` with an alert icon and `caution` text when a restriction
 could not be ruled out. Words, never color alone:
 
@@ -567,9 +570,11 @@ from the tap:
 
 Rules: under 0.9 s end to end; nothing loops or moves once text is on
 screen; at most three `foodLayer` ticks. A dish with fewer toppings ends
-sooner. The VoiceOver focus moves to the dish name when it lands, and the
-app posts one announcement: "Thai basil chicken. Warm and spicy, and quick
-enough for a Tuesday lunch." A feature times both with
+sooner. The app posts one VoiceOver announcement once the dish is on
+screen: "Thai basil chicken. Warm and spicy, and quick enough for a
+Tuesday lunch." It does not move VoiceOver's focus (docs/app-spec.md,
+D16). A reveal that ends under a sheet is announced when the sheet has
+gone. A feature times the announcement with
 `wsieRevealSettled(_:isRevealed:perform:)`, which runs its action once the
 reveal has played: the timeline's whole length, or `reducedFade` under
 Reduce Motion, so no feature reads Reduce Motion. It runs once per reveal,
