@@ -434,10 +434,47 @@ Written on branch `design-gaps` for PR 40, from memory:
 9. `States.swift`, `WSIEStateView.body` — `WSIESymbol` at
    `WSIEType.display` in place of the plate; its size beside the title at
    AX sizes is unseen.
-10. `Questions.swift`, `WSIEAnswerCard.body` — `.accessibilityHint(_:)`
-   given a `String` (`option.hint ?? ""`). That an empty hint speaks
-   nothing, and that VoiceOver reads the card's label and then its hint,
-   is from memory; check on a device with VoiceOver.
+10. `Questions.swift`, `WSIEAnswerCard.body` —
+   `.accessibilityHint(_:isEnabled:)` given a `String`, off when the
+   option has no hint. That a hint that is off leaves the press style's
+   "Shown pressed" in place, and that VoiceOver reads the card's label
+   and then its hint, is from memory; check on a device with VoiceOver.
+
+Written on branch `design-meals-parts` for the Meals parts, from memory:
+
+1. `Segmented.swift`, `WSIESegmentLayout` — a segment's one-line width
+   read as `sizeThatFits(.unspecified)` through its
+   `.frame(maxWidth: .infinity, minHeight:)`, and a `ForEach` over
+   `Array(options.enumerated())` with `id: \.offset` as the layout's
+   subviews. That the unspecified proposal gives the label's one-line
+   width is from memory; gallery-meals shows whether a row label wraps.
+2. `Segmented.swift`, `WSIESegment.body` — `.accessibilityAddTraits` with
+   `.isSelected` or `[]`, and `.accessibilityValue(Text(_:))`, on a
+   `Button`. That `.accessibilityIdentifier` on the group made by
+   `.accessibilityElement(children: .contain)` does not replace the
+   segments' own is from memory; `TourChecks.mealsParts` counts
+   each segment id. What VoiceOver says ("Saved, 1 of 2, selected,
+   button" or another order) waits for a device with VoiceOver.
+3. `Buttons.swift`, `WSIEIconMenu.body` — `Menu(content:label:)` with
+   `.menuStyle(.button)` and `.buttonStyle(WSIEPressStyle(.secondary))`.
+   That the button style draws the menu's label is from memory; if the
+   label shows no outline on gallery-meals, draw the secondary surface
+   around the label in the view instead. Also from memory: that
+   `wsieForcePressed` reaches the label, so the pressed copy sinks. The
+   gallery's items use `Button(_:role:action:)` with `.destructive`.
+4. `UITests/TourRegistry.swift`, `TourChecks.mealsParts` —
+   `isSelected` on an `XCUIElementSnapshot`, and a `for` loop that takes
+   labeled tuples apart by position. That a `Menu` reads as a
+   `.button` element with its label is from memory; the tour shows it.
+5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
+   `WSIEDirectionsAction` called from a closure passed to
+   `WSIEIconButton`'s `() -> Void` action. That the closure takes the
+   view's main-actor isolation, so the call needs no `await`, is from
+   memory.
+6. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
+   on a button style's label reaching the button's element is from
+   memory; gallery pressed copies show it. `Segmented.swift`,
+   `WSIESegmentedControl` — `@Environment(\.displayScale)`.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 
