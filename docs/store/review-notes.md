@@ -22,13 +22,16 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
   asks for a city, ZIP code or address, and never picks a place itself.
 - **Offline:** picking, saved meals and history work; Nearby says it is
   offline.
-- **Third party:** places and ratings come from Yelp through our server;
-  Apple Maps results, marked as such, when Yelp is down.
+- **Third party:** in the first release (Yelp off; `docs/app-spec.md`,
+  2.1) places come from Apple Maps, marked as such, with no ratings. With
+  Yelp on they come from Yelp, through our server, and from Apple Maps,
+  marked as such, when Yelp cannot answer or finds nothing.
 - **Diet claims** (1.4.1): typical recipe only, never "safe", no halal or
   kosher certification.
 - **Data:** no ads, no tracking; usage data sharing is off until the person
-  turns it on (5.1.1(ii)), and where the switch is; the install ID that
-  place searches and App Attest send either way; Delete everything.
+  turns it on (5.1.1(ii)), and where the switch is; the install ID goes
+  only with that data, and with Yelp on also with App Attest setup, place
+  searches and lookups; Delete everything.
 
 ## Check before each submission
 
@@ -36,15 +39,16 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
    this", "Share usage data", "Delete everything") and the number of
    questions. The Settings and Nearby screens were still on feature
    branches when this was written.
-2. `wsie_nearby` and `wsie_event` are deployed, their secrets set, and a
-   live search from a TestFlight build returns places (Guideline 2.1(a):
-   back-end services must be on during review). The notes say the server is
-   live; make it true.
-3. Yelp is on a paid plan. Yelp's API Terms section 7.3: "During the free
+2. `wsie_event` is deployed, its secrets set, and usage data arrives from a
+   TestFlight build with sharing on. With Yelp on, `wsie_nearby` too, with
+   App Attest registration. A search from that build returns places.
+   (Guideline 2.1(a): back-end services must be on during review.)
+3. `YELP_PROVIDER_ENABLED` is `NO` in `Config/App.xcconfig`, or Yelp is on a
+   paid plan. Yelp's API Terms section 7.3: "During the free
    trial period, you may not publicly launch or release your product that
    uses the API." (https://terms.yelp.com/developers/api_terms/20250113_en_us/)
-4. App Attest grace mode (`WSIE_ATTEST_MODE=grace`) or enforcement is
-   chosen on purpose; a reviewer's device must not be refused.
+4. With Yelp on: App Attest grace mode (`WSIE_ATTEST_MODE=grace`) or
+   enforcement is chosen on purpose; a reviewer's device must not be refused.
 5. The privacy policy URL opens, and the same policy is reachable inside
    the app (audit, H2).
 6. Review contact fields (name, phone, email) are filled by the owner in

@@ -57,6 +57,9 @@ on iOS 27.2, no Swift warnings). No open entries there.
    first run needs `create_profile=true`.
 4. `testflight.yml:60` — the `://` → `:/$()/` escape; confirm the value
    that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
+   `Config/App.xcconfig`, `YELP_PROVIDER_ENABLED` → `YelpProviderEnabled`:
+   `AppEnvironmentTests.theYelpSwitchReachesTheBundle` checks it for Debug;
+   the `beta` lane checks the archive before it uploads (section 6, `check_archive_switch.py`).
 5. `Gemfile.lock` — locked on Windows with `arm64-darwin` and
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
    allows Ruby 3.3, but no macOS `bundle install` has used it yet.
@@ -597,81 +600,9 @@ Nearby's events and slot), so the same run built them too: the switch's
 `saveNearby` and `loadNearby`, and `AppShellTests.storedTelemetry`. Their
 entries are gone.
 
-Compile time, the haptics host, the install epoch and the data-sharing
-marker (app spec 2.1, "The data-sharing switch"; 2.5, "Epoch"; 3.2,
-"Haptics"), branch `shell/haptics-host`, not yet built on Apple:
-
-1. `Shell/AppShell.swift`, `AppShell.haptics` — a `let` of `WSIEHaptics`
-   (a WSIEDesign `@Observable` class) on the `@Observable` shell, made in
-   the init from `playsHaptics: Bool = false`; `import WSIEDesign`.
-2. `Shell/AppShell.swift`, `AppShell.init(...readEpoch:sharingOff:playsHaptics:)`
-   — a default `@escaping (DataStore) throws ->
-   SessionSnapshotRepository.Epoch` closure argument, handed to
-   `SnapshotEpochs` before every stored property is set;
-   `SnapshotEpochReader`, a typealias of a `@MainActor () throws ->`
-   function type; `SnapshotEpochs.reader(on:)`, `_ = try?` on a throwing
-   call, then a `[weak self]` closure that captures a `DataStore`, throws
-   a WSIEData error case and calls a `private` method;
-   `SnapshotEpochs.epoch(_:)`, `if let cached` shorthand on a stored
-   property; a `private` class as the type of an `@ObservationIgnored
-   private let`.
-3. `Shell/RootScene.swift`, `RootScene.body` — `Group { if … else … }`
-   with `.wsieHaptics(shell.haptics)` on it.
-4. `Decide/DecideArea.swift`, `DecideArea.makeModel(deps:router:events:readEpoch:)`,
-   and `Decide/DecideModel.swift`, `DecideModel.readEpoch` and
-   `DecideModel.init(deps:router:events:readEpoch:state:)` — an
-   `@escaping` parameter of the shell's typealias, kept in a `let`.
-5. `Tests/WSIEFeaturesTests/Shell/AppShellTests.swift`,
-   `onlyTheLiveShellPlaysHaptics` (the public convenience init from a
-   test), `aFailedEpochReadIsTriedAgainAndThenKept` (a throwing
-   `readEpoch` closure that appends to a `@MainActor` log; a `@MainActor`
-   reader called inside `#expect`),
-   `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (`@Test(arguments:)`; a
-   rebuild closure that reads the test's argument and a log;
-   `#expect(throws: SessionSnapshotRepository.SaveError.staleEpoch)`
-   around a `@MainActor` closure call; the internal `retryRebuild()`) and
-   the reader check in `aWipeThatThrowsRemovesNothingAndSaysSo`;
-   `import WSIEDesign` for `tick` and `.answerPicked`.
-6. `Shell/SharingOffMarker.swift`, `SharingOffMarker` — `import os` and a
-   `static let` of `Logger` in a class under the package's default
-   main-actor isolation; `UserDefaults` held as an optional `let` in a
-   non-Sendable class; `bool(forKey:)`, `set(_:forKey:)`,
-   `removeObject(forKey:)`; `log.notice` with a plain string; `public
-   static let key`.
-7. `Shell/AppShell.swift`, `AppShell.applyTelemetry(_:)` — `do { try … }
-   catch { guard !on else { throw error }; … }` in an `async throws`
-   method; `AppShell.retrySharingOff()`, a `public … async` method that
-   sets `lastInLine` to a `Task<Void, Never>` and awaits `run.value`;
-   `AppShell.writePendingOff()`, `(try? writeTelemetrySetting(…, false))
-   != nil` on a `Void`-returning throwing closure; `AppShell.hooks`, the
-   `telemetryEnabled:` closure `{ [weak self] in self?.telemetryEnabled()
-   ?? false }`.
-8. `Shell/FeatureDependencies.swift`, `ShellHooks.telemetryEnabled` — a
-   third stored closure, `@MainActor () -> Bool`, in the memberwise init.
-9. `App/AppEnvironment.swift`, `AppEnvironment.live(...sharingOff:)` —
-   `SharingOffMarker(defaults: .standard)` from the app target (a public
-   init of WSIEFeatures taking `UserDefaults`), and the extra
-   `sharingOff` parameter through `init` and `installBound`;
-   `AppEnvironment.didBecomeActive()` — `@discardableResult` on a
-   `Task<Void, Never>` return; the private
-   `AppEnvironment.retrySharingOff()`, a `[shell]` capture list in its
-   `Task`.
-10. `App/RootView.swift`, `RootView.body`, `.onChange(of: scenePhase)` —
-    a `switch` over `ScenePhase` with `.background`, `.active` and
-    `default`.
-11. Tests: `AppShellTests.SettingWrites` (a `@MainActor` class with
-    `init(log: StepLog = StepLog())`, a default argument of a main-actor
-    class, whose method a closure passed as `write:` calls),
-    `AppShellTests.makeShell(…marker:)`, the internal `SharingOffMarker()`
-    and `set()` through `@testable`, and the `ShellHooks(...)` call in
-    `aSecondConfirmDuringADeleteStartsNoSecondWipe` that passes
-    `telemetryEnabled: hooks.telemetryEnabled`;
-    `AppTests/AppEnvironmentTests.swift`, `newMarker(pending:)` (`try
-    #require(UserDefaults(suiteName:))` in a static throwing func),
-    `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` (`await
-    environment.didBecomeActive().value`; `DataStore.onDisk(url:)` opened
-    on the file before the launch opens it), and the public
-    `AppShell.telemetryEnabledForTests()` in `#if DEBUG`.
+The `macos` job of PR 56 built and ran the haptics host, the install
+epoch, the data-sharing marker, the Yelp switch, the attest work's
+priority and their tests. Their entries are gone.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
@@ -711,6 +642,10 @@ Run time (open until the named check passes):
    background; the log shows "marker cleared" each time it was set.
    Removed once a hosted test drives `afterFirstFrame` or that pass is
    done.
+5. `fastlane/Fastfile`, the `sh` call to
+   `scripts/ci/check_archive_switch.py` — written from memory of fastlane
+   (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
+   Removed once the first `beta` run passes it.
 
 ## 7. Decide (branch `feature-decide`)
 

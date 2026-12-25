@@ -338,6 +338,24 @@ struct AppAttestClientTests {
         #expect(keychain.load() == nil)
     }
 
+    /// A build with the Yelp switch off (app spec 2.1): a key an earlier
+    /// build registered goes at launch, and at a wipe, and nothing signs.
+    @Test func noAppAttestClearsAnEarlierBuildsKey() async throws {
+        let keychain = InMemoryAttestStateStore()
+        let earlier = client(StubTransport(always: Self.edge(attestStatus: 204)), store: keychain)
+        let retired = NoAppAttest(clearing: keychain)
+        await earlier.prepare(installID: Self.installID)
+        #expect(keychain.load() != nil)
+        #expect(await retired.assertionHeaders(for: Data("body".utf8), installID: Self.installID).isEmpty)
+        await retired.prepare(installID: Self.installID)
+        #expect(keychain.load() == nil)
+
+        await earlier.prepare(installID: Self.installID)
+        #expect(keychain.load() != nil)
+        await retired.forget()
+        #expect(keychain.load() == nil)
+    }
+
     @Test func aClockMovedBackEndsTheBackoff() async throws {
         let transport = StubTransport([Self.edge(attestStatus: 400)], fallback: Self.edge(attestStatus: 204))
         let clock = FixedClock(Self.now)

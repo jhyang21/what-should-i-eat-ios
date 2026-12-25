@@ -6,6 +6,10 @@ import WSIEData
 public protocol RestaurantProvider: Sendable {
     var source: PlaceSource { get }
 
+    /// The refinements this provider can apply. Nearby offers only these,
+    /// and `PlaceResults.unappliedRefinements` is what else was asked for.
+    var supportedRefinements: Set<PlaceRefinement> { get }
+
     /// Walks `query.search.ladder` and returns the first rung with enough
     /// places (or the fullest rung). Every place in the result has
     /// `source == self.source`.
@@ -28,10 +32,6 @@ public struct ProviderQuery: Sendable, Hashable {
     }
 }
 
-/// What a provider leaves unapplied for one query: the refinements, and
-/// the diet words in the search's order (`ProviderResult`).
-public typealias Unapplied = (refinements: Set<PlaceRefinement>, qualifiers: [String])
-
 /// What a provider found.
 public struct ProviderResult: Sendable, Hashable {
     public internal(set) var places: [Place]
@@ -41,9 +41,6 @@ public struct ProviderResult: Sendable, Hashable {
     /// Zero-based index of `matchedTerm` in the ladder; nil with it.
     public let rung: Int?
     public let attribution: Attribution?
-    /// Filters this provider cannot apply (Apple Maps has no price or
-    /// opening-hours filter). The UI says so rather than pretending.
-    public let unappliedRefinements: Set<PlaceRefinement>
     /// Diet words from `query.search.qualifiers` this provider did not apply,
     /// in the search's order. Empty when it applied all of them.
     public let unappliedQualifiers: [String]
@@ -53,14 +50,12 @@ public struct ProviderResult: Sendable, Hashable {
         matchedTerm: String?,
         rung: Int?,
         attribution: Attribution?,
-        unappliedRefinements: Set<PlaceRefinement> = [],
         unappliedQualifiers: [String] = []
     ) {
         self.places = places
         self.matchedTerm = matchedTerm
         self.rung = rung
         self.attribution = attribution
-        self.unappliedRefinements = unappliedRefinements
         self.unappliedQualifiers = unappliedQualifiers
     }
 }

@@ -453,3 +453,32 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `NearbyRoute.historyMark`, which the shell passes on each save. A
   rebuild by another build's read rule throws `readRuleChanged`. No hard
   ceiling on the log (app spec 2.5 says why and when to revisit).
+- 2026-12-24: The first public release leaves Yelp out of the build, not
+  only off on the server (app spec 2.1, "The Yelp switch"). Before, every
+  search sent its point, dish word and install id to `wsie_nearby` before
+  Apple was asked, key or no key. `YELP_PROVIDER_ENABLED` in
+  `Config/App.xcconfig` is the one setting, `NO` by default. The store
+  texts and the privacy manifest now describe a build with Yelp off, and
+  `scripts/tests/test_yelp_switch.py` fails when they and the value
+  disagree, or a second place sets or decides it. Turning it on needs a
+  paid Yelp plan (the owner) and `docs/store/yelp-on.patch`, which holds
+  the switch and every Yelp-on text; the same test proves that it still
+  applies and that the texts then match.
+  Owed when each branch takes this change: `feature-settings` (branch D's
+  writer): "What's shared" and Acknowledgements name Yelp; make both follow
+  `FeatureDependencies.asksYelp`. The Nearby branch (B's writer): show
+  Closer, Cheaper and Open now only when in
+  `PlaceResults.supportedRefinements` (lead's ruling, 2026-12-25). Each
+  provider declares what it can apply; Apple applies Closer alone. That
+  branch also owes a model test (Apple's results offer Closer alone), and
+  its `PlaceResults(` calls need the new `supportedRefinements` argument.
+  A saved Yelp place whose lookup fails shows the dish only, and no link is
+  ever built from an id (app spec 6.3, D9): `YelpLinks.businessPage` is gone.
+  Off, App Attest does not run either (lead's ruling, 2026-12-24): nothing
+  registers, a key an earlier build left goes at launch, and the install id
+  goes out with shared usage data only. Turning Yelp on brings App Attest
+  and its texts back. Owed for the phone pass: install a build with Yelp on,
+  then one with it off, and check that the Keychain item is gone.
+  Owed to the stand-in compile of `App/`: a call that missed a new
+  argument of `AppEnvironment.init` passed every local check, since nothing
+  on Windows type-checks `App/`; make that call its first mutant.
