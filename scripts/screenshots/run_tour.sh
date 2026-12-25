@@ -32,12 +32,15 @@ set -euo pipefail
 NAME="$CONFIG${SHARD:+-$SHARD}"
 
 # A simulator that shut down after the build (run 49211831478, small-ax3
-# 2-of-2) fails here, after a capture of the host's CoreSimulator log back
-# to the boot, not at the first simctl call with no record of why. --last
-# sets the host log's own window, as in the check below; SIM_BOOTED_AT adds
-# a second record back to the boot.
+# 2-of-2; run 49420479748, large-light and large-dark 2-of-2) gets a
+# capture of the host's CoreSimulator log back to the boot, then a second
+# boot; the tour goes on if that leaves it Booted, and the note tells the
+# contact sheet. Without this the first simctl call failed with no record
+# of why. --last sets the host log's own window, as in the check below;
+# SIM_BOOTED_AT adds a second record back to the boot.
 python3 -I -B scripts/screenshots/stall_capture.py --udid "$UDID" \
-  --out "build/logs/not-booted-$NAME" --last 360 --require-booted
+  --out "build/logs/not-booted-$NAME" --last 360 --require-booted \
+  --note "$TOUR_OUT/$CONFIG/rebooted${SHARD:+.$SHARD}.txt"
 
 # A fixed status bar keeps screens comparable run to run.
 xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi \
@@ -58,6 +61,23 @@ if [ "$found" -ne 1 ]; then
   echo "::error::$NAME: expected one .xctestrun in $DERIVED_DATA/Build/Products, found $found."
   exit 1
 fi
+
+# Whether the scheme's captureScreenshotsAutomatically: false (project.yml)
+# reached the .xctestrun file: its capture and attachment keys, if any.
+echo "xctestrun capture settings:"
+plutil -convert json -o - "$XCTESTRUN" | python3 -I -B -c '
+import json, sys
+def walk(node, path):
+    if isinstance(node, dict):
+        for key, value in node.items():
+            walk(value, path + [key])
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            walk(value, path + [str(index)])
+    elif any(word in path[-1].lower() for word in ("capture", "attachment", "screenshot", "recording")):
+        print("  " + "/".join(path) + " = " + str(node))
+walk(json.load(sys.stdin), [])
+' || echo "::warning::$NAME: could not read the capture settings from $XCTESTRUN"
 
 # The stall capture runs when the tour hangs (watch_tour.py). Run it once
 # here, on the same log window (watch_tour.py's SILENCE_LIMIT + LOG_LEAD),

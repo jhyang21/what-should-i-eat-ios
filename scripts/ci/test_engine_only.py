@@ -646,7 +646,7 @@ class GateTests(unittest.TestCase):
 
     def faults(self, gate=GATE, dirs=("App", "docs", "supabase", ".github", "scripts/ci",
                                       eo.PACKAGE_DIR, f"{eo.PACKAGE_DIR}/Catalogue",
-                                      f"{eo.PACKAGE_DIR}/Sources"),
+                                      f"{eo.PACKAGE_DIR}/Sources", "fastlane/metadata"),
                **changed):
         files = {**GATE_FILES, **changed}
         return eo.gate_faults(eo.parse_list(gate), files, GATE_TARGETS,
@@ -673,6 +673,12 @@ class GateTests(unittest.TestCase):
             faults = self.faults(**{reader: text})
             self.assertTrue(any(reader in f or "reads docs/" in f for f in faults),
                             (reader, faults))
+
+    def test_a_listed_fastlane_file_is_not_a_reader(self):
+        text = {"fastlane/metadata/url.txt": "PLACEHOLDER (docs/page.md, hosted)."}
+        self.assertEqual(self.faults(GATE + "fastlane/metadata/**\n", **text), [])
+        # Unlisted, it is an input, and what it names counts as read.
+        self.assertTrue(any("reads docs/page.md" in f for f in self.faults(**text)))
 
     def test_xcconfig_includes(self):
         clean = '#include? "Secrets.xcconfig"\n'
@@ -748,6 +754,7 @@ class RepoTests(unittest.TestCase):
                              ("App/Info.plist", False), ("project.yml", False),
                              ("Gemfile.lock", False), ("Config/Debug.xcconfig", False),
                              ("fastlane/Fastfile", False), ("Packages/WSIEKit/Package.swift", False),
+                             ("fastlane/metadata/en-US/privacy_url.txt", True),
                              ("Packages/WSIEKit/Package.resolved", False)]:
             self.assertEqual(eo.on_list(path, patterns), listed, path)
 

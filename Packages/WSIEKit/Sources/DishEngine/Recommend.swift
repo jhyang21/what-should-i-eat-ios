@@ -120,31 +120,52 @@ enum Recommender {
         let allowed: (Int) -> Bool
         /// Overrides the primary's reason (refinements).
         let primaryReason: String?
-        /// Forces the primary (instant mode samples it); never held back.
-        let primaryPosition: Int?
+        /// Forces the primary: instant mode samples it (never held back),
+        /// and a choose act names it (spec section 5, "Choose").
+        var primaryPosition: Int?
     }
 
-    /// The primary is never held back; an answer that admits a held-back
-    /// course lets one such alternative show (spec section 3, "Held-back
-    /// courses"). Nil when only held-back dishes are left.
-    static func build(_ input: Input) -> Recommendation? {
+    /// Which dishes show, in order, as catalogue indices.
+    struct Layout: Sendable, Equatable {
+        var primary: Int
+        var alternatives: [Int]
+        /// Flagged while it is an alternative; a primary is never flagged.
+        var wildcard: Int?
+        /// The engine's own primary before any choose act. A refinement's
+        /// reason ("Lighter than the ramen") is about it, so it shows only
+        /// while this dish leads.
+        var own: Int
+    }
+
+    /// The engine's own pick never leads with a held-back dish; an answer
+    /// that admits a held-back course lets one such alternative show (spec
+    /// section 3, "Held-back courses"). Nil when only held-back dishes are
+    /// left. A forced primary leads as it is.
+    static func layout(_ input: Input) -> Layout? {
         let post = input.post
-        let s = input.base
-        let core = s.core
-        let c = core.config
+        let core = input.base.core
         let open = showable(post, core: core).filter(input.allowed)
         guard let first = input.primaryPosition ?? open.first else { return nil }
         let primary = post.indices[first]
-        var alts = diverse(post, first: first, count: c.alternatives, admitted: core.admitted(input.answers),
+        var alts = diverse(post, first: first, count: core.config.alternatives, admitted: core.admitted(input.answers),
                            core: core, allowed: input.allowed)
         var wildcard: Int?
         if !alts.isEmpty, let w = wildcardPick(input, primary: primary, keep: Array(alts.dropLast())) {
             wildcard = w
             alts[alts.count - 1] = w
         }
-        let primaryPick = pick(primary, input, contrastTo: nil, wildcard: false, reasonOverride: input.primaryReason)
-        let altPicks = alts.map { pick($0, input, contrastTo: primary, wildcard: $0 == wildcard, reasonOverride: nil) }
-        return Recommendation(primary: primaryPick, alternatives: altPicks, disclosures: s.filter.disclosures,
+        return Layout(primary: primary, alternatives: alts, wildcard: wildcard, own: primary)
+    }
+
+    /// The picks for `layout`: the primary's reason, and each alternative's
+    /// contrast with whichever dish leads.
+    static func build(_ layout: Layout, _ input: Input) -> Recommendation {
+        let reason = layout.primary == layout.own ? input.primaryReason : nil
+        let primaryPick = pick(layout.primary, input, contrastTo: nil, wildcard: false, reasonOverride: reason)
+        let altPicks = layout.alternatives.map {
+            pick($0, input, contrastTo: layout.primary, wildcard: $0 == layout.wildcard, reasonOverride: nil)
+        }
+        return Recommendation(primary: primaryPick, alternatives: altPicks, disclosures: input.base.filter.disclosures,
                               mode: input.mode)
     }
 

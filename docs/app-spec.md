@@ -416,7 +416,7 @@ enum NearbyPhase {
 
 | `NearbyState` (Services) | Screen |
 |---|---|
-| `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEProviderAttribution`) |
+| `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
 | `.results(r)`, `r.source == .apple` | same, under `WSIESourceHeader("From Apple Maps")`; no rating line |
 | `.results(r)`, `r.rung > 0` | title "No {dish} nearby." then "Places for {r.matchedTerm}" (D8) |
 | `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | one line: "{words} not applied to this search" |
@@ -476,9 +476,11 @@ gains a 1,000-event history, `undoing()` and the rebuild replay. It runs
 each act 3 times and keeps the lowest, then prints the slowest act as
 `timing.stepMaxMs` and `timing.replayMaxMs` (not the max over all
 samples); `quality-gates.json` gates both in the `linux` job (`swift run
--c release wsie-sim --gates quality-gates.json`; today no workflow runs
-it). The engine PR sets the bounds at 2 × the CI max, `owner: engine`,
-`removeWhen: bounds reset from the first 10 linux CI runs`.
+-c release wsie-sim --gates quality-gates.json`). Owner engine. The engine
+PR sets the first bounds at 2 × a local release max, since no CI run had
+measured them; the engine resets them to 2 × the most of the first 10
+`linux` runs on main, and removes the gates once device timing replaces
+the runner bound (engine-spec section 7, "Timing").
 
 ### 2.4 When each learning event is logged
 
@@ -1422,7 +1424,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | G4 | WSIEData | No session snapshot store | one-row table `session_snapshot (data BLOB, saved_at REAL, start_seq INTEGER NOT NULL, started_at REAL NOT NULL, last_event_id INTEGER NOT NULL, read_rule TEXT NOT NULL)` in v1, `SessionSnapshotRepository.epoch() / save(_:epoch:mark:) / load() / clear()`, `saved_at` from the store clock on save; the four mark columns hold the saving session's `HistoryMark`, its one stored copy, which `load()` returns as `SessionSnapshot.mark`; cleared inside `resetTaste`, `forgetDish`, `deleteEverything` and the live start (`startSession`, which keeps the epoch). Empty bytes: `save` throws and the old snapshot stays. Epoch: `settings.wipe_seq`, bumped only by `deleteEverything`; a save with an older one throws `.staleEpoch` and writes nothing; a save under a mark older than the newest live start throws `.endedSession` and writes nothing (2.5). Residue: Start over, the live start's clear and saves leave old bytes in the `-wal` until the next erase or open (2.5). Nearby's slot (2.5): a second one-row table, `nearby_snapshot (data BLOB, start_seq INTEGER NOT NULL)`, no save time, through `saveNearby(_:epoch:mark:) / loadNearby() / clearNearby()`, the same epoch and mark fences; `clear()`, the live start and the three erase paths delete it with the snapshot, `clearNearby()` deletes it alone | shell, A, B |
 | G5 | WSIEData | No first-launch flag | `settings.intro_done INTEGER` in v1, `introDone()` / `setIntroDone()`; `deleteEverything` sets it back to 0, so the card shows again (D11) | shell, A |
 | G6 | WSIEServices | `FixtureProvider.Outcome` has no "never answers", so the loading state cannot be held for the tour | `case waitsUntilCancelled`; `CoordinatorEdgeTests.aWaitingProviderHoldsTheSearchWithoutFallback` fails if the coordinator answers or falls back to Apple while Yelp waits | shell |
-| G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEProviderAttribution` takes them as views | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
+| G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEYelpAttribution` draws them, in its two forms (the full line; the link-only form) | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |
 | G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (state outside the data layer, apart from `SharingOffMarker.swift`; `UserDefaults` is also a required-reason API, which the privacy manifest declares for that file alone), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
 | G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), with a default derived from catalogue attributes for dishes with no entry. A check in `scripts/lint_design.py` reads `catalogue.json` and the resource and fails on an unknown id or on a dish with neither an entry nor a derivable default. Shallow: no per-dish research | A, B, C |

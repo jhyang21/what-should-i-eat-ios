@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// The fixed framing of every diet line (DesignDoc.md, Diet note; CLAUDE.md,
-/// Diet safety), and nothing else. Diet facts and class-specific notices
-/// come from catalogue data through the engine as finished strings; this
-/// type never states one. Components add the framing, so no diet line can
-/// ship without "typical recipe; confirm with the restaurant".
+/// Diet safety), and the two "Ask without" lines (docs/engine-spec.md, "Ask
+/// without"). Diet facts and class-specific notices come from catalogue data
+/// through the engine as finished strings; this type never states one.
+/// Components add the framing, so no diet line can ship without "typical
+/// recipe; confirm with the restaurant". The design lint fails on the ask
+/// lines' words in any other file's string literals.
 public nonisolated enum WSIEDietCopy {
     /// The phrase every diet line carries.
     public static let phrase = "typical recipe; confirm with the restaurant"
@@ -24,6 +26,49 @@ public nonisolated enum WSIEDietCopy {
     public static func framed(notice: String) -> String {
         "\(notice) \(standalone)"
     }
+
+    /// The ask line for a `leave_off` entry: "Usually made with bacon. Ask
+    /// for it without." `sometimes` when the item is one of the dish's
+    /// `sometimes` ids, so the recipe may not have it at all. Show it
+    /// through `WSIEDietNoticeRow`, which adds the framing.
+    /// - Parameter item: the ingredient's catalogue name, unchanged
+    ///   ("Bacon", "Sichuan peppercorn"); see `midSentence(_:)`.
+    public static func askWithout(item: String, sometimes: Bool) -> String {
+        "\(sometimes ? "Sometimes" : "Usually") made with \(midSentence(item)). Ask for it without."
+    }
+
+    /// The ask line for a `kitchen_version` entry: "Ask for the vegan version."
+    /// Show it through `WSIEDietNoticeRow`, which adds the framing.
+    /// - Parameter restriction: the restriction's catalogue label, unchanged
+    ///   ("Vegan"); see `midSentence(_:)`.
+    public static func askVersion(restriction: String) -> String {
+        "Ask for the \(midSentence(restriction)) version."
+    }
+
+    /// A catalogue name as it reads mid-sentence: its first letter lower
+    /// case ("Bacon" → "bacon", "'Nduja" → "'nduja"), unless its first word
+    /// is in `properNounFirstWords` ("Thai basil") or has two or more
+    /// capitals, an acronym ("MSG", "BBQ sauce"). Nothing after the first
+    /// letter changes.
+    static func midSentence(_ name: String) -> String {
+        let firstWord = name.prefix { !$0.isWhitespace }
+        guard !properNounFirstWords.contains(String(firstWord)),
+              firstWord.filter(\.isUppercase).count <= 1,
+              let letter = name.firstIndex(where: \.isLetter) else { return name }
+        return String(name[..<letter]) + name[letter].lowercased() + name[name.index(after: letter)...]
+    }
+
+    /// First words of catalogue names that stay capitalized mid-sentence:
+    /// places, peoples, people and brands. A test runs every catalogue
+    /// ingredient name and restriction label through `midSentence(_:)` and
+    /// fails on an entry no catalogue name starts with. Add a word here when
+    /// a new catalogue name starts with one; no research beyond the obvious.
+    static let properNounFirstWords: Set<String> = [
+        "Alfredo", "American", "Angostura", "Asian", "Buffalo", "Caesar", "Cajun", "Chinese", "Cuban",
+        "Dijon", "English", "Filipino", "French", "Hawaiian", "Irish", "Italian", "Japanese", "Kewpie",
+        "Maggi", "Mandarin", "Mexican", "Monterey", "Oaxaca", "Parmesan", "Scotch", "Shaoxing", "Sichuan",
+        "Spam", "Spanish", "Swiss", "Thai", "Thousand", "Vietnamese", "Worcestershire",
+    ]
 }
 
 /// The diet note on a reveal: a rounded box with an icon and words, never

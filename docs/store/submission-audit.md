@@ -1,0 +1,215 @@
+# App Store submission audit
+
+State of `main` at 625cda7 (2026-12-23), plus the feature branches where
+noted. Each finding has a rank, the file and symbol, the rule, and what
+fixes it. "Fixed here" means this branch (`store-listing`) changed it.
+
+Rules quoted from:
+- Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
+- App Privacy details: https://developer.apple.com/app-store/app-privacy-details/
+- Required-reason APIs: https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api
+- Export compliance: https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations
+  and https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption
+- Field limits: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information
+  and https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information
+- Screenshots: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
+- Yelp: https://terms.yelp.com/developers/api_terms/20250113_en_us/ and
+  https://terms.yelp.com/developers/display_requirements/
+
+## HIGH: blocks submission or likely rejection
+
+**H1. Usage data is on with no consent asked.** Resolved on branch
+`data-fault-hook`: sharing is off by default (schema v1) until the person
+turns it on in Settings. The finding as written:
+`WSIEData/Schema.swift` (`settings.telemetry_enabled DEFAULT 1`),
+`SettingsRepository.telemetryEnabled()` (falls back to `true`); the
+first-launch card (`docs/app-spec.md`, D11) asks only about restrictions.
+Guideline 5.1.1(ii): "Apps that collect user or usage data must secure user
+consent for the collection, even if such data is considered to be
+anonymous". An off switch in Settings is withdrawal, not consent. Fix
+(feature work, owner's call): ask on first launch (for example on the
+first-launch card) before the first event is queued, or ship with the
+default off. `docs/PROGRESS.md` already lists "telemetry defaults on" as
+the owner's to confirm.
+
+**H2. No privacy policy link inside the app.**
+Settings (`WSIEFeatures/Settings/SettingsArea.swift`, `SettingsHomeContent`
+on `feature-settings`) has Restrictions, Reset taste, the data switch,
+Delete everything and Acknowledgements, but no policy link. Guideline
+5.1.1(i): the policy link is required in App Store Connect "and within the
+app in an easily accessible manner". Fix (feature work): a "Privacy
+policy" link in Settings that opens the hosted
+`docs/store/privacy-policy.md`, and a matching row in `docs/app-spec.md`
+1.3 and a tour state.
+
+**H3. The privacy manifest declared no collected data.** Fixed here.
+`App/PrivacyInfo.xcprivacy`, `NSPrivacyCollectedDataTypes` was empty while
+the app sends usage events, an install ID, the search point and search
+words. It now declares Device ID, Product Interaction, Precise Location and
+Search History, matching `docs/store/app-privacy-answers.md`. Checked by
+parsing the file with Python's `plistlib`; the `macos` CI job checks the
+file reaches the bundle.
+
+**H4. The feature screens are placeholders on `main`.**
+`WSIEFeatures/*Area.swift` render `PlaceholderScreen`; Decide, Nearby,
+Meals and Settings live on feature branches (Phase 9 not merged).
+Guidelines 2.1 (complete apps) and 4.2 (minimum functionality). No build
+from `main` can be submitted until Phase 9 lands.
+
+**H5. Yelp trial terms forbid a public release.**
+Yelp API Terms 7.3: "During the free trial period, you may not publicly
+launch or release your product that uses the API." `docs/PLAN.md` already
+lists the paid plan before launch. Needs the owner.
+
+**H6. The server is not deployed.**
+`docs/PROGRESS.md` decisions: the edge functions are not deployed; the
+owner's batch (App ID with App Attest, App Store Connect record, repo
+secrets, Supabase setup) is open. Guideline 2.1(a) requires back-end
+services to be live during review. The review notes say the server is
+live; make it true before submitting.
+
+**H7. The TestFlight workflow fails until schema v1 is listed.** Resolved on
+branch `data-fault-hook`: `shipped-migrations` lists v1. The finding as
+written:
+`docs/PROGRESS.md`, Phase 11: `shipped-migrations` must list v1. No
+upload, so no submission, until then.
+
+## MEDIUM
+
+**M1. Age rating is 13+ because of 12 cocktails.**
+`DishCatalogue/Resources/catalogue.json`. Infrequent alcohol references
+give 13+ (`docs/store/age-rating-answers.md`). Dropping the drinks and the
+two fining notices would allow 4+. Owner's call.
+
+**M2. No fastlane lane uploads metadata.**
+`fastlane/Fastfile` has only `beta` (build and `upload_to_testflight`). The
+files in `fastlane/metadata/` follow `deliver`'s layout
+(https://docs.fastlane.tools/actions/deliver/), so a later `metadata` lane
+can call `deliver(skip_binary_upload: true, skip_screenshots: true,
+submit_for_review: false)` with the same API key setup as `beta`. Not
+added here: it cannot be tested before the App Store Connect record
+exists, and it must not run while the URL and copyright files hold
+placeholders. `release_notes.txt` must stay out of the first upload:
+"What's New" cannot be set on an app's first version.
+
+**M3. The screenshot tour may not produce the one required size.**
+Apple requires at least one "iPhone with Dynamic Island (medium display)"
+screenshot (1206 x 2622 or 1179 x 2556). `scripts/screenshots/pick_simulator.py`
+picks the largest and smallest iPhone. Fix: a store run on an iPhone 17 or
+17 Pro simulator. See `docs/store/screenshot-plan.md`.
+
+**M4. Mac and Apple Vision Pro availability is on by default.**
+iPhone apps are offered on Apple silicon Macs and Apple Vision Pro unless
+turned off in Pricing and Availability
+(https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon/,
+https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-apple-vision-pro/).
+The app, App Attest and location are untested there. Recommend turning
+both off for 1.0.
+
+**M5. App Attest key rows are never deleted.**
+`supabase/migrations_reference/20261210120000_wsie_init.sql`,
+`wsie_attest_keys` ("inserted once and never overwritten"; no prune job).
+Each row holds the HMAC of an install ID. Guideline 5.1.1(i) asks the
+policy to state retention; the policy says "while the service runs". A
+prune of keys unseen for, say, 180 days (`last_seen_at`) would let the
+policy give a number. Server work, not done here.
+
+**M6. Host logs keep client IPs.**
+`supabase/README.md`: gateway `edge_logs` hold client IPs for the plan's
+log retention. The App Privacy answers cover it under Device ID (App
+Functionality); the policy names it. Confirm the plan's retention and
+update the policy's "at most 90 days" if it differs.
+
+**M7. Halal or kosher search words reach Yelp.**
+`Catalogue/enums.json` `searchQualifier`. Declared as Search History; the
+open question is Sensitive Info (religious beliefs). Owner's call; see
+`docs/store/app-privacy-answers.md`.
+
+**M8. Linked or not linked.** The App Privacy answers mark Device ID and
+Product Interaction as linked, because Apple counts personal data under
+privacy laws as linked and the events are keyed by a pseudonymous install
+hash. Owner's call; change `App/PrivacyInfo.xcprivacy` in step.
+
+**M9. The app name is not checked for uniqueness.**
+Guideline 2.3.7 asks for a unique name of at most 30 characters. "What
+Should I Eat?" (18 characters) is a common phrase; App Store Connect will
+refuse it at record creation if it is taken.
+
+**M10. MARKETING_VERSION is 0.1.0.**
+`project.yml`, target `WhatShouldIEat`. The store shows this number.
+Recommend 1.0.0 in the submission build; `CLAUDE.md` already requires a
+bump before a TestFlight run that ships new work. Not changed here (an
+Apple build input, and the owner's number to pick).
+
+**M11. Yelp's name and marks in the listing.**
+Yelp API Terms 4 ("You may not use the API, Yelp Content, or Yelp Brand
+Features for any other purpose without Yelp's prior written consent"),
+5(h) (no implied endorsement) and 7.4 (publicity needs consent). The
+listing text and keywords do not name Yelp, and the screenshot plan uses
+the Apple Maps state. Ask api@yelp.com before naming Yelp or showing its
+marks in the listing.
+
+## LOW
+
+**L1. Purpose strings match the APIs.** `App/Info.plist` has one:
+`NSLocationWhenInUseUsageDescription`. The only permission the code asks
+for is `CLLocationManager.requestWhenInUseAuthorization()`
+(`WSIEServices/Location/CoreLocationService.swift`). MapKit search and
+geocoding, App Attest, the Keychain, `NWPathMonitor` and `URLSession` need
+no purpose string. No camera, photos, contacts, tracking or Always
+location. The string could also say that the location goes to a server
+to find places; optional (5.1.1(ii) asks the string to "clearly and
+completely describe" the use).
+
+**L2. Required-reason APIs: `UserDefaults` alone, CA92.1.** A search of
+`App/` and `Packages/WSIEKit/Sources` found no file-timestamp, boot-time,
+disk-space or active-keyboard call (`ContinuousClock` and
+`ProcessInfo.arguments` are not on Apple's list). `UserDefaults` is used
+once, in `WSIEFeatures/Shell/SharingOffMarker.swift`: it keeps a
+data-sharing "off" the store could not save. Only the app reads and writes
+it, which is reason CA92.1, and `App/PrivacyInfo.xcprivacy` declares it.
+The hygiene check bans `UserDefaults` and `AppStorage` elsewhere and fails
+if the manifest and the sources disagree. GRDB 7.11.1 ships its own
+`PrivacyInfo.xcprivacy` (empty) as a package resource, and its sources
+name these APIs only in comments; it uses the system SQLite.
+
+**L3. Export compliance key is right.** `App/Info.plist`,
+`ITSAppUsesNonExemptEncryption = false`. The app's only cryptography is
+the OS's: HTTPS through `URLSession`, App Attest (`DCAppAttestService`),
+the Keychain and CryptoKit `SHA256` hashes. Apple: "Typically, the use of
+encryption that's built into the operating system—for example, when your
+app makes HTTPS connections using URLSession—is exempt from export
+documentation upload requirements". Apple also notes an app using exempt
+encryption "might" owe a year-end self-classification report; the owner
+should check that once.
+
+**L4. Icon is valid.** `App/Assets.xcassets/AppIcon.appiconset/AppIcon.png`
+is 1024 x 1024, 8-bit RGB (PNG colour type 2), no alpha and no `tRNS`
+chunk; one universal 1024 entry in `Contents.json`.
+
+**L5. Launch screen, devices and orientation.** `UILaunchScreen` is an
+empty dictionary (the system draws a plain launch screen; no storyboard
+needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
+`LSRequiresIPhoneOS = true`. No iPad screenshots are needed.
+
+**L6. Metadata lengths.** Checked with a script against Apple's limits:
+name 18/30, subtitle 25/30, promotional text 95/170, description about
+1,130/4,000, keywords 95/100 bytes (no repeats, none of the name's words,
+no other app or company names), review notes about 2,100/4,000 bytes.
+
+**L7. Placeholders.** `fastlane/metadata/copyright.txt`,
+`en-US/support_url.txt`, `marketing_url.txt` and `privacy_url.txt`, and the
+contact lines in `docs/store/privacy-policy.md` and `support.md`, hold
+`PLACEHOLDER-OWNER` lines. Guideline 2.1(a) forbids placeholder text in a
+submission; fill them before any `deliver` run.
+
+**L8. "What's shared" says "App and iOS versions".**
+`SettingsSharedList.items` on `feature-settings`. The event batch carries
+the app version only (`wsie_event`, `APP_VERSION_PATTERN`); the iOS version
+travels only in the User-Agent header, which our code does not store.
+Accurate enough if read as "what the request carries"; check the wording
+when Settings merges.
+
+**L9. `fastlane/metadata/` was an Apple build input.** Fixed here:
+`.github/not-apple-inputs.txt` lists `fastlane/metadata/**`, since nothing
+in the `macos` job reads it, so a listing edit no longer reruns that job.

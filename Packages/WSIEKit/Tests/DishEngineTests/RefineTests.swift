@@ -70,7 +70,7 @@ func refined(_ r: RefineResult) -> Session? {
                 }
             }
         }
-        #expect(improved > 0 && none >= 0)
+        #expect(improved > 0 && none > 0)
     }
 
     @Test func noStrictImprovementLeavesTheSessionAlone() {
