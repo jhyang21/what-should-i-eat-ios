@@ -186,15 +186,16 @@ enum NearbyFixtures {
         )
     }
 
-    /// The route "I'm having this" makes for `dishId` with no restrictions
-    /// set, so no diet search words.
+    /// The route "I'm having this" makes for `dishId` in a new live start,
+    /// with no restrictions set, so no diet search words.
     private static func route(_ deps: FeatureDependencies) throws -> NearbyRoute {
         guard let dish = deps.catalogue.dishes.first(where: { $0.id == dishId }) else {
             throw FixtureMissedState(wanted: "dish \(dishId) in the catalogue", got: "none")
         }
         let sessionId = "00000000-0000-4000-8000-0000000000a1"
+        let mark = try deps.store.startSession(timeZone: .gmt, seed: 0).mark
         let entry = try deps.store.history.record(dishId: dish.id, sessionId: sessionId, mode: .guided)
-        return NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided)
+        return NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided, historyMark: mark)
     }
 }
 #endif

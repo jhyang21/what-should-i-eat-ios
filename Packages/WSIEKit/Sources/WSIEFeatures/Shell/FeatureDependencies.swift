@@ -82,11 +82,15 @@ struct ShellHooks {
     let deleteEverything: @MainActor () async -> WipeOutcome
     /// The data-sharing switch, the only way a feature changes the setting
     /// (`check_feature_rules`): it writes the setting and turns the live
-    /// telemetry client with it; off drops every event not yet sent. It
-    /// throws when the write fails: sending is then off for this launch
-    /// if the person turned it off, and stays as it was if they turned it
-    /// on (docs/app-spec.md, 2.1).
+    /// telemetry client with it; off drops every event not yet sent. Off
+    /// always holds: if the write fails, the shell keeps "off" outside the
+    /// store and the call returns. On throws when the write fails, and
+    /// sending stays off (docs/app-spec.md, 2.1).
     let setTelemetryEnabled: @MainActor (Bool) async throws -> Void
+    /// Data sharing as Settings shows it, the only way a feature reads the
+    /// setting (`check_feature_rules`): off while an "off" waits for the
+    /// store.
+    let telemetryEnabled: @MainActor () -> Bool
 }
 
 /// How "Delete everything" ended (docs/app-spec.md, 3.2).

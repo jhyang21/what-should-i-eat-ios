@@ -23,15 +23,22 @@ public final class AppDatabase: Sendable {
     typealias Checkpoint = @Sendable (any DatabaseWriter) throws -> Void
 
     /// `DatabasePool` and `DatabaseQueue` are both `Sendable` in GRDB 7; the
-    /// other two properties are `Sendable` too, so the class is safe to share.
-    let writer: any DatabaseWriter
+    /// other properties are `Sendable` too, so the class is safe to share.
+    /// Private: only `read`, `transaction`, `scrub` and `init` use it, so
+    /// `faults` sees every read and write.
+    private let writer: any DatabaseWriter
     let checkpoint: Checkpoint
+    /// The test hook: set only by `inMemory()`, so the store on disk has
+    /// none. The migration and the log scrub do not go through it.
+    let faults: StoreFaults?
     private let pending = PendingFlag()
 
     init(_ writer: any DatabaseWriter,
-         checkpoint: @escaping Checkpoint = { try AppDatabase.truncateLog($0) }) throws {
+         checkpoint: @escaping Checkpoint = { try AppDatabase.truncateLog($0) },
+         faults: StoreFaults? = nil) throws {
         self.writer = writer
         self.checkpoint = checkpoint
+        self.faults = faults
         try Schema.migrator.migrate(writer)
     }
 
@@ -50,9 +57,10 @@ public final class AppDatabase: Sendable {
         return database
     }
 
-    /// A fresh, empty database in memory, for tests and UI fixtures.
+    /// A fresh, empty database in memory, for tests and UI fixtures, with
+    /// an unarmed `StoreFaults`.
     public static func inMemory() throws -> AppDatabase {
-        try AppDatabase(DatabaseQueue(configuration: configuration()))
+        try AppDatabase(DatabaseQueue(configuration: configuration()), faults: StoreFaults())
     }
 
     static func configuration() -> Configuration {
@@ -68,12 +76,24 @@ public final class AppDatabase: Sendable {
     }
 
     func read<T>(_ block: (Database) throws -> T) throws -> T {
-        try writer.read(block)
+        try faults?.check(.read)
+        return try writer.read(block)
     }
 
     @discardableResult
     func write<T>(_ block: (Database) throws -> T) throws -> T {
-        try writer.write(block)
+        try transaction(block)
+    }
+
+    /// The one write transaction under `write`, `erase` and
+    /// `write(erasingIf:)`. A planned fault throws after `block`'s
+    /// statements, so GRDB rolls them all back.
+    private func transaction<T>(_ block: (Database) throws -> T) throws -> T {
+        try writer.write { db in
+            let result = try block(db)
+            try faults?.check(.write)
+            return result
+        }
     }
 
     /// Every write that removes or replaces something the user asked to
@@ -93,7 +113,7 @@ public final class AppDatabase: Sendable {
     /// file (`scrub`).
     @discardableResult
     func erase<T>(_ block: (Database) throws -> T) throws -> T {
-        let result = try writer.write { db in
+        let result = try transaction { db in
             try Self.bumpEraseSeq(db)
             return try block(db)
         }
@@ -107,7 +127,7 @@ public final class AppDatabase: Sendable {
     /// log is emptied as in `erase`.
     @discardableResult
     func write<T>(erasingIf block: (Database) throws -> (result: T, erased: Bool)) throws -> T {
-        let outcome = try writer.write { db in
+        let outcome = try transaction { db in
             let outcome = try block(db)
             if outcome.erased { try Self.bumpEraseSeq(db) }
             return outcome
