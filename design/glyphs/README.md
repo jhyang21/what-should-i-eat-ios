@@ -2,7 +2,7 @@
 
 Every dish in the app is drawn, not photographed: a cuisine-colored
 **placemat**, a **vessel** (bowl, plate, taco, cup...), and up to three
-**toppings** set into the vessel. 20 vessels and 70 toppings cover the
+**toppings** set into the vessel. 21 vessels and 82 toppings cover the
 catalogue. One dish map is four small fields:
 
 ```json
@@ -53,8 +53,8 @@ The reveal animation plates in this order too (DesignDoc.md, Reveal), so
 **list the main item first and the garnish last**. Each vessel names its slot
 roles in `glyphs.json`; most are `main`, `side`, `garnish`. Two are
 different: `rice_plate` slot 1 is `top` (the egg on the rice), and `cup`
-slots are `top`, `garnish`, `bottom`. Slots fill in order, so boba sinks to
-the bottom of a cup only as the third topping; alone, it floats.
+slots are `top`, `garnish`, `bottom`. A boba drink has its pearls in the
+fill, at the bottom of the cup; the `boba` topping is for bowls.
 
 ## Vessels
 
@@ -69,17 +69,18 @@ the bottom of a cup only as the third topping; alone, it floats.
 | `noodle_plate` | wheat, rice, pasta, red, brown |
 | `wrap` | flour |
 | `taco` | corn, flour |
+| `roll` | nori |
 | `sandwich` | roll |
-| `burger` | sesame |
-| `slice` | red |
+| `burger` | sesame, plant |
+| `slice` | red, plain |
 | `board` | wood |
 | `skewer` | plain |
 | `steamer` | dumpling, bao |
 | `salad_bowl` | greens |
-| `flatbread` | injera, naan, pupusa |
-| `pastry` | empanada, flan, round, pie, cookie, pudding |
-| `cup` | milk_tea, coffee, matcha, mango, milk, ube, ice |
-| `mug` | clear |
+| `flatbread` | injera, naan, pupusa, toast, pancake |
+| `pastry` | empanada, flan, round, pie, cookie, pudding, churro, cannoli, truffle |
+| `cup` | milk_tea, coffee, matcha, mango, milk, ube, ice, tea, red, milk_boba, fruit_boba |
+| `mug` | clear, coffee, milky |
 
 Which dish gets which fill is in `dish-art.json`, not here.
 
@@ -102,10 +103,13 @@ a format not listed there gets the empty plate.
 
 **The toppings.** Each ingredient the base does not already show looks up its
 topping. `cases` come first (an egg is fried in one dish and boiled in
-another: the first case that holds decides), then `toppings`, where `draws`
-lists the foods the glyph was drawn for and `likeness` the near kinds it may
-stand for (DesignDoc.md, Accepted likenesses). A base with `tints` only
-colors the food (a coconut soup), so its ingredients may still be drawn.
+another: the first case that holds decides). A case with no topping says the
+food is in the dish but not in sight: yogurt that marinates a meat, cream
+cheese baked into a cake. Then come `toppings`, where `draws` lists the foods
+the glyph was drawn for and `likeness` the near kinds it may stand for
+(DesignDoc.md, Accepted likenesses). A base row may list its own near kinds in
+`likeness`; they are foods in its `shows`. A base with `tints` only colors the
+food (a coconut soup), so its ingredients may still be drawn.
 Toppings then go by rank until the vessel's slots are full, and by recipe
 order within a rank:
 
@@ -117,6 +121,9 @@ order within a rank:
    counting one its name asks for.
 5. `filler`: onion, which is in so many dishes that it says little. It counts
    as a garnish.
+
+`"sauce": true` on a topping row marks a drizzle, dollop or dip that is not
+food on its own: on an empty vessel it needs other food (the Bare check).
 
 An ingredient the diner can leave out (`adaptable`, `remove`) is never drawn,
 by a topping or a base.
@@ -147,12 +154,12 @@ oil or a spice.
 
 | Check | Fails when |
 |---|---|
-| Bare | a dish shows no food |
+| Bare | a dish shows no food, or an empty vessel holds only toppings marked `sauce` |
 | Base | a vessel shows food the dish lacks |
 | Trace | a topping draws none of the dish's ingredients |
 | Class | a fill or topping depicts a class that one of the dish's claims excludes; `fillClasses` or `depicts` differs from the classes its foods share; a likeness lacks a class the drawn foods share |
 | Coverage | an ingredient a dish uses is in no row and no list, or in two |
-| Dead data | a fill or topping no dish shows, a base row or case no dish gets, a set no row uses, an unknown name |
+| Dead data | a fill or topping no dish shows, a base row or case no dish gets, a set no row uses, an unknown name, a case with only one of topping and rank, a base row's likeness that is not in its `shows` |
 | Placeholder | a dish's picture is the empty plate (`noDish`), or a base row says that plate shows food |
 
 The Class check reads what the foods of a row have in common. `cup.milk`
@@ -161,20 +168,21 @@ stands for dairy and soy milk, so it depicts no class. The catalogue's
 
 ## Toppings
 
-70 toppings in 9 groups. Names are plain food words.
+82 toppings in 9 groups. Names are plain food words.
 
-- **protein** (22): ground_beef, chicken_pieces, fried_chicken, beef_slices,
+- **protein** (25): ground_beef, chicken_pieces, fried_chicken, beef_slices,
   beef_chunks, chashu, pulled_pork, bacon, sausage, lamb_chunks, meatballs,
   shrimp, fish_fillet, salmon, tuna, calamari, tofu_cubes, fried_tofu,
-  fried_egg, soft_egg, beans, chickpeas
+  fried_egg, soft_egg, beans, chickpeas, lentils, clams, claw
 - **bread** (2): fritter, rice_balls
-- **garnish** (11): basil, cilantro, mint, scallion, chili_slices,
-  dried_chili, lime, lemon, nori, sesame, peanuts
-- **vegetable** (16): tomato, cucumber, carrot, bean_sprouts, lettuce,
+- **garnish** (12): basil, cilantro, mint, scallion, chili_slices,
+  dried_chili, lime, lemon, nori, sesame, peanuts, tree_nuts
+- **vegetable** (22): tomato, cucumber, carrot, bean_sprouts, lettuce,
   cabbage_slaw, avocado, red_onion, corn, potato, peppers, pickled_radish,
-  peas, mushroom, kimchi, olives
-- **side** (2): fries, plantain
-- **fruit** (3): mango, citrus, berries
+  peas, cooked_greens, green_beans, broccoli, cauliflower, eggplant, squash,
+  mushroom, kimchi, olives
+- **side** (3): fries, chips, plantain
+- **fruit** (4): mango, banana, citrus, berries
 - **dairy** (3): cheese_shreds, melted_cheese, feta
 - **sauce** (7): sour_cream, salsa, white_drizzle, red_drizzle, brown_drizzle,
   gravy, spread
@@ -212,7 +220,7 @@ The grammar, so a new piece sits with the old ones:
 Glyph inks are fixed, but the surfaces under a topping are not all light:
 brown soup, coffee, red sauce, ube and every dark-mode placemat are dark.
 Dark toppings (beans, nori, chocolate, boba, olives, beef, dried chili and
-others, 24 in all; `rim: true` in `glyphs.json`) are drawn over a copy of
+others, 25 in all; `rim: true` in `glyphs.json`) are drawn over a copy of
 themselves in `chinaShade`, widened 1.2 units on each side. On light fills
 the rim disappears into the fill and the dark body does the work; on dark
 fills the rim does.

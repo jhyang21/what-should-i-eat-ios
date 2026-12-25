@@ -187,14 +187,18 @@ On the reveal the same spot shows the dish glyph at `glyphHero` (section
 dish has a map of its own. The vessel and the toppings show only food the
 typical recipe has, never a food the diner can leave out, and never a class
 that one of the dish's diet claims excludes. A food with no drawing is left
-out, not swapped for another. The empty plate means "no dish", so no dish
+out, not swapped for another, and so is one a diner would not see, such as
+yogurt in a marinade. A sauce alone on an empty vessel is not a picture of a
+dish. The fried or halved egg is the sign for "has egg": the catalogue does
+not hold how the egg is cooked. The empty plate means "no dish", so no dish
 looks like it.
 
 **Accepted likenesses.** A drawing may stand for a near kind of the food it
-was drawn for. The table is the whole list; the names are catalogue ids. A
-near kind must have every allergen and diet class that the drawn foods
-share (the Class check), so a picture of meat, egg or dairy never stands for
-a food without it. A script test holds the table to
+was drawn for. A name with a dot is a vessel's fill: croissants, egg tarts
+and beignets share one round pastry. The table is the whole list; the names
+are catalogue ids. A near kind must have every allergen and diet class that
+the drawn foods share (the Class check), so a picture of meat, egg or dairy
+never stands for a food without it. A script test holds the table to
 `design/glyphs/dish-art.json`.
 
 | Drawing | Also stands for |
@@ -209,6 +213,8 @@ a food without it. A script test holds the table to
 | `sausage` | pepperoni, spam |
 | `calamari` | octopus |
 | `fish_fillet` | yellowtail |
+| `claw` | imitation_crab |
+| `clams` | oyster |
 | `fried_tofu` | yuba |
 | `soft_egg` | century_egg |
 | `beans` | anko, red_bean_paste, urad_dal |
@@ -216,9 +222,12 @@ a food without it. A script test holds the table to
 | `peas` | mung_bean |
 | `fritter` | youtiao |
 | `potato` | taro |
+| `cooked_greens` | grape_leaves |
+| `green_beans` | okra |
 | `cucumber` | zucchini |
 | `avocado` | guacamole |
 | `fries` | tater_tots, yuca |
+| `chips` | fried_pita, puri, saltine_cracker |
 | `mango` | green_papaya, jackfruit, melon, peach, pineapple |
 | `berries` | grape |
 | `feta` | halloumi, paneer |
@@ -231,6 +240,11 @@ a food without it. A script test holds the table to
 | `cilantro` | dill |
 | `chili_slices` | scotch_bonnet |
 | `nori` | seaweed_salad, wakame |
+| `sandwich.roll` | bagel, bao_bun, biscuit, english_muffin, sourdough, white_bread |
+| `flatbread.toast` | english_muffin |
+| `flatbread.pancake` | crepe, dosa_batter, idli_batter, waffle_batter |
+| `pastry.round` | bagel, cornbread, cornmeal, croissant, pizza_dough, tapioca, biscuit, wheat_flour |
+| `mug.milky` | soy_milk |
 
 
 ### Answer card (reveal screen)
@@ -1270,7 +1284,8 @@ These rules are enforced by checks, not by review.
   `python scripts/gen_glyph_assets.py --check` do the same for the glyph
   SVGs and the glyph catalog.
 - **Dish art.** The design lint runs the seven checks of
-  `scripts/gen_dish_art.py` on every catalogue dish: Bare (some food shows),
+  `scripts/gen_dish_art.py` on every catalogue dish: Bare (some food
+  shows, more than a sauce),
   Base (the vessel shows only the dish's food), Trace (each topping draws an
   ingredient), Class (nothing a claim excludes, no likeness across a diet
   class), Coverage (each ingredient has a row or is listed as not drawn),

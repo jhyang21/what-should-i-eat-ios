@@ -5,6 +5,7 @@
       "fill": "plain",
       "placemat": "american",
       "toppings": [
+        "banana",
         "berries",
         "brown_drizzle"
       ],
@@ -38,7 +39,7 @@
       "vessel": "board"
     },
     "agua-fresca": {
-      "fill": "ice",
+      "fill": "red",
       "placemat": "mexican",
       "toppings": [
         "lime"
@@ -66,8 +67,8 @@
       "placemat": "indian",
       "toppings": [
         "potato",
-        "tomato",
-        "cilantro"
+        "cauliflower",
+        "tomato"
       ],
       "vessel": "plate"
     },
@@ -91,7 +92,7 @@
       "vessel": "board"
     },
     "aperol-spritz": {
-      "fill": "ice",
+      "fill": "red",
       "placemat": "italian",
       "toppings": [
         "citrus"
@@ -127,31 +128,31 @@
       "vessel": "soup_bowl"
     },
     "avocado-roll": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "japanese",
       "toppings": [
         "avocado",
-        "nori"
+        "sesame"
       ],
-      "vessel": "plate"
+      "vessel": "roll"
     },
     "avocado-toast": {
-      "fill": "plain",
+      "fill": "toast",
       "placemat": "american",
       "toppings": [
         "avocado",
         "lemon"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "baba-ghanoush": {
-      "fill": "wood",
+      "fill": "naan",
       "placemat": "middle_eastern",
       "toppings": [
         "spread",
         "cilantro"
       ],
-      "vessel": "board"
+      "vessel": "flatbread"
     },
     "bacon-egg-and-cheese": {
       "fill": "roll",
@@ -175,9 +176,9 @@
       "fill": "plain",
       "placemat": "indian",
       "toppings": [
+        "eggplant",
         "tomato",
-        "peas",
-        "cilantro"
+        "peas"
       ],
       "vessel": "plate"
     },
@@ -185,7 +186,7 @@
       "fill": "pie",
       "placemat": "greek",
       "toppings": [
-        "brown_drizzle"
+        "tree_nuts"
       ],
       "vessel": "pastry"
     },
@@ -193,6 +194,7 @@
       "fill": "creamy",
       "placemat": "southern",
       "toppings": [
+        "banana",
         "whipped_cream"
       ],
       "vessel": "soup_bowl"
@@ -201,6 +203,7 @@
       "fill": "plain",
       "placemat": "cajun_creole",
       "toppings": [
+        "banana",
         "ice_cream"
       ],
       "vessel": "plate"
@@ -263,7 +266,8 @@
       "fill": "plain",
       "placemat": "chinese",
       "toppings": [
-        "beef_slices"
+        "beef_slices",
+        "broccoli"
       ],
       "vessel": "plate"
     },
@@ -272,8 +276,8 @@
       "placemat": "taiwanese",
       "toppings": [
         "beef_slices",
-        "tomato",
-        "scallion"
+        "cooked_greens",
+        "tomato"
       ],
       "vessel": "noodle_soup_bowl"
     },
@@ -346,12 +350,12 @@
       "vessel": "taco"
     },
     "biscuits-and-gravy": {
-      "fill": "plain",
+      "fill": "round",
       "placemat": "southern",
       "toppings": [
         "gravy"
       ],
-      "vessel": "plate"
+      "vessel": "pastry"
     },
     "blackened-catfish": {
       "fill": "plain",
@@ -363,11 +367,9 @@
       "vessel": "plate"
     },
     "boba-milk-tea": {
-      "fill": "milk_tea",
+      "fill": "milk_boba",
       "placemat": "taiwanese",
-      "toppings": [
-        "boba"
-      ],
+      "toppings": [],
       "vessel": "cup"
     },
     "boiled-peanuts": {
@@ -407,21 +409,21 @@
       "vessel": "wrap"
     },
     "brigadeiros": {
-      "fill": "plain",
+      "fill": "truffle",
       "placemat": "brazilian",
       "toppings": [
         "chocolate"
       ],
-      "vessel": "plate"
+      "vessel": "pastry"
     },
     "bruschetta": {
-      "fill": "wood",
+      "fill": "toast",
       "placemat": "italian",
       "toppings": [
         "tomato",
         "basil"
       ],
-      "vessel": "board"
+      "vessel": "flatbread"
     },
     "budae-jjigae": {
       "fill": "red",
@@ -439,7 +441,7 @@
       "toppings": [
         "tofu_cubes",
         "fried_tofu",
-        "carrot"
+        "cooked_greens"
       ],
       "vessel": "plate"
     },
@@ -477,9 +479,9 @@
       "fill": "clear",
       "placemat": "vietnamese",
       "toppings": [
+        "claw",
         "pulled_pork",
-        "fried_tofu",
-        "soft_egg"
+        "fried_tofu"
       ],
       "vessel": "noodle_soup_bowl"
     },
@@ -499,17 +501,17 @@
       "toppings": [
         "chicken_pieces",
         "tomato",
-        "sour_cream"
+        "tree_nuts"
       ],
       "vessel": "plate"
     },
     "buttermilk-pancakes": {
-      "fill": "plain",
+      "fill": "pancake",
       "placemat": "american",
       "toppings": [
         "brown_drizzle"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "ca-kho-to": {
       "fill": "plain",
@@ -532,13 +534,13 @@
       "fill": "coffee",
       "placemat": "mexican",
       "toppings": [],
-      "vessel": "cup"
+      "vessel": "mug"
     },
     "cafecito": {
       "fill": "coffee",
       "placemat": "cuban",
       "toppings": [],
-      "vessel": "cup"
+      "vessel": "mug"
     },
     "caipirinha": {
       "fill": "ice",
@@ -549,29 +551,29 @@
       "vessel": "cup"
     },
     "california-roll": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "japanese",
       "toppings": [
+        "claw",
         "avocado",
-        "cucumber",
-        "nori"
+        "cucumber"
       ],
-      "vessel": "plate"
+      "vessel": "roll"
     },
     "cannoli": {
-      "fill": "plain",
+      "fill": "cannoli",
       "placemat": "italian",
       "toppings": [
         "chocolate",
         "sour_cream"
       ],
-      "vessel": "plate"
+      "vessel": "pastry"
     },
     "cappuccino": {
-      "fill": "coffee",
+      "fill": "milky",
       "placemat": "italian",
       "toppings": [],
-      "vessel": "cup"
+      "vessel": "mug"
     },
     "caprese-salad": {
       "fill": "plain",
@@ -628,8 +630,8 @@
       "placemat": "peruvian",
       "toppings": [
         "fish_fillet",
-        "corn",
-        "lime"
+        "squash",
+        "corn"
       ],
       "vessel": "plate"
     },
@@ -684,6 +686,7 @@
       "fill": "creamy",
       "placemat": "vietnamese",
       "toppings": [
+        "banana",
         "boba",
         "peanuts"
       ],
@@ -732,12 +735,13 @@
       "placemat": "american",
       "toppings": [
         "berries",
+        "banana",
         "brown_drizzle"
       ],
       "vessel": "soup_bowl"
     },
     "chicha-morada": {
-      "fill": "ice",
+      "fill": "red",
       "placemat": "peruvian",
       "toppings": [
         "lime"
@@ -764,20 +768,20 @@
       "vessel": "rice_plate"
     },
     "chicken-and-waffles": {
-      "fill": "plain",
+      "fill": "pancake",
       "placemat": "southern",
       "toppings": [
         "fried_chicken",
         "brown_drizzle"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "chicken-biryani": {
       "fill": "yellow",
       "placemat": "indian",
       "toppings": [
         "chicken_pieces",
-        "sour_cream"
+        "tree_nuts"
       ],
       "vessel": "rice_plate"
     },
@@ -884,8 +888,8 @@
       "placemat": "japanese",
       "toppings": [
         "fried_chicken",
-        "carrot",
-        "sesame"
+        "broccoli",
+        "carrot"
       ],
       "vessel": "rice_plate"
     },
@@ -895,7 +899,7 @@
       "toppings": [
         "chicken_pieces",
         "tomato",
-        "sour_cream"
+        "tree_nuts"
       ],
       "vessel": "plate"
     },
@@ -904,8 +908,8 @@
       "placemat": "mexican",
       "toppings": [
         "fried_egg",
-        "salsa",
-        "cheese_shreds"
+        "chips",
+        "salsa"
       ],
       "vessel": "plate"
     },
@@ -923,6 +927,7 @@
       "fill": "wood",
       "placemat": "mexican",
       "toppings": [
+        "chips",
         "tomato",
         "chili_slices"
       ],
@@ -958,28 +963,28 @@
       "vessel": "flatbread"
     },
     "churros": {
-      "fill": "plain",
+      "fill": "churro",
       "placemat": "mexican",
       "toppings": [
         "chocolate"
       ],
-      "vessel": "plate"
+      "vessel": "pastry"
     },
     "churros-con-chocolate": {
-      "fill": "plain",
+      "fill": "churro",
       "placemat": "spanish",
       "toppings": [
         "chocolate"
       ],
-      "vessel": "plate"
+      "vessel": "pastry"
     },
     "clam-chowder": {
       "fill": "creamy",
       "placemat": "american",
       "toppings": [
+        "clams",
         "bacon",
-        "potato",
-        "red_onion"
+        "potato"
       ],
       "vessel": "soup_bowl"
     },
@@ -1002,6 +1007,7 @@
       "fill": "plain",
       "placemat": "southern",
       "toppings": [
+        "cooked_greens",
         "pulled_pork",
         "chili_slices"
       ],
@@ -1027,7 +1033,7 @@
       "fill": "empanada",
       "placemat": "brazilian",
       "toppings": [
-        "sour_cream"
+        "red_onion"
       ],
       "vessel": "pastry"
     },
@@ -1035,6 +1041,7 @@
       "fill": "wood",
       "placemat": "chinese",
       "toppings": [
+        "claw",
         "sour_cream"
       ],
       "vessel": "board"
@@ -1043,9 +1050,9 @@
       "fill": "wood",
       "placemat": "cajun_creole",
       "toppings": [
+        "claw",
         "sausage",
-        "potato",
-        "corn"
+        "potato"
       ],
       "vessel": "board"
     },
@@ -1053,6 +1060,7 @@
       "fill": "white",
       "placemat": "cajun_creole",
       "toppings": [
+        "claw",
         "peppers",
         "scallion"
       ],
@@ -1128,13 +1136,13 @@
       "vessel": "sandwich"
     },
     "cucumber-roll": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "japanese",
       "toppings": [
         "cucumber",
-        "nori"
+        "sesame"
       ],
-      "vessel": "plate"
+      "vessel": "roll"
     },
     "curly-fries": {
       "fill": "plain",
@@ -1193,12 +1201,12 @@
       "vessel": "plate"
     },
     "dan-bing": {
-      "fill": "plain",
+      "fill": "flour",
       "placemat": "taiwanese",
       "toppings": [
         "scallion"
       ],
-      "vessel": "plate"
+      "vessel": "wrap"
     },
     "dan-dan-noodles": {
       "fill": "wheat",
@@ -1222,6 +1230,7 @@
       "fill": "wood",
       "placemat": "greek",
       "toppings": [
+        "cooked_greens",
         "cilantro"
       ],
       "vessel": "board"
@@ -1237,10 +1246,10 @@
       "vessel": "flatbread"
     },
     "dou-jiang": {
-      "fill": "milk",
+      "fill": "milky",
       "placemat": "taiwanese",
       "toppings": [],
-      "vessel": "cup"
+      "vessel": "mug"
     },
     "doubles": {
       "fill": "flour",
@@ -1266,7 +1275,7 @@
       "toppings": [
         "chicken_pieces",
         "peppers",
-        "basil"
+        "green_beans"
       ],
       "vessel": "noodle_plate"
     },
@@ -1307,21 +1316,21 @@
       "fill": "plain",
       "placemat": "italian",
       "toppings": [
+        "eggplant",
         "cheese_shreds",
-        "fritter",
-        "salsa"
+        "fritter"
       ],
       "vessel": "plate"
     },
     "eggs-benedict": {
-      "fill": "plain",
+      "fill": "toast",
       "placemat": "american",
       "toppings": [
         "fried_egg",
         "bacon",
         "scallion"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "elote": {
       "fill": "plain",
@@ -1347,13 +1356,13 @@
       "fill": "coffee",
       "placemat": "italian",
       "toppings": [],
-      "vessel": "cup"
+      "vessel": "mug"
     },
     "ethiopian-coffee": {
       "fill": "coffee",
       "placemat": "ethiopian",
       "toppings": [],
-      "vessel": "cup"
+      "vessel": "mug"
     },
     "falafel-wrap": {
       "fill": "flour",
@@ -1369,9 +1378,9 @@
       "fill": "plain",
       "placemat": "greek",
       "toppings": [
+        "green_beans",
         "potato",
-        "tomato",
-        "cilantro"
+        "tomato"
       ],
       "vessel": "bowl"
     },
@@ -1381,7 +1390,7 @@
       "toppings": [
         "tomato",
         "cucumber",
-        "scallion"
+        "chips"
       ],
       "vessel": "salad_bowl"
     },
@@ -1389,6 +1398,7 @@
       "fill": "wood",
       "placemat": "greek",
       "toppings": [
+        "spread",
         "lemon"
       ],
       "vessel": "board"
@@ -1463,12 +1473,12 @@
       "vessel": "soup_bowl"
     },
     "french-toast": {
-      "fill": "plain",
+      "fill": "toast",
       "placemat": "american",
       "toppings": [
         "brown_drizzle"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "fresh-fruit-bowl": {
       "fill": "plain",
@@ -1498,6 +1508,7 @@
       "fill": "plain",
       "placemat": "middle_eastern",
       "toppings": [
+        "cauliflower",
         "white_drizzle",
         "lemon"
       ],
@@ -1516,6 +1527,7 @@
       "fill": "wood",
       "placemat": "southern",
       "toppings": [
+        "green_beans",
         "fritter"
       ],
       "vessel": "board"
@@ -1551,10 +1563,9 @@
       "vessel": "plate"
     },
     "fruit-tea-boba": {
-      "fill": "mango",
+      "fill": "fruit_boba",
       "placemat": "taiwanese",
       "toppings": [
-        "boba",
         "citrus",
         "lemon"
       ],
@@ -1581,13 +1592,13 @@
       "vessel": "plate"
     },
     "gambas-al-ajillo": {
-      "fill": "wood",
+      "fill": "toast",
       "placemat": "spanish",
       "toppings": [
         "shrimp",
         "chili_slices"
       ],
-      "vessel": "board"
+      "vessel": "flatbread"
     },
     "gamja-jeon": {
       "fill": "plain",
@@ -1648,6 +1659,7 @@
       "placemat": "chinese",
       "toppings": [
         "fried_chicken",
+        "broccoli",
         "red_drizzle"
       ],
       "vessel": "plate"
@@ -1686,6 +1698,7 @@
       "fill": "injera",
       "placemat": "ethiopian",
       "toppings": [
+        "cooked_greens",
         "chili_slices"
       ],
       "vessel": "flatbread"
@@ -1711,7 +1724,8 @@
       "placemat": "greek",
       "toppings": [
         "sour_cream",
-        "brown_drizzle"
+        "brown_drizzle",
+        "tree_nuts"
       ],
       "vessel": "soup_bowl"
     },
@@ -1720,8 +1734,8 @@
       "placemat": "thai",
       "toppings": [
         "chicken_pieces",
-        "peppers",
-        "basil"
+        "eggplant",
+        "peppers"
       ],
       "vessel": "soup_bowl"
     },
@@ -1749,14 +1763,14 @@
       "vessel": "plate"
     },
     "grilled-cheese-tomato-soup": {
-      "fill": "plain",
+      "fill": "toast",
       "placemat": "american",
       "toppings": [
         "melted_cheese",
         "cheese_shreds",
         "tomato"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "grilled-halloumi": {
       "fill": "plain",
@@ -1790,16 +1804,18 @@
       "fill": "wood",
       "placemat": "mexican",
       "toppings": [
+        "chips",
         "avocado",
-        "tomato",
-        "cilantro"
+        "tomato"
       ],
       "vessel": "board"
     },
     "gulab-jamun": {
       "fill": "round",
       "placemat": "indian",
-      "toppings": [],
+      "toppings": [
+        "tree_nuts"
+      ],
       "vessel": "pastry"
     },
     "gumbo": {
@@ -1807,8 +1823,8 @@
       "placemat": "cajun_creole",
       "toppings": [
         "shrimp",
-        "sausage",
-        "peppers"
+        "claw",
+        "clams"
       ],
       "vessel": "soup_bowl"
     },
@@ -1903,7 +1919,9 @@
     "hobakjuk": {
       "fill": "curry",
       "placemat": "korean",
-      "toppings": [],
+      "toppings": [
+        "squash"
+      ],
       "vessel": "soup_bowl"
     },
     "home-fries": {
@@ -1926,6 +1944,7 @@
       "fill": "plain",
       "placemat": "greek",
       "toppings": [
+        "cooked_greens",
         "lemon"
       ],
       "vessel": "plate"
@@ -1950,7 +1969,7 @@
       "fill": "round",
       "placemat": "korean",
       "toppings": [
-        "peanuts"
+        "tree_nuts"
       ],
       "vessel": "pastry"
     },
@@ -1975,13 +1994,13 @@
       "vessel": "rice_plate"
     },
     "hummus": {
-      "fill": "wood",
+      "fill": "naan",
       "placemat": "middle_eastern",
       "toppings": [
         "chickpeas",
         "lemon"
       ],
-      "vessel": "board"
+      "vessel": "flatbread"
     },
     "hush-puppies": {
       "fill": "wood",
@@ -1993,22 +2012,22 @@
       "vessel": "board"
     },
     "idli-sambar": {
-      "fill": "plain",
+      "fill": "pancake",
       "placemat": "indian",
       "toppings": [
+        "lentils",
         "carrot",
-        "tomato",
-        "basil"
+        "tomato"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "ital-stew": {
       "fill": "creamy",
       "placemat": "caribbean",
       "toppings": [
         "beans",
-        "carrot",
-        "scallion"
+        "squash",
+        "carrot"
       ],
       "vessel": "soup_bowl"
     },
@@ -2041,8 +2060,8 @@
       "placemat": "korean",
       "toppings": [
         "beef_slices",
-        "carrot",
-        "mushroom"
+        "cooked_greens",
+        "carrot"
       ],
       "vessel": "noodle_plate"
     },
@@ -2127,19 +2146,19 @@
       "toppings": [
         "ground_beef",
         "lamb_chunks",
-        "red_onion"
+        "tree_nuts"
       ],
       "vessel": "board"
     },
     "kimbap": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "korean",
       "toppings": [
         "soft_egg",
         "bacon",
         "pickled_radish"
       ],
-      "vessel": "plate"
+      "vessel": "roll"
     },
     "kimchi-fried-rice": {
       "fill": "white",
@@ -2166,7 +2185,8 @@
       "placemat": "ethiopian",
       "toppings": [
         "ground_beef",
-        "feta"
+        "feta",
+        "cooked_greens"
       ],
       "vessel": "flatbread"
     },
@@ -2204,7 +2224,8 @@
       "fill": "pie",
       "placemat": "middle_eastern",
       "toppings": [
-        "cheese_shreds"
+        "cheese_shreds",
+        "tree_nuts"
       ],
       "vessel": "pastry"
     },
@@ -2254,7 +2275,7 @@
       "toppings": [
         "lamb_chunks",
         "tomato",
-        "sour_cream"
+        "cilantro"
       ],
       "vessel": "plate"
     },
@@ -2334,9 +2355,9 @@
       "fill": "brown",
       "placemat": "middle_eastern",
       "toppings": [
+        "lentils",
         "carrot",
-        "potato",
-        "lemon"
+        "potato"
       ],
       "vessel": "soup_bowl"
     },
@@ -2344,6 +2365,7 @@
       "fill": "pasta",
       "placemat": "italian",
       "toppings": [
+        "clams",
         "chili_slices"
       ],
       "vessel": "noodle_plate"
@@ -2354,7 +2376,7 @@
       "toppings": [
         "ground_beef",
         "beans",
-        "cheese_shreds"
+        "chips"
       ],
       "vessel": "board"
     },
@@ -2362,6 +2384,7 @@
       "fill": "roll",
       "placemat": "american",
       "toppings": [
+        "claw",
         "lemon"
       ],
       "vessel": "sandwich"
@@ -2390,6 +2413,7 @@
       "fill": "plain",
       "placemat": "middle_eastern",
       "toppings": [
+        "green_beans",
         "tomato",
         "red_onion"
       ],
@@ -2399,7 +2423,8 @@
       "fill": "round",
       "placemat": "greek",
       "toppings": [
-        "brown_drizzle"
+        "brown_drizzle",
+        "tree_nuts"
       ],
       "vessel": "pastry"
     },
@@ -2538,19 +2563,20 @@
       "vessel": "slice"
     },
     "masala-chai": {
-      "fill": "milk_tea",
+      "fill": "milky",
       "placemat": "indian",
       "toppings": [],
-      "vessel": "cup"
+      "vessel": "mug"
     },
     "masala-dosa": {
-      "fill": "plain",
+      "fill": "pancake",
       "placemat": "indian",
       "toppings": [
         "potato",
+        "lentils",
         "basil"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "massaman-curry": {
       "fill": "curry",
@@ -2582,6 +2608,7 @@
       "placemat": "indian",
       "toppings": [
         "beans",
+        "lentils",
         "chili_slices"
       ],
       "vessel": "plate"
@@ -2631,6 +2658,7 @@
       "fill": "injera",
       "placemat": "ethiopian",
       "toppings": [
+        "lentils",
         "tomato",
         "red_onion"
       ],
@@ -2704,6 +2732,7 @@
       "fill": "plain",
       "placemat": "french",
       "toppings": [
+        "clams",
         "fries",
         "cilantro"
       ],
@@ -2715,23 +2744,24 @@
       "toppings": [
         "lamb_chunks",
         "ground_beef",
-        "potato"
+        "eggplant"
       ],
       "vessel": "plate"
     },
     "muhammara": {
-      "fill": "wood",
+      "fill": "naan",
       "placemat": "middle_eastern",
       "toppings": [
         "peppers",
-        "chili_slices"
+        "tree_nuts"
       ],
-      "vessel": "board"
+      "vessel": "flatbread"
     },
     "mujaddara": {
       "fill": "white",
       "placemat": "middle_eastern",
       "toppings": [
+        "lentils",
         "red_onion"
       ],
       "vessel": "rice_plate"
@@ -2770,23 +2800,25 @@
       "fill": "pie",
       "placemat": "american",
       "toppings": [
-        "sour_cream"
+        "lemon"
       ],
       "vessel": "pastry"
     },
     "nutella-banana-crepe": {
-      "fill": "plain",
+      "fill": "pancake",
       "placemat": "french",
       "toppings": [
+        "banana",
         "chocolate",
         "whipped_cream"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "oatmeal": {
       "fill": "creamy",
       "placemat": "american",
       "toppings": [
+        "banana",
         "berries"
       ],
       "vessel": "soup_bowl"
@@ -2802,13 +2834,13 @@
       "vessel": "plate"
     },
     "oshinko-roll": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "japanese",
       "toppings": [
         "pickled_radish",
-        "nori"
+        "sesame"
       ],
-      "vessel": "plate"
+      "vessel": "roll"
     },
     "osso-buco": {
       "fill": "yellow",
@@ -2836,7 +2868,7 @@
       "toppings": [
         "chicken_pieces",
         "basil",
-        "peppers"
+        "green_beans"
       ],
       "vessel": "plate"
     },
@@ -2845,7 +2877,8 @@
       "placemat": "thai",
       "toppings": [
         "chicken_pieces",
-        "fried_egg"
+        "fried_egg",
+        "cooked_greens"
       ],
       "vessel": "noodle_plate"
     },
@@ -2864,8 +2897,8 @@
       "placemat": "spanish",
       "toppings": [
         "shrimp",
-        "chicken_pieces",
-        "sausage"
+        "clams",
+        "chicken_pieces"
       ],
       "vessel": "rice_plate"
     },
@@ -2882,8 +2915,8 @@
       "placemat": "indian",
       "toppings": [
         "feta",
-        "tomato",
-        "red_onion"
+        "cooked_greens",
+        "tomato"
       ],
       "vessel": "plate"
     },
@@ -2906,12 +2939,12 @@
       "vessel": "sandwich"
     },
     "pan-con-tomate": {
-      "fill": "plain",
+      "fill": "toast",
       "placemat": "spanish",
       "toppings": [
         "tomato"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "panang-curry": {
       "fill": "curry",
@@ -2937,9 +2970,9 @@
       "fill": "wood",
       "placemat": "indian",
       "toppings": [
+        "chips",
         "chickpeas",
-        "potato",
-        "mint"
+        "potato"
       ],
       "vessel": "board"
     },
@@ -2975,7 +3008,7 @@
       "toppings": [
         "mango",
         "tomato",
-        "peanuts"
+        "green_beans"
       ],
       "vessel": "bowl"
     },
@@ -3052,7 +3085,9 @@
     "pecan-pie": {
       "fill": "pie",
       "placemat": "southern",
-      "toppings": [],
+      "toppings": [
+        "tree_nuts"
+      ],
       "vessel": "pastry"
     },
     "peking-duck": {
@@ -3177,10 +3212,8 @@
     "pizza-marinara": {
       "fill": "plain",
       "placemat": "italian",
-      "toppings": [
-        "salsa"
-      ],
-      "vessel": "plate"
+      "toppings": [],
+      "vessel": "slice"
     },
     "platanos-fritos": {
       "fill": "plain",
@@ -3313,7 +3346,7 @@
       "placemat": "salvadoran",
       "toppings": [
         "cheese_shreds",
-        "sour_cream"
+        "sesame"
       ],
       "vessel": "pastry"
     },
@@ -3331,8 +3364,8 @@
       "placemat": "american",
       "toppings": [
         "chickpeas",
-        "avocado",
-        "lemon"
+        "cooked_greens",
+        "squash"
       ],
       "vessel": "bowl"
     },
@@ -3349,9 +3382,9 @@
       "fill": "red",
       "placemat": "french",
       "toppings": [
+        "eggplant",
         "cucumber",
-        "tomato",
-        "peppers"
+        "tomato"
       ],
       "vessel": "soup_bowl"
     },
@@ -3430,13 +3463,12 @@
       "vessel": "rice_plate"
     },
     "salmon-onigiri": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "japanese",
       "toppings": [
-        "salmon",
-        "nori"
+        "salmon"
       ],
-      "vessel": "plate"
+      "vessel": "roll"
     },
     "samgyeopsal": {
       "fill": "plain",
@@ -3449,7 +3481,7 @@
       "vessel": "plate"
     },
     "sangria": {
-      "fill": "ice",
+      "fill": "red",
       "placemat": "spanish",
       "toppings": [
         "citrus",
@@ -3499,6 +3531,7 @@
       "fill": "plain",
       "placemat": "indian",
       "toppings": [
+        "chips",
         "potato",
         "chili_slices"
       ],
@@ -3612,7 +3645,7 @@
       "toppings": [
         "pulled_pork",
         "tomato",
-        "chili_slices"
+        "green_beans"
       ],
       "vessel": "soup_bowl"
     },
@@ -3636,14 +3669,14 @@
       "vessel": "bowl"
     },
     "smoked-brisket": {
-      "fill": "plain",
+      "fill": "toast",
       "placemat": "southern",
       "toppings": [
         "beef_slices",
         "cucumber",
         "red_onion"
       ],
-      "vessel": "plate"
+      "vessel": "flatbread"
     },
     "southern-fried-chicken": {
       "fill": "plain",
@@ -3690,18 +3723,18 @@
       "vessel": "noodle_plate"
     },
     "spam-musubi": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "hawaiian",
       "toppings": [
-        "sausage",
-        "nori"
+        "sausage"
       ],
-      "vessel": "plate"
+      "vessel": "roll"
     },
     "spanakopita": {
       "fill": "pie",
       "placemat": "greek",
       "toppings": [
+        "cooked_greens",
         "feta",
         "scallion"
       ],
@@ -3727,21 +3760,21 @@
       "vessel": "noodle_soup_bowl"
     },
     "spicy-tuna-roll": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "japanese",
       "toppings": [
         "tuna",
-        "nori"
+        "scallion"
       ],
-      "vessel": "plate"
+      "vessel": "roll"
     },
     "spinach-cheese-omelette": {
       "fill": "plain",
       "placemat": "american",
       "toppings": [
+        "cooked_greens",
         "cheese_shreds",
-        "fried_egg",
-        "red_onion"
+        "fried_egg"
       ],
       "vessel": "plate"
     },
@@ -3759,6 +3792,7 @@
       "fill": "plain",
       "placemat": "caribbean",
       "toppings": [
+        "cooked_greens",
         "tomato",
         "scallion"
       ],
@@ -3769,19 +3803,21 @@
       "placemat": "korean",
       "toppings": [
         "tofu_cubes",
-        "shrimp",
-        "pulled_pork"
+        "clams",
+        "shrimp"
       ],
       "vessel": "soup_bowl"
     },
     "sweet-potato-congee": {
       "fill": "white",
       "placemat": "taiwanese",
-      "toppings": [],
+      "toppings": [
+        "squash"
+      ],
       "vessel": "rice_bowl"
     },
     "sweet-tea": {
-      "fill": "ice",
+      "fill": "tea",
       "placemat": "southern",
       "toppings": [
         "lemon"
@@ -3861,7 +3897,7 @@
       "placemat": "indian",
       "toppings": [
         "chicken_pieces",
-        "sour_cream"
+        "lemon"
       ],
       "vessel": "plate"
     },
@@ -3951,7 +3987,7 @@
       "toppings": [
         "tofu_cubes",
         "peppers",
-        "mushroom"
+        "cooked_greens"
       ],
       "vessel": "plate"
     },
@@ -4025,39 +4061,38 @@
       "fill": "coffee",
       "placemat": "middle_eastern",
       "toppings": [],
-      "vessel": "cup"
+      "vessel": "mug"
     },
     "turon": {
       "fill": "plain",
       "placemat": "filipino",
       "toppings": [
+        "banana",
         "mango"
       ],
       "vessel": "plate"
     },
     "tzatziki-and-pita": {
-      "fill": "wood",
+      "fill": "naan",
       "placemat": "greek",
       "toppings": [
         "white_drizzle"
       ],
-      "vessel": "board"
+      "vessel": "flatbread"
     },
     "umeboshi-onigiri": {
-      "fill": "plain",
+      "fill": "nori",
       "placemat": "japanese",
-      "toppings": [
-        "nori"
-      ],
-      "vessel": "plate"
+      "toppings": [],
+      "vessel": "roll"
     },
     "vegetable-combination": {
       "fill": "injera",
       "placemat": "ethiopian",
       "toppings": [
+        "lentils",
         "peas",
-        "cabbage_slaw",
-        "carrot"
+        "cooked_greens"
       ],
       "vessel": "flatbread"
     },
@@ -4096,7 +4131,7 @@
       "toppings": [
         "carrot",
         "peas",
-        "potato"
+        "green_beans"
       ],
       "vessel": "plate"
     },
@@ -4106,7 +4141,7 @@
       "toppings": [
         "cabbage_slaw",
         "carrot",
-        "mushroom"
+        "broccoli"
       ],
       "vessel": "noodle_plate"
     },
@@ -4116,7 +4151,7 @@
       "toppings": [
         "fritter",
         "potato",
-        "mint"
+        "cooked_greens"
       ],
       "vessel": "board"
     },
@@ -4126,7 +4161,7 @@
       "toppings": [
         "tofu_cubes",
         "mushroom",
-        "carrot"
+        "broccoli"
       ],
       "vessel": "noodle_soup_bowl"
     },
@@ -4154,8 +4189,8 @@
       "placemat": "japanese",
       "toppings": [
         "fritter",
-        "cucumber",
-        "mushroom"
+        "squash",
+        "broccoli"
       ],
       "vessel": "board"
     },
@@ -4170,14 +4205,14 @@
       "vessel": "wrap"
     },
     "veggie-burger": {
-      "fill": "roll",
+      "fill": "plant",
       "placemat": "american",
       "toppings": [
-        "lettuce",
         "tomato",
-        "cucumber"
+        "cucumber",
+        "red_onion"
       ],
-      "vessel": "sandwich"
+      "vessel": "burger"
     },
     "vietnamese-iced-coffee": {
       "fill": "milk_tea",
@@ -4199,7 +4234,7 @@
       "toppings": [
         "pulled_pork",
         "shrimp",
-        "scallion"
+        "cooked_greens"
       ],
       "vessel": "soup_bowl"
     },

@@ -128,6 +128,14 @@ class Rule(unittest.TestCase):
         self.assertEqual(self.art("egg", proteins=("egg",), temp=1)["toppings"], ["soft_egg"])
         self.assertEqual(self.art("egg", "flour", "beef", proteins=("egg",))["toppings"], ["beef_slices"])
 
+    def test_a_case_with_no_topping_leaves_the_food_out(self):
+        data = fixture(dish("marinated", "beef", "feta", proteins=("beef",)))
+        data["rules"]["cases"]["feta"] = [{"name": "marinade", "when": {"holds": [["beef"]]}}]
+        doc, problems = gen.build(data)
+        self.assertEqual(problems, [])
+        self.assertEqual(doc["dishes"]["marinated"]["toppings"], ["beef_slices"])
+        self.assertEqual(doc["dishes"]["egg-plate"]["toppings"], ["fried_egg", "feta"])
+
     def test_format_samples_are_the_first_dish_of_each_format(self):
         doc, _ = gen.build(fixture())
         self.assertEqual([(s["format"], s["dish"]) for s in doc["formatSamples"]],
@@ -154,6 +162,12 @@ class Checks(unittest.TestCase):
     def test_planted_bare(self):
         found = self.failing(fixture(dish("kale-bowl", "kale", fmt="bowl")))
         self.assertEqual(found, {"Bare": ["dish kale-bowl: bare, bowl.plain with no food; give one of its ingredients a topping or a base"]})
+
+    def test_a_sauce_alone_is_bare(self):
+        data = fixture(dish("dip", "basil"), dish("rice-dip", "rice", "basil"), dish("dip-bowl", "basil", "tomato", fmt="bowl"))
+        data["rules"]["toppings"]["basil"]["sauce"] = True
+        self.assertEqual(self.failing(data), {"Bare": [
+            "dish dip: bare, plate.plain with only basil; give one of its ingredients a topping or a base"]})
 
     def test_planted_base(self):
         data = fixture()
@@ -202,6 +216,13 @@ class Checks(unittest.TestCase):
             "design/glyphs/dish-art.json: ingredient 'beef' has a row, so take it out of undrawn and unseen",
             "design/glyphs/dish-art.json: ingredient 'salt' is in both undrawn and unseen"]})
 
+    def test_a_case_with_no_topping_does_not_place_its_food(self):
+        data = fixture(dish("kale-beef", "beef", "kale", proteins=("beef",)))
+        data["rules"]["undrawn"].remove("kale")
+        data["rules"]["cases"]["kale"] = [{"name": "hidden", "when": {"holds": [["beef"]]}}]
+        self.assertEqual(self.failing(data), {"Coverage": [
+            "design/glyphs/dish-art.json: ingredient 'kale' is in no row; give it a topping or a base, or list it in undrawn or unseen"]})
+
     def test_planted_dead_data(self):
         data = fixture()
         data["glyphs"]["toppings"]["stew"] = {}
@@ -235,6 +256,17 @@ class Checks(unittest.TestCase):
         self.assertEqual(problems, [f"design/glyphs/dish-art.json: unknown {what}" for what in (
             "ingredient 'ghost'", "set 'pasta'", "format 'soup'", "course 'drinks'", "protein 'eggs'", "fill 'bowl.red'", "topping row 'poached'",
             "vessel 'steamer'", "condition 'minTmp'", "rank 'hero'")])
+
+    def test_a_case_has_a_topping_and_a_rank_or_neither(self):
+        data = fixture()
+        del data["rules"]["cases"]["egg"][0]["topping"]
+        self.assertEqual(gen.build(data), ({}, ["design/glyphs/dish-art.json: case 'hot' (egg) needs both a topping and a rank, or neither"]))
+
+    def test_a_fill_likeness_is_a_food_its_row_shows(self):
+        data = fixture()
+        data["rules"]["bases"][0]["likeness"] = ["rice", "tofu"]
+        self.assertEqual(gen.build(data), ({}, [
+            "design/glyphs/dish-art.json: base row 0 (rice_plate.white) has likeness 'tofu', which it does not show"]))
 
     def test_an_unknown_claim_stops_the_build(self):
         self.assertEqual(gen.build(fixture(dish("it", "tomato", claims=("veggan",)))), ({}, ["dish it: unknown claim 'veggan'"]))
@@ -284,9 +316,9 @@ class Repo(unittest.TestCase):
     def test_the_design_doc_lists_every_accepted_likeness(self):
         text = (gen.ROOT / "design" / "DesignDoc.md").read_text(encoding="utf-8")
         table = text.split("**Accepted likenesses.**", 1)[1].split("\n\n", 2)[1]
-        rows = re.findall(r"^\| `(\w+)` \| (.+) \|$", table, re.M)
+        rows = re.findall(r"^\| `([\w.]+)` \| (.+) \|$", table, re.M)
         listed = {glyph: re.findall(r"\w+", foods) for glyph, foods in rows}
-        self.assertEqual(listed, {t: row["likeness"] for t, row in gen.load()["rules"]["toppings"].items() if row["likeness"]})
+        self.assertEqual(listed, gen.likenesses(gen.load()["rules"]))
 
     def test_the_design_lint_fails_on_a_dish_art_problem(self):
         out = io.StringIO()

@@ -91,6 +91,12 @@ const pool = (col, hi) =>
 const cube = (x, y, sz, top, side, r = 0) =>
   g(at(x, y, r), rr(-sz / 2, -sz / 2, sz, sz, sz * 0.22, side) + rr(-sz / 2, -sz / 2, sz, sz * 0.62, sz * 0.22, top));
 
+/** Two heads on stems: broccoli and cauliflower. */
+const florets = (stem, stemInk, head, lit, lights, edge) =>
+  [[-9, -2, -12, 1], [11, 6, 14, 0.85]].map(([x, y, r, sc]) => g(at(x, y, r, sc), p(stem, stemInk) +
+    [[-8, 0, 6], [8, 0, 6], [-4, -7, 7], [5, -7, 6.5], [0, 0, 6.5]].map(([dx, dy, q]) => c(dx, dy, q, head, edge)).join("") +
+    lights.map(([dx, dy, q]) => c(dx, dy, q, lit)).join(""))).join("");
+
 const TOPPINGS = {
   // ---- proteins
   ground_beef: { name: "Ground beef", group: "protein",
@@ -159,6 +165,17 @@ const TOPPINGS = {
   chickpeas: { name: "Chickpeas", group: "protein",
     draw: () => [[-12, -4], [-3, -10], [7, -7], [15, 0], [-8, 6], [2, 3], [10, 10], [-1, 13], [-16, 8]]
       .map(([x, y]) => c(x, y, 5.2, "chickpea") + s(`M${x - 1} ${y - 4}C${x + 2} ${y - 2} ${x + 2} ${y + 2} ${x - 1} ${y + 4}`, "breadCrust", 1.3, 'opacity=".7"')).join("") },
+  lentils: { name: "Lentils", group: "protein",
+    draw: () => [[-15, -1, 10], [-8, -9, -20], [1, -6, 30], [10, -10, 0], [16, -2, 40], [-10, 5, -35], [-1, 3, 12], [8, 2, -15], [-15, 11, 25], [-5, 12, 0], [4, 11, -30], [13, 9, 18]]
+      .map(([x, y, r]) => g(at(x, y, r), e(0, 0, 5, 3.6, "breadCrust") + e(-1, -1, 2.6, 1.4, "tortilla"))).join("") },
+  clams: { name: "Clams", group: "protein",
+    draw: () => [[-10, 5, -14], [11, 7, 12], [1, -8, 4]].map(([x, y, r]) =>
+      g(at(x, y, r), p("M-11 4C-13 -6 -6 -11 0 -11S13 -6 11 4C6 9 -6 9 -11 4Z", "porkFat", `stroke="${k("mushroom")}" stroke-width="2"`) +
+        s("M0 6V-7M-4 6L-7 -5M4 6L7 -5", "mushroom", 1.8))).join("") },
+  claw: { name: "Crab or lobster claw", group: "protein",
+    draw: () => s("M-19 17C-16 12 -12 9 -7 7", "crab", 8) +
+      p("M-11 5C-14 -8 -5 -20 10 -21C6 -15 5 -10 7 -6C11 -9 17 -11 21 -9C21 4 12 14 0 14C-5 14 -10 11 -11 5Z", "crab") +
+      s("M7 -6L10 -3M11 -8L14 -5", "porkFat", 2.5) + s("M-5 1C-5 -6 -1 -12 4 -15", "porkFat", 2.6, 'opacity=".6"') },
 
   // ---- vegetables, herbs, fruit
   basil: { name: "Basil", group: "garnish",
@@ -232,6 +249,22 @@ const TOPPINGS = {
   peas: { name: "Peas", group: "vegetable",
     draw: () => [[-12, -5], [-4, -10], [5, -6], [13, -9], [-14, 5], [-5, 3], [4, 5], [13, 2], [-8, 12], [2, 13], [11, 11]]
       .map(([x, y]) => c(x, y, 4.6, "pea") + c(x - 1.4, y - 1.4, 1.3, "limeFlesh")).join("") },
+  cooked_greens: { name: "Cooked greens", group: "vegetable",
+    draw: () => p("M-21 7C-24 -1 -17 -7 -13 -6C-12 -15 -1 -18 4 -12C12 -17 21 -9 17 -2C24 2 22 12 13 12C8 18 -3 17 -6 13C-13 17 -20 14 -21 7Z", "herb") +
+      s("M-15 5C-11 -3 -3 -5 2 0S13 4 15 -1M-12 10C-6 5 2 7 9 8M-8 -8C-4 -11 1 -9 3 -7", "basil", 3) + s("M-9 0C-6 -3 -3 -3 -1 -2M8 -9C11 -10 13 -8 13 -6", "scallion", 2.5) },
+  green_beans: { name: "Green beans", group: "vegetable",
+    draw: () => [[-3, -11, -16], [3, -3, 8], [-3, 5, -10], [3, 13, 6]].map(([x, y, r]) =>
+      g(at(x, y, r), s("M-17 2C-8 -4 8 -4 17 2", "herb", 5.6) + s("M-11 -1.5C-4 -4 4 -4 11 -1.5", "scallion", 1.8))).join("") },
+  broccoli: { name: "Broccoli", group: "vegetable",
+    draw: () => florets("M-4 2H4L3 15C2 17 -2 17 -3 15Z", "pickle", "herb", "scallion", [[-6, -8, 2.4], [4, -9, 2.2], [-9, -1, 1.8], [7, -1, 1.8]]) },
+  cauliflower: { name: "Cauliflower", group: "vegetable",
+    draw: () => florets("M-5 2H5L3 15C2 17 -2 17 -3 15Z", "cabbage", "cream", "riceShade", [[-6, -8, 2.2], [4, -9, 2], [0, 1, 2]], `stroke="${k("chinaDeep")}" stroke-width="1.6"`) },
+  eggplant: { name: "Eggplant", group: "vegetable",
+    draw: () => [[-9, -5, -10], [9, -2, 14], [-1, 10, 0]].map(([x, y, r]) =>
+      g(at(x, y, r), e(0, 0, 12, 9.5, "ube") + e(0, -0.8, 9.2, 7, "onion") + [[-4, -2], [3, -3], [0, 2], [5, 1]].map(([dx, dy]) => e(dx, dy, 1.4, 1, "breadCrust")).join(""))).join("") },
+  squash: { name: "Pumpkin or sweet potato", group: "vegetable",
+    draw: () => [[-7, -8, -18], [8, -1, 12], [-5, 10, -6]].map(([x, y, r]) =>
+      g(at(x, y, r), p("M-14 -4C-8 1 8 1 14 -4C13 5 7 9 0 9S-13 5 -14 -4Z", "breadCrust") + p("M-14 -4C-8 1 8 1 14 -4C12 3 7 6 0 6S-12 3 -14 -4Z", "carrot") + s("M-7 2.5C-3 3.6 3 3.6 7 2.5", "mango", 2.5))).join("") },
   mushroom: { name: "Mushroom", group: "vegetable",
     draw: () => [[-8, -2, -10, 1], [10, 6, 12, 0.85]].map(([x, y, r, sc]) =>
       g(at(x, y, r, sc), p("M-14 2C-14 -10 14 -10 14 2Z", "mushroom") + rr(-5, 1, 10, 12, 3, "onion") + s("M-10 2H10", "woodDeep", 1.6, 'opacity=".6"'))).join("") },
@@ -246,16 +279,26 @@ const TOPPINGS = {
   peanuts: { name: "Peanuts", group: "garnish",
     draw: () => [[-12, -6, 0], [-2, -10, 40], [9, -6, 80], [15, 4, 10], [-14, 6, 60], [-4, 4, 120], [6, 8, 20], [-6, 14, 70], [4, 15, 150]]
       .map(([x, y, r]) => p("M-4 -3L3 -4L5 2L0 5L-5 2Z", "peanut", `transform="translate(${x} ${y}) rotate(${r})"`)).join("") },
+  tree_nuts: { name: "Nuts", group: "garnish",
+    draw: () => [[-11, -7, 30], [6, -11, -40], [14, 3, 65], [-3, 4, -15], [-14, 10, 80], [6, 14, 20]].map(([x, y, r]) =>
+      g(at(x, y, r), p("M0 -8.5C5 -5 6 1 4 5C2 8 -2 8 -4 5C-6 1 -5 -5 0 -8.5Z", "peanut") + s("M-1 -3C-2 0 -2 2 -1 4", "porkFat", 1.8))).join("") },
   olives: { name: "Olives", group: "vegetable",
     draw: () => [[-10, -4], [8, -8], [2, 9], [-12, 11], [15, 5]].map(([x, y]) => e(x, y, 6.5, 5.4, "olive") + e(x, y, 2.4, 2, "pickle")).join("") },
   fries: { name: "Fries", group: "side",
     draw: () => [[-15, -16, 16], [-6, -19, 6], [3, -18, -4], [12, -16, -14]]
       .map(([x, y, r]) => g(`rotate(${r} ${x} 0)`, rr(x - 3.4, y, 6.8, 34, 1.8, "potato") + rr(x + 1, y, 2.4, 34, 1.2, "breadCrust", 'opacity=".45"') + rr(x - 3.4, y, 6.8, 5, 1.8, "breadCrust", 'opacity=".6"'))).join("") },
+  chips: { name: "Tortilla chips", group: "side",
+    draw: () => [[-9, -6, -14], [10, -5, 20], [0, 9, 172]].map(([x, y, r]) =>
+      g(at(x, y, r), p("M0 -10L11 8Q0 11 -11 8Z", "curry", `stroke="${k("curry")}" stroke-width="3" stroke-linejoin="round"`) +
+        p("M0 -10L10 6Q0 9 -10 6Z", "noodle", `stroke="${k("noodle")}" stroke-width="2" stroke-linejoin="round"`) + c(-3, 2, 1.4, "breadCrust") + c(3, 4, 1.4, "breadCrust") + c(1, -4, 1.3, "breadCrust"))).join("") },
   plantain: { name: "Plantain", group: "side",
     draw: () => [[-9, -6, -20], [8, -7, 15], [0, 9, -5]].map(([x, y, r]) =>
       g(at(x, y, r), e(0, 0, 11, 7.5, "breadCrust") + e(0, -0.5, 9, 5.8, "plantain") + e(-3, -2.5, 3.4, 1.6, "lemonFlesh", 'opacity=".7"'))).join("") },
   mango: { name: "Mango", group: "fruit",
     draw: () => [[-10, -7], [6, -9], [-4, 7], [12, 6], [-15, 9]].map(([x, y], i) => cube(x, y, 11.5, "mango", "curry", i * 9 - 10)).join("") },
+  banana: { name: "Banana", group: "fruit",
+    draw: () => [[-10, -5, -10], [8, -8, 12], [-2, 8, 4], [14, 8, -14]].map(([x, y, r]) =>
+      g(at(x, y, r), e(0, 0, 9.4, 8.2, "corn") + e(0, -0.4, 7.4, 6.2, "lemonFlesh") + c(-2, -1, 1.3, "breadCrust") + c(2, -1, 1.3, "breadCrust") + c(0, 2, 1.3, "breadCrust"))).join("") },
   citrus: { name: "Orange", group: "fruit",
     draw: () => g(at(0, 0, 12), c(0, 0, 18, "carrot") + c(0, 0, 15, "lemonFlesh") +
       [0, 60, 120, 180, 240, 300].map((a) => p("M0 -2.4L5.4 -11.4A13 13 0 0 0 -5.4 -11.4Z", "mango", `transform="rotate(${a})"`)).join("")) },
@@ -306,7 +349,7 @@ const RIM_INK = "chinaShade";
 const RIM_W = 1.2;
 const RIMMED = ["beans", "nori", "chocolate", "boba", "brown_drizzle", "beef_chunks", "ground_beef", "dried_chili",
   "meatballs", "olives", "lamb_chunks", "beef_slices", "red_onion", "red_drizzle", "gravy", "basil", "tuna", "berries", "salsa",
-  "chili_slices", "sausage", "avocado", "bacon", "chashu"];
+  "chili_slices", "sausage", "avocado", "bacon", "chashu", "eggplant"];
 const rimOf = (markup) => markup.replace(/<(circle|ellipse|path|rect)(\s[^>]*?)\/>/g, (_, tag, a) => {
   a = a.replace(/\s(?:opacity|fill-opacity)="[^"]*"/g, "");
   const stroked = /fill="none"/.test(a);
@@ -425,19 +468,29 @@ const VESSELS = {
     slots: [{ x: 100, y: 130, scale: 0.85, rotation: 0, role: "main" }, { x: 64, y: 130, scale: 0.8, rotation: 0, role: "side" }, { x: 136, y: 130, scale: 0.75, rotation: 0, role: "garnish" }],
   },
   burger: {
-    name: "Burger", fills: ["sesame"],
-    back: () => shadow(100, 160, 62, 8) + p("M44 136Q44 156 64 156H136Q156 156 156 136Z", "bread") +
-      rr(40, 118, 120, 20, 10, "beef") + s("M46 130H154", "sauceBrown", 3, 'opacity=".6"') + s(wave(38, 162, 118, 4, 8), "lettuce", 6),
+    name: "Burger", fills: ["sesame", "plant"],
+    back: (f) => shadow(100, 160, 62, 8) + p("M44 136Q44 156 64 156H136Q156 156 156 136Z", "bread") +
+      (f === "plant"
+        ? rr(40, 118, 120, 20, 10, "gravy") + [[54, 131], [74, 129], [92, 133], [112, 129], [130, 133], [146, 130]].map(([x, y], i) => c(x, y, 2.8, i % 2 ? "carrot" : "pea")).join("")
+        : rr(40, 118, 120, 20, 10, "beef") + s("M46 130H154", "sauceBrown", 3, 'opacity=".6"')) + s(wave(38, 162, 118, 4, 8), "lettuce", 6),
     front: () => p("M40 110Q40 66 100 66Q160 66 160 110Q160 114 154 114H46Q40 114 40 110Z", "bread") +
       s("M50 100Q54 76 100 74", "flatbread", 3, 'opacity=".6"') +
       [[70, 84, 20], [92, 78, -10], [114, 82, 30], [132, 92, -20], [84, 96, 50], [108, 98, -40]].map(([x, y, r]) => e(x, y, 3, 1.8, "sesame", `transform="rotate(${r} ${x} ${y})"`)).join(""),
     slots: [{ x: 100, y: 116, scale: 1.2, rotation: 0, role: "main" }, { x: 72, y: 118, scale: 0.9, rotation: -6, role: "side" }, { x: 128, y: 118, scale: 0.9, rotation: 6, role: "garnish" }],
   },
   slice: {
-    name: "Slice", fills: ["red"],
-    back: () => shadow(100, 168, 30, 6) + p("M46 78L154 78L100 168Z", "breadCrust") + p("M52 84L148 84L100 160Z", "sauceRed") +
-      p("M58 88L142 88L100 152Z", "cheese") + rr(40, 68, 120, 18, 9, "bread") + s("M48 74H152", "breadCrust", 2.4, 'opacity=".5"'),
+    name: "Slice", fills: ["red", "plain"],
+    back: (f) => shadow(100, 168, 30, 6) + p("M46 78L154 78L100 168Z", "breadCrust") + p("M52 84L148 84L100 160Z", "sauceRed") +
+      (f === "red" ? p("M58 88L142 88L100 152Z", "cheese") : "") + rr(40, 68, 120, 18, 9, "bread") + s("M48 74H152", "breadCrust", 2.4, 'opacity=".5"'),
     slots: [{ x: 100, y: 106, scale: 0.9, rotation: 0, role: "main" }, { x: 80, y: 96, scale: 0.7, rotation: -10, role: "side" }, { x: 112, y: 132, scale: 0.65, rotation: 8, role: "garnish" }],
+  },
+  roll: {
+    name: "Roll", fills: ["nori"],
+    back: () => plate() + [[62, 116], [138, 116], [100, 124]].map(([x, y]) =>
+      p(`M${x - 21} ${y - 10}V${y + 12}A21 10 0 0 0 ${x + 21} ${y + 12}V${y - 10}Z`, "seaweed", `stroke="${k("chinaShade")}" stroke-width="2.4"`) +
+      s(`M${x - 12} ${y + 5}V${y + 14}M${x - 1} ${y + 7}V${y + 16}`, "basil", 1.6, 'opacity=".6"') +
+      e(x, y - 10, 21, 10, "seaweed", `stroke="${k("chinaShade")}" stroke-width="1.4"`) + e(x, y - 10, 18, 8, "rice")).join(""),
+    slots: [{ x: 100, y: 111, scale: 0.68, rotation: 0, role: "main" }, { x: 62, y: 103, scale: 0.6, rotation: -8, role: "side" }, { x: 138, y: 103, scale: 0.6, rotation: 8, role: "garnish" }],
   },
   board: {
     name: "Board", fills: ["wood"],
@@ -472,7 +525,7 @@ const VESSELS = {
     slots: [{ x: 104, y: 94, scale: 0.95, rotation: 0, role: "main" }, { x: 70, y: 98, scale: 0.85, rotation: -10, role: "side" }, { x: 140, y: 98, scale: 0.78, rotation: 10, role: "garnish" }],
   },
   flatbread: {
-    name: "Flatbread", fills: ["injera", "naan", "pupusa"],
+    name: "Flatbread", fills: ["injera", "naan", "pupusa", "toast", "pancake"],
     back: (f) => {
       if (f === "injera") {
         return shadow(100, 146, 82, 14) + e(100, 132, 82, 22, "woodDeep", 'opacity=".25"') + e(100, 128, 82, 22, "injera") +
@@ -482,13 +535,23 @@ const VESSELS = {
         return plate() + p("M44 134C44 116 76 112 104 114C136 116 160 124 156 136C152 148 124 150 100 150C70 150 44 148 44 134Z", "flatbread") +
           [[66, 128, 6], [92, 122, 5], [120, 128, 7], [140, 136, 4], [84, 140, 5]].map(([x, y, r]) => e(x, y, r, r * 0.55, "breadCrust", 'opacity=".55"')).join("");
       }
+      if (f === "toast") {
+        return plate() + [[74, 132, -7], [126, 126, 6]].map(([x, y, r]) => g(at(x, y, r),
+          p("M-31 14C-35 4 -36 -6 -29 -10C-27 -19 27 -19 29 -10C36 -6 35 4 31 14V19Q0 24 -31 19Z", "breadCrust") +
+          p("M-27 13C-30 4 -31 -4 -25 -7C-23 -15 23 -15 25 -7C31 -4 30 4 27 13Q0 17 -27 13Z", "noodle") +
+          [[-14, -4], [6, -8], [16, 5], [-4, 7]].map(([dx, dy]) => e(dx, dy, 3.4, 1.8, "bread")).join(""))).join("");
+      }
+      if (f === "pancake") {
+        return plate() + [140, 131, 122].map((y) => e(100, y, 54, 15, "breadCrust") + e(100, y - 3, 54, 15, "noodle")).join("") +
+          e(100, 119, 47, 12, "bread") + e(82, 115, 12, 3, "noodle", 'opacity=".6"');
+      }
       return plate() + e(100, 132, 50, 16, "breadCrust") + e(100, 128, 50, 16, "bread") +
         [[80, 124, 5], [104, 132, 6], [122, 122, 4], [92, 136, 3]].map(([x, y, r]) => e(x, y, r, r * 0.55, "breadCrust", 'opacity=".7"')).join("");
     },
     slots: [{ x: 100, y: 120, scale: 0.85, rotation: 0, role: "main" }, { x: 66, y: 126, scale: 0.75, rotation: 0, role: "side" }, { x: 134, y: 126, scale: 0.75, rotation: 0, role: "garnish" }],
   },
   pastry: {
-    name: "Pastry", fills: ["empanada", "flan", "round", "pie", "cookie", "pudding"],
+    name: "Pastry", fills: ["empanada", "flan", "round", "pie", "cookie", "pudding", "churro", "cannoli", "truffle"],
     back: (f) => {
       if (f === "empanada") {
         return smallPlate() + p("M50 132C50 96 150 96 150 132Z", "breadCrust") + p("M54 130C56 102 144 102 146 130Z", "bread") +
@@ -509,6 +572,23 @@ const VESSELS = {
           e(x, y + 5, r, r * 0.36, "breadCrust") + e(x, y, r, r * 0.36, "potato") +
           [[-0.5, -0.05], [-0.1, 0.16], [0.35, 0.06], [0.05, -0.18], [0.6, -0.08]].map(([dx, dy]) => e(x + dx * r, y + dy * r, 3, 1.7, "breadCrust", 'opacity=".6"')).join("")).join("");
       }
+      if (f === "churro") {
+        return smallPlate() + [[96, 136, -8], [104, 122, 7], [98, 108, -14]].map(([x, y, r]) => g(at(x, y, r),
+          s("M-42 0H42", "breadCrust", 15) + s("M-42 -1H42", "bread", 11) + s("M-42 -3H42M-42 2.5H42", "breadCrust", 1.8) +
+          [[-32, -5], [-14, 0], [4, -5], [20, 0], [36, -4]].map(([dx, dy]) => c(dx, dy, 1.6, "sugar")).join(""))).join("");
+      }
+      if (f === "cannoli") {
+        return smallPlate() + [[104, 108, -12], [96, 130, 5]].map(([x, y, r]) => g(at(x, y, r),
+          [-40, 40].map((dx) => c(dx, 0, 11, "cream", `stroke="${k("chinaDeep")}" stroke-width="1.6"`)).join("") +
+          p("M-40 -13C-34 -9 34 -9 40 -13C44 -6 44 6 40 13C34 10 -34 10 -40 13C-44 6 -44 -6 -40 -13Z", "breadCrust") +
+          p("M-38 -10C-32 -7 32 -7 38 -10C41 -5 41 1 39 5C30 3 -30 3 -39 5C-41 1 -41 -5 -38 -10Z", "bread") +
+          s("M-6 -8C2 -4 4 4 0 11", "breadCrust", 2.6) + [[-24, -2], [-16, 5], [18, -3], [26, 4]].map(([dx, dy]) => c(dx, dy, 2, "breadCrust")).join(""))).join("");
+      }
+      if (f === "truffle") {
+        return smallPlate() + [[70, 128], [130, 128], [100, 106], [100, 134]].map(([x, y]) =>
+          c(x, y, 17, "chocolate", `stroke="${k("chinaShade")}" stroke-width="2"`) +
+          [[-7, -8, 30], [3, -10, -20], [-10, 2, 70], [0, 0, 10], [9, -3, 80], [5, 8, -40], [-5, 10, 20]].map(([dx, dy, r]) => g(at(x + dx, y + dy, r), s("M-2.4 0H2.4", "gravy", 2.6))).join("")).join("");
+      }
       if (f === "pudding") {
         return smallPlate() + p("M62 138C66 112 72 100 82 97Q100 91 118 97C128 100 134 112 138 138Q100 147 62 138Z", "cream", `stroke="${k("chinaDeep")}" stroke-width="1.6"`) +
           s("M80 104Q76 120 75 136M100 102V139M120 104Q124 120 125 136", "riceShade", 4) + e(90, 100, 9, 2.4, "eggWhite");
@@ -521,21 +601,23 @@ const VESSELS = {
     slots: [{ x: 100, y: 96, scale: 0.75, rotation: 0, role: "main" }, { x: 76, y: 104, scale: 0.6, rotation: -10, role: "side" }, { x: 124, y: 102, scale: 0.6, rotation: 10, role: "garnish" }],
   },
   cup: {
-    name: "Cup", fills: ["milk_tea", "coffee", "matcha", "mango", "milk", "ube", "ice"],
+    name: "Cup", fills: ["milk_tea", "coffee", "matcha", "mango", "milk", "ube", "ice", "tea", "red", "milk_boba", "fruit_boba"],
     back: (f) => {
-      const drink = { milk_tea: "milkTea", coffee: "coffee", matcha: "matcha", mango: "mango", milk: "cream", ube: "ube", ice: "ice" }[f];
+      const drink = { milk_tea: "milkTea", coffee: "coffee", matcha: "matcha", mango: "mango", milk: "cream", ube: "ube", ice: "ice", tea: "breadCrust", red: "berry", milk_boba: "milkTea", fruit_boba: "mango" }[f];
       return shadow(100, 168, 34, 6) + p("M62 58H138L128 164H72Z", "glass") + p("M65 80H135L127.5 160H72.5Z", drink) +
         (f === "ice" ? [[86, 100], [108, 96], [96, 120], [116, 128], [84, 140]].map(([x, y]) => rr(x - 8, y - 8, 16, 16, 4, "eggWhite", 'opacity=".75"')).join("") : "") +
-        s("M114 34L106 152", "straw", 6);
+        s("M114 34L106 152", "straw", 6) +
+        (f.endsWith("_boba") ? [[80, 152], [92, 154], [104, 153], [116, 152], [77, 141], [88, 143], [100, 142], [112, 142], [122, 141], [84, 131], [96, 132], [108, 131]].map(([x, y]) => c(x, y, 5.6, "boba") + c(x - 1.8, y - 1.8, 1.5, "milkTea")).join("") : "");
     },
     front: () => p("M62 58H138L128 164H72Z", "glass", 'opacity=".18"') + s("M70 66L78 156", "eggWhite", 3, 'opacity=".7"') + e(100, 58, 38, 5, "glass", `stroke="${k("chinaDeep")}" stroke-width="1.4" fill-opacity=".5"`),
     slots: [{ x: 100, y: 70, scale: 0.8, rotation: 0, role: "top" }, { x: 80, y: 72, scale: 0.55, rotation: -12, role: "garnish" }, { x: 100, y: 144, scale: 0.85, rotation: 0, role: "bottom" }],
   },
   mug: {
-    name: "Mug", fills: ["clear"],
-    back: () => shadow(100, 160, 46, 7) + s("M138 98C166 92 168 134 134 134", "chinaShade", 9) +
+    name: "Mug", fills: ["clear", "coffee", "milky"],
+    back: (f) => shadow(100, 160, 46, 7) + s("M138 98C166 92 168 134 134 134", "chinaShade", 9) +
       p("M58 88V136C58 152 72 158 98 158S138 152 138 136V88Z", "china") + p("M118 96C120 130 118 148 104 158C126 157 138 151 138 136V88Z", "chinaShade", 'opacity=".7"') +
-      e(98, 88, 40, 11, "chinaDeep") + e(98, 89, 35, 8, "limeFlesh") + e(86, 87, 10, 2, "eggWhite", 'opacity=".6"') +
+      e(98, 88, 40, 11, "chinaDeep") + e(98, 89, 35, 8, { clear: "limeFlesh", coffee: "coffee", milky: "milkTea" }[f]) +
+      (f === "milky" ? e(98, 89, 22, 4.6, "cream") : e(86, 87, 10, 2, "eggWhite", 'opacity=".6"')) +
       s("M84 66C78 58 90 52 84 42M108 66C102 58 114 52 108 42", "chinaDeep", 3.4, 'opacity=".8"'),
     front: () => s("M58 88a40 11 0 0 0 80 0", "china", 4),
     slots: [{ x: 98, y: 82, scale: 0.7, rotation: 0, role: "top" }, { x: 78, y: 85, scale: 0.55, rotation: -12, role: "garnish" }, { x: 118, y: 85, scale: 0.55, rotation: 12, role: "garnish" }],

@@ -99,6 +99,20 @@ def members(row):
     return set(row["draws"]) | set(row["likeness"])
 
 
+def likenesses(rules):
+    """Every drawing that may stand for a near kind: its topping or fill id, and the foods."""
+    found = {}
+    for name, row in [*rules["toppings"].items(), *((fill_id(row), row) for row in rules["bases"])]:
+        if row.get("likeness"):
+            found.setdefault(name, []).extend(row["likeness"])
+    return found
+
+
+def shown_by(row, rules):
+    """The foods a base row shows."""
+    return {i for group in row["shows"] for i in expand(group, rules)}
+
+
 def true_bases(dish, rules):
     """The base rows that take the dish's format and show only food the dish has."""
     return [row for row in rules["bases"] if dish["format"] in row["formats"]
@@ -121,9 +135,10 @@ def case_of(ingredient, dish, rules):
 
 
 def drawing_of(ingredient, dish, rules):
-    """(topping, rank) for one ingredient of the dish, or None when nothing draws it."""
+    """(topping, rank) for one ingredient of the dish, or None when nothing draws it.
+    A case with no topping says the food is there but not in sight."""
     if case := case_of(ingredient, dish, rules):
-        return case["topping"], case["rank"]
+        return (case["topping"], case["rank"]) if "topping" in case else None
     return next(((topping, row["rank"]) for topping, row in rules["toppings"].items() if ingredient in members(row)), None)
 
 
@@ -149,7 +164,7 @@ def draw(dish, data):
     """The dish's map: its base, then the food its base does not show, by rank."""
     rules = data["rules"]
     base = base_of(dish, rules)
-    drawn = set() if base.get("tints") else {i for group in base["shows"] for i in expand(group, rules)}
+    drawn = set() if base.get("tints") else shown_by(base, rules)
     ranked = sorted((RANKS.index(rank), at, topping)
                     for at, (ingredient, topping, rank) in enumerate(candidates(dish, rules)) if ingredient not in drawn)
     toppings, garnishes = [], 0
@@ -173,10 +188,12 @@ def each(drawn, data):
 
 
 def bare(drawn, data):
-    """Bare: every dish shows some food."""
-    return [f"dish {dish['id']}: bare, {fill_id(art)} with no food; give one of its ingredients a topping or a base"
+    """Bare: every dish shows some food. A sauce alone on an empty vessel is not food."""
+    rows = data["rules"]["toppings"]
+    return [f"dish {dish['id']}: bare, {fill_id(art)} with {'only ' + ', '.join(art['toppings']) if art['toppings'] else 'no food'}; "
+            "give one of its ingredients a topping or a base"
             for dish, art in each(drawn, data)
-            if not art["toppings"] and not shows_food(dish, art, data["rules"])]
+            if all(rows[t].get("sauce") for t in art["toppings"]) and not shows_food(dish, art, data["rules"])]
 
 
 def base(drawn, data):
@@ -213,7 +230,8 @@ def depicted(data):
     cased = {}
     for ingredient, cases in rules["cases"].items():
         for case in cases:
-            cased.setdefault(case["topping"], set()).add(ingredient)
+            if "topping" in case:
+                cased.setdefault(case["topping"], set()).add(ingredient)
     for fill in rules["fillClasses"].keys() | fills:
         yield f"fill '{fill}'", rules["fillClasses"].get(fill), fills.get(fill) or set(), {}
     for topping, row in rules["toppings"].items():
@@ -226,11 +244,11 @@ def classes(drawn, data):
     glyph stands for a food that lacks a class the glyph depicts."""
     rules, vocabulary = data["rules"], data["catalogue"]["vocabulary"]
     problems = []
-    for what, declared, proof, likenesses in depicted(data):
+    for what, declared, proof, near in depicted(data):
         if declared is None or set(declared) != proof:
             problems.append(f"{WHERE}: {what} says it depicts {declared}, but the foods it draws share {sorted(proof)}")
         problems += [f"{WHERE}: {what} may not stand for '{food}', which is not {', '.join(sorted(proof - carried))}"
-                     for food, carried in likenesses.items() if proof - carried]
+                     for food, carried in near.items() if proof - carried]
     excludes = {r["id"]: set(r["excludes"]) for r in vocabulary["restrictions"]}
     for dish, art in each(drawn, data):
         parts = {fill_id(art): rules["fillClasses"].get(fill_id(art), [])}
@@ -244,8 +262,8 @@ def classes(drawn, data):
 def coverage(drawn, data):
     """Coverage: the data says, for every ingredient a dish uses, what draws it or that nothing does."""
     rules = data["rules"]
-    placed = set(rules["cases"]).union(*(members(row) for row in rules["toppings"].values()))
-    placed |= {i for row in rules["bases"] for group in row["shows"] for i in expand(group, rules)}
+    placed = {i for i, cases in rules["cases"].items() if any("topping" in case for case in cases)}
+    placed = placed.union(*(members(row) for row in rules["toppings"].values()), *(shown_by(row, rules) for row in rules["bases"]))
     listed = set(rules["undrawn"]) | set(rules["unseen"])
     used = {i for dish in data["catalogue"]["dishes"] for i in dish["ingredients"]}
     problems = [f"{WHERE}: ingredient '{i}' is in no row; give it a topping or a base, or list it in undrawn or unseen"
@@ -275,13 +293,17 @@ def dead(drawn, data):
         "fill": (fills, [rules["noDish"], *rules["fallbacks"].values(), *rules["fillClasses"], *map(fill_id, rules["bases"])]),
         "topping": (set(glyphs["toppings"]), rules["toppings"]),
         "topping row": (set(rules["toppings"]), [*(t for row in rules["courseToppings"].values() for t in row),
-                                                 *(case["topping"] for _, case in cases)]),
+                                                 *(case["topping"] for _, case in cases if "topping" in case)]),
         "vessel": (set(glyphs["vessels"]), rules["nameWords"].values()),
         "condition": (CONDITIONS, [name for when in conditions for name in when]),
-        "rank": (set(RANKS[1:]), [row["rank"] for row in [*rules["toppings"].values(), *(case for _, case in cases)]]),
+        "rank": (set(RANKS[1:]), [row["rank"] for row in [*rules["toppings"].values(), *(case for _, case in cases if "rank" in case)]]),
     }
     problems = [f"{WHERE}: unknown {kind} '{name}'" for kind, (names, uses) in known.items() for name in sorted(set(uses) - names)]
     problems += [f"{WHERE}: ingredient '{i}' has two topping rows" for i in sorted({i for i in named if named.count(i) > 1})]
+    problems += [f"{WHERE}: base row {at} ({fill_id(row)}) has likeness '{i}', which it does not show" for at, row in enumerate(rules["bases"])
+                 for i in row.get("likeness", []) if i not in shown_by(row, rules)]
+    problems += [f"{WHERE}: case '{case['name']}' ({ingredient}) needs both a topping and a rank, or neither"
+                 for ingredient, case in cases if ("topping" in case) != ("rank" in case)]
     restrictions = {r["id"] for r in vocabulary["restrictions"]}
     problems += [f"dish {dish['id']}: unknown claim '{claim}'"
                  for dish in data["catalogue"]["dishes"] for claim in dish["claims"] if claim not in restrictions]
