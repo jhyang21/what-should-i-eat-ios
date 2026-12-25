@@ -47,6 +47,18 @@ struct PlaceLookupTests {
         }
     }
 
+    /// As `LivePlaceLookup` with no provider for the source: Yelp refs throw
+    /// and Apple's still answer. Its log is the first lookup's.
+    @Test func aFixtureLookupWithoutYelpRefusesOnlyYelpRefs() async throws {
+        let yelp = try #require(Self.stableFixtures.first { $0.source == .yelp }).ref
+        let apple = try #require(Self.stableFixtures.first { $0.source == .apple }).ref
+        let all = FixturePlaceLookup()
+        let appleOnly = all.asking([.apple])
+        await #expect(throws: ProviderFailure.notConfigured) { try await appleOnly.place(yelp) }
+        #expect(try await appleOnly.place(apple) != nil)
+        #expect(all.lookups == [yelp, apple])
+    }
+
     @Test func theFixtureLookupLogsEveryRefInOrder() async throws {
         let refs = Array(Self.stableFixtures.map(\.ref).reversed())
         let lookup = FixturePlaceLookup()

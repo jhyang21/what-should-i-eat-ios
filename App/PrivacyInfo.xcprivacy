@@ -9,13 +9,64 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 
-	<!-- Required-reason APIs and collected data are empty while the app is
-	     a blank shell. Phase 10 (hardening) fills both in step with the App
-	     Privacy answers in App Store Connect. CI checks this file reaches
-	     the app bundle. -->
+	<!-- Required-reason APIs: UserDefaults, for the data-sharing marker
+	     alone (SharingOffMarker.swift: an "off" the store could not keep).
+	     CA92.1: only the app reads and writes it, and it never leaves the
+	     phone. check-hygiene.py fails if this entry and the sources that
+	     may use UserDefaults disagree. GRDB ships its own manifest.
+	     docs/store/submission-audit.md lists the search. CI checks this
+	     file reaches the app bundle. -->
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+
+	<!-- Collected data, in step with the App Privacy answers in
+	     docs/store/app-privacy-answers.md: change both together. -->
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<!-- The random install ID: sent with usage events only, and
+		     kept by the server only as an HMAC, on those events and
+		     rate-limit counters. With Yelp on, App Attest, place
+		     searches and place lookups send it too. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Usage events (wsie_event), kept 180 days, keyed by the install
+		     ID's HMAC. Off until the person turns usage data on. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<!-- No location and no search words: Yelp is off in this build
+		     (Config/App.xcconfig), so neither reaches our server. With it
+		     on, Precise Location and Search History come back here;
+		     scripts/tests/test_yelp_switch.py fails until they do. -->
+	</array>
 </dict>
 </plist>

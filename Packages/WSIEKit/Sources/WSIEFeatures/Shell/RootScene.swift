@@ -12,13 +12,18 @@ public struct RootScene: View {
     }
 
     public var body: some View {
-        if shell.restartNeeded {
-            // The data is gone, so nothing built on the old models shows
-            // (docs/app-spec.md, 3.2).
-            LaunchFailureView(.restartAfterWipe) { shell.retryRebuild() }
-        } else {
-            areas
+        Group {
+            if shell.restartNeeded {
+                // The data is gone, so nothing built on the old models shows
+                // (docs/app-spec.md, 3.2).
+                LaunchFailureView(.restartAfterWipe) { shell.retryRebuild() }
+            } else {
+                areas
+            }
         }
+        // The one haptics host, over every area and the sheets and cover
+        // they present (docs/app-spec.md, 3.2; `check_haptics_host`).
+        .wsieHaptics(shell.haptics)
     }
 
     private var areas: some View {

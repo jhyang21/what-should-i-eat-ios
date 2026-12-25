@@ -83,13 +83,18 @@ struct MigrationTests {
             try db.execute(
                 sql: """
                     UPDATE settings SET install_id = '5eed0001-0000-4000-8000-000000000001', previous_opener = 'seed', erase_seq = 2,
-                      taste_reset_seq = 1, activity_days = '20797', wipe_seq = 3, intro_done = 1
+                      taste_reset_seq = 1, activity_days = '20797', wipe_seq = 3, intro_done = 1,
+                      live_start_seq = 4, telemetry_enabled = 1
                     WHERE id = 1
                     """)
             try db.execute(sql: "INSERT INTO telemetry_queue (id, data) VALUES (1, X'7631')")
             try db.execute(
-                sql: "INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, X'7631', ?)", arguments: [time])
-            try db.execute(sql: "INSERT INTO nearby_snapshot (id, data) VALUES (1, X'763142')")
+                sql: """
+                    INSERT INTO session_snapshot (id, data, saved_at, start_seq, started_at, last_event_id, read_rule)
+                    VALUES (1, X'7631', ?, 4, ?, 9, 'seed-rule')
+                    """,
+                arguments: [time, time])
+            try db.execute(sql: "INSERT INTO nearby_snapshot (id, data, start_seq) VALUES (1, X'763142', 4)")
         },
     ]
 
@@ -127,6 +132,28 @@ struct MigrationTests {
         #expect(fingerprint(base) != fingerprint("CREATE TABLE t (a TEXT DEFAULT '  ', \"b c\" TEXT)"))
         #expect(fingerprint(base) != fingerprint("CREATE TABLE t (a TEXT DEFAULT ' ', \"b  c\" TEXT)"))
         #expect(Fingerprint.normalized("SELECT  'it''s  here' ,\n x") == "SELECT 'it''s  here' , x")
+    }
+
+    @Test("no migration has SQL the fingerprint would read wrongly")
+    func statementsAreReadable() {
+        for migration in Schema.migrations {
+            for sql in migration.statements {
+                #expect(Fingerprint.unreadable(in: sql) == nil, "\(migration.id): \(sql.prefix(60))")
+            }
+        }
+    }
+
+    @Test("SQL that would give two schemas one fingerprint is refused", arguments: [
+        ("--", "CREATE TABLE t (a -- note\n, b)", "CREATE TABLE t (a -- note , b)"),
+        ("/*", "SELECT 1 /* it's */ + ' x'", "SELECT 1 /* it's */ + '  x'"),
+        ("[", "CREATE TABLE t ([a b])", "CREATE TABLE t ([a  b])"),
+        ("`", "CREATE TABLE t (`a b`)", "CREATE TABLE t (`a  b`)"),
+        ("\u{A0}", "CREATE TABLE t (a\u{A0}b)", "CREATE TABLE t (a\u{A0}\u{A0}b)"),
+    ])
+    func unreadableSQLIsRefused(_ mark: String, _ one: String, _ other: String) {
+        #expect(Fingerprint.normalized(one) == Fingerprint.normalized(other))
+        #expect(Fingerprint.unreadable(in: one) == mark)
+        #expect(Fingerprint.unreadable(in: other) == mark)
     }
 
     @Test("every migration has an upgrade seed")
@@ -185,6 +212,9 @@ struct MigrationTests {
             #expect(snapshot != nil, "the seed wrote no snapshot")
             #expect(storedQueue != nil, "the seed wrote no telemetry queue")
             #expect(introDone == true, "the seed did not set intro_done")
+            // Data sharing is off by default; the seed turned it on, and an
+            // upgrade must not turn it off.
+            #expect(try store.settings.telemetryEnabled(), "the data-sharing choice was lost upgrading from \(version)")
             let seq = try #require(wipeSeq, "the seed wrote no wipe_seq")
             #expect(seq > 0, "the seed left wipe_seq at its default")
             #expect(try store.sessionSnapshot.load()?.data == snapshot, "from \(version)")
@@ -192,7 +222,8 @@ struct MigrationTests {
             #expect(try store.sessionSnapshot.loadNearby() == nearby, "from \(version)")
             // A session saved before the upgrade still saves after it.
             #expect(try store.sessionSnapshot.epoch() == .init(wipeSeq: seq), "from \(version)")
-            try store.sessionSnapshot.save(Data("after upgrade".utf8), epoch: .init(wipeSeq: seq))
+            try store.sessionSnapshot.save(Data("after upgrade".utf8), epoch: .init(wipeSeq: seq),
+                                           mark: try store.sessionSnapshot.currentMark())
             #expect(try store.settings.telemetryQueue() == storedQueue, "from \(version)")
             #expect(try store.settings.introDone() == introDone, "from \(version)")
         }

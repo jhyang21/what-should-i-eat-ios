@@ -14,6 +14,7 @@ public nonisolated enum WSIEIcon {
     public static let forward = "arrow.right"
     public static let offline = "wifi.slash"
     public static let dismiss = "xmark"
+    public static let more = "ellipsis"
 }
 
 /// An SF Symbol set in a text style, hidden from VoiceOver: the words beside

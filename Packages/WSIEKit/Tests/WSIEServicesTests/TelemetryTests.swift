@@ -35,13 +35,17 @@ struct TelemetryTests {
     }
 
     private static let ok = StubTransport.status(200, json: #"{"ok":true,"accepted":1}"#)
+    /// A 400 whose server time is an hour behind `now`, so a resend would
+    /// carry other times.
+    private static let refusedByAnHour = StubTransport.status(
+        400, json: #"{"error":"bad_request"}"#, headers: ["Date": "Fri, 15 Jan 2027 07:00:00 GMT"])
 
     // MARK: - Payload
 
     @Test func theBatchHoldsOnlyTheFourEnvelopeFields() async throws {
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .sent(accepted: 1))
 
         let request = try #require(transport.requests.first)
@@ -64,7 +68,7 @@ struct TelemetryTests {
             .dishShown, at: Self.now, dishID: Self.dishes.id("pho-bo"), mode: .guided,
             milliseconds: 1_234, questions: 4, rung: 1, source: .yelp, first: true
         ))
-        await telemetry.record(full)
+        telemetry.record(full)
         await telemetry.flush()
 
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
@@ -136,7 +140,7 @@ struct TelemetryTests {
     @Test func offRecordsNothingAndSendsNothing() async {
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport, enabled: false)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.queuedCount == 0)
         #expect(await telemetry.flush() == .disabled)
         #expect(transport.callCount == 0)
@@ -145,7 +149,7 @@ struct TelemetryTests {
     @Test func turningItOffDropsTheQueue() async {
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport)
-        for _ in 0..<3 { await telemetry.record(event()) }
+        for _ in 0..<3 { telemetry.record(event()) }
         await telemetry.setEnabled(false)
         #expect(await telemetry.queuedCount == 0)
         await telemetry.setEnabled(true)
@@ -157,11 +161,9 @@ struct TelemetryTests {
     /// behind the phone would make a client that kept going resend at
     /// once. Turned off meanwhile, it starts nothing more.
     @Test(.timeLimit(.minutes(1))) func turningItOffStopsAFlushUnderWay() async {
-        let refused = StubTransport.status(
-            400, json: #"{"error":"bad_request"}"#, headers: ["Date": "Fri, 15 Jan 2027 07:00:00 GMT"])
-        let transport = HeldTransport(StubTransport(always: refused))
+        let transport = HeldTransport(StubTransport(always: Self.refusedByAnHour))
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
         let flush = Task { await telemetry.flush() }
         await transport.started.wait()
         await telemetry.setEnabled(false)
@@ -176,7 +178,7 @@ struct TelemetryTests {
         let transport = StubTransport(always: Self.ok)
         let reachability = HeldReachability()
         let telemetry = client(transport: transport, reachability: reachability)
-        await telemetry.record(event())
+        telemetry.record(event())
         let flush = Task { await telemetry.flush() }
         await reachability.started.wait()
         await telemetry.setEnabled(false)
@@ -185,12 +187,105 @@ struct TelemetryTests {
         #expect(transport.callCount == 0)
     }
 
+    /// The off and on run on the actor straight after the record, with no
+    /// chance for a task in between: an event that reached the client by a
+    /// hop of its own would land after the "on" and be sent.
+    @Test func anEventRecordedBeforeAnOffAndOnIsNeverKept() async throws {
+        let transport = StubTransport(always: Self.ok)
+        let telemetry = client(transport: transport)
+        await telemetry.recordThenOffAndOn(event(.sessionStarted))
+        // Through the protocol, as a feature calls it: no `await`, so a
+        // `record` that waits for the actor again does not compile.
+        let recorder: any TelemetryRecording = telemetry
+        recorder.record(event(.placeOpened))
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(try Self.sentTypes(transport) == [["place_opened"]])
+    }
+
+    /// Nothing asks the client for anything after the record; the event
+    /// still reaches the store.
+    @Test(.timeLimit(.minutes(1))) func aRecordedEventIsStoredWithoutAFlush() async {
+        let store = SignallingQueueStore()
+        let telemetry = client(transport: StubTransport(), online: false, store: store)
+        telemetry.record(event())
+        // The time limit cancels the test, and a latch does not hear that.
+        await withTaskCancellationHandler {
+            await store.saved.wait()
+        } onCancel: {
+            store.saved.open()
+        }
+    }
+
+    /// Off then on while the network check is out: the batch the flush
+    /// holds is from before the off, so only the event after "on" goes.
+    @Test(.timeLimit(.minutes(1))) func offThenOnDuringTheNetworkCheckSendsOnlyNewEvents() async throws {
+        let transport = StubTransport(always: Self.ok)
+        let reachability = HeldReachability()
+        let telemetry = client(transport: transport, reachability: reachability)
+        telemetry.record(event(.sessionStarted))
+        let flush = Task { await telemetry.flush() }
+        await reachability.started.wait()
+        await telemetry.setEnabled(false)
+        await telemetry.setEnabled(true)
+        telemetry.record(event(.placeOpened))
+        reachability.release.open()
+        #expect(await flush.value == .sent(accepted: 1))
+        #expect(try Self.sentTypes(transport) == [["place_opened"]])
+    }
+
+    /// Off then on while the first request is out. Its 400 carries a server
+    /// time an hour behind the phone, which would resend the batch.
+    @Test(.timeLimit(.minutes(1))) func offThenOnBeforeA400ResendsNothingFromBefore() async throws {
+        let answers = StubTransport([Self.refusedByAnHour], fallback: Self.ok)
+        let transport = HeldTransport(answers)
+        let telemetry = client(transport: transport)
+        telemetry.record(event(.sessionStarted))
+        let flush = Task { await telemetry.flush() }
+        await transport.started.wait()
+        await telemetry.setEnabled(false)
+        await telemetry.setEnabled(true)
+        telemetry.record(event(.placeOpened))
+        transport.release.open()
+        #expect(await flush.value == .sent(accepted: 1))
+        // The first request had left before the off.
+        #expect(try Self.sentTypes(answers) == [["session_started"], ["place_opened"]])
+    }
+
+    /// Off then on while the first request is out; its 500 would put the
+    /// batch back, in memory and in the store, for the next flush.
+    @Test(.timeLimit(.minutes(1))) func offThenOnBeforeA500QueuesNothingFromBefore() async throws {
+        let answers = StubTransport([StubTransport.status(500)], fallback: Self.ok)
+        let transport = HeldTransport(answers)
+        let store = InMemoryTelemetryQueueStore()
+        let telemetry = client(transport: transport, store: store)
+        telemetry.record(event(.sessionStarted))
+        let flush = Task { await telemetry.flush() }
+        await transport.started.wait()
+        await telemetry.setEnabled(false)
+        await telemetry.setEnabled(true)
+        transport.release.open()
+        #expect(await flush.value == .deferred)
+        #expect(await telemetry.queuedCount == 0)
+        #expect(store.loadTelemetryQueue() == nil)
+        telemetry.record(event(.placeOpened))
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(try Self.sentTypes(answers) == [["session_started"], ["place_opened"]])
+    }
+
+    /// The event types in each request sent, in order.
+    private static func sentTypes(_ transport: StubTransport) throws -> [[String]] {
+        try transport.requests.map { request in
+            let events = try TestValues.jsonObject(request.httpBody)["events"] as? [[String: Any]]
+            return (events ?? []).compactMap { $0["type"] as? String }
+        }
+    }
+
     // MARK: - Offline queue
 
     @Test func offlineEventsWaitAndTheOldestGoPastTheCap() async {
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport, online: false)
-        for _ in 0..<(TelemetryClient.queueCapacity + 25) { await telemetry.record(event()) }
+        for _ in 0..<(TelemetryClient.queueCapacity + 25) { telemetry.record(event()) }
         #expect(await telemetry.flush() == .offline)
         #expect(await telemetry.queuedCount == TelemetryClient.queueCapacity)
         #expect(transport.callCount == 0)
@@ -200,8 +295,8 @@ struct TelemetryTests {
         let clock = FixedClock(Self.now)
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
-        await telemetry.record(event(at: Self.now))
-        await telemetry.record(event(.placesShown, at: Self.now.addingTimeInterval(20 * 86_400)))
+        telemetry.record(event(at: Self.now))
+        telemetry.record(event(.placesShown, at: Self.now.addingTimeInterval(20 * 86_400)))
         clock.advance(by: 29 * 86_400 + 1)
 
         await telemetry.flush()
@@ -213,7 +308,7 @@ struct TelemetryTests {
     @Test func batchesHoldFiftyEvents() async throws {
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport)
-        for _ in 0..<120 { await telemetry.record(event()) }
+        for _ in 0..<120 { telemetry.record(event()) }
         await telemetry.flush()
 
         #expect(transport.callCount == 3)
@@ -232,12 +327,12 @@ struct TelemetryTests {
             StubTransport.failing(.timedOut),
         ], fallback: Self.ok)
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
 
         #expect(await telemetry.flush() == .deferred)
         #expect(await telemetry.flush() == .deferred)
         // Recorded between retries: waits for the next batch.
-        await telemetry.record(event(.placeOpened))
+        telemetry.record(event(.placeOpened))
         #expect(await telemetry.flush() == .sent(accepted: 2))
 
         let bodies = try transport.requests.map { try TestValues.jsonObject($0.httpBody) }
@@ -253,7 +348,7 @@ struct TelemetryTests {
     @Test func aRefusedBatchIsDroppedNotRetried() async {
         let transport = StubTransport([StubTransport.status(400, json: #"{"error":"bad_request"}"#)], fallback: Self.ok)
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .nothingToSend)
         #expect(await telemetry.queuedCount == 0)
         #expect(transport.callCount == 1)
@@ -262,7 +357,7 @@ struct TelemetryTests {
     @Test func aRateLimitKeepsTheBatch() async {
         let transport = StubTransport(always: StubTransport.status(429, json: #"{"error":"rate_limited"}"#))
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
         #expect(await telemetry.queuedCount == 1)
     }
@@ -271,12 +366,12 @@ struct TelemetryTests {
         let failures = Array(repeating: StubTransport.status(500), count: TelemetryClient.maxBatchAttempts)
         let transport = StubTransport(failures, fallback: Self.ok)
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
         for _ in 0..<TelemetryClient.maxBatchAttempts {
             #expect(await telemetry.flush() == .deferred)
         }
 
-        await telemetry.record(event(.placeOpened))
+        telemetry.record(event(.placeOpened))
         #expect(await telemetry.flush() == .sent(accepted: 1))
         #expect(transport.callCount == TelemetryClient.maxBatchAttempts + 1)
         let first = try TestValues.jsonObject(transport.requests.first?.httpBody)
@@ -289,7 +384,7 @@ struct TelemetryTests {
         let failures = Array(repeating: StubTransport.failing(.timedOut), count: TelemetryClient.maxBatchAttempts)
         let transport = StubTransport(failures, fallback: Self.ok)
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
         for _ in 0..<TelemetryClient.maxBatchAttempts {
             #expect(await telemetry.flush() == .deferred)
         }
@@ -305,7 +400,7 @@ struct TelemetryTests {
         let failures = Array(repeating: StubTransport.status(401, json: body), count: TelemetryClient.maxBatchAttempts + 1)
         let transport = StubTransport(failures, fallback: Self.ok)
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
         for _ in 0...TelemetryClient.maxBatchAttempts {
             #expect(await telemetry.flush() == .notConfigured)
         }
@@ -320,7 +415,7 @@ struct TelemetryTests {
         let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#)
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
         clock.advance(by: RateLimitWait.defaultRetryAfter - 1)
@@ -337,7 +432,7 @@ struct TelemetryTests {
         let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": retryAfter])
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
         #expect(await telemetry.flush() == .sent(accepted: 1))
         #expect(transport.callCount == 2)
@@ -350,7 +445,7 @@ struct TelemetryTests {
         let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "60"])
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
         clock.advance(by: -60 * 60)
@@ -362,7 +457,7 @@ struct TelemetryTests {
         let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "120"])
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
-        await telemetry.record(event())
+        telemetry.record(event())
 
         #expect(await telemetry.flush() == .deferred)
         #expect(await telemetry.flush() == .deferred)
@@ -385,7 +480,7 @@ struct TelemetryTests {
         ])
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
         // Not asked again hourly through the day.
@@ -411,7 +506,7 @@ struct TelemetryTests {
         ])
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
         clock.advance(by: 61_200 - 1)
@@ -428,7 +523,7 @@ struct TelemetryTests {
         let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "172800"])
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
         let longest = RateLimitWait.secondsUntilUTCDayEnds(Self.now) + RateLimitWait.dayEndMargin
@@ -445,7 +540,7 @@ struct TelemetryTests {
         let limited = StubTransport.status(429, json: #"{"error":"rate_limited"}"#, headers: ["Retry-After": "57600"])
         let transport = StubTransport([limited], fallback: Self.ok)
         let telemetry = client(transport: transport, clock: clock)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .deferred)
 
         clock.set(Self.now.addingTimeInterval(-2 * RateLimitWait.secondsPerDay))
@@ -476,7 +571,7 @@ struct TelemetryTests {
             return try answer(request)
         })
         let telemetry = client(transport: transport)
-        await telemetry.record(event())
+        telemetry.record(event())
 
         #expect(await telemetry.flush() == .sent(accepted: 1))
         #expect(transport.callCount == 2, "the first answer teaches the offset; one resend")
@@ -488,7 +583,7 @@ struct TelemetryTests {
         #expect(first["batchId"] as? String == resent["batchId"] as? String)
 
         // Learned: the next batch goes right the first time.
-        await telemetry.record(event(.placeOpened))
+        telemetry.record(event(.placeOpened))
         #expect(await telemetry.flush() == .sent(accepted: 1))
         #expect(transport.callCount == 3)
     }
@@ -496,7 +591,7 @@ struct TelemetryTests {
     @Test func noConfigSendsNothingAndKeepsTheQueue() async {
         let transport = StubTransport(always: Self.ok)
         let telemetry = client(transport: transport, config: nil)
-        await telemetry.record(event())
+        telemetry.record(event())
         #expect(await telemetry.flush() == .notConfigured)
         #expect(await telemetry.queuedCount == 1)
         #expect(transport.callCount == 0)
@@ -507,8 +602,9 @@ struct TelemetryTests {
     @Test func aRelaunchStartsFromTheStoredQueue() async throws {
         let store = InMemoryTelemetryQueueStore()
         let before = client(transport: StubTransport(), online: false, store: store)
-        await before.record(event())
-        await before.record(event(.placeOpened))
+        before.record(event())
+        before.record(event(.placeOpened))
+        #expect(await before.queuedCount == 2)
         #expect(store.loadTelemetryQueue() != nil)
 
         let transport = StubTransport(always: Self.ok)
@@ -526,7 +622,7 @@ struct TelemetryTests {
         let store = InMemoryTelemetryQueueStore()
         let first = StubTransport(always: StubTransport.status(503, json: #"{"error":"upstream"}"#))
         let before = client(transport: first, store: store)
-        await before.record(event())
+        before.record(event())
         #expect(await before.flush() == .deferred)
 
         let second = StubTransport(always: Self.ok)
@@ -541,7 +637,7 @@ struct TelemetryTests {
     @Test func turningItOffClearsTheStore() async {
         let store = InMemoryTelemetryQueueStore()
         let telemetry = client(transport: StubTransport(), online: false, store: store)
-        await telemetry.record(event())
+        telemetry.record(event())
         await telemetry.setEnabled(false)
         #expect(store.loadTelemetryQueue() == nil)
     }
@@ -549,7 +645,8 @@ struct TelemetryTests {
     @Test func launchingWhileOffClearsTheStore() async {
         let store = InMemoryTelemetryQueueStore()
         let before = client(transport: StubTransport(), online: false, store: store)
-        await before.record(event())
+        before.record(event())
+        #expect(await before.queuedCount == 1)
 
         let after = client(transport: StubTransport(), enabled: false, store: store)
         #expect(await after.queuedCount == 0)
@@ -578,7 +675,8 @@ struct TelemetryTests {
     @Test func aQueueAnotherInstallStoredIsDropped() async throws {
         let store = InMemoryTelemetryQueueStore()
         let before = client(transport: StubTransport(), online: false, store: store)
-        await before.record(event())
+        before.record(event())
+        #expect(await before.queuedCount == 1)
         #expect(store.loadTelemetryQueue() != nil)
 
         let transport = StubTransport(always: Self.ok)
@@ -623,5 +721,25 @@ struct TelemetryTests {
         #expect(AppVersion.sanitized("1.2.3 (45)") == "1.2.3 (45)")
         #expect(AppVersion.sanitized("1.2.3-beta") == "0")
         #expect(AppVersion.sanitized("") == "0")
+    }
+}
+
+extension TelemetryClient {
+    /// On the actor, so nothing else runs on it from the record to the "on".
+    fileprivate func recordThenOffAndOn(_ event: TelemetryEvent) {
+        record(event)
+        setEnabled(false)
+        setEnabled(true)
+    }
+}
+
+/// Opens `saved` at the first save of a queue.
+private final class SignallingQueueStore: TelemetryQueueStoring {
+    let saved = Latch()
+
+    func loadTelemetryQueue() -> Data? { nil }
+
+    func saveTelemetryQueue(_ data: Data?) {
+        if data != nil { saved.open() }
     }
 }

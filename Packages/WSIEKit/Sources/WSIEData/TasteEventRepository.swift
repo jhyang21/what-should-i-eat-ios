@@ -11,11 +11,14 @@ import GRDB
 /// `MealHistoryRepository.confirm` (`mayLearn`), `saved` by
 /// `SavedMealRepository.save`. Callers record an `impression` only once
 /// the dish is on screen; nothing here can check that (the app shell
-/// owns it). Every write trims the log to
-/// `EventRetention.maxEvents`, dropping zero-signal events (impressions)
-/// before any event that carries a signal. Nothing is deleted by age on a
-/// write: a clock that jumps ahead must not wipe the log. `pruneExpired`
-/// does the age trim, and only on evidence from several days.
+/// owns it).
+///
+/// Writes only append. The log shrinks only when a live session starts
+/// (`trimAtLiveStart`: the age prune, then the count cap) and on the three
+/// erases. So the rows a session's live start read stay until the next
+/// live start, and every rebuild of that session reads them again through
+/// its `HistoryMark` (app-spec 2.5). The log holds at most `maxEvents` plus
+/// the events written since the last live start.
 public struct TasteEventRepository: Sendable {
     let database: AppDatabase
     let clock: WallClock
@@ -60,43 +63,8 @@ public struct TasteEventRepository: Sendable {
         }
     }
 
-    /// The log as the engine reads it: known kinds and modes inside the
-    /// retention window at the clock's time (none from the future), at most
-    /// `maxEvents`, oldest first.
-    public func engineHistory() throws -> [HistoryEvent] {
-        let now = clock.now()
-        return try database.read { db in try engineHistory(db, now: now) }
-    }
-
     public func count() throws -> Int {
         try database.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM taste_event") ?? 0 }
-    }
-
-    /// Deletes events past the retention window, and returns how many
-    /// went. The app calls this once a launch.
-    ///
-    /// An event goes only when `EventRetention.pruneEvidenceDays` distinct
-    /// days with recorded events fall after its expiry, and when it is past
-    /// the window at the clock's time too. One session under a clock set
-    /// far ahead is one day of evidence, so it deletes nothing; a clock set
-    /// back moves the window back and drops the days after today, so it
-    /// deletes nothing new either.
-    ///
-    /// Known limit: the days are clock days. A user who sets the clock to
-    /// three later dates in one sitting, using the app on each, meets the
-    /// rule. That user chose those dates; no network time is used.
-    @discardableResult
-    public func pruneExpired() throws -> Int {
-        let now = clock.now()
-        let today = EventRetention.day(now)
-        return try database.write { db in
-            let days = try Self.activityDays(db).filter { $0 <= today }
-            guard days.count >= EventRetention.pruneEvidenceDays else { return 0 }
-            let evidence = EventRetention.start(ofDay: days[EventRetention.pruneEvidenceDays - 1])
-            try db.execute(
-                sql: "DELETE FROM taste_event WHERE occurred_at < ?", arguments: [retention.cutoff(min(now, evidence))])
-            return db.changesCount
-        }
     }
 
     /// "Forget this dish": deletes every event for it and the session
@@ -119,6 +87,37 @@ public struct TasteEventRepository: Sendable {
     }
 
     // MARK: Inside a transaction
+
+    /// A live start's trim, inside its write transaction: the age prune,
+    /// then the count cap. Returns the newest event id left, for the mark.
+    func trimAtLiveStart(_ db: Database, now: Date) throws -> Int64 {
+        try pruneExpired(db, now: now)
+        try capCount(db)
+        return try Int64.fetchOne(db, sql: "SELECT MAX(id) FROM taste_event") ?? 0
+    }
+
+    /// Deletes events past the retention window at `now`, and returns how
+    /// many went. The app runs it only through `trimAtLiveStart`.
+    ///
+    /// An event goes only when `EventRetention.pruneEvidenceDays` distinct
+    /// days with recorded events fall after its expiry, and when it is past
+    /// the window at `now` too. One session under a clock set
+    /// far ahead is one day of evidence, so it deletes nothing; a clock set
+    /// back moves the window back and drops the days after today, so it
+    /// deletes nothing new either.
+    ///
+    /// Known limit: the days are clock days. A user who sets the clock to
+    /// three later dates in one sitting, using the app on each, meets the
+    /// rule. That user chose those dates; no network time is used.
+    @discardableResult
+    func pruneExpired(_ db: Database, now: Date) throws -> Int {
+        let days = try Self.activityDays(db).filter { $0 <= EventRetention.day(now) }
+        guard days.count >= EventRetention.pruneEvidenceDays else { return 0 }
+        let evidence = EventRetention.start(ofDay: days[EventRetention.pruneEvidenceDays - 1])
+        try db.execute(
+            sql: "DELETE FROM taste_event WHERE occurred_at < ?", arguments: [retention.cutoff(min(now, evidence))])
+        return db.changesCount
+    }
 
     /// The one rule for an event about a meal chosen earlier (today only
     /// `confirmedEaten`): log it only when the meal was chosen after the
@@ -143,8 +142,8 @@ public struct TasteEventRepository: Sendable {
         return erasedSeq.map { chosenSeq >= $0 } ?? true
     }
 
-    /// Appends one event stamped `at`, applies the count cap, and notes the
-    /// day of `recordedAt` (default: `at`) as a day with activity.
+    /// Appends one event stamped `at` and notes the day of `recordedAt`
+    /// (default: `at`) as a day with activity.
     func insert(_ db: Database, kind: HistoryEvent.Kind, dishId: String, sessionId: String?,
                 mode: SessionMode, slot: String?, at time: Date, recordedAt: Date? = nil) throws {
         try db.execute(
@@ -154,7 +153,6 @@ public struct TasteEventRepository: Sendable {
                 """,
             arguments: [Columns.newUid(), dishId, kind.rawValue, time.timeIntervalSince1970, sessionId,
                         mode.rawValue, slot])
-        try capCount(db)
         try Self.noteActivity(db, day: EventRetention.day(recordedAt ?? time))
     }
 
@@ -201,11 +199,17 @@ public struct TasteEventRepository: Sendable {
             arguments: arguments)
     }
 
-    func engineHistory(_ db: Database, now: Date) throws -> [HistoryEvent] {
+    /// The history a session reads through its mark, oldest first: the
+    /// newest `maxEvents` events recorded by its live start (id at most
+    /// `lastEventId`; an event stamped before the start but written after
+    /// it is left out), inside the age window at the start `now`, none
+    /// stamped after it. The store passes the two from the session's
+    /// mark.
+    func engineHistory(_ db: Database, at now: Date, lastEventId: Int64) throws -> [HistoryEvent] {
         // Unknown kinds and modes (a newer build or a sync wrote them) are
         // filtered here, before the limit, so they never crowd out events
         // the engine can use. They stay stored.
-        var arguments: StatementArguments = [retention.cutoff(now), now.timeIntervalSince1970]
+        var arguments: StatementArguments = [retention.cutoff(now), now.timeIntervalSince1970, lastEventId]
         arguments += StatementArguments(Self.knownKinds)
         arguments += StatementArguments(Self.knownModes)
         arguments += [retention.maxEvents]
@@ -213,7 +217,7 @@ public struct TasteEventRepository: Sendable {
             db,
             sql: """
                 SELECT dish_id, kind, occurred_at, mode, slot FROM taste_event
-                WHERE occurred_at >= ? AND occurred_at <= ?
+                WHERE occurred_at >= ? AND occurred_at <= ? AND id <= ?
                   AND kind IN (\(Self.placeholders(Self.knownKinds.count)))
                   AND mode IN (\(Self.placeholders(Self.knownModes.count)))
                 ORDER BY occurred_at DESC, id DESC

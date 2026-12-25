@@ -53,14 +53,58 @@ jobs:
       - name: Bundle safety gates
         run: swift run -c release wsie-safety --gates safety-gates.json
 
+      # The quality gates on the bundle, with the release-build timing gates
+      # (engine-spec section 7, "Timing").
+      - name: Bundle quality gates
+        run: swift run -c release wsie-sim --gates quality-gates.json
+
+  # Compiles WSIEFeatures and its tests against the real WSIEData,
+  # WSIEServices and WSIEDesign, with stand-ins for Apple's modules
+  # (docs/app-spec.md, 7.4). A pass proves nothing about an Apple API; only
+  # the macos job does.
+  features-typecheck:
+    runs-on: ubuntu-latest
+    # The image of `linux`; test_safety_mutants.py checks they match.
+    container: swift@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # `linux`'s image has no python3. GRDB needs the SQLite headers, and
+      # its fetch needs git.
+      - name: Python and SQLite
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends git libsqlite3-dev python3
+
+      - name: GRDB sources
+        run: python3 -I -B scripts/typecheck_features.py --fetch
+
+      - name: Features compile
+        run: python3 -I -B scripts/typecheck_features.py
+
+      # Stops itself past the budget in the script (TEST_SECONDS).
+      - name: Features tests
+        run: python3 -I -B scripts/typecheck_features.py --test
+
   # Fails if a tracked file names a sibling product, a person or a local
   # user path. The public repo must never carry them.
   hygiene:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Full history: the shipped-migrations check reads main's copies of
+      # its list.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Check for private names and paths
         run: |
@@ -73,10 +117,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -I -B scripts/ci/test_engine_only.py
 
-      # The TestFlight workflow runs the check itself (testflight.yml).
       - name: Shipped-migrations check tests
         if: ${{ !cancelled() }}
         run: python3 -I -B scripts/ci/test_check_shipped_migrations.py
+
+      # Listed migrations stay as main lists them. The TestFlight workflow
+      # runs the whole check, which also wants every migration listed.
+      - name: Shipped migrations are frozen
+        if: ${{ !cancelled() }}
+        run: python3 -I -B scripts/ci/check_shipped_migrations.py --frozen-only
 
       # The entry fold's Unicode tables are generated from Python's
       # unicodedata; Python 3.13 has the Unicode version they pin (15.1.0,

@@ -16,33 +16,6 @@
       "reason": "Plate button label: textPrimary on background, 15.06:1 light and 15.57:1 dark in design/contrast.md. In the PNGs of screenshots run 49464321026 (gallery-buttons-02 at large-light, large-dark and small-default, -03 at small-ax3) every glyph sits on the bare page background, with no art within 2 pt of the text (the art ends 31.7 pt or more above it), and measures 15.06:1 light and 15.57:1 dark, whole: the pixels behind the text meet WCAG 1.4.3. The audit's text frame is the whole button, plate art included, and the art against the page is 1.12:1 (white plate) and 1.27:1 (tan circle) light, 1.39:1 dark; it holds no text. The entry is for contrast only, so a clip on this label still fails."
     },
     {
-      "state": "gallery-chips",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "one chip per state",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default",
-        "small-ax3"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
-    },
-    {
-      "state": "gallery-chips",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "refine row without undo",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
-    },
-    {
       "state": "gallery-coveredEnd",
       "type": "contrast",
       "element": "staticText",
@@ -65,20 +38,6 @@
         "small-ax3"
       ],
       "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
-    },
-    {
-      "state": "gallery-dish",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "answer card, still",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default",
-        "small-ax3"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
     },
     {
       "state": "gallery-dish",
@@ -130,19 +89,6 @@
         "small-ax3"
       ],
       "reason": "Text field read with its label and note: the audit flags the field, whose accessibility label joins the visible label and note (WSIETextField). In the PNGs of screenshots run 49464321026 (gallery-fields-01 to -03 at small-default and small-ax3, -01 at large-light and large-dark) the label and note wrap whole, and the field's own line, its value or its prompt, shows every glyph."
-    },
-    {
-      "state": "gallery-glyphs",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "one dish per format",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
     },
     {
       "state": "gallery-glyphs",
@@ -269,18 +215,6 @@
         "large-dark"
       ],
       "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
-    },
-    {
-      "state": "gallery-places",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "provider link only (no rating or count)",
-      "configs": [
-        "large-light",
-        "large-dark"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
     },
     {
       "state": "gallery-places",
@@ -473,32 +407,6 @@
       "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
     },
     {
-      "state": "gallery-questions",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "answer card pressed and picked",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default",
-        "small-ax3"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
-    },
-    {
-      "state": "gallery-questions",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "yes, no, not sure",
-      "configs": [
-        "small-default",
-        "small-ax3"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
-    },
-    {
       "state": "gallery-reveal",
       "type": "textClipped",
       "element": "staticText",
@@ -522,30 +430,6 @@
         "small-ax3"
       ],
       "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
-    },
-    {
-      "state": "gallery-states",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "no places service answered",
-      "configs": [
-        "small-default",
-        "small-ax3"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
-    },
-    {
-      "state": "gallery-states",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "",
-      "label": "with a body line",
-      "configs": [
-        "small-default",
-        "small-ax3"
-      ],
-      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room; the PNGs show it whole."
     }
   ]
 }

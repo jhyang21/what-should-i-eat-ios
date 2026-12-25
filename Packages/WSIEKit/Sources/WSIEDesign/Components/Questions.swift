@@ -60,7 +60,9 @@ public struct WSIEAnswerCard: View {
         }
         .buttonStyle(WSIEPressStyle(.card(radius: WSIERadius.card, isSelected: isSelected)))
         .accessibilityLabel(option.title)
-        .accessibilityHint(option.hint ?? "")
+        // Off with no hint: an empty one set here could replace the press
+        // style's "Shown pressed".
+        .accessibilityHint(option.hint ?? "", isEnabled: option.hint != nil)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

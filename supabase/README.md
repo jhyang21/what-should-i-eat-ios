@@ -176,11 +176,6 @@ saved place "gone" for a day; it is never `yelp_key_refused` either, as it may b
 and the `upstream` category are logged, never the id or Yelp's message text. Which 4xx Yelp sends for one business is
 not proven (see "Not proven").
 
-Checked by hand: on 2026-12-13, `https://www.yelp.com/biz/{id}` (a real business id, not the docs' sample, which gives
-404) redirected to the business's own page. The app builds a saved place's link that way when it has no fresh place
-(`YelpLinks.businessPage(for:)`). This is Yelp website behaviour, not an API promise, so it can change; a row with a
-broken link still shows its saved data. Checked again when Yelp changes its business page paths.
-
 ### `wsie_nearby`: App Attest
 
 Register a key once per install (the same flow other apps on the team use):

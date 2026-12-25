@@ -4,7 +4,9 @@ This repo is authored on Windows with no Xcode. Every SDK call, manifest
 API or build setting written from memory gets an entry here: the file and
 the symbol, which do not go stale as lines move. Do not cite line numbers;
 older entries that do lose them when next edited.
-Delete an entry once CI proves it compiles or runs. Work top to bottom when
+Delete an entry once CI's macOS build proves it compiles or runs. The
+features typecheck proves nothing here: its Apple modules are stand-ins
+written from memory (`docs/app-spec.md`, 7.4). Work top to bottom when
 a run fails; fix every error from one run in one commit.
 
 ## 0. Get it building
@@ -57,6 +59,9 @@ on iOS 27.2, no Swift warnings). No open entries there.
    first run needs `create_profile=true`.
 4. `testflight.yml:60` — the `://` → `:/$()/` escape; confirm the value
    that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
+   `Config/App.xcconfig`, `YELP_PROVIDER_ENABLED` → `YelpProviderEnabled`:
+   `AppEnvironmentTests.theYelpSwitchReachesTheBundle` checks it for Debug;
+   the `beta` lane checks the archive before it uploads (section 6, `check_archive_switch.py`).
 5. `Gemfile.lock` — locked on Windows with `arm64-darwin` and
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
    allows Ruby 3.3, but no macOS `bundle install` has used it yet.
@@ -429,10 +434,47 @@ Written on branch `design-gaps` for PR 40, from memory:
 9. `States.swift`, `WSIEStateView.body` — `WSIESymbol` at
    `WSIEType.display` in place of the plate; its size beside the title at
    AX sizes is unseen.
-10. `Questions.swift`, `WSIEAnswerCard.body` — `.accessibilityHint(_:)`
-   given a `String` (`option.hint ?? ""`). That an empty hint speaks
-   nothing, and that VoiceOver reads the card's label and then its hint,
-   is from memory; check on a device with VoiceOver.
+10. `Questions.swift`, `WSIEAnswerCard.body` —
+   `.accessibilityHint(_:isEnabled:)` given a `String`, off when the
+   option has no hint. That a hint that is off leaves the press style's
+   "Shown pressed" in place, and that VoiceOver reads the card's label
+   and then its hint, is from memory; check on a device with VoiceOver.
+
+Written on branch `design-meals-parts` for the Meals parts, from memory:
+
+1. `Segmented.swift`, `WSIESegmentLayout` — a segment's one-line width
+   read as `sizeThatFits(.unspecified)` through its
+   `.frame(maxWidth: .infinity, minHeight:)`, and a `ForEach` over
+   `Array(options.enumerated())` with `id: \.offset` as the layout's
+   subviews. That the unspecified proposal gives the label's one-line
+   width is from memory; gallery-meals shows whether a row label wraps.
+2. `Segmented.swift`, `WSIESegment.body` — `.accessibilityAddTraits` with
+   `.isSelected` or `[]`, and `.accessibilityValue(Text(_:))`, on a
+   `Button`. That `.accessibilityIdentifier` on the group made by
+   `.accessibilityElement(children: .contain)` does not replace the
+   segments' own is from memory; `TourChecks.mealsParts` counts
+   each segment id. What VoiceOver says ("Saved, 1 of 2, selected,
+   button" or another order) waits for a device with VoiceOver.
+3. `Buttons.swift`, `WSIEIconMenu.body` — `Menu(content:label:)` with
+   `.menuStyle(.button)` and `.buttonStyle(WSIEPressStyle(.secondary))`.
+   That the button style draws the menu's label is from memory; if the
+   label shows no outline on gallery-meals, draw the secondary surface
+   around the label in the view instead. Also from memory: that
+   `wsieForcePressed` reaches the label, so the pressed copy sinks. The
+   gallery's items use `Button(_:role:action:)` with `.destructive`.
+4. `UITests/TourRegistry.swift`, `TourChecks.mealsParts` —
+   `isSelected` on an `XCUIElementSnapshot`, and a `for` loop that takes
+   labeled tuples apart by position. That a `Menu` reads as a
+   `.button` element with its label is from memory; the tour shows it.
+5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
+   `WSIEDirectionsAction` called from a closure passed to
+   `WSIEIconButton`'s `() -> Void` action. That the closure takes the
+   view's main-actor isolation, so the call needs no `await`, is from
+   memory.
+6. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
+   on a button style's label reaching the button's element is from
+   memory; gallery pressed copies show it. `Segmented.swift`,
+   `WSIESegmentedControl` — `@Environment(\.displayScale)`.
 
 Written on branch `audit-primary-rule` for the primary-button audit rule, from
 memory:
@@ -551,8 +593,8 @@ the dish art map (`DishArtMapTests` passed on macOS).
 
 ## 5. WSIEData (branch `data-layer`)
 
-1. `Sources/WSIEData/UserText.swift:29` refuses text holding U+0000
-   (`TextHoldsNull`), on the belief that GRDB, like the stand-in, binds
+1. `Sources/WSIEData/UserText.swift`, `TextHoldsNull` — the store refuses
+   text holding U+0000, on the belief that GRDB, like the stand-in, binds
    and reads text as a C string and so cuts it at U+0000. With the check
    removed the stand-in stores `"pea\u{0}nuts"` as `"pea"`. Not checked
    against GRDB's source. The refusal is safe either way; if GRDB keeps
@@ -571,7 +613,10 @@ the `#filePath` read of `shipped-migrations`; the third ran
 mathematical bold capitals) comes back from a file through real GRDB
 scalar for scalar; the fourth compiled the BLOB code (`Data` arguments,
 `Data.fetchOne`, a `Row` subscript to `Data`). No GRDB call behaved
-differently from the Windows stand-in. Not known: whether GRDB on Apple
+differently from the Windows stand-in. The macOS job on 1c19013
+(PR 52) built the `data-history-as-of-start` and `data-fault-hook`
+batches: `SessionSnapshotRepository.load`'s typed `Row` reads,
+`DecideModel.show(_:canUndo:)`, and `StoreFaults` with its tests. Not known: whether GRDB on Apple
 binds an empty `Data` as NULL or as a zero-length BLOB (the stand-in does
 the latter). Nothing relies on it: the snapshot table refuses both NULL
 and `X''`, the queue repository never sends empty bytes (it deletes the
@@ -596,87 +641,25 @@ SHA-256 hex, and the app tests' own store folder and pool turns. CI run
 the `live(storeURL:attestor:readInstallID:)` seams, the stub's
 `DCError(.invalidKey)`, and every new test, `LaunchTests` included.
 
-Open (compile; written from memory on branch `services-place-lookup-live`):
+CI run 49476728460 (41b450c, branch `services-place-lookup-live`) built
+its entries on macOS: the `Wait` and `StepLog.reached` helpers, the
+`Gate` tests' `defer`, the `settleTurns` loops, the labeled-tuple
+typealias in `RestaurantProvider.swift` and the `FixtureProvider` init
+and tests.
 
-- `AppTests/Wait.swift:25-36`, and its copies at the same lines in
-  `Packages/WSIEKit/Tests/WSIEFeaturesTests/Wait.swift` and
-  `Packages/WSIEKit/Tests/WSIEServicesTests/Wait.swift` — a
-  `SourceLocation` parameter defaulted to `#_sourceLocation`, passed on
-  to `#require(_:_:sourceLocation:)` with an interpolated comment.
-- `AppTests/AppEnvironmentTests.swift:238` and
-  `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:28`,
-  `reached(_:sourceLocation:)` — `Wait.until` called with a trailing
-  closure after the defaulted `sourceLocation`; in `StepLog` the
-  `@Sendable` closure reads a main-actor property with `await`.
-- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:189`
-  (also `:228`, `:440`, `:482`, `:512`), each `Gate` test —
-  `defer { gate.open() }` calling a main-actor method from the
-  main-actor async test.
-- `Packages/WSIEKit/Sources/WSIEServices/Places/RestaurantProvider.swift:33`
-  — a public typealias for a labeled tuple; `AppleSearchProvider.swift:78`
-  destructures it with `let (a, b) =`; `FixtureProvider.swift:64-66` reads
-  its labels; `YelpEdgeProvider.swift:73` returns `([], …)` for it.
-- `Packages/WSIEKit/Sources/WSIEServices/Places/FixtureProvider.swift:35` —
-  a defaulted `@escaping @Sendable` closure parameter on a public init.
-- `Packages/WSIEKit/Tests/WSIEServicesTests/FixtureProviderTests.swift:26-28`
-  — a static `flatMap`/`map` over the other two static arrays, its type
-  inferred; `:53` — a closure literal returning set and array literals as
-  `Unapplied`; `:83` — `StubTransport(always:)` with
-  `StubTransport.status(200, json:)`.
-- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:459`
-  (also `:497`, `:530`), the switch tests merged from main,
-  `settleTurns` — `for _ in 0..<Self.settleTurns { await
-  Task.detached {}.value }` from the main-actor suite, a `static let` on
-  a `@MainActor` struct read inside its own test method.
+That tree holds the phase 9 seams (9ce3db0: the data-sharing switch,
+Nearby's events and slot), so the same run built them too: the switch's
+`Task` line in `Shell/AppShell.swift`, `AppRouter.nearby`'s `didSet`,
+`NearbySlot` and `NearbySaved`, `NearbyArea.cover(...save:)`,
+`SessionSnapshotRepository.saveNearby` and their tests. The macOS job on
+1c19013 (PR 52) built what changed in them since: the history mark on
+`saveNearby` and `loadNearby`, and `AppShellTests.storedTelemetry`. Their
+entries are gone.
 
-Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
-and slot; app spec 2.1 and 2.5), not yet built on Apple:
-
-1. `Shell/AppShell.swift`, `setTelemetryEnabled(_:)` — a throwing
-   `Task { ... try await self.applyTelemetry(on) }` read through
-   `run.result` for the line (`lastInLine`, a `Task<Void, Never>`) and
-   `run.value` for the caller; `self` captured strongly in a `Task` on a
-   main-actor class under Swift 6.
-2. `Shell/AppShell.swift`, `hooks` — `setTelemetryEnabled: { [weak self]
-   on in try await self?.setTelemetryEnabled(on) }`: an optional-chained
-   `try await` that yields `Void?` where the hook returns `Void`.
-3. `Shell/AppShell.swift`, `init(fixture:client:)` — a default argument
-   `FixtureTelemetrySwitch()` (a main-actor class) in a main-actor init,
-   and the `@MainActor (Bool) async -> Void` closure that appends to it.
-4. `Shell/AppShell.swift`, `init(...restoredRoute:)` — a default
-   `@MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute?` closure
-   argument calling a method on `DecideModel`; `router.nearbyChanged`
-   and `restoreNearby` run after every stored property is set.
-5. `Shell/AppRouter.swift`, `nearby` — a `didSet` on a stored property of
-   an `@Observable` class, and an `@ObservationIgnored` optional
-   `@MainActor` closure property.
-6. `Shell/NearbySlot.swift`, `NearbySlot` — `Codable` on a
-   `nonisolated` struct in a module with
-   `.defaultIsolation(MainActor.self)`, used with
-   `JSONEncoder`/`JSONDecoder` from a main-actor caller.
-   `Nearby/NearbySaved.swift`, `NearbySaved`, the same.
-7. `Nearby/NearbyArea.swift`, `cover(route:deps:router:events:restored:save:)`
-   — an `@escaping @MainActor (NearbySaved) -> Void` parameter, and
-   `Shell/RootScene.swift`, `areaCover`, which passes `{
-   shell.saveNearby($0, for: route) }` (implicit `self` of the view
-   struct in an escaping closure).
-8. `Decide/DecideModel.swift`, `restoredRoute(for:)` — `NearbyRoute.ID`
-   as a parameter type in A's file.
-9. `App/AppEnvironment.swift`, the `setTelemetrySending:` closure —
-   `await ref.environment?.senders.telemetry.setEnabled(on)`, an optional
-   chain into an actor method.
-10. `Sources/WSIEData/SessionSnapshotRepository.swift`, `saveNearby`,
-    `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
-    `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
-    stand-in ran them.
-11. Tests: `AppShellTests.liveTelemetry` (the `TelemetryClient` init
-    labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
-    `AppShellTests` switch tests (`#require` on `try` inside an
-    argument list; a `@MainActor` closure handed to `makeShell`),
-    `NearbySlotTests` (`@Test(arguments:)` over `AppSheet` and a
-    `CaseIterable` enum; `JSONSerialization` casts) and
-    `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient`
-    (`await` on an actor's `isEnabled` inside `#expect`).
+The `macos` job of PR 56 built and ran the haptics host, the install
+epoch, the data-sharing marker, the Yelp switch, the attest work's
+priority, `NoAppAttest.init(clearing:)` with the `clearAttestKey` closure,
+and their tests. Their entries are gone.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
@@ -703,7 +686,20 @@ Run time (open until the named check passes):
    Nearby, then a sheet from it, and check the sheet shows. Removed once
    that pass shows the sheet, or once the tour has a state that presents a
    sheet from the open cover.
-3. (Removed: the `HostedTests.areLoaded` bundle check passed both its
-   checks in CI run 49298595437,
+3. (Removed: the test host gets the scheme's `WSIE_HOSTED_TESTS` and a UI
+   test's app does not. Both checks passed in the `macos` job of PR 56,
    `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
    `LaunchTests.testAppLaunchesToDecideHome`.)
+4. `App/AppEnvironment.swift`, `afterFirstFrame()`, and
+   `App/RootView.swift`, the `.active` case — the two calls that start
+   `AppShell.retrySharingOff()`. No test drives either:
+   `afterFirstFrame` also starts the attest and flush, and the scene
+   phase comes only from a real scene. Watch: on a device, with the
+   marker set by hand in a debug build, launch, and come back from the
+   background; the log shows "marker cleared" each time it was set.
+   Removed once a hosted test drives `afterFirstFrame` or that pass is
+   done.
+5. `fastlane/Fastfile`, the `sh` call to
+   `scripts/ci/check_archive_switch.py` — written from memory of fastlane
+   (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
+   Removed once the first `beta` run passes it.

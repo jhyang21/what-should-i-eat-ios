@@ -132,10 +132,49 @@ final class TemporaryDatabaseFile {
     }
 }
 
+extension Fixture {
+    /// Appends an event at the clock's time, then moves the clock one
+    /// second on, so each write has its own stamp.
+    static func write(_ store: DataStore, _ clock: TestClock, _ dishId: String,
+                      kind: HistoryEvent.Kind = .rejected) throws {
+        try store.events.append(kind, dishId: dishId, sessionId: nil, mode: .guided)
+        clock.advance(seconds: 1)
+    }
+}
+
+extension TasteEventRepository {
+    /// The log as a session starting now would read it, with no mark and
+    /// no trim.
+    func engineHistory() throws -> [HistoryEvent] {
+        let now = clock.now()
+        return try database.read { db in try engineHistory(db, at: now, lastEventId: .max) }
+    }
+
+    /// The age prune alone, at the clock's time.
+    func pruneExpired() throws -> Int {
+        let now = clock.now()
+        return try database.write { db in try pruneExpired(db, now: now) }
+    }
+}
+
 extension SessionSnapshotRepository {
-    /// A save by a session that started just now.
+    /// A mark naming the newest live start, as that session's saves carry
+    /// it, without running a live start.
+    func currentMark() throws -> HistoryMark {
+        let now = clock.now()
+        return try database.read { db in
+            HistoryMark(startedAt: now, lastEventId: .max, startSeq: try Self.liveStartSeq(db), readRule: "")
+        }
+    }
+
+    /// A save by the newest session.
     func saveNow(_ data: Data) throws {
-        try save(data, epoch: epoch())
+        try save(data, epoch: epoch(), mark: currentMark())
+    }
+
+    /// Nearby's save by the newest session.
+    func saveNearbyNow(_ data: Data) throws {
+        try saveNearby(data, epoch: epoch(), mark: currentMark())
     }
 }
 
@@ -296,6 +335,19 @@ enum Fingerprint {
             }
         }
         return String(out)
+    }
+
+    /// The first thing in `sql` that `normalized` would read wrongly, so
+    /// that two schemas could share a fingerprint, or nil: a `--` comment
+    /// ends at a newline, a quote in a comment opens no string, whitespace
+    /// counts inside [...] and `...` names, and SQLite takes whitespace
+    /// outside ASCII as part of a name. A migration uses none of them; its
+    /// comments go in the Swift. `UNREAD_SQL` in
+    /// scripts/ci/check_shipped_migrations.py refuses the same SQL.
+    static func unreadable(in sql: String) -> String? {
+        if let mark = ["--", "/*", "[", "`"].first(where: { sql.contains($0) }) { return mark }
+        let plain: Set<Unicode.Scalar> = ["\t", "\n", "\u{0C}", "\r"]
+        return sql.unicodeScalars.first { !(" "..."~").contains($0) && !plain.contains($0) }.map { String($0) }
     }
 
     static func of(_ migration: Migration) -> UInt64 {

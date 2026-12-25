@@ -1305,7 +1305,7 @@ class TourLogReplay(unittest.TestCase):
 
     # Gallery states added after the recorded run. Owner: design module.
     # Empty it when a newer passing run's log replaces the recorded one.
-    NEWER_THAN_RECORDED_RUN = {"gallery-fields"}
+    NEWER_THAN_RECORDED_RUN = {"gallery-fields", "gallery-meals"}
 
     def test_state_times_of_a_passing_run_cover_every_state(self):
         # The recorded run predates the feature states, so it covers every

@@ -1,10 +1,11 @@
-# Migrations that have reached a user's device, one per line:
+# Frozen migrations, one per line, in the schema's order:
 #   <id> <fingerprint in hex>
-# `MigrationTests.shippedMigrationsAreFrozen` fails when a listed
-# migration's text changes. Add a line when a build carrying the migration
-# first goes out (TestFlight or the App Store); never edit or remove one.
-# `MigrationTests` prints each migration's fingerprint: list the id with
-# 0x0 and run the tests. The TestFlight workflow
-# (scripts/ci/check_shipped_migrations.py) fails while the app links
-# WSIEData and a migration in the schema is missing here; until then a
-# migration may still change.
+# A listed migration never changes, whether or not a build has carried it
+# yet: a schema change is a new migration, listed after the last line. Never
+# edit, move or remove a line. CI holds this list to main's copies of it,
+# and each migration to its fingerprint (scripts/ci/check_shipped_migrations.py;
+# `MigrationTests.shippedMigrationsAreFrozen` checks the fingerprint too).
+# The TestFlight workflow also fails while the app links WSIEData and main
+# does not list every migration in the schema; it prints the line to add.
+# So list a new migration before the first build that carries it.
+v1 0x50351c1fff74371d

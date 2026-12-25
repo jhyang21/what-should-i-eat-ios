@@ -12,9 +12,9 @@
 # The readers include git checkout itself: a .gitattributes in any folder
 # decides how the files below it land on disk, which is why git's files are
 # always inputs. Each entry says why. scripts/ci/test_engine_only.py fails
-# when project.yml, Package.swift, the macos job, fastlane/, an .xcconfig
-# #include or a Swift file that reads the source tree names a listed path,
-# or a source folder holds one.
+# when project.yml, Package.swift, the macos job, an unlisted fastlane/
+# file, an .xcconfig #include or a Swift file that reads the source tree
+# names a listed path, or a source folder holds one.
 #
 # One pattern per line, from the repo root. `**` crosses folders, `*` and `?`
 # do not. A pattern with no slash matches a file name at any depth. A leading
@@ -38,6 +38,10 @@
 # Nothing builds from docs/.
 docs/**
 
+# App Store listing text, for fastlane's `deliver`. No lane calls that, and
+# the macos job does not run fastlane.
+fastlane/metadata/**
+
 # Design sources. Nothing the macos job runs reads them. The generators
 # (scripts/gen_tokens.py, scripts/gen_glyph_assets.py) write their output
 # into the source folders, where it stays an input, and the `design` job
@@ -60,8 +64,10 @@ deno.lock
 # select-xcode.sh).
 scripts/**
 !scripts/ci/**
-# No slash: the gate reads project.yml's paths from the package folder too.
+# No slash: the gate reads project.yml's paths from the package folder too,
+# and the Fastfile's, whose beta lane runs check_archive_switch.py.
 !fetch_yelp_assets.py
+!check_archive_switch.py
 
 # Catalogue data and the diet truth table are inputs: the macos job runs
 # the WSIEKit-Package tests, and the engine's tests read Catalogue/ (its
