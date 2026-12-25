@@ -7,7 +7,7 @@ import WSIEServices
 /// What Nearby hands the shell to keep (docs/app-spec.md, 2.5, "Nearby's
 /// slot"). The encoded form is pinned: a change to it must bump
 /// `NearbySaved.version`, so a slot from another build is dropped.
-struct NearbySavedTests {
+nonisolated struct NearbySavedTests {
     static let typed = NearbySaved(
         typedOrigin: "corner of 5th and Main",
         filters: PlaceFilters.default.refined(.closer).refined(.cheaper).refined(.openNow))

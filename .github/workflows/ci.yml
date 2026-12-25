@@ -168,6 +168,9 @@ jobs:
       - name: "Swift test waits: no yield or sleep loops, one Wait.swift"
         run: python3 -I -B scripts/lint_test_waits.py
 
+      - name: "Swift feature tests: main-actor tests run one at a time"
+        run: python3 -I -B scripts/lint_main_actor_tests.py
+
       # Pillow for the contact-sheet tests; the runner's Python is
       # externally managed (PEP 668), so it goes in a venv.
       - name: Script tests

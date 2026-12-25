@@ -5,7 +5,7 @@ import Testing
 /// Which text in the store's URL files Settings turns into a link. That
 /// both files reach the app is `AppEnvironmentTests`'; that a TestFlight
 /// build holds real addresses is `scripts/ci/check_store_links.py`'s.
-struct SettingsLinksTests {
+nonisolated struct SettingsLinksTests {
     @Test func anHTTPSAddressWithItsLineEndIsALink() {
         #expect(SettingsLinks.page("https://example.com/privacy\n") == URL(string: "https://example.com/privacy"))
     }

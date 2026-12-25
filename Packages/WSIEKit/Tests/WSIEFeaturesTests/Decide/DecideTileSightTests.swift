@@ -6,7 +6,7 @@ import Testing
 /// An "Or maybe" tile counts as seen only by the part of it above the
 /// pinned bar (app-spec 2.4): a tile under the bar is never reported, so
 /// it logs no impression.
-struct DecideTileSightTests {
+nonisolated struct DecideTileSightTests {
     /// 200 points tall, from y 600 to 800.
     let tile = CGRect(x: 0, y: 600, width: 160, height: 200)
 
