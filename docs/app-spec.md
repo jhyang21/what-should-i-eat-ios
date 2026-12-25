@@ -1091,7 +1091,7 @@ the row says otherwise.
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
 - macOS jobs take turns. The runner label gives one to four machines at a
-  time, and GitHub cancels a job that waits about 15 minutes for one, so
+  time, and GitHub cancels a job that waits about 45 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
   `.github/macos.env` (with its owner and the condition that raises it) is
   the tour's `max-parallel`, and every macOS job (`tour`, `macos` in
@@ -1101,17 +1101,25 @@ the row says otherwise.
   tour job in line at a time, so two pull requests' tours alternate and a
   `macos` job waits for one tour job of each run, not a whole tour. This
   trades speed for a tour that finishes: it uses one machine even when the
-  label would give four. At 15 to 25 minutes a job, a full tour of ten
-  takes 2.5 to 4 hours alone, and about twice that beside another. A push to the
+  label would give four. At 15 to 35 minutes a job, a full tour of ten
+  runs for 2.5 to 6 hours, plus the wait for a machine before each job
+  (none to 45 minutes), and about twice that beside another. A push to the
   branch still cancels its tour, so push only when the tour may start
   again. `MacQueue` (`scripts/tests/test_screenshots.py`) holds every
   macOS job to the group and the tour to the number.
-  GitHub's docs give neither the 15-minute limit (its message is in
-  `docs/compile-risk.md`) nor whether a job held by the group or by
-  `max-parallel` is outside the runner's queue. The first full tour with
-  this rule must show both: a job that waited in the group over 15 minutes
-  and then ran, and one tour job of a run in line at a time. Owner: the
-  repo owner; replace these sentences with that run's id.
+  GitHub's docs do not give the limit, so the 45 minutes is what runs
+  showed: 44 in run 51734894298, and 40 to 50 for six jobs of the
+  `macos-26` trial (PR #55). The same run showed that a job held by
+  `max-parallel` is outside the runner's queue: GitHub created each tour
+  job only when the one before it ended. It also showed what turns cannot
+  fix: its first job waited 35 minutes and passed, and its second was
+  alone in line and was cancelled because no machine came. Rerun the
+  failed jobs of such a run once it has ended; the jobs that passed keep
+  their result.
+  Not shown yet: that a job held by the group for another run's job is
+  outside the queue too. The first two runs with this rule that overlap
+  must show a job held over 50 minutes that then ran. Owner: the repo
+  owner; replace these sentences with that run's id.
 - `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
   `tour` with `!cancelled()`, so on a ready PR it skips only when the
   whole run was cancelled (a new push replaced it), never because the tour

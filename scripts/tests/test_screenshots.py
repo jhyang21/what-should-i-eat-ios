@@ -2181,7 +2181,7 @@ class ScopeWiring(unittest.TestCase):
 
 class MacQueue(unittest.TestCase):
     """macOS jobs take turns before they ask for a runner, since GitHub cancels
-    one that waits about 15 minutes (.github/macos.env, MACOS_PARALLEL)."""
+    one that waits about 45 minutes (.github/macos.env, MACOS_PARALLEL)."""
 
     GITHUB = SCRIPTS.parent / ".github"
 
