@@ -202,8 +202,8 @@ public struct Simulator {
     func refineAll(_ s: Session, _ r: RestrictionSettings, _ t: inout RefineTally) {
         guard case let .recommend(rec) = s.nextStep else { return }
         let star = rec.primary.dish
-        // A refinement never leads with a held-back course or offers one as
-        // its closest dish.
+        // The engine never leads with a held-back course, so one cannot
+        // satisfy a refinement.
         let allowed = byId.keys.sorted().filter { oracle.allows($0, r) && !heldBack.contains(byId[$0]!.course) }
         for (op, attr, lower) in Simulator.directional {
             let x = star.attr[attr] ?? 0
