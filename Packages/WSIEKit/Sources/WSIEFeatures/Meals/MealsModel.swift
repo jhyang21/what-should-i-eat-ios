@@ -51,14 +51,16 @@ nonisolated enum MealsPlaceLine: Hashable {
 
     /// A Yelp place shows only with all of Yelp's attribution: a link that
     /// parses as a Yelp business page, a rating and a review count. Missing
-    /// any one, the row is dish-only, as for a failed lookup. A source with
-    /// no attribution rule here is dish-only too, so a new provider shows
+    /// any one, the row is dish-only, as for a failed lookup. With the Yelp
+    /// switch off no Yelp place shows, whatever it has: nothing on screen
+    /// may name or credit Yelp (docs/app-spec.md, 2.1). A source with no
+    /// attribution rule here is dish-only too, so a new provider shows
     /// nothing until its rule is written.
-    static func of(_ place: Place?) -> MealsPlaceLine {
+    static func of(_ place: Place?, asksYelp: Bool) -> MealsPlaceLine {
         guard let place else { return .dishOnly }
         switch place.source {
         case .yelp:
-            guard let business = place.link.flatMap(WSIEYelpBusinessLink.init),
+            guard asksYelp, let business = place.link.flatMap(WSIEYelpBusinessLink.init),
                   let rating = place.rating, let count = rating.reviewCount
             else { return .dishOnly }
             return .yelp(business, stars: rating.stars, reviewCount: count)
@@ -233,6 +235,11 @@ final class MealsModel {
     /// by its id.
     func dishName(_ dishId: String) -> String {
         dishNames[dishId] ?? dishId
+    }
+
+    /// What a found place shows, under this build's Yelp switch.
+    func placeLine(_ place: Place) -> MealsPlaceLine {
+        MealsPlaceLine.of(place, asksYelp: deps.asksYelp)
     }
 
     func close() {

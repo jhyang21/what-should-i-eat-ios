@@ -118,7 +118,7 @@ struct MealsPlaceRow: View {
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
-        switch MealsPlaceLine.of(place) {
+        switch model.placeLine(place) {
         case .dishOnly:
             EmptyView()
         case let .yelp(business, stars, reviewCount):

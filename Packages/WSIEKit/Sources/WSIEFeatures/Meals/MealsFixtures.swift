@@ -16,9 +16,9 @@ enum MealsFixtures {
         }),
         // Apple Maps places: the "Apple Maps" tag and the address, no rating.
         meals("meals-apple", wanted: "saved meals, the first ones with Apple places found", segment: .saved,
-              write: { try saveMeals($0, at: PlaceFixtures.apple) }, reached: {
-            $0.loaded && $0.saved.count == savedRows && $0.places.count == placedRows
-                && $0.places.values.allSatisfy { MealsPlaceLine.of($0) == .apple }
+              write: { try saveMeals($0, at: PlaceFixtures.apple) }, reached: { model in
+            model.loaded && model.saved.count == savedRows && model.places.count == placedRows
+                && model.places.values.allSatisfy { model.placeLine($0) == .apple }
         }),
         meals("meals-saved-empty", wanted: "saved, empty", segment: .saved, write: { _ in }, reached: {
             $0.loaded && $0.saved.isEmpty

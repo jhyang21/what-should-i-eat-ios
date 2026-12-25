@@ -119,8 +119,8 @@ struct AppEnvironmentTests {
     }
 
     /// A Yelp place saved by an earlier build, with the switch off: the
-    /// lookup has no one to ask and throws `.notConfigured`, which a row
-    /// shows as its saved data, with no error (app-spec 6.3).
+    /// lookup has no one to ask and throws `.notConfigured`, which leaves a
+    /// dish-only row, with no error (app-spec 6.3).
     @Test func aSavedYelpPlaceIsNotAskedForWithYelpOff() async throws {
         let lookup = try Self.live(infoDictionary: ["YelpProviderEnabled": "NO"]).senders.placeLookup
         let saved = try PlaceRef(source: .yelp, id: "savedByAnEarlierBuild")

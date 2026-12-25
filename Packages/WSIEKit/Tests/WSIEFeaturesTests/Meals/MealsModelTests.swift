@@ -228,25 +228,38 @@ struct MealsModelTests {
             Place(ref: ref, name: "Pho Synthetic One", address: "100 Example St", rating: stars,
                   reviewCount: count, link: link)
         }
-        let line = MealsPlaceLine.of(place(yelp, link: link, stars: 4.5, count: 812))
-        guard case let .yelp(business, stars, count) = line else {
-            Issue.record("a full Yelp place showed \(line)")
+        func line(_ place: Place?) -> MealsPlaceLine { MealsPlaceLine.of(place, asksYelp: true) }
+        let full = line(place(yelp, link: link, stars: 4.5, count: 812))
+        guard case let .yelp(business, stars, count) = full else {
+            Issue.record("a full Yelp place showed \(full)")
             return
         }
         #expect(business.url == link)
         #expect(stars == 4.5)
         #expect(count == 812)
         let notYelps = try #require(URL(string: "https://example.com/biz/synthPho0000000000001a"))
-        #expect(MealsPlaceLine.of(place(yelp, link: nil, stars: 4.5, count: 812)) == .dishOnly, "no link")
-        #expect(MealsPlaceLine.of(place(yelp, link: notYelps, stars: 4.5, count: 812)) == .dishOnly, "not Yelp's link")
-        #expect(MealsPlaceLine.of(place(yelp, link: link, stars: nil, count: 812)) == .dishOnly, "no stars")
-        #expect(MealsPlaceLine.of(place(yelp, link: link, stars: 4.5, count: nil)) == .dishOnly, "no count")
-        #expect(MealsPlaceLine.of(nil) == .dishOnly, "no place")
+        #expect(line(place(yelp, link: nil, stars: 4.5, count: 812)) == .dishOnly, "no link")
+        #expect(line(place(yelp, link: notYelps, stars: 4.5, count: 812)) == .dishOnly, "not Yelp's link")
+        #expect(line(place(yelp, link: link, stars: nil, count: 812)) == .dishOnly, "no stars")
+        #expect(line(place(yelp, link: link, stars: 4.5, count: nil)) == .dishOnly, "no count")
+        #expect(line(nil) == .dishOnly, "no place")
         let apple = try PlaceRef(source: .apple, id: "I0000000000000A01")
-        #expect(MealsPlaceLine.of(place(apple, link: nil, stars: nil, count: nil)) == .apple)
+        #expect(line(place(apple, link: nil, stars: nil, count: nil)) == .apple)
         let other = try PlaceRef(source: PlaceSource(rawValue: "other"), id: "1")
-        #expect(MealsPlaceLine.of(place(other, link: link, stars: 4.5, count: 812)) == .dishOnly,
+        #expect(line(place(other, link: link, stars: 4.5, count: 812)) == .dishOnly,
                 "a source with no attribution rule showed a place")
+    }
+
+    /// With the Yelp switch off, a Yelp place with all of its attribution
+    /// still shows nothing, and an Apple place shows as before (app-spec
+    /// 2.1, "The Yelp switch").
+    @Test(arguments: [true, false])
+    func noYelpPlaceShowsWithYelpOff(asksYelp: Bool) async throws {
+        let yelp = try #require(PlaceFixtures.yelp.first)
+        let apple = try #require(PlaceFixtures.apple.first)
+        let meals = try await Meals(asksYelp: asksYelp)
+        #expect((meals.model.placeLine(yelp) == .dishOnly) == !asksYelp)
+        #expect(meals.model.placeLine(apple) == .apple)
     }
 
     /// The line under a place's name: price and category, else the address,
@@ -574,10 +587,11 @@ struct MealsModelTests {
         @MainActor
         init(
             lookup: (any PlaceLookup)? = nil, elapsed: any ElapsedClock = FixedElapsedClock(),
-            opener: (any DirectionsOpening)? = nil, opens: Bool = true,
+            opener: (any DirectionsOpening)? = nil, asksYelp: Bool = true, opens: Bool = true,
             write: (FeatureDependencies) throws -> Void = { _ in }
         ) async throws {
-            let parts = FixtureParts()
+            var parts = FixtureParts()
+            parts.asksYelp = asksYelp
             var deps = try FeatureDependencies.fixture(parts)
             if let lookup {
                 deps = deps.replacingInstallBound(places: deps.places, placeLookup: lookup, telemetry: deps.telemetry)
