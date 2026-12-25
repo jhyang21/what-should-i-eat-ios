@@ -3,6 +3,7 @@ import Testing
 
 /// `Wait.until`'s deadline. One copy of the tests: `lint_test_waits.py`
 /// keeps every `Wait.swift` the same.
+@Suite(.timeLimit(.minutes(1)))
 struct WaitTests {
     /// A parallel run queues every main-actor test at once, so a step that
     /// needs a few turns on the main actor can come long after the
@@ -14,8 +15,9 @@ struct WaitTests {
             for _ in 0..<3 {
                 let end = ContinuousClock.now + deadline * 2
                 while ContinuousClock.now < end {}
-                // Gives the turn up, as a search between its steps does.
-                await Task.detached {}.value
+                // Gives the turn up, as a search between its steps does; at
+                // the wait's own priority, so a busy pool holds up both.
+                await Task.detached(priority: Task.currentPriority) {}.value
             }
             step.take()
         }
