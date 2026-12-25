@@ -161,14 +161,17 @@ location. The string could also say that the location goes to a server
 to find places; optional (5.1.1(ii) asks the string to "clearly and
 completely describe" the use).
 
-**L2. Required-reason APIs: none.** A search of `App/` and
-`Packages/WSIEKit/Sources` found no file-timestamp, boot-time, disk-space,
-active-keyboard or `UserDefaults` call (`ContinuousClock` and
-`ProcessInfo.arguments` are not on Apple's list). The hygiene check bans
-`UserDefaults` and `AppStorage`. GRDB 7.11.1 ships its own
+**L2. Required-reason APIs: `UserDefaults` alone, CA92.1.** A search of
+`App/` and `Packages/WSIEKit/Sources` found no file-timestamp, boot-time,
+disk-space or active-keyboard call (`ContinuousClock` and
+`ProcessInfo.arguments` are not on Apple's list). `UserDefaults` is used
+once, in `WSIEFeatures/Shell/SharingOffMarker.swift`: it keeps a
+data-sharing "off" the store could not save. Only the app reads and writes
+it, which is reason CA92.1, and `App/PrivacyInfo.xcprivacy` declares it.
+The hygiene check bans `UserDefaults` and `AppStorage` elsewhere and fails
+if the manifest and the sources disagree. GRDB 7.11.1 ships its own
 `PrivacyInfo.xcprivacy` (empty) as a package resource, and its sources
-name these APIs only in comments; it uses the system SQLite. An empty
-`NSPrivacyAccessedAPITypes` is correct.
+name these APIs only in comments; it uses the system SQLite.
 
 **L3. Export compliance key is right.** `App/Info.plist`,
 `ITSAppUsesNonExemptEncryption = false`. The app's only cryptography is
