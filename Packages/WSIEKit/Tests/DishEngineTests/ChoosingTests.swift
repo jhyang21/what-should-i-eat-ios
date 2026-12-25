@@ -19,6 +19,13 @@ import Testing
 
     func ids(_ r: Recommendation) -> [String] { ([r.primary] + r.alternatives).map(\.dish.id) }
 
+    /// The dishes the session may show that are not on screen, in
+    /// catalogue order.
+    func offScreen(_ s: Session) -> [String] {
+        let shown = Set(recommendation(s).map(ids) ?? [])
+        return s.state.candidates(s.base).map { s.base.core.dishes[$0].id }.filter { !shown.contains($0) }
+    }
+
     /// The per-dish fields a swap keeps.
     func sameDishFacts(_ a: DishPick, _ b: DishPick) -> Bool {
         a.dish == b.dish && a.notices == b.notices && a.ask == b.ask && a.search == b.search && a.probability == b.probability
@@ -60,10 +67,8 @@ import Testing
     @Test func anyDishTheSessionMayShowLeads() throws {
         var forced = 0
         for seed in UInt64(0)..<40 {
-            guard let (s, rec) = guided(seed) else { continue }
-            let shown = Set(ids(rec))
-            let offScreen = s.state.candidates(s.base).map { idx.dishes[$0].id }.filter { !shown.contains($0) }
-            for id in offScreen.prefix(3) {
+            guard let (s, _) = guided(seed) else { continue }
+            for id in offScreen(s).prefix(3) {
                 let c = try #require(s.choosing(id), "seed \(seed) \(id)")
                 let r = try #require(recommendation(c))
                 forced += 1
@@ -163,9 +168,8 @@ import Testing
     @Test func undoRestoreAndReplayGiveTheSameScreen() throws {
         for seed in UInt64(0)..<20 {
             guard let (s, rec) = guided(seed), let alt = rec.alternatives.last else { continue }
-            let offScreen = s.state.candidates(s.base).map { idx.dishes[$0].id }.first { !ids(rec).contains($0) }
             let c = try #require(s.choosing(alt.dish.id))
-            let other = try #require(offScreen)
+            let other = try #require(offScreen(s).first)
             let f = try #require(c.choosing(other))
             #expect(recommendation(try #require(f.undoing())) == recommendation(c))
             #expect(recommendation(try #require(c.undoing())) == rec)
@@ -249,51 +253,57 @@ import Testing
     }
 
     /// How a session reached the screen a closest dish is offered on.
-    enum ClosestPath: String, CaseIterable {
-        case guided, instant, refined, chosen, refinedThenChosen
+    enum ClosestPath: CaseIterable {
+        case guided, instant, refined, chosen, refinedThenChosen, heldBackChosen
     }
 
     /// A refinement with no strictly better dish offers its closest dish
     /// for the diner to tap, so that dish must be one the session may show
     /// (spec section 5, "Refinement"): inside the current strict rule, not
-    /// the refined dish, not the dish leading now, never held back.
+    /// the refined dish, not the dish leading now, never held back. A
+    /// refinement that succeeds never leads with a held-back dish either.
     /// Checked for the primary and for each named alternative, and counted
     /// per path to the screen, so no path can pass with nothing checked.
-    static func closestDishes(_ e: Engine, seeds: Range<UInt64>) -> (picks: [ClosestPath: Int], bad: [String]) {
+    func checkClosestDishes(_ e: Engine, paths: [ClosestPath]) {
         let directions: [Refinement.Kind] = [.lighter, .cheaper, .lessSpicy, .warmer]
+        func isHeld(_ id: String) -> Bool { e.core.isHeld[e.core.indexById[id]!] }
+        /// The screens after a tap on the first alternative and on the
+        /// first dish off screen.
+        func chosen(_ s: Session) -> [Session] {
+            [recommendation(s)?.alternatives.first?.dish.id, offScreen(s).first].compactMap { $0.flatMap(s.choosing) }
+        }
         var picks: [ClosestPath: Int] = [:]
         var bad: [String] = []
-        /// The screens one tap on a dish gives: the first alternative, and
-        /// the first dish off screen that the session may show.
-        func chosen(_ s: Session) -> [Session] {
-            guard let rec = recommendation(s) else { return [] }
-            let shown = Set(([rec.primary] + rec.alternatives).map(\.dish.id))
-            let offScreen = s.state.candidates(s.base).map { e.core.dishes[$0].id }.first { !shown.contains($0) }
-            return [rec.alternatives.first?.dish.id, offScreen].compactMap { $0 }.compactMap { s.choosing($0) }
-        }
-        for seed in seeds {
+        for seed in UInt64(0)..<60 {
             let (g, _) = run(e, context(seed: seed), pick: randomPick(seed))
             let narrowed = directions.compactMap { refined(g.refining(Refinement($0))) }
-            let screens: [(ClosestPath, [Session])] = [
-                (.guided, [g]),
-                (.instant, [e.startSession(context: context(seed: seed)).recommendNow()]),
-                (.refined, narrowed),
-                (.chosen, chosen(g)),
-                (.refinedThenChosen, narrowed.flatMap(chosen)),
-            ]
-            for (path, sessions) in screens {
+            for path in paths {
+                let sessions: [Session] = switch path {
+                case .guided: [g]
+                case .instant: [e.startSession(context: context(seed: seed)).recommendNow()]
+                case .refined: narrowed
+                case .chosen: chosen(g)
+                case .refinedThenChosen: narrowed.flatMap(chosen)
+                case .heldBackChosen: ([g] + narrowed).compactMap { s in offScreen(s).first(where: isHeld).flatMap(s.choosing) }
+                }
                 for s in sessions {
                     guard let rec = recommendation(s) else { continue }
-                    let lead = rec.primary.dish.id
                     for kind in directions {
                         for named in [nil] + rec.alternatives.map(\.dish.id) {
-                            guard case let .noStrictImprovement(c?) = s.refining(Refinement(kind, dishId: named)) else { continue }
-                            picks[path, default: 0] += 1
-                            let id = c.dish.id
                             var faults: [String] = []
-                            if id == named ?? lead { faults.append("the refined dish") }
-                            if e.core.isHeld[e.core.indexById[id]!] { faults.append("held back") }
-                            if s.choosing(id) == nil { faults.append("not choosable") }
+                            let id: String
+                            switch s.refining(Refinement(kind, dishId: named)) {
+                            case let .refined(n):
+                                guard let lead = recommendation(n)?.primary.dish.id else { continue }
+                                id = lead
+                            case let .noStrictImprovement(closest):
+                                guard let closest else { continue }
+                                id = closest.dish.id
+                                picks[path, default: 0] += 1
+                                if id == named ?? rec.primary.dish.id { faults.append("the refined dish") }
+                                if s.choosing(id) == nil { faults.append("not choosable") }
+                            }
+                            if isHeld(id) { faults.append("held back") }
                             if !faults.isEmpty {
                                 bad.append("\(path) seed \(seed) \(kind) on \(named ?? "primary"): \(id) (\(faults.joined(separator: ", ")))")
                             }
@@ -302,23 +312,16 @@ import Testing
                 }
             }
         }
-        return (picks, bad)
-    }
-
-    func expectEveryClosestDishIsChoosable(_ e: Engine) {
-        let (picks, bad) = Self.closestDishes(e, seeds: 0..<60)
-        for path in ClosestPath.allCases {
-            #expect(picks[path, default: 0] > 20, "\(path) screens")
-        }
-        #expect(bad.isEmpty, "\(bad.count) of \(picks.values.reduce(0, +)): \(bad.prefix(3))")
+        for path in paths { #expect(picks[path, default: 0] > 20, "\(path) screens") }
+        #expect(bad.isEmpty, "\(bad.count): \(bad.prefix(3))")
     }
 
     @Test func everyClosestDishIsChoosable() {
-        expectEveryClosestDishIsChoosable(engine)
+        checkClosestDishes(engine, paths: ClosestPath.allCases.filter { $0 != .heldBackChosen })
     }
 
     @Test func everyClosestDishIsChoosableWithHeldBackCourses() {
-        expectEveryClosestDishIsChoosable(HeldBackTests.engine(HeldBackTests.vocabulary))
+        checkClosestDishes(HeldBackTests.engine(HeldBackTests.vocabulary), paths: ClosestPath.allCases)
     }
 
     /// The acts are the app's saved session (its snapshot keeps them), so

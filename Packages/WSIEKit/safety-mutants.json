@@ -263,7 +263,7 @@
      "replace": "{\"term\": \"coriandre\", \"ingredients\": [\"cilantro\", \"coriander_seed\"], \"classes\": []},"},
     {"id": "closest-off-screen", "file": "Sources/DishEngine/Session.swift",
      "find": "var pool = shown.filter { $0 != star && $0 != lead && !core.isHeld[$0] }",
-     "replace": "var pool = others"},
+     "replace": "var pool = others.filter { $0 != lead }"},
     {"id": "closest-held-back", "file": "Sources/DishEngine/Session.swift",
      "find": "$0 != lead && !core.isHeld[$0] }",
      "replace": "$0 != lead }"},
