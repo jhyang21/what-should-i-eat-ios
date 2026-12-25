@@ -1590,16 +1590,13 @@ class FeatureRules(unittest.TestCase):
         self.assertEqual([problem.split(": ", 1)[0] for problem in self.check(code)], ["View.swift:4", "View.swift:7"])
 
     def test_diet_lists_reach_the_screen_through_the_diet_views(self):
-        for code in ("WSIEDietNoticeRow(notice: pick.notices[0])",
-                     "ForEach(pick.notices, id: \\.self) { notice in\n    WSIEDietNoticeRow(notice: notice)\n}",
-                     "ForEach (pick.notices, id: \\.self) { WSIEDietNoticeRow(notice: $0) }",
-                     "ForEach(pick.notices, id: \\.self, content: { WSIEDietNoticeRow(notice: $0) })",
+        for code in ("WSIEDietNotices(asks: asks, notices: pick.notices, disclosures: result.disclosures)",
                      "#if DEBUG\nlet seen = pick.disclosures.isEmpty\n#endif"):
             with self.subTest(code=code):
                 self.assertEqual(self.check(code), [])
         problems = self.check("Text(pick.notices.joined())\nForEach(pick.disclosures, id: \\.self) { Text($0) }")
         self.assertEqual([problem.split(": ", 1)[0] for problem in problems], ["View.swift:1", "View.swift:2"])
-        self.assertIn(".notices reaches the screen only through WSIEDietNoticeRow or WSIEDietNote", problems[0])
+        self.assertIn(".notices reaches the screen only as an argument of WSIEDietNotices or WSIEDietNote", problems[0])
 
     def test_a_diet_pass_only_under_decide(self):
         code = "WSIEDietNote(.pass, subject: subject)"

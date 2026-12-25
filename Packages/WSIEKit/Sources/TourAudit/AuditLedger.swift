@@ -90,8 +90,9 @@ public struct AuditScreen: Sendable {
     /// showing whole, the clear-top container rule), `ClearTop` (an element
     /// above the clear top, and two reads of it that disagree),
     /// `TourStep.rest` (two reads of the end line that agree to it show a
-    /// page at rest) and `TourStep.down` and `TourStep.isBottom` (a move
-    /// past it is a scroll). Owner: design module. Goes when every frame reads at one
+    /// page at rest), `TourStep.down` and `TourStep.isBottom` (a move
+    /// past it is a scroll) and `TourRow.isCut` (an item past the row's
+    /// right edge). Owner: design module. Goes when every frame reads at one
     /// precision.
     public static let frameNoise: CGFloat = 0.01
 

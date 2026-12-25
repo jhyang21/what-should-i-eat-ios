@@ -4,8 +4,7 @@ import WSIEDesign
 
 /// The "Ask without" lines for a pick (docs/engine-spec.md, "Ask
 /// without"), built from catalogue names through `WSIEDietCopy`. The
-/// reveal shows each through `WSIEDietNoticeRow`, which adds "typical
-/// recipe; confirm with the restaurant".
+/// reveal shows them through `WSIEDietNotices`.
 enum DecideDiet {
     /// `Dish.Adaptation.ask` for the version only a kitchen can make
     /// (`enums.json` → `asks`).

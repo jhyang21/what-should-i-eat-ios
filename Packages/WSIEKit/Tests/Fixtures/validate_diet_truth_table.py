@@ -657,8 +657,8 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
     named = set().union(*(vocab.named(p) for p in reachable))
     order_keys = []
     for n in expect["notices"]:
-        if not (isinstance(n, dict) and all(isinstance(v, str) for v in n.values())):
-            err(where, f"a notice is an object of strings, not {n!r}")
+        if not (isinstance(n, dict) and all(kind_ok(v, STRS if k == "classes" else STR) for k, v in n.items())):
+            err(where, f"a notice is an object of strings, its classes a list of them, not {n!r}")
             continue
         key = n.get("key")
         preset_notice = isinstance(key, str) and key.startswith(NOTICE_PREFIX) and key in texts
@@ -667,15 +667,20 @@ def check_notices(where, dish, expect, session, vocab, texts, words):
             continue
         group = 0 if preset_notice else NOTICE_GROUP[key]
         if key == "crossContact":
-            c = n.get("class")
-            if set(n) != {"key", "class"} or c not in vocab.classes:
-                err(where, "a crossContact notice is {key, class} with a known class")
+            listed = n.get("classes")
+            if set(n) != {"key", "classes"} or not listed or not set(listed) <= set(vocab.classes):
+                err(where, "a crossContact notice is {key, classes} with known classes")
                 continue
-            if c not in dish.get("crossContact", []):
-                err(where, f"crossContact notice for {c!r}, which the dish does not list in crossContact")
-            if c not in named:
-                err(where, f"crossContact notice for {c!r}, which no active preset names")
-            order_keys.append((group, vocab.class_order.index(c)))
+            for c in listed:
+                if c not in dish.get("crossContact", []):
+                    err(where, f"crossContact notice for {c!r}, which the dish does not list in crossContact")
+                if c not in named:
+                    err(where, f"crossContact notice for {c!r}, which no active preset names")
+            if listed != [c for c in vocab.class_order if c in listed]:
+                err(where, "crossContact classes out of order or repeated")
+            if (group, 0) in order_keys:
+                err(where, "more than one crossContact notice")
+            order_keys.append((group, 0))
         elif key == "customMiss":
             entry = n.get("entry")
             if set(n) != {"key", "entry", "text"} or entry not in missing_parts:

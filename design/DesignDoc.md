@@ -213,6 +213,8 @@ Three tiles under "Or maybe": glyph at `glyphTile`, dish name (`callout`,
 wildcard and says "Wildcard" in its eyebrow instead of the cuisine. `surface`,
 radius `tile`, card shadow. Tap swaps it with the main dish (replays the
 reveal, haptic `dishRevealed`). VoiceOver: "Beef pho, Vietnamese. Swap."
+Two tiles may show one cuisine, so each cuisine line's identifier is
+`alternative.detail.<dish id>` (section 9, shared keys).
 
 ### Place row (nearby sheet)
 
@@ -376,7 +378,8 @@ status bar, hidden the pins and left a map strip below it).
 Shown on the dish detail. The reveal shows no pass note: a line that
 says a dish passed reads as a safety claim. The reveal shows only the
 ask line ("Ask for it without", "Ask for the vegan version"), the
-engine's notices and its disclosures, each with the framing below. A
+engine's notices and its disclosures, once, in that order
+(`WSIEDietNotices`). A
 rounded `positiveFill` box with a check icon and `positive` text,
 or `cautionFill` with an alert icon and `caution` text when a restriction
 could not be ruled out. Words, never color alone:
@@ -386,16 +389,18 @@ could not be ruled out. Words, never color alone:
   restaurant."
 
 The phrase "typical recipe; confirm with the restaurant" appears in every
-diet note, every time. Never write "safe", "free from" or "allergy-friendly".
+diet note, and once on a screen of notices: the engine's disclosures say
+it, so no row repeats it. Never write "safe", "free from" or "allergy-friendly".
 
 Who writes what: the subject ("No peanuts") and every class-specific
 notice (for example the catalogue's `crossContactNotice`, "May share a
-fryer, grill or other equipment with {class}.") come from catalogue data
-through the engine as finished strings. WSIEDesign adds only the framing
+fryer, grill or other equipment with {class}.", one row that lists every
+class) and disclosure come from catalogue data through the engine as
+finished strings. WSIEDesign adds only the framing of a diet note
 (`WSIEDietCopy`): `WSIEDietNote(status, subject:)` ends the sentence with
-"in the typical recipe; confirm with the restaurant.", and
-`WSIEDietNoticeRow(notice:)` follows the notice with "Typical recipe;
-confirm with the restaurant." The design lint fails on "safe", "free from",
+"in the typical recipe; confirm with the restaurant."
+`WSIEDietNotices(asks:notices:disclosures:)` adds no words, and always asks
+for the disclosures. The design lint fails on "safe", "free from",
 "allergy-friendly" or "<x>-free" in any string literal in WSIEDesign,
 WSIEFeatures or the app.
 
@@ -788,8 +793,9 @@ words under these rules and removes this sentence.
     `AuditScreen.frameNoise`: nesting (`AuditScreen.holds`), the
     containment part of showing whole, the clear-top rules
     (`frameNoiseHoldsForNestingShowingWholeAndTheClearTop`), the tour's
-    rest test (`TourStep.rest`) and its step and bottom tests
-    (`TourStep.down`, `TourStep.isBottom`). A page at rest reads the same to
+    rest test (`TourStep.rest`), its step and bottom tests
+    (`TourStep.down`, `TourStep.isBottom`) and its cut-row test
+    (`TourRow.isCut`). A page at rest reads the same to
     the bit: the 150 scroll logs of screenshots runs 49098849350,
     49104220515 and 49149211578 hold 1085 pairs of equal end-line reads and
     no two reads less than 4.33 pt apart but not equal (gallery-index-02's
@@ -1366,7 +1372,14 @@ These rules are enforced by checks, not by review.
   min in large light, 1.4 in large dark, 0.9 in small default and 5.4
   across the two AX3 shards. gallery-longPlaces took 277 s of it, up to
   17.5 s a step at AX3. The tour accepts that wait so no screen is shot
-  while the page moves. The `coveredEnd` gallery page
+  while the page moves. A row that scrolls sideways (`WSIEChipRow`) cuts
+  its last items off at the screen's edge, where the audit cannot judge
+  them. So on the first screen that shows a cut row whole, the tour also
+  drags the row sideways, half its width a step, and shoots and audits a
+  screen per step until the last item shows whole (`TourRow`). These
+  screens take the next numbers of the state. An item that shows whole on
+  none of them fails the tour, so a cut item never needs a baseline entry.
+  The `coveredEnd` gallery page
   lays the bar over its end line on purpose, and the tour fails unless the
   check reports it.
   The lint fails if a gallery page has no tour line. New screen states add

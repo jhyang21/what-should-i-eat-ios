@@ -259,8 +259,9 @@ import Testing
 }
 
 @Suite struct DietCopyTests {
-    @Test func noticeKeepsItsTextAndAddsTheFraming() {
-        #expect(WSIEDietCopy.framed(notice: "Notice.") == "Notice. Typical recipe; confirm with the restaurant.")
+    @MainActor @Test func theNoticesShowEachLineAsGivenAndAddNone() {
+        let notices = WSIEDietNotices(asks: ["Ask."], notices: ["Notice."], disclosures: ["Disclosure."])
+        #expect(notices.lines == ["Ask.", "Notice.", "Disclosure."])
     }
 
     @Test func sentenceReadsWhole() {

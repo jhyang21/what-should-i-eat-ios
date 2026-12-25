@@ -88,8 +88,9 @@ import Testing
                 let key = n["key"] as! String
                 switch key {
                 case "crossContact":
-                    let c = n["class"] as! String
-                    return v.crossContactNotice.replacingOccurrences(of: "{class}", with: classLabel[c] ?? "?\(c)")
+                    let labels = (n["classes"] as! [String]).map { classLabel[$0] ?? "?\($0)" }
+                    let list = labels.count == 1 ? labels[0] : labels.dropLast().joined(separator: ", ") + " and " + labels.last!
+                    return v.crossContactNotice.replacingOccurrences(of: "{class}", with: list)
                 case "customMiss":
                     return n["text"] as! String
                 default:

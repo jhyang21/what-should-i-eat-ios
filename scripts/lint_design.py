@@ -1102,7 +1102,7 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
 
 
 DIET_LIST = re.compile(r"\.(notices|disclosures)\b")
-DIET_VIEWS = ("WSIEDietNoticeRow", "WSIEDietNote")
+DIET_VIEWS = ("WSIEDietNotices", "WSIEDietNote")
 DIET_PASS = re.compile(r"\bWSIEDietNote\(\s*(?:WSIEDietNote\.Status)?\.pass\b")
 GEO_POINT = re.compile(r"\bGeoPoint\(")
 # A modifier, not a member call such as `MealsArea.sheet(`.
@@ -1125,8 +1125,7 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
     """The shell's rules from docs/app-spec.md, section 5, over WSIEFeatures
     and App, outside `#if DEBUG`:
     - an engine pick's `.notices` and `.disclosures` reach the screen only
-      through WSIEDietNoticeRow or WSIEDietNote: as their argument, or as
-      the list of a ForEach whose body builds one;
+      as an argument of WSIEDietNotices or WSIEDietNote;
     - `WSIEDietNote(.pass` only under WSIEFeatures/Decide/ (places are
       suggestions, never a diet pass);
     - no `GeoPoint(` (no default location);
@@ -1164,12 +1163,8 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                 _, call, _ = context_at(code, match.start())
                 if call in DIET_VIEWS:
                     continue
-                if call == "ForEach":
-                    content, _ = groups_after(code, code.rfind("ForEach", 0, match.start()) + len("ForEach"))
-                    if any(f"{view}(" in content for view in DIET_VIEWS):
-                        continue
                 problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} reaches the screen only "
-                                f"through {' or '.join(DIET_VIEWS)}, which add the framing (docs/app-spec.md, 5)")
+                                f"as an argument of {' or '.join(DIET_VIEWS)} (docs/app-spec.md, 5)")
             if FEATURES_DIR / "Decide" not in path.parents:
                 for match in DIET_PASS.finditer(code):
                     if shipped(match.start()):

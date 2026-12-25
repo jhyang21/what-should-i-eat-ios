@@ -791,3 +791,18 @@ Run time:
    sheet starts once the sheet has gone. Watch: on a device, saving new
    restrictions that drop an answer plays the reveal after the sheet
    closes, and an impression is logged once.
+
+### The tour's sideways steps
+
+Written on branch `feature-decide` for PR 58, from memory:
+
+1. `UITests/ScreenshotTour.swift`, `sweep` — `XCUIElementQuery.matching(identifier:)`
+   finds a SwiftUI `ScrollView` by its accessibility label (the tree gives
+   it the label "Refine" and no identifier); `count`, `element`, and
+   `descendants(matching:)[label]` on it. If the count reads 0, every cut
+   row fails with "0 scroll views carry it", and the query needs a predicate on
+   `label`.
+2. The same file, `show` — a nested function that changes `visit`'s local
+   variables, passed as `@MainActor () -> ShownScreen`.
+3. Not known until a tour runs: that a drag starting on a chip scrolls the
+   row and does not tap the chip.

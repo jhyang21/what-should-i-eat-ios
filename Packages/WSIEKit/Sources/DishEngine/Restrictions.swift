@@ -315,9 +315,9 @@ public struct HardFilter: Sendable {
     public let qualifiers: [String]
     /// Notices of the active presets, in preset order.
     let noticeRules: [(mask: UInt32, text: String)]
-    /// Classes an active preset names, each with its filled-in
-    /// cross-contact notice, in `allergenClasses` order.
-    let crossNotices: [(bit: UInt32, text: String)]
+    /// Classes an active preset names, each with its `sentenceLabel`, in
+    /// `allergenClasses` order: what a cross-contact notice may list.
+    let crossClasses: [(bit: UInt32, label: String)]
     /// One custom miss notice per distinct shown text, in entry order.
     public let missNotices: [String]
     /// Stored entries with no active result: refused at input.
@@ -377,18 +377,14 @@ public struct HardFilter: Sendable {
             return true
         }
         if custom { disclosures.append(core.vocabulary.customDisclosure) }
-        var cross: [(UInt32, String)] = []
-        let template = core.vocabulary.crossContactNotice
-        for c in core.vocabulary.allergenClasses {
-            let bit = diet.mask([c.id])
-            if bit & named != 0 { cross.append((bit, UnicodeText.filling(template, "{class}", with: c.sentenceLabel))) }
-        }
         self.items = items
         unknownPresets = unknown
         self.disclosures = UnicodeText.distinct(disclosures)
         self.qualifiers = UnicodeText.distinct(qualifiers)
         noticeRules = notices
-        crossNotices = cross
+        crossClasses = core.vocabulary.allergenClasses
+            .map { (diet.mask([$0.id]), $0.sentenceLabel) }
+            .filter { $0.0 & named != 0 }
         self.missNotices = missNotices
         customRejected = rejected
     }
@@ -451,12 +447,21 @@ public struct HardFilter: Sendable {
     }
 
     /// The notices of shown dish `i`: preset notices for each class that
-    /// is not absent, cross-contact notices for each class an active preset
-    /// names that the dish lists in `crossContact`, then the custom miss
-    /// notices.
+    /// is not absent, one cross-contact notice that lists every class an
+    /// active preset names and the dish has in `crossContact`, then the
+    /// custom miss notices.
     func notices(_ i: Int, _ core: CatalogueIndex) -> [String] {
         let p = core.profiles[i]
         let preset = UnicodeText.distinct(noticeRules.filter { $0.0 & p.notAbsent != 0 }.map(\.1))
-        return preset + crossNotices.filter { $0.0 & p.cross != 0 }.map(\.1) + missNotices
+        let shared = crossClasses.filter { $0.bit & p.cross != 0 }.map(\.label)
+        let cross = shared.isEmpty
+            ? [] : [UnicodeText.filling(core.vocabulary.crossContactNotice, "{class}", with: Self.sentenceList(shared))]
+        return preset + cross + missNotices
+    }
+
+    /// "fish", "fish and pork", "fish, beef and pork".
+    static func sentenceList(_ labels: [String]) -> String {
+        guard let last = labels.last, labels.count > 1 else { return labels.first ?? "" }
+        return labels.dropLast().joined(separator: ", ") + " and " + last
     }
 }

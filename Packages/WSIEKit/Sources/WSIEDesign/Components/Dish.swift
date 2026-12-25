@@ -96,6 +96,10 @@ public nonisolated struct WSIEAlternative: Identifiable, Sendable, Hashable {
     public let detail: String
     public let isWildcard: Bool
 
+    /// Tells two tiles of one cuisine apart in the audit (DesignDoc.md,
+    /// section 9, shared keys).
+    var detailID: String { "alternative.detail.\(id)" }
+
     public init(id: String, art: WSIEDishArt, name: String, detail: String, isWildcard: Bool = false) {
         self.id = id
         self.art = art
@@ -151,9 +155,11 @@ public struct WSIEAlternativeTile: View {
             if alternative.isWildcard {
                 Text(alternative.detail)
                     .wsieText(WSIEType.eyebrow, color: WSIEColor.accentText)
+                    .accessibilityIdentifier(alternative.detailID)
             } else {
                 Text(alternative.detail)
                     .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                    .accessibilityIdentifier(alternative.detailID)
             }
         }
         .multilineTextAlignment(alignment == .center ? .center : .leading)

@@ -398,7 +398,9 @@ def evaluate(v, texts, words, dish, session):
                 for a, b in item["rule"]["pairs"]:
                     named |= {a, b}
         cross = set(dish["crossContact"])  # the list, whatever status ranks first (an adaptable class keeps it)
-        notices += [{"key": "crossContact", "class": c} for c in v.classes if c in named and c in cross]
+        shared = [c for c in v.classes if c in named and c in cross]
+        if shared:
+            notices.append({"key": "crossContact", "classes": shared})
         quoted = []
         for item in active:
             if item["kind"] == "miss" and item["shown"] not in quoted:

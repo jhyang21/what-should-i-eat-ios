@@ -35,8 +35,8 @@ public struct DishPick: Sendable, Hashable {
     /// The "Ask without" entry, when the dish passes a diet only once its
     /// items are left out (spec section 1).
     public let ask: Dish.Adaptation?
-    /// This dish's notices: restriction notices, cross-contact notices,
-    /// then custom miss notices (spec section 1, "Notices and disclosures").
+    /// This dish's notices: restriction notices, the cross-contact
+    /// notice, then custom miss notices (spec section 1, "Notices and disclosures").
     public let notices: [String]
     public let probability: Double
     public let citations: [Citation]

@@ -2962,8 +2962,14 @@ def enum_errors(e, syn_file):
         lab = c["sentenceLabel"]
         if not lab.strip() or lab != lab.lower():
             out.append(f"class {c['id']}: sentenceLabel must be a lower-case phrase")
-    if not all(t in e["customDisclosure"].lower() for t in TYPICAL):
-        out.append("customDisclosure must say 'typical recipe' and 'confirm with the restaurant'")
+    disclosures = {"customDisclosure": e["customDisclosure"],
+                   **{f"restriction {p['id']}: disclosure": p["disclosure"] for p in e["restrictions"]}}
+    out += [f"{where} must say 'typical recipe' and 'confirm with the restaurant'"
+            for where, text in disclosures.items() if not all(t in text.lower() for t in TYPICAL)]
+    notices = {"crossContactNotice": [e["crossContactNotice"]],
+               **{f"restriction {p['id']}: notice": [n["text"] for n in p.get("notices", [])] for p in e["restrictions"]}}
+    out += [f"{where} must not say 'typical recipe'; the disclosures alone say it"
+            for where, texts in notices.items() if any(TYPICAL[0] in t.lower() for t in texts)]
     imp = e["classImplies"]
     closure = implied_closure(imp)
     for c, ps in imp.items():
@@ -3219,6 +3225,12 @@ def vocab_file_bad():
     ("restriction vegan: unknown class red_meat", lambda v: _preset(v, "vegan")["excludes"].append("red_meat")),
     ("restriction vegan: unknown class rennett",
      lambda v: _preset(v, "vegan")["notices"].append({"class": "rennett", "text": "Often made with animal rennet."})),
+    ("restriction vegan: disclosure must say 'typical recipe'",
+     lambda v: _preset(v, "vegan").update(disclosure="Confirm with the restaurant.")),
+    ("restriction vegan: notice must not say 'typical recipe'",
+     lambda v: _preset(v, "vegan")["notices"][0].update(text="Wine may be fined. Typical recipe; confirm with the restaurant.")),
+    ("crossContactNotice must not say 'typical recipe'",
+     lambda v: v["enums.json"].update(crossContactNotice="Typical recipe; may share equipment with {class}.")),
     ("restriction vegetarian: missing", lambda v: v["enums.json"]["restrictions"].remove(_preset(v, "vegetarian"))),
     ("restriction nut_free: an allergy never asks without", lambda v: _preset(v, "nut_free").update(adaptableAllowed=True)),
     # a new ask must state its rules; the checker hard-codes no ask id

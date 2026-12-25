@@ -148,3 +148,34 @@ private let pixel: CGFloat = 1.0 / 3
     #expect(none.drags == 0)
     #expect(step(from: 700, maxDrags: 0, rests: [400]).end == .rests(400))
 }
+
+/// The reveal's chip row on the small phone (screenshots run on PR 58),
+/// scrolled `offset` pt.
+private func chipRow(offset: CGFloat = 0) -> TourRow {
+    let chips: [(String, CGFloat, CGFloat)] = [
+        ("Not this", 24, 88.7), ("Lighter", 120.7, 82), ("Cheaper", 210.7, 92.3), ("Less spicy", 311, 106.7),
+        ("More like this", 425.7, 128),
+    ]
+    func frame(_ x: CGFloat, _ width: CGFloat) -> CGRect {
+        CGRect(origin: CGPoint(x: x, y: 430), size: CGSize(width: width, height: 44))
+    }
+    return TourRow(label: "Refine", frame: frame(0, 390),
+                   items: chips.map { .init(label: $0.0, frame: frame($0.1 - offset, $0.2)) })
+}
+
+@Test func aRowIsCutUntilItsLastItemShowsWhole() {
+    let start = chipRow()
+    #expect(start.isCut)
+    #expect(start.last?.label == "More like this")
+    #expect(start.whole == ["Not this", "Lighter", "Cheaper"])
+    let end = chipRow(offset: 187.7)
+    #expect(!end.isCut)
+    #expect(end.whole == ["Cheaper", "Less spicy", "More like this"])
+    #expect(start.whole.union(end.whole) == Set(start.items.map(\.label)))
+}
+
+@Test func aRowWithNoItemsIsNotCut() {
+    let row = TourRow(label: "Empty", frame: chipRow().frame, items: [])
+    #expect(!row.isCut)
+    #expect(row.last == nil)
+}

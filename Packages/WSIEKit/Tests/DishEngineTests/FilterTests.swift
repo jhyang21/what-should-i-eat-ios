@@ -415,7 +415,7 @@ struct ReferenceDiet {
             #expect(!filter(.init(presets: [allergy]), idx).allows(i, idx), "\(allergy)")
         }
         #expect(!filter(.init(custom: ["fish allergy"]), idx).allows(i, idx))
-        let notes = [Self.crossNote("fish"), Self.crossNote("shellfish")]
+        let notes = [Self.crossNote("fish and shellfish")]
         // Kosher names shellfish alone and fish in a pair with poultry. The
         // notices follow the dish's list as written: no parent class added.
         for preset in ["vegetarian", "vegan", "kosher"] {
@@ -425,6 +425,53 @@ struct ReferenceDiet {
         }
         // A dish without crossContact gets no such notice.
         #expect(filter(.init(presets: ["vegetarian"]), idx).notices(idx.indexById["chana-masala"]!, idx).isEmpty)
+    }
+
+    /// Over the shipped catalogue: each shown dish has at most one
+    /// cross-contact notice, and it names every class the dish shares
+    /// equipment with that an active preset names, in vocabulary order.
+    @Test func oneCrossContactNoticeNamesEverySharedClassOfEveryDish() {
+        let idx = Fixture.shipped
+        let vocabulary = idx.vocabulary
+        let template = vocabulary.crossContactNotice.components(separatedBy: "{class}")
+        let passOnCrossContact = vocabulary.restrictions.filter { !$0.allergy }
+        var dishesNamed: Set<String> = []
+        for subset in 1 ..< (1 << passOnCrossContact.count) {
+            let active = passOnCrossContact.enumerated().filter { subset >> $0.offset & 1 == 1 }.map(\.element)
+            let named = Set(active.flatMap { $0.excludes + $0.excludesTogether.flatMap { $0 } })
+            let f = filter(.init(presets: active.map(\.id)), idx)
+            for (i, dish) in idx.dishes.enumerated() where f.allows(i, idx) {
+                let shared = vocabulary.allergenClasses
+                    .filter { named.contains($0.id) && dish.crossContact.contains($0.id) }.map(\.sentenceLabel)
+                let rows = f.notices(i, idx).filter { $0.hasPrefix(template[0]) }
+                #expect(rows.count == (shared.isEmpty ? 0 : 1), "\(dish.id) \(active.map(\.id))")
+                guard let row = rows.first else { continue }
+                let listed = row.dropFirst(template[0].count).dropLast(template[1].count)
+                #expect(listed.replacingOccurrences(of: " and ", with: ", ") == shared.joined(separator: ", "),
+                        "\(dish.id) \(active.map(\.id)): \(row)")
+                dishesNamed.insert(dish.id)
+            }
+        }
+        #expect(dishesNamed.count > 1)
+    }
+
+    /// "Typical recipe; confirm with the restaurant." reaches a screen once:
+    /// from the disclosures, which every active restriction brings, and
+    /// never from a dish's notices too.
+    @Test func onlyTheDisclosuresSayTypicalRecipeAndSayItOnce() {
+        let idx = Fixture.shipped
+        let ids = idx.vocabulary.restrictions.map(\.id)
+        let presets = ids.map { [$0] } + ids.flatMap { a in ids.filter { $0 > a }.map { [a, $0] } } + [ids]
+        for settings in presets.map({ RestrictionSettings(presets: $0) })
+            + presets.map({ RestrictionSettings(presets: $0, custom: ["durian"]) }) + [.init(custom: ["durian"])] {
+            let f = filter(settings, idx)
+            #expect(!f.disclosures.isEmpty, "\(settings)")
+            #expect(f.disclosures.allSatisfy { $0.lowercased().contains("typical recipe") }, "\(settings)")
+            #expect(f.disclosures.filter { $0 == "Typical recipe; confirm with the restaurant." }.count <= 1, "\(settings)")
+            for i in idx.dishes.indices where f.allows(i, idx) {
+                #expect(!f.notices(i, idx).contains { $0.lowercased().contains("typical recipe") }, "\(idx.dishes[i].id)")
+            }
+        }
     }
 
     /// A class can be both removable and on shared equipment: bacon comes

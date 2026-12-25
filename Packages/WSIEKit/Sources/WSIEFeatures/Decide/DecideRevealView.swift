@@ -81,17 +81,13 @@ struct DecideRevealView: View {
     }
 
     /// The "Ask without" lines, the pick's notices and the restrictions'
-    /// disclosures, each framed by `WSIEDietNoticeRow` (app-spec 5).
+    /// disclosures (app-spec 5).
     private var dietLines: some View {
         let asks = DecideDiet.askLines(
             pick.ask, dish: pick.dish,
             restrictions: model.session?.context.restrictions ?? RestrictionSettings(),
             engine: model.deps.engine, vocabulary: vocabulary)
-        return VStack(alignment: .leading, spacing: WSIESpace.s2) {
-            ForEach(asks, id: \.self) { WSIEDietNoticeRow(notice: $0) }
-            ForEach(pick.notices, id: \.self) { WSIEDietNoticeRow(notice: $0) }
-            ForEach(reveal.recommendation.disclosures, id: \.self) { WSIEDietNoticeRow(notice: $0) }
-        }
+        return WSIEDietNotices(asks: asks, notices: pick.notices, disclosures: reveal.recommendation.disclosures)
     }
 
     private var controls: some View {
@@ -271,10 +267,7 @@ struct DecideNoDishesView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            VStack(alignment: .leading, spacing: WSIESpace.s2) {
-                ForEach(none.notices, id: \.self) { WSIEDietNoticeRow(notice: $0) }
-                ForEach(none.disclosures, id: \.self) { WSIEDietNoticeRow(notice: $0) }
-            }
+            WSIEDietNotices(notices: none.notices, disclosures: none.disclosures)
         }
     }
 
