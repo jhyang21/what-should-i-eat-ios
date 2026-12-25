@@ -7,7 +7,8 @@ public nonisolated enum WSIEButtonSize: Sendable, Hashable {
 }
 
 /// The one "go" on a screen. Never two on one screen. There is no disabled
-/// state: hide an action that cannot run, or say why in text.
+/// look: hide an action that cannot run; where a field blocks it, the
+/// field's own message says why, in 3 words or fewer.
 public struct WSIEPrimaryButton: View {
     private let title: String
     private let systemImage: String?

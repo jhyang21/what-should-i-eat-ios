@@ -20,6 +20,7 @@ sys.path.insert(0, str(SCRIPTS))
 import check_full_tour  # noqa: E402
 import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
+import quiet_sim  # noqa: E402
 import stall_capture  # noqa: E402
 import tour_scope  # noqa: E402
 import watch_tour  # noqa: E402
@@ -114,9 +115,9 @@ class ContactSheet(unittest.TestCase):
                 (folder / f"{state}.audit.txt").write_text(audit_text + "\n", encoding="utf-8")
                 (folder / f"{state}.reported.txt").write_text(reported_text + "\n", encoding="utf-8")
                 (folder / f"{state}.calls.tsv").write_text(
-                    "screen\ttype\tseconds\tresult\n"
-                    f"{state}-01\tcontrast\t2.5\tran\n{state}-02\tcontrast\t{1.0 if config == 'large-light' else 4.0}\t"
-                    f"{'did not run' if state == 'gallery-chips' else 'ran'}\n{state}-01\ttrait\t0.5\tran\n",
+                    "screen\ttype\tseconds\tresult\tload\n"
+                    f"{state}-01\tcontrast\t2.5\tran\t12\n{state}-02\tcontrast\t{1.0 if config == 'large-light' else 4.0}\t"
+                    f"{'did not run' if state == 'gallery-chips' else 'ran'}\t455\n{state}-01\ttrait\t0.5\tran\t12\n",
                     encoding="utf-8")
             (folder / "baseline.json").write_text(json.dumps({"findings": [
                 {"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
@@ -125,25 +126,87 @@ class ContactSheet(unittest.TestCase):
                  "label": config, "configs": [config], "reason": ""},
             ]}), encoding="utf-8")
 
-    def summarize(self, root, *rest):
+    def summarize(self, root, *rest, **named):
         """contact_sheet.summarize on a scan of `root`, with its counts
         measured outside the clear part, as main passes them."""
         table, audits, reported, calls = contact_sheet.scan(root)
         return contact_sheet.summarize(table, audits, reported, calls,
-                                       contact_sheet.measured_outside(audits, reported), *rest)
-
-    # The tour's XCTest failure sites. Each is in contact_sheet.py's list of
-    # failures only XCTest reports, or also writes its audit log line. A new
-    # site changes the count: list it (or log it), then change this.
-    TOUR_FAILURE_SITES = 27
+                                       contact_sheet.measured_outside(audits, reported), *rest, **named)
 
     def test_every_tour_failure_is_listed_or_logged(self):
+        """Each XCTest failure site in the tour carries a tag: an item of
+        contact_sheet.py's list of failures only XCTest reports, or
+        `logged` for one also written to the audit log."""
+        items = set(re.findall(r"^- ([a-z-]+)[,:]", contact_sheet.__doc__, re.M))
+        self.assertEqual(items, {"setup", "clear-top", "state", "file"})
         ui = SCRIPTS.parent / "UITests"
-        sites = sum(len(re.findall(r"\bXCT(?:Fail|Assert\w*)\(", (ui / name).read_text(encoding="utf-8")))
-                    for name in ("ScreenshotTour.swift", "TourRegistry.swift"))
-        self.assertEqual(sites, self.TOUR_FAILURE_SITES,
-                         "the tour's failure sites changed: add a new one to contact_sheet.py's list of "
-                         "failures only XCTest reports, or to the audit log, then update TOUR_FAILURE_SITES")
+        # Every Swift file in UITests is the tour's, so a new file is
+        # scanned without a list to keep, except these test cases, which run
+        # outside the tour and have no testTour.
+        not_tour = {"LaunchTests.swift", "NavigationTests.swift"}
+        files = sorted(ui.rglob("*.swift"))
+        for name in not_tour:
+            self.assertNotIn("func testTour", (ui / name).read_text(encoding="utf-8"))
+        sites = 0
+        for path in (p for p in files if p.name not in not_tour):
+            lines = path.read_text(encoding="utf-8").split("\n")
+            for number, line in enumerate(lines, 1):
+                code = line.split("//", 1)[0]
+                site = re.search(r"\bXCT(?:Fail|Assert\w*)\(", code)
+                # A `try` ends testTour only in its own file; elsewhere it
+                # hands its error up to a `try` here.
+                thrown = path.name == "ScreenshotTour.swift" and re.search(r"\btry(?![?!])\b", code)
+                tag = re.search(r"// tour-failure: ([a-z-]+)\s*$", line)
+                if not (site or thrown or tag):
+                    continue
+                sites += 1
+                allowed = items | {"logged"} if site else {"setup", "file", "caught"} if thrown else set()
+                with self.subTest(site=f"{path.name}:{number}"):
+                    self.assertTrue(tag and tag.group(1) in allowed,
+                                    "a tour failure site needs `// tour-failure: <tag>` naming an item of "
+                                    "contact_sheet.py's list; `logged` for an assertion the audit log has too, "
+                                    "`caught` for a `try` whose catch reports it")
+                    if tag and tag.group(1) == "logged":
+                        before = [text for text in lines[:number - 1] if text.strip()][-1]
+                        self.assertRegex(before, r"\b(?:failed|fails)\.append\(",
+                                         "a `logged` site appends its line to the audit log just before it")
+        self.assertGreater(sites, 0)
+
+    def test_the_sheet_lists_each_job_booted_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = Path(tmp)
+            for config in ("small-ax3", "large-light"):
+                (shots / config).mkdir()
+            (shots / "small-ax3" / "rebooted.2-of-4.txt").write_text("was Shutdown before the tour; booted again "
+                                                                     "in 40 s\n", encoding="utf-8")
+            (shots / "large-light" / "rebooted.txt").write_text("was Shutdown before the tour; booted again in 9 s\n",
+                                                                encoding="utf-8")
+            (shots / "large-light" / "rebooted-notes.md").write_text("not a note", encoding="utf-8")
+            rebooted = contact_sheet.rebooted_jobs(shots)
+            (shots / "empty").mkdir()
+            self.assertEqual(contact_sheet.rebooted_jobs(shots / "empty"), {})
+        self.assertEqual(list(rebooted), [("large-light", None), ("small-ax3", "2-of-4")])
+        lines, warnings = contact_sheet.reboot_lines(rebooted)
+        self.assertEqual(lines, ["### Simulator booted again before the tour", "",
+                                 "2 job(s), left out of TourWeights.proposed.json and of the timeout and known "
+                                 "non-run verdicts:", "",
+                                 "- large-light: was Shutdown before the tour; booted again in 9 s",
+                                 "- small-ax3 2-of-4: was Shutdown before the tour; booted again in 40 s", ""])
+        self.assertEqual(len(warnings), 2)
+        self.assertEqual(contact_sheet.reboot_lines({}), ([], []))
+        self.assertEqual(contact_sheet.reboot_reasons(rebooted),
+                         ["large-light booted its simulator a second time",
+                          "small-ax3 2-of-4 booted its simulator a second time"])
+
+    def test_a_job_booted_again_stays_out_of_the_weights(self):
+        timings = {("small-ax3", "1-of-2"): {"seconds": 1, "states": {"gallery-a": 500.0}},
+                   ("small-ax3", "2-of-2"): {"seconds": 1, "states": {"gallery-b": 300.0}}}
+        proposed = contact_sheet.proposed_weights(timings, self.WEIGHTS, 7, {("small-ax3", "1-of-2"): "note"})
+        self.assertEqual(proposed["configs"]["small-ax3"]["seconds"]["gallery-a"],
+                         self.WEIGHTS["configs"]["small-ax3"]["seconds"]["gallery-a"])
+        self.assertEqual(proposed["configs"]["small-ax3"]["runs"]["gallery-a"],
+                         self.WEIGHTS["configs"]["small-ax3"]["runs"]["gallery-a"])
+        self.assertEqual(proposed["configs"]["small-ax3"]["seconds"]["gallery-b"], 300)
 
     def test_configs_keep_the_fixed_order(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -153,7 +216,10 @@ class ContactSheet(unittest.TestCase):
         # The summary's tables take their columns from the table; the counts
         # come from the logs, so both must name the same configurations.
         self.assertEqual((list(audits), list(reported), list(calls)), (list(table),) * 3)
-        self.assertEqual(calls["small-ax3"]["gallery-index"], [("contrast", 2.5, "ran"), ("contrast", 4.0, "ran"), ("trait", 0.5, "ran")])
+        self.assertEqual([(row.screen, row.type, row.seconds, row.result, row.load)
+                          for row in calls["small-ax3"]["gallery-index"]],
+                         [("gallery-index-01", "contrast", 2.5, "ran", "12"), ("gallery-index-02", "contrast", 4.0, "ran", "455"),
+                          ("gallery-index-01", "trait", 0.5, "ran", "12")])
         self.assertEqual(len(table["large-light"]["gallery-chips"]), 2)
 
     def test_config_rank_keeps_the_fixed_order_then_names(self):
@@ -221,10 +287,236 @@ class ContactSheet(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
             (Path(tmp) / "large-light" / "gallery-index.calls.tsv").write_text(
-                "screen\ttype\tseconds\tresult\ngallery-index-01\tcontrast\t18.9\tretried\n"
-                "gallery-index-01\tcontrast\t0.6\tran\n", encoding="utf-8")
+                "screen\ttype\tseconds\tresult\tload\ngallery-index-01\tcontrast\t18.9\tretried\t300\n"
+                "gallery-index-01\tcontrast\t0.6\tran\t300\n", encoding="utf-8")
             summary, _ = self.summarize(Path(tmp))
         self.assertIn("| gallery-index | 18.9 s, 1 retried | 0.5 s |", summary)
+
+    # make_shots: gallery-chips-02's contrast call did not run in either
+    # configuration; every other screen ran it.
+    CHIPS = [("gallery-chips", "contrast", ["large-light", "small-ax3"])]
+    LIGHT = {"large-light": "light", "small-ax3": "light"}
+    # make_shots' states: a full run of its tour.
+    STATES = ["gallery-chips", "gallery-index"]
+
+    def test_every_call_that_did_not_run_is_listed_with_its_load(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, _ = self.summarize(Path(tmp), timeouts=[])
+        self.assertIn("### Audit calls that did not run", summary)
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; "
+                      "not judged in light this run", summary)
+        self.assertIn("- small-ax3: gallery-chips-02 [contrast] did not run after 4.0 s, load 455; "
+                      "not judged in light this run", summary)
+
+    def test_a_non_run_is_marked_only_when_its_colour_scheme_ran_the_screen_nowhere(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            summary, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances=self.LIGHT)
+            # The same screen ran in the other scheme only: still not judged.
+            dark, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances={**self.LIGHT, "large-light": "dark"})
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455\n", summary)
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; "
+                      "not judged in dark this run\n", dark)
+
+    def test_the_colour_schemes_come_from_the_screenshots_matrix(self):
+        self.assertEqual(contact_sheet.tour_appearances(), {"large-light": "light", "large-dark": "dark",
+                                                          "small-default": "light", "small-ax3": "light"})
+
+    def test_a_configuration_the_matrix_does_not_name_is_its_own_scheme(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            # Neither configuration is in the matrix: small-ax3's run does not
+            # judge large-light's screen.
+            summary, _ = self.summarize(Path(tmp), timeouts=self.CHIPS, appearances={})
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; not judged in "
+                      "large-light this run\n", summary)
+
+    def test_a_timeout_screen_no_configuration_ran_fails_the_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            # Another type that ran on the screen does not meet the floor.
+            for config in ("large-light", "small-ax3"):
+                with (Path(tmp) / config / "gallery-chips.calls.tsv").open("a", encoding="utf-8") as tsv:
+                    tsv.write("gallery-chips-02\ttrait\t0.5\tran\t12\n")
+            _, problems = self.summarize(Path(tmp), timeouts=self.CHIPS)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("gallery-chips-02: the [contrast] audit call ran in no configuration (large-light, small-ax3)",
+                      problems[0])
+        self.assertIn("Rerun each of those tour jobs once with its own \"Re-run this job\"", problems[0])
+        # A sharded configuration is named by the shard job that toured the state.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            timings = {("small-ax3", "1-of-2"): {"states": {"gallery-chips": 3.0}},
+                       ("small-ax3", "2-of-2"): {"states": {"gallery-index": 3.0}},
+                       ("large-light", None): {"states": {"gallery-chips": 3.0}}}
+            jobs = contact_sheet.shard_jobs(timings, {"small-ax3": 2})
+            _, problems = self.summarize(Path(tmp), timeouts=self.CHIPS, jobs=jobs)
+            # A state two shards toured names both; one no timing file names
+            # (a job stopped before writing it) names every shard.
+            timings[("small-ax3", "2-of-2")]["states"]["gallery-chips"] = 1.0
+            _, both = self.summarize(Path(tmp), timeouts=self.CHIPS, jobs=contact_sheet.shard_jobs(timings, {"small-ax3": 2}))
+            del timings[("small-ax3", "1-of-2")], timings[("small-ax3", "2-of-2")]
+            _, unknown = self.summarize(Path(tmp), timeouts=self.CHIPS,
+                                        jobs=contact_sheet.shard_jobs(timings, {"small-ax3": 2}))
+        self.assertEqual(jobs, {("small-ax3", None): ["small-ax3 1-of-2", "small-ax3 2-of-2"],
+                                ("small-ax3", "gallery-chips"): ["small-ax3 1-of-2"],
+                                ("small-ax3", "gallery-index"): ["small-ax3 2-of-2"]})
+        self.assertIn("ran in no configuration (large-light, small-ax3 1-of-2);", problems[0])
+        self.assertIn("ran in no configuration (large-light, small-ax3 1-of-2, small-ax3 2-of-2);", both[0])
+        self.assertIn("ran in no configuration (large-light, small-ax3 1-of-2, small-ax3 2-of-2);", unknown[0])
+
+    def test_one_configuration_that_ran_the_screen_meets_the_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            summary, problems = self.summarize(Path(tmp), timeouts=self.CHIPS)
+        self.assertEqual(problems, [])
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run", summary)
+        # A call of another type (trait) that ran does not count.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            _, problems = self.summarize(Path(tmp), timeouts=[("gallery-chips", "trait", ["large-light"])])
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("gallery-chips-02: the [trait] audit call ran in no configuration", problems[0])
+
+    def test_a_run_with_every_call_run_counts_toward_removing_the_timeouts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            for tsv in Path(tmp).glob("*/*.calls.tsv"):
+                tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            full = dict(timeouts=self.CHIPS, appearances=self.LIGHT, tour_states=self.STATES)
+            summary, problems = self.summarize(Path(tmp), **full)
+            # Partial runs: a configuration of the matrix logged nothing (a
+            # job's artifact missing), or a tour state no configuration
+            # logged (an only: run).
+            missing, _ = self.summarize(Path(tmp), **{**full, "appearances": {**self.LIGHT, "large-dark": "dark"}})
+            only, _ = self.summarize(Path(tmp), **{**full, "tour_states": [*self.STATES, "gallery-places"]})
+            # A screen with no row of the timeout's type in its own
+            # configuration, though another configuration ran it.
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text("".join(line for line in tsv.read_text(encoding="utf-8").splitlines(keepends=True)
+                                   if not line.startswith("gallery-chips-02\tcontrast")), encoding="utf-8")
+            unran, unran_problems = self.summarize(Path(tmp), **full)
+        self.assertEqual(problems, [])
+        self.assertEqual(unran_problems, [])
+        self.assertIn("None in any configuration.\n\nToward removing each timeout (its `removeWhen` in "
+                      "AuditPolicy.swift; the design module maintainer removes it after two full runs in a row meet "
+                      "that):\n\n- gallery-chips [contrast]: every screen ran it in every configuration.\n", summary)
+        self.assertIn("- gallery-chips [contrast]: no call ran for small-ax3 gallery-chips-02.\n", unran)
+        for text, unlogged in ((missing, "large-dark (every state)"),
+                               (only, "large-light gallery-places, small-ax3 gallery-places")):
+            self.assertIn(f"- Not a full run, so it counts toward none: no calls were logged for {unlogged}.\n", text)
+            self.assertNotIn("- gallery-chips [contrast]:", text)
+
+    def test_a_known_non_run_is_measured_by_hand_and_not_counted_by_the_floor(self):
+        def known(screen, *configs, state="gallery-chips"):
+            return {(config, state, "contrast", screen): ("1", "lowest 6.12:1") for config in configs}
+        both = known("gallery-chips-02", "large-light", "small-ax3")
+        full = dict(timeouts=self.CHIPS, appearances=self.LIGHT, tour_states=self.STATES)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            summary, problems = self.summarize(Path(tmp), **full, known=both)
+            # Known in one configuration only, or on another screen: the
+            # floor still counts the screen.
+            _, one = self.summarize(Path(tmp), **full, known=known("gallery-chips-02", "large-light"))
+            _, other = self.summarize(Path(tmp), **full, known=known("gallery-chips-01", "large-light", "small-ax3"))
+            # A known non-run whose call ran, and one no longer on the page;
+            # and the same in a run that is not full.
+            shrinking = dict(timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])],
+                             known={**both, **known("gallery-index-02", "large-light", state="gallery-index"),
+                                    **known("gallery-index-03", "small-ax3", state="gallery-index")})
+            gone, _ = self.summarize(Path(tmp), **{**full, **shrinking})
+            only, _ = self.summarize(Path(tmp), **{**full, **shrinking, "tour_states": [*self.STATES, "gallery-map"]})
+            # A known screen whose call left no row: it never logged, which
+            # no timeout allows.
+            tsv = Path(tmp) / "small-ax3" / "gallery-chips.calls.tsv"
+            tsv.write_text("".join(line for line in tsv.read_text(encoding="utf-8").splitlines(keepends=True)
+                                   if not line.startswith("gallery-chips-02\tcontrast")), encoding="utf-8")
+            _, unlogged = self.summarize(Path(tmp), **full, known=both)
+        self.assertEqual(problems, [])
+        self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; a known non-run, "
+                      "not judged by the audit; measured by hand in run 1: lowest 6.12:1\n", summary)
+        self.assertNotIn("not judged in light", summary)
+        self.assertNotIn("Known non-runs (AuditPolicy.swift) that ran", summary)
+        for floor in (one, other, unlogged):
+            self.assertEqual(len(floor), 1, floor)
+            self.assertTrue(floor[0].startswith("gallery-chips-02: the [contrast] audit call ran in no configuration "
+                                                "(large-light, small-ax3); "), floor)
+        self.assertIn("after two full runs in a row that show it, the design module maintainer takes the entry out:"
+                      "\n\n- large-light: gallery-index-02 [contrast] ran in 1.0 s\n- small-ax3: gallery-index-03 is "
+                      "not on the page this run\n\n", gone)
+        self.assertIn("- small-ax3: gallery-index-03 is not on the page this run\n- Not a full run, so it counts "
+                      "toward none: no calls were logged for large-light gallery-map, small-ax3 gallery-map.\n", only)
+
+    def test_each_timeout_gets_its_own_verdict(self):
+        # gallery-chips-02's contrast call did not run anywhere; every
+        # gallery-index call ran. Only the chips timeout is held back.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            named = dict(timeouts=[*self.CHIPS, ("gallery-index", "contrast", [])], appearances=self.LIGHT,
+                         tour_states=self.STATES)
+            summary, plain_problems = self.summarize(Path(tmp), **named)
+            # A job that stopped mid-state logged only the screens it reached.
+            cut, _ = self.summarize(Path(tmp), **named, unfinished=["small-ax3: no baseline from shard(s) 2-of-2"])
+            # A job booted a second time: the run counts toward no verdict,
+            # and that is not a problem.
+            booted, booted_problems = self.summarize(
+                Path(tmp), **named, not_counted=["small-ax3 1-of-2 booted its simulator a second time"])
+        self.assertIn("- Not a full run, so it counts toward none: small-ax3: no baseline from shard(s) 2-of-2.\n", cut)
+        self.assertNotIn("every screen ran it", cut)
+        self.assertIn("- Counts toward none: small-ax3 1-of-2 booted its simulator a second time.\n", booted)
+        self.assertNotIn("Not a full run", booted)
+        self.assertNotIn("every screen ran it", booted)
+        self.assertEqual(booted_problems, plain_problems)
+        self.assertIn("- small-ax3: gallery-chips-02 [contrast] did not run after 4.0 s, load 455; "
+                      "not judged in light this run\n", summary)
+        self.assertIn("- gallery-chips [contrast]: no call ran for large-light gallery-chips-02, "
+                      "small-ax3 gallery-chips-02.\n- gallery-index [contrast]: every screen ran it in every "
+                      "configuration.\n", summary)
+
+    def test_a_screen_with_no_call_row_fails_the_floor(self):
+        # A PNG with no row of the type: the call never logged, so it never ran.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            (Path(tmp) / "small-ax3" / "gallery-index-03.png").write_bytes(b"")
+            for tsv in Path(tmp).glob("*/*.calls.tsv"):
+                tsv.write_text(tsv.read_text(encoding="utf-8").replace("did not run", "ran"), encoding="utf-8")
+            table, audits, reported, calls = contact_sheet.scan(Path(tmp))
+            lines, problems = contact_sheet.timeout_floor(table, calls, [("gallery-index", "contrast", [])], self.LIGHT,
+                                                          tour_states=self.STATES)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("gallery-index-03: the [contrast] audit call ran in no configuration "
+                                               "(small-ax3); "), problems)
+        # No call is marked "did not run", yet the timeout does not count it.
+        self.assertIn("None in any configuration.", lines)
+        self.assertIn("- gallery-index [contrast]: no call ran for small-ax3 gallery-index-03.", lines)
+
+    def test_the_shipped_timeouts_feed_the_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            table, audits, reported, calls = contact_sheet.scan(Path(tmp))
+        table["large-light"]["gallery-places"] = [Path("gallery-places-01.png")]
+        _, problems = contact_sheet.summarize(table, audits, reported, calls,
+                                              contact_sheet.measured_outside(audits, reported))
+        self.assertIn("gallery-places-01: the [contrast] audit call ran in no configuration", " ".join(problems))
+
+    def test_a_call_row_in_another_shape_stops_the_sheet(self):
+        for row in ("gallery-index-01\tcontrast\t2.5\tran", "gallery-index-01\tcontrast\t2.5\tskipped\t12"):
+            with self.assertRaises(ValueError):
+                contact_sheet.read_calls("screen\ttype\tseconds\tresult\tload\n" + row + "\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            (Path(tmp) / "large-light" / "gallery-index.calls.tsv").write_text(
+                "screen\ttype\tseconds\tresult\ngallery-index-01\tcontrast\t2.5\tran\n", encoding="utf-8")
+            with self.assertRaises(ValueError) as caught:
+                contact_sheet.scan(Path(tmp))
+        self.assertIn("gallery-index.calls.tsv", str(caught.exception))
 
     def test_baselines_merge_across_configs(self):
         committed = [{"state": "gallery-chips", "type": "contrast", "element": "staticText", "identifier": "",
@@ -342,6 +634,73 @@ class ContactSheet(unittest.TestCase):
                       err.getvalue())
         # The summary's table shows the same counts the ceilings judged.
         self.assertIn("| contrast | 2 | 2 |", out.getvalue())
+
+    def test_main_leaves_a_job_booted_again_out_of_the_weights_and_verdicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots, out = Path(tmp) / "shots", Path(tmp) / "out"
+            self.make_shots(shots)
+            (shots / "large-light" / "timing.json").write_text('{"seconds": 800, "states": {"gallery-index": 777}}',
+                                                              encoding="utf-8")
+            (shots / "large-light" / "rebooted.txt").write_text("was Shutdown before the tour\n", encoding="utf-8")
+            stdout = io.StringIO()
+            with mock.patch.object(sys, "argv", ["contact_sheet.py", str(shots), str(out)]), \
+                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", stdout), \
+                    mock.patch("sys.stderr", io.StringIO()), \
+                    mock.patch.object(contact_sheet, "audit_timeouts",
+                                      return_value=[("gallery-index", "contrast", [])]):
+                contact_sheet.main()
+            proposed = json.loads((out / "TourWeights.proposed.json").read_text(encoding="utf-8"))
+        committed = json.loads(contact_sheet.TOUR_WEIGHTS.read_text(encoding="utf-8"))
+        self.assertEqual(proposed["configs"]["large-light"]["seconds"]["gallery-index"],
+                         committed["configs"]["large-light"]["seconds"]["gallery-index"])
+        self.assertIn("large-light booted its simulator a second time", stdout.getvalue())
+
+    def run_main(self, tmp, *plan):
+        """contact_sheet.main on make_shots's two configurations; its status
+        and stderr."""
+        self.make_shots(Path(tmp) / "shots")
+        err = io.StringIO()
+        with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out"),
+                                             *plan]), \
+                mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", io.StringIO()), \
+                mock.patch("sys.stderr", err):
+            return contact_sheet.main(), err.getvalue()
+
+    def test_a_draft_is_judged_by_the_plan_it_ran(self):
+        # Draft run 49404624620: the scope job ran large-light whole, and the
+        # sheet judged it by TourMatrix.json's shards.
+        # The draft's rows, one job per configuration, for make_shots's two.
+        rows = [row for row in tour_scope.one_job_each(lint_design.tour_matrix())
+                if row["config"] in ("large-light", "small-ax3")]
+        with tempfile.TemporaryDirectory() as tmp:
+            _, err = self.run_main(tmp)
+        self.assertIn("large-light: baselines from whole, but the matrix runs it 2 shards", err)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, err = self.run_main(tmp, json.dumps({"include": rows}))
+        self.assertNotIn("but the matrix runs it", err)
+        self.assertNotIn("no folder", err)
+        sharded = [dict(rows[0], shard="1-of-2"), dict(rows[0], shard="2-of-2"), rows[1]]
+        with tempfile.TemporaryDirectory() as tmp:
+            _, err = self.run_main(tmp, json.dumps({"include": sharded}))
+        self.assertIn("large-light: baselines from whole, but the matrix runs it 2 shards", err)
+        for plan in ("[]", "null", '{"include": []}', json.dumps({"include": [{"config": "large-light"}]}), "{"):
+            with self.subTest(plan=plan), tempfile.TemporaryDirectory() as tmp:
+                status, err = self.run_main(tmp, plan)
+            self.assertEqual((status, err.startswith("error: PLAN is not the tour's matrix")), (1, True), err)
+            self.assertNotIn("TourMatrix.json", err)
+
+    def test_main_stops_on_a_matrix_with_two_appearances_for_one_configuration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp) / "shots")
+            err = io.StringIO()
+            with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
+                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", io.StringIO()), \
+                    mock.patch("sys.stderr", err), \
+                    mock.patch.object(contact_sheet, "tour_appearances",
+                                      side_effect=ValueError("screenshots.yml gives small-ax3 two appearances")):
+                status = contact_sheet.main()
+        self.assertEqual(status, 1)
+        self.assertEqual(err.getvalue(), "error: screenshots.yml gives small-ax3 two appearances\n")
 
     def test_measured_outside_counts_meet_their_ceilings(self):
         counts = {"contrast": {"large-light": 3, "small-ax3": 1}, "other": {"large-light": 1}}
@@ -911,10 +1270,16 @@ class TourLogReplay(unittest.TestCase):
             times.feed(line)
         self.assertEqual(times.finish(), {"gallery-a": 2.5})
 
+    # Gallery states added after the recorded run. Owner: design module.
+    # Empty it when a newer passing run's log replaces the recorded one.
+    NEWER_THAN_RECORDED_RUN = {"gallery-fields"}
+
     def test_state_times_of_a_passing_run_cover_every_state(self):
         # The recorded run predates the feature states, so it covers every
-        # gallery state.
+        # gallery state but the newer ones.
         gallery = {name for name in watch_tour.tour_state_names() if name.startswith("gallery-")}
+        self.assertLessEqual(self.NEWER_THAN_RECORDED_RUN, gallery)
+        gallery -= self.NEWER_THAN_RECORDED_RUN
         times = watch_tour.StateTimes(watch_tour.tour_state_names())
         lines = self.lines("tour-pass-49068666906.log")
         for line in lines:
@@ -946,9 +1311,22 @@ class RunTour(unittest.TestCase):
         for flag in ("-project", "-scheme", "-workspace", "-derivedDataPath"):
             self.assertNotIn(flag, call)
 
+    def test_the_tour_stops_first_on_a_simulator_that_is_not_booted(self):
+        # Run 49211831478, small-ax3 2-of-2: the first simctl call found the
+        # simulator Shutdown and the job left no record of why.
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        check = text.index("--require-booted")
+        self.assertLess(check, text.index("xcrun simctl"))
+        call = text[text.rindex("stall_capture.py", 0, check):text.index("\n\n", check)]
+        self.assertIn('--out "build/logs/not-booted-$NAME"', call)
+        # A second boot leaves its note where the contact sheet reads it.
+        self.assertIn('--note "$TOUR_OUT/$CONFIG/rebooted${SHARD:+.$SHARD}.txt"', call)
+        self.assertTrue(contact_sheet.REBOOT_FILE.match("rebooted.2-of-2.txt"))
+        self.assertLess(text.index('NAME="$CONFIG'), check)
+
     def test_the_tour_checks_the_stall_capture_and_hands_it_the_simulator(self):
         text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
-        check = text.index("stall_capture.py")
+        check = text.rindex("stall_capture.py", 0, text.index(" --check"))
         self.assertLess(check, text.index("xcodebuild test-without-building"))
         self.assertIn("--check", text[check:text.index("\n\n", check)])
         watch = text[text.index("watch_tour.py"):text.index("xcodebuild test-without-building")]
@@ -961,6 +1339,56 @@ class RunTour(unittest.TestCase):
         self.assertIn(f"--last {window} --check", text[check:])
         workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
         self.assertRegex(workflow, r"\n\s+build/logs\n")
+
+
+class TourUploads(unittest.TestCase):
+    """A failed tour stays a failed job: the uploads after it cannot run
+    into the job limit (run 48675867887 hit the limit and uploaded nothing;
+    run 49298902590 uploaded a 256 MB screen recording for 1231 s and the
+    job was cancelled)."""
+
+    # The tour job's checkout, tools, project and build, in minutes: the
+    # figure screenshots.yml's job comment gives. Owner: design module;
+    # change it with that comment.
+    SETUP_MINUTES = 15
+
+    def tour_steps(self):
+        """The job's limit, its comment, and its steps from the simulator
+        quieting on (each with a limit; they run after the build)."""
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        job = workflow.split("\n  tour:\n", 1)[1].split("\n  contact-sheet:\n", 1)[0]
+        limit = int(re.search(r"^    timeout-minutes: (\d+)", job, re.M).group(1))
+        steps = job.split("\n      - name: ")[1:]
+        return limit, job.split("\n    steps:\n", 1)[0], steps[[s.startswith("Quiet ") for s in steps].index(True):]
+
+    def test_every_step_after_the_tour_has_a_limit_and_cannot_fail_the_job(self):
+        _, _, steps = self.tour_steps()
+        after = steps[[s.startswith("Tour ") for s in steps].index(True) + 1:]
+        self.assertTrue(any("actions/upload-artifact" in s for s in after))
+        for step in after:
+            with self.subTest(step=step.splitlines()[0]):
+                self.assertRegex(step, r"\n        timeout-minutes: \d+\n")
+                self.assertIn("\n        continue-on-error: true\n", step)
+                self.assertIn("always()", step)
+
+    def test_the_tour_and_the_steps_after_it_fit_in_the_job(self):
+        job_limit, header, steps = self.tour_steps()
+        self.assertEqual([s.split("\n", 1)[0] for s in steps][:2],
+                         ["Quiet the simulator", "Tour ${{ matrix.config }} ${{ matrix.shard }}"])
+        minutes = sum(int(re.search(r"timeout-minutes: (\d+)", s).group(1)) for s in steps)
+        self.assertLessEqual(self.SETUP_MINUTES + minutes, job_limit)
+        # The job's comment gives each figure the sum uses.
+        comment = " ".join(line.strip().lstrip("#").strip() for line in header.splitlines())
+        quiet, tour = (int(re.search(r"timeout-minutes: (\d+)", s).group(1)) for s in steps[:2])
+        for figure in (f"about {self.SETUP_MINUTES} minutes", f"simulator at most {quiet},",
+                       f"tour step at most {tour},"):
+            self.assertIn(figure, comment)
+
+    def test_the_scheme_keeps_no_screen_recording(self):
+        project = (SCRIPTS.parent / "project.yml").read_text(encoding="utf-8")
+        scheme = project.split("\nschemes:\n", 1)[1]
+        test = scheme.split("\n    test:\n", 1)[1]
+        self.assertRegex(test, r"\n      captureScreenshotsAutomatically: false\n")
 
 
 class StallCapture(unittest.TestCase):
@@ -1039,7 +1467,190 @@ class StallCapture(unittest.TestCase):
         # the sample's or the log's own work.
         order = [[name for name, _ in records] for _, records in stall_capture.phases("ABC", 360)]
         self.assertEqual(order[0][0], "host-processes")
-        self.assertEqual(order[1:], [["coresimulator-sample"], ["simulator-log"]])
+        self.assertEqual(order[1:], [["coresimulator-sample"], ["simulator-log"], ["coresimulator-log"]])
+
+    def test_the_check_can_skip_the_simulator_log_and_the_host_log_comes_last(self):
+        # SIM_LOG_ONLY_ON_STALL: the check before the tour reads no
+        # simulator log; a stall still does.
+        order = [[name for name, _ in records] for _, records in stall_capture.phases("ABC", 360, sim_log=False)]
+        self.assertEqual(order[1:], [["coresimulator-sample"], ["coresimulator-log"]])
+        found = dict(record for _, records in stall_capture.phases("ABC", 360, sim_log=False) for record in records)
+        host = found["coresimulator-log"]
+        self.assertEqual(host[:2], ["/usr/bin/log", "show"])
+        predicate = host[host.index("--predicate") + 1]
+        self.assertEqual(predicate, 'process IN {"CoreSimulatorService", "simdiskimaged"}')
+
+    def test_the_host_log_reaches_back_to_the_boot_and_past_the_phases_before_it(self):
+        def windows(**k):
+            found = dict(record for _, records in stall_capture.phases("ABC", 360, **k) for record in records)
+            return {name: command[command.index("--last") + 1] for name, command in found.items()
+                    if name.startswith("coresimulator-log")}
+        lists_and_sample = int(stall_capture.LISTS_LIMIT + stall_capture.SAMPLE_LIMIT + 2 * stall_capture.STOP_GRACE)
+        sim_log = int(stall_capture.LOG_LIMIT + stall_capture.STOP_GRACE)
+        self.assertEqual(windows(), {"coresimulator-log": f"{360 + lists_and_sample + sim_log}s"})
+        self.assertEqual(windows(sim_log=False), {"coresimulator-log": f"{360 + lists_and_sample}s"})
+        # `log show` prints the oldest line first, so a read back to the boot
+        # that runs out of time would lose the stall's own minutes: the
+        # stall's window keeps its own record.
+        self.assertEqual(windows(host_reach=1500.4), {
+            "coresimulator-log": f"{360 + lists_and_sample + sim_log}s",
+            "coresimulator-log-since-boot": f"{1500 + lists_and_sample + sim_log}s"})
+        limit, records = stall_capture.phases("ABC", 360, host_reach=1500.4)[-1]
+        self.assertEqual((limit, [name for name, _ in records]),
+                         (stall_capture.HOST_LOG_LIMIT, ["coresimulator-log", "coresimulator-log-since-boot"]))
+        self.assertEqual(stall_capture.boot_reach({"SIM_BOOTED_AT": "1000"}, 2000.0), 1000 + stall_capture.BOOT_LEAD)
+        for environ in ({}, {"SIM_BOOTED_AT": ""}, {"SIM_BOOTED_AT": "soon"}, {"SIM_BOOTED_AT": "3000"}):
+            self.assertIsNone(stall_capture.boot_reach(environ, 2000.0), environ)
+
+    def test_a_capture_reaches_back_to_the_boot_and_the_check_does_not(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.dict(os.environ, {"SIM_BOOTED_AT": "1000"}), \
+                mock.patch.object(stall_capture.time, "time", lambda: 2000.0), \
+                mock.patch.object(stall_capture, "phases", lambda *a: seen.append(a) or []):
+            stall_capture.capture("U", folder, 10)
+            stall_capture.capture("U", folder, 10, sim_log=False, since_boot=False)
+        self.assertEqual(seen, [("U", 10, True, 1000 + stall_capture.BOOT_LEAD), ("U", 10, False, None)])
+
+    def test_main_check_skips_the_simulator_log_only_when_asked(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as folder, mock.patch("sys.stdout", io.StringIO()), \
+                mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch.object(stall_capture, "capture", lambda *a, **k: seen.append(k) or []):
+            stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"])
+            stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check", "--no-sim-log"])
+        self.assertEqual(seen, [{"sim_log": True, "since_boot": False}, {"sim_log": False, "since_boot": False}])
+        with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit):
+            stall_capture.main(["--udid", "U", "--out", "x", "--last", "10", "--no-sim-log"])
+
+    @staticmethod
+    def listing(state):
+        devices = {"devices": {"rt": [{"udid": "OTHER", "state": "Booted"}, {"udid": "U", "state": state}]}}
+        return lambda command, **_: mock.Mock(stdout=json.dumps(devices))
+
+    def test_a_booted_simulator_passes_without_a_capture(self):
+        calls = []
+        with mock.patch.object(stall_capture, "capture", lambda *a, **k: calls.append(a) or []):
+            status, lines = stall_capture.require_booted("U", "out", 360, self.listing("Booted"))
+        self.assertEqual((status, calls), (0, []))
+        self.assertEqual(lines, ["simulator U is Booted"])
+
+    @staticmethod
+    def sim(states, boot_fails=False):
+        """A simctl that lists the simulator in each of `states` in turn
+        and records the calls; bootstatus fails when asked."""
+        calls, left = [], list(states)
+
+        def run(command, **_):
+            calls.append(command[2])
+            if command[2] == "bootstatus":
+                if boot_fails:
+                    raise subprocess.CalledProcessError(149, command)
+                return mock.Mock(stdout="")
+            devices = {"devices": {"rt": [{"udid": "U", "state": left.pop(0)}]}}
+            return mock.Mock(stdout=json.dumps(devices))
+        return run, calls
+
+    def test_a_simulator_booted_again_runs_the_tour_and_leaves_a_note(self):
+        # Run 49420479748, large-light and large-dark 2-of-2: Shutdown after
+        # the build, with the boot step passed.
+        run, calls = self.sim(["Shutdown", "Booted"])
+        ticks = iter([100.0, 142.4])
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(stall_capture, "capture", lambda *a, **k: []):
+            note = Path(folder) / "tour" / "large-light" / "rebooted.2-of-2.txt"
+            status, lines = stall_capture.require_booted("U", folder, 360, run, note=str(note),
+                                                         clock=lambda: next(ticks))
+            written = note.read_text(encoding="utf-8")
+        self.assertEqual((status, calls), (0, ["list", "bootstatus", "list"]))
+        self.assertTrue(lines[0].startswith("::warning::simulator U was Shutdown, not Booted, before the tour; "
+                                            "booted it again in 42 s; "), lines)
+        self.assertEqual(written, "was Shutdown before the tour; booted again in 42 s; the quiet step did not run "
+                                  "again\n")
+
+    def test_a_note_that_cannot_be_written_warns_and_the_tour_goes_on(self):
+        run, _ = self.sim(["Shutdown", "Booted"])
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(stall_capture, "capture", lambda *a, **k: []):
+            blocker = Path(folder) / "file"
+            blocker.write_text("", encoding="utf-8")
+            status, lines = stall_capture.require_booted("U", folder, 360, run, note=str(blocker / "rebooted.txt"))
+        self.assertEqual(status, 0)
+        self.assertTrue(any(line.startswith("::warning::could not write the second boot's note ") for line in lines),
+                        lines)
+
+    def test_a_second_boot_that_fails_stops_the_tour_without_a_note(self):
+        for run, calls in (self.sim(["Shutdown"], boot_fails=True), self.sim(["Shutdown", "Shutdown"])):
+            with tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(stall_capture, "capture", lambda *a, **k: []):
+                note = Path(folder) / "rebooted.txt"
+                status, lines = stall_capture.require_booted("U", folder, 360, run, note=str(note))
+                self.assertFalse(note.exists())
+            self.assertEqual(status, 1)
+            self.assertTrue(lines[0].startswith("::error::simulator U is Shutdown, not Booted, before the tour, and "
+                                                "booting it again failed: "), lines)
+
+    def test_a_simulator_that_is_not_booted_fails_after_a_capture_without_its_log(self):
+        # Run 49211831478, small-ax3 2-of-2: the build ran, then simctl said
+        # Shutdown at the tour's first call, and nothing said why. The second
+        # boot fails here too (the listing stays Shutdown).
+        calls = []
+        shutdown = ("2026-11-03 CoreSimulatorService: Shutting down iOS 27.2 (U) because a path is on an "
+                    "unmounting volume")
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "coresimulator-log-since-boot.txt").write_text(
+                "2026-11-03 simdiskimaged: Unmounting /Volumes/x attempt=0\n" + shutdown + "\n", encoding="utf-8")
+            (Path(folder) / "coresimulator-log.txt").write_text("noise\n" + shutdown + "\n", encoding="utf-8")
+            with mock.patch.object(stall_capture, "capture",
+                                   lambda *a, **k: calls.append((a, k)) or ["sample: exited 1"]):
+                status, lines = stall_capture.require_booted("U", folder, 360, self.listing("Shutdown"))
+        self.assertEqual(status, 1)
+        self.assertEqual(calls, [(("U", folder, 360), {"sim_log": False})])
+        self.assertTrue(lines[0].startswith("::error::simulator U is Shutdown, not Booted, before the tour, "), lines)
+        self.assertIn(folder, lines[0])
+        # Both host records are read, and a line in both is quoted once.
+        self.assertEqual(lines[1:], ["host log: 2026-11-03 simdiskimaged: Unmounting /Volumes/x attempt=0",
+                                     f"host log: {shutdown}", "stall capture: sample: exited 1"])
+
+    def test_an_unreadable_state_does_not_stop_the_tour(self):
+        def hangs(command, **_):
+            raise subprocess.TimeoutExpired(command, 20)
+        for run in (hangs, lambda command, **_: mock.Mock(stdout="not json"),
+                    lambda command, **_: mock.Mock(stdout="[]"),
+                    lambda command, **_: mock.Mock(stdout='{"devices": {"rt": []}}')):
+            with mock.patch.object(stall_capture, "capture", lambda *a, **k: self.fail("captured")):
+                status, lines = stall_capture.require_booted("U", "out", 360, run)
+            self.assertEqual(status, 0)
+            self.assertTrue(lines[0].startswith("::warning::could not read simulator U's state ("), lines)
+
+    def test_main_require_booted_fails_and_writes_the_summary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            with mock.patch.object(stall_capture, "require_booted",
+                                   lambda *a, **k: (1, ["::error::simulator U is Shutdown, not Booted", "host log: x"])), \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                    mock.patch("sys.stdout", io.StringIO()) as out:
+                status = stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--require-booted"])
+            written = summary.read_text(encoding="utf-8")
+        self.assertEqual(status, 1)
+        self.assertIn("::error::simulator U is Shutdown, not Booted\nhost log: x\n", out.getvalue())
+        self.assertEqual(written, "- simulator U is Shutdown, not Booted\n")
+        with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit):
+            stall_capture.main(["--udid", "U", "--out", "x", "--last", "10", "--note", "n.txt"])
+
+    def test_main_passes_the_note_and_summarises_the_warning(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            with mock.patch.object(stall_capture, "require_booted",
+                                   lambda *a, **k: seen.append(k) or (0, ["::warning::simulator U was Shutdown"])), \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                    mock.patch("sys.stdout", io.StringIO()):
+                status = stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--require-booted",
+                                             "--note", "n.txt"])
+            written = summary.read_text(encoding="utf-8")
+        self.assertEqual((status, seen), (0, [{"note": "n.txt"}]))
+        self.assertEqual(written, "- simulator U was Shutdown\n")
 
     def test_the_records_name_the_simulator_and_the_log_window(self):
         found = dict(record for _, records in stall_capture.phases("ABC", 360) for record in records)
@@ -1145,7 +1756,7 @@ class StallCapture(unittest.TestCase):
         # A broken diagnostic must not fail every screenshot job.
         with tempfile.TemporaryDirectory() as folder:
             summary = Path(folder) / "summary.md"
-            with mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+            with mock.patch.object(stall_capture, "capture", lambda *a, **k: ["x: exited 1"]), \
                     mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
                     mock.patch("sys.stdout", io.StringIO()) as out:
                 self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 0)
@@ -1161,7 +1772,7 @@ class StallCapture(unittest.TestCase):
 
     def test_a_summary_that_cannot_be_written_is_a_warning(self):
         with tempfile.TemporaryDirectory() as folder, \
-                mock.patch.object(stall_capture, "capture", lambda *a: ["x: exited 1"]), \
+                mock.patch.object(stall_capture, "capture", lambda *a, **k: ["x: exited 1"]), \
                 mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": folder}), \
                 mock.patch("sys.stdout", io.StringIO()) as out:
             self.assertEqual(stall_capture.main(["--udid", "U", "--out", folder, "--last", "10", "--check"]), 0)
@@ -1171,6 +1782,236 @@ class StallCapture(unittest.TestCase):
         with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit) as stopped:
             stall_capture.main(["--udid", "U", "--last", "10", "--check"])
         self.assertEqual(stopped.exception.code, 2)
+
+
+class QuietSim(unittest.TestCase):
+    WORKFLOW = SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml"
+
+    def services(self, text):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "services.txt"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_the_services_file_keeps_what_the_tour_needs(self):
+        stop, keep = quiet_sim.read_services()
+        self.assertGreater(len(stop), 0)
+        for label, reason in stop:
+            self.assertTrue(label.startswith("com.apple."), label)
+            self.assertGreater(len(reason.split()), 1, label)
+        # The services the tour runs through (the lead's list); the map
+        # states ask for the location.
+        for needed in ("com.apple.SpringBoard", "com.apple.backboardd", "com.apple.runningboardd",
+                       "com.apple.testmanagerd", "com.apple.accessibility.axAuditDaemon.deviceservice",
+                       "com.apple.AccessibilityUIServer", "com.apple.locationd"):
+            self.assertTrue(any(quiet_sim.kept(needed, pattern) for pattern in keep), needed)
+
+    def test_a_services_file_that_breaks_its_rules_is_refused(self):
+        cases = {
+            "keep com.apple.accessibility.*  needed\nstop com.apple.accessibility.heard  no\n":
+                "com.apple.accessibility.heard: the tour needs it (keep com.apple.accessibility.*)",
+            "keep com.apple.SpringBoard  needed\nstop com.apple.SpringBoard  no\n":
+                "com.apple.SpringBoard: the tour needs it",
+            "stop com.apple.chronod  widgets\nstop com.apple.chronod  again\n": "com.apple.chronod is listed twice",
+            "stop com.apple.chronod\n": "line 1: want 'stop' or 'keep', a label and a reason",
+            "halt com.apple.chronod  widgets\n": "line 1: want 'stop' or 'keep'",
+            "stop com.apple.health*  all of it\n": "a stop entry names one label",
+            "stop UIKitApplication:x[fe85]  one copy\n": "a stop entry names one label",
+        }
+        for text, error in cases.items():
+            with self.assertRaises(quiet_sim.ServicesError) as raised:
+                quiet_sim.read_services(self.services(text))
+            self.assertIn(error, str(raised.exception), text)
+        stop, keep = quiet_sim.read_services(self.services(
+            "# a comment\n\nkeep com.apple.SpringBoard  needed\nstop\tcom.apple.chronod\tWidget timelines; none.\n"))
+        self.assertEqual((stop, keep), ([("com.apple.chronod", "Widget timelines; none.")], ["com.apple.SpringBoard"]))
+
+    def test_main_fails_on_a_bad_services_file(self):
+        bad = self.services("keep com.apple.SpringBoard  x\nstop com.apple.SpringBoard  y\n")
+        with mock.patch("sys.stdout", io.StringIO()) as out:
+            status = quiet_sim.main(["--udid", "U", "--out", str(bad.parent / "q.txt"), "--services", str(bad)])
+        self.assertEqual(status, 1)
+        self.assertIn("::error::quiet sim: ", out.getvalue())
+
+    class Sim:
+        """A fake subprocess.run for `simctl spawn U launchctl ...`, with a
+        clock that each call and sleep moves on."""
+        def __init__(self, answers_after=0, running=("com.apple.chronod", "com.apple.apsd"), back=(),
+                     fail_disable=(), not_loaded=(), off=None, disabled_word="disabled"):
+            self.now, self.calls, self.lists = 0.0, [], 0
+            self.answers_after, self.running, self.back = answers_after, set(running), set(back)
+            self.fail_disable, self.not_loaded, self.off = set(fail_disable), set(not_loaded), off
+            self.stopped, self.disabled_word = set(), disabled_word
+
+        def clock(self):
+            return self.now
+
+        def sleep(self, seconds):
+            self.now += seconds
+
+        def __call__(self, command, **_):
+            self.now += 1
+            self.assert_spawn(command)
+            verb, args = command[5], command[6:]
+            self.calls.append((verb, *args))
+            if verb == "list":
+                self.lists += 1
+                if self.now < self.answers_after:
+                    raise subprocess.TimeoutExpired(command, quiet_sim.CALL_LIMIT)
+                rows = ["PID\tStatus\tLabel", "1\t0\tcom.apple.SpringBoard"]
+                for label in sorted(self.running | self.back):
+                    pid = "-" if label in self.stopped and label not in self.back else "77"
+                    rows.append(f"{pid}\t0\t{label}")
+                return mock.Mock(returncode=0, stdout="\n".join(rows) + "\n", stderr="")
+            if verb == "disable":
+                label = args[0].removeprefix("system/")
+                return mock.Mock(returncode=1 if label in self.fail_disable else 0, stdout="",
+                                 stderr="Could not disable" if label in self.fail_disable else "")
+            if verb == "bootout":
+                label = args[0].removeprefix("system/")
+                self.stopped.add(label)
+                return mock.Mock(returncode=3 if label in self.not_loaded else 0, stdout="",
+                                 stderr="No such process" if label in self.not_loaded else "")
+            if verb == "print-disabled":
+                off = self.off if self.off is not None else {
+                    call[1].removeprefix("system/") for call in self.calls if call[0] == "disable"}
+                text = "disabled services = {\n" + "".join(f'\t"{label}" => {self.disabled_word}\n' for label in sorted(off))
+                return mock.Mock(returncode=0, stdout=text + "}\n", stderr="")
+            raise AssertionError(command)
+
+        @staticmethod
+        def assert_spawn(command):
+            assert command[:5] == ["xcrun", "simctl", "spawn", "U", "launchctl"], command
+
+    STOP = [("com.apple.chronod", "widgets"), ("com.apple.apsd", "push"), ("com.apple.remindd", "reminders")]
+
+    def quiet(self, sim, stop=STOP):
+        recorded = []
+        lines = quiet_sim.quiet("U", stop, run=sim, clock=sim.clock, sleep=sim.sleep, record=recorded.append)
+        return lines, recorded
+
+    def test_it_waits_for_launchd_then_disables_and_boots_out_each_service(self):
+        # Another project's runners answered 135 to 406 s into boot.
+        sim = self.Sim(answers_after=40, not_loaded={"com.apple.remindd"})
+        lines, recorded = self.quiet(sim)
+        self.assertEqual(sim.lists, 5)  # three without an answer, one with, one after the stops
+        self.assertTrue(recorded[0].startswith("launchctl list after 1 s: no answer (did not finish in 20 s)"), recorded)
+        for label, _ in self.STOP:
+            disable = sim.calls.index(("disable", f"system/{label}"))
+            self.assertLess(disable, sim.calls.index(("bootout", f"system/{label}")))
+        self.assertEqual(len(lines), 1, lines)
+        self.assertRegex(lines[0], r"^quiet sim: 3 of 3 services stopped and disabled \(2 were running\) "
+                                   r"after \d+ s waiting for launchd, \d+ s in all$")
+
+    def test_an_older_disabled_list_counts_too(self):
+        lines, _ = self.quiet(self.Sim(disabled_word="true"))
+        self.assertTrue(lines[0].startswith("quiet sim: 3 of 3 services stopped and disabled"), lines)
+        self.assertEqual(len(lines), 1, lines)
+
+    def test_a_call_that_runs_out_of_time_says_so_once(self):
+        def hangs(command, **_):
+            raise subprocess.TimeoutExpired(command, quiet_sim.CALL_LIMIT)
+        self.assertEqual(quiet_sim.stop_one("U", "com.apple.apsd", hangs), [
+            f"disable did not finish in {quiet_sim.CALL_LIMIT:g} s",
+            f"bootout did not finish in {quiet_sim.CALL_LIMIT:g} s"])
+
+    def test_launchd_that_never_answers_stops_nothing_and_says_so(self):
+        sim = self.Sim(answers_after=10 ** 6)
+        lines, _ = self.quiet(sim)
+        self.assertEqual(lines, [f"quiet sim: the simulator's launchd did not answer in "
+                                 f"{quiet_sim.READY_CAP:g} s; no service stopped"])
+        self.assertEqual({verb for verb, *_ in sim.calls}, {"list"})
+        self.assertLessEqual(sim.now, quiet_sim.READY_CAP + quiet_sim.CALL_LIMIT)
+
+    def test_a_service_that_fails_or_comes_back_is_named(self):
+        sim = self.Sim(back={"com.apple.apsd"}, fail_disable={"com.apple.chronod"},
+                       off={"com.apple.apsd", "com.apple.remindd"})
+        lines, _ = self.quiet(sim)
+        self.assertTrue(lines[0].startswith("quiet sim: 1 of 3 services stopped and disabled"), lines[0])
+        self.assertEqual(lines[1:], [
+            "quiet sim: com.apple.chronod: disable exited 1: Could not disable",
+            "quiet sim: com.apple.chronod: not in the disabled list",
+            "quiet sim: com.apple.apsd: running again (pid 77)",
+        ])
+
+    def test_main_warns_and_summarises_but_never_fails_on_a_stop(self):
+        sim = self.Sim(back={"com.apple.apsd"})
+        services = self.services("stop com.apple.apsd  push\n")
+        summary = services.parent / "summary.md"
+        real = quiet_sim.quiet
+        with mock.patch.object(quiet_sim, "quiet", lambda udid, stop, record: real(
+                    udid, stop, run=sim, clock=sim.clock, sleep=sim.sleep, record=record)), \
+                mock.patch.object(stall_capture, "device_state", lambda udid: ("Booted", None)), \
+                mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                mock.patch("sys.stdout", io.StringIO()) as out:
+            status = quiet_sim.main(["--udid", "U", "--out", str(services.parent / "logs" / "q.txt"),
+                                     "--services", str(services)])
+        self.assertEqual(status, 0)
+        self.assertIn("::warning::quiet sim: com.apple.apsd: running again (pid 77)", out.getvalue())
+        written = summary.read_text(encoding="utf-8")
+        self.assertTrue(written.startswith("- quiet sim: 0 of 1 services stopped"), written)
+        record = (services.parent / "logs" / "q.txt").read_text(encoding="utf-8")
+        self.assertIn("launchctl list after 1 s: 3 jobs", record)
+        self.assertIn("running again", record)
+
+    def test_a_simulator_that_is_not_booted_is_left_to_the_tour_check(self):
+        # A simulator that shut down after the build would cost the whole
+        # launchd wait, then blame launchd.
+        services = self.services("stop com.apple.apsd  push\n")
+        with mock.patch.object(stall_capture, "device_state", lambda udid: ("Shutdown", None)), \
+                mock.patch.object(quiet_sim, "quiet", lambda *a, **k: self.fail("quieted")), \
+                mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch("sys.stdout", io.StringIO()) as out:
+            status = quiet_sim.main(["--udid", "U", "--out", str(services.parent / "q.txt"),
+                                     "--services", str(services)])
+            record = (services.parent / "q.txt").read_text(encoding="utf-8")
+        self.assertEqual(status, 0)
+        self.assertEqual(out.getvalue(), "quiet sim: simulator U is Shutdown; no service stopped\n")
+        self.assertEqual(record, out.getvalue())
+
+    def test_an_unexpected_error_is_reported_not_raised(self):
+        services = self.services("stop com.apple.apsd  push\n")
+        with mock.patch.object(quiet_sim, "run_and_record", mock.Mock(side_effect=UnicodeDecodeError(
+                    "utf-8", b"\xff", 0, 1, "bad"))), \
+                mock.patch("sys.stdout", io.StringIO()) as out:
+            status = quiet_sim.main(["--udid", "U", "--out", "q.txt", "--services", str(services)])
+        self.assertEqual(status, 1)
+        self.assertTrue(out.getvalue().startswith("::error::quiet sim: stopped by UnicodeDecodeError("), out.getvalue())
+
+    def step(self, name):
+        workflow = self.WORKFLOW.read_text(encoding="utf-8")
+        return workflow.split(f"      - name: {name}", 1)[1].split("\n      - ", 1)[0]
+
+    def test_the_quiet_step_runs_between_the_build_and_the_tour_within_its_limit(self):
+        workflow = self.WORKFLOW.read_text(encoding="utf-8")
+        at = workflow.index("- name: Quiet the simulator")
+        self.assertLess(workflow.index("- name: Build app and UI tests"), at)
+        self.assertLess(at, workflow.index("- name: Tour "))
+        step = self.step("Quiet the simulator")
+        self.assertIn("if: ${{ env.QUIET_SIM == 'on' }}", step)
+        # A crash or a step timeout must not cost the tour.
+        self.assertIn("continue-on-error: true", step)
+        self.assertIn("scripts/screenshots/quiet_sim.py --udid \"${{ steps.sim.outputs.udid }}\"", step)
+        limit = int(re.search(r"timeout-minutes: (\d+)", step).group(1)) * 60
+        stop, _ = quiet_sim.read_services()
+        self.assertLess(quiet_sim.worst(len(stop)), limit)
+
+    def tour_job(self):
+        workflow = self.WORKFLOW.read_text(encoding="utf-8")
+        return workflow.split("\n  tour:\n", 1)[1].split("\n    steps:\n", 1)[0]
+
+    def test_each_load_fix_has_its_own_switch(self):
+        job = self.tour_job()
+        self.assertIn('QUIET_SIM: "on"', job)
+        self.assertIn('SIM_LOG_ONLY_ON_STALL: "on"', job)
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        self.assertIn('if [ "${SIM_LOG_ONLY_ON_STALL:-off}" = on ]; then SIM_LOG_FLAG="--no-sim-log"; fi', text)
+        self.assertIn("--check $SIM_LOG_FLAG", text)
+
+    def test_the_boot_step_marks_the_time_the_host_log_reaches_back_to(self):
+        step = self.step("Boot the simulator")
+        self.assertLess(step.index('echo "SIM_BOOTED_AT=$(date +%s)" >> "$GITHUB_ENV"'), step.index("bootstatus"))
 
 
 class ScreenshotTrigger(unittest.TestCase):
@@ -1195,6 +2036,14 @@ class ScreenshotTrigger(unittest.TestCase):
         for path in outputs:
             self.assertTrue(self.covered(path, patterns), path)
         self.assertEqual([p for p in patterns if p.startswith("design/")], ["design/fonts/**"])
+
+    def test_the_script_xcodegen_runs_starts_the_tour(self):
+        project = (self.ROOT / "project.yml").read_text(encoding="utf-8")
+        commands = re.findall(r"^\s*preGenCommand:\s*(.+)$", project, re.M)
+        scripts = [word for command in commands for word in command.split() if word.endswith(".py")]
+        self.assertEqual(scripts, ["scripts/fetch_yelp_assets.py"])
+        for script in scripts:
+            self.assertTrue(self.covered(self.ROOT / script, self.triggers()), script)
 
     def test_ci_checks_the_generated_files_on_every_pull_request(self):
         ci = (self.WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
@@ -1307,6 +2156,12 @@ class ScopeWiring(unittest.TestCase):
         self.assertNotIn("inputs.only", tour)
         self.assertNotIn("config:", tour, "the rows live in UITests/TourMatrix.json")
         self.assertIn("python3 -I -B scripts/screenshots/tour_scope.py", self.job("scope"))
+
+    def test_the_contact_sheet_judges_the_rows_the_tour_ran(self):
+        sheet = self.job("contact-sheet")
+        self.assertIn("needs: [scope, tour]", sheet)
+        self.assertIn("TOUR_PLAN: ${{ needs.scope.outputs.matrix }}", sheet)
+        self.assertIn('contact_sheet.py build/shots build/contact "$TOUR_PLAN"', sheet)
 
     def test_tour_complete_runs_off_drafts_whatever_the_tour_did(self):
         # A skipped tour-complete is not a pass, so on a ready pull request

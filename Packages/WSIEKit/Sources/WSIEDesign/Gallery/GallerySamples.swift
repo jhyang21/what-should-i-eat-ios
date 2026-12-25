@@ -32,6 +32,28 @@ nonisolated enum WSIEGallerySample {
         let round = (number - 1) / placeNames.count + 1
         return round == 1 ? name : "\(name) \(round)"
     }
+
+    /// Row `number`'s Yelp rating on the places page, which has three rows.
+    static func yelpRating(number: Int) -> Double {
+        yelpRatings[number - 1]
+    }
+    private static let yelpRatings = [4.5, 4.0, 3.5]
+
+    /// Row `number`'s Yelp rating on the long places page: `number` half
+    /// stars, wrapping after 5 stars, so the list shows each of Yelp's 11
+    /// star images.
+    static func longListRating(_ number: Int) -> Double {
+        Double(number % WSIEYelpArt.halfStepCount) / Double(WSIEYelpArt.stepsPerStar)
+    }
+
+    /// Row `number`'s Yelp page, which its Yelp logo links to. A test
+    /// checks the sample URL passes WSIEYelpBusinessLink.
+    static func yelpBusiness(number: Int) -> WSIEYelpBusinessLink {
+        guard let link = URL(string: "https://www.yelp.com/biz/sample-place-\(number)").flatMap(WSIEYelpBusinessLink.init) else {
+            preconditionFailure("the sample business URL is not a Yelp URL")
+        }
+        return link
+    }
     static let alternatives = [dish("Pho bo"), dish("Bibimbap"), dish("Doro wat")]
 
     /// The answer card eyebrow: "Thai · Rice plate" (set in capitals by the style).
@@ -74,19 +96,27 @@ nonisolated enum WSIEGallerySample {
     static let pangram = "Hungry? Let's settle it."
 
     static let questionOptions = [
-        WSIEAnswerOption(id: "noodles", title: "Noodles", subtitle: "Slurp", art: dish("Tonkotsu ramen").art),
-        WSIEAnswerOption(id: "rice", title: "Rice", subtitle: "Scoop", art: dish("Bibimbap").art),
+        WSIEAnswerOption(id: "noodles", title: "Noodles", hint: "Slurp", art: dish("Tonkotsu ramen").art),
+        WSIEAnswerOption(id: "rice", title: "Rice", hint: "Scoop", art: dish("Bibimbap").art),
+    ]
+
+    /// The either-or pair with "Not sure": other options and titles than
+    /// the first pair, since two elements on one page with the same key
+    /// cannot be told apart in the audit baseline (DesignDoc.md, section 9).
+    static let notSureOptions = [
+        WSIEAnswerOption(id: "tacos", title: "Tacos", hint: "Fold", art: dish("Tacos al pastor").art),
+        WSIEAnswerOption(id: "salad", title: "Salad", hint: "Crunch", art: dish("Greek salad").art),
     ]
 
     /// The answer cards shown alone, unlike the either-or pair.
     static let cardOptions = [
-        WSIEAnswerOption(id: "soup", title: "Soup", subtitle: "Sip", art: dish("Pho bo").art),
-        WSIEAnswerOption(id: "bread", title: "Bread", subtitle: "Tear", art: dish("Banh mi").art),
+        WSIEAnswerOption(id: "soup", title: "Soup", hint: "Sip", art: dish("Pho bo").art),
+        WSIEAnswerOption(id: "bread", title: "Bread", hint: "Tear", art: dish("Banh mi").art),
     ]
 
     static let yesNoOptions = [
-        WSIEAnswerOption(id: "yes", title: "Yes", subtitle: "Bring the heat"),
-        WSIEAnswerOption(id: "no", title: "No", subtitle: "Keep it mild"),
+        WSIEAnswerOption(id: "yes", title: "Yes", hint: "Bring the heat"),
+        WSIEAnswerOption(id: "no", title: "No", hint: "Keep it mild"),
         WSIEAnswerOption(id: "notSure", title: "Not sure"),
     ]
 

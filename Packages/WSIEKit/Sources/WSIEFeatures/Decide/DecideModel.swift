@@ -108,6 +108,16 @@ final class DecideModel {
     /// then nothing is saved and a relaunch starts at home.
     func saveSnapshot() {}
 
+    /// The Nearby cover to reopen at launch (2.5, "Nearby's slot"): the
+    /// route over this model's restored reveal, if it has one and that
+    /// reveal's "I'm having this" made `historyEntryId`; else nil. The
+    /// shell calls it once, just after `DecideArea.makeModel`, and checks
+    /// the session and dish itself. Placeholder: A writes the body; until
+    /// then nothing is restored and the cover stays closed.
+    func restoredRoute(for historyEntryId: NearbyRoute.ID) -> NearbyRoute? {
+        nil
+    }
+
     /// The heading the placeholder shows: the state, in the words of 4.2.
     var stateName: String {
         switch state {

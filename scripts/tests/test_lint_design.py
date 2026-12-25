@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -57,6 +58,13 @@ class Flags(unittest.TestCase):
         'Text("Safe for you")',
         'Text("Free from nuts")',
         'Text("Peanut-free")',
+        'Text("Ask for the vegan version.")',
+        'let line = "Sometimes made with " + item',
+        'Text("Usually made with bacon.")',
+        'Text("Ask for it without.")',
+        'Text("Ask for the \\(restriction) version.")',
+        'Text("ask for the gluten free version")',
+        'Text("Ask for the dairy free vegan version.")',
         'Text("Allergy friendly")',
         "let v = WSIEComponentGallery(route: r)",
         "#if DEBUG\n#else\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
@@ -174,6 +182,11 @@ class Passes(unittest.TestCase):
         "Text(x).wsieStressed(WSIEType.footnote)",
         "x.safeAreaInset(edge: .bottom) { }",
         'Text("Typical recipe; confirm with the restaurant.")',
+        'Text("Ask for help")',
+        'Text("Ask for a table by the window")',
+        'Text("Ask for the bill, then update to the latest version.")',
+        'Text("Made with love in the kitchen")',
+        'Text("Ask the staff what they made with the leftovers")',
         "// safe in a comment is not copy",
         "#if DEBUG\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
         "#if DEBUG\nlet fixture = FeatureFixtures.named(name)\n#endif",
@@ -254,6 +267,44 @@ class Exemptions(unittest.TestCase):
             with mock.patch.object(lint_design, "MOTION_FILES", lint_design.MOTION_FILES | {path}):
                 self.assertNotEqual(lint_design.lint_file(path), [])
 
+    def test_announce_file_may_announce(self):
+        self.assertIn("AccessibilityNotification.Announcement", lint_design.ANNOUNCE_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(lint_design.lint_file(lint_design.ANNOUNCE_FILE), [])
+
+    def test_announcements_stay_in_announce_swift(self):
+        for source in ("AccessibilityNotification.Announcement(text).post()\n",
+                       "UIAccessibility.post(notification: .announcement, argument: text)\n",
+                       "UIAccessibility.post(notification: UIAccessibility.Notification.announcement, argument: text)\n"):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "Announce.swift"
+                path.write_text(source, encoding="utf-8")
+                messages = [message for _, message in lint_design.lint_file(path)]
+                self.assertIn(lint_design.ANNOUNCEMENT_MESSAGE, messages)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Saved.swift"
+            path.write_text("UIAccessibility.post(notification: .layoutChanged, argument: nil)\nWSIEAnnounce.post(text)\n",
+                            encoding="utf-8")
+            self.assertEqual(lint_design.lint_file(path), [])
+
+    def test_identifier_on_a_yelp_view_is_caught(self):
+        cases = {
+            "WSIEYelpLogo(business: link)\n    .accessibilityIdentifier(\"row.1\")\n": True,
+            "WSIEYelpStars(rating: 4).accessibilityIdentifier(\"stars\")\n": True,
+            "WSIEProviderAttribution(reviewCount: nil, link: nil, linkTitle: nil) {\n    art\n} logo: {\n    logo\n}\n"
+            ".accessibilityIdentifier(\"line\")\n": True,
+            "WSIEYelpAttribution(rating: 4, reviewCount: count, business: link)\n"
+            "    .accessibilityIdentifier(\"line\")\n": True,
+            "WSIEYelpLogo(business: link)\n    .wsieIdentifier(\"row.1\")\n": True,
+            "WSIEChip(item) {}\n    .accessibilityIdentifier(\"chip\")\n": False,
+            "WSIEChip(item) {}\n    .wsieIdentifier(\"chip\")\n": False,
+        }
+        for source, flagged in cases.items():
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "Row.swift"
+                path.write_text(source, encoding="utf-8")
+                messages = [message for _, message in lint_design.lint_file(path)]
+                self.assertEqual(lint_design.YELP_ID_MESSAGE in messages, flagged, messages)
+
     def test_scroll_page_file_may_scroll(self):
         self.assertIn("ScrollView {", lint_design.SCROLL_PAGE_FILE.read_text(encoding="utf-8"))
         self.assertEqual(lint_design.lint_file(lint_design.SCROLL_PAGE_FILE), [])
@@ -262,6 +313,19 @@ class Exemptions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "ScrollPage.swift"
             path.write_text("ScrollView { rows }\n", encoding="utf-8")
+            self.assertNotEqual(lint_design.lint_file(path), [])
+            # A type that shares a container's name is not the container.
+            path.write_text("private enum Form {\n    case a\n}\nstruct List {}\nextension List {}\n", encoding="utf-8")
+            self.assertEqual(lint_design.lint_file(path), [])
+
+    def test_diet_file_may_build_the_ask_lines(self):
+        self.assertIn("made with", lint_design.DIET_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(lint_design.lint_file(lint_design.DIET_FILE), [])
+
+    def test_ask_lines_stay_in_diet_swift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Diet.swift"
+            path.write_text('let line = "Ask for the vegan version."\n', encoding="utf-8")
             self.assertNotEqual(lint_design.lint_file(path), [])
 
     def test_typography_file_may_set_fonts(self):
@@ -339,6 +403,22 @@ class Repository(unittest.TestCase):
         problems = self.edited_registry('readyIdentifier: "gallery.\\(page)"', 'readyIdentifier: "page.\\(page)"')
         self.assertTrue(any("readyIdentifier prefix" in p for p in problems), problems)
 
+    def test_drifted_yelp_identifier_is_caught(self):
+        problems = self.edited_registry('"yelp.stars"', '"yelp.rating"')
+        self.assertTrue(any("WSIEYelpID" in p for p in problems), problems)
+
+    def test_unchecked_field_state_is_caught(self):
+        problems = self.edited_registry('("long", "Where', '("longer", "Where')
+        self.assertTrue(any("fieldsReadTheirMessage" in p for p in problems), problems)
+        problems = self.edited_registry("for (state, spoken) in fieldLabels", "for (state, spoken) in [(\"empty\", \"\")]")
+        self.assertTrue(any("fieldsReadTheirMessage" in p for p in problems), problems)
+        problems = self.edited_registry('fieldPrefix = "gallery.field."', 'fieldPrefix = "gallery.fields."')
+        self.assertTrue(any("TourID.fieldPrefix" in p for p in problems), problems)
+
+    def test_drifted_chip_state_is_caught(self):
+        problems = self.edited_registry('chipStateOn = "On"', 'chipStateOn = "Selected"')
+        self.assertTrue(any("TourID.chipStateOn" in p for p in problems), problems)
+
     def test_drifted_pinned_bar_identifier_is_caught(self):
         problems = self.edited_registry('"pinned.action.bar"', '"pinned.bar"')
         self.assertTrue(any("TourID.pinnedActionBar" in p for p in problems), problems)
@@ -347,7 +427,8 @@ class Repository(unittest.TestCase):
 class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
               "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside",
-              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules")
+              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules",
+              "check_unbound_marks")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -667,8 +748,7 @@ class AuditPolicy(unittest.TestCase):
     ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"
     TYPOGRAPHY = 'enum WSIELineLimitID: String {\n    case one = "a.b"\n    case two = "c.d"\n}\n'
 
-    TIMEOUT = ('AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
-               '    screens: [2],\n')
+    TIMEOUT = 'AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
     TYPES = 'AuditTypePolicy(name: "contrast", rule: .ratcheted(\n'
 
     def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY):
@@ -708,20 +788,53 @@ class AuditPolicy(unittest.TestCase):
             self.assertEqual(len(problems), 1, (new, problems))
             self.assertIn(word, problems[0])
 
-    def test_timeout_screens_are_checked(self):
-        for screens in ("[]", "[0]", "[two]", "[2, -1]"):
-            problems = self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace("[2]", screens))
-            self.assertEqual(len(problems), 1, (screens, problems))
-            self.assertIn("numbers from 1", problems[0])
-        self.assertEqual(self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace("[2]", "[1, 3]")), [])
-
     def test_timeout_in_another_shape_is_caught(self):
-        # Without screens, or with its fields in another order, the regex
-        # would skip the timeout and nothing would check it.
-        for old, new in (("    screens: [2],\n", ""), ('state: "gallery-places",\n    type: "contrast"',
-                                                         'state: "gallery-places",\n    configs: [], type: "contrast"')):
+        # With its fields in another order, or configs not a literal, the
+        # regex would skip the timeout and neither this lint nor the contact
+        # sheet's floor would see it.
+        for old, new in (('state: "gallery-places",\n    type: "contrast"',
+                          'state: "gallery-places",\n    configs: [], type: "contrast"'),
+                         ('configs: ["large-light"]', "configs: lightConfigs")):
             problems = self.check(self.POLICY + self.TYPES + self.TIMEOUT.replace(old, new))
             self.assertTrue(any("in that order" in p for p in problems), (new, problems))
+
+    def test_audit_timeouts_reads_state_type_and_configs(self):
+        self.assertEqual(lint_design.audit_timeouts(self.TIMEOUT), [("gallery-places", "contrast", ["large-light"])])
+        shipped = {(state, type_name) for state, type_name, _ in lint_design.audit_timeouts()}
+        self.assertEqual(shipped, {("gallery-places", "contrast"), ("gallery-longPlaces", "contrast")})
+
+    KNOWN = ('    knownNonRuns: [\n        KnownNonRun(config: "large-light", screen: "gallery-places-02", '
+             'measuredInRun: "49211831478",\n                    measured: "lowest 6.12:1"),\n    ],\n')
+
+    def test_known_non_runs_are_read_per_timeout(self):
+        self.assertEqual(lint_design.known_non_runs(self.TIMEOUT + self.KNOWN), {
+            ("large-light", "gallery-places", "contrast", "gallery-places-02"): ("49211831478", "lowest 6.12:1")})
+        shipped = lint_design.known_non_runs()
+        self.assertEqual({(state, type_name) for _, state, type_name, _ in shipped},
+                         {("gallery-longPlaces", "contrast")})
+
+    def test_known_non_runs_are_checked(self):
+        timeout = self.POLICY + self.TYPES + self.TIMEOUT
+        self.assertEqual(self.check(timeout + self.KNOWN), [])
+        cases = (('config: "large-light"', 'config: "large-dark"', "a configuration its contrast timeout"),
+                 ('"gallery-places-02"', '"gallery-index-02"', "a screen of gallery-places"),
+                 ('"gallery-places-02"', '"gallery-places-2"', "a screen of gallery-places"),
+                 ('"49211831478"', '"latest"', "the screenshots run"),
+                 ('"lowest 6.12:1"', '"fine"', "the contrast ratios"),
+                 ('"lowest 6.12:1"', '"lowest 3.20:1; names 15.06:1"', "measured 3.2:1, under the 4.5:1"))
+        for old, new, words in cases:
+            with self.subTest(new=new):
+                problems = self.check(timeout + self.KNOWN.replace(old, new))
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(words, problems[0])
+        # Outside a timeout, in another order, or twice: neither the lint
+        # nor the floor would see it as written.
+        for policy in (self.POLICY + self.TYPES + self.KNOWN + self.TIMEOUT,
+                       timeout + self.KNOWN.replace('screen: "gallery-places-02", measuredInRun: "49211831478"',
+                                                    'measuredInRun: "49211831478", screen: "gallery-places-02"'),
+                       timeout + self.KNOWN + self.KNOWN):
+            with self.subTest(policy=policy):
+                self.assertTrue(any("must sit in an AuditTimeout" in p for p in self.check(policy)))
 
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))
@@ -1129,6 +1242,14 @@ class TourTime(unittest.TestCase):
                 {"config": "small-ax3", "text_size": "X", "shard": "2-of-2"}]
         self.assertEqual(lint_design.tour_shards(rows), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
 
+    def test_appearances_are_read_per_configuration(self):
+        # check_tour_matrix keeps one appearance, light or dark, per configuration.
+        rows = [{"config": "large-dark", "appearance": "dark"},
+                {"config": "small-ax3", "appearance": "light", "shard": "1-of-2"},
+                {"config": "small-ax3", "appearance": "light", "shard": "2-of-2"}]
+        self.assertEqual(lint_design.tour_appearances(rows), {"large-dark": "dark", "small-ax3": "light"})
+        self.assertEqual(set(lint_design.tour_appearances().values()), {"light", "dark"})
+
     def test_weights_must_cover_the_registry_exactly(self):
         problems = self.check({"gallery-a": 100, "gallery-b": 50, "gallery-z": 40})
         self.assertIn("TourWeights.json small-ax3 has no weight for 'gallery-c'; add an estimate (stamped "
@@ -1254,7 +1375,12 @@ class TourMatrix(unittest.TestCase):
         return lint_design.check_tour_matrix({"include": list(rows)})
 
     def test_shipped_matrix_is_well_formed(self):
-        self.assertEqual(lint_design.check_tour_matrix(), [])
+        shipped = json.loads(lint_design.TOUR_MATRIX.read_text(encoding="utf-8"))
+        self.assertEqual(lint_design.check_tour_matrix(shipped), [])
+        # Only a matrix object passes; nothing stands in for the file.
+        for bad in (None, [], "rows"):
+            self.assertEqual(lint_design.check_tour_matrix(bad, where="PLAN"),
+                             ['PLAN: must be {"include": [rows]} with at least one row'])
         self.assertEqual(lint_design.tour_configs(),
                          {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True})
 
@@ -1387,6 +1513,62 @@ class FeatureTour(unittest.TestCase):
                          ["ShellIDs.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
 
 
+class FieldAnnouncement(unittest.TestCase):
+    """VoiceOver does not read a field's label again while focus stays on
+    it, so WSIETextField posts a new problem itself (DesignDoc.md, section
+    2, Text field). The tour cannot hear an announcement; this holds the
+    wiring that WSIEFieldCopy.announcement's unit test cannot."""
+
+    def test_the_field_posts_what_announcement_returns(self):
+        code = lint_design.blank_strings_and_comments(
+            (lint_design.DESIGN_DIR / "Components" / "Fields.swift").read_text(encoding="utf-8"))
+        self.assertRegex(code, r"\.onChange\(of:\s*message\)\s*\{\s*(\w+),\s*(\w+)\s+in\s*"
+                               r"if\s+let\s+(\w+)\s*=\s*WSIEFieldCopy\.announcement\(from:\s*\1,\s*to:\s*\2\)\s*\{"
+                               r"\s*WSIEAnnounce\.post\(\3\)")
+
+
+class UnboundMarks(unittest.TestCase):
+    """HistoryMark.unbound( only in *Fixtures.swift and tests
+    (check_unbound_marks)."""
+
+    def check(self, name, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "WSIEFeatures"
+            root.mkdir()
+            (root / name).write_text(code, encoding="utf-8")
+            return lint_design.check_unbound_marks([root])
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_unbound_marks(), [])
+
+    def test_a_fixture_may_use_it(self):
+        self.assertEqual(self.check("NearbyFixtures.swift", "let mark = HistoryMark.unbound(startedAt: x)\n"
+                                    "let other: HistoryMark = .unbound(startedAt: x)\n"), [])
+
+    def test_shipped_code_may_not(self):
+        problems = self.check("DecideModel.swift", "let a = 1\nlet mark = HistoryMark.unbound(startedAt: x)\n")
+        self.assertEqual(problems, [f"DecideModel.swift:2: {lint_design.UNBOUND_MESSAGE}"])
+        # The message cites no spec section; the rule's source is the type's
+        # doc comment, on the data layer's branch.
+        self.assertNotIn("app-spec", lint_design.UNBOUND_MESSAGE)
+        self.assertEqual(len(self.check("DecideModel.swift", "let mark: HistoryMark = .unbound (startedAt: x)\n")), 1)
+
+    def test_strings_and_comments_are_not_code(self):
+        self.assertEqual(self.check("DecideModel.swift", 'let note = "HistoryMark.unbound(startedAt:)"\n'
+                                    "// never HistoryMark.unbound(startedAt: x) here\n"), [])
+
+    def test_the_declaring_target_is_not_scanned(self):
+        code = "let mark = HistoryMark.unbound(startedAt: x)\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            sources, app = Path(tmp) / "Sources", Path(tmp) / "App"
+            for folder in (sources / "WSIEData", sources / "WSIEFeatures", app):
+                folder.mkdir(parents=True)
+                (folder / "Mark.swift").write_text(code, encoding="utf-8")
+            with mock.patch.object(lint_design, "SOURCES", sources), mock.patch.object(lint_design, "APP_DIR", app):
+                problems = lint_design.check_unbound_marks()
+        self.assertEqual(len(problems), 2, problems)
+
+
 class FeatureRules(unittest.TestCase):
     """docs/app-spec.md, section 5, and the presentation rule of 4.1, over
     WSIEFeatures and App (check_feature_rules)."""
@@ -1436,6 +1618,30 @@ class FeatureRules(unittest.TestCase):
             "View.swift:1, View.swift:2: one DataTelemetryQueueStore( call, the root's first store; take every later "
             "one from successor() (docs/app-spec.md, 2.1)"])
 
+    def test_the_data_sharing_setting_changes_only_through_the_shell(self):
+        for code in ("try await env.setTelemetryEnabled(false)",
+                     "try await env\n    .setTelemetryEnabled(on)",
+                     "try await hooks.setTelemetryEnabled(on)",
+                     "#if DEBUG\ntry deps.store.settings.setTelemetryEnabled(true)\n#endif"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code, folder="Settings"), [])
+        problems = self.check("try deps.store.settings.setTelemetryEnabled(false)\n"
+                              "let s = deps.store.settings\ntry s.setTelemetryEnabled(true)\n"
+                              "try environment.setTelemetryEnabled(true)", folder="Settings")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in problems],
+                         ["View.swift:1", "View.swift:3", "View.swift:4"])
+        self.assertIn("only through the shell's hook (env.setTelemetryEnabled)", problems[0])
+
+    def test_the_shell_may_write_the_data_sharing_setting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            features = Path(tmp) / "WSIEFeatures"
+            (features / "Shell").mkdir(parents=True)
+            (features / "Shell" / "AppShell.swift").write_text(
+                "try store.settings.setTelemetryEnabled(on)", encoding="utf-8")
+            with mock.patch.object(lint_design, "FEATURES_DIR", features), \
+                    mock.patch.object(lint_design, "TELEMETRY_OWNER", features / "Shell" / "AppShell.swift"):
+                self.assertEqual(lint_design.check_feature_rules((features,)), [])
+
     def test_a_presenting_view_leaves_the_tree_behind_it(self):
         good = "Screen()\n    .behindPresentation(model.sheet != nil)\n    .sheet(item: $model.sheet) { _ in Text(\"\") }"
         self.assertEqual(self.check(good), [])
@@ -1443,6 +1649,70 @@ class FeatureRules(unittest.TestCase):
         problems = self.check("Screen()\n    .padding()\n    .fullScreenCover(item: $route) { _ in Text(\"\") }")
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("View.swift:3: .fullScreenCover needs .behindPresentation("), problems)
+
+
+class Seams(unittest.TestCase):
+    """The seam table of docs/app-spec.md, 3.2 against each area's
+    `*Area.swift` (check_seams)."""
+
+    SPEC = """### 3.2 Seams per area
+
+| Area | Seam the shell calls | What the area may call |
+|---|---|---|
+| B | `NearbyArea.cover(route:events:save:)`; on the model, `hook(for:)` | `router.closeNearby()` |
+
+`NearbyArea.later(x:)` is after the table, so it is no seam.
+"""
+    CODE = """enum NearbyArea {
+    /// `NearbyArea.inAComment(x:)`
+    static func cover(
+        route: NearbyRoute, events: StoreEvents,
+        save: @escaping @MainActor (NearbySaved) -> Void
+    ) -> some View {
+        helper(route)
+    }
+
+    private static func helper(_ route: NearbyRoute) -> some View { Text("") }
+    fileprivate static func other(_ route: NearbyRoute) -> some View { Text("") }
+}
+"""
+
+    def seams(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "Nearby"
+            folder.mkdir()
+            (folder / "NearbyArea.swift").write_text(code, encoding="utf-8")
+            return lint_design.code_seams(Path(tmp))
+
+    def test_the_table_and_the_code_agree(self):
+        spec = lint_design.spec_seams(self.SPEC)
+        self.assertEqual(spec, {"NearbyArea.cover(route:events:save:)"})
+        self.assertEqual(lint_design.check_seams(self.SPEC, self.seams(self.CODE)), [])
+
+    def test_a_label_the_table_lacks_fails_both_ways(self):
+        code = self.CODE.replace("route: NearbyRoute,", "route: NearbyRoute, deps: FeatureDependencies,")
+        problems = lint_design.check_seams(self.SPEC, self.seams(code))
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("NearbyArea.cover(route:events:save:) has no matching static func", problems[0])
+        self.assertIn("NearbyArea.cover(route:deps:events:save:) is not in the seam table", problems[1])
+        self.assertTrue(problems[1].endswith("docs/app-spec.md, 3.2"), problems[1])
+
+    def test_an_external_label_counts(self):
+        code = self.CODE.replace("route: NearbyRoute,", "for route: NearbyRoute,")
+        self.assertIn("NearbyArea.cover(for:events:save:)", self.seams(code))
+
+    def test_a_seam_with_modifiers_counts(self):
+        for modifier in ("public ", "@MainActor ", "nonisolated ", "@MainActor public "):
+            with self.subTest(modifier=modifier):
+                code = self.CODE.replace("    static func cover(", f"    {modifier}static func cover(")
+                self.assertEqual(set(self.seams(code)), {"NearbyArea.cover(route:events:save:)"})
+
+    def test_a_missing_heading_fails(self):
+        self.assertEqual(lint_design.check_seams("no table here", {}),
+                         ["docs/app-spec.md: no '### 3.2 Seams per area' heading to read the seams from"])
+
+    def test_the_shipped_spec_and_areas_agree(self):
+        self.assertEqual(lint_design.check_seams(), [])
 
 
 class TourPending(unittest.TestCase):
@@ -1486,6 +1756,21 @@ class TourPending(unittest.TestCase):
                          ["TourPending.json: decide-home is registered in TourRegistry.swift; take it off the pending "
                           "list"])
         self.assertEqual(self.check(self.ENTRY, self.ENTRY), ["TourPending.json: nearby-loading is listed twice"])
+
+
+class GalleryStatesPage(unittest.TestCase):
+    def test_no_two_state_actions_share_a_key(self):
+        """Two actions on the states page with one label, in the audit's
+        lower-case form, need identifiers of their own (DesignDoc.md,
+        section 9)."""
+        source = (lint_design.GALLERY_DIR / "GalleryPages.swift").read_text(encoding="utf-8")
+        page = source[source.index("struct WSIEGalleryStatesPage"):source.index("// MARK: - Map")]
+        keys = [(lint_design.normal_label(title), identifier.strip()) for title, identifier in
+                re.findall(r'WSIEStateAction\("([^"]+)"(?:,\s*identifier:\s*([^{]+?))?\)\s*\{', page)]
+        self.assertGreater(len(keys), 5, "the pattern still finds the page's actions")
+        self.assertEqual(len(keys), page.count("WSIEStateAction("), "every action on the page is read")
+        repeated = sorted({key for key in keys if keys.count(key) > 1})
+        self.assertEqual(repeated, [], "give each repeat an identifier (WSIEGalleryID.stateAction)")
 
 
 if __name__ == "__main__":

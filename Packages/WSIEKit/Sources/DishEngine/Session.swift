@@ -100,9 +100,12 @@ public struct Refinement: Sendable, Hashable, Codable {
 public enum RefineResult: Sendable {
     case refined(Session)
     /// No remaining dish is strictly better on that attribute. The session
-    /// is unchanged; `closest` is the shown dish that comes nearest, built
-    /// like every other pick (ask, notices, reason, contrast with the
-    /// refined dish) and never a held-back course.
+    /// is unchanged; `closest` is the dish that comes nearest, built like
+    /// every other pick (ask, notices, reason, contrast with the refined
+    /// dish). It is a dish the session may show (inside the current strict
+    /// rule), never the refined dish, the one leading now or a held-back
+    /// course, so on a recommendation `choosing` accepts it. Nil when no
+    /// such dish is left.
     case noStrictImprovement(closest: DishPick?)
 }
 
@@ -111,6 +114,8 @@ public enum SessionAction: Sendable, Hashable, Codable {
     case answer(Answer)
     case refine(Refinement)
     case recommendNow
+    /// The diner tapped a dish to lead (spec section 5, "Choose").
+    case choose(dishId: String)
 }
 
 public enum SessionError: Error, Sendable, Equatable {
@@ -160,6 +165,18 @@ public struct Session: Sendable {
         return Session(base: base, actions: actions + [.recommendNow], state: s)
     }
 
+    /// The session with `dishId` leading (spec section 5, "Choose"): an
+    /// alternative on screen swaps places with the primary; any other dish
+    /// the session may show leads with alternatives picked around it. Nil
+    /// when no recommendation is showing, for the primary itself, for an
+    /// unknown dish, and for a dish the session may not show: outside the
+    /// restrictions, removed by "not this" or "more like this", or outside
+    /// a directional refinement's strict rule.
+    public func choosing(_ dishId: String) -> Session? {
+        guard let s = state.choosing(dishId, base) else { return nil }
+        return Session(base: base, actions: actions + [.choose(dishId: dishId)], state: s)
+    }
+
     static func replay(_ base: SessionBase, _ actions: [SessionAction]) throws -> Session {
         var s = SessionState.start(base)
         for (n, a) in actions.enumerated() {
@@ -169,6 +186,7 @@ public struct Session: Sendable {
             case let .refine(r):
                 if case let .success(v) = s.refining(r, base) { next = v } else { next = nil }
             case .recommendNow: next = s.recommendingNow(base)
+            case let .choose(id): next = s.choosing(id, base)
             }
             guard let ok = next else { throw SessionError.actionDoesNotApply(index: n) }
             s = ok
@@ -258,6 +276,9 @@ struct SessionState: Sendable {
     var finished = false
     var instant: InstantPick?
     var reasonOverride: String?
+    /// The dishes on screen after a choose act; nil shows the engine's own
+    /// pick. A refinement starts a new pick, so it clears this.
+    var layout: Recommender.Layout?
     var pending: QuestionPlan?
     var step: Step = .noDishes(NoDishes(disclosures: [], notices: []))
 
@@ -290,7 +311,7 @@ struct SessionState: Sendable {
         pending = nil
         let post = posterior(base)
         let none = Step.noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.missNotices))
-        // Only held-back dishes left counts as empty: they are never the primary.
+        // Only held-back dishes left counts as empty: the engine never leads with one.
         if !post.indices.contains(where: { !core.isHeld[$0] }) {
             step = none
             return
@@ -328,6 +349,11 @@ struct SessionState: Sendable {
 
     /// Nil when no dish that is not held back is left to lead with.
     func recommendation(_ post: Posterior, _ base: SessionBase) -> Recommendation? {
+        let input = recommenderInput(post, base)
+        return Recommender.layout(input).map { Recommender.build($0, input) }
+    }
+
+    func recommenderInput(_ post: Posterior, _ base: SessionBase) -> Recommender.Input {
         var shown = post
         var allowed: (Int) -> Bool = { _ in true }
         var primary: Int?
@@ -338,10 +364,37 @@ struct SessionState: Sendable {
             allowed = { !blocked.contains(idx[$0]) }
             primary = idx.firstIndex(of: pick.dish)
         }
-        let input = Recommender.Input(
+        return Recommender.Input(
             post: shown, base: base, answers: asked, indifferent: indifferent, mode: mode,
             allowed: allowed, primaryReason: reasonOverride, primaryPosition: primary)
-        return Recommender.build(input)
+    }
+
+    /// A choose act (spec section 5, "Choose"). The posterior does not
+    /// move; only the order on screen does.
+    func choosing(_ dishId: String, _ base: SessionBase) -> SessionState? {
+        guard case let .recommend(rec) = step, dishId != rec.primary.dish.id,
+              let d = base.core.indexById[dishId] else { return nil }
+        let input = recommenderInput(posterior(base), base)
+        // Only a dish the session may show: inside the restrictions, not
+        // excluded, inside the strict rule.
+        guard let position = input.post.indices.firstIndex(of: d),
+              let current = layout ?? Recommender.layout(input) else { return nil }
+        var chosen: Recommender.Layout
+        if let k = current.alternatives.firstIndex(of: d) {
+            chosen = current
+            chosen.alternatives[k] = current.primary
+            chosen.primary = d
+        } else {
+            var forced = input
+            forced.primaryPosition = position
+            guard let l = Recommender.layout(forced) else { return nil }
+            chosen = l
+            chosen.own = current.own
+        }
+        var next = self
+        next.layout = chosen
+        next.step = .recommend(Recommender.build(chosen, input))
+        return next
     }
 
     func answering(_ a: Answer, _ base: SessionBase) -> SessionState? {
@@ -413,6 +466,7 @@ struct SessionState: Sendable {
         var next = self
         next.finished = true
         next.instant = nil
+        next.layout = nil
         switch op.kind {
         case .notThis:
             next.excluded[star] = true
@@ -433,12 +487,20 @@ struct SessionState: Sendable {
             let ref = core.attr(star, axis.attribute)
             let rule = StrictBetter(attribute: axis.attribute, reference: ref, lower: axis.lower)
             next.strict = nil
-            // A held-back course is never the primary, so it can neither
-            // satisfy the refinement nor stand in for it.
-            var others = next.candidates(base).filter { $0 != star && !core.isHeld[$0] }
+            // The engine never leads with a held-back course, so one can
+            // neither satisfy the refinement nor stand in for it.
+            let others = next.candidates(base).filter { $0 != star && !core.isHeld[$0] }
             if !others.contains(where: { rule.passes(core.attr($0, axis.attribute)) }) {
-                let post = Posterior(logw: logw, candidates: others)
-                others.sort { a, b in
+                // The closest dish is offered for the diner to tap, so it
+                // comes from what `choosing` accepts on this screen: inside
+                // the current strict rule, neither the refined dish nor the
+                // one leading now.
+                var lead: Int?
+                if case let .recommend(r) = step { lead = core.indexById[r.primary.dish.id] }
+                let shown = recommenderInput(posterior(base), base).post.indices
+                var pool = shown.filter { $0 != star && $0 != lead && !core.isHeld[$0] }
+                let post = Posterior(logw: logw, candidates: pool)
+                pool.sort { a, b in
                     let da = abs(core.attr(a, axis.attribute) - ref)
                     let db = abs(core.attr(b, axis.attribute) - ref)
                     if da != db { return da < db }
@@ -449,7 +511,7 @@ struct SessionState: Sendable {
                 let input = Recommender.Input(
                     post: post, base: base, answers: asked, indifferent: indifferent, mode: mode,
                     allowed: { _ in true }, primaryReason: nil, primaryPosition: nil)
-                return .failure(RefineFailure(closest: others.first.map {
+                return .failure(RefineFailure(closest: pool.first.map {
                     Recommender.pick($0, input, contrastTo: star, wildcard: false, reasonOverride: nil)
                 }))
             }

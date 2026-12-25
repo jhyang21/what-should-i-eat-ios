@@ -68,8 +68,8 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   user paths or Supabase project refs in tracked files; CI's `hygiene` job
   (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's
   other repos go in the gitignored `docs/local-references.md`.
-- `docs/compile-risk.md`: add an entry (file:line) for every SDK call
-  written from memory; delete it once it compiles in CI.
+- `docs/compile-risk.md`: add an entry (file and symbol, no line number)
+  for every SDK call written from memory; delete it once it compiles in CI.
 
 ## Build for the long term
 
@@ -88,20 +88,21 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 ## Definition of done for a PR
 
 1. `python -I -B scripts/preflight.py --swift` exits 0: every check CI's
-   Linux jobs run, plus the Swift package through `scripts\swiftw.cmd`
-   (`--list` shows the steps). Exit 1 means a step failed; exit 2 means
-   none failed but a step was SKIPPED or ran on a tool version that
-   differs from CI's pin. Neither is a pass: install the tool, or say in
-   the PR which steps were skipped or ran on another version. Preflight
-   prints the local Python version but does not compare it with CI's.
+   Linux jobs run, the Swift package through `scripts\swiftw.cmd`, and
+   one check CI cannot make: every workflow loads in PyYAML as
+   `scripts/ci_workflow.py` reads it, since a workflow that does not
+   parse runs no job (`--list` shows the steps). Exit 1 means a step
+   failed; exit 2 means none failed but a step was SKIPPED or ran on a
+   tool version that differs from CI's pin. Neither is a pass: install
+   the tool, or say in the PR which steps were skipped or ran on another
+   version. Preflight prints the local Python version but does not
+   compare it with CI's.
    Engine or catalogue changes also pass the safety mutants on the changed
    files (`python -I scripts/safety-mutants.py --touching <paths>`). This is
    a local step today: no PR job runs it. The full set runs nightly on main
-   (`mutants.yml`). Until the nightly workflow has passed once on main, a
-   full local run is also required; the engine maintainer (a role) removes
-   this sentence once it has. A sharded PR job for the touched mutants is
-   owed, also by the engine maintainer, built once the first green nightly
-   gives hosted timings.
+   (`mutants.yml`); that is the full check, so no full local run is needed.
+   A sharded PR job for the touched mutants is owed by the engine
+   maintainer (a role).
 2. `/simplify` pass by an agent that did not write the code.
 3. Blind review by a fresh agent (diff and description only).
 4. CI green on the ready PR, with the `macos` job succeeded on the final tree's Apple build inputs, in this run or in the run that vouched for it; screenshot workflow green for UI changes, with the screenshot workflow's `tour-complete` job passed on the ready PR's final head commit (a draft tours one area only; `docs/app-spec.md`, 7.1). A skipped `tour-complete` is not a pass: on a ready PR it runs unless the whole run was cancelled, so read the newest run; a skip there means the run went wrong.

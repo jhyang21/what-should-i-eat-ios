@@ -70,10 +70,25 @@ class ContrastReport(unittest.TestCase):
         tokens = load_tokens()
         pairs = gen_tokens.edge_pairs(tokens)
         made = {(p["fg"], p["bg"]) for p in pairs}
+        text = {(p["fg"], p["bg"]) for p in tokens["contrastPairs"] if p["kind"] == "text"}
         for edge in tokens["contrastEdges"]["edges"]:
             for fill in edge["fills"]:
-                self.assertIn((edge["edge"], fill), made)
+                self.assertIn((edge["edge"], fill), made | text)
         self.assertTrue(all(p["kind"] == "ui" for p in pairs))
+
+    def test_edge_on_a_text_pair_keeps_the_text_floor(self):
+        # The text field's problem outline is caution on surface, already a
+        # text pair: it keeps one row, held to 4.5:1, not a second at 3:1,
+        # and that row names the outline too.
+        tokens = load_tokens()
+        self.assertIn("surface", next(e for e in tokens["contrastEdges"]["edges"] if e["edge"] == "caution")["fills"])
+        self.assertNotIn(("caution", "surface"), {(p["fg"], p["bg"]) for p in gen_tokens.edge_pairs(tokens)})
+        report, _ = gen_tokens.contrast_report(tokens)
+        row = next(line for line in report.splitlines() if line.startswith("| caution on surface |"))
+        self.assertIn("| text 4.5:1 |", row)
+        self.assertTrue(row.endswith("; text field outline with a problem (fill) |"), row)
+        self.assertIn("text field outline with a problem (around) |",
+                      next(line for line in report.splitlines() if line.startswith("| caution on background |")))
 
     def test_transparent_edge_is_not_drawn(self):
         tokens = load_tokens()
