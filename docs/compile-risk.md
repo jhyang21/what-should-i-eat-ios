@@ -532,7 +532,7 @@ and slot; app spec 2.1 and 2.5), not yet built on Apple:
     `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
     `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
     stand-in ran them.
-11. Tests: `AppShellTests.liveTelemetry` (the `TelemetryClient` init
+11. Tests: `AppShellTests.storedTelemetry` (the `TelemetryClient` init
     labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
     `AppShellTests` switch tests (`#require` on `try` inside an
     argument list; a `@MainActor` closure handed to `makeShell`),

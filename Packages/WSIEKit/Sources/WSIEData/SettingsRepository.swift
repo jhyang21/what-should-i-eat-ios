@@ -61,9 +61,11 @@ public struct SettingsRepository: Sendable {
         }
     }
 
+    /// Whether the user has turned data sharing on. Off until they do,
+    /// and off if the row cannot say (`Schema`, v1's settings note).
     public func telemetryEnabled() throws -> Bool {
         try database.read { db in
-            try Bool.fetchOne(db, sql: "SELECT telemetry_enabled FROM settings WHERE id = 1") ?? true
+            try Bool.fetchOne(db, sql: "SELECT telemetry_enabled FROM settings WHERE id = 1") ?? false
         }
     }
 

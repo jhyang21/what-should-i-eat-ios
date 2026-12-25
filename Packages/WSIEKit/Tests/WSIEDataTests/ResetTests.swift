@@ -6,7 +6,8 @@ import Testing
 
 @Suite("Reset paths")
 struct ResetTests {
-    /// A store with a row in every table.
+    /// A store with a row in every table, and data sharing turned on (the
+    /// default is off), so a wipe that reset it would show.
     static func filledStore(ids: InstallIds = InstallIds()) throws -> DataStore {
         let store = try Fixture.store(ids: ids)
         try store.restrictions.save(RestrictionSettings(presets: ["vegan"], custom: ["kiwi"]))
@@ -17,7 +18,7 @@ struct ResetTests {
         try store.history.confirm(meal.id, ate: true)
         try store.events.forgetDish("tacos")
         try store.settings.setPreviousOpener("light-hearty")
-        try store.settings.setTelemetryEnabled(false)
+        try store.settings.setTelemetryEnabled(true)
         try store.settings.setTelemetryQueue(Data("queue".utf8))
         try store.settings.setIntroDone()
         try store.sessionSnapshot.saveNow(Data("snapshot".utf8))
@@ -56,7 +57,7 @@ struct ResetTests {
         #expect(try store.restrictions.load() == RestrictionSettings())
     }
 
-    @Test("Delete everything resets settings, mints a new install id and keeps telemetry off")
+    @Test("Delete everything resets settings, mints a new install id and keeps the data-sharing choice")
     func deleteEverythingSettings() throws {
         let store = try Self.filledStore()
         try store.resetTaste()
@@ -69,7 +70,7 @@ struct ResetTests {
         // The erase count keeps counting, so a meal recorded after the wipe
         // still sorts after every earlier erase.
         #expect(try store.database.currentEraseSeq() > 0)
-        #expect(try !store.settings.telemetryEnabled())
+        #expect(try store.settings.telemetryEnabled())
         // The queue would send events from before the wipe under the new id.
         #expect(try store.settings.telemetryQueue() == nil)
         // The restrictions the first-launch card leads to are gone.

@@ -8,3 +8,4 @@
 # (scripts/ci/check_shipped_migrations.py) fails while the app links
 # WSIEData and a migration in the schema is missing here; until then a
 # migration may still change.
+v1 0x50351c1fff74371d

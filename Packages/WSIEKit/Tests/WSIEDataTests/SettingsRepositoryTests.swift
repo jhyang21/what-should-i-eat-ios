@@ -58,14 +58,14 @@ struct SettingsRepositoryTests {
         #expect(try settings.installId() == InstallIds.id(1))
     }
 
-    @Test("telemetry defaults on and the switch persists")
+    @Test("telemetry defaults off and the switch persists")
     func telemetrySwitch() throws {
         let settings = try Fixture.store().settings
-        #expect(try settings.telemetryEnabled())
-        try settings.setTelemetryEnabled(false)
         #expect(try !settings.telemetryEnabled())
         try settings.setTelemetryEnabled(true)
         #expect(try settings.telemetryEnabled())
+        try settings.setTelemetryEnabled(false)
+        #expect(try !settings.telemetryEnabled())
     }
 
     @Test("the previous opener round-trips and clears")
