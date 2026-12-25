@@ -15,9 +15,10 @@ struct DecideCopyTests {
     let engine: Engine
 
     init() throws {
-        catalogue = try Catalogue.bundled()
+        let deps = try FeatureDependencies.fixture()
+        catalogue = deps.catalogue
         vocabulary = catalogue.vocabulary
-        engine = Engine(catalogue: catalogue)
+        engine = deps.engine
     }
 
     // MARK: Questions

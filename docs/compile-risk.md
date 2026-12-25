@@ -740,7 +740,7 @@ Compile:
    `HistoryMark(startedAt:lastEventId:startSeq:readRule:)` and
    `HistoryMark`'s internal fields in
    `aRelaunchUnderAChangedReadRuleStartsAtHome`, and
-   `@testable import WSIEData` for `engineHistory()` in the Decide tests)
+   `DataStore.contextNow` in the Decide tests)
    was read from the source on main, not compiled against it; so were
    `Engine.checkEntry(_:)` and `EntryCheck.recognised(term:)`
    (`DecideDiet.strictestAsking`).

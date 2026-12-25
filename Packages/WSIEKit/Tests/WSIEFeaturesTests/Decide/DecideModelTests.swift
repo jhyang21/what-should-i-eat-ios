@@ -2,7 +2,7 @@
 import DishEngine
 import Foundation
 import Testing
-// `engineHistory()` is internal: a read with no mark, for checks only.
+// `HistoryMark`'s init and fields are internal: a mark of another read rule.
 @testable import WSIEData
 import WSIEServices
 @testable import WSIEFeatures
@@ -265,14 +265,32 @@ struct DecideModelTests {
         #expect(try harness.deps.store.settings.introDone() == false)
     }
 
-    /// The model asks the reader before each write and keeps nothing, so
-    /// one failed read costs one write: here the opening save.
-    @Test func oneFailedEpochReadCostsOneWrite() throws {
+    /// A live start is a write too, so a failed read costs that start: home
+    /// stays, nothing is written, and the next tap starts.
+    @Test func oneFailedEpochReadCostsOneStart() throws {
         let harness = try DecideHarness()
         let store = harness.deps.store
         let model = harness.model()
         harness.failingEpochReads = 1
+        #expect(model.justTellMe(on: model.revision) == .failed)
+        #expect(model.stateName == "home")
+        #expect(try store.sessionSnapshot.load() == nil)
+        #expect(harness.sent() == [])
+        #expect(model.justTellMe())
+        #expect(try store.sessionSnapshot.load() != nil)
+    }
+
+    /// The model asks the reader before each write and keeps nothing, so
+    /// one failed read costs one write: here the opening save, after the
+    /// start's own read went through.
+    @Test func oneFailedEpochReadCostsOneWrite() throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let model = harness.model()
+        harness.passingEpochReads = 1
+        harness.failingEpochReads = 1
         model.justTellMe()
+        #expect(harness.failingEpochReads == 0)
         #expect(try store.sessionSnapshot.load() == nil)
         let dish = try #require(model.shown).primary.dish.id
         model.settle()
@@ -287,8 +305,13 @@ struct DecideModelTests {
         let harness = try DecideHarness()
         let store = harness.deps.store
         let model = harness.model()
+        // The start goes through and its opening save fails, so a session
+        // is live when the wipe comes.
+        harness.passingEpochReads = 1
         harness.failingEpochReads = 1
         model.justTellMe()
+        #expect(harness.failingEpochReads == 0)
+        #expect(model.shown != nil)
         try harness.wipe()
         model.settle()
         model.refine(.notThis)
@@ -350,7 +373,7 @@ struct DecideModelTests {
         let dish = try #require(model.shown).primary.dish.id
         model.settle()
         model.refine(.notThis)
-        let rejected = try harness.deps.store.events.engineHistory().filter { $0.type == .rejected }.map(\.dishId)
+        let rejected = try harness.deps.store.loggedEvents().filter { $0.type == .rejected }.map(\.dishId)
         #expect(rejected == [dish])
     }
 
@@ -472,7 +495,7 @@ struct DecideModelTests {
         #expect(relaunched.havingThis())
         #expect(harness.router.nearby?.historyEntryId == entryId)
         #expect(try store.history.all().map(\.id) == [entryId])
-        #expect(try store.events.engineHistory().filter { $0.type == .accepted }.count == 1)
+        #expect(try store.loggedEvents().filter { $0.type == .accepted }.count == 1)
         #expect(harness.sentCount(.dishAccepted) == 1)
         #expect(harness.sentCount(.guidedCompleted) == (mode == .guided ? 1 : 0))
     }
@@ -647,9 +670,7 @@ struct DecideModelTests {
     @Test func aRefineThatFindsNothingBetterKeepsTheDish() throws {
         let harness = try DecideHarness()
         let model = harness.model()
-        let emptying = try emptyingRestrictions(harness.deps)
-        for count in stride(from: emptying.custom.count - 1, through: 0, by: -1) {
-            let settings = RestrictionSettings(presets: emptying.presets, custom: Array(emptying.custom.prefix(count)))
+        for settings in try RestrictionCases.tighter() {
             try harness.deps.store.restrictions.save(settings)
             model.startOver()
             model.justTellMe()
@@ -693,7 +714,7 @@ struct DecideModelTests {
     /// tile is added and the dish stays.
     @Test func aRefineWithNoClosestDishAddsNoTile() throws {
         let harness = try DecideHarness()
-        let settings = try #require(try onlyOneDishPasses(harness.deps), "no restrictions leave one dish alone")
+        let settings = try RestrictionCases.oneDish.get()
         try harness.deps.store.restrictions.save(settings)
         let model = harness.model()
         model.justTellMe()
@@ -970,7 +991,7 @@ struct DecideModelTests {
         before.settle()
         #expect(before.havingThis())
         let route = try #require(harness.router.nearby)
-        try harness.deps.store.restrictions.save(try emptyingRestrictions(harness.deps))
+        try harness.deps.store.restrictions.save(try RestrictionCases.emptying.get())
         let after = harness.model()
         #expect(after.stateName == "noDishes")
         #expect(after.restoredRoute(for: route.historyEntryId) == nil)

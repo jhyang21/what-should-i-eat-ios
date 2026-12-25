@@ -1,9 +1,10 @@
 #if DEBUG
-import DishEngine
+// `StrictBetter`, `Engine.core` and `CatalogueIndex` are internal: the
+// dropped refine's case is picked by the refine's own rule.
+@testable import DishEngine
 import Foundation
 import Testing
-// `engineHistory()` is internal: a read with no mark, for checks only.
-@testable import WSIEData
+import WSIEData
 @testable import WSIEFeatures
 
 /// D4: a rebuild replays the session's acts under the new restrictions and
@@ -16,9 +17,9 @@ import Testing
 struct DecideRebuildTests {
     /// Seeds searched. Owner: branch A; more only if a case stops showing.
     static let seeds: [UInt64] = Array(1...8)
-    /// Answers a guided session gives before "Just tell me". Owner: branch
-    /// A; enough for an answer to drop with a later one kept.
-    static let guidedAnswers = 3
+    /// A guided session and a preset whose rebuild drops an answer and
+    /// keeps a later one, searched for once.
+    private static let droppedAnswer = Result { try DecideRebuildTests().findDroppedAnswer() }
 
     /// A session from home with no restrictions, no taste log and no
     /// opener, so each seed gives the same session wherever the search
@@ -31,14 +32,16 @@ struct DecideRebuildTests {
         harness.seed.value = seed
     }
 
-    /// The first option for each question, then "Just tell me".
-    private func guided(_ model: DecideModel) {
+    /// The first option for each of `answers` questions, then "Just tell
+    /// me". False when the engine stopped asking first.
+    private func guided(_ model: DecideModel, answers: Int) -> Bool {
         model.helpMeChoose()
-        for _ in 0..<Self.guidedAnswers {
-            guard case let .asking(asked) = model.state, let first = asked.options.first else { break }
+        for _ in 0..<answers {
+            guard case let .asking(asked) = model.state, let first = asked.options.first else { return false }
             model.answer(first.id)
         }
-        if case .asking = model.state { model.justTellMe() }
+        guard case .asking = model.state else { return false }
+        return model.justTellMe()
     }
 
     /// The rebuild's common promises: the acts kept are the acts made, in
@@ -63,7 +66,7 @@ struct DecideRebuildTests {
     @Test func anAnswerTheNewSessionDoesNotAskIsDroppedAndLaterOnesKept() throws {
         let harness = try DecideHarness()
         let model = harness.model()
-        let (made, settings) = try #require(try droppedAnswerKeptLater(harness, model))
+        let (made, settings) = try droppedAnswerKeptLater(harness, model)
         try checkRebuilt(model, made: made, settings, harness)
         #expect(model.stateName.hasSuffix("updated for restrictions"))
     }
@@ -73,7 +76,7 @@ struct DecideRebuildTests {
     @Test func theNoticeOutlivesUndoAndRelaunch() throws {
         let harness = try DecideHarness()
         let model = harness.model()
-        _ = try #require(try droppedAnswerKeptLater(harness, model))
+        _ = try droppedAnswerKeptLater(harness, model)
         model.settle()
         model.refine(.notThis)
         guard case .refine? = model.session?.actions.last else {
@@ -87,29 +90,55 @@ struct DecideRebuildTests {
         #expect(relaunched.stateName.hasSuffix("updated for restrictions"))
     }
 
-    /// Searches seeds and presets for a guided session whose rebuild drops
-    /// an answer and keeps a later one, and leaves `model` on it. The acts
-    /// made and the restrictions, or nil when no case showed.
+    /// Leaves `model` on a guided session rebuilt under a preset that
+    /// dropped an answer and kept a later one. The acts made and the
+    /// restrictions.
     private func droppedAnswerKeptLater(
         _ harness: DecideHarness, _ model: DecideModel
-    ) throws -> ([SessionAction], RestrictionSettings)? {
-        let presets = harness.deps.catalogue.vocabulary.restrictions.map { RestrictionSettings(presets: [$0.id]) }
+    ) throws -> ([SessionAction], RestrictionSettings) {
+        let found = try Self.droppedAnswer.get()
+        try fresh(harness, model, seed: found.seed)
+        #expect(guided(model, answers: found.answers))
+        let made = model.session?.actions ?? []
+        try harness.restrict(model, found.settings)
+        #expect(dropsAnAnswerAndKeepsALaterOne(model, made: made))
+        return (made, found.settings)
+    }
+
+    /// Every length of guided session that ends in "Just tell me": the
+    /// notice shows only on a reveal, and the engine's own end of the
+    /// questions does not come back once an answer drops. Each session is
+    /// made once and rebuilt under preset after preset: a rebuild replays
+    /// every act made, whatever the last one dropped.
+    private func findDroppedAnswer() throws -> (seed: UInt64, answers: Int, settings: RestrictionSettings) {
+        let harness = try DecideHarness()
+        let model = harness.model()
         for seed in Self.seeds {
-            for settings in presets {
+            // Two answers at least, one to drop and one to keep.
+            for answers in 2..<harness.deps.engine.config.questionCap {
                 try fresh(harness, model, seed: seed)
-                guided(model)
+                guard guided(model, answers: answers) else { break }
                 let made = model.session?.actions ?? []
-                try harness.restrict(model, settings)
-                let kept = model.session?.actions ?? []
-                let answers = made.indices.filter { if case .answer = made[$0] { true } else { false } }
-                guard case .revealed = model.state,
-                      let dropped = answers.first(where: { !kept.contains(made[$0]) }),
-                      answers.contains(where: { $0 > dropped && kept.contains(made[$0]) }) else { continue }
-                return (made, settings)
+                for settings in presets(harness) {
+                    try harness.restrict(model, settings)
+                    if dropsAnAnswerAndKeepsALaterOne(model, made: made) { return (seed, answers, settings) }
+                }
             }
         }
-        Issue.record("no seed and preset dropped an answer and kept a later one")
-        return nil
+        throw NoCase(wanted: "a preset that drops an answer and keeps a later one")
+    }
+
+    private func dropsAnAnswerAndKeepsALaterOne(_ model: DecideModel, made: [SessionAction]) -> Bool {
+        guard case .revealed = model.state else { return false }
+        let kept = model.session?.actions ?? []
+        let answers = made.indices.filter { if case .answer = made[$0] { true } else { false } }
+        guard let dropped = answers.first(where: { !kept.contains(made[$0]) }) else { return false }
+        return answers.contains { $0 > dropped && kept.contains(made[$0]) }
+    }
+
+    /// Each preset on its own.
+    private func presets(_ harness: DecideHarness) -> [RestrictionSettings] {
+        harness.deps.catalogue.vocabulary.restrictions.map { RestrictionSettings(presets: [$0.id]) }
     }
 
     /// "Just tell me" when the fresh session already recommends (one dish
@@ -117,7 +146,12 @@ struct DecideRebuildTests {
     /// same restrictions drops nothing.
     @Test func justTellMeThatChangesNothingIsInstantAndNoDrop() throws {
         let harness = try DecideHarness()
-        try harness.deps.store.restrictions.save(try restrictionsAFreshSessionRecommendsUnder(harness.deps))
+        try harness.deps.store.restrictions.save(try RestrictionCases.oneDish.get())
+        let context = try freshContext(harness.deps, seed: harness.seed.value)
+        guard case .recommend = harness.deps.engine.startSession(context: context).nextStep else {
+            Issue.record("a new session with one dish left should recommend before asking")
+            return
+        }
         let model = harness.model()
         model.justTellMe()
         #expect(model.stateName == "revealed, instant")
@@ -129,57 +163,18 @@ struct DecideRebuildTests {
         #expect(modes.allSatisfy { $0 == .instant })
     }
 
-    /// Restrictions under which a new session recommends before it asks:
-    /// each step leaves out an ingredient of the instant pick, one that
-    /// leaves some dish. Built from the catalogue, so it holds as it grows.
-    private func restrictionsAFreshSessionRecommendsUnder(_ deps: FeatureDependencies) throws -> RestrictionSettings {
-        var settings = RestrictionSettings()
-        var context = try freshContext(deps, seed: 1)
-        func start(_ settings: RestrictionSettings) -> Session {
-            context.restrictions = settings
-            return deps.engine.startSession(context: context)
-        }
-        for _ in deps.catalogue.dishes {
-            let session = start(settings)
-            if case .recommend = session.nextStep { return settings }
-            guard case let .recommend(instant) = session.recommendNow().nextStep else { break }
-            let next = instant.primary.dish.ingredients
-                .map { $0.replacingOccurrences(of: "_", with: " ") }
-                .filter { !settings.custom.contains($0) }
-                .map { settings.custom + [$0] }
-                .first { custom in
-                    if case .noDishes = start(RestrictionSettings(custom: custom)).nextStep { false } else { true }
-                }
-            guard let next else { break }
-            settings.custom = next
-        }
-        Issue.record("no restrictions made a new session recommend before asking")
-        return settings
-    }
-
-    /// Every preset with fewer and fewer custom entries, the fewest dishes
-    /// first: there a refine finds nothing better soonest.
-    private func tighterSets(_ harness: DecideHarness) throws -> [RestrictionSettings] {
-        let emptying = try emptyingRestrictions(harness.deps)
-        let presets = harness.deps.catalogue.vocabulary.restrictions.map(\.id)
-        return stride(from: emptying.custom.count - 1, through: 0, by: -1).map {
-            RestrictionSettings(presets: presets, custom: Array(emptying.custom.prefix($0)))
-        }
-    }
-
     // 2.
     @Test func aRefineWithNoStrictImprovementIsDropped() throws {
         let harness = try DecideHarness()
         let model = harness.model()
-        for settings in try tighterSets(harness) {
+        for settings in try RestrictionCases.tighter() {
             for seed in Self.seeds {
                 for kind in Refinement.Kind.allCases where kind != .notThis {
                     try fresh(harness, model, seed: seed)
                     model.justTellMe()
                     model.settle()
-                    model.refine(kind)
+                    guard model.refine(kind) else { continue }
                     let made = model.session?.actions ?? []
-                    guard case .refine? = made.last else { continue }
                     try harness.restrict(model, settings)
                     guard case .revealed = model.state, model.session?.actions.last == .recommendNow else { continue }
                     try checkRebuilt(model, made: made, settings, harness)
@@ -193,32 +188,48 @@ struct DecideRebuildTests {
 
     /// Undo takes back the last act that applied and every dropped act
     /// after it, so the snapshot keeps none of them (2.5). The case: a
-    /// "Not this", then a refine that a tighter set drops while the "Not
-    /// this" still applies.
+    /// "Not this", then a refine, then restrictions that leave two dishes
+    /// neither of which improves on the refined one: the "Not this" still
+    /// applies and the refine drops. Two, because with one dish left "Just
+    /// tell me" changes nothing and drops as well.
     @Test func undoAlsoTakesBackTheDroppedActsAfterIt() throws {
         let harness = try DecideHarness()
         let model = harness.model()
-        for settings in try tighterSets(harness) {
-            for seed in Self.seeds {
-                for kind in Refinement.Kind.allCases {
-                    try fresh(harness, model, seed: seed)
-                    model.justTellMe()
-                    model.settle()
-                    guard model.refine(.notThis) else { continue }
-                    model.settle()
-                    guard model.refine(kind) else { continue }
-                    let made = model.session?.actions ?? []
-                    try harness.restrict(model, settings)
-                    guard case .revealed = model.state, model.session?.actions == Array(made.dropLast()) else { continue }
-                    #expect(model.undo())
-                    #expect(model.session?.actions == [.recommendNow])
-                    let saved = try #require(try harness.deps.store.sessionSnapshot.load())
-                    #expect(try JSONDecoder().decode(DecideSnapshot.self, from: saved.data).acts == [.recommendNow])
-                    return
-                }
+        for kind in Refinement.Kind.allCases {
+            try fresh(harness, model, seed: 1)
+            model.justTellMe()
+            model.settle()
+            #expect(model.refine(.notThis))
+            model.settle()
+            let refined = try #require(model.shown).primary.dish.id
+            guard model.refine(kind) else { continue }
+            let made = model.session?.actions ?? []
+            let noBetter = dishesNoBetter(kind, than: refined, harness.deps)
+            for (first, second) in zip(noBetter, noBetter.dropFirst()) {
+                guard let settings = restrictionsLeaving([first, second], harness.deps) else { continue }
+                try harness.restrict(model, settings)
+                guard case .revealed = model.state, model.session?.actions == Array(made.dropLast()) else { continue }
+                #expect(model.undo())
+                #expect(model.session?.actions == [.recommendNow])
+                let saved = try #require(try harness.deps.store.sessionSnapshot.load())
+                #expect(try JSONDecoder().decode(DecideSnapshot.self, from: saved.data).acts == [.recommendNow])
+                return
             }
         }
         Issue.record("no refine dropped after a \"Not this\" that still applied")
+    }
+
+    /// The dishes the engine may lead with that are no improvement on
+    /// `dishId` for `kind`, by the refine's own rule. Empty for the kinds
+    /// that have none ("Not this", "More like this").
+    private func dishesNoBetter(_ kind: Refinement.Kind, than dishId: String, _ deps: FeatureDependencies) -> [String] {
+        let core = deps.engine.core
+        guard let axis = core.config.refineAxes[kind.rawValue], let star = core.indexById[dishId] else { return [] }
+        let better = StrictBetter(
+            attribute: axis.attribute, reference: core.attr(star, axis.attribute), lower: axis.lower)
+        return core.dishes.indices
+            .filter { $0 != star && !core.isHeld[$0] && !better.passes(core.attr($0, axis.attribute)) }
+            .map { core.dishes[$0].id }
     }
 
     // 3.
@@ -227,7 +238,7 @@ struct DecideRebuildTests {
         let model = harness.model()
         model.justTellMe()
         let before = try #require(model.shown).primary.dish.id
-        try harness.restrict(model, try emptyingRestrictions(harness.deps))
+        try harness.restrict(model, try RestrictionCases.emptying.get())
         #expect(model.stateName == "noDishes")
         #expect(model.session?.actions.isEmpty == true)
         // The act stays with the model: loosening brings the dish back.
@@ -240,19 +251,18 @@ struct DecideRebuildTests {
     @Test func aChosenDishIsDroppedOnlyWhenItCannotLead() throws {
         let harness = try DecideHarness()
         let model = harness.model()
-        let presets = harness.deps.catalogue.vocabulary.restrictions.map { RestrictionSettings(presets: [$0.id]) }
         var removed = false, alreadyPrimary = false, keptOffTheTiles = false
         search: for seed in Self.seeds {
             try fresh(harness, model, seed: seed)
             model.justTellMe()
             let tiles = try #require(model.shown).alternatives.map(\.dish.id)
             for tile in tiles {
-                for settings in presets {
-                    try fresh(harness, model, seed: seed)
-                    model.justTellMe()
-                    model.settle()
-                    model.choose(tile)
-                    let made = model.session?.actions ?? []
+                try fresh(harness, model, seed: seed)
+                model.justTellMe()
+                model.settle()
+                model.choose(tile)
+                let made = model.session?.actions ?? []
+                for settings in presets(harness) {
                     try harness.restrict(model, settings)
                     try checkRebuilt(model, made: made, settings, harness)
                     let primary = model.shown?.primary.dish.id
@@ -293,10 +303,10 @@ struct DecideRebuildTests {
     @Test func restrictionsThatPassNoDishKeepTheActs() throws {
         let harness = try DecideHarness()
         let model = harness.model()
-        guided(model)
+        #expect(guided(model, answers: 3))
         let made = model.session?.actions ?? []
         let before = try #require(model.shown).primary.dish.id
-        try harness.restrict(model, try emptyingRestrictions(harness.deps))
+        try harness.restrict(model, try RestrictionCases.emptying.get())
         #expect(model.stateName == "noDishes")
         try harness.restrict(model, RestrictionSettings())
         #expect(model.session?.actions == made)
@@ -369,7 +379,7 @@ struct DecideSameSessionTests {
             model.refine(.notThis)
         }
         let start = try #require(model.session).context.now
-        let logged = try harness.deps.store.events.engineHistory().filter { $0.timestamp > start }
+        let logged = try harness.deps.store.loggedEvents().filter { $0.timestamp > start }
         #expect(logged.count == 2 * Self.sessionActs)
         model.rebuild()
         #expect(model.session?.context.history == live)
@@ -392,7 +402,7 @@ struct DecideSameSessionTests {
         harness.clock.advance(60)
         #expect(try harness.deps.store.history.confirm(meal.id, ate: true))
         let start = try #require(model.session).context.now
-        let eaten = try harness.deps.store.events.engineHistory().filter { $0.type == .confirmedEaten }
+        let eaten = try harness.deps.store.loggedEvents().filter { $0.type == .confirmedEaten }
         #expect(eaten.map(\.dishId) == [dish])
         #expect(eaten.allSatisfy { $0.timestamp < start })
         model.rebuild()
@@ -416,7 +426,7 @@ struct DecideSameSessionTests {
                 kinds[index % kinds.count], dishId: dishes[index % dishes.count].id, sessionId: nil, mode: .guided)
             harness.clock.advance(step)
         }
-        #expect(try harness.deps.store.events.engineHistory().count == config.historyMax)
+        #expect(try harness.deps.store.loggedEvents().count == config.historyMax)
     }
 }
 

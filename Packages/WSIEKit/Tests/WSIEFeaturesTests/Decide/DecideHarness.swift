@@ -1,11 +1,11 @@
 #if DEBUG
 import DishCatalogue
 // `HardFilter`, `Engine.core` and `CatalogueIndex.indexById` are internal:
-// the oracle in `passes` filters with them directly.
+// the oracle in `passes` and the restriction searches filter with them.
 @testable import DishEngine
 import Foundation
 import Synchronization
-// `engineHistory()` is internal: a read with no mark, for checks only.
+// `HistoryMark`'s init is internal: `DataStore.contextNow` makes one.
 @testable import WSIEData
 import WSIEServices
 @testable import WSIEFeatures
@@ -47,7 +47,10 @@ final class DecideHarness {
     let deps: FeatureDependencies
     let router = AppRouter()
     let events = StoreEvents()
-    /// Epoch reads that fail, for every reader, before one succeeds.
+    /// Epoch reads that succeed, for every reader, before the
+    /// `failingEpochReads`. A live start reads once before its opening save.
+    var passingEpochReads = 0
+    /// Epoch reads that then fail before one succeeds again.
     var failingEpochReads = 0
     /// What the harness's models said to VoiceOver, in order.
     private(set) var announced: [String] = []
@@ -89,7 +92,9 @@ final class DecideHarness {
         let handedOut = wipes
         return { [self] in
             guard wipes == handedOut else { throw SessionSnapshotRepository.SaveError.staleEpoch }
-            if failingEpochReads > 0 {
+            if passingEpochReads > 0 {
+                passingEpochReads -= 1
+            } else if failingEpochReads > 0 {
                 failingEpochReads -= 1
                 throw EpochReadFailed()
             }
@@ -125,10 +130,11 @@ final class DecideHarness {
 
     /// Impressions in the event log.
     func impressions() throws -> [String] {
-        try deps.store.events.engineHistory().filter { $0.type == .impression }.map(\.dishId)
+        try deps.store.loggedEvents().filter { $0.type == .impression }.map(\.dishId)
     }
 }
 
+@MainActor
 extension DecideModel {
     /// The recommendation on screen, or nil.
     var shown: Recommendation? {
@@ -159,16 +165,34 @@ extension DecideModel {
     func alternative(_ dishId: String, isVisible: Bool) { alternative(dishId, isVisible: isVisible, on: revision) }
 }
 
-/// The context a live start would read now, without its writes: the
-/// store's restrictions, event log and opener at the clock's time. For
-/// questions put to the engine directly; `startSession` would trim the log
-/// and clear the snapshot under the test.
+@MainActor
+extension DecideRevealCopy {
+    /// The refinements the chips offer, in order.
+    static var refineKinds: [Refinement.Kind] {
+        refineChips.compactMap { Refinement.Kind(rawValue: $0.id) }
+    }
+}
+
+extension DataStore {
+    /// The context a live start would read now, without its writes
+    /// (`startSession` would trim the log and end the session under the
+    /// test): a rebuild's read, through a mark that takes in every event.
+    func contextNow(timeZone: TimeZone = .gmt, seed: UInt64 = 1) throws -> SessionContext {
+        let mark = HistoryMark(
+            startedAt: clock.now(), lastEventId: .max, startSeq: 0, readRule: events.retention.readRule)
+        return try sessionInput(asOf: mark, timeZone: timeZone, seed: seed).context
+    }
+
+    /// The event log as a live start would read it now.
+    func loggedEvents() throws -> [HistoryEvent] {
+        try contextNow().history
+    }
+}
+
+/// `contextNow` for questions put to the engine directly.
 @MainActor
 func freshContext(_ deps: FeatureDependencies, seed: UInt64) throws -> SessionContext {
-    SessionContext(
-        restrictions: try deps.store.restrictions.load(), now: deps.store.clock.now(), timeZone: deps.timeZone,
-        history: try deps.store.events.engineHistory(), seed: seed,
-        previousOpener: try deps.store.settings.previousOpener())
+    try deps.store.contextNow(timeZone: deps.timeZone, seed: seed)
 }
 
 /// Whether `dishId` passes `settings` by the hard filter itself (the
@@ -203,11 +227,31 @@ func canLead(_ dishId: String, _ settings: RestrictionSettings, _ deps: FeatureD
     return recommendation.primary.dish.id == dishId || session.choosing(dishId) != nil
 }
 
+/// Restriction sets that depend on the bundled catalogue alone, each
+/// searched for once and shared by every test that needs it.
+@MainActor
+enum RestrictionCases {
+    /// No dish passes.
+    static let emptying = Result { try findEmptying(FeatureDependencies.fixture()) }
+    /// One dish passes, one the engine may lead with.
+    static let oneDish = Result { try findOneDish(FeatureDependencies.fixture()) }
+
+    /// Every preset with fewer and fewer of the emptying set's custom
+    /// entries, the fewest dishes first: there a refine finds nothing
+    /// better soonest.
+    static func tighter() throws -> [RestrictionSettings] {
+        let emptying = try emptying.get()
+        return stride(from: emptying.custom.count - 1, through: 0, by: -1).map {
+            RestrictionSettings(presets: emptying.presets, custom: Array(emptying.custom.prefix($0)))
+        }
+    }
+}
+
 /// Every preset, then the first ingredient of each dish still shown as a
 /// custom entry, until no dish passes: built from the catalogue, so it
 /// holds for any catalogue.
 @MainActor
-func emptyingRestrictions(_ deps: FeatureDependencies) throws -> RestrictionSettings {
+private func findEmptying(_ deps: FeatureDependencies) throws -> RestrictionSettings {
     var settings = RestrictionSettings(presets: deps.catalogue.vocabulary.restrictions.map(\.id))
     var context = try freshContext(deps, seed: 1)
     for _ in deps.catalogue.dishes {
@@ -223,26 +267,48 @@ func emptyingRestrictions(_ deps: FeatureDependencies) throws -> RestrictionSett
     return settings
 }
 
-/// Restrictions under which exactly one dish passes the hard filter, built
-/// from the catalogue: the emptying set less its last entry, then for each
-/// other dish an ingredient the kept dish lacks. The kept dish is never a
-/// held-back course. Nil when no dish can be kept alone that way.
+/// The first set that leaves one dish alone. The dish is never a held-back
+/// course, which the engine does not lead with. Throws when no dish can be
+/// kept alone.
 @MainActor
-func onlyOneDishPasses(_ deps: FeatureDependencies) throws -> RestrictionSettings? {
-    var base = try emptyingRestrictions(deps)
-    guard base.custom.popLast() != nil else { return nil }
-    let dishes = deps.catalogue.dishes
-    let passing = dishes.filter { passes($0.id, base, deps) }
+private func findOneDish(_ deps: FeatureDependencies) throws -> RestrictionSettings {
     let core = deps.engine.core
-    // A held-back course is never the primary, so it cannot be the one left.
-    for kept in passing where core.indexById[kept.id].map({ !core.isHeld[$0] }) ?? false {
-        var settings = base
-        for other in passing where other.id != kept.id {
-            guard let entry = other.ingredients.first(where: { !kept.ingredients.contains($0) }) else { break }
-            settings.custom.append(entry.replacingOccurrences(of: "_", with: " "))
-        }
-        if dishes.filter({ passes($0.id, settings, deps) }).map(\.id) == [kept.id] { return settings }
+    for (index, dish) in core.dishes.enumerated() where !core.isHeld[index] {
+        if let settings = restrictionsLeaving([dish.id], deps) { return settings }
     }
-    return nil
+    throw NoCase(wanted: "restrictions that leave one dish alone")
+}
+
+/// A search over the catalogue found no case, so a test of it would test
+/// nothing.
+struct NoCase: Error {
+    let wanted: String
+}
+
+/// Restrictions under which exactly `kept` pass the hard filter: for each
+/// other dish still passing, a custom entry of one of its ingredients that
+/// takes it out and leaves every kept dish in, by the filter itself. Nil
+/// when some dish has no such ingredient.
+@MainActor
+func restrictionsLeaving(_ kept: Set<String>, _ deps: FeatureDependencies) -> RestrictionSettings? {
+    let core = deps.engine.core
+    let keptIndices = kept.compactMap { core.indexById[$0] }
+    var settings = RestrictionSettings()
+    var others = core.dishes.indices.filter { !kept.contains(core.dishes[$0].id) }
+    while let other = others.first {
+        let next = core.dishes[other].ingredients.lazy
+            .map { $0.replacingOccurrences(of: "_", with: " ") }
+            .map { (entry: $0, filter: HardFilter(RestrictionSettings(custom: [$0]), core: core)) }
+            .first { next in
+                !next.filter.allows(other, core) && keptIndices.allSatisfy { next.filter.allows($0, core) }
+            }
+        guard let next else { return nil }
+        settings.custom.append(next.entry)
+        others.removeAll { !next.filter.allows($0, core) }
+    }
+    // Entry by entry above; the whole set is what a session filters with.
+    let whole = HardFilter(settings, core: core)
+    let passing = core.dishes.indices.filter { whole.allows($0, core) }.map { core.dishes[$0].id }
+    return Set(passing) == kept ? settings : nil
 }
 #endif

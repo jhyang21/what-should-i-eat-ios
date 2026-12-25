@@ -326,11 +326,6 @@ enum DecideRevealCopy {
     /// this case and home shows no text.
     static let somethingWentWrong = "Something went wrong."
 
-    /// The refinements the chips offer, in order.
-    static var refineKinds: [Refinement.Kind] {
-        refineChips.compactMap { Refinement.Kind(rawValue: $0.id) }
-    }
-
     /// The haptic for an act: its own when it took, the error one when it
     /// did not, none when it was refused (2.4).
     static func feedback(_ result: DecideActResult, _ event: WSIEHapticEvent) -> WSIEHapticEvent? {

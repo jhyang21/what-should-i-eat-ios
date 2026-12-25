@@ -41,17 +41,9 @@ enum DecideFixtures {
         }),
         decide("reveal-no-improvement", wanted: "revealed with no strict improvement", drive: { model in
             guided(model)
-            // The first refine the reveal offers that finds nothing better,
-            // tried on a copy so the others leave the model as it was.
-            guard let session = model.session, case let .revealed(reveal) = model.state else { return }
-            let dishId = reveal.recommendation.primary.dish.id
-            let kind = DecideRevealCopy.refineKinds.first { kind in
-                if case .noStrictImprovement = session.refining(Refinement(kind, dishId: dishId)) { true } else { false }
-            }
-            if let kind {
-                seen(model)
-                model.refine(kind, on: model.revision)
-            }
+            // "Lighter" until no lighter dish is left. Each one that takes
+            // leads with a strictly lighter dish, so it ends.
+            repeat { seen(model) } while model.refine(.lighter, on: model.revision) == .done
         }, reached: {
             guard case let .revealed(reveal) = $0.state, case .noStrictImprovement = reveal.notice else { return false }
             return true

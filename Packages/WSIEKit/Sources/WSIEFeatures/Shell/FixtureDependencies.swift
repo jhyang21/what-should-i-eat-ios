@@ -45,11 +45,18 @@ struct FixtureParts {
 }
 
 extension FeatureDependencies {
+    /// The bundled catalogue and the engine over it, decoded and indexed
+    /// once a process: neither changes, and most fixtures and tests want
+    /// this pair.
+    private static let bundled = Result {
+        let catalogue = try Catalogue.bundled()
+        return (catalogue, Engine(catalogue: catalogue))
+    }
+
     /// Dependencies built from fakes, with an empty store in memory. No
     /// network, no GPS, no system clock.
     static func fixture(_ parts: FixtureParts = FixtureParts()) throws -> FeatureDependencies {
-        let catalogue = try parts.catalogue ?? Catalogue.bundled()
-        let engine = Engine(catalogue: catalogue)
+        let (catalogue, engine) = try parts.catalogue.map { ($0, Engine(catalogue: $0)) } ?? bundled.get()
         let clock = WallClock.fixed(FixtureParts.now)
         let installId = FixtureParts.installId
         let store = try DataStore.inMemory(clock: clock, config: engine.config, makeInstallId: { installId })

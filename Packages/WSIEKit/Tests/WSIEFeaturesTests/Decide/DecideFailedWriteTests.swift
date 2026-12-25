@@ -2,8 +2,7 @@
 import DishEngine
 import Foundation
 import Testing
-// `engineHistory()` is internal: a read with no mark, for checks only.
-@testable import WSIEData
+import WSIEData
 @testable import WSIEFeatures
 
 /// A write or a read the store fails (docs/app-spec.md, 2.4, 2.5), through
@@ -165,7 +164,7 @@ struct DecideFailedWriteTests {
         #expect(model.refine(.notThis))
         #expect(faults.thrown == 1)
         #expect(model.shown?.primary.dish.id != dish)
-        #expect(try store.events.engineHistory().filter { $0.type == .rejected }.isEmpty)
+        #expect(try store.loggedEvents().filter { $0.type == .rejected }.isEmpty)
         let saved = try JSONDecoder().decode(DecideSnapshot.self, from: try #require(try store.sessionSnapshot.load()).data)
         #expect(saved.acts.last == .refine(Refinement(.notThis, dishId: dish)))
     }
@@ -226,7 +225,7 @@ struct DecideFailedWriteTests {
         #expect(harness.router.nearby == nil)
         #expect(try store.history.all().isEmpty)
         #expect(try store.savedMeals.all().isEmpty)
-        #expect(try store.events.engineHistory().allSatisfy { $0.type == .impression })
+        #expect(try store.loggedEvents().allSatisfy { $0.type == .impression })
         #expect(try harness.impressions() == seen)
         #expect(try store.sessionSnapshot.load() == nil)
         #expect(harness.model().session == nil)

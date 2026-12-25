@@ -1122,7 +1122,7 @@ measured seconds: see the end of this section.
 | reveal-instant | A | `recommendNow()` | `.revealed`, mode instant | 90 |
 | reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, disclosures, miss notice | 100 |
 | reveal-refined | A | then `.lighter` | `.revealed`, contrast reason, Undo | 90 |
-| reveal-no-improvement | A | a refine that has none | `.revealed` with `notice` | 70 |
+| reveal-no-improvement | A | "Lighter" until no lighter dish is left | `.revealed` with `notice` | 70 |
 | reveal-updated | A | a tile swap, then a custom entry the swapped dish breaks | `.revealed`, `notice` updated for restrictions | 90 |
 | reveal-ask-without | A | vegan, engine over the dishes with an item to leave off | `.revealed` with an "Ask without" line | 90 |
 | reveal-long-names | A | engine over `Catalogue(vocabulary:dishes:)` holding the 12 longest names | `.revealed` | 150 |
@@ -1239,7 +1239,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |
 | Every area's haptics reach the phone, once (3.2, "Haptics") | `check_haptics_host` (`lint_design.py`, shell): `RootScene` hosts `.wsieHaptics(shell.haptics)` exactly once, no other shipped code in WSIEFeatures or `App/` hosts one, and only `AppShell` makes a `WSIEHaptics`; `AppShellTests.onlyTheLiveShellPlaysHaptics` | a device check that a haptic played from inside the Nearby cover is felt (the host sits under the cover's presenter); owner: the phone pass (section 8) |
 | An `Identifiable` type in WSIEFeatures is `nonisolated` (1.2) | `check_nonisolated_identifiable` (`lint_design.py`, shell) | — |
-| One failed epoch read costs at most one save; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell) | — |
+| One failed epoch read costs at most one write: a save, or a start, which then stays on home; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell); `DecideModelTests.oneFailedEpochReadCostsOneWrite`, `oneFailedEpochReadCostsOneStart`, `aModelKeptAfterAWipeWritesNothingEvenAfterAFailedRead` (Decide) | — |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side), `DecideModelTests.noWritesAfterDeleteEverything` (Decide) | — |
 
 ---
