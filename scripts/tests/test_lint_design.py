@@ -425,7 +425,7 @@ class Repository(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
+    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
               "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules",
               "check_unbound_marks", "check_seams",
@@ -566,6 +566,32 @@ class FoundationGeometry(unittest.TestCase):
         self.assertEqual(self.geometry(files), ["Closure.swift:2", "Init.swift:4", "Local.swift:4", "Param.swift:3",
                                                 "Property.swift:6", "Returns.swift:3", "Returns.swift:6",
                                                 "Top.swift:3"])
+
+
+class UITestKeyPaths(unittest.TestCase):
+    def check(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "Areas").mkdir()
+            (Path(tmp) / "Areas" / "Tour.swift").write_text(code, encoding="utf-8")
+            return lint_design.check_ui_test_key_paths(Path(tmp))
+
+    def test_repository_is_clean(self):
+        self.assertEqual(lint_design.check_ui_test_key_paths(), [])
+
+    def test_a_key_path_to_an_element_property_is_caught(self):
+        for code in (r"let a = tags.map(\.label)", r"let a = tags.map(\XCUIElement.identifier)",
+                     r"let a = tags.sorted(using: KeyPathComparator(\.frame.minY))",
+                     r"let a = rows.map(\.element.label)", r"let a = pairs.map(\.[0].label)"):
+            with self.subTest(code=code):
+                problems = self.check("import XCTest\n" + code)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("Tour.swift:2: a key path to a screen element's ", problems[0])
+
+    def test_closures_and_other_key_paths_pass(self):
+        for code in ("let a = tags.map { $0.label }", r"let a = states.map(\.name)", r"let a = rows.map(\.labels)",
+                     r'let a = "\(tag.label)"', r"/// tags.map(\.label)"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
 
 
 class Waivers(unittest.TestCase):

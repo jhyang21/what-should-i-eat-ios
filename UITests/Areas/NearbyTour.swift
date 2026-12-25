@@ -51,11 +51,10 @@ extension TourChecks {
                                                 check: "the refinement tags check")
             else { return }
             let tags = elements.filter { $0.identifier == id }
-            func labels(saysNotApplied: Bool) -> [String] {
-                tags.filter { ($0.value as? String ?? "").isEmpty != saysNotApplied }.map(\.label)
-            }
-            XCTAssertEqual(labels(saysNotApplied: false), applied.map { "Remove \($0)" }, "applied tags")  // tour-failure: state
-            XCTAssertEqual(labels(saysNotApplied: true), dropped.map { "Remove \($0)" }, "dropped tags")  // tour-failure: state
+            let inForce = tags.filter { ($0.value as? String ?? "").isEmpty }.map { $0.label }
+            let notApplied = tags.filter { !($0.value as? String ?? "").isEmpty }.map { $0.label }
+            XCTAssertEqual(inForce, applied.map { "Remove \($0)" }, "applied tags")  // tour-failure: state
+            XCTAssertEqual(notApplied, dropped.map { "Remove \($0)" }, "dropped tags")  // tour-failure: state
             for tag in tags {
                 XCTAssertEqual(tag.elementType, .button, "\(tag.label): element type \(tag.elementType.rawValue)")  // tour-failure: state
                 XCTAssertTrue(tag.isEnabled, "\(tag.label): not enabled")  // tour-failure: state

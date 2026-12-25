@@ -771,9 +771,8 @@ Compile:
 14. Every `Identifiable` type in WSIEFeatures is `nonisolated`
     (`NearbyMapPin`; the chips are WSIEDesign's `WSIEChipItem`): the
     package has no `InferIsolatedConformances`, so a main-actor type's
-    `Identifiable` conformance fails. Branch B asked the lead for a design
-    lint rule that fails on one that is not; until it exists, this entry
-    is the only guard.
+    `Identifiable` conformance fails. `check_nonisolated_identifiable`
+    (`lint_design.py`) fails on one that is not.
 15. `NearbyCopy.swift`, `meta(_:locale:)` — LESS SURE, from memory:
     `Measurement<UnitLength>.formatted(.measurement(width:usage: .road).locale(_:))`
     with `.abbreviated` and `.wide`.
@@ -817,6 +816,13 @@ Compile:
     `NearbyCopy.swift`, `NearbyResults.swift` and `NearbyCopyTests.swift`).
     `NearbyCopyTests.everyDietWordFindsItsLabel` — a trailing closure
     inside `try #require(...)`.
+21. `UITests/Areas/NearbyTour.swift`, every check in it — the first Mac
+    build (PR 64, c60d894) stopped at a key path to a snapshot's `label`
+    in `nearbyRefinementTags`. XCTest isolates an element's properties to
+    the main actor, and a function nested in a closure is not on it, even
+    when the closure is. The check now reads in closures, with no nested
+    function; `check_ui_test_key_paths` (`lint_design.py`) refuses the key
+    path. No Mac has compiled the fix.
 
 Run time (open until the named check passes):
 
