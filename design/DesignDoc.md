@@ -179,7 +179,7 @@ chosen one and its place, "1 of 2", as its value (`WSIESegmentState`).
 The control's identifier is on the group and `<identifier>.<n>` on each
 segment, counted from 1. A count other than two or three stops the app
 (`WSIESegmentState.counts`). The tour checks each segment's role and
-value and that one is selected, on gallery-meals
+value and that only the chosen one is selected, on gallery-meals
 (`TourChecks.mealsParts`).
 
 ### Answer card (question screen)

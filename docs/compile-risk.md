@@ -429,10 +429,11 @@ Written on branch `design-gaps` for PR 40, from memory:
 9. `States.swift`, `WSIEStateView.body` — `WSIESymbol` at
    `WSIEType.display` in place of the plate; its size beside the title at
    AX sizes is unseen.
-10. `Questions.swift`, `WSIEAnswerCard.body` — `.accessibilityHint(_:)`
-   given a `String` (`option.hint ?? ""`). That an empty hint speaks
-   nothing, and that VoiceOver reads the card's label and then its hint,
-   is from memory; check on a device with VoiceOver.
+10. `Questions.swift`, `WSIEAnswerCard.body` —
+   `.accessibilityHint(_:isEnabled:)` given a `String`, off when the
+   option has no hint. That a hint that is off leaves the press style's
+   "Shown pressed" in place, and that VoiceOver reads the card's label
+   and then its hint, is from memory; check on a device with VoiceOver.
 
 Written on branch `design-meals-parts` for the Meals parts, from memory:
 
@@ -457,7 +458,8 @@ Written on branch `design-meals-parts` for the Meals parts, from memory:
    `wsieForcePressed` reaches the label, so the pressed copy sinks. The
    gallery's items use `Button(_:role:action:)` with `.destructive`.
 4. `UITests/TourRegistry.swift`, `TourChecks.mealsParts` —
-   `isSelected` on an `XCUIElementSnapshot`. That a `Menu` reads as a
+   `isSelected` on an `XCUIElementSnapshot`, and a `for` loop that takes
+   labeled tuples apart by position. That a `Menu` reads as a
    `.button` element with its label is from memory; the tour shows it.
 5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
    `WSIEDirectionsAction` called from a closure passed to

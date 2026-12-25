@@ -118,12 +118,11 @@ private struct WSIEPressBody<Label: View>: View {
 /// Tells VoiceOver that a button drawn pressed by `wsieForcePressed` is a
 /// held-down copy. Adds nothing otherwise, so a caller's own hint stands.
 private struct WSIEForcedPressHint: ViewModifier {
-    static let hint = "Shown pressed"
     let isOn: Bool
 
     func body(content: Content) -> some View {
         if isOn {
-            content.accessibilityHint(Self.hint)
+            content.accessibilityHint("Shown pressed")
         } else {
             content
         }

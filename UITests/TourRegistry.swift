@@ -67,6 +67,7 @@ enum TourID {
     static let chipStateOff = "Off"
     static let segmentedTwo = "gallery.segmented.two"
     static let segmentedThree = "gallery.segmented.three"
+    static let segmentedThreeShort = "gallery.segmented.threeShort"
     static let segmentedPressed = "gallery.segmented.pressed"
     static let segmentPositionJoin = " of "
     static let segmentIdentifierJoin = "."
@@ -274,8 +275,10 @@ enum TourChecks {
 
     /// The meals page. Each segmented control reads as the system
     /// segmented picker does (DesignDoc.md, Segmented control): every
-    /// segment a button whose value is its place, "1 of 2", and exactly one
-    /// selected. Segment ids are the control's, the join and the place
+    /// segment a button whose value is its place, "1 of 2", and only the one
+    /// the page chose selected. The chosen places here are the starting
+    /// selections in `WSIEGalleryMealsPage`; change both together.
+    /// Segment ids are the control's, the join and the place
     /// (`WSIESegmentState.identifier`). The icon menu is a button that
     /// reads its accessibility label, since its symbol is hidden.
     static func mealsParts(_ app: XCUIApplication) {
@@ -285,8 +288,13 @@ enum TourChecks {
         guard let elements = screenElements(after: segmentID(TourID.segmentedTwo, 1), app,
                                             missing: "no segmented control on the page",
                                             check: "the segmented control check") else { return }
-        for (control, count) in [(TourID.segmentedTwo, 2), (TourID.segmentedThree, 3), (TourID.segmentedPressed, 2)] {
-            var selected = 0
+        let controls = [
+            (id: TourID.segmentedTwo, count: 2, chosen: 1),
+            (id: TourID.segmentedThree, count: 3, chosen: 2),
+            (id: TourID.segmentedThreeShort, count: 3, chosen: 3),
+            (id: TourID.segmentedPressed, count: 2, chosen: 1),
+        ]
+        for (control, count, chosen) in controls {
             for position in 1...count {
                 let id = segmentID(control, position)
                 let found = elements.filter { $0.identifier == id }
@@ -295,11 +303,9 @@ enum TourChecks {
                 XCTAssertEqual(segment.elementType, .button, "\(id): element type \(segment.elementType.rawValue)")  // tour-failure: state
                 XCTAssertEqual(segment.value as? String, "\(position)\(TourID.segmentPositionJoin)\(count)",  // tour-failure: state
                                "\(id): reads \(String(describing: segment.value))")
-                if segment.isSelected {
-                    selected += 1
-                }
+                XCTAssertEqual(segment.isSelected, position == chosen,  // tour-failure: state
+                               "\(id): selected is \(segment.isSelected), and segment \(chosen) is the chosen one")
             }
-            XCTAssertEqual(selected, 1, "\(control): \(selected) segments selected")  // tour-failure: state
         }
         let menus = elements.filter { $0.identifier == TourID.iconMenu }
         XCTAssertEqual(menus.count, 1, "\(TourID.iconMenu): \(menus.count) elements")  // tour-failure: state

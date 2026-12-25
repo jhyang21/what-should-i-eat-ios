@@ -106,7 +106,14 @@ import Testing
     @Test func aSegmentReadsItsPlaceAndIdentifier() {
         #expect(WSIESegmentState.position(1, of: 2) == "1 of 2")
         #expect(WSIESegmentState.identifier("meals.list", position: 2) == "meals.list.2")
-        #expect(WSIESegmentState.counts == 2...3)
+        // The tour finds each segment by its id and wants exactly one, so no
+        // segment may share an id with another, or with a control.
+        let controls = [WSIEGalleryID.segmentedTwo, WSIEGalleryID.segmentedThree,
+                        WSIEGalleryID.segmentedThreeShort, WSIEGalleryID.segmentedPressed]
+        let segments = controls.flatMap { control in
+            (1...WSIESegmentState.counts.upperBound).map { WSIESegmentState.identifier(control, position: $0) }
+        }
+        #expect(Set(controls + segments).count == controls.count + segments.count)
     }
 
     // Every segment gets the widest one's width, so no label wraps in a row.
@@ -361,8 +368,8 @@ import Testing
         var ids = WSIEGalleryPage.allCases.map(WSIEGalleryID.page)
         ids += [WSIEGalleryID.index, WSIEGalleryID.end, WSIEGalleryID.fonts, WSIEGalleryID.pressed,
                 WSIEGalleryID.typeSample("body"), WSIEGalleryID.chipAction, WSIEGalleryID.chipOff, WSIEGalleryID.chipOn,
-                WSIEGalleryID.segmentedTwo, WSIEGalleryID.segmentedThree, WSIEGalleryID.segmentedPressed,
-                WSIEGalleryID.iconMenu]
+                WSIEGalleryID.segmentedTwo, WSIEGalleryID.segmentedThree,
+                WSIEGalleryID.segmentedThreeShort, WSIEGalleryID.segmentedPressed, WSIEGalleryID.iconMenu]
         ids += WSIEYelpID.allCases.map(\.rawValue) + WSIEGalleryFieldState.allCases.map(WSIEGalleryID.field)
         #expect(Set(ids).count == ids.count)
     }
@@ -557,7 +564,7 @@ import Testing
     }
 
     @Test(arguments: [(0, "0\u{00A0}reviews"), (1, "1\u{00A0}review"), (2, "2\u{00A0}reviews"),
-                      (128, "128\u{00A0}reviews")])
+                      (128, "128\u{00A0}reviews"), (1234, "\(1234.formatted())\u{00A0}reviews")])
     func aReviewCountAgreesWithItsNoun(count: Int, phrase: String) {
         #expect(WSIEReviewCopy.phrase(count) == phrase)
     }

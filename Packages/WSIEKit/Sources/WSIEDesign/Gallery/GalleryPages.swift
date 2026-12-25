@@ -548,9 +548,12 @@ struct WSIEGalleryLongPlacesPage: View {
 
 // MARK: - Meals parts
 
+/// The tour checks which segment each control starts on
+/// (`TourChecks.mealsParts`); change a starting selection in both.
 struct WSIEGalleryMealsPage: View {
     @State private var list = "saved"
     @State private var source = "history"
+    @State private var serving = "any"
     @State private var meal = "lunch"
     @State private var saved = true
 
@@ -570,6 +573,14 @@ struct WSIEGalleryMealsPage: View {
                     options: [(value: "kept", label: "Kept for later"), (value: "history", label: "Eaten before"),
                               (value: "near", label: "Close by")],
                     identifier: WSIEGalleryID.segmentedThree
+                )
+            }
+            // Short enough for a row at the default text size.
+            WSIEGallerySection(title: "Segmented, three short") {
+                WSIESegmentedControl(
+                    selection: $serving,
+                    options: [(value: "hot", label: "Hot"), (value: "cold", label: "Cold"), (value: "any", label: "Any")],
+                    identifier: WSIEGalleryID.segmentedThreeShort
                 )
             }
             WSIEGallerySection(title: "Segmented, shown pressed") {

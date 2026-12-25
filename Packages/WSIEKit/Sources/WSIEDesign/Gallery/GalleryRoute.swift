@@ -77,12 +77,13 @@ public nonisolated enum WSIEGalleryID {
     public static let chipAction = "gallery.chip.action"
     public static let chipOff = "gallery.chip.off"
     public static let chipOn = "gallery.chip.on"
-    /// The meals page's segmented controls, two segments, three, and two
-    /// shown pressed, and its icon menu with the name it reads. The tour
-    /// checks each segment's role, place and selection, and the menu's
-    /// role and name (`TourChecks.mealsParts`).
+    /// The meals page's segmented controls, two segments, three, three with
+    /// short labels, and two shown pressed, and its icon menu with the name
+    /// it reads. The tour checks each segment's role, place and selection,
+    /// and the menu's role and name (`TourChecks.mealsParts`).
     public static let segmentedTwo = "gallery.segmented.two"
     public static let segmentedThree = "gallery.segmented.three"
+    public static let segmentedThreeShort = "gallery.segmented.threeShort"
     public static let segmentedPressed = "gallery.segmented.pressed"
     public static let iconMenu = "gallery.iconMenu"
     public static let iconMenuLabel = "More for Pho Saigon Noodle"

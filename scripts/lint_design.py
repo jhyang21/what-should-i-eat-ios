@@ -985,6 +985,7 @@ def check_tour():
         ("off", "chipStateOff", chips_file),
         ("segmentedTwo", "segmentedTwo", route_file),
         ("segmentedThree", "segmentedThree", route_file),
+        ("segmentedThreeShort", "segmentedThreeShort", route_file),
         ("segmentedPressed", "segmentedPressed", route_file),
         ("iconMenu", "iconMenu", route_file),
         ("iconMenuLabel", "iconMenuLabel", route_file),
