@@ -58,9 +58,9 @@ struct MealsHistoryRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(MealsCopy.spokenQuestion(name))
                     WSIEAdaptiveStack {
-                        WSIETextButton(MealsCopy.yes) { Task { await model.answer(entry, ate: true) } }
+                        WSIETextButton(MealsCopy.yes) { model.answer(entry, ate: true) }
                             .accessibilityLabel(MealsCopy.yesLabel(name))
-                        WSIETextButton(MealsCopy.no) { Task { await model.answer(entry, ate: false) } }
+                        WSIETextButton(MealsCopy.no) { model.answer(entry, ate: false) }
                             .accessibilityLabel(MealsCopy.noLabel(name))
                         Spacer(minLength: 0)
                     }
@@ -124,7 +124,7 @@ struct MealsPlaceRow: View {
         case let .yelp(business, stars, reviewCount):
             row(WSIEYelpAttribution(rating: stars, reviewCount: MealsCopy.reviewCount(reviewCount), business: business)
                 .environment(\.openURL, OpenURLAction { _ in
-                    Task { await model.providerLinkOpened(.yelp, dishId: dishId) }
+                    model.providerLinkOpened(.yelp, dishId: dishId)
                     return .systemAction
                 }))
         case .apple:

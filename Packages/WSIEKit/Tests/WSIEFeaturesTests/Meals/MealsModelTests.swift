@@ -115,6 +115,25 @@ struct MealsModelTests {
         #expect(meals.model.failure == nil)
     }
 
+    /// A row off screen never asks again, so the load itself drops a place
+    /// past the cache's lifetime, even when the read fails; a younger one
+    /// stays on screen (Yelp's 24 hours, app-spec 5).
+    @Test(arguments: [false, true])
+    func aLoadDropsAPlacePastTheCachesLifetime(readFails: Bool) async throws {
+        let clock = FixedElapsedClock()
+        let ref = try #require(PlaceFixtures.yelp.first).ref
+        let meals = try await Meals(lookup: ScriptedLookup(), elapsed: clock) { try save($0, places: [ref]) }
+        await meals.model.lookUpPlaces()
+        clock.advance(by: PlaceCache.defaultLifetime - 1)
+        meals.model.load()
+        #expect(meals.model.places[ref] != nil, "a fresh place left the screen")
+        clock.advance(by: 1)
+        if readFails { try #require(meals.deps.store.faults).arm(.read) }
+        meals.model.load()
+        #expect(meals.model.places.isEmpty)
+        #expect(meals.model.saved.map(\.place) == [ref])
+    }
+
     /// An answer that arrives after the store was read again is dropped;
     /// the row asks again under the new load.
     @Test func anAnswerFromAnEarlierLoadIsDropped() async throws {
@@ -267,7 +286,7 @@ struct MealsModelTests {
         let places = meals.model.places
         let faults = try #require(meals.deps.store.faults)
         faults.arm(.write)
-        await act.perform(on: meals.model, meal: meal, entry: entry)
+        act.perform(on: meals.model, meal: meal, entry: entry)
         #expect(meals.model.failure == act.failure)
         #expect(meals.model.failureCount == 1)
         #expect(faults.thrown == 1)
@@ -279,8 +298,8 @@ struct MealsModelTests {
         #expect(meals.model.places == places)
         #expect(meals.model.forgetting == nil)
         #expect(meals.events.tasteErased == 0)
-        #expect(await meals.telemetry.events.isEmpty)
-        await act.perform(on: meals.model, meal: meal, entry: entry)
+        #expect(meals.telemetry.events.isEmpty)
+        act.perform(on: meals.model, meal: meal, entry: entry)
         #expect(meals.model.failure == nil, "the next act left the error line")
         #expect(meals.model.failureCount == 1)
     }
@@ -321,11 +340,11 @@ struct MealsModelTests {
     @Test func yesConfirmsAndSendsMealConfirmed() async throws {
         let meals = try await Meals { deps in try record(deps, count: 1) }
         let entry = try #require(meals.model.history.first)
-        await meals.model.answer(entry, ate: true)
-        await meals.model.answer(entry, ate: true)
+        meals.model.answer(entry, ate: true)
+        meals.model.answer(entry, ate: true)
         #expect(meals.model.history.first?.confirmation == .eaten)
         #expect(try kinds(meals.deps, entry.dishId) == [.accepted, .confirmedEaten])
-        let sent = await meals.telemetry.events
+        let sent = meals.telemetry.events
         #expect(sent.map(\.type) == [.mealConfirmed], "an answered entry sent again")
         #expect(sent.first?.dishID == meals.deps.knownDishIDs.id(entry.dishId))
         #expect(sent.first?.mode == .guided)
@@ -335,10 +354,10 @@ struct MealsModelTests {
     @Test func noConfirmsWithoutALearningEventOrTelemetry() async throws {
         let meals = try await Meals { deps in try record(deps, count: 1) }
         let entry = try #require(meals.model.history.first)
-        await meals.model.answer(entry, ate: false)
+        meals.model.answer(entry, ate: false)
         #expect(meals.model.history.first?.confirmation == .notEaten)
         #expect(try kinds(meals.deps, entry.dishId) == [.accepted])
-        #expect(await meals.telemetry.events.isEmpty)
+        #expect(meals.telemetry.events.isEmpty)
     }
 
     /// Forget, confirmed: the dish's taste events and the session snapshot
@@ -380,7 +399,7 @@ struct MealsModelTests {
         #expect(meals.directions.urls == [DirectionsLink.url(for: place)].compactMap { $0 })
         #expect(try meals.deps.store.events.engineHistory() == events)
         #expect(try meals.deps.store.history.all() == history)
-        let sent = await meals.telemetry.events
+        let sent = meals.telemetry.events
         #expect(sent.map(\.type) == [.directionsOpened])
         #expect(sent.first?.source == .yelp)
         #expect(sent.first?.dishID == meals.deps.knownDishIDs.id(dishId))
@@ -389,8 +408,8 @@ struct MealsModelTests {
     @Test func aProviderLinkSendsPlaceOpened() async throws {
         let meals = try await Meals { deps in try save(deps, places: [nil]) }
         let dishId = try #require(meals.model.saved.first).dishId
-        await meals.model.providerLinkOpened(.yelp, dishId: dishId)
-        let sent = await meals.telemetry.events
+        meals.model.providerLinkOpened(.yelp, dishId: dishId)
+        let sent = meals.telemetry.events
         #expect(sent.map(\.type) == [.placeOpened])
         #expect(sent.first?.source == .yelp)
     }
@@ -409,7 +428,7 @@ struct MealsModelTests {
 
         @MainActor
         init(
-            lookup: (any PlaceLookup)? = nil, opens: Bool = true,
+            lookup: (any PlaceLookup)? = nil, elapsed: any ElapsedClock = FixedElapsedClock(), opens: Bool = true,
             write: (FeatureDependencies) throws -> Void = { _ in }
         ) async throws {
             let parts = FixtureParts()
@@ -419,7 +438,7 @@ struct MealsModelTests {
             }
             try write(deps)
             let shell = AppShell(fixture: deps)
-            model = MealsModel(deps: deps, router: shell.router, events: shell.events)
+            model = MealsModel(deps: deps, router: shell.router, events: shell.events, elapsed: elapsed)
             self.deps = deps
             events = shell.events
             telemetry = parts.telemetry
@@ -573,12 +592,12 @@ enum MealsAct: CaseIterable, Sendable {
     }
 
     @MainActor
-    func perform(on model: MealsModel, meal: SavedMeal, entry: MealHistoryEntry) async {
+    func perform(on model: MealsModel, meal: SavedMeal, entry: MealHistoryEntry) {
         switch self {
         case .removeSaved: model.remove(meal)
         case .removeHistory: model.remove(entry)
-        case .yes: await model.answer(entry, ate: true)
-        case .no: await model.answer(entry, ate: false)
+        case .yes: model.answer(entry, ate: true)
+        case .no: model.answer(entry, ate: false)
         case .forget:
             model.askToForget(entry.dishId)
             model.forget(entry.dishId)

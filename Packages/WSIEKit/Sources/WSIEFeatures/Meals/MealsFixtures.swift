@@ -21,10 +21,13 @@ enum MealsFixtures {
             var entries = try firstDishes(deps, count: historyEntries).map {
                 try deps.store.history.record(dishId: $0, sessionId: nil, mode: .guided)
             }
-            // The last two answered, one eaten and one not; the rest pending.
-            try deps.store.history.confirm(entries.removeLast().id, ate: false)
-            try deps.store.history.confirm(entries.removeLast().id, ate: true)
-        }, reached: { $0.loaded && $0.history.count == historyEntries }),
+            // The two oldest answered, one eaten and one not. The list shows
+            // the newest first, so the question is on the first screen.
+            try deps.store.history.confirm(entries.removeFirst().id, ate: false)
+            try deps.store.history.confirm(entries.removeFirst().id, ate: true)
+        }, reached: {
+            $0.loaded && $0.history.map(\.confirmation) == [.pending, .pending, .eaten, .notEaten]
+        }),
         meals("meals-history-empty", wanted: "history, empty", segment: .history, write: { _ in }, reached: {
             $0.loaded && $0.history.isEmpty
         }),

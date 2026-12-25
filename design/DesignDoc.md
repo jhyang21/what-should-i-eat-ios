@@ -521,6 +521,8 @@ type-a-place rows show their line as the sheet field's message.
 | Places service down | none | Apple's places under the "Apple Maps" tag (`WSIETag`), the whole signal; no haptic, since the user has places |
 | No places service answered | Can't search right now. | "Try again" |
 | No saved meals | Nothing saved yet. | none |
+| No meals in History | No meals yet. | none |
+| Meals can't be read | Can't load meals. | "Try again" |
 
 "Close", at the top of every Nearby screen, goes back to the dish, so no
 state adds a second way back. On the results card, Undo is the chip row's,

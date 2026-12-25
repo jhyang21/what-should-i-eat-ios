@@ -150,7 +150,7 @@ enum TourRegistry {
         // Meals (branch C)
         .fixture("meals-saved", ready: TourID.Meals.saved),
         .fixture("meals-saved-empty", ready: TourID.Meals.saved),
-        .fixture("meals-history", ready: TourID.Meals.history),
+        .fixture("meals-history", ready: TourID.Meals.history, check: TourChecks.mealsAsksDidYouEatIt),
         .fixture("meals-history-empty", ready: TourID.Meals.history),
         .fixture("meals-offline", ready: TourID.Meals.saved),
         .fixture("meals-forget-confirm", ready: TourID.Meals.saved, check: TourChecks.mealsForgetAsked),

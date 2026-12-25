@@ -87,6 +87,9 @@ final class MealsModel {
     /// A ref with no entry shows a dish-only row: the lookup answered nil,
     /// threw, or has not answered yet.
     private(set) var places: [PlaceRef: Place] = [:]
+    /// When each of `places` was filed, on `elapsed`. A load drops those
+    /// older than `PlaceCache.defaultLifetime`.
+    @ObservationIgnored private var filedAt: [PlaceRef: TimeInterval] = [:]
     /// False until a read of the store went through; nothing that shows a
     /// stored row appears before then.
     private(set) var loaded = false
@@ -113,10 +116,16 @@ final class MealsModel {
     let deps: FeatureDependencies
     let router: AppRouter
     let events: StoreEvents
+    /// Moving the phone's clock back cannot keep a place, as in `PlaceCache`.
+    private let elapsed: any ElapsedClock
 
     private static let log = Logger(subsystem: "com.immform.whatshouldieat", category: "meals")
 
-    init(deps: FeatureDependencies, router: AppRouter, events: StoreEvents) {
+    init(
+        deps: FeatureDependencies, router: AppRouter, events: StoreEvents,
+        elapsed: any ElapsedClock = SystemElapsedClock()
+    ) {
+        self.elapsed = elapsed
         self.deps = deps
         self.router = router
         self.events = events
@@ -127,8 +136,13 @@ final class MealsModel {
     /// Reads saved meals and history. A failed read keeps what was shown and
     /// says so; before the first read went through, Meals shows only the
     /// error and "Try again". Places no saved meal names any more are
-    /// dropped; the rest stay on screen while their rows ask again.
+    /// dropped; the rest stay on screen while their rows ask again. A
+    /// place past the cache's lifetime goes first, even if the read fails:
+    /// a row off screen does not ask again, so nothing else would drop it
+    /// (Yelp's 24 hours, app-spec 5).
     func load() {
+        let now = elapsed.elapsed()
+        places = places.filter { ref, _ in filedAt[ref].map { now - $0 < PlaceCache.defaultLifetime } ?? false }
         do {
             let newSaved = try deps.store.savedMeals.all()
             let newHistory = try deps.store.history.all()
@@ -181,6 +195,7 @@ final class MealsModel {
         guard load == loadCount, !Task.isCancelled else { return }
         asked.insert(ref)
         places[ref] = place
+        filedAt[ref] = elapsed.elapsed()
     }
 
     /// Asks for every saved place in turn, as rows would. Once its task is
@@ -241,7 +256,7 @@ final class MealsModel {
     /// "Did you eat it?". Yes logs `confirmedEaten` (the store decides,
     /// `mayLearn`) and sends `meal_confirmed`; No logs nothing to learn
     /// from. A failed write leaves the question as it was.
-    func answer(_ entry: MealHistoryEntry, ate: Bool) async {
+    func answer(_ entry: MealHistoryEntry, ate: Bool) {
         failure = nil
         let took: Bool
         do {
@@ -253,7 +268,7 @@ final class MealsModel {
         }
         load()
         if took && ate {
-            await record(.mealConfirmed, dishId: entry.dishId, mode: entry.mode)
+            record(.mealConfirmed, dishId: entry.dishId, mode: entry.mode)
         }
     }
 
@@ -285,13 +300,13 @@ final class MealsModel {
     func openDirections(to place: Place, dishId: String) async -> Bool {
         guard let url = DirectionsLink.url(for: place) else { return false }
         guard await deps.directions.open(url) else { return false }
-        await record(.directionsOpened, dishId: dishId, source: place.source)
+        record(.directionsOpened, dishId: dishId, source: place.source)
         return true
     }
 
     /// A provider link was opened (the Yelp logo or link).
-    func providerLinkOpened(_ source: PlaceSource, dishId: String) async {
-        await record(.placeOpened, dishId: dishId, source: source)
+    func providerLinkOpened(_ source: PlaceSource, dishId: String) {
+        record(.placeOpened, dishId: dishId, source: source)
     }
 
     /// Shows `failure`'s line and counts it, so the view plays the error
@@ -304,7 +319,7 @@ final class MealsModel {
     /// A nil event is a bug (docs/app-spec.md, 2.4).
     private func record(
         _ type: TelemetryEventType, dishId: String, mode: SessionMode? = nil, source: PlaceSource? = nil
-    ) async {
+    ) {
         guard let event = TelemetryEvent(
             type, at: deps.clock.now(), dishID: deps.knownDishIDs.id(dishId),
             mode: mode.flatMap { TelemetryMode(rawValue: $0.rawValue) }, source: source
@@ -312,7 +327,7 @@ final class MealsModel {
             assertionFailure("Meals built a \(type.rawValue) event the server refuses")
             return
         }
-        await deps.telemetry.record(event)
+        deps.telemetry.record(event)
     }
 
     /// What a fixture reached, for `FixtureMissedState`.

@@ -751,56 +751,23 @@ Run time (open until the named check passes):
 
 ## 7. Meals (branch `feature-meals`)
 
-Compile, all in `WSIEFeatures/Meals/` (open until CI's macOS build passes):
+Compile, all in `WSIEFeatures/Meals/` (open until CI's macOS build passes).
+The design parts Meals uses are in section 4:
 
-1. Design parts promised but not on `main` when written (design-gaps and
-   the follow-up design PR): `WSIESegmentedControl(selection:options:identifier:)`
-   in `MealsArea.swift` (`MealsSheet`); `WSIEPlaceRow(number: nil, …)`
-   with `directions: WSIEDirectionsAction?` (`init(label:action:)`; nil
-   hides Directions) and no `save:` argument, `WSIEIconMenu(systemImage:accessibilityLabel:items:)`,
-   `WSIEIcon.more`, `WSIEYelpAttribution(rating:reviewCount:business:)`
-   and `WSIETag` in `MealsRows.swift`; `WSIEYelpBusinessLink.init?(_:)`,
-   its `url` and its `Hashable` conformance (an associated value of
-   `MealsPlaceLine` in `MealsModel.swift`, compared in the tests);
-   `WSIEStateView(title:primary:)`, `WSIEStateView(title:)`,
-   `WSIEStateAction(_:action:)`, `WSIETextButton(_:action:)`,
-   `WSIEAdaptiveStack(verticalAlignment:)` and `WSIEAnnounce.post(_:)` in
-   `MealsArea.swift`. Removed when Meals builds on a `main` that has them.
-2. `MealsArea.swift`, `MealsSheet.body`: `.confirmationDialog(_:isPresented:titleVisibility:presenting:actions:message:)`
+1. `MealsArea.swift`, `MealsSheet.body`: `.confirmationDialog(_:isPresented:titleVisibility:presenting:actions:message:)`
    with a `Button(role: .destructive)`, a `.cancel` button and a `Text`
-   message;
-   `@Environment(\.scenePhase)` read by `.task(id: scenePhase)`;
-   `.onChange(of:)` with a zero-argument closure.
-3. `MealsRows.swift`, `MealsPlaceRow`: `.environment(\.openURL, OpenURLAction { _ in … return .systemAction })`
+   message.
+2. `MealsRows.swift`, `MealsPlaceRow`: `.environment(\.openURL, OpenURLAction { _ in … return .systemAction })`
    around the Yelp line, so a tap on the logo or link records
-   `place_opened` and still opens Yelp.
-4. `MealsRows.swift`, `MealsCopy.day(_:timeZone:)`:
+   `place_opened` and still opens Yelp. The handler calls the main-actor
+   `MealsModel.providerLinkOpened` with no `await`, so it must take the
+   view's isolation. If it does not, use `MainActor.assumeIsolated` there,
+   never a `Task` (`docs/app-spec.md`, 2.1, the data-sharing switch).
+3. `MealsRows.swift`, `MealsCopy.day(_:timeZone:)`:
    `Date.FormatStyle(date: .abbreviated, time: .omitted)` with its
    `timeZone` set, then `date.formatted(style)`.
-5. `MealsModel.swift`: `Logger(subsystem:category:)` from `os`, with a
-   `String(describing: error)` interpolation; `private(set) var`,
-   `@ObservationIgnored` and `@ObservationIgnored private lazy var
-   dishNames` (a lazy stored property that reads `deps`) inside
-   `@Observable`; the `nonisolated` value types
-   (`MealsSegment`, `MealsFailure`, `MealsForgetting`, `MealsLookupKey`)
-   used from main-actor views as `.task(id:)` and `confirmationDialog`
-   values.
-6. `Tests/WSIEFeaturesTests/Meals/MealsModelTests.swift`: `Array.count(where:)`
-   in `ScriptedLookup.place(_:)` and the resume tests; `[PlaceRef]` passed
-   where `[PlaceRef?]` is expected (`save(_:places:)`);
-   `@testable import WSIEServices` for `LivePlaceLookup`'s internal
-   `asksStarted` and `lookupsWaiting(on:)`; `HeldProvider`, a
-   `ProviderPlaceLookup` holding requests in `withCheckedContinuation`
-   under a `Mutex`; `@Test(arguments: MealsAct.allCases)` with a
-   `@MainActor` method on the `CaseIterable` enum; `Place(ref:name:address:rating:reviewCount:link:)`
-   leaning on the other parameters' defaults; `PlaceSource(rawValue:)`.
-7. The data layer's fault hook, from the `data-fault-hook` branch (not on
-   `main` when written): `deps.store.faults`, `StoreFaults.arm(_:)` with
-   `.read` and `.write`, and `thrown`, in `MealsFixtures.swift`
-   (`faults(_:)`, `meals-load-failed`, `meals-act-failed`) and in
-   `MealsModelTests.swift` (the failure tests). `package` access, so the
-   features and their tests must be in the same package as `WSIEData`.
-   Removed when Meals builds on a `main` that has the hook.
+4. `MealsModel.swift`: `@ObservationIgnored private lazy var dishNames` (a
+   lazy stored property that reads `deps`) inside `@Observable`.
 
 Run time (open until the named check passes):
 
@@ -823,3 +790,7 @@ Run time (open until the named check passes):
 4. `meals-load-failed` and `meals-act-failed` stand on the fault hook
    reaching the in-memory store the screenshot build uses. Removed when
    the screenshot run reaches both.
+5. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
+   question as a `.staticText` and for Yes and No as `.button`, each by its
+   spoken label. Removed when the screenshot run passes it in all four
+   configurations.
