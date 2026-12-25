@@ -311,7 +311,7 @@ struct SessionState: Sendable {
         pending = nil
         let post = posterior(base)
         let none = Step.noDishes(NoDishes(disclosures: base.filter.disclosures, notices: base.filter.missNotices))
-        // Only held-back dishes left counts as empty: they are never the primary.
+        // Only held-back dishes left counts as empty: the engine never leads with one.
         if !post.indices.contains(where: { !core.isHeld[$0] }) {
             step = none
             return
@@ -487,8 +487,8 @@ struct SessionState: Sendable {
             let ref = core.attr(star, axis.attribute)
             let rule = StrictBetter(attribute: axis.attribute, reference: ref, lower: axis.lower)
             next.strict = nil
-            // A held-back course is never the primary, so it can neither
-            // satisfy the refinement nor stand in for it.
+            // The engine never leads with a held-back course, so one can
+            // neither satisfy the refinement nor stand in for it.
             let others = next.candidates(base).filter { $0 != star && !core.isHeld[$0] }
             if !others.contains(where: { rule.passes(core.attr($0, axis.attribute)) }) {
                 // The closest dish is offered for the diner to tap, so it

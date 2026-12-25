@@ -78,7 +78,7 @@ extension Simulator {
             let oracleSet = Set(ids.filter { oracle.allows($0, r) })
             // The engine's allowed set is the support of its prior.
             if Set(engine.priorView(context: ctx).probability.keys) != oracleSet { disagree += 1 }
-            // A held-back dish is never the primary, so only the others rule out "no dishes".
+            // The engine never leads with a held-back dish, so only the others rule out "no dishes".
             let anyOpen = oracleSet.contains { !heldBack.contains(byId[$0]!.course) }
 
             // Guided with a random answerer that sometimes undoes, peeks with
