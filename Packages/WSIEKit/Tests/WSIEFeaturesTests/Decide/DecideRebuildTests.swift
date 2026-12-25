@@ -115,7 +115,7 @@ struct DecideRebuildTests {
     /// "Just tell me" when the fresh session already recommends (one dish
     /// left): the session is instant, and a rebuild or relaunch under the
     /// same restrictions drops nothing.
-    @Test func justTellMeThatChangesNothingIsInstantAndNoDrop() async throws {
+    @Test func justTellMeThatChangesNothingIsInstantAndNoDrop() throws {
         let harness = try DecideHarness()
         try harness.deps.store.restrictions.save(try restrictionsAFreshSessionRecommendsUnder(harness.deps))
         let model = harness.model()
@@ -124,8 +124,7 @@ struct DecideRebuildTests {
         model.rebuild()
         #expect(model.stateName == "revealed, instant")
         #expect(harness.model().stateName == "revealed, instant")
-        await model.telemetrySent()
-        let modes = await harness.telemetry.events.compactMap(\.mode)
+        let modes = harness.telemetry.events.compactMap(\.mode)
         #expect(!modes.isEmpty)
         #expect(modes.allSatisfy { $0 == .instant })
     }

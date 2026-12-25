@@ -19,11 +19,7 @@ struct DecideHomeView: View {
                 DecideFirstLaunchCard(model: model)
             }
             VStack(spacing: WSIESpace.s4) {
-                // Pending: `WSIEPlateButton(title:subtitle:action:)` with a
-                // nil subtitle (asked of the design owner); the plate then
-                // shows "Just tell me" alone. Swapped at the merge of main
-                // that brings it.
-                WSIEPlateButton(title: "Just tell me", subtitle: "One tap, one dish") {
+                WSIEPlateButton(title: "Just tell me") {
                     haptics?.play(DecideRevealCopy.feedback(model.justTellMe(), .justTellMe))
                 }
                 .accessibilityIdentifier(DecideID.justTellMe)
@@ -52,11 +48,7 @@ private struct DecideFirstLaunchCard: View {
             Spacer(minLength: 0)
             WSIETextButton("Set") { model.router.present(.restrictions(.firstLaunch)) }
                 .accessibilityLabel("Set restrictions")
-            // Pending: `WSIEIcon.dismiss` (asked of the design owner); the
-            // control becomes `WSIEIconButton(systemImage: WSIEIcon.dismiss,
-            // accessibilityLabel: "Nothing to avoid", isPrimary: false)` at
-            // the merge of main that brings it.
-            WSIETextButton("Nothing to avoid") {
+            WSIEIconButton(systemImage: WSIEIcon.dismiss, accessibilityLabel: "Nothing to avoid", isPrimary: false) {
                 if !model.dismissIntro() { haptics?.play(.errorShown) }
             }
         }

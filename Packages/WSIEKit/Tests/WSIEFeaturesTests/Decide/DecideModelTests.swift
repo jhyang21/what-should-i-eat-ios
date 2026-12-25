@@ -38,20 +38,20 @@ struct DecideModelTests {
 
     // MARK: Learning events (2.4)
 
-    @Test func noImpressionUntilTheDishIsOnScreen() async throws {
+    @Test func noImpressionUntilTheDishIsOnScreen() throws {
         let harness = try DecideHarness()
         let model = harness.model()
         model.justTellMe()
         let dish = try #require(model.shown).primary.dish.id
         #expect(try harness.impressions().isEmpty)
-        #expect(await harness.sent(model) == [.sessionStarted])
+        #expect(harness.sent() == [.sessionStarted])
         model.settle()
         #expect(try harness.impressions() == [dish])
-        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+        #expect(harness.sent() == [.sessionStarted, .dishShown])
         // Once per dish per session.
         model.settle()
         #expect(try harness.impressions() == [dish])
-        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+        #expect(harness.sent() == [.sessionStarted, .dishShown])
     }
 
     /// A played reveal that ends under a sheet logs once the sheet has
@@ -135,7 +135,7 @@ struct DecideModelTests {
     /// No act on the reveal runs before it has settled on screen, so none
     /// logs an impression, `dish_shown` or `dish_accepted` for a dish not
     /// yet seen (2.4). The view takes no tap until then either.
-    @Test func noRevealActRunsBeforeTheRevealHasSettled() async throws {
+    @Test func noRevealActRunsBeforeTheRevealHasSettled() throws {
         let harness = try DecideHarness()
         let store = harness.deps.store
         let model = harness.model()
@@ -155,11 +155,11 @@ struct DecideModelTests {
         #expect(try store.events.count() == 0)
         #expect(try store.history.all().isEmpty)
         #expect(try store.savedMeals.all().isEmpty)
-        #expect(await harness.sent(model) == [.sessionStarted])
+        #expect(harness.sent() == [.sessionStarted])
         model.settle()
         #expect(model.isRevealSettled)
         #expect(model.havingThis())
-        #expect(await harness.sent(model) == [.sessionStarted, .dishShown, .dishAccepted])
+        #expect(harness.sent() == [.sessionStarted, .dishShown, .dishAccepted])
     }
 
     @Test func aTileOutOfViewLogsNothing() throws {
@@ -190,7 +190,7 @@ struct DecideModelTests {
         #expect(try harness.impressions() == [dish])
     }
 
-    @Test func aRevealThatEndsAfterDeleteEverythingLogsNothing() async throws {
+    @Test func aRevealThatEndsAfterDeleteEverythingLogsNothing() throws {
         let harness = try DecideHarness()
         let model = harness.model()
         model.justTellMe()
@@ -219,6 +219,12 @@ struct DecideModelTests {
         #expect(try harness.deps.store.sessionSnapshot.load() == nil)
         model.dismissIntro()
         #expect(try harness.deps.store.settings.introDone() == false)
+        // The rebuild that the wiped restrictions set off saves nothing,
+        // and neither does an act after it.
+        model.rebuild()
+        model.settle()
+        model.refine(.notThis)
+        #expect(try harness.deps.store.sessionSnapshot.load() == nil)
     }
 
     /// A model from before Delete everything neither clears the new
@@ -423,6 +429,20 @@ struct DecideModelTests {
         #expect(DecideModel.tileIds(reveal) == Set(reveal.recommendation.alternatives.map(\.dish.id)))
     }
 
+    /// The engine may name an "Or maybe" dish as the closest one. It then
+    /// shows once, tagged, and still counts as a tile.
+    @Test func aClosestDishAlreadyInTheRowShowsOnce() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let shown = try #require(model.shown)
+        let both = try #require(shown.alternatives.first)
+        let reveal = RevealState(recommendation: shown, notice: .noStrictImprovement(closest: both))
+        #expect(reveal.closest?.dish.id == both.dish.id)
+        #expect(reveal.alternatives.map(\.dish.id) == shown.alternatives.dropFirst().map(\.dish.id))
+        #expect(DecideModel.tileIds(reveal) == Set(shown.alternatives.map(\.dish.id)))
+    }
+
     @Test func undoTakesBackARefine() throws {
         let harness = try DecideHarness()
         let model = harness.model()
@@ -616,7 +636,7 @@ struct DecideModelTests {
         #expect(relaunched.session?.context.history == history)
     }
 
-    @Test func aRelaunchPastTheWindowStartsAtHome() async throws {
+    @Test func aRelaunchPastTheWindowStartsAtHome() throws {
         let harness = try DecideHarness()
         let before = harness.model()
         before.helpMeChoose()
@@ -626,11 +646,10 @@ struct DecideModelTests {
         #expect(after.session == nil)
         #expect(try harness.deps.store.sessionSnapshot.load() == nil)
         // A guided session that never showed a dish was abandoned.
-        await before.telemetrySent()
-        #expect(await harness.sent(after).last == .guidedAbandoned)
+        #expect(harness.sent().last == .guidedAbandoned)
     }
 
-    @Test func aRestoredRevealKeepsItsImpressions() async throws {
+    @Test func aRestoredRevealKeepsItsImpressions() throws {
         let harness = try DecideHarness()
         let before = harness.model()
         before.justTellMe()
@@ -639,8 +658,7 @@ struct DecideModelTests {
         after.settle()
         #expect(try harness.impressions().count == 1)
         // Nor does it send `dish_shown` again.
-        await before.telemetrySent()
-        #expect(await harness.sent(after).filter { $0 == .dishShown }.count == 1)
+        #expect(harness.sent().filter { $0 == .dishShown }.count == 1)
     }
 
     // MARK: Reopening Nearby after a relaunch
@@ -707,26 +725,26 @@ struct DecideModelTests {
 
     // MARK: Telemetry order (2.4)
 
-    @Test func startOverAbandonsAGuidedSessionWithNoDish() async throws {
+    @Test func startOverAbandonsAGuidedSessionWithNoDish() throws {
         let harness = try DecideHarness()
         let model = harness.model()
         model.helpMeChoose()
         model.startOver()
-        #expect(await harness.sent(model) == [.sessionStarted, .guidedAbandoned])
+        #expect(harness.sent() == [.sessionStarted, .guidedAbandoned])
         #expect(try harness.deps.store.sessionSnapshot.load() == nil)
     }
 
-    @Test func startOverAfterADishAbandonsNothing() async throws {
+    @Test func startOverAfterADishAbandonsNothing() throws {
         let harness = try DecideHarness()
         let model = harness.model()
         model.helpMeChoose()
         model.justTellMe()
         model.settle()
         model.startOver()
-        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+        #expect(harness.sent() == [.sessionStarted, .dishShown])
     }
 
-    @Test func aGuidedSessionSendsItsEventsInOrder() async throws {
+    @Test func aGuidedSessionSendsItsEventsInOrder() throws {
         let harness = try DecideHarness()
         let model = harness.model()
         model.helpMeChoose()
@@ -740,10 +758,10 @@ struct DecideModelTests {
         harness.clock.advance(delay)
         model.settle()
         #expect(model.havingThis())
-        #expect(await harness.sent(model) == [
+        #expect(harness.sent() == [
             .sessionStarted, .questionAnswered, .dishShown, .dishAccepted, .guidedCompleted,
         ])
-        let shown = try #require(await harness.telemetry.events.first { $0.type == .dishShown })
+        let shown = try #require(harness.telemetry.events.first { $0.type == .dishShown })
         #expect(shown.first == true)
         #expect(shown.milliseconds == Int(delay * 1000))
     }

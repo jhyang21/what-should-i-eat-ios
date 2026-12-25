@@ -17,6 +17,18 @@ enum DecideState {
 struct RevealState {
     let recommendation: Recommendation
     var notice: RevealNotice?
+
+    /// The "Closest match" tile: a refine found nothing better, and this
+    /// dish comes nearest.
+    var closest: DishPick? {
+        if case let .noStrictImprovement(closest?) = notice { closest } else { nil }
+    }
+
+    /// The "Or maybe" tiles. The engine may name one of them as the
+    /// closest dish; it then shows once, as "Closest match".
+    var alternatives: [DishPick] {
+        recommendation.alternatives.filter { $0.dish.id != closest?.dish.id }
+    }
 }
 
 enum RevealNotice {
@@ -91,18 +103,12 @@ final class DecideModel {
     /// that cannot read"). Each one makes the root play the error haptic
     /// and post the announcement, so the jump home is never silent.
     private(set) var failedRebuilds = 0
-    /// Telemetry records run one after another, in the order sent.
-    @ObservationIgnored private var telemetryTail: Task<Void, Never>?
 
     private static let logger = Logger(subsystem: "com.immform.whatshouldieat", category: "decide")
 
     /// D5's restore window. Owner: app shell (D5); it lives here because
     /// only Decide reads the snapshot. Changes only from TestFlight feedback.
     static let restoreWindow: TimeInterval = 3 * 60 * 60
-    /// `TelemetryEvent`'s upper bound on `milliseconds`, which WSIEServices
-    /// keeps internal. Owner: services. The Nearby branch makes that bound
-    /// public; once it is in main, use it and delete this copy.
-    static let maxTelemetryMilliseconds: Double = 86_400_000
 
     init(
         deps: FeatureDependencies, router: AppRouter, events: StoreEvents,
@@ -599,11 +605,6 @@ final class DecideModel {
 
     // MARK: Telemetry
 
-    /// Waits until every event sent so far is recorded. For tests.
-    func telemetrySent() async {
-        await telemetryTail?.value
-    }
-
     private func send(
         _ type: TelemetryEventType, dishId: String? = nil, mode: SessionMode? = nil,
         milliseconds: Int? = nil, questions: Int? = nil, first: Bool? = nil
@@ -616,12 +617,7 @@ final class DecideModel {
             assertionFailure("Decide built a telemetry event the schema refuses: \(type.rawValue)")
             return
         }
-        let previous = telemetryTail
-        let telemetry = deps.telemetry
-        telemetryTail = Task {
-            await previous?.value
-            await telemetry.record(event)
-        }
+        deps.telemetry.record(event)
     }
 
     /// Milliseconds from the session's start to now, or nil outside the
@@ -632,7 +628,7 @@ final class DecideModel {
         // A unit conversion, not a literal: the design lint refuses a bare
         // number that reaches telemetry.
         let milliseconds = Measurement(value: seconds, unit: UnitDuration.seconds).converted(to: .milliseconds).value
-        guard milliseconds >= 0, milliseconds <= Self.maxTelemetryMilliseconds else { return nil }
+        guard milliseconds >= 0, milliseconds <= Double(TelemetryEvent.maxMilliseconds) else { return nil }
         return Int(milliseconds.rounded())
     }
 
@@ -714,9 +710,7 @@ final class DecideModel {
     /// The dishes shown as tiles: the alternatives, and the closest dish
     /// of a refine that found nothing better.
     static func tileIds(_ reveal: RevealState) -> Set<String> {
-        var ids = Set(reveal.recommendation.alternatives.map(\.dish.id))
-        if case let .noStrictImprovement(closest?) = reveal.notice { ids.insert(closest.dish.id) }
-        return ids
+        Set((reveal.alternatives + [reveal.closest].compactMap(\.self)).map(\.dish.id))
     }
 
     /// The primary is on screen: its timeline ended, or the user acted on

@@ -20,7 +20,7 @@ struct DecideFailedWriteTests {
     // MARK: The write is the act
 
     @Test(arguments: [SessionMode.guided, .instant])
-    func aFailedStartStaysHomeAndSaysSo(_ mode: SessionMode) async throws {
+    func aFailedStartStaysHomeAndSaysSo(_ mode: SessionMode) throws {
         let harness = try DecideHarness()
         let faults = try #require(harness.deps.store.faults)
         let model = harness.model()
@@ -33,14 +33,14 @@ struct DecideFailedWriteTests {
         #expect(model.mark == nil)
         #expect(try harness.deps.store.sessionSnapshot.load() == nil)
         #expect(try harness.deps.store.settings.previousOpener() == nil)
-        #expect(await harness.sent(model) == [])
+        #expect(harness.sent() == [])
         // The next tap starts.
         #expect(start())
         #expect(model.session != nil)
-        #expect(await harness.sent(model) == [.sessionStarted])
+        #expect(harness.sent() == [.sessionStarted])
     }
 
-    @Test func aFailedHavingThisKeepsTheRevealAndSaysSo() async throws {
+    @Test func aFailedHavingThisKeepsTheRevealAndSaysSo() throws {
         let harness = try DecideHarness()
         let faults = try #require(harness.deps.store.faults)
         let model = harness.model()
@@ -58,10 +58,10 @@ struct DecideFailedWriteTests {
         // A second tap tries again.
         #expect(model.havingThis())
         #expect(harness.router.nearby != nil)
-        #expect(await harness.sent(model) == [.sessionStarted, .dishShown, .dishAccepted])
+        #expect(harness.sent() == [.sessionStarted, .dishShown, .dishAccepted])
     }
 
-    @Test func aFailedBookmarkKeepsTheToggleAndSaysSo() async throws {
+    @Test func aFailedBookmarkKeepsTheToggleAndSaysSo() throws {
         let harness = try DecideHarness()
         let faults = try #require(harness.deps.store.faults)
         let model = harness.model()
@@ -75,7 +75,7 @@ struct DecideFailedWriteTests {
         #expect(try harness.deps.store.savedMeals.all().isEmpty)
         #expect(model.toggleSave())
         #expect(model.isPrimarySaved)
-        #expect(await harness.sent(model) == [.sessionStarted, .dishShown, .mealSaved])
+        #expect(harness.sent() == [.sessionStarted, .dishShown, .mealSaved])
     }
 
     @Test func aFailedIntroFlagKeepsTheCardAndSaysSo() throws {
@@ -170,7 +170,7 @@ struct DecideFailedWriteTests {
 
     /// A failed impression is not marked logged, so the next report of the
     /// same screen writes it; `dish_shown` still goes once.
-    @Test func aFailedImpressionIsWrittenNextTime() async throws {
+    @Test func aFailedImpressionIsWrittenNextTime() throws {
         let harness = try DecideHarness()
         let faults = try #require(harness.deps.store.faults)
         let model = harness.model()
@@ -182,7 +182,7 @@ struct DecideFailedWriteTests {
         #expect(try harness.impressions().isEmpty)
         model.settle()
         #expect(try harness.impressions() == [dish])
-        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+        #expect(harness.sent() == [.sessionStarted, .dishShown])
     }
 
     // MARK: A read fails
@@ -193,7 +193,7 @@ struct DecideFailedWriteTests {
     /// grows (the root's error haptic and announcement), and a relaunch
     /// does not bring it back. Fails if the
     /// `leave()` call in `DecideModel.rebuild()`'s failure branch goes.
-    @Test func aRebuildThatCannotReadLeavesTheSession() async throws {
+    @Test func aRebuildThatCannotReadLeavesTheSession() throws {
         let harness = try DecideHarness()
         let store = harness.deps.store
         let faults = try #require(store.faults)
@@ -227,7 +227,7 @@ struct DecideFailedWriteTests {
         #expect(try harness.impressions() == seen)
         #expect(try store.sessionSnapshot.load() == nil)
         #expect(harness.model().session == nil)
-        #expect(await harness.sent(model) == [.sessionStarted, .dishShown])
+        #expect(harness.sent() == [.sessionStarted, .dishShown])
     }
 
     /// An undo that cannot read the store changes nothing and says so; the

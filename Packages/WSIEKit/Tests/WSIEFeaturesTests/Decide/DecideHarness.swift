@@ -104,10 +104,11 @@ final class DecideHarness {
         model.rebuild()
     }
 
-    /// Telemetry event types in the order recorded, once all are in.
-    func sent(_ model: DecideModel) async -> [TelemetryEventType] {
-        await model.telemetrySent()
-        return await telemetry.events.map(\.type)
+    /// Telemetry event types in the order recorded. No `await`, on
+    /// purpose: an act has recorded its events when it returns, so an event
+    /// sent from a `Task` would be missing here.
+    func sent() -> [TelemetryEventType] {
+        telemetry.events.map(\.type)
     }
 
     /// Impressions in the event log.

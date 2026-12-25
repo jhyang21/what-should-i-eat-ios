@@ -24,12 +24,8 @@ struct DecideQuestionView: View {
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
             answers
-            // Pending: `WSIESoFarRow(label:stickers:undoTitle:onUndo:)`,
-            // whose label only names the group to VoiceOver (asked of the
-            // design owner); "So far" then leaves the screen. Swapped at
-            // the merge of main that brings it.
             WSIESoFarRow(
-                title: "So far",
+                label: "So far",
                 stickers: DecideQuestionCopy.stickers(model.session?.actions ?? [], model.deps.catalogue.vocabulary),
                 undoTitle: "Undo",
                 onUndo: model.questionCanUndo ? { undo() } : nil

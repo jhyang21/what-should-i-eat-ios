@@ -779,9 +779,8 @@ Run time (open until the named check passes):
 
 ## 7. Decide (branch `feature-decide`)
 
-Written against the engine's G1 branch (`engine-choosing`) and the design
-gaps PR (`design-gaps`) before either reached main, so none of it has
-compiled. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
+The APIs it calls are on main and compile there; Decide's calls to them
+have not been built yet. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
 Owner: branch A. Delete each entry once the `macos` job builds it, or, for
 run-time entries, once the named check passes.
 
@@ -807,27 +806,21 @@ Compile:
    `HistoryMark`'s internal fields in
    `aRelaunchUnderAChangedReadRuleStartsAtHome`, and
    `@testable import WSIEData` for `engineHistory()` in the Decide tests)
-   was read from those branches, or from their owners' messages, not
-   compiled against them. `DecideQuestionView.swift`, `answers`, calls
-   `WSIEEitherOrQuestion` without `notSureTitle` and `onNotSure`: written
-   against the optional parameters (default nil) that #40 is adding.
-   `Engine.checkEntry(_:)` and `EntryCheck.recognised(term:)` are on
-   main; only their call from WSIEFeatures (`DecideDiet.strictestAsking`)
-   has not compiled.
-2. `DecideRevealView.swift`, `revealDidSettle()` and `refine(_:chip:)` —
-   `AccessibilityNotification.Announcement(_:).post()` (iOS 17).
-3. `DecideRevealView.swift`, `TileSight` —
+   was read from the source on main, not compiled against it; so were
+   `Engine.checkEntry(_:)` and `EntryCheck.recognised(term:)`
+   (`DecideDiet.strictestAsking`).
+2. `DecideRevealView.swift`, `TileSight` —
    `onScrollVisibilityChange(_:)` with its default threshold (iOS 18) inside
    `WSIEPinnedActionLayout`'s scroll view; `onGeometryChange(for:of:action:)`
    reading `frame(in: .global)`; the `wsiePinnedBarTop` environment value
-   and `WSIEPinnedBar.uncovered(_:barTop:)` from #40.
-4. `DecideArea.swift`, `DecideRootView` — `onChange(of:)` with a
+   and `WSIEPinnedBar.isSeen(_:barTop:)`.
+3. `DecideArea.swift`, `DecideRootView` — `onChange(of:)` with a
    closure that takes no arguments (iOS 17), three times; the third
    watches `model.isCovered`, a `Bool` the model computes from two
    `@Observable` router properties.
-5. `DecideQuestionView.swift`, the multi-choice answer —
+4. `DecideQuestionView.swift`, the multi-choice answer —
    `Binding(get:set:)` over a `@State` set.
-6. `DecideModel.swift`, `LiveSession` — a file-private struct as the type
+5. `DecideModel.swift`, `LiveSession` — a file-private struct as the type
    of `DecideModel.live`, a `private` stored property of an `@Observable`
    class (the macro makes its storage and accessors at that access); its
    `private init(id:mark:session:)` called from its own methods and from
@@ -835,46 +828,47 @@ Compile:
    it, switched on in `DecideModel.refine`; `DecideModel.apply(_:to:)`
    called from it. `millisecondsSinceStart()` —
    `Measurement<UnitDuration>.converted(to: .milliseconds)`.
-7. `DecideRevealView.swift`, `DecideRevealView.body` — `onChange(of:)`
+6. `DecideRevealView.swift`, `DecideRevealView.body` — `onChange(of:)`
    with a closure that takes no arguments, watching `model.isCovered`;
    `refine(_:chip:)` — `withWSIEAnimation(_:_:)` around a `Set.insert`
    whose result is discarded.
-8. `DecideHomeView.swift`, `DecideFirstLaunchCard` —
+7. `DecideHomeView.swift`, `DecideFirstLaunchCard` —
    `accessibilityLabel(_:)` with a string literal on a `WSIETextButton`;
    `DecideQuestionView.swift`, `body` — `accessibilityLabel(_:)` with an
    interpolated string on the prompt's `Text`.
-9. `DecideCopyTests.swift`, `theClosestTileIsTaggedNotItsCuisine` —
-   `TimeZone.gmt` (iOS 16, macOS 13).
-10. `Tests/WSIEFeaturesTests/Decide/DecideFailedWriteTests.swift`, every
-    test — the data layer's fault hook, written from the data owner's
-    message before it reached any branch (names final per the lead):
-    `DataStore.faults` (a `StoreFaults?`, set on in-memory stores),
-    `arm(_:code:skip:repeats:)` with `.write` or `.read` and `code:
-    .diskFull` or `.ioError`, `disarm()`, and `thrown` read as an `Int`. `aFailedStartStaysHomeAndSaysSo` —
-    `@Test(arguments: [SessionMode.guided, .instant])` and a local
-    closure over the `@MainActor` model. Owner: branch A; fix the names
-    at the merge that brings the hook.
-11. `DecideHomeView.swift` — `DecideRevealCopy.feedback(_:_:)` taking
-    `model.justTellMe()`'s `Bool`; `DecideFirstLaunchCard` reads
-    `@Environment(WSIEHaptics.self)` as an optional, as `DecideHomeView`
-    does.
-12. `DecideRevealView.swift`, `TakesActsOnceSettled` — a private
+8. `Tests/WSIEFeaturesTests/Decide/DecideFailedWriteTests.swift`, every
+   test — the data layer's fault hook (`StoreFaults.swift`, `package`
+   access), read from its source:
+   `DataStore.faults` (a `StoreFaults?`, set on in-memory stores),
+   `arm(_:code:skip:repeats:)` with `.write` or `.read` and `code:
+   .diskFull` or `.ioError`, `disarm()`, and `thrown` read as an `Int`. `aFailedStartStaysHomeAndSaysSo` —
+   `@Test(arguments: [SessionMode.guided, .instant])` and a local
+   closure over the `@MainActor` model.
+9. `DecideHomeView.swift` — `DecideRevealCopy.feedback(_:_:)` taking
+   `model.justTellMe()`'s `Bool`; `DecideFirstLaunchCard` reads
+   `@Environment(WSIEHaptics.self)` as an optional, as `DecideHomeView`
+   does.
+10. `DecideRevealView.swift`, `TakesActsOnceSettled` — a private
     `ViewModifier` applying `allowsHitTesting(_:)` and
     `accessibilityHidden(_:)` with a `Bool` read from the `@Observable`
     model, used through `.modifier(_:)` after `wsieRevealStep(_:)`.
-13. `DecideArea.swift`, `DecideRootView` — `@Environment(WSIEHaptics.self)`
+11. `DecideArea.swift`, `DecideRootView` — `@Environment(WSIEHaptics.self)`
     read as an optional; a fourth `onChange(of:)` with a closure that takes
-    no arguments, watching `model.failedRebuilds`, which posts
-    `AccessibilityNotification.Announcement(_:)`; `model.rebuild()`'s
+    no arguments, watching `model.failedRebuilds`, which calls
+    `WSIEAnnounce.post(_:)`; `model.rebuild()`'s
     discardable `Bool` dropped in the `restrictionsChanged` closure.
     `DecideModelTests.aRefineWithNoClosestDishAddsNoTile` — the pattern
     `.noStrictImprovement(closest: nil)` on a non-`Equatable`
     `DishPick?`.
-14. `Tests/WSIEFeaturesTests/Decide/DecideHarness.swift`, `passes(_:_:_:)` —
+12. `Tests/WSIEFeaturesTests/Decide/DecideHarness.swift`, `passes(_:_:_:)` —
     `@testable import DishEngine` for the internal `Engine.core`,
     `CatalogueIndex.indexById`, `HardFilter.init(_:core:)` and
     `HardFilter.allows(_:_:)`, read from the engine source on this branch;
     `onlyOneDishPasses(_:)` also reads the internal `CatalogueIndex.isHeld`.
+13. `Sources/WSIEServices/Telemetry/TelemetryClient.swift`,
+    `TelemetryClient.inbox` — a `private let` `Mutex` of a private struct
+    in an actor, set in its `init`; `record(_:)`, a `nonisolated` witness
+    of `TelemetryRecording` that starts `Task { await takeRecorded() }`.
 
 Run time:
 
@@ -897,12 +891,7 @@ Run time:
    and VoiceOver may drop it as focus moves. Watch: the same device pass
    hears it once (forced with the data layer's fault hook in a debug
    build).
-3. `DecideRevealView.swift`, `DecideNoDishesView` — `WSIEStateView` gets
-   an empty `message` until #40's optional one lands. Watch: the
-   decide-no-dishes screenshots show no blank line under the title, and
-   the accessibility audit finds no empty text element. Removed with the
-   empty messages at the merge of main that brings the optional message.
-4. `DecideRevealView.swift`, `DecideRevealView.body` — a reveal under a
+3. `DecideRevealView.swift`, `DecideRevealView.body` — a reveal under a
    sheet starts once the sheet has gone. Watch: on a device, saving new
    restrictions that drop an answer plays the reveal after the sheet
    closes, and an impression is logged once.

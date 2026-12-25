@@ -230,7 +230,14 @@ called on `env.`, `hooks.` or `sharingOff.`, or on `self.` in
   each off raises the client's consent epoch, and a batch from an
   earlier epoch is dead. The flush may go on, with only events recorded
   after "on". A delete that throws (`stopSending`, then `resumeSending`)
-  is the same off and on. If the write throws, the shell sets the marker
+  is the same off and on. An event is on one side of the switch or the
+  other when it is recorded: `TelemetryRecording.record(_:)` is
+  synchronous, and the client's `record` and `setEnabled` take one lock,
+  so an off drops every event recorded before it. Feature code calls it
+  where the event happens. A call inside a `Task` started for it can run
+  after an off and on and be kept, and nothing needs one;
+  `check_feature_rules` refuses the `await` such a hop had.
+  If the write throws, the shell sets the marker
   and the call returns: the choice holds, so Settings shows sharing off
   and says nothing. A write that goes through clears the marker. The
   marker logs one line when it is set and one when it is cleared.
@@ -291,6 +298,7 @@ outcome), `aSwitchDuringADeleteAppliesAfterIt` (each outcome),
 `rapidSwitchesRunInOrderAndTheLastWins`,
 `theFixtureClientSwitchRecordsEachCall`;
 `TelemetryTests.offThenOnDuringTheNetworkCheckSendsOnlyNewEvents`,
+`anEventRecordedBeforeAnOffAndOnIsNeverKept`,
 `offThenOnBeforeA400ResendsNothingFromBefore`,
 `offThenOnBeforeA500QueuesNothingFromBefore`; and
 `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the
@@ -419,7 +427,8 @@ Engine calls are synchronous on the main actor (2.3), so there is no
 working, pending or refining state. `RefineResult.noStrictImprovement(closest:)`
 becomes `notice`; the closest pick (if any) shows as a tile whose tap
 calls `session.choosing(closest.dish.id)` (G1). That tile is tagged
-"Closest match" in place of its cuisine. The chip tapped leaves the row
+"Closest match" in place of its cuisine; a dish already in "Or maybe"
+leaves that row, so it shows once. The chip tapped leaves the row
 with the `errorShown` haptic, and VoiceOver hears "Nothing fits that
 better."; no sentence shows. The dish stays and does not replay, and the
 chip returns with the next dish (it could change nothing more for this
@@ -567,8 +576,9 @@ A tile counts as seen by the part of it above the pinned bar.
 scrolls with the page and covers nothing, and minus infinity until the
 bar is first measured, so no tile counts as seen before then), and
 `DecideTileSight` needs
-half the tile in the scroll view's visible region and half of
-`WSIEPinnedBar.uncovered(frame, barTop:)`. Test:
+half the tile in the scroll view's visible region and
+`WSIEPinnedBar.isSeen(frame, barTop:)`, which asks for half above the
+bar. Test:
 `DecideTileSightTests` (a tile under the bar is never reported).
 
 ### 2.5 Rebuild: one path for relaunch and restriction changes (D4, D15)
@@ -1191,7 +1201,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Every area's haptics reach the phone, once (3.2, "Haptics") | `check_haptics_host` (`lint_design.py`, shell): `RootScene` hosts `.wsieHaptics(shell.haptics)` exactly once, no other shipped code in WSIEFeatures or `App/` hosts one, and only `AppShell` makes a `WSIEHaptics`; `AppShellTests.onlyTheLiveShellPlaysHaptics` | a device check that a haptic played from inside the Nearby cover is felt (the host sits under the cover's presenter); owner: the phone pass (section 8) |
 | An `Identifiable` type in WSIEFeatures is `nonisolated` (1.2) | `check_nonisolated_identifiable` (`lint_design.py`, shell) | — |
 | One failed epoch read costs at most one save; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell) | — |
-| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
+| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side), `DecideModelTests.noWritesAfterDeleteEverything` (Decide) | — |
 
 ---
 

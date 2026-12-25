@@ -102,7 +102,7 @@ struct DecideRevealView: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s6) {
-            if case let .noStrictImprovement(closest?) = reveal.notice {
+            if let closest = reveal.closest {
                 tiles([closest], closest: true)
                     .padding(.horizontal, WSIESize.screenMargin)
             }
@@ -122,12 +122,12 @@ struct DecideRevealView: View {
                 guard let kind = Refinement.Kind(rawValue: item.id) else { return }
                 refine(kind, chip: item.id)
             }
-            if !reveal.recommendation.alternatives.isEmpty {
+            if !reveal.alternatives.isEmpty {
                 VStack(alignment: .leading, spacing: WSIESpace.s3) {
                     Text("Or maybe")
                         .wsieText(WSIEType.headline)
                         .accessibilityAddTraits(.isHeader)
-                    tiles(reveal.recommendation.alternatives)
+                    tiles(reveal.alternatives)
                 }
                 .padding(.horizontal, WSIESize.screenMargin)
             }
@@ -160,7 +160,7 @@ struct DecideRevealView: View {
         guard !refined, model.revision == revision, case let .revealed(now) = model.state,
               case .noStrictImprovement = now.notice else { return }
         withWSIEAnimation(.fade) { _ = refused.insert(chip) }
-        AccessibilityNotification.Announcement("Nothing fits that better.").post()
+        WSIEAnnounce.post("Nothing fits that better.")
     }
 
     /// The haptic confirms the undo, so it plays only once one happened.
@@ -189,9 +189,9 @@ struct DecideRevealView: View {
         guard plays else { return }
         let dish = "\(pick.dish.name). \(pick.reason)"
         if case .updatedForRestrictions = reveal.notice {
-            AccessibilityNotification.Announcement("Updated for your restrictions. \(dish)").post()
+            WSIEAnnounce.post("Updated for your restrictions. \(dish)")
         } else {
-            AccessibilityNotification.Announcement(dish).post()
+            WSIEAnnounce.post(dish)
         }
         model.dishDidAppear(revision: revision)
     }
@@ -250,24 +250,17 @@ private struct TileSight: ViewModifier {
     }
 }
 
-/// When an "Or maybe" tile counts as seen, for its impression (2.4): at
-/// least half of it in the scroll view's visible region
-/// (`onScrollVisibilityChange`'s default threshold), and at least half of
-/// it above the pinned bar. Only the part above the bar counts
-/// (`WSIEPinnedBar.uncovered`), never the full frame.
+/// When a tile counts as seen, for its impression (2.4): at least half of
+/// it in the scroll view's visible region (`onScrollVisibilityChange`'s
+/// default threshold), and enough of it above the pinned bar
+/// (`WSIEPinnedBar.isSeen`, the same share).
 nonisolated enum DecideTileSight {
     #if DEBUG
     static let logger = Logger(subsystem: "com.immform.whatshouldieat", category: "decide")
     #endif
 
     static func isSeen(inScroll: Bool, frame: CGRect, barTop: CGFloat?) -> Bool {
-        guard inScroll, frame.height > 0 else { return false }
-        // Pending: the half belongs with the measure, as
-        // `WSIEPinnedBar.isSeen(_:barTop:)` in WSIEDesign (asked of the
-        // design owner). Until it lands this states it here; the call
-        // replaces these two lines at the merge of main that brings it.
-        let above = WSIEPinnedBar.uncovered(frame, barTop: barTop).height
-        return above >= frame.height - above
+        inScroll && WSIEPinnedBar.isSeen(frame, barTop: barTop)
     }
 }
 
@@ -282,15 +275,11 @@ struct DecideNoDishesView: View {
 
     var body: some View {
         DecidePage(model: model, readyID: DecideID.noDishes, startsOver: true) {
-            // One short line and a way forward (DesignDoc, Copy). Pending:
-            // `WSIEStateView(title:message:...)` with a nil message (asked of
-            // the design owner); the empty messages go at the merge of main
-            // that brings it.
+            // One short line and a way forward (DesignDoc, Copy).
             Group {
                 if canUndo {
                     WSIEStateView(
                         title: "Nothing fits.",
-                        message: "",
                         primary: WSIEStateAction("Undo") {
                             if model.undo() { haptics?.play(.undo) }
                         },
@@ -299,7 +288,6 @@ struct DecideNoDishesView: View {
                 } else {
                     WSIEStateView(
                         title: "Nothing fits your restrictions.",
-                        message: "",
                         primary: WSIEStateAction("Edit") { editRestrictions() }
                     )
                 }

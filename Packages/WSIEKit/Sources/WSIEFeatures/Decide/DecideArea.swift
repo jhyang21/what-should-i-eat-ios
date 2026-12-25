@@ -37,7 +37,7 @@ struct DecideRootView: View {
             .onChange(of: model.failedRebuilds) {
                 haptics?.play(.errorShown)
                 // D7's line: no copy names this case, and home shows no text.
-                AccessibilityNotification.Announcement("Something went wrong.").post()
+                WSIEAnnounce.post("Something went wrong.")
             }
             .onChange(of: model.events.mealsChanged) { model.refreshSaved() }
             .onChange(of: model.isCovered) { model.coverDidClose() }
