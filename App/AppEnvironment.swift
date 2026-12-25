@@ -129,7 +129,7 @@ final class AppEnvironment {
     /// After a wipe that threw: the same id, so every sender goes back as
     /// it was, telemetry to the person's setting.
     private func resumeSending() async {
-        await senders.resumeSending(telemetryEnabled: (try? store.settings.telemetryEnabled()) ?? false)
+        await senders.resumeSending(telemetryEnabled: store.settings.telemetryEnabledOrOff())
     }
 
     /// When the app goes to the background: the session snapshot first
@@ -226,7 +226,7 @@ final class AppEnvironment {
         let telemetry = TelemetryClient(
             config: config, installID: installID, appVersion: AppVersion.current(),
             transport: transport, reachability: reachability,
-            enabled: (try? store.settings.telemetryEnabled()) ?? false,
+            enabled: store.settings.telemetryEnabledOrOff(),
             store: telemetryStore)
         return InstallBound(
             places: places, placeLookup: placeLookup, telemetry: telemetry,

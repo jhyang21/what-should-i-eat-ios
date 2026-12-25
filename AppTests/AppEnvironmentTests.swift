@@ -84,13 +84,16 @@ struct AppEnvironmentTests {
         try await environment.shell.setTelemetryEnabledForTests(true)
         #expect(await environment.senders.telemetry.isEnabled)
 
-        // Wiped while on: off is the default, so off would prove nothing.
+        // Wiped while on, then while off: a wipe that wrote either value
+        // fails one of them.
         let launchClient = environment.senders.telemetry
         #expect(!(await environment.shell.deleteEverythingForTests()))
         #expect(environment.senders.telemetry !== launchClient)
         #expect(await environment.senders.telemetry.isEnabled, "the new client ignored the stored setting")
         try await environment.shell.setTelemetryEnabledForTests(false)
         #expect(!(await environment.senders.telemetry.isEnabled))
+        #expect(!(await environment.shell.deleteEverythingForTests()))
+        #expect(!(await environment.senders.telemetry.isEnabled), "the wipe turned data sharing on")
         try await environment.shell.setTelemetryEnabledForTests(true)
         #expect(await environment.senders.telemetry.isEnabled)
         #expect(!(await launchClient.isEnabled), "the switch turned the old install's client back on")

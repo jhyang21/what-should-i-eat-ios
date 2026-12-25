@@ -69,6 +69,12 @@ public struct SettingsRepository: Sendable {
         }
     }
 
+    /// The same for a caller that starts sending: a read that fails counts
+    /// as off, since nothing is sent without a yes that can be read.
+    public func telemetryEnabledOrOff() -> Bool {
+        (try? telemetryEnabled()) ?? false
+    }
+
     public func setTelemetryEnabled(_ enabled: Bool) throws {
         try database.write { db in
             try db.execute(sql: "UPDATE settings SET telemetry_enabled = ? WHERE id = 1", arguments: [enabled])

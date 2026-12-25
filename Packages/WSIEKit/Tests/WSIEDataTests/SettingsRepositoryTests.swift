@@ -68,6 +68,26 @@ struct SettingsRepositoryTests {
         #expect(try !settings.telemetryEnabled())
     }
 
+    @Test("with no settings row, data sharing reads off")
+    func telemetryOffWithoutARow() throws {
+        let store = try Fixture.store()
+        try store.settings.setTelemetryEnabled(true)
+        try store.database.write { db in try db.execute(sql: "DELETE FROM settings") }
+        #expect(try !store.settings.telemetryEnabled())
+    }
+
+    @Test("a failed read of data sharing throws, counts as off for a sender, and leaves the choice stored")
+    func telemetryReadFault() throws {
+        let store = try Fixture.store()
+        let faults = try #require(store.faults)
+        try store.settings.setTelemetryEnabled(true)
+        faults.arm(.read, code: .ioError)
+        #expect(throws: DatabaseError.self) { try store.settings.telemetryEnabled() }
+        faults.arm(.read, code: .ioError)
+        #expect(!store.settings.telemetryEnabledOrOff())
+        #expect(store.settings.telemetryEnabledOrOff())
+    }
+
     @Test("the previous opener round-trips and clears")
     func previousOpener() throws {
         let settings = try Fixture.store().settings
