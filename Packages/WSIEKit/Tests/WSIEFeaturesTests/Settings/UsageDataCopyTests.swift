@@ -10,8 +10,8 @@ import Testing
 /// `everySentFieldHasAnItem` until it is mapped (the sample sets every
 /// field, and fails if a new optional one is left nil); an item nothing
 /// maps to, or a mapped item the list lacks, fails `theListIsWhatIsSent`.
-/// The request's own items
-/// (`transportItems`) are listed by hand with their reasons.
+/// The request's own items (`transportItems`) are listed by hand with their
+/// reasons.
 @MainActor
 struct UsageDataCopyTests {
     private static func item(for type: TelemetryEventType) -> String {
@@ -109,6 +109,14 @@ struct UsageDataCopyTests {
         let shared = UsageDataCopy.items(asksYelp: asksYelp) + [UsageDataCopy.never]
         #expect(shared.contains { $0.contains("Yelp") } == asksYelp)
         #expect((UsageDataCopy.always(asksYelp: asksYelp) != nil) == asksYelp)
+    }
+
+    /// `test_notices.py` checks that each package has an entry; this, that
+    /// its entry shows whatever the Yelp switch says.
+    @Test func everyPackageNoticeShowsWithYelpOff() {
+        let off = Acknowledgements.shown(asksYelp: false).compactMap(\.package)
+        #expect(off.contains("GRDB.swift"))
+        #expect(off == Acknowledgements.shown(asksYelp: true).compactMap(\.package))
     }
 }
 #endif

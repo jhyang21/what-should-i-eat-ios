@@ -232,8 +232,7 @@ struct SettingsConfirmationView: View {
     }
 }
 
-/// The acknowledgements sheet: every notice in
-/// `Acknowledgements.shown`.
+/// The acknowledgements sheet: every notice in `Acknowledgements.shown`.
 struct AcknowledgementsView: View {
     let model: SettingsModel
 

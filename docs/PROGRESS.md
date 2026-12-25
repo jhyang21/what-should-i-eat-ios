@@ -469,8 +469,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   the switch and every Yelp-on text; the same test proves that it still
   applies and that the texts then match.
   In Settings, "What's shared" and Acknowledgements follow
-  `FeatureDependencies.asksYelp`; its fixtures have Yelp off, so the PR that
-  turns Yelp on also changes `SettingsFixtures.store`.
+  `FeatureDependencies.asksYelp`; the patch turns its tour fixture too.
   Owed when the branch takes this change: the Nearby branch (B's writer): show
   Closer, Cheaper and Open now only when in
   `PlaceResults.supportedRefinements` (lead's ruling, 2026-12-25). Each

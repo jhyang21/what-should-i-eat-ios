@@ -82,8 +82,8 @@ enum SettingsFixtures {
 
     /// Fixture dependencies with `stored` saved and data sharing as
     /// `sharing`. The first-launch card is unanswered only for the sheet
-    /// it opens. Yelp is off, as in the first release (docs/app-spec.md,
-    /// 2.1).
+    /// it opens. `asksYelp` is the value the app ships
+    /// (docs/app-spec.md, 2.1; `scripts/tests/test_yelp_switch.py`).
     private static func store(_ stored: RestrictionSettings, sharing: Bool = true,
                               introDone: Bool = true) throws -> FeatureDependencies {
         var parts = FixtureParts()

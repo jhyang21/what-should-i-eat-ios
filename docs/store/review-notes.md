@@ -40,15 +40,15 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
    questions. The Nearby screen was still on a feature branch when this
    was written.
 2. `wsie_event` is deployed, its secrets set, and usage data arrives from a
-   TestFlight build with sharing on (`wsie_nearby` too, with App Attest
-   registration, once Yelp is on) (Guideline 2.1(a): back-end services must be on during review). A
-   search from that build returns places.
+   TestFlight build with sharing on. With Yelp on, `wsie_nearby` too, with
+   App Attest registration. A search from that build returns places.
+   (Guideline 2.1(a): back-end services must be on during review.)
 3. `YELP_PROVIDER_ENABLED` is `NO` in `Config/App.xcconfig`, or Yelp is on a
    paid plan. Yelp's API Terms section 7.3: "During the free
    trial period, you may not publicly launch or release your product that
    uses the API." (https://terms.yelp.com/developers/api_terms/20250113_en_us/)
-4. With Yelp on: App Attest grace mode (`WSIE_ATTEST_MODE=grace`) or enforcement is
-   chosen on purpose; a reviewer's device must not be refused.
+4. With Yelp on: App Attest grace mode (`WSIE_ATTEST_MODE=grace`) or
+   enforcement is chosen on purpose; a reviewer's device must not be refused.
 5. The privacy policy and support URLs open, from the listing and from
    Settings (audit, H2).
 6. Review contact fields (name, phone, email) are filled by the owner in
