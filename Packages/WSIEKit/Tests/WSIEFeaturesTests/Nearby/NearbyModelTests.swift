@@ -268,7 +268,7 @@ struct NearbyModelTests {
         let results = try #require(model.shownResults)
         #expect(model.focus == results.places.first?.id)
         #expect(model.rows(of: results).count == min(WSIEPlaceRowSkeleton.rowCount, results.places.count))
-        let shown = await parts.telemetry.events.filter { $0.type == .placesShown }
+        let shown = parts.telemetry.events.filter { $0.type == .placesShown }
         #expect(shown.count == 1)
         #expect(shown.first?.source == .yelp)
         #expect(shown.first?.rung == results.rung)
@@ -403,13 +403,13 @@ struct NearbyModelTests {
         await model.start()
         let place = try #require(model.shownResults?.places.first)
         let ref = try #require(place.savableRef)
-        #expect(await model.toggleSave(place))
+        #expect(model.toggleSave(place))
         #expect(model.saved.contains(ref))
         #expect(try model.deps.store.savedMeals.meal(dishId: model.route.dishId, place: ref) != nil)
-        #expect(await model.toggleSave(place))
+        #expect(model.toggleSave(place))
         #expect(!model.saved.contains(ref))
         #expect(try model.deps.store.savedMeals.meal(dishId: model.route.dishId, place: ref) == nil)
-        let saves = await parts.telemetry.events.filter { $0.type == .mealSaved }
+        let saves = parts.telemetry.events.filter { $0.type == .mealSaved }
         #expect(saves.count == 1)
     }
 
@@ -421,10 +421,10 @@ struct NearbyModelTests {
         let place = try #require(model.shownResults?.places.first)
         let ref = try #require(place.savableRef)
         #expect(shell.events.mealsChanged == 0)
-        #expect(await model.toggleSave(place))
+        #expect(model.toggleSave(place))
         #expect(try model.deps.store.savedMeals.meal(dishId: model.route.dishId, place: ref) != nil)
         #expect(shell.events.mealsChanged == 1)
-        #expect(await model.toggleSave(place))
+        #expect(model.toggleSave(place))
         #expect(shell.events.mealsChanged == 2)
     }
 
@@ -434,14 +434,14 @@ struct NearbyModelTests {
         let place = try #require(model.shownResults?.places.first)
         let ref = try #require(place.savableRef)
         try Self.refuse(model, "INSERT")
-        #expect(await model.toggleSave(place) == false)
+        #expect(model.toggleSave(place) == false)
         #expect(!model.saved.contains(ref))
         #expect(shell.events.mealsChanged == 0, "a save that threw told Meals")
         try Self.allow(model, "INSERT")
-        #expect(await model.toggleSave(place))
+        #expect(model.toggleSave(place))
         #expect(shell.events.mealsChanged == 1)
         try Self.refuse(model, "DELETE")
-        #expect(await model.toggleSave(place) == false)
+        #expect(model.toggleSave(place) == false)
         #expect(model.saved.contains(ref))
         #expect(shell.events.mealsChanged == 1, "an unsave that threw told Meals")
     }
@@ -464,7 +464,7 @@ struct NearbyModelTests {
         #expect(parts.directions.urls.first == DirectionsLink.url(for: place, mode: .walking))
         #expect(try model.deps.store.events.count() == events + 1)
         #expect(try model.deps.store.history.entry(model.route.historyEntryId)?.place == place.savableRef)
-        let opened = await parts.telemetry.events.filter { $0.type == .directionsOpened }
+        let opened = parts.telemetry.events.filter { $0.type == .directionsOpened }
         #expect(opened.count == 1)
         #expect(opened.first?.source == .yelp)
     }
@@ -474,14 +474,14 @@ struct NearbyModelTests {
         await model.start()
         let place = try #require(model.shownResults?.places.first)
         #expect(await model.openDirections(place) == false)
-        let opened = await parts.telemetry.events.filter { $0.type == .directionsOpened }
+        let opened = parts.telemetry.events.filter { $0.type == .directionsOpened }
         #expect(opened.isEmpty, "directions_opened went for a link that did not open")
     }
 
-    @Test func aYelpLinkSendsPlaceOpened() async throws {
+    @Test func aYelpLinkSendsPlaceOpened() throws {
         let (model, parts, _) = try Self.make()
-        await model.providerLinkOpened(.yelp)
-        let opened = await parts.telemetry.events.filter { $0.type == .placeOpened }
+        model.providerLinkOpened(.yelp)
+        let opened = parts.telemetry.events.filter { $0.type == .placeOpened }
         #expect(opened.count == 1)
         #expect(opened.first?.source == .yelp)
     }
@@ -585,6 +585,18 @@ struct NearbyModelTests {
         #expect(yelp.errorKey == nil)
     }
 
+    /// Yelp switched off at the server (`supabase/README.md`, `YELP_API_KEY`)
+    /// is Apple's places alone, with no error.
+    @Test func yelpSwitchedOffShowsApplesPlaces() async throws {
+        let (model, _, _) = try Self.make { $0.yelp = .yelp(.failure(.notConfigured)) }
+        await model.start()
+        let results = try #require(model.shownResults)
+        #expect(results.source == .apple)
+        #expect(!results.places.isEmpty)
+        #expect(results.places.allSatisfy { $0.source == .apple && $0.rating == nil })
+        #expect(model.errorKey == nil)
+    }
+
     /// A search keeps the key of the state it started from, so a retry or
     /// chip on the same problem plays `errorShown` once, not again.
     @Test func aSearchKeepsTheErrorItStartedFrom() {
@@ -621,7 +633,7 @@ struct NearbyModelTests {
                 knownDishIDs: fixture.knownDishIDs,
                 places: RestaurantSearchCoordinator(
                     providers: [parts.yelp, parts.apple], location: location, geocoder: parts.geocoder,
-                    reachability: parts.reachability, cache: PlaceCache()),
+                    reachability: parts.reachability, cache: PlaceCache(), activity: SearchActivity()),
                 placeLookup: fixture.placeLookup, location: location, directions: directions ?? parts.directions,
                 telemetry: fixture.telemetry, clock: fixture.clock, timeZone: fixture.timeZone, seed: fixture.seed)
         }
@@ -629,8 +641,10 @@ struct NearbyModelTests {
         let deps = shell.deps
         let dish = try #require(deps.catalogue.dishes.first { $0.id == NearbyFixtures.dishId })
         let sessionId = "00000000-0000-4000-8000-0000000000b1"
+        let mark = try deps.store.startSession(timeZone: .gmt, seed: 0).mark
         let entry = try deps.store.history.record(dishId: dish.id, sessionId: sessionId, mode: .guided)
-        let route = NearbyRoute(dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided)
+        let route = NearbyRoute(
+            dish: dish, qualifiers: [], entry: entry, sessionId: sessionId, mode: .guided, historyMark: mark)
         shell.router.openNearby(route)
         let model = NearbyModel(
             route: route, deps: deps, router: shell.router, events: shell.events,

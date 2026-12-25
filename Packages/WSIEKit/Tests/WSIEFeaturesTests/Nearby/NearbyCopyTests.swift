@@ -82,7 +82,7 @@ struct NearbyCopyTests {
         let controls = [
             NearbyCopy.useMyLocation, NearbyCopy.tryAgain, NearbyCopy.openSettings, NearbyCopy.typePlaceTitle,
             NearbyCopy.search, NearbyCopy.change, NearbyCopy.undo, NearbyCopy.anotherPlace, NearbyCopy.typePlacePrompt,
-            NearbyCopy.close, NearbyCopy.cancel, NearbyCopy.changePlace, NearbyCopy.refine,
+            NearbyCopy.close, NearbyCopy.cancel, NearbyCopy.changePlace, NearbyCopy.refine, NearbyCopy.viewOnYelp,
         ] + PlaceRefinement.allCases.map(NearbyCopy.title)
         for control in controls {
             #expect(control.split(separator: " ").count <= 3, "\(control)")
@@ -105,11 +105,6 @@ struct NearbyCopyTests {
         #expect(NearbyCopy.travelMode(distanceMeters: 5_000) == .driving)
         #expect(NearbyCopy.minutes(distanceMeters: 1, mode: .walking) == 1)
         #expect(NearbyCopy.minutes(distanceMeters: 413, mode: .walking) == 6)
-    }
-
-    @Test func reviewCountsKeepTheirWord() {
-        #expect(NearbyCopy.reviewCount(1) == "1\u{00A0}review")
-        #expect(NearbyCopy.reviewCount(61) == "61\u{00A0}reviews")
     }
 
     @Test func noLineClaimsADishOrADiet() {

@@ -227,8 +227,7 @@ final class NearbyModel {
     /// Saves or unsaves `place` with this dish, then tells Meals
     /// (`events.mealsChanged`). False when the write failed: the toggle
     /// stays as it was and Meals hears nothing.
-    @discardableResult
-    func toggleSave(_ place: Place) async -> Bool {
+    func toggleSave(_ place: Place) -> Bool {
         guard let ref = place.savableRef else { return false }
         do {
             if saved.contains(ref) {
@@ -240,7 +239,7 @@ final class NearbyModel {
                     dishId: route.dishId, place: ref, sessionId: route.sessionId, mode: route.mode)
                 saved.insert(ref)
                 events.mealsChanged += 1
-                if result.isNew { await record(.mealSaved) }
+                if result.isNew { record(.mealSaved) }
             }
             return true
         } catch {
@@ -270,13 +269,13 @@ final class NearbyModel {
             }
         }
         guard await deps.directions.open(url) else { return false }
-        await record(.directionsOpened, source: place.source)
+        record(.directionsOpened, source: place.source)
         return true
     }
 
-    /// A provider link was opened (the Yelp logo).
-    func providerLinkOpened(_ source: PlaceSource) async {
-        await record(.placeOpened, source: source)
+    /// A link to the provider's page was opened.
+    func providerLinkOpened(_ source: PlaceSource) {
+        record(.placeOpened, source: source)
     }
 
     // MARK: What the screen shows
@@ -413,10 +412,10 @@ final class NearbyModel {
         }
         guard let state, mine == generation, !Task.isCancelled else { return }
         searchTask = nil
-        await show(state, focus: wanted, started: started)
+        show(state, focus: wanted, started: started)
     }
 
-    private func show(_ state: NearbyState, focus wanted: Place.ID?, started: Date) async {
+    private func show(_ state: NearbyState, focus wanted: Place.ID?, started: Date) {
         let typedPlaceProblem = if case let .locationNeeded(need) = state { need.isTypedPlaceProblem } else { false }
         if case .typed = request.origin, !typedPlaceProblem { sheet = nil }
         switch state {
@@ -428,8 +427,8 @@ final class NearbyModel {
             phase = .shown(state)
             let seconds = deps.clock.now().timeIntervalSince(started)
             let milliseconds = Int((seconds * Self.millisecondsPerSecond).rounded())
-            await record(.placesShown, source: results.source, rung: results.rung,
-                         milliseconds: min(max(milliseconds, 0), TelemetryEvent.maxMilliseconds))
+            record(.placesShown, source: results.source, rung: results.rung,
+                   milliseconds: min(max(milliseconds, 0), TelemetryEvent.maxMilliseconds))
         case let .empty(results):
             pin(results)
             focus = nil
@@ -474,7 +473,7 @@ final class NearbyModel {
     /// bug (docs/app-spec.md, 2.4).
     private func record(
         _ type: TelemetryEventType, source: PlaceSource? = nil, rung: Int? = nil, milliseconds: Int? = nil
-    ) async {
+    ) {
         guard let event = TelemetryEvent(
             type, at: deps.clock.now(), dishID: deps.knownDishIDs.id(route.dishId),
             mode: TelemetryMode(rawValue: route.mode.rawValue), milliseconds: milliseconds, rung: rung, source: source
@@ -482,7 +481,7 @@ final class NearbyModel {
             assertionFailure("Nearby built a \(type.rawValue) event the server refuses")
             return
         }
-        await deps.telemetry.record(event)
+        deps.telemetry.record(event)
     }
 
     private static func name(of state: NearbyState) -> String {

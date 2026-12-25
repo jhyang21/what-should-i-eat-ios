@@ -126,11 +126,10 @@ nonisolated enum NearbyCopy {
         text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
-    static func reviewCount(_ count: Int) -> String {
-        count == 1 ? "1\u{00A0}review" : "\(count.formatted())\u{00A0}reviews"
-    }
-
     static let closedNow = "Closed now"
+
+    /// The link of a Yelp place that came with no rating or no count.
+    static let viewOnYelp = "View on Yelp"
 
     static func directionsLabel(_ place: Place) -> String {
         "Directions to \(place.name)"

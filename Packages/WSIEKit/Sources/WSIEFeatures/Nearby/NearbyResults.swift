@@ -117,8 +117,7 @@ struct NearbyPlaceRow: View {
             metaAccessibilityLabel: meta.spoken,
             closedLabel: place.isClosedNow == true ? NearbyCopy.closedNow : nil,
             isNearest: isNearest,
-            directionsLabel: NearbyCopy.directionsLabel(place),
-            onDirections: directions,
+            directions: WSIEDirectionsAction(label: NearbyCopy.directionsLabel(place), action: directions),
             save: save
         ) {
             if place.source == .yelp, let business = yelpBusiness {
@@ -137,10 +136,7 @@ struct NearbyPlaceRow: View {
         guard let ref = place.savableRef else { return nil }
         let isSaved = model.saved.contains(ref)
         return WSIESaveAction(isSaved: isSaved, label: NearbyCopy.saveLabel(place, isSaved: isSaved)) {
-            Task {
-                let done = await model.toggleSave(place)
-                haptics?.play(done ? .save : .errorShown)
-            }
+            haptics?.play(model.toggleSave(place) ? .save : .errorShown)
         }
     }
 
@@ -150,27 +146,28 @@ struct NearbyPlaceRow: View {
     }
 }
 
-/// Yelp's display line for one row: Yelp's stars, the review count and the
-/// logo, which links to the business. The components set their own ids
-/// (`WSIEYelpID`); nothing here tags them.
+/// Yelp's display line for one row, in one of `WSIEYelpAttribution`'s two
+/// forms: the full line, or the link alone when Yelp gave no rating or no
+/// count. The component sets its own ids (`WSIEYelpID`); nothing here tags
+/// them.
 struct NearbyYelpLine: View {
     let model: NearbyModel
     let place: Place
     let business: WSIEYelpBusinessLink
 
     var body: some View {
-        WSIEProviderAttribution(
-            reviewCount: place.rating?.reviewCount.map { NearbyCopy.reviewCount($0) }, link: nil, linkTitle: nil
-        ) {
-            if let rating = place.rating {
-                WSIEYelpStars(rating: rating.stars)
-            }
-        } logo: {
-            WSIEYelpLogo(business: business)
-                .environment(\.openURL, OpenURLAction { _ in
-                    Task { await model.providerLinkOpened(.yelp) }
-                    return .systemAction
-                })
+        attribution
+            .environment(\.openURL, OpenURLAction { _ in
+                model.providerLinkOpened(.yelp)
+                return .systemAction
+            })
+    }
+
+    private var attribution: WSIEYelpAttribution {
+        if let rating = place.rating, let count = rating.reviewCount {
+            WSIEYelpAttribution(rating: rating.stars, reviewCount: count, business: business)
+        } else {
+            WSIEYelpAttribution(business: business, linkTitle: NearbyCopy.viewOnYelp)
         }
     }
 }

@@ -756,14 +756,6 @@ Not built on Apple yet. Paths are under
 branch B (Nearby). Delete each entry once the `macos` job builds it (or,
 for run-time entries, once the named check passes).
 
-Needs PR #40 (`design-gaps`) merged first: `WSIEYelpStars`,
-`WSIEYelpLogo`, `WSIEYelpBusinessLink`, `WSIEYelpID`, `WSIETextField` and
-`WSIEFieldMessage` come from it. Until then `NearbyResults.swift`,
-`NearbyStates.swift` and `NearbyCopyTests.swift` do not compile. Needs
-the shell's PR #46 (`shell/phase9-seams`) merged too: it moves the call
-in `Shell/RootScene.swift` to `NearbyArea.cover(route:deps:router:events:restored:save:)`;
-until then that call does not compile.
-
 Compile:
 
 1. `NearbyResults.swift`, `NearbyMap` — MapKit for SwiftUI:
@@ -778,9 +770,11 @@ Compile:
    not main-actor (see 14).
 2. `NearbyResults.swift`, `NearbyYelpLine` —
    `.environment(\.openURL, OpenURLAction { _ in … return .systemAction })`
-   around `WSIEYelpLogo`, and a plain `Task { … }` inside the handler
-   awaiting a main-actor method. If the handler is not main-actor, the
-   capture of the model is the error to look at.
+   around `WSIEYelpAttribution`, whose handler calls the main-actor
+   `NearbyModel.providerLinkOpened(_:)` with no `Task`. It compiles if the
+   closure takes the view's isolation; if the SDK marks the handler
+   `@Sendable`, that call is the error to look at. `attribution` returns
+   from an `if let …, let … { } else { }` expression.
 3. `NearbyResults.swift`, `NearbyResultsCard` — `ForEach(Array(rows.enumerated()), id: \.element.id)`;
    `if case let .refine(refinement) = kind, …` in `tap(_:)`.
 4. `NearbyStates.swift`, `NearbyStateScreen` —
@@ -795,8 +789,8 @@ Compile:
 5. `NearbyStates.swift`, `NearbyPlaceForm` (in the sheet and on the denied
    screen) — `@Bindable var model` and
    `$model.typedText` into `WSIETextField(_:text:prompt:id:message:submitLabel:onSubmit:)`,
-   written to the shape the lead gave before #40 has it; `.problem(_:)`
-   as a `WSIEFieldMessage?` built in `Optional.map`; `submitLabel: .search`.
+   with `.problem(_:)` as a `WSIEFieldMessage?` built in `Optional.map`;
+   `submitLabel: .search`.
 6. `NearbyArea.swift`, `NearbyCover` — `.presentationDetents([.medium, .large])`
    inside the sheet; `.onChange(of:initial:_:)` with the two-value
    closure on an optional `String`; `@Environment(\.scenePhase)` and
@@ -813,9 +807,9 @@ Compile:
 9. `Tests/WSIEFeaturesTests/Nearby/` — `#expect(await …)` and
    `#expect(try …)`; `try #require` inside the static helpers `make` and
    `waitUntil`.
-10. `NearbyResults.swift`, `NearbyYelpLine` — `reviewCount:` given as
-    `place.rating?.reviewCount.map { … }` inside the argument list ahead
-    of the `ratingArt` trailing closure.
+10. `NearbyResults.swift`, `NearbyPlaceRow` —
+    `WSIEDirectionsAction(label:action:)` given the view's method
+    `directions` as its `@MainActor () -> Void`.
 11. `NearbyModelTests.swift`, `refuse` and `allow` — `store.database.write`
     (internal to WSIEData, reached through `@testable import WSIEData`)
     and `db.execute(sql:)` on GRDB's `Database` with no `import GRDB`:
@@ -842,22 +836,18 @@ Compile:
     `currentLocation()` as a `switch` expression with `throw` branches;
     `make` rebuilding `FeatureDependencies` through its public `init` from
     the fixture's internal fields (`@testable`), with
-    `RestaurantSearchCoordinator(providers:location:geocoder:reachability:cache:)`.
-17. WSIEServices (`Sources/WSIEServices/`), two additions the lead allowed
-    for branch B: `Places/PlaceFilters.swift`, `PlaceFilters.withOpenNow(_:)`
-    (public; `SearchLadderTests.withOpenNowChangesOnlyTheFlag`), and
-    `Telemetry/TelemetryEvent.swift`, `TelemetryEvent.maxMilliseconds` made
-    public. WSIEServices does not build on Windows, so neither has
-    compiled yet.
+    `RestaurantSearchCoordinator(providers:location:geocoder:reachability:cache:activity:)`.
+17. `Sources/WSIEServices/Places/PlaceFilters.swift`,
+    `PlaceFilters.withOpenNow(_:)` (public;
+    `SearchLadderTests.withOpenNowChangesOnlyTheFlag`).
 18. `NearbyModel.swift` — `nonisolated extension NearbyRequest` (a
     WSIEServices type) with `toggling(_:current:)`;
     `NearbyChipKind.all` built as `PlaceRefinement.allCases.map(Self.refine)`
     (a case with a payload used as a function); `switch` cases such as
     `case .refine(.closer)` on a nested payload; `init?(id:)` assigning
     `self` in a `nonisolated enum`.
-19. WSIEDesign API the design owner built for the copy cut, in PR #40,
-    not yet in main; the signatures below match its source as read, not
-    as compiled: `WSIEStateView(title:message:symbol:chips:onChip:primary:secondary:)`
+19. Calls into WSIEDesign from Nearby:
+    `WSIEStateView(title:message:symbol:chips:onChip:primary:secondary:)`
     called with `message` left out, which needs its default of nil
     (`NearbyStates.swift`, `NearbyStateScreen`), `WSIEIcon.offline`,
     `WSIEChipItem(id:title:isSelected:notApplied:)` and its `notApplied`
@@ -884,13 +874,13 @@ Run time (open until the named check passes):
    The map stays inside the safe area (`WSIEMapCardShell` adds no
    `ignoresSafeArea`). Removed when the screenshot tour passes every
    Nearby state.
-2. `NearbyYelpLine` — the logo's `openURL` override sends `place_opened`
+2. `NearbyYelpLine` — the `openURL` override sends `place_opened`
    and still opens the page (`.systemAction`). Watch on a device: tap the
    Yelp logo, Yelp opens. Removed after that pass.
 3. `TourChecks.nearbyYelpLine` (`UITests/Areas/NearbyTour.swift`) —
    mirrors the `WSIEYelpID` values (`yelp.stars`, `yelp.reviewCount`,
    `yelp.logo`), since the UI tests do not link WSIEDesign; they must
-   match #40 as merged. It expects one of each per place row, and the
+   match. It expects one of each per place row, and the
    element with `yelp.logo` to read as `.link`. Removed when `nearby-yelp`
    and `nearby-long-names` pass it.
 4. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
