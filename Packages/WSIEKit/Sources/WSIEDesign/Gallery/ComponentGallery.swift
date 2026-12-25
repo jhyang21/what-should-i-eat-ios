@@ -64,6 +64,7 @@ struct WSIEGalleryPageView: View {
         case .buttons: WSIEGalleryButtonsPage()
         case .chips: WSIEGalleryChipsPage()
         case .questions: WSIEGalleryQuestionsPage()
+        case .fields: WSIEGalleryFieldsPage()
         case .dish: WSIEGalleryDishPage()
         case .reveal: WSIEGalleryRevealPage()
         case .diet: WSIEGalleryDietPage()

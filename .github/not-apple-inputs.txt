@@ -53,10 +53,15 @@ supabase/**
 deno.json
 deno.lock
 
-# Generators and checks run by hand or by Linux jobs. scripts/ci/ is always
-# an input (the macos job runs select-xcode.sh).
+# Generators and checks run by hand or by Linux jobs, except
+# fetch_yelp_assets.py: XcodeGen runs it before it writes the project
+# (preGenCommand in project.yml) to put Yelp's images in WSIEDesign's asset
+# catalog. scripts/ci/ is always an input (the macos job runs
+# select-xcode.sh).
 scripts/**
 !scripts/ci/**
+# No slash: the gate reads project.yml's paths from the package folder too.
+!fetch_yelp_assets.py
 
 # Catalogue data and the diet truth table are inputs: the macos job runs
 # the WSIEKit-Package tests, and the engine's tests read Catalogue/ (its
