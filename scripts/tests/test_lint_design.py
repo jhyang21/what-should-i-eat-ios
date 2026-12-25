@@ -428,7 +428,8 @@ class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
               "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules",
-              "check_unbound_marks")
+              "check_unbound_marks", "check_seams",
+              "check_haptics_host", "check_nonisolated_identifiable", "check_dish_art")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -1653,9 +1654,10 @@ class FeatureRules(unittest.TestCase):
         problems = self.check("let a = try deps.store.settings.telemetryEnabled()\n"
                               "let s = store.settings\nlet b = try s.telemetryEnabled()\n"
                               "let c = (try? store.settings\n    .telemetryEnabled()) ?? false\n"
-                              "let d = self.telemetryEnabled()", folder="Settings")
+                              "let d = self.telemetryEnabled()\n"
+                              "let e = store.settings.telemetryEnabledOrOff()", folder="Settings")
         self.assertEqual([problem.split(": ", 1)[0] for problem in problems],
-                         ["View.swift:1", "View.swift:3", "View.swift:5", "View.swift:6"])
+                         ["View.swift:1", "View.swift:3", "View.swift:5", "View.swift:6", "View.swift:7"])
         self.assertIn("through the shell's hook (env.telemetryEnabled)", problems[0])
 
     def test_the_marker_and_the_shell_may_read_the_data_sharing_setting(self):
@@ -1663,7 +1665,7 @@ class FeatureRules(unittest.TestCase):
             features = Path(tmp) / "WSIEFeatures"
             (features / "Shell").mkdir(parents=True)
             (features / "Shell" / "SharingOffMarker.swift").write_text(
-                "!isSet && ((try? store.settings.telemetryEnabled()) ?? false)", encoding="utf-8")
+                "!isSet && store.settings.telemetryEnabledOrOff()", encoding="utf-8")
             (features / "Shell" / "AppShell.swift").write_text(
                 "{ [weak self] in self?.telemetryEnabled() ?? false }", encoding="utf-8")
             with mock.patch.object(lint_design, "FEATURES_DIR", features), \

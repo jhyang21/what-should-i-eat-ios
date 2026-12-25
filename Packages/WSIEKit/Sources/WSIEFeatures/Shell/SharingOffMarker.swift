@@ -42,7 +42,7 @@ public final class SharingOffMarker {
     /// if the store says on and no "off" is waiting. A store that cannot be
     /// read counts as off.
     public func telemetryEnabled(_ store: DataStore) -> Bool {
-        !isSet && ((try? store.settings.telemetryEnabled()) ?? false)
+        !isSet && store.settings.telemetryEnabledOrOff()
     }
 
     func set() {

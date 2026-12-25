@@ -35,6 +35,10 @@ struct TelemetryTests {
     }
 
     private static let ok = StubTransport.status(200, json: #"{"ok":true,"accepted":1}"#)
+    /// A 400 whose server time is an hour behind `now`, so a resend would
+    /// carry other times.
+    private static let refusedByAnHour = StubTransport.status(
+        400, json: #"{"error":"bad_request"}"#, headers: ["Date": "Fri, 15 Jan 2027 07:00:00 GMT"])
 
     // MARK: - Payload
 
@@ -157,9 +161,7 @@ struct TelemetryTests {
     /// behind the phone would make a client that kept going resend at
     /// once. Turned off meanwhile, it starts nothing more.
     @Test(.timeLimit(.minutes(1))) func turningItOffStopsAFlushUnderWay() async {
-        let refused = StubTransport.status(
-            400, json: #"{"error":"bad_request"}"#, headers: ["Date": "Fri, 15 Jan 2027 07:00:00 GMT"])
-        let transport = HeldTransport(StubTransport(always: refused))
+        let transport = HeldTransport(StubTransport(always: Self.refusedByAnHour))
         let telemetry = client(transport: transport)
         await telemetry.record(event())
         let flush = Task { await telemetry.flush() }
@@ -183,6 +185,70 @@ struct TelemetryTests {
         reachability.release.open()
         #expect(await flush.value == .disabled)
         #expect(transport.callCount == 0)
+    }
+
+    /// Off then on while the network check is out: the batch the flush
+    /// holds is from before the off, so only the event after "on" goes.
+    @Test(.timeLimit(.minutes(1))) func offThenOnDuringTheNetworkCheckSendsOnlyNewEvents() async throws {
+        let transport = StubTransport(always: Self.ok)
+        let reachability = HeldReachability()
+        let telemetry = client(transport: transport, reachability: reachability)
+        await telemetry.record(event(.sessionStarted))
+        let flush = Task { await telemetry.flush() }
+        await reachability.started.wait()
+        await telemetry.setEnabled(false)
+        await telemetry.setEnabled(true)
+        await telemetry.record(event(.placeOpened))
+        reachability.release.open()
+        #expect(await flush.value == .sent(accepted: 1))
+        #expect(try Self.sentTypes(transport) == [["place_opened"]])
+    }
+
+    /// Off then on while the first request is out. Its 400 carries a server
+    /// time an hour behind the phone, which would resend the batch.
+    @Test(.timeLimit(.minutes(1))) func offThenOnBeforeA400ResendsNothingFromBefore() async throws {
+        let answers = StubTransport([Self.refusedByAnHour], fallback: Self.ok)
+        let transport = HeldTransport(answers)
+        let telemetry = client(transport: transport)
+        await telemetry.record(event(.sessionStarted))
+        let flush = Task { await telemetry.flush() }
+        await transport.started.wait()
+        await telemetry.setEnabled(false)
+        await telemetry.setEnabled(true)
+        await telemetry.record(event(.placeOpened))
+        transport.release.open()
+        #expect(await flush.value == .sent(accepted: 1))
+        // The first request had left before the off.
+        #expect(try Self.sentTypes(answers) == [["session_started"], ["place_opened"]])
+    }
+
+    /// Off then on while the first request is out; its 500 would put the
+    /// batch back, in memory and in the store, for the next flush.
+    @Test(.timeLimit(.minutes(1))) func offThenOnBeforeA500QueuesNothingFromBefore() async throws {
+        let answers = StubTransport([StubTransport.status(500)], fallback: Self.ok)
+        let transport = HeldTransport(answers)
+        let store = InMemoryTelemetryQueueStore()
+        let telemetry = client(transport: transport, store: store)
+        await telemetry.record(event(.sessionStarted))
+        let flush = Task { await telemetry.flush() }
+        await transport.started.wait()
+        await telemetry.setEnabled(false)
+        await telemetry.setEnabled(true)
+        transport.release.open()
+        #expect(await flush.value == .deferred)
+        #expect(await telemetry.queuedCount == 0)
+        #expect(store.loadTelemetryQueue() == nil)
+        await telemetry.record(event(.placeOpened))
+        #expect(await telemetry.flush() == .sent(accepted: 1))
+        #expect(try Self.sentTypes(answers) == [["session_started"], ["place_opened"]])
+    }
+
+    /// The event types in each request sent, in order.
+    private static func sentTypes(_ transport: StubTransport) throws -> [[String]] {
+        try transport.requests.map { request in
+            let events = try TestValues.jsonObject(request.httpBody)["events"] as? [[String: Any]]
+            return (events ?? []).compactMap { $0["type"] as? String }
+        }
     }
 
     // MARK: - Offline queue

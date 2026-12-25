@@ -13,12 +13,13 @@ struct AppEnvironmentTests {
     /// folder, and a data-sharing marker on a defaults suite of its own, so
     /// the tests never read or write the host app's store or defaults.
     static func live(
+        storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
         readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
         sharingOff: SharingOffMarker? = nil
     ) throws -> AppEnvironment {
         try AppEnvironment.live(
-            storeURL: newStoreURL(), attestor: attestor, readInstallID: readInstallID,
+            storeURL: storeURL ?? newStoreURL(), attestor: attestor, readInstallID: readInstallID,
             sharingOff: sharingOff ?? newMarker())
     }
 
@@ -96,17 +97,23 @@ struct AppEnvironmentTests {
 
     /// The data-sharing switch reaches the client that sends now: the
     /// launch's, then, after a wipe, the new install's, which starts from
-    /// the stored setting (the wipe keeps it).
+    /// the stored setting (the wipe keeps it). A fresh store starts off.
     @Test func theDataSharingSwitchTurnsTheCurrentClient() async throws {
         let environment = try Self.live()
-        #expect(await environment.senders.telemetry.isEnabled, "a fresh store has data sharing on")
-        try await environment.shell.setTelemetryEnabledForTests(false)
-        #expect(!(await environment.senders.telemetry.isEnabled))
+        #expect(!(await environment.senders.telemetry.isEnabled), "data sharing is on before the user turned it on")
+        try await environment.shell.setTelemetryEnabledForTests(true)
+        #expect(await environment.senders.telemetry.isEnabled)
 
+        // Wiped while on, then while off: a wipe that wrote either value
+        // fails one of them.
         let launchClient = environment.senders.telemetry
         #expect(!(await environment.shell.deleteEverythingForTests()))
         #expect(environment.senders.telemetry !== launchClient)
-        #expect(!(await environment.senders.telemetry.isEnabled), "the new client ignored the stored setting")
+        #expect(await environment.senders.telemetry.isEnabled, "the new client ignored the stored setting")
+        try await environment.shell.setTelemetryEnabledForTests(false)
+        #expect(!(await environment.senders.telemetry.isEnabled))
+        #expect(!(await environment.shell.deleteEverythingForTests()))
+        #expect(!(await environment.senders.telemetry.isEnabled), "the wipe turned data sharing on")
         try await environment.shell.setTelemetryEnabledForTests(true)
         #expect(await environment.senders.telemetry.isEnabled)
         #expect(!(await launchClient.isEnabled), "the switch turned the old install's client back on")
@@ -118,9 +125,13 @@ struct AppEnvironmentTests {
     /// The foreground retry writes "off" to the store and clears the
     /// marker; sharing stays off.
     @Test func theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff() async throws {
+        // The store says on before the launch, so only the marker keeps
+        // the clients off.
+        let storeURL = try Self.newStoreURL()
+        try DataStore.onDisk(url: storeURL).settings.setTelemetryEnabled(true)
         let marker = try Self.newMarker(pending: true)
         #expect(marker.isSet)
-        let environment = try Self.live(sharingOff: marker)
+        let environment = try Self.live(storeURL: storeURL, sharingOff: marker)
         #expect(!(await environment.senders.telemetry.isEnabled), "the launch's client ignored the marker")
         #expect(!environment.shell.telemetryEnabledForTests())
 

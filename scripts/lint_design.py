@@ -1115,7 +1115,7 @@ TELEMETRY_OWNER = FEATURES_DIR / "Shell" / "AppShell.swift"
 # A read of the setting: through the shell's hook, the shell itself (`self`,
 # in TELEMETRY_OWNER only) or the marker, which all count a waiting "off"
 # (app-spec 2.1).
-TELEMETRY_READ = re.compile(r"(?:\b(env|hooks|sharingOff|self)\s*\??\s*)?\.telemetryEnabled\(")
+TELEMETRY_READ = re.compile(r"(?:\b(env|hooks|sharingOff|self)\s*\??\s*)?\.telemetryEnabled(?:OrOff)?\(")
 TELEMETRY_READ_OWNER = FEATURES_DIR / "Shell" / "SharingOffMarker.swift"
 
 
@@ -1134,7 +1134,7 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
     - `.setTelemetryEnabled(` only in Shell/AppShell.swift or on the
       shell's hook (`env.` or `hooks.`), so the live client hears of every
       change to the setting (app-spec 2.1, "The data-sharing switch");
-    - `.telemetryEnabled(` only in Shell/SharingOffMarker.swift or on the
+    - `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in Shell/SharingOffMarker.swift or on the
       shell's hook, the shell or the marker (`env.`, `hooks.`,
       `sharingOff.`, and `self.` in Shell/AppShell.swift), so no client starts and no screen shows "on" while
       an "off" waits outside the store (same section).
