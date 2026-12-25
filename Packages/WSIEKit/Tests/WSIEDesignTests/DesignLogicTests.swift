@@ -556,6 +556,12 @@ import Testing
         #expect(WSIEYelpBusinessLink(try #require(URL(string: string))) == nil)
     }
 
+    @Test(arguments: [(0, "0\u{00A0}reviews"), (1, "1\u{00A0}review"), (2, "2\u{00A0}reviews"),
+                      (128, "128\u{00A0}reviews")])
+    func aReviewCountAgreesWithItsNoun(count: Int, phrase: String) {
+        #expect(WSIEReviewCopy.phrase(count) == phrase)
+    }
+
     /// The gallery's sample rows build their links with a precondition.
     @Test(arguments: 1...WSIEGallerySample.longestPlaceList)
     func everySampleRowHasAYelpLink(number: Int) {

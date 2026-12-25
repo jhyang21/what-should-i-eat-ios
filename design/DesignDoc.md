@@ -297,9 +297,10 @@ together; and the link-only form, `init(business:linkTitle:)`, the logo
 and a "View on Yelp" link, for a place Yelp gives without a rating or a
 review count. A saved meal whose lookup fails shows a dish-only row and
 no Yelp line (app-spec D9): it keeps only the place's id, and no Yelp
-link is built from an id. `reviewCount` is the whole phrase ("128
-reviews"); the component adds no word to it. Neither form shows stars
-without a count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
+link is built from an id. `reviewCount` is the number alone; the
+component writes the words (`WSIEReviewCopy`), so no caller words a count
+of one wrong. Neither form shows stars without a count or a count without
+stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
 WSIEDesign on purpose, so no feature builds a part on its own; the
 compiler is the check. To observe a tap on
 either link, a feature puts `.environment(\.openURL, …)` on the whole
@@ -310,7 +311,8 @@ attribution.
   `WSIEYelpStars(rating:)` rounds a rating between steps down, so the
   image never shows more than Yelp gave, and VoiceOver reads the rating
   itself: "Rated 4.3 of 5 on Yelp".
-- Review count as text: "128 reviews".
+- Review count as text: "128 reviews", "1 review"; the figure never splits
+  from its noun (section 6).
 - The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) beside them. Stars and
   logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
   stars, and do not scale with Dynamic Type; the review count does.

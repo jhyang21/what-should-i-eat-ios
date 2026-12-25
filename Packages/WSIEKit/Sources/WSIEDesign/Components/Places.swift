@@ -231,6 +231,16 @@ public struct WSIEPlaceRowSkeleton: View {
     }
 }
 
+/// The words of a review count. The one place they are written, so no
+/// caller words a count of one by hand.
+nonisolated enum WSIEReviewCopy {
+    /// "1 review", "128 reviews". The figure never splits from its noun
+    /// (DesignDoc.md, section 6).
+    static func phrase(_ count: Int) -> String {
+        "\(count.formatted())\u{00A0}\(count == 1 ? "review" : "reviews")"
+    }
+}
+
 /// The required attribution of a ratings provider, laid out as one line:
 /// its rating art, its review count, its logo, and a link to the business
 /// on the provider. A container only: the provider's own artwork comes in
@@ -238,7 +248,7 @@ public struct WSIEPlaceRowSkeleton: View {
 /// rating near it. Yelp's line is `WSIEYelpAttribution`, which builds this
 /// with Yelp's ids; a line built here directly carries none.
 public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
-    private let reviewCount: String?
+    private let reviewCount: Int?
     private let link: URL?
     private let linkTitle: String?
     private let yelpIDs: Bool
@@ -246,11 +256,12 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
     private let logo: Logo
 
     /// - Parameters:
-    ///   - reviewCount: "128 reviews".
+    ///   - reviewCount: the number alone; the line writes the words
+    ///     (`WSIEReviewCopy`).
     ///   - link, linkTitle: the business on the provider's site and the
     ///     words of the link to it.
     public init(
-        reviewCount: String?,
+        reviewCount: Int?,
         link: URL?,
         linkTitle: String?,
         @ViewBuilder ratingArt: () -> RatingArt,
@@ -264,7 +275,7 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
     /// `WSIEYelpAttribution` passes true, so the ids follow an explicit
     /// value, never the logo's type.
     init(
-        reviewCount: String?,
+        reviewCount: Int?,
         link: URL?,
         linkTitle: String?,
         yelpIDs: Bool,
@@ -286,7 +297,7 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
         WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s1, alignment: .center) {
             ratingArt
             if let reviewCount {
-                Text(reviewCount)
+                Text(WSIEReviewCopy.phrase(reviewCount))
                     .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
                     .wsieIdentifier(yelpIDs ? WSIEYelpID.reviewCount.rawValue : nil)
             }

@@ -488,7 +488,7 @@ struct WSIEGalleryPlaceRows: View {
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directions: WSIEDirectionsAction(label: "Directions to Thai Basil Kitchen") {}
             ) {
-                WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews")
+                WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: WSIEGallerySample.yelpReviewCount(number: 1))
             }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
@@ -496,13 +496,13 @@ struct WSIEGalleryPlaceRows: View {
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
                 isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Siam Street Food and Noodle Bar on the Corner") {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
-            ) { WSIEGalleryRating(number: 2, rating: WSIEGallerySample.yelpRating(number: 2), reviewCount: "42 reviews") }
+            ) { WSIEGalleryRating(number: 2, rating: WSIEGallerySample.yelpRating(number: 2), reviewCount: WSIEGallerySample.yelpReviewCount(number: 2)) }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
                 closedLabel: "Closed now",
                 isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Lotus Thai") {}
-            ) { WSIEGalleryRating(number: 3, rating: WSIEGallerySample.yelpRating(number: 3), reviewCount: "9 reviews") }
+            ) { WSIEGalleryRating(number: 3, rating: WSIEGallerySample.yelpRating(number: 3), reviewCount: WSIEGallerySample.yelpReviewCount(number: 3)) }
         }
     }
 }
@@ -511,7 +511,7 @@ struct WSIEGalleryPlaceRows: View {
 struct WSIEGalleryRating: View {
     let number: Int
     let rating: Double
-    let reviewCount: String
+    let reviewCount: Int
 
     var body: some View {
         WSIEYelpAttribution(rating: rating, reviewCount: reviewCount,
@@ -537,7 +537,7 @@ struct WSIEGalleryLongPlacesPage: View {
                             isNearest: number == 1, directions: WSIEDirectionsAction(label: "Directions to \(name)") {}
                         ) {
                             WSIEGalleryRating(number: number, rating: WSIEGallerySample.longListRating(number),
-                                              reviewCount: "\(number) reviews")
+                                              reviewCount: number)
                         }
                     }
                 }
