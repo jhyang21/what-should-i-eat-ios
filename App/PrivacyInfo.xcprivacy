@@ -13,9 +13,8 @@
 	     alone (SharingOffMarker.swift: an "off" the store could not keep).
 	     CA92.1: only the app reads and writes it, and it never leaves the
 	     phone. check-hygiene.py fails if this entry and the sources that
-	     may use UserDefaults disagree. Collected data stays empty until
-	     Phase 10 (hardening) fills it, and checks the APIs again, in step
-	     with the App Privacy answers in App Store Connect. CI checks this
+	     may use UserDefaults disagree. GRDB ships its own manifest.
+	     docs/store/submission-audit.md lists the search. CI checks this
 	     file reaches the app bundle. -->
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
@@ -28,7 +27,68 @@
 			</array>
 		</dict>
 	</array>
+
+	<!-- Collected data, in step with the App Privacy answers in
+	     docs/store/app-privacy-answers.md: change both together. -->
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<!-- The random install ID: kept by the server only as an HMAC, on
+		     usage events, rate-limit counters and the App Attest key. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Usage events (wsie_event), kept 180 days, keyed by the install
+		     ID's HMAC. Off when the person turns off usage data. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<!-- Search point (4 decimal places) sent through wsie_nearby to
+		     Yelp. The server stores and logs none of it. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePreciseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Dish search words (and a halal or kosher word) sent through
+		     wsie_nearby to Yelp. The server stores and logs none of them. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeSearchHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

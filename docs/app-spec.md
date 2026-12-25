@@ -502,9 +502,11 @@ gains a 1,000-event history, `undoing()` and the rebuild replay. It runs
 each act 3 times and keeps the lowest, then prints the slowest act as
 `timing.stepMaxMs` and `timing.replayMaxMs` (not the max over all
 samples); `quality-gates.json` gates both in the `linux` job (`swift run
--c release wsie-sim --gates quality-gates.json`; today no workflow runs
-it). The engine PR sets the bounds at 2 × the CI max, `owner: engine`,
-`removeWhen: bounds reset from the first 10 linux CI runs`.
+-c release wsie-sim --gates quality-gates.json`). Owner engine. The engine
+PR sets the first bounds at 2 × a local release max, since no CI run had
+measured them; the engine resets them to 2 × the most of the first 10
+`linux` runs on main, and removes the gates once device timing replaces
+the runner bound (engine-spec section 7, "Timing").
 
 ### 2.4 When each learning event is logged
 
