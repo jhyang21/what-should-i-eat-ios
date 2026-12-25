@@ -183,6 +183,56 @@ On the reveal the same spot shows the dish glyph at `glyphHero` (section
 4). Glyph rules live in `design/glyphs/README.md`. The glyph is decorative
 (`accessibilityHidden`); the dish name is the label.
 
+**The picture is true.** One rule draws every dish from its ingredients; no
+dish has a map of its own. The vessel and the toppings show only food the
+typical recipe has, never a food the diner can leave out, and never a class
+that one of the dish's diet claims excludes. A food with no drawing is left
+out, not swapped for another. The empty plate means "no dish", so no dish
+looks like it.
+
+**Accepted likenesses.** A drawing may stand for a near kind of the food it
+was drawn for. The table is the whole list; the names are catalogue ids. A
+near kind must have every allergen and diet class that the drawn foods
+share (the Class check), so a picture of meat, egg or dairy never stands for
+a food without it. A script test holds the table to
+`design/glyphs/dish-art.json`.
+
+| Drawing | Also stands for |
+|---|---|
+| `chicken_pieces` | roast_duck |
+| `beef_slices` | beef_heart, beef_tongue, beef_tripe |
+| `beef_chunks` | veal |
+| `lamb_chunks` | goat |
+| `pulled_pork` | char_siu, chicharron, ground_pork, ham_hock, pork_ribs |
+| `chashu` | cha_lua |
+| `bacon` | ham, pancetta, serrano_ham |
+| `sausage` | pepperoni, spam |
+| `calamari` | octopus |
+| `fish_fillet` | yellowtail |
+| `fried_tofu` | yuba |
+| `soft_egg` | century_egg |
+| `beans` | anko, red_bean_paste, urad_dal |
+| `chickpeas` | butter_bean, fava_bean, soybean |
+| `peas` | mung_bean |
+| `fritter` | youtiao |
+| `potato` | taro |
+| `cucumber` | zucchini |
+| `avocado` | guacamole |
+| `fries` | tater_tots, yuca |
+| `mango` | green_papaya, jackfruit, melon, peach, pineapple |
+| `berries` | grape |
+| `feta` | halloumi, paneer |
+| `salsa` | marinara |
+| `chocolate` | chocolate_sprinkles, hazelnut_spread |
+| `red_onion` | shallot |
+| `olives` | caper |
+| `sour_cream` | cream_cheese, mascarpone, ricotta |
+| `basil` | curry_leaf |
+| `cilantro` | dill |
+| `chili_slices` | scotch_bonnet |
+| `nori` | seaweed_salad, wakame |
+
+
 ### Answer card (reveal screen)
 
 Top to bottom: glyph, eyebrow (`CUISINE · FORMAT`), dish name (`display`),
@@ -1216,8 +1266,17 @@ These rules are enforced by checks, not by review.
   Swift or `design/contrast.md` is stale, or a text pair is under 4.5:1 (UI
   parts and edges 3:1, skeleton shapes 1.25:1). An edge whose colors are
   already a text pair is held to the text pair's 4.5:1 and gets no second
-  row. `python scripts/gen_glyph_assets.py --check` does the same
-  for the glyph catalog.
+  row. `node design/glyphs/build.mjs --check` and
+  `python scripts/gen_glyph_assets.py --check` do the same for the glyph
+  SVGs and the glyph catalog.
+- **Dish art.** The design lint runs the seven checks of
+  `scripts/gen_dish_art.py` on every catalogue dish: Bare (some food shows),
+  Base (the vessel shows only the dish's food), Trace (each topping draws an
+  ingredient), Class (nothing a claim excludes, no likeness across a diet
+  class), Coverage (each ingredient has a row or is listed as not drawn),
+  Dead data (no unused glyph, row or unknown name) and Placeholder (no dish
+  is the empty plate). It fails too if `DishArt.json` is stale. The rule and
+  the checks are in `design/glyphs/README.md`, Dish art.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
   generated files), `App/` and every target in `Package.swift` that depends
   on WSIEDesign, read from the manifest; it fails if a Swift file outside

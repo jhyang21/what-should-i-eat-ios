@@ -463,11 +463,14 @@ import Testing
         }
     }
 
-    /// A hand map (an example with a catalogue id) wins over the rules.
-    @Test func aHandMapIsTheDishsArt() {
-        let pho = WSIEGlyphCatalog.examples.first { $0.dish == "Pho bo" }
-        #expect(pho != nil)
-        #expect(WSIEDishArtMap.art(forDish: "pho-bo") == pho?.art)
+    /// The empty plate means "no dish", so no dish may look like it.
+    @Test func noDishIsTheEmptyPlate() throws {
+        let file = try #require(WSIEDishArtMap.file)
+        let empty = WSIEGlyphLayers(art: .emptyPlate, side: WSIESize.glyphHero)
+        for (id, art) in file.dishes {
+            let layers = WSIEGlyphLayers(art: art, side: WSIESize.glyphHero)
+            #expect(layers.backAsset != empty.backAsset || !layers.toppings.isEmpty, "\(id)")
+        }
     }
 
     @Test func everyFormatSampleHasArt() {

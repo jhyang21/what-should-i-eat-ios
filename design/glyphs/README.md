@@ -2,7 +2,7 @@
 
 Every dish in the app is drawn, not photographed: a cuisine-colored
 **placemat**, a **vessel** (bowl, plate, taco, cup...), and up to three
-**toppings** set into the vessel. 18 vessels and 68 toppings cover the
+**toppings** set into the vessel. 20 vessels and 70 toppings cover the
 catalogue. One dish map is four small fields:
 
 ```json
@@ -20,10 +20,10 @@ Every catalogue dish gets one (Dish art, below).
 | `vessels/<id>.<fill>.back.svg` | Vessel layer under the toppings, one per fill. 200 x 200 viewBox. |
 | `vessels/<id>.<fill>.front.svg` | Vessel layer over the toppings (bowl lip, bun top, taco shell). Only for vessels that have one. |
 | `toppings/<id>.svg` | One topping in its own 48 x 48 box, viewBox `-24 -24 48 48`. |
-| `glyphs.json` | The index the app reads: vessels (name, formats, fills, files, slots) and toppings (name, group, file). |
+| `glyphs.json` | The index the app reads: vessels (name, fills, files, slots) and toppings (name, group, file). |
 | `map.schema.json` | JSON Schema (2020-12) for one dish map. Checks the fill against the vessel. |
-| `examples.json` | 20 dishes across 18 cuisines; the build fails if any is invalid. An `id` makes the map that catalogue dish's art. |
-| `dish-art.json` | The rules that draw a dish with no hand map (Dish art). Hand-written. |
+| `examples.json` | 20 dishes across 18 cuisines; the build fails if any is invalid. For the gallery and the contact sheet; a catalogue dish never uses them. |
+| `dish-art.json` | The data of the rule that draws every catalogue dish (Dish art). Hand-written. |
 | `edge-check.mjs` | Checks toppings stay visible on dark fills (see Dark toppings). |
 | `contact.html`, `render.mjs`, `contact-sheet.png` | The review sheet: dishes at 44 and 120 pt, every vessel fill, every topping, light above dark. `node design/glyphs/render.mjs` (needs `npm install` in `design/`). |
 
@@ -53,102 +53,145 @@ The reveal animation plates in this order too (DesignDoc.md, Reveal), so
 **list the main item first and the garnish last**. Each vessel names its slot
 roles in `glyphs.json`; most are `main`, `side`, `garnish`. Two are
 different: `rice_plate` slot 1 is `top` (the egg on the rice), and `cup`
-slots are `top`, `garnish`, `bottom` (boba goes third).
+slots are `top`, `garnish`, `bottom`. Slots fill in order, so boba sinks to
+the bottom of a cup only as the third topping; alone, it floats.
 
 ## Vessels
 
-| Vessel | Fills (first is the default) | Catalogue match |
-|---|---|---|
-| `rice_plate` | white, fried, yellow | rice, plate |
-| `plate` | plain | plate |
-| `rice_bowl` | white, fried, yellow | bowl, rice |
-| `noodle_soup_bowl` | rich, clear, red, creamy, curry, green | noodle_soup |
-| `soup_bowl` | rich, clear, red, creamy, curry, green, brown | soup |
-| `noodle_plate` | wheat, rice, pasta, red, brown | noodles |
-| `wrap` | flour | handheld |
-| `taco` | corn, flour | handheld |
-| `sandwich` | roll | handheld, bread |
-| `burger` | sesame, plain | handheld |
-| `slice` | red, white | handheld, bread, plate |
-| `board` | wood | shareable |
-| `skewer` | plain | shareable, plate |
-| `steamer` | dumpling, bao | shareable |
-| `salad_bowl` | greens | salad |
-| `flatbread` | injera, naan, pupusa | bread, plate |
-| `pastry` | empanada, bun, flan | pastry |
-| `cup` | milk_tea, coffee, matcha, mango, ube, ice | course `drink`; course `dessert` with `temp` 0 |
+| Vessel | Fills (first is the default) |
+|---|---|
+| `rice_plate` | white, fried, yellow |
+| `plate` | plain |
+| `rice_bowl` | white |
+| `bowl` | plain |
+| `noodle_soup_bowl` | rich, clear, red, creamy, curry |
+| `soup_bowl` | clear, red, creamy, curry, green, brown |
+| `noodle_plate` | wheat, rice, pasta, red, brown |
+| `wrap` | flour |
+| `taco` | corn, flour |
+| `sandwich` | roll |
+| `burger` | sesame |
+| `slice` | red |
+| `board` | wood |
+| `skewer` | plain |
+| `steamer` | dumpling, bao |
+| `salad_bowl` | greens |
+| `flatbread` | injera, naan, pupusa |
+| `pastry` | empanada, flan, round, pie, cookie, pudding |
+| `cup` | milk_tea, coffee, matcha, mango, milk, ube, ice |
+| `mug` | clear |
+
+Which dish gets which fill is in `dish-art.json`, not here.
 
 ## Dish art
 
 Every catalogue dish has a map. `scripts/gen_dish_art.py` writes them all to
 WSIEDesign's `Resources/DishArt.json`, and the app reads a dish's map with
-`WSIEDishArtMap.art(forDish:)`. The rules live only in the script and
+`WSIEDishArtMap.art(forDish:)`. One rule draws them all from the dish's
+ingredients. **No dish has a map of its own**: to change a picture, change a
+row, which changes every dish like it. The rule is in the script, its data in
 `dish-art.json`; Swift holds none. Run the script after a catalogue or glyph
 change; the design lint (`scripts/lint_design.py`) fails while the file is
-stale or a dish has no map.
+stale or a check breaks.
 
-A dish's map is its **hand map** if an example in `build.mjs` carries its
-`id`. Otherwise the rules give one, and stay shallow: no research per dish.
+**The base** (vessel and fill). `bases` is an ordered list. A row takes a dish
+when the dish has the row's format, one ingredient or more of every group in
+`shows`, and meets the row's `when`. The first row that does wins. If none
+does, the dish gets its format's vessel in `fallbacks`, which shows no food.
 
-The vessel, first rule that matches:
+**The toppings.** Each ingredient the base does not already show looks up its
+topping. `cases` come first (an egg is fried in one dish and boiled in
+another: the first case that holds decides), then `toppings`, where `draws`
+lists the foods the glyph was drawn for and `likeness` the near kinds it may
+stand for (DesignDoc.md, Accepted likenesses). A base with `tints` only
+colors the food (a coconut soup), so its ingredients may still be drawn.
+Toppings then go by rank until the vessel's slots are full, and by recipe
+order within a rank:
 
-1. Course `drink` (`cupCourses`): `cup`.
-2. Course `dessert` with attribute `temp` 0 (`cupFrozenDessert`: halo-halo,
-   shave ice): `cup`.
-3. A whole word of the dish's name in `nameWords`, if that vessel lists the
-   dish's format: a Cheeseburger (`handheld`) gets `burger`, not the
-   handheld default; a Margherita pizza (`plate`) gets `slice`. The format
-   guard keeps a taco salad out of a taco shell. Two words that give
-   different vessels fail the check; give that dish a hand map.
-4. The dish's `format`: the first vessel in the table above whose **first**
-   format it is. Table order breaks ties, so `wrap` stands before `taco`
-   (rolls, tamales and spring rolls read better as a wrap than a shell) and
-   `board` before `skewer` (most shareables are not on sticks).
+1. `named`: a word of the ingredient or the topping is in the dish's name
+   (`notNames` lists words that are no food, such as "hot").
+2. `main`: what the dish is about, such as meat, tofu, beans.
+3. `part`: vegetables, cheese, sides.
+4. `garnish`: herbs, sauces, seeds. A dish shows at most `maxGarnishes`, not
+   counting one its name asks for.
+5. `filler`: onion, which is in so many dishes that it says little. It counts
+   as a garnish.
 
-No vessel is an error, not a fallback: give the dish a hand map or give a
-vessel that format first.
+An ingredient the diner can leave out (`adaptable`, `remove`) is never drawn,
+by a topping or a base.
+A course in `courseToppings` shows only the toppings listed there: a drink
+gets its lime, not its milk. The placemat is the dish's first cuisine.
 
-The rest: the vessel's first fill; one topping, the first entry of the
-dish's first protein's row in `proteins` (none for `none`, and none for
-desserts and drinks, `noToppingCourses`, where a protein is a custard's egg,
-not a garnish); the dish's first cuisine as placemat.
+**Conditions** (`when`, in `bases` and `cases`; all must hold):
 
-**Art never shows a protein the dish lacks.** Each `proteins` row lists the
-toppings that may stand for that protein. A map that draws a topping in the
-`protein` group must find it in the row of one of the dish's own proteins, or
-the check fails. Every `protein` topping must sit in some row, and every
-catalogue protein needs a row.
+| Condition | Holds when |
+|---|---|
+| `courses`, `formats` | the dish's course or format is in the list |
+| `minTemp`, `maxTemp` | the attribute `temp` is at least, or at most, the number |
+| `firstProtein`, `protein` | the dish's first protein, or any of them, is the one named |
+| `holds` | the dish has an ingredient of every group that a diner cannot leave out |
+| `lacks` | the dish has no ingredient of the list |
+| `named` | a word in `nameWords` for this row's vessel is in the dish's name |
+| `noOtherMain` | the dish has no ingredient in a `main` topping row |
 
-**Nor anything a diet claim rules out.** `toppingClasses` gives the
-allergen class (the catalogue's `allergenClasses`) of each topping outside
-the `protein` group that stands for one: cheese for dairy, peanuts, sesame.
-A map fails if one of its toppings has a class that a restriction the dish
-claims excludes, so no dairy-free or vegan dish shows cheese. The catalogue's
+`@rice` in a list stands for the set `rice` in `sets`.
+
+**An ingredient no picture shows** is in one of two lists. `undrawn`: a diner
+would see it, but the set has no glyph for it yet; to add the glyph, move the
+food to a row. `unseen`: it dissolves or is too small to see, such as stock,
+oil or a spice.
+
+**The seven checks.** Each reads the finished maps and has a planted fault in
+`scripts/tests/test_gen_dish_art.py`.
+
+| Check | Fails when |
+|---|---|
+| Bare | a dish shows no food (`liquids` lists the fills with no `shows` that are the drink or broth themselves) |
+| Base | a vessel shows food the dish lacks |
+| Trace | a topping draws none of the dish's ingredients |
+| Class | a fill or topping depicts a class that one of the dish's claims excludes; `fillClasses` or `depicts` differs from the classes its foods share; a likeness lacks a class the drawn foods share |
+| Coverage | an ingredient a dish uses is in no row and no list, or in two |
+| Dead data | a fill or topping no dish shows, a base row or case no dish gets, an unknown name |
+| Placeholder | a dish's picture is the empty plate (`noDish`), or a base row says that plate shows food |
+
+The Class check reads what the foods of a row have in common. `cup.milk`
+stands for dairy and soy milk, so it depicts no class. The catalogue's
 `excludesTogether` pairs (kosher's meat with dairy) are not checked.
 
 ## Toppings
 
-68 toppings in eight groups. Names are plain food words so a catalogue author
-can guess them.
+70 toppings in 9 groups. Names are plain food words.
 
-- **protein** (24): minced_chicken, ground_beef, chicken_pieces, fried_chicken,
-  beef_slices, beef_chunks, chashu, pulled_pork, bacon, sausage, lamb_chunks,
-  meatballs, shrimp, fish_fillet, salmon, tuna, calamari, tofu_cubes,
-  fried_tofu, fried_egg, soft_egg, falafel, beans, chickpeas
-- **garnish** (11): basil, cilantro, mint, scallion, chili_slices, dried_chili,
-  lime, lemon, nori, sesame, peanuts
-- **vegetable** (13): tomato, cucumber, carrot, bean_sprouts, lettuce,
-  cabbage_slaw, avocado, red_onion, corn, peas, mushroom, kimchi, olives
-- **side** (2) and **fruit** (2): fries, plantain; mango, berries
+- **protein** (22): ground_beef, chicken_pieces, fried_chicken, beef_slices,
+  beef_chunks, chashu, pulled_pork, bacon, sausage, lamb_chunks, meatballs,
+  shrimp, fish_fillet, salmon, tuna, calamari, tofu_cubes, fried_tofu,
+  fried_egg, soft_egg, beans, chickpeas
+- **bread** (2): fritter, rice_balls
+- **garnish** (11): basil, cilantro, mint, scallion, chili_slices,
+  dried_chili, lime, lemon, nori, sesame, peanuts
+- **vegetable** (16): tomato, cucumber, carrot, bean_sprouts, lettuce,
+  cabbage_slaw, avocado, red_onion, corn, potato, peppers, pickled_radish,
+  peas, mushroom, kimchi, olives
+- **side** (2): fries, plantain
+- **fruit** (3): mango, citrus, berries
 - **dairy** (3): cheese_shreds, melted_cheese, feta
-- **sauce** (9): sour_cream, guacamole, salsa, white_drizzle, red_drizzle,
-  brown_drizzle, gravy, curry, stew
+- **sauce** (7): sour_cream, salsa, white_drizzle, red_drizzle, brown_drizzle,
+  gravy, spread
 - **sweet** (4): chocolate, whipped_cream, ice_cream, boba
 
 `glyphs.json` is the full, exact list.
 
 ## Style rules (for new glyphs)
 
+The grammar, so a new piece sits with the old ones:
+
+- Round line caps and joins. Vessel strokes are 2.2 to 6 units, their detail
+  1.4 to 3. Lines inside a topping are 2.2 or more; only a fold or vein at
+  low opacity may go down to 1.4.
+- A topping is three to six repeated pieces, or one bold shape, and fills
+  about 20 units each way from the centre of its box.
+- One shade step and one highlight (`opacity` .5 to .7). A vessel's shadow is
+  `ink` at `opacity` .13, through `shadow()`.
 - Flat fills from `glyphInk` only. One shade step for form (a darker side, a
   lighter top), no gradients, no outlines for their own sake.
 - A thin `chinaDeep` edge only where the food would vanish on white rice or

@@ -12,10 +12,6 @@
   "vessels": {
     "rice_plate": {
       "name": "Rice plate",
-      "formats": [
-        "rice",
-        "plate"
-      ],
       "fills": [
         "white",
         "fried",
@@ -62,9 +58,6 @@
     },
     "plate": {
       "name": "Plate",
-      "formats": [
-        "plate"
-      ],
       "fills": [
         "plain"
       ],
@@ -101,28 +94,14 @@
     },
     "rice_bowl": {
       "name": "Rice bowl",
-      "formats": [
-        "bowl",
-        "rice"
-      ],
       "fills": [
-        "white",
-        "fried",
-        "yellow"
+        "white"
       ],
       "hasFront": true,
       "files": {
         "white": {
           "back": "vessels/rice_bowl.white.back.svg",
           "front": "vessels/rice_bowl.white.front.svg"
-        },
-        "fried": {
-          "back": "vessels/rice_bowl.fried.back.svg",
-          "front": "vessels/rice_bowl.fried.front.svg"
-        },
-        "yellow": {
-          "back": "vessels/rice_bowl.yellow.back.svg",
-          "front": "vessels/rice_bowl.yellow.front.svg"
         }
       },
       "slots": [
@@ -149,18 +128,50 @@
         }
       ]
     },
+    "bowl": {
+      "name": "Bowl",
+      "fills": [
+        "plain"
+      ],
+      "hasFront": true,
+      "files": {
+        "plain": {
+          "back": "vessels/bowl.plain.back.svg",
+          "front": "vessels/bowl.plain.front.svg"
+        }
+      },
+      "slots": [
+        {
+          "x": 106,
+          "y": 92,
+          "scale": 1.15,
+          "rotation": 0,
+          "role": "main"
+        },
+        {
+          "x": 70,
+          "y": 97,
+          "scale": 0.92,
+          "rotation": -10,
+          "role": "side"
+        },
+        {
+          "x": 140,
+          "y": 97,
+          "scale": 0.8,
+          "rotation": 10,
+          "role": "garnish"
+        }
+      ]
+    },
     "noodle_soup_bowl": {
       "name": "Noodle soup",
-      "formats": [
-        "noodle_soup"
-      ],
       "fills": [
         "rich",
         "clear",
         "red",
         "creamy",
-        "curry",
-        "green"
+        "curry"
       ],
       "hasFront": true,
       "files": {
@@ -183,10 +194,6 @@
         "curry": {
           "back": "vessels/noodle_soup_bowl.curry.back.svg",
           "front": "vessels/noodle_soup_bowl.curry.front.svg"
-        },
-        "green": {
-          "back": "vessels/noodle_soup_bowl.green.back.svg",
-          "front": "vessels/noodle_soup_bowl.green.front.svg"
         }
       },
       "slots": [
@@ -215,11 +222,7 @@
     },
     "soup_bowl": {
       "name": "Soup",
-      "formats": [
-        "soup"
-      ],
       "fills": [
-        "rich",
         "clear",
         "red",
         "creamy",
@@ -229,10 +232,6 @@
       ],
       "hasFront": true,
       "files": {
-        "rich": {
-          "back": "vessels/soup_bowl.rich.back.svg",
-          "front": "vessels/soup_bowl.rich.front.svg"
-        },
         "clear": {
           "back": "vessels/soup_bowl.clear.back.svg",
           "front": "vessels/soup_bowl.clear.front.svg"
@@ -284,9 +283,6 @@
     },
     "noodle_plate": {
       "name": "Noodles",
-      "formats": [
-        "noodles"
-      ],
       "fills": [
         "wheat",
         "rice",
@@ -343,9 +339,6 @@
     },
     "wrap": {
       "name": "Wrap",
-      "formats": [
-        "handheld"
-      ],
       "fills": [
         "flour"
       ],
@@ -382,9 +375,6 @@
     },
     "taco": {
       "name": "Tacos",
-      "formats": [
-        "handheld"
-      ],
       "fills": [
         "corn",
         "flour"
@@ -403,15 +393,15 @@
       "slots": [
         {
           "x": 70,
-          "y": 92,
-          "scale": 0.75,
+          "y": 88,
+          "scale": 0.95,
           "rotation": -9,
           "role": "main"
         },
         {
           "x": 130,
-          "y": 92,
-          "scale": 0.75,
+          "y": 88,
+          "scale": 0.95,
           "rotation": 9,
           "role": "side"
         },
@@ -426,10 +416,6 @@
     },
     "sandwich": {
       "name": "Sandwich",
-      "formats": [
-        "handheld",
-        "bread"
-      ],
       "fills": [
         "roll"
       ],
@@ -466,22 +452,14 @@
     },
     "burger": {
       "name": "Burger",
-      "formats": [
-        "handheld"
-      ],
       "fills": [
-        "sesame",
-        "plain"
+        "sesame"
       ],
       "hasFront": true,
       "files": {
         "sesame": {
           "back": "vessels/burger.sesame.back.svg",
           "front": "vessels/burger.sesame.front.svg"
-        },
-        "plain": {
-          "back": "vessels/burger.plain.back.svg",
-          "front": "vessels/burger.plain.front.svg"
         }
       },
       "slots": [
@@ -510,23 +488,13 @@
     },
     "slice": {
       "name": "Slice",
-      "formats": [
-        "handheld",
-        "bread",
-        "plate"
-      ],
       "fills": [
-        "red",
-        "white"
+        "red"
       ],
       "hasFront": false,
       "files": {
         "red": {
           "back": "vessels/slice.red.back.svg",
-          "front": null
-        },
-        "white": {
-          "back": "vessels/slice.white.back.svg",
           "front": null
         }
       },
@@ -556,9 +524,6 @@
     },
     "board": {
       "name": "Board",
-      "formats": [
-        "shareable"
-      ],
       "fills": [
         "wood"
       ],
@@ -595,10 +560,6 @@
     },
     "skewer": {
       "name": "Skewers",
-      "formats": [
-        "shareable",
-        "plate"
-      ],
       "fills": [
         "plain"
       ],
@@ -635,9 +596,6 @@
     },
     "steamer": {
       "name": "Steamer",
-      "formats": [
-        "shareable"
-      ],
       "fills": [
         "dumpling",
         "bao"
@@ -679,9 +637,6 @@
     },
     "salad_bowl": {
       "name": "Salad",
-      "formats": [
-        "salad"
-      ],
       "fills": [
         "greens"
       ],
@@ -718,10 +673,6 @@
     },
     "flatbread": {
       "name": "Flatbread",
-      "formats": [
-        "bread",
-        "plate"
-      ],
       "fills": [
         "injera",
         "naan",
@@ -768,13 +719,13 @@
     },
     "pastry": {
       "name": "Pastry",
-      "formats": [
-        "pastry"
-      ],
       "fills": [
         "empanada",
-        "bun",
-        "flan"
+        "flan",
+        "round",
+        "pie",
+        "cookie",
+        "pudding"
       ],
       "hasFront": false,
       "files": {
@@ -782,12 +733,24 @@
           "back": "vessels/pastry.empanada.back.svg",
           "front": null
         },
-        "bun": {
-          "back": "vessels/pastry.bun.back.svg",
-          "front": null
-        },
         "flan": {
           "back": "vessels/pastry.flan.back.svg",
+          "front": null
+        },
+        "round": {
+          "back": "vessels/pastry.round.back.svg",
+          "front": null
+        },
+        "pie": {
+          "back": "vessels/pastry.pie.back.svg",
+          "front": null
+        },
+        "cookie": {
+          "back": "vessels/pastry.cookie.back.svg",
+          "front": null
+        },
+        "pudding": {
+          "back": "vessels/pastry.pudding.back.svg",
           "front": null
         }
       },
@@ -817,15 +780,12 @@
     },
     "cup": {
       "name": "Cup",
-      "formats": [],
-      "courses": [
-        "drink"
-      ],
       "fills": [
         "milk_tea",
         "coffee",
         "matcha",
         "mango",
+        "milk",
         "ube",
         "ice"
       ],
@@ -846,6 +806,10 @@
         "mango": {
           "back": "vessels/cup.mango.back.svg",
           "front": "vessels/cup.mango.front.svg"
+        },
+        "milk": {
+          "back": "vessels/cup.milk.back.svg",
+          "front": "vessels/cup.milk.front.svg"
         },
         "ube": {
           "back": "vessels/cup.ube.back.svg",
@@ -879,15 +843,45 @@
           "role": "bottom"
         }
       ]
+    },
+    "mug": {
+      "name": "Mug",
+      "fills": [
+        "clear"
+      ],
+      "hasFront": true,
+      "files": {
+        "clear": {
+          "back": "vessels/mug.clear.back.svg",
+          "front": "vessels/mug.clear.front.svg"
+        }
+      },
+      "slots": [
+        {
+          "x": 98,
+          "y": 82,
+          "scale": 0.7,
+          "rotation": 0,
+          "role": "top"
+        },
+        {
+          "x": 78,
+          "y": 85,
+          "scale": 0.55,
+          "rotation": -12,
+          "role": "garnish"
+        },
+        {
+          "x": 118,
+          "y": 85,
+          "scale": 0.55,
+          "rotation": 12,
+          "role": "garnish"
+        }
+      ]
     }
   },
   "toppings": {
-    "minced_chicken": {
-      "name": "Minced chicken",
-      "group": "protein",
-      "rim": false,
-      "file": "toppings/minced_chicken.svg"
-    },
     "ground_beef": {
       "name": "Ground beef",
       "group": "protein",
@@ -1008,11 +1002,17 @@
       "rim": false,
       "file": "toppings/soft_egg.svg"
     },
-    "falafel": {
-      "name": "Falafel",
-      "group": "protein",
+    "fritter": {
+      "name": "Fritter",
+      "group": "bread",
       "rim": false,
-      "file": "toppings/falafel.svg"
+      "file": "toppings/fritter.svg"
+    },
+    "rice_balls": {
+      "name": "Rice cakes",
+      "group": "bread",
+      "rim": false,
+      "file": "toppings/rice_balls.svg"
     },
     "beans": {
       "name": "Beans",
@@ -1128,6 +1128,24 @@
       "rim": false,
       "file": "toppings/corn.svg"
     },
+    "potato": {
+      "name": "Potato",
+      "group": "vegetable",
+      "rim": false,
+      "file": "toppings/potato.svg"
+    },
+    "peppers": {
+      "name": "Peppers",
+      "group": "vegetable",
+      "rim": false,
+      "file": "toppings/peppers.svg"
+    },
+    "pickled_radish": {
+      "name": "Pickled radish",
+      "group": "vegetable",
+      "rim": false,
+      "file": "toppings/pickled_radish.svg"
+    },
     "peas": {
       "name": "Peas",
       "group": "vegetable",
@@ -1188,6 +1206,12 @@
       "rim": false,
       "file": "toppings/mango.svg"
     },
+    "citrus": {
+      "name": "Orange",
+      "group": "fruit",
+      "rim": false,
+      "file": "toppings/citrus.svg"
+    },
     "berries": {
       "name": "Berries",
       "group": "fruit",
@@ -1217,12 +1241,6 @@
       "group": "sauce",
       "rim": false,
       "file": "toppings/sour_cream.svg"
-    },
-    "guacamole": {
-      "name": "Guacamole",
-      "group": "sauce",
-      "rim": false,
-      "file": "toppings/guacamole.svg"
     },
     "salsa": {
       "name": "Salsa",
@@ -1254,17 +1272,11 @@
       "rim": true,
       "file": "toppings/gravy.svg"
     },
-    "curry": {
-      "name": "Curry",
+    "spread": {
+      "name": "Spread",
       "group": "sauce",
       "rim": false,
-      "file": "toppings/curry.svg"
-    },
-    "stew": {
-      "name": "Stew",
-      "group": "sauce",
-      "rim": false,
-      "file": "toppings/stew.svg"
+      "file": "toppings/spread.svg"
     },
     "chocolate": {
       "name": "Chocolate",

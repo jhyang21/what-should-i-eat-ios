@@ -70,9 +70,10 @@ when an Identifiable type in WSIEFeatures is not nonisolated
 (check_nonisolated_identifiable); when shipped
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
 .unbound( (check_unbound_marks); and when a
-catalogue dish has no drawn art, a dish's art names an unknown glyph or a
-protein the dish lacks, or WSIEDesign's DishArt.json is stale
-(scripts/gen_dish_art.py, check_dish_art).
+catalogue dish's art breaks one of the seven checks of
+scripts/gen_dish_art.py (food the dish lacks, a class its claims exclude, no
+food at all and so on), or WSIEDesign's DishArt.json is stale
+(check_dish_art).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -2021,7 +2022,7 @@ def measured_outside_ceilings(data=None):
 
 
 def check_dish_art():
-    """Every catalogue dish has art that the glyph set and its proteins allow (app-spec G10)."""
+    """Every catalogue dish has art that shows only its own food (app-spec G10)."""
     return gen_dish_art.problems()
 
 

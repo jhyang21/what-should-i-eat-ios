@@ -1,8 +1,8 @@
-"""Tests for scripts/gen_dish_art.py. Each rule runs on a small catalogue built here."""
+"""Tests for scripts/gen_dish_art.py. Each rule and check runs on a small catalogue built here."""
 
 import contextlib
-import copy
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -14,192 +14,251 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import gen_dish_art as gen  # noqa: E402
 import lint_design  # noqa: E402
 
-SLOTS = [{"x": 100, "y": 100, "scale": 1, "rotation": 0, "role": "main"}] * 3
+CLASSES = {
+    "beef": ["animal_product", "beef"], "pork": ["animal_product", "pork"], "egg": ["animal_product", "egg"],
+    "feta": ["animal_product", "dairy"], "paneer": ["animal_product", "dairy"], "tofu": ["soy"], "flour": ["gluten"],
+    "rice": [], "tomato": [], "basil": [], "mint": [], "onion": [], "salt": [], "kale": [], "bun": ["gluten"],
+}
+SPECS = {"plate": ["plain"], "rice_plate": ["white"], "bowl": ["plain"], "burger": ["sesame"], "cup": ["ice"]}
 
 
-def vessel(*formats, fills=("plain",)):
-    return {"formats": list(formats), "fills": list(fills), "slots": SLOTS}
-
-
-def dish(did, fmt="plate", course="main", proteins=("none",), name=None, temp=1, cuisine="thai", claims=()):
+def dish(did, *ingredients, fmt="plate", course="main", proteins=("none",), name=None, temp=3, claims=(), adaptable=()):
     return {"id": did, "name": name or did.replace("-", " ").capitalize(), "format": fmt, "course": course,
-            "proteins": list(proteins), "cuisines": [cuisine], "attr": {"temp": temp}, "claims": list(claims)}
+            "ingredients": list(ingredients), "proteins": list(proteins), "cuisines": ["thai"], "attr": {"temp": temp},
+            "claims": list(claims), "adaptable": [{"remove": list(adaptable)}] if adaptable else []}
+
+
+def topping(rank, *draws, likeness=(), depicts=()):
+    return {"rank": rank, "draws": list(draws), "likeness": list(likeness), "depicts": list(depicts)}
 
 
 def fixture(*dishes):
+    """A whole data set whose own dishes use every row, plus `dishes`."""
+    base = [
+        dish("beef-rice", "beef", "rice", "tomato", "basil", proteins=("beef",)),
+        dish("egg-plate", "egg", "feta", proteins=("egg",)),
+        dish("burger", "bun", "beef", "onion", fmt="handheld", proteins=("beef",)),
+        dish("mint-water", "mint", fmt="drink", course="drink", temp=0),
+        dish("tomato-bowl", "tomato", fmt="bowl"),
+        dish("egg-salad", "egg", "salt", proteins=("egg",), temp=1),
+    ]
+    rules = {
+        "noDish": "plate.plain", "maxGarnishes": 1, "courseToppings": {"drink": ["mint"]}, "notNames": ["rice"],
+        "sets": {"grains": ["rice"]}, "nameWords": {"burger": "burger"},
+        "bases": [
+            {"vessel": "rice_plate", "fill": "white", "formats": ["plate"], "shows": [["@grains"]]},
+            {"vessel": "burger", "fill": "sesame", "formats": ["handheld"], "shows": [["bun"]], "when": {"named": True}},
+            {"vessel": "cup", "fill": "ice", "formats": ["drink"], "shows": []},
+        ],
+        "fallbacks": {"plate": "plate.plain", "handheld": "plate.plain", "bowl": "bowl.plain"},
+        "liquids": ["cup.ice"],
+        "fillClasses": {"rice_plate.white": [], "burger.sesame": ["gluten"], "cup.ice": [], "plate.plain": [], "bowl.plain": []},
+        "toppings": {
+            "beef_slices": topping("main", "beef", depicts=("animal_product", "beef")),
+            "fried_egg": topping("part", depicts=("animal_product", "egg")),
+            "soft_egg": topping("part", depicts=("animal_product", "egg")),
+            "tomato": topping("part", "tomato"),
+            "feta": topping("part", "feta", likeness=("paneer",), depicts=("animal_product", "dairy")),
+            "basil": topping("garnish", "basil"),
+            "mint": topping("garnish", "mint"),
+            "red_onion": topping("filler", "onion"),
+        },
+        "cases": {"egg": [
+            {"name": "hot", "when": {"firstProtein": "egg", "minTemp": 3, "lacks": ["flour"]}, "topping": "fried_egg", "rank": "main"},
+            {"name": "cool", "when": {"firstProtein": "egg", "lacks": ["flour"]}, "topping": "soft_egg", "rank": "main"},
+        ]},
+        "undrawn": ["kale"], "unseen": ["salt", "flour"],
+    }
     return {
-        "catalogue": {"dishes": list(dishes), "vocabulary": {
-            "formats": ["plate", "handheld", "shareable"], "proteins": ["beef", "pork", "none"],
-            "allergenClasses": [{"id": "dairy"}],
-            "restrictions": [{"id": "dairy_free", "excludes": ["dairy"]}, {"id": "halal", "excludes": ["pork"]}]}},
-        "glyphs": {
-            "vessels": {
-                "plate": vessel("plate"),
-                "wrap": vessel("handheld", fills=("flour",)),
-                "taco": vessel("handheld", fills=("corn", "flour")),
-                "burger": vessel("handheld"),
-                "slice": vessel("handheld", "plate"),
-                "board": vessel("shareable"),
-                "cup": vessel(fills=("ice",)),
-            },
-            "toppings": {"beef_slices": {"group": "protein"}, "bacon": {"group": "protein"},
-                         "tomato": {"group": "vegetable"}, "feta": {"group": "dairy"}},
-        },
-        "examples": [],
+        "catalogue": {"dishes": base + list(dishes), "vocabulary": {
+            "formats": ["plate", "handheld", "bowl", "drink"], "courses": ["main", "drink"], "proteins": ["none", "beef", "egg"],
+            "ingredients": [{"id": i, "classes": c} for i, c in CLASSES.items()],
+            "restrictions": [{"id": "vegan", "excludes": ["animal_product"]}, {"id": "gluten_free", "excludes": ["gluten"]}]}},
+        "glyphs": {"vessels": {v: {"fills": list(fills), "slots": [{}] * 3} for v, fills in SPECS.items()},
+                   "toppings": {t: {} for t in rules["toppings"]}},
         "schema": {"properties": {"placemat": {"enum": ["neutral", "thai"]}}},
-        "rules": {
-            "cupCourses": ["drink"],
-            "cupFrozenDessert": {"course": "dessert", "maxTemp": 0},
-            "nameWords": {"burger": "burger", "cheeseburger": "burger", "pizza": "slice", "taco": "taco"},
-            "noToppingCourses": ["dessert", "drink"],
-            "proteins": {"beef": ["beef_slices"], "pork": ["bacon"], "none": []},
-            "toppingClasses": {"feta": ["dairy"]},
-        },
+        "rules": rules,
     }
 
 
-def art_of(data, did):
-    doc, problems = gen.build(data)
-    return doc["dishes"].get(did), problems
-
-
-class Rules(unittest.TestCase):
-    def test_format_picks_the_first_vessel_whose_first_format_it_is(self):
-        art, problems = art_of(fixture(dish("roll", "handheld")), "roll")
+class Rule(unittest.TestCase):
+    def art(self, *args, **kwargs):
+        doc, problems = gen.build(fixture(dish("it", *args, **kwargs)))
         self.assertEqual(problems, [])
-        # wrap and taco both start with handheld; slice lists plate but not first.
-        self.assertEqual(art["vessel"], "wrap")
-        art, _ = art_of(fixture(dish("stew")), "stew")
-        self.assertEqual(art["vessel"], "plate")
+        return doc["dishes"]["it"]
 
-    def test_a_name_word_picks_its_vessel_when_the_vessel_takes_the_format(self):
-        data = fixture(dish("cheeseburger", "handheld"), dish("margherita-pizza", "plate"),
-                       dish("burger-steak", "plate"), dish("taco-salad", "shareable"))
+    def test_the_fixture_is_clean(self):
+        self.assertEqual(gen.build(fixture())[1], [])
+
+    def test_the_base_shows_food_the_dish_has_and_a_topping_does_not_repeat_it(self):
+        self.assertEqual(self.art("rice", "tomato"),
+                         {"vessel": "rice_plate", "fill": "white", "toppings": ["tomato"], "placemat": "thai"})
+        self.assertEqual(self.art("tomato")["vessel"], "plate")
+
+    def test_a_named_base_waits_for_its_word_in_the_name(self):
+        self.assertEqual(self.art("bun", "beef", fmt="handheld", name="Big burger")["vessel"], "burger")
+        self.assertEqual(self.art("bun", "beef", fmt="handheld", name="Hamburgers")["vessel"], "plate")
+
+    def test_toppings_run_main_part_garnish_and_fill_the_slots(self):
+        self.assertEqual(self.art("basil", "feta", "tomato", "beef")["toppings"], ["beef_slices", "feta", "tomato"])
+
+    def test_a_named_food_comes_first_unless_the_word_is_no_food(self):
+        self.assertEqual(self.art("beef", "basil", name="Basil thing")["toppings"], ["basil", "beef_slices"])
+        self.assertEqual(self.art("beef", "tomato", name="Fried tomatoes")["toppings"], ["tomato", "beef_slices"])
+        self.assertEqual(self.art("beef", "tomato", name="Rice thing")["toppings"], ["beef_slices", "tomato"])
+
+    def test_names_are_compared_in_the_singular(self):
+        self.assertEqual(gen.words("Potatoes, tacos & berries"), {"potato", "taco", "berry"})
+
+    def test_one_garnish_and_a_filler_counts_as_one(self):
+        self.assertEqual(self.art("onion", "basil", "mint", "beef")["toppings"], ["beef_slices", "basil"])
+
+    def test_a_drink_shows_only_the_toppings_its_course_allows(self):
+        self.assertEqual(self.art("tomato", "mint", fmt="drink", course="drink")["toppings"], ["mint"])
+
+    def test_a_food_the_diner_can_leave_out_is_not_drawn(self):
+        self.assertEqual(self.art("beef", "feta", adaptable=("feta",))["toppings"], ["beef_slices"])
+        self.assertEqual(self.art("beef", "rice", adaptable=("rice",))["vessel"], "plate")
+
+    def test_the_first_case_that_holds_draws_the_egg(self):
+        self.assertEqual(self.art("egg", proteins=("egg",), temp=3)["toppings"], ["fried_egg"])
+        self.assertEqual(self.art("egg", proteins=("egg",), temp=1)["toppings"], ["soft_egg"])
+        self.assertEqual(self.art("egg", "flour", "beef", proteins=("egg",))["toppings"], ["beef_slices"])
+
+    def test_format_samples_are_the_first_dish_of_each_format(self):
+        doc, _ = gen.build(fixture())
+        self.assertEqual([(s["format"], s["dish"]) for s in doc["formatSamples"]],
+                         [("plate", "beef-rice"), ("handheld", "burger"), ("bowl", "tomato-bowl"), ("drink", "mint-water")])
+
+
+class Checks(unittest.TestCase):
+    """One planted fault per check: it fails, and it is the only check that does unless said."""
+
+    def failing(self, data, drawn=None):
+        if drawn is None:
+            drawn = gen.build(data)[0]["dishes"]
+        return {name: found for name, check in gen.CHECKS.items() if (found := check(drawn, data))}
+
+    def drawn_with(self, data, did, **changes):
+        drawn = gen.build(data)[0]["dishes"]
+        drawn[did] = {**drawn[did], **changes}
+        return drawn
+
+    def test_every_check_has_a_planted_fault_here(self):
+        planted = {name.removeprefix("test_planted_").replace("_", " ") for name in dir(self) if name.startswith("test_planted_")}
+        self.assertEqual(planted, {name.lower() for name in gen.CHECKS})
+
+    def test_planted_bare(self):
+        found = self.failing(fixture(dish("kale-bowl", "kale", fmt="bowl")))
+        self.assertEqual(found, {"Bare": ["dish kale-bowl: bare, bowl.plain with no food; give one of its ingredients a topping or a base"]})
+
+    def test_planted_base(self):
+        data = fixture()
+        found = self.failing(data, self.drawn_with(data, "egg-plate", vessel="rice_plate", fill="white"))
+        self.assertEqual(found, {"Base": ["dish egg-plate: base rice_plate.white shows food the dish lacks"]})
+
+    def test_planted_trace(self):
+        data = fixture()
+        found = self.failing(data, self.drawn_with(data, "tomato-bowl", toppings=["tomato", "basil"]))
+        self.assertEqual(found, {"Trace": ["dish tomato-bowl: topping 'basil' draws none of its ingredients"]})
+
+    def test_a_topping_may_not_draw_a_food_the_diner_can_leave_out(self):
+        data = fixture(dish("it", "beef", "feta", adaptable=("feta",)))
+        found = self.failing(data, self.drawn_with(data, "it", toppings=["beef_slices", "feta"]))
+        self.assertEqual(found, {"Trace": ["dish it: topping 'feta' draws none of its ingredients"]})
+
+    def test_planted_class(self):
+        found = self.failing(fixture(dish("odd-vegan", "feta", claims=("vegan",))))
+        self.assertEqual(found, {"Class": ["dish odd-vegan: shows 'feta' (animal_product), but the dish claims vegan"]})
+
+    def test_a_fill_is_held_to_the_claims_too(self):
+        found = self.failing(fixture(dish("burger-two", "bun", "tomato", fmt="handheld", claims=("gluten_free",), name="Burger")))
+        self.assertEqual(found, {"Class": ["dish burger-two: shows 'burger.sesame' (gluten), but the dish claims gluten_free"]})
+
+    def test_a_fill_or_topping_must_own_up_to_its_classes(self):
+        data = fixture()
+        data["rules"]["fillClasses"]["burger.sesame"] = []
+        data["rules"]["toppings"]["feta"]["depicts"] = []
+        self.assertEqual(self.failing(data), {"Class": [
+            "design/glyphs/dish-art.json: fill 'burger.sesame' says it depicts [], but the foods it draws share ['gluten']",
+            "design/glyphs/dish-art.json: topping 'feta' says it depicts [], but the foods it draws share ['animal_product', 'dairy']"]})
+
+    def test_a_likeness_may_not_cross_a_diet_class(self):
+        data = fixture()
+        data["rules"]["toppings"]["feta"]["likeness"].append("tofu")
+        self.assertEqual(self.failing(data), {"Class": [
+            "design/glyphs/dish-art.json: topping 'feta' may not stand for 'tofu', which is not animal_product, dairy"]})
+
+    def test_planted_coverage(self):
+        data = fixture(dish("paneer-plate", "paneer", "pork"))
+        self.assertEqual(self.failing(data), {"Coverage": [
+            "design/glyphs/dish-art.json: ingredient 'pork' is in no row; give it a topping or a base, or list it in undrawn or unseen"]})
+        data = fixture()
+        data["rules"]["undrawn"] += ["beef", "salt"]
+        self.assertEqual(self.failing(data), {"Coverage": [
+            "design/glyphs/dish-art.json: ingredient 'beef' has a row, so take it out of undrawn and unseen",
+            "design/glyphs/dish-art.json: ingredient 'salt' is in both undrawn and unseen"]})
+
+    def test_planted_dead_data(self):
+        data = fixture()
+        data["glyphs"]["toppings"]["stew"] = {}
+        data["glyphs"]["vessels"]["bowl"]["fills"].append("green")
+        data["rules"]["bases"].append({"vessel": "cup", "fill": "ice", "formats": ["bowl"], "shows": [["kale"]]})
+        data["rules"]["undrawn"].remove("kale")
+        data["rules"]["cases"]["egg"].append({"name": "late", "when": {"firstProtein": "egg", "lacks": ["flour"]},
+                                              "topping": "soft_egg", "rank": "main"})
+        self.assertEqual(self.failing(data), {"Dead data": [
+            "design/glyphs/build.mjs: no dish shows fill 'bowl.green'; remove it or give it a base row",
+            "design/glyphs/build.mjs: no dish shows topping 'stew'; remove it or give it a row",
+            "design/glyphs/dish-art.json: base row 3 (cup.ice) draws no dish; remove it or move it up",
+            "design/glyphs/dish-art.json: case 'late' (egg) draws no dish; remove it or move it up"]})
+
+    def test_an_unknown_name_stops_the_build(self):
+        data = fixture()
+        rules = data["rules"]
+        rules["undrawn"].append("ghost")
+        rules["nameWords"]["bao"] = "steamer"
+        rules["bases"][0]["when"] = {"minTmp": 3}
+        rules["bases"][0]["shows"] = [["@pasta"]]
+        rules["fallbacks"]["soup"] = "bowl.red"
+        rules["cases"]["egg"][0]["topping"] = "poached"
+        rules["cases"]["egg"][0]["when"]["firstProtein"] = "eggs"
+        rules["courseToppings"]["drinks"] = ["mint"]
+        rules["cases"]["egg"][0]["rank"] = "hero"
         doc, problems = gen.build(data)
-        self.assertEqual(problems, [])
-        vessels = {did: art["vessel"] for did, art in doc["dishes"].items()}
-        self.assertEqual(vessels, {"cheeseburger": "burger", "margherita-pizza": "slice",
-                                   "burger-steak": "plate", "taco-salad": "board"})
+        self.assertEqual(doc, {})
+        self.assertEqual(problems, [f"design/glyphs/dish-art.json: unknown {what}" for what in (
+            "ingredient 'ghost'", "set 'pasta'", "format 'soup'", "course 'drinks'", "protein 'eggs'", "fill 'bowl.red'", "topping row 'poached'",
+            "vessel 'steamer'", "condition 'minTmp'", "rank 'hero'")])
 
-    def test_a_name_word_matches_whole_words_only(self):
-        art, _ = art_of(fixture(dish("hamburgers", "handheld", name="Hamburgers")), "hamburgers")
-        self.assertEqual(art["vessel"], "wrap")
+    def test_an_ingredient_has_one_topping_row(self):
+        data = fixture()
+        data["rules"]["toppings"]["basil"]["draws"].append("tomato")
+        self.assertEqual(gen.build(data), ({}, ["design/glyphs/dish-art.json: ingredient 'tomato' has two topping rows"]))
 
-    def test_drinks_and_frozen_desserts_are_cups(self):
-        data = fixture(dish("tea", "plate", "drink"), dish("shave-ice", "plate", "dessert", temp=0),
-                       dish("cake", "plate", "dessert", temp=1))
-        doc, _ = gen.build(data)
-        self.assertEqual({d: a["vessel"] for d, a in doc["dishes"].items()},
-                         {"tea": "cup", "shave-ice": "cup", "cake": "plate"})
+    def test_planted_placeholder(self):
+        data = fixture(dish("plain-rice", "salt", "rice"))
+        data["rules"]["bases"].insert(0, {"vessel": "plate", "fill": "plain", "formats": ["plate"], "shows": [["salt"]],
+                                          "when": {"holds": [["rice"]]}})
+        data["rules"]["unseen"].remove("salt")
+        self.assertEqual(self.failing(data), {"Placeholder": [
+            "dish plain-rice: its art is the empty plate, which means no dish",
+            "design/glyphs/dish-art.json: a base row says the empty plate plate.plain shows food"]})
 
-    def test_the_first_protein_gives_the_one_topping_and_the_cuisine_the_placemat(self):
-        art, _ = art_of(fixture(dish("bulgogi", proteins=("beef", "pork"))), "bulgogi")
-        self.assertEqual(art, {"vessel": "plate", "toppings": ["beef_slices"], "placemat": "thai"})
-
-    def test_desserts_and_drinks_get_no_topping(self):
-        art, _ = art_of(fixture(dish("flan", course="dessert", proteins=("beef",))), "flan")
-        self.assertEqual(art["toppings"], [])
-
-    def test_a_hand_map_wins(self):
-        data = fixture(dish("pho"))
-        data["examples"] = [{"dish": "Pho", "id": "pho", "map": {"vessel": "board", "toppings": ["tomato"], "placemat": "thai"}},
-                            {"dish": "Tapas", "map": {"vessel": "board"}}]
-        art, problems = art_of(data, "pho")
-        self.assertEqual(problems, [])
-        self.assertEqual(art["vessel"], "board")
-
-    def test_format_samples_prefer_a_dish_the_rules_draw(self):
-        data = fixture(dish("a-plate"), dish("b-plate"), dish("roll", "handheld"))
-        data["examples"] = [{"dish": "A", "id": "a-plate", "map": {"vessel": "plate", "placemat": "thai"}}]
-        doc, _ = gen.build(data)
-        self.assertEqual([(s["format"], s["dish"]) for s in doc["formatSamples"]], [("plate", "b-plate"), ("handheld", "roll")])
-
-
-class Problems(unittest.TestCase):
-    def only(self, data, needle):
-        _, problems = gen.build(data)
-        self.assertEqual(len(problems), 1, problems)
-        self.assertIn(needle, problems[0])
-
-    def test_a_dish_with_no_vessel(self):
-        self.only(fixture(dish("odd", "soup")), "dish odd: no vessel for format 'soup'")
-
-    def test_a_hand_map_for_an_id_the_catalogue_lacks(self):
-        data = fixture(dish("pho"))
-        data["examples"] = [{"dish": "Ghost", "id": "ghost", "map": {"vessel": "plate", "placemat": "thai"}}]
-        self.only(data, "names id 'ghost', which the catalogue lacks")
-
-    def test_two_hand_maps_for_one_dish(self):
-        data = fixture(dish("pho"))
-        data["examples"] = [{"dish": "Pho", "id": "pho", "map": {"vessel": "plate", "placemat": "thai"}}] * 2
-        self.only(data, "two maps for 'pho'")
-
-    def hand(self, art, proteins=("none",), claims=()):
-        data = fixture(dish("pho", proteins=proteins, claims=claims))
-        data["examples"] = [{"dish": "Pho", "id": "pho", "map": {"placemat": "thai", **art}}]
-        return data
-
-    def test_unknown_vessel_fill_topping_and_placemat(self):
-        self.only(self.hand({"vessel": "bowl"}), "unknown vessel 'bowl'")
-        self.only(self.hand({"vessel": "taco", "fill": "rice"}), "vessel taco has no fill 'rice'")
-        self.only(self.hand({"vessel": "plate", "toppings": ["kale"]}), "unknown topping 'kale'")
-        self.only(self.hand({"vessel": "plate", "placemat": "martian"}), "no placemat 'martian'")
-
-    def test_more_toppings_than_slots(self):
-        self.only(self.hand({"vessel": "plate", "toppings": ["tomato"] * 4}), "4 toppings, but plate has 3 slots")
-
-    def test_art_never_shows_a_protein_the_dish_lacks(self):
-        # The cheeseburger with bacon: beef and cheese in the catalogue, pork on the plate.
-        self.only(self.hand({"vessel": "burger", "toppings": ["beef_slices", "bacon"]}, proteins=("beef",)),
-                  "shows 'bacon', which none of its proteins ['beef'] allows")
-        _, problems = gen.build(self.hand({"vessel": "burger", "toppings": ["beef_slices", "tomato"]}, proteins=("beef",)))
-        self.assertEqual(problems, [])
-
-    def test_art_never_shows_what_a_diet_claim_excludes(self):
-        self.only(self.hand({"vessel": "plate", "toppings": ["feta"]}, claims=("halal", "dairy_free")),
-                  "shows 'feta' (dairy), but the dish claims dairy_free")
-        _, problems = gen.build(self.hand({"vessel": "plate", "toppings": ["feta"]}, claims=("halal",)))
-        self.assertEqual(problems, [])
-
-    def test_two_name_words_with_different_vessels(self):
-        self.only(fixture(dish("taco-pizza", "handheld", name="Taco pizza")),
-                  "dish taco-pizza: its name words give vessels ['slice', 'taco']; give it a hand map")
-        # Two words that agree are fine, and a drink never reads its name words.
-        doc, problems = gen.build(fixture(dish("burger", "handheld", name="Cheeseburger burger"),
-                                          dish("taco-pizza-soda", "handheld", "drink", name="Taco pizza soda")))
-        self.assertEqual(problems, [])
-        self.assertEqual({d: a["vessel"] for d, a in doc["dishes"].items()}, {"burger": "burger", "taco-pizza-soda": "cup"})
-
-    def test_the_rules_cover_the_vocabulary_and_the_glyph_set(self):
-        data = fixture(dish("stew"))
-        del data["rules"]["proteins"]["pork"]
-        _, problems = gen.build(data)
-        self.assertIn("design/glyphs/dish-art.json: catalogue protein 'pork' has no row in proteins", problems)
-        self.assertIn("design/glyphs/dish-art.json: protein topping 'bacon' is in no proteins row, so no dish may show it", problems)
-        data = fixture(dish("stew"))
-        data["rules"]["proteins"]["goat"] = ["kid"]
-        data["rules"]["nameWords"]["bao"] = "steamer"
-        data["rules"]["toppingClasses"]["kale"] = ["fibre"]
-        _, problems = gen.build(data)
-        self.assertEqual(sorted(problems), [
-            "design/glyphs/dish-art.json: name word 'bao' names unknown vessel 'steamer'",
-            "design/glyphs/dish-art.json: proteins row 'goat' is not a catalogue protein",
-            "design/glyphs/dish-art.json: proteins row 'goat' names unknown topping 'kid'",
-            "design/glyphs/dish-art.json: toppingClasses gives 'kale' unknown allergen class 'fibre'",
-            "design/glyphs/dish-art.json: toppingClasses names unknown topping 'kale'",
-        ])
+    def test_a_cuisine_needs_a_placemat(self):
+        data = fixture()
+        data["catalogue"]["dishes"][0]["cuisines"] = ["martian"]
+        self.assertEqual(gen.build(data)[1], ["dish beef-rice: no placemat 'martian'; add the cuisine to design/tokens.json placemat"])
 
     def test_a_stale_or_missing_file(self):
-        data = fixture(dish("stew"))
+        data = fixture()
         doc, _ = gen.build(data)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "DishArt.json"
             self.assertIn("is stale; run: python -I -B scripts/gen_dish_art.py", gen.problems(data, out)[0])
             out.write_text(gen.dumps(doc), encoding="utf-8", newline="\n")
             self.assertEqual(gen.problems(data, out), [])
-            changed = copy.deepcopy(data)
-            changed["catalogue"]["dishes"].append(dish("new-dish"))
-            self.assertEqual(len(gen.problems(changed, out)), 1)
+            self.assertEqual(len(gen.problems(fixture(dish("new-dish", "tomato")), out)), 1)
 
 
 class Repo(unittest.TestCase):
@@ -209,12 +268,19 @@ class Repo(unittest.TestCase):
         doc, _ = gen.build(data)
         self.assertEqual([s["format"] for s in doc["formatSamples"]], data["catalogue"]["vocabulary"]["formats"])
 
+    def test_the_design_doc_lists_every_accepted_likeness(self):
+        text = (gen.ROOT / "design" / "DesignDoc.md").read_text(encoding="utf-8")
+        table = text.split("**Accepted likenesses.**", 1)[1].split("\n\n", 2)[1]
+        rows = re.findall(r"^\| `(\w+)` \| (.+) \|$", table, re.M)
+        listed = {glyph: re.findall(r"\w+", foods) for glyph, foods in rows}
+        self.assertEqual(listed, {t: row["likeness"] for t, row in gen.load()["rules"]["toppings"].items() if row["likeness"]})
+
     def test_the_design_lint_fails_on_a_dish_art_problem(self):
         out = io.StringIO()
-        with mock.patch.object(gen, "problems", return_value=["dish x: no vessel"]), \
+        with mock.patch.object(gen, "problems", return_value=["dish x: bare"]), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(lint_design.main([]), 1)
-        self.assertIn("dish x: no vessel", out.getvalue())
+        self.assertIn("dish x: bare", out.getvalue())
 
 
 if __name__ == "__main__":
