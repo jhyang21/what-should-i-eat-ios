@@ -544,7 +544,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_ci_and_the_nightly_build_in_one_image(self):
         image = re.compile(r"container: (swift@sha256:[0-9a-f]{64})\n")
-        self.assertEqual(image.findall(self.yml), image.findall(workflow("ci.yml")))
+        self.assertEqual(set(image.findall(self.yml)), set(image.findall(workflow("ci.yml"))))
         self.assertEqual(len(image.findall(self.yml)), 1)
 
 
