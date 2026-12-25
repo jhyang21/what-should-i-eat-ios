@@ -37,6 +37,8 @@ final class AppEnvironment {
     /// "Off" for data sharing that the store could not keep; every client
     /// starts from it (app-spec 2.1, "The data-sharing switch").
     private let sharingOff: SharingOffMarker
+    /// What the attest work and the launch's telemetry send run at.
+    private let backgroundPriority: TaskPriority
     private var startedLaunchWork = false
 
     /// Throws when step 1 or step 3 fails; the caller shows the launch
@@ -47,12 +49,15 @@ final class AppEnvironment {
     /// and a step 5 read to drive the wipe, and an Info.plist for step 6.
     /// The data-sharing marker is on the standard defaults unless the caller
     /// passes one; the hosted tests must pass one on a suite of their own.
+    /// They also pass a higher `backgroundPriority`: on a busy CI runner a
+    /// `.utility` task can start too late for the test that waits for it.
     static func live(
         storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
         readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
         sharingOff: SharingOffMarker? = nil,
-        infoDictionary: [String: Any]? = Bundle.main.infoDictionary
+        infoDictionary: [String: Any]? = Bundle.main.infoDictionary,
+        backgroundPriority: TaskPriority = .utility
     ) throws -> AppEnvironment {
         #if DEBUG
         if storeURL == nil || sharingOff == nil, HostedTests.areLoaded { throw HostedTests.DefaultStoreRefused() }
@@ -82,7 +87,7 @@ final class AppEnvironment {
         let senders = Self.installBound(
             installID: installID, store: store, config: config, asksYelp: asksYelp, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore,
-            sharingOff: sharingOff)
+            sharingOff: sharingOff, backgroundPriority: backgroundPriority)
         let deps = FeatureDependencies(
             catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
             places: senders.places, placeLookup: senders.placeLookup, location: location, directions: SystemURLOpener(),
@@ -91,14 +96,16 @@ final class AppEnvironment {
         return AppEnvironment(
             deps: deps, store: store, config: config, asksYelp: asksYelp, transport: transport,
             reachability: reachability, attestor: attestor, readInstallID: readInstallID, location: location,
-            senders: senders, telemetryStore: telemetryStore, sharingOff: sharingOff)
+            senders: senders, telemetryStore: telemetryStore, sharingOff: sharingOff,
+            backgroundPriority: backgroundPriority)
     }
 
     private init(
         deps: FeatureDependencies, store: DataStore, config: EdgeConfig?, asksYelp: Bool,
         transport: URLSessionTransport, reachability: NetworkReachability, attestor: any AppAttesting,
         readInstallID: @escaping @MainActor (DataStore) throws -> InstallID, location: any LocationProviding,
-        senders: InstallBound, telemetryStore: DataTelemetryQueueStore, sharingOff: SharingOffMarker
+        senders: InstallBound, telemetryStore: DataTelemetryQueueStore, sharingOff: SharingOffMarker,
+        backgroundPriority: TaskPriority
     ) {
         self.store = store
         self.config = config
@@ -111,6 +118,7 @@ final class AppEnvironment {
         self.senders = senders
         self.telemetryStore = telemetryStore
         self.sharingOff = sharingOff
+        self.backgroundPriority = backgroundPriority
         // 11. The wipe steps reach `self` weakly, through `ref`, once
         // `shell` is set. A main-actor closure is Sendable, so it captures
         // a constant reference, not a local var.
@@ -138,7 +146,7 @@ final class AppEnvironment {
         retrySharingOff()
         let telemetry = senders.telemetry
         let attest = senders.attest.start(after: nil)
-        Task.detached(priority: .utility) {
+        Task.detached(priority: backgroundPriority) {
             await attest.value
             await telemetry.flush()
         }
@@ -192,7 +200,7 @@ final class AppEnvironment {
             cleared = attestClear
         } else {
             let stopped = senders.attest.task, attestor = attestor
-            cleared = Task.detached(priority: .utility) {
+            cleared = Task.detached(priority: backgroundPriority) {
                 await stopped?.value
                 await attestor.forget()
             }
@@ -203,7 +211,7 @@ final class AppEnvironment {
         senders = Self.installBound(
             installID: installID, store: store, config: config, asksYelp: asksYelp, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore,
-            sharingOff: sharingOff)
+            sharingOff: sharingOff, backgroundPriority: backgroundPriority)
         senders.attest.start(after: cleared)
         return old.replacingInstallBound(
             places: senders.places, placeLookup: senders.placeLookup, telemetry: senders.telemetry)
@@ -249,7 +257,8 @@ final class AppEnvironment {
         installID: InstallID, store: DataStore, config: EdgeConfig?, asksYelp: Bool,
         transport: URLSessionTransport, reachability: NetworkReachability,
         attestor: any AppAttesting, location: any LocationProviding,
-        telemetryStore: DataTelemetryQueueStore, sharingOff: SharingOffMarker
+        telemetryStore: DataTelemetryQueueStore, sharingOff: SharingOffMarker,
+        backgroundPriority: TaskPriority
     ) -> InstallBound {
         // 8. The lookup by ref and step 9's search share one cache and one
         // search mark (docs/app-spec.md, 6.3): a place a search showed
@@ -282,7 +291,7 @@ final class AppEnvironment {
             store: telemetryStore)
         return InstallBound(
             places: places, placeLookup: placeLookup, telemetry: telemetry,
-            attest: AttestRegistration(attestor: attestor, installID: installID))
+            attest: AttestRegistration(attestor: attestor, installID: installID, priority: backgroundPriority))
     }
 }
 
@@ -353,12 +362,14 @@ enum DeleteStop {
 final class AttestRegistration {
     private let attestor: any AppAttesting
     private let installID: InstallID
+    private let priority: TaskPriority
     private(set) var task: Task<Void, Never>?
     private(set) var isStopped = false
 
-    init(attestor: any AppAttesting, installID: InstallID) {
+    init(attestor: any AppAttesting, installID: InstallID, priority: TaskPriority) {
         self.attestor = attestor
         self.installID = installID
+        self.priority = priority
     }
 
     /// Registers once `earlier` has ended; at most one run at a time.
@@ -366,7 +377,7 @@ final class AttestRegistration {
     func start(after earlier: Task<Void, Never>?) -> Task<Void, Never> {
         if let task { return task }
         let attestor = attestor, installID = installID
-        let run = Task.detached(priority: .utility) {
+        let run = Task.detached(priority: priority) {
             await earlier?.value
             await attestor.prepare(installID: installID)
         }

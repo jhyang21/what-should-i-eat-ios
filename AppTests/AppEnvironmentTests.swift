@@ -11,7 +11,8 @@ import WSIEServices
 struct AppEnvironmentTests {
     /// The live build order over a store file of the test's own, in a new
     /// folder, and a data-sharing marker on a defaults suite of its own, so
-    /// the tests never read or write the host app's store or defaults.
+    /// the tests never read or write the host app's store or defaults. The
+    /// attest work runs at `priority`, not the app's `.utility`.
     static func live(
         storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
@@ -21,8 +22,15 @@ struct AppEnvironmentTests {
     ) throws -> AppEnvironment {
         try AppEnvironment.live(
             storeURL: storeURL ?? newStoreURL(), attestor: attestor, readInstallID: readInstallID,
-            sharingOff: sharingOff ?? newMarker(), infoDictionary: infoDictionary)
+            sharingOff: sharingOff ?? newMarker(), infoDictionary: infoDictionary,
+            backgroundPriority: priority)
     }
+
+    /// For work a test waits for: a busy CI runner can start `.utility`
+    /// tasks seconds late, and `Wait.until` cannot raise a task's priority.
+    /// `aRetriedRebuildClearsOnceBeforeTheNewRegistration` checks that the
+    /// attest work started at it.
+    nonisolated static let priority = TaskPriority.userInitiated
 
     static func newStoreURL() throws -> URL {
         let folder = FileManager.default.temporaryDirectory
@@ -219,6 +227,7 @@ struct AppEnvironmentTests {
         // The old install's id, then the one the wipe gave.
         #expect(attestor.preparedIDs == reads.ids)
         #expect(Set(reads.ids).count == 2)
+        #expect(attestor.priorities == [Self.priority, Self.priority, Self.priority])
     }
 
     /// Each wipe gets a clear of its own: once a rebuild has gone through,
@@ -262,7 +271,8 @@ struct AttestRegistrationTests {
 
     @Test func aStopCancelsTheRunUnderWay() async throws {
         let attestor = HeldAttestor()
-        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        let registration = AttestRegistration(
+            attestor: attestor, installID: Self.installID, priority: AppEnvironmentTests.priority)
         let run = registration.start(after: nil)
         try await attestor.reached("prepare")
         registration.stop()
@@ -280,7 +290,8 @@ struct AttestRegistrationTests {
 
     @Test func aResumedRunWaitsForTheStoppedOne() async throws {
         let attestor = HeldAttestor()
-        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        let registration = AttestRegistration(
+            attestor: attestor, installID: Self.installID, priority: AppEnvironmentTests.priority)
         registration.start(after: nil)
         try await attestor.reached("prepare")
         // The stopped run stays inside `prepare` until the gate opens.
@@ -296,7 +307,8 @@ struct AttestRegistrationTests {
 
     @Test func aStartAfterAStopIsCancelled() async {
         let attestor = HeldAttestor()
-        let registration = AttestRegistration(attestor: attestor, installID: Self.installID)
+        let registration = AttestRegistration(
+            attestor: attestor, installID: Self.installID, priority: AppEnvironmentTests.priority)
         registration.stop()
         let run = registration.start(after: nil)
         #expect(run.isCancelled)
@@ -337,11 +349,14 @@ final class Gate: Sendable {
 final class HeldAttestor: AppAttesting {
     let gate = Gate()
     let forgetGate = Gate()
-    private let log = Mutex<(steps: [String], ids: [InstallID])>(([], []))
+    private let log = Mutex<(steps: [String], ids: [InstallID], priorities: [TaskPriority?])>(([], [], []))
 
     var steps: [String] { log.withLock { $0.steps } }
     /// The install id of each `prepare`, in order.
     var preparedIDs: [InstallID] { log.withLock { $0.ids } }
+    /// The priority each `prepare` and `forget` was started at; the base
+    /// one, since an awaited task's current one may be raised.
+    var priorities: [TaskPriority?] { log.withLock { $0.priorities } }
 
     /// Returns once `step` is logged (`Wait.until`).
     func reached(_ step: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
@@ -349,7 +364,9 @@ final class HeldAttestor: AppAttesting {
     }
 
     func prepare(installID: InstallID) async {
+        let priority = Task.basePriority
         log.withLock {
+            $0.priorities.append(priority)
             $0.steps.append("prepare")
             $0.ids.append(installID)
         }
@@ -362,7 +379,11 @@ final class HeldAttestor: AppAttesting {
     func invalidate(installID: InstallID) async {}
 
     func forget() async {
-        log.withLock { $0.steps.append("forget") }
+        let priority = Task.basePriority
+        log.withLock {
+            $0.priorities.append(priority)
+            $0.steps.append("forget")
+        }
         await forgetGate.wait()
         log.withLock { $0.steps.append("forgotten") }
     }
