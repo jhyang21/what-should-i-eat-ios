@@ -1,0 +1,27 @@
+No sign-in. Every feature works without an account, a purchase or a demo mode.
+
+WHAT TO TRY
+1. Tap "Help me choose" and answer the questions (2 to 6). Or tap the plate button (Just tell me) for a pick with no questions.
+2. On the result, tap a refine chip (for example Lighter), or tap one of the three other dishes.
+3. Tap "I'm having this". Allow location when asked. Up to three places nearby show on a map and in a list. Tap a directions button to open Apple Maps.
+4. Open Settings (top corner) and set a restriction, for example Vegan. Pick again: dishes that don't fit are not shown, and each diet line says "typical recipe; confirm with the restaurant".
+5. Open Meals (top corner) to see saved dishes and history.
+
+LOCATION
+- Asked only after "I'm having this", and only While Using. The app reads the location once per search to find places nearby.
+- If location is denied, the app asks for a city, ZIP code or address instead. It never picks a place for the user.
+
+OFFLINE
+- Picking a dish, saved meals and history work offline. Nearby shows an offline message.
+
+PLACES
+- Places and ratings come from Yelp through our server; the app never calls Yelp directly. If Yelp is unavailable, the app shows Apple Maps results, marked "From Apple Maps". The place search server is live for review.
+
+DIET FILTERS
+- Filters work from each dish's typical ingredients. The app never says a dish is safe; every diet line tells the user to confirm with the restaurant. Halal and kosher filters never claim certification.
+
+DATA
+- No ads, no tracking, no purchases.
+- Sharing usage data (which dishes were shown and picked, which buttons were used; never location or typed text) is OFF at install. To turn it on: Settings (top corner) > "Share usage data". Tap it again to turn it off. While off, no usage data is recorded or sent.
+- Whatever that switch says, the app sends a random install ID with App Attest setup and with place searches, so the server can check requests and limit their rate.
+- Settings > Delete everything erases all data on the phone and makes a new install ID. It keeps the sharing choice.

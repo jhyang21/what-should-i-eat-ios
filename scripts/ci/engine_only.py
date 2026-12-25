@@ -734,14 +734,16 @@ def gate_faults(patterns: list[Pattern], files: dict[str, str], targets: list[Ta
                 is_dir, is_file) -> list[str]:
     """Faults in the not-an-input list. files maps the repo paths of
     project.yml, Package.swift, ci.yml, fastlane/*, every tracked .xcconfig
-    and every tracked Swift file to their text."""
+    and every tracked Swift file to their text. A fastlane file the list
+    names is data, not a reader."""
     faults = []
     for prefix in ALWAYS_FULL:
         if any(on_list(prefix + name, patterns) for name in ALWAYS_FULL_PROBES):
             faults.append(f"{NOT_INPUT_FILE} names {prefix}, which is always an input")
     readers = {path: (("", PACKAGE_DIR), strip_hash_comments(text))
                for path, text in files.items()
-               if path == "project.yml" or path.startswith("fastlane/")}
+               if path == "project.yml"
+               or (path.startswith("fastlane/") and not on_list(path, patterns))}
     readers[WORKFLOW] = (("", PACKAGE_DIR), strip_hash_comments(macos_job(files[WORKFLOW])))
     for path, text in files.items():
         if path.endswith(".xcconfig"):
