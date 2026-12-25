@@ -3,21 +3,26 @@ import SwiftUI
 /// An action on a state view.
 public nonisolated struct WSIEStateAction {
     public let title: String
+    /// An accessibility identifier for the button, where two buttons on one
+    /// screen share a title (DesignDoc.md, section 9).
+    public let identifier: String?
     public let action: @MainActor () -> Void
 
-    public init(_ title: String, action: @escaping @MainActor () -> Void) {
+    public init(_ title: String, identifier: String? = nil, action: @escaping @MainActor () -> Void) {
         self.title = title
+        self.identifier = identifier
         self.action = action
     }
 }
 
 /// The one layout for empty, offline and error states (DesignDoc.md, Empty
-/// and error states): the empty plate on a `neutral` placemat, a `title`
-/// line, one `body` line, then a way forward. Never a dead end: give it a
-/// primary action, chips, or both, except where the doc lists none.
+/// and error states): the empty plate on a `neutral` placemat, or a symbol
+/// in its place, a `title` line, then a way forward. Never a dead end: give
+/// it a primary action, chips, or both, except where the doc lists none.
 public struct WSIEStateView: View {
     private let title: String
-    private let message: String
+    private let message: String?
+    private let symbol: String?
     private let chips: [WSIEChipItem]
     private let onChip: (WSIEChipItem) -> Void
     private let primary: WSIEStateAction?
@@ -25,11 +30,17 @@ public struct WSIEStateView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
-    ///   - chips: one per answer the user can drop ("No dish fits").
+    ///   - message: a `body` line under the title. The Copy rules allow none
+    ///     on a screen state (DesignDoc.md, Copy, rule 1); the launch
+    ///     failure screen keeps one until its copy is cut.
+    ///   - symbol: an SF Symbol (`WSIEIcon`) drawn in place of the plate,
+    ///     hidden from VoiceOver: the title says the same ("Offline").
+    ///   - chips: one per answer the user can drop.
     ///   - primary, secondary: at most one of each.
     public init(
         title: String,
-        message: String,
+        message: String? = nil,
+        symbol: String? = nil,
         chips: [WSIEChipItem] = [],
         onChip: @escaping (WSIEChipItem) -> Void = { _ in },
         primary: WSIEStateAction? = nil,
@@ -37,6 +48,7 @@ public struct WSIEStateView: View {
     ) {
         self.title = title
         self.message = message
+        self.symbol = symbol
         self.chips = chips
         self.onChip = onChip
         self.primary = primary
@@ -45,16 +57,22 @@ public struct WSIEStateView: View {
 
     public var body: some View {
         VStack(spacing: WSIESpace.s4) {
-            WSIEDishGlyph(
-                .emptyPlate,
-                size: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) ? WSIESize.glyphTile : WSIESize.glyphAnswer
-            )
+            if let symbol {
+                WSIESymbol(symbol, style: WSIEType.display, color: WSIEColor.textSecondary)
+            } else {
+                WSIEDishGlyph(
+                    .emptyPlate,
+                    size: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize) ? WSIESize.glyphTile : WSIESize.glyphAnswer
+                )
+            }
             VStack(spacing: WSIESpace.s2) {
                 Text(title)
                     .wsieText(WSIEType.title)
                     .accessibilityAddTraits(.isHeader)
-                Text(message)
-                    .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+                if let message {
+                    Text(message)
+                        .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+                }
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -68,9 +86,11 @@ public struct WSIEStateView: View {
             }
             if let primary {
                 WSIEPrimaryButton(primary.title, action: primary.action)
+                    .wsieIdentifier(primary.identifier)
             }
             if let secondary {
                 WSIESecondaryButton(secondary.title, action: secondary.action)
+                    .wsieIdentifier(secondary.identifier)
             }
         }
         .frame(maxWidth: .infinity)
@@ -154,7 +174,10 @@ public extension View {
 /// large text.
 ///
 /// The bar is an overlay, and the content gets a bottom margin of the bar's
-/// measured height so its end clears the bar.
+/// measured height so its end clears the bar. Content that scrolls under
+/// the bar is on screen but covered, so the layout tells its content where
+/// the bar starts (`wsiePinnedBarTop`); a feature that counts what is seen
+/// measures against it with `WSIEPinnedBar.uncovered(_:barTop:)`.
 ///
 /// One scroll view at every size: only the action moves. The audit raises
 /// the text size while it checks clipped text; when this layout swapped
@@ -167,6 +190,7 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
     private let action: Action
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var barHeight: CGFloat = 0
+    @State private var barTop: CGFloat?
 
     public init(@ViewBuilder content: () -> Content, @ViewBuilder action: () -> Action) {
         self.content = content()
@@ -184,13 +208,65 @@ public struct WSIEPinnedActionLayout<Content: View, Action: View>: View {
                         .padding(.bottom, WSIESpace.s4)
                 }
             }
+            .environment(\.wsiePinnedBarTop, WSIEPinnedBar.top(measured: barTop, actionScrolls: actionScrolls))
         }
         .overlay(alignment: .bottom) {
             if !actionScrolls {
                 WSIEPinnedActionBar { action }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                        barHeight = frame.height
+                        barTop = frame.minY
+                    }
             }
         }
+    }
+}
+
+private nonisolated struct WSIEPinnedBarTopKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+public nonisolated extension EnvironmentValues {
+    /// Where the pinned action bar starts, as a y in global coordinates
+    /// (`.global`), for the content of a `WSIEPinnedActionLayout`. Nil when
+    /// no bar covers the content: outside the layout, or at accessibility
+    /// sizes, where the action scrolls with the content. Before the bar's
+    /// first layout it is `-infinity`, so nothing counts as seen until
+    /// the bar is measured (`WSIEPinnedBar.top`).
+    var wsiePinnedBarTop: CGFloat? {
+        get { self[WSIEPinnedBarTopKey.self] }
+        set { self[WSIEPinnedBarTopKey.self] = newValue }
+    }
+}
+
+/// What the pinned action bar leaves in view.
+public nonisolated enum WSIEPinnedBar {
+    /// The `wsiePinnedBarTop` a layout passes down: nil when the action
+    /// scrolls (no bar), `-infinity` while a bar is shown but not yet
+    /// measured (it may cover anything), else its measured top.
+    static func top(measured: CGFloat?, actionScrolls: Bool) -> CGFloat? {
+        actionScrolls ? nil : (measured ?? -.infinity)
+    }
+
+    /// The part of `frame` (global coordinates) above the bar that starts
+    /// at `barTop` (`wsiePinnedBarTop`): the whole frame when there is no
+    /// bar, an empty rect when the bar covers all of it. A tile counts as
+    /// seen by this rect, never by its full frame.
+    public static func uncovered(_ frame: CGRect, barTop: CGFloat?) -> CGRect {
+        guard let barTop else { return frame }
+        return CGRect(x: frame.minX, y: frame.minY, width: frame.width,
+                      height: max(0, min(frame.maxY, barTop) - frame.minY))
+    }
+
+    /// The share of a tile that must show above the bar for it to count as
+    /// seen: half, the same as `onScrollVisibilityChange`'s default
+    /// threshold, so the two checks a feature makes agree.
+    static let seenShare: CGFloat = 0.5
+
+    /// Whether at least `seenShare` of `frame` shows above the bar. A frame
+    /// of no height is never seen.
+    public static func isSeen(_ frame: CGRect, barTop: CGFloat?) -> Bool {
+        frame.height > 0 && uncovered(frame, barTop: barTop).height >= frame.height * seenShare
     }
 }
 
@@ -227,5 +303,16 @@ struct WSIEPinnedActionBar<Action: View>: View {
         .background(WSIEColor.background)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(WSIETourID.pinnedActionBar)
+    }
+}
+
+extension View {
+    /// `accessibilityIdentifier` when `id` is set; otherwise the view as is.
+    @ViewBuilder func wsieIdentifier(_ id: String?) -> some View {
+        if let id {
+            accessibilityIdentifier(id)
+        } else {
+            self
+        }
     }
 }
