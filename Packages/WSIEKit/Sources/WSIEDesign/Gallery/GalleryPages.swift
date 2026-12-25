@@ -199,6 +199,7 @@ struct WSIEGalleryChipsPage: View {
                     WSIETag("Apple Maps")
                     WSIETag("Vegetarian")
                     WSIETag("Halal", notApplied: "not applied to this search")
+                    WSIERemovableTag("Closer", accessibilityLabel: "Remove Closer") {}
                     WSIERemovableTag("Cheaper", notApplied: "not applied to this search",
                                      accessibilityLabel: "Remove Cheaper") {}
                 }

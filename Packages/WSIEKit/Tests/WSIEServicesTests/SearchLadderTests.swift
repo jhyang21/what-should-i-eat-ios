@@ -115,6 +115,9 @@ struct PlaceFiltersTests {
 
     @Test func requestedRefinementsFollowTheFilters() {
         #expect(PlaceFilters.default.requestedRefinements.isEmpty)
+        for refinement in PlaceRefinement.allCases {
+            #expect(PlaceFilters.default.refined(refinement).requestedRefinements == [refinement])
+        }
         #expect(PlaceFilters.default.refined(.cheaper).refined(.openNow).requestedRefinements == [.cheaper, .openNow])
     }
 

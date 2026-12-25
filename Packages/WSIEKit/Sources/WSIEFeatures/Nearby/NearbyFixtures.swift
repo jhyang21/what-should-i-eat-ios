@@ -71,6 +71,15 @@ enum NearbyFixtures {
         }, reached: {
             if case .shown(.empty) = $0.phase { true } else { false }
         }),
+        // Closer kept across a relaunch, Yelp off in the build: the tag is
+        // the one way off, since there is no Undo.
+        nearby("nearby-empty-refined", wanted: "empty, Closer applied, no Undo", parts: {
+            $0.asksYelp = false
+            $0.apple = .apple(.empty)
+        }, restored: NearbySaved(typedOrigin: nil, filters: PlaceFilters.default.refined(.closer)), reached: {
+            guard case .shown(.empty) = $0.phase else { return false }
+            return $0.tags.map(\.removes) == [.closer] && $0.undoStack.isEmpty
+        }),
         nearby("nearby-provider-down", wanted: "providerDown", parts: {
             $0.yelp = .yelp(.failure(.unavailable))
             $0.apple = .apple(.failure(.unavailable))

@@ -342,8 +342,9 @@ struct NearbyModelTests {
     }
 
     /// A relaunch at the smallest radius with Apple alone leaves no chip and
-    /// no Undo, so the card shows no chip row (`NearbyResultsCard`).
-    @Test func appleAtTheSmallestRadiusOffersNothing() async throws {
+    /// no Undo, so the card shows no chip row (`NearbyResultsCard`); the
+    /// Closer tag is the way off.
+    @Test func appleAtTheSmallestRadiusOffersNoChip() async throws {
         var filters = PlaceFilters.default
         while filters != filters.refined(.closer) { filters = filters.refined(.closer) }
         let (model, _, _) = try Self.make(restored: NearbySaved(typedOrigin: nil, filters: filters)) {
@@ -353,11 +354,11 @@ struct NearbyModelTests {
         let results = try #require(model.shownResults)
         #expect(model.chips(for: results).isEmpty)
         #expect(model.undoStack.isEmpty)
+        #expect(Self.removable(in: model) == [.closer])
     }
 
     /// Yelp goes down with Cheaper on: Apple answers, the Cheaper chip
-    /// goes, and the results still say it was not applied, for the struck
-    /// tag (`NearbyCopy.tags`).
+    /// goes, and the results still say it was not applied.
     @Test func aRefinementAFallbackDropsLosesItsChipNotItsMark() async throws {
         let cheaper = NearbySaved(typedOrigin: nil, filters: PlaceFilters.default.refined(.cheaper))
         let (model, _, _) = try Self.make(restored: cheaper) { $0.yelp = .yelp(.failure(.unavailable)) }
@@ -366,60 +367,99 @@ struct NearbyModelTests {
         try #require(results.source == .apple && results.isFallback)
         #expect(results.unappliedRefinements == [.cheaper])
         #expect(model.chips(for: results).map(\.title) == ["Closer"])
-        let tags = NearbyCopy.tags(results, restrictions: model.deps.catalogue.vocabulary.restrictions)
-        #expect(tags.contains(NearbyCopy.Tag(title: "Cheaper", isStruck: true, removes: .cheaper)))
     }
 
-    /// What Apple drops when every refinement is on.
-    nonisolated static let dropped = PlaceRefinement.allCases.reduce(PlaceFilters.default) { $0.refined($1) }
-        .requestedRefinements.subtracting(AppleSearchProvider.refinements)
+    /// A way a search can end, and who answered it.
+    enum Outcome: CaseIterable {
+        case yelpPlaces, applePlaces, applePlacesForYelp
+        case yelpEmpty, appleEmpty
+        case offline, denied, providersDown
 
-    /// A refinement set while Yelp answered, then dropped by Apple after a
-    /// relaunch, has no chip and no Undo. Its struck tag takes it off, in
-    /// the search and in what the shell keeps for the next launch, and
-    /// leaves the others on.
-    @Test(arguments: dropped)
-    func aDroppedRefinementsTagTakesItOffAfterARelaunch(_ refinement: PlaceRefinement) async throws {
-        let others = Self.dropped.subtracting([refinement])
+        @MainActor func set(_ parts: inout FixtureParts) {
+            switch self {
+            case .yelpPlaces: break
+            case .applePlaces: parts.asksYelp = false
+            case .applePlacesForYelp: parts.yelp = .yelp(.failure(.unavailable))
+            case .yelpEmpty:
+                parts.yelp = .yelp(.empty)
+                parts.apple = .apple(.empty)
+            case .appleEmpty:
+                parts.asksYelp = false
+                parts.apple = .apple(.empty)
+            case .offline: parts.reachability = FixedReachability(online: false)
+            case .denied: parts.location = FixedLocationService(authorization: .denied)
+            case .providersDown:
+                parts.yelp = .yelp(.failure(.unavailable))
+                parts.apple = .apple(.failure(.unavailable))
+            }
+        }
+
+        /// The state's name (`NearbyModel.stateName`).
+        var stateName: String {
+            switch self {
+            case .yelpPlaces: "results from yelp"
+            case .applePlaces: "results from apple"
+            case .applePlacesForYelp: "results from apple, fallback"
+            case .yelpEmpty, .appleEmpty: "empty"
+            case .offline: "offline"
+            case .denied: "locationNeeded(denied)"
+            case .providersDown: "providerDown"
+            }
+        }
+
+        /// What the provider that answered cannot apply; nothing when none did.
+        var dropped: Set<PlaceRefinement> {
+            switch self {
+            case .applePlaces, .applePlacesForYelp, .appleEmpty: [.cheaper, .openNow]
+            case .yelpPlaces, .yelpEmpty, .offline, .denied, .providersDown: []
+            }
+        }
+    }
+
+    /// Every refinement set, then a relaunch, for each way the search can
+    /// end: each has its tag, struck when the provider dropped it. A tap
+    /// takes that one off, in the search and in what the shell keeps for
+    /// the next launch, leaves the others on, and can be undone.
+    @Test(arguments: Outcome.allCases, PlaceRefinement.allCases)
+    func everyRefinementHasATagThatTakesItOff(_ outcome: Outcome, _ refinement: PlaceRefinement) async throws {
+        let all = Set(PlaceRefinement.allCases)
         let set = SaveLog()
         let (first, _, _) = try Self.make(saves: set)
         await first.start()
-        for refinement in Self.dropped { await first.refine(refinement) }
+        for refinement in PlaceRefinement.allCases { await first.refine(refinement) }
 
         let taken = SaveLog()
-        let (second, parts, _) = try Self.make(restored: try #require(set.values.last), saves: taken) {
-            $0.yelp = .yelp(.failure(.unavailable))
-        }
+        let (second, _, _) = try Self.make(restored: try #require(set.values.last), saves: taken) { outcome.set(&$0) }
         await second.start()
+        try #require(second.stateName == outcome.stateName)
         #expect(second.undoStack.isEmpty)
-        #expect(Self.removable(in: second) == Self.dropped)
+        #expect(Self.removable(in: second) == all)
+        #expect(Self.removable(in: second, struck: true) == outcome.dropped)
 
+        let others = all.subtracting([refinement])
         await second.remove(refinement)
-        #expect(parts.apple.queries.count == 2)
-        #expect(parts.apple.queries.last?.filters.requestedRefinements == others)
+        #expect(second.stateName == outcome.stateName)
+        #expect(second.request.filters.requestedRefinements == others)
         #expect(Self.removable(in: second) == others)
         #expect(second.undoStack.count == 1)
         #expect(taken.values.last?.filters.requestedRefinements == others)
 
         await second.undo()
-        #expect(Self.removable(in: second) == Self.dropped)
+        #expect(Self.removable(in: second) == all)
     }
 
-    /// The refinements the tags on screen take off.
-    private static func removable(in model: NearbyModel) -> Set<PlaceRefinement> {
-        guard let results = model.shownResults else { return [] }
-        return Set(NearbyCopy.tags(results, restrictions: model.deps.catalogue.vocabulary.restrictions)
-            .compactMap(\.removes))
+    /// The refinements the tags on screen take off; with `struck`, only
+    /// those the provider dropped.
+    private static func removable(in model: NearbyModel, struck: Bool = false) -> Set<PlaceRefinement> {
+        Set(model.tags.filter { $0.isStruck || !struck }.compactMap(\.removes))
     }
 
-    @Test func aRefinementThatWasAppliedHasNothingToRemove() async throws {
+    @Test func aRefinementNotInForceHasNothingToRemove() async throws {
         let (model, parts, _) = try Self.make()
         await model.start()
-        await model.refine(.openNow)
         await model.remove(.openNow)
-        #expect(model.request.filters.openNow)
-        #expect(model.undoStack.count == 1)
-        #expect(parts.yelp.queries.count == 2)
+        #expect(model.undoStack.isEmpty)
+        #expect(parts.yelp.queries.count == 1)
     }
 
     @Test func anotherPlaceMovesTheFocusAndUndoMovesItBack() async throws {
@@ -676,13 +716,25 @@ struct NearbyModelTests {
         #expect(yelp.errorKey == nil)
     }
 
-    /// Yelp switched off at the server (`supabase/README.md`, `YELP_API_KEY`)
-    /// is Apple's places alone, with no error.
-    @Test func yelpSwitchedOffShowsApplesPlaces() async throws {
-        let (model, _, _) = try Self.make { $0.yelp = .yelp(.failure(.notConfigured)) }
+    /// The build's Yelp switch off (docs/app-spec.md, 2.1): Yelp is never
+    /// asked, and Apple's places are the answer, not a fallback.
+    @Test func withTheYelpSwitchOffAppleIsTheOneSource() async throws {
+        let (model, parts, _) = try Self.make { $0.asksYelp = false }
         await model.start()
         let results = try #require(model.shownResults)
         #expect(results.source == .apple)
+        #expect(!results.places.isEmpty)
+        #expect(results.fallbacks.isEmpty)
+        #expect(parts.yelp.queries.isEmpty)
+    }
+
+    /// A build that asks Yelp, and a server with no Yelp key
+    /// (`supabase/README.md`, `YELP_API_KEY`): Apple's places, with no error.
+    @Test func aNotConfiguredYelpFallsBackToApplesPlaces() async throws {
+        let (model, _, _) = try Self.make { $0.yelp = .yelp(.failure(.notConfigured)) }
+        await model.start()
+        let results = try #require(model.shownResults)
+        #expect(results.source == .apple && results.isFallback)
         #expect(!results.places.isEmpty)
         #expect(results.places.allSatisfy { $0.source == .apple && $0.rating == nil })
         #expect(model.errorKey == nil)

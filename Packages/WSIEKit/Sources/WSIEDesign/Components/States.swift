@@ -17,12 +17,13 @@ public nonisolated struct WSIEStateAction {
 
 /// The one layout for empty, offline and error states (DesignDoc.md, Empty
 /// and error states): the empty plate on a `neutral` placemat, or a symbol
-/// in its place, a `title` line, then a way forward. Never a dead end: give
-/// it a primary action, chips, or both, except where the doc lists none.
-public struct WSIEStateView: View {
+/// in its place, a `title` line, any `tags`, then a way forward. Never a
+/// dead end: give it a primary action, chips, or both, except where the doc lists none.
+public struct WSIEStateView<Tags: View>: View {
     private let title: String
     private let message: String?
     private let symbol: String?
+    private let tags: Tags
     private let chips: [WSIEChipItem]
     private let onChip: (WSIEChipItem) -> Void
     private let primary: WSIEStateAction?
@@ -35,8 +36,9 @@ public struct WSIEStateView: View {
     ///     failure screen keeps one until its copy is cut.
     ///   - symbol: an SF Symbol (`WSIEIcon`) drawn in place of the plate,
     ///     hidden from VoiceOver: the title says the same ("Offline").
-    ///   - chips: one per answer the user can drop.
+    ///   - chips: ways back, such as Undo.
     ///   - primary, secondary: at most one of each.
+    ///   - tags: what limited the search, under the title.
     public init(
         title: String,
         message: String? = nil,
@@ -44,11 +46,13 @@ public struct WSIEStateView: View {
         chips: [WSIEChipItem] = [],
         onChip: @escaping (WSIEChipItem) -> Void = { _ in },
         primary: WSIEStateAction? = nil,
-        secondary: WSIEStateAction? = nil
+        secondary: WSIEStateAction? = nil,
+        @ViewBuilder tags: () -> Tags
     ) {
         self.title = title
         self.message = message
         self.symbol = symbol
+        self.tags = tags()
         self.chips = chips
         self.onChip = onChip
         self.primary = primary
@@ -77,6 +81,8 @@ public struct WSIEStateView: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
 
+            tags
+
             if !chips.isEmpty {
                 WSIEFlowLayout() {
                     ForEach(chips) { chip in
@@ -94,6 +100,23 @@ public struct WSIEStateView: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+public extension WSIEStateView where Tags == EmptyView {
+    /// A state with no tags.
+    init(
+        title: String,
+        message: String? = nil,
+        symbol: String? = nil,
+        chips: [WSIEChipItem] = [],
+        onChip: @escaping (WSIEChipItem) -> Void = { _ in },
+        primary: WSIEStateAction? = nil,
+        secondary: WSIEStateAction? = nil
+    ) {
+        self.init(
+            title: title, message: message, symbol: symbol, chips: chips, onChip: onChip,
+            primary: primary, secondary: secondary, tags: { EmptyView() })
     }
 }
 

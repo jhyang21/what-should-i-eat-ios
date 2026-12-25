@@ -181,12 +181,11 @@ final class NearbyModel {
         await run(next, focus: focus)
     }
 
-    /// Takes off a refinement the provider that answered could not apply,
-    /// and searches again. Its struck tag's act: the filters outlive the
-    /// cover's undo steps, so the tag is the way off after a relaunch.
-    /// Does nothing for a refinement the results do not name as dropped.
+    /// Takes a refinement off and searches again: its tag's act. The
+    /// filters outlive the cover's undo steps, so the tag is the way off
+    /// after a relaunch. Does nothing for a refinement with no tag.
     func remove(_ refinement: PlaceRefinement) async {
-        guard let results = shownResults, results.unappliedRefinements.contains(refinement) else { return }
+        guard tags.contains(where: { $0.removes == refinement }) else { return }
         undoStack.append(NearbyStep(request: request, focus: focus))
         await run(request.without(refinement), focus: focus)
     }
@@ -337,6 +336,24 @@ final class NearbyModel {
             chips.append(WSIEChipItem(id: NearbyChipKind.anotherPlace.id, title: NearbyCopy.anotherPlace))
         }
         return chips
+    }
+
+    /// The tags on the outcome shown. One rule for every screen: each
+    /// refinement in force has a tag that takes it off (`remove`), struck
+    /// when the provider that answered could not apply it. Results also
+    /// say whose places they are and which diet words were dropped. None
+    /// while asking or searching: there is no outcome yet.
+    var tags: [NearbyCopy.Tag] {
+        guard case let .shown(state) = phase else { return [] }
+        switch state {
+        case let .results(results):
+            return NearbyCopy.tags(results, restrictions: deps.catalogue.vocabulary.restrictions)
+        case let .empty(results):
+            return NearbyCopy.refinementTags(results.filters, dropped: results.unappliedRefinements)
+        case .locationNeeded, .offline, .providerDown:
+            // No provider answered, so none dropped anything.
+            return NearbyCopy.refinementTags(request.filters, dropped: [])
+        }
     }
 
     /// The problem the screen shows, for the `errorShown` haptic

@@ -46,11 +46,10 @@ struct NearbyCopyTests {
         #expect(tags(Self.results(.apple, qualifiers: ["halal"])).map(\.title) == ["Apple Maps", "Halal"])
     }
 
-    /// Every refinement the provider dropped gets a struck tag under its
-    /// chip's title, before the diet words: the chip itself is gone, so
-    /// the tag takes the refinement off. A diet word's tag takes off
-    /// nothing.
-    @Test func everyDroppedRefinementGetsAStruckTag() throws {
+    /// Every refinement in force gets a tag under its chip's title, before
+    /// the diet words, that takes it off; struck when the provider dropped
+    /// it. A diet word's tag takes off nothing.
+    @Test func everyRefinementInForceGetsATag() throws {
         let restrictions = try Catalogue.bundled().vocabulary.restrictions
         let asked = PlaceFilters.default.refined(.closer).refined(.cheaper).refined(.openNow)
         func tags(_ source: PlaceSource) -> [NearbyCopy.Tag] {
@@ -58,11 +57,13 @@ struct NearbyCopyTests {
         }
         #expect(tags(.apple) == [
             NearbyCopy.Tag(title: "Apple Maps", isStruck: false),
+            NearbyCopy.Tag(title: "Closer", isStruck: false, removes: .closer),
             NearbyCopy.Tag(title: "Cheaper", isStruck: true, removes: .cheaper),
             NearbyCopy.Tag(title: "Open now", isStruck: true, removes: .openNow),
             NearbyCopy.Tag(title: "Halal", isStruck: true),
         ])
-        #expect(tags(.yelp).map(\.title) == ["Halal"])
+        #expect(tags(.yelp).map(\.title) == ["Closer", "Cheaper", "Open now", "Halal"])
+        #expect(tags(.yelp).map(\.isStruck) == [false, false, false, true])
         #expect(NearbyCopy.removeLabel(.openNow) == "Remove Open now")
     }
 

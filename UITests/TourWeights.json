@@ -34,6 +34,7 @@
         "nearby-apple": "estimate",
         "nearby-apple-refined": "estimate",
         "nearby-empty": 49243723279,
+        "nearby-empty-refined": "estimate",
         "nearby-fallback-rung": 49243723279,
         "nearby-loading": 49243723279,
         "nearby-location-ask": 49243723279,
@@ -94,6 +95,7 @@
         "nearby-apple": 22,
         "nearby-apple-refined": 65,
         "nearby-empty": 28,
+        "nearby-empty-refined": 28,
         "nearby-fallback-rung": 22,
         "nearby-loading": 30,
         "nearby-location-ask": 25,
@@ -156,6 +158,7 @@
         "nearby-apple": "estimate",
         "nearby-apple-refined": "estimate",
         "nearby-empty": 49243723279,
+        "nearby-empty-refined": "estimate",
         "nearby-fallback-rung": 49243723279,
         "nearby-loading": 49243723279,
         "nearby-location-ask": 49243723279,
@@ -216,6 +219,7 @@
         "nearby-apple": 22,
         "nearby-apple-refined": 21,
         "nearby-empty": 24,
+        "nearby-empty-refined": 24,
         "nearby-fallback-rung": 22,
         "nearby-loading": 24,
         "nearby-location-ask": 24,
@@ -278,6 +282,7 @@
         "nearby-apple": "estimate",
         "nearby-apple-refined": "estimate",
         "nearby-empty": 49243723279,
+        "nearby-empty-refined": "estimate",
         "nearby-fallback-rung": 49243723279,
         "nearby-loading": 49243723279,
         "nearby-location-ask": 49243723279,
@@ -338,6 +343,7 @@
         "nearby-apple": 22,
         "nearby-apple-refined": 25,
         "nearby-empty": 21,
+        "nearby-empty-refined": 21,
         "nearby-fallback-rung": 21,
         "nearby-loading": 19,
         "nearby-location-ask": 22,
@@ -400,6 +406,7 @@
         "nearby-apple": "estimate",
         "nearby-apple-refined": "estimate",
         "nearby-empty": 49243723279,
+        "nearby-empty-refined": "estimate",
         "nearby-fallback-rung": 49243723279,
         "nearby-loading": 49243723279,
         "nearby-location-ask": 49243723279,
@@ -460,6 +467,7 @@
         "nearby-apple": 26,
         "nearby-apple-refined": 18,
         "nearby-empty": 22,
+        "nearby-empty-refined": 22,
         "nearby-fallback-rung": 23,
         "nearby-loading": 27,
         "nearby-location-ask": 26,
@@ -490,7 +498,7 @@
     }
   },
   "estimates": {
-    "owner": "the design module (gallery-meals); the Nearby branch owner (nearby-apple, nearby-apple-refined)",
-    "removal": "the first screenshots run that tours gallery-meals, nearby-apple and nearby-apple-refined in every configuration; copy its TourWeights.proposed.json seconds and run id for each"
+    "owner": "the design module (gallery-meals); the Nearby branch owner (nearby-apple, nearby-apple-refined, nearby-empty-refined)",
+    "removal": "the first screenshots run that tours gallery-meals, nearby-apple, nearby-apple-refined and nearby-empty-refined in every configuration; copy its TourWeights.proposed.json seconds and run id for each"
   }
 }

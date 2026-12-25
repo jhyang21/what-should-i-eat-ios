@@ -16,6 +16,7 @@ struct NearbyStateScreen: View {
     let model: NearbyModel
     let kind: Kind
     @Environment(\.openURL) private var openURL
+    @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
         WSIEScrollPage {
@@ -26,9 +27,10 @@ struct NearbyStateScreen: View {
                         title: title,
                         symbol: symbol,
                         chips: chips,
-                        onChip: { _ in Task { await model.undo() } },
+                        onChip: { _ in undo() },
                         primary: actions.primary,
-                        secondary: actions.secondary
+                        secondary: actions.secondary,
+                        tags: { NearbyTags(model: model) }
                     )
                     if isDenied {
                         // Denied: the field itself, not a button to it.
@@ -63,10 +65,10 @@ struct NearbyStateScreen: View {
         if case .shown(.offline) = kind { WSIEIcon.offline } else { nil }
     }
 
-    /// Undo on an empty result, so a refinement that found nothing can be
-    /// taken back.
+    /// Undo on any outcome with a step to take back: a refinement that
+    /// found nothing, or a tag taken off while offline.
     private var chips: [WSIEChipItem] {
-        guard case .shown(.empty) = kind, !model.undoStack.isEmpty else { return [] }
+        guard case .shown = kind, !model.undoStack.isEmpty else { return [] }
         return [WSIEChipItem(id: Self.undoChip, title: NearbyCopy.undo)]
     }
 
@@ -102,6 +104,11 @@ struct NearbyStateScreen: View {
         case .shown(.empty): NearbyID.empty
         case .shown(.providerDown), .shown(.results): NearbyID.providerDown
         }
+    }
+
+    private func undo() {
+        haptics?.play(.undo)
+        Task { await model.undo() }
     }
 
     /// Back from Settings, the cover's `becameActive` searches again if

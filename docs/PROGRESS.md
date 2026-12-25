@@ -470,6 +470,8 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   now only when in `PlaceResults.supportedRefinements` (lead's ruling,
   2026-12-25). Each provider declares what it can apply; Apple applies
   Closer alone. `nearby-apple` and `nearby-apple-refined` tour that screen.
+  Every refinement in force has a tag that takes it off, on results and on
+  every state screen (lead's ruling, 2026-12-25; `NearbyModel.tags`).
   A saved Yelp place whose lookup fails shows the dish only, and no link is
   ever built from an id (app spec 6.3, D9): `YelpLinks.businessPage` is gone.
   Off, App Attest does not run either (lead's ruling, 2026-12-24): nothing

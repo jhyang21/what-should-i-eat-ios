@@ -33,20 +33,33 @@ extension TourChecks {
         XCTAssertTrue(yelp.isEmpty, "the Apple screen names Yelp: \(yelp)")  // tour-failure: state
     }
 
-    /// The one refinement Apple dropped is a button that says what a tap
-    /// does and that the search left the word out (DesignDoc.md, section 2,
-    /// Tag). `nearby-refined` drops Cheaper.
-    static func nearbyDroppedRefinement(_ app: XCUIApplication) {
-        let id = TourID.Nearby.removeRefinement
-        guard let elements = screenElements(after: id, app, missing: "no tag to take the dropped refinement off",
-                                            check: "the dropped refinement check")
-        else { return }
-        let tags = elements.filter { $0.identifier == id }
-        XCTAssertEqual(tags.map(\.label), ["Remove Cheaper"], "the dropped refinement's tag")  // tour-failure: state
-        for tag in tags {
-            XCTAssertEqual(tag.elementType, .button, "\(tag.label): element type \(tag.elementType.rawValue)")  // tour-failure: state
-            XCTAssertTrue(tag.isEnabled, "\(tag.label): not enabled")  // tour-failure: state
-            XCTAssertFalse((tag.value as? String ?? "").isEmpty, "\(tag.label): does not say it was not applied")  // tour-failure: state
+    /// The Apple screen after Closer: no word of Yelp, and Closer's tag.
+    static func nearbyAppleRefined(_ app: XCUIApplication) {
+        nearbyNamesNoYelp(app)
+        nearbyRefinementTags(applied: ["Closer"])(app)
+    }
+
+    /// Every refinement in force is a button that says what a tap does,
+    /// and, when the provider dropped it, that the search left the word out
+    /// (DesignDoc.md, section 2, Tag).
+    static func nearbyRefinementTags(
+        applied: [String] = [], dropped: [String] = []
+    ) -> @MainActor (XCUIApplication) -> Void {
+        { app in
+            let id = TourID.Nearby.removeRefinement
+            guard let elements = screenElements(after: id, app, missing: "no tag to take a refinement off",
+                                                check: "the refinement tags check")
+            else { return }
+            let tags = elements.filter { $0.identifier == id }
+            func labels(saysNotApplied: Bool) -> [String] {
+                tags.filter { ($0.value as? String ?? "").isEmpty != saysNotApplied }.map(\.label)
+            }
+            XCTAssertEqual(labels(saysNotApplied: false), applied.map { "Remove \($0)" }, "applied tags")  // tour-failure: state
+            XCTAssertEqual(labels(saysNotApplied: true), dropped.map { "Remove \($0)" }, "dropped tags")  // tour-failure: state
+            for tag in tags {
+                XCTAssertEqual(tag.elementType, .button, "\(tag.label): element type \(tag.elementType.rawValue)")  // tour-failure: state
+                XCTAssertTrue(tag.isEnabled, "\(tag.label): not enabled")  // tour-failure: state
+            }
         }
     }
 

@@ -97,17 +97,20 @@ public struct WSIETag: View {
     }
 }
 
-/// A struck tag the user can take off: a word they chose that the search
-/// left out. It looks like a struck `WSIETag` with a cross after the word,
-/// and the whole tag is the button, `minTapTarget` tall. VoiceOver reads
-/// `accessibilityLabel` ("Remove Open now"), then `notApplied` as its value.
+/// A tag the user can take off: a word they chose. It looks like a
+/// `WSIETag` with a cross after the word, struck with `notApplied` as
+/// VoiceOver's value when the search left the word out, and the whole tag
+/// is the button, `minTapTarget` tall. VoiceOver reads `accessibilityLabel`
+/// ("Remove Open now"), then the value if any.
 public struct WSIERemovableTag: View {
     private let title: String
-    private let notApplied: String
+    private let notApplied: String?
     private let accessibilityLabel: String
     private let action: () -> Void
 
-    public init(_ title: String, notApplied: String, accessibilityLabel: String, action: @escaping () -> Void) {
+    public init(
+        _ title: String, notApplied: String? = nil, accessibilityLabel: String, action: @escaping () -> Void
+    ) {
         self.title = title
         self.notApplied = notApplied
         self.accessibilityLabel = accessibilityLabel
@@ -116,12 +119,12 @@ public struct WSIERemovableTag: View {
 
     public var body: some View {
         Button(action: action) {
-            WSIETagFace(title: title, isStruck: true, symbol: WSIEIcon.dismiss)
+            WSIETagFace(title: title, isStruck: notApplied != nil, symbol: WSIEIcon.dismiss)
                 .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
         }
         .buttonStyle(WSIEPressStyle(.plain))
         .accessibilityLabel(accessibilityLabel)
-        .accessibilityValue(Text(notApplied))
+        .wsieAccessibilityValue(notApplied)
     }
 }
 

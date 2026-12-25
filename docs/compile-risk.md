@@ -861,8 +861,11 @@ Compile:
     `case .refine(.closer)` on a nested payload; `init?(id:)` assigning
     `self` in a `nonisolated enum`.
 19. Calls into WSIEDesign from Nearby:
-    `WSIEStateView(title:message:symbol:chips:onChip:primary:secondary:)`
-    called with `message` left out, which needs its default of nil
+    `WSIEStateView(title:message:symbol:chips:onChip:primary:secondary:tags:)`
+    called with `message` left out, which needs its default of nil, and
+    `tags` as a labelled closure; the generic `WSIEStateView<Tags>` and its
+    `where Tags == EmptyView` init (`States.swift`), which every caller
+    with no tags must resolve to
     (`NearbyStates.swift`, `NearbyStateScreen`), `WSIEIcon.offline`,
     `WSIEChipItem(id:title:isSelected:)` (`NearbyModel.chips(for:)`), and
     `WSIETag(_:notApplied:)` and
@@ -901,7 +904,9 @@ Run time (open until the named check passes):
    `accessibilityLabel` and an `accessibilityValue`, expected to read as one
    `.button` with that label and value, and to pass the hit region audit on
    gallery-chips and `nearby-refined`. Removed when both pass, the second
-   with `TourChecks.nearbyDroppedRefinement`.
+   with `TourChecks.nearbyRefinementTags`. The same check expects a plain
+   removable tag to read an empty value (`nearby-apple-refined`,
+   `nearby-empty-refined`).
 5. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
    again when the pins change. Check on a device or simulator that a
    refinement or Another place frames the new pins; if it stays on the

@@ -148,12 +148,12 @@ such as a source ("Apple Maps") or a diet or refine word. `footnote` in
 `textPrimary` on a `surfaceSunken` capsule; not a button. With
 `notApplied` it is struck through in `textSecondary` and the words are
 VoiceOver's value, so the mark never comes without them (Copy, rule 5).
-A struck word the user can take off is a `WSIERemovableTag`: the same tag
-with a cross (`WSIEIcon.dismiss`) after the word, the whole of it a button
-at least `minTapTarget` tall. VoiceOver reads "Remove Open now", then "not
-applied to this search". A refinement gets one, since a provider that
-drops it also hides its chip; a diet word stays a plain struck tag, since
-the restrictions own it.
+A word the user can take off is a `WSIERemovableTag`: the same tag, plain
+or struck, with a cross (`WSIEIcon.dismiss`) after the word, the whole of
+it a button at least `minTapTarget` tall. VoiceOver reads "Remove Open
+now", then, when struck, "not applied to this search". Every refinement in
+force gets one. A diet word's
+tag is not a button, since the restrictions own it.
 `WSIETag` replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
 gallery still shows until app-spec stops naming it and it is deleted.
 
@@ -515,7 +515,8 @@ reads its message (`TourChecks.fieldsReadTheirMessage`).
 
 One layout for every state screen (`WSIEStateView`): a glyph (empty plate on a
 `neutral` placemat at `glyphAnswer`, or a symbol in its place via
-`symbol:`), one `title` line, one primary action, and at most one
+`symbol:`), one `title` line, the tags of what limited the search
+(`tags:`), one primary action, and at most one
 secondary (Copy, rules 1 and 6). No body line: `message:` is optional and
 stays only for the launch failure screen until its copy is cut. Never a
 dead end; every state has a way forward. Three rows are not state screens:
@@ -534,14 +535,16 @@ type-a-place rows show their line as the sheet field's message.
 | Place lookup failed | Can't search right now. | In the type-a-place sheet, as the field's message, with the text kept; the button reads "Try again"; "Use my location" |
 | Offline (nearby) | Offline | The offline symbol (`WSIEIcon.offline`, via `symbol:`) in place of the plate; "Try again" |
 | Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine |
-| No places found | Nothing close by. | "Type a place"; an "Undo" chip after a refinement |
+| No places found | Nothing close by. | "Type a place" |
 | Places service down | none | Apple's places under the "Apple Maps" tag (`WSIETag`), the whole signal; no haptic, since the user has places |
 | No places service answered | Can't search right now. | "Try again" |
 | No saved meals | Nothing saved yet. | none |
 
 "Close", at the top of every Nearby screen, goes back to the dish, so no
-state adds a second way back. On the results card, Undo is the chip row's,
-whenever there is a step to undo.
+state adds a second way back. Whenever there is a step to undo, Undo is
+the first of the chip row on the results card and a chip on a state
+screen. A state screen also shows the tag of each refinement in force,
+under its title, so a filter that found nothing can be taken off there.
 
 Haptic `errorShown` on location denied, offline and no places service
 answered; not on empty states, and not when a fallback service answered.
@@ -550,8 +553,8 @@ problem plays nothing.
 
 Under every list of places, once: the diet line `WSIEDietCopy.standalone`
 ("Typical recipe; confirm with the restaurant."). A place is a suggestion,
-never a claim that it serves the dish or suits a diet. A refinement the
-provider could not apply loses its chip and shows as a struck tag; a tap on
+never a claim that it serves the dish or suits a diet. A refinement in
+force shows as a tag, struck when the provider could not apply it; a tap on
 the tag takes the refinement off and searches again. A diet word the
 provider could not apply shows as a struck tag too, under its label in the
 restrictions list, and is not a button (section 2, Tag).
