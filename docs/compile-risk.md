@@ -805,8 +805,9 @@ Compile:
 8. `NearbyFixtures.swift`, `longNamePlaces` — `enumerated().compactMap`
    with a `(index, entry) -> Place?` closure over labelled tuples.
 9. `Tests/WSIEFeaturesTests/Nearby/` — `#expect(await …)` and
-   `#expect(try …)`; `try #require` inside the static helpers `make` and
-   `waitUntil`.
+   `#expect(try …)`; `try #require` inside the static helper `make`;
+   `yelpIsAsked`, whose `@Sendable` closure reads `FixtureProvider.queries`
+   through `Wait.until`.
 10. `NearbyResults.swift`, `NearbyPlaceRow` —
     `WSIEDirectionsAction(label:action:)` given the view's method
     `directions` as its `@MainActor () -> Void`.
@@ -878,10 +879,8 @@ Run time (open until the named check passes):
    and still opens the page (`.systemAction`). Watch on a device: tap the
    Yelp logo, Yelp opens. Removed after that pass.
 3. `TourChecks.nearbyYelpLine` (`UITests/Areas/NearbyTour.swift`) —
-   mirrors the `WSIEYelpID` values (`yelp.stars`, `yelp.reviewCount`,
-   `yelp.logo`), since the UI tests do not link WSIEDesign; they must
-   match. It expects one of each per place row, and the
-   element with `yelp.logo` to read as `.link`. Removed when `nearby-yelp`
+   expects one element each with `TourID.yelpStars`, `yelpReviewCount` and
+   `yelpLogo` per place row, and the logo to read as `.link`. Removed when `nearby-yelp`
    and `nearby-long-names` pass it.
 4. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
    again when the pins change. Check on a device or simulator that a

@@ -16,7 +16,7 @@ struct NearbyModelTests {
     @Test func closingTheCoverCancelsTheSearchAndAsksNoMore() async throws {
         let (model, parts, shell) = try Self.make { $0.yelp = .yelp(.waitsUntilCancelled) }
         let search = Task { await model.start() }
-        try await Self.waitUntil { !parts.yelp.queries.isEmpty }
+        try await Self.yelpIsAsked(parts.yelp)
         model.close()
         await search.value
         #expect(parts.yelp.queries.count == 1)
@@ -28,7 +28,7 @@ struct NearbyModelTests {
     @Test func cancellingTheCallerCancelsTheSearch() async throws {
         let (model, parts, _) = try Self.make { $0.yelp = .yelp(.waitsUntilCancelled) }
         let search = Task { await model.start() }
-        try await Self.waitUntil { !parts.yelp.queries.isEmpty }
+        try await Self.yelpIsAsked(parts.yelp)
         search.cancel()
         await search.value
         #expect(parts.yelp.queries.count == 1)
@@ -39,7 +39,7 @@ struct NearbyModelTests {
     @Test func aCancelledSearchShowsNoState() async throws {
         let (model, parts, _) = try Self.make { $0.yelp = .yelp(.waitsUntilCancelled) }
         let first = Task { await model.start() }
-        try await Self.waitUntil { !parts.yelp.queries.isEmpty }
+        try await Self.yelpIsAsked(parts.yelp)
         model.cancelSearch()
         await first.value
         #expect(model.isSearching)
@@ -55,9 +55,9 @@ struct NearbyModelTests {
         }
         await model.start()
         let first = Task { await model.searchTyped("san francisco") }
-        try await Self.waitUntil { parts.yelp.queries.count == 1 }
+        try await Self.yelpIsAsked(parts.yelp)
         let second = Task { await model.retry() }
-        try await Self.waitUntil { parts.yelp.queries.count == 2 }
+        try await Self.yelpIsAsked(parts.yelp, times: 2)
         let phase = model.phase
         let name = model.stateName
         model.cancelSearch()
@@ -174,7 +174,7 @@ struct NearbyModelTests {
         await model.start()
         model.sheet = .typePlace
         let search = Task { await model.searchTyped("san francisco") }
-        try await Self.waitUntil { !parts.yelp.queries.isEmpty }
+        try await Self.yelpIsAsked(parts.yelp)
         #expect(model.sheet == .typePlace)
         #expect(model.isFindingTypedPlace)
         model.cancelSearch()
@@ -668,13 +668,11 @@ struct NearbyModelTests {
         }
     }
 
-    /// Polls `condition` until true; fails after five seconds.
-    static func waitUntil(_ condition: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(5)
-        while !condition(), ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        try #require(condition(), "waited and it never happened")
+    /// Returns once `yelp` has been asked `times` queries (`Wait.until`).
+    static func yelpIsAsked(
+        _ yelp: FixtureProvider, times: Int = 1, sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws {
+        try await Wait.until("Yelp query \(times)", sourceLocation: sourceLocation) { yelp.queries.count == times }
     }
 }
 
