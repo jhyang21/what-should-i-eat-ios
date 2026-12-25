@@ -144,6 +144,24 @@ struct RestrictionsModelTests {
         #expect(!model.isOn(try preset("vegetarian", in: model)))
     }
 
+    /// A failed read shows no list and stores none on Save; "Try again"
+    /// then shows what was stored.
+    @Test func aFailedReadNeverSavesOverTheStoredRestrictions() throws {
+        let stored = RestrictionSettings(presets: ["vegetarian"], custom: ["peanuts"])
+        let model = try makeModel(.settings, stored: stored)
+        try #require(model.deps.store.faults).arm(.read, code: .ioError)
+        model.load()
+        #expect(model.loadFailed)
+        #expect(!model.loaded)
+        #expect(model.failureCount == 1)
+        model.save()
+        #expect(try model.deps.store.restrictions.load() == stored)
+        #expect(model.events.restrictionsChanged == 0)
+        model.load()
+        #expect(!model.loadFailed)
+        #expect(model.settings == stored)
+    }
+
     /// The engine still applies a stored preset the catalogue dropped, and
     /// only the person may take a restriction away: it shows, it survives
     /// toggles and saves, and it goes only when removed.
@@ -217,16 +235,18 @@ struct RestrictionsModelTests {
         #expect(model.settings.custom.last.map { RestrictionsModel.sameScalars($0, decomposed) } == true)
     }
 
-    /// A failed save counts each time, so the view speaks a repeat too.
-    /// A preset id of the wrong shape makes the store refuse the save.
+    /// A failed save counts each time, so the view speaks a repeat too. The
+    /// store keeps what it had, Decide hears nothing and the sheet stays.
     @Test func everyFailedSaveCountsSoARepeatIsSpoken() throws {
         let model = try makeModel(.settings)
         model.load()
-        model.settings.presets = ["Not An Id"]
+        model.toggle(try preset("vegetarian", in: model))
+        try #require(model.deps.store.faults).arm(.write, repeats: true)
         model.save()
         model.save()
         #expect(model.saveFailed)
         #expect(model.failureCount == 2)
+        #expect(model.events.restrictionsChanged == 0)
         #expect(try model.deps.store.restrictions.load() == RestrictionSettings())
         #expect(model.router.sheet == .restrictions(.settings))
     }

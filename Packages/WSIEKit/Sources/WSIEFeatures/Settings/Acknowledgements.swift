@@ -49,8 +49,6 @@ enum Acknowledgements {
             OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             """
         ),
-        // PR #40 (design-gaps) adds `WSIEYelpArt.acknowledgement`; this
-        // branch merges main after it lands.
         Acknowledgement(title: "Yelp", package: nil, version: nil, notice: WSIEYelpArt.acknowledgement),
     ]
 }

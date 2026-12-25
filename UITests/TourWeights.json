@@ -63,6 +63,7 @@
         "settings-restrictions-not-recognised": 49243723279,
         "settings-restrictions-rejected": "estimate",
         "settings-restrictions-retired": "estimate",
+        "settings-sharing-off": "estimate",
         "settings-whats-shared": "estimate",
         "shell-launch-failure": 49243723279,
         "shell-restart-needed": 49243723279
@@ -129,6 +130,7 @@
         "settings-restrictions-not-recognised": 24,
         "settings-restrictions-rejected": 25,
         "settings-restrictions-retired": 25,
+        "settings-sharing-off": 25,
         "settings-whats-shared": 25,
         "shell-launch-failure": 21,
         "shell-restart-needed": 26
@@ -197,6 +199,7 @@
         "settings-restrictions-not-recognised": 49243723279,
         "settings-restrictions-rejected": "estimate",
         "settings-restrictions-retired": "estimate",
+        "settings-sharing-off": "estimate",
         "settings-whats-shared": "estimate",
         "shell-launch-failure": 49243723279,
         "shell-restart-needed": 49243723279
@@ -263,6 +266,7 @@
         "settings-restrictions-not-recognised": 24,
         "settings-restrictions-rejected": 25,
         "settings-restrictions-retired": 25,
+        "settings-sharing-off": 25,
         "settings-whats-shared": 25,
         "shell-launch-failure": 25,
         "shell-restart-needed": 24
@@ -331,6 +335,7 @@
         "settings-restrictions-not-recognised": 49243723279,
         "settings-restrictions-rejected": "estimate",
         "settings-restrictions-retired": "estimate",
+        "settings-sharing-off": "estimate",
         "settings-whats-shared": "estimate",
         "shell-launch-failure": 49243723279,
         "shell-restart-needed": 49243723279
@@ -397,6 +402,7 @@
         "settings-restrictions-not-recognised": 24,
         "settings-restrictions-rejected": 25,
         "settings-restrictions-retired": 25,
+        "settings-sharing-off": 25,
         "settings-whats-shared": 25,
         "shell-launch-failure": 22,
         "shell-restart-needed": 29
@@ -465,6 +471,7 @@
         "settings-restrictions-not-recognised": 49243723279,
         "settings-restrictions-rejected": "estimate",
         "settings-restrictions-retired": "estimate",
+        "settings-sharing-off": "estimate",
         "settings-whats-shared": "estimate",
         "shell-launch-failure": 49243723279,
         "shell-restart-needed": 49243723279
@@ -531,6 +538,7 @@
         "settings-restrictions-not-recognised": 23,
         "settings-restrictions-rejected": 25,
         "settings-restrictions-retired": 25,
+        "settings-sharing-off": 25,
         "settings-whats-shared": 25,
         "shell-launch-failure": 24,
         "shell-restart-needed": 25
@@ -539,6 +547,6 @@
   },
   "estimates": {
     "owner": "branch D (Settings)",
-    "removal": "the first full tour on the ready Settings pull request measures these nine states; copy its TourWeights.proposed.json values and run ids over them"
+    "removal": "the first full tour on the ready Settings pull request measures these ten states; copy its TourWeights.proposed.json values and run ids over them"
   }
 }

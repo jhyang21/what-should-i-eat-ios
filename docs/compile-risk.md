@@ -722,35 +722,26 @@ entries, once the named check passes).
 Compile:
 
 1. `Acknowledgements.swift`, `Acknowledgements.all` — `WSIEYelpArt.acknowledgement`
-   (read from a `static let` of the main-actor enum), `SettingsArea.swift`,
+   read from a `static let` of the main-actor enum. `SettingsArea.swift`,
    `RestrictionsContent` — `WSIETextField(_:text:prompt:id:message:onSubmit:)`
-   with `WSIEFieldMessage.problem`, and `SettingsSheetView` and
-   `RestrictionsSheet` — `WSIEAnnounce.post(_:)` (`@MainActor`), all from
-   the design PR (#40), written against the shapes the lead gave. None
-   compiles until main has #40; this branch merges main after it lands.
-   The same two views call `.onChange(of:)` with the no-argument
-   closure (iOS 17) on the models' `failureCount: Int`.
+   with `WSIEFieldMessage.problem`. `SettingsSheetView` and
+   `RestrictionsSheet` call `.onChange(of:)` with the no-argument closure
+   (iOS 17) on the models' `failureCount: Int`.
    `SettingsModel.failure`, `RestrictionsModel.loadFailed` and
    `saveFailed` carry `didSet` under `@Observable`, as `confirming`
    already does.
-2. `SettingsModel.swift`, `load()` and `setTelemetry(_:)`, and the
-   fixtures and tests that build
-   `ShellHooks(deleteEverything:setTelemetryEnabled:telemetryEnabled:)` —
-   the shell's `setTelemetryEnabled: @MainActor (Bool) async throws -> Void`
-   hook lands on main in a shell PR, and `telemetryEnabled: @MainActor ()
-   -> Bool` in the shell's fail-closed follow-up, where a failed "off"
-   returns. Written against shell commit 5e834c4 (`shell/haptics-host`),
-   whose labels and order match; check them on the merge.
+2. `SettingsModel.swift`, `load()` and `setTelemetry(_:)`, and the tests
+   that build
+   `ShellHooks(deleteEverything:setTelemetryEnabled:telemetryEnabled:)`.
+   The labels and order match the shell's code by reading.
 3. `SettingsArea.swift`, `RestrictionsContent` — `@Bindable var model`
    for `$model.typed`; `ForEach` of `WSIEChip` inside `WSIEFlowLayout()`.
 4. `SettingsArea.swift`, `SettingsConfirmationView` and
    `SettingsHomeContent` — `Task { await … }` in a button action, under
    the module's main actor default.
-5. `SettingsFixtures.swift`, `settings(_:wanted:loads:sharing:shell:hooks:change:reached:)`
-   — defaulted `@MainActor` closure parameters and an `async` `change`
-   closure; `deleteFailed()` builds
-   `AppShell(deps:stopSending:resumeSending:rebuildAfterWipe:wipe:)` with
-   a wipe that throws.
+5. `SettingsFixtures.swift`, `settings(_:wanted:readFails:sharing:change:reached:)`
+   — an `async` `change` closure on the main actor that arms the store's
+   fault hook and then awaits the shell's real hooks.
 6. `SettingsModelTests.swift` and `RestrictionsModelTests.swift` —
    `@Test(arguments:)` over `WipeOutcome` and `RestrictionsEntry`, the
    `Seen` box the wipe closure reads the model through, and
@@ -773,10 +764,13 @@ Compile:
    `EdgeJSON.encode`, read back with `JSONSerialization.jsonObject(with:)`;
    `#require` inside a throwing static helper, not a test; `Mirror`
    children with `displayStyle == .optional` and no children for nil.
-10. `SettingsArea.swift`, `SettingsSheetView` and `RestrictionsSheet` —
-   `WSIEStateView(title:primary:)` with no `message`. Today's init needs
-   one; the title-only shape is asked of the design owner (an optional
-   `message`). Rewrite the two calls to whatever shape lands.
+10. `Buttons.swift` (WSIEDesign), `WSIETextLink` — `Link(destination:label:)`
+   around the label `WSIETextButton` uses. `SettingsLinks.swift` —
+   `Bundle.url(forResource:withExtension:)`,
+   `String(contentsOf:encoding:)`, `URL.host()`, and a main-actor
+   init's default argument `.shipped`, a static of a nonisolated struct. `project.yml` — two single `.txt` files as `sources` entries
+   with `buildPhase: resources` (`AppEnvironmentTests.theAddressFilesReachTheApp`
+   proves they reach the bundle's root).
 11. `SettingsModel.swift`, `stateName` — `return switch` whose `nil` case
    is itself a `switch` expression, after an early `return`.
 
@@ -792,13 +786,13 @@ Run time (open until the named check passes):
    the part lines stay visible above the keyboard. Removed after that
    pass.
 14. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
-   semantics (design PR #40). Check on a device with VoiceOver that it
+   semantics. Check on a device with VoiceOver that it
    reads the switch's on or off state. Removed after that pass.
 15. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
    Check on a device with VoiceOver that each failure is heard, a repeat
    included. Removed after that pass.
 16. The data switch chip springing back after a failed "on"
-   (`switchShowsOn`, `.wsieAnimation(.tap, value:)`). The fixture's shell
+   (`switchShowsOn`, `.wsieAnimation(.tap, value:)`). The fixture's store
    throws at once, so the tour shows only the end state. Check on a
    device with a hook that waits that the chip shows on, then goes back
    to off. Removed after that pass.

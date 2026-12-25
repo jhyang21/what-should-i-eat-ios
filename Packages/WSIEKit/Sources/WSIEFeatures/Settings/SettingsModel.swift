@@ -11,7 +11,8 @@ enum SettingsConfirmation: Hashable {
 /// A Settings action that did not go through. Settings says so until a
 /// new confirmation starts; a data switch failure also goes on the
 /// switch's next change. Turning sharing off has no failure: the shell
-/// holds "off" even when the save fails (docs/app-spec.md, 2.1, "The data-sharing switch").
+/// holds "off" even when the save fails (docs/app-spec.md, 2.1, "The
+/// data-sharing switch").
 enum SettingsFailure: Hashable {
     /// The store could not be read, so Settings shows nothing it would
     /// have to guess.
@@ -42,7 +43,7 @@ final class SettingsModel {
     var confirming: SettingsConfirmation? {
         didSet { if confirming != nil { failure = nil } }
     }
-    var failure: SettingsFailure? {
+    private(set) var failure: SettingsFailure? {
         didSet { if failure != nil { failureCount += 1 } }
     }
     /// One more each time a failure is recorded, a repeat of the same one
@@ -58,12 +59,15 @@ final class SettingsModel {
     let router: AppRouter
     let events: StoreEvents
     let env: ShellHooks
+    let links: SettingsLinks
 
-    init(deps: FeatureDependencies, router: AppRouter, events: StoreEvents, env: ShellHooks) {
+    init(deps: FeatureDependencies, router: AppRouter, events: StoreEvents, env: ShellHooks,
+         links: SettingsLinks = .shipped) {
         self.deps = deps
         self.router = router
         self.events = events
         self.env = env
+        self.links = links
     }
 
     /// "Delete everything" threw before it removed anything; Settings says
@@ -113,11 +117,12 @@ final class SettingsModel {
     var switchShowsOn: Bool { switchingTo ?? telemetryEnabled }
 
     /// Turns sharing usage data on or off through the shell, which owns
-    /// the live sender and the stored choice (docs/app-spec.md, 2.1, "The data-sharing switch"). The
-    /// switch then shows the shell's value. "Off" holds even when its save
-    /// fails, and Settings says nothing; a failed "on" leaves sharing off
-    /// and says so. It clears only its own last failure: a delete or reset
-    /// failure stays until the next confirmation starts.
+    /// the live sender and the stored choice (docs/app-spec.md, 2.1, "The
+    /// data-sharing switch"). The switch then shows the shell's value.
+    /// "Off" holds even when its save fails, and Settings says nothing; a
+    /// failed "on" leaves sharing off and says so. It clears only its own
+    /// last failure: a delete or reset failure stays until the next
+    /// confirmation starts.
     func setTelemetry(_ on: Bool) async {
         guard switchingTo == nil else { return }
         switchingTo = on
@@ -203,7 +208,7 @@ final class RestrictionsModel {
     /// so a failed read can never save an empty list over the person's
     /// restrictions.
     var loaded = false
-    var loadFailed = false {
+    private(set) var loadFailed = false {
         didSet { if loadFailed { failureCount += 1 } }
     }
     /// The last save threw; the store kept what it had (one transaction).

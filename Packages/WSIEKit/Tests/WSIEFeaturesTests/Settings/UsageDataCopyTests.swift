@@ -46,8 +46,10 @@ struct UsageDataCopyTests {
     private static let transportItems: [String: String] = [
         // Every request carries the phone's network (IP) address. The
         // server keeps only an HMAC of it, in rate-limit counters it
-        // deletes after two days (supabase/README.md; `Caller.ip`).
-        "Network address, stored scrambled": "the request's IP address",
+        // deletes after two days (supabase/README.md; `Caller.ip`), but the
+        // host's request logs may hold the address itself, so the item
+        // claims no scrambling.
+        "Network address": "the request's IP address",
         // `Transport` sets no User-Agent, so URLSession sends its default:
         // the app's name and build, and the CFNetwork and Darwin (iOS)
         // versions.

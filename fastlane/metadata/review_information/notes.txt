@@ -23,5 +23,5 @@ DIET FILTERS
 DATA
 - No ads, no tracking, no purchases.
 - Sharing usage data (which dishes were shown and picked, which buttons were used; never location or typed text) is OFF at install. To turn it on: Settings (top corner) > "Share usage data". Tap it again to turn it off. While off, no usage data is recorded or sent.
-- Whatever that switch says, the app sends a random install ID with App Attest setup and with place searches, so the server can check requests and limit their rate.
+- Whatever that switch says, the app sends a random install ID with App Attest setup, place searches and lookups of saved places, so the server can check requests and limit their rate.
 - Settings > Delete everything erases all data on the phone and makes a new install ID. It keeps the sharing choice.

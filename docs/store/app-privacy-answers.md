@@ -55,7 +55,7 @@ product page; under-declaring breaks Guideline 5.1.1 and 2.3.
   `wsie_events.install_id` (180 days), `wsie_rate` keys (2 days) and
   `wsie_attest_keys.install_id` (no prune; see the audit, M5).
 - **When sent:** for App Attest (from first launch) and with each place
-  search, whatever the sharing setting; with usage events only while
+  search and saved-place lookup, whatever the sharing setting; with usage events only while
   sharing is on.
 - **Why Device ID, not User ID:** it identifies an install, not an account;
   the app has no accounts.
@@ -130,7 +130,7 @@ product page; under-declaring breaks Guideline 5.1.1 and 2.3.
 
 | Type | Why not |
 |---|---|
-| Contact Info, User ID, Financial Info, Contacts, User Content, Browsing History, Purchases | The app has none of these. Restrictions, saved meals, history and typed restriction words stay in the on-phone database (`WSIEData`). |
+| Contact Info, User ID, Financial Info, Contacts, User Content, Browsing History, Purchases | The app has none of these. Restrictions, saved meals, history and typed restriction words stay in the on-phone database (`WSIEData`), but for one ID: to show a saved Yelp place, the app sends its Yelp business ID to `wsie_nearby` (`PlaceLookupBody`), which asks Yelp for it and neither stores nor logs it. Yelp gets no install ID with it. |
 | Health & Fitness, Sensitive Info | Diet restrictions never leave the phone except the halal or kosher search word above. |
 | Coarse Location | The only location sent is precise (declared). The stored IP hash is never used for location. |
 | Diagnostics (crash, performance, other) | No crash or performance SDK. Log lines in the edge functions hold an install tag (12 hex characters of the HMAC), status and timings; they live in the host's log store (see below). Apple's own crash reports are Apple's. |

@@ -159,6 +159,7 @@ enum TourRegistry {
         .fixture("settings-data-switch-on-failed", ready: TourID.Settings.home),
         .fixture("settings-restrictions-retired", ready: TourID.Settings.restrictions),
         .fixture("settings-whats-shared", ready: TourID.Settings.shared),
+        .fixture("settings-sharing-off", ready: TourID.Settings.home),
     ]
 }
 

@@ -53,8 +53,44 @@ struct SettingsModelTests {
         #expect(!model.loadFailed)
         model.load()
         #expect(!model.loadFailed)
-        model.failure = .load
+    }
+
+    /// A read the store throws shows as one, counts each time so a repeat
+    /// is spoken, and "Try again" clears it once the read goes through.
+    @Test func aFailedReadSaysSoUntilTryAgainReads() throws {
+        let model = try makeModel()
+        let store = model.deps.store
+        try store.restrictions.save(RestrictionSettings(presets: ["vegetarian"]))
+        let faults = try #require(store.faults)
+        faults.arm(.read, code: .ioError, repeats: true)
+        model.load()
+        model.load()
         #expect(model.loadFailed)
+        #expect(!model.loaded)
+        #expect(model.failureCount == 2)
+        faults.disarm()
+        model.load()
+        #expect(model.loaded)
+        #expect(model.failure == nil)
+        #expect(model.restrictions.presets == ["vegetarian"])
+    }
+
+    /// A failed Reset taste rolls back: the log stays, nobody is told taste
+    /// went, and Settings says so.
+    @Test func aFailedResetKeepsTheLogAndSaysSo() async throws {
+        let model = try makeModel()
+        let store = model.deps.store
+        let dish = try #require(model.deps.catalogue.dishes.first).id
+        try store.events.record(.rejected, dishId: dish, sessionId: "s1", mode: .guided)
+        let logged = try store.events.count()
+        model.load()
+        model.confirming = .resetTaste
+        try #require(store.faults).arm(.write)
+        await model.confirmTapped()
+        #expect(model.failure == .resetTaste)
+        #expect(model.confirming == nil)
+        #expect(model.events.tasteErased == 0)
+        #expect(try store.events.count() == logged)
     }
 
     @Test func theSummaryNamesPresetsByLabelThenCustomEntries() throws {
@@ -98,7 +134,7 @@ struct SettingsModelTests {
         let model = try makeModel(sharing: sharing)
         model.load()
         let first = Task { await model.setTelemetry(true) }
-        while sharing.asked.isEmpty { await Task.yield() }
+        try await Wait.until("the shell was asked to switch sharing") { await !sharing.asked.isEmpty }
         await model.setTelemetry(false)
         #expect(sharing.asked == [true])
         gate.open()
@@ -116,7 +152,7 @@ struct SettingsModelTests {
         model.load()
         #expect(!model.switchShowsOn)
         let tap = Task { await model.setTelemetry(true) }
-        while sharing.asked.isEmpty { await Task.yield() }
+        try await Wait.until("the shell was asked to switch sharing") { await !sharing.asked.isEmpty }
         #expect(model.switchShowsOn)
         gate.open()
         await tap.value
@@ -128,11 +164,9 @@ struct SettingsModelTests {
     /// The data switch's failure line leaves its state to the switch;
     /// VoiceOver hears it. Every other failure is spoken as shown.
     @Test func aDataSwitchFailureIsSpokenWithTheSwitchState() {
-        let spoken = SettingsHomeContent.spoken(for: .dataSwitchOn)
-        #expect(spoken.hasPrefix(SettingsHomeContent.words(for: .dataSwitchOn)))
-        #expect(spoken.contains("Sharing is off."))
+        #expect(SettingsFailure.dataSwitchOn.spoken == "Couldn't save. Sharing is off.")
         for failure in [SettingsFailure.load, .resetTaste, .deleteNothingRemoved] {
-            #expect(SettingsHomeContent.spoken(for: failure) == SettingsHomeContent.words(for: failure))
+            #expect(failure.spoken == failure.words)
         }
     }
 
@@ -239,11 +273,11 @@ struct SettingsModelTests {
     }
 }
 
-/// The shell's data switch as its contract has it (docs/app-spec.md, 2.1, "The data-sharing switch"):
-/// records each request and waits for `gate` when one is set. When `fails`,
-/// the save fails: an "on" throws and sharing stays as it was, while an
-/// "off" still holds and returns. `effective` is what
-/// `telemetryEnabled()` answers.
+/// The shell's data switch as its contract has it (docs/app-spec.md, 2.1,
+/// "The data-sharing switch"): records each request and waits for `gate`
+/// when one is set. When `fails`, the save fails: an "on" throws and
+/// sharing stays as it was, while an "off" still holds and returns.
+/// `effective` is what `telemetryEnabled()` answers.
 @MainActor
 private final class SharingStub {
     struct NotSaved: Error {}

@@ -31,6 +31,12 @@ targets:
         includes:
           - "*.ttf"
           - OFL.txt
+      # The listing's own address files; Settings links to them
+      # (SettingsLinks.swift).
+      - path: fastlane/metadata/en-US/privacy_url.txt
+        buildPhase: resources
+      - path: fastlane/metadata/en-US/support_url.txt
+        buildPhase: resources
     dependencies:
       # The app target is the composition root: AppEnvironment builds the
       # data, engine and services layers before handing them to

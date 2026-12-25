@@ -103,17 +103,44 @@ public struct WSIETextButton: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: WSIESpace.s1) {
-                if let systemImage {
-                    WSIESymbol(systemImage, style: WSIEType.callout, color: WSIEColor.accentText)
-                }
-                Text(title)
-                    .wsieText(WSIEType.callout, color: WSIEColor.accentText)
-            }
-            .padding(.horizontal, WSIESpace.s2)
-            .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
+            WSIETextButtonLabel(title: title, systemImage: systemImage)
         }
         .buttonStyle(WSIEPressStyle(.plain))
+    }
+}
+
+/// "Privacy policy": a web page opened in the browser, drawn as a
+/// `WSIETextButton`. VoiceOver reads it as a link.
+public struct WSIETextLink: View {
+    private let title: String
+    private let destination: URL
+
+    public init(_ title: String, destination: URL) {
+        self.title = title
+        self.destination = destination
+    }
+
+    public var body: some View {
+        Link(destination: destination) {
+            WSIETextButtonLabel(title: title, systemImage: nil)
+        }
+    }
+}
+
+private struct WSIETextButtonLabel: View {
+    let title: String
+    let systemImage: String?
+
+    var body: some View {
+        HStack(spacing: WSIESpace.s1) {
+            if let systemImage {
+                WSIESymbol(systemImage, style: WSIEType.callout, color: WSIEColor.accentText)
+            }
+            Text(title)
+                .wsieText(WSIEType.callout, color: WSIEColor.accentText)
+        }
+        .padding(.horizontal, WSIESpace.s2)
+        .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
     }
 }
 

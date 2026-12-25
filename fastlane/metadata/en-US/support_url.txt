@@ -1,1 +1,1 @@
-PLACEHOLDER-OWNER: support page URL (docs/store/support.md, hosted). Must open a page with a way to contact the developer.
+PLACEHOLDER-OWNER: support page URL. Host the support page, with a way to contact the developer, then put its https address here, alone.

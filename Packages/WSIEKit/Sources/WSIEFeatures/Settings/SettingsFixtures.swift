@@ -1,11 +1,13 @@
 #if DEBUG
 import DishEngine
+import Foundation
 import SwiftUI
 import WSIEData
 
 /// Settings' named states (docs/app-spec.md, 4.2). Each writes its settings
 /// to the fixture store, loads the model, brings it to its state, checks
-/// it, and shows it in its sheet over Decide.
+/// it, and shows it in its sheet over Decide. A failure comes from the
+/// store's fault hook, never from the model (docs/app-spec.md, 4.1).
 enum SettingsFixtures {
     /// Two presets the catalogue offers. Owner: branch D.
     static let presets = ["vegetarian", "gluten_free"]
@@ -16,14 +18,16 @@ enum SettingsFixtures {
     /// A stored preset id the catalogue does not offer; its fixture fails
     /// if the catalogue ever adds it.
     static let retired = "paleo"
-
-    struct WipeFailed: Error {}
-    struct SwitchNotSaved: Error {}
+    /// Stand-ins, so the links show whatever the store's files hold.
+    static let links = SettingsLinks(privacyPolicy: URL(string: "https://example.com/privacy"),
+                                     support: URL(string: "https://example.com/support"))
 
     static let all: [FeatureFixture] = [
         settings("settings-home", wanted: "settings, the presets, data sharing on", change: { _ in }, reached: {
             $0.confirming == nil && $0.failure == nil && $0.restrictions.presets == presets && $0.telemetryEnabled
         }),
+        settings("settings-sharing-off", wanted: "settings, data sharing off", sharing: false, change: { _ in },
+                 reached: { $0.loaded && $0.confirming == nil && $0.failure == nil && !$0.telemetryEnabled }),
         restrictions("settings-restrictions", wanted: "restrictions, presets on, one custom entry recognised",
                      typed: "", reached: { model in
             model.settings == RestrictionSettings(presets: presets, custom: custom) && model.typedEntry == .empty
@@ -47,12 +51,20 @@ enum SettingsFixtures {
         settings("settings-delete-confirm", wanted: "delete everything, confirm", change: {
             $0.confirming = .deleteEverything
         }, reached: { $0.confirming == .deleteEverything }),
-        deleteFailed(),
-        settings("settings-load-failed", wanted: "settings could not load", loads: false, change: {
-            // No fixture store fails a read; the model's state after one.
-            $0.failure = .load
-        }, reached: { !$0.loaded && $0.failure == .load }),
-        dataSwitchOnFailed(),
+        // The wipe throws: nothing was removed (docs/app-spec.md, 3.2).
+        settings("settings-delete-failed", wanted: "delete failed, nothing was removed", change: {
+            $0.confirming = .deleteEverything
+            $0.deps.store.faults?.arm(.write)
+            await $0.confirmTapped()
+        }, reached: { $0.confirming == nil && $0.failure == .deleteNothingRemoved }),
+        settings("settings-load-failed", wanted: "settings could not load", readFails: true, change: { _ in },
+                 reached: { !$0.loaded && $0.failure == .load }),
+        // The save of "on" throws: sharing stays off (docs/app-spec.md, 2.1,
+        // "The data-sharing switch").
+        settings("settings-data-switch-on-failed", wanted: "data switch on failed", sharing: false, change: {
+            $0.deps.store.faults?.arm(.write)
+            await $0.setTelemetry(true)
+        }, reached: { !$0.telemetryEnabled && $0.failure == .dataSwitchOn }),
         restrictions("settings-restrictions-first-launch", wanted: "restrictions from the first-launch card",
                      entry: .firstLaunch, stored: RestrictionSettings(), typed: "", reached: {
             $0.entry == .firstLaunch && $0.settings == RestrictionSettings()
@@ -60,11 +72,8 @@ enum SettingsFixtures {
         restrictions("settings-restrictions-rejected", wanted: "typed entry rejected", typed: "ox", reached: {
             $0.typedEntry == .rejected
         }),
-        restrictions("settings-restrictions-load-failed", wanted: "restrictions could not load", loads: false,
-                     typed: "", change: {
-            // No fixture store fails a read; the model's state after one.
-            $0.loadFailed = true
-        }, reached: { !$0.loaded && $0.loadFailed }),
+        restrictions("settings-restrictions-load-failed", wanted: "restrictions could not load", readFails: true,
+                     typed: "", reached: { !$0.loaded && $0.loadFailed }),
         restrictions("settings-restrictions-retired", wanted: "a stored preset the catalogue no longer offers",
                      stored: RestrictionSettings(presets: presets + [retired], custom: custom), typed: "", reached: {
             $0.retiredPresets == [retired] && $0.settings.presets == presets + [retired]
@@ -84,22 +93,23 @@ enum SettingsFixtures {
         return deps
     }
 
-    /// A Settings fixture over `shell`, or a fixture shell. Labels only, no
-    /// trailing closures.
+    /// A Settings fixture; with `readFails`, the store throws on the
+    /// model's read, once, so "Try again" loads. Labels only, no trailing
+    /// closures.
     private static func settings(
         _ name: String,
         wanted: String,
-        loads: Bool = true,
+        readFails: Bool = false,
         sharing: Bool = true,
-        shell makeShell: @escaping @MainActor (FeatureDependencies) -> AppShell = { AppShell(fixture: $0) },
-        hooks: @escaping @MainActor (AppShell) -> ShellHooks = { $0.hooks },
         change: @escaping @MainActor (SettingsModel) async -> Void,
         reached: @escaping (SettingsModel) -> Bool
     ) -> FeatureFixture {
         FeatureFixture(name) {
-            let shell = makeShell(try store(RestrictionSettings(presets: presets), sharing: sharing))
-            let model = SettingsModel(deps: shell.deps, router: shell.router, events: shell.events, env: hooks(shell))
-            if loads { model.load() }
+            let shell = AppShell(fixture: try store(RestrictionSettings(presets: presets), sharing: sharing))
+            let model = SettingsModel(deps: shell.deps, router: shell.router, events: shell.events, env: shell.hooks,
+                                      links: links)
+            if readFails { shell.deps.store.faults?.arm(.read, code: .ioError) }
+            model.load()
             await change(model)
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
             shell.present(.settings, fixture: SettingsSheetView(model: model, loads: false))
@@ -107,47 +117,23 @@ enum SettingsFixtures {
         }
     }
 
-    /// "Delete everything" whose wipe throws: Settings says nothing was
-    /// removed (docs/app-spec.md, 3.2, `.nothingRemoved`).
-    private static func deleteFailed() -> FeatureFixture {
-        settings("settings-delete-failed", wanted: "delete failed, nothing was removed", shell: { deps in
-            AppShell(deps: deps, stopSending: {}, resumeSending: {}, rebuildAfterWipe: { old in old },
-                     wipe: { _ in throw WipeFailed() })
-        }, change: { model in
-            model.confirming = .deleteEverything
-            await model.confirmTapped()
-        }, reached: { $0.confirming == nil && $0.failure == .deleteNothingRemoved })
-    }
-
-    /// The data switch turned on with a shell whose change throws: sharing
-    /// stays off (docs/app-spec.md, 2.1, "The data-sharing switch").
-    private static func dataSwitchOnFailed() -> FeatureFixture {
-        settings("settings-data-switch-on-failed", wanted: "data switch on failed", sharing: false, hooks: { shell in
-            ShellHooks(deleteEverything: shell.hooks.deleteEverything,
-                       setTelemetryEnabled: { _ in throw SwitchNotSaved() },
-                       telemetryEnabled: shell.hooks.telemetryEnabled)
-        }, change: { model in
-            await model.setTelemetry(true)
-        }, reached: { !$0.telemetryEnabled && $0.failure == .dataSwitchOn })
-    }
-
-    /// A Restrictions fixture. Labels only, no trailing closures.
+    /// A Restrictions fixture; `readFails` as above. Labels only, no
+    /// trailing closures.
     private static func restrictions(
         _ name: String,
         wanted: String,
         entry: RestrictionsEntry = .settings,
         stored: RestrictionSettings = RestrictionSettings(presets: presets, custom: custom),
-        loads: Bool = true,
+        readFails: Bool = false,
         typed: String,
-        change: @escaping (RestrictionsModel) -> Void = { _ in },
         reached: @escaping (RestrictionsModel) -> Bool
     ) -> FeatureFixture {
         FeatureFixture(name) {
             let shell = AppShell(fixture: try store(stored, introDone: entry != .firstLaunch))
             let model = RestrictionsModel(entry: entry, deps: shell.deps, router: shell.router, events: shell.events)
-            if loads { model.load() }
+            if readFails { shell.deps.store.faults?.arm(.read, code: .ioError) }
+            model.load()
             model.typed = typed
-            change(model)
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
             shell.present(.restrictions(entry), fixture: RestrictionsSheet(model: model, loads: false))
             return AnyView(RootScene(shell: shell))

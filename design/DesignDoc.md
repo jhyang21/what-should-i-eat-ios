@@ -504,13 +504,16 @@ problem plays nothing.
 6. **Settings.** No captions and no group headings but one: the
    Restrictions label with its value ("None" when empty) and Edit; then
    Reset taste, the data switch, "Delete everything" (behind a
-   confirmation; `docs/app-spec.md`, D6) and Acknowledgements, which shows
+   confirmation; `docs/app-spec.md`, D6), "Privacy policy" and "Support",
+   which open web pages (`WSIETextLink`: a text button's look, read as a
+   link), and Acknowledgements, which shows
    each notice the app ships in full (`Acknowledgements.all`). The data
    switch is a toggle chip, "Share usage data" (`WSIEChip` carries the
    on/off semantics), with a "What's shared" text button beside it. That
    opens, in the same sheet, a list of short items naming everything
-   sharing sends and one line of what it never sends; this disclosure is
-   kept in full. The chip shows the value being set while the shell works
+   sharing sends, one line of what it never sends, and one of what the app
+   sends with sharing off too (the install id); this disclosure is kept in
+   full. The chip shows the value being set while the shell works
    and then what is true: after a failed "on" it springs back to off
    (`.tap` motion). A failed action shows one caution line of five words
    or fewer, under the chip for the data switch. A failed "off" is not

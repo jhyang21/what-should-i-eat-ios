@@ -32,7 +32,13 @@ first-launch card) before the first event is queued, or ship with the
 default off. `docs/PROGRESS.md` already lists "telemetry defaults on" as
 the owner's to confirm.
 
-**H2. No privacy policy link inside the app.**
+**H2. No privacy policy link inside the app.** Resolved on branch
+`feature-settings`: Settings shows "Privacy policy" and "Support". Both
+read the listing's own files (`fastlane/metadata/en-US/privacy_url.txt`
+and `support_url.txt`), and a TestFlight build fails while either file, or either page's text,
+holds a placeholder (`scripts/ci/check_store_links.py`). Left for the
+owner: fill in and host `docs/store/privacy-policy.md` and `support.md`,
+and put the addresses in those two files. The finding as written:
 Settings (`WSIEFeatures/Settings/SettingsArea.swift`, `SettingsHomeContent`
 on `feature-settings`) has Restrictions, Reset taste, the data switch,
 Delete everything and Acknowledgements, but no policy link. Guideline
@@ -161,14 +167,15 @@ location. The string could also say that the location goes to a server
 to find places; optional (5.1.1(ii) asks the string to "clearly and
 completely describe" the use).
 
-**L2. Required-reason APIs: none.** A search of `App/` and
-`Packages/WSIEKit/Sources` found no file-timestamp, boot-time, disk-space,
-active-keyboard or `UserDefaults` call (`ContinuousClock` and
-`ProcessInfo.arguments` are not on Apple's list). The hygiene check bans
-`UserDefaults` and `AppStorage`. GRDB 7.11.1 ships its own
+**L2. Required-reason APIs: one, declared.** A search of `App/` and
+`Packages/WSIEKit/Sources` found no file-timestamp, boot-time, disk-space
+or active-keyboard call (`ContinuousClock` and `ProcessInfo.arguments` are
+not on Apple's list). `SharingOffMarker.swift` uses `UserDefaults`, and
+`App/PrivacyInfo.xcprivacy` declares it with reason CA92.1; the hygiene
+check allows defaults in that file only and fails if the manifest and the
+code disagree. GRDB 7.11.1 ships its own
 `PrivacyInfo.xcprivacy` (empty) as a package resource, and its sources
-name these APIs only in comments; it uses the system SQLite. An empty
-`NSPrivacyAccessedAPITypes` is correct.
+name these APIs only in comments; it uses the system SQLite.
 
 **L3. Export compliance key is right.** `App/Info.plist`,
 `ITSAppUsesNonExemptEncryption = false`. The app's only cryptography is
@@ -200,7 +207,9 @@ contact lines in `docs/store/privacy-policy.md` and `support.md`, hold
 `PLACEHOLDER-OWNER` lines. Guideline 2.1(a) forbids placeholder text in a
 submission; fill them before any `deliver` run.
 
-**L8. "What's shared" says "App and iOS versions".**
+**L8. "What's shared" says "App and iOS versions".** Checked on
+`feature-settings`: kept, since the request does carry both. The finding
+as written:
 `SettingsSharedList.items` on `feature-settings`. The event batch carries
 the app version only (`wsie_event`, `APP_VERSION_PATTERN`); the iOS version
 travels only in the User-Agent header, which our code does not store.
@@ -210,3 +219,5 @@ when Settings merges.
 **L9. `fastlane/metadata/` was an Apple build input.** Fixed here:
 `.github/not-apple-inputs.txt` lists `fastlane/metadata/**`, since nothing
 in the `macos` job reads it, so a listing edit no longer reruns that job.
+Two files are inputs again: the app ships `privacy_url.txt` and
+`support_url.txt` (H2).

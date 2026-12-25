@@ -71,7 +71,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
 | Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
 | Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
-| Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch with "What's shared"; Delete everything (confirm, D6); Acknowledgements; close |
+| Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch with "What's shared"; Delete everything (confirm, D6); Privacy policy and Support (web pages, `SettingsLinks`; section 5); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
 | Acknowledgements | D | Settings | close |
 
@@ -1028,20 +1028,21 @@ measured seconds: see the end of this section.
 | meals-history | C | 4 entries: 2 pending, 1 eaten, 1 not | `.history` list | 90 |
 | meals-history-empty | C | empty store | empty state | 40 |
 | meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9) | 60 |
-| settings-home | D | 2 presets, telemetry on | Settings | 70 |
+| settings-home | D | 2 presets, telemetry on, example addresses for the two links | Settings | 70 |
 | settings-restrictions | D | 2 presets, custom "allergic to peanuts and tree nuts" stored | Restrictions, both parts of the entry recognised | 90 |
 | settings-restrictions-not-recognised | D | custom "peanuts, durian" typed | entry parts: recognised + not recognised | 80 |
 | settings-reset-confirm | D | Reset tapped | confirmation | 50 |
 | settings-acknowledgements | D | — | Acknowledgements | 60 |
 | settings-delete-confirm | D | Delete everything tapped | confirmation | 50 |
-| settings-delete-failed | D | a wipe that throws, then Delete everything confirmed | `.nothingRemoved`: "Delete failed." | 70 |
-| settings-load-failed | D | the model's state after a failed read (no fixture store fails one) | "Can't load settings." with "Try again" | 40 |
+| settings-delete-failed | D | the store throws on the wipe (`faults.arm(.write)`), Delete everything confirmed | `.nothingRemoved`: "Delete failed." | 70 |
+| settings-load-failed | D | the store throws on the model's read (`faults.arm(.read)`), once | "Can't load settings." with "Try again" | 40 |
 | settings-restrictions-first-launch | D | intro not done, nothing stored, `.firstLaunch` entry | Restrictions titled "Anything to avoid?" | 90 |
 | settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
-| settings-restrictions-load-failed | D | the model's state after a failed read | "Can't load restrictions." with "Try again", no Save | 40 |
-| settings-data-switch-on-failed | D | sharing off; the shell's `setTelemetryEnabled` throws; switch turned on | switch on while the shell works, then back to off, "Couldn't save." | 40 |
+| settings-restrictions-load-failed | D | the store throws on the model's read, once | "Can't load restrictions." with "Try again", no Save | 40 |
+| settings-data-switch-on-failed | D | sharing off; the store throws on the write; switch turned on | switch on while the shell works, then back to off, "Couldn't save." | 40 |
 | settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "No longer offered. Remove it." and Remove; it stays in force until removed | 90 |
-| settings-whats-shared | D | "What's shared" tapped | the list of what sharing sends and the line of what it never sends | 50 |
+| settings-whats-shared | D | "What's shared" tapped | the list of what sharing sends, the line of what it never sends and the line of what goes out either way | 50 |
+| settings-sharing-off | D | 2 presets, telemetry off (the default on a new install) | Settings, "Share usage data" off | 70 |
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the
@@ -1049,14 +1050,14 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-48 states; `TourWeights.json` holds each one's seconds in every
+49 states; `TourWeights.json` holds each one's seconds in every
 configuration. One state per question screen keeps each screenshot
-addressable and rerunnable on its own. All 48 are registered;
+addressable and rerunnable on its own. All 49 are registered;
 `UITests/TourPending.json` lists none, since the gaps three waited on
 (G3, G5, G6) have merged. The first full tour (screenshots run
 49243723279) measured 39 of them in every configuration, and
 `TourWeights.json` stamps each of those weights with that run. Branch
-D's real screens add the other nine, all `settings-` states, stamped
+D's real screens add the other ten, all `settings-` states, stamped
 `"estimate"` at 25 s each with branch D as owner, until the first full
 tour on the ready Settings pull request measures them; `tour-complete`
 fails while any is left.
@@ -1097,7 +1098,8 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 
 | Rule | Check that fails today | Check to add (owner) |
 |---|---|---|
-| Settings' "What's shared" list (`SettingsSharedList.items`) names everything sharing sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to an item (a new type does not compile until mapped); every key of an encoded batch holding one event with every stored property set maps to an item (a new field fails until mapped, and a sample that leaves one nil fails); and every item is one of those or a request item listed by hand with its reason (`transportItems`: the IP address, which the server keeps only as an HMAC in rate counters, and URLSession's default User-Agent), so the list names nothing that is not sent | the request items have no check: whoever changes the request's headers or what the server keeps of the caller updates `transportItems` and the list in the same commit (owner: services) |
+| Settings' "What's shared" list (`SettingsSharedList.items`) names everything sharing sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to an item (a new type does not compile until mapped); every key of an encoded batch holding one event with every stored property set maps to an item (a new field fails until mapped, and a sample that leaves one nil fails); and every item is one of those or a request item listed by hand with its reason (`transportItems`: the IP address, which the server's code keeps only as an HMAC in rate counters but the host's logs may hold, and URLSession's default User-Agent), so the list names nothing that is not sent; the line that place lookups and app checks send the install id either way (`always`) is true while `supabase/contract.json` lists `installId` for `place` and `attest`, which `ContractTests` holds both request bodies to | the request items have no check: whoever changes the request's headers or what the server keeps of the caller updates `transportItems` and the list in the same commit (owner: services) |
+| The policy and support addresses have one source each, `fastlane/metadata/en-US/privacy_url.txt` and `support_url.txt`: the listing uses them, `project.yml` copies them into the app, `SettingsLinks` reads them. A file with no https address gives no link | `scripts/ci/check_store_links.py` fails the TestFlight workflow before it builds, while either holds a placeholder or an example address, or its page's text (`docs/store/privacy-policy.md`, `support.md`) holds a placeholder; `scripts/tests/test_store_links.py`: the app bundles and reads the files the check reads, and the workflow runs it; `AppEnvironmentTests.theAddressFilesReachTheApp`; `SettingsLinksTests` | — |
 | The app carries the notice of every Swift package it links | `scripts/tests/test_notices.py`: every `.package(url:)` in `Package.swift` and every remote package in `project.yml` has an entry in `Acknowledgements.all` (`WSIEFeatures/Settings/Acknowledgements.swift`), every package entry names a linked package, and each pin is exact and equals the entry's `version`, so a bump fails until the licence is read again | a dependency's own dependencies: GRDB 7.11.1 ships none, and the repo keeps no `Package.resolved` to read them from; whoever adds a package with dependencies adds their notices too (owner: settings) |
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |

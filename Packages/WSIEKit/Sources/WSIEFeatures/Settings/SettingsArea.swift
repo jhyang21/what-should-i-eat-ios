@@ -20,9 +20,9 @@ enum SettingsArea {
 
 /// The Settings sheet (DesignDoc.md, section 3, item 6): restrictions,
 /// Reset taste, the data switch with "What's shared", Delete everything,
-/// and acknowledgements. Reset taste and Delete everything each go through
-/// a confirmation screen in the same sheet; "What's shared" shows in the
-/// same sheet too.
+/// the policy and support links, and acknowledgements. Reset taste and
+/// Delete everything each go through a confirmation screen in the same
+/// sheet; "What's shared" shows in the same sheet too.
 struct SettingsSheetView: View {
     @State var model: SettingsModel
     /// False for a fixture that loaded the model already.
@@ -40,9 +40,8 @@ struct SettingsSheetView: View {
                     if model.loaded {
                         SettingsHomeContent(model: model)
                     } else if model.loadFailed {
-                        // The title-only shape is asked of the design owner.
                         WSIEStateView(
-                            title: SettingsHomeContent.words(for: .load),
+                            title: SettingsFailure.load.words,
                             primary: WSIEStateAction("Try again") { model.load() }
                         )
                     }
@@ -60,9 +59,8 @@ struct SettingsSheetView: View {
         }
         .onChange(of: model.failureCount) {
             // Each failure line is also spoken, a repeat included, since it
-            // appears away from VoiceOver's focus. `WSIEAnnounce` comes from
-            // the design PR (#40).
-            if let failure = model.failure { WSIEAnnounce.post(SettingsHomeContent.spoken(for: failure)) }
+            // appears away from VoiceOver's focus.
+            if let failure = model.failure { WSIEAnnounce.post(failure.spoken) }
         }
         .task {
             guard loads else { return }
@@ -118,7 +116,7 @@ struct SettingsHomeContent: View {
 
     var body: some View {
         if let failure = model.failure, !failure.isDataSwitch {
-            SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
+            SettingsIconLine(icon: WSIEIcon.caution, text: failure.words, color: WSIEColor.caution)
         }
         VStack(alignment: .leading, spacing: WSIESpace.s3) {
             SettingsGroupHeading(title: "Restrictions", detail: model.restrictionSummary ?? "None")
@@ -137,16 +135,22 @@ struct SettingsHomeContent: View {
                 WSIETextButton("What's shared") { model.showingShared = true }
             }
             if let failure = model.failure, failure.isDataSwitch {
-                SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
+                SettingsIconLine(icon: WSIEIcon.caution, text: failure.words, color: WSIEColor.caution)
             }
         }
         WSIESecondaryButton("Delete everything") { model.confirming = .deleteEverything }
-        WSIETextButton("Acknowledgements") { model.sheet = .acknowledgements }
+        VStack(alignment: .leading, spacing: WSIESpace.s1) {
+            if let page = model.links.privacyPolicy { WSIETextLink("Privacy policy", destination: page) }
+            if let page = model.links.support { WSIETextLink("Support", destination: page) }
+            WSIETextButton("Acknowledgements") { model.sheet = .acknowledgements }
+        }
     }
+}
 
+extension SettingsFailure {
     /// What Settings shows after a failed action: five words or fewer.
-    static func words(for failure: SettingsFailure) -> String {
-        switch failure {
+    var words: String {
+        switch self {
         case .load: "Can't load settings."
         case .resetTaste: "Reset failed."
         case .dataSwitchOn: "Couldn't save."
@@ -156,19 +160,20 @@ struct SettingsHomeContent: View {
 
     /// What VoiceOver hears for a failure: the line, plus the switch's
     /// state, which sight gets from the switch.
-    static func spoken(for failure: SettingsFailure) -> String {
-        switch failure {
-        case .dataSwitchOn: "Couldn't save. Sharing is off."
-        case .load, .resetTaste, .deleteNothingRemoved: words(for: failure)
+    var spoken: String {
+        switch self {
+        case .dataSwitchOn: "\(words) Sharing is off."
+        case .load, .resetTaste, .deleteNothingRemoved: words
         }
     }
 }
 
-/// "What's shared": what sharing sends, as short items, and what it never
-/// sends. Kept in full (DesignDoc.md, Copy). It must name every
-/// `TelemetryEventType`, every field an event and its batch carry, and
-/// what the request itself carries (docs/app-spec.md, 5);
-/// `UsageDataCopyTests` ties it to all three.
+/// "What's shared": what sharing sends, as short items, what it never
+/// sends, and that the install id goes out with sharing off too. Kept in
+/// full (DesignDoc.md, Copy). It must name every `TelemetryEventType`,
+/// every field an event and its batch carry, and what the request itself
+/// carries (docs/app-spec.md, 5); `UsageDataCopyTests` ties it to all
+/// three.
 struct SettingsSharedList: View {
     let model: SettingsModel
 
@@ -186,6 +191,9 @@ struct SettingsSharedList: View {
         Text(Self.never)
             .wsieText(WSIEType.headline)
             .fixedSize(horizontal: false, vertical: true)
+        Text(Self.always)
+            .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     static let items: [String] = [
@@ -200,10 +208,13 @@ struct SettingsSharedList: View {
         "Times and durations",
         "App and iOS versions",
         "Random install and upload ids",
-        "Network address, stored scrambled",
+        "Network address",
     ]
 
-    static let never = "Never your name, precise location, typed text or place names."
+    static let never = "Usage data never holds your name, location, place names or typed text."
+    /// The install id goes out for these with sharing off too, so the
+    /// switch must not read as stopping it.
+    static let always = "Place lookups and app checks send the install id even with sharing off."
 }
 
 /// Reset taste or Delete everything, waiting for Confirm.
@@ -301,7 +312,6 @@ struct RestrictionsSheet: View {
                             model.cancel()
                         }
                         if model.loadFailed {
-                            // The title-only shape is asked of the design owner.
                             WSIEStateView(
                                 title: Self.loadFailedLine,
                                 primary: WSIEStateAction("Try again") { model.load() }
@@ -349,7 +359,6 @@ struct RestrictionsContent: View {
                 .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: WSIESpace.s3) {
-                // `WSIETextField` comes from the design PR (#40).
                 WSIETextField(
                     "Add your own",
                     text: $model.typed,
