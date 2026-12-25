@@ -351,12 +351,117 @@ phone.
 
 ### Not yet compiled on Apple
 
-None. Screenshots run 49211540598 ran the stall capture's last three:
+Written on branch `design-gaps` for PR 40, from memory:
+
+1. `Announce.swift`, `WSIEAnnounce.post(_:)` — `import Accessibility` and
+   `AccessibilityNotification.Announcement(_:).post()` called from a
+   `@MainActor` static. If it does not compile, use
+   `UIAccessibility.post(notification: .announcement, argument:)` there
+   and keep the lint's file rule.
+2. `Chips.swift`, `WSIEChip.body` — `accessibilityAddTraits` given
+   `WSIEChipState.traits(isOn:)`, with an `accessibilityValue(Text(_:))`.
+   Screenshots run 49464321026 (iOS 27.2) settled the element type: XCUI
+   reports the toggle chip as `.switch` (raw value 40), not `.toggle`
+   (41), and the one-shot chip as `.button` with no value. So
+   `TourChecks.toggleChips` (`UITests/TourRegistry.swift`) accepts either
+   type and still checks the value "On" or "Off", and
+   `DesignLogicTests`, `onlyAToggleChipCarriesTheToggleTrait`, checks the
+   traits the chip adds. From memory: that `AccessibilityTraits` is a
+   `SetAlgebra` with `contains(_:)` and `isEmpty`, so the test needs
+   `import SwiftUI`. Not known (`WSIEChip`, the toggle branch): whether
+   VoiceOver reads the "On"/"Off" value and then the toggle trait's own
+   state, so the state twice; and the chip no longer adds `.isSelected`,
+   which changes what VoiceOver says for every selected chip. Settle both
+   on a device with VoiceOver on.
+3. `Yelp.swift`, `WSIEYelpAttribution.body` — switches between two
+   `WSIEProviderAttribution` types (its rating art is `WSIEYelpStars` in
+   one, `EmptyView` in the other) under the implicit `@ViewBuilder` of
+   `body`; `Places.swift`, `WSIEProviderAttribution`'s internal
+   `init(reviewCount:link:linkTitle:yelpIDs:ratingArt:logo:)`, which a
+   public one forwards to with `@ViewBuilder` closures; `States.swift`, the
+   `@ViewBuilder` extension `wsieIdentifier(_:)` that applies an optional
+   identifier (also on `WSIEStateView`'s buttons). The element types that
+   `TourChecks.yelpAttribution` expects (stars `.image`, review count
+   `.staticText`, logo and link `.link`) passed in screenshots run
+   49464321026. Not known (`scripts/lint_design.py`, `YELP_ID_VIEWS`):
+   whether an outer `.accessibilityIdentifier` replaces the one a Yelp part
+   sets inside; the lint refuses one on `WSIEYelpAttribution` on the
+   belief that it does.
+4. `Fields.swift`, `WSIETextField.body` — `TextField(text:prompt:label:)`
+   with a styled `Text` prompt, `.submitLabel`, `.onSubmit`, `.focused` on
+   a `@FocusState`, and an `.accessibilityLabel` on the field, which
+   `TourChecks.fieldsReadTheirMessage` read as the element's label, with
+   type `.textField`, in screenshots run 49464321026. Also from memory:
+   that `.contentShape` and `.onTapGesture` on the padded box focus the
+   field from a tap on its padding without taking the taps on the text
+   itself, and whether the audit's hit-region check then measures the box
+   or only the line of text; and `.onChange(of:)` with the two-value
+   closure, posting `WSIEAnnounce` when a problem appears. A device pass
+   with VoiceOver should hear the problem once.
+5. `RevealTimeline.swift`, `wsieRevealSettled(...)` and the `.task(id:)`
+   in `WSIERevealHapticsModifier.body` and `WSIERevealSettledModifier.body`,
+   with a `@MainActor` closure called after `Task.sleep(for:)`; both
+   modifiers mutate a `@State` `WSIERevealOnce` inside `.task`.
+   `aRevealDoesItsWorkOncePerReveal` tests the once-per-reveal rule; that
+   `.task` runs again on reappear, which the rule answers, is from memory.
+   `WSIERevealOnce` is `nonisolated` because WSIEDesign defaults to the
+   main actor and that test suite is not; that a `nonisolated` struct sits
+   in `@State` and is mutated from the main-actor `.task` without a
+   warning is unchecked.
+6. `project.yml`, scheme `WhatShouldIEat`, `test:` —
+   `captureScreenshotsAutomatically: false`. Not yet seen: that XcodeGen
+   writes it and that it reaches the `.xctestrun`. `run_tour.sh` prints
+   the xctestrun's capture settings; if they still ask for screen
+   recordings, find the key that stops them and set it there. Keep this
+   entry until a failed tour's result bundle shows no video.
+7. `States.swift`, `WSIEPinnedActionLayout.body` — reads the bar's frame
+   with `.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) }`
+   and passes its top down through a custom `EnvironmentKey` with a
+   `CGFloat?` default (`wsiePinnedBarTop`). That `.global` is the space a
+   feature's own `.global` frame reads, so `WSIEPinnedBar.uncovered`
+   compares like with like, is from memory; the first feature that counts
+   impressions should log one tile's frame and the bar's top once.
+8. `Questions.swift`, `WSIESoFarRow.body` — `.accessibilityElement(children:
+   .ignore)` with one `.accessibilityLabel` built from the stickers (was
+   `.combine` with an on-screen heading), hidden while there are none.
+   That VoiceOver reads the row as one element with that label is from
+   memory; check on a device with VoiceOver.
+9. `States.swift`, `WSIEStateView.body` — `WSIESymbol` at
+   `WSIEType.display` in place of the plate; its size beside the title at
+   AX sizes is unseen.
+10. `Questions.swift`, `WSIEAnswerCard.body` — `.accessibilityHint(_:)`
+   given a `String` (`option.hint ?? ""`). That an empty hint speaks
+   nothing, and that VoiceOver reads the card's label and then its hint,
+   is from memory; check on a device with VoiceOver.
+
+Not compile risks, but unproven until a run shows them (PR 40):
+
+- `scripts/gen_tokens.py`, `edge_pairs` — an edge whose colours already
+  form a text pair gets no UI row of its own; its use is listed on the
+  text pair's row, since text's 4.5:1 is stricter than 3:1. Proven when a
+  screenshots run's contrast audit finds no edge the report dropped.
+
+Compiled on Apple in CI run 49452727961 (4fc7710), then with entries 8
+to 10 and the code changed after it (`WSIEStateAction`'s `identifier:`,
+`wsieIdentifier(_:)` in `States.swift` and its calls, `words(_:)`) in CI
+run 49464321010 and screenshots run 49464321026 (ace8368). Of what the entries name, that run's tour
+failed only entry 2's element type, now fixed (it passed the one-shot
+chip, the last open part of an old entry 8, which went); what they say
+about VoiceOver waits for a device. `DesignLogicTests` did not build at
+4fc7710, because `#expect` holds its subject immutable and the test called
+the mutating `WSIERevealOnce.owed` inside it. Fixed, but at ace8368 the
+app tests failed first (`AttestRegistrationTests` timed out), so the
+WSIEKit test step did not run; `DesignLogicTests` waits for the next
+macOS run.
+
+Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and
 small-ax3 2-of-2, all from runningboardd, SpringBoard, launchd_sim and
 backboardd), and the `sysctl` and `ps` calls
 behind the per-state host line (load, free memory and five busiest
-processes in every tour log).
+processes in every tour log). Screenshots run 49211831478 compiled
+`getloadavg` in the UI test target, and all 995 `calls.tsv` rows in its
+four tour artifacts have a load (23 to 729).
 
 ### Screenshot load fixes: not yet run on a runner
 
@@ -410,6 +515,23 @@ show it worked.
    `Font.custom` does not follow Bold Text by itself. Check one tour run
    with Bold Text on; if the text doubles in weight, remove the swap.
 
+### Yelp images fetched at build time (branch `design-gaps`)
+
+1. `project.yml`, `options.preGenCommand` — written from memory. CI run
+   49211831555 printed "Yelp assets: 12 image sets" in the macos job, so
+   XcodeGen runs it. Not yet seen: that a failing command (exit 1) stops
+   `xcodegen generate`. If it goes on after a failure,
+   `yelpImageIsInTheBundle` still fails the run; if a run shows that,
+   move the call into a workflow step in each of ci.yml, screenshots.yml
+   and testflight.yml before `xcodegen generate`.
+
+The same runs (49211831555 and screenshots 49211831478) settled the
+rest: the asset catalog's JSON (no actool warning; the dark logo on the
+dark place pages), the stars' number format, `UIImage(named:in:with:)`
+(`yelpImageIsInTheBundle`, 12 cases), the logo `Link` (the tour's
+`yelpLogosAreLinks` check, now part of `yelpAttribution`), `actions/cache` (restored on its key), and
+the dish art map (`DishArtMapTests` passed on macOS).
+
 ## 5. WSIEData (branch `data-layer`)
 
 1. `Sources/WSIEData/UserText.swift`, `TextHoldsNull` — the store refuses
@@ -444,6 +566,13 @@ show it worked.
    `row["last_event_id"]`, `row["start_seq"]` and `row["read_rule"]` into
    typed locals for GRDB's generic `Row` subscript (compiled on the
    stand-in only). Delete once a macOS run compiles it.
+3. Branch `data-fault-hook`, not compiled locally (WSIEData builds only on
+   macOS): `Sources/WSIEData/StoreFaults.swift`, `StoreFaults.check` —
+   `DatabaseError(resultCode:message:)` and the `ResultCode` statics
+   `.SQLITE_FULL` and `.SQLITE_IOERR` (read against the GRDB 7.11.1
+   source, not compiled); `Tests/WSIEDataTests/StoreFaultTests.swift` —
+   `#require(throws: DatabaseError.self)` used for its returned error.
+   Delete once a macOS run compiles them.
 
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
@@ -490,8 +619,7 @@ That tree holds the phase 9 seams (9ce3db0: the data-sharing switch,
 Nearby's events and slot), so the same run built them too: the switch's
 `Task` line in `Shell/AppShell.swift`, `AppRouter.nearby`'s `didSet`,
 `NearbySlot` and `NearbySaved`, `NearbyArea.cover(...save:)`,
-`SessionSnapshotRepository.saveNearby` and their tests. Their entries
-are gone.
+`SessionSnapshotRepository.saveNearby` and their tests.
 
 Compile time, the haptics host, the install epoch and the data-sharing
 marker (app spec 2.1, "The data-sharing switch"; 2.5, "Epoch"; 3.2,
@@ -565,8 +693,60 @@ marker (app spec 2.1, "The data-sharing switch"; 2.5, "Epoch"; 3.2,
     `AppTests/AppEnvironmentTests.swift`, `newMarker(pending:)` (`try
     #require(UserDefaults(suiteName:))` in a static throwing func),
     `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` (`await
-    environment.didBecomeActive().value`), and the public
+    environment.didBecomeActive().value`; `DataStore.onDisk(url:)` opened
+    on the file before the launch opens it), and the public
     `AppShell.telemetryEnabledForTests()` in `#if DEBUG`.
+
+Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
+and slot; app spec 2.1 and 2.5). Run 49476728460 built that code; the
+list stays until a run builds this branch's merge of it, since the data-sharing tests changed
+with the default (`storedTelemetry` in 11):
+
+1. `Shell/AppShell.swift`, `setTelemetryEnabled(_:)` — a throwing
+   `Task { ... try await self.applyTelemetry(on) }` read through
+   `run.result` for the line (`lastInLine`, a `Task<Void, Never>`) and
+   `run.value` for the caller; `self` captured strongly in a `Task` on a
+   main-actor class under Swift 6.
+2. `Shell/AppShell.swift`, `hooks` — `setTelemetryEnabled: { [weak self]
+   on in try await self?.setTelemetryEnabled(on) }`: an optional-chained
+   `try await` that yields `Void?` where the hook returns `Void`.
+3. `Shell/AppShell.swift`, `init(fixture:client:)` — a default argument
+   `FixtureTelemetrySwitch()` (a main-actor class) in a main-actor init,
+   and the `@MainActor (Bool) async -> Void` closure that appends to it.
+4. `Shell/AppShell.swift`, `init(...restoredRoute:)` — a default
+   `@MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute?` closure
+   argument calling a method on `DecideModel`; `router.nearbyChanged`
+   and `restoreNearby` run after every stored property is set.
+5. `Shell/AppRouter.swift`, `nearby` — a `didSet` on a stored property of
+   an `@Observable` class, and an `@ObservationIgnored` optional
+   `@MainActor` closure property.
+6. `Shell/NearbySlot.swift`, `NearbySlot` — `Codable` on a
+   `nonisolated` struct in a module with
+   `.defaultIsolation(MainActor.self)`, used with
+   `JSONEncoder`/`JSONDecoder` from a main-actor caller.
+   `Nearby/NearbySaved.swift`, `NearbySaved`, the same.
+7. `Nearby/NearbyArea.swift`, `cover(route:deps:router:events:restored:save:)`
+   — an `@escaping @MainActor (NearbySaved) -> Void` parameter, and
+   `Shell/RootScene.swift`, `areaCover`, which passes `{
+   shell.saveNearby($0, for: route) }` (implicit `self` of the view
+   struct in an escaping closure).
+8. `Decide/DecideModel.swift`, `restoredRoute(for:)` — `NearbyRoute.ID`
+   as a parameter type in A's file.
+9. `App/AppEnvironment.swift`, the `setTelemetrySending:` closure —
+   `await ref.environment?.senders.telemetry.setEnabled(on)`, an optional
+   chain into an actor method.
+10. `Sources/WSIEData/SessionSnapshotRepository.swift`, `saveNearby`,
+    `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
+    `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
+    stand-in ran them.
+11. Tests: `AppShellTests.storedTelemetry` (the `TelemetryClient` init
+    labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
+    `AppShellTests` switch tests (`#require` on `try` inside an
+    argument list; a `@MainActor` closure handed to `makeShell`),
+    `NearbySlotTests` (`@Test(arguments:)` over `AppSheet` and a
+    `CaseIterable` enum; `JSONSerialization` casts) and
+    `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient`
+    (`await` on an actor's `isEnabled` inside `#expect`).
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover

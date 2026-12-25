@@ -20,18 +20,18 @@
         "noodle_soup_bowl",
         "soup_bowl",
         "noodle_plate",
-        "taco",
         "wrap",
+        "taco",
         "sandwich",
         "burger",
         "slice",
+        "board",
         "skewer",
         "steamer",
         "salad_bowl",
         "flatbread",
         "pastry",
-        "cup",
-        "board"
+        "cup"
       ]
     },
     "fill": {
@@ -297,6 +297,27 @@
       "if": {
         "properties": {
           "vessel": {
+            "const": "wrap"
+          }
+        },
+        "required": [
+          "vessel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fill": {
+            "enum": [
+              "flour"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vessel": {
             "const": "taco"
           }
         },
@@ -309,27 +330,6 @@
           "fill": {
             "enum": [
               "corn",
-              "flour"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "vessel": {
-            "const": "wrap"
-          }
-        },
-        "required": [
-          "vessel"
-        ]
-      },
-      "then": {
-        "properties": {
-          "fill": {
-            "enum": [
               "flour"
             ]
           }
@@ -396,6 +396,27 @@
             "enum": [
               "red",
               "white"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vessel": {
+            "const": "board"
+          }
+        },
+        "required": [
+          "vessel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fill": {
+            "enum": [
+              "wood"
             ]
           }
         }
@@ -532,27 +553,6 @@
               "mango",
               "ube",
               "ice"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "vessel": {
-            "const": "board"
-          }
-        },
-        "required": [
-          "vessel"
-        ]
-      },
-      "then": {
-        "properties": {
-          "fill": {
-            "enum": [
-              "wood"
             ]
           }
         }

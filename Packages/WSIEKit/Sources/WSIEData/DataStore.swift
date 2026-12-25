@@ -43,6 +43,10 @@ public struct DataStore: Sendable {
         try DataStore(database: AppDatabase.onDisk(url: url), clock: clock, config: config)
     }
 
+    /// The test hook (`StoreFaults`, app-spec 4.1): unarmed in every store
+    /// `inMemory` makes, nil in the store on disk.
+    package var faults: StoreFaults? { database.faults }
+
     /// An empty store in memory, for tests and UI fixtures.
     public static func inMemory(
         clock: WallClock, config: EngineConfig = .default,

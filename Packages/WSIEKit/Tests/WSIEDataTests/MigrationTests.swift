@@ -84,7 +84,7 @@ struct MigrationTests {
                 sql: """
                     UPDATE settings SET install_id = '5eed0001-0000-4000-8000-000000000001', previous_opener = 'seed', erase_seq = 2,
                       taste_reset_seq = 1, activity_days = '20797', wipe_seq = 3, intro_done = 1,
-                      live_start_seq = 4
+                      live_start_seq = 4, telemetry_enabled = 1
                     WHERE id = 1
                     """)
             try db.execute(sql: "INSERT INTO telemetry_queue (id, data) VALUES (1, X'7631')")
@@ -190,6 +190,9 @@ struct MigrationTests {
             #expect(snapshot != nil, "the seed wrote no snapshot")
             #expect(storedQueue != nil, "the seed wrote no telemetry queue")
             #expect(introDone == true, "the seed did not set intro_done")
+            // Data sharing is off by default; the seed turned it on, and an
+            // upgrade must not turn it off.
+            #expect(try store.settings.telemetryEnabled(), "the data-sharing choice was lost upgrading from \(version)")
             let seq = try #require(wipeSeq, "the seed wrote no wipe_seq")
             #expect(seq > 0, "the seed left wipe_seq at its default")
             #expect(try store.sessionSnapshot.load()?.data == snapshot, "from \(version)")

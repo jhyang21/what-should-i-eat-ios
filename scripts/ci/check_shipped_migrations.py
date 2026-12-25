@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Fail a release build that links WSIEData while `shipped-migrations` does
-not list every migration in the schema.
+not list every migration in the schema, each with its current fingerprint.
 
 `MigrationTests.shippedMigrationsAreFrozen` holds each listed migration's
 SQL fixed, and checks nothing for a migration that is not listed. A build
 that links WSIEData can put its migrations on a device, so the TestFlight
 workflow runs this before it builds: from that build on, every migration
 must be listed, and so frozen. Until then a migration may still change.
+It checks the fingerprints too, because a dispatched build does not wait
+for that test. `fingerprint` must match the tests' Swift `Fingerprint.of`.
 
   python3 -I -B scripts/ci/check_shipped_migrations.py
 
 It reads project.yml (the WSIEKit products each application target links),
 Packages/WSIEKit/Package.swift (which of those reach WSIEData, directly or
-through other targets), Schema.swift (the migration ids) and the list.
-Anything it cannot read is an error, never a pass.
+through other targets), Schema.swift (the migration ids and SQL) and the list.
+A listed migration that changed fails whatever the app links. Anything it
+cannot read is an error, never a pass.
 Tests: scripts/ci/test_check_shipped_migrations.py.
 """
 
@@ -84,13 +87,15 @@ def app_products(project_yml: str) -> list[str]:
         apps += 1
         dep_at = next((k for k, (ind, text) in enumerate(body) if ind == body[0][0] and text == "dependencies:"), None)
         if dep_at is None:
+            if "dependencies" in keys:
+                raise ValueError(f"{PROJECT}: an application's `dependencies:` is not a list with one item per line")
             continue
         entries: list[dict[str, str]] = []
         for _, text in children(body, dep_at):
             if text.startswith("- "):
                 entries.append({})
                 text = text[2:]
-            if not entries:
+            if not entries or text.startswith("{"):
                 raise ValueError(f"{PROJECT}: cannot read the dependency line '{text}'")
             key, _, value = text.partition(":")
             entries[-1][key.strip()] = value.strip().strip("\"'")
@@ -121,7 +126,7 @@ def strip_comments(src: str, path: str) -> str:
     return "\n".join(out)
 
 
-def closing(src: str, open_at: int) -> int:
+def closing(src: str, open_at: int, path: str = PACKAGE) -> int:
     """The index of the bracket that closes the one at open_at."""
     depth, in_string = 0, False
     for i in range(open_at, len(src)):
@@ -136,7 +141,7 @@ def closing(src: str, open_at: int) -> int:
             depth -= 1
             if depth == 0:
                 return i
-    raise ValueError(f"{PACKAGE}: unbalanced brackets")
+    raise ValueError(f"{path}: unbalanced brackets")
 
 
 def split_top(body: str) -> list[str]:
@@ -232,19 +237,125 @@ def reaching_products(package_swift: str, target: str = DATA_TARGET) -> tuple[se
 
 # --- Schema and list --------------------------------------------------------
 
-def schema_ids(schema_swift: str) -> list[str]:
-    ids = re.findall(r'\bMigration\(\s*id:\s*"([^"]+)"', strip_comments(schema_swift, SCHEMA))
-    if not ids:
-        raise ValueError(f"{SCHEMA}: no `Migration(id: ...)`")
-    return ids
+# What may follow a list's `]`: the next member or the type's end. An
+# operator there (`] + more`) would add items the list does not show.
+AFTER_LIST = re.compile(r"\s*(?:\}|(?:private )?static )")
 
 
-def listed_ids(listing: str) -> list[str]:
+def migrations(schema_swift: str) -> list[tuple[str, str]]:
+    """(id, name of its statements) for each item of `static let
+    migrations`. Every item must be `Migration(id: "...", statements:
+    <name>)`; any other shape is an error, never a pass."""
+    code = strip_comments(schema_swift, SCHEMA)
+    heads = list(re.finditer(r"static let migrations: \[Migration\] = \[", code))
+    if len(heads) != 1:
+        raise ValueError(f"{SCHEMA}: expected one `static let migrations: [Migration] = [`")
+    end = closing(code, heads[0].end() - 1, SCHEMA)
+    if not AFTER_LIST.match(code, end + 1):
+        raise ValueError(f"{SCHEMA}: cannot read what follows the `migrations` list")
+    out = []
+    for item in split_top(code[heads[0].end():end]):
+        m = re.fullmatch(r'Migration\(\s*id:\s*"([^"]+)",\s*statements:\s*(\w+)\s*\)', item)
+        if not m:
+            raise ValueError(f"{SCHEMA}: cannot read the migration {item[:60]}")
+        out.append((m.group(1), m.group(2)))
+    if not out or len(dict(out)) != len(out):
+        raise ValueError(f"{SCHEMA}: `migrations` is empty or has an id twice")
+    return out
+
+
+def statements(schema_swift: str, name: str) -> list[str]:
+    """The strings of `static let <name>: [String] = [...]`. It reads one
+    literal per line, plain or triple-quoted, and `//` comment lines; any
+    other shape is an error, never a pass."""
+    lines = schema_swift.split("\n")
+    heads = [i for i, line in enumerate(lines)
+             if re.fullmatch(r"\s*(?:private )?static let " + re.escape(name) + r": \[String\] = \[", line)]
+    if len(heads) != 1:
+        raise ValueError(f"{SCHEMA}: expected one `static let {name}: [String] = [`")
+    out: list[str] = []
+    block: list[str] | None = None
+    for at, line in enumerate(lines[heads[0] + 1:], heads[0] + 2):
+        text = line.strip()
+        if block is None and (not text or text.startswith("//")):
+            continue
+        if "\\" in text:
+            raise ValueError(f"{SCHEMA}: {name} has a backslash, which is not read: {text[:60]}")
+        if block is not None:
+            if '"""' not in text:
+                block.append(line)
+            elif text in ('"""', '""",'):
+                indent = line[:line.index('"')]
+                if any(row.strip() and not row.startswith(indent) for row in block):
+                    raise ValueError(f"{SCHEMA}: a string in {name} is indented less than its closing quotes")
+                out.append("\n".join(row[len(indent):] for row in block))
+                block = None
+            else:
+                raise ValueError(f"{SCHEMA}: cannot read the line in {name}: {text[:60]}")
+        elif text == '"""':
+            block = []
+        elif text == "]":
+            if not out:
+                raise ValueError(f"{SCHEMA}: {name} is empty")
+            rest = (row for row in lines[at:] if row.strip() and not row.strip().startswith("//"))
+            if not AFTER_LIST.match(next(rest, "")):
+                raise ValueError(f"{SCHEMA}: cannot read what follows the list {name}")
+            return out
+        elif m := re.fullmatch(r'"([^"]+)",?', text):
+            out.append(m.group(1))
+        else:
+            raise ValueError(f"{SCHEMA}: cannot read the line in {name}: {text[:60]}")
+    raise ValueError(f"{SCHEMA}: {name} has no closing `]`")
+
+
+# Unicode White_Space, as Swift's `isWhitespace`; `str.isspace` differs.
+WHITE_SPACE = frozenset(map(chr, [*range(0x9, 0xE), 0x20, 0x85, 0xA0, 0x1680, *range(0x2000, 0x200B),
+                                  0x2028, 0x2029, 0x202F, 0x205F, 0x3000]))
+
+
+def normalized(sql: str) -> str:
+    """`sql` with each run of white space outside '...' and "..." made one
+    space, and none at either end."""
+    out, quote, space = [], None, False
+    for c in sql:
+        if quote:
+            out.append(c)
+            if c == quote:
+                quote = None
+        elif c in WHITE_SPACE:
+            space = bool(out)
+        else:
+            if space:
+                out.append(" ")
+            space = False
+            out.append(c)
+            if c in "'\"":
+                quote = c
+    return "".join(out)
+
+
+def fingerprint(sql: list[str]) -> int:
+    """64-bit FNV-1a over the normalized statements, joined by newlines."""
+    value = 0xCBF29CE484222325
+    for byte in "\n".join(map(normalized, sql)).encode("utf-8"):
+        value = ((value ^ byte) * 0x100000001B3) % 2**64
+    return value
+
+
+def schema_fingerprints(schema_swift: str) -> dict[str, int]:
+    """Each migration's id and fingerprint, in schema order."""
+    return {i: fingerprint(statements(schema_swift, name)) for i, name in migrations(schema_swift)}
+
+
+def listed_migrations(listing: str) -> list[tuple[str, int]]:
     out = []
     for line in listing.splitlines():
         text = line.strip()
         if text and not text.startswith("#"):
-            out.append(text.split()[0])
+            m = re.fullmatch(r"(\S+) +0x([0-9a-f]{1,16})", text)
+            if not m:
+                raise ValueError(f"{LISTING}: cannot read the line '{text}'")
+            out.append((m.group(1), int(m.group(2), 16)))
     return out
 
 
@@ -255,13 +366,21 @@ def check(project_yml: str, package_swift: str, schema_swift: str, listing: str)
     unknown = sorted(set(linked) - declared - {EVERY_PRODUCT})
     if unknown:
         return [f"{PROJECT} links {', '.join(unknown)}, which {PACKAGE} does not declare"]
+    current = schema_fingerprints(schema_swift)
+    listed = listed_migrations(listing)
+    problems = []
+    for i, value in listed:
+        if i not in current:
+            problems.append(f"shipped migration {i} is listed but not in the schema: put it back")
+        elif current[i] != value:
+            problems.append(f"shipped migration {i} changed: fingerprint {current[i]:#x}, listed {value:#x}. "
+                            "Undo the edit and add a new migration")
     if not (EVERY_PRODUCT in linked or reaching & set(linked)):
-        return []
-    listed = set(listed_ids(listing))
-    return [f"migration {i} is in the schema but not in {LISTING}. This build links {DATA_TARGET}, "
-            f"so it ships {i}: add the line `{i} 0x<fingerprint>` (list `{i} 0x0` and run the WSIEData "
-            "tests; shippedMigrationsAreFrozen prints the fingerprint)"
-            for i in schema_ids(schema_swift) if i not in listed]
+        return problems
+    return problems + [
+        f"migration {i} is in the schema but not in {LISTING}. This build links {DATA_TARGET}, "
+        f"so it ships {i}: add the line `{i} {value:#x}`"
+        for i, value in current.items() if i not in dict(listed)]
 
 
 def main() -> int:

@@ -99,7 +99,7 @@ this", Directions on the nearest place (icon only). Never two on one screen.
 |---|---|
 | Rest | `accentFill`, `onAccent` label in `button` style, height `buttonHeight` (minimum, grows with text), radius `button`, `WSIEShadow.button`. Light mode adds a 2 pt `accentEdge` stroke inside the edge; the edge meets 3:1 against the page and against both fills, rest and pressed (`contrastEdges` in `tokens.json`). |
 | Pressed | `accentFillPressed`, sinks 2 pt, `pressed` shadow. |
-| Disabled | Not used. If an action cannot run, hide it or say why in text. |
+| Disabled | None: the style has no disabled look. Hide an action that cannot run; where a field blocks it, the field's own message says why, in 3 words or fewer. |
 | Loading | Label stays; a small `ProgressView` tinted `onAccent` replaces the trailing icon. The button stays tappable only if a second tap is safe. |
 
 **Secondary button.** `surface` fill, 1.5 pt `control` outline,
@@ -124,6 +124,7 @@ this"; "Closer", "Cheaper", "Open now", "Another place").
 | Pressed | Sinks 2 pt. |
 | Selected (toggle chips like "Open now") | `selected` fill, `onSelected` label, a leading checkmark. Never color alone. |
 | Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
+| Not applied (`notApplied:`) | The last search left this chip's words out: the label is struck through, in `textSecondary` (or `onSelected` when selected). The words ("not applied to this search") are VoiceOver's value, after "On" or "Off" on a toggle (`WSIEChipState.value`). Copy, rule 5. |
 
 Chips sit in one horizontal scrolling row with `screenMargin` insets. At
 accessibility sizes they wrap instead (section 6). A chip label never
@@ -131,14 +132,29 @@ breaks inside a word: when a chip is wider than the row, it takes the row
 and its label wraps between words. `WSIEFlowLayout` holds this rule, so no
 screen sets it; a chip group gets the whole row width, and anything beside
 it goes above or below it at accessibility sizes. VoiceOver: each chip is
-a button; toggle chips add the `.isSelected` trait.
+a button, except a toggle chip, which is a toggle: it carries the
+`.isToggle` trait and says "On" or "Off" as its value (`WSIEChipState`),
+so VoiceOver reads its state and that a tap changes it. XCUI reports the
+trait as a switch (iOS 27.2, screenshots run 49464321026) or a toggle;
+the tour checks the role and the value on gallery-chips
+(`TourChecks.toggleChips`).
+
+**Tag.** `WSIETag(_:notApplied:)`: a short label on a place or a dish,
+such as a source ("Apple Maps") or a diet or refine word. `footnote` in
+`textPrimary` on a `surfaceSunken` capsule; not a button. With
+`notApplied` it is struck through in `textSecondary` and the words are
+VoiceOver's value, so the mark never comes without them (Copy, rule 5).
+It replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
+gallery still shows until app-spec stops naming it and it is deleted.
 
 ### Answer card (question screen)
 
-The either/or pair, e.g. "Noodles / Slurp and twirl" vs "Rice / Soaks up
-the sauce". Two cards side by side, each with a glyph at `glyphTile`, a
-`headline` label and a `callout` subline in `textSecondary`. Below them:
-"Either's fine" and "Not sure" as secondary buttons.
+The either/or pair, e.g. "Noodles" vs "Rice". Two cards side by side,
+each with a glyph at `glyphTile` and a `headline` label; no subline. An
+option's `hint` is the VoiceOver hint only (Copy, rule 8). Below them:
+"Either" as a secondary button. A second one, "Not sure", is
+optional (`notSureTitle` and `onNotSure`, drawn only when both are set);
+the Decide pair does not show it.
 
 | State | Look |
 |---|---|
@@ -149,7 +165,9 @@ the sauce". Two cards side by side, each with a glyph at `glyphTile`, a
 | Multi-choice question | Up to 6 cards in a 2-column grid; tapping toggles `selected` outline (2 pt `selected` stroke and a checkmark); a primary "Done" appears once one is chosen. |
 
 **So far row.** The answers given, as small stickers (glyph at
-`glyphInline` + label), not a bar or score. "Undo" (text button) takes the
+`glyphInline` + label), not a bar or score. No heading on screen (Copy,
+rule 4): its `label` ("So far") names the row to VoiceOver, read before
+the stickers, and the row keeps one tap target's height with none. "Undo" (text button) takes the
 last one back: the sticker drops out and the previous question returns.
 Haptic `undo`.
 
@@ -157,9 +175,9 @@ Haptic `undo`.
 
 The empty plate on the decide screen is the "Just tell me" button: a
 `neutral` placemat at `glyphHero` with an empty plate and the label "Just
-tell me / One tap, one dish" under it. It uses primary-button semantics
-(VoiceOver: button, "Just tell me. One tap, one dish."). "Help me choose"
-sits under it as a secondary button.
+tell me" under it, no caption (Copy, rule 2). It uses primary-button
+semantics (VoiceOver: button, "Just tell me"). "Help me choose" sits under
+it as a secondary button.
 
 On the reveal the same spot shows the dish glyph at `glyphHero` (section
 4). Glyph rules live in `design/glyphs/README.md`. The glyph is decorative
@@ -172,13 +190,21 @@ the native name if any (`callout`, `textSecondary`), the reason line
 (`body`), the diet note, the refine chips, "Or maybe" alternatives, then
 "I'm having this". On small phones the content scrolls; the primary button
 stays pinned to the bottom safe area on a `background` bar with a hairline
-above it.
+above it. Content that scrolls under the bar is on screen but covered, so
+`WSIEPinnedActionLayout` tells its content where the bar starts
+(`wsiePinnedBarTop`, a y in `.global` coordinates; nil at accessibility
+sizes, where the action scrolls; `-infinity` until the bar is first
+measured, so nothing counts as seen before then). A feature that counts
+a tile as seen measures the part above the bar, never the tile's whole
+frame: `WSIEPinnedBar.isSeen(_:barTop:)` is true when at least half of it
+shows (`uncovered(_:barTop:)`), the same half as
+`onScrollVisibilityChange`'s default threshold.
 
 | State | Look |
 |---|---|
 | Revealed | As above. |
 | Refining | After a dish chip, the new dish replays a short reveal (layers only, no placemat grow); the old dish fades. "Undo" appears in the So far row. |
-| No dish fits | Empty state (below): "Nothing fits all of that." with chips to drop the last answer. When restrictions alone pass no dish, "Edit restrictions" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
+| No dish fits | Empty state (below): "Nothing fits." with "Undo" and "Edit restrictions". When restrictions alone pass no dish, "Nothing fits your restrictions." with "Edit" opens the Restrictions sheet, and a save rebuilds the session. There is no chip that ignores a restriction for one session: one tap by mistake would break a diet rule (`docs/app-spec.md`, D10). |
 
 ### Alternative tile
 
@@ -226,18 +252,99 @@ at AX3 stays inside its fill. The map pin is the same badge with a ring.
 | Loading | Three skeleton rows in `skeleton`, no shimmer (static). `skeleton` is checked at 1.25:1 against the page and the card in both modes, so the rows show in dark mode. |
 | Saved | Save toggles a bookmark icon; haptic `save`. |
 
-**Rating line, Yelp source** (Yelp display rules):
+**Rating line, Yelp source** (Yelp display rules). Features show it only
+through `WSIEYelpAttribution`, in one of two forms and no others: the full
+line, `init(rating:reviewCount:business:)`, with stars, count and logo
+together; and the link-only form, `init(business:linkTitle:)`, the logo
+and a "View on Yelp" link, for a place Yelp gives without a rating or a
+review count. A saved meal whose lookup fails shows a dish-only row and
+no Yelp line (app-spec D9): it keeps only the place's id, and no Yelp
+link is built from an id. `reviewCount` is the whole phrase ("128
+reviews"); the component adds no word to it. Neither form shows stars
+without a count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
+WSIEDesign on purpose, so no feature builds a part on its own; the
+compiler is the check. To observe a tap on
+either link, a feature puts `.environment(\.openURL, …)` on the whole
+attribution.
 
 - Yelp star image for the rating (Yelp's own artwork, from the asset
   catalog, chosen by the rating in half steps). Never draw our own stars.
+  `WSIEYelpStars(rating:)` rounds a rating between steps down, so the
+  image never shows more than Yelp gave, and VoiceOver reads the rating
+  itself: "Rated 4.3 of 5 on Yelp".
 - Review count as text: "128 reviews".
-- The Yelp logo (Yelp's artwork) beside them.
-- The row or a "View on Yelp" link opens the business's Yelp URL.
+- The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) beside them. Stars and
+  logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
+  stars, and do not scale with Dynamic Type; the review count does.
+- The Yelp logo is itself the link to the business's Yelp page, as the
+  Display Requirements ask. `WSIEYelpLogo(business:)` cannot be built
+  without a `WSIEYelpBusinessLink`, which takes only an https URL on
+  yelp.com or a subdomain (the search result's `url`); its tap area is
+  `minTapTarget` tall. In the link-only form a "View on Yelp" text link
+  (`linkTitle`) sits beside it.
+- Each Yelp part carries its accessibility identifier (`WSIEYelpID`):
+  `yelp.logo`, `yelp.stars`, `yelp.reviewCount` and `yelp.link`.
+  `WSIEYelpAttribution` sets all of them, by an explicit value, not by
+  the type of the logo it holds, so no caller can drop one by wrapping a
+  part; a `WSIEProviderAttribution` built directly (another provider)
+  carries none. The lint fails an `.accessibilityIdentifier` chained onto
+  `WSIEYelpAttribution`, `WSIEYelpLogo`, `WSIEYelpStars` or
+  `WSIEProviderAttribution`, which could replace the part's own. The tour
+  checks it on the places pages, where `TourChecks.yelpAttribution` fails
+  unless each id is there with its element type (logo and link a link,
+  stars an image, the count text); the places page shows both forms. The ids are the same on every
+  row, and so are the logo's and the link's labels, so an audit finding on
+  either cannot be baselined (section 9, shared keys): it must be fixed.
+- The line wraps (`WSIEFlowLayout`) and centres each part on its line, so
+  the logo's art sits level with the stars and the count though its tap
+  area is taller. Top alignment put it 12 pt below them (screenshots run
+  49195459523, gallery-map).
 - Show no other rating anywhere near it, and never sort or rank by a blend
   of Yelp and anything else.
 
-**Rating line, Apple source**: no stars, no count. The sheet header says
-"From Apple Maps". Apple and Yelp places never share one list.
+**Yelp assets.** The images are Yelp's, and this public repo holds none
+of them. Yelp licenses its marks to API users "non-exclusive, revocable,
+non-sublicensable, non-transferable ... solely in order to comply with the
+Display Requirements" (API Terms, section 4), and a public repo would hand
+the files to anyone. So XcodeGen runs `scripts/fetch_yelp_assets.py`
+before it writes the project (`preGenCommand` in `project.yml`). The
+script downloads Yelp's two zips, checks each against a SHA-256 pinned in
+the script, and writes only the files the app shows into
+`WSIEDesign/Resources/Yelp.xcassets/`, which git ignores, as it does the
+download cache `.yelp-cache/`. The app bundle carries them, which is the
+licensed use. With no network or a changed zip the build fails and names
+the URL and the terms pages. Read the terms again before you change a pin.
+
+For a local macOS build, `xcodegen generate` fetches the images; to fetch
+without generating, run `python3 -I -B scripts/fetch_yelp_assets.py`. The workflows that build (`ci.yml`,
+`screenshots.yml`, `testflight.yml`) restore `.yelp-cache/` with
+`actions/cache` before XcodeGen, keyed on the two pins
+(`fetch_yelp_assets.py --cache-key`), so a Yelp outage does not fail a
+build once a run has cached the zips; the script still checks a cached zip
+against its pin. The acknowledgements screen shows
+`WSIEYelpArt.acknowledgement`, the one place that line is written.
+
+| What | Source |
+|---|---|
+| Stars, iOS `medium_20`, @2x and @3x, 11 half steps | `https://terms.yelp.com/wp-content/uploads/2024/08/ReviewRibbon_v2.zip` |
+| Logo, light and dark background, SVG | `https://s3-media0.fl.yelpcdn.com/assets/srv0/yelp_large_assets/3946379ffa69/assets/img/cookbook/yelp_logos.zip` |
+
+Terms read on 2026-12-13: the Display Requirements
+(https://terms.yelp.com/developers/display_requirements/: "Generic or
+unbranded stars are not permitted"; stars beside the review count; "Make
+the Yelp logo link to yelp.com or the business's Yelp page wherever and
+whenever you use it"), the API Terms
+(https://terms.yelp.com/developers/api_terms/, last updated 2026-09-22)
+and the brand page (https://www.yelp.com/brand: "This is not a trademark
+license"). The Fusion display page that older guides cite
+(docs.developer.yelp.com/docs/fusion-display-requirements) returned 404.
+`yelpImageIsInTheBundle` (WSIEDesignTests) fails when a build skipped the
+fetch; `scripts/tests/test_fetch_yelp_assets.py` holds the script to the
+pins, the member table, the git ignores and the workflows' cache steps.
+
+**Rating line, Apple source**: no stars, no count. A source tag says
+"Apple Maps" (`WSIETag`; Copy, rule 5). Apple and Yelp places never
+share one list.
 
 Map pins: `mapPin` fill with the number in `onMapPin`, a 2 pt `surface`
 ring, identifier `map.pin` (the row badge is `place.row.number`, so the
@@ -277,6 +384,22 @@ confirm with the restaurant." The design lint fails on "safe", "free from",
 "allergy-friendly" or "<x>-free" in any string literal in WSIEDesign,
 WSIEFeatures or the app.
 
+The "Ask without" line under an *adaptable* dish (docs/engine-spec.md,
+"Ask without") comes only from `WSIEDietCopy`:
+`askWithout(item:sometimes:)` gives "Usually made with bacon. Ask for it
+without." ("Sometimes made with" when the item is a `sometimes` id), and
+`askVersion(restriction:)` gives "Ask for the vegan version." Callers pass
+the catalogue's ingredient name or restriction label unchanged;
+`midSentence(_:)` lower-cases its first letter unless its first word is on
+`properNounFirstWords`, a short list beside the copy (Thai, Sichuan,
+Worcestershire), or has two or more capitals (MSG, BBQ). A test runs every
+catalogue ingredient name and restriction label through it. The design
+lint fails on either line's shape ("Usually made with", "Ask for it
+without", "Ask for the ... version") in a string literal anywhere but
+`Diet.swift`, so a feature cannot build the line itself; other copy with
+those words ("Ask for help") passes, and the lint's tests hold samples of
+both.
+
 ### Scrolling
 
 Every screen that scrolls vertically scrolls through `WSIEScrollPage`: a
@@ -297,31 +420,83 @@ corners, `surface` fill, `float` shadow, `scrim` behind it. Presents on the
 `sheet` spring. Use system sheets (`.presentationDetents`) and set their
 background and corner radius from tokens; do not build a custom sheet.
 
+### Text field
+
+`WSIETextField(_:text:prompt:id:message:submitLabel:onSubmit:)`: "Type a
+place" on Nearby, "Anything else to avoid?" in Restrictions. The label
+sits above the field in `callout` and is always shown; a prompt inside the
+field gives an example, never the label's job. The field is `surface` with
+a 1.5 pt `control` outline, radius `tile`, `body` text, at least
+`minTapTarget` tall, padded `s4` across and `s3` down. Under it, a
+`WSIEFieldMessage`:
+
+| State | Look |
+|---|---|
+| Empty | Label above; the prompt in `textSecondary`. |
+| Filled | The text in `textPrimary`. A long entry scrolls inside the field. |
+| Note | `.note`: one `footnote` line in `textSecondary` under the field. |
+| Problem | `.problem`: the caution icon and a `footnote` line in `caution`, and the outline turns `caution`, so color is never alone. |
+
+VoiceOver reads the field as one element: the label, then the message
+("Town. No place by that name."), so the message is heard
+wherever focus lands, and the visible label and message are hidden from it
+to avoid reading them twice. A label that ends its own sentence ("Where
+tonight?", "Search…") takes no second full stop. VoiceOver does not read a label
+again while focus stays on the field, so the field itself announces a
+problem set while it is on screen, or a change to its wording
+(`WSIEAnnounce.post`); a field that first appears with a problem is read
+with its label when focus reaches it; a
+note, a cleared message or the same problem again says nothing, and the
+feature posts nothing. The whole outlined box, padding included, takes
+the tap that starts typing. The caution outline is caution on `surface`
+and on the page, both already text pairs at 4.5:1 (`contrastEdges`).
+Gallery: the fields page shows each state and a long label, entry and
+note, which wrap at AX3; the tour checks each field is a text field and
+reads its message (`TourChecks.fieldsReadTheirMessage`).
+
 ### Empty and error states
 
-One layout for all: a glyph (empty plate on a `neutral` placemat at
-`glyphAnswer`), a `title` line, one `body` line, one primary action, and at
-most one secondary. Never a dead end; every state has a way forward.
+One layout for every state screen (`WSIEStateView`): a glyph (empty plate on a
+`neutral` placemat at `glyphAnswer`, or a symbol in its place via
+`symbol:`), one `title` line, one primary action, and at most one
+secondary (Copy, rules 1 and 6). No body line: `message:` is optional and
+stays only for the launch failure screen until its copy is cut. Never a
+dead end; every state has a way forward. Three rows are not state screens:
+location denied puts the place field on the screen, and the two
+type-a-place rows show their line as the sheet field's message.
 
-| State | Title | Body | Actions |
-|---|---|---|---|
-| No dish fits | Nothing fits all of that. | Drop one answer and I'll look again. | Chips per answer; "Start over"; "Edit restrictions" when restrictions alone pass no dish (D10) |
-| Location denied | Where are you eating? | I can't see your location, so type a place. | "Type a place"; "Open Settings" |
-| Offline (nearby) | You're offline. | Your dish is ready. I'll find places when you're back online. | "Try again" |
-| Dish not nearby, cuisine found | No Thai basil chicken nearby. | Here are Thai places close by. | (Shows the cuisine's places below; the search already walked down to the cuisine) |
-| No places found | No Thai basil chicken nearby. | Nothing close by matched. | "Type another place"; "Another dish" |
-| Places service down | Can't reach the places service. | Here's what Apple Maps has. | (Shows Apple results under a "From Apple Maps" header) |
-| No saved meals | Nothing saved yet. | Tap the bookmark on any dish to keep it here. | none |
+| State | Title | Actions |
+|---|---|---|
+| No dish fits | Nothing fits. | "Undo"; "Edit restrictions" ("Start over" stays in the top bar) |
+| No dish fits the restrictions alone (D10) | Nothing fits your restrictions. | "Edit" (no "Undo": nothing can be undone) |
+| Location never asked | Places near you? | "Use my location" (then the system prompt); "Type a place" |
+| Location denied | Where are you eating? | The place field and "Search" on the screen itself; "Open Settings" (back in the app with location on, the search runs again) |
+| Location restricted | Location is off. | "Type a place" (no "Open Settings": the person cannot lift a restriction) |
+| Location unavailable | Can't find you. | "Try again"; "Type a place" |
+| Typed place not found | Can't find Nowhereville. | In the type-a-place sheet, as the field's message, with the text kept. The sheet stays up while its search runs, "Search" busy, and closes on any other answer. Behind it after Cancel: "Type a place"; "Use my location" |
+| Place lookup failed | Can't search right now. | In the type-a-place sheet, as the field's message, with the text kept; the button reads "Try again"; "Use my location" |
+| Offline (nearby) | Offline | The offline symbol (`WSIEIcon.offline`, via `symbol:`) in place of the plate; "Try again" |
+| Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine |
+| No places found | Nothing close by. | "Type a place"; an "Undo" chip after a refinement |
+| Places service down | none | Apple's places under the "Apple Maps" tag (`WSIETag`), the whole signal; no haptic, since the user has places |
+| No places service answered | Can't search right now. | "Try again" |
+| No saved meals | Nothing saved yet. | none |
 
-Haptic `errorShown` on location denied, offline and service down; not on
-empty states.
+"Close", at the top of every Nearby screen, goes back to the dish, so no
+state adds a second way back. On the results card, Undo is the chip row's,
+whenever there is a step to undo.
+
+Haptic `errorShown` on location denied, offline and no places service
+answered; not on empty states, and not when a fallback service answered.
+It plays once per new problem: a retry or chip that lands on the same
+problem plays nothing.
 
 ## 3. Screens (P0 flow)
 
-1. **Decide.** "Hungry? Let's settle it." Plate button (Just tell me), Help
+1. **Decide.** "Hungry?" Plate button (Just tell me), Help
    me choose. Meals and Settings sit in the top corners.
-2. **Question.** One question at a time, answer cards, So far row, Undo,
-   "I stop asking as soon as I know." under the first question only.
+2. **Question.** One question at a time, answer cards, So far row (no
+   heading), Undo.
 3. **Reveal.** Answer card (section 2).
 4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
 5. **Meals.** Saved and History in one screen with a segmented control.
@@ -382,7 +557,14 @@ Rules: under 0.9 s end to end; nothing loops or moves once text is on
 screen; at most three `foodLayer` ticks. A dish with fewer toppings ends
 sooner. The VoiceOver focus moves to the dish name when it lands, and the
 app posts one announcement: "Thai basil chicken. Warm and spicy, and quick
-enough for a Tuesday lunch."
+enough for a Tuesday lunch." A feature times both with
+`wsieRevealSettled(_:isRevealed:perform:)`, which runs its action once the
+reveal has played: the timeline's whole length, or `reducedFade` under
+Reduce Motion, so no feature reads Reduce Motion. It runs once per reveal,
+as do the reveal's haptics: not again when the view comes back on screen
+still revealed, and again only after the reveal is hidden and replayed;
+a reveal cut short (the view left first) stays owed (`WSIERevealOnce`). The announcement goes
+through `WSIEAnnounce.post` (section 9, Announcements).
 
 **Reduce Motion.** The dish is drawn complete; the whole answer card
 crossfades in over `reducedFade` (0.18 s). No scale, no drop, no slide,
@@ -404,7 +586,7 @@ It cannot live in WSIEServices, because Services cannot import Design.
 |---|---|---|
 | `justTellMe` | Plate button tapped | impact medium |
 | `answerPicked` | Answer card picked | selection |
-| `eitherOrNotSure` | "Either's fine" / "Not sure" | selection |
+| `eitherOrNotSure` | "Either" on an either/or pair (or its optional "Not sure") | selection |
 | `undo` | Undo | impact rigid, 0.4 |
 | `plateLanded` | Placemat lands on the reveal | impact soft |
 | `foodLayer` | Each topping lands (max 3) | selection |
@@ -413,7 +595,7 @@ It cannot live in WSIEServices, because Services cannot import Design.
 | `imHavingThis` | "I'm having this" | notification success |
 | `save` | Save / unsave | impact light |
 | `directions` | Directions tapped | impact light |
-| `errorShown` | Location denied, offline, service down | notification warning |
+| `errorShown` | Location denied, offline, no places service answered | notification warning |
 
 No haptic for scrolling, sheet presentation or navigation. The system
 Haptics setting turns them all off; there is no in-app switch.
@@ -467,6 +649,8 @@ Haptics setting turns them all off; there is no in-app switch.
 
 - Every color role and placemat has a dark value; `Color` tokens switch on
   their own. Glyph inks do not change.
+- Yelp's logo switches to Yelp's dark-background version; Yelp's stars have
+  no dark version and stay as Yelp drew them (section 2, Yelp assets).
 - Shadows use near-black at higher opacity in dark mode; they read as
   depth, not glow.
 - In dark mode saffron is 9.9:1 on the page, so the primary button needs no
@@ -476,25 +660,82 @@ Haptics setting turns them all off; there is no in-app switch.
 
 ## 8. Voice
 
-The app talks as "I": a friend who is good at picking, short and warm,
-never cute. Plain words. Sentence case everywhere except eyebrows. No
-exclamation marks. Numbers as digits.
+Few words, short and warm, never cute; the design, motion and flow carry
+the rest (Copy, below). The app never speaks as itself. Plain words.
+Sentence case everywhere except eyebrows. No exclamation marks. Numbers as
+digits.
 
 | Do | Don't |
 |---|---|
-| Hungry? Let's settle it. | Welcome to What Should I Eat! Let's get started on your food journey. |
+| Hungry? | Welcome to What Should I Eat! Let's get started on your food journey. |
 | Noodles or rice? | Which carbohydrate base do you prefer today? |
-| I stop asking as soon as I know. | Our AI-powered algorithm adapts to you. |
-| Warm and spicy, and quick enough for a Tuesday lunch. | A perfect match based on your preferences! |
+| The row of answers grows | I stop asking as soon as I know. |
 | No peanuts in the typical recipe; confirm with the restaurant. | Peanut-free and safe for you. |
-| Nothing fits all of that. Drop one answer and I'll look again. | Error: no results found. |
-| You're offline. Your dish is ready. | Network error (-1009). |
+| Nothing fits. + Undo | Nothing fits all of that. Drop one answer and I'll look again. |
+| Offline symbol + Offline | You're offline. Your dish is ready. / Network error (-1009). |
 | I'm having this | Confirm selection |
-| Three spots close by | Restaurants Near You (3 results) |
+| (the rows, no heading) | Three spots close by / Restaurants Near You (3 results) |
 | Not this | Reject recommendation |
 
 Never call the picker "AI". Never promise a place has the dish; say what it
 serves ("does Thai"). Diet lines follow section 2, Diet note.
+
+### Copy
+
+Owner direction, 2026-12-14: "we want to have less words, and let the
+design be user-intuitive that they just get it. Less words and simpler the
+better, let the design, animation, and flow speak."
+
+These rules apply to every screen state. Feature code cites them as
+"DesignDoc, Copy". Until their checks land (a limits file, a lint on
+feature strings and app voice, and visible words per state in the contact
+sheet), the reviewer of each screen's PR applies them by hand; for a
+design component that is the design module owner. Rules 4 and 10, and the
+part of rule 8 that asks whether sight now carries a cut line's meaning,
+stay review rules after the checks land. The components take no words they do not
+need: `WSIEStateView`'s message and `WSIEPlateButton`'s subtitle are
+optional, the So far row's label and an answer's hint are spoken only,
+and a dropped word is a struck chip or tag. Where app-spec quotes a string
+that breaks these rules (on 2026-12-14: its Decide "No dish fits" row,
+the Nearby state table, D8, and the tour states' expected text), these
+rules win, and each feature owner fixes those lines in the commit that changes
+the screen. The design module's next PR brings the rest of the gallery's
+words under these rules and removes this sentence.
+
+1. **One line per state.** Outside its controls, a screen state shows at
+   most one line of text: a title of 4 words or fewer. No subtitle, no
+   explainer under a title, no caption under a button. Rules 5 to 7 and 9
+   set their own limits and win over this one. Dish and place data (dish
+   and place names, the native name, the reason line, a place's details)
+   are content, not copy: this rule covers the words around them. "Or
+   maybe" stays (the lead's ruling).
+2. **Controls.** 3 words or fewer, 2 where possible. No button subtitles.
+3. **No app voice.** The app never says "I", "I'll", "me" or "my" about
+   itself. First person is the user's voice only, on a control ("Just
+   tell me", "I'm having this").
+4. **Never describe what the screen shows.** No count of a list the user
+   can see. No heading for a group the layout already groups. No sentence
+   about how the flow works. No loading sentence: show a skeleton or
+   motion.
+5. **State is a symbol plus 3 words or fewer.** Offline, closed, updated,
+   a source name. A change the user caused shows as motion or a haptic,
+   not a sentence.
+6. **Dead ends and errors.** One line of 5 words or fewer, plus one
+   action. A second action only when it is a different way forward. Never
+   say what did not change, and never say "try again" in text when a
+   button says it.
+7. **Confirmations.** A title that is the question, one line of
+   consequence (what is lost), two buttons.
+8. **Words leave the screen, not VoiceOver.** When a cut line carried
+   meaning that sight now gets from layout or motion, keep it as the
+   accessibility label, hint or announcement. The audit still passes.
+9. **Kept in full:** the diet line `WSIEDietCopy.phrase` (once per screen,
+   never twice), Yelp attribution, system permission strings, the font
+   licence, and the data-sharing disclosure.
+10. **When a cut makes a state unclear, the fix is a visual, not a
+    sentence.** Propose the symbol, layout or motion. If it needs a new
+    design component, ask the design owner. If it cannot be made clear
+    without a sentence, ask the lead with the state named.
 
 ## 9. Accessibility checklist per state
 
@@ -547,8 +788,11 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     exactly, so a read a fraction of a point past an edge fails them: a
     false failure, never a false pass. The fix is an identifier or a label of
     its own: the gallery shows a pressed copy
-    with `gallery.pressed`, names each sample row's stand-in art by its
-    number, and gives each copy of a component its own sample, with text
+    with `gallery.pressed`, gives a states page action whose title another
+    action there shows `WSIEGalleryID.stateAction` (`WSIEStateAction`'s
+    `identifier:`; `GalleryStatesPage` in `scripts/tests/test_lint_design.py`
+    checks the page), names each sample row's Yelp stars and logo by
+    its number, and gives each copy of a component its own sample, with text
     none of its twins shows (`sampleCopiesShowTheirOwnText`). That test is
     also the guard where the rule is blind: the rule sees one screen at a
     time, and a lazy container (`LazyVGrid`, `LazyVStack`) drops rows
@@ -691,51 +935,114 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     fails past 10 entries; a longer list goes to the design owner first.
   - **An audit call that does not finish** (the audit gives up on its own
     clock) fails the tour, unless an `AuditTimeout` in the policy names
-    its state, type, configuration and the screens its reason names, with
-    an owner and a removal condition. A call that did not run skips the
-    stale check only for the elements that screen showed, so the rest of
-    the state is still checked. A timeout that names a screen where the
-    call ran, or a screen the state does not have, fails the tour, as an
-    unused waiver does, so the entry shrinks when the cause goes. This
-    holds while the timeouts come every run: runs 49052112064,
-    49068666906, 49080437047 and 49085178733 each showed every listed
-    timeout in every listed configuration. If a run fails only because a
-    listed timeout did not happen, unused timeouts become a warning.
-    Only the time-limit error counts (`AuditCallError.timeLimit`, the
-    domain and code such calls threw in runs 49098849350 and
-    49104220515); a call on a listed screen that ends with any other error
-    fails the tour.
-    Owner: design module. Each state's `<state>.calls.tsv` records every
-    call's time and result (ran, did not run or retried), and the run
+    its state, type and configuration, with an owner and a removal
+    condition. An entry means "this call may fail to run here", on any
+    screen of the state. Each entry gives its own cause. On
+    gallery-places the suspect is the runner's load: run 49195459523 ran
+    gallery-places-02's contrast call in every configuration that had
+    timed out there in earlier runs, and the pre-tour checks of run
+    49195618368 read one-minute load averages of 323 to 561 with 69 to
+    77 MB free. On gallery-longPlaces it is the page: the call runs out
+    of time on the same screens run after run, at loads as low as 23
+    (the entry's reason gives the runs). A call that never runs on the
+    same screen is not a load timeout, so the entry names those screens,
+    per configuration, as known non-runs (`KnownNonRun`), each with the
+    run whose PNG was measured and its text contrast measured by hand
+    from that PNG (every text shown whole below the status bar, its glyph
+    pixels against its frame's commonest colour), in its `measured`; the
+    entry's reason gives the lowest. The floor below does not count a
+    screen whose call ran out of time in every configuration that has
+    it, each naming it as a known non-run; a screen whose call left no
+    row still fails, since no timeout allows a call that never logged.
+    The tour reports such a call as "a known non-run in
+    AuditPolicy.swift; not judged by the audit; measured by hand in run
+    N", and the run summary lists it every run the same way. The summary
+    also lists a known non-run whose call ran, or whose screen is no
+    longer on the page, so the entry can shrink, and says when the run
+    is not full and so counts toward none. A non-run on any other screen
+    of the state still falls under the floor. The design lint checks
+    that each known non-run sits in its timeout, names one of the
+    timeout's configurations and a screen of its state, and gives the
+    run and the ratios, the lowest at least 4.5:1: a lower ratio is a
+    contrast fault to fix, not a call to stop judging. Owner: design
+    module maintainer. A known non-run goes when a probe finds the cause
+    and the page or the tour changes, or after two full runs in a row
+    run the call on its screen. A call that ran where a timeout allows
+    it not to is no fault. A call that did not run skips the stale check
+    only for the elements that screen showed, so the rest of the state
+    is still checked. Only the time-limit error counts
+    (`AuditCallError.timeLimit`, the domain and code such calls threw in
+    runs 49098849350 and 49104220515); a call that ends with any other
+    error, or on a state, type or configuration no timeout names, fails
+    the tour.
+    **The floor.** Across the configurations of one run, each screen of a
+    state a timeout names must run the timeout's type in at least one
+    configuration that has the screen (screens are matched by PNG name;
+    a screen only small-ax3 reaches has only small-ax3 to cover it), or
+    `contact_sheet.py` fails the run. The floor is weaker than one check
+    per configuration: a dark screen whose contrast call did not run counts
+    as covered when the light configuration ran its screen of the same
+    name, though the colours differ. The run summary marks such a call
+    "not judged in dark (or light) this run" when no configuration of its
+    colour scheme (`appearance` in UITests/TourMatrix.json) ran the
+    screen; a configuration the matrix does not name counts as a scheme of
+    its own. The design lint checks that every matrix row gives
+    `appearance: light` or `dark`, the same in every row of one
+    configuration. A floor failure names the tour jobs that have the
+    screen: for a sharded configuration, the shards whose timing file
+    names the state, or every shard when none does. The remedy is to rerun
+    each of those jobs once with its own "Re-run this job", which also
+    reruns the contact sheet; "Re-run failed jobs" reruns only the sheet,
+    since the tour jobs passed. A screen that fails again at a low load
+    suggests the page. The floor reads the timeouts from `AuditPolicy.swift`
+    with the lint's parser (`audit_timeouts`), so an entry the lint
+    cannot read fails the lint, not the floor. The run summary lists
+    every call that did not run, in any state, with the host's one-minute
+    load when it ended. Then, for each timeout, it says whether every
+    screen of the timeout's state ran the timeout's type in every
+    configuration that has the screen, the fact the timeout's removal
+    condition reads. It says so only for a full run, where every
+    configuration in the matrix logged calls for every tour state and
+    every job left its baseline; an `only:` run, a run with a job's
+    artifact missing, one with a job that stopped partway through a
+    state, or one with a job whose simulator booted a second time
+    counts toward no timeout. Owner: design module maintainer, who removes a timeout after
+    two full runs in a row meet its removal condition. The floor goes
+    with the last timeout.
+    Each state's `<state>.calls.tsv` records every call's screen, type,
+    time, result (ran, did not run or retried) and the host's one-minute
+    load (`getloadavg`; the simulator shares the host's kernel), and the run
     summary shows the slowest call and the calls that did not run or were
-    retried per type. The `longPlaces` gallery page is a stress page for the place
-    row, not a screen: it shows as many rows as the service can return
-    (`PlaceFilters.maximumLimit`; the lint checks the two match), while
-    Nearby shows up to three (sections 2 and 3). The tour times the audit
-    on it and sees two-digit numbers there.
+    retried per type. A row in another shape stops the contact sheet, since
+    dropping it could hide a call that did not run. The `longPlaces` gallery
+    page is a stress page for the place row, not a screen: it shows as many
+    rows as the service can return (`PlaceFilters.maximumLimit`; the lint
+    checks the two match), while Nearby shows up to three (sections 2 and
+    3). The tour times the audit on it and sees two-digit numbers there.
   - **A call the host was too slow for** gets one more call. A call that
-    ends with the time-limit error on a screen and type no timeout names
+    ends with the time-limit error on a state and type no timeout names
     runs once more (`AuditLedger.retry`). If the second call finishes, its
     findings are judged as usual and `<state>.audit.txt` gets a `retried`
     line (state, screen, type and the first call's seconds), which fails no
-    test; if it times out again, it fails as above. Listed timeouts are not
-    retried, nor is a call that judged a finding before it ended, since the
-    ledger already holds those verdicts. Evidence: screenshots run
-    49149211578, attempt 1, small-ax3 shard 2 of 2: gallery-index-01's
-    elementDetection call gave up after 18.9 s, where it took 2.3 s and
-    2.2 s in that configuration in runs 49098849350 and 49104220515, and
-    1.4 to 3.0 s in every configuration of the three runs. It is not the
-    first audit after launch being slow: every state launches the app, and
-    over the three runs' 3,787 calls a first screen's calls have the same
-    median time as later screens' (elementDetection 0.7 s against 0.6 s).
-    The contact sheet lists the retried lines and fails a run that retried
-    more than `AUDIT_RETRY_CEILING` (1, in `scripts/lint_design.py`) calls
-    in one configuration, so a slow host cannot hide a screen that now
-    needs a timeout. Owner: design module. Remove the retry, the ceiling
-    and this rule when 10 screenshots runs in a row retry nothing: one
-    sighting in the three runs with call logs puts the rate near one run in
-    three, and at that rate 10 clean runs in a row come by chance under 2%
-    of the time ((2/3)^10 = 0.017).
+    test; if it times out again, it fails as above. A type a timeout names
+    is not retried on its state (run 49195459523's three second calls there
+    timed out too; the floor covers them), nor is a call that judged a
+    finding before it ended, since the ledger already holds those verdicts.
+    Evidence: screenshots run 49149211578, attempt 1, small-ax3 shard 2 of
+    2: gallery-index-01's elementDetection call gave up after 18.9 s, where
+    it took 2.3 s and 2.2 s in that configuration in runs 49098849350 and
+    49104220515, and 1.4 to 3.0 s in every configuration of the three runs.
+    It is not the first audit after launch being slow: every state launches
+    the app, and over the three runs' 3,787 calls a first screen's calls
+    have the same median time as later screens' (elementDetection 0.7 s
+    against 0.6 s). The contact sheet lists the retried lines and fails a
+    run that retried more than `AUDIT_RETRY_CEILING` (1, in
+    `scripts/lint_design.py`) calls in one configuration, so a slow host
+    cannot hide a screen that now needs a timeout. Owner: design module.
+    Remove the retry, the ceiling and this rule when 10 screenshots runs in
+    a row retry nothing: one sighting in the three runs with call logs puts
+    the rate near one run in three, and at that rate 10 clean runs in a row
+    come by chance under 2% of the time ((2/3)^10 = 0.017).
   - **A simulator that stops answering** stops the tour well before the
     step limit. XCTest prints a step line for every step;
     `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
@@ -841,8 +1148,18 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
     first checks that the simulator is Booted: in run 49211831478 the
     simulator had shut down after the build and the tour's first simctl
     call failed with no record of why. Now a simulator in any other state
-    gets a capture and fails the job with its state, quoting the host log
-    lines that say why a simulator stopped. Another project on the same
+    gets a capture, quoting the host log lines that say why a simulator
+    stopped, then a second boot (`simctl bootstatus -b`, as in the boot
+    step). If that leaves it Booted, the tour runs and the contact sheet
+    lists the job under "Simulator booted again before the tour", noting
+    that the quiet step did not run again, so that job's timings are not a
+    quiet simulator's. Its seconds stay out of `TourWeights.proposed.json`,
+    and the run counts toward no timeout or known non-run verdict, since
+    those read the runner's load (`rebooted_jobs`); if not,
+    the job fails with the state and the reason. Run 49420479748 lost two
+    shards this way with only the build between the boot and the tour
+    (the quiet step was not in that run, and it never shuts the simulator
+    down); the workflow calls `simctl shutdown` only after the tour. Another project on the same
     runner image saw its simulator shut down "because a path is on an
     unmounting volume". Each load fix stays while the per-state host
     lines show more free memory or less load than run 49211540598 and no
@@ -872,6 +1189,12 @@ serves ("does Thai"). Diet lines follow section 2, Diet note.
   `legibilityWeight == .bold`). Whether the screens look right with them
   on is not checked. This also rests on an unverified belief that
   `Font.custom` ignores Bold Text; see `docs/compile-risk.md`, "Bold Text".
+- **Announcements.** Every VoiceOver announcement goes through
+  `WSIEAnnounce.post(_:)` (`Announce.swift`), which posts
+  `AccessibilityNotification.Announcement`; the lint fails an announcement
+  posted anywhere else (section 10), so there is one place to read them
+  all. Announce only a change the user's focus did not move to, such as
+  the revealed dish; never what they just tapped.
 
 ## 10. Checks, gallery and screenshot tour
 
@@ -879,7 +1202,9 @@ These rules are enforced by checks, not by review.
 
 - **Tokens.** `python scripts/gen_tokens.py --check` fails if the generated
   Swift or `design/contrast.md` is stale, or a text pair is under 4.5:1 (UI
-  parts and edges 3:1, skeleton shapes 1.25:1). `python scripts/gen_glyph_assets.py --check` does the same
+  parts and edges 3:1, skeleton shapes 1.25:1). An edge whose colors are
+  already a text pair is held to the text pair's 4.5:1 and gets no second
+  row. `python scripts/gen_glyph_assets.py --check` does the same
   for the glyph catalog.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
   generated files), `App/` and every target in `Package.swift` that depends
@@ -925,8 +1250,8 @@ These rules are enforced by checks, not by review.
     in its lower-case form or an unknown configuration, or repeats a state,
     type and element (section 9);
   - an `AuditTimeout` that names a state, type or configuration the tour
-    lacks, lists no screens or a screen below 1, or is written in a shape
-    the lint cannot read; a `scripts/screenshots/measured-outside.json`
+    lacks, lists no configurations, or is written in a shape the lint
+    cannot read; a `scripts/screenshots/measured-outside.json`
     that lacks a configuration, has a malformed entry, sets or raises a
     ceiling without a reason, or edits or drops an entry of the copy
     before the change (a pull request's base, or the commit a push to main
@@ -946,7 +1271,15 @@ These rules are enforced by checks, not by review.
     each of those pairs in `views`, so a child's color on a parent's fill
     is checked like the parent's own;
   - a figure and its unit joined by a plain space in copy (section 6);
-  - diet claim words in copy (section 2, Diet note);
+  - diet claim words in copy, and "Ask without" words outside `Diet.swift`
+    (section 2, Diet note);
+  - an announcement posted outside `Announce.swift` (section 9,
+    Announcements), and an `.accessibilityIdentifier` chained onto a Yelp
+    part (section 2, Rating line);
+  - a tour copy of a gallery id or value that differs from WSIEDesign's:
+    the chip ids and their "On" and "Off", the `WSIEYelpID` ids, and the
+    field id prefix, with every `WSIEGalleryFieldState` checked by
+    `TourChecks.fieldsReadTheirMessage`;
   - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
     or a gallery name outside a `#if DEBUG` block.
 
@@ -1028,6 +1361,18 @@ These rules are enforced by checks, not by review.
   shards: the rows `shard: 1-of-2` and `2-of-2` of `UITests/TourMatrix.json`
   (the full tour's jobs, which the lint holds to one shape) are the one
   place the count lives.
+  - *Uploads.* After the tour step the simulator shuts down, and each
+    upload has its own 4-minute limit and `continue-on-error`, so a slow
+    upload fails its own step and the job keeps the tour's verdict instead
+    of running into the job limit and ending cancelled. Run 49298902590
+    spent 1231 s uploading a 256 MB screen recording that the test run
+    attached by itself; the scheme now sets
+    `captureScreenshotsAutomatically: false`, and `run_tour.sh` prints the
+    xctestrun's capture settings so a run shows whether that reached the
+    test. `TourUploads` (`scripts/tests/test_screenshots.py`) holds each
+    later step to a limit, `continue-on-error` and `always()`, and the
+    set-up, simulator quieting, tour step and later steps to the job
+    limit, with the job's comment giving the same figures.
   - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
     run's states and jobs. A draft pull request from an area's branch
     (`shell`, `decide`, `nearby`, `meals`, `settings`, or one of them and
@@ -1105,16 +1450,20 @@ These rules are enforced by checks, not by review.
     module. Raise it if the warning fires on runs where the states did
     not change; lower it if a real change hides under it.
   A shard tags its whole-configuration files (`baseline.1-of-2.json`), and
-  the contact sheet fails when a configuration of the matrix sent no
-  folder or lacks one of its n baselines, so a lost job is an error, not
+  the contact sheet fails when a configuration of the rows the `scope`
+  job chose sent no folder or lacks one of its n baselines (a draft's
+  one job per configuration is whole, not sharded), so a lost job is an error, not
   a short proposed baseline. The sheet judges what reached the files:
   audit findings, retried calls, shards, ceilings and timing. The tour
   jobs are the gate for every failure the tour reports only to XCTest; the
-  `contact_sheet.py` docstring lists them all, and `test_screenshots.py`
-  counts the tour's failure sites, so a new one joins that list or the
-  audit log.
+  `contact_sheet.py` docstring lists them all, each XCTest assertion site
+  carries a `// tour-failure:` tag naming its item (or `logged`, when the
+  audit log has its line too), and `test_screenshots.py` fails a site
+  without one. So does each `try` there: `setup` or `file` when its error
+  ends `testTour`, `caught` when a `catch` reports it.
   Waivers and timeouts are judged per state, so a shard judges those of
-  the states it ran.
+  the states it ran; the timeout floor needs every configuration, so the
+  contact sheet judges it.
   The `contact-sheets` artifact also holds `AuditBaseline.json`, every
   configuration's findings merged in the shape of the committed file, with
   the reasons the committed file gives and an empty reason on each new

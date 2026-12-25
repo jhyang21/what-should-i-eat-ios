@@ -128,10 +128,11 @@ struct AppShellTests {
         }
     }
 
-    /// A live client over `transport` and the store's queue row, with one
-    /// event queued.
-    private func liveTelemetry(_ deps: FeatureDependencies, transport: HeldTransport) async throws -> TelemetryClient {
-        let telemetry = TelemetryClient(
+    /// A client that could send (configured and online) over `transport`
+    /// and the store's queue row, on or off as the stored setting says, as
+    /// the root builds it (`AppEnvironment.installBound`, step 10).
+    private func storedTelemetry(_ deps: FeatureDependencies, transport: HeldTransport) throws -> TelemetryClient {
+        TelemetryClient(
             config: try #require(EdgeConfig(baseURL: try #require(URL(string: "https://example.invalid")),
                                             anonKey: "test-anon-key")),
             installID: try #require(InstallID(FixtureParts.installId)),
@@ -139,8 +140,15 @@ struct AppShellTests {
             transport: transport,
             reachability: FixedReachability(online: true),
             clock: FixedClock(HeldTransport.phoneNow),
-            enabled: true,
+            enabled: try deps.store.settings.telemetryEnabled(),
             store: DataTelemetryQueueStore(deps.store))
+    }
+
+    /// `storedTelemetry` with data sharing turned on first (a fresh store
+    /// has it off) and one event queued.
+    private func liveTelemetry(_ deps: FeatureDependencies, transport: HeldTransport) async throws -> TelemetryClient {
+        try deps.store.settings.setTelemetryEnabled(true)
+        let telemetry = try storedTelemetry(deps, transport: transport)
         await telemetry.record(try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow)))
         return telemetry
     }
@@ -368,7 +376,56 @@ struct AppShellTests {
         #expect(transport.callCount == 1, "no request started after the wipe began")
     }
 
+    /// A wipe that throws turns telemetry off and on again under the same
+    /// id. The request out meanwhile gets a 400 that would resend its
+    /// batch; the events from before the delete are gone, so nothing goes.
+    @Test func aWipeThatThrowsLeavesTheFlushUnderWayNothingToResend() async throws {
+        let transport = HeldTransport()
+        let deps = try FeatureDependencies.fixture()
+        let telemetry = try await liveTelemetry(deps, transport: transport)
+        let flush = Task { await telemetry.flush() }
+        await transport.waitUntilStarted()
+
+        let shell = AppShell(
+            deps: deps,
+            stopSending: { await telemetry.setEnabled(false) },
+            resumeSending: { await telemetry.setEnabled(true) },
+            setTelemetrySending: { _ in },
+            rebuildAfterWipe: { $0 },
+            wipe: { _ in throw WipeFailed() })
+        #expect(await shell.hooks.deleteEverything() == .nothingRemoved)
+        #expect(await telemetry.isEnabled)
+        transport.release()
+        #expect(await flush.value == .nothingToSend)
+        #expect(transport.callCount == 1, "events from before the delete went out again")
+    }
+
     // The data-sharing switch (app-spec 2.1, "The data-sharing switch").
+
+    /// Consent first (Guideline 5.1.1(ii)): with the settings of a fresh
+    /// store, no event is kept and no request, which would carry the
+    /// install id, goes out. Once the user turns the switch on, the same
+    /// client sends, so the silence before was the switch's doing.
+    @Test func withTheDefaultSettingsNothingIsKeptOrSent() async throws {
+        let deps = try FeatureDependencies.fixture()
+        let transport = HeldTransport()
+        // Nothing waits: a client that wrongly sends fails on the count.
+        transport.release()
+        let telemetry = try storedTelemetry(deps, transport: transport)
+        let event = try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow))
+        await telemetry.record(event)
+        #expect(await telemetry.queuedCount == 0)
+        #expect(try deps.store.settings.telemetryQueue() == nil)
+        #expect(await telemetry.flush() == .disabled)
+        #expect(transport.callCount == 0, "a request went out before the user turned data sharing on")
+
+        let shell = makeShell(deps, log: StepLog(), client: { await telemetry.setEnabled($0) })
+        try await shell.hooks.setTelemetryEnabled(true)
+        #expect(await telemetry.queuedCount == 0, "an event from before the switch was kept")
+        await telemetry.record(event)
+        await telemetry.flush()
+        #expect(transport.callCount >= 1, "the client could not send, so the check above proves nothing")
+    }
 
     /// Off: nothing queued is left, in memory or in the store's row, the
     /// next event is not kept, and a flush sends nothing. On again: nothing
@@ -433,6 +490,7 @@ struct AppShellTests {
     /// switch").
     @Test func aFailedWriteOfOffSetsTheMarkerAndReturns() async throws {
         let deps = try FeatureDependencies.fixture()
+        try deps.store.settings.setTelemetryEnabled(true)
         let log = StepLog()
         let marker = SharingOffMarker()
         let shell = makeShell(deps, log: log, write: { _, _ in throw WriteFailed() }, marker: marker)
@@ -465,6 +523,8 @@ struct AppShellTests {
     @Test(arguments: [false, true])
     func aWriteThatGoesThroughClearsTheMarker(_ on: Bool) async throws {
         let deps = try FeatureDependencies.fixture()
+        // The other value, so the stored one at the end was written.
+        try deps.store.settings.setTelemetryEnabled(!on)
         let marker = SharingOffMarker()
         marker.set()
         let shell = makeShell(deps, log: StepLog(), marker: marker)
@@ -480,6 +540,8 @@ struct AppShellTests {
     /// writes nothing.
     @Test func theRetryClearsTheMarkerOnceTheStoreHoldsOff() async throws {
         let deps = try FeatureDependencies.fixture()
+        // On, so the stored "off" at the end is the retry's.
+        try deps.store.settings.setTelemetryEnabled(true)
         let log = StepLog()
         let writes = SettingWrites()
         // The switch's write, then the first retry's.
@@ -545,6 +607,8 @@ struct AppShellTests {
     /// marker only when its turn comes, so it writes "off" again.
     @Test func aRetryBehindAFailingSwitchToOffWritesItAgain() async throws {
         let deps = try FeatureDependencies.fixture()
+        // On, so the stored "off" at the end is the retry's.
+        try deps.store.settings.setTelemetryEnabled(true)
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
@@ -586,6 +650,8 @@ struct AppShellTests {
     @Test(arguments: DeleteEnd.allCases)
     func aWipeKeepsAWaitingOff(_ end: DeleteEnd) async throws {
         let deps = try FeatureDependencies.fixture()
+        // On, so only the marker keeps sharing off.
+        try deps.store.settings.setTelemetryEnabled(true)
         let marker = SharingOffMarker()
         marker.set()
         let shell = makeShell(
@@ -659,7 +725,6 @@ struct AppShellTests {
     /// step never runs beside a client being turned on.
     @Test func aDeleteDuringASwitchWaitsForIt() async throws {
         let deps = try FeatureDependencies.fixture()
-        try deps.store.settings.setTelemetryEnabled(false)
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()
@@ -690,6 +755,8 @@ struct AppShellTests {
     /// choice is the one that stays.
     @Test func rapidSwitchesRunInOrderAndTheLastWins() async throws {
         let deps = try FeatureDependencies.fixture()
+        // On, so the stored "off" at the end must have been written.
+        try deps.store.settings.setTelemetryEnabled(true)
         let log = StepLog()
         let calls = StepLog()
         let gate = Gate()

@@ -3,8 +3,8 @@
 # `MigrationTests.shippedMigrationsAreFrozen` fails when a listed
 # migration's text changes. Add a line when a build carrying the migration
 # first goes out (TestFlight or the App Store); never edit or remove one.
-# `MigrationTests` prints each migration's fingerprint: list the id with
-# 0x0 and run the tests. The TestFlight workflow
-# (scripts/ci/check_shipped_migrations.py) fails while the app links
-# WSIEData and a migration in the schema is missing here; until then a
-# migration may still change.
+# The TestFlight workflow (scripts/ci/check_shipped_migrations.py) fails
+# when a listed migration changed, and while the app links WSIEData and a
+# migration in the schema is missing here; it prints the line to add.
+# Until it is listed a migration may still change.
+v1 0x50351c1fff74371d

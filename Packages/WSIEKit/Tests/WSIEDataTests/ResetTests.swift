@@ -6,8 +6,8 @@ import Testing
 
 @Suite("Reset paths")
 struct ResetTests {
-    /// A store with a row in every table.
-    static func filledStore(ids: InstallIds = InstallIds()) throws -> DataStore {
+    /// A store with a row in every table, and data sharing as `sharing`.
+    static func filledStore(ids: InstallIds = InstallIds(), sharing: Bool = true) throws -> DataStore {
         let store = try Fixture.store(ids: ids)
         try store.restrictions.save(RestrictionSettings(presets: ["vegan"], custom: ["kiwi"]))
         try store.events.record(.rejected, dishId: "ramen", sessionId: "s1", mode: .guided)
@@ -17,7 +17,7 @@ struct ResetTests {
         try store.history.confirm(meal.id, ate: true)
         try store.events.forgetDish("tacos")
         try store.settings.setPreviousOpener("light-hearty")
-        try store.settings.setTelemetryEnabled(false)
+        try store.settings.setTelemetryEnabled(sharing)
         try store.settings.setTelemetryQueue(Data("queue".utf8))
         try store.settings.setIntroDone()
         try store.sessionSnapshot.saveNow(Data("snapshot".utf8))
@@ -56,9 +56,10 @@ struct ResetTests {
         #expect(try store.restrictions.load() == RestrictionSettings())
     }
 
-    @Test("Delete everything resets settings, mints a new install id and keeps telemetry off")
-    func deleteEverythingSettings() throws {
-        let store = try Self.filledStore()
+    @Test("Delete everything resets settings, mints a new install id and keeps the data-sharing choice",
+          arguments: [true, false])
+    func deleteEverythingSettings(sharing: Bool) throws {
+        let store = try Self.filledStore(sharing: sharing)
         try store.resetTaste()
         #expect(try store.settings.installId() == InstallIds.id(1))
         try store.deleteEverything()
@@ -69,7 +70,7 @@ struct ResetTests {
         // The erase count keeps counting, so a meal recorded after the wipe
         // still sorts after every earlier erase.
         #expect(try store.database.currentEraseSeq() > 0)
-        #expect(try !store.settings.telemetryEnabled())
+        #expect(try store.settings.telemetryEnabled() == sharing)
         // The queue would send events from before the wipe under the new id.
         #expect(try store.settings.telemetryQueue() == nil)
         // The restrictions the first-launch card leads to are gone.

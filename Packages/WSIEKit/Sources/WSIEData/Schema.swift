@@ -73,8 +73,10 @@ enum Schema {
 
     private static let v1: [String] = [
         // One row. `install_id` is minted on first read (and again after
-        // "delete everything"). The telemetry switch defaults on; the
-        // settings screen turns it off.
+        // "delete everything"). Data sharing (`telemetry_enabled`) is off
+        // until the user turns it on in Settings: consent comes first, even
+        // for anonymous counts (App Review Guideline 5.1.1(ii)). "Delete
+        // everything" keeps the choice.
         //
         // `erase_seq` counts erases (`AppDatabase.erase`) and only grows.
         // `taste_reset_seq` is its value at the last "Reset taste": a meal
@@ -106,7 +108,7 @@ enum Schema {
         CREATE TABLE settings (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           install_id TEXT,
-          telemetry_enabled INTEGER NOT NULL DEFAULT 1 CHECK (telemetry_enabled IN (0, 1)),
+          telemetry_enabled INTEGER NOT NULL DEFAULT 0 CHECK (telemetry_enabled IN (0, 1)),
           previous_opener TEXT,
           erase_seq INTEGER NOT NULL DEFAULT 0,
           taste_reset_seq INTEGER,
