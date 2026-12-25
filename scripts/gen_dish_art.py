@@ -176,7 +176,7 @@ def bare(drawn, data):
     """Bare: every dish shows some food."""
     return [f"dish {dish['id']}: bare, {fill_id(art)} with no food; give one of its ingredients a topping or a base"
             for dish, art in each(drawn, data)
-            if not art["toppings"] and not shows_food(dish, art, data["rules"]) and fill_id(art) not in data["rules"]["liquids"]]
+            if not art["toppings"] and not shows_food(dish, art, data["rules"])]
 
 
 def base(drawn, data):
@@ -237,7 +237,7 @@ def classes(drawn, data):
         parts |= {t: rules["toppings"][t]["depicts"] for t in art["toppings"]}
         for part, depicts in parts.items():
             problems += [f"dish {dish['id']}: shows '{part}' ({', '.join(clash)}), but the dish claims {claim}"
-                         for claim in dish["claims"] if (clash := sorted(set(depicts) & excludes.get(claim, set())))]
+                         for claim in dish["claims"] if (clash := sorted(set(depicts) & excludes[claim]))]
     return problems
 
 
@@ -256,7 +256,7 @@ def coverage(drawn, data):
 
 
 def dead(drawn, data):
-    """Dead data: every name in the data exists, and some dish uses every base row, case, fill and topping."""
+    """Dead data: every name in the data exists, and something uses every base row, case, set, fill and topping."""
     rules, glyphs, vocabulary = data["rules"], data["glyphs"], data["catalogue"]["vocabulary"]
     fills = {f"{vessel}.{fill}" for vessel, spec in glyphs["vessels"].items() for fill in spec["fills"]}
     lists = [group for row in rules["bases"] for group in row["shows"]]
@@ -272,7 +272,7 @@ def dead(drawn, data):
         "format": (set(vocabulary["formats"]), [*rules["fallbacks"], *(f for row in [*rules["bases"], *conditions] for f in row.get("formats", []))]),
         "course": (set(vocabulary["courses"]), [*rules["courseToppings"], *(c for when in conditions for c in when.get("courses", []))]),
         "protein": (set(vocabulary["proteins"]), [when[key] for when in conditions for key in ("firstProtein", "protein") if key in when]),
-        "fill": (fills, [rules["noDish"], *rules["fallbacks"].values(), *rules["fillClasses"], *rules["liquids"], *map(fill_id, rules["bases"])]),
+        "fill": (fills, [rules["noDish"], *rules["fallbacks"].values(), *rules["fillClasses"], *map(fill_id, rules["bases"])]),
         "topping": (set(glyphs["toppings"]), rules["toppings"]),
         "topping row": (set(rules["toppings"]), [*(t for row in rules["courseToppings"].values() for t in row),
                                                  *(case["topping"] for _, case in cases)]),
@@ -282,6 +282,9 @@ def dead(drawn, data):
     }
     problems = [f"{WHERE}: unknown {kind} '{name}'" for kind, (names, uses) in known.items() for name in sorted(set(uses) - names)]
     problems += [f"{WHERE}: ingredient '{i}' has two topping rows" for i in sorted({i for i in named if named.count(i) > 1})]
+    restrictions = {r["id"] for r in vocabulary["restrictions"]}
+    problems += [f"dish {dish['id']}: unknown claim '{claim}'"
+                 for dish in data["catalogue"]["dishes"] for claim in dish["claims"] if claim not in restrictions]
     if not drawn:
         return problems
     shown_fills = {fill_id(art) for art in drawn.values()} | {rules["noDish"]}
@@ -293,6 +296,7 @@ def dead(drawn, data):
                  for at, row in enumerate(rules["bases"]) if not any(row is pick for pick in chosen)]
     problems += [f"{WHERE}: case '{case['name']}' ({ingredient}) draws no dish; remove it or move it up" for ingredient, case in cases
                  if not any(case is case_of(ingredient, dish, rules) for dish in data["catalogue"]["dishes"] if ingredient in firm(dish))]
+    problems += [f"{WHERE}: no row uses set '{name}'; remove it" for name in sorted(set(rules["sets"]) - set(known["set"][1]))]
     return problems
 
 

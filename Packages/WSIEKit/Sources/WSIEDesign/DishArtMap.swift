@@ -13,8 +13,8 @@ public nonisolated struct WSIEDishArtSample: Sendable, Hashable, Decodable {
 /// (design/glyphs/README.md, Dish art). scripts/gen_dish_art.py writes
 /// Resources/DishArt.json from each dish's ingredients and holds the rule;
 /// this type only reads it. The design lint fails when a catalogue dish has
-/// no entry or its art shows food it lacks, so nil means an id the catalogue does not hold, such as a saved dish the
-/// catalogue has since dropped: draw `WSIEDishArt.emptyPlate` for it.
+/// no entry or its art shows food it lacks, so nil means an id the catalogue
+/// does not hold, such as a saved dish it has since dropped: draw `WSIEDishArt.emptyPlate` for it.
 ///
 /// Main actor, the module default, because SwiftPM's generated
 /// `Bundle.module` takes the module's default isolation; views are its only

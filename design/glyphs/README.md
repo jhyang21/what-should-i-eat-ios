@@ -97,7 +97,8 @@ stale or a check breaks.
 **The base** (vessel and fill). `bases` is an ordered list. A row takes a dish
 when the dish has the row's format, one ingredient or more of every group in
 `shows`, and meets the row's `when`. The first row that does wins. If none
-does, the dish gets its format's vessel in `fallbacks`, which shows no food.
+does, the dish gets its format's vessel in `fallbacks`, which shows no food;
+a format not listed there gets the empty plate.
 
 **The toppings.** Each ingredient the base does not already show looks up its
 topping. `cases` come first (an egg is fried in one dish and boiled in
@@ -146,12 +147,12 @@ oil or a spice.
 
 | Check | Fails when |
 |---|---|
-| Bare | a dish shows no food (`liquids` lists the fills with no `shows` that are the drink or broth themselves) |
+| Bare | a dish shows no food |
 | Base | a vessel shows food the dish lacks |
 | Trace | a topping draws none of the dish's ingredients |
 | Class | a fill or topping depicts a class that one of the dish's claims excludes; `fillClasses` or `depicts` differs from the classes its foods share; a likeness lacks a class the drawn foods share |
 | Coverage | an ingredient a dish uses is in no row and no list, or in two |
-| Dead data | a fill or topping no dish shows, a base row or case no dish gets, an unknown name |
+| Dead data | a fill or topping no dish shows, a base row or case no dish gets, a set no row uses, an unknown name |
 | Placeholder | a dish's picture is the empty plate (`noDish`), or a base row says that plate shows food |
 
 The Class check reads what the foods of a row have in common. `cup.milk`
@@ -185,21 +186,22 @@ stands for dairy and soy milk, so it depicts no class. The catalogue's
 
 The grammar, so a new piece sits with the old ones:
 
-- Round line caps and joins. Vessel strokes are 2.2 to 6 units, their detail
-  1.4 to 3. Lines inside a topping are 2.2 or more; only a fold or vein at
-  low opacity may go down to 1.4.
+- Round line caps and joins. Vessel strokes are 2.2 to 6 units (the mug's
+  handle is 9), their detail 1.4 to 3.
 - A topping is three to six repeated pieces, or one bold shape, and fills
   about 20 units each way from the centre of its box.
-- One shade step and one highlight (`opacity` .5 to .7). A vessel's shadow is
-  `ink` at `opacity` .13, through `shadow()`.
 - Flat fills from `glyphInk` only. One shade step for form (a darker side, a
-  lighter top), no gradients, no outlines for their own sake.
+  lighter top) and one highlight (`opacity` .5 to .7), no gradients, no
+  outlines for their own sake. A vessel's shadow is `ink` at `opacity` .13,
+  through `shadow()`.
 - A thin `chinaDeep` edge only where the food would vanish on white rice or
   china: egg white, feta, sour cream, whipped cream, buns.
 - Dark toppings get a light rim instead (next section). Don't draw it by hand;
   add the topping to `RIMMED` in `build.mjs`.
-- Nothing thinner than 2.5 grid units in a topping box (about 0.6 pt when the
-  glyph is 44 pt). Detail below that is invisible; leave it out.
+- No shape thinner than 2.5 grid units in a topping box (about 0.6 pt when the
+  glyph is 44 pt); it would be invisible. A fold, vein or edge line inside a
+  shape may be 1.4 or more: it shows at 120 pt, and the shape must read
+  without it.
 - Bold, known silhouettes over accuracy. A topping should read as its color
   and shape at 15 pt; the vessel's outline carries the dish at 44 pt.
 - Glyph inks are the same in light and dark mode. Only the placemat changes.

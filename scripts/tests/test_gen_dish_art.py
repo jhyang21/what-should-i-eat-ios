@@ -51,7 +51,6 @@ def fixture(*dishes):
             {"vessel": "cup", "fill": "ice", "formats": ["drink"], "shows": []},
         ],
         "fallbacks": {"plate": "plate.plain", "handheld": "plate.plain", "bowl": "bowl.plain"},
-        "liquids": ["cup.ice"],
         "fillClasses": {"rice_plate.white": [], "burger.sesame": ["gluten"], "cup.ice": [], "plate.plain": [], "bowl.plain": []},
         "toppings": {
             "beef_slices": topping("main", "beef", depicts=("animal_product", "beef")),
@@ -112,6 +111,10 @@ class Rule(unittest.TestCase):
 
     def test_one_garnish_and_a_filler_counts_as_one(self):
         self.assertEqual(self.art("onion", "basil", "mint", "beef")["toppings"], ["beef_slices", "basil"])
+
+    def test_a_garnish_the_dish_is_named_for_is_outside_the_garnish_cap(self):
+        self.assertEqual(self.art("beef", "mint", "basil", name="Basil beef")["toppings"], ["beef_slices", "basil", "mint"])
+        self.assertEqual(self.art("beef", "mint", "basil", name="Plain beef")["toppings"], ["beef_slices", "mint"])
 
     def test_a_drink_shows_only_the_toppings_its_course_allows(self):
         self.assertEqual(self.art("tomato", "mint", fmt="drink", course="drink")["toppings"], ["mint"])
@@ -207,11 +210,13 @@ class Checks(unittest.TestCase):
         data["rules"]["undrawn"].remove("kale")
         data["rules"]["cases"]["egg"].append({"name": "late", "when": {"firstProtein": "egg", "lacks": ["flour"]},
                                               "topping": "soft_egg", "rank": "main"})
+        data["rules"]["sets"]["dough"] = ["flour"]
         self.assertEqual(self.failing(data), {"Dead data": [
             "design/glyphs/build.mjs: no dish shows fill 'bowl.green'; remove it or give it a base row",
             "design/glyphs/build.mjs: no dish shows topping 'stew'; remove it or give it a row",
             "design/glyphs/dish-art.json: base row 3 (cup.ice) draws no dish; remove it or move it up",
-            "design/glyphs/dish-art.json: case 'late' (egg) draws no dish; remove it or move it up"]})
+            "design/glyphs/dish-art.json: case 'late' (egg) draws no dish; remove it or move it up",
+            "design/glyphs/dish-art.json: no row uses set 'dough'; remove it"]})
 
     def test_an_unknown_name_stops_the_build(self):
         data = fixture()
@@ -230,6 +235,14 @@ class Checks(unittest.TestCase):
         self.assertEqual(problems, [f"design/glyphs/dish-art.json: unknown {what}" for what in (
             "ingredient 'ghost'", "set 'pasta'", "format 'soup'", "course 'drinks'", "protein 'eggs'", "fill 'bowl.red'", "topping row 'poached'",
             "vessel 'steamer'", "condition 'minTmp'", "rank 'hero'")])
+
+    def test_an_unknown_claim_stops_the_build(self):
+        self.assertEqual(gen.build(fixture(dish("it", "tomato", claims=("veggan",)))), ({}, ["dish it: unknown claim 'veggan'"]))
+
+    def test_a_case_may_not_draw_a_topping_with_no_row(self):
+        data = fixture(dish("odd-vegan", "egg", proteins=("egg",), claims=("vegan",)))
+        del data["rules"]["toppings"]["fried_egg"]
+        self.assertEqual(gen.build(data), ({}, ["design/glyphs/dish-art.json: unknown topping row 'fried_egg'"]))
 
     def test_an_ingredient_has_one_topping_row(self):
         data = fixture()

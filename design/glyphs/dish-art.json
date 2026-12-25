@@ -5,6 +5,7 @@
   "courseToppings": {"drink": ["boba", "citrus", "ice_cream", "lemon", "lime", "mint", "whipped_cream"]},
   "notNames": ["black", "brown", "fried", "green", "ground", "hot", "red", "soft", "sour", "sweet", "white", "rice"],
   "sets": {
+    "red_broth": ["berbere", "chili_oil", "doubanjiang", "dried_chile", "gochugaru", "gochujang", "kimchi", "marinara", "nam_prik_pao", "rayu"],
     "rice": ["arborio_rice", "basmati_rice", "jasmine_rice", "mexican_rice", "sticky_rice", "sushi_rice", "white_rice"],
     "wheat_noodles": ["egg_noodle", "instant_ramyeon", "lo_mein_noodle", "naengmyeon_noodle", "ramen_noodle", "udon", "wheat_noodle"],
     "rice_noodles": ["glass_noodle", "rice_noodle", "rice_vermicelli"],
@@ -35,7 +36,7 @@
     {"vessel": "skewer", "fill": "plain", "formats": ["plate", "shareable"], "shows": [], "when": {"named": true}},
     {"vessel": "noodle_soup_bowl", "fill": "creamy", "formats": ["noodle_soup"], "shows": [["@wheat_noodles"], ["pork_bone_broth", "soybean"]], "tints": true},
     {"vessel": "noodle_soup_bowl", "fill": "curry", "formats": ["noodle_soup"], "shows": [["@wheat_noodles"], ["curry_powder"]], "tints": true},
-    {"vessel": "noodle_soup_bowl", "fill": "red", "formats": ["noodle_soup"], "shows": [["@wheat_noodles"], ["berbere", "chili_oil", "doubanjiang", "dried_chile", "gochugaru", "gochujang", "kimchi", "marinara", "nam_prik_pao", "rayu"]], "tints": true},
+    {"vessel": "noodle_soup_bowl", "fill": "red", "formats": ["noodle_soup"], "shows": [["@wheat_noodles"], ["@red_broth"]], "tints": true},
     {"vessel": "noodle_soup_bowl", "fill": "rich", "formats": ["noodle_soup"], "shows": [["@wheat_noodles"]]},
     {"vessel": "noodle_soup_bowl", "fill": "clear", "formats": ["noodle_soup"], "shows": [["@rice_noodles"]]},
     {"vessel": "noodle_plate", "fill": "red", "formats": ["noodles"], "shows": [["@pasta"], ["marinara", "pizza_sauce", "tomato", "vodka_sauce"]]},
@@ -52,8 +53,8 @@
     {"vessel": "soup_bowl", "fill": "brown", "formats": ["soup"], "shows": [["cajun_roux", "lentil"]], "tints": true},
     {"vessel": "soup_bowl", "fill": "creamy", "formats": ["bowl", "soup"], "shows": [["coconut_milk", "cream", "grits", "oats", "yogurt"]], "tints": true},
     {"vessel": "soup_bowl", "fill": "curry", "formats": ["bowl"], "shows": [["pumpkin"]], "tints": true},
-    {"vessel": "soup_bowl", "fill": "red", "formats": ["soup"], "shows": [["berbere", "chili_oil", "doubanjiang", "dried_chile", "gochugaru", "gochujang", "kimchi", "marinara", "nam_prik_pao", "rayu", "tomato"]], "tints": true},
-    {"vessel": "soup_bowl", "fill": "red", "formats": ["bowl"], "shows": [["berbere", "chili_oil", "doubanjiang", "dried_chile", "gochugaru", "gochujang", "kimchi", "marinara", "nam_prik_pao", "rayu", "tomato"]], "tints": true, "when": {"minTemp": 3}},
+    {"vessel": "soup_bowl", "fill": "red", "formats": ["soup"], "shows": [["@red_broth", "tomato"]], "tints": true},
+    {"vessel": "soup_bowl", "fill": "red", "formats": ["bowl"], "shows": [["@red_broth", "tomato"]], "tints": true, "when": {"minTemp": 3}},
     {"vessel": "soup_bowl", "fill": "creamy", "formats": ["bowl"], "shows": [["custard", "milk"]], "tints": true},
     {"vessel": "salad_bowl", "fill": "greens", "formats": ["salad"], "shows": [["lettuce", "romaine"]]},
     {"vessel": "flatbread", "fill": "injera", "formats": ["plate", "shareable"], "shows": [["injera"]]},
@@ -85,7 +86,6 @@
     "shareable": "board.wood",
     "soup": "soup_bowl.clear"
   },
-  "liquids": ["cup.ice", "soup_bowl.clear"],
   "fillClasses": {
     "board.wood": [],
     "bowl.plain": [],
