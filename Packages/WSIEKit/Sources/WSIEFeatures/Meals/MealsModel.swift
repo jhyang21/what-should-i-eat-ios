@@ -40,8 +40,9 @@ nonisolated struct MealsLookupKey: Hashable {
 /// What a saved meal's row shows under the dish (D9; app-spec 5, Yelp
 /// terms). The one place this is decided.
 nonisolated enum MealsPlaceLine: Hashable {
-    /// No place line: none saved, none found, the lookup failed, or the
-    /// place cannot carry its source's attribution.
+    /// No place line: none saved, none found, the lookup failed, the
+    /// place cannot carry its source's attribution, or it is a Yelp place
+    /// and the Yelp switch is off.
     case dishOnly
     /// A Yelp place with Yelp's full attribution: the logo linking to the
     /// business page, the stars and the review count.
@@ -237,7 +238,11 @@ final class MealsModel {
         dishNames[dishId] ?? dishId
     }
 
-    /// What a found place shows, under this build's Yelp switch.
+    /// What a found place shows, under this build's Yelp switch. A second
+    /// barrier: with the switch off the live lookup already answers no Yelp
+    /// place, so today this decides only for fixtures. It stays because the
+    /// rule that nothing on screen names Yelp then (docs/app-spec.md, 2.1)
+    /// must not depend on how the lookup is wired.
     func placeLine(_ place: Place) -> MealsPlaceLine {
         MealsPlaceLine.of(place, asksYelp: deps.asksYelp)
     }

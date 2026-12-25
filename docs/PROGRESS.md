@@ -465,11 +465,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   at 9d17696, plus the saved-place lookup lines of `feature-settings`).
   Owed when each branch takes this change: `feature-settings` (branch D's
   writer): "What's shared" and Acknowledgements name Yelp; make both follow
-  `FeatureDependencies.asksYelp`. `feature-meals` (branch C's writer): no
-  Yelp link on a row while `asksYelp` is false (app spec 6.3). The
-  Nearby branch (B's writer): Apple can apply neither Cheaper nor Open now
-  (`AppleSearchProvider.unapplied`), so with one source those buttons never
-  work; hide them or show why. The lead decides which.
+  `FeatureDependencies.asksYelp`. The Nearby branch (B's writer): Apple can
+  apply neither Cheaper nor Open now (`AppleSearchProvider.unapplied`), so
+  with one source those buttons never work; hide them or show why. The lead
+  decides which.
   Off, App Attest does not run either (lead's ruling, 2026-12-24): nothing
   registers, a key an earlier build left goes at launch, and the install id
   goes out with shared usage data only. Turning Yelp on brings App Attest

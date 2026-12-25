@@ -154,18 +154,18 @@ no search point, dish word or saved-place id goes to `wsie_nearby`, and
 Apple Maps is the one source, not a fallback (`isFallback` is false).
 A Yelp place saved by an earlier build is not looked up: the lookup throws
 `.notConfigured`, and the row is dish-only, as after any failure (6.3).
-Only Yelp requests carry App Attest headers, so
-off, nothing registers and App Attest sends nothing; the launch step
-and "Delete everything" delete a key an earlier build left in the Keychain,
-a local call. So the install id leaves the phone only with usage data, while
-sharing is on. `wsie_event` does not depend on the switch. The store texts
-and the privacy manifest do, and so does copy that names or credits Yelp: it
-reads `FeatureDependencies.asksYelp`, which is the search's own source list
-(design/DesignDoc.md, "With Yelp off in the build"). The `beta` lane
-uploads no archive whose value differs from the file's
-(`scripts/ci/check_archive_switch.py`). Fixtures build their own provider
-lists, so the tour shows both sources whatever the switch says. Checks:
-section 5.
+Only Yelp requests carry App Attest headers, so off, nothing registers
+and App Attest sends nothing; the launch step and "Delete everything"
+delete a key an earlier build left in the Keychain, a local call. So the
+install id leaves the phone only with usage data, while sharing is on.
+`wsie_event` does not depend on the switch. The store texts and the
+privacy manifest do, and so does copy that names or credits Yelp: it
+reads `FeatureDependencies.asksYelp`, which is the search's own source
+list (design/DesignDoc.md, "With Yelp off in the build"). The `beta`
+lane uploads no archive whose value differs from the file's
+(`scripts/ci/check_archive_switch.py`). Fixtures build their own
+provider lists, so the tour shows both sources whatever the switch says.
+Checks: section 5.
 
 After the first frame, detached tasks run, each after the one before:
 `attestor.prepare(installID:)` (Services owes "launch-time attest"),
@@ -502,15 +502,14 @@ lookup, and only then may rows ask (`lookupsOpen`, then a new read on
 each later call). A later call drops aged places before it waits for the
 lookup, so none shows after a long suspension. One read per call, so a
 failing store shows its error once. One rule (`MealsPlaceLine.of`)
-decides a place's line: a Yelp place
-shows only with a Yelp business link, stars and a review count (5);
-missing any one, with the Yelp switch off (2.1), or for a source with no
-rule, the row is dish-only. An Apple
-place shows the "Apple Maps" tag. Directions shows only when
-`DirectionsLink` has a URL, and its haptic plays once Apple Maps opened; a
-second tap for the same place while Apple Maps is opening does nothing. A
-place with no price, category or address (blank counts as none) has no line
-under its name.
+decides a place's line: a Yelp place shows only with a Yelp business
+link, stars and a review count (5); missing any one, with the Yelp
+switch off (2.1), or for a source with no rule, the row is dish-only. An
+Apple place shows the "Apple Maps" tag. Directions shows only when
+`DirectionsLink` has a URL, and its haptic plays once Apple Maps opened;
+a second tap for the same place while Apple Maps is opening does
+nothing. A place with no price, category or address (blank counts as
+none) has no line under its name.
 A failed read after the first keeps the rows and offers "Try again" on
 the error line. The model holds a failed read (`loadFailed`) apart from a
 failed act (`actFailure`): only a read that goes through clears the first,

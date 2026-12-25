@@ -5,10 +5,10 @@ import WSIEDesign
 import WSIEServices
 
 /// One saved meal: the dish, its "More" menu, and under them its place as
-/// looked up now. With no place found, none saved, or a place that cannot
-/// carry its source's attribution (`MealsPlaceLine`), the row is the dish
-/// alone (D9). The row asks for its place once it is on screen and the
-/// lookup has resumed.
+/// looked up now. With no place found, none saved, a place that cannot
+/// carry its source's attribution, or a Yelp place while the Yelp switch is
+/// off (`MealsPlaceLine`), the row is the dish alone (D9). The row asks for
+/// its place once it is on screen and the lookup has resumed.
 struct MealsSavedRow: View {
     let model: MealsModel
     let meal: SavedMeal
