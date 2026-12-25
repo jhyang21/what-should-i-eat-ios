@@ -22,6 +22,7 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
     case longPlaces
     case states
     case map
+    case meals
     /// A fixture that breaks a rule on purpose: its end line sits under the
     /// pinned bar, and the tour must report that (DesignDoc.md, section 10).
     case coveredEnd
@@ -45,6 +46,7 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
         case .longPlaces: return "Places, longest list"
         case .states: return "Empty and error states"
         case .map: return "Map card"
+        case .meals: return "Meals parts"
         case .coveredEnd: return "Fixture: end line under the bar"
         }
     }
@@ -75,6 +77,16 @@ public nonisolated enum WSIEGalleryID {
     public static let chipAction = "gallery.chip.action"
     public static let chipOff = "gallery.chip.off"
     public static let chipOn = "gallery.chip.on"
+    /// The meals page's segmented controls, two segments, three, three with
+    /// short labels, and two shown pressed, and its icon menu with the name
+    /// it reads. The tour checks each segment's role, place and selection,
+    /// and the menu's role and name (`TourChecks.mealsParts`).
+    public static let segmentedTwo = "gallery.segmented.two"
+    public static let segmentedThree = "gallery.segmented.three"
+    public static let segmentedThreeShort = "gallery.segmented.threeShort"
+    public static let segmentedPressed = "gallery.segmented.pressed"
+    public static let iconMenu = "gallery.iconMenu"
+    public static let iconMenuLabel = "More for Pho Saigon Noodle"
     /// The fields page's text field in one state. The tour checks each is a
     /// text field and that a note or problem is read with it
     /// (`TourChecks.fieldsReadTheirMessage`).

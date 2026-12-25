@@ -20,6 +20,7 @@
         "gallery-index": 49243723279,
         "gallery-longPlaces": 49243723279,
         "gallery-map": 49243723279,
+        "gallery-meals": "estimate",
         "gallery-places": 49243723279,
         "gallery-questions": 49243723279,
         "gallery-reveal": 49243723279,
@@ -77,6 +78,7 @@
         "gallery-index": 47,
         "gallery-longPlaces": 243,
         "gallery-map": 27,
+        "gallery-meals": 34,
         "gallery-places": 74,
         "gallery-questions": 98,
         "gallery-reveal": 49,
@@ -136,6 +138,7 @@
         "gallery-index": 49243723279,
         "gallery-longPlaces": 49243723279,
         "gallery-map": 49243723279,
+        "gallery-meals": "estimate",
         "gallery-places": 49243723279,
         "gallery-questions": 49243723279,
         "gallery-reveal": 49243723279,
@@ -193,6 +196,7 @@
         "gallery-index": 50,
         "gallery-longPlaces": 191,
         "gallery-map": 31,
+        "gallery-meals": 30,
         "gallery-places": 66,
         "gallery-questions": 88,
         "gallery-reveal": 40,
@@ -252,6 +256,7 @@
         "gallery-index": 49243723279,
         "gallery-longPlaces": 49243723279,
         "gallery-map": 49243723279,
+        "gallery-meals": "estimate",
         "gallery-places": 49243723279,
         "gallery-questions": 49243723279,
         "gallery-reveal": 49243723279,
@@ -309,6 +314,7 @@
         "gallery-index": 82,
         "gallery-longPlaces": 1170,
         "gallery-map": 81,
+        "gallery-meals": 50,
         "gallery-places": 194,
         "gallery-questions": 147,
         "gallery-reveal": 88,
@@ -368,6 +374,7 @@
         "gallery-index": 49243723279,
         "gallery-longPlaces": 49243723279,
         "gallery-map": 49243723279,
+        "gallery-meals": "estimate",
         "gallery-places": 49243723279,
         "gallery-questions": 49243723279,
         "gallery-reveal": 49243723279,
@@ -425,6 +432,7 @@
         "gallery-index": 55,
         "gallery-longPlaces": 147,
         "gallery-map": 38,
+        "gallery-meals": 34,
         "gallery-places": 75,
         "gallery-questions": 113,
         "gallery-reveal": 46,
@@ -465,5 +473,8 @@
       }
     }
   },
-  "estimates": {}
+  "estimates": {
+    "owner": "the design module",
+    "removal": "the first screenshots run that tours gallery-meals in every configuration; copy its TourWeights.proposed.json seconds and run id for gallery-meals"
+  }
 }
