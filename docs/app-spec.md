@@ -1315,6 +1315,14 @@ names the tests that had not finished. Nothing runs it again.
   actor isolation inside a view's `@Sendable` closure gives only a warning;
   and the stand-in `Binding(get:set:)` takes closures that are not
   `@Sendable`.
+- **Known fault**: on Windows, Swift 6.2.4 sometimes dies while it compiles
+  GRDB and lists no error; the cause is not known. Measured 2026-12-25: 5 of
+  24 forced release compiles, 2 of 12 with LF files and 3 of 12 with CRLF; a
+  debug build died so too. It can strike whenever GRDB compiles afresh, such
+  as the first run after a fetch. The script does not retry; its failure
+  text says to run it again. Owner: the build maintainer, who measures again
+  at the next toolchain version and deletes this entry and the script's line
+  if the fault is gone.
 - `cuts.json` is the one list of what is left out of the real sources, each
   entry with its reason. An entry whose file is gone, or that finds nothing
   to cut, fails the check.

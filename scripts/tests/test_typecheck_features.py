@@ -317,6 +317,7 @@ class Checkout(unittest.TestCase):
                 change()
                 self.assertEqual((tc.main([]), tc.main(["--test"]), tc.main(["--fetch"])), (1, 1, 1))
                 self.assertEqual(out.getvalue().count("does not hold the files pinned"), 3)
+                self.assertEqual(out.getvalue().count(f"Delete the folder {clone} and run --fetch again"), 3)
                 write_tree.assert_not_called()
 
     def test_a_later_use_runs_no_git(self):

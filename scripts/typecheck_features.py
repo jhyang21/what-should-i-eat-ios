@@ -57,10 +57,12 @@ LAYERS = ("DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign
 # These import Foundation only (CLAUDE.md), so they get no stand-in.
 FOUNDATION_ONLY = ("DishCatalogue", "DishEngine")
 TESTS = "WSIEFeaturesTests"
-# The time budget of one test run, without the build: main's 39 tests take 3 s on the build
-# PC, and a CI runner is several times slower. A run over it is a hang: it is stopped and
-# fails, and nothing runs it again. If tests that all pass come near it, find the slow one
-# before raising it. Owner: whoever maintains this script.
+# The time budget of one test run, without the build. Measured 2026-12-25 with 39 tests: 3 s
+# for the whole step in CI's Linux job, 1.6 s of it in the tests; 3 s in the tests on the
+# build PC. A run over it is a hang: it is stopped and fails, and nothing runs it again. If
+# tests that all pass come near it, find the slow one before raising it. Owner: whoever
+# maintains this script; they measure again once the tests of all four features are on main,
+# several hundred in place of 39.
 TEST_SECONDS = 120
 # How long to wait for a killed run to end, which takes milliseconds unless the system holds
 # a process. Owner: whoever maintains this script.
@@ -89,8 +91,7 @@ typecheck: the build failed. Stand-in or real? For each error above:
   - It says a Foundation symbol is missing: this platform's Foundation may lack it. Check
     Apple's documentation, then add it to stand-ins/SwiftUI/, or add a cut with its reason.
   - No error is listed at all: the compiler died (low memory, or another build running; on
-    Windows, Swift 6.2.4 also did so in 5 of 24 compiles of GRDB with nothing else wrong).
-    Run it again on its own.
+    Windows, a known fault of Swift 6.2.4: docs/app-spec.md, 7.4). Run it again on its own.
 A new Apple call still needs its entry in docs/compile-risk.md; a pass here does not retire one."""
 
 
@@ -149,7 +150,8 @@ def grdb_sources(checkout):
     files = {p.relative_to(checkout).as_posix(): p.read_bytes() for p in paths if p.is_file()}
     if (found := digest(files)) != grdb_pin()[1]:
         raise CutError(f"{checkout.name} does not hold the files pinned for the version: their hash is {found}. "
-                       "Delete the folder and run --fetch again")
+                       "A file changed, or the clone is an older one with Windows line endings. "
+                       f"Delete the folder {checkout} and run --fetch again")
     return files
 
 
