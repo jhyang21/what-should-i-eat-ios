@@ -31,7 +31,8 @@ public protocol LocalSearching: Sendable {
     func search(_ text: String, near center: GeoPoint, radiusMeters: Double) async throws -> [LocalSearchHit]
 }
 
-/// Apple Maps results: the fallback when Yelp is down or not set up.
+/// Apple Maps results: the only source with the build's Yelp switch off
+/// (app spec 2.1), else the fallback when Yelp is down or not set up.
 ///
 /// Apple has no ratings, price levels or opening-hours filter, so its places
 /// carry none, and "cheaper" and "open now" come back in

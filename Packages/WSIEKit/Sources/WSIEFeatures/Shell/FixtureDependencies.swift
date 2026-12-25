@@ -31,6 +31,9 @@ struct FixtureParts {
     /// nil: the bundled catalogue.
     var catalogue: Catalogue?
     var seed: UInt64 = 1
+    /// False: search asks Apple alone, as with the Yelp switch off
+    /// (docs/app-spec.md, 2.1). `placeLookup` is set on its own.
+    var asksYelp = true
     var yelp = FixtureProvider.yelp()
     var apple = FixtureProvider.apple()
     var location = FixedLocationService(authorization: .authorized)
@@ -55,7 +58,7 @@ extension FeatureDependencies {
         let store = try DataStore.inMemory(clock: clock, config: engine.config, makeInstallId: { installId })
         if parts.introDone { try store.settings.setIntroDone() }
         let places = RestaurantSearchCoordinator(
-            providers: [parts.yelp, parts.apple],
+            providers: parts.asksYelp ? [parts.yelp, parts.apple] : [parts.apple],
             location: parts.location,
             geocoder: parts.geocoder,
             reachability: parts.reachability,

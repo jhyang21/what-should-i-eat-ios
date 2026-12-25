@@ -9,7 +9,8 @@ import Testing
 /// mapped to an item; a new field in the sent JSON fails
 /// `everySentFieldHasAnItem` until it is mapped (the sample sets every
 /// field, and fails if a new optional one is left nil); an item nothing
-/// maps to fails `everyItemNamesSomethingSent`. The request's own items
+/// maps to, or a mapped item the list lacks, fails `theListIsWhatIsSent`.
+/// The request's own items
 /// (`transportItems`) are listed by hand with their reasons.
 @MainActor
 struct UsageDataCopyTests {
@@ -26,7 +27,7 @@ struct UsageDataCopyTests {
 
     /// Each JSON key the client sends, but `type` (above) and the
     /// `events` array, mapped to its item.
-    private static let fieldItems: [String: String] = [
+    private static func fieldItems(asksYelp: Bool) -> [String: String] { [
         "ts": "Times and durations",
         "ms": "Times and durations",
         "dishId": "Dishes shown, picked, passed or changed",
@@ -34,11 +35,11 @@ struct UsageDataCopyTests {
         "mode": "Picks started, quick or guided",
         "questions": "Questions answered or left",
         "rung": "How far search widened",
-        "source": "Yelp or Apple Maps",
+        "source": asksYelp ? "Yelp or Apple Maps" : "Place source, Apple Maps",
         "installId": "Random install and upload ids",
         "appVersion": "App and iOS versions",
         "batchId": "Random install and upload ids",
-    ]
+    ] }
 
     /// What leaves the phone outside the JSON body, each with the reason
     /// the list names it. Not checked by a test: update this when the
@@ -81,24 +82,33 @@ struct UsageDataCopyTests {
         }
     }
 
-    @Test(arguments: TelemetryEventType.allCases)
-    func everyEventTypeHasAnItem(type: TelemetryEventType) {
-        #expect(SettingsSharedList.items.contains(Self.item(for: type)))
-    }
-
     @Test func everySentFieldHasAnItem() throws {
         for key in try Self.sentKeys() {
-            #expect(Self.fieldItems[key] != nil, "no item for \(key)")
+            #expect(Self.fieldItems(asksYelp: true)[key] != nil, "no item for \(key)")
         }
     }
 
-    @Test func everyItemNamesSomethingSent() throws {
+    @Test(arguments: [true, false])
+    func theListIsWhatIsSent(asksYelp: Bool) throws {
         let sent = try Self.sentKeys()
+        let items = UsageDataCopy.items(asksYelp: asksYelp)
         let mapped = Set(TelemetryEventType.allCases.map(Self.item(for:)))
-            .union(sent.compactMap { Self.fieldItems[$0] })
+            .union(sent.compactMap { Self.fieldItems(asksYelp: asksYelp)[$0] })
             .union(Self.transportItems.keys)
-        #expect(Set(SettingsSharedList.items) == mapped)
-        #expect(Set(SettingsSharedList.items).count == SettingsSharedList.items.count)
+        #expect(Set(items) == mapped)
+        #expect(Set(items).count == items.count)
+    }
+
+    /// With Yelp off nothing in Settings names it, and the install id goes
+    /// out only with sharing on (design/DesignDoc.md, "With Yelp off in the
+    /// build"; docs/app-spec.md, 2.1).
+    @Test(arguments: [true, false])
+    func settingsNamesYelpOnlyWhileTheAppAsksIt(asksYelp: Bool) {
+        let notices = Acknowledgements.shown(asksYelp: asksYelp).flatMap { [$0.title, $0.notice] }
+        #expect(notices.contains { $0.contains("Yelp") } == asksYelp)
+        let shared = UsageDataCopy.items(asksYelp: asksYelp) + [UsageDataCopy.never]
+        #expect(shared.contains { $0.contains("Yelp") } == asksYelp)
+        #expect((UsageDataCopy.always(asksYelp: asksYelp) != nil) == asksYelp)
     }
 }
 #endif

@@ -57,6 +57,10 @@ on iOS 27.2, no Swift warnings). No open entries there.
    first run needs `create_profile=true`.
 4. `testflight.yml:60` — the `://` → `:/$()/` escape; confirm the value
    that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
+   `Config/App.xcconfig`, `YELP_PROVIDER_ENABLED` → `YelpProviderEnabled`:
+   `AppEnvironmentTests.theYelpSwitchReachesTheBundle` checks it for Debug;
+   the `beta` lane checks the archive before it uploads. That Fastfile line
+   has not run: removed once a TestFlight run passes it.
 5. `Gemfile.lock` — locked on Windows with `arm64-darwin` and
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
    allows Ruby 3.3, but no macOS `bundle install` has used it yet.
@@ -721,7 +725,7 @@ entries, once the named check passes).
 
 Compile:
 
-1. `Acknowledgements.swift`, `Acknowledgements.all` — `WSIEYelpArt.acknowledgement`
+1. `Acknowledgements.swift`, `Acknowledgements.yelp` — `WSIEYelpArt.acknowledgement`
    read from a `static let` of the main-actor enum. `SettingsArea.swift`,
    `RestrictionsContent` — `WSIETextField(_:text:prompt:id:message:onSubmit:)`
    with `WSIEFieldMessage.problem`. `SettingsSheetView` and
@@ -758,8 +762,8 @@ Compile:
 8. `SettingsArea.swift`, `RestrictionsStoredRow` — a `@ViewBuilder let
    lines: Lines` stored property, so the memberwise init takes `lines` as
    a trailing closure after `entry:remove:`.
-9. `UsageDataCopyTests.swift` — `@Test(arguments: TelemetryEventType.allCases)`
-   in a `@MainActor` suite reading `SettingsSharedList.items`;
+9. `UsageDataCopyTests.swift` — `Set(TelemetryEventType.allCases.map(Self.item(for:)))`,
+   a main-actor static function passed by name in a `@MainActor` suite;
    `@testable import WSIEServices` for the internal `EventBatchBody` and
    `EdgeJSON.encode`, read back with `JSONSerialization.jsonObject(with:)`;
    `#require` inside a throwing static helper, not a test; `Mirror`

@@ -16,7 +16,16 @@ struct Acknowledgement {
 /// longer links, or when the pinned version differs from `version`, so a
 /// bump re-reads the licence.
 enum Acknowledgements {
-    static let all: [Acknowledgement] = [
+    /// Yelp's only while the app asks Yelp (design/DesignDoc.md, "With Yelp
+    /// off in the build").
+    static func shown(asksYelp: Bool) -> [Acknowledgement] {
+        asksYelp ? always + [yelp] : always
+    }
+
+    private static let yelp =
+        Acknowledgement(title: "Yelp", package: nil, version: nil, notice: WSIEYelpArt.acknowledgement)
+
+    private static let always: [Acknowledgement] = [
         Acknowledgement(
             title: "Bricolage Grotesque",
             package: nil,
@@ -49,6 +58,5 @@ enum Acknowledgements {
             OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             """
         ),
-        Acknowledgement(title: "Yelp", package: nil, version: nil, notice: WSIEYelpArt.acknowledgement),
     ]
 }

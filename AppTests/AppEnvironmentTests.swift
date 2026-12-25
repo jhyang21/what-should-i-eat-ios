@@ -16,11 +16,12 @@ struct AppEnvironmentTests {
         storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
         readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
-        sharingOff: SharingOffMarker? = nil
+        sharingOff: SharingOffMarker? = nil,
+        infoDictionary: [String: Any]? = Bundle.main.infoDictionary
     ) throws -> AppEnvironment {
         try AppEnvironment.live(
             storeURL: storeURL ?? newStoreURL(), attestor: attestor, readInstallID: readInstallID,
-            sharingOff: sharingOff ?? newMarker())
+            sharingOff: sharingOff ?? newMarker(), infoDictionary: infoDictionary)
     }
 
     static func newStoreURL() throws -> URL {
@@ -101,6 +102,44 @@ struct AppEnvironmentTests {
         let senders = try Self.live().senders
         #expect(senders.places.cache === senders.placeLookup.cache)
         #expect(senders.places.activity === senders.placeLookup.activity)
+    }
+
+    /// The build's Yelp switch (app-spec 2.1) decides the search's sources
+    /// and the lookup's, at launch and in the rebuild after a wipe. Only
+    /// "YES" puts Yelp in. No server is set, so nothing here can reach one.
+    @Test(arguments: ["YES", "NO", "", "yes", "$(YELP_PROVIDER_ENABLED)", nil] as [String?])
+    func theYelpSwitchDecidesTheSourcesAndAppAttest(value: String?) async throws {
+        var info: [String: Any] = [:]
+        info["YelpProviderEnabled"] = value
+        let environment = try Self.live(infoDictionary: info)
+        let expected: [PlaceSource] = value == "YES" ? [.yelp, .apple] : [.apple]
+        #expect(environment.senders.places.sources == expected)
+        #expect(environment.senders.placeLookup.sources == Set(expected))
+        // Off: no App Attest, and an earlier build's key goes. (On, the
+        // simulator has none either, but it clears nothing.)
+        #expect((environment.attestor as? NoAppAttest)?.clearsStoredKey == (value != "YES"))
+
+        let launchSearch = environment.senders.places
+        #expect(!(await environment.shell.deleteEverythingForTests()))
+        #expect(environment.senders.places.cache !== launchSearch.cache, "the wipe rebuilt nothing")
+        #expect(environment.senders.places.sources == expected, "after a wipe")
+        #expect(environment.senders.placeLookup.sources == Set(expected), "after a wipe")
+    }
+
+    /// A Yelp place saved by an earlier build, with the switch off: the
+    /// lookup has no one to ask and throws `.notConfigured`, which a row
+    /// shows as its saved data, with no error (app-spec 6.3).
+    @Test func aSavedYelpPlaceIsNotAskedForWithYelpOff() async throws {
+        let lookup = try Self.live(infoDictionary: ["YelpProviderEnabled": "NO"]).senders.placeLookup
+        let saved = try PlaceRef(source: .yelp, id: "savedByAnEarlierBuild")
+        await #expect(throws: ProviderFailure.notConfigured) { try await lookup.place(saved) }
+    }
+
+    /// `Config/App.xcconfig` reaches the built app: an unexpanded or lost
+    /// value would read as off and hide that the switch does nothing.
+    @Test func theYelpSwitchReachesTheBundle() throws {
+        let value = try #require(Bundle.main.object(forInfoDictionaryKey: "YelpProviderEnabled") as? String)
+        #expect(["YES", "NO"].contains(value))
     }
 
     /// The data-sharing switch reaches the client that sends now: the

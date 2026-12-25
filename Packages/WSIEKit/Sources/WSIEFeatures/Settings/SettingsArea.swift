@@ -168,12 +168,7 @@ extension SettingsFailure {
     }
 }
 
-/// "What's shared": what sharing sends, as short items, what it never
-/// sends, and that the install id goes out with sharing off too. Kept in
-/// full (DesignDoc.md, Copy). It must name every `TelemetryEventType`,
-/// every field an event and its batch carry, and what the request itself
-/// carries (docs/app-spec.md, 5); `UsageDataCopyTests` ties it to all
-/// three.
+/// "What's shared", in the Settings sheet; `UsageDataCopy` holds its words.
 struct SettingsSharedList: View {
     let model: SettingsModel
 
@@ -182,39 +177,21 @@ struct SettingsSharedList: View {
             model.showingShared = false
         }
         VStack(alignment: .leading, spacing: WSIESpace.s2) {
-            ForEach(Self.items, id: \.self) { item in
+            ForEach(UsageDataCopy.items(asksYelp: model.deps.asksYelp), id: \.self) { item in
                 Text(item)
                     .wsieText(WSIEType.body)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        Text(Self.never)
+        Text(UsageDataCopy.never)
             .wsieText(WSIEType.headline)
             .fixedSize(horizontal: false, vertical: true)
-        Text(Self.always)
-            .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
+        if let always = UsageDataCopy.always(asksYelp: model.deps.asksYelp) {
+            Text(always)
+                .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
-
-    static let items: [String] = [
-        "Picks started, quick or guided",
-        "Questions answered or left",
-        "Dishes shown, picked, passed or changed",
-        "Places shown and opened",
-        "Directions opened",
-        "Yelp or Apple Maps",
-        "How far search widened",
-        "Meals saved and confirmed",
-        "Times and durations",
-        "App and iOS versions",
-        "Random install and upload ids",
-        "Network address",
-    ]
-
-    static let never = "Usage data never holds your name, location, place names or typed text."
-    /// The install id goes out for these with sharing off too, so the
-    /// switch must not read as stopping it.
-    static let always = "Place lookups and app checks send the install id even with sharing off."
 }
 
 /// Reset taste or Delete everything, waiting for Confirm.
@@ -255,7 +232,8 @@ struct SettingsConfirmationView: View {
     }
 }
 
-/// The acknowledgements sheet: every notice in `Acknowledgements.all`.
+/// The acknowledgements sheet: every notice in
+/// `Acknowledgements.shown`.
 struct AcknowledgementsView: View {
     let model: SettingsModel
 
@@ -265,7 +243,7 @@ struct AcknowledgementsView: View {
                 SettingsTopRow(title: "Acknowledgements", readyID: SettingsID.acknowledgements, closeTitle: "Close") {
                     model.sheet = nil
                 }
-                ForEach(Acknowledgements.all, id: \.title) { item in
+                ForEach(Acknowledgements.shown(asksYelp: model.deps.asksYelp), id: \.title) { item in
                     SettingsGroupHeading(title: item.title, detail: item.notice)
                 }
                 TourEndLine()

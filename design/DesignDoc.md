@@ -257,10 +257,11 @@ through `WSIEYelpAttribution`, in one of two forms and no others: the full
 line, `init(rating:reviewCount:business:)`, with stars, count and logo
 together; and the link-only form, `init(business:linkTitle:)`, the logo
 and a "View on Yelp" link, for a place Yelp gives without a rating or a
-review count. A saved meal whose lookup fails shows a dish-only row and
-no Yelp line (app-spec D9): it keeps only the place's id, and no Yelp
-link is built from an id. `reviewCount` is the whole phrase ("128
-reviews"); the component adds no word to it. Neither form shows stars
+review count. A saved Yelp meal whose lookup fails shows its saved data and
+the link-only form, the one Yelp link built from an id (app-spec 6.3, D9);
+one Yelp no longer lists shows a dish-only row and no Yelp line.
+`reviewCount` is the whole phrase ("128 reviews"); the component adds no
+word to it. Neither form shows stars
 without a count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
 WSIEDesign on purpose, so no feature builds a part on its own; the
 compiler is the check. To observe a tap on
@@ -321,7 +322,7 @@ without generating, run `python3 -I -B scripts/fetch_yelp_assets.py`. The workfl
 `actions/cache` before XcodeGen, keyed on the two pins
 (`fetch_yelp_assets.py --cache-key`), so a Yelp outage does not fail a
 build once a run has cached the zips; the script still checks a cached zip
-against its pin. The acknowledgements screen shows
+against its pin. With Yelp on, the acknowledgements screen shows
 `WSIEYelpArt.acknowledgement`, the one place that line is written.
 
 | What | Source |
@@ -341,6 +342,14 @@ license"). The Fusion display page that older guides cite
 `yelpImageIsInTheBundle` (WSIEDesignTests) fails when a build skipped the
 fetch; `scripts/tests/test_fetch_yelp_assets.py` holds the script to the
 pins, the member table, the git ignores and the workflows' cache steps.
+
+**With Yelp off in the build** (app-spec 2.1, "The Yelp switch"; the first
+release), nothing on screen may name or credit Yelp: no Yelp line, logo, star
+or link in Nearby or Meals, no Yelp in "What's shared", and no Yelp entry in
+Acknowledgements. Every place comes from Apple. Copy that would name Yelp
+reads `FeatureDependencies.asksYelp`. The logo and star images stay in the
+bundle, unused: leaving resources out per setting costs more than it saves.
+Owner: the repo owner, who looks at this rule again when Yelp goes on.
 
 **Rating line, Apple source**: no stars, no count. A source tag says
 "Apple Maps" (`WSIETag`; Copy, rule 5). Apple and Yelp places never
@@ -507,12 +516,12 @@ problem plays nothing.
    confirmation; `docs/app-spec.md`, D6), "Privacy policy" and "Support",
    which open web pages (`WSIETextLink`: a text button's look, read as a
    link), and Acknowledgements, which shows
-   each notice the app ships in full (`Acknowledgements.all`). The data
+   each notice the app ships in full (`Acknowledgements.shown`). The data
    switch is a toggle chip, "Share usage data" (`WSIEChip` carries the
    on/off semantics), with a "What's shared" text button beside it. That
    opens, in the same sheet, a list of short items naming everything
-   sharing sends, one line of what it never sends, and one of what the app
-   sends with sharing off too (the install id); this disclosure is kept in
+   sharing sends, one line of what it never sends and, with Yelp on, one of
+   what the app sends with sharing off too (the install id); this disclosure is kept in
    full. The chip shows the value being set while the shell works
    and then what is true: after a failed "on" it springs back to off
    (`.tap` motion). A failed action shows one caution line of five words

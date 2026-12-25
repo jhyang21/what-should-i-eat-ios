@@ -23,5 +23,15 @@ struct FeatureDependenciesTests {
         #expect(replaced.location as AnyObject !== rebuilt.location as AnyObject)
         #expect(replaced.directions as AnyObject === deps.directions as AnyObject)
     }
+
+    /// The copy's Yelp switch is the search's own source list.
+    @Test func asksYelpFollowsTheSearchsSources() throws {
+        var parts = FixtureParts()
+        let on = try FeatureDependencies.fixture(parts)
+        parts.asksYelp = false
+        let off = try FeatureDependencies.fixture(parts)
+        #expect(on.asksYelp)
+        #expect(!off.asksYelp)
+    }
 }
 #endif
