@@ -343,7 +343,7 @@ struct AppAttestClientTests {
     @Test func noAppAttestClearsAnEarlierBuildsKey() async throws {
         let keychain = InMemoryAttestStateStore()
         let earlier = client(StubTransport(always: Self.edge(attestStatus: 204)), store: keychain)
-        let retired = NoAppAttest(clearing: keychain)
+        let retired = NoAppAttest(clearing: { keychain.clear() })
         await earlier.prepare(installID: Self.installID)
         #expect(keychain.load() != nil)
         #expect(await retired.assertionHeaders(for: Data("body".utf8), installID: Self.installID).isEmpty)

@@ -134,7 +134,7 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 4 | `KnownDishIDs(catalogue.dishes.map(\.id))` | `WSIEServices/Telemetry/CatalogueDishID.swift` | — |
 | 5 | `InstallID(store.settings.installId())` | `WSIEServices/Network/InstallID.swift`, `WSIEData/SettingsRepository.swift` | the only source (D13). Nil cannot happen: WSIEData mints and keeps only ids that pass `TextShape.isLowerHexUUID`, the one check `InstallID.init?` makes too. The shell unwraps with a `preconditionFailure` whose message names `InstallIDTests.theDataLayersIdIsOneTheServerTakes`; the constructors take a non-optional `InstallID`, and there is no silent path. A throw from `installId()` (a database error, or a refused mint) goes to the launch failure screen, as in step 3 |
 | 6 | `EdgeConfig(infoDictionary:)`, the Yelp switch (`asksYelp(_:)`, below), `URLSessionTransport()`, `NetworkReachability()` | `WSIEServices/Network/` | nil config is allowed: Yelp, if the switch is on, fails `.notConfigured`, and Apple answers |
-| 7 | attestor: with the Yelp switch on, `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator; off, `NoAppAttest.clearingStoredKey()` | `WSIEServices/Attest/` | grace mode; never throws |
+| 7 | attestor: with the Yelp switch on, `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator; off, `NoAppAttest(clearing:)` over the Keychain | `WSIEServices/Attest/` | grace mode; never throws |
 | 8 | with the Yelp switch on, one `YelpEdgeProvider(config:installID:transport:attestor:)`; `AppleSearchProvider()`, `ApplePlaceLookup()`, `CoreLocationService()`, `MapKitGeocoder()`, one `PlaceCache()`, one `SearchActivity()`, and the `PlaceLookup` (G3): `LivePlaceLookup(providers: [yelp, applePlaceLookup], cache:activity:)`, or `[applePlaceLookup]` with the switch off, over that cache and activity. `NoPlaceLookup()` is for previews only. The lookup holds the install id through Yelp, so a wipe rebuilds it, its cache and its search mark with step 9 | `WSIEServices/Places/`, `Location/` | — |
 | 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:activity:)`, or `[apple]` with the switch off, with step 8's cache and activity | `Places/RestaurantSearchCoordinator.swift` | — |
 | 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: sharingOff.telemetryEnabled(store), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2. Every client, the rebuild's too, reads the switch here, once, through the marker (off while an "off" waits outside the store); later changes reach it only through the shell (below, "The data-sharing switch") | — |
@@ -185,19 +185,23 @@ the gallery or a fixture argument (DEBUG only) it builds no live object;
 otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
 screen, whose "Try again" calls `live()` again. The app-hosted
 `AppEnvironmentTests` run inside the app, so they call
-`live(storeURL:attestor:readInstallID:sharingOff:infoDictionary:backgroundPriority:)`
-with a store file and a data-sharing marker of their own. The app's
-default store and defaults refuse to open under them (DEBUG: `live()`
-with no store file or no marker throws `HostedTests.DefaultStoreRefused`
-once a `.xctest` bundle is loaded), so no call a test makes,
+`live(storeURL:attestor:clearAttestKey:readInstallID:sharingOff:infoDictionary:backgroundPriority:)`
+with a store file, a data-sharing marker and an attest key clear of
+their own. The app's default store, defaults and Keychain refuse to open
+under them (DEBUG: `live()` with any of the three missing throws
+`HostedTests.DefaultStoreRefused`), so no call a test makes,
 `Launch.attempt()` and `Launch.atStart()` included, reads or writes the
-host app's store, its telemetry row or the app's defaults
-(`AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests`). The
-guard does not cover the host app's own launch, which builds the app
-before the tests run: if the test bundle loads after it, the host opens
-its default store as it did before, and no check says in which order
-they load. A UI test's app loads no test bundle, so `LaunchTests` still
-builds the live app.
+host app's store, its telemetry row, the app's defaults or its Keychain
+item (`AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests`).
+The guard reads `WSIE_HOSTED_TESTS`, which the scheme's test action sets
+(`project.yml`). A process has its environment from its start, so the
+host app's own launch is refused too and shows the D7 screen behind the
+tests. The app a UI test launches does not get the variable, so
+`LaunchTests` still builds the live app. Known limit: the hosted tests
+are for the simulator, which has no App Attest. On a device, with the
+Yelp switch on and no attestor passed, `live()` builds `AppAttestClient`
+over the real Keychain. Owner: app shell; close it before any run of
+these tests on a device.
 
 "Delete everything" is a promise: once the wipe begins, no request
 starts under the old install id. The one limit: the app cannot recall a
@@ -1139,7 +1143,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) for the handover; `check_feature_rules`' one-store rule (shell) for the root; the install tag (2.1, "Install-bound state"): `TelemetryTests.aQueueAnotherInstallStoredIsDropped` (services) and `DataTelemetryQueueStoreTests.aRowTheWipeLeftIsNeverSentUnderTheNewID` (shell) for a row the wipe failed to clear | — |
 | One install's attest key never signs for another (2.1, "Install-bound state") | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `aLateFailedAssertionOfTheOldInstallKeepsTheNewKey`, `aLateWriteOfTheOldInstallKeepsTheNewState` (each write in `prepare`), `theSlotWritesOnlyOverTheTagTheCallerSaw`, `forgetClearsTheStoredState` (services); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration`, `eachWipeClearsBeforeItsRegistration` (shell, the root's wiring); `check-hygiene.py`'s storage-protocol rule for the next store (shell), a name check only: it misses a store protocol named otherwise, a concrete store type, a store outside WSIEServices and a listed store that stops tagging (2.1) | — |
 | Delete everything runs once at a time | `AppShellTests.aSecondDeleteJoinsTheOneUnderWay`, `aCallAfterTheDeleteEndedStartsItsOwn` (shell) | — |
-| The app-hosted tests never open the host app's store | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | — |
+| The app-hosted tests never open the host app's store, defaults or Keychain | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | no test covers the host app's own launch: it rests on the guard reading the process environment, which is set before launch. Nor a device run (2.1, known limit). Owner: app shell |
 | No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after. It does not touch `App/`: the `InstallBound.stopOnDelete` row already names the area model. The place lookup needs no area test: the root stops it |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install, and the data-sharing marker in defaults (D13; 2.1, "The data-sharing switch") | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/` (defaults only in `SharingOffMarker.swift`), and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
 | Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
