@@ -102,11 +102,11 @@ struct DecideCopyTests {
         #expect(left == [Refinement.Kind.notThis, .cheaper, .lessSpicy].map(\.rawValue))
     }
 
-    @Test func aFailedWritePlaysTheErrorHaptic() {
-        #expect(DecideRevealCopy.feedback(true, .save) == .save)
-        #expect(DecideRevealCopy.feedback(true, .imHavingThis) == .imHavingThis)
-        #expect(DecideRevealCopy.feedback(false, .save) == .errorShown)
-        #expect(DecideRevealCopy.feedback(false, .imHavingThis) == .errorShown)
+    @Test func eachActResultHasItsHaptic() {
+        #expect(DecideRevealCopy.feedback(.done, .save) == .save)
+        #expect(DecideRevealCopy.feedback(.done, .imHavingThis) == .imHavingThis)
+        #expect(DecideRevealCopy.feedback(.failed, .save) == .errorShown)
+        #expect(DecideRevealCopy.feedback(.refused, .save) == nil)
     }
 
     // MARK: Diet

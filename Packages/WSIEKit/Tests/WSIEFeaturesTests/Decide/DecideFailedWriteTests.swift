@@ -9,7 +9,7 @@ import Testing
 /// A write or a read the store fails (docs/app-spec.md, 2.4, 2.5), through
 /// the data layer's fault hook on the harness's in-memory store. An act whose
 /// result is the write (a start, "I'm having this", the bookmark, the
-/// intro flag) changes nothing on screen and says so: it returns false,
+/// intro flag) changes nothing on screen and says so: it returns `.failed`,
 /// and the view plays the error haptic. A write that only logs or saves
 /// beside an act never blocks the act. One case per act; each fault is
 /// armed after the act's earlier writes, so the act's own write is the
@@ -24,9 +24,11 @@ struct DecideFailedWriteTests {
         let harness = try DecideHarness()
         let faults = try #require(harness.deps.store.faults)
         let model = harness.model()
-        let start = { mode == .guided ? model.helpMeChoose() : model.justTellMe() }
+        let start = {
+            mode == .guided ? model.helpMeChoose(on: model.revision) : model.justTellMe(on: model.revision)
+        }
         faults.arm(.write, code: .diskFull)
-        #expect(!start())
+        #expect(start() == .failed)
         #expect(faults.thrown == 1)
         #expect(model.stateName == "home")
         #expect(model.session == nil)
@@ -35,7 +37,7 @@ struct DecideFailedWriteTests {
         #expect(try harness.deps.store.settings.previousOpener() == nil)
         #expect(harness.sent() == [])
         // The next tap starts.
-        #expect(start())
+        #expect(start() == .done)
         #expect(model.session != nil)
         #expect(harness.sent() == [.sessionStarted])
     }
@@ -49,7 +51,7 @@ struct DecideFailedWriteTests {
         let shown = model.stateName
         let revision = model.revision
         faults.arm(.write, code: .ioError)
-        #expect(!model.havingThis())
+        #expect(model.havingThis(on: revision) == .failed)
         #expect(faults.thrown == 1)
         #expect(model.stateName == shown)
         #expect(model.revision == revision)
@@ -68,7 +70,7 @@ struct DecideFailedWriteTests {
         model.justTellMe()
         model.settle()
         faults.arm(.write, code: .diskFull)
-        #expect(!model.toggleSave())
+        #expect(model.toggleSave(on: model.revision) == .failed)
         #expect(faults.thrown == 1)
         #expect(!model.isPrimarySaved)
         #expect(harness.events.mealsChanged == 0)
@@ -83,7 +85,7 @@ struct DecideFailedWriteTests {
         let faults = try #require(harness.deps.store.faults)
         let model = harness.model()
         faults.arm(.write, code: .diskFull)
-        #expect(!model.dismissIntro())
+        #expect(model.dismissIntro(on: model.revision) == .failed)
         #expect(faults.thrown == 1)
         #expect(model.stateName == "home(firstLaunch)")
         #expect(try harness.deps.store.settings.introDone() == false)
@@ -138,7 +140,7 @@ struct DecideFailedWriteTests {
         }
         let revision = model.revision
         faults.arm(.write, code: .diskFull)
-        model.answer(option.id, to: first.question.id)
+        model.answer(option.id)
         #expect(faults.thrown == 1)
         #expect(model.revision == revision + 1)
         #expect(model.session?.actions.count == 1)

@@ -538,7 +538,7 @@ engine, changes when learning reads it.
 | Alternative tile tapped | — (`session.choosing`, G1) | — | — |
 | "Not this" chip | `events.record(.rejected, dishId: <the dish>)` | rejected | `dish_rejected` |
 | Any other dish chip | — | — | `dish_refined` |
-| "I'm having this", once per session and dish: a later tap opens Nearby over the same entry and writes and sends nothing | `history.recordOnce(dishId:sessionId:mode:)` (writes `accepted` in the same transaction) | accepted, only when `isNew` | `dish_accepted`; `guided_completed` when guided; both only when `isNew` |
+| "I'm having this", once per session and dish: a later tap opens Nearby over the same entry and writes and sends nothing | `history.recordOnce(dishId:sessionId:mode:)` (writes `accepted` in the same transaction) | accepted, only when `isNew` | `dish_accepted`, only when `isNew`; with it, `guided_completed` once per guided session, however many dishes it accepts |
 | Bookmark on reveal | `savedMeals.save(dishId:place: nil, sessionId:mode:)`; `saved` only when `isNew` | saved | `meal_saved` |
 | Bookmark on a place row | `savedMeals.save(dishId:place: place.savableRef, …)`; hidden when `savableRef` is nil | saved | `meal_saved` |
 | Unsave | `savedMeals.remove(dishId:place:)` | — (the event stays) | — |
@@ -583,10 +583,25 @@ session's id. An answered entry is reused; one removed in Meals no longer
 counts, so the next tap adds one (`MealHistoryRepositoryTests`,
 `DecideModelTests.havingThisAgainReopensNearbyOverTheSameEntry`).
 
-An answer names its question (`DecideModel.answer(_:to:)`): pair
-questions share the option ids `a`, `b` and `either`, so a late second tap
-would else answer the next question
-(`DecideModelTests.aLateSecondTapLeavesTheNextQuestionUnanswered`).
+`guided_completed` belongs to the session, not to the dish: the model
+sends it with the session's first accepted dish and keeps that in the
+snapshot, as it does the dishes sent as `dish_shown`
+(`DecideModelTests.aGuidedSessionCompletesOnce`).
+
+Every `DecideModel` act a view sends names the screen it was drawn on.
+`DecideModel.revision` counts
+the screens shown, home too; the root hands each screen its revision as a
+value, each act passes it back (`on:`), and the model refuses an act whose
+screen has been replaced (`isShowing(_:)`). So a late second tap never
+answers the next question, starts a second session or acts on a dish not
+yet seen. A tap on a screen already drawn is that screen's own. A refine
+that found nothing better keeps its screen, so the model also refuses a
+second tap on its chip (`refusedRefinements`). A refused act is silent; only one that ran and failed plays the
+error haptic (`DecideActResult`). A new act takes `on:` and joins
+`DecideModelTests.LateAct`, or has its own test if a reveal cannot take
+it (`anActOnAReplacedScreenDoesNothing`,
+`aDoubleTapStartsOneSession`,
+`aLateSecondTapLeavesTheNextQuestionUnanswered`).
 
 A tile counts as seen by the part of it above the pinned bar.
 `WSIEPinnedActionLayout` gives its content the bar's top
@@ -759,10 +774,11 @@ the old shape, is kept out by the compiler, not a test:
 
 | Field | Why |
 |---|---|
-| `version` | any other version is dropped, as the telemetry queue does. Still 1: it moves only once a build has shipped a snapshot, and none has, so moving the start's time and mark out to the row changed no stored bytes |
+| `version` | any other version is dropped, as the telemetry queue does. Still 1: it moves only once a build has shipped a snapshot, and none has, so a changed field makes only a developer's own snapshot unreadable, and that one is dropped too |
 | `SessionStart`, the acts, and for each act whether it changed the session when made | input to `rebuild()`; only an act that applied live counts as a drop |
 | `sessionId`, dish ids already logged as impressions | a relaunch does not log twice |
 | dish ids already sent as `dish_shown`, in order | a relaunch does not send `dish_shown` twice, keeps `first` right, and knows a guided session showed a dish (no `guided_abandoned`) |
+| whether `guided_completed` was sent | a relaunch does not send it twice |
 | none: the age is G4's `saved_at` column (store clock); the bytes keep no second copy | the restore window (D5) |
 | none: the mark is G4's four mark columns (`SessionSnapshot.mark`) | rebuild and save (2.5) |
 
@@ -939,9 +955,9 @@ calls `play`; it never makes or hosts a player. Only the app's shell
 (the public init) plays; a shell from the internal init, which fixtures
 and most tests use, gets a silent player that still records `lastEvent`.
 A haptic confirms an act after it has run: Decide's acts return whether
-they ran (`answer`, `undo`, `refine`, `justTellMe`, `rebuild`), and the
-view plays the act's haptic only on true (or the error haptic where the
-act was asked for and failed).
+they took (`Bool`, or `DecideActResult` where a failure has the error
+haptic), and the view plays the act's haptic only then. An act refused
+because its screen has gone plays nothing (2.4).
 
 **Delete everything** belongs to the shell (`AppShell.deleteEverything()`,
 reached through `env`, async): the root's `stopSending` (awaited; 2.1),

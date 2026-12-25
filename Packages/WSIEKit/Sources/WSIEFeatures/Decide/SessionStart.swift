@@ -24,9 +24,9 @@ struct SessionStart: Codable, Hashable {
 struct DecideSnapshot: Codable, Equatable {
     /// Bumped on any change to these fields once a build has shipped with
     /// them; a snapshot of another version is dropped, as the telemetry
-    /// queue does. Still 1: no build has shipped a snapshot, so moving
-    /// the start's time and mark out to the row changed no stored bytes
-    /// (2.5).
+    /// queue does. Still 1: no build has shipped a snapshot, so a
+    /// changed field makes only a developer's own snapshot unreadable, and
+    /// that one is dropped too (2.5).
     static let currentVersion = 1
 
     let version: Int
@@ -43,4 +43,7 @@ struct DecideSnapshot: Codable, Equatable {
     /// Dish ids already sent as `dish_shown`, so a relaunch neither sends
     /// one twice nor marks a later one `first`.
     let primaries: [String]
+    /// Whether the session has sent `guided_completed`, so a relaunch does
+    /// not send it again.
+    let sentGuidedCompleted: Bool
 }

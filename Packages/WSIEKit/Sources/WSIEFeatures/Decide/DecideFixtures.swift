@@ -19,13 +19,13 @@ enum DecideFixtures {
         question("decide-questions-2", count: 1),
         question("decide-questions-3", count: 2),
         decide("reveal-guided", wanted: "revealed, guided", drive: { guided($0) }, reached: { revealed($0, mode: .guided) }),
-        decide("reveal-instant", wanted: "revealed, instant", drive: { $0.justTellMe() }, reached: {
+        decide("reveal-instant", wanted: "revealed, instant", drive: { $0.justTellMe(on: $0.revision) }, reached: {
             revealed($0, mode: .instant)
         }),
         decide(
             "reveal-restricted", wanted: "revealed with notices and disclosures",
             restrictions: { _ in RestrictionSettings(presets: ["vegetarian", "gluten_free"], custom: ["durian"]) },
-            drive: { $0.justTellMe() },
+            drive: { $0.justTellMe(on: $0.revision) },
             reached: {
                 guard case let .revealed(reveal) = $0.state else { return false }
                 return !reveal.recommendation.primary.notices.isEmpty && !reveal.recommendation.disclosures.isEmpty
@@ -34,7 +34,7 @@ enum DecideFixtures {
         decide("reveal-refined", wanted: "revealed after Lighter", drive: { model in
             guided(model)
             seen(model)
-            model.refine(.lighter)
+            model.refine(.lighter, on: model.revision)
         }, reached: {
             guard revealed($0, mode: .guided), case let .refine(refinement)? = $0.session?.actions.last else { return false }
             return refinement.kind == .lighter
@@ -50,7 +50,7 @@ enum DecideFixtures {
             }
             if let kind {
                 seen(model)
-                model.refine(kind)
+                model.refine(kind, on: model.revision)
             }
         }, reached: {
             guard case let .revealed(reveal) = $0.state, case .noStrictImprovement = reveal.notice else { return false }
@@ -60,10 +60,10 @@ enum DecideFixtures {
             // A swap, then a restriction the swapped dish breaks: the
             // rebuild drops the swap (D4). The first ingredient that takes
             // the dish out does it.
-            model.justTellMe()
+            model.justTellMe(on: model.revision)
             seen(model)
             guard case let .revealed(before) = model.state, let tile = before.alternatives.first?.dish else { return }
-            model.choose(tile.id)
+            model.choose(tile.id, on: model.revision)
             for ingredient in tile.ingredients {
                 let entry = ingredient.replacingOccurrences(of: "_", with: " ")
                 try model.deps.store.restrictions.save(RestrictionSettings(custom: [entry]))
@@ -75,24 +75,24 @@ enum DecideFixtures {
             "reveal-ask-without", wanted: "revealed with an \"Ask without\" line",
             restrictions: { _ in RestrictionSettings(presets: ["vegan"]) },
             catalogue: withLeaveOffs,
-            drive: { $0.justTellMe() },
+            drive: { $0.justTellMe(on: $0.revision) },
             reached: {
                 guard case let .revealed(reveal) = $0.state else { return false }
                 return reveal.recommendation.primary.ask?.ask == leaveOff
             }
         ),
         decide("reveal-long-names", wanted: "revealed over the longest names", catalogue: longestNames, drive: {
-            $0.justTellMe()
+            $0.justTellMe(on: $0.revision)
         }, reached: { revealed($0, mode: .instant) }),
         decide("decide-no-dishes", wanted: "noDishes(canUndo)", restrictions: allPresets, drive: { model in
             // Answers never empty the filter (only restrictions take a dish
             // out for good), so "Not this" runs out the dishes the presets
             // leave. Bounded by the catalogue size.
-            model.justTellMe()
+            model.justTellMe(on: model.revision)
             for _ in model.deps.catalogue.dishes {
                 guard case .revealed = model.state else { break }
                 seen(model)
-                model.refine(.notThis)
+                model.refine(.notThis, on: model.revision)
             }
         }, reached: {
             if case .noDishes(_, canUndo: true) = $0.state { true } else { false }
@@ -103,14 +103,14 @@ enum DecideFixtures {
             var settings = allPresets(model.deps.catalogue)
             for _ in model.deps.catalogue.dishes {
                 try model.deps.store.restrictions.save(settings)
-                model.justTellMe()
+                model.justTellMe(on: model.revision)
                 guard case let .revealed(reveal) = model.state,
                       let next = reveal.recommendation.primary.dish.ingredients
                           .map({ $0.replacingOccurrences(of: "_", with: " ") })
                           .first(where: { !settings.custom.contains($0) })
                 else { break }
                 settings.custom.append(next)
-                model.startOver()
+                model.startOver(on: model.revision)
             }
         }, reached: {
             if case .noDishes(_, canUndo: false) = $0.state { true } else { false }
@@ -133,7 +133,7 @@ enum DecideFixtures {
     /// answers.
     private static func guided(_ model: DecideModel) {
         answeringFirst(model, count: guidedAnswers)
-        if case .asking = model.state { model.justTellMe() }
+        if case .asking = model.state { model.justTellMe(on: model.revision) }
     }
 
     /// The reveal has settled on screen, as the view reports it: a reveal
@@ -145,10 +145,10 @@ enum DecideFixtures {
     /// "Help me choose", then up to `count` questions answered, each with
     /// its first option; it stops early if the engine stops asking.
     private static func answeringFirst(_ model: DecideModel, count: Int) {
-        model.helpMeChoose()
+        model.helpMeChoose(on: model.revision)
         for _ in 0..<count {
             guard case let .asking(asked) = model.state, let first = asked.options.first else { break }
-            model.answer(first.id, to: asked.question.id)
+            model.answer(first.id, on: model.revision)
         }
     }
 

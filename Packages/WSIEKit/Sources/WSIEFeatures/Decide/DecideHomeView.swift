@@ -6,26 +6,30 @@ import WSIEDesign
 /// and "Help me choose".
 struct DecideHomeView: View {
     let model: DecideModel
+    let revision: Int
     let firstLaunch: Bool
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
-        DecidePage(model: model, readyID: firstLaunch ? DecideID.firstLaunch : DecideID.home, startsOver: false) {
+        DecidePage(
+            model: model, revision: revision, readyID: firstLaunch ? DecideID.firstLaunch : DecideID.home,
+            startsOver: false
+        ) {
             Text("Hungry?")
                 .wsieText(WSIEType.display)
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
             if firstLaunch {
-                DecideFirstLaunchCard(model: model)
+                DecideFirstLaunchCard(model: model, revision: revision)
             }
             VStack(spacing: WSIESpace.s4) {
                 WSIEPlateButton(title: "Just tell me") {
-                    let started = model.justTellMe()
-                    haptics?.play(DecideRevealCopy.feedback(started, .justTellMe))
+                    let started = model.justTellMe(on: revision)
+                    haptics?.confirm(started, .justTellMe)
                 }
                 .accessibilityIdentifier(DecideID.justTellMe)
                 WSIESecondaryButton("Help me choose") {
-                    if !model.helpMeChoose() { haptics?.play(.errorShown) }
+                    if model.helpMeChoose(on: revision) == .failed { haptics?.play(.errorShown) }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -38,6 +42,7 @@ struct DecideHomeView: View {
 /// control ("Nothing to avoid" to VoiceOver) clears it here.
 private struct DecideFirstLaunchCard: View {
     let model: DecideModel
+    let revision: Int
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
@@ -50,7 +55,7 @@ private struct DecideFirstLaunchCard: View {
             WSIETextButton("Set") { model.router.present(.restrictions(.firstLaunch)) }
                 .accessibilityLabel("Set restrictions")
             WSIEIconButton(systemImage: WSIEIcon.dismiss, accessibilityLabel: "Nothing to avoid", isPrimary: false) {
-                if !model.dismissIntro() { haptics?.play(.errorShown) }
+                if model.dismissIntro(on: revision) == .failed { haptics?.play(.errorShown) }
             }
         }
         .padding(.horizontal, WSIESpace.s4)

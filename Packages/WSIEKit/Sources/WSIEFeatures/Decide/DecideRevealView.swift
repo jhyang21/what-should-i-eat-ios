@@ -13,9 +13,8 @@ import WSIEDesign
 /// on screen; only then is an impression or `dish_shown` logged (2.4).
 struct DecideRevealView: View {
     let model: DecideModel
+    let revision: Int
     let reveal: RevealState
-    /// The model's revision this view shows.
-    private let revision: Int
     /// A refine or a swap replays the layers without growing the placemat
     /// (DesignDoc.md, Refining).
     private let timeline: WSIERevealTimeline
@@ -24,10 +23,10 @@ struct DecideRevealView: View {
     @State private var started = false
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
-    init(model: DecideModel, reveal: RevealState) {
+    init(model: DecideModel, revision: Int, reveal: RevealState) {
         self.model = model
+        self.revision = revision
         self.reveal = reveal
-        revision = model.revision
         timeline = WSIERevealTimeline(
             toppingCount: DecideRevealCopy.art(reveal.recommendation.primary.dish.id).toppings.count,
             growsPlacemat: !model.revealCanUndo)
@@ -42,7 +41,7 @@ struct DecideRevealView: View {
     var body: some View {
         WSIEPinnedActionLayout {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                DecideTopBar(model: model, readyID: DecideID.reveal, startsOver: true)
+                DecideTopBar(model: model, revision: revision, readyID: DecideID.reveal, startsOver: true)
                     .padding(.horizontal, WSIESize.screenMargin)
                 VStack(spacing: WSIESpace.s3) {
                     WSIEDishCard(
@@ -68,8 +67,8 @@ struct DecideRevealView: View {
             .padding(.vertical, WSIESpace.s4)
         } action: {
             WSIEPrimaryButton("I'm having this") {
-                let opened = model.havingThis()
-                haptics?.play(DecideRevealCopy.feedback(opened, .imHavingThis))
+                let opened = model.havingThis(on: revision)
+                haptics?.confirm(opened, .imHavingThis)
             }
             .accessibilityIdentifier(DecideID.havingThis)
             .wsieRevealStep(.controls, of: timeline, isRevealed: isRevealed)
@@ -104,8 +103,8 @@ struct DecideRevealView: View {
             HStack(spacing: WSIESpace.s2) {
                 Spacer(minLength: 0)
                 WSIESaveToggle(WSIESaveAction(isSaved: model.isPrimarySaved, label: "Save") {
-                    let toggled = model.toggleSave()
-                    haptics?.play(DecideRevealCopy.feedback(toggled, .save))
+                    let toggled = model.toggleSave(on: revision)
+                    haptics?.confirm(toggled, .save)
                 })
             }
             .padding(.horizontal, WSIESize.screenMargin)
@@ -116,8 +115,8 @@ struct DecideRevealView: View {
                 onUndo: model.revealCanUndo ? { undo() } : nil
             ) { item in
                 guard let kind = Refinement.Kind(rawValue: item.id) else { return }
-                let refined = model.refine(kind)
-                haptics?.play(DecideRevealCopy.feedback(refined, .refineChip))
+                let refined = model.refine(kind, on: revision)
+                haptics?.confirm(refined, .refineChip)
             }
             if !reveal.alternatives.isEmpty {
                 VStack(alignment: .leading, spacing: WSIESpace.s3) {
@@ -143,16 +142,16 @@ struct DecideRevealView: View {
                     closest ? DecideRevealCopy.closest(tile, vocabulary) : DecideRevealCopy.alternative(tile, vocabulary),
                     actionLabel: "Swap"
                 ) {
-                    model.choose(tile.dish.id)
+                    model.choose(tile.dish.id, on: revision)
                 }
-                .modifier(TileSight(dishId: tile.dish.id, model: model))
+                .modifier(TileSight(dishId: tile.dish.id, model: model, revision: revision))
             }
         }
     }
 
     /// The haptic confirms the undo, so it plays only once one happened.
     private func undo() {
-        if model.undo() { haptics?.play(.undo) }
+        if model.undo(on: revision) { haptics?.play(.undo) }
     }
 
     /// Starts the reveal. A still one is on screen at once, so it tells
@@ -191,6 +190,7 @@ private struct TakesActsOnceSettled: ViewModifier {
 private struct TileSight: ViewModifier {
     let dishId: String
     let model: DecideModel
+    let revision: Int
     @Environment(\.wsiePinnedBarTop) private var barTop: CGFloat?
     @State private var inScroll = false
     @State private var frame = CGRect.zero
@@ -220,7 +220,7 @@ private struct TileSight: ViewModifier {
         DecideTileSight.logger.debug(
             "tile \(dishId, privacy: .public) seen \(now) frame \(String(describing: frame), privacy: .public) bar top \(String(describing: barTop), privacy: .public)")
         #endif
-        model.alternative(dishId, isVisible: now)
+        model.alternative(dishId, isVisible: now, on: revision)
     }
 }
 
@@ -243,19 +243,20 @@ nonisolated enum DecideTileSight {
 /// act to take back, and the restrictions otherwise.
 struct DecideNoDishesView: View {
     let model: DecideModel
+    let revision: Int
     let none: NoDishes
     let canUndo: Bool
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
-        DecidePage(model: model, readyID: DecideID.noDishes, startsOver: true) {
+        DecidePage(model: model, revision: revision, readyID: DecideID.noDishes, startsOver: true) {
             // One short line and a way forward (DesignDoc, Copy).
             Group {
                 if canUndo {
                     WSIEStateView(
                         title: "Nothing fits.",
                         primary: WSIEStateAction("Undo") {
-                            if model.undo() { haptics?.play(.undo) }
+                            if model.undo(on: revision) { haptics?.play(.undo) }
                         },
                         secondary: WSIEStateAction("Edit restrictions") { editRestrictions() }
                     )
@@ -276,6 +277,15 @@ struct DecideNoDishesView: View {
 
     private func editRestrictions() {
         model.router.present(.restrictions(.noDishes))
+    }
+}
+
+extension WSIEHaptics {
+    /// Plays the feedback for `result`. A view runs the act first and
+    /// passes its result: inside `haptics?.confirm(…)` the act itself would
+    /// be skipped when no player is set.
+    func confirm(_ result: DecideActResult, _ event: WSIEHapticEvent) {
+        if let haptic = DecideRevealCopy.feedback(result, event) { play(haptic) }
     }
 }
 
@@ -321,12 +331,14 @@ enum DecideRevealCopy {
         refineChips.compactMap { Refinement.Kind(rawValue: $0.id) }
     }
 
-    /// The haptic for an act whose write may fail: its own when it took,
-    /// the error one when it did not (2.4). The view runs the act first and
-    /// passes its result: inside `haptics?.play(…)` the act itself would be
-    /// skipped when no player is set.
-    static func feedback(_ succeeded: Bool, _ event: WSIEHapticEvent) -> WSIEHapticEvent {
-        succeeded ? event : .errorShown
+    /// The haptic for an act: its own when it took, the error one when it
+    /// did not, none when it was refused (2.4).
+    static func feedback(_ result: DecideActResult, _ event: WSIEHapticEvent) -> WSIEHapticEvent? {
+        switch result {
+        case .done: event
+        case .failed: .errorShown
+        case .refused: nil
+        }
     }
 
     /// The drawn dish, or the empty plate for an id the art map lacks.

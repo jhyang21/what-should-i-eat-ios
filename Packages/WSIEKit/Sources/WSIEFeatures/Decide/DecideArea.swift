@@ -31,6 +31,8 @@ enum DecideArea {
 /// with the error haptic when that failed and the session ended (2.5; the
 /// model posts the announcement), rereads the bookmark when Meals changes,
 /// and tells the model when the sheet or cover over it has gone (2.4).
+/// Each screen gets the revision it is drawn for as a value and passes it
+/// back with every act; one read at the tap would be the new screen's.
 struct DecideRootView: View {
     let model: DecideModel
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
@@ -46,15 +48,15 @@ struct DecideRootView: View {
     @ViewBuilder private var screen: some View {
         switch model.state {
         case let .home(firstLaunch):
-            DecideHomeView(model: model, firstLaunch: firstLaunch)
+            DecideHomeView(model: model, revision: model.revision, firstLaunch: firstLaunch)
         case let .asking(question):
-            DecideQuestionView(model: model, asked: question)
+            DecideQuestionView(model: model, revision: model.revision, asked: question)
                 .id(model.revision)
         case let .revealed(reveal):
-            DecideRevealView(model: model, reveal: reveal)
+            DecideRevealView(model: model, revision: model.revision, reveal: reveal)
                 .id(model.revision)
         case let .noDishes(none, canUndo):
-            DecideNoDishesView(model: model, none: none, canUndo: canUndo)
+            DecideNoDishesView(model: model, revision: model.revision, none: none, canUndo: canUndo)
         }
     }
 }
@@ -65,13 +67,14 @@ struct DecideRootView: View {
 /// a session adds "Start over" at the leading edge.
 struct DecideTopBar: View {
     let model: DecideModel
+    let revision: Int
     let readyID: String
     let startsOver: Bool
 
     var body: some View {
         HStack(spacing: WSIESpace.s2) {
             if startsOver {
-                WSIETextButton("Start over") { model.startOver() }
+                WSIETextButton("Start over") { model.startOver(on: revision) }
             } else {
                 WSIETextButton("Meals") { model.router.present(.meals) }
             }
@@ -90,12 +93,16 @@ struct DecideTopBar: View {
 /// inside the margins.
 struct DecidePage<Content: View>: View {
     let model: DecideModel
+    let revision: Int
     let readyID: String
     let startsOver: Bool
     let content: Content
 
-    init(model: DecideModel, readyID: String, startsOver: Bool, @ViewBuilder content: () -> Content) {
+    init(
+        model: DecideModel, revision: Int, readyID: String, startsOver: Bool, @ViewBuilder content: () -> Content
+    ) {
         self.model = model
+        self.revision = revision
         self.readyID = readyID
         self.startsOver = startsOver
         self.content = content()
@@ -104,7 +111,7 @@ struct DecidePage<Content: View>: View {
     var body: some View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                DecideTopBar(model: model, readyID: readyID, startsOver: startsOver)
+                DecideTopBar(model: model, revision: revision, readyID: readyID, startsOver: startsOver)
                 content
                 TourEndLine()
             }

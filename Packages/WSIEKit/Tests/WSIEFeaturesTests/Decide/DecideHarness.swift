@@ -143,6 +143,20 @@ extension DecideModel {
     func settle() {
         dishDidAppear(revision: revision)
     }
+
+    // Taps on the screen showing now; true when the act took. A test of a
+    // late tap names the screen itself (`on:`).
+    @discardableResult func helpMeChoose() -> Bool { helpMeChoose(on: revision) == .done }
+    @discardableResult func justTellMe() -> Bool { justTellMe(on: revision) == .done }
+    @discardableResult func dismissIntro() -> Bool { dismissIntro(on: revision) == .done }
+    @discardableResult func answer(_ optionId: String) -> Bool { answer(optionId, on: revision) }
+    @discardableResult func refine(_ kind: Refinement.Kind) -> Bool { refine(kind, on: revision) == .done }
+    @discardableResult func undo() -> Bool { undo(on: revision) }
+    @discardableResult func havingThis() -> Bool { havingThis(on: revision) == .done }
+    @discardableResult func toggleSave() -> Bool { toggleSave(on: revision) == .done }
+    func startOver() { startOver(on: revision) }
+    func choose(_ dishId: String) { choose(dishId, on: revision) }
+    func alternative(_ dishId: String, isVisible: Bool) { alternative(dishId, isVisible: isVisible, on: revision) }
 }
 
 /// The context a live start would read now, without its writes: the

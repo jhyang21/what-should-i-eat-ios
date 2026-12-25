@@ -779,8 +779,9 @@ Compile:
    .diskFull` or `.ioError`, `disarm()`, and `thrown` read as an `Int`. `aFailedStartStaysHomeAndSaysSo` —
    `@Test(arguments: [SessionMode.guided, .instant])` and a local
    closure over the `@MainActor` model.
-9. `DecideHomeView.swift` — `DecideRevealCopy.feedback(_:_:)` taking
-   `model.justTellMe()`'s `Bool`; `DecideFirstLaunchCard` reads
+9. `DecideRevealView.swift` — `WSIEHaptics.confirm(_:_:)`, an extension
+   in WSIEFeatures on WSIEDesign's `@Observable` class.
+   `DecideHomeView.swift` — `DecideFirstLaunchCard` reads
    `@Environment(WSIEHaptics.self)` as an optional, as `DecideHomeView`
    does.
 10. `DecideRevealView.swift`, `TakesActsOnceSettled` — a private

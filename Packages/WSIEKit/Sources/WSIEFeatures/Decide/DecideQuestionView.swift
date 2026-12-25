@@ -8,13 +8,14 @@ import WSIEDesign
 /// recommends from them.
 struct DecideQuestionView: View {
     let model: DecideModel
+    let revision: Int
     let asked: AskedQuestion
     /// The multi-choice card picked and not yet sent with Done.
     @State private var picked: Set<String> = []
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     var body: some View {
-        DecidePage(model: model, readyID: DecideID.question, startsOver: true) {
+        DecidePage(model: model, revision: revision, readyID: DecideID.question, startsOver: true) {
             // No step indicator: the row of answers that grows is the
             // progress. VoiceOver hears the question's number, with no
             // total, since the questions stop once the dish is clear.
@@ -31,8 +32,8 @@ struct DecideQuestionView: View {
                 onUndo: model.questionCanUndo ? { undo() } : nil
             )
             WSIESecondaryButton("Just tell me") {
-                let started = model.justTellMe()
-                haptics?.play(DecideRevealCopy.feedback(started, .justTellMe))
+                let started = model.justTellMe(on: revision)
+                haptics?.confirm(started, .justTellMe)
             }
         }
     }
@@ -80,15 +81,15 @@ struct DecideQuestionView: View {
     /// Each haptic follows its act and plays only when the act happened:
     /// feedback confirms a result (3.2, "Haptics").
     private func pick(_ optionId: String) {
-        if model.answer(optionId, to: asked.question.id) { haptics?.play(.answerPicked) }
+        if model.answer(optionId, on: revision) { haptics?.play(.answerPicked) }
     }
 
     private func pickEither(_ optionId: String) {
-        if model.answer(optionId, to: asked.question.id) { haptics?.play(.eitherOrNotSure) }
+        if model.answer(optionId, on: revision) { haptics?.play(.eitherOrNotSure) }
     }
 
     private func undo() {
-        if model.undo() { haptics?.play(.undo) }
+        if model.undo(on: revision) { haptics?.play(.undo) }
     }
 
     /// No question art yet: `WSIEDishArtMap` draws dishes only (branch report).

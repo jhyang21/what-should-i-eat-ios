@@ -137,9 +137,9 @@ struct DecideModelTests {
         let tile = try #require(shown.alternatives.first).dish.id
         let revision = model.revision
         #expect(!model.isRevealSettled)
-        #expect(!model.havingThis())
-        #expect(!model.toggleSave())
-        #expect(!model.refine(.notThis))
+        #expect(model.havingThis(on: revision) == .refused)
+        #expect(model.toggleSave(on: revision) == .refused)
+        #expect(model.refine(.notThis, on: revision) == .refused)
         model.choose(tile)
         #expect(model.revision == revision)
         #expect(model.session?.actions == [.recommendNow])
@@ -169,9 +169,9 @@ struct DecideModelTests {
         let events = try store.events.count()
         harness.router.present(.meals)
         #expect(!model.takesActs)
-        #expect(!model.havingThis())
-        #expect(!model.toggleSave())
-        #expect(!model.refine(.notThis))
+        #expect(model.havingThis(on: revision) == .refused)
+        #expect(model.toggleSave(on: revision) == .refused)
+        #expect(model.refine(.notThis, on: revision) == .refused)
         model.choose(tile)
         #expect(model.revision == revision)
         #expect(harness.router.nearby == nil)
@@ -232,8 +232,8 @@ struct DecideModelTests {
         model.refine(.notThis)
         // Settled, so the acts below fail for the stale epoch alone.
         model.settle()
-        #expect(!model.toggleSave())
-        #expect(!model.havingThis())
+        #expect(model.toggleSave(on: model.revision) == .failed)
+        #expect(model.havingThis(on: model.revision) == .failed)
         #expect(try harness.deps.store.events.count() == 0)
         #expect(try harness.deps.store.history.all().isEmpty)
         #expect(try harness.deps.store.savedMeals.all().isEmpty)
@@ -492,8 +492,107 @@ struct DecideModelTests {
         #expect(harness.sentCount(.dishAccepted) == 2)
     }
 
+    /// The funnel counts a guided session as completed once, however many
+    /// dishes it accepts, across a relaunch too.
+    @Test func aGuidedSessionCompletesOnce() throws {
+        let harness = try DecideHarness()
+        var model = harness.model()
+        model.helpMeChoose()
+        model.justTellMe()
+        model.settle()
+        var accepted = [try #require(model.shown).primary.dish.id]
+        #expect(model.havingThis())
+        for relaunches in [false, true] {
+            harness.router.closeNearby()
+            if relaunches {
+                model = harness.model()
+                model.settle()
+            }
+            let tile = try #require(model.shown?.alternatives.first { !accepted.contains($0.dish.id) }).dish.id
+            model.choose(tile)
+            model.settle()
+            #expect(model.havingThis())
+            accepted.append(tile)
+        }
+        #expect(model.mode == .guided)
+        #expect(harness.sentCount(.dishAccepted) == accepted.count)
+        #expect(harness.sentCount(.guidedCompleted) == 1)
+    }
+
+    // MARK: Late taps (2.4)
+
+    /// Every act a view can send but an answer
+    /// (`aLateSecondTapLeavesTheNextQuestionUnanswered`): each would do
+    /// something on a settled reveal with an Undo but for the screen it names.
+    enum LateAct: CaseIterable, Sendable {
+        case helpMeChoose, justTellMe, startOver, dismissIntro, refine, choose, undo, havingThis, toggleSave, tileSeen
+    }
+
+    @Test(arguments: LateAct.allCases)
+    func anActOnAReplacedScreenDoesNothing(_ act: LateAct) throws {
+        let harness = try DecideHarness(introDone: false)
+        let store = harness.deps.store
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        let shown = try #require(model.shown)
+        let replaced = model.revision
+        model.choose(try #require(shown.alternatives.first).dish.id)
+        model.settle()
+        // A tile with no impression yet, so a late sighting would log one.
+        let tile = try #require(model.shown?.alternatives.first { $0.dish.id != shown.primary.dish.id }).dish.id
+
+        let revision = model.revision
+        let sessionId = model.sessionId
+        let actions = model.session?.actions
+        let sent = harness.sent()
+        let impressions = try harness.impressions()
+        switch act {
+        case .helpMeChoose: #expect(model.helpMeChoose(on: replaced) == .refused)
+        case .justTellMe: #expect(model.justTellMe(on: replaced) == .refused)
+        case .startOver: model.startOver(on: replaced)
+        case .dismissIntro: #expect(model.dismissIntro(on: replaced) == .refused)
+        case .refine: #expect(model.refine(.notThis, on: replaced) == .refused)
+        case .choose: model.choose(tile, on: replaced)
+        case .undo: #expect(!model.undo(on: replaced))
+        case .havingThis: #expect(model.havingThis(on: replaced) == .refused)
+        case .toggleSave: #expect(model.toggleSave(on: replaced) == .refused)
+        case .tileSeen: model.alternative(tile, isVisible: true, on: replaced)
+        }
+        #expect(model.revision == revision)
+        #expect(model.sessionId == sessionId)
+        #expect(model.session?.actions == actions)
+        #expect(!model.isPrimarySaved)
+        #expect(harness.sent() == sent)
+        #expect(harness.router.nearby == nil)
+        #expect(try harness.impressions() == impressions)
+        #expect(try store.history.all().isEmpty)
+        #expect(try !store.settings.introDone())
+    }
+
+    /// A double tap on a button that starts a session, or that ends the
+    /// questions, starts nothing more.
+    @Test func aDoubleTapStartsOneSession() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        let home = model.revision
+        #expect(model.helpMeChoose(on: home) == .done)
+        #expect(model.helpMeChoose(on: home) == .refused)
+        let question = model.revision
+        #expect(model.justTellMe(on: question) == .done)
+        #expect(model.justTellMe(on: question) == .refused)
+        #expect(model.mode == .guided)
+        #expect(harness.sentCount(.sessionStarted) == 1)
+        // Home is a new screen too: a tap left over from the reveal does
+        // not start a session there.
+        let reveal = model.revision
+        model.startOver(on: reveal)
+        #expect(model.justTellMe(on: reveal) == .refused)
+        #expect(model.stateName == "home")
+    }
+
     /// Pair questions share their option ids, so a late second tap names
-    /// the question it was made on and never answers the next one.
+    /// the screen it was made on and never answers the next question.
     @Test func aLateSecondTapLeavesTheNextQuestionUnanswered() throws {
         let harness = try DecideHarness()
         let model = harness.model()
@@ -502,19 +601,20 @@ struct DecideModelTests {
             Issue.record("wanted a question, got \(model.stateName)")
             return
         }
-        #expect(model.answer(option.id, to: first.question.id))
+        let answered = model.revision
+        #expect(model.answer(option.id))
         guard case let .asking(second) = model.state, let next = second.options.first else {
             Issue.record("wanted a second question, got \(model.stateName)")
             return
         }
         let revision = model.revision
-        // An option the second question has, so only the question id can
-        // refuse it.
-        #expect(!model.answer(next.id, to: first.question.id))
+        // An option the second question has, so only the screen it names
+        // can refuse it.
+        #expect(!model.answer(next.id, on: answered))
         #expect(model.revision == revision)
         #expect(model.session?.actions.count == 1)
         #expect(harness.sentCount(.questionAnswered) == 1)
-        #expect(model.answer(next.id, to: second.question.id))
+        #expect(model.answer(next.id))
     }
 
     /// Delete everything swaps in a new model. The root is keyed by its
@@ -562,7 +662,11 @@ struct DecideModelTests {
             let revision = model.revision
             let announced = harness.announced.count
             #expect(model.refusedRefinements.isEmpty)
-            #expect(!model.refine(kind))
+            #expect(model.refine(kind, on: revision) == .failed)
+            // A second tap before the chip goes says and sends nothing more.
+            let sent = harness.sent()
+            #expect(model.refine(kind, on: revision) == .refused)
+            #expect(harness.sent() == sent)
             #expect(harness.announced.dropFirst(announced) == [DecideRevealCopy.nothingBetter])
             // The view shows every chip but this one, until a new screen.
             #expect(model.refusedRefinements == [kind])
@@ -604,7 +708,7 @@ struct DecideModelTests {
             }
         }, "no refine found nothing better with no closest dish")
         let revision = model.revision
-        #expect(!model.refine(kind))
+        #expect(model.refine(kind, on: revision) == .failed)
         #expect(model.revision == revision)
         #expect(model.shown?.primary.dish.id == dish)
         guard case let .revealed(reveal) = model.state, case .noStrictImprovement(closest: nil)? = reveal.notice else {
@@ -666,7 +770,7 @@ struct DecideModelTests {
             Issue.record("wanted a question, got \(model.stateName)")
             return
         }
-        #expect(model.answer(option.id, to: first.question.id))
+        #expect(model.answer(option.id))
         // The engine asks at least `minQuestions` (two).
         guard case .asking = model.state else {
             Issue.record("wanted a second question, got \(model.stateName)")
@@ -749,7 +853,7 @@ struct DecideModelTests {
             Issue.record("wanted a question, got \(before.stateName)")
             return
         }
-        before.answer(option.id, to: asked.question.id)
+        before.answer(option.id)
         harness.clock.advance(DecideModel.restoreWindow / 2)
         let after = harness.model()
         #expect(after.sessionId == before.sessionId)
@@ -937,7 +1041,7 @@ struct DecideModelTests {
             Issue.record("wanted a question, got \(model.stateName)")
             return
         }
-        model.answer(option.id, to: asked.question.id)
+        model.answer(option.id)
         if case .asking = model.state { model.justTellMe() }
         let delay: TimeInterval = 2
         harness.clock.advance(delay)

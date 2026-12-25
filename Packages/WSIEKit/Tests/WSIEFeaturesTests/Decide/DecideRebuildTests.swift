@@ -36,7 +36,7 @@ struct DecideRebuildTests {
         model.helpMeChoose()
         for _ in 0..<Self.guidedAnswers {
             guard case let .asking(asked) = model.state, let first = asked.options.first else { break }
-            model.answer(first.id, to: asked.question.id)
+            model.answer(first.id)
         }
         if case .asking = model.state { model.justTellMe() }
     }
@@ -326,7 +326,7 @@ struct DecideSameSessionTests {
             if seed.isMultiple(of: 2) {
                 model.helpMeChoose()
                 if case let .asking(asked) = model.state, let first = asked.options.first {
-                    model.answer(first.id, to: asked.question.id)
+                    model.answer(first.id)
                 }
                 if case .asking = model.state { model.justTellMe() }
             } else {
