@@ -351,12 +351,117 @@ phone.
 
 ### Not yet compiled on Apple
 
-None. Screenshots run 49211540598 ran the stall capture's last three:
+Written on branch `design-gaps` for PR 40, from memory:
+
+1. `Announce.swift`, `WSIEAnnounce.post(_:)` — `import Accessibility` and
+   `AccessibilityNotification.Announcement(_:).post()` called from a
+   `@MainActor` static. If it does not compile, use
+   `UIAccessibility.post(notification: .announcement, argument:)` there
+   and keep the lint's file rule.
+2. `Chips.swift`, `WSIEChip.body` — `accessibilityAddTraits` given
+   `WSIEChipState.traits(isOn:)`, with an `accessibilityValue(Text(_:))`.
+   Screenshots run 49464321026 (iOS 27.2) settled the element type: XCUI
+   reports the toggle chip as `.switch` (raw value 40), not `.toggle`
+   (41), and the one-shot chip as `.button` with no value. So
+   `TourChecks.toggleChips` (`UITests/TourRegistry.swift`) accepts either
+   type and still checks the value "On" or "Off", and
+   `DesignLogicTests`, `onlyAToggleChipCarriesTheToggleTrait`, checks the
+   traits the chip adds. From memory: that `AccessibilityTraits` is a
+   `SetAlgebra` with `contains(_:)` and `isEmpty`, so the test needs
+   `import SwiftUI`. Not known (`WSIEChip`, the toggle branch): whether
+   VoiceOver reads the "On"/"Off" value and then the toggle trait's own
+   state, so the state twice; and the chip no longer adds `.isSelected`,
+   which changes what VoiceOver says for every selected chip. Settle both
+   on a device with VoiceOver on.
+3. `Yelp.swift`, `WSIEYelpAttribution.body` — switches between two
+   `WSIEProviderAttribution` types (its rating art is `WSIEYelpStars` in
+   one, `EmptyView` in the other) under the implicit `@ViewBuilder` of
+   `body`; `Places.swift`, `WSIEProviderAttribution`'s internal
+   `init(reviewCount:link:linkTitle:yelpIDs:ratingArt:logo:)`, which a
+   public one forwards to with `@ViewBuilder` closures; `States.swift`, the
+   `@ViewBuilder` extension `wsieIdentifier(_:)` that applies an optional
+   identifier (also on `WSIEStateView`'s buttons). The element types that
+   `TourChecks.yelpAttribution` expects (stars `.image`, review count
+   `.staticText`, logo and link `.link`) passed in screenshots run
+   49464321026. Not known (`scripts/lint_design.py`, `YELP_ID_VIEWS`):
+   whether an outer `.accessibilityIdentifier` replaces the one a Yelp part
+   sets inside; the lint refuses one on `WSIEYelpAttribution` on the
+   belief that it does.
+4. `Fields.swift`, `WSIETextField.body` — `TextField(text:prompt:label:)`
+   with a styled `Text` prompt, `.submitLabel`, `.onSubmit`, `.focused` on
+   a `@FocusState`, and an `.accessibilityLabel` on the field, which
+   `TourChecks.fieldsReadTheirMessage` read as the element's label, with
+   type `.textField`, in screenshots run 49464321026. Also from memory:
+   that `.contentShape` and `.onTapGesture` on the padded box focus the
+   field from a tap on its padding without taking the taps on the text
+   itself, and whether the audit's hit-region check then measures the box
+   or only the line of text; and `.onChange(of:)` with the two-value
+   closure, posting `WSIEAnnounce` when a problem appears. A device pass
+   with VoiceOver should hear the problem once.
+5. `RevealTimeline.swift`, `wsieRevealSettled(...)` and the `.task(id:)`
+   in `WSIERevealHapticsModifier.body` and `WSIERevealSettledModifier.body`,
+   with a `@MainActor` closure called after `Task.sleep(for:)`; both
+   modifiers mutate a `@State` `WSIERevealOnce` inside `.task`.
+   `aRevealDoesItsWorkOncePerReveal` tests the once-per-reveal rule; that
+   `.task` runs again on reappear, which the rule answers, is from memory.
+   `WSIERevealOnce` is `nonisolated` because WSIEDesign defaults to the
+   main actor and that test suite is not; that a `nonisolated` struct sits
+   in `@State` and is mutated from the main-actor `.task` without a
+   warning is unchecked.
+6. `project.yml`, scheme `WhatShouldIEat`, `test:` —
+   `captureScreenshotsAutomatically: false`. Not yet seen: that XcodeGen
+   writes it and that it reaches the `.xctestrun`. `run_tour.sh` prints
+   the xctestrun's capture settings; if they still ask for screen
+   recordings, find the key that stops them and set it there. Keep this
+   entry until a failed tour's result bundle shows no video.
+7. `States.swift`, `WSIEPinnedActionLayout.body` — reads the bar's frame
+   with `.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) }`
+   and passes its top down through a custom `EnvironmentKey` with a
+   `CGFloat?` default (`wsiePinnedBarTop`). That `.global` is the space a
+   feature's own `.global` frame reads, so `WSIEPinnedBar.uncovered`
+   compares like with like, is from memory; the first feature that counts
+   impressions should log one tile's frame and the bar's top once.
+8. `Questions.swift`, `WSIESoFarRow.body` — `.accessibilityElement(children:
+   .ignore)` with one `.accessibilityLabel` built from the stickers (was
+   `.combine` with an on-screen heading), hidden while there are none.
+   That VoiceOver reads the row as one element with that label is from
+   memory; check on a device with VoiceOver.
+9. `States.swift`, `WSIEStateView.body` — `WSIESymbol` at
+   `WSIEType.display` in place of the plate; its size beside the title at
+   AX sizes is unseen.
+10. `Questions.swift`, `WSIEAnswerCard.body` — `.accessibilityHint(_:)`
+   given a `String` (`option.hint ?? ""`). That an empty hint speaks
+   nothing, and that VoiceOver reads the card's label and then its hint,
+   is from memory; check on a device with VoiceOver.
+
+Not compile risks, but unproven until a run shows them (PR 40):
+
+- `scripts/gen_tokens.py`, `edge_pairs` — an edge whose colours already
+  form a text pair gets no UI row of its own; its use is listed on the
+  text pair's row, since text's 4.5:1 is stricter than 3:1. Proven when a
+  screenshots run's contrast audit finds no edge the report dropped.
+
+Compiled on Apple in CI run 49452727961 (4fc7710), then with entries 8
+to 10 and the code changed after it (`WSIEStateAction`'s `identifier:`,
+`wsieIdentifier(_:)` in `States.swift` and its calls, `words(_:)`) in CI
+run 49464321010 and screenshots run 49464321026 (ace8368). Of what the entries name, that run's tour
+failed only entry 2's element type, now fixed (it passed the one-shot
+chip, the last open part of an old entry 8, which went); what they say
+about VoiceOver waits for a device. `DesignLogicTests` did not build at
+4fc7710, because `#expect` holds its subject immutable and the test called
+the mutating `WSIERevealOnce.owed` inside it. Fixed, but at ace8368 the
+app tests failed first (`AttestRegistrationTests` timed out), so the
+WSIEKit test step did not run; `DesignLogicTests` waits for the next
+macOS run.
+
+Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and
 small-ax3 2-of-2, all from runningboardd, SpringBoard, launchd_sim and
 backboardd), and the `sysctl` and `ps` calls
 behind the per-state host line (load, free memory and five busiest
-processes in every tour log).
+processes in every tour log). Screenshots run 49211831478 compiled
+`getloadavg` in the UI test target, and all 995 `calls.tsv` rows in its
+four tour artifacts have a load (23 to 729).
 
 ### Screenshot load fixes: not yet run on a runner
 
@@ -409,6 +514,23 @@ show it worked.
    one step heavier when `legibilityWeight == .bold`, on the belief that
    `Font.custom` does not follow Bold Text by itself. Check one tour run
    with Bold Text on; if the text doubles in weight, remove the swap.
+
+### Yelp images fetched at build time (branch `design-gaps`)
+
+1. `project.yml`, `options.preGenCommand` — written from memory. CI run
+   49211831555 printed "Yelp assets: 12 image sets" in the macos job, so
+   XcodeGen runs it. Not yet seen: that a failing command (exit 1) stops
+   `xcodegen generate`. If it goes on after a failure,
+   `yelpImageIsInTheBundle` still fails the run; if a run shows that,
+   move the call into a workflow step in each of ci.yml, screenshots.yml
+   and testflight.yml before `xcodegen generate`.
+
+The same runs (49211831555 and screenshots 49211831478) settled the
+rest: the asset catalog's JSON (no actool warning; the dark logo on the
+dark place pages), the stars' number format, `UIImage(named:in:with:)`
+(`yelpImageIsInTheBundle`, 12 cases), the logo `Link` (the tour's
+`yelpLogosAreLinks` check, now part of `yelpAttribution`), `actions/cache` (restored on its key), and
+the dish art map (`DishArtMapTests` passed on macOS).
 
 ## 5. WSIEData (branch `data-layer`)
 

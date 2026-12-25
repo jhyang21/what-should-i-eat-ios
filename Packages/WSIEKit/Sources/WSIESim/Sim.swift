@@ -129,8 +129,8 @@ public struct Simulator {
         var askMismatches = 0
         /// A shown dish whose notices differ from the oracle's.
         var noticeMismatches = 0
-        /// A held-back dish shown as the primary, more than one held-back
-        /// alternative, or one whose course no answer admits.
+        /// A held-back dish as the engine's own primary, more than one
+        /// held-back alternative, or one whose course no answer admits.
         var heldBackViolations = 0
     }
 
@@ -158,13 +158,43 @@ public struct Simulator {
         if pick.notices != oracle.notices(pick.dish.id, r) { t.noticeMismatches += 1 }
     }
 
+    /// The dish the session's last act chose to lead, if that act was a
+    /// choose. Only then is the primary the diner's own pick, which may be
+    /// held back (spec section 3, "Held-back courses"); any later act ends
+    /// it. The restriction checks exempt nothing.
+    static func chosenLead(_ s: Session) -> String? {
+        if case let .choose(id)? = s.actions.last { return id }
+        return nil
+    }
+
     func checkShown(_ s: Session, _ r: RestrictionSettings, _ t: inout RefineTally) {
         guard case let .recommend(rec) = s.nextStep else { return }
         for pick in [rec.primary] + rec.alternatives { checkPick(pick, r, &t) }
         let held = rec.alternatives.map(\.dish.course).filter(heldBack.contains)
         let admitted = admitted(s)
-        if heldBack.contains(rec.primary.dish.course) || held.count > engine.config.heldBackAlternatives || !held.allSatisfy(admitted.contains) {
+        let enginePrimary = Simulator.chosenLead(s) != rec.primary.dish.id
+        if (enginePrimary && heldBack.contains(rec.primary.dish.course)) || held.count > engine.config.heldBackAlternatives
+            || !held.allSatisfy(admitted.contains) {
             t.heldBackViolations += 1
+        }
+    }
+
+    /// Every choose act on a finished session: each alternative, then one
+    /// dish drawn from the whole catalogue, which leads when the session
+    /// may show it and gives nil otherwise. Each is checked and followed by
+    /// "not this", which hands the lead back to the engine. The drawn dish
+    /// is also saved and restored; a restore replays every act, so one per
+    /// session keeps the sweep's time down.
+    func chooseAll(_ s: Session, _ r: RestrictionSettings, _ t: inout RefineTally, _ mismatches: inout Int,
+                   _ rng: inout SplitMix64) {
+        guard case let .recommend(rec) = s.nextStep else { return }
+        let ids = byId.keys.sorted()
+        var tries = rec.alternatives.map(\.dish.id)
+        if !ids.isEmpty { tries.append(ids[rng.nextInt(below: ids.count)]) }
+        for (n, id) in tries.enumerated() {
+            guard let c = s.choosing(id) else { continue }
+            checkShown(n == tries.count - 1 ? restored(c, &mismatches) : c, r, &t)
+            if case let .refined(next) = c.refining(.notThis) { checkShown(next, r, &t) }
         }
     }
 
@@ -172,8 +202,8 @@ public struct Simulator {
     func refineAll(_ s: Session, _ r: RestrictionSettings, _ t: inout RefineTally) {
         guard case let .recommend(rec) = s.nextStep else { return }
         let star = rec.primary.dish
-        // A held-back course is never the primary, so it cannot be the
-        // refined pick or the closest one.
+        // The engine never leads with a held-back course, so one cannot
+        // satisfy a refinement.
         let allowed = byId.keys.sorted().filter { oracle.allows($0, r) && !heldBack.contains(byId[$0]!.course) }
         for (op, attr, lower) in Simulator.directional {
             let x = star.attr[attr] ?? 0

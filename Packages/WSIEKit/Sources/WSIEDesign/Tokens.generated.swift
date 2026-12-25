@@ -321,6 +321,7 @@ public nonisolated enum WSIESize {
     public static let pinRingWidth: CGFloat = 2
     public static let numberBadge: CGFloat = 30
     public static let mapPeek: CGFloat = 120
+    public static let providerArtHeight: CGFloat = 20
     public static let hairlineWidth: CGFloat = 1
 }
 

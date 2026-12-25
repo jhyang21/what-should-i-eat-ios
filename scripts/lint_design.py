@@ -25,8 +25,11 @@ Fails (exit 1) when a view file:
     backgrounds hold no text; use minHeight),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
-    from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), or
-    joins a figure to its unit with a plain space ("6 min"; use U+00A0),
+    from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), that
+    builds an "Ask without" line ("Usually made with", "Ask for it
+    without", "Ask for the ... version") outside
+    Components/Diet.swift (use WSIEDietCopy), or joins a figure to its unit
+    with a plain space ("6 min"; use U+00A0),
   - scrolls vertically (a `ScrollView` that is not horizontal only, a
     `List` or a `Form`) outside WSIEScrollPage (Components/ScrollPage.swift),
     which puts a solid backdrop over the status bar (DesignDoc.md, section 2,
@@ -57,11 +60,16 @@ or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time);
 when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
 when an entry of UITests/TourPending.json is malformed or names a registered
 state (check_tour_pending); when a feature fixture and the tour's
-.fixture lines or the areas' copied ids disagree (check_feature_tour); and
+.fixture lines or the areas' copied ids disagree (check_feature_tour);
 when feature code breaks a rule of docs/app-spec.md, section 5, or
-builds a second telemetry queue store (check_feature_rules); and when an
+builds a second telemetry queue store (check_feature_rules); when an
 area's seam and the seam table of docs/app-spec.md, 3.2 disagree on a name
-or a label (check_seams).
+or a label (check_seams); when shipped
+code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
+.unbound( (check_unbound_marks); and when a
+catalogue dish has no drawn art, a dish's art names an unknown glyph or a
+protein the dish lacks, or WSIEDesign's DishArt.json is stale
+(scripts/gen_dish_art.py, check_dish_art).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -81,6 +89,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+# -I leaves the script's folder off sys.path; gen_dish_art sits beside this file.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_dish_art  # noqa: E402
+import gen_tokens  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "Packages" / "WSIEKit"
 SOURCES = KIT / "Sources"
@@ -91,6 +104,7 @@ MOTION_FILE = DESIGN_DIR / "Motion.swift"
 # The files that may build motion: the named motions and transitions, the
 # press sink, and the reveal's staged timeline (DesignDoc.md, section 4).
 PRESS_FILE = DESIGN_DIR / "Components" / "PressStyle.swift"
+DIET_FILE = DESIGN_DIR / "Components" / "Diet.swift"
 MOTION_FILES = {MOTION_FILE, PRESS_FILE, DESIGN_DIR / "RevealTimeline.swift"}
 TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
 SCROLL_PAGE_FILE = DESIGN_DIR / "Components" / "ScrollPage.swift"
@@ -98,6 +112,9 @@ GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
+CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
+ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
+YELP_FILE = DESIGN_DIR / "Components" / "Yelp.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
 AUDIT_BASELINE = ROOT / "UITests" / "AuditBaseline.json"
 AUDIT_POLICY = SOURCES / "TourAudit" / "AuditPolicy.swift"
@@ -266,6 +283,14 @@ SPLIT_UNIT = re.compile(r"(?:\d|\))[ ](?:mi|km|m|ft|min|mins|h|hr|hrs|s|ms)\b")
 # and always say "typical recipe; confirm with the restaurant".
 DIET_CLAIM = re.compile(r"\bsafe\b|\bfree\s+from\b|\ballergy[-\s]friendly\b|\b\w+-free\b", re.I)
 
+# Run on string literal contents only, outside DIET_FILE. The "Ask without"
+# lines come only from WSIEDietCopy (docs/engine-spec.md, "Ask without").
+# The pattern is the two line shapes, not the bare words, so copy such as
+# "Ask for help" or "Made with love" passes; a restriction name is one to
+# four words.
+ASK_COPY = re.compile(r"\b(?:usually|sometimes)\s+made\s+with\b"
+                      r"|\bask\s+for\s+(?:it\s+without|the\s+[^\s,.;:!?]+(?:\s+[^\s,.;:!?]+){0,3}\s+version)\b", re.I)
+
 # The same names the ci.yml step "Release build has no gallery or fixtures"
 # searches for.
 GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*|\bFeatureFixtures\b")
@@ -281,8 +306,23 @@ MOTION_ONLY = [
      "Reduce Motion read outside Motion.swift; use @WSIEReduceMotion or a WSIEMotion"),
 ]
 
+# Only Announce.swift posts a VoiceOver announcement; everything else calls
+# WSIEAnnounce.post(_:).
+ANNOUNCEMENT = re.compile(r"\bAccessibilityNotification\s*\.\s*Announcement\b"
+                          r"|\bUIAccessibility\s*\.\s*post\s*\(\s*notification\s*:\s*(?:UIAccessibility\s*\.\s*Notification\s*)?\.announcement\b")
+ANNOUNCEMENT_MESSAGE = "VoiceOver announcement outside Announce.swift; use WSIEAnnounce.post(_:)"
+
+# Yelp's attribution views set their own WSIEYelpID (Yelp.swift); an
+# identifier chained onto one would replace it. A wrapper that hides the
+# view from this pattern is caught by the tour's Yelp check instead.
+YELP_ID_VIEWS = {"WSIEYelpAttribution", "WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
+IDENTIFIER_CALL = re.compile(r"\.\s*(?:accessibilityIdentifier|wsieIdentifier)\s*\(")
+YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets its own WSIEYelpID, "
+                   "which the tour looks for")
+
 # Vertical scrolling: only WSIEScrollPage builds it.
 SCROLL_CONTAINER = re.compile(r"(?<![\w.])(ScrollView|List|Form)\s*(?=[({])")
+DECLARATION_BEFORE = re.compile(r"\b(?:enum|struct|class|actor|protocol|extension)\s+$")
 SCROLL_MESSAGE = ("vertical scroll container outside WSIEScrollPage; use WSIEScrollPage, which keeps scrolled "
                   "text off the status bar")
 
@@ -647,8 +687,18 @@ def lint_file(path, others=()):
                     continue
             report(match.start(), MOTION_MESSAGE)
 
+    if path != ANNOUNCE_FILE:
+        for match in ANNOUNCEMENT.finditer(code):
+            report(match.start(), ANNOUNCEMENT_MESSAGE)
+
+    for match in IDENTIFIER_CALL.finditer(code):
+        if chain_head(code, match.start()) in YELP_ID_VIEWS:
+            report(match.start(), YELP_ID_MESSAGE)
+
     if path != SCROLL_PAGE_FILE:
         for match in SCROLL_CONTAINER.finditer(code):
+            if DECLARATION_BEFORE.search(code, 0, match.start()):
+                continue  # a type of that name, not SwiftUI's view
             opener = match.end()
             axes = argument_after(code, opener + 1, whole_call=True) if code[opener] == "(" else ""
             if match.group(1) == "ScrollView" and ".horizontal" in axes and ".vertical" not in axes:
@@ -689,6 +739,10 @@ def lint_file(path, others=()):
         for claim in DIET_CLAIM.finditer(text):
             report(start + claim.start(), f"diet claim \"{claim.group(0)}\" in copy; diet lines come from the catalogue "
                           "and say \"typical recipe; confirm with the restaurant\"")
+        if path != DIET_FILE:
+            for ask in ASK_COPY.finditer(text):
+                report(start + ask.start(), f"\"{ask.group(0)}\" in copy; the \"Ask without\" lines come only from "
+                                            "WSIEDietCopy.askWithout(item:sometimes:) and .askVersion(restriction:)")
         for split in SPLIT_UNIT.finditer(text):
             report(start + split.start(), f"figure and unit \"{split.group(0)}\" joined by a plain space; "
                                           "use a non-breaking space (\\u{00A0}) so they stay on one line")
@@ -914,6 +968,7 @@ def check_tour():
 
     route_file = (GALLERY_ROUTE.name, route)
     states_file = (STATES_FILE.name, STATES_FILE.read_text(encoding="utf-8"))
+    chips_file = (CHIPS_FILE.name, CHIPS_FILE.read_text(encoding="utf-8"))
     pairs = [
         ("fixtureArgument", "fixtureArgument", route_file),
         ("fixtureName", "galleryFixture", route_file),
@@ -921,6 +976,11 @@ def check_tour():
         ("index", "galleryIndex", route_file),
         ("end", "end", route_file),
         ("fonts", "fonts", route_file),
+        ("chipAction", "chipAction", route_file),
+        ("chipOff", "chipOff", route_file),
+        ("chipOn", "chipOn", route_file),
+        ("on", "chipStateOn", chips_file),
+        ("off", "chipStateOff", chips_file),
         ("pinnedActionBar", "pinnedActionBar", states_file),
     ]
     for app_name, tour_name, (app_file, app_text) in pairs:
@@ -931,6 +991,26 @@ def check_tour():
                 f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
                 f"{app_file} {app_name} ({app_value!r})"
             )
+    yelp = re.search(r"enum WSIEYelpID\b[^{]*\{(.*?)\n\}", YELP_FILE.read_text(encoding="utf-8"), re.S)
+    yelp_ids = dict(re.findall(r"^\s*case\s+(\w+)\s*=\s*\"([^\"]*)\"", yelp.group(1), re.M)) if yelp else {}
+    if not yelp_ids:
+        problems.append("Yelp.swift: WSIEYelpID cases not found")
+    tour_yelp = dict(re.findall(r"static\s+let\s+(yelp\w+)\s*=\s*\"([^\"]*)\"", registry))
+    wanted = {"yelp" + case[0].upper() + case[1:]: value for case, value in yelp_ids.items()}
+    if tour_yelp != wanted:
+        problems.append(f"TourRegistry.swift: TourID's yelp ids {sorted(tour_yelp.items())} must mirror "
+                        f"Yelp.swift WSIEYelpID {sorted(wanted.items())}")
+    field_id = re.search(r"func field\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
+    field_states = re.search(r"enum WSIEGalleryFieldState\b[^{]*\{\s*case\s+([\w\s,]+?)\s*\}", route)
+    toured_fields = re.search(r"static\s+let\s+fieldLabels\s*=\s*\[(.*?)\n\s*\]", registry, re.S)
+    if not re.search(r"func fieldsReadTheirMessage\b(?:(?!\bfunc\b).)*?\bin\s+fieldLabels\b", registry, re.S):
+        toured_fields = None
+    if not field_id or field_id.group(1) != string_constant(registry, "fieldPrefix"):
+        problems.append("TourRegistry.swift: TourID.fieldPrefix must match WSIEGalleryID.field's prefix")
+    if (not field_states or not toured_fields
+            or sorted(re.split(r"\s*,\s*", field_states.group(1)))
+            != sorted(re.findall(r"\(\s*\"(\w+)\",", toured_fields.group(1)))):
+        problems.append("TourRegistry.swift: TourChecks.fieldsReadTheirMessage must check every WSIEGalleryFieldState")
     page_id = re.search(r"func page\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
     tour_page_id = re.search(r"readyIdentifier:\s*\"([^\"\\]*)\\\(page\)", registry)
     if not page_id or not tour_page_id or page_id.group(1) != tour_page_id.group(1):
@@ -1100,6 +1180,33 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
     return problems
 
 
+# HistoryMark.unbound(startedAt:) names no live start: a save under it is
+# refused and a rebuild through it throws. Fixtures and tests may use it;
+# shipped code takes its mark from the data store's session start. The
+# rule is HistoryMark's own doc comment (data layer); it is here before
+# that type reaches main so no feature starts to depend on it.
+UNBOUND_MARK = re.compile(r"\.unbound\s*\(")
+UNBOUND_MESSAGE = ("HistoryMark.unbound( only in *Fixtures.swift and tests; shipped code takes its mark from the "
+                   "data store's session start (HistoryMark's doc comment)")
+
+
+def check_unbound_marks(roots=None):
+    """`.unbound(` only in files named *Fixtures.swift, over every target in
+    Sources but WSIEData (which declares it) and App/. Test targets are not
+    scanned."""
+    if roots is None:
+        roots = [path for path in sorted(SOURCES.iterdir()) if path.is_dir() and path.name != "WSIEData"] + [APP_DIR]
+    problems = []
+    for root in roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            if path.name.endswith("Fixtures.swift"):
+                continue
+            code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+            for match in UNBOUND_MARK.finditer(code):
+                problems.append(f"{shown(path)}:{line_of(code, match.start())}: {UNBOUND_MESSAGE}")
+    return problems
+
+
 APP_SPEC = ROOT / "docs" / "app-spec.md"
 SEAM_HEADING = "### 3.2 Seams per area"
 SPEC_SEAM = re.compile(r"`(\w+Area)\.(\w+)\(((?:\w+:)*)\)`")
@@ -1179,6 +1286,14 @@ def tour_configs(rows=None):
 SHARD = re.compile(r"^(\d+)-of-(\d+)$")
 
 
+def tour_appearances(rows=None):
+    """{config: "light" or "dark"} from the tour matrix; check_tour_matrix
+    keeps one appearance per configuration. The run summary reads it to say
+    which colour scheme judged a screen (DesignDoc.md, section 9)."""
+    rows = tour_matrix() if rows is None else rows
+    return {row["config"]: row["appearance"] for row in rows}
+
+
 def tour_shards(rows=None):
     """{config: [k for each `shard: k-of-n` row]} and {config: {n}} from the
     tour matrix; a configuration with no shard rows runs whole and is in
@@ -1193,15 +1308,13 @@ def tour_shards(rows=None):
     return indexes, counts
 
 
-def check_tour_matrix(matrix=None):
+def check_tour_matrix(matrix, where="TourMatrix.json"):
     """UITests/TourMatrix.json is {"include": rows}, the shape a workflow
     matrix takes. Each row names a device, a configuration, an appearance
     and a text size, and a shard (`k-of-n`) when its configuration runs as
     shards; every row of a configuration agrees on the rest, so a shard
-    tours the same screens as its siblings."""
-    where = "TourMatrix.json"
-    if matrix is None:
-        matrix = json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))
+    tours the same screens as its siblings. `where` names the source in
+    each problem."""
     if not isinstance(matrix, dict) or set(matrix) != {"include"} or not isinstance(matrix["include"], list) \
             or not matrix["include"]:
         return [f"{where}: must be {{\"include\": [rows]}} with at least one row"]
@@ -1594,11 +1707,44 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
     return problems
 
 
+AUDIT_TIMEOUT = re.compile(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\],")
+
+
+def audit_timeouts(policy=None):
+    """[(state, type, [configs])] for each AuditTimeout in AuditPolicy.swift
+    written in the shape check_audit_policy holds them to. contact_sheet.py
+    reads it for the floor on calls that did not run (DesignDoc.md, section 9)."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    return [(state, type_name, re.findall(r"\"([^\"]*)\"", listed))
+            for state, type_name, listed in AUDIT_TIMEOUT.findall(policy)]
+
+
+KNOWN_NON_RUN = re.compile(r"KnownNonRun\(\s*config:\s*\"([^\"]*)\",\s*screen:\s*\"([^\"]*)\",\s*"
+                           r"measuredInRun:\s*\"([^\"]*)\",\s*measured:\s*\"([^\"]*)\"\s*\)")
+
+
+def known_non_runs(policy=None):
+    """{(config, state, type, screen): (run, measured)} for each KnownNonRun
+    of an AuditTimeout in AuditPolicy.swift: a screen whose call has never
+    run, which contact_sheet.py's floor does not count (DesignDoc.md,
+    section 9)."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    known = {}
+    for block in re.split(r"(?=\bAuditTimeout\()", policy):
+        header = AUDIT_TIMEOUT.match(block)
+        if header:
+            for config, screen, run, measured in KNOWN_NON_RUN.findall(block):
+                known[(config, header[1], header[2], screen)] = (run, measured)
+    return known
+
+
 def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None):
     """Every audit exemption and timeout was probed on the Xcode that
     .github/macos.env names, the policy's copy of the line-limited
-    identifiers matches WSIELineLimitID, and every timeout names a toured
-    state, a policy type and tour configurations."""
+    identifiers matches WSIELineLimitID, every timeout names a toured
+    state, a policy type and tour configurations, and every known non-run
+    sits in its timeout with one of its configurations, a screen of its
+    state, a run and ratios that pass."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     states = tour_state_names() if states is None else states
     configs = tour_configs() if configs is None else configs
@@ -1623,18 +1769,35 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
         problems.append(f"{where}: lineLimited {sorted(copied)} must equal WSIELineLimitID's values {sorted(capped)}")
 
     types = policy_types(policy)
-    timeouts = re.findall(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\],"
-                          r"\s*screens:\s*\[([^\]]*)\]", policy)
-    # A timeout written in another shape would go unchecked.
+    timeouts = audit_timeouts(policy)
+    # A timeout written in another shape would go unchecked, here and by the
+    # contact sheet's floor.
     if len(timeouts) != len(re.findall(r"\bAuditTimeout\(\s*state:", policy)):
-        problems.append(f"{where}: every AuditTimeout must give state, type, configs and screens in that order, "
+        problems.append(f"{where}: every AuditTimeout must give state, type and configs in that order, "
                         "each a literal, so the lint can read it")
-    for state, type_name, listed, screens in timeouts:
-        names = re.findall(r"\"([^\"]*)\"", listed)
-        numbers = [item.strip() for item in screens.split(",") if item.strip()]
-        if not numbers or not all(n.isdigit() and int(n) > 0 for n in numbers):
-            problems.append(f"{where}: the {type_name} timeout on {state} must list screens as numbers from 1, "
-                            f"not [{screens.strip()}]")
+    known = known_non_runs(policy)
+    if len(known) != len(re.findall(r"\bKnownNonRun\(", policy)):
+        problems.append(f"{where}: every KnownNonRun must sit in an AuditTimeout and give config, screen, "
+                        "measuredInRun and measured in that order, each a literal, once per config and screen")
+    for (config, state, type_name, screen), (run, measured) in sorted(known.items()):
+        named = next(names for timeout_state, timeout_type, names in timeouts
+                     if (timeout_state, timeout_type) == (state, type_name))
+        what = f"the known non-run {config} {screen}"
+        if config not in named:
+            problems.append(f"{where}: {what} names a configuration its {type_name} timeout on {state} lacks")
+        if not re.fullmatch(rf"{re.escape(state)}-\d{{2}}", screen):
+            problems.append(f"{where}: {what} must name a screen of {state}, {state}-<nn>")
+        if not run.isdigit():
+            problems.append(f"{where}: {what} must give the screenshots run its PNG was measured in")
+        ratios = [float(ratio) for ratio in re.findall(r"(\d+(?:\.\d+)?):1", measured)]
+        if not ratios:
+            problems.append(f"{where}: {what} must give the contrast ratios measured from its PNG")
+        # The bar every declared text pair meets (gen_tokens.py --check), at
+        # every text size.
+        elif min(ratios) < gen_tokens.MIN_RATIO["text"]:
+            problems.append(f"{where}: {what} measured {min(ratios)}:1, under the {gen_tokens.MIN_RATIO['text']}:1 "
+                            "text needs; that is a contrast fault to fix, not a call to stop judging")
+    for state, type_name, names in timeouts:
         if state not in states:
             problems.append(f"{where}: a timeout names state '{state}', which TourRegistry.swift lacks")
         if type_name not in types:
@@ -1748,6 +1911,11 @@ def measured_outside_ceilings(data=None):
     """{config: the ceiling in force}, the last entry of each list."""
     data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
     return {config: entries[-1]["ceiling"] for config, entries in data["ceilings"].items()}
+
+
+def check_dish_art():
+    """Every catalogue dish has art that the glyph set and its proteins allow (app-spec G10)."""
+    return gen_dish_art.problems()
 
 
 def check_long_list(filters=None, samples=None):
@@ -2021,7 +2189,7 @@ def main(argv=()):
         kept = check_measured_outside_kept(base)
     # The checks below read the matrix's configurations, so a malformed
     # matrix stops here.
-    matrix_problems = check_tour_matrix()
+    matrix_problems = check_tour_matrix(json.loads(TOUR_MATRIX.read_text(encoding="utf-8")))
     if matrix_problems:
         print("\n".join(matrix_problems))
         print(f"design lint: {len(matrix_problems)} problem(s) in the tour matrix", file=sys.stderr)
@@ -2034,15 +2202,15 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_seams(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
-                    *check_measured_outside(), *check_tour_pending(), *kept]:
+                    *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, policy and measured-outside ceilings well formed; tour matrix, weights and pending list well formed; tour weights fit the time rule")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, policy and measured-outside ceilings well formed; tour matrix, weights and pending list well formed; tour weights fit the time rule; every dish has art")
     return 0
 
 

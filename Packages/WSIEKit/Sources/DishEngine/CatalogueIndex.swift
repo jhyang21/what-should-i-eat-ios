@@ -27,7 +27,7 @@ final class CatalogueIndex: Sendable {
     let questions: [CompiledQuestion]
     let questionById: [String: Int]
     /// Per dish: its course is held back (`questions.json` → `heldBack`).
-    /// A held-back dish is never the primary or the instant pick (spec
+    /// The engine never picks a held-back dish as primary or instant pick (spec
     /// section 3, "Held-back courses").
     let isHeld: [Bool]
     /// Question index → option index → the held-back courses that answer
