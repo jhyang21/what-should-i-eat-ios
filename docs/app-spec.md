@@ -1105,6 +1105,12 @@ the row says otherwise.
   branch still cancels its tour, so push only when the tour may start
   again. `MacQueue` (`scripts/tests/test_screenshots.py`) holds every
   macOS job to the group and the tour to the number.
+  GitHub's docs give neither the 15-minute limit (its message is in
+  `docs/compile-risk.md`) nor whether a job held by the group or by
+  `max-parallel` is outside the runner's queue. The first full tour with
+  this rule must show both: a job that waited in the group over 15 minutes
+  and then ran, and one tour job of a run in line at a time. Owner: the
+  repo owner; replace these sentences with that run's id.
 - `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
   `tour` with `!cancelled()`, so on a ready PR it skips only when the
   whole run was cancelled (a new push replaced it), never because the tour
