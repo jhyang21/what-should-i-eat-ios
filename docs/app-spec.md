@@ -1090,7 +1090,7 @@ the row says otherwise.
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
-- macOS jobs take turns. The runner label gives about one machine at a
+- macOS jobs take turns. The runner label gives one to four machines at a
   time, and GitHub cancels a job that waits about 15 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
   `.github/macos.env` (with its owner and the condition that raises it) is
@@ -1099,9 +1099,10 @@ the row says otherwise.
   `macos-runner` with `queue: max`: one runs, the rest wait in the group,
   before they ask for a runner, and none replaces another. A run has one
   tour job in line at a time, so two pull requests' tours alternate and a
-  `macos` job waits for one tour job of each run, not a whole tour. The
-  cost is time: at 15 to 25 minutes a job, a full tour of ten takes 2.5
-  to 4 hours alone, and about twice that beside another. A push to the
+  `macos` job waits for one tour job of each run, not a whole tour. This
+  trades speed for a tour that finishes: it uses one machine even when the
+  label would give four. At 15 to 25 minutes a job, a full tour of ten
+  takes 2.5 to 4 hours alone, and about twice that beside another. A push to the
   branch still cancels its tour, so push only when the tour may start
   again. `MacQueue` (`scripts/tests/test_screenshots.py`) holds every
   macOS job to the group and the tour to the number.
