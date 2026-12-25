@@ -337,6 +337,19 @@ enum Fingerprint {
         return String(out)
     }
 
+    /// The first thing in `sql` that `normalized` would read wrongly, so
+    /// that two schemas could share a fingerprint, or nil: a `--` comment
+    /// ends at a newline, a quote in a comment opens no string, whitespace
+    /// counts inside [...] and `...` names, and SQLite takes whitespace
+    /// outside ASCII as part of a name. A migration uses none of them; its
+    /// comments go in the Swift. `UNREAD_SQL` in
+    /// scripts/ci/check_shipped_migrations.py refuses the same SQL.
+    static func unreadable(in sql: String) -> String? {
+        if let mark = ["--", "/*", "[", "`"].first(where: { sql.contains($0) }) { return mark }
+        let plain: Set<Unicode.Scalar> = ["\t", "\n", "\u{0C}", "\r"]
+        return sql.unicodeScalars.first { !(" "..."~").contains($0) && !plain.contains($0) }.map { String($0) }
+    }
+
     static func of(_ migration: Migration) -> UInt64 {
         let text = migration.statements.map(normalized).joined(separator: "\n")
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325

@@ -191,7 +191,10 @@ calls `setEnabled` on the client the root holds now, so after a rebuild
 it turns the new one. `check_feature_rules` fails a shipped
 `.setTelemetryEnabled(` call in WSIEFeatures or App anywhere but
 `Shell/AppShell.swift` and the shell's hook (`env.` or `hooks.`), so no
-feature can write the setting without the client hearing of it.
+feature can write the setting without the client hearing of it. It also
+fails a read that would take a failed one for "on": the root reads only
+`telemetryEnabledOrOff()`, and no feature drops the throwing read's error
+with `try?`.
 
 - Default: off (`telemetry_enabled`, `DEFAULT 0`). App Review Guideline
   5.1.1(ii) asks for consent even for anonymous data, so until the user
@@ -206,10 +209,20 @@ feature can write the setting without the client hearing of it.
   each off raises the client's consent epoch, and a batch from an
   earlier epoch is dead. The flush may go on, with only events recorded
   after "on". A delete that throws (`stopSending`, then `resumeSending`)
-  is the same off and on. Two limits: a request already sent may
-  complete; and if the phone can write neither the cleared queue nor the
-  setting, and the app ends before a later save, the next launch still
-  reads "on" and sends the stored queue. If the write throws, the client
+  is the same off and on. An event is on one side of the switch or the
+  other when it is recorded: `TelemetryRecording.record(_:)` is
+  synchronous, and the client's `record` and `setEnabled` take one lock,
+  so an off drops every event recorded before it. Feature code calls it
+  where the event happens. A call inside a `Task` started for it can run
+  after an off and on and be kept, and nothing needs one;
+  `check_feature_rules` refuses the `await` such a hop had.
+  Limits: a request already sent may complete. And the queue stays in the
+  store when its clear cannot be written (a full disk) and the app ends
+  before a later save. The next launch sends it if it reads "on": after an
+  off whose setting write failed too; after a delete that throws, which
+  writes no setting (both clears, in `stopSending` and in `resumeSending`,
+  failed); and after an off and then on whose setting writes both worked.
+  `docs/PROGRESS.md` has the open item. If the write throws, the client
   stays off and the call throws, so Settings can show the stored value
   again.
 - On: the write first, then the client. Nothing is sent from before the
@@ -237,6 +250,7 @@ Checks: `AppShellTests.withTheDefaultSettingsNothingIsKeptOrSent`,
 `rapidSwitchesRunInOrderAndTheLastWins`,
 `theFixtureClientSwitchRecordsEachCall`;
 `TelemetryTests.offThenOnDuringTheNetworkCheckSendsOnlyNewEvents`,
+`anEventRecordedBeforeAnOffAndOnIsNeverKept`,
 `offThenOnBeforeA400ResendsNothingFromBefore`,
 `offThenOnBeforeA500QueuesNothingFromBefore`; and
 `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` for the

@@ -1109,6 +1109,11 @@ QUEUE_STORE = re.compile(r"\bDataTelemetryQueueStore\(")
 # shell names it (`hooks`).
 TELEMETRY_WRITE = re.compile(r"(\b(?:env|hooks)\s*)?\.setTelemetryEnabled\(")
 TELEMETRY_OWNER = FEATURES_DIR / "Shell" / "AppShell.swift"
+# A read of the setting that throws; group 1 is set when `try?` drops the
+# error, and with it the "off" that a failed read means.
+TELEMETRY_READ = re.compile(r"(\btry\?\s*(?:\w+\??\s*\.\s*)*\w+\??\s*)?\.\s*telemetryEnabled\(")
+# `record` is synchronous, so an `await` on it is left from a Task hop.
+TELEMETRY_HOP = re.compile(r"\bawait\s+(?:\w+\??\s*\.\s*)*telemetry\??\s*\.\s*record\(")
 
 
 def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
@@ -1125,7 +1130,12 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
       install id's events are never saved under another (app-spec 2.1);
     - `.setTelemetryEnabled(` only in Shell/AppShell.swift or on the
       shell's hook (`env.` or `hooks.`), so the live client hears of every
-      change to the setting (app-spec 2.1, "The data-sharing switch").
+      change to the setting (app-spec 2.1, "The data-sharing switch");
+    - a read of that setting that fails counts as off: no `.telemetryEnabled(`
+      in App, which starts the senders, and no `try?` on one anywhere; both
+      call `telemetryEnabledOrOff()`;
+    - no `await` on `telemetry.record(`: it is synchronous, so the event is
+      in the client before a later "off" (app-spec 2.1).
     And everywhere: a view that presents a sheet or cover applies
     `.behindPresentation(` earlier in the same chain, so the screen under it
     leaves the accessibility tree (app-spec 4.1)."""
@@ -1169,6 +1179,16 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                         problems.append(f"{where}:{line_of(code, match.start())}: the data-sharing setting changes "
                                         "only through the shell's hook (env.setTelemetryEnabled), which also turns "
                                         "the live client (docs/app-spec.md, 2.1)")
+            for match in TELEMETRY_READ.finditer(code):
+                if shipped(match.start()) and (match.group(1) or root == APP_DIR):
+                    problems.append(f"{where}:{line_of(code, match.start())}: read the data-sharing setting with "
+                                    "telemetryEnabledOrOff(), so a read that fails counts as off "
+                                    "(docs/app-spec.md, 2.1)")
+            for match in TELEMETRY_HOP.finditer(code):
+                if shipped(match.start()):
+                    problems.append(f"{where}:{line_of(code, match.start())}: telemetry.record( is synchronous: call "
+                                    "it where the event happens, with no await and no Task around it, or an event "
+                                    "from before an off can land after the next on (docs/app-spec.md, 2.1)")
             for match in PRESENTATION.finditer(code):
                 if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
                     problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "

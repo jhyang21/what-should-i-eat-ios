@@ -1642,6 +1642,38 @@ class FeatureRules(unittest.TestCase):
                     mock.patch.object(lint_design, "TELEMETRY_OWNER", features / "Shell" / "AppShell.swift"):
                 self.assertEqual(lint_design.check_feature_rules((features,)), [])
 
+    def test_a_setting_read_that_fails_counts_as_off(self):
+        """The root reads only `telemetryEnabledOrOff()`; a feature may read
+        the throwing form, but not drop its error."""
+        raw = "let on = try store.settings.telemetryEnabled()"
+        self.assertEqual(self.check(raw + "\nlet b = store.settings.telemetryEnabledOrOff()"), [])
+        for code in ("enabled: (try? store.settings.telemetryEnabled()) ?? true,",
+                     "let on = try? deps.store\n    .settings.telemetryEnabled()"):
+            with self.subTest(code=code):
+                problems = self.check(code)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("with telemetryEnabledOrOff()", problems[0])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(lint_design, "APP_DIR", Path(tmp)):
+            for code, count in ((raw, 1), ("do { on = try s.telemetryEnabled() } catch { on = true }", 1),
+                                ("enabled: store.settings.telemetryEnabledOrOff(),", 0)):
+                with self.subTest(code=code):
+                    (Path(tmp) / "AppEnvironment.swift").write_text(code, encoding="utf-8")
+                    self.assertEqual(len(lint_design.check_feature_rules((Path(tmp),))), count)
+
+    def test_the_root_reads_the_setting_as_off_when_it_cannot(self):
+        """Both of the root's reads, so the rule above covers real code."""
+        code = (lint_design.APP_DIR / "AppEnvironment.swift").read_text(encoding="utf-8")
+        self.assertEqual(code.count("store.settings.telemetryEnabledOrOff()"), 2)
+
+    def test_telemetry_is_recorded_without_a_hop(self):
+        self.assertEqual(self.check("deps.telemetry.record(event)\nawait telemetry.flush()"), [])
+        for code in ("Task { await telemetry.record(event) }", "await deps.telemetry.record(event)",
+                     "await self?.telemetry?.record(event)"):
+            with self.subTest(code=code):
+                problems = self.check(code)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("telemetry.record( is synchronous", problems[0])
+
     def test_a_presenting_view_leaves_the_tree_behind_it(self):
         good = "Screen()\n    .behindPresentation(model.sheet != nil)\n    .sheet(item: $model.sheet) { _ in Text(\"\") }"
         self.assertEqual(self.check(good), [])

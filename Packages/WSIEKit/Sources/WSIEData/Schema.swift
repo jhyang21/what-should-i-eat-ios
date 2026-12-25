@@ -1,8 +1,11 @@
 import GRDB
 
-/// One schema step. Migrations run forward only and a shipped one never
-/// changes: add a new one. `MigrationTests` freezes each migration's text
-/// and upgrades a seeded database from every earlier version.
+/// One schema step. Migrations run forward only, and one listed in
+/// `shipped-migrations` (v1 is) never changes: add a new one, last.
+/// `scripts/ci/check_shipped_migrations.py` holds the list, each listed
+/// migration's SQL, this type and `Schema.migrator` as they are;
+/// `MigrationTests` upgrades a seeded database from every earlier version.
+/// Comments go in the Swift, not in the SQL (`Fingerprint.unreadable`).
 struct Migration: Sendable {
     let id: String
     let statements: [String]

@@ -124,7 +124,8 @@ struct AppShellTests {
     private func liveTelemetry(_ deps: FeatureDependencies, transport: HeldTransport) async throws -> TelemetryClient {
         try deps.store.settings.setTelemetryEnabled(true)
         let telemetry = try storedTelemetry(deps, transport: transport)
-        await telemetry.record(try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow)))
+        telemetry.record(try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow)))
+        #expect(await telemetry.queuedCount == 1)
         return telemetry
     }
 
@@ -386,7 +387,7 @@ struct AppShellTests {
         transport.release()
         let telemetry = try storedTelemetry(deps, transport: transport)
         let event = try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow))
-        await telemetry.record(event)
+        telemetry.record(event)
         #expect(await telemetry.queuedCount == 0)
         #expect(try deps.store.settings.telemetryQueue() == nil)
         #expect(await telemetry.flush() == .disabled)
@@ -395,7 +396,7 @@ struct AppShellTests {
         let shell = makeShell(deps, log: StepLog(), client: { await telemetry.setEnabled($0) })
         try await shell.hooks.setTelemetryEnabled(true)
         #expect(await telemetry.queuedCount == 0, "an event from before the switch was kept")
-        await telemetry.record(event)
+        telemetry.record(event)
         await telemetry.flush()
         #expect(transport.callCount >= 1, "the client could not send, so the check above proves nothing")
     }
@@ -416,7 +417,7 @@ struct AppShellTests {
         #expect(try !deps.store.settings.telemetryEnabled())
         #expect(await telemetry.queuedCount == 0)
         #expect(try deps.store.settings.telemetryQueue() == nil)
-        await telemetry.record(event)
+        telemetry.record(event)
         #expect(await telemetry.queuedCount == 0)
         #expect(await telemetry.flush() == .disabled)
         #expect(transport.callCount == 0)
@@ -424,7 +425,7 @@ struct AppShellTests {
         try await shell.hooks.setTelemetryEnabled(true)
         #expect(try deps.store.settings.telemetryEnabled())
         #expect(await telemetry.queuedCount == 0, "events from before the switch came back")
-        await telemetry.record(event)
+        telemetry.record(event)
         #expect(await telemetry.queuedCount == 1)
         let flush = Task { await telemetry.flush() }
         await transport.waitUntilStarted()
@@ -443,7 +444,7 @@ struct AppShellTests {
         let telemetry = try await liveTelemetry(deps, transport: transport)
         let event = try #require(TelemetryEvent(.sessionStarted, at: HeldTransport.phoneNow))
         // One full batch more, so the flush has a second request to make.
-        for _ in 0..<TelemetryClient.batchSize { await telemetry.record(event) }
+        for _ in 0..<TelemetryClient.batchSize { telemetry.record(event) }
         let flush = Task { await telemetry.flush() }
         await transport.waitUntilStarted()
 
