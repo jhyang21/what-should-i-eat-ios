@@ -40,8 +40,10 @@ def decide(attempt, limit, run, jobs, pulls, head, latest):
         return False, f"the run is not one of {WORKFLOW}"
     if (run["head_repository"] or {}).get("id") != run["repository"]["id"]:
         return False, "the run is a fork's"
-    if run["status"] != "completed" or run["run_attempt"] != attempt:
+    if run["run_attempt"] != attempt:
         return False, "someone has rerun it already"
+    if run["status"] != "completed":
+        return False, "the API does not say yet that the run has ended"
     if run["conclusion"] != "failure":
         return False, "the run did not end as a failure"
     if attempt >= limit:
@@ -51,6 +53,8 @@ def decide(attempt, limit, run, jobs, pulls, head, latest):
         return False, "the whole run was cancelled: a job that reports on the tour did not run to its end"
     if pulls and "open" not in pulls:
         return False, "its pull request is closed"
+    if not pulls and run["event"] == "pull_request":
+        return False, "the API lists no pull request at its commit"
     if head != run["head_sha"] or latest != run["run_number"]:
         return False, "a newer push or run replaced it"
     rest = [job for job in jobs if job["name"] not in REPORTS and job["conclusion"] != "success"]
@@ -76,8 +80,7 @@ def gh_api(label, path, *options):
 def pull_states(api, run):
     """The states of the pull requests from the run's branch at the run's commit. The run's
     own `pull_requests` cannot say: it was empty in all five run attempts read on
-    2026-12-25, and the list by commit leaves out one closed without a merge. A public
-    repo's list needs no permission."""
+    2026-12-25, and the list by commit leaves out one closed without a merge."""
     owner = os.environ["GITHUB_REPOSITORY"].split("/")[0]
     query = urlencode({"head": f"{owner}:{run['head_branch']}", "state": "all", "per_page": 100})
     return [pull["state"] for pull in api("list the pull requests", f"pulls?{query}")

@@ -131,17 +131,37 @@ class Decide(unittest.TestCase):
 
     def test_a_closed_or_merged_pull_request_is_not_rerun(self):
         self.refused("pull request is closed", ATTEMPT_1, pulls=["closed"])
-        for pulls in (["closed", "open"], []):
-            with self.subTest(pulls):
-                self.assertTrue(self.decide(ATTEMPT_1, pulls=pulls)[0])
+        self.assertTrue(self.decide(ATTEMPT_1, pulls=["closed", "open"])[0])
+
+    def test_only_a_run_of_another_event_may_have_no_pull_request(self):
+        self.refused("lists no pull request", ATTEMPT_1, pulls=[])
+        self.assertTrue(self.decide(ATTEMPT_1, lambda run, jobs: run.update(event="workflow_dispatch"), pulls=[])[0])
+
+    def test_a_report_job_that_did_not_run_to_its_end_stops_it(self):
+        for name, conclusion in (("contact-sheet", "cancelled"), ("contact-sheet", "skipped"),
+                                 ("tour-complete", "cancelled")):
+            with self.subTest(name=name, conclusion=conclusion):
+                self.refused("whole run was cancelled", ATTEMPT_1, lambda run, jobs: next(
+                    job for job in jobs if job["name"] == name).update(conclusion=conclusion))
+
+    def test_a_missing_report_job_stops_it(self):
+        for name in retry_tour.REPORTS:
+            with self.subTest(name):
+                def drop(run, jobs):
+                    jobs[:] = [job for job in jobs if job["name"] != name]
+                self.refused("whole run was cancelled", ATTEMPT_1, drop)
 
     def test_the_last_attempt_is_not_rerun(self):
         self.refused("attempt 2 of at most 2", ATTEMPT_2, limit=2)
 
     def test_a_run_that_moved_on_or_passed_is_not_rerun(self):
         self.refused("someone has rerun it", ATTEMPT_2, attempt=1)
-        self.refused("someone has rerun it", ATTEMPT_1, lambda run, jobs: run.update(status="in_progress"))
+        self.refused("someone has rerun it", ATTEMPT_2, lambda run, jobs: run.update(status="in_progress"), attempt=1)
         self.refused("did not end as a failure", "passed-attempt-3", limit=9)
+
+    def test_a_run_the_api_still_calls_in_progress_is_not_rerun(self):
+        self.refused("does not say yet that the run has ended", ATTEMPT_1,
+                     lambda run, jobs: run.update(status="in_progress", conclusion=None))
 
     def test_a_report_job_that_fails_on_a_whole_tour_is_not_rerun(self):
         for name in retry_tour.REPORTS:
@@ -160,16 +180,17 @@ class Decide(unittest.TestCase):
 class Main(unittest.TestCase):
     """main() against a stand-in for the API."""
 
-    def run_main(self, newer=(), total=None, name=ATTEMPT_1, branch="a/b c", attempt=None, pulls=("open",)):
+    def run_main(self, newer=(), total=None, name=ATTEMPT_1, branch="a/b c", attempt=None, pulls=("open",),
+                 event="pull_request"):
         case = copy.deepcopy(RECORDED[name])
         run, jobs = case["run"], case["jobs"]
         run["run_attempt"] = attempt or run["run_attempt"]
-        run["head_branch"] = branch
+        run.update(head_branch=branch, event=event)
         self.id, calls = run["id"], []
 
         def api(label, path, *options):
             calls.append((path, *options))
-            if path.endswith("/jobs?per_page=100"):
+            if path == f"actions/runs/{self.id}/attempts/{run['run_attempt']}/jobs?per_page=100":
                 return {"total_count": total or len(jobs), "jobs": jobs}
             if path == f"actions/runs/{self.id}":
                 return run
@@ -207,6 +228,8 @@ class Main(unittest.TestCase):
         self.assertFalse(any("POST" in call for call in calls))
         self.assertIn("pull request is closed", out)
         calls, _ = self.run_main(pulls=[])
+        self.assertFalse(any("POST" in call for call in calls))
+        calls, _ = self.run_main(pulls=[], event="workflow_dispatch")
         self.assertIn("POST", calls[-1])
 
     def test_a_newer_run_stops_it_and_a_forks_does_not(self):
@@ -236,7 +259,7 @@ class Main(unittest.TestCase):
         for failing in ("/runs?", "pulls?", "matching-refs"):
             for error in errors:
                 def gh(command, **options):
-                    self.assertTrue(options["capture_output"], "gh's own message shows the path")
+                    self.assertEqual(options, {"check": True, "capture_output": True, "timeout": 60})
                     part = next(part for part in answers if part in command[2])
                     if part == failing:
                         self.assertIn("CHOSEN", command[2])
@@ -273,6 +296,15 @@ class RetryWorkflow(unittest.TestCase):
                                     "screenshots.yml")
         cls.job = cls.doc["jobs"]["retry"]
 
+    def test_it_has_no_other_key_and_no_other_expression(self):
+        self.assertEqual(set(self.doc), {"name", "on", "permissions", "concurrency", "jobs"})
+        self.assertEqual(set(self.job), {"if", "runs-on", "timeout-minutes", "permissions", "steps"})
+        self.assertEqual([set(step) for step in self.job["steps"]], [{"name", "uses", "with"}, {"name", "env", "run"}])
+        self.assertEqual(self.job["timeout-minutes"], "5")
+        self.assertEqual(re.findall(r"\$\{\{ *(.*?) *\}\}", self.path.read_text(encoding="utf-8")),
+                         ["github.event.workflow_run.id", "github.token", "github.event.workflow_run.id",
+                          "github.event.workflow_run.run_attempt"])
+
     def test_it_starts_only_when_a_screenshots_run_ends(self):
         self.assertEqual(self.doc["on"], {"workflow_run": {"workflows": [self.tour["name"]], "types": ["completed"]}})
         self.assertEqual(self.job["if"], "github.event.workflow_run.conclusion == 'failure'")
@@ -298,9 +330,8 @@ class RetryWorkflow(unittest.TestCase):
         self.assertEqual(run["env"], {"GH_TOKEN": "${{ github.token }}",
                                       "RUN_ID": "${{ github.event.workflow_run.id }}",
                                       "RUN_ATTEMPT": "${{ github.event.workflow_run.run_attempt }}"})
-        self.assertNotIn("${{", run["run"])
-        self.assertEqual(ci_workflow.commands(run["run"]),
-                         ['python3 -I -B scripts/ci/retry_tour.py | tee -a "$GITHUB_STEP_SUMMARY"'])
+        self.assertEqual(run["run"].splitlines(), [
+            "set -euo pipefail", 'python3 -I -B scripts/ci/retry_tour.py | tee -a "$GITHUB_STEP_SUMMARY"'])
 
     def test_preflights_reader_reads_the_whole_workflow(self):
         self.assertEqual(ci_workflow.read(self.path).jobs["retry"].runner, "ubuntu-latest")

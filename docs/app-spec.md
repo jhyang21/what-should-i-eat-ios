@@ -1414,29 +1414,39 @@ the row says otherwise.
   on recorded runs and holds the workflow to its two permissions and to
   main's code. A rerun must still pass `tour-complete`. Past the last
   attempt, rerun by hand: `gh run rerun <id> --failed`.
-  A commit with no pull request has none to close, so the other rules
-  decide.
+  A manual run at a commit with no pull request has none to close, so the
+  other rules decide. A `pull_request` run for which the API lists no pull
+  request at its commit is a doubt, so it is not rerun. Nor is a run that
+  the API does not yet call `completed`: the script says so and does not
+  ask again, and a person reruns it.
   The workflow holds a token that can write, after a run whose code and job
   names a pull request chose. So it checks out main's own commit
   (`workflow_run` runs main's copy) and downloads no artifact; only the run
   id and the attempt leave the event, through `env`; the script reads the
   rest from the API and prints no branch, title or job name, and a failed
-  call prints a fixed label. The token gets `actions: write` for the rerun
-  and `contents: read` for the checkout and the branch's commit. The list
-  of pull requests needs no permission while the repo is public.
+  call prints a fixed label and fails the job. The token gets
+  `actions: write` for the rerun and `contents: read` for the checkout and
+  the branch's commit. GitHub's
+  docs say the list of pull requests needs no permission while only public
+  resources are asked for ("List pull requests", read 2026-12-25). The
+  first live run shows whether it works with this token; if the call
+  fails, nothing is rerun.
   If `contact-sheet` or `tour-complete` also has a fault of its own, the
   rerun does not see it, because either one fails when the tour is not
   whole. The fault costs at most the attempts left, and it still fails the
   run once the tour is whole; that run is not rerun.
   The script reads the newest run and the branch's commit last, just
-  before the rerun. One gap stays open: a push, or a new run on the same commit (the pull
-  request marked ready or reopened), after the check that would see it (the
-  branch's commit, the newest run) and before the rerun request. The rerun
-  then cancels that one newer tour, which ends as `cancelled`, so nothing
-  reruns it: a person must (`gh run rerun <id>`). On the same commit
-  `tour-complete` may then show as skipped, which is not a pass. The gap is
-  the time of two API calls at most, so there is no lock. Owner: the repo
-  owner; add one if this happens.
+  before the rerun. Two gaps stay open, both the time of a few API calls,
+  so there is no lock. Owner of both: the repo owner; add one if either
+  happens.
+  First, a push, or a new run on the same commit (the pull request marked
+  ready or reopened), after the check that would see it (the branch's
+  commit, the newest run) and before the rerun request. The rerun then
+  cancels that one newer tour, which ends as `cancelled`, so nothing reruns
+  it: a person must (`gh run rerun <id>`). On the same commit
+  `tour-complete` may then show as skipped, which is not a pass.
+  Second, a pull request closed or merged, with its branch left in place,
+  after its state is read. It costs one tour nobody needs.
   Not shown yet: that the end of an attempt this workflow started starts
   it again. GitHub's docs ("Triggering a workflow", read 2026-12-25) say
   "events triggered by the `GITHUB_TOKEN` will not create a new workflow
@@ -1444,8 +1454,11 @@ the row says otherwise.
   `pull_request` events. They do not say whether the `workflow_run` event
   at the end of a rerun made with that token counts as triggered by it. If
   it does, a run gets two attempts, not three, and a person makes the
-  third. The test is the first live run whose second attempt, started by
-  this workflow, also loses jobs to the queue. Do not use a personal token
+  third. The docs set a second limit that may also stop the third attempt:
+  "You can't use `workflow_run` to chain together more than three levels of
+  workflows" ("Events that trigger workflows", same date). They do not say
+  whether reruns count. The test of both is the first live run whose
+  second attempt, started by this workflow, also loses jobs to the queue. Do not use a personal token
   to get round it. Owner: the repo owner; replace these sentences with
   that run's id.
 - Not shown yet of the group: that a job it holds for another run's job is
