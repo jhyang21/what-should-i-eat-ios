@@ -4,7 +4,9 @@ budget. They build nothing. Run: python -m unittest discover -s scripts/tests"""
 import contextlib
 import io
 import json
+import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -78,13 +80,37 @@ class Kit(unittest.TestCase):
             VIEW: "var body: some View { EmptyView() \n\n\n}\nlet a = 1\n"
                   "func f<T>() -> some View where T: View { EmptyView() }\nlet b = 2\n"})
 
+    def test_a_form_the_brace_reader_cannot_read_is_refused(self):
+        for form, body in (("a block comment", "/* } */"), ("a multi-line string", '"""\n}\n"""'),
+                           ("a raw string or an extended regex", '#"}"#'), ("a raw string or an extended regex", "#/}/#"),
+                           ("a slash that may begin a regex", "let r = /}/"),
+                           ("a string inside a string's interpolation", '"\\(a ? "}" : "")"'),
+                           ("a string that does not end on its line", '"}\n"')):
+            with self.subTest(body):
+                self.write(VIEW, "var body: some View {\n" + body + "\n}\n")
+                self.assert_refused(f"has {form} in a view body, on line 2", cut("view-bodies"))
+
+    def test_an_interpolation_without_a_string_is_read(self):
+        self.write(VIEW, 'var body: some View { Text("\\(f(a) { $0 }) }") }\nlet a = 1\n')
+        self.assertEqual(self.result(cut("view-bodies")), {VIEW: "var body: some View { EmptyView() }\nlet a = 1\n"})
+
+    def test_a_body_that_never_closes_fails(self):
+        self.write(VIEW, "var body: some View { // }")
+        self.assert_refused("no closing brace", cut("view-bodies"))
+
     def test_an_unknown_cut_fails(self):
         self.write(VIEW, "")
         self.assert_refused("unknown cut 'bodies'", cut("bodies"))
 
     def test_url_loading_gets_its_module_on_line_one(self):
-        self.write(VIEW, "import Foundation\nlet a: URLRequest\n")
-        self.assertEqual(self.result(), {VIEW: "import FoundationNetworking; import Foundation\nlet a: URLRequest\n"})
+        for name in ("URLRequest", "URLResponse", "HTTPURLResponse", "URLSession", "URLSessionConfiguration", "URLCache",
+                     "URLProtocol", "CachedURLResponse", "HTTPCookieStorage", "URLCredential", "URLProtectionSpace",
+                     "URLAuthenticationChallenge"):
+            with self.subTest(name):
+                self.write(VIEW, f"import Foundation\nlet a: {name}\n")
+                self.assertEqual(self.result(), {VIEW: f"import FoundationNetworking; import Foundation\nlet a: {name}\n"})
+        self.write(VIEW, "let a: URL\n")
+        self.assertEqual(self.result(), {VIEW: "let a: URL\n"})
 
     def test_a_source_is_compiled_under_its_real_path(self):
         files = tc.at_real_paths({VIEW: b"struct A {}\n", "Sources/A.json": b"{}"}, self.kit)
@@ -134,6 +160,115 @@ class Files(unittest.TestCase):
             tc.grdb_version('.package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0")')
 
 
+class Manifest(unittest.TestCase):
+    """The generated Package.swift is the kit's own, so a setting cannot drift from it."""
+
+    TEXT = (tc.KIT / "Package.swift").read_text(encoding="utf-8")
+
+    def test_every_line_of_the_kits_manifest_is_kept_but_the_ones_it_must_change(self):
+        kept = tc.manifest(self.TEXT).split("\n")
+        self.assertEqual([line.strip() for line in self.TEXT.split("\n") if line not in kept], [
+            "#if os(macOS)", f'.package(url: "https://github.com/groue/GRDB.swift.git", exact: "{tc.grdb_version()}")',
+            '.product(name: "GRDB", package: "GRDB.swift"),',
+            '.process("Resources/Glyphs.xcassets"), .process("Resources/Yelp.xcassets"),',
+            '"WSIEData", "DishEngine", "DishCatalogue", .product(name: "GRDB", package: "GRDB.swift"),'])
+
+    def test_a_layers_new_setting_dependency_and_language_mode_reach_the_build(self):
+        text = self.TEXT.replace("[.defaultIsolation(MainActor.self)]",
+                                 '[.defaultIsolation(MainActor.self), .enableUpcomingFeature("ExistentialAny")]')
+        text = text.replace('dependencies: ["DishEngine", "WSIEData"]', 'dependencies: ["WSIEData"]')
+        text = text.replace("[.v6]", "[.v5]")
+        made = tc.manifest(text)
+        for part in ('.enableUpcomingFeature("ExistentialAny")', 'dependencies: ["WSIEData"]', "swiftLanguageModes: [.v5]"):
+            self.assertIn(part, made)
+        # Nothing added after it sets either again.
+        added = made.split("// Added by")[1]
+        self.assertNotIn("swiftSettings", added)
+        self.assertNotIn("swiftLanguageModes", added)
+
+    def test_only_the_layers_and_the_feature_tests_stay_and_the_pure_ones_get_no_stand_in(self):
+        added = tc.manifest(self.TEXT).split("// Added by")[1]
+        self.assertIn("package.products = []\n", added)
+        self.assertIn('package.targets.removeAll { !["DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", '
+                      '"WSIEFeatures", "WSIEFeaturesTests"].contains($0.name) }\n', added)
+        loop = 'for target in package.targets where !["DishCatalogue", "DishEngine"].contains(target.name) {\n'
+        modules = json.loads(added.split(loop)[1].split("target.dependencies += ")[1].split("\n")[0])
+        self.assertIn("SwiftUI", modules)
+        self.assertEqual(modules, re.findall(r'^  \.target\(name: "(\w+)"', added, re.M))
+
+    def test_a_manifest_it_cannot_change_fails(self):
+        for text, words in ((self.TEXT.replace("#if os(macOS)", "#if canImport(Darwin)"), "one `#if os(macOS)`"),
+                            (self.TEXT + "\n#if os(iOS)\n#endif\n", "one `#if os(macOS)`"),
+                            (self.TEXT.replace("exact:", "from:"), "GRDB package 0 times")):
+            with self.subTest(words), self.assertRaisesRegex(tc.CutError, re.escape(words)):
+                tc.manifest(text)
+
+
+class Checkout(unittest.TestCase):
+    """The pinned commit, on real clones of a small repo; nothing is fetched."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        self.origin = root / "origin"
+        self.origin.mkdir()
+        self.git("init", "--quiet")
+        (self.origin / "Package.swift").write_bytes(b"// one\n")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "one")
+        self.git("tag", f"v{tc.grdb_version()}")
+        self.commit = self.git("rev-parse", "HEAD")
+        self.addCleanup(mock.patch.stopall)
+        mock.patch.object(tc, "WORK", root / "work").start()
+        mock.patch.object(tc, "GRDB_URL", self.origin.as_uri()).start()
+        self.pin(self.commit)
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.origin), "-c", "user.name=t", "-c", "user.email=t@example.com",
+                               "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *args],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def pin(self, commit):
+        mock.patch.object(tc, "GRDB_COMMITS", {tc.grdb_version(): commit}).start()
+
+    def test_a_clone_at_the_pinned_commit_is_kept(self):
+        self.assertEqual(tc.fetch(), 0)
+        self.assertTrue((tc.grdb_checkout() / "Package.swift").is_file())
+        self.assertEqual(tc.fetch(), 0)
+
+    def test_a_tag_that_moved_is_refused_and_never_gets_the_real_name(self):
+        self.pin("0" * 40)
+        with self.assertRaisesRegex(tc.CutError, f"at commit {self.commit}, not 0{{40}}"):
+            tc.fetch()
+        self.assertFalse(tc.grdb_checkout().exists())
+
+    def test_every_later_use_checks_the_commit_and_the_files(self):
+        tc.fetch()
+        with mock.patch.object(tc, "write_tree") as write_tree, contextlib.redirect_stdout(io.StringIO()) as out:
+            (tc.grdb_checkout() / "Package.swift").write_bytes(b"// two\n")
+            self.assertEqual(tc.main([]), 1)
+            self.assertIn("holds changed files", out.getvalue())
+            self.assertEqual(tc.main(["--fetch"]), 1)
+            self.pin("0" * 40)
+            self.assertEqual(tc.main([]), 1)
+            self.assertIn("not " + "0" * 40, out.getvalue())
+        write_tree.assert_not_called()
+
+    def test_a_clone_git_cannot_read_is_refused(self):
+        """With a broken index `git status` prints no change, whatever the files hold."""
+        tc.fetch()
+        (tc.grdb_checkout() / "Package.swift").write_bytes(b"// two\n")
+        (tc.grdb_checkout() / ".git" / "index").write_bytes(b"broken")
+        with self.assertRaisesRegex(tc.CutError, "git status failed"):
+            tc.check_grdb(tc.grdb_checkout())
+
+    def test_a_version_without_a_commit_fails(self):
+        mock.patch.object(tc, "GRDB_COMMITS", {}).start()
+        with self.assertRaisesRegex(tc.CutError, "add it to GRDB_COMMITS"):
+            tc.fetch()
+
+
 class Run(unittest.TestCase):
     def run_main(self, *argv):
         out = io.StringIO()
@@ -147,23 +282,45 @@ class Run(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("--fetch", out)
 
-    def run_failed_build(self, *argv):
+    SWIFT = [str(tc.ROOT / "scripts" / "swiftw.cmd")] if os.name == "nt" else ["swift"]
+
+    def run_build(self, exit_code, *argv):
+        """main() with builds that end with `exit_code`; checks what was built and where."""
         with mock.patch.object(tc, "grdb_checkout", return_value=Path(__file__).parent), \
-                mock.patch.object(tc, "grdb_files", return_value={}), mock.patch.object(tc, "write_tree"), \
-                mock.patch.object(tc.subprocess, "run", return_value=mock.Mock(returncode=1)):
-            return self.run_main(*argv)
+                mock.patch.object(tc, "check_grdb"), mock.patch.object(tc, "grdb_files", return_value={}), \
+                mock.patch.object(tc, "write_tree") as write_tree, \
+                mock.patch.object(tc.subprocess, "run", return_value=mock.Mock(returncode=exit_code)) as run:
+            result = self.run_main(*argv)
+        self.assertEqual(write_tree.call_args.args[0], tc.PACKAGE)
+        # A failed build is the last one, and --test needs the debug build alone.
+        debug = mock.call([*self.SWIFT, "build", "--build-tests"], cwd=tc.PACKAGE)
+        release = mock.call([*self.SWIFT, "build", "-c", "release", "-Xswiftc", "-Onone", "-Xswiftc",
+                             "-suppress-warnings", "--target", "WSIEFeatures"], cwd=tc.PACKAGE)
+        self.assertEqual(run.call_args_list, [debug] if exit_code or argv else [debug, release])
+        return result
+
+    def test_a_build_that_passes_says_nothing(self):
+        self.assertEqual(self.run_build(0), (0, ""))
 
     def test_a_failed_build_says_stand_in_or_real(self):
-        code, out = self.run_failed_build()
+        code, out = self.run_build(1)
         self.assertEqual(code, 1)
         self.assertIn("Stand-in or real?", out)
 
     def test_code_that_does_not_compile_runs_no_test(self):
         with mock.patch.object(tc, "run_tests") as run_tests:
-            code, out = self.run_failed_build("--test")
+            code, out = self.run_build(1, "--test")
         self.assertEqual(code, 1)
         self.assertIn("the tests did not run", out)
         run_tests.assert_not_called()
+
+    def test_the_tests_run_on_the_build_that_passed(self):
+        for why, expected in ((None, 0), ("a test failed", 1)):
+            with self.subTest(why), mock.patch.object(tc, "run_tests", return_value=why) as run_tests:
+                code, out = self.run_build(0, "--test")
+                self.assertEqual(code, expected)
+                self.assertEqual("a test failed" in out, expected == 1)
+                run_tests.assert_called_once_with([*self.SWIFT, "test", "--skip-build"], tc.PACKAGE, tc.TEST_SECONDS)
 
     def run_script(self, script, seconds=60):
         with contextlib.redirect_stdout(io.StringIO()):

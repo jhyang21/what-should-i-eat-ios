@@ -240,7 +240,7 @@ CI_SWIFT = "6.2.4"
 # from ci.yml when compared (ci_deno); this table only makes its change visible here.
 CI_ACTION_INPUTS = (
     ("linux", "actions/checkout", ()),
-    ("features-typecheck", "actions/checkout", ()),
+    ("features-typecheck", "actions/checkout", (("persist-credentials", "false"),)),
     ("hygiene", "actions/checkout", ()),
     ("hygiene", "actions/setup-python", (("python-version", "3.13"),)),
     ("design", "actions/checkout", ()),

@@ -7,8 +7,9 @@
 
 It writes a copy of the package under Packages/WSIEKit/.build/typecheck/: the real
 sources of every layer, less what scripts/typecheck/cuts.json lists, with the stand-ins
-in scripts/typecheck/stand-ins/ in place of Apple's modules. `swift build --build-tests`
-then compiles it.
+in scripts/typecheck/stand-ins/ in place of Apple's modules, under the kit's own
+Package.swift, changed only where it cannot build here. `swift build --build-tests` then
+compiles it, and a release build compiles WSIEFeatures again, for its `#else` of `#if DEBUG`.
 
 A pass proves that the feature code and its tests agree with the declarations in
 WSIEData, WSIEServices and WSIEDesign (names, types, isolation, missing imports). It
@@ -41,18 +42,30 @@ WORK = KIT / ".build" / "typecheck"
 PACKAGE = WORK / "p"
 GRDB_URL = "https://github.com/groue/GRDB.swift.git"
 
+# The commit of each release's tag, beside its version: a tag can be moved, a commit cannot.
+# A new version in Package.swift needs its commit here: `git ls-remote <GRDB_URL>
+# "refs/tags/v<version>*"`, the line ending in ^{} if there is one.
+GRDB_COMMITS = {"7.11.1": "b83108d10f42680d78f23fe4d4d80fc88dab3212"}
+
 LAYERS = ("DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures")
+# These import Foundation only (CLAUDE.md), so they get no stand-in.
+FOUNDATION_ONLY = ("DishCatalogue", "DishEngine")
 TESTS = "WSIEFeaturesTests"
 # The time budget of one test run, without the build: main's 39 tests take 3 s on the build
 # PC, and a CI runner is several times slower. A run over it is a hang: it is stopped and
 # fails, and nothing runs it again. If tests that all pass come near it, find the slow one
 # before raising it. Owner: whoever maintains this script.
 TEST_SECONDS = 120
+# The second build, for what `#if DEBUG` leaves to its `#else`. Unoptimized, since it is only
+# compiled; its warnings are the first build's, already printed. The tests need DEBUG.
+RELEASE = ["build", "-c", "release", "-Xswiftc", "-Onone", "-Xswiftc", "-suppress-warnings", "--target", "WSIEFeatures"]
 # Asset catalogs need Xcode's actool; the generated manifest does not declare them.
 SKIPPED_SUFFIX = ".xcassets"
 
-# Foundation splits its URL loading types into this module off Apple platforms.
-NETWORKING = re.compile(r"\b(URLRequest|URLSession|HTTPURLResponse)\b")
+# Foundation splits its URL loading types into this module off Apple platforms. An import
+# too many does no harm.
+NETWORKING = re.compile(r"\b(URL(Request|Response|Session|Cache|Protocol|Credential|Authentication|ProtectionSpace)"
+                        r"|HTTPURLResponse|HTTPCookie|CachedURLResponse)")
 
 GUIDANCE = """\
 typecheck: the build failed. Stand-in or real? For each error above:
@@ -79,6 +92,10 @@ class CutError(Exception):
     pass
 
 
+# What grdb_files copies out of the clone, beside its Package.swift.
+GRDB_FOLDERS = ("GRDB", "Sources/GRDBSQLite")
+
+
 def grdb_version(manifest=None):
     text = manifest if manifest is not None else (KIT / "Package.swift").read_text(encoding="utf-8")
     found = re.findall(r'GRDB\.swift\.git", exact: "([0-9.]+)"', text)
@@ -100,9 +117,30 @@ def remove(folder):
         shutil.rmtree(folder, onerror=retry)
 
 
+def check_grdb(folder):
+    """Fails unless `folder` is a clone at the pinned commit, with the files that are built as
+    that commit has them."""
+    version = grdb_version()
+    if version not in GRDB_COMMITS:
+        raise CutError(f"no commit for GRDB {version}; add it to GRDB_COMMITS")
+
+    def git(*args):
+        run = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True)
+        if run.returncode:
+            raise CutError(f"git {args[0]} failed in {folder.name}; delete it and run --fetch again:\n{run.stderr.strip()}")
+        return run.stdout.strip()
+    head = git("rev-parse", "HEAD")
+    if head != GRDB_COMMITS[version]:
+        raise CutError(f"{folder.name} is at commit {head}, not {GRDB_COMMITS[version]}, the one pinned "
+                       "for the version; if the pin is right, delete the folder and run --fetch again")
+    if changed := git("status", "--porcelain", "--", *GRDB_FOLDERS, "Package.swift"):
+        raise CutError(f"{folder.name} holds changed files; delete it and run --fetch again:\n{changed}")
+
+
 def fetch():
     folder = grdb_checkout()
     if folder.is_dir():
+        check_grdb(folder)
         return 0
     # Under another name until the clone is whole, so a broken one is never used.
     partial = folder.with_name(folder.name + ".partial")
@@ -111,22 +149,36 @@ def fetch():
     code = subprocess.run(["git", "-c", "advice.detachedHead=false", "-c", "core.longpaths=true", "clone", "--quiet",
                            "--depth", "1", "--branch", f"v{grdb_version()}", GRDB_URL, str(partial)]).returncode
     if code == 0:
+        check_grdb(partial)
         partial.rename(folder)
     return code
 
 
 def closing_brace(text, start):
-    """The index of the brace that closes the one at `start`, past strings and // comments."""
+    """The index of the brace that closes the one at `start`, past strings and // comments.
+    Forms it cannot read are refused, since a brace inside one would end the cut early."""
+    def refuse(form, at):
+        raise CutError(f"has {form} in a view body, on line {text.count(chr(10), 0, at) + 1}, "
+                       "which closing_brace does not read; write it another way or teach closing_brace")
+
     depth, i = 0, start
     while i < len(text):
         if text.startswith("//", i):
-            i = text.index("\n", i)
+            i = text.find("\n", i)
+            if i < 0:
+                break
             continue
+        if text.startswith("/*", i):
+            refuse("a block comment", i)
+        if text.startswith('"""', i):
+            refuse("a multi-line string", i)
+        if text.startswith(('#"', "#/", "##"), i):
+            refuse("a raw string or an extended regex", i)
+        if text[i] == "/" and text[i - 1:i + 2] != " / ":
+            refuse("a slash that may begin a regex", i)
         c = text[i]
         if c == '"':
-            i += 1
-            while text[i] != '"':
-                i += 2 if text[i] == "\\" else 1
+            i = closing_quote(text, i, refuse)
         elif c == "{":
             depth += 1
         elif c == "}":
@@ -135,6 +187,25 @@ def closing_brace(text, start):
                 return i
         i += 1
     raise CutError("no closing brace")
+
+
+def closing_quote(text, start, refuse):
+    """The index of the quote that closes the one-line string at `start`."""
+    i, parens = start + 1, 0
+    while i < len(text) and text[i] != "\n":
+        if text[i] == '"':
+            if parens:
+                refuse("a string inside a string's interpolation", i)
+            return i
+        if text.startswith("\\(", i) and not parens:
+            parens, i = 1, i + 2
+            continue
+        if text[i] == "\\":
+            i += 1
+        elif parens:
+            parens += {"(": 1, ")": -1}.get(text[i], 0)
+        i += 1
+    refuse("a string that does not end on its line", start)
 
 
 VIEW_BODY = re.compile(r"some View( where [^{]*)? \{")
@@ -225,31 +296,37 @@ def stand_ins():
             for p in sorted(STAND_INS.rglob("*.swift"))}
 
 
-def manifest():
+def manifest(text=None):
+    """The kit's own Package.swift, read as on macOS, so each layer's dependencies and
+    settings are the real ones. Only what cannot build here is changed: GRDB comes from the
+    checkout, asset catalogs go, Apple's modules are the stand-ins, and only the layers and
+    the feature tests stay."""
+    if text is None:
+        text = (KIT / "Package.swift").read_text(encoding="utf-8")
+    if text.count("#if ") != 1 or "\n#if os(macOS)\n" not in text:
+        raise CutError("Package.swift no longer holds one `#if os(macOS)` and no other `#if`; see manifest")
+    text = text.replace("\n#if os(macOS)\n", "\n#if true\n")
+    text, found = re.subn(r'\.package\(url: "[^"]*/GRDB\.swift\.git", exact: "[^"]*"\)', '.package(path: "GRDB")', text)
+    if found != 1:
+        raise CutError(f"Package.swift names the GRDB package {found} times, not once; see manifest")
+    # A package on disk goes by its folder's name.
+    text = text.replace('package: "GRDB.swift"', 'package: "GRDB"')
+    text = re.sub(r'\.process\("[^"]*' + re.escape(SKIPPED_SUFFIX) + r'"\),?', "", text)
     modules = sorted(p.name for p in STAND_INS.iterdir() if p.is_dir() and p.name not in LAYERS)
     # The stand-ins that import another stand-in.
     needs = {"SwiftUI": ["UIKit"], "MapKit": ["SwiftUI"]}
-    lines = [f"  .target(name: {json.dumps(m)}, dependencies: {json.dumps(needs.get(m, []))})," for m in modules]
-    apple = json.dumps(modules)
-    return f"""// swift-tools-version: 6.2
-// Written by scripts/typecheck_features.py. Do not edit.
-import PackageDescription
-let ui: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
-let apple: [Target.Dependency] = {apple}
-let grdb: Target.Dependency = .product(name: "GRDB", package: "GRDB")
-let package = Package(name: "TC", dependencies: [.package(path: "GRDB")], targets: [
-{chr(10).join(lines)}
-  .target(name: "DishCatalogue", resources: [.copy("Resources/catalogue.json")]),
-  .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
-  .target(name: "WSIEData", dependencies: ["DishCatalogue", "DishEngine", grdb] + apple),
-  .target(name: "WSIEServices", dependencies: ["DishEngine", "WSIEData"] + apple),
-  .target(name: "WSIEDesign", dependencies: apple, resources: [.copy("Resources/DishArt.json")], swiftSettings: ui),
-  .target(name: "WSIEFeatures",
-          dependencies: ["DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign"] + apple,
-          swiftSettings: ui),
-  .testTarget(name: "{TESTS}", dependencies: [
-    "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures"] + apple),
-], swiftLanguageModes: [.v6])
+    targets = "\n".join(f"  .target(name: {json.dumps(m)}, dependencies: {json.dumps(needs.get(m, []))})," for m in modules)
+    return f"""{text}
+// Added by scripts/typecheck_features.py.
+package.name = "TC"
+package.products = []
+package.targets.removeAll {{ !{json.dumps([*LAYERS, TESTS])}.contains($0.name) }}
+for target in package.targets where !{json.dumps(FOUNDATION_ONLY)}.contains(target.name) {{
+  target.dependencies += {json.dumps(modules)}
+}}
+package.targets += [
+{targets}
+]
 """
 
 
@@ -257,7 +334,7 @@ def grdb_files(checkout, windows):
     """GRDB's own sources and manifest, less its tests. Windows has no system SQLite
     package, so there GRDB builds against the winsqlite3 in the Windows SDK."""
     files = {}
-    for folder in ("GRDB", "Sources/GRDBSQLite"):
+    for folder in GRDB_FOLDERS:
         for path in sorted((checkout / folder).rglob("*")):
             if path.is_file():
                 files[f"GRDB/{path.relative_to(checkout).as_posix()}"] = path.read_bytes()
@@ -344,14 +421,17 @@ def main(argv):
         if not checkout.is_dir():
             print("typecheck: no GRDB checkout; run python -I -B scripts/typecheck_features.py --fetch")
             return 1
+        check_grdb(checkout)
         write_tree(PACKAGE, {**at_real_paths(sources()), **stand_ins(), **grdb_files(checkout, os.name == "nt"),
                              "Package.swift": manifest().encode("utf-8")})
     except CutError as ex:
         print(f"typecheck: {ex}")
         return 1
     swift = [str(ROOT / "scripts" / "swiftw.cmd")] if os.name == "nt" else ["swift"]
-    code = subprocess.run([*swift, "build", "--build-tests"], cwd=PACKAGE).returncode
-    if code:
+    builds = [["build", "--build-tests"]]
+    if not args.test:
+        builds.append(RELEASE)
+    if any(subprocess.run([*swift, *build], cwd=PACKAGE).returncode for build in builds):
         print("typecheck: the tests did not run: they do not compile." if args.test else GUIDANCE)
         return 1
     if args.test and (why := run_tests([*swift, "test", "--skip-build"], PACKAGE, TEST_SECONDS)):

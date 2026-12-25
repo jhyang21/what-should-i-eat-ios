@@ -1289,7 +1289,11 @@ In `DecideRebuildTests` (A):
 Windows and Linux, before any macOS job runs. It copies the package under
 `.build/`, puts the stand-ins in `scripts/typecheck/stand-ins/` in place of
 Apple's modules, and builds it against the real GRDB and the real
-declarations of every layer. Preflight runs it with `--swift`; CI runs it
+declarations of every layer. The copy's manifest is the kit's own
+`Package.swift`, so each layer keeps its real dependencies, settings and
+language mode. GRDB is held to the commit in the script
+(`GRDB_COMMITS`), checked on every use. A second, release build compiles
+`WSIEFeatures` for what `#if DEBUG` leaves to its `#else`. Preflight runs it with `--swift`; CI runs it
 in the `features-typecheck` job. With `--test`, a step of its own in both,
 it then runs the feature tests once on that build, within a time budget
 (`TEST_SECONDS`): a run past it is stopped, fails and names the tests that
@@ -1304,6 +1308,10 @@ had not finished. Nothing runs it again.
   tests run on them. It does not check what `scripts/typecheck/cuts.json`
   leaves out, or a layout. Only a Mac build retires an entry in
   `docs/compile-risk.md`.
+- **Known limits**, where Xcode may refuse what passes here: breaking main
+  actor isolation inside a view's `@Sendable` closure gives only a warning;
+  and the stand-in `Binding(get:set:)` takes closures that are not
+  `@Sendable`.
 - `cuts.json` is the one list of what is left out of the real sources, each
   entry with its reason. An entry whose file is gone, or that finds nothing
   to cut, fails the check.
