@@ -230,8 +230,7 @@ extension CoordinateSpaceProtocol where Self == GlobalCoordinateSpace { public s
 extension CoordinateSpaceProtocol where Self == LocalCoordinateSpace { public static var local: Self { Self() } }
 public struct GeometryProxy { public var size: CGSize { .zero }; public func frame(in s: some CoordinateSpaceProtocol) -> CGRect { .zero } }
 extension View {
-    // The ID stays in the type, as in SwiftUI: a test reads it there.
-    public func id<ID: Hashable>(_ i: ID) -> some View { ModifiedContent(c: self, m: i) }
+    public func id<ID: Hashable>(_ idKeptInType: ID) -> some View { ModifiedContent(c: self, m: idKeptInType) }
     public func background<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
     public func background<S: ShapeStyle>(_ s: S) -> some View { self }
     public func allowsHitTesting(_ e: Bool) -> some View { self }

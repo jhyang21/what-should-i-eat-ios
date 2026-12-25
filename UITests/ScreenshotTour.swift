@@ -368,7 +368,7 @@ final class ScreenshotTour: XCTestCase {
     private func sweep(_ app: XCUIApplication, row first: TourRow, end: XCUIElement, open: CGRect,
                        log: inout [String], show: @MainActor () -> ShownScreen) -> String? {
         var row = first
-        var unseen = Set(row.items.map(\.label)).subtracting(row.whole)
+        var unseen = Set(row.items.map { $0.label }).subtracting(row.whole)
         let sameLabel = app.scrollViews.matching(identifier: row.label)
         let count = sameLabel.count
         guard count == 1 else { return "cannot be found by its label: \(count) scroll views carry it" }

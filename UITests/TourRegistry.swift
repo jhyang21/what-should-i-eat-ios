@@ -229,7 +229,8 @@ enum TourChecks {
             else { return }
             let startsOver = elements.filter { $0.elementType == .button && $0.label == "Start over" }
             XCTAssertEqual(startsOver.count, 1, "Start over buttons on screen: \(startsOver.count)")  // tour-failure: state
-            let chips = elements.filter { $0.elementType == .button && refineTitles.contains($0.label) }.map(\.label)
+            let chips = elements.filter { $0.elementType == .button && refineTitles.contains($0.label) }
+                .map { $0.label }
             XCTAssertEqual(chips.count, refineTitles.count - refused, "refine chips on screen: \(chips)")  // tour-failure: state
         }
     }
