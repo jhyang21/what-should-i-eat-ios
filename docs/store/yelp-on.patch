@@ -1,5 +1,6 @@
 Turns Yelp on in the build: the switch in Config/App.xcconfig (docs/app-spec.md,
-2.1) and every text that must change with it. Needs a paid Yelp plan first.
+2.1) and every tracked file that must change with it. Needs a paid Yelp plan
+first, and a new "Effective" date in the policy, set by hand.
 
     git apply docs/store/yelp-on.patch
 
@@ -8,7 +9,7 @@ scripts/tests/test_yelp_switch.py fails when it no longer applies to the
 shipped texts, or the texts it gives do not match the switch. To refresh it
 while Yelp is off, from a clean tree: git apply --3way, settle the texts,
 write `git diff HEAD` under these lines, then restore the shipped texts.
-Once Yelp is on for good, delete this file and its test.
+Once Yelp is on for good, delete this file and the test method that applies it.
 
 diff --git a/App/PrivacyInfo.xcprivacy b/App/PrivacyInfo.xcprivacy
 index 76afcae..6d2f1b9 100644
@@ -203,17 +204,9 @@ index 799f2ef..d6ea4f2 100644
  
  ## Hosting provider logs
 diff --git a/docs/store/privacy-policy.md b/docs/store/privacy-policy.md
-index 8a01570..31197ea 100644
+index 8a01570..02caf8d 100644
 --- a/docs/store/privacy-policy.md
 +++ b/docs/store/privacy-policy.md
-@@ -1,6 +1,6 @@
- # What Should I Eat? Privacy Policy
- 
--Effective: PLACEHOLDER-OWNER (the date this page goes live)
-+Effective: PLACEHOLDER-OWNER (date of first release)
- 
- This policy covers the What Should I Eat? iPhone app ("the app") and the
- server it talks to. "We" means PLACEHOLDER-OWNER (the developer's legal
 @@ -12,27 +12,28 @@ name, as on the App Store).
  - No ads and no tracking. We sell nothing and share nothing with data
    brokers or ad networks.
