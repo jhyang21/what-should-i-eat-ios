@@ -23,6 +23,7 @@ uses the network.
 """
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -31,6 +32,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,6 +73,8 @@ GUIDANCE = """\
 typecheck: the build failed. Stand-in or real? For each error above:
   - It names a type or member of this repo (WSIEData, WSIEServices, WSIEDesign, the feature
     itself), a missing import of one of them, or main-actor isolation: real. Fix the code.
+    One exception: the name is declared in a file or a passage cuts.json leaves out. Then add
+    what the code calls to scripts/typecheck/stand-ins/<layer>/.
   - It says an Apple symbol is missing or takes other arguments: look the symbol up in Apple's
     documentation. If the call is right, add the symbol to scripts/typecheck/stand-ins/, no
     wider than the call needs. If the call is wrong, it is real. Never bend a correct call to
@@ -378,29 +382,70 @@ def stop(process):
     if os.name == "nt":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
     else:
-        os.killpg(process.pid, signal.SIGKILL)
+        # By session, not by process group: SwiftPM may give the test program its own group.
+        while pids := session(process.pid):
+            for pid in pids:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+            time.sleep(0.05)
     process.wait()
 
 
+def session(leader):
+    """The live processes of the session `leader` began, from Linux's /proc."""
+    pids = []
+    for stat in Path("/proc").glob("[0-9]*/stat"):
+        with contextlib.suppress(FileNotFoundError, ProcessLookupError):
+            # The name, in parentheses, may hold spaces: state, parent, group, session follow.
+            state, _, _, sid = stat.read_text(errors="replace").rpartition(")")[2].split()[:4]
+            if int(sid) == leader and state != "Z":
+                pids.append(int(stat.parent.name))
+    return pids
+
+
+def unfinished(events):
+    """What a stopped run's event stream says about the tests that had not finished."""
+    names, started, ended = {}, [], set()
+    for line in events.splitlines():
+        try:
+            record = json.loads(line)
+        except ValueError:  # the line the run was stopped in
+            continue
+        kind, payload = record["kind"], record["payload"]
+        if kind == "test" and payload["kind"] == "function":
+            names[payload["id"]] = payload.get("displayName") or payload["name"]
+        elif kind == "event" and payload["kind"] == "testStarted":
+            started.append(payload["testID"])
+        elif kind == "event" and payload["kind"] == "testEnded":
+            ended.add(payload["testID"])
+    started = [test for test in started if test in names]
+    if not started:
+        return "No test had started."
+    if left := [names[test] for test in started if test not in ended]:
+        return "Not finished: " + ", ".join(left)
+    return "Every test that started had finished; the run hung after them or before the next."
+
+
 def run_tests(command, folder, seconds):
-    """Runs `command` once. Returns None when it passed, else why it did not."""
-    # A file, not a pipe: a test program that outlives its parent cannot hold a file open on us.
-    with tempfile.TemporaryFile() as log:
-        process = subprocess.Popen(command, cwd=folder, stdout=log, stderr=subprocess.STDOUT,
-                                   start_new_session=os.name != "nt")
+    """Runs `command`, a `swift test`, once. Returns None when it passed, else why it did not."""
+    # Files, not pipes: a test program that outlives its parent cannot hold a file open on us.
+    with tempfile.TemporaryFile() as log, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
+        # The test program writes each event here as it happens. What it prints goes through
+        # `swift`, which holds it back, so a stopped run's log lacks its last lines.
+        events = Path(scratch) / "events.jsonl"
+        process = subprocess.Popen([*command, "--event-stream-output-path", str(events), "--event-stream-version", "0"],
+                                   cwd=folder, stdout=log, stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
         try:
             code = process.wait(timeout=seconds)
         except subprocess.TimeoutExpired:
             code = None
             stop(process)
+            left = unfinished(events.read_text(encoding="utf-8", errors="replace") if events.is_file() else "")
         log.seek(0)
         text = log.read().decode("utf-8", "replace")
     print(text)
     if code is None:
-        started = re.findall(r"Test (\w+\(.*?\)) started", text)
-        ended = set(re.findall(r"Test (\w+\(.*?\)) (?:with \d+ test cases? )?(?:passed|failed)", text))
-        return (f"the tests ran past their budget of {seconds} s and were stopped. Not finished: "
-                + (", ".join(t for t in started if t not in ended) or "none had started"))
+        return f"the tests ran past their budget of {seconds} s and were stopped. {left}"
     if code:
         return f"the test run exited {code}"
     if not re.search(r"Test run with [1-9]\d* tests?\b.* passed", text):
@@ -432,7 +477,9 @@ def main(argv):
     if not args.test:
         builds.append(RELEASE)
     if any(subprocess.run([*swift, *build], cwd=PACKAGE).returncode for build in builds):
-        print("typecheck: the tests did not run: they do not compile." if args.test else GUIDANCE)
+        if args.test:
+            print("typecheck: the tests did not run, since the build before them failed.")
+        print(GUIDANCE)
         return 1
     if args.test and (why := run_tests([*swift, "test", "--skip-build"], PACKAGE, TEST_SECONDS)):
         print(f"typecheck: {why}\n{TEST_GUIDANCE}")

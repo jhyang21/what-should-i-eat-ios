@@ -19,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import typecheck_features as tc  # noqa: E402
 
 VIEW = "Sources/WSIEFeatures/A.swift"
+DECLARED = re.compile(r"^(?:(?:public|final|nonisolated|@\w+) )*"
+                      r"(?:enum|struct|class|actor|protocol|extension|typealias|func|let|var) (\w+)", re.M)
 
 
 def cut(kind, file=VIEW, **keys):
@@ -148,6 +150,16 @@ class Files(unittest.TestCase):
 
     def test_a_stand_in_never_replaces_a_real_file(self):
         self.assertEqual(set(tc.stand_ins()) & set(tc.sources()), set())
+
+    def test_every_layer_stand_in_is_used(self):
+        """One for code that is not here yet, or that has gone, is not kept."""
+        code = b"\n".join(data for name, data in tc.sources().items() if name.endswith(".swift")).decode("utf-8")
+        code = re.sub(r"//.*", "", code)
+        for name, data in tc.stand_ins().items():
+            if name.split("/")[1] in tc.LAYERS:
+                for declared in DECLARED.findall(data.decode("utf-8")):
+                    with self.subTest(declared):
+                        self.assertRegex(code, rf"\b{declared}\b")
 
     def test_the_layers_are_package_swifts(self):
         text = (tc.KIT / "Package.swift").read_text(encoding="utf-8")
@@ -311,7 +323,9 @@ class Run(unittest.TestCase):
         with mock.patch.object(tc, "run_tests") as run_tests:
             code, out = self.run_build(1, "--test")
         self.assertEqual(code, 1)
-        self.assertIn("the tests did not run", out)
+        self.assertIn("the tests did not run, since the build", out)
+        # The build may have failed for want of memory, not in the code.
+        self.assertIn("the toolchain stopped", out)
         run_tests.assert_not_called()
 
     def test_the_tests_run_on_the_build_that_passed(self):
@@ -321,6 +335,14 @@ class Run(unittest.TestCase):
                 self.assertEqual(code, expected)
                 self.assertEqual("a test failed" in out, expected == 1)
                 run_tests.assert_called_once_with([*self.SWIFT, "test", "--skip-build"], tc.PACKAGE, tc.TEST_SECONDS)
+
+    @staticmethod
+    def known(test, name, kind="function", **keys):
+        return json.dumps({"kind": "test", "payload": {"id": test, "kind": kind, "name": name, **keys}})
+
+    @staticmethod
+    def event(kind, test):
+        return json.dumps({"kind": "event", "payload": {"kind": kind, "testID": test}})
 
     def run_script(self, script, seconds=60):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -335,17 +357,37 @@ class Run(unittest.TestCase):
     def test_a_run_past_its_budget_is_stopped_with_its_children_and_names_the_test(self):
         with tempfile.TemporaryDirectory() as folder:
             alive = Path(folder) / "alive"
-            # The child writes the file well after the budget, unless it was stopped too.
+            # The child writes the file well after the budget, unless it was stopped too. It has
+            # its own process group, as SwiftPM may give the test program.
             child = f"import time; time.sleep(6); open({str(alive)!r}, 'w').close()"
+            events = "\n".join([self.known("quick", "quick()"), self.known("slow", "slow(_:)"),
+                                self.event("testStarted", "quick"), self.event("testStarted", "slow"),
+                                self.event("testEnded", "quick")])
             script = ("import subprocess, sys, time\n"
-                      "print('Test quick() started.\\nTest slow(_:) started.\\n"
-                      "Test quick() passed after 1 seconds.', flush=True)\n"
-                      f"subprocess.Popen([sys.executable, '-I', '-c', {child!r}])\ntime.sleep(60)")
+                      f"open(sys.argv[sys.argv.index('--event-stream-output-path') + 1], 'w').write({events!r})\n"
+                      f"subprocess.Popen([sys.executable, '-I', '-c', {child!r}], process_group=0)\ntime.sleep(60)")
             why = self.run_script(script, seconds=3)
             time.sleep(5)
             self.assertFalse(alive.exists())
         self.assertIn("budget of 3 s", why)
         self.assertTrue(why.endswith("Not finished: slow(_:)"), why)
+
+    def test_a_stopped_run_says_what_had_not_finished(self):
+        # Two suites with a test of one name, and a display name.
+        a, a2, b = self.known("S.a()", "a()"), self.known("T.a()", "a()"), self.known("S.b()", "b()", displayName="b (1)")
+        suite = self.known("S", "S", kind="suite")
+        for lines, words in (
+                ([], "No test had started."),
+                ([suite, a, self.event("testStarted", "S")], "No test had started."),
+                ([a, b, self.event("testStarted", "S.a()"), self.event("testStarted", "S.b()"),
+                  self.event("testEnded", "S.a()"), '{"kind":"ev'], "Not finished: b (1)"),
+                ([a, a2, self.event("testStarted", "S.a()"), self.event("testStarted", "T.a()"),
+                  self.event("testEnded", "S.a()")], "Not finished: a()"),
+                ([suite, a, self.event("testStarted", "S"), self.event("testStarted", "S.a()"),
+                  self.event("testEnded", "S.a()")],
+                 "Every test that started had finished; the run hung after them or before the next.")):
+            with self.subTest(words):
+                self.assertEqual(tc.unfinished("\n".join(lines)), words)
 
     def test_write_tree_removes_a_stale_file_and_keeps_the_build(self):
         with tempfile.TemporaryDirectory() as name:
