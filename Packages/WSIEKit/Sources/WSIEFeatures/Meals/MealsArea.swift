@@ -22,7 +22,7 @@ struct MealsSheet: View {
     var body: some View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                MealsTopRow(readyID: readyID) { model.close() }
+                MealsTopRow(title: MealsCopy.title, readyID: readyID, closeTitle: MealsCopy.close) { model.close() }
                 WSIESegmentedControl(
                     selection: $model.segment,
                     options: [(value: MealsSegment.saved, label: MealsCopy.saved),
@@ -41,18 +41,10 @@ struct MealsSheet: View {
             .padding(.vertical, WSIESpace.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .confirmationDialog(
-            MealsCopy.forgetTitle,
-            isPresented: Binding(get: { model.forgetting != nil }, set: { shown in if !shown { model.forgetting = nil } }),
-            titleVisibility: .visible,
-            presenting: model.forgetting
-        ) { forgetting in
-            Button(MealsCopy.forget, role: .destructive) { model.forget(forgetting.dishId) }
-                .accessibilityLabel(MealsCopy.forgetLabel(forgetting.name))
-            Button(MealsCopy.cancel, role: .cancel) { model.forgetting = nil }
-        } message: { forgetting in
-            // Several rows can share a screen: the dialog names its dish.
-            Text(forgetting.name)
+        .behindPresentation(model.forgetting != nil)
+        .sheet(item: $model.forgetting) { forgetting in
+            MealsConfirmationView(model: model, forgetting: forgetting)
+                .wsieSheetChrome()
         }
         .onChange(of: model.failureCount) {
             // Each failure plays the error haptic and is spoken, a repeat
@@ -85,21 +77,53 @@ struct MealsSheet: View {
     }
 }
 
-/// The sheet's top row: the title, carrying the ready id, and Close. At
-/// accessibility sizes Close goes under the title.
+/// "Forget this dish", waiting for its answer, in a sheet over the rows so
+/// the list keeps its place. It names the dish, since several rows can
+/// share a screen.
+struct MealsConfirmationView: View {
+    let model: MealsModel
+    let forgetting: MealsForgetting
+
+    var body: some View {
+        WSIEScrollPage {
+            VStack(alignment: .leading, spacing: WSIESpace.s6) {
+                MealsTopRow(title: MealsCopy.forgetTitle, readyID: MealsID.forget, closeTitle: MealsCopy.cancel) {
+                    model.forgetting = nil
+                }
+                Text(forgetting.name)
+                    .wsieText(WSIEType.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(MealsCopy.forgetConsequence)
+                    .wsieText(WSIEType.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                WSIEPrimaryButton(MealsCopy.forget) { model.forget(forgetting.dishId) }
+                    .accessibilityLabel(MealsCopy.forgetLabel(forgetting.name))
+                TourEndLine()
+            }
+            .padding(.horizontal, WSIESize.screenMargin)
+            .padding(.vertical, WSIESpace.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// A sheet's top row: the title, carrying the ready id, and the way out. At
+/// accessibility sizes the way out goes under the title.
 struct MealsTopRow: View {
+    let title: String
     let readyID: String
+    let closeTitle: String
     let close: () -> Void
 
     var body: some View {
         WSIEAdaptiveStack(verticalAlignment: .firstTextBaseline) {
-            Text(MealsCopy.title)
+            Text(title)
                 .wsieText(WSIEType.title)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier(readyID)
             Spacer(minLength: 0)
-            WSIETextButton(MealsCopy.close, action: close)
+            WSIETextButton(closeTitle, action: close)
         }
     }
 }

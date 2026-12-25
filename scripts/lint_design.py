@@ -1117,6 +1117,7 @@ DIET_PASS = re.compile(r"\bWSIEDietNote\(\s*(?:WSIEDietNote\.Status)?\.pass\b")
 GEO_POINT = re.compile(r"\bGeoPoint\(")
 # A modifier, not a member call such as `MealsArea.sheet(`.
 PRESENTATION = re.compile(r"(?<!\w)\.(sheet|fullScreenCover)\(")
+SYSTEM_DIALOG = re.compile(r"(?<!\w)\.(confirmationDialog|alert)\(")
 QUEUE_STORE = re.compile(r"\bDataTelemetryQueueStore\(")
 # Group 1 is set on the shell's hook, as Settings holds it (`env`) or the
 # shell names it (`hooks`).
@@ -1156,7 +1157,8 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
       in the client before a later "off" (app-spec 2.1).
     And everywhere: a view that presents a sheet or cover applies
     `.behindPresentation(` earlier in the same chain, so the screen under it
-    leaves the accessibility tree (app-spec 4.1)."""
+    leaves the accessibility tree (app-spec 4.1). No view asks with the
+    system's `.confirmationDialog(` or `.alert(` (DesignDoc.md, Copy, rule 7)."""
     problems = []
     queue_stores = []
     for root in roots:
@@ -1217,6 +1219,10 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                     problems.append(f"{where}:{line_of(code, match.start())}: telemetry.record( is synchronous: call "
                                     "it where the event happens, with no await and no Task around it, or an event "
                                     "from before an off can land after the next on (docs/app-spec.md, 2.1)")
+            for match in SYSTEM_DIALOG.finditer(code):
+                problems.append(f"{where}:{line_of(code, match.start())}: ask on a screen of our own, not "
+                                f".{match.group(1)}(: the app cannot fix a system dialog's text when it fails "
+                                "the audit (DesignDoc.md, Copy, rule 7)")
             for match in PRESENTATION.finditer(code):
                 if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
                     problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "

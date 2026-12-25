@@ -154,7 +154,7 @@ enum TourRegistry {
         .fixture("meals-history", ready: TourID.Meals.history, check: TourChecks.mealsAsksDidYouEatIt),
         .fixture("meals-history-empty", ready: TourID.Meals.history),
         .fixture("meals-offline", ready: TourID.Meals.saved),
-        .fixture("meals-forget-confirm", ready: TourID.Meals.saved, check: TourChecks.mealsForgetAsked),
+        .fixture("meals-forget-confirm", ready: TourID.Meals.forget, check: TourChecks.mealsForgetAsked),
         .fixture("meals-load-failed", ready: TourID.Meals.saved, check: TourChecks.mealsLoadFailed),
         .fixture("meals-reload-failed", ready: TourID.Meals.saved, check: TourChecks.mealsReloadFailed),
         .fixture("meals-act-failed", ready: TourID.Meals.saved, check: TourChecks.mealsActFailed),

@@ -70,7 +70,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Nearby: offline | B | `NearbyState.offline` | "Try again" |
 | Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
 | Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
-| Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; each row's "More" menu: Remove, "Forget this dish" (asks once; no swipe in v1); a saved place shows its looked-up place row with Directions, or a dish-only row (D9); close |
+| Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; each row's "More" menu: Remove, "Forget this dish" (asks once, in a sheet over the rows; no swipe in v1); a saved place shows its looked-up place row with Directions, or a dish-only row (D9); close |
 | Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
 | Acknowledgements | D | Settings | close |
@@ -1088,7 +1088,7 @@ measured seconds: see the end of this section.
 | meals-history | C | 4 entries: the 2 newest pending, then 1 eaten, 1 not | `.history` list, asking "Did you eat it?" | 90 |
 | meals-history-empty | C | empty store | empty state | 40 |
 | meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9) | 60 |
-| meals-forget-confirm | C | as meals-saved; Forget asked for the first row | Forget confirmation naming the dish | 80 |
+| meals-forget-confirm | C | as meals-saved; Forget asked for the first row | the Forget sheet: "Forget this dish?", the dish, "Only its picks and passes are forgotten.", its two buttons | 80 |
 | meals-load-failed | C | saved meals; the store's fault hook fails Meals' first read | error and "Try again", no rows | 40 |
 | meals-reload-failed | C | as meals-saved; the fault hook fails the next read; reload | rows unchanged, "Can't load meals." and "Try again" above them | 80 |
 | meals-act-failed | C | as meals-saved; the fault hook fails the next write; Remove | rows unchanged, "Couldn't remove." | 80 |

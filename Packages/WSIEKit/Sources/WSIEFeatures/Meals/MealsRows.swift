@@ -169,6 +169,8 @@ enum MealsCopy {
     static let remove = "Remove"
     static let forget = "Forget this dish"
     static let forgetTitle = "Forget this dish?"
+    /// What is lost. "Only", since the saved meals and history stay.
+    static let forgetConsequence = "Only its picks and passes are forgotten."
     static let cancel = "Cancel"
     static let question = "Did you eat it?"
     static let yes = "Yes"

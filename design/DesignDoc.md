@@ -555,6 +555,7 @@ problem plays nothing.
 4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
 5. **Meals.** Saved and History in one screen with a segmented control.
    History rows ask "Did you eat it?" with Yes / No text buttons.
+   "Forget this dish" asks first, in a sheet over the rows.
 6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
    (under the data switch, behind a confirmation; `docs/app-spec.md`,
    D6), acknowledgements.
@@ -779,7 +780,13 @@ words under these rules and removes this sentence.
    say what did not change, and never say "try again" in text when a
    button says it.
 7. **Confirmations.** A title that is the question, one line of
-   consequence (what is lost), two buttons.
+   consequence (what is lost), two buttons: Cancel in the top row, then
+   the action, which repeats the question's words. When the question does
+   not name its subject, the name is content under the title. A
+   confirmation is one of our own screens, never the system's
+   `confirmationDialog` or `alert`: the app cannot fix the text the system
+   draws, and the `confirmationDialog` on Meals failed the Dynamic Type
+   audit.
 8. **Words leave the screen, not VoiceOver.** When a cut line carried
    meaning that sight now gets from layout or motion, keep it as the
    accessibility label, hint or announcement. The audit still passes.

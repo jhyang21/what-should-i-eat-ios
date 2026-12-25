@@ -699,22 +699,16 @@ Run time (open until the named check passes):
    only rows on screen ask, once per load. Removed when a device run with
    more saved Yelp meals than fit on screen shows asks only for the rows
    shown (6.3).
-3. `meals-forget-confirm`: the first toured `confirmationDialog`. The tour
-   waits for `TourID.Meals.saved` behind the dialog and then
-   `TourChecks.mealsForgetAsked` looks for its button by the visible words,
-   since the system may drop the button's `.accessibilityLabel`; the
-   dialog may hide the segment from the query, or the tour's scrolls may
-   dismiss it.
-   Removed when the screenshot run shows the dialog in all four
-   configurations.
-4. `meals-load-failed`, `meals-reload-failed` and `meals-act-failed` stand
-   on the fault hook reaching the in-memory store the screenshot build
-   uses. Removed when the screenshot run reaches all three.
-5. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
+3. `meals-forget-confirm`: `MealsConfirmationView` in a `.sheet(item:)`
+   over the Meals sheet, set before the Meals sheet itself is up. The
+   second sheet may not open in the same pass, or the tour's scrolls may
+   dismiss it. Removed when the screenshot run passes the state in all
+   four configurations.
+4. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
    question as a `.staticText` and for Yes and No as `.button`, each by its
    spoken label. Removed when the screenshot run passes it in all four
    configurations.
-6. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
+5. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
    line returns `.systemAction`, so a tap on the logo or the link must
    record `place_opened` and still open Yelp. `MealsModelTests` covers the
    record alone. Removed when a device pass opens Yelp from both.

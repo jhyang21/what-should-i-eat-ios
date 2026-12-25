@@ -6,6 +6,7 @@ extension TourID {
     enum Meals {
         static let saved = "meals.saved"
         static let history = "meals.history"
+        static let forget = "meals.forget"
         static let segment = "meals.segment"
     }
 }
@@ -28,13 +29,13 @@ extension TourChecks {
         }
     }
 
-    /// The Forget confirmation is up. Its button is matched by the visible
-    /// words alone: the system draws the dialog and may drop the longer
-    /// label the view gives. No other button starts with them while the row
-    /// menus are closed.
+    /// The Forget confirmation names the dish, and its button's label names
+    /// it too.
     static func mealsForgetAsked(_ app: XCUIApplication) {
-        let forget = first(app.buttons, startingWith: "Forget this dish")
-        XCTAssertTrue(forget.waitForExistence(timeout: statusTimeout), "meals-forget-confirm: no Forget confirmation")  // tour-failure: state
+        let forget = first(app.buttons, startingWith: "Forget this dish, ")
+        XCTAssertTrue(forget.waitForExistence(timeout: statusTimeout), "meals-forget-confirm: no Forget button")  // tour-failure: state
+        let dish = String(forget.label.dropFirst("Forget this dish, ".count))
+        XCTAssertTrue(app.staticTexts[dish].exists, "meals-forget-confirm: the dish is not named")  // tour-failure: state
     }
 
     /// The first read failed: its words and "Try again".
