@@ -19,7 +19,7 @@ note at the end for the 4+ choice.
 
 | Row | Answer | Why |
 |---|---|---|
-| Unrestricted Web Access | No | No web view. Links open Yelp pages or Apple Maps outside the app. |
+| Unrestricted Web Access | No | No web view. Links open Apple Maps (and, with Yelp on in the build, Yelp pages) outside the app. |
 | User-Generated Content | No | Typed restriction words and places stay on the phone; no one else sees them. |
 | Social Media | No | None. |
 | Messaging and Chat | No | None. |

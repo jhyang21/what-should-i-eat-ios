@@ -8,9 +8,10 @@ import Foundation
 /// decides what an unattested call is worth (`WSIE_ATTEST_MODE=grace`
 /// serves it).
 public protocol AppAttesting: Sendable {
-    /// Makes and registers a key if none is registered. The app shell calls
-    /// it once at launch, off the search path; it may take as long as Apple
-    /// and the server take, and searches meanwhile go out without headers.
+    /// Makes and registers a key if none is registered (`NoAppAttest` makes
+    /// none, and may delete an old one). The app shell calls it once at
+    /// launch, off the search path; it may take as long as Apple and the
+    /// server take, and searches meanwhile go out without headers.
     func prepare(installID: InstallID) async
 
     /// `x-wsie-key-id` and `x-wsie-assertion` for one search, or `[:]`. Never
@@ -31,13 +32,30 @@ public protocol AppAttesting: Sendable {
     func forget() async
 }
 
-/// No attestation: tests, previews, the UI tour, and the simulator.
+/// No attestation, and no request: tests, previews, the UI tour, the
+/// simulator, and a build whose Yelp switch is off (app spec 2.1).
 public struct NoAppAttest: AppAttesting {
-    public init() {}
-    public func prepare(installID: InstallID) async {}
+    /// Deletes a key an earlier build may have left; nil touches no store.
+    private let clear: (@Sendable () -> Void)?
+
+    public init() { clear = nil }
+
+    /// For a build that never attests on a phone where an earlier one did:
+    /// launch (`prepare`) and "Delete everything" (`forget`) call `clear`.
+    /// The app gives `clearKeychain`; a test gives one that touches no
+    /// Keychain.
+    public init(clearing clear: @escaping @Sendable () -> Void) { self.clear = clear }
+
+    /// Deletes the stored key id, a local Keychain call that blocks.
+    public static func clearKeychain() { AttestStateSlot(KeychainAttestStateStore()).clear() }
+
+    /// Public so the composition root's test can tell which one it got.
+    public var clearsStoredKey: Bool { clear != nil }
+
+    public func prepare(installID: InstallID) async { clear?() }
     public func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
     public func invalidate(installID: InstallID) async {}
-    public func forget() async {}
+    public func forget() async { clear?() }
 }
 
 enum AttestHeaders {

@@ -57,6 +57,9 @@ on iOS 27.2, no Swift warnings). No open entries there.
    first run needs `create_profile=true`.
 4. `testflight.yml:60` — the `://` → `:/$()/` escape; confirm the value
    that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
+   `Config/App.xcconfig`, `YELP_PROVIDER_ENABLED` → `YelpProviderEnabled`:
+   `AppEnvironmentTests.theYelpSwitchReachesTheBundle` checks it for Debug;
+   the `beta` lane checks the archive before it uploads (section 6, `check_archive_switch.py`).
 5. `Gemfile.lock` — locked on Windows with `arm64-darwin` and
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
    allows Ruby 3.3, but no macOS `bundle install` has used it yet.
@@ -543,35 +546,6 @@ the dish art map (`DishArtMapTests` passed on macOS).
    entry once someone reads GRDB's `String` binding or a test on Apple
    shows it. Preset ids do not lean on it: `RestrictionRepository.save`
    accepts only catalogue-id text (`TextShape.isCatalogueId`).
-2. Branch `data-history-as-of-start`, compiled only by macOS CI
-   (WSIEFeatures): `Sources/WSIEFeatures/Decide/DecideModel.swift`,
-   `DecideModel.show(_:canUndo:)` — `@discardableResult` on a `Bool`
-   return, `guard let live else` on a stored property of an
-   `@Observable` class, then `self.live?.session = session` past the
-   shadowing local; `session.context == live.session.context`
-   (`SessionContext` is `Hashable`); `DecideModel.havingThis` — `guard
-   case let .revealed(reveal) = state, let live else`; the file's new
-   `import WSIEData` for `SessionInput` and `HistoryMark`;
-   `Tests/WSIEFeaturesTests/Decide/DecideModelTests.swift`,
-   `showRefusesASessionThatIsNotTheLiveOne` — `DecideModel(deps:router:
-   events:state:)` with `AppRouter()` and `StoreEvents()`, then
-   `deps.store.events.record(.rejected, …, mode: .guided)` between two
-   `newSession()` calls. `EngineInputTests.loadedMarkEqualsTheLiveOne`:
-   `HistoryMark.self is any Encodable.Type` (and `Decodable`) may draw an
-   "always false" warning; if a macOS run warns or fails on it, move the
-   check into a generic probe, `func conforms<T>(_: T.Type) -> Bool {
-   T.self is any Encodable.Type }`, which the compiler cannot fold.
-   In WSIEData, `SessionSnapshotRepository.load` reads
-   `row["last_event_id"]`, `row["start_seq"]` and `row["read_rule"]` into
-   typed locals for GRDB's generic `Row` subscript (compiled on the
-   stand-in only). Delete once a macOS run compiles it.
-3. Branch `data-fault-hook`, not compiled locally (WSIEData builds only on
-   macOS): `Sources/WSIEData/StoreFaults.swift`, `StoreFaults.check` —
-   `DatabaseError(resultCode:message:)` and the `ResultCode` statics
-   `.SQLITE_FULL` and `.SQLITE_IOERR` (read against the GRDB 7.11.1
-   source, not compiled); `Tests/WSIEDataTests/StoreFaultTests.swift` —
-   `#require(throws: DatabaseError.self)` used for its returned error.
-   Delete once a macOS run compiles them.
 
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
@@ -583,7 +557,10 @@ the `#filePath` read of `shipped-migrations`; the third ran
 mathematical bold capitals) comes back from a file through real GRDB
 scalar for scalar; the fourth compiled the BLOB code (`Data` arguments,
 `Data.fetchOne`, a `Row` subscript to `Data`). No GRDB call behaved
-differently from the Windows stand-in. Not known: whether GRDB on Apple
+differently from the Windows stand-in. The macOS job on 1c19013
+(PR 52) built the `data-history-as-of-start` and `data-fault-hook`
+batches: `SessionSnapshotRepository.load`'s typed `Row` reads,
+`DecideModel.show(_:canUndo:)`, and `StoreFaults` with its tests. Not known: whether GRDB on Apple
 binds an empty `Data` as NULL or as a zero-length BLOB (the stand-in does
 the latter). Nothing relies on it: the snapshot table refuses both NULL
 and `X''`, the queue repository never sends empty bytes (it deletes the
@@ -614,54 +591,24 @@ its entries on macOS: the `Wait` and `StepLog.reached` helpers, the
 typealias in `RestaurantProvider.swift` and the `FixtureProvider` init
 and tests.
 
-Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
-and slot; app spec 2.1 and 2.5), not yet built on Apple:
+That tree holds the phase 9 seams (9ce3db0: the data-sharing switch,
+Nearby's events and slot), so the same run built them too: the switch's
+`Task` line in `Shell/AppShell.swift`, `AppRouter.nearby`'s `didSet`,
+`NearbySlot` and `NearbySaved`, `NearbyArea.cover(...save:)`,
+`SessionSnapshotRepository.saveNearby` and their tests. The macOS job on
+1c19013 (PR 52) built what changed in them since: the history mark on
+`saveNearby` and `loadNearby`, and `AppShellTests.storedTelemetry`. Their
+entries are gone.
 
-1. `Shell/AppShell.swift`, `setTelemetryEnabled(_:)` — a throwing
-   `Task { ... try await self.applyTelemetry(on) }` read through
-   `run.result` for the line (`lastInLine`, a `Task<Void, Never>`) and
-   `run.value` for the caller; `self` captured strongly in a `Task` on a
-   main-actor class under Swift 6.
-2. `Shell/AppShell.swift`, `hooks` — `setTelemetryEnabled: { [weak self]
-   on in try await self?.setTelemetryEnabled(on) }`: an optional-chained
-   `try await` that yields `Void?` where the hook returns `Void`.
-3. `Shell/AppShell.swift`, `init(fixture:client:)` — a default argument
-   `FixtureTelemetrySwitch()` (a main-actor class) in a main-actor init,
-   and the `@MainActor (Bool) async -> Void` closure that appends to it.
-4. `Shell/AppShell.swift`, `init(...restoredRoute:)` — a default
-   `@MainActor (DecideModel, NearbyRoute.ID) -> NearbyRoute?` closure
-   argument calling a method on `DecideModel`; `router.nearbyChanged`
-   and `restoreNearby` run after every stored property is set.
-5. `Shell/AppRouter.swift`, `nearby` — a `didSet` on a stored property of
-   an `@Observable` class, and an `@ObservationIgnored` optional
-   `@MainActor` closure property.
-6. `Shell/NearbySlot.swift`, `NearbySlot` — `Codable` on a
-   `nonisolated` struct in a module with
-   `.defaultIsolation(MainActor.self)`, used with
-   `JSONEncoder`/`JSONDecoder` from a main-actor caller.
-   `Nearby/NearbySaved.swift`, `NearbySaved`, the same.
-7. `Nearby/NearbyArea.swift`, `cover(route:deps:router:events:restored:save:)`
-   — an `@escaping @MainActor (NearbySaved) -> Void` parameter, and
-   `Shell/RootScene.swift`, `areaCover`, which passes `{
-   shell.saveNearby($0, for: route) }` (implicit `self` of the view
-   struct in an escaping closure).
-8. `Decide/DecideModel.swift`, `restoredRoute(for:)` — `NearbyRoute.ID`
-   as a parameter type in A's file.
-9. `App/AppEnvironment.swift`, the `setTelemetrySending:` closure —
-   `await ref.environment?.senders.telemetry.setEnabled(on)`, an optional
-   chain into an actor method.
-10. `Sources/WSIEData/SessionSnapshotRepository.swift`, `saveNearby`,
-    `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
-    `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
-    stand-in ran them.
-11. Tests: `AppShellTests.storedTelemetry` (the `TelemetryClient` init
-    labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
-    `AppShellTests` switch tests (`#require` on `try` inside an
-    argument list; a `@MainActor` closure handed to `makeShell`),
-    `NearbySlotTests` (`@Test(arguments:)` over `AppSheet` and a
-    `CaseIterable` enum; `JSONSerialization` casts) and
-    `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient`
-    (`await` on an actor's `isEnabled` inside `#expect`).
+The `macos` job of PR 56 built and ran the haptics host, the install
+epoch, the data-sharing marker, the Yelp switch, the attest work's
+priority and their tests. Their entries are gone.
+
+Compile time, not yet built on Apple:
+
+1. `NoAppAttest.init(clearing:)` in `Attest/AppAttesting.swift` and
+   `clearAttestKey` in `App/AppEnvironment.swift`, `AppEnvironment.live`
+   — `clearKeychain`, a static method, passed as a `@Sendable` closure.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
@@ -688,7 +635,22 @@ Run time (open until the named check passes):
    Nearby, then a sheet from it, and check the sheet shows. Removed once
    that pass shows the sheet, or once the tour has a state that presents a
    sheet from the open cover.
-3. (Removed: the `HostedTests.areLoaded` bundle check passed both its
-   checks in CI run 49298595437,
+3. `project.yml`, the scheme's `environmentVariables`, read by
+   `HostedTests.areRunning` in `App/AppEnvironment.swift`: the test host
+   gets the variable and a UI test's app does not (Apple's
+   `xcodebuild.xctestrun` manual). Removed once
    `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
-   `LaunchTests.testAppLaunchesToDecideHome`.)
+   `LaunchTests.testAppLaunchesToDecideHome` pass with it.
+4. `App/AppEnvironment.swift`, `afterFirstFrame()`, and
+   `App/RootView.swift`, the `.active` case — the two calls that start
+   `AppShell.retrySharingOff()`. No test drives either:
+   `afterFirstFrame` also starts the attest and flush, and the scene
+   phase comes only from a real scene. Watch: on a device, with the
+   marker set by hand in a debug build, launch, and come back from the
+   background; the log shows "marker cleared" each time it was set.
+   Removed once a hosted test drives `afterFirstFrame` or that pass is
+   done.
+5. `fastlane/Fastfile`, the `sh` call to
+   `scripts/ci/check_archive_switch.py` — written from memory of fastlane
+   (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
+   Removed once the first `beta` run passes it.

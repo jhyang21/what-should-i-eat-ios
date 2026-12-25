@@ -47,8 +47,9 @@ public struct PlaceFilters: Sendable, Hashable {
         self.limit = min(max(limit, 1), Self.maximumLimit)
     }
 
-    /// The refinements these filters ask for that a provider may not
-    /// support: `.cheaper` when there is a price cap, `.openNow` when set.
+    /// The refinements these filters ask for: `.cheaper` when there is a
+    /// price cap, `.openNow` when set. Not `.closer`, which leaves no mark a
+    /// provider could fail to apply: a sort and a radius.
     public var requestedRefinements: Set<PlaceRefinement> {
         var asked = Set<PlaceRefinement>()
         if priceMax != nil { asked.insert(.cheaper) }

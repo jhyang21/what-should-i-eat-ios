@@ -134,6 +134,28 @@ struct MigrationTests {
         #expect(Fingerprint.normalized("SELECT  'it''s  here' ,\n x") == "SELECT 'it''s  here' , x")
     }
 
+    @Test("no migration has SQL the fingerprint would read wrongly")
+    func statementsAreReadable() {
+        for migration in Schema.migrations {
+            for sql in migration.statements {
+                #expect(Fingerprint.unreadable(in: sql) == nil, "\(migration.id): \(sql.prefix(60))")
+            }
+        }
+    }
+
+    @Test("SQL that would give two schemas one fingerprint is refused", arguments: [
+        ("--", "CREATE TABLE t (a -- note\n, b)", "CREATE TABLE t (a -- note , b)"),
+        ("/*", "SELECT 1 /* it's */ + ' x'", "SELECT 1 /* it's */ + '  x'"),
+        ("[", "CREATE TABLE t ([a b])", "CREATE TABLE t ([a  b])"),
+        ("`", "CREATE TABLE t (`a b`)", "CREATE TABLE t (`a  b`)"),
+        ("\u{A0}", "CREATE TABLE t (a\u{A0}b)", "CREATE TABLE t (a\u{A0}\u{A0}b)"),
+    ])
+    func unreadableSQLIsRefused(_ mark: String, _ one: String, _ other: String) {
+        #expect(Fingerprint.normalized(one) == Fingerprint.normalized(other))
+        #expect(Fingerprint.unreadable(in: one) == mark)
+        #expect(Fingerprint.unreadable(in: other) == mark)
+    }
+
     @Test("every migration has an upgrade seed")
     func everyMigrationHasASeed() {
         #expect(Set(Self.seeds.keys) == Set(Schema.migrations.map(\.id)))

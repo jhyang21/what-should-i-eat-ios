@@ -15,7 +15,7 @@ its target's `Wait.until` instead (`AppTests/Wait.swift`,
 awaited task gets the core, the sleep throws once a time limit cancels the test, and a step
 that never comes fails at the deadline with an issue that names it. The copies exist because
 no test-support target is shared by the kit's test targets and the app tests; keeping them
-the same keeps one interval and one deadline.
+the same keeps one interval and one default deadline.
 
 Outside the rule: a loop of `await Task.detached {}.value` (the `poolTurns` loops in
 `AppTests/AppEnvironmentTests.swift`, the `settleTurns` loops in

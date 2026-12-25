@@ -1146,14 +1146,6 @@ struct YelpPlaceLookupTests {
         #expect(try await lookup.place(Self.ref) != nil)
         #expect(transport.callCount == 2)
     }
-
-    @Test func theBusinessPageIsBuiltFromTheIdAlone() throws {
-        #expect(YelpLinks.businessPage(for: Self.ref)?.absoluteString == "https://www.yelp.com/biz/synthPho0000000000001a")
-        #expect(YelpLinks.businessPage(for: try PlaceRef(source: .yelp, id: "a/b")) == nil)
-        #expect(YelpLinks.businessPage(for: try PlaceRef(source: .yelp, id: "a?b")) == nil)
-        let apple = try #require(PlaceFixtures.apple.first { $0.hasStableID })
-        #expect(YelpLinks.businessPage(for: apple.ref) == nil)
-    }
 }
 
 /// `ApplePlaceLookup` with MapKit stubbed out.

@@ -1,8 +1,11 @@
 import GRDB
 
-/// One schema step. Migrations run forward only and a shipped one never
-/// changes: add a new one. `MigrationTests` freezes each migration's text
-/// and upgrades a seeded database from every earlier version.
+/// One schema step. Migrations run forward only, and one listed in
+/// `shipped-migrations` (v1 is) never changes: add a new one, last.
+/// `scripts/ci/check_shipped_migrations.py` holds the list, each listed
+/// migration's SQL, this type and `Schema.migrator` as they are;
+/// `MigrationTests` upgrades a seeded database from every earlier version.
+/// Comments go in the Swift, not in the SQL (`Fingerprint.unreadable`).
 struct Migration: Sendable {
     let id: String
     let statements: [String]
@@ -92,10 +95,11 @@ enum Schema {
         // at most `EventRetention.pruneEvidenceDays` of them. The age prune
         // needs that many days after an event's expiry before it deletes it.
         //
-        // `wipe_seq` counts "Delete everything" runs and only grows. A
-        // session reads it when it starts and saves its snapshot only while
-        // it is unchanged (`SessionSnapshotRepository.Epoch`), so a session
-        // live during a wipe never writes itself back. Like `erase_seq` it
+        // `wipe_seq` counts "Delete everything" runs and only grows. Each
+        // save carries the value its install read and goes through only
+        // while it is unchanged
+        // (`SessionSnapshotRepository.Epoch`), so a session live during a
+        // wipe never writes itself back. Like `erase_seq` it
         // is this device's alone; a sync must never copy it.
         //
         // `live_start_seq` counts live starts and wipes and only grows
