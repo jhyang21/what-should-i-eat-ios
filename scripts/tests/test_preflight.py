@@ -402,10 +402,10 @@ class CiParity(unittest.TestCase):
 
     def test_a_changed_or_new_container_fails_the_check(self):
         cases = {
-            "the Swift image": edit(self.text, self.DIGEST, "swift:5.10"),
+            "the Swift image": self.text.replace(self.DIGEST, "swift:5.10"),
             "a container on another job": edit(self.text, self.DESIGN_JOB, self.DESIGN_JOB + "    container: python:3.9\n"),
-            "container env": edit(self.text, f"container: {self.DIGEST}\n",
-                                  f"container:\n      image: {self.DIGEST}\n      env:\n        STRICT: \"0\"\n"),
+            "container env": self.text.replace(f"container: {self.DIGEST}\n",
+                                               f"container:\n      image: {self.DIGEST}\n      env:\n        STRICT: \"0\"\n"),
         }
         for why, edited in cases.items():
             with self.subTest(why):
