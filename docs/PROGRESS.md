@@ -120,20 +120,31 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - 2026-12-10: the migration freeze is a check. `shipped-migrations` (in
   `WSIEDataTests`) lists each shipped migration id with its
   fingerprint, and the test fails when a listed migration changes.
+- 2026-12-24: one rule for the freeze: v1 is frozen now, before the first
+  TestFlight build. A schema change is a new migration (v2), listed after
+  it. CI runs `scripts/ci/check_shipped_migrations.py --frozen-only` on
+  every pull request and push to main: the list only grows, held to its own
+  history on main; listed migrations keep their SQL and come first, in the
+  list's order; `Schema.migrator` stands as the script pins it and nothing
+  else registers a migration; a statement has no SQL comment.
 - 2026-12-13: the TestFlight workflow runs
-  `scripts/ci/check_shipped_migrations.py` before it builds. It fails while
-  the app target links a WSIEKit product that reaches WSIEData (directly or
-  through another target) and `shipped-migrations` does not list every
-  migration in `Schema.swift`. It also fails, whatever the app links,
-  when a listed migration's fingerprint, computed from the source, is not
-  the listed one. Until the first such TestFlight build, v1 may
-  still change; from then on it is frozen. Listed 2026-12-24, before the
-  first upload, with the data-sharing default already off.
-- 2026-12-24, open: turning data sharing off can leave old events for the
-  next launch when the phone can write neither the cleared queue nor the
-  setting (a full disk) and the app ends before a later save (app-spec
-  2.1). Owner: the data-layer maintainer; closed when a failed clear can
-  no longer send at the next launch, with a test.
+  `scripts/ci/check_shipped_migrations.py` before it builds: the checks
+  above (a dispatched build waits for no CI run), and it fails while the
+  app target links a WSIEKit product that reaches WSIEData (directly or
+  through another target) and main's `shipped-migrations` does not list
+  every migration in `Schema.swift`. So a build with a new migration goes
+  out only once main has its line. v1 was listed 2026-12-24, with the
+  data-sharing default already off.
+- 2026-12-24, open: when the phone cannot write the cleared queue (a full
+  disk) and the app ends before a later save, the next launch with sharing
+  on sends the old events (app-spec 2.1, "Limits"). Three ways: an off
+  that neither the setting nor the marker (`SharingOffMarker`) kept; a
+  "Delete everything" that throws with sharing on, which writes no
+  setting; an off and then on whose setting writes both work. The marker
+  covers an off whose setting write alone fails: the next launch starts
+  off and drops the queue. Owner: the data-layer maintainer; closed when a failed clear can no
+  longer send at the next launch, with a test for each of: an off, a delete
+  that throws, and an off then on, each with every queue clear failing.
 - 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
   place) as well as on `uid`: the same meal saved on two devices gets two
   uids, and the table allows one row per dish and place. Owner: the sync
@@ -397,6 +408,26 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   epoch fence, and `SessionSnapshotRepository.clear(db)` deletes it with
   the snapshot, so Start over and the three erase paths take it too. The
   typed place it may hold stays on the phone and never goes in telemetry.
+- 2026-12-14: The shell hosts the one haptics player at the root
+  (`RootScene`, `.wsieHaptics(shell.haptics)`); before, no area's haptics
+  played. `check_haptics_host` fails if the host goes or a second one
+  comes. The shell now hands each model a session-snapshot epoch reader.
+  It reads the epoch at launch; a failed read is tried again on the next
+  call, and once "Delete everything" has gone through every earlier
+  reader throws `staleEpoch`, so a replaced model can never save into
+  the new install. `check_nonisolated_identifiable` fails on an
+  `Identifiable` type in WSIEFeatures that is not `nonisolated`, the
+  Swift 6 error branch B hit.
+- 2026-12-14: Data sharing fails closed. Before, if the store could not
+  write "off", sharing stayed off for that launch only. Now a marker in
+  `UserDefaults` (`SharingOffMarker`, the one defaults user; the privacy
+  manifest declares reason CA92.1) keeps the "off", every client starts
+  from it, and the shell writes "off" again at launch and on each return
+  to the foreground until the store holds it. A failed "off" no longer
+  throws, so the Settings branch drops its "off failed" state.
+  `check_feature_rules` fails a raw `.telemetryEnabled(` read, and
+  `check-hygiene.py` fails if the manifest's UserDefaults entry and the
+  files allowed to use defaults disagree.
 - 2026-12-14: a session restored or rebuilt reads, event for event, the
   history its live start read (app spec 2.5, G11). The log now shrinks
   only at a live start (`DataStore.startSession`) and on the three
@@ -422,3 +453,32 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `NearbyRoute.historyMark`, which the shell passes on each save. A
   rebuild by another build's read rule throws `readRuleChanged`. No hard
   ceiling on the log (app spec 2.5 says why and when to revisit).
+- 2026-12-24: The first public release leaves Yelp out of the build, not
+  only off on the server (app spec 2.1, "The Yelp switch"). Before, every
+  search sent its point, dish word and install id to `wsie_nearby` before
+  Apple was asked, key or no key. `YELP_PROVIDER_ENABLED` in
+  `Config/App.xcconfig` is the one setting, `NO` by default. The store
+  texts and the privacy manifest now describe a build with Yelp off, and
+  `scripts/tests/test_yelp_switch.py` fails when they and the value
+  disagree, or a second place sets or decides it. Turning it on needs a
+  paid Yelp plan (the owner) and `docs/store/yelp-on.patch`, which holds
+  the switch and every Yelp-on text; the same test proves that it still
+  applies and that the texts then match.
+  Owed when each branch takes this change: `feature-settings` (branch D's
+  writer): "What's shared" and Acknowledgements name Yelp; make both follow
+  `FeatureDependencies.asksYelp`. The Nearby branch (B's writer): show
+  Closer, Cheaper and Open now only when in
+  `PlaceResults.supportedRefinements` (lead's ruling, 2026-12-25). Each
+  provider declares what it can apply; Apple applies Closer alone. That
+  branch also owes a model test (Apple's results offer Closer alone), and
+  its `PlaceResults(` calls need the new `supportedRefinements` argument.
+  A saved Yelp place whose lookup fails shows the dish only, and no link is
+  ever built from an id (app spec 6.3, D9): `YelpLinks.businessPage` is gone.
+  Off, App Attest does not run either (lead's ruling, 2026-12-24): nothing
+  registers, a key an earlier build left goes at launch, and the install id
+  goes out with shared usage data only. Turning Yelp on brings App Attest
+  and its texts back. Owed for the phone pass: install a build with Yelp on,
+  then one with it off, and check that the Keychain item is gone.
+  Owed to the stand-in compile of `App/`: a call that missed a new
+  argument of `AppEnvironment.init` passed every local check, since nothing
+  on Windows type-checks `App/`; make that call its first mutant.

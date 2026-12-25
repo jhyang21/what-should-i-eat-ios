@@ -43,5 +43,7 @@
 	<string>$(SUPABASE_URL)</string>
 	<key>SupabaseAnonKey</key>
 	<string>$(SUPABASE_ANON_KEY)</string>
+	<key>YelpProviderEnabled</key>
+	<string>$(YELP_PROVIDER_ENABLED)</string>
 </dict>
 </plist>

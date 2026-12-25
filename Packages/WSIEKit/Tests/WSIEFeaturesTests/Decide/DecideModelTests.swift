@@ -16,7 +16,8 @@ struct DecideModelTests {
     @Test func showRefusesASessionThatIsNotTheLiveOne() throws {
         let deps = try FeatureDependencies.fixture()
         let model = DecideModel(
-            deps: deps, router: AppRouter(), events: StoreEvents(), state: DecideModel.homeState(deps))
+            deps: deps, router: AppRouter(), events: StoreEvents(),
+            readEpoch: { try deps.store.sessionSnapshot.epoch() }, state: DecideModel.homeState(deps))
         let first = try model.newSession()
         try deps.store.events.record(.rejected, dishId: deps.catalogue.dishes[0].id, sessionId: nil, mode: .guided)
         let live = try model.newSession()

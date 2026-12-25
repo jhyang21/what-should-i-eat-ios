@@ -4,7 +4,7 @@
     {
       "file": "Sources/WSIEServices/Attest/AppAttestClient.swift",
       "cut": "file",
-      "reason": "DeviceCheck and Security calls; features see AppAttesting only"
+      "reason": "DeviceCheck and Security calls; features see AppAttesting only, and stand-ins/WSIEServices gives the slot that NoAppAttest clears"
     },
     {
       "file": "Sources/WSIEServices/Location/CoreLocationService.swift",

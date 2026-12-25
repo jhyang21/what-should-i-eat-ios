@@ -11,7 +11,7 @@ claims), and go above the screen when the frames are made.
 | 2 | `decide-questions-1` | A few quick questions | One question, answer cards (and, today, the line "I stop asking as soon as I know.", an app "I" line the owner may remove) |
 | 3 | `reveal-instant` | Or skip them | A pick from "Just tell me" |
 | 4 | `reveal-restricted` | Set what you avoid | Diet note with "typical recipe; confirm with the restaurant" |
-| 5 | `nearby-yelp-down` | Places close by | Map with pins and place rows, "From Apple Maps" |
+| 5 | `nearby-yelp-down` | Places close by | Map with pins and place rows, "Apple Maps" tag |
 | 6 | `meals-saved` | Keep the good ones | Saved meals |
 | 7 | `meals-history` | Remember what you ate | History with "Did you eat it?" |
 
@@ -19,6 +19,11 @@ claims), and go above the screen when the frames are made.
 title screen, and the first frame should show a result.
 
 ## Why shot 5 uses the Apple Maps state
+
+With Yelp off (`Config/App.xcconfig`), as in the first release, Apple Maps is
+the only source the app has, so no other Nearby state may be shown. The tour state's
+result is marked a fallback, which the shipped app's never is; Nearby shows
+no sign of it. With Yelp on:
 
 `nearby-yelp` shows the Yelp logo and stars. Yelp's API Terms, section 4:
 "You may not use the API, Yelp Content, or Yelp Brand Features for any

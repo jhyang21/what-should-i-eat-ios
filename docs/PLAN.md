@@ -104,7 +104,7 @@ Create the public GitHub repo · install Swift in WSL · push branches, open and
 
 ## Open items (do not block the build)
 
-- **Yelp plan ($229+/month) before public launch** — the owner's call after the beta; the app runs on Apple search without it.
+- **Yelp plan ($229+/month) before a public release that asks Yelp** — the owner's call after the beta. The first public release ships with Yelp off in the build (`Config/App.xcconfig`; app-spec 2.1) and runs on Apple search.
 - Does Yelp's "no generative AI" clause cover on-device models? Matters only for P1; ask Yelp then.
 - Halal/kosher: the filter excludes obvious ingredients and adds a search word; it never claims certification.
 - Sim thresholds marked provisional get set from the first baseline run; a small human "think of a dish" test is still needed in beta.

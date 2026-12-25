@@ -1,0 +1,8 @@
+// Settings the app ships with, tracked so a change to one is reviewed.
+
+// Whether this build may ask Yelp: YES or NO. NO leaves the Yelp provider
+// out, so no place search or saved-place lookup goes to our server; Apple
+// Maps answers. Set here only. The privacy answers, the policy and the other
+// store texts depend on it: scripts/tests/test_yelp_switch.py fails until
+// they match.
+YELP_PROVIDER_ENABLED = NO
