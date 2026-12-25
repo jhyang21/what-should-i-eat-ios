@@ -238,9 +238,9 @@ enum TourChecks {
         }
     }
 
-    /// A toggle chip carries the toggle trait and says its state; a
-    /// one-shot chip is a plain button with no state (DesignDoc.md,
-    /// section 2, Chip).
+    /// A toggle chip carries the toggle trait, which XCUI reports as a
+    /// switch or a toggle, and says its state; a one-shot chip is a plain
+    /// button with no state (DesignDoc.md, section 2, Chip).
     static func toggleChips(_ app: XCUIApplication) {
         guard let elements = screenElements(after: TourID.chipOn, app, missing: "no toggle chip on the page",
                                             check: "the toggle chip check") else { return }
@@ -251,8 +251,11 @@ enum TourChecks {
         }
         for (id, state) in [(TourID.chipOn, TourID.chipStateOn), (TourID.chipOff, TourID.chipStateOff)] {
             guard let toggle = chip(id) else { continue }
-            XCTAssertEqual(toggle.elementType, .toggle,  // tour-failure: state
-                           "\(id): element type \(toggle.elementType.rawValue), not a toggle")
+            // iOS 27.2 reports the trait as `.switch` (raw value 40), not
+            // `.toggle` (41): screenshots run 49464321026. Either names
+            // the role; a plain button is neither.
+            XCTAssertTrue([XCUIElement.ElementType.toggle, .switch].contains(toggle.elementType),  // tour-failure: state
+                          "\(id): element type \(toggle.elementType.rawValue), not a toggle or a switch")
             XCTAssertEqual(toggle.value as? String, state, "\(id): reads \(String(describing: toggle.value))")  // tour-failure: state
         }
         if let action = chip(TourID.chipAction) {

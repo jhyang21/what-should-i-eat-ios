@@ -89,6 +89,7 @@ struct MigrationTests {
             try db.execute(sql: "INSERT INTO telemetry_queue (id, data) VALUES (1, X'7631')")
             try db.execute(
                 sql: "INSERT INTO session_snapshot (id, data, saved_at) VALUES (1, X'7631', ?)", arguments: [time])
+            try db.execute(sql: "INSERT INTO nearby_snapshot (id, data) VALUES (1, X'763142')")
         },
     ]
 
@@ -160,6 +161,9 @@ struct MigrationTests {
                  try Data.fetchOne(db, sql: "SELECT data FROM session_snapshot WHERE id = 1"),
                  try Int64.fetchOne(db, sql: "SELECT wipe_seq FROM settings WHERE id = 1"))
             }
+            let nearby = try queue.read { db in
+                try Data.fetchOne(db, sql: "SELECT data FROM nearby_snapshot WHERE id = 1")
+            }
 
             let store = try DataStore(database: AppDatabase(queue), clock: TestClock().wall)
             let version = Schema.migrations[last].id
@@ -184,6 +188,8 @@ struct MigrationTests {
             let seq = try #require(wipeSeq, "the seed wrote no wipe_seq")
             #expect(seq > 0, "the seed left wipe_seq at its default")
             #expect(try store.sessionSnapshot.load()?.data == snapshot, "from \(version)")
+            #expect(nearby != nil, "the seed wrote no Nearby bytes")
+            #expect(try store.sessionSnapshot.loadNearby() == nearby, "from \(version)")
             // A session saved before the upgrade still saves after it.
             #expect(try store.sessionSnapshot.epoch() == .init(wipeSeq: seq), "from \(version)")
             try store.sessionSnapshot.save(Data("after upgrade".utf8), epoch: .init(wipeSeq: seq))
@@ -350,6 +356,8 @@ struct StableValueTests {
         // One row on this device (id = 1), replaced whole; a sync never
         // copies a session in progress.
         "session_snapshot": "one local row",
+        // Nearby's part of the same session.
+        "nearby_snapshot": "one local row",
         // The same: one row of this device's unsent telemetry.
         "telemetry_queue": "one local row",
     ]
@@ -365,6 +373,8 @@ struct StableValueTests {
         "taste_event": "append-only",
         // Replaced whole on each save; saved_at is its only time.
         "session_snapshot": "replaced, never edited",
+        // Replaced whole on each save, and keeps no time at all.
+        "nearby_snapshot": "replaced, never edited",
         "telemetry_queue": "replaced, never edited",
     ]
 

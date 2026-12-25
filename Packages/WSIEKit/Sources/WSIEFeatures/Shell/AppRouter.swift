@@ -7,7 +7,16 @@ import Observation
 @Observable
 final class AppRouter {
     var sheet: AppSheet?
-    var nearby: NearbyRoute?
+    var nearby: NearbyRoute? {
+        didSet {
+            if nearby != oldValue { nearbyChanged?(nearby) }
+        }
+    }
+
+    /// The shell's: told each time the cover opens, closes or moves to
+    /// another route, by whatever path, so Nearby's slot (2.5) follows the
+    /// cover.
+    @ObservationIgnored var nearbyChanged: (@MainActor (NearbyRoute?) -> Void)?
 
     /// Opens Nearby over the reveal. Closes any sheet first: Nearby comes
     /// only from Decide (D12).

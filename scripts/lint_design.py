@@ -62,7 +62,9 @@ when an entry of UITests/TourPending.json is malformed or names a registered
 state (check_tour_pending); when a feature fixture and the tour's
 .fixture lines or the areas' copied ids disagree (check_feature_tour);
 when feature code breaks a rule of docs/app-spec.md, section 5, or
-builds a second telemetry queue store (check_feature_rules); when shipped
+builds a second telemetry queue store (check_feature_rules); when an
+area's seam and the seam table of docs/app-spec.md, 3.2 disagree on a name
+or a label (check_seams); when shipped
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
 .unbound( (check_unbound_marks); when a UI test writes a "wsie.primary"
 literal instead of calling AuditPolicy.primaryID (check_primary_literals);
@@ -1113,6 +1115,10 @@ GEO_POINT = re.compile(r"\bGeoPoint\(")
 # A modifier, not a member call such as `MealsArea.sheet(`.
 PRESENTATION = re.compile(r"(?<!\w)\.(sheet|fullScreenCover)\(")
 QUEUE_STORE = re.compile(r"\bDataTelemetryQueueStore\(")
+# Group 1 is set on the shell's hook, as Settings holds it (`env`) or the
+# shell names it (`hooks`).
+TELEMETRY_WRITE = re.compile(r"(\b(?:env|hooks)\s*)?\.setTelemetryEnabled\(")
+TELEMETRY_OWNER = FEATURES_DIR / "Shell" / "AppShell.swift"
 
 
 def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
@@ -1126,7 +1132,10 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
     - no `GeoPoint(` (no default location);
     - one `DataTelemetryQueueStore(` call in all of them, the root's first
       store; every later store is the one before's `successor()`, so one
-      install id's events are never saved under another (app-spec 2.1).
+      install id's events are never saved under another (app-spec 2.1);
+    - `.setTelemetryEnabled(` only in Shell/AppShell.swift or on the
+      shell's hook (`env.` or `hooks.`), so the live client hears of every
+      change to the setting (app-spec 2.1, "The data-sharing switch").
     And everywhere: a view that presents a sheet or cover applies
     `.behindPresentation(` earlier in the same chain, so the screen under it
     leaves the accessibility tree (app-spec 4.1)."""
@@ -1164,6 +1173,12 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                                     "never makes up a location (docs/app-spec.md, 5)")
             queue_stores += [f"{where}:{line_of(code, match.start())}" for match in QUEUE_STORE.finditer(code)
                              if shipped(match.start())]
+            if path != TELEMETRY_OWNER:
+                for match in TELEMETRY_WRITE.finditer(code):
+                    if shipped(match.start()) and match.group(1) is None:
+                        problems.append(f"{where}:{line_of(code, match.start())}: the data-sharing setting changes "
+                                        "only through the shell's hook (env.setTelemetryEnabled), which also turns "
+                                        "the live client (docs/app-spec.md, 2.1)")
             for match in PRESENTATION.finditer(code):
                 if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
                     problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "
@@ -1218,6 +1233,70 @@ def check_primary_literals(root=None):
         text = path.read_text(encoding="utf-8")
         for match in PRIMARY_LITERAL.finditer(text):
             problems.append(f"{shown(path)}:{line_of(text, match.start())}: {PRIMARY_LITERAL_MESSAGE}")
+    return problems
+
+
+APP_SPEC = ROOT / "docs" / "app-spec.md"
+SEAM_HEADING = "### 3.2 Seams per area"
+SPEC_SEAM = re.compile(r"`(\w+Area)\.(\w+)\(((?:\w+:)*)\)`")
+AREA_ENUM = re.compile(r"\benum\s+(\w+Area)\b")
+# Group 1 is set for a private or fileprivate func, which is no seam.
+SEAM_FUNC = re.compile(r"^[ \t]*(?:@\w+\s+|(?:public|internal|nonisolated)\s+)*((?:file)?private\s+)?"
+                       r"(?:(?:nonisolated|@\w+)\s+)*static\s+func\s+(\w+)\s*\(", re.MULTILINE)
+
+
+def spec_seams(text=None):
+    """The seams in the table of docs/app-spec.md, 3.2: `Area.name(a:b:)`
+    in the rows of the first table after the heading."""
+    text = APP_SPEC.read_text(encoding="utf-8") if text is None else text
+    start = text.find(SEAM_HEADING)
+    if start < 0:
+        return None
+    rows, in_table = [], False
+    for line in text[start:].splitlines()[1:]:
+        if line.startswith("|"):
+            in_table = True
+            cells = line.split("|")
+            rows.append(cells[2] if len(cells) > 2 else "")
+        elif in_table:
+            break
+    return {f"{area}.{name}({labels})" for row in rows for area, name, labels in SPEC_SEAM.findall(row)}
+
+
+def code_seams(features_dir=None):
+    """The seams the areas declare: each `static func` of the `<Name>Area`
+    enum in `<Folder>/<Name>Area.swift` that is not private or fileprivate,
+    as `Area.name(a:b:)`."""
+    features_dir = FEATURES_DIR if features_dir is None else features_dir
+    seams = {}
+    for path in sorted(features_dir.glob("*/*Area.swift")):
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+        area = AREA_ENUM.search(code)
+        if not area:
+            continue
+        for match in SEAM_FUNC.finditer(code):
+            if match.group(1):
+                continue
+            parameters = [part.strip() for part in split_arguments(argument_after(code, match.end(), True))
+                          if part.strip()]
+            labels = "".join(part.split(":")[0].split()[0] + ":" for part in parameters)
+            seams[f"{area.group(1)}.{match.group(2)}({labels})"] = f"{shown(path)}:{line_of(code, match.start())}"
+    return seams
+
+
+def check_seams(spec_text=None, code=None):
+    """Each seam the shell calls (docs/app-spec.md, 3.2) is declared in its
+    area's `*Area.swift` with the labels the table gives, and each seam an
+    area declares is in the table, so an area agent coding against the spec
+    and the shell calling the code agree."""
+    spec = spec_seams(spec_text)
+    code = code_seams() if code is None else code
+    if spec is None:
+        return [f"docs/app-spec.md: no '{SEAM_HEADING}' heading to read the seams from"]
+    problems = [f"docs/app-spec.md, 3.2: {seam} has no matching static func in an *Area.swift"
+                for seam in sorted(spec - code.keys())]
+    problems += [f"{code[seam]}: {seam} is not in the seam table of docs/app-spec.md, 3.2"
+                 for seam in sorted(code.keys() - spec)]
     return problems
 
 
@@ -2232,7 +2311,7 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(), *check_primary_literals(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(), *check_primary_literals(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
         print(message)

@@ -137,8 +137,10 @@ screen sets it; a chip group gets the whole row width, and anything beside
 it goes above or below it at accessibility sizes. VoiceOver: each chip is
 a button, except a toggle chip, which is a toggle: it carries the
 `.isToggle` trait and says "On" or "Off" as its value (`WSIEChipState`),
-so VoiceOver reads its state and that a tap changes it. The tour checks
-both on gallery-chips (`TourChecks.toggleChips`).
+so VoiceOver reads its state and that a tap changes it. XCUI reports the
+trait as a switch (iOS 27.2, screenshots run 49464321026) or a toggle;
+the tour checks the role and the value on gallery-chips
+(`TourChecks.toggleChips`).
 
 **Tag.** `WSIETag(_:notApplied:)`: a short label on a place or a dish,
 such as a source ("Apple Maps") or a diet or refine word. `footnote` in

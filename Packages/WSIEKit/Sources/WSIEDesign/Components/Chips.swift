@@ -51,7 +51,7 @@ public struct WSIEChip: View {
             .frame(minHeight: WSIESize.chipHeight)
         }
         .buttonStyle(WSIEPressStyle(.chip(isSelected: selected)))
-        .accessibilityAddTraits(item.isSelected == nil ? [] : .isToggle)
+        .accessibilityAddTraits(WSIEChipState.traits(isOn: item.isSelected))
         .wsieAccessibilityValue(WSIEChipState.value(isOn: item.isSelected, notApplied: item.notApplied))
     }
 }
@@ -80,6 +80,12 @@ public nonisolated enum WSIEChipState {
     public static func value(isOn: Bool?, notApplied: String?) -> String? {
         let parts = [isOn.map { $0 ? on : off }, notApplied].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
+    /// The traits a chip adds: the toggle trait for a toggle chip, none for
+    /// a one-shot chip, so it stays a plain button.
+    static func traits(isOn: Bool?) -> AccessibilityTraits {
+        isOn == nil ? [] : .isToggle
     }
 }
 

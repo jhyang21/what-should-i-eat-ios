@@ -219,28 +219,53 @@ struct YelpEdgeProviderTests {
         #expect(result.places.map(\.ref) == PlaceFixtures.yelp.map(\.ref))
     }
 
-    /// `PlaceRef` refuses a blank id, so the row is dropped, not shown with
-    /// an id nobody can save or open.
-    @Test func aRowWithABlankIDIsDropped() async throws {
-        let json = #"""
-        {"source":"yelp","matchedTerm":"pho","rung":0,"places":[
-          {"id":" \u3000","name":"Blank ID"},
-          {"id":"synthBlank0000000000001","name":"Kept"}
-        ]}
-        """#
-        let result = try await provider(StubTransport(always: StubTransport.status(200, json: json))).search(query())
-        #expect(result.places.map(\.name) == ["Kept"])
+    /// One Yelp row as `wsie_nearby` sends it, with every field a row must
+    /// show (stars, review count, a yelp.com link). `changes` replaces a
+    /// field with a raw JSON value, or removes it where the value is nil.
+    static func yelpRow(id: String, name: String = "Kept", _ changes: [String: String?] = [:]) -> String {
+        var fields: [(key: String, json: String)] = [
+            ("id", "\"\(id)\""), ("name", "\"\(name)\""), ("rating", "4.5"), ("reviewCount", "12"),
+            ("url", "\"https://www.yelp.com/biz/\(id)\""),
+        ]
+        for (key, value) in changes.sorted(by: { $0.key < $1.key }) {
+            fields.removeAll { $0.key == key }
+            if let value { fields.append((key, value)) }
+        }
+        return "{" + fields.map { "\"\($0.key)\":\($0.json)" }.joined(separator: ",") + "}"
     }
 
-    @Test func aRowWithABlankNameIsDropped() async throws {
-        let json = #"""
-        {"source":"yelp","matchedTerm":"pho","rung":0,"places":[
-          {"id":"synthBlank0000000000002","name":" \u3000"},
-          {"id":"synthBlank0000000000001","name":"Kept"}
-        ]}
-        """#
+    /// Rows no view may draw, each a whole row with one field changed. A
+    /// blank id breaks `PlaceRef`'s rule (nobody could save or open it);
+    /// the rest break Yelp's display rule: stars, review count and a
+    /// yelp.com link on every Yelp row (CLAUDE.md, "Yelp terms").
+    static let unshowableRows: [String: [String: String?]] = [
+        "blank id": ["id": #"" \u3000""#],
+        "blank name": ["name": #"" \u3000""#],
+        "a name of a no-break space and a tab": ["name": #"" \u00a0\t""#],
+        "no rating": ["rating": nil],
+        "null rating": ["rating": "null"],
+        "no review count": ["reviewCount": nil],
+        "null review count": ["reviewCount": "null"],
+        "no link": ["url": nil],
+        "null link": ["url": "null"],
+        "a link off yelp.com": ["url": #""https://example.com/biz/synthDrop""#],
+        "an http link": ["url": #""http://www.yelp.com/biz/synthDrop""#],
+    ]
+
+    /// The kept row is the same row without the change, so the change alone
+    /// drops the other.
+    @Test(arguments: unshowableRows.keys.sorted())
+    func aRowThatCannotBeShownIsDropped(_ label: String) async throws {
+        let changes = try #require(Self.unshowableRows[label])
+        let rows = [
+            Self.yelpRow(id: "synthDrop0000000000001", name: "Dropped", changes),
+            Self.yelpRow(id: "synthKept0000000000001"),
+        ]
+        let json = #"{"source":"yelp","matchedTerm":"pho","rung":0,"places":["# + rows.joined(separator: ",") + "]}"
         let result = try await provider(StubTransport(always: StubTransport.status(200, json: json))).search(query())
         #expect(result.places.map(\.name) == ["Kept"])
+        #expect(result.places.first?.rating?.reviewCount == 12)
+        #expect(result.places.first?.link != nil)
     }
 
     @Test func anEmptyAnswerHasNoTerm() async throws {

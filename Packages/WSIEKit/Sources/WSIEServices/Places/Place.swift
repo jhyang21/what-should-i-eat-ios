@@ -31,7 +31,9 @@ public struct Place: Sendable, Hashable, Identifiable {
     public let coordinate: GeoPoint?
     /// One line, as the provider formats it.
     public let address: String?
-    /// Nil when the provider has no ratings (Apple) or gave none.
+    /// Nil when the provider has no ratings (Apple). A Yelp place from
+    /// `YelpEdgeProvider` always has one, with its review count and link: it
+    /// drops a row without them.
     public let rating: SourcedRating?
     /// 1–4 ($ to $$$$), nil when unknown.
     public let priceLevel: Int?
