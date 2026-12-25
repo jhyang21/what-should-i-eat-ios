@@ -1401,8 +1401,12 @@ the row says otherwise.
   `tour-complete` do not count: they fail because the tour is not whole.
   It does not rerun a run with a real failure or a job cancelled after it
   started, a run that a person or a newer push cancelled (such a run ends
-  as `cancelled`, and those two jobs never start), a run whose branch has
-  moved on or has a newer run, a run whose pull request is closed or
+  as `cancelled`, and those two jobs never start; the tour jobs look the
+  same as when the queue cancels them, and then the two jobs run, fail and
+  end the run as `failure`), a run whose branch has moved on or has a newer
+  run (a higher run number for the same event and branch; Screenshots
+  cancels the older run on a branch, so rerunning it would cancel the new
+  one), a run whose pull request is closed or
   merged, a fork's run, or a run at its last attempt
   (`TOUR_ATTEMPTS` in `.github/macos.env`, with its owner and the
   condition that removes it all). The rule is `decide` in
@@ -1410,11 +1414,22 @@ the row says otherwise.
   on recorded runs and holds the workflow to its two permissions and to
   main's code. A rerun must still pass `tour-complete`. Past the last
   attempt, rerun by hand: `gh run rerun <id> --failed`.
+  A commit with no pull request has none to close, so the other rules
+  decide.
+  The workflow holds a token that can write, after a run whose code and job
+  names a pull request chose. So it checks out main's own commit
+  (`workflow_run` runs main's copy) and downloads no artifact; only the run
+  id and the attempt leave the event, through `env`; the script reads the
+  rest from the API and prints no branch, title or job name, and a failed
+  call prints a fixed label. The token gets `actions: write` for the rerun
+  and `contents: read` for the checkout and the branch's commit. The list
+  of pull requests needs no permission while the repo is public.
   If `contact-sheet` or `tour-complete` also has a fault of its own, the
   rerun does not see it, because either one fails when the tour is not
   whole. The fault costs at most the attempts left, and it still fails the
   run once the tour is whole; that run is not rerun.
-  One gap stays open: a push, or a new run on the same commit (the pull
+  The script reads the newest run and the branch's commit last, just
+  before the rerun. One gap stays open: a push, or a new run on the same commit (the pull
   request marked ready or reopened), after the check that would see it (the
   branch's commit, the newest run) and before the rerun request. The rerun
   then cancels that one newer tour, which ends as `cancelled`, so nothing

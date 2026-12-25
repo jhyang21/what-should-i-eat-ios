@@ -4,30 +4,9 @@ in the runner queue (.github/workflows/tour-retry.yml; docs/app-spec.md, 7.1).
 
   RUN_ID=1 RUN_ATTEMPT=1 GITHUB_REPOSITORY=o/r GH_TOKEN=... python3 -I -B scripts/ci/retry_tour.py
 
-decide() holds the rule. Every doubt means no rerun:
-- The run is this repo's screenshots.yml, not a fork's, has ended as
-  `failure`, and is still on the attempt the event named.
-- The attempt is below TOUR_ATTEMPTS (.github/macos.env).
-- The run as a whole was not cancelled, by a person or by a newer push. Both
-  end the run as `cancelled`, and the REPORTS jobs, which run on
-  `!cancelled()`, never start. The queue cancels single jobs: the REPORTS
-  jobs then run, fail, and end the run as `failure`. The tour jobs look the
-  same in both. (Recorded runs: scripts/tests/fixtures/tour-runs.json.)
-- Nothing newer took its place: the branch still points at the run's commit,
-  and no later run of the same event exists on it. Screenshots cancels the
-  older run on a branch, so a rerun of an old run would cancel the new one.
-- Its pull request is still open. A commit with no pull request has none to
-  close, so the other rules decide.
-- Every other job passed or was cancelled before it had a runner, and at
-  least one was. A job that failed, or was cancelled after it started, needs
-  a person.
-
-A REPORTS job fails because the tour is not whole, so its failure is not a
-fault of its own.
-
-Known limit: a push or a new run between the last checks and the rerun is not
-seen (its cost and owner: docs/app-spec.md, 7.1). So main() reads the newest
-run and the branch's commit last.
+decide() holds the rule, and every doubt means no rerun. REPORTS names the jobs of
+screenshots.yml that need `tour`, each with the ways it ends when the run was not
+cancelled. They fail because the tour is not whole, so they do not count as failures.
 """
 
 import json
@@ -43,8 +22,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ci_workflow  # noqa: E402
 
 WORKFLOW = "screenshots.yml"
-# The jobs of screenshots.yml that need `tour`, each with the ways it ends when
-# the run was not cancelled. tour-complete skips on a draft.
 REPORTS = {"contact-sheet": {"success", "failure"}, "tour-complete": {"success", "failure", "skipped"}}
 
 
@@ -121,10 +98,9 @@ def main(api=gh_api):
         raise SystemExit(f"error: read {len(listed['jobs'])} of {listed['total_count']} jobs")
     run = api("read the run", f"actions/runs/{run_id}")
     pulls = pull_states(api, run)
-    # Newest first, so one page holds the newest.
     query = urlencode({"branch": run["head_branch"], "event": run["event"], "per_page": 100})
-    runs = api("list the newer runs", f"actions/workflows/{WORKFLOW}/runs?{query}")["workflow_runs"]
-    latest = max((other["run_number"] for other in runs
+    newest_runs = api("list the newer runs", f"actions/workflows/{WORKFLOW}/runs?{query}")["workflow_runs"]
+    latest = max((other["run_number"] for other in newest_runs
                   if (other["head_repository"] or {}).get("id") == run["repository"]["id"]), default=None)
     head = branch_head(api, run["head_branch"])
     rerun, reason = decide(attempt, limit, run, listed["jobs"], pulls, head, latest)

@@ -1,18 +1,5 @@
 name: Tour retry
 
-# Reruns the tour jobs GitHub cancelled in the runner queue, once the whole
-# Screenshots run has ended (docs/app-spec.md, 7.1). The rule is in
-# scripts/ci/retry_tour.py; the limit, its owner and what removes this
-# workflow are in .github/macos.env (TOUR_ATTEMPTS).
-#
-# Security: `workflow_run` runs main's copy of this file with a token that can
-# write, after a run whose code and job names a pull request chose. So:
-# - the checkout is main's (github.sha is main here), never the pull
-#   request's, and no artifact is downloaded;
-# - only two numbers leave the event, through env; the script reads the rest
-#   from the API by run id and prints no branch, title or job name;
-# - the one job gets `actions: write` (the rerun) and `contents: read` (the
-#   checkout, and the branch's head).
 on:
   workflow_run:
     workflows: [Screenshots]
@@ -33,8 +20,8 @@ jobs:
       actions: write
       contents: read
     steps:
-      - name: Checkout main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout main (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           sparse-checkout: |

@@ -116,8 +116,7 @@ class Decide(unittest.TestCase):
                 self.refused("1 job(s) failed", ATTEMPT_1,
                              lambda run, jobs: self.job(jobs, "cancelled").update(change))
 
-    def test_a_cancelled_run_is_not_rerun(self):
-        # Its tour jobs look like the queue's; the run's end and the report jobs differ.
+    def test_a_cancelled_run_whose_tour_jobs_look_like_the_queues_is_not_rerun(self):
         for name in ("replaced-by-a-push", "cancelled-by-a-person"):
             with self.subTest(name):
                 self.assertTrue(any(map(retry_tour.never_started, RECORDED[name]["jobs"])))
@@ -130,8 +129,7 @@ class Decide(unittest.TestCase):
             with self.subTest(given):
                 self.refused("newer push or run", ATTEMPT_1, **given)
 
-    def test_a_closed_pull_request_is_not_rerun(self):
-        # GitHub calls a merged one closed too.
+    def test_a_closed_or_merged_pull_request_is_not_rerun(self):
         self.refused("pull request is closed", ATTEMPT_1, pulls=["closed"])
         for pulls in (["closed", "open"], []):
             with self.subTest(pulls):
@@ -145,8 +143,7 @@ class Decide(unittest.TestCase):
         self.refused("someone has rerun it", ATTEMPT_1, lambda run, jobs: run.update(status="in_progress"))
         self.refused("did not end as a failure", "passed-attempt-3", limit=9)
 
-    def test_a_failure_with_no_job_lost_to_the_queue_is_not_rerun(self):
-        # A report job that fails on a whole tour has a fault of its own.
+    def test_a_report_job_that_fails_on_a_whole_tour_is_not_rerun(self):
         for name in retry_tour.REPORTS:
             with self.subTest(name):
                 def fail(run, jobs):
@@ -178,9 +175,10 @@ class Main(unittest.TestCase):
                 return run
             if path.startswith("actions/workflows/screenshots.yml/runs?"):
                 return {"workflow_runs": [*newer, run]}
-            if path.startswith("pulls?"):  # and one closed at an older commit of the branch
+            if path.startswith("pulls?"):
+                closed_at_an_older_commit = {"state": "closed", "head": {"sha": "0" * 40}}
                 return [*({"state": state, "head": {"sha": run["head_sha"]}} for state in pulls),
-                        {"state": "closed", "head": {"sha": "0" * 40}}]
+                        closed_at_an_older_commit]
             if path.startswith("git/matching-refs/heads/"):
                 return [{"ref": f"refs/heads/{branch}-2", "object": {"sha": "0" * 40}},
                         {"ref": f"refs/heads/{branch}", "object": {"sha": run["head_sha"]}}]
@@ -250,13 +248,10 @@ class Main(unittest.TestCase):
                         redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
                     with self.assertRaises(SystemExit) as stopped:
                         retry_tour.main()
-                    # Python prints a SystemExit's text to stderr, with no traceback, and exits 1.
                     self.assertRegex(stopped.exception.code, r"^error: the API call failed or timed out: [a-z ]+$")
                     self.assertNotIn("CHOSEN", out.getvalue() + err.getvalue())
 
     def test_a_run_gets_at_most_three_attempts(self):
-        # GitHub's docs do not say whether the end of a rerun made with GITHUB_TOKEN starts
-        # this workflow again (docs/app-spec.md, 7.1). If not, a run stops at two.
         for attempt, rerun in ((1, True), (2, True), (3, False)):
             with self.subTest(attempt):
                 calls, _ = self.run_main(attempt=attempt)
@@ -291,10 +286,10 @@ class RetryWorkflow(unittest.TestCase):
         self.assertEqual(self.doc["concurrency"], {"group": "tour-retry-${{ github.event.workflow_run.id }}",
                                                    "cancel-in-progress": "false"})
 
-    def test_it_checks_out_mains_script_and_nothing_else(self):
+    def test_it_checks_out_mains_own_commit_with_no_ref_or_repository(self):
         checkout, _ = self.job["steps"]
         self.assertRegex(checkout["uses"], r"^actions/checkout@[0-9a-f]{40}$")
-        self.assertEqual(checkout["with"], {  # no ref, no repository: main's own commit
+        self.assertEqual(checkout["with"], {
             "persist-credentials": "false", "sparse-checkout-cone-mode": "false",
             "sparse-checkout": ".github/macos.env\nscripts/ci/retry_tour.py\nscripts/ci_workflow.py"})
 
