@@ -18,6 +18,7 @@ sys.path.insert(0, str(SCRIPTS / "screenshots"))
 sys.path.insert(0, str(SCRIPTS))
 
 import check_full_tour  # noqa: E402
+import ci_workflow  # noqa: E402
 import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
 import quiet_sim  # noqa: E402
@@ -2176,6 +2177,52 @@ class ScopeWiring(unittest.TestCase):
         self.assertIn('scripts/screenshots/check_full_tour.py build/shots \\\n'
                       '            --event "$EVENT" --tour-result "$TOUR_RESULT"', gate)
         self.assertIn("set -euo pipefail", gate)
+
+
+class MacQueue(unittest.TestCase):
+    """macOS jobs take turns before they ask for a runner, since GitHub cancels
+    one that waits about 15 minutes (.github/macos.env, MACOS_PARALLEL)."""
+
+    GITHUB = SCRIPTS.parent / ".github"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.workflows = {path.name: ci_workflow.load(path.read_text(encoding="utf-8"), path.name)
+                         for path in sorted((cls.GITHUB / "workflows").glob("*.y*ml"))}
+
+    def mac_jobs(self):
+        """{(file, job): job} for every job in a workflow that is not on Linux."""
+        return {(file, name): job
+                for file, workflow in self.workflows.items()
+                for name, job in workflow["jobs"].items()
+                if "uses" not in job and not job["runs-on"].startswith("ubuntu")}
+
+    def test_every_macos_job_waits_in_the_one_group_and_replaces_none(self):
+        jobs = self.mac_jobs()
+        self.assertLessEqual({("ci.yml", "macos"), ("screenshots.yml", "tour"), ("testflight.yml", "beta")}, set(jobs))
+        for where, job in jobs.items():
+            with self.subTest(where):
+                self.assertEqual(job.get("concurrency"), {"group": "macos-runner", "queue": "max"})
+
+    def test_no_workflow_takes_the_group_for_its_whole_run(self):
+        # A run that held the group would block its own macOS job.
+        for file, workflow in self.workflows.items():
+            whole = workflow.get("concurrency") or {}
+            self.assertNotEqual(whole.get("group"), "macos-runner", file)
+
+    def test_the_tour_takes_its_limit_from_macos_env(self):
+        strategy = self.mac_jobs()["screenshots.yml", "tour"]["strategy"]
+        self.assertEqual(strategy.get("max-parallel"), "${{ fromJSON(needs.target.outputs.parallel) }}")
+        self.assertEqual(strategy.get("fail-fast"), "false", "one failed tour job must not cancel the waiting ones")
+        target = self.workflows["macos-target.yml"]
+        self.assertEqual(target["on"]["workflow_call"]["outputs"]["parallel"]["value"],
+                         "${{ jobs.read.outputs.parallel }}")
+        self.assertEqual(target["jobs"]["read"]["outputs"]["parallel"], "${{ steps.read.outputs.MACOS_PARALLEL }}")
+
+    def test_the_number_is_what_the_one_group_allows(self):
+        number = ci_workflow.env_file(self.GITHUB / "macos.env").get("MACOS_PARALLEL")
+        self.assertEqual(number, "1", "the group macos-runner runs one job; to raise MACOS_PARALLEL, follow the "
+                                      "rule beside it in .github/macos.env and change the groups and this test")
 
 
 class FullTour(unittest.TestCase):

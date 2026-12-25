@@ -330,6 +330,11 @@ jobs:
     needs: [target, changes]
     if: ${{ !cancelled() && needs.target.result == 'success' && needs.changes.outputs.skip_macos != 'true' }}
     runs-on: ${{ needs.target.outputs.runner }}
+    # One macOS job at a time in the whole repo: .github/macos.env,
+    # MACOS_PARALLEL.
+    concurrency:
+      group: macos-runner
+      queue: max
     timeout-minutes: 60
     env:
       DERIVED_DATA: build/DerivedData

@@ -33,7 +33,8 @@ The fallback (`macos-26` + newest Xcode 26.x, at least 26.4), its owner and
 the condition for switching are written in `.github/macos.env`. That path
 ran green in run 48609165407 (Xcode 26.6). A queued `xcode-27` job that gets
 no runner is cancelled by GitHub after 15 minutes ("not acquired by Runner
-of type hosted"); rerun the failed job once before switching.
+of type hosted"), so macOS jobs take turns (`MACOS_PARALLEL` in
+`.github/macos.env`); rerun the failed job once before switching.
 
 ## Proven by CI
 
