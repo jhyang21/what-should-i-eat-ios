@@ -207,7 +207,6 @@ travels only in the User-Agent header, which our code does not store.
 Accurate enough if read as "what the request carries"; check the wording
 when Settings merges.
 
-**L9. `fastlane/metadata/` is an Apple build input.**
-`.github/not-apple-inputs.txt` fails closed, so a metadata edit reruns the
-`macos` job. Harmless; list `fastlane/metadata/**` there only if those
-runs become a cost, and only once nothing in the `macos` job reads it.
+**L9. `fastlane/metadata/` was an Apple build input.** Fixed here:
+`.github/not-apple-inputs.txt` lists `fastlane/metadata/**`, since nothing
+in the `macos` job reads it, so a listing edit no longer reruns that job.
