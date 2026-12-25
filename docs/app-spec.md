@@ -171,12 +171,13 @@ section 5.
 After the first frame, detached tasks run, each after the one before:
 `attestor.prepare(installID:)` (Services owes "launch-time attest"),
 `telemetry.flush()`. The attest step is the `AttestRegistration` task
-that "Delete everything" cancels (below). They start once per launch,
-from the root view's first `.task`. On `scenePhase == .background`: save the session
-snapshot (2.5; G4) through `AppShell.didEnterBackground()`, which calls
-`DecideModel.saveSnapshot()` (A writes its body), then `telemetry.flush()`.
-Once after the first frame, started first, and on each
-`scenePhase == .active`: `AppShell.retrySharingOff()` (below, "The
+that "Delete everything" cancels (below). They run at `.utility` and
+start once per launch, from the root view's first `.task`. On
+`scenePhase == .background`: save the session snapshot (2.5; G4) through
+`AppShell.didEnterBackground()`, which calls
+`DecideModel.saveSnapshot()` (A writes its body), then
+`telemetry.flush()`. Once after the first frame, started first, and on
+each `scenePhase == .active`: `AppShell.retrySharingOff()` (below, "The
 data-sharing switch").
 
 `App/RootView.swift` decides the launch before building anything: with
@@ -184,13 +185,13 @@ the gallery or a fixture argument (DEBUG only) it builds no live object;
 otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
 screen, whose "Try again" calls `live()` again. The app-hosted
 `AppEnvironmentTests` run inside the app, so they call
-`live(storeURL:attestor:readInstallID:sharingOff:infoDictionary:)` with a store file and
-a data-sharing marker of their own. The app's default store and defaults
-refuse to open under them (DEBUG: `live()` with no store file or no
-marker throws `HostedTests.DefaultStoreRefused` once a `.xctest` bundle
-is loaded), so no call a test makes, `Launch.attempt()` and
-`Launch.atStart()` included, reads or writes the host app's store, its
-telemetry row or the app's defaults
+`live(storeURL:attestor:readInstallID:sharingOff:infoDictionary:backgroundPriority:)`
+with a store file and a data-sharing marker of their own. The app's
+default store and defaults refuse to open under them (DEBUG: `live()`
+with no store file or no marker throws `HostedTests.DefaultStoreRefused`
+once a `.xctest` bundle is loaded), so no call a test makes,
+`Launch.attempt()` and `Launch.atStart()` included, reads or writes the
+host app's store, its telemetry row or the app's defaults
 (`AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests`). The
 guard does not cover the host app's own launch, which builds the app
 before the tests run: if the test bundle loads after it, the host opens
@@ -1177,7 +1178,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after. It does not touch `App/`: the `InstallBound.stopOnDelete` row already names the area model. The place lookup needs no area test: the root stops it |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install, and the data-sharing marker in defaults (D13; 2.1, "The data-sharing switch") | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/` (defaults only in `SharingOffMarker.swift`), and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
 | Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
-| A test waits for another task's step through its target's `Wait.until`, which sleeps between checks and fails at a deadline with an issue that names the step; only the sleeps count towards it, so time queued for a busy main actor does not | `WaitTests`; `scripts/lint_test_waits.py` (`design` job and preflight; its tests in `scripts/tests/`), over `AppTests/` and the kit tests: no `for`, `while` or `repeat` loop whose body awaits `Task.yield()`; no such loop that calls a `.sleep(` (`Task.sleep`, a clock's `sleep`) outside a `Wait.swift`; and every `Wait.swift` holds the same bytes, so one interval and one default deadline hold for all; only `WaitTests` passes its own (no test-support target is shared by the kit's test targets and the app tests). It does not see a poll by other means, such as a timer or a recursive function. Outside the rule: the loops of `await Task.detached {}.value` (`poolTurns` in `AppTests/AppEnvironmentTests.swift`, `settleTurns` in `AppShellTests`), which show that a step does not happen. The step logs' `reached(_:)` (`HeldAttestor`, `AppShellTests.StepLog`) wait through `Wait.until` | — |
+| A test waits for another task's step through its target's `Wait.until`, which sleeps between checks and fails at a deadline with an issue that names the step; only the sleeps count towards it, so time queued for a busy main actor does not | `WaitTests`; `scripts/lint_test_waits.py` (`design` job and preflight; its tests in `scripts/tests/`), over `AppTests/` and the kit tests: no `for`, `while` or `repeat` loop whose body awaits `Task.yield()`; no such loop that calls a `.sleep(` (`Task.sleep`, a clock's `sleep`) outside a `Wait.swift`; and every `Wait.swift` holds the same bytes, so one interval and one default deadline hold for all; only `WaitTests` passes its own (no test-support target is shared by the kit's test targets and the app tests). It does not see a poll by other means, such as a timer or a recursive function. Outside the rule: the loops of `await Task.detached {}.value` (`poolTurns` in `AppTests/AppEnvironmentTests.swift`, `settleTurns` in `AppShellTests`), which show that a step does not happen. The step logs' `reached(_:)` (`HeldAttestor`, `AppShellTests.StepLog`) wait through `Wait.until`. A wait does not raise the priority of the task it waits for, and a busy runner can start a `.utility` task seconds late, so the hosted tests start the root's attest work at `.userInitiated` (`AppEnvironment.live(backgroundPriority:)`); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration` checks it | — |
 | The data-sharing setting changes only with the live client, and "off" holds when the store cannot keep it (2.1, "The data-sharing switch") | `check_feature_rules`: `.setTelemetryEnabled(` only in `Shell/AppShell.swift` or on the shell's hook, and `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in `Shell/SharingOffMarker.swift` or through the hook, the shell or the marker; `AppShellTests` for the order, each failure and the marker; `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` and `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` for the root's closures; `check-hygiene.py` for the manifest's UserDefaults reason (shell) | — |
 | Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data) | owed by branch B: a `NearbySaved` test that its encoded keys hold no `Place` field, coordinate or Yelp text |
 | The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |

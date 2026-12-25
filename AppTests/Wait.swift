@@ -7,6 +7,10 @@ import Testing
 /// in the Swift tests, and a loop of sleeps outside a `Wait.swift`; it also
 /// keeps every `Wait.swift` the same (no test-support target is shared by
 /// the kit's test targets and the app tests).
+///
+/// A wait does not raise the priority of the task it waits for, and a busy
+/// CI runner can start a low-priority task seconds late. Start such a task
+/// at `.userInitiated`, not `.utility`.
 enum Wait {
     /// Short next to any step's own time, so a wait ends within a few
     /// milliseconds of its step. Owner: the Swift tests; no removal

@@ -714,6 +714,7 @@ marker (app spec 2.1, "The data-sharing switch"; 2.5, "Epoch"; 3.2,
     `AppShell.telemetryEnabledForTests()` in `#if DEBUG`.
 12. The Yelp switch in `App/AppEnvironment.swift` and
     `App/WhatShouldIEatApp.swift`, `NoAppAttest.clearingStoredKey()`,
+    `HeldAttestor.priorities` (`Task.basePriority`),
     `RestaurantProvider.supportedRefinements` and
     `FixturePlaceLookup.asking(_:)` — Swift 6 compile. Windows only parses
     them. Removed once the `macos` job builds them.
