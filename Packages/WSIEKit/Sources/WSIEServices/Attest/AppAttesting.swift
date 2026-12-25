@@ -8,8 +8,8 @@ import Foundation
 /// decides what an unattested call is worth (`WSIE_ATTEST_MODE=grace`
 /// serves it).
 public protocol AppAttesting: Sendable {
-    /// Makes and registers a key if none is registered. The app shell calls
-    /// it once at launch, off the search path; it may take as long as Apple
+    /// Makes and registers a key if none is registered (`NoAppAttest` makes
+    /// none, and may delete an old one). The app shell calls it once at launch, off the search path; it may take as long as Apple
     /// and the server take, and searches meanwhile go out without headers.
     func prepare(installID: InstallID) async
 
@@ -31,13 +31,28 @@ public protocol AppAttesting: Sendable {
     func forget() async
 }
 
-/// No attestation: tests, previews, the UI tour, and the simulator.
+/// No attestation, and no request: tests, previews, the UI tour, the
+/// simulator, and a build whose Yelp switch is off (app spec 2.1).
 public struct NoAppAttest: AppAttesting {
-    public init() {}
-    public func prepare(installID: InstallID) async {}
+    /// Where an earlier build may have left a key; nil touches no store.
+    private let left: AttestStateSlot?
+
+    public init() { left = nil }
+
+    init(clearing store: any AttestStateStoring) { left = AttestStateSlot(store) }
+
+    /// For a build that never attests on a phone where an earlier one did:
+    /// launch (`prepare`) and "Delete everything" (`forget`) delete the
+    /// stored key id. Both are local Keychain calls.
+    public static func clearingStoredKey() -> NoAppAttest { NoAppAttest(clearing: KeychainAttestStateStore()) }
+
+    /// Public so the composition root's test can tell which one it got.
+    public var clearsStoredKey: Bool { left != nil }
+
+    public func prepare(installID: InstallID) async { left?.clear() }
     public func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
     public func invalidate(installID: InstallID) async {}
-    public func forget() async {}
+    public func forget() async { left?.clear() }
 }
 
 enum AttestHeaders {

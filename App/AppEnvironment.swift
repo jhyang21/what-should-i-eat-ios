@@ -13,9 +13,12 @@ final class AppEnvironment {
     let shell: AppShell
     private let store: DataStore
     private let config: EdgeConfig?
+    /// Step 6's read of the build's Yelp switch; a rebuild keeps it.
+    private let asksYelp: Bool
     private let transport: URLSessionTransport
     private let reachability: NetworkReachability
-    private let attestor: any AppAttesting
+    /// Internal so the hosted tests can check what the Yelp switch chose.
+    let attestor: any AppAttesting
     /// Step 5's read; the app-hosted tests give one that fails on cue.
     private let readInstallID: @MainActor (DataStore) throws -> InstallID
     /// The attest clear of the wipe whose rebuild has not yet gone through.
@@ -41,14 +44,15 @@ final class AppEnvironment {
     /// passes no arguments, so the store opens at its default place. The
     /// app-hosted tests pass a store file of their own (the default place
     /// refuses to open under them, `HostedTests`), and may pass an attestor
-    /// and a step 5 read to drive the wipe. The data-sharing marker is on
-    /// the standard defaults unless the caller passes one; the hosted tests
-    /// must pass one on a suite of their own.
+    /// and a step 5 read to drive the wipe, and an Info.plist for step 6.
+    /// The data-sharing marker is on the standard defaults unless the caller
+    /// passes one; the hosted tests must pass one on a suite of their own.
     static func live(
         storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
         readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
-        sharingOff: SharingOffMarker? = nil
+        sharingOff: SharingOffMarker? = nil,
+        infoDictionary: [String: Any]? = Bundle.main.infoDictionary
     ) throws -> AppEnvironment {
         #if DEBUG
         if storeURL == nil || sharingOff == nil, HostedTests.areLoaded { throw HostedTests.DefaultStoreRefused() }
@@ -65,17 +69,18 @@ final class AppEnvironment {
         let installID = try readInstallID(store)
         // 6: a nil config is allowed; Yelp fails `.notConfigured` and Apple
         // answers.
-        let config = EdgeConfig(infoDictionary: Bundle.main.infoDictionary)
+        let config = EdgeConfig(infoDictionary: infoDictionary)
+        let asksYelp = Self.asksYelp(infoDictionary)
         let transport = URLSessionTransport()
         let reachability = NetworkReachability()
         // 7
-        let attestor = attestor ?? Self.attestor(config: config, transport: transport)
+        let attestor = attestor ?? Self.attestor(config: config, asksYelp: asksYelp, transport: transport)
         // 8 to 10, then 11 in `init`.
         let location = CoreLocationService()
         let telemetryStore = DataTelemetryQueueStore(store)
         let sharingOff = sharingOff ?? SharingOffMarker(defaults: .standard)
         let senders = Self.installBound(
-            installID: installID, store: store, config: config, transport: transport,
+            installID: installID, store: store, config: config, asksYelp: asksYelp, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore,
             sharingOff: sharingOff)
         let deps = FeatureDependencies(
@@ -84,19 +89,20 @@ final class AppEnvironment {
             telemetry: senders.telemetry, clock: .system, timeZone: .current,
             seed: { UInt64.random(in: .min ... .max) })
         return AppEnvironment(
-            deps: deps, store: store, config: config, transport: transport, reachability: reachability,
-            attestor: attestor, readInstallID: readInstallID, location: location, senders: senders,
-            telemetryStore: telemetryStore, sharingOff: sharingOff)
+            deps: deps, store: store, config: config, asksYelp: asksYelp, transport: transport,
+            reachability: reachability, attestor: attestor, readInstallID: readInstallID, location: location,
+            senders: senders, telemetryStore: telemetryStore, sharingOff: sharingOff)
     }
 
     private init(
-        deps: FeatureDependencies, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
-        reachability: NetworkReachability, attestor: any AppAttesting,
+        deps: FeatureDependencies, store: DataStore, config: EdgeConfig?, asksYelp: Bool,
+        transport: URLSessionTransport, reachability: NetworkReachability, attestor: any AppAttesting,
         readInstallID: @escaping @MainActor (DataStore) throws -> InstallID, location: any LocationProviding,
         senders: InstallBound, telemetryStore: DataTelemetryQueueStore, sharingOff: SharingOffMarker
     ) {
         self.store = store
         self.config = config
+        self.asksYelp = asksYelp
         self.transport = transport
         self.reachability = reachability
         self.attestor = attestor
@@ -195,7 +201,7 @@ final class AppEnvironment {
         let installID = try readInstallID(store)
         attestClear = nil
         senders = Self.installBound(
-            installID: installID, store: store, config: config, transport: transport,
+            installID: installID, store: store, config: config, asksYelp: asksYelp, transport: transport,
             reachability: reachability, attestor: attestor, location: location, telemetryStore: telemetryStore,
             sharingOff: sharingOff)
         senders.attest.start(after: cleared)
@@ -216,32 +222,53 @@ final class AppEnvironment {
         return id
     }
 
-    /// Step 7: App Attest on a device; the simulator has none.
-    private static func attestor(config: EdgeConfig?, transport: URLSessionTransport) -> any AppAttesting {
+    /// Step 6: the build's Yelp switch, set in `Config/App.xcconfig` alone
+    /// (app-spec 2.1, "The Yelp switch"). Only "YES" is on: a missing or
+    /// unexpanded value sends nothing to Yelp.
+    static func asksYelp(_ infoDictionary: [String: Any]?) -> Bool {
+        infoDictionary?["YelpProviderEnabled"] as? String == "YES"
+    }
+
+    /// Step 7: App Attest on a device; the simulator has none. Only Yelp's
+    /// requests carry its headers, so with the switch off nothing registers
+    /// and a key an earlier build left goes.
+    private static func attestor(
+        config: EdgeConfig?, asksYelp: Bool, transport: URLSessionTransport
+    ) -> any AppAttesting {
+        guard asksYelp else { return NoAppAttest.clearingStoredKey() }
         #if targetEnvironment(simulator)
-        NoAppAttest()
+        return NoAppAttest()
         #else
-        AppAttestClient(config: config, transport: transport)
+        return AppAttestClient(config: config, transport: transport)
         #endif
     }
 
     /// Steps 8 to 10, and step 7's registration: the objects that hold the
     /// install id.
     private static func installBound(
-        installID: InstallID, store: DataStore, config: EdgeConfig?, transport: URLSessionTransport,
-        reachability: NetworkReachability, attestor: any AppAttesting, location: any LocationProviding,
+        installID: InstallID, store: DataStore, config: EdgeConfig?, asksYelp: Bool,
+        transport: URLSessionTransport, reachability: NetworkReachability,
+        attestor: any AppAttesting, location: any LocationProviding,
         telemetryStore: DataTelemetryQueueStore, sharingOff: SharingOffMarker
     ) -> InstallBound {
         // 8. The lookup by ref and step 9's search share one cache and one
         // search mark (docs/app-spec.md, 6.3): a place a search showed
         // needs no lookup, and a search goes ahead of lookups.
-        let yelp = YelpEdgeProvider(config: config, installID: installID, transport: transport, attestor: attestor)
+        // Yelp goes first in both, or, with the switch off, in neither.
+        var lookups: [any ProviderPlaceLookup] = [ApplePlaceLookup()]
+        var searches: [any RestaurantProvider] = [AppleSearchProvider()]
+        if asksYelp {
+            let yelp = YelpEdgeProvider(
+                config: config, installID: installID, transport: transport, attestor: attestor)
+            lookups.insert(yelp, at: 0)
+            searches.insert(yelp, at: 0)
+        }
         let cache = PlaceCache()
         let activity = SearchActivity()
-        let placeLookup = LivePlaceLookup(providers: [yelp, ApplePlaceLookup()], cache: cache, activity: activity)
+        let placeLookup = LivePlaceLookup(providers: lookups, cache: cache, activity: activity)
         // 9
         let places = RestaurantSearchCoordinator(
-            providers: [yelp, AppleSearchProvider()],
+            providers: searches,
             location: location,
             geocoder: MapKitGeocoder(),
             reachability: reachability,

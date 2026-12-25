@@ -113,6 +113,7 @@ struct FeatureDependencies {
     let store: DataStore                        // WSIEData
     let knownDishIDs: KnownDishIDs              // WSIEServices/Telemetry/CatalogueDishID.swift
     let places: RestaurantSearchCoordinator     // WSIEServices/Places
+    var asksYelp: Bool                          // computed: places.sources has .yelp ("The Yelp switch")
     let placeLookup: any PlaceLookup            // WSIEServices/Places/PlaceLookup.swift; install-bound (G3)
     let location: any LocationProviding         // for authorization() / requestAuthorization()
     let directions: any DirectionsOpening
@@ -132,16 +133,39 @@ Build order in `AppEnvironment.live()`; each step needs only earlier ones:
 | 3 | `DataStore.onDisk(config: engine.config)` | `WSIEData/DataStore.swift` | launch failure screen with "Try again"; never deletes the file (D7) |
 | 4 | `KnownDishIDs(catalogue.dishes.map(\.id))` | `WSIEServices/Telemetry/CatalogueDishID.swift` | — |
 | 5 | `InstallID(store.settings.installId())` | `WSIEServices/Network/InstallID.swift`, `WSIEData/SettingsRepository.swift` | the only source (D13). Nil cannot happen: WSIEData mints and keeps only ids that pass `TextShape.isLowerHexUUID`, the one check `InstallID.init?` makes too. The shell unwraps with a `preconditionFailure` whose message names `InstallIDTests.theDataLayersIdIsOneTheServerTakes`; the constructors take a non-optional `InstallID`, and there is no silent path. A throw from `installId()` (a database error, or a refused mint) goes to the launch failure screen, as in step 3 |
-| 6 | `EdgeConfig(infoDictionary:)`, `URLSessionTransport()`, `NetworkReachability()` | `WSIEServices/Network/` | nil config is allowed: Yelp fails `.notConfigured`, Apple answers |
-| 7 | attestor: `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator | `WSIEServices/Attest/` | grace mode; never throws |
-| 8 | one `YelpEdgeProvider(config:installID:transport:attestor:)`, `AppleSearchProvider()`, `ApplePlaceLookup()`, `CoreLocationService()`, `MapKitGeocoder()`, one `PlaceCache()`, one `SearchActivity()`, and the `PlaceLookup` (G3): `LivePlaceLookup(providers: [yelp, applePlaceLookup], cache:activity:)` over that cache and activity. `NoPlaceLookup()` is for previews only. The lookup holds the install id through Yelp, so a wipe rebuilds it, its cache and its search mark with step 9 | `WSIEServices/Places/`, `Location/` | — |
-| 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:activity:)`, with step 8's cache and activity | `Places/RestaurantSearchCoordinator.swift` | — |
+| 6 | `EdgeConfig(infoDictionary:)`, the Yelp switch (`asksYelp(_:)`, below), `URLSessionTransport()`, `NetworkReachability()` | `WSIEServices/Network/` | nil config is allowed: Yelp, if the switch is on, fails `.notConfigured`, and Apple answers |
+| 7 | attestor: with the Yelp switch on, `AppAttestClient(config:transport:)` on device, `NoAppAttest()` in the simulator; off, `NoAppAttest.clearingStoredKey()` | `WSIEServices/Attest/` | grace mode; never throws |
+| 8 | with the Yelp switch on, one `YelpEdgeProvider(config:installID:transport:attestor:)`; `AppleSearchProvider()`, `ApplePlaceLookup()`, `CoreLocationService()`, `MapKitGeocoder()`, one `PlaceCache()`, one `SearchActivity()`, and the `PlaceLookup` (G3): `LivePlaceLookup(providers: [yelp, applePlaceLookup], cache:activity:)`, or `[applePlaceLookup]` with the switch off, over that cache and activity. `NoPlaceLookup()` is for previews only. The lookup holds the install id through Yelp, so a wipe rebuilds it, its cache and its search mark with step 9 | `WSIEServices/Places/`, `Location/` | — |
+| 9 | `RestaurantSearchCoordinator(providers: [yelp, apple], location:geocoder:reachability:cache:activity:)`, or `[apple]` with the switch off, with step 8's cache and activity | `Places/RestaurantSearchCoordinator.swift` | — |
 | 10 | `TelemetryClient(config:installID:appVersion: AppVersion.current(), transport:reachability:enabled: sharingOff.telemetryEnabled(store), store: DataTelemetryQueueStore(store))` | `Telemetry/TelemetryClient.swift`; adapter **new** in `WSIEFeatures/Shell/` over G2. Every client, the rebuild's too, reads the switch here, once, through the marker (off while an "off" waits outside the store); later changes reach it only through the shell (below, "The data-sharing switch") | — |
 | 11 | `FeatureDependencies`, `AppRouter`, `StoreEvents`, flow models | WSIEFeatures | — |
 
 The adapter sits in `WSIEFeatures/Shell/`: the lowest target that sees
 both WSIEData and WSIEServices, so its G2 bound test can run. Steps 1 and
 2 take 51 and 82 ms on the build PC (release), behind the launch screen.
+
+**The Yelp switch.** `YELP_PROVIDER_ENABLED` in `Config/App.xcconfig`,
+YES or NO, says whether the build may ask Yelp. It reaches the app as
+`YelpProviderEnabled` in Info.plist; `live()` reads it once, in step 6, and
+a rebuild after a wipe keeps that read. Only `YES` is on; anything else,
+a missing value too, is off. It ships as `NO`, since Yelp's terms forbid a
+public release on the free trial. Off: there is no `YelpEdgeProvider`, so
+no search point, dish word or saved-place id goes to `wsie_nearby`, and
+Apple Maps is the one source, not a fallback (`isFallback` is false).
+A Yelp place saved by an earlier build is not looked up: the lookup throws
+`.notConfigured`, and the row shows its saved data as after any failure
+(6.3), less the Yelp link. Only Yelp requests carry App Attest headers, so
+off, nothing registers and App Attest sends nothing; the launch step
+and "Delete everything" delete a key an earlier build left in the Keychain,
+a local call. So the install id leaves the phone only with usage data, while
+sharing is on. `wsie_event` does not depend on the switch. The store texts
+and the privacy manifest do, and so does copy that names or credits Yelp: it
+reads `FeatureDependencies.asksYelp`, which is the search's own source list
+(design/DesignDoc.md, "With Yelp off in the build"). The `beta` lane
+uploads no archive whose value differs from the file's
+(`scripts/ci/check_archive_switch.py`). Fixtures build their own provider
+lists, so the tour shows both sources whatever the switch says. Checks:
+section 5.
 
 After the first frame, detached tasks run, each after the one before:
 `attestor.prepare(installID:)` (Services owes "launch-time attest"),
@@ -159,7 +183,7 @@ the gallery or a fixture argument (DEBUG only) it builds no live object;
 otherwise it calls `AppEnvironment.live()`, and a throw shows the D7
 screen, whose "Try again" calls `live()` again. The app-hosted
 `AppEnvironmentTests` run inside the app, so they call
-`live(storeURL:attestor:readInstallID:sharingOff:)` with a store file and
+`live(storeURL:attestor:readInstallID:sharingOff:infoDictionary:)` with a store file and
 a data-sharing marker of their own. The app's default store and defaults
 refuse to open under them (DEBUG: `live()` with no store file or no
 marker throws `HostedTests.DefaultStoreRefused` once a `.xctest` bundle
@@ -319,8 +343,8 @@ fails on a field the table misses and on a root sender the shell's
 | Sender | Stopped on delete by | Check |
 |---|---|---|
 | Telemetry (`TelemetryClient`) | root: `setEnabled(false)`, awaited. It drops the queue, stored events too, and every request checks its batch's consent epoch as it goes out, so a flush under way sends nothing from before | `TelemetryTests.turningItOffStopsAFlushUnderWay`, `TelemetryTests.turningItOffWhileTheFlushChecksTheNetworkSendsNothing` |
-| Attest registration (`AppAttestClient.prepare`, run by `AttestRegistration`) | root: cancels the task. A cancelled `prepare` starts no request, even once Apple has attested the key | `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `AttestRegistrationTests` |
-| Yelp search (`places`, through `YelpEdgeProvider`) | `.nearbyModel` (branch B): `NearbyModel` cancels its search when the cover closes | owed by branch B (5) |
+| Attest registration (`AppAttestClient.prepare`, run by `AttestRegistration`; with the Yelp switch off, `NoAppAttest.prepare`, which sends nothing) | root: cancels the task. A cancelled `prepare` starts no request, even once Apple has attested the key | `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `AttestRegistrationTests` |
+| Place search (`places`; it holds the id only through `YelpEdgeProvider`, with the Yelp switch on) | `.nearbyModel` (branch B): `NearbyModel` cancels its search when the cover closes | owed by branch B (5) |
 | Place lookup (`placeLookup`, `LivePlaceLookup`) | root: `stop()`, awaited (6.3; section 5). The Meals model also cancels its lookups when the sheet closes | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`; `MealsModelTests.aCancelledLookupAsksForNoFurtherRef` |
 
 Every sheet closes Nearby (`AppRouter.present`;
@@ -338,7 +362,7 @@ Nearby search, by the cover closing). So a transport that never answers
 cannot delay the wipe, and no timer is needed.
 
 The wipe changes the install ID; steps 5, 8 (Yelp and the
-place lookup, which holds Yelp), 9 and 10 hold it, so
+place lookup, which holds Yelp when the switch is on), 9 and 10 hold it, so
 `rebuildAfterWipe()` (**new**) rebuilds them over the
 location service it kept from step 8, the new client over
 `successor()` of the old client's `DataTelemetryQueueStore`. Every client
@@ -360,8 +384,8 @@ shows the restart screen (3.2). It hands the shell
 `FeatureDependencies`): the fields stay internal, so the root never reads
 what it hands the features. It also starts a new `AttestRegistration`
 with the new id after the clear (the attestor runs one registration at a
-time). Without it, searches go without attest headers until the next
-launch, since the stored key belongs to the old install.
+time). Without it, Yelp searches go without attest headers until the
+next launch, since the stored key belongs to the old install.
 
 **Install-bound state.** Anything stored between launches that belongs to
 one install carries that install's tag, `InstallTag` (WSIEServices): the
@@ -383,7 +407,8 @@ is never sent under another install: the client signs nothing with it
 and registers it under no other id. A `prepare` under the new install
 replaces it, but `prepare` does nothing with no edge config or where App
 Attest is unsupported, so after a failed clear the old `keyID` can stay
-in the Keychain.
+in the Keychain. With the Yelp switch off, every launch tries the clear
+again.
 
 A wipe or a reinstall also ends a running attest back-off
 (`rejectionBackoff`), with the old key. Keeping it would need an
@@ -443,7 +468,7 @@ enum NearbyPhase {
 | `NearbyState` (Services) | Screen |
 |---|---|
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
-| `.results(r)`, `r.source == .apple` | same, under `WSIESourceHeader("From Apple Maps")`; no rating line |
+| `.results(r)`, `r.source == .apple` | same, with the tag "Apple Maps" (`WSIETag`); no rating line |
 | `.results(r)`, `r.rung > 0` | title "No {dish} nearby." then "Places for {r.matchedTerm}" (D8) |
 | `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | one line: "{words} not applied to this search" |
 | `.empty` | "No places" state (D8) |
@@ -1127,6 +1152,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 |---|---|---|
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
+| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey` | "What's shared" and Acknowledgements name Yelp only while `asksYelp` (D) |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above); `MealsModelTests.aLoadDropsAPlacePastTheCachesLifetime` (C) |
 | Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure that says nothing about the ref (a timeout, MapKit's throttle and a lookup's `upstream` that names a reason included) until `resume()`, not remembered; any other failure stops only its ref for a day, and a second ref's such failure since `resume()` pauses until `resume()`, so such failures cost at most two asks per visit; an ask that ends cancelled records nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.aFailedRefIsAskedAgainAfterADay`, `.aRepeatingTimeoutCostsOneAskPerVisitAndIsNotRemembered`, `.theOldestFailedRefIsForgottenFirst`, `.aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit`, `.aRememberedRefThrowsItsOwnFailureWhilePaused`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskThatEndsCancelledRecordsNothing`, `.aStoppedAskRecordsNothing`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessThatCannotBeShownIsGone`, `.anUpstreamReasonMapsToItsServiceFailure`, `.anUpstreamReasonPausesLookupsAndRemembersNoRef`; `ContractTests.theReasonsALookupsUpstreamMayCarryAreTheContract`; edge (`index_test.ts`): a 3xx on a lookup is `place: null`, `lookup: moved`; `a lookup that meets … is 502 upstream` (each Yelp failure with its reason or none; a search never carries one); `contract_test.ts` pins the reasons | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |

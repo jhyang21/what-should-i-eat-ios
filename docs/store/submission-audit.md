@@ -46,7 +46,9 @@ policy" link in Settings that opens the hosted
 `App/PrivacyInfo.xcprivacy`, `NSPrivacyCollectedDataTypes` was empty while
 the app sends usage events, an install ID, the search point and search
 words. It now declares Device ID, Product Interaction, Precise Location and
-Search History, matching `docs/store/app-privacy-answers.md`. Checked by
+Search History, matching `docs/store/app-privacy-answers.md` (since then,
+Yelp off in the build took out the last two; `docs/app-spec.md`, 2.1).
+Checked by
 parsing the file with Python's `plistlib`; the `macos` CI job checks the
 file reaches the bundle.
 
@@ -56,7 +58,10 @@ Meals and Settings live on feature branches (Phase 9 not merged).
 Guidelines 2.1 (complete apps) and 4.2 (minimum functionality). No build
 from `main` can be submitted until Phase 9 lands.
 
-**H5. Yelp trial terms forbid a public release.**
+**H5. Yelp trial terms forbid a public release.** Resolved for the first
+release: Yelp is off in the build (`Config/App.xcconfig`; `docs/app-spec.md`,
+2.1). It stands again for a release that turns it on. The finding as
+written:
 Yelp API Terms 7.3: "During the free trial period, you may not publicly
 launch or release your product that uses the API." `docs/PLAN.md` already
 lists the paid plan before launch. Needs the owner.
@@ -65,8 +70,8 @@ lists the paid plan before launch. Needs the owner.
 `docs/PROGRESS.md` decisions: the edge functions are not deployed; the
 owner's batch (App ID with App Attest, App Store Connect record, repo
 secrets, Supabase setup) is open. Guideline 2.1(a) requires back-end
-services to be live during review. The review notes say the server is
-live; make it true before submitting.
+services to be live during review. With Yelp off, that is `wsie_event`
+alone (`docs/store/review-notes.md`, check 2).
 
 **H7. The TestFlight workflow fails until schema v1 is listed.** Resolved on
 branch `data-fault-hook`: `shipped-migrations` lists v1. The finding as
@@ -106,7 +111,8 @@ https://developer.apple.com/help/app-store-connect/manage-your-apps-availability
 The app, App Attest and location are untested there. Recommend turning
 both off for 1.0.
 
-**M5. App Attest key rows are never deleted.**
+**M5. App Attest key rows are never deleted.** None are made while Yelp is
+off in the build. The finding as written, for a release that turns it on:
 `supabase/migrations_reference/20261210120000_wsie_init.sql`,
 `wsie_attest_keys` ("inserted once and never overwritten"; no prune job).
 Each row holds the HMAC of an install ID. Guideline 5.1.1(i) asks the
@@ -120,9 +126,11 @@ log retention. The App Privacy answers cover it under Device ID (App
 Functionality); the policy names it. Confirm the plan's retention and
 update the policy's "at most 90 days" if it differs.
 
-**M7. Halal or kosher search words reach Yelp.**
-`Catalogue/enums.json` `searchQualifier`. Declared as Search History; the
-open question is Sensitive Info (religious beliefs). Owner's call; see
+**M7. Halal or kosher search words reach Yelp.** Not while Yelp is off in
+the build: the words go to Apple Maps only. The finding as written, for a
+release that turns it on:
+`Catalogue/enums.json` `searchQualifier`. Declared, with Yelp on, as Search
+History; the open question is Sensitive Info (religious beliefs). Owner's call; see
 `docs/store/app-privacy-answers.md`.
 
 **M8. Linked or not linked.** The App Privacy answers mark Device ID and
@@ -157,18 +165,19 @@ for is `CLLocationManager.requestWhenInUseAuthorization()`
 (`WSIEServices/Location/CoreLocationService.swift`). MapKit search and
 geocoding, App Attest, the Keychain, `NWPathMonitor` and `URLSession` need
 no purpose string. No camera, photos, contacts, tracking or Always
-location. The string could also say that the location goes to a server
-to find places; optional (5.1.1(ii) asks the string to "clearly and
+location. The string could also say that the location goes to Apple
+Maps to find places; optional (5.1.1(ii) asks the string to "clearly and
 completely describe" the use).
 
-**L2. Required-reason APIs: none.** A search of `App/` and
-`Packages/WSIEKit/Sources` found no file-timestamp, boot-time, disk-space,
-active-keyboard or `UserDefaults` call (`ContinuousClock` and
-`ProcessInfo.arguments` are not on Apple's list). The hygiene check bans
-`UserDefaults` and `AppStorage`. GRDB 7.11.1 ships its own
+**L2. Required-reason APIs: one, declared.** A search of `App/` and
+`Packages/WSIEKit/Sources` found no file-timestamp, boot-time, disk-space
+or active-keyboard call (`ContinuousClock` and `ProcessInfo.arguments` are
+not on Apple's list). `SharingOffMarker.swift` uses `UserDefaults`, and
+`App/PrivacyInfo.xcprivacy` declares it with reason CA92.1; the hygiene
+check allows defaults in that file only and fails if the manifest and the
+code disagree. GRDB 7.11.1 ships its own
 `PrivacyInfo.xcprivacy` (empty) as a package resource, and its sources
-name these APIs only in comments; it uses the system SQLite. An empty
-`NSPrivacyAccessedAPITypes` is correct.
+name these APIs only in comments; it uses the system SQLite.
 
 **L3. Export compliance key is right.** `App/Info.plist`,
 `ITSAppUsesNonExemptEncryption = false`. The app's only cryptography is

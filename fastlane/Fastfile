@@ -44,6 +44,11 @@ platform :ios do
       }
     )
 
+    # The store texts describe one value of the Yelp switch; the script says
+    # why an archive can differ from it.
+    sh("python3", "-I", "-B", File.expand_path("../scripts/ci/check_archive_switch.py", __dir__),
+       lane_context[SharedValues::XCODEBUILD_ARCHIVE])
+
     upload_to_testflight(skip_waiting_for_build_processing: true)
   end
 end

@@ -453,3 +453,28 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `NearbyRoute.historyMark`, which the shell passes on each save. A
   rebuild by another build's read rule throws `readRuleChanged`. No hard
   ceiling on the log (app spec 2.5 says why and when to revisit).
+- 2026-12-24: The first public release leaves Yelp out of the build, not
+  only off on the server (app spec 2.1, "The Yelp switch"). Before, every
+  search sent its point, dish word and install id to `wsie_nearby` before
+  Apple was asked, key or no key. `YELP_PROVIDER_ENABLED` in
+  `Config/App.xcconfig` is the one setting, `NO` by default. The store
+  texts and the privacy manifest now describe a build with Yelp off, and
+  `scripts/tests/test_yelp_switch.py` fails when they and the value
+  disagree, or a second place sets or decides it. Turning it on needs a
+  paid Yelp plan (the owner) and, in the same PR, the Yelp-on texts (`main`
+  at 9d17696, plus the saved-place lookup lines of `feature-settings`).
+  Owed when each branch takes this change: `feature-settings` (branch D's
+  writer): "What's shared" and Acknowledgements name Yelp; make both follow
+  `FeatureDependencies.asksYelp`. `feature-meals` (branch C's writer): no
+  Yelp link on a row while `asksYelp` is false (app spec 6.3). The
+  Nearby branch (B's writer): Apple can apply neither Cheaper nor Open now
+  (`AppleSearchProvider.unapplied`), so with one source those buttons never
+  work; hide them or show why. The lead decides which.
+  Off, App Attest does not run either (lead's ruling, 2026-12-24): nothing
+  registers, a key an earlier build left goes at launch, and the install id
+  goes out with shared usage data only. Turning Yelp on brings App Attest
+  and its texts back. Owed for the phone pass: install a build with Yelp on,
+  then one with it off, and check that the Keychain item is gone.
+  Owed to the stand-in compile of `App/`: a call that missed a new
+  argument of `AppEnvironment.init` passed every local check, since nothing
+  on Windows type-checks `App/`; make that call its first mutant.

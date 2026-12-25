@@ -45,13 +45,17 @@ public struct RestaurantSearchCoordinator: Sendable {
     private let location: any LocationProviding
     private let geocoder: any PlaceGeocoding
     private let reachability: any ReachabilityProviding
+    /// The sources it asks, in order. The features' Yelp copy follows it
+    /// (`FeatureDependencies.asksYelp`).
+    public var sources: [PlaceSource] { providers.map { $0.source } }
     /// Public so the composition root's test can check that the root's
     /// `LivePlaceLookup` holds the same cache and search mark (app spec 6.3).
     public let cache: PlaceCache?
     public let activity: SearchActivity
 
     /// - Parameters:
-    ///   - providers: most preferred first (the app: Yelp, then Apple).
+    ///   - providers: most preferred first (the app: Yelp, when the build's
+    ///     switch is on, then Apple).
     ///   - cache: the one `LivePlaceLookup` reads, so places a search showed
     ///     need no lookup; nil keeps nothing. No default, so every caller
     ///     chooses it.
