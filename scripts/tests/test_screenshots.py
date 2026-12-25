@@ -192,7 +192,7 @@ class ContactSheet(unittest.TestCase):
                                 "unused rule": {"small-default": 0}})
         lines, warnings = contact_sheet.component_lines(hits)
         self.assertEqual(lines, ["### Findings accepted on every state", "",
-                                 "AuditPolicy.acceptedComponents; no baseline entry lists them:", "",
+                                 "UITests/AuditComponents.json; no baseline entry lists them:", "",
                                  "- primary button outline: 7 (large-light 0, small-default 7)",
                                  "- unused rule: 0 (small-default 0)", ""])
         self.assertEqual(len(warnings), 2)

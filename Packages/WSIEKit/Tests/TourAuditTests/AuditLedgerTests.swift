@@ -13,7 +13,7 @@ private func ledger(
     timeouts: [AuditTimeout] = []
 ) -> AuditLedger {
     AuditLedger(config: config, accessibilitySize: accessibilitySize, waivers: waivers, baseline: baseline,
-                timeouts: timeouts)
+                components: shippedComponents, timeouts: timeouts)
 }
 
 private func key(_ label: String, element: String = "staticText", identifier: String = "") -> AuditElementKey {
@@ -696,23 +696,45 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
 
 // MARK: - Accepted components
 
-private let outline = AuditPolicy.primaryOutline
-private let plate = AuditPolicy.plateTitle
-private let accepted = "accepted on every state: primary button outline (AuditPolicy.acceptedComponents)"
+private let shippedComponents = try! AuditFiles.components(
+    from: Data(contentsOf: root.appendingPathComponent("UITests/AuditComponents.json")))
+private let outline = shippedComponents.first { $0.name == "primary button outline" }!
+private let plate = shippedComponents.first { $0.name == "plate button title" }!
+private let accepted = "accepted on every state: primary button outline (AuditComponents.json)"
 
 private func primary(_ type: String = "contrast", identifier: String = "wsie.primary",
                      measuredWhole: Bool = true) -> AuditFinding {
     finding(type, "I'm having this", element: "button", identifier: identifier, measuredWhole: measuredWhole)
 }
 
-@Test func acceptedComponentsGiveTheirOwnerAndRemovalCondition() {
-    let names = AuditPolicy.acceptedComponents.map(\.name)
-    #expect(Set(names).count == names.count)
-    for component in AuditPolicy.acceptedComponents {
-        for field in [component.name, component.reason, component.owner, component.removeWhen] {
-            #expect(!field.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(component.name)")
-        }
+@Test func aComponentRuleWithAnUnknownMatchOrAMissingFieldDoesNotDecode() throws {
+    func decode(_ match: String, configs: String = #", "configs": ["large-light"]"#) throws -> [AcceptedComponentFinding] {
+        try AuditFiles.components(from: Data("""
+            {"components": [{"name": "n", "type": "contrast", "element": "button", "identifier": "a.b",
+                             "identifierMatch": "\(match)"\(configs)}]}
+            """.utf8))
     }
+    #expect(try decode("exact").first?.identifierMatch == .exact)
+    #expect(throws: DecodingError.self) { try decode("prefix") }
+    #expect(throws: DecodingError.self) { try decode("exact", configs: "") }
+}
+
+@Test func twoPlateTitlesWithTheSameWordsOnOneScreenStillFail() {
+    let title = key("Just tell me", identifier: "wsie.plate")
+    let audit = ledger()
+    audit.showScreen(1, elements: [title: [rect(24, 100, 342, 58), rect(24, 300, 342, 58)]], parts: parts)
+    #expect(failed(audit.judge(plateFinding(), state: "gallery-buttons")))
+    #expect(audit.componentHits[plate.name] == 0)
+}
+
+@Test func anOwedPlateTitleIsAcceptedAtTheEnd() {
+    let title = plateFinding()
+    let audit = ledger()
+    show(audit, whole: [key("Other")], cut: [title.element!])
+    #expect(!failed(audit.judge(title, state: "gallery-buttons")))
+    audit.didRun(type: "contrast", state: "gallery-buttons")
+    #expect(audit.finish(state: "gallery-buttons").isEmpty)
+    #expect(audit.componentHits[plate.name] == 1)
 }
 
 @Test func primaryOutlineIsAcceptedOnEveryStateInLightMode() {
@@ -770,6 +792,7 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
 
 @Test func aPrimaryIDTheUITestsBuildIsAccepted() {
     // The exact id WSIEPrimaryButton(identifier: "reveal.havingThis") sets.
+    #expect(AuditPolicy.primaryPrefix == outline.identifier)
     #expect(AuditPolicy.primaryID("reveal.havingThis") == "wsie.primary.reveal.havingThis")
     let audit = ledger()
     let button = primary(identifier: AuditPolicy.primaryID("reveal.havingThis"))
@@ -797,7 +820,7 @@ func plateTitleIsAcceptedOnEveryStateWhateverItsWords(config: String) {
     #expect(audit.componentHits[plate.name] == 0)
     for (state, title) in [("gallery-buttons", "Just tell me"), ("decide-home", "Pick for me")] {
         let verdict = judgeWhole(audit, plateFinding("contrast", title), state: state)
-        #expect(verdict == .reported("accepted on every state: plate button title (AuditPolicy.acceptedComponents)"))
+        #expect(verdict == .reported("accepted on every state: plate button title (AuditComponents.json)"))
         #expect(audit.finish(state: state).isEmpty)
     }
     #expect(audit.componentHits[plate.name] == 2)
@@ -807,6 +830,7 @@ func plateTitleIsAcceptedOnEveryStateWhateverItsWords(config: String) {
 @Test(arguments: [
     plateFinding(identifier: ""),
     plateFinding(identifier: "wsie.plates"),
+    plateFinding(identifier: "wsie.plate.subtitle"),
     plateFinding(identifier: "decide.justTellMe"),
     plateFinding(element: "button"),
     plateFinding("textClipped"),

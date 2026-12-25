@@ -24,7 +24,7 @@ A configuration that ran as shards (TourAudit/TourShard.swift) arrives as
 one folder whose whole-configuration files carry the shard,
 `baseline.1-of-2.json` and so on; the shards' artifacts merge into it.
 
-Each job's `components.txt` gives, per AuditPolicy.acceptedComponents
+Each job's `components.txt` gives, per UITests/AuditComponents.json
 rule that applies to its configuration, the findings the rule accepted;
 the summary sums them and warns on a rule that accepted none.
 
@@ -613,21 +613,21 @@ def component_hits(shots):
 def component_lines(hits):
     """(summary lines, warnings) for `hits` (component_hits). A rule that
     accepted no finding in a configuration warns rather than fails: a
-    draft tours one area, which may show no primary button. On a full tour
+    draft tours one area, which may not show the component. On a full tour
     it means the finding is gone there or the rule no longer sees the
-    button; either way that configuration, or the rule, is due for removal
+    element; either way that configuration, or the rule, is due for removal
     (DesignDoc.md, section 9)."""
     if not hits:
         return [], []
     lines = ["### Findings accepted on every state", "",
-             "AuditPolicy.acceptedComponents; no baseline entry lists them:", ""]
+             "UITests/AuditComponents.json; no baseline entry lists them:", ""]
     warnings = []
     for name, per_config in sorted(hits.items()):
         counts = ", ".join(f"{config} {count}" for config, count in per_config.items())
         lines.append(f"- {name}: {sum(per_config.values())} ({counts})")
         none = [config for config, count in per_config.items() if not count]
         if none:
-            warnings.append(f"AuditPolicy.acceptedComponents '{name}' accepted no finding in {', '.join(none)}; "
+            warnings.append(f"AuditComponents.json '{name}' accepted no finding in {', '.join(none)}; "
                             "on a full tour, remove those configurations from the rule (DesignDoc.md, section 9)")
     return lines + [""], warnings
 

@@ -121,7 +121,8 @@ final class ScreenshotTour: XCTestCase {
             config: config,
             accessibilitySize: accessibilitySize,
             waivers: try AuditFiles.waivers(from: AuditTypes.bundled("AuditWaivers")),  // tour-failure: setup
-            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))  // tour-failure: setup
+            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline")),  // tour-failure: setup
+            components: try AuditFiles.components(from: AuditTypes.bundled("AuditComponents"))  // tour-failure: setup
         )
         guard let clearTop = clearTop(extraArguments: extraArguments) else {
             XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")  // tour-failure: clear-top

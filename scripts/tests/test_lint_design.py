@@ -1,5 +1,6 @@
 """Tests for scripts/lint_design.py. Run: python -m unittest discover -s scripts/tests"""
 
+import copy
 import io
 import json
 import re
@@ -12,6 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import gen_tokens  # noqa: E402
 import lint_design  # noqa: E402
 
 
@@ -725,7 +727,9 @@ class Baseline(unittest.TestCase):
             self.assertIn(word, problems[0])
 
     def test_entry_an_accepted_component_covers_is_caught(self):
-        component = ("primary button outline", "contrast", "button", "wsie.primary", ["large-light", "small-ax3"])
+        component = {"name": "primary button outline", "type": "contrast", "element": "button",
+                     "identifier": "wsie.primary", "identifierMatch": "exactOrDotted",
+                     "configs": ["large-light", "small-ax3"]}
         primary = dict(self.GOOD, element="button", identifier="wsie.primary.retry", label="try again")
 
         configs = dict(self.CONFIGS, **{"large-dark": False})
@@ -746,6 +750,9 @@ class Baseline(unittest.TestCase):
         for changes in ({"identifier": "wsie.primaryx"}, {"identifier": ""}, {"element": "staticText"},
                         {"type": "textClipped"}, {"configs": ["large-dark"]}):
             self.assertEqual(check(dict(primary, **changes)), [], changes)
+        component["identifierMatch"] = "exact"
+        self.assertEqual(check(primary), [])
+        self.assertEqual(len(check(dict(primary, identifier="wsie.primary"))), 1)
         # An entry with no configs is only that fault.
         self.assertEqual(len(check(dict(primary, configs=[]))), 1)
 
@@ -785,135 +792,305 @@ class LongList(unittest.TestCase):
 
 
 class AcceptedComponents(unittest.TestCase):
-    POLICY = ('AuditTypePolicy(name: "contrast", rule: .ratcheted(\n'
-              'AuditTypePolicy(name: "trait", rule: .failing),\n'
-              'AcceptedComponentFinding(\n    name: "primary button outline",\n    type: "contrast",\n'
-              '    element: "button",\n    identifierPrefix: "wsie.primary",\n'
-              '    configs: ["large-light", "small-default"],\n'
-              '    measured: [\n        MeasuredPair(foreground: "ink", background: "fill", bar: .text, light: 5.10),\n'
-              '        MeasuredPair(foreground: "edge", background: "fill", bar: .ui, light: 4.12),\n    ],\n')
-    COLORS = {"light": {"ink": "#000000", "fill": "#7D7D7D", "edge": "#FFFFFF"},
-              "dark": {"ink": "#000000", "fill": "#7D7D7D", "edge": "#FFFFFF00"}}
-    BUTTONS = ('public nonisolated enum WSIEPrimaryID {\n    public static let prefix = "wsie.primary"\n}\n'
-               '        Button(action: action) {}\n'
-               '        .accessibilityIdentifier(WSIEPrimaryID.identifier(identifier))\n')
+    """The rules of UITests/AuditComponents.json (check_accepted_components):
+    each test plants one fault in a good rule, its tokens or its sources."""
+
+    DESIGN = "Packages/WSIEKit/Sources/WSIEDesign/"
+    BUTTONS = DESIGN + "Components/Buttons.swift"
+    STYLE = DESIGN + "Components/Style.swift"
+    FEATURE = "Packages/WSIEKit/Sources/WSIEFeatures/Home.swift"
+    POLICY = "Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift"
+    APPLIED = "        .accessibilityIdentifier(WSIEGoID.identifier(id))\n"
+    RULE = {
+        "name": "go button edge", "type": "contrast", "element": "button", "identifier": "wsie.go",
+        "identifierMatch": "exactOrDotted", "component": "Components/Buttons.swift",
+        "configs": ["large-light", "large-dark"],
+        "pairs": [{"foreground": "ink", "background": "fill", "bar": "text", "computed": {"light": 5.10, "dark": 5.10}},
+                  {"foreground": "edge", "background": "fill", "bar": "ui",
+                   "computed": {"light": 4.12, "dark": "not drawn"}},
+                  {"foreground": "edge", "background": "page", "bar": "ui",
+                   "computed": {"light": 4.12, "dark": "not drawn"}}],
+        "drawnIn": {"ink": "Components/Buttons.swift", "fill": "Components/Style.swift",
+                    "edge": "Components/Style.swift", "page": "Components/Style.swift"},
+        "reason": "why", "owner": "who", "removeWhen": "when",
+    }
+    TOKENS = {
+        "color": {"_rule": "notes",
+                  "light": {"ink": "#000000", "fill": "#7D7D7D", "page": "#7D7D7D", "edge": "#FFFFFF"},
+                  "dark": {"ink": "#000000", "fill": "#7D7D7D", "page": "#7D7D7D", "edge": "#FFFFFF00"}},
+        "contrastPairs": [{"fg": "ink", "bg": "fill", "kind": "text", "use": "label"}],
+        "contrastEdges": {"edges": [{"edge": "edge", "fills": ["fill"], "around": ["page"], "use": "edge"}]},
+    }
+    SOURCES = {
+        BUTTONS: ("/// The button carries `wsie.go` (`WSIEGoID`).\n"
+                  'public nonisolated enum WSIEGoID {\n    public static let prefix = "wsie.go"\n}\n'
+                  "        Button(action: action) { label(WSIEColor.ink) }\n" + APPLIED),
+        STYLE: "shape.fill(WSIEColor.fill).stroke(WSIEColor.edge).background(WSIEColor.page)\n",
+        FEATURE: "Text(title)\n",
+        POLICY: 'static let primaryPrefix = "wsie.go"\n',
+    }
     APPEARANCES = {"large-light": "light", "small-default": "light", "large-dark": "dark"}
 
-    def check(self, policy=POLICY, buttons=BUTTONS, colors=COLORS):
-        return lint_design.check_accepted_components(policy, buttons, self.APPEARANCES, colors=colors)
+    def check(self, *rules, tokens=TOKENS, sources=SOURCES):
+        return lint_design.check_accepted_components(list(rules) or [self.RULE], sources, self.APPEARANCES,
+                                                     {"contrast"}, tokens)
 
-    def test_shipped_rules_are_well_formed(self):
+    def one(self, word, *rules, **inputs):
+        problems = self.check(*rules, **inputs)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(word, problems[0])
+
+    def rule(self, **changes):
+        return {**copy.deepcopy(self.RULE), **changes}
+
+    def with_pair(self, number, **changes):
+        rule = self.rule()
+        rule["pairs"][number].update(changes)
+        return rule
+
+    def with_color(self, mode, **colors):
+        tokens = copy.deepcopy(self.TOKENS)
+        tokens["color"][mode].update(colors)
+        return tokens
+
+    def with_source(self, path, *swap, add=""):
+        text = self.SOURCES.get(path, "")
+        if swap:
+            self.assertIn(swap[0], text)
+            text = text.replace(*swap)
+        return {**self.SOURCES, path: text + add}
+
+    def test_shipped_rules_pass(self):
         self.assertEqual(lint_design.check_accepted_components(), [])
-        names = [component[0] for component in lint_design.accepted_components()]
-        self.assertEqual(names, ["primary button outline", "plate button title"])
 
-    def test_good_rule_passes(self):
+    def test_the_good_rule_passes(self):
         self.assertEqual(self.check(), [])
-        self.assertEqual(lint_design.accepted_components(self.POLICY),
-                         [("primary button outline", "contrast", "button", "wsie.primary",
-                           ["large-light", "small-default"])])
 
-    def test_faults_are_caught(self):
-        cases = (('identifierPrefix: "wsie.primary"', 'identifierPrefix: "wsie.primry"', "no WSIEDesign component"),
-                 ('"large-light", "small-default"', '"large-light", "large-dark"', "no measured text ratio for dark"),
-                 ('"large-light", "small-default"', '"large-light", "huge-light"', "TourMatrix.json lacks"),
-                 ('"large-light", "small-default"', "", "lists no configs"),
-                 ('bar: .text', 'bar: .ui', "no measured text ratio for light"),
-                 ('bar: .ui', 'bar: .shape', "the bar 'shape'"),
-                 ('bar: .ui, light: 4.12', 'bar: .ui', "no measured ratio for edge on fill"),
-                 ('foreground: "edge"', 'foreground: "rim"', "tokens.json lacks in light mode"),
-                 ('bar: .ui, light: 4.12', 'bar: .ui, light: outline', "every MeasuredPair must give"),
-                 ('type: "contrast"', 'type: "trait"', "does not ratchet"),
-                 ('element: "button"', 'element: ""', "names element type ''"),
-                 ('element: "button"', 'element: "staticText"', "is set on Button, not on Text"),
-                 ('    type: "contrast",\n', '    type: kind,\n', "so the lint can read it"),
-                 ('AcceptedComponentFinding(\n', 'AcceptedComponentFinding(\n    name: "primary button outline",\n'
-                  '    type: "contrast",\n    element: "button",\n    identifierPrefix: "wsie.primary",\n'
-                  '    configs: ["large-light"],\n    measured: [MeasuredPair(foreground: "ink", background: "fill", '
-                  'bar: .text, light: 5.10)],\n),\nAcceptedComponentFinding(\n', "more than one"))
-        for old, new, word in cases:
-            policy = self.POLICY.replace(old, new)
-            self.assertNotEqual(policy, self.POLICY, old)
-            problems = self.check(policy)
-            self.assertEqual(len(problems), 1, (new, problems))
-            self.assertIn(word, problems[0])
+    def test_a_field_missing_unknown_empty_or_of_another_type_is_caught(self):
+        for field in self.RULE:
+            rule = self.rule()
+            del rule[field]
+            self.one(f"rule 1 has no {field}", rule)
+            self.one(f"rule 1 has an empty {field}", self.rule(**{field: type(self.RULE[field])()}))
+            self.one(f"rule 1 gives {field} as int", self.rule(**{field: 3}))
+        self.one("rule 1 has unknown field measured", self.rule(measured=[]))
+        self.one("rule 1 is not an object", "wsie.go")
+        self.one("a configuration that is not text", self.rule(configs=["large-light", 3]))
+        self.one("a drawnIn file that is not text", self.rule(drawnIn={"ink": 3}))
 
-    def test_prefix_must_be_set_and_applied_by_a_component(self):
-        for old, new in (('"wsie.primary"', '"wsie.main"'), ("accessibilityIdentifier(WSIEPrimaryID.",
-                                                             "accessibilityIdentifier(identifier ?? ")):
-            problems = self.check(buttons=self.BUTTONS.replace(old, new))
-            self.assertEqual(len(problems), 1, (new, problems))
-            self.assertIn("no WSIEDesign component sets", problems[0])
+    def test_a_malformed_pair_is_caught(self):
+        for field in self.RULE["pairs"][0]:
+            rule = self.rule()
+            del rule["pairs"][0][field]
+            self.one(f"rule 1 pair 1 has no {field}", rule)
+        self.one("pair 1 has unknown field light", self.with_pair(0, light=5.10))
+        self.one("pair 1 is not an object", self.rule(pairs=["ink on fill"]))
+        for value in ("5.10", "15.0.6", None, True, [5.10], "undrawn"):
+            self.one("neither a ratio nor 'not drawn'", self.with_pair(0, computed={"light": value, "dark": 5.10}))
 
-    def test_a_rule_covers_dark_only_with_a_dark_text_ratio_that_holds(self):
-        dark = self.POLICY.replace('"small-default"', '"large-dark"')
-        stated = dark.replace("light: 5.10", "light: 5.10, dark: 5.00")
-        self.assertIn("no measured text ratio for dark", self.check(dark)[0])
-        self.assertIn("measure the PNG again", self.check(stated)[0])
-        self.assertEqual(self.check(dark.replace("light: 5.10", "light: 5.10, dark: 5.10")), [])
+    def test_a_malformed_file_is_caught(self):
+        for text in ('{"components": {}}', '{"components": [], "more": 1}', '{"_rule": "x"}', "[]", "{", '{"components": '
+                     '[{"name": "a", "name": "b"}]}'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                lint_design.accepted_components(text)
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "AuditComponents.json"
+                path.write_text(text, encoding="utf-8")
+                with mock.patch.object(lint_design, "AUDIT_COMPONENTS", path):
+                    self.assertEqual(len(lint_design.check_accepted_components()), 1)
+                    self.assertEqual(lint_design.readable_components(), [])
 
-    def test_a_stated_ratio_never_excuses_colors_under_the_bar(self):
-        for bar, need, fill in (("text", "4.5:1", "#747474"), ("largeText", "3.0:1", "#585858")):
-            colors = {"light": {"ink": "#000000", "fill": fill}}
-            ratio = lint_design.token_ratio(colors["light"], "ink", "fill")
-            self.assertLess(ratio, float(need[:-2]))
-            pairs = [("ink", "fill", bar, {"light": round(ratio, 2)})]
-            problems = lint_design.check_measured_pairs(pairs, {"light"}, colors)
-            self.assertEqual(len(problems), 1, problems)
-            self.assertIn(f"under the {need} {bar} bar", problems[0])
+    def test_a_malformed_rule_is_left_out_where_rules_are_only_consulted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "AuditComponents.json"
+            path.write_text(json.dumps({"components": [{"name": "half a rule"}, self.RULE]}), encoding="utf-8")
+            with mock.patch.object(lint_design, "AUDIT_COMPONENTS", path):
+                self.assertEqual(lint_design.readable_components(), [self.RULE])
 
-    def test_shipped_pairs_meet_their_bar_in_every_mode_the_rule_covers(self):
-        colors = json.loads(lint_design.TOKENS.read_text(encoding="utf-8"))["color"]
-        appearances = lint_design.tour_appearances()
-        measured = lint_design.measured_pairs()
-        self.assertEqual(measured["plate button title"],
-                         [("textPrimary", "background", "text", {"light": 15.06, "dark": 15.57})])
-        self.assertEqual(measured["primary button outline"],
-                         [("onAccent", "accentFill", "text", {"light": 9.36}),
-                          ("accentEdge", "accentFill", "ui", {"light": 3.82})])
-        for name, _, _, _, configs in lint_design.accepted_components():
-            modes = {appearances[config] for config in configs}
-            self.assertEqual(lint_design.check_measured_pairs(measured[name], modes, colors), [], name)
+    def test_unknown_names_are_caught(self):
+        for field, value, word in (("type", "trait", "does not ratchet"), ("element", "image", "element type 'image'"),
+                                   ("element", "staticText", "once, on Text; it is set on Button"),
+                                   ("identifierMatch", "prefix", "identifierMatch 'prefix'"),
+                                   ("component", "Components/Gone.swift", "which WSIEDesign lacks"),
+                                   ("component", "Components/Style.swift", "no enum in Components/Style.swift"),
+                                   ("identifier", "wsie.stop", "no enum in Components/Buttons.swift"),
+                                   ("configs", ["large-light", "huge-dark"], "'huge-dark', which TourMatrix.json"),
+                                   ("configs", ["large-light", "large-dark", "large-dark"], "twice")):
+            self.one(word, self.rule(**{field: value}))
+
+    def test_two_rules_may_not_share_a_name_or_an_identifier(self):
+        problems = self.check(self.rule(), self.rule())
+        self.assertEqual([problem.split("the ")[1] for problem in problems],
+                         ["name 'go button edge'", "identifier 'wsie.go'"])
+
+    def test_an_unknown_token_is_caught_on_either_side(self):
+        for side in ("foreground", "background"):
+            rule = self.with_pair(0, **{side: "rim"})
+            self.assertTrue(any("names color token rim, which tokens.json lacks" in problem
+                                for problem in self.check(rule)), side)
+        tokens = copy.deepcopy(self.TOKENS)
+        del tokens["color"]["dark"]["ink"]
+        self.one("names color token ink", tokens=tokens)
+
+    def test_a_bar_must_be_the_one_the_tokens_declare(self):
+        self.one("does not declare", self.with_pair(0, bar="ui"))
+        for bar in ("largeText", "shape"):
+            self.one(f"the bar '{bar}'", self.with_pair(0, bar=bar))
+        tokens = copy.deepcopy(self.TOKENS)
+        tokens["contrastPairs"] = []
+        self.one("states ink on fill as a text pair, which tokens.json does not declare", tokens=tokens)
+
+    def test_every_pair_speaks_for_every_appearance_covered_and_no_other(self):
+        self.one("gives ink on fill for light", self.with_pair(0, computed={"light": 5.10}))
+        self.one("gives edge on fill for light", self.with_pair(1, computed={"light": 4.12}))
+        light = self.rule(configs=["large-light", "small-default"])
+        self.assertEqual(len(self.check(light)), 3)
+        for pair in light["pairs"]:
+            del pair["computed"]["dark"]
+        self.assertEqual(self.check(light), [])
+
+    def test_a_rule_with_no_text_pair_drawn_is_caught(self):
+        rule = self.rule(pairs=self.RULE["pairs"][1:])
+        del rule["drawnIn"]["ink"]
+        self.assertEqual([problem.split(" states ")[1] for problem in self.check(rule)],
+                         ["no drawn text pair for dark mode, which its configs cover",
+                          "no drawn text pair for light mode, which its configs cover"])
+
+    def test_not_drawn_goes_with_a_clear_foreground_only(self):
+        self.one("states 4.12 for edge on fill in dark", self.with_pair(1, computed={"light": 4.12, "dark": 4.12}))
+        self.one("states not drawn for edge on fill in light",
+                 self.with_pair(1, computed={"light": "not drawn", "dark": "not drawn"}))
+
+    def test_a_true_ratio_under_its_bar_is_caught(self):
+        for number, token, color, need, stated in ((0, "ink", "#141414", "4.5:1 text", 4.48),
+                                                   (1, "edge", "#DBDBDB", "3.0:1 ui", 2.97)):
+            tokens = self.with_color("light", **{token: color})
+            rule = self.with_pair(number, computed={**self.RULE["pairs"][number]["computed"], "light": stated})
+            if token == "edge":
+                tokens["color"]["light"]["page"] = "#000000"
+                page = gen_tokens.token_ratio(tokens["color"]["light"], "edge", "page")
+                rule["pairs"][2]["computed"]["light"] = round(page, 2)
+            self.one(f"tokens.json puts at {stated:.2f}:1, under the {need} bar", rule, tokens=tokens)
+
+    def test_a_stated_ratio_off_by_a_hundredth_is_caught(self):
+        for stated in (5.09, 5.11):
+            self.one("tokens.json gives 5.10:1", self.with_pair(0, computed={"light": stated, "dark": 5.10}))
+
+    def test_a_translucent_background_is_caught(self):
+        self.one("background fill is translucent", self.rule(pairs=self.RULE["pairs"][:1], drawnIn={
+            token: self.RULE["drawnIn"][token] for token in ("ink", "fill")}),
+                 tokens=self.with_color("dark", fill="#7D7D7DFE"))
+
+    def test_an_edge_must_be_stated_on_every_color_it_touches(self):
+        rule = self.rule(pairs=self.RULE["pairs"][:2])
+        del rule["drawnIn"]["page"]
+        self.one("states edge but not on page", rule)
+
+    def test_a_pair_stated_twice_is_caught(self):
+        self.one("states ink on fill twice", self.rule(pairs=[*self.RULE["pairs"], self.RULE["pairs"][0]]))
+
+    def test_other_code_that_spells_the_identifier_is_caught(self):
+        for path in (self.FEATURE, self.STYLE, self.BUTTONS, "App/RootView.swift", "UITests/Areas/HomeTour.swift"):
+            for literal in ('"wsie.go"', '"wsie.go.retry"', '"wsie.go.\\(id)"', '"\\(join("wsie.go"))"',
+                            '"""\n    wsie.go\n    """'):
+                with self.subTest(path=path, literal=literal):
+                    self.one(f"but {path}:", sources=self.with_source(path, add=f"let id = {literal}\n"))
+
+    def test_other_code_that_names_the_enum_is_caught(self):
+        for path in (self.FEATURE, self.STYLE, self.BUTTONS):
+            for use in ("Text(hint)\n    .accessibilityIdentifier(WSIEGoID.other)\n", "let id = WSIEGoID.prefix\n",
+                        "typealias Go = WSIEGoID\n", 'let id = "\\(WSIEGoID.prefix)"\n'):
+                with self.subTest(path=path, use=use):
+                    self.one(f"but {path}:", sources=self.with_source(path, add=use))
+
+    def test_a_comment_or_a_longer_word_is_not_a_use(self):
+        self.assertEqual(self.check(sources=self.with_source(
+            self.FEATURE, add='// "wsie.go" and WSIEGoID\n/* wsie.go */\nlet a = "wsie.gong"\nlet b = WSIEGoIDs.a\n')), [])
+
+    def test_a_second_enum_with_the_identifier_is_caught_before_or_after(self):
+        second = 'enum Dup {\n    static let prefix = "wsie.go"\n}\n'
+        before = {**self.SOURCES, self.BUTTONS: second + self.SOURCES[self.BUTTONS]}
+        for sources in (before, self.with_source(self.BUTTONS, add=second), self.with_source(self.STYLE, add=second)):
+            self.assertTrue(any("uses it too" in problem for problem in self.check(sources=sources)))
+
+    def test_the_component_must_set_the_identifier_once_on_its_view(self):
+        on_text = "        Text(hint)\n" + self.APPLIED
+        for swap, add, found in (
+                ((self.APPLIED, ""), "", "nothing"), ((self.APPLIED, "        //" + self.APPLIED.strip() + "\n"), "", "nothing"),
+                (("Button(action: action)", "Text(title)"), "", "Text"), ((), on_text, "Button, Text"),
+                ((), "        Button(action: other) {}\n" + self.APPLIED, "Button, Button")):
+            with self.subTest(found=found):
+                self.one(f"once, on Button; it is set on {found}", sources=self.with_source(self.BUTTONS, *swap, add=add))
+        moved = self.with_source(self.BUTTONS, "identifier(id))", "other)")
+        self.assertIn("it is set on nothing", self.check(sources=moved)[0])
+
+    def test_a_commented_out_enum_is_not_the_owner(self):
+        self.one("which no enum", sources=self.with_source(
+            self.BUTTONS, "public nonisolated enum", "// public nonisolated enum"))
+
+    def test_an_exact_rule_takes_the_bare_identifier_only(self):
+        exact = self.rule(identifierMatch="exact")
+        self.assertIn("it is set on nothing", self.check(exact)[0])
+        self.assertEqual(self.check(exact, sources=self.with_source(self.BUTTONS, "identifier(id))", "prefix)")), [])
+
+    def test_the_policy_may_hold_one_copy_and_nothing_else(self):
+        for text in ('static let other = "wsie.go"\n', 'let id = "wsie.go.retry"\n'):
+            self.one(f"but {self.POLICY}:2", sources=self.with_source(self.POLICY, add=text))
+
+    def test_every_token_is_referred_to_in_the_file_named_for_it(self):
+        for path, swap in ((self.BUTTONS, ("WSIEColor.ink", "WSIEColor.inkSoft")), (self.BUTTONS, ("WSIEColor.ink", "ink")),
+                           (self.STYLE, ("WSIEColor.fill", "WSIEColor.page")),
+                           (self.STYLE, ("shape.fill(WSIEColor.fill)", "shape /* WSIEColor.fill */"))):
+            self.one("does not refer to WSIEColor.", sources=self.with_source(path, *swap))
+        files = self.RULE["drawnIn"]
+        self.one("in 'Components/Gone.swift', which WSIEDesign lacks", self.rule(drawnIn={
+            **files, "ink": "Components/Gone.swift"}))
+        self.one("names a drawnIn file for halo", self.rule(drawnIn={**files, "halo": files["fill"]}),
+                 sources=self.with_source(self.STYLE, add="stroke(WSIEColor.halo)\n"))
+        self.one("drawnIn names no file for it", self.rule(drawnIn={
+            token: file for token, file in files.items() if token != "page"}))
+
+    def test_shipped_pairs_are_the_ones_the_components_can_show(self):
+        pairs = {rule["name"]: [(pair["foreground"], pair["background"], pair["bar"])
+                                for pair in rule["pairs"]] for rule in lint_design.accepted_components()}
+        self.assertEqual(pairs, {
+            "primary button outline": [("onAccent", "accentFill", "text"),
+                                       ("onAccent", "accentFillPressed", "text"),
+                                       ("accentEdge", "accentFill", "ui"),
+                                       ("accentEdge", "accentFillPressed", "ui"),
+                                       ("accentEdge", "background", "ui"),
+                                       ("accentEdge", "surface", "ui")],
+            "plate button title": [("textPrimary", "background", "text")]})
 
     def test_a_shipped_token_that_fades_fails_its_rule(self):
-        for token, mode, name in (("textPrimary", "light", "plate button title"),
-                                  ("textPrimary", "dark", "plate button title"),
-                                  ("onAccent", "light", "primary button outline"),
-                                  ("accentEdge", "light", "primary button outline")):
-            with self.subTest(token=token, mode=mode):
-                colors = json.loads(lint_design.TOKENS.read_text(encoding="utf-8"))["color"]
-                background = "background" if token == "textPrimary" else "accentFill"
-                colors[mode][token] = colors[mode][background]
-                problems = lint_design.check_accepted_components(colors=colors)
-                self.assertEqual(len(problems), 1, problems)
-                self.assertIn(name, problems[0])
-                self.assertIn(f"{token} on {background} in {mode} mode, which tokens.json puts at 1.00:1", problems[0])
+        for foreground, background, mode, name in (("textPrimary", "background", "light", "plate button title"),
+                                                   ("textPrimary", "background", "dark", "plate button title"),
+                                                   ("onAccent", "accentFill", "light", "primary button outline"),
+                                                   ("accentEdge", "accentFillPressed", "light", "primary button outline")):
+            with self.subTest(token=foreground, mode=mode):
+                tokens = json.loads(lint_design.TOKENS.read_text(encoding="utf-8"))
+                tokens["color"][mode][foreground] = tokens["color"][mode][background]
+                problems = lint_design.check_accepted_components(tokens=tokens)
+                self.assertTrue(any(f"'{name}' covers {foreground} on {background} in {mode} mode, which tokens.json "
+                                    "puts at 1.00:1" in problem for problem in problems), problems)
 
-
-class PrimaryLiterals(unittest.TestCase):
-    """UI tests build primary ids with AuditPolicy.primaryID
-    (check_primary_literals)."""
-
-    def check(self, code):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "UITests"
-            (root / "Areas").mkdir(parents=True)
-            (root / "Areas" / "DecideTour.swift").write_text(code, encoding="utf-8")
-            return lint_design.check_primary_literals(root)
-
-    def test_shipped_ui_tests_are_clean(self):
-        self.assertEqual(lint_design.check_primary_literals(), [])
-
-    def test_the_builder_passes(self):
-        self.assertEqual(self.check('static let havingThis = AuditPolicy.primaryID("reveal.havingThis")\n'), [])
-        self.assertEqual(self.check('let other = "wsie.primaryish"\n'), [])
-
-    def test_a_literal_is_caught(self):
-        for literal in ('"wsie.primary.reveal.havingThis"', '"wsie.primary"', '"wsie.primary.\\(id)"'):
-            problems = self.check(f"let a = 1\nstatic let havingThis = {literal}\n")
-            self.assertEqual(len(problems), 1, literal)
-            self.assertIn("DecideTour.swift:2:", problems[0])
-            self.assertIn("AuditPolicy.primaryID", problems[0])
+    def test_shipped_text_that_borrows_an_identifier_or_a_color_fails(self):
+        questions = self.DESIGN + "Components/Questions.swift"
+        title = "Text(title)\n                        .wsieText(WSIEType.headline, color: WSIEColor.textPrimary)"
+        subtitle = ".wsieText(WSIEType.callout, color: WSIEColor.textSecondary)\n"
+        cases = ((questions, title, title.replace("textPrimary", "hairline"), "does not refer to WSIEColor.textPrimary"),
+                 (questions, subtitle, subtitle + "    .accessibilityIdentifier(WSIEPlateID.prefix)\n", "Text, Text"),
+                 (self.DESIGN + "Components/Chips.swift", "import SwiftUI\n",
+                  'import SwiftUI\nlet borrowed = "wsie.plate"\n', "uses it too"),
+                 ("App/RootView.swift", "import SwiftUI\n", 'import SwiftUI\nlet borrowed = "wsie.primary.go"\n',
+                  "uses it too"))
+        for path, old, new, word in cases:
+            sources = lint_design.audited_sources()
+            self.assertIn(old, sources[path])
+            sources[path] = sources[path].replace(old, new, 1)
+            problems = lint_design.check_accepted_components(sources=sources)
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn(word, problems[0])
 
 
 class AuditPolicy(unittest.TestCase):

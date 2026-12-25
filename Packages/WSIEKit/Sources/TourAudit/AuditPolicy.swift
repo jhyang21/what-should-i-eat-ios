@@ -63,68 +63,6 @@ public struct AuditTypePolicy: Sendable {
     }
 }
 
-/// Two colour tokens a component draws one on the other, with the contrast
-/// ratio its PNG measured in each appearance. The design lint computes the
-/// ratio again from `design/tokens.json` (WCAG relative luminance) and fails
-/// when it is under the bar or is not the one stated here.
-public struct MeasuredPair: Sendable {
-    /// What WCAG 2.2 asks of the pair: 4.5:1 for text and 3:1 for large text
-    /// (SC 1.4.3), 3:1 for a control's edge (SC 1.4.11).
-    public enum Bar: Sendable {
-        case text, largeText, ui
-    }
-
-    public let foreground: String
-    public let background: String
-    public let bar: Bar
-    /// Nil in an appearance the rule does not cover.
-    public let light: Double?
-    public let dark: Double?
-
-    init(foreground: String, background: String, bar: Bar, light: Double? = nil, dark: Double? = nil) {
-        self.foreground = foreground
-        self.background = background
-        self.bar = bar
-        self.light = light
-        self.dark = dark
-    }
-}
-
-/// A finding the tour accepts on every state, keyed on the component that
-/// draws it rather than on a state: one audit type, on one element type,
-/// whose accessibility identifier is `identifierPrefix` or starts with it
-/// and a dot, in the configurations listed. Any other finding on the same
-/// screen is judged as before. The finding names the element, not the
-/// colours it measured, so the rule states the pairs the component draws
-/// (`measured`) and the design lint keeps them over their bars; neither sees
-/// a component that starts to draw another pair (DesignDoc.md, section 9). The tour writes how many findings each rule
-/// accepted to `components.txt`.
-public struct AcceptedComponentFinding: Sendable {
-    /// What the tour's reports call it.
-    public let name: String
-    /// An `AuditPolicy.types` name whose rule is ratcheted.
-    public let type: String
-    /// `AuditElementKey.element`, "button".
-    public let element: String
-    /// A copy of the component's identifier prefix, which this target does
-    /// not import; the design lint checks the two match.
-    public let identifierPrefix: String
-    /// Tour configurations, light or dark. The design lint asks `measured`
-    /// for a text ratio in each appearance they run in.
-    public let configs: Set<String>
-    public let measured: [MeasuredPair]
-    public let reason: String
-    public let owner: String
-    public let removeWhen: String
-
-    /// True when the rule accepts a finding of `type` on `element`; the
-    /// ledger keeps only the rules for its configuration.
-    public func accepts(_ element: AuditElementKey, type: String) -> Bool {
-        type == self.type && element.element == self.element
-            && (element.identifier == identifierPrefix || element.identifier.hasPrefix(identifierPrefix + "."))
-    }
-}
-
 /// The domain and code of the error an audit call ended with, read from the
 /// `NSError` the call throws.
 public struct AuditCallError: Equatable, Sendable {
@@ -311,67 +249,18 @@ public enum AuditPolicy {
         ),
     ]
 
-    /// Findings accepted on every state (`AcceptedComponentFinding`).
-    public static let acceptedComponents: [AcceptedComponentFinding] = [primaryOutline, plateTitle]
-
     /// The identifier WSIEPrimaryButton gives a button its caller names
     /// `id` (`WSIEPrimaryID.identifier`, in WSIEDesign, which the UI tests
     /// cannot import). UI tests build a primary button's id here: the design
-    /// lint refuses a "wsie.primary" literal in UITests/ and checks this
-    /// prefix against `WSIEPrimaryID.prefix`.
+    /// lint refuses the literal anywhere but in `WSIEPrimaryID` and
+    /// `primaryPrefix`.
     public static func primaryID(_ id: String) -> String {
-        "\(primaryOutline.identifierPrefix).\(id)"
+        "\(primaryPrefix).\(id)"
     }
 
-    static let primaryOutline = AcceptedComponentFinding(
-        name: "primary button outline",
-        type: "contrast",
-        element: "button",
-        identifierPrefix: "wsie.primary",
-        configs: ["large-light", "small-default", "small-ax3"],
-        measured: [
-            MeasuredPair(foreground: "onAccent", background: "accentFill", bar: .text, light: 9.36),
-            MeasuredPair(foreground: "accentEdge", background: "accentFill", bar: .ui, light: 3.82),
-        ],
-        reason: """
-            Light mode draws a 2 pt accentEdge stroke inside the primary button's edge, (122, 82, 10) \
-            at 3.82:1 in run 49227346650: a UI pair that meets 3:1 against the page and both fills \
-            (contrastEdges in tokens.json). The label, onAccent on accentFill, is 9.36:1 in both modes \
-            (design/contrast.md). The audit flagged the button in large-light and small-default on \
-            every state that showed a large primary in that run, and in small-ax3 on gallery-questions; \
-            dark mode draws no stroke and gave no finding.
-            """,
-        owner: "design module",
-        removeWhen: """
-            accentEdge reaches 4.5:1 against the page and both fills, or a probe on a newer Xcode shows \
-            the audit no longer flags a UI pair that meets 3:1; then any finding on a primary button is \
-            judged by the baseline again
-            """
-    )
-
-    static let plateTitle = AcceptedComponentFinding(
-        name: "plate button title",
-        type: "contrast",
-        element: "staticText",
-        identifierPrefix: "wsie.plate",
-        configs: ["large-light", "large-dark", "small-default", "small-ax3"],
-        measured: [
-            MeasuredPair(foreground: "textPrimary", background: "background", bar: .text, light: 15.06, dark: 15.57),
-        ],
-        reason: """
-            The title is textPrimary on the bare page. In the PNGs of screenshots run 49464321026 \
-            (gallery-buttons, all four configurations) it is drawn whole at 15.06:1 in light and 15.57:1 \
-            in dark, and the plate art ends 31.7 pt or more above it. The frame the audit gives the title \
-            is the whole button's, art included, and the art against the page is 1.12:1 (white plate) and \
-            1.27:1 (tan circle) in light and 1.39:1 in dark. The art holds no text, so the \
-            low ratio in the frame is not the title's.
-            """,
-        owner: "design module maintainer",
-        removeWhen: """
-            the title's element gets a frame of its own, clear of the art, or a probe on a newer Xcode \
-            shows no contrast finding on the title; then any finding on it is judged by the baseline again
-            """
-    )
+    /// A copy of the primary button's identifier in
+    /// `UITests/AuditComponents.json`; TourAuditTests checks the two match.
+    static let primaryPrefix = "wsie.primary"
 
     /// Every audit type name, in call order.
     public static var typeNames: [String] { types.map(\.name) }

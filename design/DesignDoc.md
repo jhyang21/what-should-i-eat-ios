@@ -216,7 +216,7 @@ The empty plate on the decide screen is the "Just tell me" button: a
 tell me" under it, no caption (Copy, rule 2). It uses primary-button
 semantics (VoiceOver: button, "Just tell me"). "Help me choose" sits under
 it as a secondary button. The title carries the identifier `wsie.plate`
-(`WSIEPlateID`), by which the tour accepts the contrast finding on it
+alone (`WSIEPlateID`), by which the tour accepts the contrast finding on it
 (section 9); an identifier a caller sets names the button.
 
 On the reveal the same spot shows the dish glyph at `glyphHero` (section
@@ -862,33 +862,58 @@ words under these rules and removes this sentence.
     A new finding fails the tour. A baseline entry that no finding matched
     in a configuration it lists fails as stale, so the file only shrinks
     unless someone adds to it in a reviewed commit.
-    Two findings pass on every state instead
-    (`AuditPolicy.acceptedComponents`), each keyed on the component that
-    draws it, never on its words. A rule states the token pairs the
-    component draws, with the ratio measured in each appearance
-    (`measured`). It may cover a configuration, light or dark, only with a
-    text pair for that appearance. The lint computes each pair again from
-    `tokens.json`; it fails one under its WCAG 2.2 bar (4.5:1 for text, 3:1
-    for large text, SC 1.4.3; 3:1 for an edge, SC 1.4.11), and one that is
-    no longer the ratio stated, so a colour change asks for a new
-    measurement. It also checks that a component sets the rule's identifier
-    on the view that draws the rule's element type, and that no baseline
-    entry lists a finding the rule accepts, since the tour would call that
-    entry stale. The rules' limit: a finding names the element, not the
-    colours measured, so a component that starts to draw another pair also
-    passes here; `gen_tokens.py --check` guards every declared pair. Each
-    job writes how many findings each rule accepted to `components.txt`,
-    and the run summary sums them and warns for each configuration where a
-    rule accepted none.
+    Two findings pass on every state instead, each keyed on the component
+    that draws it, never on its words. They are the rules of
+    `UITests/AuditComponents.json`, one file that both sides read: the tour
+    decodes each rule's key (`AcceptedComponentFinding`), and the design
+    lint checks every field and refuses one it does not know. No Swift
+    source holds a rule. Each rule also gives:
+    - **Its owner in code.** An identifier lets any element that carries it
+      pass at any contrast, so `component` names the one file that may set
+      it: once, through an enum's `static let prefix`, on the view that
+      draws the rule's element type. The lint fails other code, in the
+      package, the app or the UI tests, that spells the identifier or names
+      the enum. The one copy is `AuditPolicy.primaryPrefix`, for UI tests.
+      The lint reads source text, so an identifier joined from parts passes it.
+    - **Its pairs.** `pairs` states every token pair the audit could sample
+      on the component, with the contrast ratio **computed** from
+      `tokens.json`. That is not a measurement; a figure measured from a PNG
+      stands only in `reason`, with its run. Each pair gives a ratio, or
+      `not drawn` for a fully clear foreground, for each appearance the
+      rule's configurations run in and for no other. The lint computes each
+      again and fails one under its WCAG 2.2 bar (4.5:1 for text, SC 1.4.3;
+      3:1 for an edge, SC 1.4.11), one that is not the ratio stated, one on
+      a translucent background, and one `tokens.json` does not declare with
+      that bar. Each appearance needs a drawn text pair, and an edge is
+      stated against every color `contrastEdges` says it touches. There is
+      no lower bar for large text: no rule needs one, and one would have to
+      come with a check of the type size.
+    - **Where its tokens are.** `drawnIn` names, for each token stated, a
+      WSIEDesign file whose code refers to it. It may be another file than
+      `component`: the press style draws the primary's fill, and the scroll
+      page draws the page. This is a presence check, not proof of what is
+      drawn. A finding names the element, not the colors sampled, so neither
+      the lint nor the tour sees a component that draws another pair, as
+      long as the stated tokens still stand in those files. What is left
+      is `gen_tokens.py --check` and the undeclared-pair lint, which hold
+      every declared pair to its bar, and the tour's finding count.
+
+    The lint also fails a baseline entry that lists a finding a rule
+    accepts, since the tour would call that entry stale. Each job writes how
+    many findings each rule accepted to `components.txt`; the run summary
+    sums them, which shows a jump, and warns for each configuration where a
+    rule accepted none. On a full tour such a warning means that the finding
+    is gone there, so the configuration or the rule goes, or that the
+    identifier no longer reaches the element.
+
     *Primary button outline.* Contrast on a button whose
     identifier is `wsie.primary` or starts with `wsie.primary.`, in the
-    three light configurations. It is not a failure let through: what
-    the audit measures there is not text. Light mode draws a 2 pt
-    `accentEdge` outline inside the button's edge, at 3.82:1 (run
-    49227346650), above the 3:1 bar for non-text parts such as a control's
-    edge (WCAG 1.4.11), while the audit holds the button to the 4.5:1 text
-    bar. The text on the button, `onAccent` on `accentFill`, is 9.36:1,
-    and dark mode draws no outline and gives no finding. The rule keys
+    three light configurations. What the audit samples there is most likely
+    not text. Light mode draws a 2 pt `accentEdge` outline inside the
+    button's edge, a UI part that meets its 3:1 bar against both fills, the
+    page and the card, while the audit holds the button to the 4.5:1 text
+    bar. The label passes that bar on both fills, and dark mode draws no
+    outline and gives no finding. The rule keys
     on the component, not the state, so a new screen with a primary button
     needs no entry, and every other finding on the screen is judged as
     before. `WSIEPrimaryButton` sets the identifier; a caller passes
@@ -896,20 +921,17 @@ words under these rules and removes this sentence.
     `.wsieIdentifier` chained onto the button, which would replace it, but
     not one a helper modifier sets (`wsieGalleryPressed`). A UI test that
     finds a primary by id builds it with `AuditPolicy.primaryID(_:)`, since
-    it cannot import WSIEDesign; the lint refuses a `"wsie.primary` literal
-    in UITests/. Owner: design
-    module. The rule goes when `accentEdge` reaches 4.5:1 against the page
-    and both fills, or when a probe on a newer Xcode shows the audit no
-    longer flags a UI pair at 3:1. On a full tour, a configuration that
-    warns means one of those has happened there, or the identifier no
-    longer reaches the button.
+    it cannot import WSIEDesign. Owner: design module maintainer. The rule
+    goes when `accentEdge` reaches 4.5:1 against the page, the card and both
+    fills, or when a probe on a newer Xcode shows the audit no longer flags
+    a UI pair at 3:1.
     *Plate button title.* Contrast on a static text whose identifier is
-    `wsie.plate`, in all four configurations. The title is `textPrimary`
-    on `background`, 15.06:1 in light and 15.57:1 in dark, and the PNGs of
-    run 49464321026 show it whole, with the art 31.7 pt or more above it.
-    The frame the audit gives the title is the whole button's, art
-    included, and the art against the page is 1.12:1 (plate) and 1.27:1
-    (circle) in light and 1.39:1 in dark; it holds no text. A clip on the
+    `wsie.plate`, that and no longer one, in all four configurations. The
+    title is `textPrimary` on `background`, and the PNGs of run 49464321026
+    show it whole, with the art 31.7 pt or more above it. The frame the
+    audit gives the title is the whole button's, art included, so the art,
+    which holds no text and is faint against the page, is most likely what
+    it samples; no probe without the art has been run. A clip on the
     title still fails, and so does contrast on a subtitle, which carries no
     identifier. Owner: design module maintainer. The rule goes when the
     title's element gets a frame of its own, clear of the art, or when a
@@ -1364,6 +1386,11 @@ These rules are enforced by checks, not by review.
     lacks, a type the policy does not ratchet, no element type, a label not
     in its lower-case form or an unknown configuration, or repeats a state,
     type and element (section 9);
+  - a rule of `UITests/AuditComponents.json` that lacks a field or has an
+    unknown one, names a token, bar, element type, audit type or
+    configuration the lint does not know, states a ratio that misses its
+    bar or is not the computed one, or whose identifier or tokens are not
+    where it says (section 9);
   - an `AuditTimeout` that names a state, type or configuration the tour
     lacks, lists no configurations, or is written in a shape the lint
     cannot read; a `scripts/screenshots/measured-outside.json`

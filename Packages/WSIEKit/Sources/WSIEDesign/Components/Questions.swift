@@ -278,8 +278,8 @@ private struct WSIEStickerView: View {
 
 /// The accessibility identifier of `WSIEPlateButton`'s title. The screenshot
 /// tour accepts the audit's contrast finding on the title on any screen by
-/// this prefix (`AuditPolicy.acceptedComponents`, which keeps a copy; the
-/// design lint checks the two match).
+/// this identifier (`UITests/AuditComponents.json`). The design lint lets
+/// this file alone set it, once.
 nonisolated enum WSIEPlateID {
     static let prefix = "wsie.plate"
 }
@@ -307,7 +307,7 @@ public struct WSIEPlateButton: View {
                 WSIEDishGlyph(.emptyPlate, size: WSIEAdaptive.revealGlyphSize(dynamicTypeSize))
                 VStack(spacing: WSIESpace.s1) {
                     Text(title)
-                        .wsieText(WSIEType.headline)
+                        .wsieText(WSIEType.headline, color: WSIEColor.textPrimary)
                         .accessibilityIdentifier(WSIEPlateID.prefix)
                     if let subtitle {
                         Text(subtitle)

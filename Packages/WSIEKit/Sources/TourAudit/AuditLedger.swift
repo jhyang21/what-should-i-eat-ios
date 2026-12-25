@@ -230,9 +230,9 @@ public final class AuditLedger {
         accessibilitySize: Bool,
         waivers: [ClippedTextWaiver],
         baseline: [BaselineFinding],
+        components: [AcceptedComponentFinding],
         types: [AuditTypePolicy] = AuditPolicy.types,
-        timeouts: [AuditTimeout] = AuditPolicy.timeouts,
-        components: [AcceptedComponentFinding] = AuditPolicy.acceptedComponents
+        timeouts: [AuditTimeout] = AuditPolicy.timeouts
     ) {
         self.config = config
         self.accessibilitySize = accessibilitySize
@@ -402,7 +402,7 @@ public final class AuditLedger {
     private func judgeAgainstBaseline(_ element: AuditElementKey, pair: Pair) -> AuditVerdict {
         if let component = components.first(where: { $0.accepts(element, type: pair.type) }) {
             componentHits[component.name, default: 0] += 1
-            return .reported("accepted on every state: \(component.name) (AuditPolicy.acceptedComponents)")
+            return .reported("accepted on every state: \(component.name) (AuditComponents.json)")
         }
         seen[pair, default: []].insert(element)
         if baseline[pair]?.contains(element) == true {

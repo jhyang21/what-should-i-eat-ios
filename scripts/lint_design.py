@@ -69,8 +69,9 @@ player once, or other code hosts or makes one (check_haptics_host);
 when an Identifiable type in WSIEFeatures is not nonisolated
 (check_nonisolated_identifiable); when shipped
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
-.unbound( (check_unbound_marks); when a UI test writes a "wsie.primary"
-literal instead of calling AuditPolicy.primaryID (check_primary_literals);
+.unbound( (check_unbound_marks); when a rule of UITests/AuditComponents.json
+is malformed, states a token pair that misses its bar or its computed ratio,
+or shares its identifier with other code (check_accepted_components);
 and when a catalogue dish has no drawn art, a dish's art names an unknown glyph or a
 protein the dish lacks, or WSIEDesign's DishArt.json is stale
 (scripts/gen_dish_art.py, check_dish_art).
@@ -122,6 +123,7 @@ ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
 YELP_FILE = DESIGN_DIR / "Components" / "Yelp.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
 AUDIT_BASELINE = ROOT / "UITests" / "AuditBaseline.json"
+AUDIT_COMPONENTS = ROOT / "UITests" / "AuditComponents.json"
 AUDIT_POLICY = SOURCES / "TourAudit" / "AuditPolicy.swift"
 PLACE_FILTERS = SOURCES / "WSIEServices" / "Places" / "PlaceFilters.swift"
 GALLERY_SAMPLES = GALLERY_DIR / "GallerySamples.swift"
@@ -321,7 +323,7 @@ ANNOUNCEMENT_MESSAGE = "VoiceOver announcement outside Announce.swift; use WSIEA
 # replace. Yelp's attribution views set their WSIEYelpID (Yelp.swift); a
 # wrapper that hides the view from this pattern is caught by the tour's Yelp
 # check instead. WSIEPrimaryButton sets WSIEPrimaryID's prefix, which
-# AuditPolicy.acceptedComponents reads; it takes `identifier:` instead.
+# UITests/AuditComponents.json names; it takes `identifier:` instead.
 YELP_ID_VIEWS = {"WSIEYelpAttribution", "WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
 IDENTIFIER_CALL = re.compile(r"\.\s*(?:accessibilityIdentifier|wsieIdentifier)\s*\(")
 YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets its own WSIEYelpID, "
@@ -1265,25 +1267,6 @@ def check_unbound_marks(roots=None):
     return problems
 
 
-# A string literal that opens with the primary button's identifier prefix.
-PRIMARY_LITERAL = re.compile(r'"wsie\.primary\b')
-PRIMARY_LITERAL_MESSAGE = ('"wsie.primary" literal in a UI test; build the id with AuditPolicy.primaryID(_:), '
-                           "which reads the prefix the lint checks against WSIEPrimaryID.prefix")
-
-
-def check_primary_literals(root=None):
-    """No Swift file under UITests/ spells a primary button's identifier
-    prefix: WSIEPrimaryID owns it in WSIEDesign, which the UI tests cannot
-    import, and AuditPolicy.primaryID gives them its copy."""
-    root = ROOT / "UITests" if root is None else root
-    problems = []
-    for path in sorted(root.rglob("*.swift")):
-        text = path.read_text(encoding="utf-8")
-        for match in PRIMARY_LITERAL.finditer(text):
-            problems.append(f"{shown(path)}:{line_of(text, match.start())}: {PRIMARY_LITERAL_MESSAGE}")
-    return problems
-
-
 APP_SPEC = ROOT / "docs" / "app-spec.md"
 SEAM_HEADING = "### 3.2 Seams per area"
 SPEC_SEAM = re.compile(r"`(\w+Area)\.(\w+)\(((?:\w+:)*)\)`")
@@ -1795,148 +1778,282 @@ def policy_types(policy=None):
     return dict(re.findall(r"AuditTypePolicy\(\s*name:\s*\"(\w+)\",\s*rule:\s*\.(\w+)", policy))
 
 
-ACCEPTED_COMPONENT = re.compile(
-    r"AcceptedComponentFinding\(\s*name:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*element:\s*\"([^\"]*)\","
-    r"\s*identifierPrefix:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\],\s*measured:\s*\[([^\]]*)\]")
-MEASURED_PAIR = re.compile(
-    r"MeasuredPair\(\s*foreground:\s*\"(\w+)\",\s*background:\s*\"(\w+)\",\s*bar:\s*\.(\w+)"
-    r"(?:,\s*light:\s*([\d.]+))?(?:,\s*dark:\s*([\d.]+))?\s*\)")
-TEXT_BARS = {"text": gen_tokens.MIN_RATIO["text"], "largeText": 3.0}
-MEASURED_BARS = {**TEXT_BARS, "ui": gen_tokens.MIN_RATIO["ui"]}
+COMPONENT_FIELDS = {"name": str, "type": str, "element": str, "identifier": str, "identifierMatch": str,
+                    "component": str, "configs": list, "pairs": list, "drawnIn": dict, "reason": str, "owner": str,
+                    "removeWhen": str}
+PAIR_FIELDS = {"foreground": str, "background": str, "bar": str, "computed": dict}
+PAIR_BARS = {bar: gen_tokens.MIN_RATIO[bar] for bar in ("text", "ui")}
+NOT_DRAWN = "not drawn"
 ELEMENT_VIEWS = {"button": "Button", "staticText": "Text"}
+IDENTIFIER_CALLS = {"exact": r"prefix\s*\)", "exactOrDotted": r"(?:prefix\s*\)|identifier\()"}
 # An enum whose body opens with `static let prefix = "..."`, as WSIEPrimaryID.
 ID_PREFIX = re.compile(r"\benum\s+(\w+)[^{]*\{\s*(?:public\s+)?static\s+let\s+prefix\s*=\s*\"([^\"]+)\"")
+PRIMARY_COPY = re.compile(r"\bstatic\s+let\s+primaryPrefix\s*=\s*\"([^\"]+)\"")
 
 
-def accepted_components(policy=None):
-    """[(name, type, element, identifier prefix, [configs])] from
-    AuditPolicy.acceptedComponents."""
-    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
-    return [(name, type_name, element, prefix, re.findall(r"\"([^\"]+)\"", configs))
-            for name, type_name, element, prefix, configs, _ in ACCEPTED_COMPONENT.findall(policy)]
+def unique_keys(pairs):
+    """An object_pairs_hook that refuses a key written twice, since readers
+    differ on which one counts."""
+    keys = [key for key, _ in pairs]
+    repeated = sorted({key for key in keys if keys.count(key) > 1})
+    if repeated:
+        raise ValueError(f"key {', '.join(repeated)} is written twice in one object")
+    return dict(pairs)
 
 
-def measured_pairs(policy=None):
-    """{component name: [(foreground, background, bar, {mode: stated
-    ratio})]} from AuditPolicy.acceptedComponents."""
-    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
-    return {found[0]: [(fg, bg, bar, {mode: float(stated) for mode, stated in (("light", light), ("dark", dark))
-                                      if stated})
-                       for fg, bg, bar, light, dark in MEASURED_PAIR.findall(found[5])]
-            for found in ACCEPTED_COMPONENT.findall(policy)}
-
-
-def token_ratio(palette, foreground, background):
-    """The WCAG contrast ratio of two color tokens in one mode's palette."""
-    return gen_tokens.ratio(gen_tokens.rgba(palette[foreground], foreground),
-                            gen_tokens.rgba(palette[background], background))
-
-
-def check_measured_pairs(pairs, modes, colors):
-    """Problems with the pairs one accepted component states against
-    WCAG 2.2 (SC 1.4.3 for text and large text, 1.4.11 for a control's
-    edge): every appearance in `modes` needs a text ratio, and every
-    stated ratio must meet its bar as computed from `colors` (tokens.json)
-    and be the one computed, so a colour change asks for a new
-    measurement."""
-    problems = [f"states no measured text ratio for {mode} mode, which its configs cover" for mode in sorted(modes)
-                if not any(bar in TEXT_BARS and mode in ratios for _, _, bar, ratios in pairs)]
-    for foreground, background, bar, ratios in pairs:
-        if bar not in MEASURED_BARS:
-            problems.append(f"gives {foreground} on {background} the bar '{bar}', not one of "
-                            f"{', '.join(MEASURED_BARS)}")
-            continue
-        if not ratios:
-            problems.append(f"states no measured ratio for {foreground} on {background}")
-        for mode, stated in ratios.items():
-            unknown = [token for token in (foreground, background) if token not in colors[mode]]
-            if unknown:
-                problems.append(f"names color token {', '.join(unknown)}, which tokens.json lacks in {mode} mode")
-                continue
-            computed = token_ratio(colors[mode], foreground, background)
-            pair = f"{foreground} on {background} in {mode} mode"
-            if computed < MEASURED_BARS[bar]:
-                problems.append(f"covers {pair}, which tokens.json puts at {computed:.2f}:1, under the "
-                                f"{MEASURED_BARS[bar]}:1 {bar} bar; fix the colors, since the finding is then real")
-            elif f"{computed:.2f}" != f"{stated:.2f}":
-                problems.append(f"states {stated:.2f}:1 for {pair}, but tokens.json gives {computed:.2f}:1; "
-                                "measure the PNG again and update it")
+def field_problems(entry, fields):
+    """Problems with one JSON object's shape: it holds exactly `fields`,
+    each of its type and not empty."""
+    if not isinstance(entry, dict):
+        return ["is not an object"]
+    problems = [f"has unknown field {field}" for field in sorted(set(entry) - set(fields))]
+    for field, kind in fields.items():
+        if field not in entry:
+            problems.append(f"has no {field}")
+        elif not isinstance(entry[field], kind):
+            problems.append(f"gives {field} as {type(entry[field]).__name__}, not {kind.__name__}")
+        elif not (entry[field].strip() if kind is str else entry[field]):
+            problems.append(f"has an empty {field}")
     return problems
 
 
-def component_id_views(source):
-    """{identifier prefix: {views it is applied to}} for each enum with a
-    `static let prefix` that `source` applies with
-    `.accessibilityIdentifier(Enum.`."""
-    code = blank_strings_and_comments(source)
-    return {prefix: {chain_head(code, use.start())
-                     for use in re.finditer(rf"\.accessibilityIdentifier\(\s*{name}\.", code)}
-            for name, prefix in ID_PREFIX.findall(source)}
+def component_shape_problems(rule):
+    """Problems with the shape of one AuditComponents.json rule and of the
+    pairs in it; the checks that follow read a rule only when it has none."""
+    problems = field_problems(rule, COMPONENT_FIELDS)
+    if problems:
+        return problems
+    if not all(isinstance(config, str) for config in rule["configs"]):
+        problems.append("lists a configuration that is not text")
+    if not all(isinstance(file, str) for file in rule["drawnIn"].values()):
+        problems.append("names a drawnIn file that is not text")
+    for number, pair in enumerate(rule["pairs"], 1):
+        shape = field_problems(pair, PAIR_FIELDS)
+        if not shape:
+            shape = [f"gives {mode} as {value!r}, neither a ratio nor '{NOT_DRAWN}'"
+                     for mode, value in pair["computed"].items()
+                     if isinstance(value, bool) or not (isinstance(value, (int, float)) or value == NOT_DRAWN)]
+        problems += [f"pair {number} {problem}" for problem in shape]
+    return problems
 
 
-def component_covers(component, entry):
-    """The configurations of baseline `entry` in which `component`
-    (accepted_components) accepts its finding, as
-    AcceptedComponentFinding.accepts does. The ledger never matches an
-    entry there, so the tour would call it stale."""
-    _, type_name, element, prefix, configs = component
-    identifier = entry["identifier"]
-    if (entry["type"] != type_name or entry["element"] != element
-            or not (identifier == prefix or identifier.startswith(prefix + "."))):
+def accepted_components(text=None):
+    """The rules of UITests/AuditComponents.json, malformed ones too."""
+    text = AUDIT_COMPONENTS.read_text(encoding="utf-8") if text is None else text
+    data = json.loads(text, object_pairs_hook=unique_keys)
+    if not isinstance(data, dict) or set(data) - {"_rule"} != {"components"} or not isinstance(data["components"], list):
+        raise ValueError("the file must hold a components list and, besides it, only _rule")
+    return data["components"]
+
+
+def readable_components():
+    """The well-formed rules, for checks that only consult them;
+    check_accepted_components reports the rest."""
+    try:
+        return [rule for rule in accepted_components() if not component_shape_problems(rule)]
+    except ValueError:
         return []
-    return [config for config in entry["configs"] if config in configs]
 
 
-def check_accepted_components(policy=None, components_source=None, appearances=None, ratcheted=None, colors=None):
-    """Every AuditPolicy.acceptedComponents entry is written so the lint
-    can read it, names a ratcheted type, an element type, an identifier
-    prefix some WSIEDesign component sets (`static let prefix`), tour
-    configurations, and measured token pairs that hold in each appearance
-    those configurations run in (check_measured_pairs; DesignDoc.md,
-    section 9). The component must apply the enum that holds the prefix
-    (`.accessibilityIdentifier(Enum.`) to the view that draws the rule's
-    element type, so dropping or moving that call fails here rather than on
-    every state of a tour."""
-    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
-    if components_source is None:
-        components_source = "".join(path.read_text(encoding="utf-8")
-                                    for path in sorted((DESIGN_DIR / "Components").glob("*.swift")))
+def check_token_pairs(rule, modes, tokens):
+    """Problems with the pairs one accepted component states against
+    WCAG 2.2 (SC 1.4.3 for text, 1.4.11 for a control's edge): every
+    pair is one tokens.json declares, with that bar; it says for each
+    appearance in `modes`, and no other, the ratio computed from the tokens
+    or that its foreground is clear; each appearance has a drawn text pair;
+    and an edge is stated against every color it touches."""
+    declared = {(pair["fg"], pair["bg"]): pair["kind"]
+                for pair in [*tokens["contrastPairs"], *gen_tokens.edge_pairs(tokens)]}
+    pairs = [(pair["foreground"], pair["background"]) for pair in rule["pairs"]]
+    problems = [f"states {fg} on {bg} twice" for fg, bg in sorted({pair for pair in pairs if pairs.count(pair) > 1})]
+    text_modes = set()
+    for pair, (foreground, background) in zip(rule["pairs"], pairs):
+        what, bar, computed = f"{foreground} on {background}", pair["bar"], pair["computed"]
+        if bar not in PAIR_BARS:
+            problems.append(f"gives {what} the bar '{bar}', not one of {', '.join(PAIR_BARS)}")
+            continue
+        unknown = [token for token in dict.fromkeys((foreground, background))
+                   if any(token not in tokens["color"][mode] for mode in ("light", "dark"))]
+        if unknown:
+            problems.append(f"names color token {', '.join(unknown)}, which tokens.json lacks")
+            continue
+        if declared.get((foreground, background)) != bar:
+            problems.append(f"states {what} as a {bar} pair, which tokens.json does not declare")
+            continue
+        if set(computed) != modes:
+            problems.append(f"gives {what} for {', '.join(sorted(computed))}, but its configs run in "
+                            f"{', '.join(sorted(modes))}")
+            continue
+        for mode, stated in computed.items():
+            palette = tokens["color"][mode]
+            clear = gen_tokens.is_clear(palette, foreground)
+            if clear or stated == NOT_DRAWN:
+                if not (clear and stated == NOT_DRAWN):
+                    problems.append(f"states {stated} for {what} in {mode} mode; '{NOT_DRAWN}' goes with a fully "
+                                    "clear foreground and with no other")
+                continue
+            try:
+                ratio = gen_tokens.token_ratio(palette, foreground, background)
+            except gen_tokens.TokenError as error:
+                problems.append(f"states {what} in {mode} mode: {error}")
+                continue
+            if bar == "text":
+                text_modes.add(mode)
+            if ratio < PAIR_BARS[bar]:
+                problems.append(f"covers {what} in {mode} mode, which tokens.json puts at {ratio:.2f}:1, under the "
+                                f"{PAIR_BARS[bar]}:1 {bar} bar; fix the colors, since the finding is then real")
+            elif f"{ratio:.2f}" != f"{stated:.2f}":
+                problems.append(f"states {stated:.2f}:1 for {what} in {mode} mode, but tokens.json gives "
+                                f"{ratio:.2f}:1; look at the component again and update it")
+    if not problems:
+        problems += [f"states no drawn text pair for {mode} mode, which its configs cover"
+                     for mode in sorted(modes - text_modes)]
+    for edge in sorted({pair["foreground"] for pair in rule["pairs"] if pair["bar"] == "ui"}):
+        missing = sorted({ground for touching, ground, _ in gen_tokens.edge_uses(tokens)
+                          if touching == edge and (edge, ground) not in pairs})
+        if missing:
+            problems.append(f"states {edge} but not on {', '.join(missing)}, which contrastEdges says it touches")
+    return problems
+
+
+def live_matches(text, pattern):
+    """Where `pattern` matches in Swift `text` outside its comments, string
+    literals included."""
+    matches = list(re.finditer(pattern, text))
+    if not matches:
+        return []
+    strings = []
+    code = blank_strings_and_comments(text, strings)
+    return [match.start() for match in matches
+            if not code[match.start()].isspace()
+            or any(start <= match.start() < start + len(contents) for start, contents in strings)]
+
+
+def design_path(name):
+    """A path under Sources/WSIEDesign as `audited_sources` keys it."""
+    return (DESIGN_DIR / name).relative_to(ROOT).as_posix()
+
+
+def audited_sources():
+    """{path from the root: text} of every Swift file that could set or
+    spell an accepted identifier: the package's sources, the app and the UI
+    tests."""
+    return {path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
+            for root in (SOURCES, APP_DIR, ROOT / "UITests") for path in sorted(root.rglob("*.swift"))}
+
+
+def check_identifier_owner(rule, sources):
+    """Problems with who sets a rule's identifier. The rule's component file
+    declares it once, as an enum's `static let prefix`, and applies that enum
+    once, to the view that draws the rule's element type. No other code
+    spells the identifier or names the enum, since any view that carries it
+    is accepted at any contrast. The one copy allowed is
+    AuditPolicy.primaryPrefix, which gives the UI tests the primary's id."""
+    owner = design_path(rule["component"])
+    if owner not in sources:
+        return [f"names component file '{rule['component']}', which WSIEDesign lacks"]
+    text = sources[owner]
+    code = blank_strings_and_comments(text)
+    held = [match for match in ID_PREFIX.finditer(text)
+            if match.group(2) == rule["identifier"] and not code[match.start()].isspace()]
+    if not held:
+        return [f"names identifier '{rule['identifier']}', which no enum in {rule['component']} holds as its "
+                "static let prefix"]
+    enum = held[0].group(1)
+    allowed = {(owner, held[0].start(2)), (owner, held[0].start(1))}
+    policy = AUDIT_POLICY.relative_to(ROOT).as_posix()
+    allowed |= {(policy, match.start(1)) for match in PRIMARY_COPY.finditer(sources.get(policy, ""))}
+    applied = re.compile(rf"\.accessibilityIdentifier\(\s*({enum})\.{IDENTIFIER_CALLS[rule['identifierMatch']]}")
+    views = []
+    for match in applied.finditer(code):
+        views.append(chain_head(code, match.start()))
+        allowed.add((owner, match.start(1)))
+    problems = []
+    if views != [ELEMENT_VIEWS[rule["element"]]]:
+        problems.append(f"must have {rule['component']} set {enum} once, on {ELEMENT_VIEWS[rule['element']]}; it is "
+                        f"set on {', '.join(views) or 'nothing'}")
+    spelled = rf"(?<![\w.]){re.escape(rule['identifier'])}(?!\w)|\b{enum}\b"
+    for path, source in sources.items():
+        problems += [f"owns '{rule['identifier']}' ({enum}), but {path}:{line_of(source, start)} uses it too; a "
+                     "UI test builds a primary button's id with AuditPolicy.primaryID(_:)"
+                     for start in live_matches(source, spelled) if (path, start) not in allowed]
+    return problems
+
+
+def check_drawn_in(rule, sources):
+    """Problems with where a rule says its tokens are: every token it states,
+    and no other, names a WSIEDesign file whose code refers to it. This shows
+    the token is present there, not that the component draws it
+    (DesignDoc.md, section 9)."""
+    stated = {token for pair in rule["pairs"] for token in (pair["foreground"], pair["background"])}
+    problems = [f"states {token} but drawnIn names no file for it" for token in sorted(stated - set(rule["drawnIn"]))]
+    problems += [f"names a drawnIn file for {token}, which no pair states"
+                 for token in sorted(set(rule["drawnIn"]) - stated)]
+    for token, file in rule["drawnIn"].items():
+        source = sources.get(design_path(file))
+        if source is None:
+            problems.append(f"says {token} is drawn in '{file}', which WSIEDesign lacks")
+        elif not re.search(rf"\bWSIEColor\.{re.escape(token)}\b", blank_strings_and_comments(source)):
+            problems.append(f"says {token} is drawn in {file}, which does not refer to WSIEColor.{token}")
+    return problems
+
+
+def component_covers(rule, entry):
+    """The configurations of baseline `entry` in which accepted component
+    `rule` accepts its finding, as AcceptedComponentFinding.accepts does. The
+    ledger never matches an entry there, so the tour would call it stale."""
+    dotted = rule["identifierMatch"] == "exactOrDotted" and entry["identifier"].startswith(rule["identifier"] + ".")
+    if (entry["type"] != rule["type"] or entry["element"] != rule["element"]
+            or not (entry["identifier"] == rule["identifier"] or dotted)):
+        return []
+    return [config for config in entry["configs"] if config in rule["configs"]]
+
+
+def check_accepted_components(rules=None, sources=None, appearances=None, ratcheted=None, tokens=None):
+    """Every rule of UITests/AuditComponents.json has exactly the known
+    fields, names a ratcheted type, an element type and tour configurations
+    the lint knows, has a name and an identifier of its own, and passes
+    check_token_pairs, check_identifier_owner and check_drawn_in
+    (DesignDoc.md, section 9)."""
+    where = "AuditComponents.json"
+    if rules is None:
+        try:
+            rules = accepted_components()
+        except ValueError as error:
+            return [f"{where}: {error}"]
+    sources = audited_sources() if sources is None else sources
     appearances = tour_appearances() if appearances is None else appearances
     if ratcheted is None:
-        ratcheted = {name for name, rule in policy_types(policy).items() if rule != "failing"}
-    colors = json.loads(TOKENS.read_text(encoding="utf-8"))["color"] if colors is None else colors
-    where = "AuditPolicy.swift"
-    components = accepted_components(policy)
-    measured = measured_pairs(policy)
-    problems = []
-    if len(components) != len(re.findall(r"\bAcceptedComponentFinding\(\s*name:", policy)):
-        problems.append(f"{where}: every AcceptedComponentFinding must give name, type, element, identifierPrefix, "
-                        "configs and measured in that order, each a literal, so the lint can read it")
-    if len(re.findall(r"\bMeasuredPair\(", policy)) != len(MEASURED_PAIR.findall(policy)):
-        problems.append(f"{where}: every MeasuredPair must give foreground, background, bar, then light, dark or "
-                        "both, each a literal, so the lint can read it")
-    id_views = component_id_views(components_source)
-    names = [component[0] for component in components]
-    problems += [f"{where}: more than one accepted component is named '{name}'"
-                 for name in sorted({name for name in names if names.count(name) > 1})]
-    for name, type_name, element, prefix, configs in components:
-        what = f"{where}: the accepted component '{name}'"
-        if type_name not in ratcheted:
-            problems.append(f"{what} names type '{type_name}', which AuditPolicy does not ratchet")
-        if element not in ELEMENT_VIEWS:
-            problems.append(f"{what} names element type '{element}', not one of {', '.join(ELEMENT_VIEWS)}")
-        elif not id_views.get(prefix):
-            problems.append(f"{what} names identifier prefix '{prefix}', which no WSIEDesign component sets "
-                            "(an enum's static let prefix, applied with .accessibilityIdentifier(Enum.)")
-        elif id_views[prefix] != {ELEMENT_VIEWS[element]}:
-            problems.append(f"{what} accepts a {element}, but its identifier is set on "
-                            f"{', '.join(sorted(id_views[prefix]))}, not on {ELEMENT_VIEWS[element]}")
-        if not configs:
-            problems.append(f"{what} lists no configs")
-        problems += [f"{what} names configuration '{config}', which TourMatrix.json lacks"
-                     for config in configs if config not in appearances]
-        modes = {appearances[config] for config in configs if config in appearances}
-        problems += [f"{what} {problem}" for problem in check_measured_pairs(measured[name], modes, colors)]
+        ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
+    tokens = json.loads(TOKENS.read_text(encoding="utf-8")) if tokens is None else tokens
+    problems, sound = [], []
+    for number, rule in enumerate(rules, 1):
+        shape = component_shape_problems(rule)
+        problems += [f"{where}: rule {number} {problem}" for problem in shape]
+        if not shape:
+            sound.append(rule)
+    for field in ("name", "identifier"):
+        values = [rule[field] for rule in sound]
+        problems += [f"{where}: more than one rule has the {field} '{value}'"
+                     for value in sorted({value for value in values if values.count(value) > 1})]
+    for rule in sound:
+        found = []
+        if rule["type"] not in ratcheted:
+            found.append(f"names type '{rule['type']}', which AuditPolicy does not ratchet")
+        if rule["identifierMatch"] not in IDENTIFIER_CALLS:
+            found.append(f"gives identifierMatch '{rule['identifierMatch']}', not one of {', '.join(IDENTIFIER_CALLS)}")
+        elif rule["element"] not in ELEMENT_VIEWS:
+            found.append(f"names element type '{rule['element']}', not one of {', '.join(ELEMENT_VIEWS)}")
+        else:
+            found += check_identifier_owner(rule, sources)
+        unknown = [config for config in rule["configs"] if config not in appearances]
+        found += [f"names configuration '{config}', which TourMatrix.json lacks" for config in unknown]
+        if len(set(rule["configs"])) != len(rule["configs"]):
+            found.append("lists a configuration twice")
+        if not unknown:
+            found += check_token_pairs(rule, {appearances[config] for config in rule["configs"]}, tokens)
+        found += check_drawn_in(rule, sources)
+        problems += [f"{where}: '{rule['name']}' {problem}" for problem in found]
     return problems
 
 
@@ -1950,7 +2067,7 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None, comp
     """Every audit baseline entry names a toured state, a ratcheted audit
     type, an element type, a label in its normal form and tour
     configurations, gives a reason, is the only entry for its state, type
-    and element, and is not a finding AuditPolicy.acceptedComponents
+    and element, and is not a finding UITests/AuditComponents.json
     already accepts on every state."""
     if entries is None:
         entries = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
@@ -1958,7 +2075,7 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None, comp
     if ratcheted is None:
         ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
     configs = tour_configs() if configs is None else configs
-    components = accepted_components() if components is None else components
+    components = readable_components() if components is None else components
     where = "AuditBaseline.json"
     problems = []
     seen = set()
@@ -1995,7 +2112,7 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None, comp
             for component in components:
                 covered = component_covers(component, entry)
                 if covered:
-                    problems.append(f"{label}: AuditPolicy.acceptedComponents '{component[0]}' accepts it in "
+                    problems.append(f"{label}: AuditComponents.json '{component['name']}' accepts it in "
                                     f"{', '.join(covered)}, where the tour would call the entry stale; remove "
                                     "those configs")
         key = (entry["state"], entry["type"], entry["element"], entry["identifier"], entry["label"])
@@ -2501,7 +2618,7 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(), *check_primary_literals(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
         print(message)
@@ -2509,7 +2626,7 @@ def main(argv=()):
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, policy and measured-outside ceilings well formed; tour matrix, weights and pending list well formed; tour weights fit the time rule; every dish has art")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, accepted components, policy and measured-outside ceilings well formed; tour matrix, weights and pending list well formed; tour weights fit the time rule; every dish has art")
     return 0
 
 

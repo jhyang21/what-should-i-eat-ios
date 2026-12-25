@@ -476,7 +476,7 @@ Written on branch `design-meals-parts` for the Meals parts, from memory:
    memory; gallery pressed copies show it. `Segmented.swift`,
    `WSIESegmentedControl` — `@Environment(\.displayScale)`.
 
-Written on branch `audit-primary-rule` for the primary-button audit rule, from
+Written on branch `audit-primary-rule` for the accepted-component audit rules, from
 memory:
 
 1. `Buttons.swift`, `WSIEPrimaryButton.body` — `.accessibilityIdentifier`
@@ -501,7 +501,13 @@ memory:
    `components.txt` counts plate title findings in all four
    configurations. If the id does not arrive, 'just tell me' fails
    gallery-buttons as a new contrast finding, since its baseline entry is
-   gone.
+   gone. The rule is exact: a longer identifier on the title fails too.
+3. `ScreenshotTour.testTour` — reads `AuditComponents.json` from the UI test
+   bundle through `AuditTypes.bundled`, as it reads `AuditBaseline.json`
+   and `AuditWaivers.json`; XcodeGen takes every file in UITests/. No new
+   Apple call, but the UI test target compiles only on a Mac. Proven when a
+   tour gets past its setup; a file that is not there fails every
+   configuration at once.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 
