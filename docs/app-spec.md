@@ -1522,6 +1522,12 @@ it?", the control that had focus is gone. Does focus land on the next row
 or the answer, and not back at the top of the sheet? No code moves it
 today; if it jumps, branch C adds the focus move.
 
+Meals with VoiceOver on, when "Forget this dish" fails: does it speak
+"Couldn't forget."? The confirmation sheet closes in the same update that
+posts the words, so the closing sheet may cut them off. Not confirmed; a
+debug build needs the store's write fault armed to reach it. If the words
+are lost, branch C posts them once the sheet has gone.
+
 ---
 
 ## Gaps in lower layers
