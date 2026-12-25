@@ -1388,9 +1388,12 @@ the row says otherwise.
   `max-parallel` is outside the runner's queue: GitHub created each tour
   job only when the one before it ended. It also showed what turns cannot
   fix: its first job waited 35 minutes and passed, and its second was
-  alone in line and was cancelled because no machine came. Rerun the
-  failed jobs of such a run once it has ended; the jobs that passed keep
-  their result.
+  alone in line and was cancelled because no machine came. On 2026-12-25,
+  three of four full tours lost jobs that way, and no job failed a test.
+  Rerun the failed jobs of such a run once it has ended
+  (`gh run rerun <id> --failed`): each time that took in the cancelled
+  jobs, and the gate read the earlier attempts' artifacts too (run
+  51790453496 passed on its third attempt).
   Not shown yet: that a job held by the group for another run's job is
   outside the queue too. The first two runs with this rule that overlap
   must show a job held over 50 minutes that then ran. Owner: the repo
