@@ -18,12 +18,15 @@ build retires an entry in docs/compile-risk.md. The tests run on the same stand-
 a green run proves the models' own logic and no Apple call. See docs/app-spec.md, 7.4.
 
 Every cut is an entry in cuts.json with its reason. An entry that names a file that is
-gone, or that finds nothing to cut, fails the run. Standard library only; only --fetch
-uses the network.
+gone, or that finds nothing to cut, fails the run. GRDB's files are built only if their
+bytes match the hash in GRDB_PINS. One run at a time in a worktree. Standard library only;
+only --fetch uses the network, and only it runs git.
 """
 
 import argparse
 import contextlib
+import ctypes
+import hashlib
 import json
 import os
 import re
@@ -44,10 +47,11 @@ WORK = KIT / ".build" / "typecheck"
 PACKAGE = WORK / "p"
 GRDB_URL = "https://github.com/groue/GRDB.swift.git"
 
-# The commit of each release's tag, beside its version: a tag can be moved, a commit cannot.
-# A new version in Package.swift needs its commit here: `git ls-remote <GRDB_URL>
-# "refs/tags/v<version>*"`, the line ending in ^{} if there is one.
-GRDB_COMMITS = {"7.11.1": "b83108d10f42680d78f23fe4d4d80fc88dab3212"}
+# For each release, the commit of its tag, since a tag can be moved, and the hash
+# (digest) of the files that are built, checked on every use. A new version in Package.swift
+# needs both: the commit from `git ls-remote <GRDB_URL> "refs/tags/v<version>*"`, the line
+# ending in ^{} if there is one; the hash from the error --fetch then gives.
+GRDB_PINS = {"7.11.1": ("b83108d10f42680d78f23fe4d4d80fc88dab3212", "a311c1900c713eeeba79cf886d69f6f5f6cb0cbb964554fe9b68e633d137a7e1")}
 
 LAYERS = ("DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures")
 # These import Foundation only (CLAUDE.md), so they get no stand-in.
@@ -58,6 +62,9 @@ TESTS = "WSIEFeaturesTests"
 # fails, and nothing runs it again. If tests that all pass come near it, find the slow one
 # before raising it. Owner: whoever maintains this script.
 TEST_SECONDS = 120
+# How long to wait for a killed run to end, which takes milliseconds unless the system holds
+# a process. Owner: whoever maintains this script.
+STOP_SECONDS = 5
 # The second build, for what `#if DEBUG` leaves to its `#else`. Unoptimized, since it is only
 # compiled; its warnings are the first build's, already printed. The tests need DEBUG.
 RELEASE = ["build", "-c", "release", "-Xswiftc", "-Onone", "-Xswiftc", "-suppress-warnings", "--target", "WSIEFeatures"]
@@ -81,7 +88,8 @@ typecheck: the build failed. Stand-in or real? For each error above:
     suit a stand-in.
   - It says a Foundation symbol is missing: this platform's Foundation may lack it. Check
     Apple's documentation, then add it to stand-ins/SwiftUI/, or add a cut with its reason.
-  - No error is listed at all: the toolchain stopped (low memory, or another build running).
+  - No error is listed at all: the compiler died (low memory, or another build running; on
+    Windows, Swift 6.2.4 also did so in 5 of 24 compiles of GRDB with nothing else wrong).
     Run it again on its own.
 A new Apple call still needs its entry in docs/compile-risk.md; a pass here does not retire one."""
 
@@ -94,10 +102,6 @@ scripts/typecheck/stand-ins/ first. Never skip a test to pass this check."""
 
 class CutError(Exception):
     pass
-
-
-# What grdb_files copies out of the clone, beside its Package.swift.
-GRDB_FOLDERS = ("GRDB", "Sources/GRDBSQLite")
 
 
 def grdb_version(manifest=None):
@@ -121,41 +125,74 @@ def remove(folder):
         shutil.rmtree(folder, onerror=retry)
 
 
-def check_grdb(folder):
-    """Fails unless `folder` is a clone at the pinned commit, with the files that are built as
-    that commit has them."""
+def grdb_pin():
     version = grdb_version()
-    if version not in GRDB_COMMITS:
-        raise CutError(f"no commit for GRDB {version}; add it to GRDB_COMMITS")
+    if version not in GRDB_PINS:
+        raise CutError(f"no commit and hash for GRDB {version}; add them to GRDB_PINS")
+    return GRDB_PINS[version]
 
-    def git(*args):
-        run = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True)
-        if run.returncode:
-            raise CutError(f"git {args[0]} failed in {folder.name}; delete it and run --fetch again:\n{run.stderr.strip()}")
-        return run.stdout.strip()
-    head = git("rev-parse", "HEAD")
-    if head != GRDB_COMMITS[version]:
-        raise CutError(f"{folder.name} is at commit {head}, not {GRDB_COMMITS[version]}, the one pinned "
-                       "for the version; if the pin is right, delete the folder and run --fetch again")
-    if changed := git("status", "--porcelain", "--", *GRDB_FOLDERS, "Package.swift"):
-        raise CutError(f"{folder.name} holds changed files; delete it and run --fetch again:\n{changed}")
+
+def digest(files):
+    """One SHA-256 over every path and its bytes, the same on every system."""
+    total = hashlib.sha256()
+    for name in sorted(files):
+        total.update(f"{name}\0{len(files[name])}\0".encode("utf-8") + files[name])
+    return total.hexdigest()
+
+
+def grdb_sources(checkout):
+    """{path in the clone: bytes} for GRDB's own sources and manifest, or an error unless they
+    are the pinned ones. It reads the files itself: git would obey the clone's own config,
+    index and exclude file, which can hide a change or name a program to run. The caller
+    builds these bytes and does not read the files again."""
+    paths = [checkout / "Package.swift", *(checkout / "GRDB").rglob("*"), *(checkout / "Sources/GRDBSQLite").rglob("*")]
+    files = {p.relative_to(checkout).as_posix(): p.read_bytes() for p in paths if p.is_file()}
+    if (found := digest(files)) != grdb_pin()[1]:
+        raise CutError(f"{checkout.name} does not hold the files pinned for the version: their hash is {found}. "
+                       "Delete the folder and run --fetch again")
+    return files
 
 
 def fetch():
     folder = grdb_checkout()
     if folder.is_dir():
-        check_grdb(folder)
+        grdb_sources(folder)
         return 0
+    commit, _ = grdb_pin()
     # Under another name until the clone is whole, so a broken one is never used.
     partial = folder.with_name(folder.name + ".partial")
     remove(partial)
-    partial.parent.mkdir(parents=True, exist_ok=True)
-    code = subprocess.run(["git", "-c", "advice.detachedHead=false", "-c", "core.longpaths=true", "clone", "--quiet",
+    # The bytes of the commit, whatever line endings this PC's git is set to write.
+    code = subprocess.run(["git", "-c", "advice.detachedHead=false", "-c", "core.longpaths=true",
+                           "-c", "core.autocrlf=false", "-c", "core.eol=lf", "clone", "--quiet",
                            "--depth", "1", "--branch", f"v{grdb_version()}", GRDB_URL, str(partial)]).returncode
     if code == 0:
-        check_grdb(partial)
+        head = subprocess.run(["git", "-C", str(partial), "rev-parse", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        if head != commit:
+            raise CutError(f"the tag of GRDB {grdb_version()} is at commit {head}, not {commit}, the one pinned")
+        grdb_sources(partial)
         partial.rename(folder)
     return code
+
+
+@contextlib.contextmanager
+def only_run():
+    """Holds this worktree's typecheck folder. A second run would change the sources under the
+    first one's build, and its tests would meet a program half built or no longer there. The
+    system lets go of the lock when the process ends, however it ends."""
+    WORK.mkdir(parents=True, exist_ok=True)
+    with open(WORK / "lock", "a+b") as file:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise CutError("another run is using this worktree's typecheck folder; run this again when it ends") from None
+        yield
 
 
 def closing_brace(text, start):
@@ -334,15 +371,11 @@ package.targets += [
 """
 
 
-def grdb_files(checkout, windows):
-    """GRDB's own sources and manifest, less its tests. Windows has no system SQLite
-    package, so there GRDB builds against the winsqlite3 in the Windows SDK."""
-    files = {}
-    for folder in GRDB_FOLDERS:
-        for path in sorted((checkout / folder).rglob("*")):
-            if path.is_file():
-                files[f"GRDB/{path.relative_to(checkout).as_posix()}"] = path.read_bytes()
-    text = (checkout / "Package.swift").read_text(encoding="utf-8")
+def grdb_files(clone, windows):
+    """The GRDB package to build from grdb_sources' files, less its tests. Windows has no system
+    SQLite package, so there GRDB builds against the winsqlite3 in the Windows SDK."""
+    files = {f"GRDB/{name}": data for name, data in clone.items()}
+    text = clone["Package.swift"].decode("utf-8")
     start, end = text.index("        .testTarget("), text.index("    ],\n    swiftLanguageModes")
     text = text[:start] + text[end:]
     if windows:
@@ -377,30 +410,113 @@ def write_tree(folder, files):
             path.write_bytes(data)
 
 
-def stop(process):
-    """Ends the run and everything it started; the test program is a child of `swift`."""
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
-    else:
-        # By session, not by process group: SwiftPM may give the test program its own group.
-        while pids := session(process.pid):
-            for pid in pids:
-                with contextlib.suppress(ProcessLookupError):
-                    os.kill(pid, signal.SIGKILL)
+class Started:
+    """What a test run started, whatever became of the process that started it."""
+
+    def stop(self):
+        """Ends all of it. Returns the ids of what is still alive after STOP_SECONDS."""
+        deadline = time.monotonic() + STOP_SECONDS
+        while (pids := self.alive()) and time.monotonic() < deadline:
+            self.kill(pids)
             time.sleep(0.05)
-    process.wait()
+        return pids
 
 
-def session(leader):
-    """The live processes of the session `leader` began, from Linux's /proc."""
-    pids = []
-    for stat in Path("/proc").glob("[0-9]*/stat"):
-        with contextlib.suppress(FileNotFoundError, ProcessLookupError):
-            # The name, in parentheses, may hold spaces: state, parent, group, session follow.
-            state, _, _, sid = stat.read_text(errors="replace").rpartition(")")[2].split()[:4]
-            if int(sid) == leader and state != "Z":
-                pids.append(int(stat.parent.name))
-    return pids
+class Job(Started):
+    """A Windows job object: it holds every process the run starts, also one whose parent has
+    ended, which `taskkill /T` misses. Windows kills them all when this script's handle to it
+    closes, so also when the script itself is killed."""
+
+    class Limits(ctypes.Structure):  # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+        _fields_ = [("times", ctypes.c_int64 * 2), ("flags", ctypes.c_uint32), ("working_set", ctypes.c_size_t * 2),
+                    ("active_processes", ctypes.c_uint32), ("affinity", ctypes.c_size_t),
+                    ("priority_and_scheduling", ctypes.c_uint32 * 2), ("io_counters", ctypes.c_uint64 * 6),
+                    ("memory", ctypes.c_size_t * 4)]
+
+    class Processes(ctypes.Structure):  # JOBOBJECT_BASIC_PROCESS_ID_LIST
+        _fields_ = [("assigned", ctypes.c_uint32), ("listed", ctypes.c_uint32), ("ids", ctypes.c_size_t * 256)]
+
+    PROCESS_LIST, EXTENDED_LIMITS, KILL_ON_CLOSE = 3, 9, 0x2000
+
+    def __init__(self):
+        self.windows = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.windows.CreateJobObjectW.restype = ctypes.c_void_p
+        self.handle = ctypes.c_void_p(self.windows.CreateJobObjectW(None, None))
+        limits = self.Limits(flags=self.KILL_ON_CLOSE)
+        self.check(self.handle.value)
+        self.check(self.windows.SetInformationJobObject(self.handle, self.EXTENDED_LIMITS, ctypes.byref(limits),
+                                                        ctypes.sizeof(limits)))
+
+    @staticmethod
+    def check(done):
+        if not done:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+    def start(self, command, **options):
+        """Starts `command` suspended, so it is in the job before it can start anything."""
+        process = subprocess.Popen(command, creationflags=0x4, **options)  # CREATE_SUSPENDED
+        handle = ctypes.c_void_p(int(process._handle))
+        try:
+            self.check(self.windows.AssignProcessToJobObject(self.handle, handle))
+            if ctypes.WinDLL("ntdll").NtResumeProcess(handle):
+                raise OSError("Windows did not resume the test run")
+        except BaseException:
+            process.kill()
+            raise
+        return process
+
+    def alive(self):
+        found = self.Processes()
+        self.check(self.windows.QueryInformationJobObject(self.handle, self.PROCESS_LIST, ctypes.byref(found),
+                                                          ctypes.sizeof(found), None))
+        return list(found.ids[:found.listed])
+
+    def kill(self, _):
+        self.check(self.windows.TerminateJobObject(self.handle, 1))
+
+    def close(self):
+        self.windows.CloseHandle(self.handle)
+
+
+class Descendants(Started):
+    """The same on Linux: this script takes in every orphan below it, so all that the run
+    started stays below this script in the process tree, whatever group or session it began."""
+
+    def __init__(self):
+        if ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0):  # PR_SET_CHILD_SUBREAPER
+            raise OSError(ctypes.get_errno(), "prctl")
+
+    def start(self, command, **options):
+        return subprocess.Popen(command, **options)
+
+    def alive(self):
+        # Twice: one reading of /proc can miss a child whose parent ends while it is read.
+        return self.below() or self.below()
+
+    def kill(self, pids):
+        for pid in pids:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+
+    def close(self):
+        pass
+
+    @staticmethod
+    def below():
+        """The processes below this one, from /proc, less those that only wait to be reaped."""
+        children = {}
+        for stat in Path("/proc").glob("[0-9]*/stat"):
+            with contextlib.suppress(FileNotFoundError, ProcessLookupError):
+                # The name, in parentheses, may hold spaces: state and parent follow it.
+                state, parent = stat.read_text(errors="replace").rpartition(")")[2].split()[:2]
+                children.setdefault(int(parent), []).append((int(stat.parent.name), state))
+        found, parents = [], [os.getpid()]
+        while parents:
+            for pid, state in children.get(parents.pop(), []):
+                parents.append(pid)
+                if state != "Z":
+                    found.append(pid)
+        return found
 
 
 def unfinished(events):
@@ -433,13 +549,17 @@ def run_tests(command, folder, seconds):
         # The test program writes each event here as it happens. What it prints goes through
         # `swift`, which holds it back, so a stopped run's log lacks its last lines.
         events = Path(scratch) / "events.jsonl"
-        process = subprocess.Popen([*command, "--event-stream-output-path", str(events), "--event-stream-version", "0"],
-                                   cwd=folder, stdout=log, stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
-        try:
-            code = process.wait(timeout=seconds)
-        except subprocess.TimeoutExpired:
-            code = None
-            stop(process)
+        with contextlib.closing(Job() if os.name == "nt" else Descendants()) as started:
+            try:
+                process = started.start([*command, "--event-stream-output-path", str(events), "--event-stream-version", "0"],
+                                        cwd=folder, stdout=log, stderr=subprocess.STDOUT)
+                code = process.wait(timeout=seconds)
+            except subprocess.TimeoutExpired:
+                code = None
+            finally:  # Also on Ctrl-C and SIGTERM, and after a run that ended but left a process.
+                if alive := started.stop():
+                    print(f"typecheck: the test run left processes that did not end: {', '.join(map(str, alive))}")
+        if code is None:
             left = unfinished(events.read_text(encoding="utf-8", errors="replace") if events.is_file() else "")
         log.seek(0)
         text = log.read().decode("utf-8", "replace")
@@ -453,6 +573,13 @@ def run_tests(command, folder, seconds):
     return None
 
 
+def end_cleanly_on_signals():
+    """By default these two end the script at once, and a test run would go on without it."""
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), lambda number, _: sys.exit(128 + number))
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Compile WSIEFeatures and its tests without Xcode.")
     mode = parser.add_mutually_exclusive_group()
@@ -460,28 +587,32 @@ def main(argv):
     mode.add_argument("--test", action="store_true", help="run the feature tests after the build")
     args = parser.parse_args(argv)
     try:
-        if args.fetch:
-            return fetch()
-        checkout = grdb_checkout()
-        if not checkout.is_dir():
-            print("typecheck: no GRDB checkout; run python -I -B scripts/typecheck_features.py --fetch")
-            return 1
-        check_grdb(checkout)
-        write_tree(PACKAGE, {**at_real_paths(sources()), **stand_ins(), **grdb_files(checkout, os.name == "nt"),
-                             "Package.swift": manifest().encode("utf-8")})
+        with only_run():
+            return fetch() if args.fetch else build(args.test)
     except CutError as ex:
         print(f"typecheck: {ex}")
         return 1
+
+
+def build(test):
+    """Writes the package and builds it, then runs its tests if `test`. Returns the exit code."""
+    checkout = grdb_checkout()
+    if not checkout.is_dir():
+        print("typecheck: no GRDB checkout; run python -I -B scripts/typecheck_features.py --fetch")
+        return 1
+    write_tree(PACKAGE, {**at_real_paths(sources()), **stand_ins(),
+                         **grdb_files(grdb_sources(checkout), os.name == "nt"),
+                         "Package.swift": manifest().encode("utf-8")})
     swift = [str(ROOT / "scripts" / "swiftw.cmd")] if os.name == "nt" else ["swift"]
     builds = [["build", "--build-tests"]]
-    if not args.test:
+    if not test:
         builds.append(RELEASE)
     if any(subprocess.run([*swift, *build], cwd=PACKAGE).returncode for build in builds):
-        if args.test:
+        if test:
             print("typecheck: the tests did not run, since the build before them failed.")
         print(GUIDANCE)
         return 1
-    if args.test and (why := run_tests([*swift, "test", "--skip-build"], PACKAGE, TEST_SECONDS)):
+    if test and (why := run_tests([*swift, "test", "--skip-build"], PACKAGE, TEST_SECONDS)):
         print(f"typecheck: {why}\n{TEST_GUIDANCE}")
         return 1
     return 0
@@ -490,4 +621,5 @@ def main(argv):
 if __name__ == "__main__":
     # The test run prints symbols a Windows console code page lacks.
     sys.stdout.reconfigure(encoding="utf-8")
+    end_cleanly_on_signals()
     sys.exit(main(sys.argv[1:]))

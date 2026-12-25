@@ -6,6 +6,7 @@ import io
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,10 @@ import typecheck_features as tc  # noqa: E402
 VIEW = "Sources/WSIEFeatures/A.swift"
 DECLARED = re.compile(r"^(?:(?:public|final|nonisolated|@\w+) )*"
                       r"(?:enum|struct|class|actor|protocol|extension|typealias|func|let|var) (\w+)", re.M)
+
+
+# The first line of a program that imports the script.
+IMPORT = f"import sys; sys.path.insert(0, {str(Path(tc.__file__).parent)!r}); import typecheck_features as tc\n"
 
 
 def cut(kind, file=VIEW, **keys):
@@ -226,7 +231,9 @@ class Checkout(unittest.TestCase):
         self.origin = root / "origin"
         self.origin.mkdir()
         self.git("init", "--quiet")
-        (self.origin / "Package.swift").write_bytes(b"// one\n")
+        for name, data in self.ONE.items():
+            (self.origin / name).parent.mkdir(exist_ok=True)
+            (self.origin / name).write_bytes(data)
         self.git("add", ".")
         self.git("commit", "--quiet", "-m", "one")
         self.git("tag", f"v{tc.grdb_version()}")
@@ -241,13 +248,21 @@ class Checkout(unittest.TestCase):
                                "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *args],
                               check=True, capture_output=True, text=True).stdout.strip()
 
-    def pin(self, commit):
-        mock.patch.object(tc, "GRDB_COMMITS", {tc.grdb_version(): commit}).start()
+    ONE = {"Package.swift": b"// one\n", "GRDB/A.swift": b"// a\n"}
+
+    def pin(self, commit, files=ONE):
+        mock.patch.object(tc, "GRDB_PINS", {tc.grdb_version(): (commit, tc.digest(files))}).start()
 
     def test_a_clone_at_the_pinned_commit_is_kept(self):
         self.assertEqual(tc.fetch(), 0)
-        self.assertTrue((tc.grdb_checkout() / "Package.swift").is_file())
+        self.assertEqual(tc.grdb_sources(tc.grdb_checkout()), self.ONE)
         self.assertEqual(tc.fetch(), 0)
+
+    def test_the_clone_has_the_commits_bytes_whatever_git_is_set_to(self):
+        settings = {"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "true",
+                    "GIT_CONFIG_KEY_1": "core.eol", "GIT_CONFIG_VALUE_1": "crlf"}
+        with mock.patch.dict(os.environ, settings):
+            self.assertEqual(tc.fetch(), 0)
 
     def test_a_tag_that_moved_is_refused_and_never_gets_the_real_name(self):
         self.pin("0" * 40)
@@ -255,33 +270,92 @@ class Checkout(unittest.TestCase):
             tc.fetch()
         self.assertFalse(tc.grdb_checkout().exists())
 
-    def test_every_later_use_checks_the_commit_and_the_files(self):
-        tc.fetch()
-        with mock.patch.object(tc, "write_tree") as write_tree, contextlib.redirect_stdout(io.StringIO()) as out:
-            (tc.grdb_checkout() / "Package.swift").write_bytes(b"// two\n")
-            self.assertEqual(tc.main([]), 1)
-            self.assertIn("holds changed files", out.getvalue())
-            self.assertEqual(tc.main(["--fetch"]), 1)
-            self.pin("0" * 40)
-            self.assertEqual(tc.main([]), 1)
-            self.assertIn("not " + "0" * 40, out.getvalue())
-        write_tree.assert_not_called()
-
-    def test_a_clone_git_cannot_read_is_refused(self):
-        """With a broken index `git status` prints no change, whatever the files hold."""
-        tc.fetch()
-        (tc.grdb_checkout() / "Package.swift").write_bytes(b"// two\n")
-        (tc.grdb_checkout() / ".git" / "index").write_bytes(b"broken")
-        with self.assertRaisesRegex(tc.CutError, "git status failed"):
-            tc.check_grdb(tc.grdb_checkout())
-
-    def test_a_version_without_a_commit_fails(self):
-        mock.patch.object(tc, "GRDB_COMMITS", {}).start()
-        with self.assertRaisesRegex(tc.CutError, "add it to GRDB_COMMITS"):
+    def test_a_wrong_hash_is_refused_at_the_fetch_and_the_error_gives_the_right_one(self):
+        self.pin(self.commit, {})
+        with self.assertRaisesRegex(tc.CutError, f"their hash is {tc.digest(self.ONE)}"):
             tc.fetch()
+        self.assertFalse(tc.grdb_checkout().exists())
+
+    def test_a_change_git_does_not_show_is_refused_on_every_use(self):
+        def edit():
+            (clone / "Package.swift").write_bytes(b"// two\n")
+
+        def add():
+            (clone / "GRDB" / "Evil.swift").write_bytes(b"// evil\n")
+
+        def flag(name):
+            edit()
+            git("update-index", name, "Package.swift")
+
+        def exclude():
+            add()
+            (clone / ".git" / "info").mkdir(exist_ok=True)
+            (clone / ".git" / "info" / "exclude").write_bytes(b"Evil.swift\n")
+
+        def hide_untracked():
+            add()
+            git("config", "status.showUntrackedFiles", "no")
+
+        def break_index():
+            edit()
+            (clone / ".git" / "index").write_bytes(b"broken")
+
+        def git(*args):
+            subprocess.run(["git", "-C", str(clone), *args], check=True, capture_output=True)
+
+        cases = {"edited": edit, "assume unchanged": lambda: flag("--assume-unchanged"),
+                 "skip worktree": lambda: flag("--skip-worktree"), "excluded": exclude,
+                 "untracked not shown": hide_untracked, "broken index": break_index,
+                 "no manifest": lambda: (clone / "Package.swift").unlink(), "gone": lambda: (clone / "GRDB" / "A.swift").unlink(),
+                 "renamed": lambda: (clone / "GRDB" / "A.swift").rename(clone / "GRDB" / "B.swift")}
+        clone = tc.grdb_checkout()
+        for name, change in cases.items():
+            with self.subTest(name), mock.patch.object(tc, "write_tree") as write_tree, \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                tc.remove(clone)
+                tc.fetch()
+                change()
+                self.assertEqual((tc.main([]), tc.main(["--test"]), tc.main(["--fetch"])), (1, 1, 1))
+                self.assertEqual(out.getvalue().count("does not hold the files pinned"), 3)
+                write_tree.assert_not_called()
+
+    def test_a_later_use_runs_no_git(self):
+        tc.fetch()
+        with mock.patch.object(tc.subprocess, "Popen", side_effect=AssertionError("ran a program")):
+            self.assertEqual(tc.fetch(), 0)
+            self.assertEqual(tc.grdb_sources(tc.grdb_checkout()), self.ONE)
+
+    def test_the_hash_tells_a_path_from_the_bytes_and_ignores_the_order(self):
+        self.assertNotEqual(tc.digest({"a": b"b"}), tc.digest({"ab": b""}))
+        self.assertNotEqual(tc.digest({"a": b"1", "b": b"2"}), tc.digest({"a": b"2", "b": b"1"}))
+        self.assertEqual(tc.digest({"a": b"1", "B": b"2"}), tc.digest({"B": b"2", "a": b"1"}))
+
+    def test_a_version_without_a_pin_fails(self):
+        mock.patch.object(tc, "GRDB_PINS", {}).start()
+        with self.assertRaisesRegex(tc.CutError, "add them to GRDB_PINS"):
+            tc.fetch()
+
+    def test_a_second_run_in_the_worktree_is_refused_until_the_first_ends(self):
+        hold = (f"{IMPORT}"
+                f"tc.WORK = tc.Path({str(tc.WORK)!r})\nwith tc.only_run(): print('held', flush=True); input()")
+        first = subprocess.Popen([sys.executable, "-B", "-c", hold], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        with first, contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(first.stdout.readline().strip(), b"held")
+            self.assertEqual(tc.main(["--fetch"]), 1)
+            self.assertIn("another run is using", out.getvalue())
+            first.kill()
+        self.assertEqual(tc.main(["--fetch"]), 0)
 
 
 class Run(unittest.TestCase):
+    def setUp(self):
+        # main() locks this folder; a real run may be holding the worktree's own.
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        work = mock.patch.object(tc, "WORK", Path(folder.name))
+        work.start()
+        self.addCleanup(work.stop)
+
     def run_main(self, *argv):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
@@ -299,7 +373,7 @@ class Run(unittest.TestCase):
     def run_build(self, exit_code, *argv):
         """main() with builds that end with `exit_code`; checks what was built and where."""
         with mock.patch.object(tc, "grdb_checkout", return_value=Path(__file__).parent), \
-                mock.patch.object(tc, "check_grdb"), mock.patch.object(tc, "grdb_files", return_value={}), \
+                mock.patch.object(tc, "grdb_sources"), mock.patch.object(tc, "grdb_files", return_value={}), \
                 mock.patch.object(tc, "write_tree") as write_tree, \
                 mock.patch.object(tc.subprocess, "run", return_value=mock.Mock(returncode=exit_code)) as run:
             result = self.run_main(*argv)
@@ -325,7 +399,7 @@ class Run(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("the tests did not run, since the build", out)
         # The build may have failed for want of memory, not in the code.
-        self.assertIn("the toolchain stopped", out)
+        self.assertIn("the compiler died", out)
         run_tests.assert_not_called()
 
     def test_the_tests_run_on_the_build_that_passed(self):
@@ -354,23 +428,62 @@ class Run(unittest.TestCase):
         self.assertIn("no test passed", self.run_script(""))
         self.assertIn("exited 3", self.run_script("print('Test run with 2 tests passed after 1 s.'); raise SystemExit(3)"))
 
-    def test_a_run_past_its_budget_is_stopped_with_its_children_and_names_the_test(self):
+    @staticmethod
+    def orphan(alive):
+        """A run whose grandchild writes `alive` after 6 s, unless it is stopped too. Its parent has
+        ended and it has a session of its own, so neither the process tree nor a session holds it."""
+        child = f"import time; time.sleep(6); open({str(alive)!r}, 'w').close()"
+        parent = f"import subprocess, sys; subprocess.Popen([sys.executable, '-I', '-c', {child!r}], start_new_session=True)"
+        return f"import subprocess, sys, time\nsubprocess.run([sys.executable, '-I', '-c', {parent!r}])\n"
+
+    def test_a_run_past_its_budget_is_stopped_with_all_it_started_and_names_the_test(self):
         with tempfile.TemporaryDirectory() as folder:
             alive = Path(folder) / "alive"
-            # The child writes the file well after the budget, unless it was stopped too. It has
-            # its own process group, as SwiftPM may give the test program.
-            child = f"import time; time.sleep(6); open({str(alive)!r}, 'w').close()"
             events = "\n".join([self.known("quick", "quick()"), self.known("slow", "slow(_:)"),
                                 self.event("testStarted", "quick"), self.event("testStarted", "slow"),
                                 self.event("testEnded", "quick")])
-            script = ("import subprocess, sys, time\n"
-                      f"open(sys.argv[sys.argv.index('--event-stream-output-path') + 1], 'w').write({events!r})\n"
-                      f"subprocess.Popen([sys.executable, '-I', '-c', {child!r}], process_group=0)\ntime.sleep(60)")
-            why = self.run_script(script, seconds=3)
+            why = self.run_script(self.orphan(alive) + "open(sys.argv[sys.argv.index('--event-stream-output-path') + 1], 'w')"
+                                  f".write({events!r})\ntime.sleep(60)", seconds=3)
             time.sleep(5)
             self.assertFalse(alive.exists())
         self.assertIn("budget of 3 s", why)
         self.assertTrue(why.endswith("Not finished: slow(_:)"), why)
+
+    def test_a_script_that_is_ended_leaves_no_test_running(self):
+        # Windows has no SIGTERM to catch: there the job object ends the run with the script.
+        signals = ["SIGKILL"] if os.name == "nt" else ["SIGINT", "SIGTERM", "SIGHUP"]
+        for name in signals:
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                alive, begun = Path(folder) / "alive", Path(folder) / "begun"
+                run = self.orphan(alive) + f"open({str(begun)!r}, 'w').close(); time.sleep(60)"
+                script = (f"{IMPORT}"
+                          f"tc.end_cleanly_on_signals()\ntc.run_tests([sys.executable, '-I', '-c', {run!r}], '.', 60)")
+                process = subprocess.Popen([sys.executable, "-B", "-c", script], stdout=subprocess.DEVNULL,
+                                           stderr=subprocess.DEVNULL)
+                limit = time.monotonic() + 30
+                while not begun.exists() and time.monotonic() < limit:
+                    time.sleep(0.05)
+                self.assertTrue(begun.exists())
+                process.kill() if os.name == "nt" else process.send_signal(getattr(signal, name))
+                self.assertNotEqual(process.wait(timeout=20), 0)
+                time.sleep(7)
+                self.assertFalse(alive.exists())
+
+    def test_a_run_that_ends_by_itself_leaves_nothing_running(self):
+        with tempfile.TemporaryDirectory() as folder:
+            alive = Path(folder) / "alive"
+            self.assertIsNone(self.run_script(self.orphan(alive) + "print('Test run with 1 test passed after 1 s.')"))
+            time.sleep(7)
+            self.assertFalse(alive.exists())
+
+    def test_a_process_that_will_not_die_is_named_and_does_not_hold_the_script(self):
+        started = tc.Job if os.name == "nt" else tc.Descendants
+        run = "import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3)'])"
+        with mock.patch.object(started, "kill") as kill, mock.patch.object(tc, "STOP_SECONDS", 0.5), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            tc.run_tests([sys.executable, "-I", "-c", run], ".", 60)
+        kill.assert_called()
+        self.assertRegex(out.getvalue(), r"did not end: \d+\n")
 
     def test_a_stopped_run_says_what_had_not_finished(self):
         # Two suites with a test of one name, and a display name.

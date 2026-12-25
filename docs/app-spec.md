@@ -1291,13 +1291,16 @@ Windows and Linux, before any macOS job runs. It copies the package under
 Apple's modules, and builds it against the real GRDB and the real
 declarations of every layer. The copy's manifest is the kit's own
 `Package.swift`, so each layer keeps its real dependencies, settings and
-language mode. GRDB is held to the commit in the script
-(`GRDB_COMMITS`), checked on every use. A second, release build compiles
-`WSIEFeatures` for what `#if DEBUG` leaves to its `#else`. Preflight runs it with `--swift`; CI runs it
-in the `features-typecheck` job. With `--test`, a step of its own in both,
-it then runs the feature tests once on that build, within a time budget
-(`TEST_SECONDS`): a run past it is stopped, fails and names the tests that
-had not finished. Nothing runs it again.
+language mode. GRDB is held to the commit in the script (`GRDB_PINS`) when
+it is fetched, and on every use to the hash beside it, taken over the very
+bytes that are built; no later use runs git in the clone. A second, release
+build compiles `WSIEFeatures` for what `#if DEBUG` leaves to its `#else`.
+One run at a time works in a worktree; a second fails at once and says so.
+Preflight runs the script with `--swift`; CI runs it in the
+`features-typecheck` job. With `--test`, a step of its own in both, it then
+runs the feature tests once on that build, within a time budget
+(`TEST_SECONDS`): a run past it is stopped with all it started, fails and
+names the tests that had not finished. Nothing runs it again.
 
 - **A pass proves** that the feature code and its tests agree with
   `WSIEData`, `WSIEServices` and `WSIEDesign`: names, types, missing
