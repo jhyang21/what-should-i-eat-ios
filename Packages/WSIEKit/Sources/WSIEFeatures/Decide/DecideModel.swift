@@ -45,8 +45,8 @@ enum DecideActResult {
     case done
     /// It ran and did not take: a write failed, or nothing fits better.
     case failed
-    /// It did not run: the screen it was made on has been replaced, a
-    /// reveal takes no act yet (`takesActs`), or the chip has gone
+    /// It did not run: the screen it was made on has been replaced or
+    /// takes no act now (`takesActs`), or the chip has gone
     /// (`refusedRefinements`).
     case refused
 }
@@ -55,8 +55,8 @@ enum DecideActResult {
 /// of 2.4, and keeps the acts that `rebuild()` replays (2.5).
 ///
 /// Every act a view can send names the screen it was drawn on
-/// (`on revision:`) and runs only while that screen shows
-/// (`isShowing(_:)`), so a tap made on a replaced screen does nothing (2.4).
+/// (`on revision:`) and runs only when `takesAct(on:)` allows it: that
+/// screen shows, its reveal has settled and nothing covers it (2.4).
 ///
 /// Every data write first asks the shell's epoch reader (`mayWrite()`):
 /// once "Delete everything" has run, the reader of a model made before it
@@ -160,10 +160,16 @@ final class DecideModel {
         .home(firstLaunch: (try? deps.store.settings.introDone()) == false)
     }
 
-    /// The one rule for a late tap, and for a reveal whose animation ends
-    /// after its screen has gone: `shown` is the screen on show now.
+    /// `shown` is the screen on show now: the rule for what a view reports
+    /// late, such as a reveal that ends after its screen has gone.
     private func isShowing(_ shown: Int) -> Bool {
         shown == revision
+    }
+
+    /// The one rule every act passes first (2.4): the screen it was made
+    /// on shows, and takes acts.
+    private func takesAct(on shown: Int) -> Bool {
+        isShowing(shown) && takesActs
     }
 
     /// Home, as a new screen.
@@ -178,7 +184,7 @@ final class DecideModel {
     /// start (the start is a write): home stays.
     @discardableResult
     func helpMeChoose(on shown: Int) -> DecideActResult {
-        guard isShowing(shown) else { return .refused }
+        guard takesAct(on: shown) else { return .refused }
         guard let fresh = beginSession(.guided) else { return .failed }
         if case let .ask(question) = fresh.session.nextStep, mayWrite() {
             // After `SessionStart` has read the old opener (2.5).
@@ -195,7 +201,7 @@ final class DecideModel {
     /// could start, as for `helpMeChoose(on:)`.
     @discardableResult
     func justTellMe(on shown: Int) -> DecideActResult {
-        guard isShowing(shown) else { return .refused }
+        guard takesAct(on: shown) else { return .refused }
         if let live, case .ask = live.session.nextStep {
             if let next = live.applying(.recommendNow) { record(.recommendNow, next) }
             return .done
@@ -216,7 +222,7 @@ final class DecideModel {
     }
 
     func startOver(on shown: Int) {
-        guard isShowing(shown) else { return }
+        guard takesAct(on: shown) else { return }
         leave()
     }
 
@@ -237,7 +243,7 @@ final class DecideModel {
     /// card stays.
     @discardableResult
     func dismissIntro(on shown: Int) -> DecideActResult {
-        guard isShowing(shown) else { return .refused }
+        guard takesAct(on: shown) else { return .refused }
         var written = false
         if mayWrite() {
             do {
@@ -259,7 +265,7 @@ final class DecideModel {
     /// follows a result (2.4).
     @discardableResult
     func answer(_ optionId: String, on shown: Int) -> Bool {
-        guard isShowing(shown), let live, case let .ask(question) = live.session.nextStep else { return false }
+        guard takesAct(on: shown), let live, case let .ask(question) = live.session.nextStep else { return false }
         let answer = question.answer(optionId)
         guard let next = live.applying(.answer(answer)) else { return false }
         send(.questionAnswered, mode: mode, questions: next.session.questionsAnswered)
@@ -273,7 +279,7 @@ final class DecideModel {
     /// `refusedRefinements` and VoiceOver hears why.
     @discardableResult
     func refine(_ kind: Refinement.Kind, on shown: Int) -> DecideActResult {
-        guard isShowing(shown), takesActs, !refusedRefinements.contains(kind),
+        guard takesAct(on: shown), !refusedRefinements.contains(kind),
               let live, let mode, case let .revealed(reveal) = state
         else { return .refused }
         let dishId = reveal.recommendation.primary.dish.id
@@ -307,7 +313,7 @@ final class DecideModel {
 
     /// A tile tap: `dishId` leads (D16).
     func choose(_ dishId: String, on shown: Int) {
-        guard isShowing(shown), takesActs, let live, case let .revealed(reveal) = state,
+        guard takesAct(on: shown), let live, case let .revealed(reveal) = state,
               let next = live.applying(.choose(dishId: dishId))
         else { return }
         markPrimaryShown(reveal)
@@ -320,7 +326,7 @@ final class DecideModel {
     /// screen then stays and the view plays no haptic.
     @discardableResult
     func undo(on shown: Int) -> Bool {
-        guard isShowing(shown), let live, let last = applied.lastIndex(of: true) else { return false }
+        guard takesAct(on: shown), let live, let last = applied.lastIndex(of: true) else { return false }
         let kept = (acts, appliedLive, applied)
         acts.removeSubrange(last...)
         appliedLive.removeSubrange(last...)
@@ -466,7 +472,7 @@ final class DecideModel {
             dishDidAppear(revision: pending)
             return
         }
-        guard isRevealSettled, !isCovered, case let .revealed(reveal) = state else { return }
+        guard takesActs, case let .revealed(reveal) = state else { return }
         var wrote = false
         for id in Self.tileIds(reveal) where visibleAlternatives.contains(id) {
             wrote = logImpression(id) || wrote
@@ -474,16 +480,17 @@ final class DecideModel {
         if wrote { saveSnapshot() }
     }
 
-    /// The reveal on screen has finished, uncovered when it did.
-    var isRevealSettled: Bool {
-        settledRevision == revision
+    /// The screen is whole: a reveal has finished, uncovered when it did;
+    /// every other screen is whole at once.
+    var isSettled: Bool {
+        if case .revealed = state { settledRevision == revision } else { true }
     }
 
-    /// An act on the reveal may run: it has settled, so nothing logs a dish
-    /// not yet seen (2.4), and no sheet or Nearby cover is over it, so a
-    /// second tap while one opens does nothing.
+    /// An act on the screen may run: a reveal has settled, so nothing logs
+    /// a dish not yet seen (2.4), and no sheet or Nearby cover is over the
+    /// screen, so a second tap while one opens does nothing.
     var takesActs: Bool {
-        isRevealSettled && !isCovered
+        isSettled && !isCovered
     }
 
     /// A sheet or the Nearby cover is over Decide.
@@ -500,7 +507,7 @@ final class DecideModel {
             return
         }
         visibleAlternatives.insert(dishId)
-        guard isRevealSettled, !isCovered, case let .revealed(reveal) = state,
+        guard takesActs, case let .revealed(reveal) = state,
               Self.tileIds(reveal).contains(dishId) else { return }
         if logImpression(dishId) { saveSnapshot() }
     }
@@ -513,7 +520,7 @@ final class DecideModel {
     /// again.
     @discardableResult
     func havingThis(on shown: Int) -> DecideActResult {
-        guard isShowing(shown), takesActs, let live, let mode, case let .revealed(reveal) = state else {
+        guard takesAct(on: shown), let live, let mode, case let .revealed(reveal) = state else {
             return .refused
         }
         guard mayWrite() else { return .failed }
@@ -545,7 +552,7 @@ final class DecideModel {
     /// itself, with no read after it that could fail.
     @discardableResult
     func toggleSave(on shown: Int) -> DecideActResult {
-        guard isShowing(shown), takesActs, let mode, case let .revealed(reveal) = state else { return .refused }
+        guard takesAct(on: shown), let mode, case let .revealed(reveal) = state else { return .refused }
         guard mayWrite() else { return .failed }
         let dishId = reveal.recommendation.primary.dish.id
         markPrimaryShown(reveal)
@@ -795,8 +802,10 @@ final class DecideModel {
         Set((reveal.alternatives + [reveal.closest].compactMap(\.self)).map(\.dish.id))
     }
 
-    /// The primary is on screen: its timeline ended, or the user acted on
-    /// it. Logs the impression and, once per dish per session, `dish_shown`.
+    /// The primary is on screen: its reveal has settled. Logs the
+    /// impression and, once per dish per session, `dish_shown`. An act on
+    /// the reveal calls it again, to retry an impression that failed to
+    /// write.
     private func markPrimaryShown(_ reveal: RevealState) {
         guard let mode else { return }
         let dishId = reveal.recommendation.primary.dish.id

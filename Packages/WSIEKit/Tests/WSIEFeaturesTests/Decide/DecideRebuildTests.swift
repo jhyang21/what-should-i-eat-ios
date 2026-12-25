@@ -25,7 +25,7 @@ struct DecideRebuildTests {
     /// opener, so each seed gives the same session wherever the search
     /// starts.
     private func fresh(_ harness: DecideHarness, _ model: DecideModel, seed: UInt64) throws {
-        model.startOver()
+        try leave(model)
         try harness.deps.store.resetTaste()
         try harness.deps.store.restrictions.save(RestrictionSettings())
         try harness.deps.store.settings.setPreviousOpener(nil)
@@ -84,7 +84,8 @@ struct DecideRebuildTests {
             return
         }
         #expect(model.notice == nil)
-        model.undo()
+        model.settle()
+        #expect(model.undo())
         #expect(model.stateName.hasSuffix("updated for restrictions"))
         let relaunched = harness.model()
         #expect(relaunched.stateName.hasSuffix("updated for restrictions"))
@@ -209,6 +210,7 @@ struct DecideRebuildTests {
                 guard let settings = restrictionsLeaving([first, second], harness.deps) else { continue }
                 try harness.restrict(model, settings)
                 guard case .revealed = model.state, model.session?.actions == Array(made.dropLast()) else { continue }
+                model.settle()
                 #expect(model.undo())
                 #expect(model.session?.actions == [.recommendNow])
                 let saved = try #require(try harness.deps.store.sessionSnapshot.load())
@@ -329,10 +331,10 @@ struct DecideSameSessionTests {
         try fillTasteLog(harness)
         let model = harness.model()
         for seed in Self.seeds {
+            try leave(model)
             // Each session starts after the last one's events.
             harness.clock.advance(1)
             harness.seed.value = seed
-            model.startOver()
             if seed.isMultiple(of: 2) {
                 model.helpMeChoose()
                 if case let .asking(asked) = model.state, let first = asked.options.first {
@@ -428,6 +430,16 @@ struct DecideSameSessionTests {
         }
         #expect(try harness.deps.store.loggedEvents().count == config.historyMax)
     }
+}
+
+/// Goes home from any screen, for a search that starts session after
+/// session. Start over runs only on a settled reveal (2.4), and a refused
+/// one would leave the old session to be tested again.
+@MainActor
+private func leave(_ model: DecideModel) throws {
+    model.settle()
+    model.startOver()
+    try #require(model.session == nil)
 }
 
 /// Whether `part` is `whole` with some elements left out, order kept.

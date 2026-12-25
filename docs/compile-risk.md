@@ -784,11 +784,12 @@ Compile:
    `DecideHomeView.swift` — `DecideFirstLaunchCard` reads
    `@Environment(WSIEHaptics.self)` as an optional, as `DecideHomeView`
    does.
-10. `DecideRevealView.swift`, `TakesActsOnceSettled` — a private
-    `ViewModifier` applying `allowsHitTesting(_:)` and
-    `accessibilityHidden(_:)`, each with a `Bool` the `@Observable`
-    model computes (`takesActs`, `isRevealSettled`), used through
-    `.modifier(_:)` after `wsieRevealStep(_:)`.
+10. `DecideRevealView.swift`, `TakesActsOnceSettled` — a
+    `ViewModifier` applying `allowsHitTesting(_:)` and, on a `.contain`
+    element, `accessibilityHidden(_:)`, each with a `Bool` the `@Observable`
+    model computes (`takesActs`, `isSettled`), used through
+    `.modifier(_:)` after `wsieRevealStep(_:)`, and on the top bar's
+    Start over.
 11. `DecideArea.swift`, `DecideRootView` — `@Environment(WSIEHaptics.self)`
     read as an optional; `model.rebuild()`'s discardable `Bool` dropped in the `restrictionsChanged` closure.
     `DecideArea.root(model:)` — `id(_:)` with an `ObjectIdentifier`;
@@ -808,7 +809,12 @@ Compile:
     `@testable import DishEngine` for the internal `Engine.core`,
     `CatalogueIndex.indexById`, `HardFilter.init(_:core:)` and
     `HardFilter.allows(_:_:)`, read from the engine source on this branch;
-    `onlyOneDishPasses(_:)` also reads the internal `CatalogueIndex.isHeld`.
+    `findOneDish(_:)` also reads the internal `CatalogueIndex.isHeld`, and
+    `restrictionsLeaving(_:_:)` the internal `CatalogueIndex.dishes`.
+    `DecideRebuildTests.swift`, `dishesNoBetter(_:than:_:)` — the internal
+    `StrictBetter.init(attribute:reference:lower:)`,
+    `StrictBetter.passes(_:)`, `CatalogueIndex.attr(_:_:)` and
+    `CatalogueIndex.config`.
 13. `Sources/WSIEServices/Telemetry/TelemetryClient.swift`,
     `TelemetryClient.inbox` — a `private let` `Mutex` of a private struct
     in an actor, set in its `init`; `record(_:)`, a `nonisolated` witness

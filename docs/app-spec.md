@@ -565,11 +565,14 @@ an act (an event, the snapshot) never blocks it
 `TelemetryEvent.init?` is a bug: `assertionFailure` in Debug, dropped in
 Release. Dish ids go through `knownDishIDs.id(_:)` only.
 
-No act on the reveal (a chip, a tile, the bookmark, "I'm having this")
-runs before the reveal has settled uncovered, or while a sheet or the
-Nearby cover is over it (`DecideModel.takesActs`), so none logs an
-impression, `dish_shown` or `dish_accepted` for a dish not yet seen, and
-a second tap as Nearby opens does nothing. The view takes no tap
+No act on the reveal (a chip, a tile, Undo, the bookmark, "I'm having
+this", Start over) runs before the reveal has settled uncovered, or while
+a sheet or the Nearby cover is over it, so none logs an impression,
+`dish_shown` or `dish_accepted` for a dish not yet seen, and a second tap
+as Nearby opens does nothing: it cannot change or end the session Nearby
+was opened for. One rule holds every act of every Decide screen to this
+and to the revision below (`DecideModel.takesAct(on:)`), and a new act
+starts with it. On the reveal the view also takes no tap
 while an act may not run, and VoiceOver skips those controls until the
 reveal has settled
 (`DecideModelTests.noRevealActRunsBeforeTheRevealHasSettled`,
@@ -598,8 +601,8 @@ yet seen. A tap on a screen already drawn is that screen's own. A refine
 that found nothing better keeps its screen, so the model also refuses a
 second tap on its chip (`refusedRefinements`). A refused act is silent; only one that ran and failed plays the
 error haptic (`DecideActResult`). A new act takes `on:` and joins
-`DecideModelTests.LateAct`, or has its own test if a reveal cannot take
-it (`anActOnAReplacedScreenDoesNothing`,
+`DecideModelTests.LateAct`, which every rule here is tested over, or has
+its own test if a reveal cannot take it (`anActOnAReplacedScreenDoesNothing`,
 `aDoubleTapStartsOneSession`,
 `aLateSecondTapLeavesTheNextQuestionUnanswered`).
 
@@ -1122,7 +1125,7 @@ measured seconds: see the end of this section.
 | reveal-instant | A | `recommendNow()` | `.revealed`, mode instant | 90 |
 | reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, disclosures, miss notice | 100 |
 | reveal-refined | A | then `.lighter` | `.revealed`, contrast reason, Undo | 90 |
-| reveal-no-improvement | A | "Lighter" until no lighter dish is left | `.revealed` with `notice` | 70 |
+| reveal-no-improvement | A | "Lighter" until no lighter dish is left | `.revealed` with a "Closest match" tile | 70 |
 | reveal-updated | A | a tile swap, then a custom entry the swapped dish breaks | `.revealed`, `notice` updated for restrictions | 90 |
 | reveal-ask-without | A | vegan, engine over the dishes with an item to leave off | `.revealed` with an "Ask without" line | 90 |
 | reveal-long-names | A | engine over `Catalogue(vocabulary:dishes:)` holding the 12 longest names | `.revealed` | 150 |

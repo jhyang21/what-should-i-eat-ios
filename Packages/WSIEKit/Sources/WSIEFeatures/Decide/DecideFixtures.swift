@@ -39,14 +39,14 @@ enum DecideFixtures {
             guard revealed($0, mode: .guided), case let .refine(refinement)? = $0.session?.actions.last else { return false }
             return refinement.kind == .lighter
         }),
-        decide("reveal-no-improvement", wanted: "revealed with no strict improvement", drive: { model in
+        decide("reveal-no-improvement", wanted: "revealed with a closest match", drive: { model in
             guided(model)
             // "Lighter" until no lighter dish is left. Each one that takes
             // leads with a strictly lighter dish, so it ends.
             repeat { seen(model) } while model.refine(.lighter, on: model.revision) == .done
         }, reached: {
-            guard case let .revealed(reveal) = $0.state, case .noStrictImprovement = reveal.notice else { return false }
-            return true
+            guard case let .revealed(reveal) = $0.state else { return false }
+            return reveal.closest != nil
         }),
         decide("reveal-updated", wanted: "revealed, updated for restrictions", drive: { model in
             // A swap, then a restriction the swapped dish breaks: the
@@ -102,6 +102,7 @@ enum DecideFixtures {
                           .first(where: { !settings.custom.contains($0) })
                 else { break }
                 settings.custom.append(next)
+                seen(model)
                 model.startOver(on: model.revision)
             }
         }, reached: {

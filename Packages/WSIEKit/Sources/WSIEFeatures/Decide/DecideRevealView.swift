@@ -168,18 +168,21 @@ struct DecideRevealView: View {
     }
 }
 
-/// The reveal's controls and "I'm having this" take no tap and stay out of
-/// VoiceOver until the reveal has settled on screen, so no act logs a dish
-/// not yet seen (2.4). They take no tap under a sheet or cover either, so a
-/// second tap while Nearby opens is silent; `behindPresentation` keeps them
-/// from VoiceOver then. The model refuses such an act too.
-private struct TakesActsOnceSettled: ViewModifier {
+/// Every control that sends the reveal an act (the controls, "I'm having
+/// this", Start over) takes no tap and stays out of VoiceOver until the
+/// reveal has settled on screen, so no act logs a dish not yet seen (2.4).
+/// It takes no tap under a sheet or cover either, so a second tap while
+/// Nearby opens is silent; `behindPresentation` keeps it from VoiceOver
+/// then. The model refuses such an act too, by the same `takesActs`. The
+/// flag goes on a `.contain` container, as `behindPresentation` explains.
+struct TakesActsOnceSettled: ViewModifier {
     let model: DecideModel
 
     func body(content: Content) -> some View {
         content
             .allowsHitTesting(model.takesActs)
-            .accessibilityHidden(!model.isRevealSettled)
+            .accessibilityElement(children: .contain)
+            .accessibilityHidden(!model.isSettled)
     }
 }
 

@@ -75,6 +75,7 @@ struct DecideTopBar: View {
         HStack(spacing: WSIESpace.s2) {
             if startsOver {
                 WSIETextButton("Start over") { model.startOver(on: revision) }
+                    .modifier(TakesActsOnceSettled(model: model))
             } else {
                 WSIETextButton("Meals") { model.router.present(.meals) }
             }

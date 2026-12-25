@@ -127,62 +127,40 @@ struct DecideModelTests {
 
     /// No act on the reveal runs before it has settled on screen, so none
     /// logs an impression, `dish_shown` or `dish_accepted` for a dish not
-    /// yet seen (2.4). The view takes no tap until then either.
-    @Test func noRevealActRunsBeforeTheRevealHasSettled() throws {
-        let harness = try DecideHarness()
-        let store = harness.deps.store
-        let model = harness.model()
-        model.justTellMe()
-        let shown = try #require(model.shown)
-        let tile = try #require(shown.alternatives.first).dish.id
-        let revision = model.revision
-        #expect(!model.isRevealSettled)
-        #expect(model.havingThis(on: revision) == .refused)
-        #expect(model.toggleSave(on: revision) == .refused)
-        #expect(model.refine(.notThis, on: revision) == .refused)
-        model.choose(tile)
-        #expect(model.revision == revision)
-        #expect(model.session?.actions == [.recommendNow])
-        #expect(!model.isPrimarySaved)
-        #expect(harness.router.nearby == nil)
-        #expect(try store.events.count() == 0)
-        #expect(try store.history.all().isEmpty)
-        #expect(try store.savedMeals.all().isEmpty)
-        #expect(harness.sent() == [.sessionStarted])
+    /// yet seen (2.4). The view takes no tap until then either. Once it has
+    /// settled, each runs.
+    @Test(arguments: LateAct.allCases)
+    func noRevealActRunsBeforeTheRevealHasSettled(_ act: LateAct) throws {
+        let harness = try DecideHarness(introDone: false)
+        let (model, _, tile) = try revealWithAnUndo(harness)
+        let before = try Trace(harness, model)
+        #expect(!model.takesActs)
+        #expect(act.tap(model, tile: tile, on: model.revision) == .refused)
+        #expect(try Trace(harness, model) == before)
         model.settle()
-        #expect(model.isRevealSettled)
-        #expect(model.havingThis())
-        #expect(harness.sent() == [.sessionStarted, .dishShown, .dishAccepted])
+        #expect(act.tap(model, tile: tile, on: model.revision) == .done)
     }
 
     /// No act on the reveal runs under a sheet or the Nearby cover, though
     /// it has settled: a late tap as one opens does nothing. Each works
-    /// again once the sheet has gone.
-    @Test func noRevealActRunsUnderASheet() throws {
-        let harness = try DecideHarness()
-        let store = harness.deps.store
-        let model = harness.model()
-        model.justTellMe()
-        let tile = try #require(model.shown?.alternatives.first).dish.id
+    /// again once the sheet or cover has gone.
+    @Test(arguments: LateAct.allCases, [false, true])
+    func noRevealActRunsUnderASheet(_ act: LateAct, underNearby: Bool) throws {
+        let harness = try DecideHarness(introDone: false)
+        let (model, _, tile) = try revealWithAnUndo(harness)
         model.settle()
-        let revision = model.revision
-        let events = try store.events.count()
-        harness.router.present(.meals)
+        if underNearby {
+            #expect(model.havingThis())
+        } else {
+            harness.router.present(.meals)
+        }
+        let before = try Trace(harness, model)
         #expect(!model.takesActs)
-        #expect(model.havingThis(on: revision) == .refused)
-        #expect(model.toggleSave(on: revision) == .refused)
-        #expect(model.refine(.notThis, on: revision) == .refused)
-        model.choose(tile)
-        #expect(model.revision == revision)
-        #expect(harness.router.nearby == nil)
-        #expect(try store.events.count() == events)
-        #expect(try store.history.all().isEmpty)
-        #expect(try store.savedMeals.all().isEmpty)
-        #expect(harness.sent() == [.sessionStarted, .dishShown])
+        #expect(act.tap(model, tile: tile, on: model.revision) == .refused)
+        #expect(try Trace(harness, model) == before)
+        harness.router.closeNearby()
         harness.router.dismissSheet()
-        #expect(model.takesActs)
-        model.choose(tile)
-        #expect(model.shown?.primary.dish.id == tile)
+        #expect(act.tap(model, tile: tile, on: model.revision) == .done)
     }
 
     @Test func aTileOutOfViewLogsNothing() throws {
@@ -346,7 +324,10 @@ struct DecideModelTests {
         earlier.justTellMe()
         earlier.settle()
         harness.clock.advance(1)
+        // A launch restores the earlier session, so the new start is made
+        // from its settled reveal.
         let later = harness.model()
+        later.settle()
         later.justTellMe()
         later.settle()
         let laterMark = try #require(later.mark)
@@ -545,52 +526,93 @@ struct DecideModelTests {
     // MARK: Late taps (2.4)
 
     /// Every act a view can send but an answer
-    /// (`aLateSecondTapLeavesTheNextQuestionUnanswered`): each would do
-    /// something on a settled reveal with an Undo but for the screen it names.
+    /// (`aLateSecondTapLeavesTheNextQuestionUnanswered`): each does
+    /// something on the settled reveal of `revealWithAnUndo`.
     enum LateAct: CaseIterable, Sendable {
-        case helpMeChoose, justTellMe, startOver, dismissIntro, refine, choose, undo, havingThis, toggleSave, tileSeen
+        case helpMeChoose, justTellMe, startOver, dismissIntro, refine, choose, undo, havingThis, toggleSave
+
+        /// The act's result; for one that returns none, or only whether it
+        /// ran, `.done` when it ran, else `.refused`.
+        @MainActor
+        func tap(_ model: DecideModel, tile: String, on shown: Int) -> DecideActResult {
+            let revision = model.revision
+            switch self {
+            case .helpMeChoose: return model.helpMeChoose(on: shown)
+            case .justTellMe: return model.justTellMe(on: shown)
+            case .startOver: model.startOver(on: shown)
+            case .dismissIntro: return model.dismissIntro(on: shown)
+            case .refine: return model.refine(.notThis, on: shown)
+            case .choose: model.choose(tile, on: shown)
+            case .undo: return model.undo(on: shown) ? .done : .refused
+            case .havingThis: return model.havingThis(on: shown)
+            case .toggleSave: return model.toggleSave(on: shown)
+            }
+            return model.revision == revision ? .refused : .done
+        }
+    }
+
+    /// Everything an act could change: a refused one leaves it equal.
+    struct Trace: Equatable {
+        let revision: Int
+        let sessionId: String
+        let actions: [SessionAction]?
+        let isSaved: Bool
+        let isNearbyOpen: Bool
+        let sent: [TelemetryEventType]
+        let events: Int
+        let meals: Int
+        let introDone: Bool
+        let snapshot: Data?
+
+        @MainActor
+        init(_ harness: DecideHarness, _ model: DecideModel) throws {
+            let store = harness.deps.store
+            revision = model.revision
+            sessionId = model.sessionId
+            actions = model.session?.actions
+            isSaved = model.isPrimarySaved
+            isNearbyOpen = harness.router.nearby != nil
+            sent = harness.sent()
+            events = try store.events.count()
+            meals = try store.history.all().count
+            introDone = try store.settings.introDone()
+            snapshot = try store.sessionSnapshot.load()?.data
+        }
+    }
+
+    /// An instant session whose tile was swapped in: a reveal, not settled
+    /// yet, with an Undo. With it, the revision the swap replaced and a
+    /// tile with no impression yet.
+    private func revealWithAnUndo(_ harness: DecideHarness) throws -> (DecideModel, replaced: Int, tile: String) {
+        let model = harness.model()
+        model.justTellMe()
+        model.settle()
+        let first = try #require(model.shown)
+        let replaced = model.revision
+        model.choose(try #require(first.alternatives.first).dish.id)
+        let tile = try #require(model.shown?.alternatives.first { $0.dish.id != first.primary.dish.id }).dish.id
+        return (model, replaced, tile)
     }
 
     @Test(arguments: LateAct.allCases)
     func anActOnAReplacedScreenDoesNothing(_ act: LateAct) throws {
         let harness = try DecideHarness(introDone: false)
-        let store = harness.deps.store
-        let model = harness.model()
-        model.justTellMe()
+        let (model, replaced, tile) = try revealWithAnUndo(harness)
         model.settle()
-        let shown = try #require(model.shown)
-        let replaced = model.revision
-        model.choose(try #require(shown.alternatives.first).dish.id)
-        model.settle()
-        // A tile with no impression yet, so a late sighting would log one.
-        let tile = try #require(model.shown?.alternatives.first { $0.dish.id != shown.primary.dish.id }).dish.id
+        let before = try Trace(harness, model)
+        #expect(act.tap(model, tile: tile, on: replaced) == .refused)
+        #expect(try Trace(harness, model) == before)
+    }
 
-        let revision = model.revision
-        let sessionId = model.sessionId
-        let actions = model.session?.actions
-        let sent = harness.sent()
-        let impressions = try harness.impressions()
-        switch act {
-        case .helpMeChoose: #expect(model.helpMeChoose(on: replaced) == .refused)
-        case .justTellMe: #expect(model.justTellMe(on: replaced) == .refused)
-        case .startOver: model.startOver(on: replaced)
-        case .dismissIntro: #expect(model.dismissIntro(on: replaced) == .refused)
-        case .refine: #expect(model.refine(.notThis, on: replaced) == .refused)
-        case .choose: model.choose(tile, on: replaced)
-        case .undo: #expect(!model.undo(on: replaced))
-        case .havingThis: #expect(model.havingThis(on: replaced) == .refused)
-        case .toggleSave: #expect(model.toggleSave(on: replaced) == .refused)
-        case .tileSeen: model.alternative(tile, isVisible: true, on: replaced)
-        }
-        #expect(model.revision == revision)
-        #expect(model.sessionId == sessionId)
-        #expect(model.session?.actions == actions)
-        #expect(!model.isPrimarySaved)
-        #expect(harness.sent() == sent)
-        #expect(harness.router.nearby == nil)
-        #expect(try harness.impressions() == impressions)
-        #expect(try store.history.all().isEmpty)
-        #expect(try !store.settings.introDone())
+    @Test func aTileSeenOnAReplacedScreenLogsNothing() throws {
+        let harness = try DecideHarness()
+        let (model, replaced, tile) = try revealWithAnUndo(harness)
+        model.settle()
+        let before = try harness.impressions()
+        model.alternative(tile, isVisible: true, on: replaced)
+        #expect(try harness.impressions() == before)
+        model.alternative(tile, isVisible: true)
+        #expect(try harness.impressions() == before + [tile])
     }
 
     /// A double tap on a button that starts a session, or that ends the
@@ -609,6 +631,7 @@ struct DecideModelTests {
         // Home is a new screen too: a tap left over from the reveal does
         // not start a session there.
         let reveal = model.revision
+        model.settle()
         model.startOver(on: reveal)
         #expect(model.justTellMe(on: reveal) == .refused)
         #expect(model.stateName == "home")
@@ -637,6 +660,11 @@ struct DecideModelTests {
         #expect(model.revision == revision)
         #expect(model.session?.actions.count == 1)
         #expect(harness.sentCount(.questionAnswered) == 1)
+        // Nor does a tap as a sheet opens over the question.
+        harness.router.present(.meals)
+        #expect(!model.answer(next.id))
+        #expect(model.revision == revision)
+        harness.router.dismissSheet()
         #expect(model.answer(next.id))
     }
 
@@ -763,6 +791,7 @@ struct DecideModelTests {
         #expect(model.refine(.notThis))
         #expect(model.revealCanUndo)
         #expect(model.shown?.primary.dish.id != first)
+        model.settle()
         #expect(model.undo())
         #expect(model.shown?.primary.dish.id == first)
         #expect(!model.revealCanUndo)
@@ -778,7 +807,8 @@ struct DecideModelTests {
         model.choose(tile)
         #expect(model.shown?.primary.dish.id == tile)
         #expect(model.revealCanUndo)
-        model.undo()
+        model.settle()
+        #expect(model.undo())
         #expect(model.shown?.primary.dish.id == shown.primary.dish.id)
     }
 
@@ -933,6 +963,7 @@ struct DecideModelTests {
         #expect(model.sessionId == id)
         #expect(model.session?.context.history == history)
         let revision = model.revision
+        model.settle()
         #expect(model.undo(), "undo had no applied act to take back")
         #expect(model.revision > revision)
         #expect(model.mark == mark)
@@ -1051,6 +1082,7 @@ struct DecideModelTests {
         model.justTellMe()
         model.settle()
         model.startOver()
+        #expect(model.stateName == "home")
         #expect(harness.sent() == [.sessionStarted, .dishShown])
     }
 

@@ -241,6 +241,7 @@ struct DecideFailedWriteTests {
         model.justTellMe()
         model.settle()
         #expect(model.refine(.notThis))
+        model.settle()
         let revision = model.revision
         let actions = model.session?.actions
         let dish = model.shown?.primary.dish.id
