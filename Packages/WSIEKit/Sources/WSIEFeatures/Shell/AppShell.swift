@@ -115,7 +115,7 @@ public final class AppShell {
         openCover?.saved = saved
         guard let epoch = open.epoch, let data = try? NearbySlot(route: route, saved: saved).encoded() else { return }
         // A save that fails leaves the last one; the slot is a convenience.
-        try? deps.store.sessionSnapshot.saveNearby(data, epoch: epoch)
+        try? deps.store.sessionSnapshot.saveNearby(data, epoch: epoch, mark: route.historyMark)
     }
 
     /// The cover opened, closed or moved to another route. Each new cover

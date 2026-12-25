@@ -534,8 +534,8 @@ the dish art map (`DishArtMapTests` passed on macOS).
 
 ## 5. WSIEData (branch `data-layer`)
 
-1. `Sources/WSIEData/UserText.swift:29` refuses text holding U+0000
-   (`TextHoldsNull`), on the belief that GRDB, like the stand-in, binds
+1. `Sources/WSIEData/UserText.swift`, `TextHoldsNull` — the store refuses
+   text holding U+0000, on the belief that GRDB, like the stand-in, binds
    and reads text as a C string and so cuts it at U+0000. With the check
    removed the stand-in stores `"pea\u{0}nuts"` as `"pea"`. Not checked
    against GRDB's source. The refusal is safe either way; if GRDB keeps
@@ -543,6 +543,35 @@ the dish art map (`DishArtMapTests` passed on macOS).
    entry once someone reads GRDB's `String` binding or a test on Apple
    shows it. Preset ids do not lean on it: `RestrictionRepository.save`
    accepts only catalogue-id text (`TextShape.isCatalogueId`).
+2. Branch `data-history-as-of-start`, compiled only by macOS CI
+   (WSIEFeatures): `Sources/WSIEFeatures/Decide/DecideModel.swift`,
+   `DecideModel.show(_:canUndo:)` — `@discardableResult` on a `Bool`
+   return, `guard let live else` on a stored property of an
+   `@Observable` class, then `self.live?.session = session` past the
+   shadowing local; `session.context == live.session.context`
+   (`SessionContext` is `Hashable`); `DecideModel.havingThis` — `guard
+   case let .revealed(reveal) = state, let live else`; the file's new
+   `import WSIEData` for `SessionInput` and `HistoryMark`;
+   `Tests/WSIEFeaturesTests/Decide/DecideModelTests.swift`,
+   `showRefusesASessionThatIsNotTheLiveOne` — `DecideModel(deps:router:
+   events:state:)` with `AppRouter()` and `StoreEvents()`, then
+   `deps.store.events.record(.rejected, …, mode: .guided)` between two
+   `newSession()` calls. `EngineInputTests.loadedMarkEqualsTheLiveOne`:
+   `HistoryMark.self is any Encodable.Type` (and `Decodable`) may draw an
+   "always false" warning; if a macOS run warns or fails on it, move the
+   check into a generic probe, `func conforms<T>(_: T.Type) -> Bool {
+   T.self is any Encodable.Type }`, which the compiler cannot fold.
+   In WSIEData, `SessionSnapshotRepository.load` reads
+   `row["last_event_id"]`, `row["start_seq"]` and `row["read_rule"]` into
+   typed locals for GRDB's generic `Row` subscript (compiled on the
+   stand-in only). Delete once a macOS run compiles it.
+3. Branch `data-fault-hook`, not compiled locally (WSIEData builds only on
+   macOS): `Sources/WSIEData/StoreFaults.swift`, `StoreFaults.check` —
+   `DatabaseError(resultCode:message:)` and the `ResultCode` statics
+   `.SQLITE_FULL` and `.SQLITE_IOERR` (read against the GRDB 7.11.1
+   source, not compiled); `Tests/WSIEDataTests/StoreFaultTests.swift` —
+   `#require(throws: DatabaseError.self)` used for its returned error.
+   Delete once a macOS run compiles them.
 
 Every other GRDB call, the raw SQL, the Foundation calls and the
 `PlaceRef` and `SessionMode` code compiled against real GRDB 7.11.1, and the
@@ -579,38 +608,11 @@ SHA-256 hex, and the app tests' own store folder and pool turns. CI run
 the `live(storeURL:attestor:readInstallID:)` seams, the stub's
 `DCError(.invalidKey)`, and every new test, `LaunchTests` included.
 
-Open (compile; written from memory on branch `services-place-lookup-live`):
-
-- `AppTests/Wait.swift:25-36`, and its copies at the same lines in
-  `Packages/WSIEKit/Tests/WSIEFeaturesTests/Wait.swift` and
-  `Packages/WSIEKit/Tests/WSIEServicesTests/Wait.swift` — a
-  `SourceLocation` parameter defaulted to `#_sourceLocation`, passed on
-  to `#require(_:_:sourceLocation:)` with an interpolated comment.
-- `AppTests/AppEnvironmentTests.swift:238` and
-  `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:28`,
-  `reached(_:sourceLocation:)` — `Wait.until` called with a trailing
-  closure after the defaulted `sourceLocation`; in `StepLog` the
-  `@Sendable` closure reads a main-actor property with `await`.
-- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:189`
-  (also `:228`, `:440`, `:482`, `:512`), each `Gate` test —
-  `defer { gate.open() }` calling a main-actor method from the
-  main-actor async test.
-- `Packages/WSIEKit/Sources/WSIEServices/Places/RestaurantProvider.swift:33`
-  — a public typealias for a labeled tuple; `AppleSearchProvider.swift:78`
-  destructures it with `let (a, b) =`; `FixtureProvider.swift:64-66` reads
-  its labels; `YelpEdgeProvider.swift:73` returns `([], …)` for it.
-- `Packages/WSIEKit/Sources/WSIEServices/Places/FixtureProvider.swift:35` —
-  a defaulted `@escaping @Sendable` closure parameter on a public init.
-- `Packages/WSIEKit/Tests/WSIEServicesTests/FixtureProviderTests.swift:26-28`
-  — a static `flatMap`/`map` over the other two static arrays, its type
-  inferred; `:53` — a closure literal returning set and array literals as
-  `Unapplied`; `:83` — `StubTransport(always:)` with
-  `StubTransport.status(200, json:)`.
-- `Packages/WSIEKit/Tests/WSIEFeaturesTests/Shell/AppShellTests.swift:459`
-  (also `:497`, `:530`), the switch tests merged from main,
-  `settleTurns` — `for _ in 0..<Self.settleTurns { await
-  Task.detached {}.value }` from the main-actor suite, a `static let` on
-  a `@MainActor` struct read inside its own test method.
+CI run 49476728460 (41b450c, branch `services-place-lookup-live`) built
+its entries on macOS: the `Wait` and `StepLog.reached` helpers, the
+`Gate` tests' `defer`, the `settleTurns` loops, the labeled-tuple
+typealias in `RestaurantProvider.swift` and the `FixtureProvider` init
+and tests.
 
 Compile time, the phase 9 seams (the data-sharing switch, Nearby's events
 and slot; app spec 2.1 and 2.5), not yet built on Apple:
@@ -652,7 +654,7 @@ and slot; app spec 2.1 and 2.5), not yet built on Apple:
     `loadNearby`, `clearNearby` and `clear(_:)` — the same GRDB calls as
     `save`/`load` (`Data` arguments, `Data.fetchOne`); the Windows
     stand-in ran them.
-11. Tests: `AppShellTests.liveTelemetry` (the `TelemetryClient` init
+11. Tests: `AppShellTests.storedTelemetry` (the `TelemetryClient` init
     labels, `EdgeConfig(baseURL:anonKey:)`, `InstallID(_:)`),
     `AppShellTests` switch tests (`#require` on `try` inside an
     argument list; a `@MainActor` closure handed to `makeShell`),

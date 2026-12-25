@@ -23,10 +23,12 @@ public enum TelemetryFlushOutcome: Sendable, Hashable {
 /// Queues events in memory and posts them to `wsie_event` in batches.
 ///
 /// - The off switch (`setEnabled(false)`) drops everything queued and stops
-///   recording; nothing is sent while off. Once it returns, no new request
-///   starts, even from a flush already under way: every request checks the
-///   switch as it goes out. A request already sent may still complete; its
-///   answer is ignored. "Delete everything" relies on this (app-spec 2.1).
+///   recording; nothing is sent while off. Once it returns, no event from
+///   before it is sent or queued again, even by a flush already under way
+///   and even if the switch goes back on first: a flush notes the
+///   `consentEpoch` it took each batch in, and every request checks it as
+///   it goes out. A request already sent may still complete. "Delete
+///   everything" relies on this (app-spec 2.1).
 /// - Offline, events wait. Past `queueCapacity` the oldest go first, and
 ///   events too old for the server are dropped before sending.
 /// - A batch keeps its `batchId` across retries, so a retry after a lost
@@ -80,6 +82,9 @@ public actor TelemetryClient: TelemetryRecording {
     private let store: any TelemetryQueueStoring
 
     private var enabled: Bool
+    /// Goes up on every off. A batch taken in an earlier epoch was dropped
+    /// by that off, whatever the switch says now.
+    private var consentEpoch = 0
     private var queue: [TelemetryEvent]
     private var pending: TelemetryBatch?
     private var isFlushing = false
@@ -138,6 +143,7 @@ public actor TelemetryClient: TelemetryRecording {
     public func setEnabled(_ on: Bool) {
         enabled = on
         if !on {
+            consentEpoch += 1
             queue.removeAll()
             pending = nil
         }
@@ -178,8 +184,9 @@ public actor TelemetryClient: TelemetryRecording {
             sentAny ? .sent(accepted: accepted) : otherwise
         }
         while let batch = nextBatch() {
+            let epoch = consentEpoch
             guard await reachability.isOnline() else { return finish(.offline) }
-            let outcome = await send(batch, config: config)
+            let outcome = await send(batch, takenIn: epoch, config: config)
             // The switch may have been turned off while the request was out.
             guard enabled else { return .disabled }
             switch outcome {
@@ -192,13 +199,18 @@ public actor TelemetryClient: TelemetryRecording {
                 // A batch the server refuses will be refused on every retry.
                 pending = nil
                 save()
+            case .withdrawn:
+                // Off and on again meanwhile: go on with what came after.
+                continue
             case .retryLater:
                 return finish(.deferred)
             case .serverFailed:
-                var next = batch
-                next.attempts += 1
-                pending = next.attempts < Self.maxBatchAttempts ? next : nil
-                save()
+                if epoch == consentEpoch {
+                    var next = batch
+                    next.attempts += 1
+                    pending = next.attempts < Self.maxBatchAttempts ? next : nil
+                    save()
+                }
                 return finish(.deferred)
             case .rateLimited(let wait):
                 let now = clock.now()
@@ -251,6 +263,9 @@ public actor TelemetryClient: TelemetryRecording {
     private enum SendOutcome {
         case stored(Int)
         case refused
+        /// The switch went off after the batch was taken; nothing was sent
+        /// this time.
+        case withdrawn
         /// An answer other than 200, 400, 401 or 429; counts against the
         /// batch.
         case serverFailed
@@ -264,16 +279,16 @@ public actor TelemetryClient: TelemetryRecording {
         case offline
     }
 
-    private func send(_ batch: TelemetryBatch, config: EdgeConfig) async -> SendOutcome {
+    private func send(_ batch: TelemetryBatch, takenIn epoch: Int, config: EdgeConfig) async -> SendOutcome {
         guard let body = encoded(batch) else { return .refused }
-        let outcome = await post(body, config: config)
+        let outcome = await post(body, takenIn: epoch, config: config)
         // A phone clock running fast gets the batch refused for a future
         // time, and the first answer is where the client learns it. If that
         // answer changes the times sent, try once more with them. This also
         // covers a clock moved forward after the lead was learned; the cost
         // is one extra request on a 400 from a fast phone.
         if case .refused = outcome, let clamped = encoded(batch), clamped != body {
-            return await post(clamped, config: config)
+            return await post(clamped, takenIn: epoch, config: config)
         }
         return outcome
     }
@@ -294,11 +309,10 @@ public actor TelemetryClient: TelemetryRecording {
         return clock.now().addingTimeInterval(Self.futureAllowance - serverClockLead)
     }
 
-    private func post(_ body: Data, config: EdgeConfig) async -> SendOutcome {
-        // The switch may have gone off while the flush waited (on
-        // reachability, or on the answer before a resend). `.retryLater`
-        // only ends the send; the flush then sees the switch and stops.
-        guard enabled else { return .retryLater }
+    private func post(_ body: Data, takenIn epoch: Int, config: EdgeConfig) async -> SendOutcome {
+        // The switch may have gone off, and on again, while the flush
+        // waited (on reachability, or on the answer before a resend).
+        guard epoch == consentEpoch else { return .withdrawn }
         let request = config.request(function: Self.functionName, body: body, timeout: Self.timeout)
         do {
             let (responseData, response) = try await transport.send(request)

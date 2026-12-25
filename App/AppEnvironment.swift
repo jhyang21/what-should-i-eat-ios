@@ -110,17 +110,16 @@ final class AppEnvironment {
         ref.environment = self
     }
 
-    /// After the first frame, in order: prune expired taste events (PROGRESS:
-    /// phase 8 owes the caller), make the attest key ready, send telemetry.
-    /// Detached, so none of it holds the main actor. The attest step is its
-    /// own task, so "Delete everything" can cancel it
-    /// (`InstallBound.stopSending`).
+    /// After the first frame, in order: make the attest key ready, send
+    /// telemetry. Detached, so none of it holds the main actor. The attest
+    /// step is its own task, so "Delete everything" can cancel it
+    /// (`InstallBound.stopSending`). Expired taste events go at each live
+    /// session start (`DataStore.startSession`), not here.
     func afterFirstFrame() {
         guard !startedLaunchWork else { return }
         startedLaunchWork = true
-        let store = store, telemetry = senders.telemetry
-        let prune = Task.detached(priority: .utility) { _ = try? store.events.pruneExpired() }
-        let attest = senders.attest.start(after: prune)
+        let telemetry = senders.telemetry
+        let attest = senders.attest.start(after: nil)
         Task.detached(priority: .utility) {
             await attest.value
             await telemetry.flush()
@@ -130,7 +129,7 @@ final class AppEnvironment {
     /// After a wipe that threw: the same id, so every sender goes back as
     /// it was, telemetry to the person's setting.
     private func resumeSending() async {
-        await senders.resumeSending(telemetryEnabled: (try? store.settings.telemetryEnabled()) ?? false)
+        await senders.resumeSending(telemetryEnabled: store.settings.telemetryEnabledOrOff())
     }
 
     /// When the app goes to the background: the session snapshot first
@@ -227,7 +226,7 @@ final class AppEnvironment {
         let telemetry = TelemetryClient(
             config: config, installID: installID, appVersion: AppVersion.current(),
             transport: transport, reachability: reachability,
-            enabled: (try? store.settings.telemetryEnabled()) ?? false,
+            enabled: store.settings.telemetryEnabledOrOff(),
             store: telemetryStore)
         return InstallBound(
             places: places, placeLookup: placeLookup, telemetry: telemetry,

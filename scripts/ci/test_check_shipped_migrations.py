@@ -70,15 +70,30 @@ targets += [
 #endif
 """
 
-SCHEMA = """enum Schema {
+SCHEMA = '''enum Schema {
     // Migration(id: "v0", statements: old),
     static let migrations: [Migration] = [
         Migration(id: "v1", statements: v1),
         Migration(
             id: "v2", statements: v2),
     ]
+
+    private static let v1: [String] = [
+        // The "first" table.
+        """
+        CREATE TABLE t (
+          a TEXT DEFAULT ' '
+        )
+        """,
+        "INSERT INTO t (a) VALUES ('x')",
+    ]
+    private static let v2: [String] = [
+        "DROP TABLE t",
+    ]
 }
-"""
+'''
+V1 = csm.fingerprint(["CREATE TABLE t ( a TEXT DEFAULT ' ' )", "INSERT INTO t (a) VALUES ('x')"])
+V2 = csm.fingerprint(["DROP TABLE t"])
 
 LISTING = "# Migrations that have reached a device.\n#   <id> <fingerprint>\n"
 
@@ -100,12 +115,72 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(len(self.problems(dep(None))), 2)
 
     def test_partial_list_names_the_rest(self):
-        found = self.problems(dep("WSIEData"), LISTING + "v1 0xabc\n")
+        found = self.problems(dep("WSIEData"), LISTING + f"v1 {V1:#x}\n")
         self.assertEqual(len(found), 1)
         self.assertIn("migration v2 ", found[0])
 
     def test_full_list_passes(self):
-        self.assertEqual(self.problems(dep("WSIEData"), LISTING + "v1 0xabc\n  v2 0x12\n\n"), [])
+        self.assertEqual(self.problems(dep("WSIEData"), LISTING + f"v1 {V1:#x}\n  v2 {V2:#x}\n\n"), [])
+
+    def test_a_changed_or_removed_listed_migration_fails(self):
+        listing = LISTING + f"v1 {V1:#x}\nv2 {V2:#x}\n"
+        linked = project(dep("WSIEData"))
+        changed = csm.check(linked, PACKAGE, SCHEMA.replace("a TEXT", "a INTEGER"), listing)
+        self.assertEqual(len(changed), 1)
+        self.assertIn("shipped migration v1 changed", changed[0])
+        self.assertIn("shipped migration v0 ", self.problems(dep("WSIEData"), listing + "v0 0x1\n")[0])
+        self.assertEqual(len(self.problems(dep("WSIEData"), listing + "v1 0x1\n")), 1)
+
+    def test_a_changed_listed_migration_fails_without_a_link(self):
+        self.assertEqual(self.problems(dep("DishEngine")), [])
+        found = self.problems(dep("DishEngine"), LISTING + "v1 0x1\n")
+        self.assertEqual(len(found), 1)
+        self.assertIn("shipped migration v1 changed", found[0])
+
+    def test_an_unreadable_listed_line_raises(self):
+        for line in ("v1", "v1 abc", "v1 0x", "v1 0xXYZ", "v1 0x1 0x2"):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                self.problems(dep("WSIEData"), LISTING + line + "\n")
+
+    def test_layout_does_not_count_but_quoted_space_does(self):
+        self.assertEqual(csm.schema_fingerprints(SCHEMA.replace("a TEXT DEFAULT", "a  TEXT\n            DEFAULT")),
+                         {"v1": V1, "v2": V2})
+        self.assertNotEqual(csm.schema_fingerprints(SCHEMA.replace("' '", "'  '"))["v1"], V1)
+
+    def test_a_dependency_in_flow_style_raises(self):
+        inline = "{package: WSIEKit, product: WSIEData}"
+        with self.assertRaises(ValueError):
+            self.problems(f"      - {inline}\n")
+        block = project(dep("DishEngine"))
+        head = "    dependencies:\n      # The composition root.\n"
+        self.assertIn(head, block)
+        with self.assertRaises(ValueError):
+            csm.app_products(block.replace(head + dep("DishEngine"), f"    dependencies: [{inline}]\n"))
+
+    def test_a_migration_it_cannot_read_raises(self):
+        """Such a migration would ship unlisted if the check passed it over."""
+        first = "Migration(id: \"v1\", statements: v1),"
+        for extra in ('.init(id: "v3", statements: v2),', 'Migration.init(id: "v3", statements: v2),',
+                      'Migration (id: "v3", statements: v2),', "Migration(id: third, statements: v2),",
+                      'Migration(id: #"v3"#, statements: v2),', "v3Migration,"):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                csm.migrations(SCHEMA.replace(first, first + " " + extra))
+        for more in (" + later", "\n        + later"):
+            for old in ("statements: v2),\n    ]", '"DROP TABLE t",\n    ]'):
+                with self.subTest(more=more, old=old), self.assertRaises(ValueError):
+                    self.assertIn(old, SCHEMA)
+                    csm.schema_fingerprints(SCHEMA.replace(old, old + more))
+
+    def test_statement_shapes_it_cannot_read_raise(self):
+        drop = '"DROP TABLE t",'
+        for bad in ('"DROP TABLE \\(name)",', 'drop,', '"DROP " + "TABLE t",', '#"DROP TABLE t"#,', '',
+                    '"""\n        DROP TABLE t', '"""\n      DROP TABLE t\n        """,'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                csm.schema_fingerprints(SCHEMA.replace(drop, bad))
+        for old, new in (("statements: v2", "statements: v3"), ("statements: v2", "statements: v1 + v2"),
+                         ('id: "v2"', 'id: "v1"')):
+            with self.subTest(new=new), self.assertRaises(ValueError):
+                csm.schema_fingerprints(SCHEMA.replace(old, new))
 
     def test_no_data_link_passes_with_an_empty_list(self):
         self.assertEqual(self.problems(dep("DishEngine") + dep("WSIEServices")), [])
@@ -158,26 +233,36 @@ class CheckTests(unittest.TestCase):
 
     def test_block_comment_names_its_file(self):
         with self.assertRaisesRegex(ValueError, "Schema.swift"):
-            csm.schema_ids("/* old */\n" + SCHEMA)
+            csm.migrations("/* old */\n" + SCHEMA)
 
     def test_parsers(self):
-        self.assertEqual(csm.schema_ids(SCHEMA), ["v1", "v2"])
-        self.assertEqual(csm.listed_ids(LISTING + "v1 0x1\n"), ["v1"])
+        self.assertEqual(csm.migrations(SCHEMA), [("v1", "v1"), ("v2", "v2")])
+        self.assertEqual(csm.listed_migrations(LISTING + "v1 0x1\n"), [("v1", 1)])
         declared, reaching = csm.reaching_products(PACKAGE)
         self.assertEqual(declared, {"DishEngine", "WSIEData", "WSIEServices", "WSIEFeatures"})
         self.assertEqual(reaching, {"WSIEData", "WSIEFeatures"})
+
+
+def read(path):
+    return (csm.REPO / path).read_text(encoding="utf-8")
 
 
 class RealFilesTest(unittest.TestCase):
     def test_real_files_read(self):
         """The real files parse, and every product the app links is one
         Package.swift declares. Any problem left is a migration not listed
-        yet, which the TestFlight step, not CI, enforces."""
-        read = lambda path: (csm.REPO / path).read_text(encoding="utf-8")  # noqa: E731
+        yet, which the TestFlight step, not CI, enforces; a listed one
+        that changed ("shipped migration ...") fails here too."""
         found = csm.check(read(csm.PROJECT), read(csm.PACKAGE), read(csm.SCHEMA), read(csm.LISTING))
         self.assertTrue(all(p.startswith("migration ") for p in found), found)
         self.assertIn("WSIEData", csm.reaching_products(read(csm.PACKAGE))[1])
         self.assertTrue(csm.app_products(read(csm.PROJECT)))
+
+    def test_v1_has_the_fingerprint_swift_computes(self):
+        """`MigrationTests.shippedMigrationsAreFrozen` holds Swift's
+        `Fingerprint.of` to the listed value, so the two must agree."""
+        self.assertEqual(csm.schema_fingerprints(read(csm.SCHEMA))["v1"], 0x50351C1FFF74371D)
+        self.assertEqual(dict(csm.listed_migrations(read(csm.LISTING)))["v1"], 0x50351C1FFF74371D)
 
 
 if __name__ == "__main__":

@@ -73,8 +73,10 @@ enum Schema {
 
     private static let v1: [String] = [
         // One row. `install_id` is minted on first read (and again after
-        // "delete everything"). The telemetry switch defaults on; the
-        // settings screen turns it off.
+        // "delete everything"). Data sharing (`telemetry_enabled`) is off
+        // until the user turns it on in Settings: consent comes first, even
+        // for anonymous counts (App Review Guideline 5.1.1(ii)). "Delete
+        // everything" keeps the choice.
         //
         // `erase_seq` counts erases (`AppDatabase.erase`) and only grows.
         // `taste_reset_seq` is its value at the last "Reset taste": a meal
@@ -96,19 +98,23 @@ enum Schema {
         // live during a wipe never writes itself back. Like `erase_seq` it
         // is this device's alone; a sync must never copy it.
         //
+        // `live_start_seq` counts live starts and wipes and only grows
+        // (`SessionSnapshotRepository`). This device's alone.
+        //
         // `intro_done` is 1 once the user has answered the first-launch
         // card; "Delete everything" sets it back to 0.
         """
         CREATE TABLE settings (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           install_id TEXT,
-          telemetry_enabled INTEGER NOT NULL DEFAULT 1 CHECK (telemetry_enabled IN (0, 1)),
+          telemetry_enabled INTEGER NOT NULL DEFAULT 0 CHECK (telemetry_enabled IN (0, 1)),
           previous_opener TEXT,
           erase_seq INTEGER NOT NULL DEFAULT 0,
           taste_reset_seq INTEGER,
           activity_days TEXT NOT NULL DEFAULT '',
           wipe_seq INTEGER NOT NULL DEFAULT 0,
-          intro_done INTEGER NOT NULL DEFAULT 0 CHECK (intro_done IN (0, 1))
+          intro_done INTEGER NOT NULL DEFAULT 0 CHECK (intro_done IN (0, 1)),
+          live_start_seq INTEGER NOT NULL DEFAULT 0
         )
         """,
         "INSERT INTO settings (id) VALUES (1)",
@@ -116,15 +122,22 @@ enum Schema {
         // The guided session in progress, so a relaunch can bring it back:
         // one row, replaced whole on each save. `data` is bytes the features
         // layer encodes; this layer never reads them. `saved_at` is the
-        // store clock at the save. Cleared inside the "Reset taste",
-        // "Forget this dish" and "Delete everything" transactions. Empty
-        // bytes are refused: GRDB may bind them as NULL, so they would not
-        // read back the same on every platform.
+        // store clock at the save. `start_seq`, `started_at`,
+        // `last_event_id` and `read_rule` are the saving session's
+        // `HistoryMark`, its one stored copy (`SessionSnapshot.mark`).
+        // Cleared inside the "Reset taste",
+        // "Forget this dish" and "Delete everything" transactions and at
+        // each live start. Empty bytes are refused: GRDB may bind them as
+        // NULL, so they would not read back the same on every platform.
         """
         CREATE TABLE session_snapshot (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
           data BLOB NOT NULL CHECK (length(data) > 0),
-          saved_at REAL NOT NULL
+          saved_at REAL NOT NULL,
+          start_seq INTEGER NOT NULL,
+          started_at REAL NOT NULL,
+          last_event_id INTEGER NOT NULL,
+          read_rule TEXT NOT NULL
         )
         """,
 
@@ -133,13 +146,16 @@ enum Schema {
         // encodes (`SessionSnapshotRepository.saveNearby`). Its own table,
         // so Nearby can save before the snapshot's first save and one save
         // never rewrites the other's bytes. Cleared wherever the snapshot
-        // is: Start over and the three erase transactions. The bytes may
-        // hold a place the user typed, so the same `-wal` note applies. No
-        // save time: nothing reads one, so none is kept.
+        // is: Start over, each live start and the three erase transactions.
+        // `start_seq` as in `session_snapshot`: Nearby's save is fenced by
+        // it and needs no more of the mark. The bytes may hold a place
+        // the user typed, so the same `-wal` note applies. No save time:
+        // nothing reads one, so none is kept.
         """
         CREATE TABLE nearby_snapshot (
           id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
-          data BLOB NOT NULL CHECK (length(data) > 0)
+          data BLOB NOT NULL CHECK (length(data) > 0),
+          start_seq INTEGER NOT NULL
         )
         """,
 
@@ -178,10 +194,15 @@ enum Schema {
         """,
 
         // The engine's feedback log (`HistoryEvent`). `kind` and `mode` hold
-        // the raw values of `HistoryEvent.Kind` and `SessionMode`.
+        // the raw values of `HistoryEvent.Kind` and `SessionMode`. `id` is
+        // `AUTOINCREMENT` so an id is never reused, even after the newest
+        // row is deleted: a `HistoryMark` holds the last id a session's
+        // start saw, and a later event must never fall under it. SQLite keeps
+        // the high-water id in `sqlite_sequence`; it is a count, not user
+        // data, and "Delete everything" leaves it.
         """
         CREATE TABLE taste_event (
-          id INTEGER PRIMARY KEY NOT NULL,
+          id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
           uid TEXT NOT NULL UNIQUE CHECK (uid <> ''),
           dish_id TEXT NOT NULL CHECK (dish_id <> ''),
           kind TEXT NOT NULL CHECK (kind <> ''),
