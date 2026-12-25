@@ -652,7 +652,6 @@ function compose(dish, mode = "light") {
 const svg = (viewBox, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${inner}</svg>\n`;
 
 // Example maps: these double as the test set for the schema and the contact sheet.
-// The app draws no dish from these; scripts/gen_dish_art.py draws every catalogue dish from its ingredients.
 const EXAMPLES = [
   { dish: "Pad kra pao", cuisine: "thai", map: { vessel: "rice_plate", toppings: ["chicken_pieces", "fried_egg", "basil"], placemat: "thai" } },
   { dish: "Pho bo", cuisine: "vietnamese", map: { vessel: "noodle_soup_bowl", fill: "clear", toppings: ["beef_slices", "bean_sprouts", "lime"], placemat: "vietnamese" } },

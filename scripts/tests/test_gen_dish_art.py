@@ -136,6 +136,36 @@ class Rule(unittest.TestCase):
         self.assertEqual(doc["dishes"]["marinated"]["toppings"], ["beef_slices"])
         self.assertEqual(doc["dishes"]["egg-plate"]["toppings"], ["fried_egg", "feta"])
 
+    def test_each_condition_can_refuse_a_dish(self):
+        plate = dish("it", "beef", "tomato", proteins=("beef", "egg"), temp=2, name="Big burger")
+        rules = fixture()["rules"]
+        for when, vessel in (({"courses": ["main"]}, None), ({"formats": ["plate"]}, None), ({"minTemp": 2, "maxTemp": 2}, None),
+                             ({"firstProtein": "beef"}, None), ({"protein": "egg"}, None), ({"holds": [["beef"], ["rice", "tomato"]]}, None),
+                             ({"lacks": ["rice"]}, None), ({"named": True}, "burger")):
+            with self.subTest(when=when):
+                self.assertTrue(gen.meets(plate, when, rules, vessel))
+        for when in ({"courses": ["drink"]}, {"formats": ["bowl"]}, {"minTemp": 3}, {"maxTemp": 1}, {"firstProtein": "egg"}, {"protein": "none"},
+                     {"holds": [["beef"], ["rice"]]}, {"lacks": ["tomato"]}, {"named": True}, {"noOtherMain": True}):
+            with self.subTest(when=when):
+                self.assertFalse(gen.meets(plate, when, rules, "cup"))
+        self.assertTrue(gen.meets(dish("it", "tomato"), {"noOtherMain": True}, rules))
+        self.assertFalse(gen.meets(dish("it", "beef", adaptable=("beef",)), {"lacks": ["beef"]}, rules))
+
+    def test_a_base_that_tints_leaves_its_food_to_be_drawn(self):
+        data = fixture(dish("soup", "tomato", fmt="bowl", temp=1))
+        data["rules"]["bases"].append({"vessel": "bowl", "fill": "plain", "formats": ["bowl"], "shows": [["tomato"]]})
+        self.assertEqual(gen.draw(data["catalogue"]["dishes"][-1], data)["toppings"], [])
+        data["rules"]["bases"][-1]["tints"] = True
+        self.assertEqual(gen.draw(data["catalogue"]["dishes"][-1], data)["toppings"], ["tomato"])
+
+    def test_two_foods_with_one_drawing_are_drawn_once(self):
+        self.assertEqual(self.art("feta", "paneer")["toppings"], ["feta"])
+
+    def test_the_placemat_is_the_first_cuisine(self):
+        data = fixture()
+        data["catalogue"]["dishes"][0]["cuisines"] = ["thai", "martian"]
+        self.assertEqual(gen.build(data)[0]["dishes"]["beef-rice"]["placemat"], "thai")
+
     def test_format_samples_are_the_first_dish_of_each_format(self):
         doc, _ = gen.build(fixture())
         self.assertEqual([(s["format"], s["dish"]) for s in doc["formatSamples"]],
@@ -169,10 +199,38 @@ class Checks(unittest.TestCase):
         self.assertEqual(self.failing(data), {"Bare": [
             "dish dip: bare, plate.plain with only basil; give one of its ingredients a topping or a base"]})
 
+    def test_a_base_that_shows_nothing_is_an_empty_vessel(self):
+        self.assertEqual(self.failing(fixture(dish("cold-kale", "kale", fmt="drink", course="drink"))), {"Bare": [
+            "dish cold-kale: bare, cup.ice with no food; give one of its ingredients a topping or a base"]})
+
     def test_planted_base(self):
         data = fixture()
         found = self.failing(data, self.drawn_with(data, "egg-plate", vessel="rice_plate", fill="white"))
         self.assertEqual(found, {"Base": ["dish egg-plate: base rice_plate.white shows food the dish lacks"]})
+
+    def test_the_fallback_of_another_format_is_no_base(self):
+        data = fixture()
+        found = self.failing(data, self.drawn_with(data, "egg-plate", vessel="bowl", fill="plain"))
+        self.assertEqual(found, {"Base": ["dish egg-plate: base bowl.plain shows food the dish lacks"]})
+
+    def test_a_base_may_not_hide_the_main_food(self):
+        data = fixture()
+        data["rules"]["toppings"]["tomato"]["rank"] = "main"
+        data["rules"]["bases"][1]["shows"].append(["beef", "tomato"])
+        self.assertEqual(self.failing(data), {"Base": [
+            "design/glyphs/dish-art.json: base row 1 (burger.sesame) shows beef_slices or tomato among other foods, which one drawing cannot; move the group to when.holds"]})
+
+    def test_a_base_may_not_hide_a_near_kind_of_a_main_food(self):
+        data = fixture()
+        data["rules"]["toppings"]["beef_slices"]["likeness"] = ["pork"]
+        data["rules"]["bases"][1]["shows"].append(["pork", "tomato"])
+        self.assertIn("Base", self.failing(data))
+
+    def test_a_base_that_tints_may_name_two_main_foods(self):
+        data = fixture()
+        data["rules"]["toppings"]["tomato"]["rank"] = "main"
+        data["rules"]["bases"][1] |= {"shows": [["bun"], ["beef", "tomato"]], "tints": True}
+        self.assertNotIn("Base", self.failing(data))
 
     def test_planted_trace(self):
         data = fixture()
@@ -205,6 +263,39 @@ class Checks(unittest.TestCase):
         data["rules"]["toppings"]["feta"]["likeness"].append("tofu")
         self.assertEqual(self.failing(data), {"Class": [
             "design/glyphs/dish-art.json: topping 'feta' may not stand for 'tofu', which is not animal_product, dairy"]})
+
+    def test_a_fill_likeness_may_not_cross_a_diet_class(self):
+        data = fixture()
+        data["rules"]["bases"][1]["shows"][0].append("rice")
+        data["rules"]["bases"][1]["likeness"] = ["rice"]
+        self.assertEqual(self.failing(data), {"Class": [
+            "design/glyphs/dish-art.json: fill 'burger.sesame' may not stand for 'rice', which is not gluten"]})
+
+    def test_a_fill_claims_only_what_all_its_rows_share(self):
+        data = fixture(dish("beef-roll", "flour", "beef", fmt="handheld"), dish("rice-roll", "rice", "tomato", fmt="handheld"))
+        data["rules"]["bases"] += [{"vessel": "burger", "fill": "sesame", "formats": ["handheld"], "shows": [[food]]} for food in ("rice", "flour")]
+        data["rules"]["unseen"].remove("flour")
+        self.assertEqual(self.failing(data), {"Class": [
+            "design/glyphs/dish-art.json: fill 'burger.sesame' says it depicts ['gluten'], but the foods it draws share []"]})
+
+    def two_rows(self, *rows, claims):
+        data = fixture(dish("roll", "flour", "tomato", fmt="handheld"), dish("rice-roll", "rice", "tomato", fmt="handheld"))
+        data["rules"]["unseen"].remove("flour")
+        data["rules"]["bases"] += [{"vessel": "burger", "fill": "sesame", "formats": ["handheld"], **row} for row in rows]
+        data["rules"]["fillClasses"]["burger.sesame"] = claims
+        return self.failing(data)
+
+    def test_a_row_of_near_kinds_only_does_not_loosen_the_fill(self):
+        self.assertEqual(self.two_rows({"shows": [["flour"]]}, {"shows": [["rice"]], "likeness": ["rice"]}, claims=["gluten"]), {"Class": [
+            "design/glyphs/dish-art.json: fill 'burger.sesame' may not stand for 'rice', which is not gluten"]})
+
+    def test_a_row_that_shows_nothing_clears_the_fill(self):
+        self.assertEqual(self.two_rows({"shows": [["flour"]]}, {"shows": []}, claims=[]), {})
+
+    def test_a_fill_with_only_near_kinds_claims_what_they_share(self):
+        data = fixture()
+        data["rules"]["bases"][1]["likeness"] = ["bun"]
+        self.assertEqual(self.failing(data), {})
 
     def test_planted_coverage(self):
         data = fixture(dish("paneer-plate", "paneer", "pork"))
@@ -304,6 +395,23 @@ class Checks(unittest.TestCase):
             out.write_text(gen.dumps(doc), encoding="utf-8", newline="\n")
             self.assertEqual(gen.problems(data, out), [])
             self.assertEqual(len(gen.problems(fixture(dish("new-dish", "tomato")), out)), 1)
+
+
+class Command(unittest.TestCase):
+    def run_main(self, data, *args):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(gen, "OUTPUT", Path(tmp) / "DishArt.json"), \
+                mock.patch.object(gen, "load", return_value=data), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return gen.main(list(args)), gen.OUTPUT.exists()
+
+    def test_a_clean_build_writes_the_file(self):
+        self.assertEqual(self.run_main(fixture()), (0, True))
+
+    def test_a_problem_fails_and_writes_nothing(self):
+        self.assertEqual(self.run_main(fixture(dish("kale-bowl", "kale", fmt="bowl"))), (1, False))
+
+    def test_check_fails_and_writes_nothing(self):
+        self.assertEqual(self.run_main(fixture(), "--check"), (1, False))
 
 
 class Repo(unittest.TestCase):

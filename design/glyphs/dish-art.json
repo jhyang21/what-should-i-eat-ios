@@ -10,7 +10,7 @@
     "wheat_noodles": ["egg_noodle", "instant_ramyeon", "lo_mein_noodle", "naengmyeon_noodle", "ramen_noodle", "udon", "wheat_noodle"],
     "rice_noodles": ["glass_noodle", "rice_noodle", "rice_vermicelli"],
     "pasta": ["fresh_pasta", "pasta"],
-    "coatings": ["beer_batter", "breadcrumbs", "buttermilk", "cornstarch", "panko", "plain_breadcrumbs", "potato_starch", "sweet_potato_starch", "tempura_batter", "wheat_flour"],
+    "coatings": ["beer_batter", "breadcrumbs", "buttermilk", "panko", "plain_breadcrumbs", "potato_starch", "sweet_potato_starch", "tempura_batter", "wheat_flour"],
     "egg_binders": ["bao_bun", "beer_batter", "breadcrumbs", "brioche", "buttermilk", "cornstarch", "egg_roll_wrapper", "lumpia_wrapper", "panko", "pasta", "pastel_dough", "phyllo", "pie_crust", "plain_breadcrumbs", "potato_starch", "sweet_potato_starch", "tapioca", "tempura_batter", "wheat_flour"]
   },
   "nameWords": {
@@ -33,7 +33,7 @@
     {"vessel": "taco", "fill": "flour", "formats": ["handheld"], "shows": [["flour_tortilla"]], "when": {"named": true}},
     {"vessel": "roll", "fill": "nori", "formats": ["handheld"], "shows": [["nori"], ["@rice"]]},
     {"vessel": "sandwich", "fill": "roll", "formats": ["handheld"], "shows": [["bagel", "baguette", "bao_bun", "biscuit", "brioche", "burger_bun", "ciabatta", "cuban_bread", "english_muffin", "hoagie_roll", "sourdough", "split_top_bun", "white_bread"]], "likeness": ["bagel", "bao_bun", "biscuit", "english_muffin", "sourdough", "white_bread"]},
-    {"vessel": "wrap", "fill": "flour", "formats": ["handheld"], "shows": [["bara", "egg_roll_wrapper", "flour_tortilla", "lumpia_wrapper", "mandarin_pancake", "pita", "rice_paper", "spring_roll_wrapper"]]},
+    {"vessel": "wrap", "fill": "flour", "formats": ["handheld"], "shows": [["bara", "egg_roll_wrapper", "flour_tortilla", "lumpia_wrapper", "mandarin_pancake", "pita", "spring_roll_wrapper"]], "likeness": ["bara", "egg_roll_wrapper", "lumpia_wrapper", "pita", "spring_roll_wrapper"]},
     {"vessel": "steamer", "fill": "dumpling", "formats": ["shareable"], "shows": [["dumpling_wrapper", "wheat_starch"]]},
     {"vessel": "steamer", "fill": "bao", "formats": ["pastry"], "shows": [["bao_bun"]]},
     {"vessel": "skewer", "fill": "plain", "formats": ["plate", "shareable"], "shows": [], "when": {"named": true}},
@@ -63,7 +63,8 @@
     {"vessel": "flatbread", "fill": "injera", "formats": ["plate", "shareable"], "shows": [["injera"]]},
     {"vessel": "flatbread", "fill": "naan", "formats": ["bread", "plate", "shareable"], "shows": [["bhatura", "naan", "paratha", "pita"]]},
     {"vessel": "flatbread", "fill": "toast", "formats": ["bread", "plate", "shareable"], "shows": [["baguette", "brioche", "ciabatta", "english_muffin", "sourdough", "white_bread"]], "likeness": ["english_muffin"]},
-    {"vessel": "flatbread", "fill": "pancake", "formats": ["plate"], "shows": [["crepe", "dosa_batter", "idli_batter", "pancake_batter", "waffle_batter"]], "likeness": ["crepe", "dosa_batter", "idli_batter", "waffle_batter"]},
+    {"vessel": "flatbread", "fill": "pancake", "formats": ["plate"], "shows": [["crepe", "pancake_batter", "waffle_batter"]], "likeness": ["crepe", "waffle_batter"]},
+    {"vessel": "flatbread", "fill": "pupusa", "formats": ["plate"], "shows": [["dosa_batter", "idli_batter"]], "likeness": ["dosa_batter", "idli_batter"]},
     {"vessel": "flatbread", "fill": "pupusa", "formats": ["bread", "handheld"], "shows": [["masa", "tamale_dough"]]},
     {"vessel": "pastry", "fill": "round", "formats": ["bread", "pastry"], "shows": [["bagel", "cornbread", "cornmeal", "croissant", "pizza_dough", "tapioca"]], "likeness": ["bagel", "cornbread", "cornmeal", "croissant", "pizza_dough", "tapioca"]},
     {"vessel": "flatbread", "fill": "naan", "formats": ["bread"], "shows": [["wheat_flour"]]},
@@ -71,21 +72,21 @@
     {"vessel": "pastry", "fill": "cannoli", "formats": ["pastry"], "shows": [["cannoli_shell"]]},
     {"vessel": "pastry", "fill": "truffle", "formats": ["pastry"], "shows": [["condensed_milk"], ["cocoa_powder"]]},
     {"vessel": "pastry", "fill": "round", "formats": ["plate"], "shows": [["biscuit"]], "likeness": ["biscuit"]},
-    {"vessel": "pastry", "fill": "pie", "formats": ["pastry", "plate"], "shows": [["cake_batter", "graham_cracker", "kataifi", "ladyfinger", "phyllo", "pie_crust", "puff_pastry"]]},
+    {"vessel": "pastry", "fill": "pie", "formats": ["pastry", "plate"], "shows": [["cake_batter", "graham_cracker", "kataifi", "ladyfinger", "phyllo", "pie_crust", "puff_pastry"]], "likeness": ["cake_batter", "kataifi", "ladyfinger"]},
     {"vessel": "pastry", "fill": "cookie", "formats": ["pastry"], "shows": [["almond_flour", "dulce_de_leche"]]},
     {"vessel": "pastry", "fill": "flan", "formats": ["pastry", "plate"], "shows": [["egg"], ["condensed_milk", "cream", "evaporated_milk"]], "when": {"lacks": ["cake_batter", "pie_crust", "wheat_flour"]}},
     {"vessel": "pastry", "fill": "pudding", "formats": ["bowl", "plate"], "shows": [["coconut_milk", "gelatin"], ["cornstarch", "gelatin"]]},
-    {"vessel": "pastry", "fill": "empanada", "formats": ["handheld", "pastry"], "shows": [["pastel_dough", "wheat_flour"], ["chicken", "feta", "ground_beef", "potato"]]},
+    {"vessel": "pastry", "fill": "empanada", "formats": ["handheld", "pastry"], "shows": [["pastel_dough", "wheat_flour"]], "when": {"holds": [["chicken", "feta", "ground_beef", "potato"]]}},
     {"vessel": "wrap", "fill": "flour", "formats": ["handheld"], "shows": [["wheat_flour"]], "when": {"noOtherMain": true}},
     {"vessel": "pastry", "fill": "round", "formats": ["pastry"], "shows": [["wheat_flour"]], "likeness": ["wheat_flour"]},
     {"vessel": "mug", "fill": "clear", "formats": ["drink"], "shows": [["green_tea", "mint", "sake"]], "when": {"minTemp": 3}},
-    {"vessel": "mug", "fill": "milky", "formats": ["drink"], "shows": [["condensed_milk", "milk", "soy_milk"]], "when": {"minTemp": 3}, "likeness": ["soy_milk"]},
+    {"vessel": "mug", "fill": "milky", "formats": ["drink"], "shows": [["condensed_milk", "milk", "soy_milk"]], "when": {"minTemp": 3}},
     {"vessel": "mug", "fill": "coffee", "formats": ["drink"], "shows": [["coffee", "espresso"]], "when": {"minTemp": 3}},
     {"vessel": "cup", "fill": "milk_boba", "formats": ["drink"], "shows": [["tapioca_pearl"], ["black_tea"], ["milk"]]},
     {"vessel": "cup", "fill": "fruit_boba", "formats": ["drink"], "shows": [["tapioca_pearl"], ["passion_fruit"]]},
     {"vessel": "cup", "fill": "red", "formats": ["drink"], "shows": [["aperitivo_bitter", "purple_corn", "red_wine", "watermelon"]]},
     {"vessel": "cup", "fill": "milk_tea", "formats": ["drink"], "shows": [["black_tea", "coffee", "thai_tea_mix"], ["condensed_milk", "milk"]]},
-    {"vessel": "cup", "fill": "coffee", "formats": ["drink"], "shows": [["chocolate_syrup", "coffee", "cola", "espresso"]]},
+    {"vessel": "cup", "fill": "coffee", "formats": ["drink"], "shows": [["chocolate_syrup", "coffee", "cola", "espresso"]], "likeness": ["chocolate_syrup", "cola"]},
     {"vessel": "cup", "fill": "tea", "formats": ["drink"], "shows": [["black_tea"]]},
     {"vessel": "cup", "fill": "matcha", "formats": ["drink"], "shows": [["kale", "matcha", "spinach"]]},
     {"vessel": "cup", "fill": "mango", "formats": ["drink"], "shows": [["mango", "orange_juice", "passion_fruit", "peach"]]},
@@ -120,7 +121,7 @@
     "cup.ube": ["animal_product", "dairy"],
     "flatbread.injera": ["gluten"],
     "flatbread.naan": ["gluten"],
-    "flatbread.pancake": [],
+    "flatbread.pancake": ["animal_product", "dairy", "egg", "gluten"],
     "flatbread.pupusa": [],
     "flatbread.toast": ["gluten"],
     "mug.clear": [],
@@ -166,7 +167,7 @@
     "steamer.dumpling": ["gluten"],
     "taco.corn": [],
     "taco.flour": ["gluten"],
-    "wrap.flour": []
+    "wrap.flour": ["gluten"]
   },
   "toppings": {
     "chicken_pieces": {"rank": "main", "draws": ["chicken"], "likeness": ["roast_duck"], "depicts": ["animal_product", "poultry"]},
@@ -260,7 +261,8 @@
       {"name": "egg is a second protein", "when": {"courses": ["main", "side", "snack"], "protein": "egg", "lacks": ["@egg_binders"]}, "topping": "fried_egg", "rank": "part"}
     ],
     "chicken": [
-      {"name": "chicken is coated and fried", "when": {"holds": [["@coatings"], ["vegetable_oil"]]}, "topping": "fried_chicken", "rank": "main"}
+      {"name": "chicken is coated and fried", "when": {"holds": [["@coatings"], ["vegetable_oil"]]}, "topping": "fried_chicken", "rank": "main"},
+      {"name": "chicken is dusted with starch and fried, to share", "when": {"formats": ["shareable"], "holds": [["cornstarch"], ["vegetable_oil"]]}, "topping": "fried_chicken", "rank": "main"}
     ],
     "chickpea_flour": [
       {"name": "chickpea flour is a frying batter", "when": {"holds": [["rice_flour"]]}, "topping": "fritter", "rank": "main"}
@@ -283,6 +285,9 @@
     "crema": [
       {"name": "crema is baked into the dough or batter", "when": {"holds": [["egg"], ["wheat_flour"]]}}
     ],
+    "lemon": [
+      {"name": "lemon is baked into the filling or cooked into the syrup", "when": {"courses": ["dessert"], "formats": ["pastry"]}}
+    ],
     "pumpkin": [
       {"name": "pumpkin is mashed into the dough", "when": {"holds": [["wheat_flour"]]}}
     ],
@@ -298,7 +303,7 @@
     "coconut", "crispy_onion", "croutons", "daikon", "date", "dried_shrimp", "duck_blood", "fennel", "fish_cake",
     "fish_roe", "fried_shallots", "granola", "guava_paste", "huancaina_sauce", "injeolmi", "jicama", "kaong",
     "lasagna_noodle", "leche_flan", "napa_cabbage", "nata_de_coco", "orzo", "pate", "pickled_mustard_greens",
-    "pork_blood", "puffed_rice", "pumpkin_seed", "quinoa", "radish", "raisin", "sev", "textured_soy_protein",
+    "pork_blood", "puffed_rice", "pumpkin_seed", "quinoa", "radish", "raisin", "rice_paper", "sev", "textured_soy_protein",
     "umeboshi", "vanilla_wafer", "vermicelli", "wonton_wrapper"
   ],
   "unseen": [

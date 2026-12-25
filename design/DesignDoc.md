@@ -195,10 +195,12 @@ looks like it.
 
 **Accepted likenesses.** A drawing may stand for a near kind of the food it
 was drawn for. A name with a dot is a vessel's fill: croissants, egg tarts
-and beignets share one round pastry. The table is the whole list; the names
-are catalogue ids. A near kind must have every allergen and diet class that
-the drawn foods share (the Class check), so a picture of meat, egg or dairy
-never stands for a food without it. A script test holds the table to
+and beignets share one round pastry. The table is every likeness the data
+declares; the names are catalogue ids. Foods that look the same at icon
+size, such as a mussel and a clam, share a drawing without a line here. A
+near kind must have every allergen and diet class that the drawn foods share
+(the Class check), so a picture of meat, egg or dairy never stands for a
+food without it. A script test holds the table to
 `design/glyphs/dish-art.json`.
 
 | Drawing | Also stands for |
@@ -241,11 +243,13 @@ never stands for a food without it. A script test holds the table to
 | `chili_slices` | scotch_bonnet |
 | `nori` | seaweed_salad, wakame |
 | `sandwich.roll` | bagel, bao_bun, biscuit, english_muffin, sourdough, white_bread |
+| `wrap.flour` | bara, egg_roll_wrapper, lumpia_wrapper, pita, spring_roll_wrapper |
 | `flatbread.toast` | english_muffin |
-| `flatbread.pancake` | crepe, dosa_batter, idli_batter, waffle_batter |
+| `flatbread.pancake` | crepe, waffle_batter |
+| `flatbread.pupusa` | dosa_batter, idli_batter |
 | `pastry.round` | bagel, cornbread, cornmeal, croissant, pizza_dough, tapioca, biscuit, wheat_flour |
-| `mug.milky` | soy_milk |
-
+| `pastry.pie` | cake_batter, kataifi, ladyfinger |
+| `cup.coffee` | chocolate_syrup, cola |
 
 ### Answer card (reveal screen)
 

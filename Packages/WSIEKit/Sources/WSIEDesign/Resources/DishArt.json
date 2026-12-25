@@ -102,9 +102,7 @@
     "apple-pie": {
       "fill": "pie",
       "placemat": "american",
-      "toppings": [
-        "lemon"
-      ],
+      "toppings": [],
       "vessel": "pastry"
     },
     "arancini": {
@@ -887,7 +885,7 @@
       "fill": "white",
       "placemat": "japanese",
       "toppings": [
-        "fried_chicken",
+        "chicken_pieces",
         "broccoli",
         "carrot"
       ],
@@ -1033,6 +1031,7 @@
       "fill": "empanada",
       "placemat": "brazilian",
       "toppings": [
+        "fried_chicken",
         "red_onion"
       ],
       "vessel": "pastry"
@@ -2012,7 +2011,7 @@
       "vessel": "board"
     },
     "idli-sambar": {
-      "fill": "pancake",
+      "fill": "pupusa",
       "placemat": "indian",
       "toppings": [
         "lentils",
@@ -2041,6 +2040,7 @@
       "fill": "empanada",
       "placemat": "caribbean",
       "toppings": [
+        "ground_beef",
         "scallion"
       ],
       "vessel": "pastry"
@@ -2233,7 +2233,7 @@
       "fill": "plain",
       "placemat": "chinese",
       "toppings": [
-        "fried_chicken",
+        "chicken_pieces",
         "peppers",
         "peanuts"
       ],
@@ -2569,7 +2569,7 @@
       "vessel": "mug"
     },
     "masala-dosa": {
-      "fill": "pancake",
+      "fill": "pupusa",
       "placemat": "indian",
       "toppings": [
         "potato",
@@ -2799,9 +2799,7 @@
     "new-york-cheesecake": {
       "fill": "pie",
       "placemat": "american",
-      "toppings": [
-        "lemon"
-      ],
+      "toppings": [],
       "vessel": "pastry"
     },
     "nutella-banana-crepe": {
@@ -3016,6 +3014,7 @@
       "fill": "empanada",
       "placemat": "brazilian",
       "toppings": [
+        "ground_beef",
         "olives"
       ],
       "vessel": "pastry"
@@ -4169,6 +4168,7 @@
       "fill": "empanada",
       "placemat": "indian",
       "toppings": [
+        "potato",
         "peas",
         "chili_slices"
       ],

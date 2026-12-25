@@ -108,10 +108,11 @@ food is in the dish but not in sight: yogurt that marinates a meat, cream
 cheese baked into a cake. Then come `toppings`, where `draws` lists the foods
 the glyph was drawn for and `likeness` the near kinds it may stand for
 (DesignDoc.md, Accepted likenesses). A base row may list its own near kinds in
-`likeness`; they are foods in its `shows`. A base with `tints` only colors the
-food (a coconut soup), so its ingredients may still be drawn.
-Toppings then go by rank until the vessel's slots are full, and by recipe
-order within a rank:
+`likeness`; they are foods in its `shows`. A filling out of sight goes in the
+row's `when.holds`, not in `shows`, so a topping can still draw it. A base
+with `tints` only colors the food (a coconut soup), so its ingredients may
+still be drawn. Toppings then go by rank until the vessel's slots are full,
+and by recipe order within a rank:
 
 1. `named`: a word of the ingredient or the topping is in the dish's name
    (`notNames` lists words that are no food, such as "hot").
@@ -155,16 +156,22 @@ oil or a spice.
 | Check | Fails when |
 |---|---|
 | Bare | a dish shows no food, or an empty vessel holds only toppings marked `sauce` |
-| Base | a vessel shows food the dish lacks |
+| Base | a vessel shows food the dish lacks; a group in `shows` holds a `main` food beside a food its topping does not draw, which would hide the meat of a filled pastry (a base with `tints` is exempt) |
 | Trace | a topping draws none of the dish's ingredients |
 | Class | a fill or topping depicts a class that one of the dish's claims excludes; `fillClasses` or `depicts` differs from the classes its foods share; a likeness lacks a class the drawn foods share |
 | Coverage | an ingredient a dish uses is in no row and no list, or in two |
 | Dead data | a fill or topping no dish shows, a base row or case no dish gets, a set no row uses, an unknown name, a case with only one of topping and rank, a base row's likeness that is not in its `shows` |
 | Placeholder | a dish's picture is the empty plate (`noDish`), or a base row says that plate shows food |
 
-The Class check reads what the foods of a row have in common. `cup.milk`
-stands for dairy and soy milk, so it depicts no class. The catalogue's
-`excludesTogether` pairs (kosher's meat with dairy) are not checked.
+The Class check reads what the foods of a row have in common, near kinds left
+out. `cup.milk` and `mug.milky` are drawn for dairy and soy milk, so they
+depict no class. The catalogue's `excludesTogether` pairs (kosher's meat with
+dairy) are not checked.
+
+What the checks cannot see, so a person looks at the contact sheet: whether a
+glyph looks like the foods its row lists (Trace believes the row), and whether
+a food that has a row in one format is missing in another (Coverage asks for
+one row anywhere). A lone garnish passes Bare.
 
 ## Toppings
 

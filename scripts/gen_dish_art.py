@@ -113,6 +113,11 @@ def shown_by(row, rules):
     return {i for group in row["shows"] for i in expand(group, rules)}
 
 
+def main_toppings(ids, rules):
+    """The toppings of rank main that draw any of the foods."""
+    return sorted(topping for topping, row in rules["toppings"].items() if row["rank"] == "main" and ids & members(row))
+
+
 def true_bases(dish, rules):
     """The base rows that take the dish's format and show only food the dish has."""
     return [row for row in rules["bases"] if dish["format"] in row["formats"]
@@ -197,11 +202,14 @@ def bare(drawn, data):
 
 
 def base(drawn, data):
-    """Base: the vessel shows only food the dish has."""
+    """Base: the vessel shows only food the dish has, and a row does not hide a dish's main food in a fixed drawing."""
     rules = data["rules"]
     return [f"dish {dish['id']}: base {fill_id(art)} shows food the dish lacks"
             for dish, art in each(drawn, data)
-            if fill_id(art) not in {fill_id(row) for row in true_bases(dish, rules)} | {fill_id(fallback(dish, rules))}]
+            if fill_id(art) not in {fill_id(row) for row in true_bases(dish, rules)} | {fill_id(fallback(dish, rules))}
+            ] + [f"{WHERE}: base row {at} ({fill_id(row)}) shows {' or '.join(mains)} among other foods, which one drawing cannot; move the group to when.holds"
+                 for at, row in enumerate(rules["bases"]) if not row.get("tints") for group in row["shows"]
+                 if (mains := main_toppings(foods := expand(group, rules), rules)) and foods - members(rules["toppings"][mains[0]])]
 
 
 def trace(drawn, data):
@@ -223,17 +231,20 @@ def depicted(data):
     """(part, the classes the data says it depicts, the classes its foods prove, its likenesses' classes)."""
     rules = data["rules"]
     vocabulary = {i["id"]: set(i["classes"]) for i in data["catalogue"]["vocabulary"]["ingredients"]}
-    fills = {fill: None for fill in rules["fallbacks"].values()}
+    fills = {fill: [] for fill in [*rules["fallbacks"].values(), *rules["fillClasses"]]}
     for row in rules["bases"]:
-        proof = set().union(*(common_classes(expand(group, rules), vocabulary) for group in row["shows"]))
-        fills[fill_id(row)] = proof if fills.get(fill_id(row)) is None else fills[fill_id(row)] & proof
+        fills.setdefault(fill_id(row), []).append(row)
     cased = {}
     for ingredient, cases in rules["cases"].items():
         for case in cases:
             if "topping" in case:
                 cased.setdefault(case["topping"], set()).add(ingredient)
-    for fill in rules["fillClasses"].keys() | fills:
-        yield f"fill '{fill}'", rules["fillClasses"].get(fill), fills.get(fill) or set(), {}
+    for fill, rows in fills.items():
+        near = {i for row in rows for i in row.get("likeness", [])}
+        drawn = [row for row in rows if not row["shows"] or shown_by(row, rules) - near] or rows
+        proofs = [set().union(*(common_classes(foods - near or foods, vocabulary) for group in row["shows"] if (foods := expand(group, rules))))
+                  for row in drawn]
+        yield f"fill '{fill}'", rules["fillClasses"].get(fill), set.intersection(*proofs) if proofs else set(), {i: vocabulary[i] for i in near}
     for topping, row in rules["toppings"].items():
         proof = common_classes(set(row["draws"]) | cased.get(topping, set()), vocabulary)
         yield f"topping '{topping}'", row["depicts"], proof, {i: vocabulary[i] for i in row["likeness"]}
