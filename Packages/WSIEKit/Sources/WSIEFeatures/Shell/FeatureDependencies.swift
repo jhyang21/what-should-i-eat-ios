@@ -15,6 +15,10 @@ public struct FeatureDependencies {
     /// Dish ids reach telemetry only through `knownDishIDs.id(_:)`.
     let knownDishIDs: KnownDishIDs
     let places: RestaurantSearchCoordinator
+    /// Whether this build may ask Yelp (docs/app-spec.md, 2.1, "The Yelp
+    /// switch"). Read from the list that search asks, so copy that names
+    /// or credits Yelp cannot differ from what the app does.
+    var asksYelp: Bool { places.sources.contains(.yelp) }
     /// Finds a saved meal's place again by its ref (D9). Install-bound:
     /// PR 2b's Yelp lookup holds the install id.
     let placeLookup: any PlaceLookup

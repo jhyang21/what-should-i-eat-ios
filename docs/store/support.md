@@ -38,8 +38,7 @@ connection.
 **Does the app send usage data?**
 Only if you turn it on. Sharing is off when you install the app. To turn it
 on, open **Settings** and turn on **Share usage data**; turn it off there to
-stop. The app then deletes records it has not sent and sends no more. The
-check that requests come from the real app still sends a random install ID. See the
+stop. The app then deletes records it has not sent and sends no more. See the
 [privacy policy](PLACEHOLDER-OWNER: privacy policy URL) for details.
 
 ## Reporting a problem

@@ -100,13 +100,16 @@ struct AppEnvironmentTests {
     /// and the lookup's, at launch and in the rebuild after a wipe. Only
     /// "YES" puts Yelp in. No server is set, so nothing here can reach one.
     @Test(arguments: ["YES", "NO", "", "yes", "$(YELP_PROVIDER_ENABLED)", nil] as [String?])
-    func theYelpSwitchDecidesBothLists(value: String?) async throws {
+    func theYelpSwitchDecidesTheSourcesAndAppAttest(value: String?) async throws {
         var info: [String: Any] = [:]
         info["YelpProviderEnabled"] = value
         let environment = try Self.live(infoDictionary: info)
         let expected: [PlaceSource] = value == "YES" ? [.yelp, .apple] : [.apple]
         #expect(environment.senders.places.sources == expected)
         #expect(environment.senders.placeLookup.sources == Set(expected))
+        // Off: no App Attest, and an earlier build's key goes. (On, the
+        // simulator has none either, but it clears nothing.)
+        #expect((environment.attestor as? NoAppAttest)?.clearsStoredKey == (value != "YES"))
 
         let launchSearch = environment.senders.places
         #expect(!(await environment.shell.deleteEverythingForTests()))

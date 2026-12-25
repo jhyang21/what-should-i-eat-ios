@@ -17,7 +17,8 @@ final class AppEnvironment {
     private let asksYelp: Bool
     private let transport: URLSessionTransport
     private let reachability: NetworkReachability
-    private let attestor: any AppAttesting
+    /// Internal so the hosted tests can check what the Yelp switch chose.
+    let attestor: any AppAttesting
     /// Step 5's read; the app-hosted tests give one that fails on cue.
     private let readInstallID: @MainActor (DataStore) throws -> InstallID
     /// The attest clear of the wipe whose rebuild has not yet gone through.
@@ -73,7 +74,7 @@ final class AppEnvironment {
         let transport = URLSessionTransport()
         let reachability = NetworkReachability()
         // 7
-        let attestor = attestor ?? Self.attestor(config: config, transport: transport)
+        let attestor = attestor ?? Self.attestor(config: config, asksYelp: asksYelp, transport: transport)
         // 8 to 10, then 11 in `init`.
         let location = CoreLocationService()
         let telemetryStore = DataTelemetryQueueStore(store)
@@ -228,12 +229,17 @@ final class AppEnvironment {
         infoDictionary?["YelpProviderEnabled"] as? String == "YES"
     }
 
-    /// Step 7: App Attest on a device; the simulator has none.
-    private static func attestor(config: EdgeConfig?, transport: URLSessionTransport) -> any AppAttesting {
+    /// Step 7: App Attest on a device; the simulator has none. Only Yelp's
+    /// requests carry its headers, so with the switch off nothing registers
+    /// and a key an earlier build left goes.
+    private static func attestor(
+        config: EdgeConfig?, asksYelp: Bool, transport: URLSessionTransport
+    ) -> any AppAttesting {
+        guard asksYelp else { return NoAppAttest.clearingStoredKey() }
         #if targetEnvironment(simulator)
-        NoAppAttest()
+        return NoAppAttest()
         #else
-        AppAttestClient(config: config, transport: transport)
+        return AppAttestClient(config: config, transport: transport)
         #endif
     }
 

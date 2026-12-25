@@ -34,7 +34,8 @@ public struct InstallID: Sendable, Hashable, CustomStringConvertible {
 /// the old install. It is never sent under another install. A `prepare`
 /// under the new install replaces it, but `prepare` does nothing with no
 /// edge config or where App Attest is unsupported, so after a failed clear
-/// the old `keyID` can stay in the Keychain.
+/// the old `keyID` can stay in the Keychain. (A build with Yelp off tries
+/// the clear again at each launch, `NoAppAttest.clearingStoredKey()`.)
 struct InstallTag: Codable, Hashable, Sendable {
     let value: String
 

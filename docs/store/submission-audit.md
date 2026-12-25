@@ -70,8 +70,8 @@ lists the paid plan before launch. Needs the owner.
 `docs/PROGRESS.md` decisions: the edge functions are not deployed; the
 owner's batch (App ID with App Attest, App Store Connect record, repo
 secrets, Supabase setup) is open. Guideline 2.1(a) requires back-end
-services to be live during review. The review notes say the server is
-live; make it true before submitting.
+services to be live during review. With Yelp off, that is `wsie_event`
+alone (`docs/store/review-notes.md`, check 2).
 
 **H7. The TestFlight workflow fails until schema v1 is listed.** Resolved on
 branch `data-fault-hook`: `shipped-migrations` lists v1. The finding as
@@ -111,7 +111,8 @@ https://developer.apple.com/help/app-store-connect/manage-your-apps-availability
 The app, App Attest and location are untested there. Recommend turning
 both off for 1.0.
 
-**M5. App Attest key rows are never deleted.**
+**M5. App Attest key rows are never deleted.** None are made while Yelp is
+off in the build. The finding as written, for a release that turns it on:
 `supabase/migrations_reference/20261210120000_wsie_init.sql`,
 `wsie_attest_keys` ("inserted once and never overwritten"; no prune job).
 Each row holds the HMAC of an install ID. Guideline 5.1.1(i) asks the
@@ -128,8 +129,8 @@ update the policy's "at most 90 days" if it differs.
 **M7. Halal or kosher search words reach Yelp.** Not while Yelp is off in
 the build: the words go to Apple Maps only. The finding as written, for a
 release that turns it on:
-`Catalogue/enums.json` `searchQualifier`. Declared as Search History; the
-open question is Sensitive Info (religious beliefs). Owner's call; see
+`Catalogue/enums.json` `searchQualifier`. Declared, with Yelp on, as Search
+History; the open question is Sensitive Info (religious beliefs). Owner's call; see
 `docs/store/app-privacy-answers.md`.
 
 **M8. Linked or not linked.** The App Privacy answers mark Device ID and

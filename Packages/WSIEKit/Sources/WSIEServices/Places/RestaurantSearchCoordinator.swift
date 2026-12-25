@@ -45,8 +45,8 @@ public struct RestaurantSearchCoordinator: Sendable {
     private let location: any LocationProviding
     private let geocoder: any PlaceGeocoding
     private let reachability: any ReachabilityProviding
-    /// The sources it asks, in order. Public for the same test as
-    /// `LivePlaceLookup.sources`.
+    /// The sources it asks, in order. The features' Yelp copy follows it
+    /// (`FeatureDependencies.asksYelp`).
     public var sources: [PlaceSource] { providers.map { $0.source } }
     /// Public so the composition root's test can check that the root's
     /// `LivePlaceLookup` holds the same cache and search mark (app spec 6.3).

@@ -464,12 +464,17 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   paid Yelp plan (the owner) and, in the same PR, the Yelp-on texts (`main`
   at 9d17696, plus the saved-place lookup lines of `feature-settings`).
   Owed when each branch takes this change: `feature-settings` (branch D's
-  writer): "What's shared" names Yelp and place lookups, both untrue with
-  Yelp off; make them follow the value and add the list to the check. The
+  writer): "What's shared" and Acknowledgements name Yelp; make both follow
+  `FeatureDependencies.asksYelp`. `feature-meals` (branch C's writer): no
+  Yelp link on a row while `asksYelp` is false (app spec 6.3). The
   Nearby branch (B's writer): Apple can apply neither Cheaper nor Open now
   (`AppleSearchProvider.unapplied`), so with one source those buttons never
   work; hide them or show why. The lead decides which.
-  Open for the owner: with Yelp off, App Attest still sends the install id
-  to `wsie_nearby` at first launch, sharing on or off, and nothing uses the
-  key (only `YelpEdgeProvider` signs requests; `wsie_event` checks none).
-  Keep it, or start it only with Yelp on and cut it from the store texts.
+  Off, App Attest does not run either (lead's ruling, 2026-12-24): nothing
+  registers, a key an earlier build left goes at launch, and the install id
+  goes out with shared usage data only. Turning Yelp on brings App Attest
+  and its texts back. Owed for the phone pass: install a build with Yelp on,
+  then one with it off, and check that the Keychain item is gone.
+  Owed to the stand-in compile of `App/`: a call that missed a new
+  argument of `AppEnvironment.init` passed every local check, since nothing
+  on Windows type-checks `App/`; make that call its first mutant.

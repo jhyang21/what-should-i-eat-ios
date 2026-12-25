@@ -18,8 +18,8 @@ name, as on the App Store).
 - Sharing usage data (which dishes the app showed, which buttons you used)
   is off until you turn it on in Settings. Usage data never holds your
   location or anything you typed.
-- The app sends us a random install ID to check that it is the real app,
-  whether or not you share usage data.
+- While you share usage data, the app also sends us a random install ID.
+  With sharing off, the app sends us nothing.
 
 ## What stays on your phone
 
@@ -46,24 +46,21 @@ The first time it opens, the app makes a random ID for this install. It
 is not your name, your Apple ID, your device's advertising ID or any
 other ID from Apple.
 
-The app needs this ID to work. It sends it when it sets up App Attest (see
-5), which starts when you open the app, so the server can check requests
-and limit how many one install makes. This
-happens whether or not you share usage data. The app also sends the ID with
-usage data, but only while sharing is on.
+The app sends the ID with usage data, and only while sharing is on. It lets
+the server group the records of one install and limit how many one install
+sends.
 
 Our server never stores the ID itself. It stores only a scrambled form
 (a keyed hash, HMAC-SHA256) that cannot be turned back into the ID.
 
-**Delete everything** makes a new install ID, and the app then makes a
-new App Attest key, so nothing sent before can be tied to what is sent
-after.
+**Delete everything** makes a new install ID, so nothing sent before can be
+tied to what is sent after.
 
 ### 2. Usage data (only if you turn it on)
 
 Sharing usage data is off when you install the app. Until you turn it on,
 the app keeps no usage records and sends none, and it does not send the
-install ID for this purpose.
+install ID.
 
 To turn it on, open **Settings** and turn on **Share usage data**.
 **What's shared** in Settings lists every kind of record.
@@ -83,7 +80,7 @@ to fix what does not work.
 To stop, turn off **Share usage data**. The app then deletes any records
 it has not sent yet, records no more and sends no more. Records already on
 our server stay there until they are deleted after 180 days (see "How long
-we keep data"). App Attest still sends the install ID.
+we keep data").
 
 ### 3. Your location, when you look for places
 
@@ -107,16 +104,10 @@ it, to limit how many requests come from one address. Our hosting
 provider's request logs may hold the address itself for a short time (see
 "How long we keep data").
 
-### 5. App Attest
-
-The app uses Apple's App Attest so our server can check that requests come
-from the real app. Apple confirms a key made on your phone; our server
-keeps that key's public half, tied to the scrambled install ID.
-
 ## Who else receives data
 
 - **Apple** provides maps, the place search, the lookup of saved and typed
-  places, directions and App Attest. Apple's privacy policy applies:
+  places, and directions. Apple's privacy policy applies:
   https://www.apple.com/legal/privacy/
 - **Our hosting provider** (Supabase) runs our server and database for us
   and processes data only to run them.
@@ -131,7 +122,6 @@ as this policy does.
 |---|---|
 | Usage records | 180 days from the time on your phone, then deleted |
 | Rate-limit counts (scrambled install ID or network address) | 2 days |
-| App Attest key record (public key, scrambled install ID) | while the service runs |
 | Hosting provider request logs (may include network address) | set by the provider's plan, at most 90 days |
 | Location and search words | never sent to us |
 
@@ -144,8 +134,6 @@ as this policy does.
 - **Erase your data:** Settings > Delete everything erases everything on
   the phone and makes a new install ID. It keeps your choice about sharing
   usage data. Deleting the app also erases everything, that choice too.
-  (The App Attest key stays in the iPhone's keychain, which outlives the
-  app, but a new install never uses it again.)
 - **Data on our server:** we never know who you are, so we cannot look up
   your records by name or email. After Delete everything, nothing new links
   to your old records, and they are deleted on the schedule above. If you

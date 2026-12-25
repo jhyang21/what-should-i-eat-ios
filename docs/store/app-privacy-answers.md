@@ -21,15 +21,16 @@ https://developer.apple.com/app-store/app-privacy-details/
   so data keyed by the install ID's HMAC is answered **linked**.
 - **Tracking** means linking with other companies' data for advertising or
   sharing with data brokers. The app does neither.
-- Data Apple collects (Maps, MapKit search and geocoding, App Attest, crash
-  reports) is Apple's to disclose, not ours.
+- Data Apple collects (Maps, MapKit search and geocoding, crash reports) is
+  Apple's to disclose, not ours.
 
 **These answers are for a build with Yelp off**
 (`YELP_PROVIDER_ENABLED = NO` in `Config/App.xcconfig`; `docs/app-spec.md`,
 2.1), the first public release. Turning it on sends the search point and
 search words to `wsie_nearby` and on to Yelp, and adds Precise Location and
-Search History, both collected, not linked. The Yelp-on text of this page,
-the policy, the support page, the review notes and the manifest is on
+Search History, both collected, not linked. It also turns on App Attest,
+which sends the install ID from first launch, whatever the sharing setting.
+The Yelp-on text of this page, the policy, the support page, the review notes and the manifest is on
 `main` at 9d17696. `scripts/tests/test_yelp_switch.py` fails while any of
 them does not match the switch.
 
@@ -50,23 +51,19 @@ them does not match the switch.
 - **What:** a random UUID made on first launch
   (`WSIEData/AppDatabase.swift`, `Columns.newUid`; held by
   `SettingsRepository.installId()`), sent as `installId` by
-  `WSIEServices/Telemetry/TelemetryClient.swift` (`EventBatchBody`) and
-  `WSIEServices/Attest/AppAttestClient.swift` (and, with Yelp on,
-  `WSIEServices/Places/YelpEdgeProvider.swift`).
+  `WSIEServices/Telemetry/TelemetryClient.swift` (`EventBatchBody`).
 - **Stored:** only as HMAC-SHA256 under `WSIE_IP_HASH_KEY`
   (`supabase/functions/_shared_wsie/guard.ts`, `identify`): in
-  `wsie_events.install_id` (180 days), `wsie_rate` keys (2 days) and
-  `wsie_attest_keys.install_id` (no prune; see the audit, M5).
-- **When sent:** for App Attest (from first launch), whatever the sharing
-  setting; with usage events only while sharing is on.
+  `wsie_events.install_id` (180 days) and `wsie_rate` keys (2 days).
+- **When sent:** with usage events, only while sharing is on.
 - **Why Device ID, not User ID:** it identifies an install, not an account;
   the app has no accounts.
 - **Purposes:** Analytics (events are grouped per install for the weekly
   metric views in `supabase/migrations_reference/...wsie_init.sql`); App
-  Functionality (rate limits and App Attest; Apple's App Functionality
-  definition includes "prevent fraud, implement security measures").
+  Functionality (rate limits; Apple's App Functionality definition
+  includes "prevent fraud, implement security measures").
 - **Linked: Yes** (rule above). Answer **No** only if the owner decides the
-  HMAC breaks the link; see "Could not decide" in the audit.
+  HMAC breaks the link; see the audit, M8.
 - The hashed network address used for rate limits (`guard.ts`, `ipHash`;
   `wsie_rate`, 2 days) serves the same App Functionality purpose and is
   covered by this row. It is never used to find a location.
@@ -100,7 +97,7 @@ them does not match the switch.
 
 | Type | Why not |
 |---|---|
-| Contact Info, User ID, Financial Info, Contacts, User Content, Browsing History, Purchases | The app has none of these. Restrictions, saved meals, history and typed restriction words stay in the on-phone database (`WSIEData`). |
+| Contact Info, User ID, Financial Info, Contacts, User Content, Browsing History, Purchases | The app has none of these. Restrictions, saved meals, history and typed restriction words stay in the on-phone database (`WSIEData`); usage events, when shared, carry the ID of a dish saved, picked or passed (Product Interaction). |
 | Precise Location, Coarse Location | No location reaches our server. The search point goes from the phone to Apple Maps (`AppleSearchProvider.swift`), and a typed place to Apple (`MapKitGeocoder.swift`). Usage events have no field for it. The stored IP hash is never used for location. |
 | Search History | The dish's search words go from the phone to Apple Maps, never to our server. |
 | Health & Fitness, Sensitive Info | Diet restrictions never reach our server. When set, the word "halal" or "kosher" (`enums.json`, `restrictions[].searchQualifier`) goes to Apple Maps with the search words. |

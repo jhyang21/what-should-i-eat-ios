@@ -27,8 +27,8 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
 - **Diet claims** (1.4.1): typical recipe only, never "safe", no halal or
   kosher certification.
 - **Data:** no ads, no tracking; usage data sharing is off until the person
-  turns it on (5.1.1(ii)), and where the switch is; the install ID that
-  App Attest sends either way; Delete everything.
+  turns it on (5.1.1(ii)), and where the switch is; the install ID goes
+  only with that data; Delete everything.
 
 ## Check before each submission
 
@@ -36,15 +36,15 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
    this", "Share usage data", "Delete everything") and the number of
    questions. The Settings and Nearby screens were still on feature
    branches when this was written.
-2. `wsie_nearby` and `wsie_event` are deployed, their secrets set, and App
-   Attest registration and usage data work from a TestFlight build
-   (Guideline 2.1(a): back-end services must be on during review). A
+2. `wsie_event` is deployed, its secrets set, and usage data arrives from a
+   TestFlight build with sharing on (`wsie_nearby` too, with App Attest
+   registration, once Yelp is on) (Guideline 2.1(a): back-end services must be on during review). A
    search from that build returns places.
 3. `YELP_PROVIDER_ENABLED` is `NO` in `Config/App.xcconfig`, or Yelp is on a
    paid plan. Yelp's API Terms section 7.3: "During the free
    trial period, you may not publicly launch or release your product that
    uses the API." (https://terms.yelp.com/developers/api_terms/20250113_en_us/)
-4. App Attest grace mode (`WSIE_ATTEST_MODE=grace`) or enforcement is
+4. With Yelp on: App Attest grace mode (`WSIE_ATTEST_MODE=grace`) or enforcement is
    chosen on purpose; a reviewer's device must not be refused.
 5. The privacy policy URL opens, and the same policy is reachable inside
    the app (audit, H2).

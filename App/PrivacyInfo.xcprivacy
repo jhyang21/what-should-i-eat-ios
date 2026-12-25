@@ -32,8 +32,10 @@
 	     docs/store/app-privacy-answers.md: change both together. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
-		<!-- The random install ID: kept by the server only as an HMAC, on
-		     usage events, rate-limit counters and the App Attest key. -->
+		<!-- The random install ID: sent with usage events only, and
+		     kept by the server only as an HMAC, on those events and
+		     rate-limit counters. With Yelp on, App Attest, place
+		     searches and place lookups send it too. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
@@ -48,7 +50,7 @@
 			</array>
 		</dict>
 		<!-- Usage events (wsie_event), kept 180 days, keyed by the install
-		     ID's HMAC. Off when the person turns off usage data. -->
+		     ID's HMAC. Off until the person turns usage data on. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
