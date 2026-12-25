@@ -138,11 +138,6 @@ struct SettingsHomeContent: View {
             }
             if let failure = model.failure, failure.isDataSwitch {
                 SettingsIconLine(icon: WSIEIcon.caution, text: Self.words(for: failure), color: WSIEColor.caution)
-                if failure == .dataSwitchOffNotSaved {
-                    // Saves "off" again; the switch stays off meanwhile.
-                    WSIETextButton("Try again") { Task { await model.setTelemetry(false) } }
-                        .accessibilityHint("Saves sharing off.")
-                }
             }
         }
         WSIESecondaryButton("Delete everything") { model.confirming = .deleteEverything }
@@ -154,7 +149,7 @@ struct SettingsHomeContent: View {
         switch failure {
         case .load: "Can't load settings."
         case .resetTaste: "Reset failed."
-        case .dataSwitchOffNotSaved, .dataSwitchOn: "Couldn't save."
+        case .dataSwitchOn: "Couldn't save."
         case .deleteNothingRemoved: "Delete failed."
         }
     }
@@ -163,7 +158,6 @@ struct SettingsHomeContent: View {
     /// state, which sight gets from the switch.
     static func spoken(for failure: SettingsFailure) -> String {
         switch failure {
-        case .dataSwitchOffNotSaved: "Couldn't save. Sharing is off for now."
         case .dataSwitchOn: "Couldn't save. Sharing is off."
         case .load, .resetTaste, .deleteNothingRemoved: words(for: failure)
         }

@@ -10,17 +10,14 @@ enum SettingsConfirmation: Hashable {
 
 /// A Settings action that did not go through. Settings says so until a
 /// new confirmation starts; a data switch failure also goes on the
-/// switch's next change.
+/// switch's next change. Turning sharing off has no failure: the shell
+/// holds "off" even when the save fails (docs/app-spec.md, 2.1, "The data-sharing switch").
 enum SettingsFailure: Hashable {
     /// The store could not be read, so Settings shows nothing it would
     /// have to guess.
     case load
     case resetTaste
-    /// Turning sharing off threw after the shell stopped sending: sharing
-    /// is off for this launch, but the next launch reads the stored "on".
-    /// Settings offers "Try again", which saves "off" again.
-    case dataSwitchOffNotSaved
-    /// Turning sharing on threw; nothing changed.
+    /// Turning sharing on threw; sharing stays off.
     case dataSwitchOn
     /// `WipeOutcome.nothingRemoved`: the wipe threw inside its one
     /// transaction.
@@ -28,7 +25,7 @@ enum SettingsFailure: Hashable {
 
     /// Shows under the data switch, not at the top. The switch's next
     /// change or a new confirmation clears it.
-    var isDataSwitch: Bool { self == .dataSwitchOffNotSaved || self == .dataSwitchOn }
+    var isDataSwitch: Bool { self == .dataSwitchOn }
 }
 
 /// The Settings sheet's model (docs/app-spec.md, 2.2): the restrictions
@@ -77,12 +74,13 @@ final class SettingsModel {
     /// never shows a read error it has not had.
     var loadFailed: Bool { failure == .load }
 
-    /// Reads the restrictions and the data switch. A failed read leaves
+    /// Reads the restrictions, and the data switch from the shell, whose
+    /// value is off while an "off" waits to be saved. A failed read leaves
     /// `loaded` false and says so; "Try again" calls this again.
     func load() {
         do {
             restrictions = try deps.store.restrictions.load()
-            telemetryEnabled = try deps.store.settings.telemetryEnabled()
+            telemetryEnabled = env.telemetryEnabled()
             loaded = true
             if failure == .load { failure = nil }
         } catch {
@@ -115,11 +113,11 @@ final class SettingsModel {
     var switchShowsOn: Bool { switchingTo ?? telemetryEnabled }
 
     /// Turns sharing usage data on or off through the shell, which owns
-    /// the live sender and the stored choice (docs/app-spec.md, 3.2). The
-    /// switch then shows what is true now: off after a failed "off", since
-    /// the shell stopped sending first; off again after a failed "on". It
-    /// clears only its own last failure: a delete or reset failure stays
-    /// until the next confirmation starts.
+    /// the live sender and the stored choice (docs/app-spec.md, 2.1, "The data-sharing switch"). The
+    /// switch then shows the shell's value. "Off" holds even when its save
+    /// fails, and Settings says nothing; a failed "on" leaves sharing off
+    /// and says so. It clears only its own last failure: a delete or reset
+    /// failure stays until the next confirmation starts.
     func setTelemetry(_ on: Bool) async {
         guard switchingTo == nil else { return }
         switchingTo = on
@@ -127,11 +125,10 @@ final class SettingsModel {
         if failure?.isDataSwitch == true { failure = nil }
         do {
             try await env.setTelemetryEnabled(on)
-            telemetryEnabled = on
         } catch {
-            if !on { telemetryEnabled = false }
-            failure = on ? .dataSwitchOn : .dataSwitchOffNotSaved
+            if on { failure = .dataSwitchOn }
         }
+        telemetryEnabled = env.telemetryEnabled()
     }
 
     /// What Confirm runs. A failure leaves the confirmation and says so.
@@ -173,7 +170,6 @@ final class SettingsModel {
             switch failure {
             case .load: "settings could not load"
             case .resetTaste: "reset taste failed"
-            case .dataSwitchOffNotSaved: "data switch off, not saved"
             case .dataSwitchOn: "data switch on failed"
             case .deleteNothingRemoved: "delete failed, nothing was removed"
             case nil:

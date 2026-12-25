@@ -338,8 +338,8 @@ empty states.
    kept in full. The chip shows the value being set while the shell works
    and then what is true: after a failed "on" it springs back to off
    (`.tap` motion). A failed action shows one caution line of five words
-   or fewer, under the chip for the data switch; after a failed "off" a
-   "Try again" text button under it saves "off" again. Every Settings and
+   or fewer, under the chip for the data switch. A failed "off" is not
+   one: the shell keeps "off" until the store holds it. Every Settings and
    Restrictions failure, a read error included, is also spoken with
    `WSIEAnnounce` each time it happens, a repeat included; a data switch
    failure is spoken with the switch's state. Reset taste and Delete

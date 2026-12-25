@@ -691,7 +691,6 @@ measured seconds: see the end of this section.
 | settings-restrictions-first-launch | D | intro not done, nothing stored, `.firstLaunch` entry | Restrictions titled "Anything to avoid?" | 90 |
 | settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
 | settings-restrictions-load-failed | D | the model's state after a failed read | "Can't load restrictions." with "Try again", no Save | 40 |
-| settings-data-switch-off-failed | D | sharing on; the shell's `setTelemetryEnabled` throws; switch turned off | switch off, "Couldn't save." and a "Try again" button under it that saves "off" again. Sending stopped before the save, so nothing is sent meanwhile. If the save keeps failing, sharing stays off until the app closes; the next launch reads the stored choice, which still says on, so sharing starts again and Settings shows the switch on | 40 |
 | settings-data-switch-on-failed | D | sharing off; the shell's `setTelemetryEnabled` throws; switch turned on | switch on while the shell works, then back to off, "Couldn't save." | 40 |
 | settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "No longer offered. Remove it." and Remove; it stays in force until removed | 90 |
 | settings-whats-shared | D | "What's shared" tapped | the list of what sharing sends and the line of what it never sends | 50 |
@@ -702,14 +701,14 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-49 states; `TourWeights.json` holds each one's seconds in every
+48 states; `TourWeights.json` holds each one's seconds in every
 configuration. One state per question screen keeps each screenshot
-addressable and rerunnable on its own. All 49 are registered;
+addressable and rerunnable on its own. All 48 are registered;
 `UITests/TourPending.json` lists none, since the gaps three waited on
 (G3, G5, G6) have merged. The first full tour (screenshots run
 49243723279) measured 39 of them in every configuration, and
 `TourWeights.json` stamps each of those weights with that run. Branch
-D's real screens add the other ten, all `settings-` states, stamped
+D's real screens add the other nine, all `settings-` states, stamped
 `"estimate"` at 25 s each with branch D as owner, until the first full
 tour on the ready Settings pull request measures them; `tour-complete`
 fails while any is left.

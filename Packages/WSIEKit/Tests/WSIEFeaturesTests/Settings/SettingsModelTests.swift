@@ -11,7 +11,7 @@ import WSIEData
 struct SettingsModelTests {
     /// A model on fresh fixture dependencies whose Delete everything
     /// answers `outcome` and runs `during` first, and whose data switch
-    /// change goes to `sharing`.
+    /// goes to `sharing`.
     private func makeModel(
         outcome: WipeOutcome = .deleted,
         during: @escaping @MainActor () -> Void = {},
@@ -21,20 +21,28 @@ struct SettingsModelTests {
         let hooks = ShellHooks(deleteEverything: {
             during()
             return outcome
-        }, setTelemetryEnabled: { on in try await sharing.set(on) })
+        }, setTelemetryEnabled: { on in try await sharing.set(on) }, telemetryEnabled: { sharing.effective })
         return SettingsModel(deps: deps, router: AppRouter(), events: StoreEvents(), env: hooks)
     }
 
     @Test func loadReadsTheRestrictionsAndTheDataSwitch() throws {
-        let model = try makeModel()
+        let model = try makeModel(sharing: SharingStub(effective: true))
         try model.deps.store.restrictions.save(RestrictionSettings(presets: ["vegetarian"], custom: ["peanuts"]))
-        try model.deps.store.settings.setTelemetryEnabled(true)
         #expect(!model.loaded)
         model.load()
         #expect(model.loaded)
         #expect(model.failure == nil)
         #expect(model.restrictions == RestrictionSettings(presets: ["vegetarian"], custom: ["peanuts"]))
         #expect(model.telemetryEnabled)
+    }
+
+    /// The switch reads the shell's value, not the store's: while an "off"
+    /// waits to be saved the store still says on, and the switch says off.
+    @Test func theSwitchReadsTheShellNotTheStore() throws {
+        let model = try makeModel(sharing: SharingStub(effective: false))
+        try model.deps.store.settings.setTelemetryEnabled(true)
+        model.load()
+        #expect(!model.telemetryEnabled)
     }
 
     /// The sheet shows the read error on `loadFailed`; before `load()`
@@ -67,7 +75,7 @@ struct SettingsModelTests {
     /// The shell owns the live sender and the stored choice; the model
     /// only asks it.
     @Test func theDataSwitchGoesThroughTheShellOnly() async throws {
-        let sharing = SharingStub()
+        let sharing = SharingStub(effective: true)
         let model = try makeModel(sharing: sharing)
         try model.deps.store.settings.setTelemetryEnabled(true)
         model.load()
@@ -79,37 +87,6 @@ struct SettingsModelTests {
         await model.setTelemetry(true)
         #expect(sharing.asked == [false, true])
         #expect(model.telemetryEnabled)
-    }
-
-    /// The shell stopped sending before the write threw: the switch shows
-    /// off, and Settings says the choice may not last.
-    @Test func aFailedOffShowsOffAndSaysTheChoiceMayNotLast() async throws {
-        let sharing = SharingStub(fails: true)
-        let model = try makeModel(sharing: sharing)
-        try model.deps.store.settings.setTelemetryEnabled(true)
-        model.load()
-        await model.setTelemetry(false)
-        #expect(sharing.asked == [false])
-        #expect(!model.telemetryEnabled)
-        #expect(model.failure == .dataSwitchOffNotSaved)
-    }
-
-    /// "Try again" after a failed "off" saves "off" again; the switch stays
-    /// off throughout, and a save that goes through clears the line.
-    @Test func tryAgainSavesOffAgain() async throws {
-        let sharing = SharingStub(fails: true)
-        let model = try makeModel(sharing: sharing)
-        try model.deps.store.settings.setTelemetryEnabled(true)
-        model.load()
-        await model.setTelemetry(false)
-        await model.setTelemetry(false)
-        #expect(sharing.asked == [false, false])
-        #expect(!model.switchShowsOn)
-        #expect(model.failure == .dataSwitchOffNotSaved)
-        sharing.fails = false
-        await model.setTelemetry(false)
-        #expect(!model.telemetryEnabled)
-        #expect(model.failure == nil)
     }
 
     /// A second tap while the shell is still changing the switch would
@@ -148,14 +125,12 @@ struct SettingsModelTests {
         #expect(model.failure == .dataSwitchOn)
     }
 
-    /// The data switch's failure lines leave its state to the switch;
+    /// The data switch's failure line leaves its state to the switch;
     /// VoiceOver hears it. Every other failure is spoken as shown.
     @Test func aDataSwitchFailureIsSpokenWithTheSwitchState() {
-        for failure in [SettingsFailure.dataSwitchOn, .dataSwitchOffNotSaved] {
-            let spoken = SettingsHomeContent.spoken(for: failure)
-            #expect(spoken.hasPrefix("Couldn't save."))
-            #expect(spoken.contains("Sharing is off."))
-        }
+        let spoken = SettingsHomeContent.spoken(for: .dataSwitchOn)
+        #expect(spoken.hasPrefix(SettingsHomeContent.words(for: .dataSwitchOn)))
+        #expect(spoken.contains("Sharing is off."))
         for failure in [SettingsFailure.load, .resetTaste, .deleteNothingRemoved] {
             #expect(SettingsHomeContent.spoken(for: failure) == SettingsHomeContent.words(for: failure))
         }
@@ -236,11 +211,12 @@ struct SettingsModelTests {
         await model.confirmTapped()
         await model.setTelemetry(true)
         #expect(model.failure == .deleteNothingRemoved)
+        await model.setTelemetry(false)
         sharing.fails = true
-        await model.setTelemetry(false)
-        #expect(model.failure == .dataSwitchOffNotSaved)
+        await model.setTelemetry(true)
+        #expect(model.failure == .dataSwitchOn)
         sharing.fails = false
-        await model.setTelemetry(false)
+        await model.setTelemetry(true)
         #expect(model.failure == nil)
     }
 
@@ -263,8 +239,11 @@ struct SettingsModelTests {
     }
 }
 
-/// The shell's data switch change: records each request, waits for
-/// `gate` when one is set, and throws when `fails`.
+/// The shell's data switch as its contract has it (docs/app-spec.md, 2.1, "The data-sharing switch"):
+/// records each request and waits for `gate` when one is set. When `fails`,
+/// the save fails: an "on" throws and sharing stays as it was, while an
+/// "off" still holds and returns. `effective` is what
+/// `telemetryEnabled()` answers.
 @MainActor
 private final class SharingStub {
     struct NotSaved: Error {}
@@ -272,14 +251,18 @@ private final class SharingStub {
     var gate: AppShellTests.Gate?
     private(set) var asked: [Bool] = []
 
-    init(fails: Bool = false) {
+    private(set) var effective: Bool
+
+    init(fails: Bool = false, effective: Bool = false) {
         self.fails = fails
+        self.effective = effective
     }
 
     func set(_ on: Bool) async throws {
         asked.append(on)
         await gate?.wait()
-        if fails { throw NotSaved() }
+        if fails && on { throw NotSaved() }
+        effective = on
     }
 }
 

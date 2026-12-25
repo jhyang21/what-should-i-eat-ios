@@ -438,11 +438,14 @@ Compile:
    `SettingsModel.failure`, `RestrictionsModel.loadFailed` and
    `saveFailed` carry `didSet` under `@Observable`, as `confirming`
    already does.
-2. `SettingsModel.swift`, `setTelemetry(_:)`, and the fixtures and tests
-   that build `ShellHooks(deleteEverything:setTelemetryEnabled:)` — the
-   shell's `setTelemetryEnabled: @MainActor (Bool) async throws -> Void`
-   hook lands on main in a shell PR. The memberwise label order
-   (`deleteEverything` first) is assumed; check it on the merge.
+2. `SettingsModel.swift`, `load()` and `setTelemetry(_:)`, and the
+   fixtures and tests that build
+   `ShellHooks(deleteEverything:setTelemetryEnabled:telemetryEnabled:)` —
+   the shell's `setTelemetryEnabled: @MainActor (Bool) async throws -> Void`
+   hook lands on main in a shell PR, and `telemetryEnabled: @MainActor ()
+   -> Bool` in the shell's fail-closed follow-up, where a failed "off"
+   returns. Written against shell commit 5e834c4 (`shell/haptics-host`),
+   whose labels and order match; check them on the merge.
 3. `SettingsArea.swift`, `RestrictionsContent` — `@Bindable var model`
    for `$model.typed`; `ForEach` of `WSIEChip` inside `WSIEFlowLayout()`.
 4. `SettingsArea.swift`, `SettingsConfirmationView` and

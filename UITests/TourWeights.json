@@ -50,7 +50,6 @@
         "reveal-refined": 49243723279,
         "reveal-restricted": 49243723279,
         "settings-acknowledgements": 49243723279,
-        "settings-data-switch-off-failed": "estimate",
         "settings-data-switch-on-failed": "estimate",
         "settings-delete-confirm": "estimate",
         "settings-delete-failed": "estimate",
@@ -116,7 +115,6 @@
         "reveal-refined": 22,
         "reveal-restricted": 26,
         "settings-acknowledgements": 28,
-        "settings-data-switch-off-failed": 25,
         "settings-data-switch-on-failed": 25,
         "settings-delete-confirm": 25,
         "settings-delete-failed": 25,
@@ -184,7 +182,6 @@
         "reveal-refined": 49243723279,
         "reveal-restricted": 49243723279,
         "settings-acknowledgements": 49243723279,
-        "settings-data-switch-off-failed": "estimate",
         "settings-data-switch-on-failed": "estimate",
         "settings-delete-confirm": "estimate",
         "settings-delete-failed": "estimate",
@@ -250,7 +247,6 @@
         "reveal-refined": 24,
         "reveal-restricted": 26,
         "settings-acknowledgements": 27,
-        "settings-data-switch-off-failed": 25,
         "settings-data-switch-on-failed": 25,
         "settings-delete-confirm": 25,
         "settings-delete-failed": 25,
@@ -318,7 +314,6 @@
         "reveal-refined": 49243723279,
         "reveal-restricted": 49243723279,
         "settings-acknowledgements": 49243723279,
-        "settings-data-switch-off-failed": "estimate",
         "settings-data-switch-on-failed": "estimate",
         "settings-delete-confirm": "estimate",
         "settings-delete-failed": "estimate",
@@ -384,7 +379,6 @@
         "reveal-refined": 25,
         "reveal-restricted": 26,
         "settings-acknowledgements": 25,
-        "settings-data-switch-off-failed": 25,
         "settings-data-switch-on-failed": 25,
         "settings-delete-confirm": 25,
         "settings-delete-failed": 25,
@@ -452,7 +446,6 @@
         "reveal-refined": 49243723279,
         "reveal-restricted": 49243723279,
         "settings-acknowledgements": 49243723279,
-        "settings-data-switch-off-failed": "estimate",
         "settings-data-switch-on-failed": "estimate",
         "settings-delete-confirm": "estimate",
         "settings-delete-failed": "estimate",
@@ -518,7 +511,6 @@
         "reveal-refined": 23,
         "reveal-restricted": 25,
         "settings-acknowledgements": 25,
-        "settings-data-switch-off-failed": 25,
         "settings-data-switch-on-failed": 25,
         "settings-delete-confirm": 25,
         "settings-delete-failed": 25,
@@ -539,6 +531,6 @@
   },
   "estimates": {
     "owner": "branch D (Settings)",
-    "removal": "the first full tour on the ready Settings pull request measures these ten states; copy its TourWeights.proposed.json values and run ids over them"
+    "removal": "the first full tour on the ready Settings pull request measures these nine states; copy its TourWeights.proposed.json values and run ids over them"
   }
 }
