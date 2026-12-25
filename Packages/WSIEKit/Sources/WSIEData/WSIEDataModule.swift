@@ -31,6 +31,7 @@ import DishEngine
 /// - Nothing here reads the system clock except `WallClock.system`; tests
 ///   and UI fixtures inject a fixed clock. The hygiene check
 ///   (`scripts/ci/check-hygiene.py`) fails on a clock read anywhere else.
+/// - Tests and fixtures make the store throw through `StoreFaults`.
 ///
 /// ## Built to last
 ///

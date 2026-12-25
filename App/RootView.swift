@@ -14,7 +14,11 @@ struct RootView: View {
             RootScene(shell: environment.shell)
                 .task { environment.afterFirstFrame() }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .background { environment.didEnterBackground() }
+                    switch phase {
+                    case .background: environment.didEnterBackground()
+                    case .active: environment.didBecomeActive()
+                    default: break
+                    }
                 }
         case .failed:
             LaunchFailureView { launch = .attempt() }

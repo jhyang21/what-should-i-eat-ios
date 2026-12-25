@@ -35,6 +35,9 @@ nonisolated struct NearbyRoute: Hashable, Identifiable, Sendable {
     let historyEntryId: MealHistoryEntry.ID
     let sessionId: String
     let mode: SessionMode
+    /// The live start the reveal came from; binds the Nearby slot's save
+    /// to it.
+    let historyMark: HistoryMark
 
     var id: MealHistoryEntry.ID { historyEntryId }
 }
@@ -44,12 +47,13 @@ extension NearbyRoute {
     /// `entry` (D12). `qualifiers` are the active restrictions' diet search
     /// words (`DishPick.search.qualifiers`); `DishSearch` takes them apart
     /// from the dish's own terms.
-    init(dish: Dish, qualifiers: [String], entry: MealHistoryEntry, sessionId: String, mode: SessionMode) {
+    init(dish: Dish, qualifiers: [String], entry: MealHistoryEntry, sessionId: String, mode: SessionMode,
+         historyMark: HistoryMark) {
         let terms = dish.search
         self.init(
             dishId: dish.id, dishName: dish.name,
             search: DishSearch(term: terms.term, alt: terms.alt, fallback: terms.fallback, qualifiers: qualifiers),
-            historyEntryId: entry.id, sessionId: sessionId, mode: mode)
+            historyEntryId: entry.id, sessionId: sessionId, mode: mode, historyMark: historyMark)
     }
 }
 

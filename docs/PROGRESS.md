@@ -9,7 +9,7 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 2 | Visual directions | Checkpoint 1 done | The owner picked **A, Plateful** (2026-12-10). Tokens, generator, design doc and glyph spec feed Phase 6. |
 | 3 | Engine + catalogue | Merged | Catalogue merged (PR #9, 1d3103d): 470 dishes, all approved; lint, coverage and the obvious-facts checks pass in CI; open questions are a plain list in `Packages/WSIEKit/Catalogue/reviews/backlog.md`. Diet rules: truth table merged (PR #4, 51b4c2f) on the catalogue's Ask-without model, with the typed-entry rules; two blind passes. Engine merged (PR #27, d2cee6d, 2026-12-13) after two blind review rounds with no diet-safety defect: typed-entry lookup, Ask without, one showable ranking for stop rules, primary and alternatives, load errors on unknown vocabulary references, and text folding from a pinned, generated Unicode table (checked against Unicode 15.1.0 on every scalar), so matching does not depend on the platform. 206 tests, 77 safety mutants, sweep of 382,631 shown dishes with 0 violations. Catalogue data and fixtures the macOS tests read are Apple build inputs. Follow-up PR owed (`engine-followups`): banned-call scan gaps, mutant lock clean-up, one Python tool's fold, a nightly mutant workflow. The next-engine research track is stopped (2026-12-10); its state is in `research/engine-next/STATUS.md` on `engine-next-harness` and it ships nothing. |
 | 4 | Edge functions | Merged (PR #7, 6c31d5b), not deployed | Two blind reviews, three simplify passes; 192 tests, 61 mutations caught. Nothing has run on a real project: the "Not proven" list in `supabase/README.md` (client IP header, gateway key on `apikey`, rate SQL on real Postgres, bundling, real device attestation) closes with the owner's setup steps there. Client follow-up merged (PR #8, e043367): key on `apikey` only, `qualifiers` list, full `Retry-After`, and `supabase/contract.json` checked by both test suites. |
-| 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups: PR #34 (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift and the layer order) and PR #35, merged 5f047f1 (telemetry queue, session snapshot with its erase epoch, intro flag in schema v1). Phase 8 owes: a caller for `pruneExpired`, impressions logged only once the dish is on screen. Phase 11 owes: list schema v1 in `shipped-migrations` in the first TestFlight commit (the TestFlight workflow fails until then; listing freezes v1). |
+| 5 | Data layer | Merged (PR #5, 291f779, 2026-12-13) | Stored user text is kept scalar for scalar; preset ids have the catalogue id shape; the engine's banned text calls apply to the store. Follow-ups: PR #34 (services uses the data layer's `PlaceRef`; module `dependsOn` checked against Package.swift and the layer order) and PR #35, merged 5f047f1 (telemetry queue, session snapshot with its erase epoch, intro flag in schema v1). Phase 8 owes: impressions logged only once the dish is on screen. Schema v1 is listed in `shipped-migrations` (2026-12-24, for the first TestFlight upload), so v1 is frozen: a schema change from now on is a new migration. |
 | 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
 | 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34, merged dde3d22); PR 2a (#41; `PlaceLookup`, G6, G9), merged 36139cc. PR 2b (live lookups by ref, `wsie_nearby` `op: "place"`, and the root swap to `LivePlaceLookup`) is draft PR #42 on branch `services-place-lookup-live`. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence (all on branch `app-shell`, PR #39). Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Merged (PR #39, 4c04396, 2026-12-14) | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 39 tour states, all registered, decisions D1 to D18, gaps G1 to G10 with owners. Built locally: the composition root and launch work, the router, the four area seams with placeholders, 39 fixtures shown through `RootScene` (the restart screen after a wipe whose rebuild throws, the first-launch card from the G5 intro flag, the loading state held by G6, Meals rows looked up through `placeLookup`, G3), per-configuration weights stamped per state with the run that measured them (screenshots run 49243723279, the first full tour: every state in all four configurations), the scoped tour and the `tour-complete` gate (runs on every ready pull request unless the whole run was cancelled; manual runs report only), the lint checks of 3.4 and section 5, the App Attest entitlement, the telemetry queue kept in the data store (G2 adapter and its bound test), the background hook that calls `DecideModel.saveSnapshot()` (G4; branch A writes the body), and install-bound state (app-spec 2.1: the attest state and the stored telemetry queue carry the install's tag and are dropped on a mismatch, so neither crosses "Delete everything" or a reinstall; follow-up branch `install-bound-followup`: every attest write is checked against the tag it read, one attest clear per wipe across "Try again", and the default store refuses to open under the app-hosted tests). The full tour passes in CI; the compile entries for the install tag and the two run-time entries (the App Attest entitlement, proved by a TestFlight run, and the cover-then-sheet watch item) are in `docs/compile-risk.md`, section 6. Before the shell, all merged: the data PR (#35; G2, G4, G5), the `PlaceRef` swap (#34) and services PR 2a (#41; `PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
@@ -77,6 +77,10 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - 2026-12-10: telemetry defaults on (anonymous counts, no location, no
   free text, in-app off switch, as the plan says), and "Delete everything"
   keeps the telemetry choice. Owner to confirm at Checkpoint 2.
+  Replaced 2026-12-24: data sharing is off until the user turns it on
+  (App Review Guideline 5.1.1(ii) asks for consent even for anonymous
+  data). Schema v1 changed in place to `DEFAULT 0`, since no build had
+  shipped; "Delete everything" still keeps the choice.
 - 2026-12-10: the database file stays in Application Support for v1.
   Widgets (P2, owner "widgets phase") need it in an app-group container,
   which takes more than a new path: an entitlement in `project.yml`; a
@@ -114,17 +118,33 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   again. A re-save with a new note and a place replaced on a history entry
   count as erases.
 - 2026-12-10: the migration freeze is a check. `shipped-migrations` (in
-  `WSIEDataTests`, empty for now) lists each shipped migration id with its
-  fingerprint, and the test fails when a listed migration changes. The first
-  TestFlight run that carries real data adds v1 to it (owner: TestFlight
-  phase).
+  `WSIEDataTests`) lists each shipped migration id with its
+  fingerprint, and the test fails when a listed migration changes.
+- 2026-12-24: one rule for the freeze: v1 is frozen now, before the first
+  TestFlight build. A schema change is a new migration (v2), listed after
+  it. CI runs `scripts/ci/check_shipped_migrations.py --frozen-only` on
+  every pull request and push to main: the list only grows, held to its own
+  history on main; listed migrations keep their SQL and come first, in the
+  list's order; `Schema.migrator` stands as the script pins it and nothing
+  else registers a migration; a statement has no SQL comment.
 - 2026-12-13: the TestFlight workflow runs
-  `scripts/ci/check_shipped_migrations.py` before it builds. It fails while
-  the app target links a WSIEKit product that reaches WSIEData (directly or
-  through another target) and `shipped-migrations` does not list every
-  migration in `Schema.swift`. Until the first such TestFlight build, v1 may
-  still change; from then on it is frozen. The app target links WSIEData
-  today, so the next TestFlight run fails until v1 is listed.
+  `scripts/ci/check_shipped_migrations.py` before it builds: the checks
+  above (a dispatched build waits for no CI run), and it fails while the
+  app target links a WSIEKit product that reaches WSIEData (directly or
+  through another target) and main's `shipped-migrations` does not list
+  every migration in `Schema.swift`. So a build with a new migration goes
+  out only once main has its line. v1 was listed 2026-12-24, with the
+  data-sharing default already off.
+- 2026-12-24, open: when the phone cannot write the cleared queue (a full
+  disk) and the app ends before a later save, the next launch with sharing
+  on sends the old events (app-spec 2.1, "Limits"). Three ways: an off
+  that neither the setting nor the marker (`SharingOffMarker`) kept; a
+  "Delete everything" that throws with sharing on, which writes no
+  setting; an off and then on whose setting writes both work. The marker
+  covers an off whose setting write alone fails: the next launch starts
+  off and drops the queue. Owner: the data-layer maintainer; closed when a failed clear can no
+  longer send at the next launch, with a test for each of: an off, a delete
+  that throws, and an off then on, each with every queue clear failing.
 - 2026-12-10: sync must merge `saved_meal` on its natural key (dish id +
   place) as well as on `uid`: the same meal saved on two devices gets two
   uids, and the table allows one row per dish and place. Owner: the sync
@@ -388,3 +408,48 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   epoch fence, and `SessionSnapshotRepository.clear(db)` deletes it with
   the snapshot, so Start over and the three erase paths take it too. The
   typed place it may hold stays on the phone and never goes in telemetry.
+- 2026-12-14: The shell hosts the one haptics player at the root
+  (`RootScene`, `.wsieHaptics(shell.haptics)`); before, no area's haptics
+  played. `check_haptics_host` fails if the host goes or a second one
+  comes. The shell now hands each model a session-snapshot epoch reader.
+  It reads the epoch at launch; a failed read is tried again on the next
+  call, and once "Delete everything" has gone through every earlier
+  reader throws `staleEpoch`, so a replaced model can never save into
+  the new install. `check_nonisolated_identifiable` fails on an
+  `Identifiable` type in WSIEFeatures that is not `nonisolated`, the
+  Swift 6 error branch B hit.
+- 2026-12-14: Data sharing fails closed. Before, if the store could not
+  write "off", sharing stayed off for that launch only. Now a marker in
+  `UserDefaults` (`SharingOffMarker`, the one defaults user; the privacy
+  manifest declares reason CA92.1) keeps the "off", every client starts
+  from it, and the shell writes "off" again at launch and on each return
+  to the foreground until the store holds it. A failed "off" no longer
+  throws, so the Settings branch drops its "off failed" state.
+  `check_feature_rules` fails a raw `.telemetryEnabled(` read, and
+  `check-hygiene.py` fails if the manifest's UserDefaults entry and the
+  files allowed to use defaults disagree.
+- 2026-12-14: a session restored or rebuilt reads, event for event, the
+  history its live start read (app spec 2.5, G11). The log now shrinks
+  only at a live start (`DataStore.startSession`) and on the three
+  erases. Per-write trimming let a session's own writes delete rows its
+  start had read, and the launch prune cut rows at the age edge, so both
+  are gone. The live start returns a `SessionInput`, the context and its
+  `HistoryMark` as one value, so no caller holds one without the other;
+  `sessionInput(asOf:)` reads through the mark and returns the same
+  shape. The mark has one stored copy: the snapshot row keeps it beside
+  the bytes, `load()` returns it as `SessionSnapshot.mark`, and a
+  restored session rebuilds and saves through it; `HistoryMark` is not
+  `Codable`, so the feature's bytes cannot hold another. Decide takes
+  the value apart at once: the engine session keeps the context, the
+  model keeps only the mark beside it, and `show` refuses a session
+  whose context is not the live one's, so no session that read a
+  different history is stored against the live mark. Ids are
+  `AUTOINCREMENT` (v1 has not shipped), so events written after the
+  start stay out whatever their stamp. A live start ends every earlier
+  session: it clears the snapshot and bumps `settings.live_start_seq`,
+  and a save or restore under an older mark gets nothing; the epoch
+  stays. Nearby's slot is bound the same way:
+  `nearby_snapshot.start_seq`, `saveNearby(_:epoch:mark:)`, and
+  `NearbyRoute.historyMark`, which the shell passes on each save. A
+  rebuild by another build's read rule throws `readRuleChanged`. No hard
+  ceiling on the log (app spec 2.5 says why and when to revisit).

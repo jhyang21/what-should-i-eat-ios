@@ -100,11 +100,67 @@ public struct MealHistoryEntry: Sendable, Hashable, Identifiable {
     public let confirmedAt: Date?
 }
 
+/// A session's engine input and the live start it reads as of, as one
+/// value: the only way to get a context from the store
+/// (`DataStore.startSession`, `DataStore.sessionInput(asOf:...)`), so no
+/// caller holds a session's context without its mark (app-spec 2.5).
+/// Take it apart at once: the context starts the engine session, which
+/// keeps it, and the mark stays beside that session. Store neither copy
+/// of the context.
+public struct SessionInput: Sendable, Hashable {
+    /// What the engine starts from. A `var` so a rebuild can put back the
+    /// opener its live start read (app-spec 2.5, step 2).
+    public var context: SessionContext
+    /// The live start: every rebuild reads through it and every save
+    /// names it.
+    public let mark: HistoryMark
+}
+
+/// Where the event log stood when a session started live
+/// (`DataStore.startSession`). Every rebuild of the session reads its
+/// history through the mark (`DataStore.sessionInput(asOf:...)`), so it
+/// gets exactly the events the live start got (app-spec 2.5).
+///
+/// The mark also names its session to the snapshot saves: only the newest
+/// live start's mark may save (`SessionSnapshotRepository.save`).
+///
+/// The store keeps it in one place only: the snapshot row, beside the
+/// features layer's bytes (`SessionSnapshotRepository.save`), and hands it
+/// back on load (`SessionSnapshot.mark`). It is not `Codable`, so no
+/// encoded copy can drift from that one. The row stays on this device (a
+/// sync never copies it), so the event id never leaves the device; every
+/// field but `startedAt` is internal to WSIEData, and only the store makes
+/// a mark.
+public struct HistoryMark: Sendable, Hashable {
+    /// The store clock at the live start: the session's `now`. Taken as
+    /// the store writes times (seconds since 1970), so the mark reads back
+    /// from the snapshot row equal to the live one.
+    public let startedAt: Date
+    /// The largest `taste_event.id` at the live start, 0 for an empty log.
+    /// Ids are never reused (`AUTOINCREMENT`), so every event written later
+    /// has a larger one, whatever its timestamp.
+    let lastEventId: Int64
+    /// `settings.live_start_seq` after this start: the count of live starts
+    /// (and wipes) so far. A save names it, and only the newest is taken.
+    let startSeq: Int64
+    /// `EventRetention.readRule` of the build that started the session. The
+    /// read through the mark is the live read only under the same rule.
+    let readRule: String
+
+    public enum RebuildError: Error, Equatable {
+        /// This build reads the log by another rule (retention, known kinds
+        /// or modes) than the build that started the session: a rebuild
+        /// could not read what the start read, so the caller starts fresh.
+        case readRuleChanged
+    }
+}
+
 /// How much of the event log to keep, taken from the `EngineConfig` the app
 /// gives the engine, so the store keeps exactly what the engine reads
 /// (spec section 6).
 struct EventRetention: Sendable, Hashable {
-    /// `EngineConfig.historyMax`: the most events stored and read.
+    /// `EngineConfig.historyMax`: the most events read, and the most a
+    /// live start keeps (`TasteEventRepository.capCount`).
     let maxEvents: Int
     /// `EngineConfig.historyDays`: older events are not read, and
     /// `TasteEventRepository.pruneExpired` deletes them.
@@ -122,8 +178,8 @@ struct EventRetention: Sendable, Hashable {
     /// day of evidence, so nothing goes; a clock that stays wrong for three
     /// separate days is taken as the time. Waiting costs nothing: reads keep
     /// the age window, so expired events never reach the engine, and the
-    /// count cap bounds the size. Owner: data layer. Removal condition:
-    /// none; this is the rule, not a stopgap.
+    /// count cap bounds the size at each live start. Owner: data layer.
+    /// Removal condition: none; this is the rule, not a stopgap.
     static let pruneEvidenceDays = 3
 
     init(config: EngineConfig) {
@@ -131,6 +187,13 @@ struct EventRetention: Sendable, Hashable {
         maxAgeDays = config.historyDays
         // Learning reads `signals[kind] ?? 0`, so a missing weight is zero.
         zeroSignalKinds = TasteEventRepository.knownKinds.filter { (config.signals[$0] ?? 0) == 0 }
+    }
+
+    /// Everything the read through a mark depends on, as text: two builds
+    /// with the same rule read the same events through the same mark.
+    var readRule: String {
+        "max=\(maxEvents);days=\(maxAgeDays);kinds=\(TasteEventRepository.knownKinds.joined(separator: ","))"
+            + ";modes=\(TasteEventRepository.knownModes.joined(separator: ","))"
     }
 
     /// The oldest timestamp kept at `now`, in seconds since 1970.

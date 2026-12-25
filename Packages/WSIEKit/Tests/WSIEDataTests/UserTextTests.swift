@@ -31,7 +31,7 @@ struct UserTextTests {
             .save(RestrictionSettings(custom: Self.texts))
         let store = try DataStore.onDisk(url: file.url, clock: TestClock().wall)
         #expect(scalars(try store.restrictions.load().custom) == scalars(Self.texts))
-        let context = try store.sessionContext(timeZone: .gmt, seed: 1)
+        let context = try store.startSession(timeZone: .gmt, seed: 1).context
         #expect(scalars(context.restrictions.custom) == scalars(Self.texts))
     }
 

@@ -9,12 +9,24 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 
-	<!-- No required-reason API is called by the app or its one dependency
-	     (GRDB ships its own manifest, also empty); docs/store/
-	     submission-audit.md lists the search. UserDefaults is banned by the
-	     hygiene check. CI checks this file reaches the app bundle. -->
+	<!-- Required-reason APIs: UserDefaults, for the data-sharing marker
+	     alone (SharingOffMarker.swift: an "off" the store could not keep).
+	     CA92.1: only the app reads and writes it, and it never leaves the
+	     phone. check-hygiene.py fails if this entry and the sources that
+	     may use UserDefaults disagree. GRDB ships its own manifest.
+	     docs/store/submission-audit.md lists the search. CI checks this
+	     file reaches the app bundle. -->
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 
 	<!-- Collected data, in step with the App Privacy answers in
 	     docs/store/app-privacy-answers.md: change both together. -->
