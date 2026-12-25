@@ -135,6 +135,12 @@ schemes:
       targets:
         - WhatShouldIEatTests
         - WhatShouldIEatUITests
+      # `HostedTests` (App/AppEnvironment.swift) reads it to keep the app's
+      # own store, defaults and Keychain shut in the app that hosts the
+      # tests. The app a UI test launches does not get it, so `LaunchTests`
+      # still launches the live app, and fails if that changes.
+      environmentVariables:
+        WSIE_HOSTED_TESTS: "YES"
       # No automatic screen recording: a failed tour kept a 35-minute,
       # 256 MB recording in its result bundle, and its upload ran past the
       # job limit (run 49298902590). The tour attaches its own screenshots.

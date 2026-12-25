@@ -604,6 +604,12 @@ The `macos` job of PR 56 built and ran the haptics host, the install
 epoch, the data-sharing marker, the Yelp switch, the attest work's
 priority and their tests. Their entries are gone.
 
+Compile time, not yet built on Apple:
+
+1. `NoAppAttest.init(clearing:)` in `Attest/AppAttesting.swift` and
+   `clearAttestKey` in `App/AppEnvironment.swift`, `AppEnvironment.live`
+   — `clearKeychain`, a static method, passed as a `@Sendable` closure.
+
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
 state showed at launch, `settings-acknowledgements` and
@@ -629,10 +635,12 @@ Run time (open until the named check passes):
    Nearby, then a sheet from it, and check the sheet shows. Removed once
    that pass shows the sheet, or once the tour has a state that presents a
    sheet from the open cover.
-3. (Removed: the `HostedTests.areLoaded` bundle check passed both its
-   checks in CI run 49298595437,
+3. `project.yml`, the scheme's `environmentVariables`, read by
+   `HostedTests.areRunning` in `App/AppEnvironment.swift`: the test host
+   gets the variable and a UI test's app does not (Apple's
+   `xcodebuild.xctestrun` manual). Removed once
    `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` and
-   `LaunchTests.testAppLaunchesToDecideHome`.)
+   `LaunchTests.testAppLaunchesToDecideHome` pass with it.
 4. `App/AppEnvironment.swift`, `afterFirstFrame()`, and
    `App/RootView.swift`, the `.active` case — the two calls that start
    `AppShell.retrySharingOff()`. No test drives either:
