@@ -35,25 +35,27 @@ public protocol AppAttesting: Sendable {
 /// No attestation, and no request: tests, previews, the UI tour, the
 /// simulator, and a build whose Yelp switch is off (app spec 2.1).
 public struct NoAppAttest: AppAttesting {
-    /// Where an earlier build may have left a key; nil touches no store.
-    private let left: AttestStateSlot?
+    /// Deletes a key an earlier build may have left; nil touches no store.
+    private let clear: (@Sendable () -> Void)?
 
-    public init() { left = nil }
-
-    init(clearing store: any AttestStateStoring) { left = AttestStateSlot(store) }
+    public init() { clear = nil }
 
     /// For a build that never attests on a phone where an earlier one did:
-    /// launch (`prepare`) and "Delete everything" (`forget`) delete the
-    /// stored key id. Both are local Keychain calls.
-    public static func clearingStoredKey() -> NoAppAttest { NoAppAttest(clearing: KeychainAttestStateStore()) }
+    /// launch (`prepare`) and "Delete everything" (`forget`) call `clear`.
+    /// The app gives `clearKeychain`; a test gives one that touches no
+    /// Keychain.
+    public init(clearing clear: @escaping @Sendable () -> Void) { self.clear = clear }
+
+    /// Deletes the stored key id, a local Keychain call that blocks.
+    public static func clearKeychain() { AttestStateSlot(KeychainAttestStateStore()).clear() }
 
     /// Public so the composition root's test can tell which one it got.
-    public var clearsStoredKey: Bool { left != nil }
+    public var clearsStoredKey: Bool { clear != nil }
 
-    public func prepare(installID: InstallID) async { left?.clear() }
+    public func prepare(installID: InstallID) async { clear?() }
     public func assertionHeaders(for body: Data, installID: InstallID) async -> [String: String] { [:] }
     public func invalidate(installID: InstallID) async {}
-    public func forget() async { left?.clear() }
+    public func forget() async { clear?() }
 }
 
 enum AttestHeaders {
