@@ -12,10 +12,10 @@ import Testing
 /// CI runner can start a low-priority task seconds late. Start such a task
 /// at `.userInitiated`, not `.utility`.
 enum Wait {
-    /// Short next to any step's own time, so a wait ends within a few
-    /// milliseconds of its step. Owner: the Swift tests; no removal
-    /// condition. Raise it only if CI shows the polling itself slowing a
-    /// run.
+    /// Short next to any step's own time, so on an idle main actor a wait
+    /// ends within a few milliseconds of its step. Owner: the Swift tests;
+    /// no removal condition. Raise it only if CI shows the polling itself
+    /// slowing a run.
     static let interval: Duration = .milliseconds(10)
     /// The sleep between checks, added up, before a step counts as never
     /// taken. Far above any step's time in CI; and inside the one-minute

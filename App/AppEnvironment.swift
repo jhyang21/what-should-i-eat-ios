@@ -47,20 +47,24 @@ final class AppEnvironment {
     /// app-hosted tests pass a store file of their own (the default place
     /// refuses to open under them, `HostedTests`), and may pass an attestor
     /// and a step 5 read to drive the wipe, and an Info.plist for step 6.
-    /// The data-sharing marker is on the standard defaults unless the caller
-    /// passes one; the hosted tests must pass one on a suite of their own.
+    /// The data-sharing marker is on the standard defaults, and
+    /// `clearAttestKey` deletes from the Keychain, unless the caller passes
+    /// its own; the hosted tests must pass both.
     /// They also pass a higher `backgroundPriority`: on a busy CI runner a
     /// `.utility` task can start too late for the test that waits for it.
     static func live(
         storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
+        clearAttestKey: (@Sendable () -> Void)? = nil,
         readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
         sharingOff: SharingOffMarker? = nil,
         infoDictionary: [String: Any]? = Bundle.main.infoDictionary,
         backgroundPriority: TaskPriority = .utility
     ) throws -> AppEnvironment {
         #if DEBUG
-        if storeURL == nil || sharingOff == nil, HostedTests.areLoaded { throw HostedTests.DefaultStoreRefused() }
+        if storeURL == nil || sharingOff == nil || clearAttestKey == nil, HostedTests.areRunning {
+            throw HostedTests.DefaultStoreRefused()
+        }
         #endif
         let readInstallID: @MainActor (DataStore) throws -> InstallID = readInstallID ?? Self.installID
         // 1, 2
@@ -79,7 +83,9 @@ final class AppEnvironment {
         let transport = URLSessionTransport()
         let reachability = NetworkReachability()
         // 7
-        let attestor = attestor ?? Self.attestor(config: config, asksYelp: asksYelp, transport: transport)
+        let attestor = attestor ?? Self.attestor(
+            config: config, asksYelp: asksYelp, transport: transport,
+            clearKey: clearAttestKey ?? NoAppAttest.clearKeychain)
         // 8 to 10, then 11 in `init`.
         let location = CoreLocationService()
         let telemetryStore = DataTelemetryQueueStore(store)
@@ -241,9 +247,9 @@ final class AppEnvironment {
     /// requests carry its headers, so with the switch off nothing registers
     /// and a key an earlier build left goes.
     private static func attestor(
-        config: EdgeConfig?, asksYelp: Bool, transport: URLSessionTransport
+        config: EdgeConfig?, asksYelp: Bool, transport: URLSessionTransport, clearKey: @escaping @Sendable () -> Void
     ) -> any AppAttesting {
-        guard asksYelp else { return NoAppAttest.clearingStoredKey() }
+        guard asksYelp else { return NoAppAttest(clearing: clearKey) }
         #if targetEnvironment(simulator)
         return NoAppAttest()
         #else
@@ -410,18 +416,19 @@ private final class WeakEnvironment {
 
 #if DEBUG
 /// The app-hosted tests run inside the app, on the simulator's one copy of
-/// the app's store and defaults. Under them, `AppEnvironment.live()`
-/// without a store file and a data-sharing marker of the test's own
-/// throws, so no test (and no path such as `Launch.attempt()`) reads or
-/// writes that store, its telemetry row or the app's marker.
+/// the app's store, defaults and Keychain. Under them,
+/// `AppEnvironment.live()` without a store file, a data-sharing marker and
+/// an attest key clear of the test's own throws, so no test (and no path
+/// such as `Launch.attempt()`) reads or writes that store, its telemetry
+/// row, the app's marker or its Keychain item. App-spec 2.1 states the
+/// limit on a device.
 enum HostedTests {
     struct DefaultStoreRefused: Error {}
 
-    /// True once a test bundle (`.xctest`) is loaded into this process.
-    /// The app-hosted tests are such a bundle; a UI test's app never loads
-    /// one, since its tests run in a runner process of their own.
-    static var areLoaded: Bool {
-        Bundle.allBundles.contains { $0.bundleURL.pathExtension == "xctest" }
-    }
+    /// True in the process that hosts the app tests, from its start, so the
+    /// host app's own launch is refused too. The scheme's test action sets
+    /// the variable (`project.yml`); Xcode gives it to a test host and to a
+    /// UI test's runner, not to the app a UI test launches.
+    static let areRunning = ProcessInfo.processInfo.environment["WSIE_HOSTED_TESTS"] == "YES"
 }
 #endif

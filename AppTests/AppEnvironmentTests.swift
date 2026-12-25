@@ -11,17 +11,19 @@ import WSIEServices
 struct AppEnvironmentTests {
     /// The live build order over a store file of the test's own, in a new
     /// folder, and a data-sharing marker on a defaults suite of its own, so
-    /// the tests never read or write the host app's store or defaults. The
-    /// attest work runs at `priority`, not the app's `.utility`.
+    /// the tests never read or write the host app's store, defaults or
+    /// Keychain. The attest work runs at `priority`, not the app's `.utility`.
     static func live(
         storeURL: URL? = nil,
         attestor: (any AppAttesting)? = nil,
+        clearAttestKey: @escaping @Sendable () -> Void = {},
         readInstallID: (@MainActor (DataStore) throws -> InstallID)? = nil,
         sharingOff: SharingOffMarker? = nil,
         infoDictionary: [String: Any]? = Bundle.main.infoDictionary
     ) throws -> AppEnvironment {
         try AppEnvironment.live(
-            storeURL: storeURL ?? newStoreURL(), attestor: attestor, readInstallID: readInstallID,
+            storeURL: storeURL ?? newStoreURL(), attestor: attestor, clearAttestKey: clearAttestKey,
+            readInstallID: readInstallID,
             sharingOff: sharingOff ?? newMarker(), infoDictionary: infoDictionary,
             backgroundPriority: priority)
     }
@@ -53,7 +55,11 @@ struct AppEnvironmentTests {
         #expect(throws: HostedTests.DefaultStoreRefused.self) { try AppEnvironment.live() }
         let storeURL = try Self.newStoreURL()
         #expect(throws: HostedTests.DefaultStoreRefused.self, "the host app's defaults") {
-            try AppEnvironment.live(storeURL: storeURL)
+            try AppEnvironment.live(storeURL: storeURL, clearAttestKey: {})
+        }
+        let marker = try Self.newMarker()
+        #expect(throws: HostedTests.DefaultStoreRefused.self, "the host app's Keychain") {
+            try AppEnvironment.live(storeURL: storeURL, sharingOff: marker)
         }
         // `atStart()` calls `attempt()` here: no fixture argument.
         if case .failed = Launch.atStart() {} else {
@@ -111,7 +117,8 @@ struct AppEnvironmentTests {
     func theYelpSwitchDecidesTheSourcesAndAppAttest(value: String?) async throws {
         var info: [String: Any] = [:]
         info["YelpProviderEnabled"] = value
-        let environment = try Self.live(infoDictionary: info)
+        let clears = Mutex(0)
+        let environment = try Self.live(clearAttestKey: { clears.withLock { $0 += 1 } }, infoDictionary: info)
         let expected: [PlaceSource] = value == "YES" ? [.yelp, .apple] : [.apple]
         #expect(environment.senders.places.sources == expected)
         #expect(environment.senders.placeLookup.sources == Set(expected))
@@ -123,6 +130,9 @@ struct AppEnvironmentTests {
         #expect(environment.senders.places.cache !== launchSearch.cache, "the wipe rebuilt nothing")
         #expect(environment.senders.places.sources == expected, "after a wipe")
         #expect(environment.senders.placeLookup.sources == Set(expected), "after a wipe")
+        // The wipe's clear, then the new registration's `prepare`.
+        await environment.senders.attest.task?.value
+        #expect(clears.withLock { $0 } == (value == "YES" ? 0 : 2))
     }
 
     /// A Yelp place saved by an earlier build, with the switch off: the
