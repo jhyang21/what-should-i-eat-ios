@@ -1431,6 +1431,52 @@ In `DecideRebuildTests` (A):
   `rebuild()` reads the history through the live start's `HistoryMark`
   and sets the opener back (2.5, steps 1 and 2).
 
+### 7.4 The features typecheck
+
+`scripts/typecheck_features.py` compiles `WSIEFeatures` and its tests on
+Windows and Linux, before any macOS job runs. It copies the package under
+`.build/`, puts the stand-ins in `scripts/typecheck/stand-ins/` in place of
+Apple's modules, and builds it against the real GRDB and the real
+declarations of every layer. The copy's manifest is the kit's own
+`Package.swift`, so each layer keeps its real dependencies, settings and
+language mode. GRDB is held to the commit in the script (`GRDB_PINS`) when
+it is fetched, and on every use to the hash beside it, taken over the very
+bytes that are built; no later use runs git in the clone. A second, release
+build compiles `WSIEFeatures` for what `#if DEBUG` leaves to its `#else`.
+One run at a time works in a worktree; a second fails at once and says so.
+Preflight runs the script with `--swift`; CI runs it in the
+`features-typecheck` job. With `--test`, a step of its own in both, it then
+runs the feature tests once on that build, within a time budget
+(`TEST_SECONDS`): a run past it is stopped with all it started, fails and
+names the tests that had not finished. Nothing runs it again.
+
+- **A pass proves** that the feature code and its tests agree with
+  `WSIEData`, `WSIEServices` and `WSIEDesign`: names, types, missing
+  imports of those modules, and actor isolation. Passing tests prove the
+  models' own logic over the real catalogue, engine and store.
+- **A pass does not prove** that any Apple symbol exists, takes those
+  arguments or behaves so: the stand-ins are written from memory, and the
+  tests run on them. It does not check what `scripts/typecheck/cuts.json`
+  leaves out, or a layout. Only a Mac build retires an entry in
+  `docs/compile-risk.md`.
+- **Known limits**, where Xcode may refuse what passes here: breaking main
+  actor isolation inside a view's `@Sendable` closure gives only a warning;
+  and the stand-in `Binding(get:set:)` takes closures that are not
+  `@Sendable`.
+- **Known fault**: on Windows, Swift 6.2.4 sometimes dies while it compiles
+  GRDB and lists no error; the cause is not known. Measured 2026-12-25: 5 of
+  24 forced release compiles, 2 of 12 with LF files and 3 of 12 with CRLF; a
+  debug build died so too. It can strike whenever GRDB compiles afresh, such
+  as the first run after a fetch. The script does not retry; its failure
+  text says to run it again. Owner: the build maintainer, who measures again
+  at the next toolchain version and deletes this entry and the script's line
+  if the fault is gone.
+- `cuts.json` is the one list of what is left out of the real sources, each
+  entry with its reason. An entry whose file is gone, or that finds nothing
+  to cut, fails the check.
+- When a correct Apple call fails for want of a stand-in, add the stand-in,
+  no wider than the call. Never change a correct call to suit one.
+
 ---
 
 ## 8. Owner's phone pass
