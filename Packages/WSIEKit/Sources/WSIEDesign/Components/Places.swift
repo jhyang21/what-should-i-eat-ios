@@ -15,7 +15,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
 
     private let number: Int?
     private let name: String
-    private let meta: String
+    private let meta: String?
     private let metaAccessibilityLabel: String?
     private let closedLabel: String?
     private let isNearest: Bool
@@ -28,6 +28,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
     ///     which hides the badge and gives its width to the name.
     ///   - meta: "0.3 mi · 6 min walk · $$". Wraps to a second line rather
     ///     than cut a figure; pass the full words in `metaAccessibilityLabel`.
+    ///     nil where nothing is known, which leaves the line out.
     ///   - closedLabel: "Closed now", or nil when open.
     ///   - directions: nil where there is no route to give, which hides
     ///     the Directions button.
@@ -37,7 +38,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
     public init(
         number: Int?,
         name: String,
-        meta: String,
+        meta: String?,
         metaAccessibilityLabel: String? = nil,
         closedLabel: String? = nil,
         isNearest: Bool,
@@ -66,10 +67,12 @@ public struct WSIEPlaceRow<Rating: View>: View {
                     .wsieText(WSIEType.headline)
                     .wsieLineLimit(Self.maxTextLines, id: .placeName)
                     .accessibilityAddTraits(.isHeader)
-                Text(meta)
-                    .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                    .wsieLineLimit(Self.maxTextLines, id: .placeMeta)
-                    .accessibilityLabel(metaAccessibilityLabel ?? meta)
+                if let meta {
+                    Text(meta)
+                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                        .wsieLineLimit(Self.maxTextLines, id: .placeMeta)
+                        .accessibilityLabel(metaAccessibilityLabel ?? meta)
+                }
                 if let closedLabel {
                     HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
                         WSIESymbol(WSIEIcon.closed, style: WSIEType.footnote, color: WSIEColor.caution)

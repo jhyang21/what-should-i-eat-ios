@@ -122,7 +122,7 @@ struct MealsPlaceRow: View {
         case .dishOnly:
             EmptyView()
         case let .yelp(business, stars, reviewCount):
-            row(WSIEYelpAttribution(rating: stars, reviewCount: MealsCopy.reviewCount(reviewCount), business: business)
+            row(WSIEYelpAttribution(rating: stars, reviewCount: reviewCount, business: business)
                 .environment(\.openURL, OpenURLAction { _ in
                     model.providerLinkOpened(.yelp, dishId: dishId)
                     return .systemAction
@@ -202,10 +202,6 @@ enum MealsCopy {
     static func spokenQuestion(_ dish: String) -> String { "Did you eat \(dish)?" }
     static func directionsLabel(_ place: String) -> String { "Directions to \(place)" }
 
-    static func reviewCount(_ count: Int) -> String {
-        count == 1 ? "1 review" : "\(count.formatted()) reviews"
-    }
-
     /// The day a meal was chosen, "Dec 15, 2026", in the phone's zone.
     static func day(_ date: Date, timeZone: TimeZone) -> String {
         var style = Date.FormatStyle(date: .abbreviated, time: .omitted)
@@ -215,15 +211,15 @@ enum MealsCopy {
 
     /// "$$ · Thai": the price and the first category. A lookup by id has no
     /// distance (`PlaceLookup`), so there is none to show. With neither,
-    /// the address.
-    static func meta(_ place: Place) -> String {
+    /// the address, else nil, which leaves the line out.
+    static func meta(_ place: Place) -> String? {
         let parts = [place.priceText, place.categories.first].compactMap { $0 }
-        return parts.isEmpty ? place.address ?? "" : parts.joined(separator: " · ")
+        return parts.isEmpty ? place.address : parts.joined(separator: " · ")
     }
 
     /// The meta line in words: "Price 2 of 4, Thai".
-    static func spokenMeta(_ place: Place) -> String {
+    static func spokenMeta(_ place: Place) -> String? {
         let parts = [place.priceLevel.map { "Price \($0) of 4" }, place.categories.first].compactMap { $0 }
-        return parts.isEmpty ? place.address ?? "" : parts.joined(separator: ", ")
+        return parts.isEmpty ? place.address : parts.joined(separator: ", ")
     }
 }

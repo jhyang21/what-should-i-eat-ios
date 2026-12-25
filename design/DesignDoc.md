@@ -260,7 +260,8 @@ minimum, labelled "Directions to <place name>"). The nearest row's
 Directions is primary; others are secondary. The number is the place's
 map pin number; where no map shows (Meals) there is no pin, so the row
 has no number (`number: nil`) and the name takes the badge's width; a
-row with no route to give has no Directions (`directions: nil`).
+row with no route to give has no Directions (`directions: nil`), and a
+place with no figure to show has no meta line (`meta: nil`).
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the

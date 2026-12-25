@@ -479,10 +479,14 @@ once. One rule (`MealsPlaceLine.of`) decides a place's line: a Yelp place
 shows only with a Yelp business link, stars and a review count (5);
 missing any one, or a source with no rule, the row is dish-only. An Apple
 place shows the "Apple Maps" tag. Directions shows only when
-`DirectionsLink` has a URL, and its haptic plays once Apple Maps opened.
+`DirectionsLink` has a URL, and its haptic plays once Apple Maps opened; a
+second tap while Apple Maps is opening does nothing. A place with no
+price, category or address has no line under its name.
 A failed read after the first keeps the rows and offers "Try again" on
-the error line. Remove has no undo: saving again makes a new meal and a
-new `saved` event.
+the error line. The model holds a failed read (`loadFailed`) apart from a
+failed act (`actFailure`): only a read that goes through clears the first,
+the next act clears the second, and both lines show if both hold. Remove
+has no undo: saving again makes a new meal and a new `saved` event.
 
 **`SettingsModel`** and **`RestrictionsModel`** (D): restrictions as
 `RestrictionSettings`, preset rows from `catalogue.vocabulary.restrictions`
@@ -1044,12 +1048,14 @@ measured seconds: see the end of this section.
 | nearby-refined | B | Apple results, then Cheaper | unapplied "Cheaper" line, Undo | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
+| meals-apple | C | 3 saved meals, 2 with Apple places | `.saved` list, each place tagged "Apple Maps" | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
 | meals-history | C | 4 entries: the 2 newest pending, then 1 eaten, 1 not | `.history` list, asking "Did you eat it?" | 90 |
 | meals-history-empty | C | empty store | empty state | 40 |
 | meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9) | 60 |
 | meals-forget-confirm | C | as meals-saved; Forget asked for the first row | Forget confirmation naming the dish | 80 |
 | meals-load-failed | C | saved meals; the store's fault hook fails Meals' first read | error and "Try again", no rows | 40 |
+| meals-reload-failed | C | as meals-saved; the fault hook fails the next read; reload | rows unchanged, "Can't load meals." and "Try again" above them | 80 |
 | meals-act-failed | C | as meals-saved; the fault hook fails the next write; Remove | rows unchanged, "Couldn't remove." | 80 |
 | settings-home | D | 2 presets, telemetry on | Settings | 70 |
 | settings-restrictions | D | presets on | Restrictions | 90 |
@@ -1063,13 +1069,13 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-39 states, about 2,850 s at small-ax3 before measuring. One state per
+44 states, about 3,200 s at small-ax3 before measuring. One state per
 question screen keeps each screenshot addressable and rerunnable on its
-own. All 39 are registered; `UITests/TourPending.json` lists none, since
-the gaps three waited on (G3, G5, G6) have merged. The first full tour
-(screenshots run 49243723279) measured all 39 in every configuration, and
-`TourWeights.json` stamps each weight with that run; no weight is stamped
-`"estimate"`. `tour-complete` fails if one comes back.
+own. All 44 are registered; `UITests/TourPending.json` lists none, since
+the gaps three waited on (G3, G5, G6) have merged. `TourWeights.json`
+stamps each weight with the run that measured it, or `"estimate"` for a
+state no full tour has reached; its `estimates` entry names those and
+what removes them. `tour-complete` fails while one is left.
 
 `nearby-loading` starts its search, waits until Yelp is asked, and checks
 the model still searches; the cover then starts its own search, which
@@ -1081,7 +1087,10 @@ asked for both places and found neither.
 The rule (DesignDoc §10, Workflow): no tour step passes 30 minutes; the
 heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
 `TOUR_STEP_BUDGET` (1,800 s), so each shard holds at most 1,380 s of
-states.
+states. The table is the plan made for 39 states before any tour ran, and
+it does not follow later states: `TourWeights.json` holds the seconds in
+force, `TourMatrix.json` the shards, and the lint checks one against the
+other.
 
 | Configuration | Gallery now | Feature states (est.) | Total | Shards needed |
 |---|---|---|---|---|
@@ -1416,6 +1425,11 @@ people who only want to look? Telemetry that sizes it: `dish_accepted` →
 `session_started`, read per install in time order (events carry no
 session id; a cover closed at the location ask leaves no `places_shown`,
 and closing the cover logs nothing; D18).
+
+Meals with VoiceOver on: after Remove, and after Yes or No on "Did you eat
+it?", the control that had focus is gone. Does focus land on the next row
+or the answer, and not back at the top of the sheet? No code moves it
+today; if it jumps, branch C adds the focus move.
 
 ---
 

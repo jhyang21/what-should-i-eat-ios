@@ -11,8 +11,8 @@ nonisolated enum MealsSegment: Hashable {
     case history
 }
 
-/// A Meals act that did not go through. One line says so until the next
-/// act starts; the rows stay as they were (docs/app-spec.md, 2.4).
+/// What did not go through; the rows stay as they were (docs/app-spec.md,
+/// 2.4).
 nonisolated enum MealsFailure: Hashable {
     /// The store could not be read: Meals shows no rows it would have to
     /// guess, and offers "Try again".
@@ -93,7 +93,13 @@ final class MealsModel {
     /// False until a read of the store went through; nothing that shows a
     /// stored row appears before then.
     private(set) var loaded = false
-    private(set) var failure: MealsFailure?
+    /// The newest read failed, so the rows may be old. Only `load()` sets
+    /// or clears it: no act may take the error and its "Try again" away.
+    private(set) var loadFailed = false
+    /// The act that failed, until the next act starts. Never `.load`.
+    private(set) var actFailure: MealsFailure?
+    /// The failure recorded last, for the view to speak.
+    private(set) var lastFailure: MealsFailure?
     /// One more each time a failure is recorded, a repeat included, so the
     /// view plays the error haptic and speaks the line every time.
     private(set) var failureCount = 0
@@ -109,6 +115,8 @@ final class MealsModel {
     /// at most once per load. Calls that overlap all reach the lookup,
     /// which joins them into one ask per ref (`LivePlaceLookup`, R4).
     @ObservationIgnored private var asked: Set<PlaceRef> = []
+    /// `openDirections` is waiting for Apple Maps to open.
+    @ObservationIgnored private var openingDirections = false
     /// Built on first use, so only the model the sheet keeps builds it
     /// (`MealsArea.sheet` makes a model on each evaluation; `@State` keeps
     /// the first).
@@ -154,7 +162,7 @@ final class MealsModel {
             saved = newSaved
             history = newHistory
             loaded = true
-            if failure == .load { failure = nil }
+            loadFailed = false
         } catch {
             Self.log.error("meals not read: \(String(describing: error))")
             fail(.load)
@@ -231,7 +239,7 @@ final class MealsModel {
     /// Unsave. No undo: saving again makes a new meal and logs a new
     /// `saved` event, so it cannot restore the row as it was.
     func remove(_ meal: SavedMeal) {
-        failure = nil
+        actFailure = nil
         do {
             try deps.store.savedMeals.remove(dishId: meal.dishId, place: meal.place)
         } catch {
@@ -245,7 +253,7 @@ final class MealsModel {
     /// Removes one history entry; its taste events stay ("Forget this dish"
     /// clears those).
     func remove(_ entry: MealHistoryEntry) {
-        failure = nil
+        actFailure = nil
         do {
             try deps.store.history.remove(entry.id)
         } catch {
@@ -260,7 +268,7 @@ final class MealsModel {
     /// `mayLearn`) and sends `meal_confirmed`; No logs nothing to learn
     /// from. A failed write leaves the question as it was.
     func answer(_ entry: MealHistoryEntry, ate: Bool) {
-        failure = nil
+        actFailure = nil
         let took: Bool
         do {
             took = try deps.store.history.confirm(entry.id, ate: ate)
@@ -277,7 +285,7 @@ final class MealsModel {
 
     /// Opens the confirmation for "Forget this dish".
     func askToForget(_ dishId: String) {
-        failure = nil
+        actFailure = nil
         forgetting = MealsForgetting(dishId: dishId, name: dishName(dishId))
     }
 
@@ -298,10 +306,14 @@ final class MealsModel {
 
     /// Directions to a saved meal's place in Apple Maps. Not a session
     /// choice: no taste event and no history change. `directions_opened`
-    /// goes only when Apple Maps opened. False when nothing opened. The
-    /// row offers it only when `DirectionsLink.url(for:)` has a URL.
+    /// goes only when Apple Maps opened. False when nothing opened, and for
+    /// a tap while an earlier one is still opening, so a double tap opens
+    /// and records once. The row offers it only when
+    /// `DirectionsLink.url(for:)` has a URL.
     func openDirections(to place: Place, dishId: String) async -> Bool {
-        guard let url = DirectionsLink.url(for: place) else { return false }
+        guard !openingDirections, let url = DirectionsLink.url(for: place) else { return false }
+        openingDirections = true
+        defer { openingDirections = false }
         guard await deps.directions.open(url) else { return false }
         record(.directionsOpened, dishId: dishId, source: place.source)
         return true
@@ -315,7 +327,8 @@ final class MealsModel {
     /// Shows `failure`'s line and counts it, so the view plays the error
     /// haptic and speaks the line. The caller logs the error.
     private func fail(_ failure: MealsFailure) {
-        self.failure = failure
+        if failure == .load { loadFailed = true } else { actFailure = failure }
+        lastFailure = failure
         failureCount += 1
     }
 
@@ -335,13 +348,14 @@ final class MealsModel {
 
     /// What a fixture reached, for `FixtureMissedState`.
     var stateName: String {
-        guard loaded else { return failure == .load ? "load failed" : "not loaded" }
+        guard loaded else { return loadFailed ? "load failed" : "not loaded" }
         let list = switch segment {
         case .saved: saved.isEmpty ? "saved, empty" : "saved, \(saved.count) meals, \(places.count) places found"
         case .history: history.isEmpty ? "history, empty" : "history, \(history.count) entries"
         }
         let asking = forgetting.map { ", forget \($0.dishId) asked" } ?? ""
-        let failed = failure.map { ", \($0) failed" } ?? ""
-        return list + asking + failed
+        let reload = loadFailed ? ", reload failed" : ""
+        let failed = actFailure.map { ", \($0) failed" } ?? ""
+        return list + asking + reload + failed
     }
 }

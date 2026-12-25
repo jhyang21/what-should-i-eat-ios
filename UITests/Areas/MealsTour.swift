@@ -28,10 +28,12 @@ extension TourChecks {
         }
     }
 
-    /// The Forget confirmation is up, its button labelled with its visible
-    /// words and then the dish.
+    /// The Forget confirmation is up. Its button is matched by the visible
+    /// words alone: the system draws the dialog and may drop the longer
+    /// label the view gives. No other button starts with them while the row
+    /// menus are closed.
     static func mealsForgetAsked(_ app: XCUIApplication) {
-        let forget = first(app.buttons, startingWith: "Forget this dish, ")
+        let forget = first(app.buttons, startingWith: "Forget this dish")
         XCTAssertTrue(forget.waitForExistence(timeout: statusTimeout), "meals-forget-confirm: no Forget confirmation")  // tour-failure: state
     }
 
@@ -40,6 +42,21 @@ extension TourChecks {
         XCTAssertTrue(app.staticTexts["Can't load meals."].waitForExistence(timeout: statusTimeout),  // tour-failure: state
                       "meals-load-failed: no error line")
         XCTAssertTrue(app.buttons["Try again"].exists, "meals-load-failed: no Try again")  // tour-failure: state
+    }
+
+    /// A read after a good first one failed: the words and "Try again",
+    /// above rows that stay.
+    static func mealsReloadFailed(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["Can't load meals."].waitForExistence(timeout: statusTimeout),  // tour-failure: state
+                      "meals-reload-failed: no error line")
+        XCTAssertTrue(app.buttons["Try again"].exists, "meals-reload-failed: no Try again")  // tour-failure: state
+        XCTAssertTrue(first(app.buttons, startingWith: "More for ").exists, "meals-reload-failed: the rows went")  // tour-failure: state
+    }
+
+    /// An Apple place carries its source's tag.
+    static func mealsShowsAppleTag(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["Apple Maps"].firstMatch.waitForExistence(timeout: statusTimeout),  // tour-failure: state
+                      "meals-apple: no Apple Maps tag")
     }
 
     /// A failed Remove left its line above the rows.

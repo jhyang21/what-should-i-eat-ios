@@ -28,8 +28,11 @@ struct MealsSheet: View {
                     options: [(value: MealsSegment.saved, label: MealsCopy.saved),
                               (value: MealsSegment.history, label: MealsCopy.history)],
                     identifier: MealsID.segment)
-                if let failure = model.failure, failure != .load || model.loaded {
-                    MealsFailureLine(failure: failure) { model.load() }
+                if model.loaded, model.loadFailed {
+                    MealsFailureLine(failure: .load, tryAgain: { model.load() })
+                }
+                if let failure = model.actFailure {
+                    MealsFailureLine(failure: failure)
                 }
                 MealsContent(model: model)
                 TourEndLine()
@@ -54,7 +57,7 @@ struct MealsSheet: View {
         .onChange(of: model.failureCount) {
             // Each failure plays the error haptic and is spoken, a repeat
             // included, since the line appears away from VoiceOver's focus.
-            guard let failure = model.failure else { return }
+            guard let failure = model.lastFailure else { return }
             haptics?.play(.errorShown)
             WSIEAnnounce.post(MealsCopy.words(for: failure))
         }
@@ -101,19 +104,20 @@ struct MealsTopRow: View {
     }
 }
 
-/// The line a failed act leaves above the rows. A failed read after the
+/// The line a failure leaves above the rows. A failed read after the
 /// first one keeps the old rows and offers "Try again" here, so no state
-/// is a dead end (DesignDoc.md, section 2).
+/// is a dead end (DesignDoc.md, section 2); a failed act's own control is
+/// still on its row, so its line has none.
 struct MealsFailureLine: View {
     let failure: MealsFailure
-    let tryAgain: () -> Void
+    var tryAgain: (() -> Void)?
 
     var body: some View {
         WSIEAdaptiveStack(verticalAlignment: .firstTextBaseline) {
             Text(MealsCopy.words(for: failure))
                 .wsieText(WSIEType.body, color: WSIEColor.caution)
                 .fixedSize(horizontal: false, vertical: true)
-            if failure == .load {
+            if let tryAgain {
                 Spacer(minLength: 0)
                 WSIETextButton(MealsCopy.tryAgain, action: tryAgain)
             }
@@ -128,7 +132,7 @@ struct MealsContent: View {
 
     var body: some View {
         if !model.loaded {
-            if model.failure == .load {
+            if model.loadFailed {
                 WSIEStateView(
                     title: MealsCopy.words(for: .load),
                     primary: WSIEStateAction(MealsCopy.tryAgain) { model.load() })

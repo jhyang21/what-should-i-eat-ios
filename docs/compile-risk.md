@@ -751,23 +751,67 @@ Run time (open until the named check passes):
 
 ## 7. Meals (branch `feature-meals`)
 
-Compile, all in `WSIEFeatures/Meals/` (open until CI's macOS build passes).
-The design parts Meals uses are in section 4:
+Compile, all in `WSIEFeatures/Meals/` unless a file is named. No Mac has
+built Meals, so each entry stays until CI's macOS build passes on a tree
+with this code; the same call compiling elsewhere removes none of them.
 
-1. `MealsArea.swift`, `MealsSheet.body`: `.confirmationDialog(_:isPresented:titleVisibility:presenting:actions:message:)`
+1. Design parts, called with these arguments. `MealsArea.swift`:
+   `WSIEScrollPage { … }`,
+   `WSIESegmentedControl(selection:options:identifier:)` with an array of
+   `(value:label:)` tuples, `WSIETextButton(_:action:)`,
+   `WSIEAdaptiveStack(verticalAlignment:)`, `WSIEStateView(title:primary:)`,
+   `WSIEStateView(title:)`, `WSIEStateAction(_:action:)` with a trailing
+   closure, `WSIEAnnounce.post(_:)`, and `haptics?.play(_:)` on
+   `@Environment(WSIEHaptics.self)` read as an optional.
+   `MealsRows.swift`: `WSIEPlaceRow(number: nil, name:meta:metaAccessibilityLabel:closedLabel:isNearest:directions:rating:)`
+   with a `String?` `meta` and no `save:`,
+   `WSIEDirectionsAction(label:action:)` given a method,
+   `WSIEIconMenu(systemImage:accessibilityLabel:items:)`, `WSIEIcon.more`,
+   `WSIETag(_:)`, `WSIEAdaptiveStack { … }`, and
+   `WSIEYelpAttribution(rating:reviewCount:business:)` with the count as an
+   `Int`.
+   `MealsModel.swift`: `WSIEYelpBusinessLink.init` passed to `flatMap`, its
+   `url`, and its `Hashable` conformance as an associated value of
+   `MealsPlaceLine`.
+2. `MealsArea.swift`, `MealsSheet.body`: `.confirmationDialog(_:isPresented:titleVisibility:presenting:actions:message:)`
    with a `Button(role: .destructive)`, a `.cancel` button and a `Text`
-   message.
-2. `MealsRows.swift`, `MealsPlaceRow`: `.environment(\.openURL, OpenURLAction { _ in … return .systemAction })`
+   message; `@Environment(\.scenePhase)` read by `.task(id: scenePhase)`;
+   `.onChange(of:)` with a zero-argument closure; `MealsFailureLine`'s
+   memberwise init with `tryAgain` left out (an optional closure `var`).
+3. `MealsRows.swift`, `MealsPlaceRow`: `.environment(\.openURL, OpenURLAction { _ in … return .systemAction })`
    around the Yelp line, so a tap on the logo or link records
    `place_opened` and still opens Yelp. The handler calls the main-actor
    `MealsModel.providerLinkOpened` with no `await`, so it must take the
    view's isolation. If it does not, use `MainActor.assumeIsolated` there,
    never a `Task` (`docs/app-spec.md`, 2.1, the data-sharing switch).
-3. `MealsRows.swift`, `MealsCopy.day(_:timeZone:)`:
+4. `MealsRows.swift`, `MealsCopy.day(_:timeZone:)`:
    `Date.FormatStyle(date: .abbreviated, time: .omitted)` with its
    `timeZone` set, then `date.formatted(style)`.
-4. `MealsModel.swift`: `@ObservationIgnored private lazy var dishNames` (a
-   lazy stored property that reads `deps`) inside `@Observable`.
+5. `MealsModel.swift`: `Logger(subsystem:category:)` from `os`, with a
+   `String(describing: error)` interpolation; `private(set) var`,
+   `@ObservationIgnored` and `@ObservationIgnored private lazy var
+   dishNames` (a lazy stored property that reads `deps`) inside
+   `@Observable`; the `nonisolated` value types (`MealsSegment`,
+   `MealsFailure`, `MealsForgetting`, `MealsLookupKey`) used from
+   main-actor views as `.task(id:)` and `confirmationDialog` values.
+6. `Tests/WSIEFeaturesTests/Meals/MealsModelTests.swift`:
+   `Array.count(where:)` in `ScriptedLookup.place(_:)` and the resume
+   tests; `[PlaceRef]` passed where `[PlaceRef?]` is expected
+   (`save(_:places:)`); `@testable import WSIEServices` for
+   `LivePlaceLookup`'s internal `asksStarted` and `lookupsWaiting(on:)`;
+   `HeldProvider`, a `ProviderPlaceLookup` holding requests in
+   `withCheckedContinuation` under a `Mutex`; `HeldOpener`, a
+   `DirectionsOpening` holding its first open on an `AsyncStream`;
+   `@Test(arguments: MealsAct.allCases)` with a `@MainActor` method on the
+   `CaseIterable` enum; `Place(ref:name:address:rating:reviewCount:link:)`
+   and `Place(ref:name:)` leaning on the other parameters' defaults;
+   `PlaceSource(rawValue:)`; `DataStore.startSession(timeZone: .gmt, seed: 0)`
+   for its `context.history` and its `mark`.
+7. The data layer's fault hook: `deps.store.faults`, `StoreFaults.arm(_:)`
+   with `.read` and `.write`, and `thrown`, in `MealsFixtures.swift`
+   (`faults(_:)`, `meals-load-failed`, `meals-reload-failed`,
+   `meals-act-failed`) and in `MealsModelTests.swift` (the failure tests),
+   all through `package` access.
 
 Run time (open until the named check passes):
 
@@ -783,13 +827,15 @@ Run time (open until the named check passes):
    shown (6.3).
 3. `meals-forget-confirm`: the first toured `confirmationDialog`. The tour
    waits for `TourID.Meals.saved` behind the dialog and then
-   `TourChecks.mealsForgetAsked` looks for its button; the dialog may hide
-   the segment from the query, or the tour's scrolls may dismiss it.
+   `TourChecks.mealsForgetAsked` looks for its button by the visible words,
+   since the system may drop the button's `.accessibilityLabel`; the
+   dialog may hide the segment from the query, or the tour's scrolls may
+   dismiss it.
    Removed when the screenshot run shows the dialog in all four
    configurations.
-4. `meals-load-failed` and `meals-act-failed` stand on the fault hook
-   reaching the in-memory store the screenshot build uses. Removed when
-   the screenshot run reaches both.
+4. `meals-load-failed`, `meals-reload-failed` and `meals-act-failed` stand
+   on the fault hook reaching the in-memory store the screenshot build
+   uses. Removed when the screenshot run reaches all three.
 5. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
    question as a `.staticText` and for Yes and No as `.button`, each by its
    spoken label. Removed when the screenshot run passes it in all four

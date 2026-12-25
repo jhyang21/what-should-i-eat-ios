@@ -14,6 +14,12 @@ enum MealsFixtures {
               write: { try saveMeals($0) }, reached: {
             $0.loaded && $0.saved.count == savedRows && $0.places.count == placedRows
         }),
+        // Apple Maps places: the "Apple Maps" tag and the address, no rating.
+        meals("meals-apple", wanted: "saved meals, the first ones with Apple places found", segment: .saved,
+              write: { try saveMeals($0, at: PlaceFixtures.apple) }, reached: {
+            $0.loaded && $0.saved.count == savedRows && $0.places.count == placedRows
+                && $0.places.values.allSatisfy { MealsPlaceLine.of($0) == .apple }
+        }),
         meals("meals-saved-empty", wanted: "saved, empty", segment: .saved, write: { _ in }, reached: {
             $0.loaded && $0.saved.isEmpty
         }),
@@ -50,7 +56,17 @@ enum MealsFixtures {
         // sheet reads as usual.
         meals("meals-load-failed", wanted: "the first read failed", segment: .saved,
               write: { try saveMeals($0) }, beforeOpen: { try faults($0).arm(.read) }, reached: {
-            !$0.loaded && $0.failure == .load && $0.deps.store.faults?.thrown == 1
+            !$0.loaded && $0.loadFailed && $0.deps.store.faults?.thrown == 1
+        }),
+        // A read after a good first one throws: the rows stay under the error
+        // line and its "Try again".
+        meals("meals-reload-failed", wanted: "saved meals, the reload failed", segment: .saved,
+              write: { try saveMeals($0) }, act: { deps, model in
+            try faults(deps).arm(.read)
+            model.load()
+        }, reached: {
+            $0.loaded && $0.loadFailed && $0.saved.count == savedRows && $0.places.count == placedRows
+                && $0.deps.store.faults?.thrown == 1
         }),
         // The next write throws: Remove fails, the rows stay, one line says so.
         meals("meals-act-failed", wanted: "saved meals, Remove failed", segment: .saved,
@@ -59,23 +75,22 @@ enum MealsFixtures {
             try faults(deps).arm(.write)
             model.remove(first)
         }, reached: {
-            $0.failure == .remove && $0.saved.count == savedRows && $0.places.count == placedRows
+            $0.actFailure == .remove && $0.saved.count == savedRows && $0.places.count == placedRows
                 && $0.deps.store.faults?.thrown == 1
         }),
     ]
 
-    /// Rows in `meals-saved` and `meals-offline` (4.2: three, the first two
-    /// with places) and in `meals-history` (four: two pending, one eaten,
-    /// one not). Owner: branch C.
+    /// Rows in the saved-meal states (4.2: three, the first two with
+    /// places) and in `meals-history` (four: two pending, one eaten, one
+    /// not). Owner: branch C.
     private static let savedRows = 3
     private static let placedRows = 2
     private static let historyEntries = 4
 
-    /// `savedRows` meals, the first `placedRows` at the first fixture Yelp
-    /// places.
-    private static func saveMeals(_ deps: FeatureDependencies) throws {
+    /// `savedRows` meals, the first `placedRows` at the first of `fixtures`.
+    private static func saveMeals(_ deps: FeatureDependencies, at fixtures: [Place] = PlaceFixtures.yelp) throws {
         let dishes = try firstDishes(deps, count: savedRows)
-        let places = PlaceFixtures.yelp.prefix(placedRows).map(\.ref)
+        let places = fixtures.prefix(placedRows).map(\.ref)
         for (index, dish) in dishes.enumerated() {
             try deps.store.savedMeals.save(
                 dishId: dish, place: places.indices.contains(index) ? places[index] : nil,
