@@ -1,2 +1,4 @@
 // Secrets.xcconfig is gitignored. Copy Secrets.example.xcconfig and fill it in.
 #include? "Secrets.xcconfig"
+// Last, so a plain line in Secrets.xcconfig cannot override it.
+#include "App.xcconfig"

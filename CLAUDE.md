@@ -37,8 +37,11 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   from `project.yml`. CI writes `Config/Secrets.xcconfig`.
 - **No local Xcode.** Authored on Windows. The engine targets test with the native Windows
   Swift toolchain (`scripts\swiftw.cmd test` from `Packages/WSIEKit`; WSL has
-  no outbound network on this PC). They also run on Linux in CI
-  ; everything else is checked by GitHub Actions. One push
+  no outbound network on this PC). They also run on Linux in CI.
+  `scripts/typecheck_features.py` compiles WSIEFeatures and runs its tests
+  on Windows and Linux against stand-ins for Apple's modules
+  (`docs/app-spec.md`, 7.4), which proves nothing about an Apple call;
+  everything else is checked by GitHub Actions. One push
   per layer or feature; fix every error from a run in one commit.
 - **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation
   only, never read the system clock or system RNG, and sort dictionary
@@ -97,14 +100,18 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
    the tool, or say in the PR which steps were skipped or ran on another
    version. Preflight prints the local Python version but does not
    compare it with CI's.
+   With `--swift`, preflight also compiles `WSIEFeatures` and its tests
+   with stand-ins for Apple's modules (run
+   `python -I -B scripts/typecheck_features.py --fetch` once per worktree).
+   A pass shows the feature code agrees with our own modules. It proves
+   nothing about an Apple API: only a Mac build retires a
+   `docs/compile-risk.md` entry (`docs/app-spec.md`, 7.4).
    Engine or catalogue changes also pass the safety mutants on the changed
    files (`python -I scripts/safety-mutants.py --touching <paths>`). This is
    a local step today: no PR job runs it. The full set runs nightly on main
-   (`mutants.yml`). Until the nightly workflow has passed once on main, a
-   full local run is also required; the engine maintainer (a role) removes
-   this sentence once it has. A sharded PR job for the touched mutants is
-   owed, also by the engine maintainer, built once the first green nightly
-   gives hosted timings.
+   (`mutants.yml`); that is the full check, so no full local run is needed.
+   A sharded PR job for the touched mutants is owed by the engine
+   maintainer (a role).
 2. `/simplify` pass by an agent that did not write the code.
 3. Blind review by a fresh agent (diff and description only).
 4. CI green on the ready PR, with the `macos` job succeeded on the final tree's Apple build inputs, in this run or in the run that vouched for it; screenshot workflow green for UI changes, with the screenshot workflow's `tour-complete` job passed on the ready PR's final head commit (a draft tours one area only; `docs/app-spec.md`, 7.1). A skipped `tour-complete` is not a pass: on a ready PR it runs unless the whole run was cancelled, so read the newest run; a skip there means the run went wrong.

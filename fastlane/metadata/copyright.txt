@@ -1,0 +1,1 @@
+PLACEHOLDER-OWNER: year and legal name of the account holder, for example "2027 Name". App Store Connect adds the copyright sign.

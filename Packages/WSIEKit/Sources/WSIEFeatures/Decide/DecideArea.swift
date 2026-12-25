@@ -4,9 +4,12 @@ import WSIEDesign
 /// Decide's seam: the only Decide code the shell calls (docs/app-spec.md,
 /// 3.2). Branch A replaces the bodies; the signatures are the contract.
 enum DecideArea {
-    /// The live Decide model, on the home screen.
-    static func makeModel(deps: FeatureDependencies, router: AppRouter, events: StoreEvents) -> DecideModel {
-        DecideModel(deps: deps, router: router, events: events, state: DecideModel.homeState(deps))
+    /// The live Decide model, on the home screen. `readEpoch` gives the
+    /// epoch its snapshot saves go under (app-spec 2.5, "Epoch").
+    static func makeModel(
+        deps: FeatureDependencies, router: AppRouter, events: StoreEvents, readEpoch: @escaping SnapshotEpochReader
+    ) -> DecideModel {
+        DecideModel(deps: deps, router: router, events: events, readEpoch: readEpoch, state: DecideModel.homeState(deps))
     }
 
     static func root(model: DecideModel) -> some View {

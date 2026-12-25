@@ -31,7 +31,7 @@ import WSIEData
 ///
 /// Failures and pauses, per source: the rule and its cost bound are app
 /// spec 6.3, R2; `record` and `isAboutTheService` hold it. Each throw is
-/// `ProviderFailure`; the row then shows its saved data (`PlaceLookup`).
+/// `ProviderFailure`; the row then shows the dish only (`PlaceLookup`).
 ///
 /// A cancelled lookup stops waiting for its ask's answer only when the ask
 /// ends, and then throws `CancellationError`. The ask itself is cancelled
@@ -70,6 +70,9 @@ public actor LivePlaceLookup: PlaceLookup {
     }
 
     private let providers: [PlaceSource: any ProviderPlaceLookup]
+    /// The sources it can ask. Public so the composition root's test can
+    /// check that the build's Yelp switch reaches it (app spec 2.1).
+    public nonisolated var sources: Set<PlaceSource> { Set(providers.keys) }
     /// Public so the composition root's test can check that its search
     /// coordinator holds the same cache and search mark; `nonisolated` so
     /// that test can read them without `await`.
