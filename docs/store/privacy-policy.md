@@ -52,8 +52,9 @@ lookup, so the server can check requests and limit how many one install makes. T
 happens whether or not you share usage data. The app also sends the ID with
 usage data, but only while sharing is on.
 
-Our server never stores the ID itself. It stores only a scrambled form
-(a keyed hash, HMAC-SHA256) that cannot be turned back into the ID.
+Our server never stores or logs the ID itself. It stores only a scrambled
+form (a keyed hash, HMAC-SHA256) that cannot be turned back into the ID,
+and its request logs hold the first 12 characters of that form (see 6).
 
 **Delete everything** makes a new install ID, and the app then makes a
 new App Attest key, so nothing sent before can be tied to what is sent
@@ -114,14 +115,25 @@ instead. That search goes to Apple, not to us.
 Every request to our server carries your phone's network (IP) address,
 as every internet request does. Our code keeps only a scrambled form of
 it, to limit how many requests come from one address. Our hosting
-provider's request logs may hold the address itself for a short time (see
-"How long we keep data").
+provider's logs may hold the address itself for a short time (see 6).
 
 ### 5. App Attest
 
 The app uses Apple's App Attest so our server can check that requests come
 from the real app. Apple confirms a key made on your phone; our server
 keeps that key's public half, tied to the scrambled install ID.
+
+### 6. Request logs
+
+Our server writes log lines for each request, to find faults and abuse:
+the first 12 characters of the scrambled install ID, what kind of request
+it was, whether it worked, how long it took, and counts such as how many
+places came back. They never hold your location, search words, a place ID,
+the install ID itself or your network address.
+
+Our hosting provider also keeps its own log of each request. It may hold
+your network address, the country and city that address points to, and the
+app and iOS version. We cannot turn that log off.
 
 ## Who else receives data
 
@@ -146,7 +158,7 @@ as this policy does.
 | Usage records | 180 days from the time on your phone, then deleted |
 | Rate-limit counts (scrambled install ID or network address) | 2 days |
 | App Attest key record (public key, scrambled install ID) | while the service runs |
-| Hosting provider request logs (may include network address) | set by the provider's plan, at most 90 days |
+| Request logs, ours and the hosting provider's (see 6) | set by the provider's plan, at most 90 days |
 | Location, search words and looked-up place IDs | not kept |
 
 ## Your choices

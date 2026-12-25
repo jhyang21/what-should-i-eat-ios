@@ -132,16 +132,16 @@ product page; under-declaring breaks Guideline 5.1.1 and 2.3.
 |---|---|
 | Contact Info, User ID, Financial Info, Contacts, User Content, Browsing History, Purchases | The app has none of these. Restrictions, saved meals, history and typed restriction words stay in the on-phone database (`WSIEData`), but for one ID: to show a saved Yelp place, the app sends its Yelp business ID to `wsie_nearby` (`PlaceLookupBody`), which asks Yelp for it and neither stores nor logs it. Yelp gets no install ID with it. |
 | Health & Fitness, Sensitive Info | Diet restrictions never leave the phone except the halal or kosher search word above. |
-| Coarse Location | The only location sent is precise (declared). The stored IP hash is never used for location. |
-| Diagnostics (crash, performance, other) | No crash or performance SDK. Log lines in the edge functions hold an install tag (12 hex characters of the HMAC), status and timings; they live in the host's log store (see below). Apple's own crash reports are Apple's. |
+| Coarse Location | The only location sent is precise (declared). The stored IP hash is never used for location. The host's gateway log may add the country and city of the IP (see below); we do not read it for that. |
+| Diagnostics (crash, performance, other) | No crash or performance SDK. Log lines in the edge functions hold an install tag (12 hex characters of the HMAC), the kind of request, status, error labels, timings and counts (`servePost` in `_shared_wsie/http.ts` and the `fields` each handler adds), never a coordinate, search word, business ID, raw install ID or IP (`wsie_nearby/index_test.ts`, the "log line" tests). The privacy policy says so in section 6. They live in the host's log store (see below). Apple's own crash reports are Apple's. |
 | Other Usage Data, Advertising Data | None. |
 
 ## Hosting provider logs
 
-The host's gateway logs record each request, including the client IP and
-the User-Agent (which carries the iOS version), for the plan's log
-retention (`supabase/README.md`). This is the platform's service log, not
-data we read for any purpose. It is covered by the Device ID row (App
+The host's gateway logs record each request for the plan's log retention
+(`supabase/README.md`). They may hold the client IP, its country and city,
+and the User-Agent (which carries the app and iOS version). This is the
+platform's service log, not data we read for any purpose. It is covered by the Device ID row (App
 Functionality) and named in the privacy policy. If the owner wants a
 stricter reading, add Other Diagnostic Data (App Functionality, not linked).
 
