@@ -36,8 +36,9 @@ the condition for switching are written in `.github/macos.env`. That path
 ran green in run 48609165407 (Xcode 26.6). A queued `xcode-27` job that gets
 no runner is cancelled by GitHub after 15 to 50 minutes ("not acquired by
 Runner of type hosted"; the times seen are in `docs/app-spec.md`, 7.1), so
-macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`); rerun the
-failed job once before switching.
+macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`), and
+`tour-retry.yml` reruns the tour jobs lost that way (`TOUR_ATTEMPTS`, same
+file); rerun any other macOS job once by hand before switching.
 
 ## Proven by CI
 

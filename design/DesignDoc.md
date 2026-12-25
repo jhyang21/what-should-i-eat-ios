@@ -1400,8 +1400,10 @@ These rules are enforced by checks, not by review.
     its final head commit (CLAUDE.md, Definition of done).
   - *The queue.* Tour jobs run one at a time, in turn with every other
     macOS job (`MACOS_PARALLEL` in `.github/macos.env`; `docs/app-spec.md`,
-    7.1). A new shard row splits the same states further, so it adds one
-    more set-up, build and simulator quieting to a full tour's time.
+    7.1). A tour job GitHub cancels in the runner queue is rerun by
+    `tour-retry.yml` (`TOUR_ATTEMPTS`, same file). A new shard row
+    splits the same states further, so it adds one more set-up, build and
+    simulator quieting to a full tour's time.
   - *The rule.* No tour step should pass 30 minutes
     (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
     the contact sheet both read). The fix is another shard row; never

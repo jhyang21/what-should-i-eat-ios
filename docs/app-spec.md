@@ -1392,14 +1392,38 @@ the row says otherwise.
   alone in line and was cancelled because no machine came. On 2026-12-25,
   three of four full tours lost jobs to the queue, and no job failed a
   test.
-  Rerun the failed jobs of such a run once it has ended
-  (`gh run rerun <id> --failed`): each time that took in the cancelled
-  jobs, and the gate read the earlier attempts' artifacts too (run
-  51790453496 passed on its third attempt).
-  Not shown yet: that a job held by the group for another run's job is
-  outside the queue too. The first two runs with this rule that overlap
-  must show a job held over 50 minutes that then ran. Owner: the repo
-  owner; replace these sentences with that run's id.
+  A rerun of the failed jobs, once the run has ended, takes in the
+  cancelled jobs, and the gate reads the earlier attempts' artifacts too
+  (run 51790453496 passed on its third attempt).
+- `tour-retry.yml` makes that rerun. It starts when a Screenshots run
+  ends, and reruns the failed jobs only when every job that did not pass
+  was cancelled before it had a runner. `contact-sheet` and
+  `tour-complete` do not count: they fail because the tour is not whole.
+  It does not rerun a run with a real failure or a job cancelled after it
+  started, a run that a person or a newer push cancelled (such a run ends
+  as `cancelled`, and those two jobs never start), a run whose branch has
+  moved on or has a newer run, a fork's run, or a run at its last attempt
+  (`TOUR_ATTEMPTS` in `.github/macos.env`, with its owner and the
+  condition that removes it all). The rule is `decide` in
+  `scripts/ci/retry_tour.py`; `scripts/tests/test_retry_tour.py` runs it
+  on recorded runs and holds the workflow to its two permissions and to
+  main's code. A rerun must still pass `tour-complete`. Past the last
+  attempt, rerun by hand: `gh run rerun <id> --failed`.
+  Not shown yet: that the end of an attempt this workflow started starts
+  it again. GitHub's docs ("Triggering a workflow", read 2026-12-25) say
+  "events triggered by the `GITHUB_TOKEN` will not create a new workflow
+  run", except `workflow_dispatch`, `repository_dispatch` and some
+  `pull_request` events. They do not say whether the `workflow_run` event
+  at the end of a rerun made with that token counts as triggered by it. If
+  it does, a run gets two attempts, not three, and a person makes the
+  third. The test is the first live run whose second attempt, started by
+  this workflow, also loses jobs to the queue. Do not use a personal token
+  to get round it. Owner: the repo owner; replace these sentences with
+  that run's id.
+- Not shown yet of the group: that a job it holds for another run's job is
+  outside the runner's queue too. The first two runs in the group that
+  overlap must show a job held over 50 minutes that then ran. Owner: the
+  repo owner; replace these sentences with that run's id.
 - `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
   `tour` with `!cancelled()`, so on a ready PR it skips only when the
   whole run was cancelled (a new push replaced it), never because the tour
