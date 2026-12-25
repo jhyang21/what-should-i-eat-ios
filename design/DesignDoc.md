@@ -958,6 +958,13 @@ words under these rules and removes this sentence.
     fixed heights on text (section 6), and the baseline, which fails on
     every new finding. It goes back to failing when a probe on a newer
     Xcode shows no finding on uncapped text that the PNGs show whole.
+    A gallery section title (`WSIEGallerySection`) names a sample and never
+    ships, so it is `callout`, in sentence case with no tracking, rather
+    than the shipped `eyebrow`: as an eyebrow, one title in five needed a
+    baseline entry for this false flag, and so would new ones. Setting
+    the titles as eyebrows again fails the tour with those findings. The
+    shipped eyebrows stay as designed and are still audited, in the type
+    page's sample and in the components that draw them.
   - **Clipped-text waivers** live in one data file,
     `UITests/AuditWaivers.json`, never in code comments, and only for an
     element that truncates by design at default sizes (a place name at two
