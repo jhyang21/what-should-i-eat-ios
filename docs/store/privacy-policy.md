@@ -15,9 +15,11 @@ name, as on the App Store).
   restrictions, except a halal or kosher search word (see below).
 - When you look for places, your location and the dish go to our server,
   which asks Yelp for places nearby. We do not keep them.
-- The app sends usage data (which dishes it showed, which buttons you used)
-  unless you turn it off in Settings. It never holds your location or
-  anything you typed.
+- Sharing usage data (which dishes the app showed, which buttons you used)
+  is off until you turn it on in Settings. Usage data never holds your
+  location or anything you typed.
+- The app sends a random install ID to check that it is the real app and
+  with each place search, whether or not you share usage data.
 
 ## What stays on your phone
 
@@ -40,8 +42,13 @@ from the phone.
 
 The first time it opens, the app makes a random ID for this install. It
 is not your name, your Apple ID, your device's advertising ID or any
-other ID from Apple. The app sends it with usage data and with each place
-search, so the server can limit how many requests one install makes.
+other ID from Apple.
+
+The app needs this ID to work. It sends it when it sets up App Attest (see
+5), which starts when you open the app, and with each place search, so the
+server can check requests and limit how many one install makes. This
+happens whether or not you share usage data. The app also sends the ID with
+usage data, but only while sharing is on.
 
 Our server never stores the ID itself. It stores only a scrambled form
 (a keyed hash, HMAC-SHA256) that cannot be turned back into the ID.
@@ -50,9 +57,16 @@ Our server never stores the ID itself. It stores only a scrambled form
 new App Attest key, so nothing sent before can be tied to what is sent
 after.
 
-### 2. Usage data (you can turn this off)
+### 2. Usage data (only if you turn it on)
 
-With usage data on, the app sends short records of what happened, for
+Sharing usage data is off when you install the app. Until you turn it on,
+the app keeps no usage records and sends none, and it does not send the
+install ID for this purpose.
+
+To turn it on, open **Settings** and turn on **Share usage data**.
+**What's shared** in Settings lists every kind of record.
+
+With sharing on, the app sends short records of what happened, for
 example: a pick started, a question answered or skipped, a dish shown,
 picked or passed, places shown, directions opened, a meal saved. Each
 record holds only fixed choices, small numbers, a time, the app version
@@ -64,10 +78,10 @@ anything you typed.
 We use usage data only to learn whether the app helps people decide, and
 to fix what does not work.
 
-Usage data is on when you install the app. To turn it off, open
-**Settings** and turn off **Share usage data**. The app then deletes any
-records it has not sent yet and sends no more. **What's shared** in
-Settings lists every kind of record.
+To stop, turn off **Share usage data**. The app then deletes any records
+it has not sent yet, records no more and sends no more. Records already on
+our server stay there until they are deleted after 180 days (see "How long
+we keep data"). Place searches and App Attest still send the install ID.
 
 ### 3. Your location, when you look for places
 
@@ -129,11 +143,13 @@ as this policy does.
 
 ## Your choices
 
-- **Turn off usage data:** Settings > Share usage data.
+- **Share usage data, or stop:** Settings > Share usage data. It is off
+  until you turn it on.
 - **Stop location:** decline the request, or turn it off later in the
   iPhone's Settings app. You can still type a place.
 - **Erase your data:** Settings > Delete everything erases everything on
-  the phone and makes a new install ID. Deleting the app also erases it.
+  the phone and makes a new install ID. It keeps your choice about sharing
+  usage data. Deleting the app also erases everything, that choice too.
   (The App Attest key stays in the iPhone's keychain, which outlives the
   app, but a new install never uses it again.)
 - **Data on our server:** we never know who you are, so we cannot look up

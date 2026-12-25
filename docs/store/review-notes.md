@@ -26,7 +26,9 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
   Apple Maps results, marked as such, when Yelp is down.
 - **Diet claims** (1.4.1): typical recipe only, never "safe", no halal or
   kosher certification.
-- **Data:** no ads, no tracking; the usage data switch; Delete everything.
+- **Data:** no ads, no tracking; usage data sharing is off until the person
+  turns it on (5.1.1(ii)), and where the switch is; the install ID that
+  place searches and App Attest send either way; Delete everything.
 
 ## Check before each submission
 

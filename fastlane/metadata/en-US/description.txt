@@ -14,4 +14,4 @@ WORKS OFFLINE
 Picking a dish happens on your phone, with no connection. Your saved meals and history stay on your phone. You need a connection only to find places.
 
 NO ACCOUNT
-No sign-up, no ads, no purchases. Turn off usage data in Settings, and delete everything at any time.
+No sign-up, no ads, no purchases. Usage data is shared only if you turn that on in Settings. Delete everything at any time.

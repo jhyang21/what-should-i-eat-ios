@@ -54,6 +54,9 @@ product page; under-declaring breaks Guideline 5.1.1 and 2.3.
   (`supabase/functions/_shared_wsie/guard.ts`, `identify`): in
   `wsie_events.install_id` (180 days), `wsie_rate` keys (2 days) and
   `wsie_attest_keys.install_id` (no prune; see the audit, M5).
+- **When sent:** for App Attest (from first launch) and with each place
+  search, whatever the sharing setting; with usage events only while
+  sharing is on.
 - **Why Device ID, not User ID:** it identifies an install, not an account;
   the app has no accounts.
 - **Purposes:** Analytics (events are grouped per install for the weekly
@@ -82,8 +85,11 @@ product page; under-declaring breaks Guideline 5.1.1 and 2.3.
   closed per-event schema).
 - **Stored:** `wsie_events`, deleted 180 days after device time
   (`wsie_prune_events`, daily).
-- **Off switch:** `TelemetryClient.setEnabled(false)` drops the queue and
-  sends nothing more; Settings "Share usage data".
+- **Opt-in:** off at install (`WSIEData/Schema.swift`,
+  `telemetry_enabled DEFAULT 0`); the person turns it on in Settings, "Share
+  usage data". While off, `TelemetryClient` records and sends nothing;
+  turning it off again drops the queue. Still answered **collected**: opt-in
+  data counts as collected.
 - **Linked: Yes** (keyed by the install ID's HMAC).
 - **Purposes:** Analytics only. No personalization: taste is learned on the
   phone from the local database, never from these events.

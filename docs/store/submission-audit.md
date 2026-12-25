@@ -18,7 +18,9 @@ Rules quoted from:
 
 ## HIGH: blocks submission or likely rejection
 
-**H1. Usage data is on with no consent asked.**
+**H1. Usage data is on with no consent asked.** Resolved on branch
+`data-fault-hook`: sharing is off by default (schema v1) until the person
+turns it on in Settings. The finding as written:
 `WSIEData/Schema.swift` (`settings.telemetry_enabled DEFAULT 1`),
 `SettingsRepository.telemetryEnabled()` (falls back to `true`); the
 first-launch card (`docs/app-spec.md`, D11) asks only about restrictions.
@@ -66,7 +68,9 @@ secrets, Supabase setup) is open. Guideline 2.1(a) requires back-end
 services to be live during review. The review notes say the server is
 live; make it true before submitting.
 
-**H7. The TestFlight workflow fails until schema v1 is listed.**
+**H7. The TestFlight workflow fails until schema v1 is listed.** Resolved on
+branch `data-fault-hook`: `shipped-migrations` lists v1. The finding as
+written:
 `docs/PROGRESS.md`, Phase 11: `shipped-migrations` must list v1. No
 upload, so no submission, until then.
 
@@ -188,7 +192,7 @@ needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
 **L6. Metadata lengths.** Checked with a script against Apple's limits:
 name 18/30, subtitle 25/30, promotional text 95/170, description about
 1,130/4,000, keywords 95/100 bytes (no repeats, none of the name's words,
-no other app or company names), review notes about 1,750/4,000 bytes.
+no other app or company names), review notes about 2,100/4,000 bytes.
 
 **L7. Placeholders.** `fastlane/metadata/copyright.txt`,
 `en-US/support_url.txt`, `marketing_url.txt` and `privacy_url.txt`, and the

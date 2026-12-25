@@ -33,11 +33,16 @@ connection.
 **How do I start over?**
 - **Settings > Reset taste** forgets your picks and passes.
 - **Settings > Delete everything** erases all the app's data on your
-  phone and gives the app a new random ID. This cannot be undone.
+  phone and gives the app a new random ID. It keeps your choice about
+  sharing usage data. This cannot be undone.
 
-**How do I stop sending usage data?**
-Open **Settings** and turn off **Share usage data**. See the
-[privacy policy](PLACEHOLDER-OWNER: privacy policy URL) for what it holds.
+**Does the app send usage data?**
+Only if you turn it on. Sharing is off when you install the app. To turn it
+on, open **Settings** and turn on **Share usage data**; turn it off there to
+stop. The app then deletes records it has not sent and sends no more. Place
+searches and the check that requests come from the real app still send a
+random install ID. See the
+[privacy policy](PLACEHOLDER-OWNER: privacy policy URL) for details.
 
 ## Reporting a problem
 
