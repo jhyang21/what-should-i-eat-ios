@@ -1,21 +1,22 @@
 import SwiftUI
 
-/// One answer to a question.
+/// One answer to a question. `hint` is spoken only, as the VoiceOver hint
+/// (DesignDoc, Copy, rule 8): the card shows the title and the art.
 public nonisolated struct WSIEAnswerOption: Identifiable, Sendable, Hashable {
     public let id: String
     public let title: String
-    public let subtitle: String?
+    public let hint: String?
     public let art: WSIEDishArt?
 
-    public init(id: String, title: String, subtitle: String? = nil, art: WSIEDishArt? = nil) {
+    public init(id: String, title: String, hint: String? = nil, art: WSIEDishArt? = nil) {
         self.id = id
         self.title = title
-        self.subtitle = subtitle
+        self.hint = hint
         self.art = art
     }
 }
 
-/// An answer card: glyph, `headline` label, `callout` subline. A tile (glyph
+/// An answer card: glyph and `headline` label, no subline. A tile (glyph
 /// above) in pairs and grids; a row (glyph beside) when stacked, and always
 /// a row at accessibility sizes.
 public struct WSIEAnswerCard: View {
@@ -41,14 +42,14 @@ public struct WSIEAnswerCard: View {
                 if asRow {
                     HStack(spacing: WSIESpace.s3) {
                         glyph
-                        words(alignment: .leading)
+                        words(.leading)
                         Spacer(minLength: 0)
                         check
                     }
                 } else {
                     VStack(spacing: WSIESpace.s2) {
                         glyph
-                        words(alignment: .center)
+                        words(.center)
                     }
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .topTrailing) { check }
@@ -58,7 +59,8 @@ public struct WSIEAnswerCard: View {
             .frame(maxWidth: .infinity, minHeight: WSIESize.minTapTarget)
         }
         .buttonStyle(WSIEPressStyle(.card(radius: WSIERadius.card, isSelected: isSelected)))
-        .accessibilityLabel([option.title, option.subtitle].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(option.title)
+        .accessibilityHint(option.hint ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -68,16 +70,10 @@ public struct WSIEAnswerCard: View {
         }
     }
 
-    private func words(alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: WSIESpace.s1) {
-            Text(option.title)
-                .wsieText(WSIEType.headline)
-            if let subtitle = option.subtitle {
-                Text(subtitle)
-                    .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
-            }
-        }
-        .multilineTextAlignment(alignment == .center ? .center : .leading)
+    private func words(_ alignment: TextAlignment) -> some View {
+        Text(option.title)
+            .wsieText(WSIEType.headline)
+            .multilineTextAlignment(alignment)
     }
 
     @ViewBuilder private var check: some View {
@@ -88,24 +84,29 @@ public struct WSIEAnswerCard: View {
 }
 
 /// An either/or question: two answer cards side by side (stacked at
-/// accessibility sizes), then "Either's fine" and "Not sure".
+/// accessibility sizes), then "Either", and "Not sure" only when the
+/// screen asks for it.
 public struct WSIEEitherOrQuestion: View {
     private let first: WSIEAnswerOption
     private let second: WSIEAnswerOption
     private let eitherTitle: String
-    private let notSureTitle: String
+    private let notSureTitle: String?
     private let onPick: (WSIEAnswerOption) -> Void
     private let onEither: () -> Void
-    private let onNotSure: () -> Void
+    private let onNotSure: (() -> Void)?
 
+    /// - Parameters:
+    ///   - notSureTitle, onNotSure: a second quiet button beside
+    ///     "Either". Pass both or neither (one alone stops a debug build);
+    ///     the Decide pair passes neither.
     public init(
         first: WSIEAnswerOption,
         second: WSIEAnswerOption,
         eitherTitle: String,
-        notSureTitle: String,
+        notSureTitle: String? = nil,
         onPick: @escaping (WSIEAnswerOption) -> Void,
         onEither: @escaping () -> Void,
-        onNotSure: @escaping () -> Void
+        onNotSure: (() -> Void)? = nil
     ) {
         self.first = first
         self.second = second
@@ -114,6 +115,7 @@ public struct WSIEEitherOrQuestion: View {
         self.onPick = onPick
         self.onEither = onEither
         self.onNotSure = onNotSure
+        assert((notSureTitle == nil) == (onNotSure == nil), "WSIEEitherOrQuestion: pass notSureTitle and onNotSure together")
     }
 
     public var body: some View {
@@ -124,7 +126,9 @@ public struct WSIEEitherOrQuestion: View {
             }
             WSIEAdaptiveStack(horizontalAlignment: .center) {
                 WSIESecondaryButton(eitherTitle, action: onEither)
-                WSIESecondaryButton(notSureTitle, action: onNotSure)
+                if let notSureTitle, let onNotSure {
+                    WSIESecondaryButton(notSureTitle, action: onNotSure)
+                }
             }
         }
     }
@@ -205,16 +209,20 @@ public nonisolated struct WSIESticker: Identifiable, Sendable, Hashable {
 }
 
 /// The answers given so far, as stickers, not a bar or a score; with Undo
-/// to take the last one back.
+/// to take the last one back. No heading on screen (DesignDoc.md, Copy,
+/// rule 4): `label` names the group to VoiceOver only.
 public struct WSIESoFarRow: View {
-    private let title: String
+    private let label: String
     private let stickers: [WSIESticker]
     private let undoTitle: String
     private let onUndo: (() -> Void)?
 
-    /// - Parameter onUndo: nil hides Undo (nothing to take back).
-    public init(title: String, stickers: [WSIESticker], undoTitle: String, onUndo: (() -> Void)?) {
-        self.title = title
+    /// - Parameters:
+    ///   - label: what VoiceOver calls the row ("So far"), read before the
+    ///     stickers.
+    ///   - onUndo: nil hides Undo (nothing to take back).
+    public init(label: String, stickers: [WSIESticker], undoTitle: String, onUndo: (() -> Void)?) {
+        self.label = label
         self.stickers = stickers
         self.undoTitle = undoTitle
         self.onUndo = onUndo
@@ -224,16 +232,18 @@ public struct WSIESoFarRow: View {
         // Undo goes under the stickers at accessibility sizes, so the flow
         // keeps the full row (WSIEFlowLayout).
         WSIEAdaptiveStack(spacing: WSIESpace.s2) {
+            // The row keeps its height with no stickers, so the first one
+            // does not push the question down.
             WSIEFlowLayout() {
-                Text(title)
-                    .wsieText(WSIEType.eyebrow, color: WSIEColor.textSecondary)
-                    .frame(minHeight: WSIESize.minTapTarget)
                 ForEach(Array(stickers.enumerated()), id: \.element.id) { index, sticker in
                     WSIEStickerView(sticker: sticker, tilt: index.isMultiple(of: 2) ? -WSIEMove.stickerTilt : WSIEMove.stickerTilt)
                         .transition(.wsieChipChange)
                 }
             }
-            .accessibilityElement(children: .combine)
+            .frame(minHeight: WSIESize.minTapTarget)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(([label] + stickers.map(\.label)).joined(separator: ", "))
+            .accessibilityHidden(stickers.isEmpty)
             Spacer(minLength: 0)
             if let onUndo {
                 WSIETextButton(undoTitle, systemImage: WSIEIcon.undo, action: onUndo)
@@ -265,14 +275,16 @@ private struct WSIEStickerView: View {
 }
 
 /// The empty plate that is the "Just tell me" button on the decide screen.
-/// Primary-button semantics; VoiceOver reads "Just tell me. One tap, one dish."
+/// Primary-button semantics; VoiceOver reads the title, then the subtitle
+/// when there is one. The Copy rules give it none (DesignDoc.md, Copy,
+/// rule 2).
 public struct WSIEPlateButton: View {
     private let title: String
-    private let subtitle: String
+    private let subtitle: String?
     private let action: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    public init(title: String, subtitle: String, action: @escaping () -> Void) {
+    public init(title: String, subtitle: String? = nil, action: @escaping () -> Void) {
         self.title = title
         self.subtitle = subtitle
         self.action = action
@@ -285,14 +297,16 @@ public struct WSIEPlateButton: View {
                 VStack(spacing: WSIESpace.s1) {
                     Text(title)
                         .wsieText(WSIEType.headline)
-                    Text(subtitle)
-                        .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
+                    if let subtitle {
+                        Text(subtitle)
+                            .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
+                    }
                 }
                 .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: WSIESize.minTapTarget)
         }
         .buttonStyle(WSIEPressStyle(.plain))
-        .accessibilityLabel("\(title). \(subtitle)")
+        .accessibilityLabel(subtitle.map { "\(title). \($0)" } ?? title)
     }
 }

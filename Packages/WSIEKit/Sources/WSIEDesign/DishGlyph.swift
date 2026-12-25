@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One dish map (design/glyphs/README.md): a vessel, its fill, up to three
 /// toppings in slot order, and the cuisine whose placemat sits under it.
-public nonisolated struct WSIEDishArt: Sendable, Hashable {
+public nonisolated struct WSIEDishArt: Sendable, Hashable, Decodable {
     public let vessel: String
     /// nil means the vessel's first fill.
     public let fill: String?

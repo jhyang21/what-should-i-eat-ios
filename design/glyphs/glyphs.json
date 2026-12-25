@@ -9,29 +9,6 @@
     },
     "toppingBox": 48
   },
-  "defaultVessel": {
-    "_rule": "Suggests a vessel for a catalogue dish; the dish map decides. First rule that matches wins.",
-    "rules": [
-      {
-        "when": {
-          "course": "drink"
-        },
-        "vessel": "cup"
-      },
-      {
-        "when": {
-          "course": "dessert",
-          "maxTemp": 0
-        },
-        "vessel": "cup",
-        "note": "frozen or iced desserts (attribute temp 0), e.g. halo-halo, shave ice"
-      },
-      {
-        "when": "format",
-        "vessel": "the first vessel whose formats list the dish's format"
-      }
-    ]
-  },
   "vessels": {
     "rice_plate": {
       "name": "Rice plate",
@@ -364,6 +341,45 @@
         }
       ]
     },
+    "wrap": {
+      "name": "Wrap",
+      "formats": [
+        "handheld"
+      ],
+      "fills": [
+        "flour"
+      ],
+      "hasFront": true,
+      "files": {
+        "flour": {
+          "back": "vessels/wrap.flour.back.svg",
+          "front": "vessels/wrap.flour.front.svg"
+        }
+      },
+      "slots": [
+        {
+          "x": 100,
+          "y": 78,
+          "scale": 0.95,
+          "rotation": 0,
+          "role": "main"
+        },
+        {
+          "x": 80,
+          "y": 82,
+          "scale": 0.8,
+          "rotation": -15,
+          "role": "side"
+        },
+        {
+          "x": 121,
+          "y": 80,
+          "scale": 0.75,
+          "rotation": 15,
+          "role": "garnish"
+        }
+      ]
+    },
     "taco": {
       "name": "Tacos",
       "formats": [
@@ -404,45 +420,6 @@
           "y": 96,
           "scale": 0.6,
           "rotation": 0,
-          "role": "garnish"
-        }
-      ]
-    },
-    "wrap": {
-      "name": "Wrap",
-      "formats": [
-        "handheld"
-      ],
-      "fills": [
-        "flour"
-      ],
-      "hasFront": true,
-      "files": {
-        "flour": {
-          "back": "vessels/wrap.flour.back.svg",
-          "front": "vessels/wrap.flour.front.svg"
-        }
-      },
-      "slots": [
-        {
-          "x": 100,
-          "y": 78,
-          "scale": 0.95,
-          "rotation": 0,
-          "role": "main"
-        },
-        {
-          "x": 80,
-          "y": 82,
-          "scale": 0.8,
-          "rotation": -15,
-          "role": "side"
-        },
-        {
-          "x": 121,
-          "y": 80,
-          "scale": 0.75,
-          "rotation": 15,
           "role": "garnish"
         }
       ]
@@ -535,7 +512,8 @@
       "name": "Slice",
       "formats": [
         "handheld",
-        "bread"
+        "bread",
+        "plate"
       ],
       "fills": [
         "red",
@@ -572,6 +550,45 @@
           "y": 132,
           "scale": 0.65,
           "rotation": 8,
+          "role": "garnish"
+        }
+      ]
+    },
+    "board": {
+      "name": "Board",
+      "formats": [
+        "shareable"
+      ],
+      "fills": [
+        "wood"
+      ],
+      "hasFront": false,
+      "files": {
+        "wood": {
+          "back": "vessels/board.wood.back.svg",
+          "front": null
+        }
+      },
+      "slots": [
+        {
+          "x": 100,
+          "y": 122,
+          "scale": 0.9,
+          "rotation": 0,
+          "role": "main"
+        },
+        {
+          "x": 62,
+          "y": 126,
+          "scale": 0.8,
+          "rotation": 0,
+          "role": "side"
+        },
+        {
+          "x": 138,
+          "y": 126,
+          "scale": 0.8,
+          "rotation": 0,
           "role": "garnish"
         }
       ]
@@ -860,45 +877,6 @@
           "scale": 0.85,
           "rotation": 0,
           "role": "bottom"
-        }
-      ]
-    },
-    "board": {
-      "name": "Board",
-      "formats": [
-        "shareable"
-      ],
-      "fills": [
-        "wood"
-      ],
-      "hasFront": false,
-      "files": {
-        "wood": {
-          "back": "vessels/board.wood.back.svg",
-          "front": null
-        }
-      },
-      "slots": [
-        {
-          "x": 100,
-          "y": 122,
-          "scale": 0.9,
-          "rotation": 0,
-          "role": "main"
-        },
-        {
-          "x": 62,
-          "y": 126,
-          "scale": 0.8,
-          "rotation": 0,
-          "role": "side"
-        },
-        {
-          "x": 138,
-          "y": 126,
-          "scale": 0.8,
-          "rotation": 0,
-          "role": "garnish"
         }
       ]
     }
