@@ -35,11 +35,13 @@ public protocol LocalSearching: Sendable {
 /// (app spec 2.1), else the fallback when Yelp is down or not set up.
 ///
 /// Apple has no ratings, price levels or opening-hours filter, so its places
-/// carry none, and "cheaper" and "open now" come back in
-/// `unappliedRefinements`. The ladder is walked here with the rule
-/// `wsie_nearby` uses on the server.
+/// carry none, and it supports "closer" alone. The ladder is walked here
+/// with the rule `wsie_nearby` uses on the server.
 public struct AppleSearchProvider: RestaurantProvider {
     public let source = PlaceSource.apple
+    public let supportedRefinements = AppleSearchProvider.refinements
+    /// Its radius and sort make "closer".
+    static let refinements: Set<PlaceRefinement> = [.closer]
 
     private let local: any LocalSearching
 
@@ -76,28 +78,26 @@ public struct AppleSearchProvider: RestaurantProvider {
             if places.count >= threshold { break ladder }
         }
 
-        let (refinements, qualifiers) = Self.unapplied(query)
+        let unapplied = Self.unappliedQualifiers(query)
 
         guard let best, !best.places.isEmpty else {
             return ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: nil,
-                                  unappliedRefinements: refinements, unappliedQualifiers: qualifiers)
+                                  unappliedQualifiers: unapplied)
         }
         return ProviderResult(
             places: best.places,
             matchedTerm: query.search.ladder[best.rung],
             rung: best.rung,
             attribution: nil,
-            unappliedRefinements: refinements,
-            unappliedQualifiers: qualifiers
+            unappliedQualifiers: unapplied
         )
     }
 
-    /// What this provider leaves unapplied for `query`; `FixtureProvider.apple`
-    /// reports the same. Apple has no price or opening-hours filter. Diet
-    /// words go into the search text, which ranks by them but filters
-    /// nothing, so none of them counts as applied.
-    static func unapplied(_ query: ProviderQuery) -> Unapplied {
-        (query.filters.requestedRefinements, query.search.qualifiers)
+    /// The diet words this provider leaves unapplied for `query`: all of
+    /// them; `FixtureProvider.apple` reports the same. They go into the
+    /// search text, which ranks by them but filters nothing.
+    static func unappliedQualifiers(_ query: ProviderQuery) -> [String] {
+        query.search.qualifiers
     }
 
     static func places(from hits: [LocalSearchHit], query: ProviderQuery) -> [Place] {

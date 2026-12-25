@@ -461,15 +461,19 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   texts and the privacy manifest now describe a build with Yelp off, and
   `scripts/tests/test_yelp_switch.py` fails when they and the value
   disagree, or a second place sets or decides it. Turning it on needs a
-  paid Yelp plan (the owner) and, in the same PR, the Yelp-on texts (`main`
-  at 9d17696, plus the saved-place lookup lines of `feature-settings`).
+  paid Yelp plan (the owner) and `docs/store/yelp-on.patch`, which holds
+  the switch and every Yelp-on text; the same test proves that it still
+  applies and that the texts then match.
   Owed when each branch takes this change: `feature-settings` (branch D's
   writer): "What's shared" and Acknowledgements name Yelp; make both follow
-  `FeatureDependencies.asksYelp`. `feature-meals` (branch C's writer): no
-  Yelp link on a row while `asksYelp` is false (app spec 6.3). The
-  Nearby branch (B's writer): Apple can apply neither Cheaper nor Open now
-  (`AppleSearchProvider.unapplied`), so with one source those buttons never
-  work; hide them or show why. The lead decides which.
+  `FeatureDependencies.asksYelp`. The Nearby branch (B's writer): show
+  Closer, Cheaper and Open now only when in
+  `PlaceResults.supportedRefinements` (lead's ruling, 2026-12-25). Each
+  provider declares what it can apply; Apple applies Closer alone. That
+  branch also owes a model test (Apple's results offer Closer alone), and
+  its `PlaceResults(` calls need the new `supportedRefinements` argument.
+  A saved Yelp place whose lookup fails shows the dish only, and no link is
+  ever built from an id (app spec 6.3, D9): `YelpLinks.businessPage` is gone.
   Off, App Attest does not run either (lead's ruling, 2026-12-24): nothing
   registers, a key an earlier build left goes at launch, and the install id
   goes out with shared usage data only. Turning Yelp on brings App Attest

@@ -47,7 +47,7 @@ policy" link in Settings that opens the hosted
 the app sends usage events, an install ID, the search point and search
 words. It now declares Device ID, Product Interaction, Precise Location and
 Search History, matching `docs/store/app-privacy-answers.md` (since then,
-Yelp off in the build took out the last two; `docs/app-spec.md`, 2.1).
+a first release with Yelp off took out the last two; `docs/app-spec.md`, 2.1).
 Checked by
 parsing the file with Python's `plistlib`; the `macos` CI job checks the
 file reaches the bundle.
@@ -59,7 +59,7 @@ Guidelines 2.1 (complete apps) and 4.2 (minimum functionality). No build
 from `main` can be submitted until Phase 9 lands.
 
 **H5. Yelp trial terms forbid a public release.** Resolved for the first
-release: Yelp is off in the build (`Config/App.xcconfig`; `docs/app-spec.md`,
+release, which ships with Yelp off (`Config/App.xcconfig`; `docs/app-spec.md`,
 2.1). It stands again for a release that turns it on. The finding as
 written:
 Yelp API Terms 7.3: "During the free trial period, you may not publicly
@@ -112,7 +112,7 @@ The app, App Attest and location are untested there. Recommend turning
 both off for 1.0.
 
 **M5. App Attest key rows are never deleted.** None are made while Yelp is
-off in the build. The finding as written, for a release that turns it on:
+off, as in the first release. The finding as written, for a release that turns it on:
 `supabase/migrations_reference/20261210120000_wsie_init.sql`,
 `wsie_attest_keys` ("inserted once and never overwritten"; no prune job).
 Each row holds the HMAC of an install ID. Guideline 5.1.1(i) asks the

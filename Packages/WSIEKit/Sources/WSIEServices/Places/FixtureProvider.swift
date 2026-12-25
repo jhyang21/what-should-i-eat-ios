@@ -20,37 +20,42 @@ public final class FixtureProvider: RestaurantProvider {
 
     public let source: PlaceSource
     private let outcome: Outcome
-    private let unapplied: @Sendable (ProviderQuery) -> Unapplied
+    public let supportedRefinements: Set<PlaceRefinement>
+    private let unappliedQualifiers: @Sendable (ProviderQuery) -> [String]
     private let attribution: Attribution?
     private let log = Mutex<[ProviderQuery]>([])
 
     /// - Parameters:
-    ///   - unapplied: what this provider leaves unapplied for a query; it
-    ///     comes back in `unappliedRefinements` and `unappliedQualifiers`,
-    ///     cut to what the query asked for, and an unapplied refinement
-    ///     filters nothing. By default it applies everything.
+    ///   - supportedRefinements: any other refinement filters nothing. By
+    ///     default it applies them all.
+    ///   - unappliedQualifiers: the diet words it leaves unapplied for a
+    ///     query, cut to what the query asked for. By default none.
     public init(
         source: PlaceSource,
         outcome: Outcome,
-        unapplied: @escaping @Sendable (ProviderQuery) -> Unapplied = { _ in ([], []) },
+        supportedRefinements: Set<PlaceRefinement> = Set(PlaceRefinement.allCases),
+        unappliedQualifiers: @escaping @Sendable (ProviderQuery) -> [String] = { _ in [] },
         attribution: Attribution? = nil
     ) {
         self.source = source
         self.outcome = outcome
-        self.unapplied = unapplied
+        self.supportedRefinements = supportedRefinements
+        self.unappliedQualifiers = unappliedQualifiers
         self.attribution = attribution
     }
 
     /// The recorded Yelp set, with Yelp's credit line; it leaves unapplied
     /// what `YelpEdgeProvider` does.
     public static func yelp(_ outcome: Outcome = .places(PlaceFixtures.yelp, rung: 0)) -> FixtureProvider {
-        FixtureProvider(source: .yelp, outcome: outcome, unapplied: { YelpEdgeProvider.unapplied($0) }, attribution: .yelpDefault)
+        FixtureProvider(source: .yelp, outcome: outcome,
+                        unappliedQualifiers: { YelpEdgeProvider.unappliedQualifiers($0) }, attribution: .yelpDefault)
     }
 
-    /// The recorded Apple set; it leaves unapplied what `AppleSearchProvider`
-    /// does.
+    /// The recorded Apple set; it supports and leaves unapplied what
+    /// `AppleSearchProvider` does.
     public static func apple(_ outcome: Outcome = .places(PlaceFixtures.apple, rung: 0)) -> FixtureProvider {
-        FixtureProvider(source: .apple, outcome: outcome, unapplied: { AppleSearchProvider.unapplied($0) })
+        FixtureProvider(source: .apple, outcome: outcome, supportedRefinements: AppleSearchProvider.refinements,
+                        unappliedQualifiers: { AppleSearchProvider.unappliedQualifiers($0) })
     }
 
     /// Every query this provider was asked, in order.
@@ -61,11 +66,9 @@ public final class FixtureProvider: RestaurantProvider {
         try Task.checkCancellation()
         let filters = query.filters
         // A real provider can leave unapplied only what the query asked for.
-        let rule = unapplied(query)
-        let refinements = rule.refinements.intersection(filters.requestedRefinements)
-        let qualifiers = rule.qualifiers.filter { query.search.qualifiers.contains($0) }
+        let qualifiers = unappliedQualifiers(query).filter { query.search.qualifiers.contains($0) }
         let none = ProviderResult(places: [], matchedTerm: nil, rung: nil, attribution: attribution,
-                                  unappliedRefinements: refinements, unappliedQualifiers: qualifiers)
+                                  unappliedQualifiers: qualifiers)
 
         switch outcome {
         case .failure(let failure):
@@ -81,10 +84,10 @@ public final class FixtureProvider: RestaurantProvider {
             }
         case .places(let recorded, let recordedRung):
             var places = recorded
-            if let cap = filters.priceMax, !refinements.contains(.cheaper) {
+            if let cap = filters.priceMax, supportedRefinements.contains(.cheaper) {
                 places = places.filter { ($0.priceLevel ?? 1) <= cap }
             }
-            if filters.openNow, !refinements.contains(.openNow) {
+            if filters.openNow, supportedRefinements.contains(.openNow) {
                 places = places.filter { $0.isClosedNow != true }
             }
             if filters.sort == .distance {
@@ -99,7 +102,6 @@ public final class FixtureProvider: RestaurantProvider {
                 matchedTerm: ladder[rung],
                 rung: rung,
                 attribution: attribution,
-                unappliedRefinements: refinements,
                 unappliedQualifiers: qualifiers
             )
         }

@@ -1,5 +1,6 @@
 #if DEBUG
 import Testing
+import WSIEServices
 @testable import WSIEFeatures
 
 /// After a wipe the composition root replaces only the parts that hold
@@ -24,14 +25,19 @@ struct FeatureDependenciesTests {
         #expect(replaced.directions as AnyObject === deps.directions as AnyObject)
     }
 
-    /// The copy's Yelp switch is the search's own source list.
-    @Test func asksYelpFollowsTheSearchsSources() throws {
+    /// The copy's Yelp switch is the search's own source list. A fixture
+    /// with Yelp off looks up no saved Yelp place either, as the build does.
+    @Test func asksYelpFollowsTheSearchsSources() async throws {
         var parts = FixtureParts()
         let on = try FeatureDependencies.fixture(parts)
         parts.asksYelp = false
         let off = try FeatureDependencies.fixture(parts)
         #expect(on.asksYelp)
         #expect(!off.asksYelp)
+
+        let saved = try #require(PlaceFixtures.yelp.first).ref
+        #expect(try await on.placeLookup.place(saved) != nil)
+        await #expect(throws: ProviderFailure.notConfigured) { try await off.placeLookup.place(saved) }
     }
 }
 #endif

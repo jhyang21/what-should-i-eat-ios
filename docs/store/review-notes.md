@@ -22,13 +22,16 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
   asks for a city, ZIP code or address, and never picks a place itself.
 - **Offline:** picking, saved meals and history work; Nearby says it is
   offline.
-- **Third party:** places come from Apple Maps, marked as such, with no
-  ratings (Yelp is off in the build; `docs/app-spec.md`, 2.1).
+- **Third party:** in the first release (Yelp off; `docs/app-spec.md`,
+  2.1) places come from Apple Maps, marked as such, with no ratings. With
+  Yelp on they come from Yelp, through our server, and from Apple Maps,
+  marked as such, when Yelp cannot answer or finds nothing.
 - **Diet claims** (1.4.1): typical recipe only, never "safe", no halal or
   kosher certification.
 - **Data:** no ads, no tracking; usage data sharing is off until the person
   turns it on (5.1.1(ii)), and where the switch is; the install ID goes
-  only with that data; Delete everything.
+  only with that data, and with Yelp on also with App Attest setup, place
+  searches and lookups; Delete everything.
 
 ## Check before each submission
 

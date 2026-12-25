@@ -59,8 +59,7 @@ on iOS 27.2, no Swift warnings). No open entries there.
    that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
    `Config/App.xcconfig`, `YELP_PROVIDER_ENABLED` → `YelpProviderEnabled`:
    `AppEnvironmentTests.theYelpSwitchReachesTheBundle` checks it for Debug;
-   the `beta` lane checks the archive before it uploads. That Fastfile line
-   has not run: removed once a TestFlight run passes it.
+   the `beta` lane checks the archive before it uploads (section 6, `check_archive_switch.py`).
 5. `Gemfile.lock` — locked on Windows with `arm64-darwin` and
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
    allows Ruby 3.3, but no macOS `bundle install` has used it yet.
@@ -676,6 +675,11 @@ marker (app spec 2.1, "The data-sharing switch"; 2.5, "Epoch"; 3.2,
     environment.didBecomeActive().value`; `DataStore.onDisk(url:)` opened
     on the file before the launch opens it), and the public
     `AppShell.telemetryEnabledForTests()` in `#if DEBUG`.
+12. The Yelp switch in `App/AppEnvironment.swift` and
+    `App/WhatShouldIEatApp.swift`, `NoAppAttest.clearingStoredKey()`,
+    `RestaurantProvider.supportedRefinements` and
+    `FixturePlaceLookup.asking(_:)` — Swift 6 compile. Windows only parses
+    them. Removed once the `macos` job builds them.
 
 Screenshots run 49243723279 (the first full tour, every state in all
 four configurations) proved the two tour entries: every sheet and cover
@@ -715,3 +719,7 @@ Run time (open until the named check passes):
    background; the log shows "marker cleared" each time it was set.
    Removed once a hosted test drives `afterFirstFrame` or that pass is
    done.
+5. `fastlane/Fastfile`, the `sh` call to
+   `scripts/ci/check_archive_switch.py` — written from memory of fastlane
+   (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
+   Removed once the first `beta` run passes it.
