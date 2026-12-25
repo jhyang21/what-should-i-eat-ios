@@ -124,7 +124,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `scripts/ci/check_shipped_migrations.py` before it builds. It fails while
   the app target links a WSIEKit product that reaches WSIEData (directly or
   through another target) and `shipped-migrations` does not list every
-  migration in `Schema.swift`. Until the first such TestFlight build, v1 may
+  migration in `Schema.swift`. It also fails, whatever the app links,
+  when a listed migration's fingerprint, computed from the source, is not
+  the listed one. Until the first such TestFlight build, v1 may
   still change; from then on it is frozen. Listed 2026-12-24, before the
   first upload, with the data-sharing default already off.
 - 2026-12-24, open: turning data sharing off can leave old events for the
