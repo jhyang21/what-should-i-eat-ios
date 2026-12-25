@@ -53,6 +53,11 @@ jobs:
       - name: Bundle safety gates
         run: swift run -c release wsie-safety --gates safety-gates.json
 
+      # The quality gates on the bundle, with the release-build timing gates
+      # (engine-spec section 7, "Timing").
+      - name: Bundle quality gates
+        run: swift run -c release wsie-sim --gates quality-gates.json
+
   # Fails if a tracked file names a sibling product, a person or a local
   # user path. The public repo must never carry them.
   hygiene:
