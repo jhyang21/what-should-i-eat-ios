@@ -3,7 +3,7 @@
 the local workflows it calls).
 
     python -I -B scripts/preflight.py           every step but the Swift package
-    python -I -B scripts/preflight.py --swift   also the Swift package build, tests and safety runs, and the features typecheck (slow)
+    python -I -B scripts/preflight.py --swift   also the Swift package build, tests and safety runs, and the features typecheck and tests (slow)
     python -I -B scripts/preflight.py --list    print the steps; run nothing
 
 Each step runs as its own process, from the folder CI runs it in, and prints one line:
@@ -185,6 +185,8 @@ STEPS = (
 
     # features-typecheck job
     Step("features compile", ".", ("python3 -I -B scripts/typecheck_features.py",), needs=("swift", "GRDB")),
+    # Its own step, so a red or slow test run never hides the compile's result.
+    Step("features tests", ".", ("python3 -I -B scripts/typecheck_features.py --test",), needs=("swift", "GRDB")),
 )
 
 # Checks CI cannot make: Internal steps with no CI line.

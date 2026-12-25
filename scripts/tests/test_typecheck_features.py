@@ -1,5 +1,5 @@
-"""Tests for scripts/typecheck_features.py: its cuts and the package it writes. They build
-nothing. Run: python -m unittest discover -s scripts/tests"""
+"""Tests for scripts/typecheck_features.py: its cuts, the package it writes and its time
+budget. They build nothing. Run: python -m unittest discover -s scripts/tests"""
 
 import contextlib
 import io
@@ -7,6 +7,7 @@ import json
 import re
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -85,6 +86,12 @@ class Kit(unittest.TestCase):
         self.write(VIEW, "import Foundation\nlet a: URLRequest\n")
         self.assertEqual(self.result(), {VIEW: "import FoundationNetworking; import Foundation\nlet a: URLRequest\n"})
 
+    def test_a_source_is_compiled_under_its_real_path(self):
+        files = tc.at_real_paths({VIEW: b"struct A {}\n", "Sources/A.json": b"{}"}, self.kit)
+        self.assertEqual(files, {
+            VIEW: f'#sourceLocation(file: "{(self.kit / VIEW).as_posix()}", line: 1)\nstruct A {{}}\n'.encode(),
+            "Sources/A.json": b"{}"})
+
     def test_asset_catalogs_stay_out(self):
         self.write("Sources/WSIEDesign/Resources/A.xcassets/Contents.json", "{}")
         self.assertEqual(self.result(), {})
@@ -140,13 +147,48 @@ class Run(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("--fetch", out)
 
-    def test_a_failed_build_says_stand_in_or_real(self):
+    def run_failed_build(self, *argv):
         with mock.patch.object(tc, "grdb_checkout", return_value=Path(__file__).parent), \
                 mock.patch.object(tc, "grdb_files", return_value={}), mock.patch.object(tc, "write_tree"), \
                 mock.patch.object(tc.subprocess, "run", return_value=mock.Mock(returncode=1)):
-            code, out = self.run_main()
+            return self.run_main(*argv)
+
+    def test_a_failed_build_says_stand_in_or_real(self):
+        code, out = self.run_failed_build()
         self.assertEqual(code, 1)
         self.assertIn("Stand-in or real?", out)
+
+    def test_code_that_does_not_compile_runs_no_test(self):
+        with mock.patch.object(tc, "run_tests") as run_tests:
+            code, out = self.run_failed_build("--test")
+        self.assertEqual(code, 1)
+        self.assertIn("the tests did not run", out)
+        run_tests.assert_not_called()
+
+    def run_script(self, script, seconds=60):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return tc.run_tests([sys.executable, "-I", "-c", script], ".", seconds)
+
+    def test_a_test_run_passes_only_if_a_test_passed(self):
+        self.assertIsNone(self.run_script("print('Test run with 39 tests in 7 suites passed after 2 seconds.')"))
+        self.assertIn("no test passed", self.run_script("print('Test run with 0 tests in 0 suites passed after 0 s.')"))
+        self.assertIn("no test passed", self.run_script(""))
+        self.assertIn("exited 3", self.run_script("print('Test run with 2 tests passed after 1 s.'); raise SystemExit(3)"))
+
+    def test_a_run_past_its_budget_is_stopped_with_its_children_and_names_the_test(self):
+        with tempfile.TemporaryDirectory() as folder:
+            alive = Path(folder) / "alive"
+            # The child writes the file well after the budget, unless it was stopped too.
+            child = f"import time; time.sleep(6); open({str(alive)!r}, 'w').close()"
+            script = ("import subprocess, sys, time\n"
+                      "print('Test quick() started.\\nTest slow(_:) started.\\n"
+                      "Test quick() passed after 1 seconds.', flush=True)\n"
+                      f"subprocess.Popen([sys.executable, '-I', '-c', {child!r}])\ntime.sleep(60)")
+            why = self.run_script(script, seconds=3)
+            time.sleep(5)
+            self.assertFalse(alive.exists())
+        self.assertIn("budget of 3 s", why)
+        self.assertTrue(why.endswith("Not finished: slow(_:)"), why)
 
     def test_write_tree_removes_a_stale_file_and_keeps_the_build(self):
         with tempfile.TemporaryDirectory() as name:

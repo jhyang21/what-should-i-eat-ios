@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Compile WSIEFeatures and its tests without Xcode, on Windows or Linux.
+"""Compile WSIEFeatures and its tests, and run them, without Xcode, on Windows or Linux.
 
     python -I -B scripts/typecheck_features.py --fetch  clone GRDB at Package.swift's version, once
     python -I -B scripts/typecheck_features.py          write the package, then build it
+    python -I -B scripts/typecheck_features.py --test   the same, then run the feature tests
 
 It writes a copy of the package under Packages/WSIEKit/.build/typecheck/: the real
 sources of every layer, less what scripts/typecheck/cuts.json lists, with the stand-ins
 in scripts/typecheck/stand-ins/ in place of Apple's modules. `swift build --build-tests`
-then compiles it. Nothing is run.
+then compiles it.
 
 A pass proves that the feature code and its tests agree with the declarations in
 WSIEData, WSIEServices and WSIEDesign (names, types, isolation, missing imports). It
 proves nothing about an Apple API: the stand-ins are written from memory. Only a Mac
-build retires an entry in docs/compile-risk.md. See docs/app-spec.md, 7.4.
+build retires an entry in docs/compile-risk.md. The tests run on the same stand-ins, so
+a green run proves the models' own logic and no Apple call. See docs/app-spec.md, 7.4.
 
 Every cut is an entry in cuts.json with its reason. An entry that names a file that is
 gone, or that finds nothing to cut, fails the run. Standard library only; only --fetch
@@ -24,8 +26,10 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +43,11 @@ GRDB_URL = "https://github.com/groue/GRDB.swift.git"
 
 LAYERS = ("DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures")
 TESTS = "WSIEFeaturesTests"
+# The time budget of one test run, without the build: main's 39 tests take 3 s on the build
+# PC, and a CI runner is several times slower. A run over it is a hang: it is stopped and
+# fails, and nothing runs it again. If tests that all pass come near it, find the slow one
+# before raising it. Owner: whoever maintains this script.
+TEST_SECONDS = 120
 # Asset catalogs need Xcode's actool; the generated manifest does not declare them.
 SKIPPED_SUFFIX = ".xcassets"
 
@@ -58,6 +67,12 @@ typecheck: the build failed. Stand-in or real? For each error above:
   - No error is listed at all: the toolchain stopped (low memory, or another build running).
     Run it again on its own.
 A new Apple call still needs its entry in docs/compile-risk.md; a pass here does not retire one."""
+
+
+TEST_GUIDANCE = """\
+typecheck: the feature tests failed; the compile is its own check. A failure is real unless
+the test reaches an Apple call: a stand-in answers that one, so read it in
+scripts/typecheck/stand-ins/ first. Never skip a test to pass this check."""
 
 
 class CutError(Exception):
@@ -197,6 +212,13 @@ def sources(kit=KIT, cuts=None):
     return files
 
 
+def at_real_paths(files, kit=KIT):
+    """Each source compiled as the file it was copied from, so an error names that file and
+    a test that reads a file next to `#filePath` reads the repo's, not the copy's."""
+    return {name: f'#sourceLocation(file: "{(kit / name).as_posix()}", line: 1)\n'.encode("utf-8") + data
+            if name.endswith(".swift") else data for name, data in files.items()}
+
+
 def stand_ins():
     """A folder named like a layer adds its files to that layer; any other is a module."""
     return {f"Sources/{p.relative_to(STAND_INS).as_posix()}": p.read_bytes()
@@ -274,9 +296,46 @@ def write_tree(folder, files):
             path.write_bytes(data)
 
 
+def stop(process):
+    """Ends the run and everything it started; the test program is a child of `swift`."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
+    else:
+        os.killpg(process.pid, signal.SIGKILL)
+    process.wait()
+
+
+def run_tests(command, folder, seconds):
+    """Runs `command` once. Returns None when it passed, else why it did not."""
+    # A file, not a pipe: a test program that outlives its parent cannot hold a file open on us.
+    with tempfile.TemporaryFile() as log:
+        process = subprocess.Popen(command, cwd=folder, stdout=log, stderr=subprocess.STDOUT,
+                                   start_new_session=os.name != "nt")
+        try:
+            code = process.wait(timeout=seconds)
+        except subprocess.TimeoutExpired:
+            code = None
+            stop(process)
+        log.seek(0)
+        text = log.read().decode("utf-8", "replace")
+    print(text)
+    if code is None:
+        started = re.findall(r"Test (\w+\(.*?\)) started", text)
+        ended = set(re.findall(r"Test (\w+\(.*?\)) (?:with \d+ test cases? )?(?:passed|failed)", text))
+        return (f"the tests ran past their budget of {seconds} s and were stopped. Not finished: "
+                + (", ".join(t for t in started if t not in ended) or "none had started"))
+    if code:
+        return f"the test run exited {code}"
+    if not re.search(r"Test run with [1-9]\d* tests?\b.* passed", text):
+        return "the run says no test passed"
+    return None
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Compile WSIEFeatures and its tests without Xcode.")
-    parser.add_argument("--fetch", action="store_true", help="clone GRDB at Package.swift's version; build nothing")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--fetch", action="store_true", help="clone GRDB at Package.swift's version; build nothing")
+    mode.add_argument("--test", action="store_true", help="run the feature tests after the build")
     args = parser.parse_args(argv)
     try:
         if args.fetch:
@@ -285,7 +344,7 @@ def main(argv):
         if not checkout.is_dir():
             print("typecheck: no GRDB checkout; run python -I -B scripts/typecheck_features.py --fetch")
             return 1
-        write_tree(PACKAGE, {**sources(), **stand_ins(), **grdb_files(checkout, os.name == "nt"),
+        write_tree(PACKAGE, {**at_real_paths(sources()), **stand_ins(), **grdb_files(checkout, os.name == "nt"),
                              "Package.swift": manifest().encode("utf-8")})
     except CutError as ex:
         print(f"typecheck: {ex}")
@@ -293,9 +352,15 @@ def main(argv):
     swift = [str(ROOT / "scripts" / "swiftw.cmd")] if os.name == "nt" else ["swift"]
     code = subprocess.run([*swift, "build", "--build-tests"], cwd=PACKAGE).returncode
     if code:
-        print(GUIDANCE)
-    return 1 if code else 0
+        print("typecheck: the tests did not run: they do not compile." if args.test else GUIDANCE)
+        return 1
+    if args.test and (why := run_tests([*swift, "test", "--skip-build"], PACKAGE, TEST_SECONDS)):
+        print(f"typecheck: {why}\n{TEST_GUIDANCE}")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
+    # The test run prints symbols a Windows console code page lacks.
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main(sys.argv[1:]))

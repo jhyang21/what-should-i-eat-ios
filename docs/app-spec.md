@@ -1290,15 +1290,19 @@ Windows and Linux, before any macOS job runs. It copies the package under
 `.build/`, puts the stand-ins in `scripts/typecheck/stand-ins/` in place of
 Apple's modules, and builds it against the real GRDB and the real
 declarations of every layer. Preflight runs it with `--swift`; CI runs it
-in the `features-typecheck` job. It runs no test.
+in the `features-typecheck` job. With `--test`, a step of its own in both,
+it then runs the feature tests once on that build, within a time budget
+(`TEST_SECONDS`): a run past it is stopped, fails and names the tests that
+had not finished. Nothing runs it again.
 
 - **A pass proves** that the feature code and its tests agree with
   `WSIEData`, `WSIEServices` and `WSIEDesign`: names, types, missing
-  imports of those modules, and actor isolation.
+  imports of those modules, and actor isolation. Passing tests prove the
+  models' own logic over the real catalogue, engine and store.
 - **A pass does not prove** that any Apple symbol exists, takes those
-  arguments or behaves so: the stand-ins are written from memory. It does
-  not check what `scripts/typecheck/cuts.json` leaves out, a layout, or a
-  test's result. Only a Mac build retires an entry in
+  arguments or behaves so: the stand-ins are written from memory, and the
+  tests run on them. It does not check what `scripts/typecheck/cuts.json`
+  leaves out, or a layout. Only a Mac build retires an entry in
   `docs/compile-risk.md`.
 - `cuts.json` is the one list of what is left out of the real sources, each
   entry with its reason. An entry whose file is gone, or that finds nothing

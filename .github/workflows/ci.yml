@@ -87,6 +87,10 @@ jobs:
       - name: Features compile
         run: python3 -I -B scripts/typecheck_features.py
 
+      # Stops itself past the budget in the script (TEST_SECONDS).
+      - name: Features tests
+        run: python3 -I -B scripts/typecheck_features.py --test
+
   # Fails if a tracked file names a sibling product, a person or a local
   # user path. The public repo must never carry them.
   hygiene:
