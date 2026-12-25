@@ -49,6 +49,8 @@ final class DecideHarness {
     let events = StoreEvents()
     /// Epoch reads that fail, for every reader, before one succeeds.
     var failingEpochReads = 0
+    /// What the harness's models said to VoiceOver, in order.
+    private(set) var announced: [String] = []
     /// Wipes so far through `wipe()`.
     private var wipes = 0
 
@@ -70,9 +72,14 @@ final class DecideHarness {
             seed: { seed.value })
     }
 
-    /// A model at home, as the shell makes it at launch (restore included).
+    /// A model at home, as `DecideArea.makeModel` makes it at launch
+    /// (restore included), but heard by `announced`.
     func model() -> DecideModel {
-        DecideArea.makeModel(deps: deps, router: router, events: events, readEpoch: epochReader())
+        let model = DecideModel(
+            deps: deps, router: router, events: events, readEpoch: epochReader(),
+            state: DecideModel.homeState(deps), announce: { [self] in announced.append($0) })
+        model.restore()
+        return model
     }
 
     /// Stands in for the shell's epoch reader (app-spec 2.5, "Epoch"): a
@@ -109,6 +116,11 @@ final class DecideHarness {
     /// sent from a `Task` would be missing here.
     func sent() -> [TelemetryEventType] {
         telemetry.events.map(\.type)
+    }
+
+    /// How many times `type` was sent.
+    func sentCount(_ type: TelemetryEventType) -> Int {
+        sent().filter { $0 == type }.count
     }
 
     /// Impressions in the event log.
@@ -154,6 +166,15 @@ func passes(_ dishId: String, _ settings: RestrictionSettings, _ deps: FeatureDe
     let core = deps.engine.core
     guard let index = core.indexById[dishId] else { return false }
     return HardFilter(settings, core: core).allows(index, core)
+}
+
+/// One custom entry, an ingredient of `dish`, that takes it out by the hard
+/// filter. Nil when none does.
+@MainActor
+func restrictionsHiding(_ dish: Dish, _ deps: FeatureDependencies) -> RestrictionSettings? {
+    dish.ingredients
+        .map { RestrictionSettings(custom: [$0.replacingOccurrences(of: "_", with: " ")]) }
+        .first { !passes(dish.id, $0, deps) }
 }
 
 /// Whether a new instant session under `settings` shows `dishId` or may

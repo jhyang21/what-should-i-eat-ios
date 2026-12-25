@@ -19,16 +19,9 @@ struct DecideRevealView: View {
     /// A refine or a swap replays the layers without growing the placemat
     /// (DesignDoc.md, Refining).
     private let timeline: WSIERevealTimeline
-    /// A live act plays the reveal; a restored or rebuilt session shows
-    /// it still.
-    private let plays: Bool
     @State private var isRevealed: Bool
     /// Whether `start()` has run: once the screen is first uncovered.
     @State private var started = false
-    /// Refine chips that found nothing better for this dish. Hidden, as an
-    /// action that cannot run is hidden (DesignDoc.md, Primary button,
-    /// Disabled); a new dish is a new view, so they return with it.
-    @State private var refused: Set<String> = []
     @Environment(WSIEHaptics.self) private var haptics: WSIEHaptics?
 
     init(model: DecideModel, reveal: RevealState) {
@@ -38,8 +31,9 @@ struct DecideRevealView: View {
         timeline = WSIERevealTimeline(
             toppingCount: DecideRevealCopy.art(reveal.recommendation.primary.dish.id).toppings.count,
             growsPlacemat: !model.revealCanUndo)
-        plays = model.playsReveal
-        _isRevealed = State(initialValue: !plays)
+        // A live act plays the reveal; a restored or rebuilt session shows
+        // it still.
+        _isRevealed = State(initialValue: !model.playsReveal)
     }
 
     private var pick: DishPick { reveal.recommendation.primary }
@@ -60,7 +54,7 @@ struct DecideRevealView: View {
                         isRevealed: isRevealed
                     )
                     .wsieRevealHaptics(timeline, isRevealed: isRevealed)
-                    .wsieRevealSettled(timeline, isRevealed: isRevealed) { revealDidSettle() }
+                    .wsieRevealSettled(timeline, isRevealed: isRevealed) { model.dishDidAppear(revision: revision) }
                     dietLines
                         .wsieRevealStep(.text(.diet), of: timeline, isRevealed: isRevealed)
                 }
@@ -74,7 +68,8 @@ struct DecideRevealView: View {
             .padding(.vertical, WSIESpace.s4)
         } action: {
             WSIEPrimaryButton("I'm having this") {
-                haptics?.play(DecideRevealCopy.feedback(model.havingThis(), .imHavingThis))
+                let opened = model.havingThis()
+                haptics?.play(DecideRevealCopy.feedback(opened, .imHavingThis))
             }
             .accessibilityIdentifier(DecideID.havingThis)
             .wsieRevealStep(.controls, of: timeline, isRevealed: isRevealed)
@@ -109,18 +104,20 @@ struct DecideRevealView: View {
             HStack(spacing: WSIESpace.s2) {
                 Spacer(minLength: 0)
                 WSIESaveToggle(WSIESaveAction(isSaved: model.isPrimarySaved, label: "Save") {
-                    haptics?.play(DecideRevealCopy.feedback(model.toggleSave(), .save))
+                    let toggled = model.toggleSave()
+                    haptics?.play(DecideRevealCopy.feedback(toggled, .save))
                 })
             }
             .padding(.horizontal, WSIESize.screenMargin)
             WSIEChipRow(
                 label: "Refine",
-                items: DecideRevealCopy.refineChips.filter { !refused.contains($0.id) },
+                items: DecideRevealCopy.refineChips(without: model.refusedRefinements),
                 undoTitle: model.revealCanUndo ? "Undo" : nil,
                 onUndo: model.revealCanUndo ? { undo() } : nil
             ) { item in
                 guard let kind = Refinement.Kind(rawValue: item.id) else { return }
-                refine(kind, chip: item.id)
+                let refined = model.refine(kind)
+                haptics?.play(DecideRevealCopy.feedback(refined, .refineChip))
             }
             if !reveal.alternatives.isEmpty {
                 VStack(alignment: .leading, spacing: WSIESpace.s3) {
@@ -132,6 +129,8 @@ struct DecideRevealView: View {
                 .padding(.horizontal, WSIESize.screenMargin)
             }
         }
+        // A refused chip fades out as the "Closest match" tile fades in.
+        .wsieAnimation(.fade, value: model.refusedRefinements)
     }
 
     /// Tiles in a row, or a list at accessibility sizes. Each reports when
@@ -151,25 +150,14 @@ struct DecideRevealView: View {
         }
     }
 
-    /// A refine chip. One that finds nothing better leaves with the
-    /// warning haptic, and VoiceOver hears why; the dish stays. One that
-    /// did not run (the reveal had already gone) plays the warning only.
-    private func refine(_ kind: Refinement.Kind, chip: String) {
-        let refined = model.refine(kind)
-        haptics?.play(DecideRevealCopy.feedback(refined, .refineChip))
-        guard !refined, model.revision == revision, case let .revealed(now) = model.state,
-              case .noStrictImprovement = now.notice else { return }
-        withWSIEAnimation(.fade) { _ = refused.insert(chip) }
-        WSIEAnnounce.post("Nothing fits that better.")
-    }
-
     /// The haptic confirms the undo, so it plays only once one happened.
     private func undo() {
         if model.undo() { haptics?.play(.undo) }
     }
 
     /// Starts the reveal. A still one is on screen at once, so it tells
-    /// the model now; a played one tells it from `revealDidSettle()`.
+    /// the model now; a played one tells it once it has settled, by
+    /// WSIEDesign's clock (the short crossfade under Reduce Motion).
     private func start() {
         guard !started else { return }
         started = true
@@ -179,33 +167,19 @@ struct DecideRevealView: View {
             isRevealed = true
         }
     }
-
-    /// The played reveal has finished on screen, by WSIEDesign's clock
-    /// (the short crossfade under Reduce Motion): read the dish out once
-    /// and tell the model (DesignDoc.md, The reveal). A still reveal has
-    /// already told it. A reveal replayed for new restrictions says so
-    /// first: sight has the motion, VoiceOver the words.
-    private func revealDidSettle() {
-        guard plays else { return }
-        let dish = "\(pick.dish.name). \(pick.reason)"
-        if case .updatedForRestrictions = reveal.notice {
-            WSIEAnnounce.post("Updated for your restrictions. \(dish)")
-        } else {
-            WSIEAnnounce.post(dish)
-        }
-        model.dishDidAppear(revision: revision)
-    }
 }
 
 /// The reveal's controls and "I'm having this" take no tap and stay out of
 /// VoiceOver until the reveal has settled on screen, so no act logs a dish
-/// not yet seen (2.4). The model refuses such an act too.
+/// not yet seen (2.4). They take no tap under a sheet or cover either, so a
+/// second tap while Nearby opens is silent; `behindPresentation` keeps them
+/// from VoiceOver then. The model refuses such an act too.
 private struct TakesActsOnceSettled: ViewModifier {
     let model: DecideModel
 
     func body(content: Content) -> some View {
         content
-            .allowsHitTesting(model.isRevealSettled)
+            .allowsHitTesting(model.takesActs)
             .accessibilityHidden(!model.isRevealSettled)
     }
 }
@@ -320,14 +294,37 @@ enum DecideRevealCopy {
         WSIEChipItem(id: Refinement.Kind.moreLike.rawValue, title: "More like this"),
     ]
 
+    /// The chips on screen: all but the refused ones.
+    static func refineChips(without refused: Set<Refinement.Kind>) -> [WSIEChipItem] {
+        refineChips.filter { chip in !refused.contains { $0.rawValue == chip.id } }
+    }
+
+    /// What VoiceOver hears once a played reveal has settled (DesignDoc.md,
+    /// The reveal). One replayed for new restrictions says so first: sight
+    /// has the motion, VoiceOver the words.
+    static func announcement(_ reveal: RevealState) -> String {
+        let pick = reveal.recommendation.primary
+        let dish = "\(pick.dish.name). \(pick.reason)"
+        if case .updatedForRestrictions = reveal.notice { return "Updated for your restrictions. \(dish)" }
+        return dish
+    }
+
+    /// After a refine that found nothing better.
+    static let nothingBetter = "Nothing fits that better."
+
+    /// After a rebuild that could not read: D7's line, since no copy names
+    /// this case and home shows no text.
+    static let somethingWentWrong = "Something went wrong."
+
     /// The refinements the chips offer, in order.
     static var refineKinds: [Refinement.Kind] {
         refineChips.compactMap { Refinement.Kind(rawValue: $0.id) }
     }
 
     /// The haptic for an act whose write may fail: its own when it took,
-    /// the error one when it did not (2.4). The view keys on the act's
-    /// result.
+    /// the error one when it did not (2.4). The view runs the act first and
+    /// passes its result: inside `haptics?.play(…)` the act itself would be
+    /// skipped when no player is set.
     static func feedback(_ succeeded: Bool, _ event: WSIEHapticEvent) -> WSIEHapticEvent {
         succeeded ? event : .errorShown
     }

@@ -29,6 +29,9 @@ final class NavigationTests: XCTestCase {
         tap("Type a place", in: app, then: TourID.Nearby.typePlace)
         tap("Close", in: app, then: TourID.Nearby.results)
         tap("Close", in: app, then: TourID.Decide.reveal)
+        // The reveal takes a tap again once the cover has gone.
+        tap(TourID.Decide.havingThis, in: app, then: TourID.Nearby.results)
+        tap("Close", in: app, then: TourID.Decide.reveal)
     }
 
     /// Taps the one button labelled `button`, then waits for `id`. A screen

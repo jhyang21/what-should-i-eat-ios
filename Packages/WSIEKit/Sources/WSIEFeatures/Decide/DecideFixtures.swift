@@ -56,7 +56,32 @@ enum DecideFixtures {
             guard case let .revealed(reveal) = $0.state, case .noStrictImprovement = reveal.notice else { return false }
             return true
         }),
-        decide("reveal-long-names", wanted: "revealed over the longest names", longNames: true, drive: {
+        decide("reveal-updated", wanted: "revealed, updated for restrictions", drive: { model in
+            // A swap, then a restriction the swapped dish breaks: the
+            // rebuild drops the swap (D4). The first ingredient that takes
+            // the dish out does it.
+            model.justTellMe()
+            seen(model)
+            guard case let .revealed(before) = model.state, let tile = before.alternatives.first?.dish else { return }
+            model.choose(tile.id)
+            for ingredient in tile.ingredients {
+                let entry = ingredient.replacingOccurrences(of: "_", with: " ")
+                try model.deps.store.restrictions.save(RestrictionSettings(custom: [entry]))
+                model.rebuild()
+                if isUpdated(model) { break }
+            }
+        }, reached: { isUpdated($0) }),
+        decide(
+            "reveal-ask-without", wanted: "revealed with an \"Ask without\" line",
+            restrictions: { _ in RestrictionSettings(presets: ["vegan"]) },
+            catalogue: withLeaveOffs,
+            drive: { $0.justTellMe() },
+            reached: {
+                guard case let .revealed(reveal) = $0.state else { return false }
+                return reveal.recommendation.primary.ask?.ask == leaveOff
+            }
+        ),
+        decide("reveal-long-names", wanted: "revealed over the longest names", catalogue: longestNames, drive: {
             $0.justTellMe()
         }, reached: { revealed($0, mode: .instant) }),
         decide("decide-no-dishes", wanted: "noDishes(canUndo)", restrictions: allPresets, drive: { model in
@@ -123,7 +148,7 @@ enum DecideFixtures {
         model.helpMeChoose()
         for _ in 0..<count {
             guard case let .asking(asked) = model.state, let first = asked.options.first else { break }
-            model.answer(first.id)
+            model.answer(first.id, to: asked.question.id)
         }
     }
 
@@ -140,12 +165,30 @@ enum DecideFixtures {
 
     /// The bundled vocabulary over the 12 dishes with the longest names,
     /// ties by id. Owner: branch A; 12 is enough for one reveal and its
-    /// two alternatives to all be long.
-    private static func longestNames(_ bundled: Catalogue) -> Catalogue {
+    /// two alternatives to all be long. `nonisolated`, as `allPresets` is.
+    nonisolated private static func longestNames(_ bundled: Catalogue) -> Catalogue {
         let dishes = bundled.dishes
             .sorted { ($0.name.count, $1.id) > ($1.name.count, $0.id) }
             .prefix(12)
         return Catalogue(vocabulary: bundled.vocabulary, dishes: Array(dishes))
+    }
+
+    /// `Dish.Adaptation.ask` for an item the kitchen can leave off
+    /// (`enums.json`, `asks`).
+    nonisolated private static let leaveOff = "leave_off"
+
+    /// The bundled vocabulary over the dishes with an item to leave off:
+    /// under a diet that may ask, the ones that pass do so by asking.
+    nonisolated private static func withLeaveOffs(_ bundled: Catalogue) -> Catalogue {
+        Catalogue(
+            vocabulary: bundled.vocabulary,
+            dishes: bundled.dishes.filter { $0.adaptable.contains { $0.ask == leaveOff } })
+    }
+
+    /// A rebuild dropped an act the new restrictions refuse.
+    private static func isUpdated(_ model: DecideModel) -> Bool {
+        guard case let .revealed(reveal) = model.state, case .updatedForRestrictions = reveal.notice else { return false }
+        return true
     }
 
     private static func revealed(_ model: DecideModel, mode: SessionMode) -> Bool {
@@ -162,14 +205,14 @@ enum DecideFixtures {
         _ name: String,
         wanted: String,
         restrictions: @escaping (Catalogue) -> RestrictionSettings = { _ in RestrictionSettings() },
-        longNames: Bool = false,
+        catalogue: ((Catalogue) -> Catalogue)? = nil,
         introDone: Bool = true,
         drive: @escaping (DecideModel) throws -> Void,
         reached: @escaping (DecideModel) -> Bool
     ) -> FeatureFixture {
         FeatureFixture(name) {
             var parts = FixtureParts()
-            if longNames { parts.catalogue = longestNames(try Catalogue.bundled()) }
+            if let catalogue { parts.catalogue = catalogue(try Catalogue.bundled()) }
             parts.introDone = introDone
             let deps = try FeatureDependencies.fixture(parts)
             try deps.store.restrictions.save(restrictions(deps.catalogue))

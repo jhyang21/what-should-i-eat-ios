@@ -538,7 +538,7 @@ engine, changes when learning reads it.
 | Alternative tile tapped | — (`session.choosing`, G1) | — | — |
 | "Not this" chip | `events.record(.rejected, dishId: <the dish>)` | rejected | `dish_rejected` |
 | Any other dish chip | — | — | `dish_refined` |
-| "I'm having this" | `history.record(dishId:sessionId:mode:)` (writes `accepted` in the same transaction) | accepted | `dish_accepted`; `guided_completed` when guided |
+| "I'm having this", once per session and dish: a later tap opens Nearby over the same entry and writes and sends nothing | `history.recordOnce(dishId:sessionId:mode:)` (writes `accepted` in the same transaction) | accepted, only when `isNew` | `dish_accepted`; `guided_completed` when guided; both only when `isNew` |
 | Bookmark on reveal | `savedMeals.save(dishId:place: nil, sessionId:mode:)`; `saved` only when `isNew` | saved | `meal_saved` |
 | Bookmark on a place row | `savedMeals.save(dishId:place: place.savableRef, …)`; hidden when `savableRef` is nil | saved | `meal_saved` |
 | Unsave | `savedMeals.remove(dishId:place:)` | — (the event stays) | — |
@@ -566,11 +566,27 @@ an act (an event, the snapshot) never blocks it
 Release. Dish ids go through `knownDishIDs.id(_:)` only.
 
 No act on the reveal (a chip, a tile, the bookmark, "I'm having this")
-runs before the reveal has settled uncovered
-(`DecideModel.isRevealSettled`), so none logs an impression,
-`dish_shown` or `dish_accepted` for a dish not yet seen; until then the
-view takes no tap and VoiceOver skips those controls
-(`DecideModelTests.noRevealActRunsBeforeTheRevealHasSettled`).
+runs before the reveal has settled uncovered, or while a sheet or the
+Nearby cover is over it (`DecideModel.takesActs`), so none logs an
+impression, `dish_shown` or `dish_accepted` for a dish not yet seen, and
+a second tap as Nearby opens does nothing. The view takes no tap
+while an act may not run, and VoiceOver skips those controls until the
+reveal has settled
+(`DecideModelTests.noRevealActRunsBeforeTheRevealHasSettled`,
+`noRevealActRunsUnderASheet`).
+
+"I'm having this" is one decision per dish and session. The rule sits in
+the store, not in the model: `MealHistoryRepository.recordOnce` looks for
+the session's entry for the dish in the transaction that would add one,
+so it holds for every caller and across a relaunch, which keeps the
+session's id. An answered entry is reused; one removed in Meals no longer
+counts, so the next tap adds one (`MealHistoryRepositoryTests`,
+`DecideModelTests.havingThisAgainReopensNearbyOverTheSameEntry`).
+
+An answer names its question (`DecideModel.answer(_:to:)`): pair
+questions share the option ids `a`, `b` and `either`, so a late second tap
+would else answer the next question
+(`DecideModelTests.aLateSecondTapLeavesTheNextQuestionUnanswered`).
 
 A tile counts as seen by the part of it above the pinned bar.
 `WSIEPinnedActionLayout` gives its content the bar's top
@@ -666,9 +682,12 @@ anything shows, so no session built under the old restrictions may stay
 on screen or take another act. When `sessionInput(asOf:)` throws after a
 restriction change, the model leaves the session as Start over does
 (snapshot cleared, `guided_abandoned` if a guided session showed no
-dish), home shows, and the root plays the error haptic and VoiceOver
-hears "Something went wrong." (D7's line; no copy names this case), both
-driven by `DecideModel.failedRebuilds`; no sentence shows. An Undo that cannot read changes nothing and returns false
+dish), home shows, the model announces "Something went wrong." to
+VoiceOver (D7's line; no copy names this case), and the root plays the
+error haptic when `DecideModel.failedRebuilds` changes; no sentence
+shows. `DecideArea.root` is keyed by its model, so the new model that
+Delete everything brings is a new view, and no counter is compared across
+two models. An Undo that cannot read changes nothing and returns false
 (`DecideFailedWriteTests.aRebuildThatCannotReadLeavesTheSession`,
 `anUndoThatCannotReadKeepsTheScreen`).
 
@@ -1085,9 +1104,11 @@ measured seconds: see the end of this section.
 | decide-questions-3 | A | guided, two answers (first option each) | `.asking`, third question | 50 |
 | reveal-guided | A | three answers | `.revealed`, reason cites answers | 90 |
 | reveal-instant | A | `recommendNow()` | `.revealed`, mode instant | 90 |
-| reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, "Ask without", disclosures, miss notice | 100 |
+| reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, disclosures, miss notice | 100 |
 | reveal-refined | A | then `.lighter` | `.revealed`, contrast reason, Undo | 90 |
 | reveal-no-improvement | A | a refine that has none | `.revealed` with `notice` | 70 |
+| reveal-updated | A | a tile swap, then a custom entry the swapped dish breaks | `.revealed`, `notice` updated for restrictions | 90 |
+| reveal-ask-without | A | vegan, engine over the dishes with an item to leave off | `.revealed` with an "Ask without" line | 90 |
 | reveal-long-names | A | engine over `Catalogue(vocabulary:dishes:)` holding the 12 longest names | `.revealed` | 150 |
 | decide-no-dishes | A | every preset, then "Not this" until no dish is left | `.noDishes(canUndo: true)` | 60 |
 | decide-no-dishes-restrictions | A | every preset, then each pick's first ingredient as a custom entry until no dish passes | `.noDishes(canUndo: false)` | 60 |
@@ -1184,7 +1205,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Telemetry queue fits its store | `DataTelemetryQueueStoreTests` (shell) and the repository bound (data), G2 | — |
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
 | Every dish has art | none | dish-art coverage check (design, G10) |
-| VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
+| VoiceOver labels | tour audit (element description) | `DecideModelTests`: each new dish is announced once, when its reveal has settled uncovered (DesignDoc, The reveal); the app moves no focus (D16), so the owner's phone pass (8) hears what focus does (A) |
 | Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
 | The session is saved when the app goes to the background (2.1, 2.5) | none (`DecideModel.saveSnapshot()` is a placeholder) | `DecideModelTests` starts a session, calls `shell.didEnterBackground()` and expects `sessionSnapshot.load() != nil` (A) |
@@ -1474,6 +1495,14 @@ people who only want to look? Telemetry that sizes it: `dish_accepted` →
 `session_started`, read per install in time order (events carry no
 session id; a cover closed at the location ask leaves no `places_shown`,
 and closing the cover logs nothing; D18).
+
+VoiceOver on: after a refine chip or a tile tap, the phone reads the new
+dish's name and reason once. The app moves no focus (D16), and the new
+dish is a new view, so check too that focus does not land somewhere
+unhelpful, such as the top bar.
+
+Haptics, which no test or screenshot shows: the error tap when a rebuild
+fails, and none after Delete everything.
 
 ---
 

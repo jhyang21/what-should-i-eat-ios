@@ -62,8 +62,8 @@ struct DecideModelTests {
         model.justTellMe()
         model.settle()
         let before = try harness.impressions()
-        harness.router.present(.settings)
         model.refine(.notThis)
+        harness.router.present(.settings)
         let dish = try #require(model.shown).primary.dish.id
         model.settle()
         model.coverDidClose()
@@ -83,16 +83,9 @@ struct DecideModelTests {
         model.settle()
         let before = try harness.impressions()
         let first = try #require(model.shown).primary.dish
-        var hiding: RestrictionSettings?
-        for ingredient in first.ingredients {
-            let settings = RestrictionSettings(custom: [ingredient.replacingOccurrences(of: "_", with: " ")])
-            if !passes(first.id, settings, harness.deps) {
-                hiding = settings
-                break
-            }
-        }
+        let hiding = try #require(restrictionsHiding(first, harness.deps))
         harness.router.present(.restrictions(.settings))
-        try harness.restrict(model, try #require(hiding))
+        try harness.restrict(model, hiding)
         let dish = try #require(model.shown).primary.dish.id
         #expect(dish != first.id)
         #expect(!model.playsReveal)
@@ -160,6 +153,36 @@ struct DecideModelTests {
         #expect(model.isRevealSettled)
         #expect(model.havingThis())
         #expect(harness.sent() == [.sessionStarted, .dishShown, .dishAccepted])
+    }
+
+    /// No act on the reveal runs under a sheet or the Nearby cover, though
+    /// it has settled: a late tap as one opens does nothing. Each works
+    /// again once the sheet has gone.
+    @Test func noRevealActRunsUnderASheet() throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let model = harness.model()
+        model.justTellMe()
+        let tile = try #require(model.shown?.alternatives.first).dish.id
+        model.settle()
+        let revision = model.revision
+        let events = try store.events.count()
+        harness.router.present(.meals)
+        #expect(!model.takesActs)
+        #expect(!model.havingThis())
+        #expect(!model.toggleSave())
+        #expect(!model.refine(.notThis))
+        model.choose(tile)
+        #expect(model.revision == revision)
+        #expect(harness.router.nearby == nil)
+        #expect(try store.events.count() == events)
+        #expect(try store.history.all().isEmpty)
+        #expect(try store.savedMeals.all().isEmpty)
+        #expect(harness.sent() == [.sessionStarted, .dishShown])
+        harness.router.dismissSheet()
+        #expect(model.takesActs)
+        model.choose(tile)
+        #expect(model.shown?.primary.dish.id == tile)
     }
 
     @Test func aTileOutOfViewLogsNothing() throws {
@@ -331,6 +354,82 @@ struct DecideModelTests {
         #expect(rejected == [dish])
     }
 
+    // MARK: Announcements (DesignDoc.md, The reveal)
+
+    /// The dish is read out once, when its reveal has settled, and a still
+    /// one after a relaunch or a rebuild that drops nothing is not.
+    @Test func aPlayedDishIsReadOnceWhenItSettles() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        #expect(harness.announced.isEmpty)
+        guard case let .revealed(reveal) = model.state else {
+            Issue.record("wanted a reveal, got \(model.stateName)")
+            return
+        }
+        let pick = reveal.recommendation.primary
+        model.settle()
+        model.settle()
+        #expect(harness.announced == ["\(pick.dish.name). \(pick.reason)"])
+        #expect(model.rebuild())
+        model.settle()
+        harness.model().settle()
+        #expect(harness.announced.count == 1)
+        // A new dish is read in its turn.
+        #expect(model.refine(.notThis))
+        model.settle()
+        #expect(harness.announced.count == 2)
+    }
+
+    /// A reveal that ends under a sheet is read once the sheet has gone.
+    @Test func aDishUnderASheetIsReadOnceTheSheetHasGone() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        harness.router.present(.settings)
+        model.settle()
+        #expect(harness.announced.isEmpty)
+        harness.router.dismissSheet()
+        model.coverDidClose()
+        model.coverDidClose()
+        #expect(harness.announced.count == 1)
+    }
+
+    /// A rebuild under the sheet that drops nothing shows its dish still.
+    /// When it cut short a reveal nobody had heard, the dish is still read.
+    @Test func aDishShownStillInPlaceOfAnUnheardRevealIsRead() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let first = try #require(model.shown).primary.dish
+        harness.router.present(.restrictions(.settings))
+        try harness.restrict(model, try #require(restrictionsHiding(first, harness.deps)))
+        #expect(!model.playsReveal)
+        model.settle()
+        #expect(harness.announced.isEmpty)
+        harness.router.dismissSheet()
+        model.coverDidClose()
+        let dish = try #require(model.shown).primary.dish
+        #expect(dish.id != first.id)
+        #expect(harness.announced.count == 1)
+        #expect(harness.announced.first?.hasPrefix("\(dish.name). ") == true)
+    }
+
+    /// A rebuild that drops an act says so before the dish.
+    @Test func aDishReplayedForNewRestrictionsSaysSo() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.justTellMe()
+        let tile = try #require(model.shown?.alternatives.first).dish
+        model.settle()
+        model.choose(tile.id)
+        model.settle()
+        try harness.restrict(model, try #require(restrictionsHiding(tile, harness.deps)))
+        model.settle()
+        let dish = try #require(model.shown).primary.dish
+        #expect(harness.announced.last?.hasPrefix("Updated for your restrictions. \(dish.name). ") == true)
+    }
+
     // MARK: Acts
 
     @Test func havingThisRecordsTheMealAndOpensNearby() throws {
@@ -344,6 +443,86 @@ struct DecideModelTests {
         #expect(entry.dishId == dish)
         #expect(harness.router.nearby?.dishId == dish)
         #expect(harness.router.nearby?.historyEntryId == entry.id)
+    }
+
+    /// One decision per dish and session: "I'm having this" tapped again
+    /// after Nearby closed reopens it over the same entry, with no second
+    /// row, `accepted` event or telemetry. A tap while Nearby is open is
+    /// refused.
+    @Test(arguments: [SessionMode.guided, .instant])
+    func havingThisAgainReopensNearbyOverTheSameEntry(_ mode: SessionMode) throws {
+        let harness = try DecideHarness()
+        let store = harness.deps.store
+        let model = harness.model()
+        if mode == .guided { model.helpMeChoose() }
+        model.justTellMe()
+        model.settle()
+        #expect(model.mode == mode)
+        #expect(model.havingThis())
+        let entryId = try #require(harness.router.nearby).historyEntryId
+        #expect(!model.havingThis())
+        harness.router.closeNearby()
+        model.coverDidClose()
+        #expect(model.havingThis())
+        #expect(harness.router.nearby?.historyEntryId == entryId)
+        // A relaunch keeps the session's id, so the same row answers.
+        harness.router.closeNearby()
+        let relaunched = harness.model()
+        relaunched.settle()
+        #expect(relaunched.havingThis())
+        #expect(harness.router.nearby?.historyEntryId == entryId)
+        #expect(try store.history.all().map(\.id) == [entryId])
+        #expect(try store.events.engineHistory().filter { $0.type == .accepted }.count == 1)
+        #expect(harness.sentCount(.dishAccepted) == 1)
+        #expect(harness.sentCount(.guidedCompleted) == (mode == .guided ? 1 : 0))
+    }
+
+    /// A new session is a new decision, even for the same dish.
+    @Test func havingThisInANewSessionAddsAnEntry() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        for _ in 0..<2 {
+            model.justTellMe()
+            model.settle()
+            #expect(model.havingThis())
+            harness.router.closeNearby()
+            model.startOver()
+        }
+        #expect(try harness.deps.store.history.all().count == 2)
+        #expect(harness.sentCount(.dishAccepted) == 2)
+    }
+
+    /// Pair questions share their option ids, so a late second tap names
+    /// the question it was made on and never answers the next one.
+    @Test func aLateSecondTapLeavesTheNextQuestionUnanswered() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        model.helpMeChoose()
+        guard case let .asking(first) = model.state, let option = first.options.first else {
+            Issue.record("wanted a question, got \(model.stateName)")
+            return
+        }
+        #expect(model.answer(option.id, to: first.question.id))
+        guard case let .asking(second) = model.state, let next = second.options.first else {
+            Issue.record("wanted a second question, got \(model.stateName)")
+            return
+        }
+        let revision = model.revision
+        // An option the second question has, so only the question id can
+        // refuse it.
+        #expect(!model.answer(next.id, to: first.question.id))
+        #expect(model.revision == revision)
+        #expect(model.session?.actions.count == 1)
+        #expect(harness.sentCount(.questionAnswered) == 1)
+        #expect(model.answer(next.id, to: second.question.id))
+    }
+
+    /// Delete everything swaps in a new model. The root is keyed by its
+    /// model, so no counter of the old one is compared with the new one's.
+    @Test func theRootIsKeyedByItsModel() throws {
+        let harness = try DecideHarness()
+        let root = DecideArea.root(model: harness.model())
+        #expect(String(reflecting: type(of: root)).contains("ObjectIdentifier"))
     }
 
     @Test func saveTogglesTheBookmark() throws {
@@ -381,7 +560,12 @@ struct DecideModelTests {
             }
             guard let kind else { continue }
             let revision = model.revision
+            let announced = harness.announced.count
+            #expect(model.refusedRefinements.isEmpty)
             #expect(!model.refine(kind))
+            #expect(harness.announced.dropFirst(announced) == [DecideRevealCopy.nothingBetter])
+            // The view shows every chip but this one, until a new screen.
+            #expect(model.refusedRefinements == [kind])
             #expect(model.revision == revision)
             #expect(model.shown?.primary.dish.id == dish)
             guard case let .noStrictImprovement(closest)? = model.notice else {
@@ -393,6 +577,8 @@ struct DecideModelTests {
             if let closest {
                 #expect(passes(closest.dish.id, settings, harness.deps), "\(closest.dish.id)")
             }
+            model.rebuild()
+            #expect(model.refusedRefinements.isEmpty)
             return
         }
         Issue.record("no refine found nothing better under any of the restrictions tried")
@@ -400,8 +586,7 @@ struct DecideModelTests {
 
     /// A refine that finds nothing better when no other dish could stand
     /// in (one dish passes): the notice comes with no closest dish, so no
-    /// tile is added and the dish stays. The view then hides the chip and
-    /// announces, as for any `noStrictImprovement`.
+    /// tile is added and the dish stays.
     @Test func aRefineWithNoClosestDishAddsNoTile() throws {
         let harness = try DecideHarness()
         let settings = try #require(try onlyOneDishPasses(harness.deps), "no restrictions leave one dish alone")
@@ -481,7 +666,7 @@ struct DecideModelTests {
             Issue.record("wanted a question, got \(model.stateName)")
             return
         }
-        #expect(model.answer(option.id))
+        #expect(model.answer(option.id, to: first.question.id))
         // The engine asks at least `minQuestions` (two).
         guard case .asking = model.state else {
             Issue.record("wanted a second question, got \(model.stateName)")
@@ -564,7 +749,7 @@ struct DecideModelTests {
             Issue.record("wanted a question, got \(before.stateName)")
             return
         }
-        before.answer(option.id)
+        before.answer(option.id, to: asked.question.id)
         harness.clock.advance(DecideModel.restoreWindow / 2)
         let after = harness.model()
         #expect(after.sessionId == before.sessionId)
@@ -658,7 +843,7 @@ struct DecideModelTests {
         after.settle()
         #expect(try harness.impressions().count == 1)
         // Nor does it send `dish_shown` again.
-        #expect(harness.sent().filter { $0 == .dishShown }.count == 1)
+        #expect(harness.sentCount(.dishShown) == 1)
     }
 
     // MARK: Reopening Nearby after a relaunch
@@ -752,7 +937,7 @@ struct DecideModelTests {
             Issue.record("wanted a question, got \(model.stateName)")
             return
         }
-        model.answer(option.id)
+        model.answer(option.id, to: asked.question.id)
         if case .asking = model.state { model.justTellMe() }
         let delay: TimeInterval = 2
         harness.clock.advance(delay)

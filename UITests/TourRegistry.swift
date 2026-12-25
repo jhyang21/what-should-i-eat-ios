@@ -115,10 +115,12 @@ enum TourRegistry {
         .fixture("decide-questions-2", ready: TourID.Decide.question),
         .fixture("decide-questions-3", ready: TourID.Decide.question),
         .fixture("reveal-guided", ready: TourID.Decide.reveal),
-        .fixture("reveal-instant", ready: TourID.Decide.reveal),
+        .fixture("reveal-instant", ready: TourID.Decide.reveal, check: TourChecks.refineChips(refused: 0)),
         .fixture("reveal-restricted", ready: TourID.Decide.reveal),
         .fixture("reveal-refined", ready: TourID.Decide.reveal),
-        .fixture("reveal-no-improvement", ready: TourID.Decide.reveal),
+        .fixture("reveal-no-improvement", ready: TourID.Decide.reveal, check: TourChecks.refineChips(refused: 1)),
+        .fixture("reveal-updated", ready: TourID.Decide.reveal),
+        .fixture("reveal-ask-without", ready: TourID.Decide.reveal, check: TourChecks.asksWithout),
         .fixture("reveal-long-names", ready: TourID.Decide.reveal),
         .fixture("decide-no-dishes", ready: TourID.Decide.noDishes),
         .fixture("decide-no-dishes-restrictions", ready: TourID.Decide.noDishes),
@@ -210,6 +212,32 @@ enum TourChecks {
                 }
             }
         }
+    }
+
+    /// The refine chips' titles (DesignDoc.md, section 2, Chip).
+    static let refineTitles = ["Not this", "Lighter", "Cheaper", "Less spicy", "More like this"]
+
+    /// The reveal shows each refine chip once, less the `refused` ones: a
+    /// refine that found nothing better hides its chip (docs/app-spec.md,
+    /// 2.4). It waits for "I'm having this", which VoiceOver, and so the
+    /// tour, sees only once the reveal has settled.
+    static func refineChips(refused: Int) -> @MainActor (XCUIApplication) -> Void {
+        { app in
+            guard let elements = screenElements(after: TourID.Decide.havingThis, app,
+                                                missing: "\"I'm having this\" never showed", check: "the refine chip check")
+            else { return }
+            let chips = elements.filter { $0.elementType == .button && refineTitles.contains($0.label) }.map(\.label)
+            XCTAssertEqual(chips.count, refineTitles.count - refused, "refine chips on screen: \(chips)")  // tour-failure: state
+        }
+    }
+
+    /// The reveal shows an "Ask without" line (docs/app-spec.md, 5).
+    static func asksWithout(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.Decide.havingThis, app,
+                                            missing: "\"I'm having this\" never showed", check: "the ask line check")
+        else { return }
+        let asks = elements.filter { $0.label.contains("Ask for it without.") }
+        XCTAssertFalse(asks.isEmpty, "no \"Ask for it without.\" line on the reveal")  // tour-failure: state
     }
 
     /// What each field on the fields page reads as its name: the label,

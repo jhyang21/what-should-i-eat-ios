@@ -750,7 +750,7 @@ Compile:
    reading `frame(in: .global)`; the `wsiePinnedBarTop` environment value
    and `WSIEPinnedBar.isSeen(_:barTop:)`.
 3. `DecideArea.swift`, `DecideRootView` — `onChange(of:)` with a
-   closure that takes no arguments (iOS 17), three times; the third
+   closure that takes no arguments (iOS 17), four times; the last
    watches `model.isCovered`, a `Bool` the model computes from two
    `@Observable` router properties.
 4. `DecideQuestionView.swift`, the multi-choice answer —
@@ -765,8 +765,8 @@ Compile:
    `Measurement<UnitDuration>.converted(to: .milliseconds)`.
 6. `DecideRevealView.swift`, `DecideRevealView.body` — `onChange(of:)`
    with a closure that takes no arguments, watching `model.isCovered`;
-   `refine(_:chip:)` — `withWSIEAnimation(_:_:)` around a `Set.insert`
-   whose result is discarded.
+   `controls` — `wsieAnimation(_:value:)` with a
+   `Set<Refinement.Kind>` as the value.
 7. `DecideHomeView.swift`, `DecideFirstLaunchCard` —
    `accessibilityLabel(_:)` with a string literal on a `WSIETextButton`;
    `DecideQuestionView.swift`, `body` — `accessibilityLabel(_:)` with an
@@ -785,13 +785,21 @@ Compile:
    does.
 10. `DecideRevealView.swift`, `TakesActsOnceSettled` — a private
     `ViewModifier` applying `allowsHitTesting(_:)` and
-    `accessibilityHidden(_:)` with a `Bool` read from the `@Observable`
-    model, used through `.modifier(_:)` after `wsieRevealStep(_:)`.
+    `accessibilityHidden(_:)`, each with a `Bool` the `@Observable`
+    model computes (`takesActs`, `isRevealSettled`), used through
+    `.modifier(_:)` after `wsieRevealStep(_:)`.
 11. `DecideArea.swift`, `DecideRootView` — `@Environment(WSIEHaptics.self)`
-    read as an optional; a fourth `onChange(of:)` with a closure that takes
-    no arguments, watching `model.failedRebuilds`, which calls
-    `WSIEAnnounce.post(_:)`; `model.rebuild()`'s
-    discardable `Bool` dropped in the `restrictionsChanged` closure.
+    read as an optional; `model.rebuild()`'s discardable `Bool` dropped in the `restrictionsChanged` closure.
+    `DecideArea.root(model:)` — `id(_:)` with an `ObjectIdentifier`;
+    `DecideModelTests.theRootIsKeyedByItsModel` reads the view's type
+    name with `type(of:)`, which shows it only if SwiftUI's `id(_:)`
+    keeps the id's type in the view's.
+    `DecideModel.init` — the static method `WSIEAnnounce.post` as the
+    default for a `@MainActor (String) -> Void` parameter.
+    `MealHistoryRepository.recordOnce` — a labelled tuple returned from
+    the `database.write` closure.
+    `DecideFixtures.decide` — the `nonisolated` functions `longestNames`
+    and `withLeaveOffs` passed as an optional `(Catalogue) -> Catalogue`.
     `DecideModelTests.aRefineWithNoClosestDishAddsNoTile` — the pattern
     `.noStrictImprovement(closest: nil)` on a non-`Equatable`
     `DishPick?`.
@@ -815,13 +823,14 @@ Run time:
    top agree with the screenshot, and the tour's reveal states log one
    impression per tile in view. That run removes it: delete the debug
    line and this entry in the PR's next commit.
-2. `DecideRevealView.swift`, `revealDidSettle()` — the announcement posts
-   once the reveal has settled, and VoiceOver may drop it if focus moves
-   at the same time. Watch: a VoiceOver pass on a device hears
-   "<name>. <reason>" once per new dish, with "Updated for your
+2. `DecideModel.swift`, `dishDidAppear(revision:)` — the announcement
+   posts once the reveal has settled, or as a sheet over it closes, and
+   VoiceOver may drop it if focus moves at the same time (`.id(revision)`
+   replaces the view after a chip or a tile tap). Watch: a VoiceOver
+   pass on a device hears "<name>. <reason>" once per new dish, with "Updated for your
    restrictions." first after a rebuild that dropped an act, and "Nothing
    fits that better." after a chip that found nothing better.
-   `DecideArea.swift`, `DecideRootView` — "Something went wrong." after a
+   `DecideModel.swift`, `rebuild()` — "Something went wrong." after a
    rebuild that could not read posts while the Restrictions sheet closes,
    and VoiceOver may drop it as focus moves. Watch: the same device pass
    hears it once (forced with the data layer's fault hook in a debug

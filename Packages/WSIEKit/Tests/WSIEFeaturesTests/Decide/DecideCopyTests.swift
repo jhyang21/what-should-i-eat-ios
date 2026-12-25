@@ -95,6 +95,13 @@ struct DecideCopyTests {
         #expect(Set(DecideRevealCopy.refineChips.map(\.id)).count == DecideRevealCopy.refineChips.count)
     }
 
+    /// A refused refinement's chip goes; the others stay, in order.
+    @Test func aRefusedRefinementHidesItsChip() {
+        #expect(DecideRevealCopy.refineChips(without: []) == DecideRevealCopy.refineChips)
+        let left = DecideRevealCopy.refineChips(without: [.lighter, .moreLike]).map(\.id)
+        #expect(left == [Refinement.Kind.notThis, .cheaper, .lessSpicy].map(\.rawValue))
+    }
+
     @Test func aFailedWritePlaysTheErrorHaptic() {
         #expect(DecideRevealCopy.feedback(true, .save) == .save)
         #expect(DecideRevealCopy.feedback(true, .imHavingThis) == .imHavingThis)

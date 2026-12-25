@@ -558,9 +558,11 @@ from the tap:
 
 Rules: under 0.9 s end to end; nothing loops or moves once text is on
 screen; at most three `foodLayer` ticks. A dish with fewer toppings ends
-sooner. The VoiceOver focus moves to the dish name when it lands, and the
-app posts one announcement: "Thai basil chicken. Warm and spicy, and quick
-enough for a Tuesday lunch." A feature times both with
+sooner. The app posts one VoiceOver announcement once the dish is on
+screen: "Thai basil chicken. Warm and spicy, and quick enough for a
+Tuesday lunch." It does not move VoiceOver's focus (docs/app-spec.md,
+D16). A reveal that ends under a sheet is announced when the sheet has
+gone. A feature times the announcement with
 `wsieRevealSettled(_:isRevealed:perform:)`, which runs its action once the
 reveal has played: the timeline's whole length, or `reducedFade` under
 Reduce Motion, so no feature reads Reduce Motion. It runs once per reveal,

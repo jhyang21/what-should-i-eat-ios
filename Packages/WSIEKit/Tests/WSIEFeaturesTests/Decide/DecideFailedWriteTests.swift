@@ -138,7 +138,7 @@ struct DecideFailedWriteTests {
         }
         let revision = model.revision
         faults.arm(.write, code: .diskFull)
-        model.answer(option.id)
+        model.answer(option.id, to: first.question.id)
         #expect(faults.thrown == 1)
         #expect(model.revision == revision + 1)
         #expect(model.session?.actions.count == 1)
@@ -190,9 +190,9 @@ struct DecideFailedWriteTests {
     /// A rebuild that cannot read the store fails closed (2.5, "A rebuild that cannot read"):
     /// no session built under the old restrictions stays on screen or
     /// takes another act. The session ends, home shows, `failedRebuilds`
-    /// grows (the root's error haptic and announcement), and a relaunch
-    /// does not bring it back. Fails if the
-    /// `leave()` call in `DecideModel.rebuild()`'s failure branch goes.
+    /// grows (the root's error haptic), VoiceOver hears so once, and a
+    /// relaunch does not bring it back. Fails if the `leave()` call in
+    /// `DecideModel.rebuild()`'s failure branch goes.
     @Test func aRebuildThatCannotReadLeavesTheSession() throws {
         let harness = try DecideHarness()
         let store = harness.deps.store
@@ -209,8 +209,9 @@ struct DecideFailedWriteTests {
         faults.arm(.read, code: .ioError)
         #expect(!model.rebuild())
         #expect(faults.thrown == 1)
-        // What the root's haptic and announcement watch.
+        // What the root's haptic watches.
         #expect(model.failedRebuilds == 1)
+        #expect(harness.announced.filter { $0 == DecideRevealCopy.somethingWentWrong }.count == 1)
         #expect(model.stateName == "home")
         #expect(model.session == nil)
         #expect(model.shown == nil)

@@ -31,7 +31,8 @@ struct DecideQuestionView: View {
                 onUndo: model.questionCanUndo ? { undo() } : nil
             )
             WSIESecondaryButton("Just tell me") {
-                haptics?.play(DecideRevealCopy.feedback(model.justTellMe(), .justTellMe))
+                let started = model.justTellMe()
+                haptics?.play(DecideRevealCopy.feedback(started, .justTellMe))
             }
         }
     }
@@ -79,11 +80,11 @@ struct DecideQuestionView: View {
     /// Each haptic follows its act and plays only when the act happened:
     /// feedback confirms a result (3.2, "Haptics").
     private func pick(_ optionId: String) {
-        if model.answer(optionId) { haptics?.play(.answerPicked) }
+        if model.answer(optionId, to: asked.question.id) { haptics?.play(.answerPicked) }
     }
 
     private func pickEither(_ optionId: String) {
-        if model.answer(optionId) { haptics?.play(.eitherOrNotSure) }
+        if model.answer(optionId, to: asked.question.id) { haptics?.play(.eitherOrNotSure) }
     }
 
     private func undo() {

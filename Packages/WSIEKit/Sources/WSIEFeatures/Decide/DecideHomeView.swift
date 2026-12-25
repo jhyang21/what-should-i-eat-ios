@@ -20,7 +20,8 @@ struct DecideHomeView: View {
             }
             VStack(spacing: WSIESpace.s4) {
                 WSIEPlateButton(title: "Just tell me") {
-                    haptics?.play(DecideRevealCopy.feedback(model.justTellMe(), .justTellMe))
+                    let started = model.justTellMe()
+                    haptics?.play(DecideRevealCopy.feedback(started, .justTellMe))
                 }
                 .accessibilityIdentifier(DecideID.justTellMe)
                 WSIESecondaryButton("Help me choose") {
