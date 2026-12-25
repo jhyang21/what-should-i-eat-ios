@@ -115,10 +115,10 @@ enum TourRegistry {
         .fixture("decide-questions-2", ready: TourID.Decide.question),
         .fixture("decide-questions-3", ready: TourID.Decide.question),
         .fixture("reveal-guided", ready: TourID.Decide.reveal),
-        .fixture("reveal-instant", ready: TourID.Decide.reveal, check: TourChecks.refineChips(refused: 0)),
+        .fixture("reveal-instant", ready: TourID.Decide.reveal, check: TourChecks.revealControls(refused: 0)),
         .fixture("reveal-restricted", ready: TourID.Decide.reveal),
         .fixture("reveal-refined", ready: TourID.Decide.reveal),
-        .fixture("reveal-no-improvement", ready: TourID.Decide.reveal, check: TourChecks.refineChips(refused: 1)),
+        .fixture("reveal-no-improvement", ready: TourID.Decide.reveal, check: TourChecks.revealControls(refused: 1)),
         .fixture("reveal-updated", ready: TourID.Decide.reveal),
         .fixture("reveal-ask-without", ready: TourID.Decide.reveal, check: TourChecks.asksWithout),
         .fixture("reveal-long-names", ready: TourID.Decide.reveal),
@@ -217,15 +217,18 @@ enum TourChecks {
     /// The refine chips' titles (DesignDoc.md, section 2, Chip).
     static let refineTitles = ["Not this", "Lighter", "Cheaper", "Less spicy", "More like this"]
 
-    /// The reveal shows each refine chip once, less the `refused` ones: a
-    /// refine that found nothing better hides its chip (docs/app-spec.md,
-    /// 2.4). It waits for "I'm having this", which VoiceOver, and so the
-    /// tour, sees only once the reveal has settled.
-    static func refineChips(refused: Int) -> @MainActor (XCUIApplication) -> Void {
+    /// Every control that stays out of VoiceOver until the reveal settles
+    /// (`TakesActsOnceSettled`) is back once it has: "I'm having this",
+    /// which it waits for, Start over, and each refine chip once, less the
+    /// `refused` ones: a refine that found nothing better hides its chip
+    /// (docs/app-spec.md, 2.4). The audit runs after it, on that screen.
+    static func revealControls(refused: Int) -> @MainActor (XCUIApplication) -> Void {
         { app in
             guard let elements = screenElements(after: TourID.Decide.havingThis, app,
-                                                missing: "\"I'm having this\" never showed", check: "the refine chip check")
+                                                missing: "\"I'm having this\" never showed", check: "the reveal controls check")
             else { return }
+            let startsOver = elements.filter { $0.elementType == .button && $0.label == "Start over" }
+            XCTAssertEqual(startsOver.count, 1, "Start over buttons on screen: \(startsOver.count)")  // tour-failure: state
             let chips = elements.filter { $0.elementType == .button && refineTitles.contains($0.label) }.map(\.label)
             XCTAssertEqual(chips.count, refineTitles.count - refused, "refine chips on screen: \(chips)")  // tour-failure: state
         }

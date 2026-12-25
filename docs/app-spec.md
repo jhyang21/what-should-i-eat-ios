@@ -1554,6 +1554,13 @@ unhelpful, such as the top bar.
 Haptics, which no test or screenshot shows: the error tap when a rebuild
 fails, and none after Delete everything.
 
+Taps at the edge of a screen change. Start over, like every control on
+the reveal, takes no tap until the reveal settles: does it feel stuck?
+Tap "I'm having this", then Meals or Settings at once, as Nearby opens:
+which screen shows, and does closing it lead somewhere sensible? Start
+over sits where Meals sits on the home screen: does a double tap on Start
+over open Meals?
+
 ---
 
 ## Gaps in lower layers
