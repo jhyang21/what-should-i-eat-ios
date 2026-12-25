@@ -309,6 +309,42 @@
       "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
     },
     {
+      "state": "gallery-meals",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "place row, no directions",
+      "configs": [
+        "large-light",
+        "large-dark"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room. The large-light PNGs of screenshots run 51706326726 (gallery-meals-01 and -02) show it whole; large-dark is the same layout in other colors."
+    },
+    {
+      "state": "gallery-meals",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "segmented, shown pressed",
+      "configs": [
+        "large-light",
+        "large-dark"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room. The large-light PNGs of screenshots run 51706326726 (gallery-meals-01 and -02) show it whole; large-dark is the same layout in other colors."
+    },
+    {
+      "state": "gallery-meals",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "segmented, three short",
+      "configs": [
+        "large-light",
+        "large-dark"
+      ],
+      "reason": "Section eyebrow, uppercase and tracked: the textClipped probe (screenshots run 48734451280) showed the flag follows such strings, not their room. The large-light PNGs of screenshots run 51706326726 (gallery-meals-01 and -02) show it whole; large-dark is the same layout in other colors."
+    },
+    {
       "state": "gallery-places",
       "type": "contrast",
       "element": "staticText",
