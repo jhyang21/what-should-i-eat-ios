@@ -8,4 +8,11 @@ nonisolated enum SettingsID {
     static let customEntry = "settings.customEntry"
     static let acknowledgements = "settings.acknowledgements"
     static let shared = "settings.shared"
+    /// The way out in the top row of every Settings screen, whatever its
+    /// word: Close, Cancel or Back.
+    static let close = "settings.close"
+    /// Opens the Restrictions sheet.
+    static let editRestrictions = "settings.editRestrictions"
+    /// Opens the acknowledgements sheet.
+    static let openAcknowledgements = "settings.openAcknowledgements"
 }

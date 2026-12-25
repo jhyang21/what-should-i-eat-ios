@@ -10,5 +10,7 @@ extension TourID {
         static let locationNeeded = "nearby.locationNeeded"
         static let providerDown = "nearby.providerDown"
         static let typePlace = "nearby.typePlace"
+        static let changePlace = "nearby.changePlace"
+        static let close = "nearby.close"
     }
 }

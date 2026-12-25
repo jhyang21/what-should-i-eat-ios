@@ -87,6 +87,7 @@ struct SettingsTopRow: View {
                 .accessibilityIdentifier(readyID)
             Spacer(minLength: 0)
             WSIETextButton(closeTitle, action: close)
+                .accessibilityIdentifier(SettingsID.close)
         }
     }
 }
@@ -122,6 +123,7 @@ struct SettingsHomeContent: View {
             SettingsGroupHeading(title: "Restrictions", detail: model.restrictionSummary ?? "None")
             WSIESecondaryButton("Edit") { model.openRestrictions() }
                 .accessibilityLabel("Edit restrictions")
+                .accessibilityIdentifier(SettingsID.editRestrictions)
         }
         WSIESecondaryButton("Reset taste") { model.confirming = .resetTaste }
             .accessibilityHint("Forgets picks and passes.")
@@ -143,6 +145,7 @@ struct SettingsHomeContent: View {
             if let page = model.links.privacyPolicy { WSIETextLink("Privacy policy", destination: page) }
             if let page = model.links.support { WSIETextLink("Support", destination: page) }
             WSIETextButton("Acknowledgements") { model.sheet = .acknowledgements }
+                .accessibilityIdentifier(SettingsID.openAcknowledgements)
         }
     }
 }

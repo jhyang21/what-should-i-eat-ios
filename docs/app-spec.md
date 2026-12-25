@@ -912,6 +912,18 @@ shell PR and the branch merges `main`.
   `extension TourID { enum Decide { … } }`, mirroring
   `WSIEFeatures/<Area>/<Area>IDs.swift`. The lint check that ties `TourID`
   to the design ids is extended to these pairs (phase 8).
+  The UI tests run only on a Mac, so `check_ui_test_ids`
+  (`scripts/lint_design.py`) holds them to the features on every machine: a
+  UI test finds an element by its id, not by its words; an area's own
+  `*Tour.swift` may check words, if the area's sources hold the same
+  string; every area id a test reads is declared; and the area's code uses
+  every id of its `<Area>ID`. So a feature may reword a button without a
+  change to the UI tests, and one that removes a button must remove its id
+  and the step that taps it. The button that closes a sheet or the cover
+  without saving is its area's `close`, whatever its word. Only the Mac run
+  sees an id that moved to another screen, or one screen of several that
+  lost its `close`. An `AuditBaseline.json` entry names its element's id
+  and label, so a new id or a new word changes its entries too.
 - **Weights and baseline.** `TourWeights.json` and `AuditBaseline.json`
   stay single files. State names start with the area (`shell-`,
   `decide-`, `reveal-`, `nearby-`, `meals-`, `settings-`); with sorted
@@ -1194,7 +1206,8 @@ Phase 8 is done when all of these hold on `main`:
    split meets the 30-minute rule in every configuration (lint).
 4. The changes in 3.4 pass, and `tour-complete` passed on the shell PR.
 5. One UI test opens and closes every sheet and the Nearby cover
-   (`UITests/NavigationTests.swift`).
+   (`UITests/NavigationTests.swift`), by the ids of 3.3. Restrictions
+   opened from Settings closes back to Settings.
 6. The launch work runs: attest `prepare`, telemetry
    flush, the G2 adapter with its bound test, `KnownDishIDs` from the
    catalogue, one shared `YelpEdgeProvider`, the data layer's install id.

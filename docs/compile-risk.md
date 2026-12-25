@@ -91,13 +91,6 @@ warnings).
 Open (compile; written from memory for the blind-review fixes, not yet
 built):
 
-- `Core/ServiceClock.swift:24,29` — `ContinuousClock.now`,
-  `Instant.duration(to:)` and `Duration / Duration` giving a `Double`.
-- `Network/HTTPTiming.swift:8,14` — `HTTPURLResponse.value(forHTTPHeaderField:)`;
-  `:24-27` — `DateFormatter` with `en_US_POSIX`, GMT and the RFC 1123
-  pattern for `Date` and `Retry-After`.
-- `Places/AppleSearchProvider.swift:210` — `userInfo[NSUnderlyingErrorKey]`
-  cast to `any Error`, then `as? URLError` on the bridged value.
 - `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
   `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
   `MKError(_:userInfo:)` built in a test.
@@ -105,24 +98,10 @@ built):
   `.timeLimit(.minutes(1))` suite trait. (The `AppAttestClientTests`
   half of this entry, and its `DCError(.serverUnavailable)` entry, closed:
   CI run 49298595437 built and ran that suite.)
-- `Places/ApplePlaceLookup.swift:80` — `MKMapItem.Identifier(rawValue:)`.
-  Written from memory, unsure whether it can fail; the result is typed
-  optional so the line compiles either way.
-- `Places/ApplePlaceLookup.swift:82` — `MKMapItemRequest(mapItemIdentifier:)`
-  (iOS 18+).
-- `Places/ApplePlaceLookup.swift:139` — `getMapItem(completionHandler:)`
-  with an `(MKMapItem?, (any Error)?)` handler, written `@Sendable` (open
-  item 8); `:172` `MKMapItemRequest.cancel()`.
-- `Places/ApplePlaceLookup.swift:83-89,99-183` — the checked continuation
-  inside `withTaskCancellationHandler` from a `@MainActor` function,
-  calling the `@MainActor` `MapItemCall.start` from the continuation's
-  body; `Mutex<State>` holding a `CheckedContinuation`; the
-  `@unchecked Sendable` wrapper for `MKMapItem`.
-- `Places/AppleSearchProvider.swift:170` — `@MainActor init?(mapItem:)` in
-  an extension of a `Sendable` struct.
-- `Places/SearchActivity.swift:45` — `withTaskCancellationHandler` and
-  `withCheckedContinuation` inside an actor, writing actor state from the
-  continuation's body.
+
+CI run 51838337271 built the sources these fixes touched and the place
+lookup's; their entries are gone. What the two Apple places files do at run
+time is below; `NetworkTimingTests` holds the dates.
 
 Open (run-time only; CI cannot prove them):
 
@@ -283,21 +262,13 @@ Contract notes (not compile risks)
 ## 3. Dish engine (branch `engine`)
 
 The engine targets, their tests and both CLIs compile and pass on Windows
-and on Linux (`swift:6.2` in Docker). These parts have not been compiled on
-macOS or iOS:
+and on Linux (`swift:6.2` in Docker). Still open on macOS and iOS:
 
-1. `Packages/WSIEKit/Package.swift:37` — the gate changed from
-   `#if !os(Linux)` to `#if os(macOS)`, so Windows skips the Apple-only
-   targets. xcodebuild evaluates the manifest on macOS, so the full graph
-   should still appear there.
-2. `Packages/WSIEKit/Package.swift:24` — `resources: [.copy("Resources/catalogue.json")]`
-   and `Bundle.module` in `Sources/DishCatalogue/Catalogue.swift:20`. They
-   work in the SwiftPM build on Windows and Linux; not yet checked inside
-   the app bundle that XcodeGen builds.
-3. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift:5` — `@_spi(Simulation)`
+1. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift:5` — `@_spi(Simulation)`
    on a public struct and method, used by `wsie-sim`. Compiles with
-   SwiftPM 6.2; not yet checked with library evolution or in an Xcode build.
-4. `Packages/WSIEKit/Tests/DishCatalogueTests/ShippingTests.swift:10`, `:27`
+   SwiftPM 6.2, and in Xcode in CI run 51838337271; not yet checked with
+   library evolution.
+2. `Packages/WSIEKit/Tests/DishCatalogueTests/ShippingTests.swift:10`, `:27`
    and `:50` read `Package.swift` and `project.yml` through `#filePath` and list
    `Bundle.module.bundleURL` (`Sources/DishCatalogue/Catalogue.swift:32`).
    Checked with SwiftPM on Windows and Linux. Not yet run in the iOS
@@ -664,30 +635,17 @@ Paths are in `Packages/WSIEKit/Sources/WSIEFeatures/Settings/` and
 Delete each entry once the `macos` job builds it (or, for run-time
 entries, once the named check passes).
 
-Compile:
+CI run 51838337271 built the app with every source file of this area,
+`WSIETextLink` in WSIEDesign and the two address files as resources
+(`AppEnvironmentTests.theAddressFilesReachTheApp` passed). Those entries
+are gone. A UI test failed before the job's WSIEKit step, so the area's own
+tests are not built on Apple yet.
 
-1. `Acknowledgements.swift`, `Acknowledgements.yelp` — `WSIEYelpArt.acknowledgement`
-   read from a `static let` of the main-actor enum. `SettingsArea.swift`,
-   `RestrictionsContent` — `WSIETextField(_:text:prompt:id:message:onSubmit:)`
-   with `WSIEFieldMessage.problem`. `SettingsSheetView` and
-   `RestrictionsSheet` call `.onChange(of:)` with the no-argument closure
-   (iOS 17) on the models' `failureCount: Int`.
-   `SettingsModel.failure`, `RestrictionsModel.loadFailed` and
-   `saveFailed` carry `didSet` under `@Observable`, as `confirming`
-   already does.
-2. `SettingsModel.swift`, `load()` and `setTelemetry(_:)`, and the tests
-   that build
+Compile (tests):
+
+1. `SettingsModelTests.swift` — the calls that build
    `ShellHooks(deleteEverything:setTelemetryEnabled:telemetryEnabled:)`.
-   The labels and order match the shell's code by reading.
-3. `SettingsArea.swift`, `RestrictionsContent` — `@Bindable var model`
-   for `$model.typed`; `ForEach` of `WSIEChip` inside `WSIEFlowLayout()`.
-4. `SettingsArea.swift`, `SettingsConfirmationView` and
-   `SettingsHomeContent` — `Task { await … }` in a button action, under
-   the module's main actor default.
-5. `SettingsFixtures.swift`, `settings(_:wanted:readFails:sharing:change:reached:)`
-   — an `async` `change` closure on the main actor that arms the store's
-   fault hook and then awaits the shell's real hooks.
-6. `SettingsModelTests.swift` and `RestrictionsModelTests.swift` —
+2. `SettingsModelTests.swift` and `RestrictionsModelTests.swift` —
    `@Test(arguments:)` over `WipeOutcome` and `RestrictionsEntry`, the
    `Seen` box the wipe closure reads the model through, and
    `SharingStub`, which waits on `AppShellTests.Gate`.
@@ -696,52 +654,37 @@ Compile:
    `RestrictionsModelTests` passes `answerIntro` to `RestrictionsModel`'s
    init as a trailing closure (an optional function parameter), and the
    closure captures the file's `IntroProbe` class.
-7. `SettingsModel.swift`, `RestrictionsModel.init` —
-   `answerIntro ?? { try store.settings.setIntroDone() }`: a throwing
-   closure literal on the right of `??` (an autoclosure), capturing the
-   local `store`, not `self`, before init ends.
-8. `SettingsArea.swift`, `RestrictionsStoredRow` — a `@ViewBuilder let
-   lines: Lines` stored property, so the memberwise init takes `lines` as
-   a trailing closure after `entry:remove:`.
-9. `UsageDataCopyTests.swift` — `Set(TelemetryEventType.allCases.map(Self.item(for:)))`,
+3. `UsageDataCopyTests.swift` — `Set(TelemetryEventType.allCases.map(Self.item(for:)))`,
    a main-actor static function passed by name in a `@MainActor` suite;
    `@testable import WSIEServices` for the internal `EventBatchBody` and
    `EdgeJSON.encode`, read back with `JSONSerialization.jsonObject(with:)`;
    `#require` inside a throwing static helper, not a test; `Mirror`
    children with `displayStyle == .optional` and no children for nil.
-10. `Buttons.swift` (WSIEDesign), `WSIETextLink` — `Link(destination:label:)`
-   around the label `WSIETextButton` uses. `SettingsLinks.swift` —
-   `Bundle.url(forResource:withExtension:)`,
-   `String(contentsOf:encoding:)`, `URL.host()`, and a main-actor
-   init's default argument `.shipped`, a static of a nonisolated struct. `project.yml` — two single `.txt` files as `sources` entries
-   with `buildPhase: resources` (`AppEnvironmentTests.theAddressFilesReachTheApp`
-   proves they reach the bundle's root).
-11. `SettingsModel.swift`, `stateName` — `return switch` whose `nil` case
-   is itself a `switch` expression, after an early `return`.
 
 Run time (open until the named check passes):
 
-12. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
+4. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
    the one sheet between Settings and Restrictions with `router.present`.
    SwiftUI should dismiss one sheet and present the next when the item's
-   id changes. Watch on a device: Edit (under Restrictions) shows Restrictions,
-   and Save or Cancel shows Settings again. Removed after that pass.
-13. The custom entry field with the keyboard up over the pinned Save bar.
+   id changes. `NavigationTests` opens Restrictions from Settings and leaves it
+   by Cancel; Save makes the same `leave()` call. Removed once that test
+   passes.
+5. The custom entry field with the keyboard up over the pinned Save bar.
    No tour state focuses the field. Watch on a device that the field and
    the part lines stay visible above the keyboard. Removed after that
    pass.
-14. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
+6. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
    semantics. Check on a device with VoiceOver that it
    reads the switch's on or off state. Removed after that pass.
-15. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
+7. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
    Check on a device with VoiceOver that each failure is heard, a repeat
    included. Removed after that pass.
-16. The data switch chip springing back after a failed "on"
+8. The data switch chip springing back after a failed "on"
    (`switchShowsOn`, `.wsieAnimation(.tap, value:)`). The fixture's store
    throws at once, so the tour shows only the end state. Check on a
    device with a hook that waits that the chip shows on, then goes back
    to off. Removed after that pass.
-17. `settings-acknowledgements` now holds GRDB's full MIT notice, about
+9. `settings-acknowledgements` now holds GRDB's full MIT notice, about
    three times the text it had when its tour weights were measured. Check
    that the first tour run reaches its end line at small-ax3, and
    measure its weight again. Removed after that run.
