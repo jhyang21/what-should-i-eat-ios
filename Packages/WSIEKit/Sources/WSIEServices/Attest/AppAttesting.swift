@@ -9,8 +9,9 @@ import Foundation
 /// serves it).
 public protocol AppAttesting: Sendable {
     /// Makes and registers a key if none is registered (`NoAppAttest` makes
-    /// none, and may delete an old one). The app shell calls it once at launch, off the search path; it may take as long as Apple
-    /// and the server take, and searches meanwhile go out without headers.
+    /// none, and may delete an old one). The app shell calls it once at
+    /// launch, off the search path; it may take as long as Apple and the
+    /// server take, and searches meanwhile go out without headers.
     func prepare(installID: InstallID) async
 
     /// `x-wsie-key-id` and `x-wsie-assertion` for one search, or `[:]`. Never

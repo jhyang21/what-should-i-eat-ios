@@ -24,9 +24,8 @@ import WSIEData
 ///   then, and drops its expired answers then.
 public protocol PlaceLookup: Sendable {
     /// Throws `ProviderFailure`, or `CancellationError` when the task was
-    /// cancelled. On nil the caller shows a dish-only row; on a throw, the
-    /// saved data and, for a Yelp ref, `YelpLinks.businessPage(for:)`, with
-    /// no error state.
+    /// cancelled. On nil or a throw the caller shows a dish-only row, with
+    /// no error state and no link made from the ref's id.
     func place(_ ref: PlaceRef) async throws -> Place?
 
     /// Lets lookups ask again after a failure paused them. A 429's pause
@@ -69,24 +68,45 @@ public final class FixturePlaceLookup: PlaceLookup {
         case failure(ProviderFailure)
     }
 
-    private let outcome: Outcome
-    private let places: [PlaceRef: Place]
-    private let log = Mutex<[PlaceRef]>([])
+    /// Shared by the copies `asking(_:)` makes.
+    private final class Log: Sendable {
+        let refs = Mutex<[PlaceRef]>([])
+    }
 
-    public init(_ outcome: Outcome = .recorded) {
+    private let outcome: Outcome
+    /// Nil: every source.
+    private let sources: [PlaceSource]?
+    private let places: [PlaceRef: Place]
+    private let log: Log
+
+    public convenience init(_ outcome: Outcome = .recorded) {
+        self.init(outcome, sources: nil, log: Log())
+    }
+
+    private init(_ outcome: Outcome, sources: [PlaceSource]?, log: Log) {
         self.outcome = outcome
+        self.sources = sources
+        self.log = log
         places = Dictionary(uniqueKeysWithValues: (PlaceFixtures.yelp + PlaceFixtures.apple).map {
             ($0.ref, $0.withoutDistance())
         })
     }
 
+    /// This lookup with these sources alone: a ref of another throws
+    /// `.notConfigured`, as `LivePlaceLookup` does for a source it has no
+    /// provider for. Both write to the same `lookups`.
+    public func asking(_ sources: [PlaceSource]) -> FixturePlaceLookup {
+        FixturePlaceLookup(outcome, sources: sources, log: log)
+    }
+
     /// Every ref this lookup was asked for, in order.
-    public var lookups: [PlaceRef] { log.withLock { $0 } }
+    public var lookups: [PlaceRef] { log.refs.withLock { $0 } }
 
     public func place(_ ref: PlaceRef) async throws -> Place? {
-        log.withLock { $0.append(ref) }
+        log.refs.withLock { $0.append(ref) }
         try Task.checkCancellation()
         if ref.isSynthetic { return nil }
+        if let sources, !sources.contains(ref.source) { throw ProviderFailure.notConfigured }
         switch outcome {
         case .failure(let failure):
             throw failure

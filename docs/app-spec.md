@@ -148,13 +148,14 @@ both WSIEData and WSIEServices, so its G2 bound test can run. Steps 1 and
 YES or NO, says whether the build may ask Yelp. It reaches the app as
 `YelpProviderEnabled` in Info.plist; `live()` reads it once, in step 6, and
 a rebuild after a wipe keeps that read. Only `YES` is on; anything else,
-a missing value too, is off. It ships as `NO`, since Yelp's terms forbid a
-public release on the free trial. Off: there is no `YelpEdgeProvider`, so
+a missing value too, is off. The first public release ships `NO`, since
+Yelp's terms forbid one on the free trial; `docs/store/yelp-on.patch` turns
+it on, with every text that must change. Off: there is no `YelpEdgeProvider`, so
 no search point, dish word or saved-place id goes to `wsie_nearby`, and
 Apple Maps is the one source, not a fallback (`isFallback` is false).
 A Yelp place saved by an earlier build is not looked up: the lookup throws
-`.notConfigured`, and the row shows its saved data as after any failure
-(6.3), less the Yelp link. Only Yelp requests carry App Attest headers, so
+`.notConfigured`, and the row shows the dish only, as after any failure
+(6.3). Only Yelp requests carry App Attest headers, so
 off, nothing registers and App Attest sends nothing; the launch step
 and "Delete everything" delete a key an earlier build left in the Keychain,
 a local call. So the install id leaves the phone only with usage data, while
@@ -470,6 +471,7 @@ enum NearbyPhase {
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
 | `.results(r)`, `r.source == .apple` | same, with the tag "Apple Maps" (`WSIETag`); no rating line |
 | `.results(r)`, `r.rung > 0` | title "No {dish} nearby." then "Places for {r.matchedTerm}" (D8) |
+| `.results(r)`, refine chips | Closer, Cheaper and Open now only when in `r.supportedRefinements`, what the provider that answered can apply: Yelp all three, Apple Closer alone |
 | `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | one line: "{words} not applied to this search" |
 | `.empty` | "No places" state (D8) |
 | `.offline` | Offline state, "Try again" |
@@ -957,7 +959,7 @@ starts from these and each fixture changes only what its row says:
 | store | `DataStore.inMemory(clock:makeInstallId:)` with a fixed id, a lowercase UUID (the only shape `InstallID` takes) |
 | store faults | none armed: `deps.store.faults` (`StoreFaults`, below) is there and passes every call |
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
-| places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider leaves unapplied what its real provider does, by the same rule (`AppleSearchProvider.unapplied`, `YelpEdgeProvider.unapplied`; `FixtureProviderTests`). |
+| places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider supports the refinements its real provider does and leaves the same diet words unapplied, by the same rule (`supportedRefinements`, `unappliedQualifiers`; `FixtureProviderTests`). With `parts.asksYelp` false, search and the place lookup ask Apple alone, as with the Yelp switch off (2.1). |
 | directions | `RecordingURLOpener()` |
 | telemetry | `RecordingTelemetry()` |
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
@@ -1046,7 +1048,7 @@ measured seconds: see the end of this section.
 | nearby-empty | B | both `.empty` | `.empty` | 60 |
 | nearby-provider-down | B | both `.failure(.unavailable)` | `.providerDown` | 50 |
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
-| nearby-refined | B | Apple results, then Cheaper | unapplied "Cheaper" line, Undo | 90 |
+| nearby-refined | B | Yelp down after Cheaper was asked: Apple results | unapplied "Cheaper" line, Undo, no Cheaper or Open now chip | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
@@ -1316,12 +1318,8 @@ of R2's pauses depend on the second:
   daily Yelp share.
 - Call `resume()` when Meals opens and when the app returns to the
   foreground.
-- On nil, a dish-only row. On a throw, the row shows its saved data and,
-  for a Yelp ref, the link `YelpLinks.businessPage(for:)` builds
-  (`https://www.yelp.com/biz/{id}`), with no error state. That link is
-  Yelp website behaviour (checked 2026-12-13), not an API promise. With
-  the Yelp switch off (2.1) the row has no Yelp link: nothing on screen
-  names Yelp.
+- On nil or a throw, a dish-only row, with no error state. No link is ever
+  made from an id: a Yelp link comes only with a place Yelp has just given.
 
 Open item for the owner (product): each Yelp lookup spends one unit of
 the install's daily Yelp share (a tenth of the daily cap, 15 at the
@@ -1350,7 +1348,7 @@ the row says otherwise.
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
 | D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
-| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil a dish-only row, on a failure the saved data plus, for Yelp, the `/biz/{id}` link (none with the Yelp switch off), with no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
+| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil or a failure a dish-only row, with no link made from the id and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |

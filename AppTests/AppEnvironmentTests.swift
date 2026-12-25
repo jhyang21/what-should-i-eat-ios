@@ -115,8 +115,7 @@ struct AppEnvironmentTests {
         let expected: [PlaceSource] = value == "YES" ? [.yelp, .apple] : [.apple]
         #expect(environment.senders.places.sources == expected)
         #expect(environment.senders.placeLookup.sources == Set(expected))
-        // Off: no App Attest, and an earlier build's key goes. (On, the
-        // simulator has none either, but it clears nothing.)
+        // Off: no App Attest, and an earlier build's key goes.
         #expect((environment.attestor as? NoAppAttest)?.clearsStoredKey == (value != "YES"))
 
         let launchSearch = environment.senders.places
@@ -128,7 +127,7 @@ struct AppEnvironmentTests {
 
     /// A Yelp place saved by an earlier build, with the switch off: the
     /// lookup has no one to ask and throws `.notConfigured`, which a row
-    /// shows as its saved data, with no error (app-spec 6.3).
+    /// shows as the dish only, with no error (app-spec 6.3).
     @Test func aSavedYelpPlaceIsNotAskedForWithYelpOff() async throws {
         let lookup = try Self.live(infoDictionary: ["YelpProviderEnabled": "NO"]).senders.placeLookup
         let saved = try PlaceRef(source: .yelp, id: "savedByAnEarlierBuild")

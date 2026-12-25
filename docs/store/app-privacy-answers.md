@@ -30,9 +30,11 @@ https://developer.apple.com/app-store/app-privacy-details/
 search words to `wsie_nearby` and on to Yelp, and adds Precise Location and
 Search History, both collected, not linked. It also turns on App Attest,
 which sends the install ID from first launch, whatever the sharing setting.
-The Yelp-on text of this page, the policy, the support page, the review notes and the manifest is at
-commit 3de5635. `scripts/tests/test_yelp_switch.py` fails while any of
-them does not match the switch.
+`docs/store/yelp-on.patch` holds the switch and the Yelp-on text of this
+page, the policy, the support page, the review notes, the description and
+the manifest; its top lines say how to apply it and keep it current.
+`scripts/tests/test_yelp_switch.py` fails while a text does not match the
+switch, or the patch no longer turns it.
 
 ## Do you or your third-party partners collect data from this app?
 
@@ -109,9 +111,10 @@ them does not match the switch.
 The host's gateway logs record each request for the plan's log retention
 (`supabase/README.md`). They may hold the client IP, its country and city,
 and the User-Agent (which carries the app and iOS version). This is the
-platform's service log, not data we read for any purpose. It is covered by the Device ID row (App
-Functionality) and named in the privacy policy. If the owner wants a
-stricter reading, add Other Diagnostic Data (App Functionality, not linked).
+platform's service log, not data we read for any purpose. It is covered by
+the Device ID row (App Functionality) and named in the privacy policy, in
+the same section as our own log lines. If the owner wants a stricter
+reading, add Other Diagnostic Data (App Functionality, not linked).
 
 ## Tracking
 

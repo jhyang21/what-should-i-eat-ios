@@ -257,9 +257,9 @@ through `WSIEYelpAttribution`, in one of two forms and no others: the full
 line, `init(rating:reviewCount:business:)`, with stars, count and logo
 together; and the link-only form, `init(business:linkTitle:)`, the logo
 and a "View on Yelp" link, for a place Yelp gives without a rating or a
-review count. A saved Yelp meal whose lookup fails shows its saved data and
-the link-only form, the one Yelp link built from an id (app-spec 6.3, D9);
-one Yelp no longer lists shows a dish-only row and no Yelp line.
+review count. A saved Yelp meal whose lookup fails, or that Yelp no longer
+lists, shows a dish-only row and no Yelp line: no link is built from an id
+(app-spec 6.3, D9).
 `reviewCount` is the whole phrase ("128 reviews"); the component adds no
 word to it. Neither form shows stars
 without a count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
@@ -347,8 +347,11 @@ pins, the member table, the git ignores and the workflows' cache steps.
 release), nothing on screen may name or credit Yelp: no Yelp line, logo, star
 or link in Nearby or Meals, no Yelp in "What's shared", and no Yelp entry in
 Acknowledgements. Every place comes from Apple. Copy that would name Yelp
-reads `FeatureDependencies.asksYelp`. The logo and star images stay in the
-bundle, unused: leaving resources out per setting costs more than it saves.
+reads `FeatureDependencies.asksYelp`. Cheaper and Open now hide in Nearby,
+since Apple can apply neither: each refine chip shows only when the provider
+that answered supports it (`PlaceResults.supportedRefinements`). The logo
+and star images stay in the bundle, unused: leaving resources out per
+setting costs more than it saves.
 Owner: the repo owner, who looks at this rule again when Yelp goes on.
 
 **Rating line, Apple source**: no stars, no count. A source tag says

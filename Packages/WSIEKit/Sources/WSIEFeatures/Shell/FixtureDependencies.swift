@@ -31,8 +31,8 @@ struct FixtureParts {
     /// nil: the bundled catalogue.
     var catalogue: Catalogue?
     var seed: UInt64 = 1
-    /// False: search asks Apple alone, as with the Yelp switch off
-    /// (docs/app-spec.md, 2.1). `placeLookup` is set on its own.
+    /// False: search and `placeLookup` ask Apple alone, as with the Yelp
+    /// switch off (docs/app-spec.md, 2.1).
     var asksYelp = true
     var yelp = FixtureProvider.yelp()
     var apple = FixtureProvider.apple()
@@ -72,7 +72,7 @@ extension FeatureDependencies {
             store: store,
             knownDishIDs: KnownDishIDs(catalogue.dishes.map(\.id)),
             places: places,
-            placeLookup: parts.placeLookup,
+            placeLookup: parts.asksYelp ? parts.placeLookup : parts.placeLookup.asking([.apple]),
             location: parts.location,
             directions: parts.directions,
             telemetry: parts.telemetry,

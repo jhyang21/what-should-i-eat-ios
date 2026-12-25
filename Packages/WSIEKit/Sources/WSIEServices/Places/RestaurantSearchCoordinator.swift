@@ -98,7 +98,7 @@ public struct RestaurantSearchCoordinator: Sendable {
         var fallbacks: [ProviderFallback] = []
         // The first empty answer; its own `.empty` entry is the first one in
         // `fallbacks`.
-        var firstEmpty: (source: PlaceSource, result: ProviderResult)?
+        var firstEmpty: (provider: any RestaurantProvider, result: ProviderResult)?
         for provider in providers {
             try Task.checkCancellation()
             let result: ProviderResult
@@ -119,10 +119,10 @@ public struct RestaurantSearchCoordinator: Sendable {
                 }
                 await cache?.store(result, for: query, source: provider.source)
             }
-            let results = Self.results(provider.source, result, origin: origin, request: request,
+            let results = Self.results(provider, result, origin: origin, request: request,
                                        fallbacks: fallbacks, isFallback: !fallbacks.isEmpty)
             if !results.places.isEmpty { return .results(results) }
-            if firstEmpty == nil { firstEmpty = (source: provider.source, result: result) }
+            if firstEmpty == nil { firstEmpty = (provider: provider, result: result) }
             fallbacks.append(ProviderFallback(source: provider.source, reason: .empty))
         }
         guard let firstEmpty, let index = fallbacks.firstIndex(where: { $0.reason == .empty }) else {
@@ -130,12 +130,12 @@ public struct RestaurantSearchCoordinator: Sendable {
         }
         var others = fallbacks
         others.remove(at: index)
-        return .empty(Self.results(firstEmpty.source, firstEmpty.result, origin: origin, request: request,
+        return .empty(Self.results(firstEmpty.provider, firstEmpty.result, origin: origin, request: request,
                                    fallbacks: others, isFallback: index > 0))
     }
 
     private static func results(
-        _ source: PlaceSource,
+        _ provider: any RestaurantProvider,
         _ result: ProviderResult,
         origin: ResolvedOrigin,
         request: NearbyRequest,
@@ -143,12 +143,12 @@ public struct RestaurantSearchCoordinator: Sendable {
         isFallback: Bool
     ) -> PlaceResults {
         PlaceResults(
-            source: source,
+            source: provider.source,
             places: result.places,
             matchedTerm: result.matchedTerm,
             rung: result.rung,
             attribution: result.attribution,
-            unappliedRefinements: result.unappliedRefinements,
+            supportedRefinements: provider.supportedRefinements,
             unappliedQualifiers: result.unappliedQualifiers,
             origin: origin,
             filters: request.filters,
