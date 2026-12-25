@@ -70,6 +70,9 @@ public actor LivePlaceLookup: PlaceLookup {
     }
 
     private let providers: [PlaceSource: any ProviderPlaceLookup]
+    /// The sources it can ask. Public so the composition root's test can
+    /// check that the build's Yelp switch reaches it (app spec 2.1).
+    public nonisolated var sources: Set<PlaceSource> { Set(providers.keys) }
     /// Public so the composition root's test can check that its search
     /// coordinator holds the same cache and search mark; `nonisolated` so
     /// that test can read them without `await`.

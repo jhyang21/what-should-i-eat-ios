@@ -46,7 +46,9 @@ policy" link in Settings that opens the hosted
 `App/PrivacyInfo.xcprivacy`, `NSPrivacyCollectedDataTypes` was empty while
 the app sends usage events, an install ID, the search point and search
 words. It now declares Device ID, Product Interaction, Precise Location and
-Search History, matching `docs/store/app-privacy-answers.md`. Checked by
+Search History, matching `docs/store/app-privacy-answers.md` (since then,
+Yelp off in the build took out the last two; `docs/app-spec.md`, 2.1).
+Checked by
 parsing the file with Python's `plistlib`; the `macos` CI job checks the
 file reaches the bundle.
 
@@ -56,7 +58,10 @@ Meals and Settings live on feature branches (Phase 9 not merged).
 Guidelines 2.1 (complete apps) and 4.2 (minimum functionality). No build
 from `main` can be submitted until Phase 9 lands.
 
-**H5. Yelp trial terms forbid a public release.**
+**H5. Yelp trial terms forbid a public release.** Resolved for the first
+release: Yelp is off in the build (`Config/App.xcconfig`; `docs/app-spec.md`,
+2.1). It stands again for a release that turns it on. The finding as
+written:
 Yelp API Terms 7.3: "During the free trial period, you may not publicly
 launch or release your product that uses the API." `docs/PLAN.md` already
 lists the paid plan before launch. Needs the owner.
@@ -120,7 +125,9 @@ log retention. The App Privacy answers cover it under Device ID (App
 Functionality); the policy names it. Confirm the plan's retention and
 update the policy's "at most 90 days" if it differs.
 
-**M7. Halal or kosher search words reach Yelp.**
+**M7. Halal or kosher search words reach Yelp.** Not while Yelp is off in
+the build: the words go to Apple Maps only. The finding as written, for a
+release that turns it on:
 `Catalogue/enums.json` `searchQualifier`. Declared as Search History; the
 open question is Sensitive Info (religious beliefs). Owner's call; see
 `docs/store/app-privacy-answers.md`.
@@ -157,8 +164,8 @@ for is `CLLocationManager.requestWhenInUseAuthorization()`
 (`WSIEServices/Location/CoreLocationService.swift`). MapKit search and
 geocoding, App Attest, the Keychain, `NWPathMonitor` and `URLSession` need
 no purpose string. No camera, photos, contacts, tracking or Always
-location. The string could also say that the location goes to a server
-to find places; optional (5.1.1(ii) asks the string to "clearly and
+location. The string could also say that the location goes to Apple
+Maps to find places; optional (5.1.1(ii) asks the string to "clearly and
 completely describe" the use).
 
 **L2. Required-reason APIs: one, declared.** A search of `App/` and

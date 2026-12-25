@@ -342,6 +342,10 @@ license"). The Fusion display page that older guides cite
 fetch; `scripts/tests/test_fetch_yelp_assets.py` holds the script to the
 pins, the member table, the git ignores and the workflows' cache steps.
 
+**With Yelp off in the build** (app-spec 2.1, "The Yelp switch"; the first
+release), every place comes from Apple: no Yelp line, logo or star shows in
+Nearby. The bundle still holds the Yelp images, unused.
+
 **Rating line, Apple source**: no stars, no count. A source tag says
 "Apple Maps" (`WSIETag`; Copy, rule 5). Apple and Yelp places never
 share one list.

@@ -57,6 +57,9 @@ on iOS 27.2, no Swift warnings). No open entries there.
    first run needs `create_profile=true`.
 4. `testflight.yml:60` — the `://` → `:/$()/` escape; confirm the value
    that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
+   `Config/App.xcconfig`, `YELP_PROVIDER_ENABLED` → `YelpProviderEnabled`:
+   `AppEnvironmentTests.theYelpSwitchReachesTheBundle` checks it for Debug;
+   confirm it in the first Release archive.
 5. `Gemfile.lock` — locked on Windows with `arm64-darwin` and
    `x86_64-darwin` added (fastlane 2.242.0, bundler 4.0.6). Every locked gem
    allows Ruby 3.3, but no macOS `bundle install` has used it yet.

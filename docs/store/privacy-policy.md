@@ -13,22 +13,24 @@ name, as on the App Store).
   brokers or ad networks.
 - Your saved meals, history and taste stay on your phone, and so do your
   restrictions, except a halal or kosher search word (see below).
-- When you look for places, your location and the dish go to our server,
-  which asks Yelp for places nearby. We do not keep them.
+- When you look for places, your phone asks Apple Maps. Your location and
+  the dish's search words go to Apple, not to us.
 - Sharing usage data (which dishes the app showed, which buttons you used)
   is off until you turn it on in Settings. Usage data never holds your
   location or anything you typed.
-- The app sends a random install ID to check that it is the real app and
-  with each place search, whether or not you share usage data.
+- The app sends us a random install ID to check that it is the real app,
+  whether or not you share usage data.
 
 ## What stays on your phone
 
-The app keeps these in its own database on your phone, and never sends
-them anywhere:
+The app keeps these in its own database on your phone. None of them comes
+to us, with one exception: if you share usage data, it holds the ID of a
+dish you save, pick or pass (see 2).
 
 - your diet restrictions, including anything you typed in them (if you
-  set halal or kosher, that one word goes with place searches; see 3);
-- saved meals and the history of meals you picked;
+  set halal or kosher, that one word goes to Apple with place searches; see 3);
+- saved meals and the history of meals you picked (to show a saved place,
+  the app sends its Apple Maps ID to Apple; see 3);
 - your taste: which dishes you picked and which you passed;
 - where you left off.
 
@@ -45,8 +47,8 @@ is not your name, your Apple ID, your device's advertising ID or any
 other ID from Apple.
 
 The app needs this ID to work. It sends it when it sets up App Attest (see
-5), which starts when you open the app, and with each place search, so the
-server can check requests and limit how many one install makes. This
+5), which starts when you open the app, so the server can check requests
+and limit how many one install makes. This
 happens whether or not you share usage data. The app also sends the ID with
 usage data, but only while sharing is on.
 
@@ -81,25 +83,21 @@ to fix what does not work.
 To stop, turn off **Share usage data**. The app then deletes any records
 it has not sent yet, records no more and sends no more. Records already on
 our server stay there until they are deleted after 180 days (see "How long
-we keep data"). Place searches and App Attest still send the install ID.
+we keep data"). App Attest still sends the install ID.
 
 ### 3. Your location, when you look for places
 
 The app asks for your location only when you tap **I'm having this**, and
-only while you use the app. It reads your location once per search,
-rounds it to four decimal places (about 11 metres), and sends it with the dish's search words
-(and the word "halal" or "kosher", if you set that restriction) to our
-server. Our server sends the location and words to Yelp to find places
-nearby, and returns the results to the app.
-
-Our server does not store or log your location or the search words.
+only while you use the app. It reads your location once per search and
+sends it, with the dish's search words (and the word "halal" or "kosher",
+if you set that restriction), from your phone to Apple Maps, which finds
+places nearby. None of this goes to our server.
 
 If you do not allow location, you can type a city, ZIP code or address
-instead. Apple turns that text into a point on the map; we never receive
-the text, only the point, which is then used as above.
+instead. The text goes to Apple, which turns it into a point on the map.
 
-If Yelp cannot answer, the app searches Apple Maps from your phone
-instead. That search goes to Apple, not to us.
+For a place in your saved meals and history, the app keeps only its Apple
+Maps ID, not its name or address. To show those, it asks Apple Maps.
 
 ### 4. Network address
 
@@ -117,12 +115,8 @@ keeps that key's public half, tied to the scrambled install ID.
 
 ## Who else receives data
 
-- **Yelp** receives the search location and search words from our server
-  (not from your phone), with no install ID and no network address of
-  yours. Yelp's use of them is covered by Yelp's privacy policy:
-  https://terms.yelp.com/privacy/en_us
-- **Apple** provides maps, the place search fallback, the typed-place
-  lookup, directions and App Attest. Apple's privacy policy applies:
+- **Apple** provides maps, the place search, the lookup of saved and typed
+  places, directions and App Attest. Apple's privacy policy applies:
   https://www.apple.com/legal/privacy/
 - **Our hosting provider** (Supabase) runs our server and database for us
   and processes data only to run them.
@@ -139,7 +133,7 @@ as this policy does.
 | Rate-limit counts (scrambled install ID or network address) | 2 days |
 | App Attest key record (public key, scrambled install ID) | while the service runs |
 | Hosting provider request logs (may include network address) | set by the provider's plan, at most 90 days |
-| Location and search words | not kept |
+| Location and search words | never sent to us |
 
 ## Your choices
 

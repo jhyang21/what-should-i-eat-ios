@@ -453,3 +453,23 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   `NearbyRoute.historyMark`, which the shell passes on each save. A
   rebuild by another build's read rule throws `readRuleChanged`. No hard
   ceiling on the log (app spec 2.5 says why and when to revisit).
+- 2026-12-24: The first public release leaves Yelp out of the build, not
+  only off on the server (app spec 2.1, "The Yelp switch"). Before, every
+  search sent its point, dish word and install id to `wsie_nearby` before
+  Apple was asked, key or no key. `YELP_PROVIDER_ENABLED` in
+  `Config/App.xcconfig` is the one setting, `NO` by default. The store
+  texts and the privacy manifest now describe a build with Yelp off, and
+  `scripts/tests/test_yelp_switch.py` fails when they and the value
+  disagree, or a second place sets or decides it. Turning it on needs a
+  paid Yelp plan (the owner) and, in the same PR, the Yelp-on texts (`main`
+  at 9d17696, plus the saved-place lookup lines of `feature-settings`).
+  Owed when each branch takes this change: `feature-settings` (branch D's
+  writer): "What's shared" names Yelp and place lookups, both untrue with
+  Yelp off; make them follow the value and add the list to the check. The
+  Nearby branch (B's writer): Apple can apply neither Cheaper nor Open now
+  (`AppleSearchProvider.unapplied`), so with one source those buttons never
+  work; hide them or show why. The lead decides which.
+  Open for the owner: with Yelp off, App Attest still sends the install id
+  to `wsie_nearby` at first launch, sharing on or off, and nothing uses the
+  key (only `YelpEdgeProvider` signs requests; `wsie_event` checks none).
+  Keep it, or start it only with Yelp on and cut it from the store texts.

@@ -24,9 +24,14 @@ https://developer.apple.com/app-store/app-privacy-details/
 - Data Apple collects (Maps, MapKit search and geocoding, App Attest, crash
   reports) is Apple's to disclose, not ours.
 
-Where a type was borderline (location and search words that Yelp receives
-from our server), the answer declares it. Over-declaring costs a line on the
-product page; under-declaring breaks Guideline 5.1.1 and 2.3.
+**These answers are for a build with Yelp off**
+(`YELP_PROVIDER_ENABLED = NO` in `Config/App.xcconfig`; `docs/app-spec.md`,
+2.1), the first public release. Turning it on sends the search point and
+search words to `wsie_nearby` and on to Yelp, and adds Precise Location and
+Search History, both collected, not linked. The Yelp-on text of this page,
+the policy, the support page, the review notes and the manifest is on
+`main` at 9d17696. `scripts/tests/test_yelp_switch.py` fails while any of
+them does not match the switch.
 
 ## Do you or your third-party partners collect data from this app?
 
@@ -38,8 +43,6 @@ product page; under-declaring breaks Guideline 5.1.1 and 2.3.
 |---|---|---|---|---|
 | Identifiers > Device ID | Yes | Yes | No | Analytics; App Functionality |
 | Usage Data > Product Interaction | Yes | Yes | No | Analytics |
-| Location > Precise Location | Yes | No | No | App Functionality |
-| Search History | Yes | No | No | App Functionality |
 | Every other type | No | | | |
 
 ### Identifiers > Device ID
@@ -47,16 +50,15 @@ product page; under-declaring breaks Guideline 5.1.1 and 2.3.
 - **What:** a random UUID made on first launch
   (`WSIEData/AppDatabase.swift`, `Columns.newUid`; held by
   `SettingsRepository.installId()`), sent as `installId` by
-  `WSIEServices/Telemetry/TelemetryClient.swift` (`EventBatchBody`),
-  `WSIEServices/Places/YelpEdgeProvider.swift` and
-  `WSIEServices/Attest/AppAttestClient.swift`.
+  `WSIEServices/Telemetry/TelemetryClient.swift` (`EventBatchBody`) and
+  `WSIEServices/Attest/AppAttestClient.swift` (and, with Yelp on,
+  `WSIEServices/Places/YelpEdgeProvider.swift`).
 - **Stored:** only as HMAC-SHA256 under `WSIE_IP_HASH_KEY`
   (`supabase/functions/_shared_wsie/guard.ts`, `identify`): in
   `wsie_events.install_id` (180 days), `wsie_rate` keys (2 days) and
   `wsie_attest_keys.install_id` (no prune; see the audit, M5).
-- **When sent:** for App Attest (from first launch) and with each place
-  search, whatever the sharing setting; with usage events only while
-  sharing is on.
+- **When sent:** for App Attest (from first launch), whatever the sharing
+  setting; with usage events only while sharing is on.
 - **Why Device ID, not User ID:** it identifies an install, not an account;
   the app has no accounts.
 - **Purposes:** Analytics (events are grouped per install for the weekly
@@ -94,45 +96,14 @@ product page; under-declaring breaks Guideline 5.1.1 and 2.3.
 - **Purposes:** Analytics only. No personalization: taste is learned on the
   phone from the local database, never from these events.
 
-### Location > Precise Location
-
-- **What:** the search point, rounded to 4 decimal places
-  (`YelpEdgeProvider.swift`, `query.origin.rounded(toPlaces: 4)`). Apple:
-  Precise Location is "Information that describes the location of a user
-  or device with the same or greater resolution as a latitude and
-  longitude with three or more decimal places".
-- **Path:** phone -> `wsie_nearby` -> Yelp Places search. The function
-  stores no coordinate and logs none (`wsie_nearby/index.ts` header and log
-  line; migration header: "no table holds a coordinate").
-- **Why declared although we keep nothing:** Yelp receives it from our
-  server and may keep it under its own terms.
-- **Linked: No.** The install ID goes to our server, which keeps no
-  location; Yelp receives the point with no install ID and from our
-  server's address, not the phone's.
-- **Purpose:** App Functionality.
-- A typed place goes to Apple (`MapKitGeocoder.swift`,
-  `MKGeocodingRequest`); only the resulting point reaches us, as above.
-
-### Search History
-
-- **What:** the dish's search words (`DishSearch.swift`) and, when that
-  restriction is set, "halal" or "kosher" (`enums.json`,
-  `restrictions[].searchQualifier`), sent to `wsie_nearby` and on to Yelp.
-  They are made by the app from the dish, not typed by the person.
-- **Stored / logged by us:** no (same proofs as location).
-- **Linked: No. Purpose:** App Functionality.
-- **Open:** whether "halal" or "kosher" should also be declared as
-  Sensitive Info (religious beliefs). Recommendation: no, because the word
-  is a dish filter many people use without that belief, and we keep
-  nothing; but this is the owner's call (audit, "Could not decide").
-
 ## Types answered "not collected", with the reason
 
 | Type | Why not |
 |---|---|
 | Contact Info, User ID, Financial Info, Contacts, User Content, Browsing History, Purchases | The app has none of these. Restrictions, saved meals, history and typed restriction words stay in the on-phone database (`WSIEData`). |
-| Health & Fitness, Sensitive Info | Diet restrictions never leave the phone except the halal or kosher search word above. |
-| Coarse Location | The only location sent is precise (declared). The stored IP hash is never used for location. |
+| Precise Location, Coarse Location | No location reaches our server. The search point goes from the phone to Apple Maps (`AppleSearchProvider.swift`), and a typed place to Apple (`MapKitGeocoder.swift`). Usage events have no field for it. The stored IP hash is never used for location. |
+| Search History | The dish's search words go from the phone to Apple Maps, never to our server. |
+| Health & Fitness, Sensitive Info | Diet restrictions never reach our server. When set, the word "halal" or "kosher" (`enums.json`, `restrictions[].searchQualifier`) goes to Apple Maps with the search words. |
 | Diagnostics (crash, performance, other) | No crash or performance SDK. Log lines in the edge functions hold an install tag (12 hex characters of the HMAC), status and timings; they live in the host's log store (see below). Apple's own crash reports are Apple's. |
 | Other Usage Data, Advertising Data | None. |
 

@@ -5,7 +5,7 @@ HOW IT WORKS
 • Just tell me: one tap, one dish.
 • Each pick comes with a short reason and three other dishes to compare.
 • Not quite right? Ask for something lighter, cheaper, less spicy or more like it.
-• Tap "I'm having this" to see up to three places nearby that do that kind of food, with distance, price and directions.
+• Tap "I'm having this" to see up to three places nearby that do that kind of food, with distance and directions.
 
 DIET AND ALLERGY FILTERS
 Set what you avoid once: vegetarian, vegan, halal, kosher, nuts, gluten, dairy, egg, soy, fish, shellfish or sesame. Dishes that don't fit are left out. Each dish says what its typical recipe holds. Recipes vary from kitchen to kitchen, so always confirm with the restaurant. Halal and kosher filters check ingredients, not certification.
