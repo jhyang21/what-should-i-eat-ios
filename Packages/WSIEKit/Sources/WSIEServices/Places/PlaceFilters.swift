@@ -15,7 +15,7 @@ public enum PlaceRefinement: Sendable, Hashable, CaseIterable {
 }
 
 /// The search filters, as a value the UI keeps and can step back through
-/// for undo. Only `init` and `refined` set them, so every value is in range.
+/// for undo. Only `init`, `refined` and `without` set them, so every value is in range.
 public struct PlaceFilters: Sendable, Hashable {
     /// Search radius in metres, 1–40,000 (the edge function's range).
     public private(set) var radiusMeters: Int
@@ -79,11 +79,19 @@ public struct PlaceFilters: Sendable, Hashable {
         return next
     }
 
-    /// The same filters with Open now set to `on`. The Open now chip is a
-    /// toggle: `refined(.openNow)` turns it on, this turns it off.
-    public func withOpenNow(_ on: Bool) -> PlaceFilters {
+    /// The same filters with one refinement taken off, as if never asked
+    /// for: its fields go back to `default`, the rest stay.
+    public func without(_ refinement: PlaceRefinement) -> PlaceFilters {
         var next = self
-        next.openNow = on
+        switch refinement {
+        case .closer:
+            next.sort = Self.default.sort
+            next.radiusMeters = Self.default.radiusMeters
+        case .cheaper:
+            next.priceMax = Self.default.priceMax
+        case .openNow:
+            next.openNow = Self.default.openNow
+        }
         return next
     }
 }

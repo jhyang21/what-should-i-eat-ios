@@ -6,25 +6,18 @@ public nonisolated struct WSIEChipItem: Identifiable, Sendable, Hashable {
     public let title: String
     /// nil for a one-shot chip ("Lighter"); true or false for a toggle ("Open now").
     public let isSelected: Bool?
-    /// What VoiceOver adds when the last search left this chip's words out
-    /// ("not applied to this search"); the chip shows it struck through.
-    /// nil when it applied.
-    public let notApplied: String?
 
-    public init(id: String, title: String, isSelected: Bool? = nil, notApplied: String? = nil) {
+    public init(id: String, title: String, isSelected: Bool? = nil) {
         self.id = id
         self.title = title
         self.isSelected = isSelected
-        self.notApplied = notApplied
     }
 }
 
 /// A refine chip. A one-shot chip keeps its label after a tap and never
 /// spins; the result area shows the change. A selected toggle chip shows a
 /// checkmark as well as the `selected` fill, so color is never alone, and
-/// VoiceOver hears a toggle with its state, "On" or "Off". A chip the last
-/// search left out is struck through and says so to VoiceOver
-/// (`WSIEChipItem.notApplied`; DesignDoc.md, Copy, rule 5).
+/// VoiceOver hears a toggle with its state, "On" or "Off".
 public struct WSIEChip: View {
     private let item: WSIEChipItem
     private let action: () -> Void
@@ -36,23 +29,20 @@ public struct WSIEChip: View {
 
     public var body: some View {
         let selected = item.isSelected == true
-        let struck = item.notApplied != nil
         Button(action: action) {
             HStack(spacing: WSIESpace.s1) {
                 if selected {
                     WSIESymbol(WSIEIcon.check, style: WSIEType.callout, color: WSIEColor.onSelected)
                 }
                 Text(item.title)
-                    .strikethrough(struck)
-                    .wsieText(WSIEType.callout, color: selected ? WSIEColor.onSelected
-                              : struck ? WSIEColor.textSecondary : WSIEColor.textPrimary)
+                    .wsieText(WSIEType.callout, color: selected ? WSIEColor.onSelected : WSIEColor.textPrimary)
             }
             .padding(.horizontal, WSIESpace.s4)
             .frame(minHeight: WSIESize.chipHeight)
         }
         .buttonStyle(WSIEPressStyle(.chip(isSelected: selected)))
         .accessibilityAddTraits(WSIEChipState.traits(isOn: item.isSelected))
-        .wsieAccessibilityValue(WSIEChipState.value(isOn: item.isSelected, notApplied: item.notApplied))
+        .wsieAccessibilityValue(WSIEChipState.value(isOn: item.isSelected))
     }
 }
 
@@ -74,12 +64,10 @@ public nonisolated enum WSIEChipState {
     public static let on = "On"
     public static let off = "Off"
 
-    /// A chip's accessibility value: a toggle's state, then the words for
-    /// a chip the last search left out; nil for a one-shot chip that
-    /// applied, so it stays a plain button.
-    public static func value(isOn: Bool?, notApplied: String?) -> String? {
-        let parts = [isOn.map { $0 ? on : off }, notApplied].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    /// A chip's accessibility value: a toggle's state; nil for a one-shot
+    /// chip, so it stays a plain button.
+    public static func value(isOn: Bool?) -> String? {
+        isOn.map { $0 ? on : off }
     }
 
     /// The traits a chip adds: the toggle trait for a toggle chip, none for
@@ -93,7 +81,7 @@ public nonisolated enum WSIEChipState {
 /// refine word. Struck through in `textSecondary` when the search left it
 /// out, with `notApplied` ("not applied to this search") as VoiceOver's
 /// value, so the mark never comes without the words (DesignDoc.md, Copy,
-/// rule 5). Not a button.
+/// rule 5). Not a button; `WSIERemovableTag` is.
 public struct WSIETag: View {
     private let title: String
     private let notApplied: String?
@@ -104,14 +92,58 @@ public struct WSIETag: View {
     }
 
     public var body: some View {
-        let struck = notApplied != nil
-        Text(title)
-            .strikethrough(struck)
-            .wsieText(WSIEType.footnote, color: struck ? WSIEColor.textSecondary : WSIEColor.textPrimary)
-            .padding(.vertical, WSIESpace.s1)
-            .padding(.horizontal, WSIESpace.s2)
-            .background(WSIEColor.surfaceSunken, in: Capsule())
+        WSIETagFace(title: title, isStruck: notApplied != nil)
             .wsieAccessibilityValue(notApplied)
+    }
+}
+
+/// A struck tag the user can take off: a word they chose that the search
+/// left out. It looks like a struck `WSIETag` with a cross after the word,
+/// and the whole tag is the button, `minTapTarget` tall. VoiceOver reads
+/// `accessibilityLabel` ("Remove Open now"), then `notApplied` as its value.
+public struct WSIERemovableTag: View {
+    private let title: String
+    private let notApplied: String
+    private let accessibilityLabel: String
+    private let action: () -> Void
+
+    public init(_ title: String, notApplied: String, accessibilityLabel: String, action: @escaping () -> Void) {
+        self.title = title
+        self.notApplied = notApplied
+        self.accessibilityLabel = accessibilityLabel
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) {
+            WSIETagFace(title: title, isStruck: true, symbol: WSIEIcon.dismiss)
+                .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
+        }
+        .buttonStyle(WSIEPressStyle(.plain))
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(Text(notApplied))
+    }
+}
+
+/// How a tag looks, a button or not.
+private struct WSIETagFace: View {
+    let title: String
+    let isStruck: Bool
+    var symbol: String?
+
+    var body: some View {
+        let color = isStruck ? WSIEColor.textSecondary : WSIEColor.textPrimary
+        HStack(spacing: WSIESpace.s1) {
+            Text(title)
+                .strikethrough(isStruck)
+                .wsieText(WSIEType.footnote, color: color)
+            if let symbol {
+                WSIESymbol(symbol, style: WSIEType.footnote, color: color)
+            }
+        }
+        .padding(.vertical, WSIESpace.s1)
+        .padding(.horizontal, WSIESpace.s2)
+        .background(WSIEColor.surfaceSunken, in: Capsule())
     }
 }
 

@@ -473,7 +473,7 @@ enum NearbyPhase {
 | `.results(r)`, `r.source == .apple` | same, under the tag "Apple Maps"; no rating line |
 | `.results(r)` | title "Places for {r.matchedTerm}", the one title; on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
 | `.results(r)`, refine chips | Closer, Cheaper and Open now only when in `r.supportedRefinements`, what the provider that answered can apply: Yelp all three, Apple Closer alone |
-| `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | a struck tag per word over the rows ("Cheaper"; a diet word under its label in the restrictions list, "Halal"), VoiceOver value "not applied to this search" |
+| `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | a struck tag per word over the rows ("Cheaper"; a diet word under its label in the restrictions list, "Halal"), VoiceOver value "not applied to this search"; a refinement's tag is a button, "Remove Cheaper", that takes it off (`NearbyModel.remove(_:)`) |
 | `.empty` | "No places" state (D8) |
 | `.offline` | offline symbol, "Offline", "Try again" |
 | `.locationNeeded(.notDetermined)` | ask screen, then `location.requestAuthorization()` |
@@ -485,7 +485,11 @@ The model keeps an undo stack of `(NearbyRequest, focus: Place.ID?)`.
 Closer, Cheaper and Open now call `NearbyRequest.refined(_:current:)`;
 Open now is a toggle, and a tap while it is on turns it off. A refine
 chip that would not change the search, or that the provider cannot apply,
-is hidden. "Another place" moves `focus` with
+is hidden. A refinement the provider dropped has no chip, and after a
+relaunch no Undo, so its struck tag is the way off: a tap takes it off and
+searches again, with an undo step
+(`NearbyModelTests.aDroppedRefinementsTagTakesItOffAfterARelaunch`).
+"Another place" moves `focus` with
 `PlaceResults.place(after:)` and does not search; it shows only when
 there are more places than rows. The rows show 3 places starting at
 `focus`, in wrap order (PROGRESS: up to 3 places and 3 pins in v1).
@@ -1080,7 +1084,7 @@ measured seconds: see the end of this section.
 | nearby-empty | B | both `.empty` | `.empty` | 60 |
 | nearby-provider-down | B | both `.failure(.unavailable)` | `.providerDown` | 50 |
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
-| nearby-refined | B | restored with Cheaper asked for, Yelp down, then Closer | Apple results: struck "Cheaper" tag, Undo, no Cheaper or Open now chip | 90 |
+| nearby-refined | B | restored with Cheaper asked for, Yelp down, then Closer | Apple results: struck "Cheaper" tag that is a button (`TourChecks.nearbyDroppedRefinement`), Undo, no Cheaper or Open now chip | 90 |
 | nearby-apple | B | `asksYelp` false, as in the first release | `.results`, source apple, not `isFallback`; Closer the one chip, no word of Yelp | 90 |
 | nearby-apple-refined | B | `asksYelp` false, then Closer | the same, with Undo | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |

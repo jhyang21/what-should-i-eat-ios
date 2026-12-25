@@ -34,7 +34,7 @@ nonisolated extension NearbyRequest {
     /// refinement goes through `refined` (docs/app-spec.md, 2.2).
     func toggling(_ refinement: PlaceRefinement, current: Place?) -> NearbyRequest {
         guard refinement == .openNow, filters.openNow else { return refined(refinement, current: current) }
-        return NearbyRequest(search: search, origin: origin, filters: filters.withOpenNow(false))
+        return without(.openNow)
     }
 }
 
@@ -179,6 +179,16 @@ final class NearbyModel {
         let next = request.toggling(refinement, current: focusedPlace(in: results))
         undoStack.append(NearbyStep(request: request, focus: focus))
         await run(next, focus: focus)
+    }
+
+    /// Takes off a refinement the provider that answered could not apply,
+    /// and searches again. Its struck tag's act: the filters outlive the
+    /// cover's undo steps, so the tag is the way off after a relaunch.
+    /// Does nothing for a refinement the results do not name as dropped.
+    func remove(_ refinement: PlaceRefinement) async {
+        guard let results = shownResults, results.unappliedRefinements.contains(refinement) else { return }
+        undoStack.append(NearbyStep(request: request, focus: focus))
+        await run(request.without(refinement), focus: focus)
     }
 
     /// "Another place": the next place takes the first row. No search.

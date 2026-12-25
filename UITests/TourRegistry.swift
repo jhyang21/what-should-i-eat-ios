@@ -144,7 +144,7 @@ enum TourRegistry {
         .fixture("nearby-offline", ready: TourID.Nearby.offline),
         .fixture("nearby-empty", ready: TourID.Nearby.empty),
         .fixture("nearby-provider-down", ready: TourID.Nearby.providerDown),
-        .fixture("nearby-refined", ready: TourID.Nearby.results),
+        .fixture("nearby-refined", ready: TourID.Nearby.results, check: TourChecks.nearbyDroppedRefinement),
         .fixture("nearby-apple", ready: TourID.Nearby.results, check: TourChecks.nearbyNamesNoYelp),
         .fixture("nearby-apple-refined", ready: TourID.Nearby.results, check: TourChecks.nearbyNamesNoYelp),
         .fixture("nearby-long-names", ready: TourID.Nearby.results, check: TourChecks.nearbyYelpLine),

@@ -129,7 +129,6 @@ this"; "Closer", "Cheaper", "Open now", "Another place").
 | Pressed | Sinks 2 pt. |
 | Selected (toggle chips like "Open now") | `selected` fill, `onSelected` label, a leading checkmark. Never color alone. |
 | Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
-| Not applied (`notApplied:`) | The last search left this chip's words out: the label is struck through, in `textSecondary` (or `onSelected` when selected). The words ("not applied to this search") are VoiceOver's value, after "On" or "Off" on a toggle (`WSIEChipState.value`). Copy, rule 5. |
 
 Chips sit in one horizontal scrolling row with `screenMargin` insets. At
 accessibility sizes they wrap instead (section 6). A chip label never
@@ -149,7 +148,13 @@ such as a source ("Apple Maps") or a diet or refine word. `footnote` in
 `textPrimary` on a `surfaceSunken` capsule; not a button. With
 `notApplied` it is struck through in `textSecondary` and the words are
 VoiceOver's value, so the mark never comes without them (Copy, rule 5).
-It replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
+A struck word the user can take off is a `WSIERemovableTag`: the same tag
+with a cross (`WSIEIcon.dismiss`) after the word, the whole of it a button
+at least `minTapTarget` tall. VoiceOver reads "Remove Open now", then "not
+applied to this search". A refinement gets one, since a provider that
+drops it also hides its chip; a diet word stays a plain struck tag, since
+the restrictions own it.
+`WSIETag` replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
 gallery still shows until app-spec stops naming it and it is deleted.
 
 ### Segmented control
@@ -546,8 +551,10 @@ problem plays nothing.
 Under every list of places, once: the diet line `WSIEDietCopy.standalone`
 ("Typical recipe; confirm with the restaurant."). A place is a suggestion,
 never a claim that it serves the dish or suits a diet. A refinement the
-provider could not apply loses its chip and shows as a struck tag, as does
-a diet word, under its label in the restrictions list (section 2, Tag).
+provider could not apply loses its chip and shows as a struck tag; a tap on
+the tag takes the refinement off and searches again. A diet word the
+provider could not apply shows as a struck tag too, under its label in the
+restrictions list, and is not a button (section 2, Tag).
 
 ## 3. Screens (P0 flow)
 

@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import WSIEData
 import WSIEDesign
-import WSIEServices
+@testable import WSIEServices
 @testable import WSIEFeatures
 
 /// The Nearby model (docs/app-spec.md, 2.2 and 2.4) over fixture
@@ -367,7 +367,59 @@ struct NearbyModelTests {
         #expect(results.unappliedRefinements == [.cheaper])
         #expect(model.chips(for: results).map(\.title) == ["Closer"])
         let tags = NearbyCopy.tags(results, restrictions: model.deps.catalogue.vocabulary.restrictions)
-        #expect(tags.contains(NearbyCopy.Tag(title: "Cheaper", isStruck: true)))
+        #expect(tags.contains(NearbyCopy.Tag(title: "Cheaper", isStruck: true, removes: .cheaper)))
+    }
+
+    /// What Apple drops when every refinement is on.
+    nonisolated static let dropped = PlaceRefinement.allCases.reduce(PlaceFilters.default) { $0.refined($1) }
+        .requestedRefinements.subtracting(AppleSearchProvider.refinements)
+
+    /// A refinement set while Yelp answered, then dropped by Apple after a
+    /// relaunch, has no chip and no Undo. Its struck tag takes it off, in
+    /// the search and in what the shell keeps for the next launch, and
+    /// leaves the others on.
+    @Test(arguments: dropped)
+    func aDroppedRefinementsTagTakesItOffAfterARelaunch(_ refinement: PlaceRefinement) async throws {
+        let others = Self.dropped.subtracting([refinement])
+        let set = SaveLog()
+        let (first, _, _) = try Self.make(saves: set)
+        await first.start()
+        for refinement in Self.dropped { await first.refine(refinement) }
+
+        let taken = SaveLog()
+        let (second, parts, _) = try Self.make(restored: try #require(set.values.last), saves: taken) {
+            $0.yelp = .yelp(.failure(.unavailable))
+        }
+        await second.start()
+        #expect(second.undoStack.isEmpty)
+        #expect(Self.removable(in: second) == Self.dropped)
+
+        await second.remove(refinement)
+        #expect(parts.apple.queries.count == 2)
+        #expect(parts.apple.queries.last?.filters.requestedRefinements == others)
+        #expect(Self.removable(in: second) == others)
+        #expect(second.undoStack.count == 1)
+        #expect(taken.values.last?.filters.requestedRefinements == others)
+
+        await second.undo()
+        #expect(Self.removable(in: second) == Self.dropped)
+    }
+
+    /// The refinements the tags on screen take off.
+    private static func removable(in model: NearbyModel) -> Set<PlaceRefinement> {
+        guard let results = model.shownResults else { return [] }
+        return Set(NearbyCopy.tags(results, restrictions: model.deps.catalogue.vocabulary.restrictions)
+            .compactMap(\.removes))
+    }
+
+    @Test func aRefinementThatWasAppliedHasNothingToRemove() async throws {
+        let (model, parts, _) = try Self.make()
+        await model.start()
+        await model.refine(.openNow)
+        await model.remove(.openNow)
+        #expect(model.request.filters.openNow)
+        #expect(model.undoStack.count == 1)
+        #expect(parts.yelp.queries.count == 2)
     }
 
     @Test func anotherPlaceMovesTheFocusAndUndoMovesItBack() async throws {

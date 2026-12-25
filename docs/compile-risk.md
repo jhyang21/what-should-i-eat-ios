@@ -852,8 +852,8 @@ Compile:
     the fixture's internal fields (`@testable`), with
     `RestaurantSearchCoordinator(providers:location:geocoder:reachability:cache:activity:)`.
 17. `Sources/WSIEServices/Places/PlaceFilters.swift`,
-    `PlaceFilters.withOpenNow(_:)` (public;
-    `SearchLadderTests.withOpenNowChangesOnlyTheFlag`).
+    `PlaceFilters.without(_:)` (public;
+    `SearchLadderTests.withoutTakesOffOneRefinementAlone`).
 18. `NearbyModel.swift` — `nonisolated extension NearbyRequest` (a
     WSIEServices type) with `toggling(_:current:)`;
     `NearbyChipKind.all` built as `PlaceRefinement.allCases.map(Self.refine)`
@@ -865,7 +865,10 @@ Compile:
     called with `message` left out, which needs its default of nil
     (`NearbyStates.swift`, `NearbyStateScreen`), `WSIEIcon.offline`,
     `WSIEChipItem(id:title:isSelected:)` (`NearbyModel.chips(for:)`), and
-    `WSIETag(_:notApplied:)` (`NearbyResults.swift`, `NearbyTags`).
+    `WSIETag(_:notApplied:)` and
+    `WSIERemovableTag(_:notApplied:accessibilityLabel:action:)` with a
+    trailing closure and an identifier after it (`NearbyResults.swift`,
+    `NearbyTags`).
 20. `NearbyStates.swift` — `case let .asking(need), let .shown(.locationNeeded(need)):`
     binding one name in two patterns; `NearbyPlaceForm` with
     `@Bindable var model` built from a plain `NearbyModel` in
@@ -873,7 +876,8 @@ Compile:
     `WSIEPlaceRowSkeleton` (an element that ignores its children).
     `NearbyResults.swift` — `.accessibilityElement(children: .contain)`
     with an identifier on the card, and `ForEach(Array(tags.enumerated()), id: \.offset)`
-    inside `WSIEFlowLayout()`. `NearbyCopy.tags(_:restrictions:)` takes
+    with an `if let` inside `WSIEFlowLayout(…, alignment: .center)`.
+    `NearbyCopy.tags(_:restrictions:)` takes
     DishCatalogue's `Restriction` (new `import DishCatalogue` in
     `NearbyCopy.swift`, `NearbyResults.swift` and `NearbyCopyTests.swift`).
     `NearbyCopyTests.everyDietWordFindsItsLabel` — a trailing closure
@@ -893,11 +897,16 @@ Run time (open until the named check passes):
    expects one element each with `TourID.yelpStars`, `yelpReviewCount` and
    `yelpLogo` per place row, and the logo to read as `.link`. Removed when `nearby-yelp`
    and `nearby-long-names` pass it.
-4. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
+4. `WSIERemovableTag` (`Chips.swift`) — a `Button` with both an
+   `accessibilityLabel` and an `accessibilityValue`, expected to read as one
+   `.button` with that label and value, and to pass the hit region audit on
+   gallery-chips and `nearby-refined`. Removed when both pass, the second
+   with `TourChecks.nearbyDroppedRefinement`.
+5. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
    again when the pins change. Check on a device or simulator that a
    refinement or Another place frames the new pins; if it stays on the
    old ones, set a region built from the pins. Removed after that pass.
-5. `NearbyResultsCard` — the ready id now sits on the card container
+6. `NearbyResultsCard` — the ready id now sits on the card container
    (`nearby.results`, or `nearby.searching` while a refinement runs), and
    `nearby.searching` on the loading screen's skeleton. Check the tour
    finds them on `nearby-yelp`, `nearby-refined` and `nearby-loading`, and

@@ -192,16 +192,15 @@ struct WSIEGalleryChipsPage: View {
                         .accessibilityIdentifier(WSIEGalleryID.chipOff)
                     WSIEChip(WSIEChipItem(id: "on", title: "Open now", isSelected: true)) {}
                         .accessibilityIdentifier(WSIEGalleryID.chipOn)
-                    WSIEChip(WSIEChipItem(id: "struck", title: "Cheaper", notApplied: "not applied to this search")) {}
-                    WSIEChip(WSIEChipItem(id: "struckOn", title: "Open now", isSelected: true,
-                                          notApplied: "not applied to this search")) {}
                 }
             }
             WSIEGallerySection(title: "Tags") {
-                WSIEFlowLayout() {
+                WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s2, alignment: .center) {
                     WSIETag("Apple Maps")
                     WSIETag("Vegetarian")
-                    WSIETag("Cheaper", notApplied: "not applied to this search")
+                    WSIETag("Halal", notApplied: "not applied to this search")
+                    WSIERemovableTag("Cheaper", notApplied: "not applied to this search",
+                                     accessibilityLabel: "Remove Cheaper") {}
                 }
             }
             WSIEGallerySection(title: "Refine row with Undo") {

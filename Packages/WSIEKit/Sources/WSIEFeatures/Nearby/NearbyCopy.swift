@@ -47,28 +47,40 @@ nonisolated enum NearbyCopy {
     /// provider could not apply. Sight gets it from the strike.
     static let notApplied = "not applied to this search"
 
+    /// What VoiceOver reads for the struck tag that takes a refinement off.
+    static func removeLabel(_ refinement: PlaceRefinement) -> String {
+        "Remove \(title(refinement))"
+    }
+
     /// A tag over the rows.
     nonisolated struct Tag: Equatable, Sendable {
         let title: String
         /// Struck: a refinement or diet word the provider could not apply.
         let isStruck: Bool
+        /// The refinement a tap on the tag takes off; nil on a tag that is
+        /// not a button. A diet word is none: it comes from the
+        /// restrictions, which Nearby does not change.
+        var removes: PlaceRefinement?
     }
 
     /// The tags over the rows: whose places these are when they are not
     /// Yelp's ("Apple Maps"; Yelp's places carry Yelp's logo on every row),
     /// then, struck, each refinement and each diet word the provider could
-    /// not apply. A refinement has its chip's title; a diet word has the
+    /// not apply. A refinement has its chip's title and is the button that
+    /// takes it off (`NearbyModel.remove`); a diet word has the
     /// label the restrictions list gives it ("halal" shows as "Halal").
     /// Each gets its tag, so the screen never hides that it was dropped
     /// (docs/app-spec.md, 5); a diet word no restriction owns shows as
     /// searched, which `NearbyCopyTests` keeps from happening.
     static func tags(_ results: PlaceResults, restrictions: [Restriction]) -> [Tag] {
         let source = results.source == .yelp ? [] : [Tag(title: sourceName(results.source), isStruck: false)]
-        let refinements = PlaceRefinement.allCases.filter(results.unappliedRefinements.contains).map(title)
-        let dietWords = results.unappliedQualifiers.map { word in
-            restrictions.first { $0.searchQualifier == word }?.label ?? word
+        let refinements = PlaceRefinement.allCases.filter(results.unappliedRefinements.contains).map {
+            Tag(title: title($0), isStruck: true, removes: $0)
         }
-        return source + (refinements + dietWords).map { Tag(title: $0, isStruck: true) }
+        let dietWords = results.unappliedQualifiers.map { word in
+            Tag(title: restrictions.first { $0.searchQualifier == word }?.label ?? word, isStruck: true)
+        }
+        return source + refinements + dietWords
     }
 
     // MARK: Place rows

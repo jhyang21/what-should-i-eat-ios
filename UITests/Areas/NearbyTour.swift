@@ -13,6 +13,7 @@ extension TourID {
         static let providerDown = "nearby.providerDown"
         static let typePlace = "nearby.typePlace"
         static let typePlaceField = "nearby.typePlaceField"
+        static let removeRefinement = "nearby.removeRefinement"
     }
 }
 
@@ -30,6 +31,23 @@ extension TourChecks {
         let texts = elements.flatMap { [$0.label, $0.value as? String ?? "", $0.identifier] }
         let yelp = texts.filter { $0.localizedCaseInsensitiveContains("yelp") }
         XCTAssertTrue(yelp.isEmpty, "the Apple screen names Yelp: \(yelp)")  // tour-failure: state
+    }
+
+    /// The one refinement Apple dropped is a button that says what a tap
+    /// does and that the search left the word out (DesignDoc.md, section 2,
+    /// Tag). `nearby-refined` drops Cheaper.
+    static func nearbyDroppedRefinement(_ app: XCUIApplication) {
+        let id = TourID.Nearby.removeRefinement
+        guard let elements = screenElements(after: id, app, missing: "no tag to take the dropped refinement off",
+                                            check: "the dropped refinement check")
+        else { return }
+        let tags = elements.filter { $0.identifier == id }
+        XCTAssertEqual(tags.map(\.label), ["Remove Cheaper"], "the dropped refinement's tag")  // tour-failure: state
+        for tag in tags {
+            XCTAssertEqual(tag.elementType, .button, "\(tag.label): element type \(tag.elementType.rawValue)")  // tour-failure: state
+            XCTAssertTrue(tag.isEnabled, "\(tag.label): not enabled")  // tour-failure: state
+            XCTAssertFalse((tag.value as? String ?? "").isEmpty, "\(tag.label): does not say it was not applied")  // tour-failure: state
+        }
     }
 
     /// Yelp's display rules on a Yelp results screen (docs/app-spec.md, 5):

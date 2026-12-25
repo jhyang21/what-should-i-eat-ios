@@ -47,7 +47,9 @@ struct NearbyCopyTests {
     }
 
     /// Every refinement the provider dropped gets a struck tag under its
-    /// chip's title, before the diet words: the chip itself is gone.
+    /// chip's title, before the diet words: the chip itself is gone, so
+    /// the tag takes the refinement off. A diet word's tag takes off
+    /// nothing.
     @Test func everyDroppedRefinementGetsAStruckTag() throws {
         let restrictions = try Catalogue.bundled().vocabulary.restrictions
         let asked = PlaceFilters.default.refined(.closer).refined(.cheaper).refined(.openNow)
@@ -55,10 +57,13 @@ struct NearbyCopyTests {
             NearbyCopy.tags(Self.results(source, qualifiers: ["halal"], filters: asked), restrictions: restrictions)
         }
         #expect(tags(.apple) == [
-            NearbyCopy.Tag(title: "Apple Maps", isStruck: false), NearbyCopy.Tag(title: "Cheaper", isStruck: true),
-            NearbyCopy.Tag(title: "Open now", isStruck: true), NearbyCopy.Tag(title: "Halal", isStruck: true),
+            NearbyCopy.Tag(title: "Apple Maps", isStruck: false),
+            NearbyCopy.Tag(title: "Cheaper", isStruck: true, removes: .cheaper),
+            NearbyCopy.Tag(title: "Open now", isStruck: true, removes: .openNow),
+            NearbyCopy.Tag(title: "Halal", isStruck: true),
         ])
         #expect(tags(.yelp).map(\.title) == ["Halal"])
+        #expect(NearbyCopy.removeLabel(.openNow) == "Remove Open now")
     }
 
     /// A struck tag shows the restrictions list's label, found by the

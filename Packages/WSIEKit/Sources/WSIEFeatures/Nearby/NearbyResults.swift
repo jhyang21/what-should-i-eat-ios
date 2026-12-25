@@ -78,7 +78,9 @@ struct NearbyResultsCard: View {
 
     private var places: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s2) {
-            NearbyTags(tags: NearbyCopy.tags(results, restrictions: model.deps.catalogue.vocabulary.restrictions))
+            NearbyTags(
+                tags: NearbyCopy.tags(results, restrictions: model.deps.catalogue.vocabulary.restrictions),
+                onRemove: remove)
             let nearest = NearbyModel.nearest(rows)
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, place in
                 NearbyPlaceRow(
@@ -94,6 +96,11 @@ struct NearbyResultsCard: View {
         case let .refine(refinement): Task { await model.refine(refinement) }
         case .anotherPlace: model.anotherPlace()
         }
+    }
+
+    private func remove(_ refinement: PlaceRefinement) {
+        haptics?.play(.refineChip)
+        Task { await model.remove(refinement) }
     }
 
     private func undo() {
@@ -178,15 +185,25 @@ struct NearbyYelpLine: View {
 }
 
 /// The tags over the rows (`NearbyCopy.tags`). VoiceOver reads "not
-/// applied to this search" on a struck one.
+/// applied to this search" on a struck one; a struck refinement is also
+/// a button that takes it off.
 struct NearbyTags: View {
     let tags: [NearbyCopy.Tag]
+    let onRemove: (PlaceRefinement) -> Void
 
     var body: some View {
         if !tags.isEmpty {
-            WSIEFlowLayout() {
+            WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s2, alignment: .center) {
                 ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in
-                    WSIETag(tag.title, notApplied: tag.isStruck ? NearbyCopy.notApplied : nil)
+                    if let refinement = tag.removes {
+                        WSIERemovableTag(
+                            tag.title, notApplied: NearbyCopy.notApplied,
+                            accessibilityLabel: NearbyCopy.removeLabel(refinement)
+                        ) { onRemove(refinement) }
+                            .accessibilityIdentifier(NearbyID.removeRefinement)
+                    } else {
+                        WSIETag(tag.title, notApplied: tag.isStruck ? NearbyCopy.notApplied : nil)
+                    }
                 }
             }
         }
