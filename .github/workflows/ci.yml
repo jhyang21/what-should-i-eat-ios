@@ -141,10 +141,11 @@ jobs:
         run: python -I -B scripts/gen-unicode-tables.py --check
 
   # Design rules on every pull request, UI change or not: generated tokens,
-  # contrast and glyph catalog are current; the design lint (tokens only in
-  # views, diet claims, gallery Debug-only, every gallery page on the tour,
-  # every catalogue dish drawn); no yield or sleep loops in the Swift tests,
-  # and every Wait.swift the same; the script tests.
+  # contrast, glyph SVGs and glyph catalog are current; the design lint
+  # (tokens only in views, diet claims, gallery Debug-only, every gallery
+  # page on the tour, every catalogue dish drawn from its own food); no yield
+  # or sleep loops in the Swift tests, and every Wait.swift the same; the
+  # script tests.
   design:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -154,6 +155,9 @@ jobs:
 
       - name: Tokens and contrast are current
         run: python3 -I -B scripts/gen_tokens.py --check
+
+      - name: Glyph SVGs are current
+        run: node design/glyphs/build.mjs --check
 
       - name: Glyph catalog is current
         run: python3 -I -B scripts/gen_glyph_assets.py --check
