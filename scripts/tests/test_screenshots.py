@@ -652,22 +652,21 @@ class ContactSheet(unittest.TestCase):
         self.assertLessEqual(set(counts), set(contact_sheet.CONFIG_ORDER))
         self.assertTrue(all(isinstance(n, int) and n >= 2 for n in counts.values()), counts)
 
-    def test_main_fails_a_run_over_its_ceiling(self):
-        line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured=outside | y"
-        with tempfile.TemporaryDirectory() as tmp:
-            self.make_shots(Path(tmp) / "shots", reported_text=line)
-            out, err = io.StringIO(), io.StringIO()
-            with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
-                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", out), \
-                    mock.patch("sys.stderr", err), \
-                    mock.patch.object(contact_sheet, "measured_outside_ceilings",
-                                      return_value={"large-light": 1, "small-ax3": 2}):
-                status = contact_sheet.main()
-        self.assertEqual(status, 1)
-        self.assertIn("::error::large-light: 2 finding(s) measured outside the clear part, over the ceiling of 1",
-                      err.getvalue())
-        # The summary's table shows the same counts the ceilings judged.
-        self.assertIn("| contrast | 2 | 2 |", out.getvalue())
+    def test_main_lists_a_count_measured_outside_and_it_changes_no_problem_or_status(self):
+        line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured={} | y"
+        runs = {}
+        for place in ("whole", "outside"):
+            with tempfile.TemporaryDirectory() as tmp:
+                self.make_shots(Path(tmp) / "shots", reported_text=line.format(place))
+                out, err = io.StringIO(), io.StringIO()
+                with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
+                        mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", out), \
+                        mock.patch("sys.stderr", err):
+                    status = contact_sheet.main()
+            runs[place] = status, err.getvalue(), out.getvalue().partition("### Problems")[2]
+            self.assertEqual("| contrast | 2 | 2 |" in out.getvalue(), place == "outside")
+        self.assertIn("### Problems", out.getvalue())
+        self.assertEqual(runs["whole"], runs["outside"])
 
     def test_main_leaves_a_job_booted_again_out_of_the_weights_and_verdicts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -735,21 +734,6 @@ class ContactSheet(unittest.TestCase):
                 status = contact_sheet.main()
         self.assertEqual(status, 1)
         self.assertEqual(err.getvalue(), "error: screenshots.yml gives small-ax3 two appearances\n")
-
-    def test_measured_outside_counts_meet_their_ceilings(self):
-        counts = {"contrast": {"large-light": 3, "small-ax3": 1}, "other": {"large-light": 1}}
-        configs = ["large-light", "small-ax3", "small-default"]
-        warnings, problems = contact_sheet.outside_ceilings(counts, configs,
-                                                            {"large-light": 4, "small-ax3": 2, "small-default": 0})
-        # All types count; at the ceiling passes, under it warns, 0 of 0 passes.
-        self.assertEqual(problems, [])
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("small-ax3: 1 finding(s)", warnings[0])
-        warnings, problems = contact_sheet.outside_ceilings(counts, configs, {"large-light": 3, "small-ax3": 1})
-        self.assertEqual(warnings, [])
-        self.assertEqual(len(problems), 2, problems)
-        self.assertIn("large-light: 4 finding(s) measured outside the clear part, over the ceiling of 3", problems[0])
-        self.assertIn("gives small-default no ceiling", problems[1])
 
     def test_shard_problems_reach_the_summary(self):
         with tempfile.TemporaryDirectory() as tmp:

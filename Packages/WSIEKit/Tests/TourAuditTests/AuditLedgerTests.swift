@@ -267,25 +267,76 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     }
 }
 
-@Test func contrastMeasuredOutsideTheClearPartIsOwed() {
-    // small-default gallery-longPlaces-02: 'Lotus Thai' whole before the
-    // audit, measured at y 2.7 under the clock (screenshots run 49000989956).
-    let under = finding("contrast", "Lotus Thai", measuredWhole: false)
-    let paid = ledger()
-    #expect(!failed(judgeWhole(paid, under)))
-    paid.didRun(type: "contrast", state: "gallery-places")
-    #expect(paid.finish(state: "gallery-places").isEmpty)
-    #expect(paid.observed.isEmpty)
-    // Shown whole, but the call broke off after the finding, so the screen
-    // does not pay it.
-    let brokeOff = ledger(timeouts: [timeout()])
-    #expect(!failed(judgeWhole(brokeOff, under)))
-    _ = brokeOff.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
-    #expect(brokeOff.finish(state: "gallery-places").count == 1)
-    // Measured whole: judged on the spot.
-    #expect(failed(judgeWhole(ledger(), finding("contrast", "Lotus Thai"))))
-    // Clipped text does not depend on what is behind it: judged wherever measured.
-    #expect(failed(judgeWhole(ledger(), finding("textClipped", "Lotus Thai", measuredWhole: false))))
+/// 'Lotus Thai' on small-default gallery-longPlaces-02: whole before the
+/// audit, measured at y 2.7 under the clock (screenshots run 49000989956).
+private let underTheClock = finding("contrast", "Lotus Thai", measuredWhole: false)
+
+@Test func contrastMeasuredOutsideOnAScreenThatShowsItWholeFailsWithNoEntry() {
+    let audit = ledger()
+    guard case .fails(let why) = judgeWhole(audit, underTheClock) else {
+        Issue.record("the screen paid its own finding")
+        return
+    }
+    #expect(why.contains("measured outside the clear part"))
+    #expect(why.contains("AuditBaseline.json has no gallery-places contrast entry"))
+    #expect(audit.observed == [entry("lotus thai", reason: "")])
+}
+
+@Test func anEntryAcceptsContrastMeasuredOutsideOnItsOwnStateElementAndConfigOnly() {
+    let listed = ledger(baseline: [entry("lotus thai")])
+    #expect(judgeWhole(listed, underTheClock)
+        == .reported("whole on this screen but measured outside the clear part; in the baseline"))
+    listed.didRun(type: "contrast", state: "gallery-places")
+    #expect(listed.finish(state: "gallery-places").isEmpty)
+    #expect(failed(judgeWhole(listed, underTheClock, state: "gallery-map")))
+    #expect(failed(judgeWhole(listed, finding("contrast", "Siam Street", measuredWhole: false))))
+    #expect(failed(judgeWhole(ledger(config: "large-dark", baseline: [entry("lotus thai")]), underTheClock)))
+}
+
+@Test func anEntryForContrastMeasuredOutsideThatMatchesNoFindingFails() {
+    let audit = ledger(baseline: [entry("lotus thai")])
+    show(audit, whole: [key("Lotus Thai")])
+    audit.didRun(type: "contrast", state: "gallery-places")
+    let problems = audit.finish(state: "gallery-places")
+    #expect(problems.count == 1)
+    #expect(problems.first?.contains("matched no finding") == true)
+}
+
+@Test func contrastMeasuredOutsideOnAScreenThatCutsItDoesNotFailOnceAnotherShowsItWhole() {
+    let audit = ledger()
+    show(audit, cut: [key("Lotus Thai")])
+    #expect(!failed(audit.judge(underTheClock, state: "gallery-places")))
+    audit.didRun(type: "contrast", state: "gallery-places")
+    show(audit, 2, whole: [key("Lotus Thai")])
+    audit.didRun(type: "contrast", state: "gallery-places")
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test func aKeyTwoElementsCarryFailsMeasuredOutsideEvenWithAnEntry() {
+    let audit = ledger(baseline: [entry("lotus thai")])
+    audit.showScreen(1, elements: [key("Lotus Thai"): [rect(24, 100, 342, 40), rect(24, 300, 342, 40)]], parts: parts)
+    #expect(failed(audit.judge(underTheClock, state: "gallery-places")))
+}
+
+@Test func aCallThatBreaksOffAfterAFindingMeasuredOutsideLeavesItsFailureAndAddsNone() {
+    let audit = ledger(timeouts: [timeout()])
+    #expect(failed(judgeWhole(audit, underTheClock)))
+    _ = audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+}
+
+@Test func aComponentRuleAcceptsAFindingMeasuredOutsideAndKeepsItOutOfTheBaseline() {
+    let audit = ledger()
+    #expect(judgeWhole(audit, primary(measuredWhole: false))
+        == .reported("whole on this screen but measured outside the clear part; " + accepted))
+    #expect(audit.componentHits[outline.name] == 1)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test func onlyATypeThatDependsOnThePlaceSaysWhereItWasMeasured() {
+    let audit = ledger(baseline: [entry(type: "textClipped", "lotus thai")])
+    #expect(judgeWhole(audit, finding("textClipped", "Lotus Thai", measuredWhole: false)) == .reported("in the baseline"))
 }
 
 @Test func onlyAWholeScreenWhereTheSameCallRanPays() {
@@ -375,7 +426,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(screen.showsWhole(rect(24, 740, 342, 50), key: button))
     #expect(screen.showsWhole(rect(161, 600, 68, 18), key: key("Pad kra pao")))
     // A dish name the audit scrolled under the opaque bar is covered there,
-    // so a contrast finding on it is owed, not judged.
+    // so it does not count as measured whole.
     #expect(!screen.showsWhole(rect(161, 760, 68, 18), key: key("Pad kra pao")))
     // The bar's own button outside the bar is not whole either.
     #expect(!screen.showsWhole(rect(24, 900, 342, 50), key: button))

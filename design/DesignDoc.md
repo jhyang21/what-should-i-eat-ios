@@ -951,52 +951,52 @@ words under these rules and removes this sentence.
     on what lies behind the element where the audit measured it, and the
     handler's frame is that place: in screenshots run 49000989956 it
     measured 30 of 34 new contrast findings under the status bar or at the
-    window's bottom edge, on text our pairs put at 15:1. So a contrast
-    finding is judged on the spot only when that frame also shows whole in
-    the clear part; otherwise it is owed the same way
-    (`AuditTypePolicy.judgedWhereMeasured`). Owner: design module. The
-    run summary's "Measured outside the clear part" table counts, per
-    type and configuration, the findings whose handler frame lay outside
-    the clear part (each such line in the audit logs carries
-    `measured=outside`). The field goes when that table shows 0 in all
-    four configurations of a tour run. Until then the count may not grow
-    unseen: `scripts/screenshots/measured-outside.json` holds a ceiling
-    per configuration, all types together, and the summary job fails when
-    a run counts more and warns when it counts fewer. Entries are added,
-    never edited, and the last is in force, so the file is the count's
-    history. The lint checks that the first entry and a raise give a
-    reason (lowering needs none), and, given the copy before the change by
-    CI's design job (a pull request's base, or the commit a push to main
-    replaced), that each of its entries is still there unchanged. The lint
-    prints which base it compared, or why there is none (a manual run, or
-    a push that created its branch). If the base has the file only at
-    another path, that copy is the base, so a move keeps its entries. A ceiling
-    counts findings, not the elements they sit
-    on: if one counted finding goes away while a new fault on another
-    element is measured outside the clear part, the count holds and the
-    run passes. Two ceilings are due to drop: run 51885996591 counted 5 for
-    large light (ceiling 10) and 12 for large dark (ceiling 20). The design
-    module maintainer adds the lower entries when a second full run of the
-    same layout gives the same counts, and takes these two sentences out.
-    The count at the top will not reach
-    0 while the audit measures text that the status-bar backdrop (section
-    2, Scrolling) hides. Run 49052112064 counted 57 (10 large light, 18
-    large dark, 13 small default, 16 small AX3): 33 under the backdrop and
-    24 at the window's bottom edge or under the pinned bar. A real contrast
-    fault the audit only ever measures outside the clear part still fails
-    `gen_tokens.py --check` or the undeclared-pair lint. Text clipping does
-    not depend on what is behind the text, so clipped-text findings are
-    judged wherever measured.
+    window's bottom edge, on text our pairs put at 15:1. A contrast finding
+    measured outside the clear part is therefore one of two kinds. On an
+    element its screen does not show whole it is owed, as above. On an
+    element its screen does show whole it is judged at once: it fails
+    unless `UITests/AuditBaseline.json` lists it or a component rule accepts
+    it, and the verdict says where it was measured. It is not owed, because
+    the screen that made the finding would then pay it unjudged. An entry
+    names the element, not the place, so it also accepts a finding measured
+    inside the clear part; the reviewer reads the place from the audit log
+    and gives it in the reason. Run 49000989956 had a finding of the second
+    kind ('Lotus Thai' at y 2.7, under the clock). In run 51885996591 all 46
+    findings measured outside were of the first kind, so no entry was needed
+    when this rule came in, and it has not yet judged a real finding. If one
+    comes and goes between runs, its entry would be needed in one and stale
+    in the next: the design module maintainer then moves the text or probes
+    the audit, and does not add and remove the entry by turns.
+    The run summary's "Measured outside the clear part" table counts both
+    kinds, per type and configuration (each such line in the audit logs
+    carries `measured=outside`). The count fails nothing: it depends on
+    which text a screen happens to cut, so it moves with the layout, and
+    the ceilings it once had let a new fault take the place of one that
+    went away. What this leaves open: a finding that is owed and then paid
+    passes with no person judging it. In run 51885996591 that was 27 of the
+    46; an entry or a component rule names the other 19.
+    `gen_tokens.py --check` and the undeclared-pair lint catch such a fault
+    only when the colors themselves are at fault, not when something behind
+    the text is, and a rise past a ceiling, which failed the run while
+    there were ceilings, now shows only in the table. The tag, the table and
+    `AuditTypePolicy.judgedWhereMeasured` go when the table shows 0 in all
+    four configurations of a tour run. Owner: design module. The count will
+    not reach 0 while the audit measures text that the status-bar backdrop
+    (section 2, Scrolling) hides. Run 49052112064 counted 57 (10 large
+    light, 18 large dark, 13 small default, 16 small AX3): 33 under the
+    backdrop and 24 at the window's bottom edge or under the pinned bar.
+    Text clipping does not depend on what is behind the text, so a
+    clipped-text verdict does not say where it was measured.
     Under the pinned action bar only the bar's own elements count as whole
-    (`AuditScreen`): a page element the audit scrolled under the opaque bar
-    is owed, as under the status bar. This rests on one assumption: the
+    (`AuditScreen`): a page element under the opaque bar does not, as under
+    the status bar. This rests on one assumption: the
     frame the handler reads is where the audit measured the element. Each
     finding's line in `<state>.audit.txt` gives that frame and the frames
     read before the audit (`before=`); a contrast finding whose handler
     frame matches neither the pre-audit frame nor any position a scroll of
-    the page could give, or a finding judged on the spot whose PNG shows
-    clear contrast where the handler frame says it was measured, would
-    show the assumption failing.
+    the page could give, or a finding measured inside the clear part whose
+    PNG shows clear contrast where the handler frame says it was measured,
+    would show the assumption failing.
     The tour measures the clear part's top as the top of the gallery index
     heading right after launch (78 pt on the large phone, 63 pt on the
     small one, at every text size), at the start of a run and again at the
@@ -1416,12 +1416,7 @@ These rules are enforced by checks, not by review.
     where it says (section 9);
   - an `AuditTimeout` that names a state, type or configuration the tour
     lacks, lists no configurations, or is written in a shape the lint
-    cannot read; a `scripts/screenshots/measured-outside.json`
-    that lacks a configuration, has a malformed entry, sets or raises a
-    ceiling without a reason, or edits or drops an entry of the copy
-    before the change (a pull request's base, or the commit a push to main
-    replaced, at its path or, if moved, at its old one); and a
-    `longestPlaceList` in the gallery that differs from
+    cannot read; and a `longestPlaceList` in the gallery that differs from
     `PlaceFilters.maximumLimit` (section 9);
   - a color pair `tokens.json` does not declare: text in a color on the
     page grounds (`contrastGrounds.page`) or on a fill around it, a
@@ -1620,7 +1615,7 @@ These rules are enforced by checks, not by review.
   job chose sent no folder or lacks one of its n baselines (a draft's
   one job per configuration is whole, not sharded), so a lost job is an error, not
   a short proposed baseline. The sheet judges what reached the files:
-  audit findings, retried calls, shards, ceilings and timing. The tour
+  audit findings, retried calls, shards and timing. The tour
   jobs are the gate for every failure the tour reports only to XCTest; the
   `contact_sheet.py` docstring lists them all, each XCTest assertion site
   carries a `// tour-failure:` tag naming its item (or `logged`, when the

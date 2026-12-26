@@ -49,11 +49,12 @@ public struct AuditTypePolicy: Sendable {
     /// audit measured it. The audit scrolls the page before it measures, and
     /// in screenshots run 49000989956 it measured 30 of 34 new contrast
     /// findings under the status bar or at the window's bottom edge ('Lotus
-    /// Thai' at y 2.7, under the clock). Such a finding is judged on the
-    /// spot only when the frame the audit reports shows whole in the clear
-    /// part; otherwise it is owed like a finding on an element the screen
-    /// does not show whole (DesignDoc.md, section 9). Owner: design module.
-    /// Removal rule: DesignDoc.md, section 9.
+    /// Thai' at y 2.7, under the clock). The tour tags each finding of the
+    /// type `measured=whole` or `measured=outside`. The place does not decide
+    /// whether the ledger judges a finding: one on an element its screen
+    /// shows whole is judged, any other is owed unless two elements share its
+    /// key, and a baseline or component verdict on one measured outside says
+    /// so. Owner: design module. Removal rule: DesignDoc.md, section 9.
     public let judgedWhereMeasured: Bool
 
     init(name: String, rule: AuditRule, judgedWhereMeasured: Bool = false) {

@@ -87,10 +87,8 @@ is required and shows in review.
 Standard library only.
 """
 
-import argparse
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -169,11 +167,6 @@ FIXTURE_NAME = re.compile(
 # A registry line for a feature state, and the same with its ready id.
 FIXTURE_LINE = r"\.fixture\(\s*\"([\w-]+)\""
 TOUR_FIXTURE = re.compile(r"^\s*" + FIXTURE_LINE + r"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)", re.M)
-# Per configuration, the most contrast findings a tour run may measure
-# outside the clear part; contact_sheet.py fails a run past it
-# (DesignDoc.md, section 9).
-MEASURED_OUTSIDE = ROOT / "scripts" / "screenshots" / "measured-outside.json"
-CEILING_FIELDS = ("ceiling", "run", "reason")
 # The longest a tour step may run before its configuration needs another
 # shard: the 30-minute rule (DesignDoc.md, section 10, Workflow), well
 # inside the step's 55-minute limit in screenshots.yml. check_tour_time
@@ -2227,108 +2220,6 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
     return problems
 
 
-def check_measured_outside(data=None, configs=None):
-    """Every tour configuration has a list of measured-outside ceilings, the
-    last in force, each entry a whole-number ceiling, the run that showed
-    it and a reason. The first entry and any that raises the ceiling need a
-    reason, so growth is never silent; lowering is free (DesignDoc.md,
-    section 9)."""
-    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
-    configs = tour_configs() if configs is None else configs
-    where = MEASURED_OUTSIDE.name
-    ceilings = data.get("ceilings")
-    if not isinstance(ceilings, dict):
-        return [f"{where}: no ceilings object"]
-    problems = [f"{where}: no ceilings for {config}" for config in sorted(set(configs) - set(ceilings))]
-    problems += [f"{where}: ceilings for '{config}', which TourMatrix.json lacks"
-                 for config in sorted(set(ceilings) - set(configs))]
-    for config, entries in sorted(ceilings.items()):
-        if not isinstance(entries, list) or not entries:
-            problems.append(f"{where}: {config} lists no ceiling")
-            continue
-        previous = None
-        for number, entry in enumerate(entries, 1):
-            label = f"{where}: {config} entry {number}"
-            if not isinstance(entry, dict) or set(entry) != set(CEILING_FIELDS):
-                problems.append(f"{label} must have exactly {', '.join(CEILING_FIELDS)}")
-                continue
-            whole = [entry[field] for field in ("ceiling", "run")]
-            if not all(isinstance(value, int) and not isinstance(value, bool) and value >= 0 for value in whole):
-                problems.append(f"{label}: ceiling and run must be whole numbers")
-                continue
-            if not isinstance(entry["reason"], str):
-                problems.append(f"{label}: reason must be text")
-                continue
-            if (previous is None or entry["ceiling"] > previous) and not entry["reason"].strip():
-                problems.append(f"{label} sets the first ceiling or raises it from {previous} without a reason")
-            previous = entry["ceiling"]
-    return problems
-
-
-def check_measured_outside_kept(base, data=None):
-    """Entries are added, never edited: each configuration's list must
-    start with the entries `base` lists, unchanged. CI's design job passes
-    the pull request's base branch copy, since one copy of the file cannot
-    show an entry edited in place (fourth blind review of PR 3, L4)."""
-    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
-    now = data.get("ceilings") if isinstance(data.get("ceilings"), dict) else {}
-    then = base.get("ceilings") if isinstance(base.get("ceilings"), dict) else {}
-    problems = []
-    for config, entries in sorted(then.items()):
-        # A configuration gone from the file, or not a list, is
-        # check_measured_outside's to report.
-        if isinstance(now.get(config), list) and now[config][:len(entries)] != entries:
-            problems.append(f"{MEASURED_OUTSIDE.name}: {config} edits or drops an entry the base branch has; "
-                            "add a new entry instead")
-    return problems
-
-
-# What GitHub sends as a push's `before` when the push creates the branch.
-NO_COMMIT = "0" * 40
-
-
-def measured_outside_base(ref):
-    """(measured-outside.json as commit `ref` has it, one line saying what
-    was compared). CI passes the pull request's base, or on a push the
-    commit the branch held before it. No ref (a manual run) or GitHub's
-    all-zero `before` (a push that creates the branch) has no base, and the
-    line says so. The file is read at the path this lint reads; if the base
-    has it at another path only, that copy is the base, so a move must
-    carry its entries. A base with none at any path gives {}: every entry is
-    new. A ref git cannot find, or two copies at the base, is an error."""
-    name = MEASURED_OUTSIDE.name
-    if not ref:
-        return {}, f"{name}: no base commit (a manual run has none), so entries were not compared with one"
-    if ref == NO_COMMIT:
-        return {}, (f"{name}: no base commit (the push created its branch, so GitHub's before is all zeros), "
-                    "so entries were not compared with one")
-
-    def git(*args):
-        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
-    if git("cat-file", "-e", f"{ref}^{{commit}}").returncode:
-        sys.exit(f"design lint: no commit {ref} to read {name} from")
-    here = MEASURED_OUTSIDE.relative_to(ROOT).as_posix()
-    listed = git("ls-tree", "-r", "--name-only", "-z", ref)
-    if listed.returncode:
-        sys.exit(f"design lint: cannot list commit {ref}: {listed.stderr.strip()}")
-    paths = sorted(path for path in listed.stdout.split("\0") if path.rsplit("/", 1)[-1] == name)
-    if here in paths:
-        paths = [here]
-    if not paths:
-        return {}, f"{name}: base {ref} has none at any path, so every entry is new"
-    if len(paths) > 1:
-        sys.exit(f"design lint: base {ref} has {name} at {', '.join(paths)}, none at {here}; "
-                 "cannot tell which one moved here")
-    moved = "" if paths[0] == here else f" (it moved from {paths[0]})"
-    return json.loads(git("show", f"{ref}:{paths[0]}").stdout), f"{name}: compared with base {ref}{moved}"
-
-
-def measured_outside_ceilings(data=None):
-    """{config: the ceiling in force}, the last entry of each list."""
-    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
-    return {config: entries[-1]["ceiling"] for config, entries in data["ceilings"].items()}
-
-
 def check_dish_art():
     """Every catalogue dish has art that the glyph set and its proteins allow (app-spec G10)."""
     return gen_dish_art.problems()
@@ -2592,17 +2483,7 @@ def check_color_pairs(tokens=None, files=None, design_dir=None):
     return sorted(set(problems))
 
 
-def main(argv=()):
-    parser = argparse.ArgumentParser(description="The design lint (DesignDoc.md, section 10).")
-    parser.add_argument("--measured-outside-base", metavar="REF",
-                        help="the commit before this change, whose measured-outside.json entries this one must "
-                             "keep; empty or all zeros when there is none (the lint says which)")
-    args = parser.parse_args(argv)
-    kept = []
-    if args.measured_outside_base is not None:
-        base, compared = measured_outside_base(args.measured_outside_base)
-        print(compared)
-        kept = check_measured_outside_kept(base)
+def main():
     # The checks below read the matrix's configurations, so a malformed
     # matrix stops here.
     matrix_problems = check_tour_matrix(json.loads(TOUR_MATRIX.read_text(encoding="utf-8")))
@@ -2620,15 +2501,15 @@ def main(argv=()):
             failures += 1
     for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
-                    *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
+                    *check_dish_art(), *check_tour_pending()]:
         print(message)
         failures += 1
     if failures:
         print(f"design lint: {failures} problem(s)", file=sys.stderr)
         return 1
-    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, accepted components, policy and measured-outside ceilings well formed; tour matrix, weights and pending list well formed; tour weights fit the time rule; every dish has art")
+    print(f"design lint: {len(files)} files clean; every color pair declared; every gallery page is on the tour; audit waivers, baseline, accepted components and policy well formed; tour matrix, weights and pending list well formed; tour weights fit the time rule; every dish has art")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

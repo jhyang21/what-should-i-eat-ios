@@ -8,8 +8,11 @@ public struct AuditFinding: Sendable {
     public let element: AuditElementKey?
     /// Whether the frame the audit reports for the element, read in its
     /// handler after the audit's own scroll, shows whole by
-    /// `AuditScreen.showsWhole`: where it measured the element
-    /// (`AuditTypePolicy.judgedWhereMeasured`).
+    /// `AuditScreen.showsWhole`: where it measured the element. Whether the
+    /// ledger judges or owes the finding rests on the frames read before the
+    /// audit, not on this; when it judges a finding measured outside, on a
+    /// type that depends on the place (`AuditTypePolicy.judgedWhereMeasured`),
+    /// its verdict says so.
     public let measuredWhole: Bool
 
     public init(type: String, element: AuditElementKey, measuredWhole: Bool) {
@@ -208,7 +211,9 @@ public final class AuditLedger {
     /// Elements shown whole on a screen where the type's call ran.
     private var shownWhole: [Pair: Set<AuditElementKey>] = [:]
     /// Elements of findings on screens that did not show them whole: owed
-    /// until a screen of the state shows them whole (`finish(state:)`).
+    /// until a screen of the state shows them whole (`finish(state:)`). A
+    /// finding on an element its own screen shows whole is never owed, or
+    /// that screen would pay it unjudged.
     private var owed: [Pair: Set<AuditElementKey>] = [:]
     /// Elements on screens where the type's call did not run: no stale
     /// check for them, since their finding may sit there.
@@ -300,11 +305,13 @@ public final class AuditLedger {
                 owed[pair, default: []].insert(element)
                 return .reported("not whole on this screen; owed until a screen of \(state) shows it whole")
             }
-            guard finding.measuredWhole || !policy.judgedWhereMeasured else {
-                owed[pair, default: []].insert(element)
-                return .reported("measured outside the clear part; owed until a screen of \(state) shows it whole")
+            let verdict = judgeAgainstBaseline(element, pair: pair)
+            guard policy.judgedWhereMeasured, !finding.measuredWhole else { return verdict }
+            let place = "whole on this screen but measured outside the clear part; "
+            return switch verdict {
+            case .fails(let why): .fails(place + why)
+            case .reported(let why): .reported(place + why)
             }
-            return judgeAgainstBaseline(element, pair: pair)
         }
         return .fails("\(finding.type) fails on every finding")
     }

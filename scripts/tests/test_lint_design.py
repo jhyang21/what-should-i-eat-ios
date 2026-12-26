@@ -1,10 +1,8 @@
 """Tests for scripts/lint_design.py. Run: python -m unittest discover -s scripts/tests"""
 
 import copy
-import io
 import json
 import re
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -443,7 +441,7 @@ class Repository(unittest.TestCase):
 
 class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
-              "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside",
+              "check_long_list", "check_color_pairs", "check_tour_time",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules",
               "check_unbound_marks", "check_seams",
               "check_haptics_host", "check_nonisolated_identifiable", "check_dish_art")
@@ -1189,163 +1187,6 @@ class AuditPolicy(unittest.TestCase):
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))
         self.assertTrue(any("lineLimited" in p for p in problems), problems)
-
-
-class MeasuredOutside(unittest.TestCase):
-    CONFIGS = {"large-light": False, "small-ax3": True}
-
-    def data(self, light=None, ax3=None):
-        entry = {"ceiling": 10, "run": 1, "reason": "first"}
-        return {"ceilings": {"large-light": light or [dict(entry)], "small-ax3": ax3 or [dict(entry)]}}
-
-    def check(self, data):
-        return lint_design.check_measured_outside(data, configs=self.CONFIGS)
-
-    def test_shipped_ceilings_are_well_formed(self):
-        self.assertEqual(lint_design.check_measured_outside(), [])
-        self.assertEqual(set(lint_design.measured_outside_ceilings()), set(lint_design.tour_configs()))
-
-    def test_good_ceilings_pass_and_the_last_is_in_force(self):
-        light = [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 7, "run": 2, "reason": ""}]
-        self.assertEqual(self.check(self.data(light)), [])
-        self.assertEqual(lint_design.measured_outside_ceilings(self.data(light)), {"large-light": 7, "small-ax3": 10})
-
-    def test_first_entry_and_a_raise_need_a_reason(self):
-        for light in ([{"ceiling": 10, "run": 1, "reason": " "}],
-                      [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 11, "run": 2, "reason": ""}],
-                      [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 5, "run": 2, "reason": ""},
-                       {"ceiling": 6, "run": 3, "reason": ""}]):
-            problems = self.check(self.data(light))
-            self.assertEqual(len(problems), 1, (light, problems))
-            self.assertIn("without a reason", problems[0])
-        raised = [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 11, "run": 2, "reason": "a new screen"}]
-        self.assertEqual(self.check(self.data(raised)), [])
-
-    def test_configs_must_match_the_matrix(self):
-        data = self.data()
-        del data["ceilings"]["small-ax3"]
-        self.assertEqual(self.check(data), ["measured-outside.json: no ceilings for small-ax3"])
-        data = self.data()
-        data["ceilings"]["huge-light"] = [{"ceiling": 1, "run": 1, "reason": "r"}]
-        self.assertTrue(any("huge-light" in p for p in self.check(data)))
-
-    def test_malformed_entries_are_caught(self):
-        for light in ([{"ceiling": "10", "run": 1, "reason": "r"}], [{"ceiling": True, "run": 1, "reason": "r"}],
-                      [{"ceiling": -1, "run": 1, "reason": "r"}], [{"ceiling": 10, "reason": "r"}],
-                      [{"ceiling": 10, "run": 1, "reason": "r", "note": ""}], [{"ceiling": 10, "run": 1, "reason": 3}],
-                      ["10"]):
-            self.assertEqual(len(self.check(self.data(light))), 1, light)
-        data = self.data()
-        data["ceilings"]["large-light"] = []
-        self.assertEqual(len(self.check(data)), 1)
-        self.assertEqual(self.check({}), ["measured-outside.json: no ceilings object"])
-
-    def test_entries_are_kept_from_the_base_branch(self):
-        # Fourth blind review of PR 3, L4: one copy cannot show an entry
-        # raised in place.
-        base = self.data()
-        added = self.data([{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 8, "run": 2, "reason": ""}])
-        self.assertEqual(lint_design.check_measured_outside_kept(base, added), [])
-        self.assertEqual(lint_design.check_measured_outside_kept({}, added), [])
-        raised = self.data([{"ceiling": 12, "run": 1, "reason": "first"}])
-        dropped = self.data([{"ceiling": 10, "run": 1, "reason": "first"}])
-        dropped["ceilings"]["small-ax3"] = [{"ceiling": 9, "run": 2, "reason": "r"}]
-        reasoned = self.data([{"ceiling": 10, "run": 1, "reason": "first, reworded"}])
-        second = self.data([added["ceilings"]["large-light"][0], {"ceiling": 7, "run": 2, "reason": ""}])
-        cases = ((base, raised, "large-light"), (base, dropped, "small-ax3"), (base, reasoned, "large-light"),
-                 (added, second, "large-light"))
-        for then, data, config in cases:
-            self.assertEqual(lint_design.check_measured_outside_kept(then, data),
-                             [f"measured-outside.json: {config} edits or drops an entry the base branch has; "
-                              "add a new entry instead"])
-        # Gone or malformed: check_measured_outside reports those.
-        gone = self.data()
-        del gone["ceilings"]["small-ax3"]
-        gone["ceilings"]["large-light"] = {"ceiling": 1}
-        self.assertEqual(lint_design.check_measured_outside_kept(base, gone), [])
-
-    def test_main_checks_the_base_copy_it_is_given(self):
-        shipped = json.loads(lint_design.MEASURED_OUTSIDE.read_text(encoding="utf-8"))
-        edited = json.loads(json.dumps(shipped))
-        first = next(iter(sorted(edited["ceilings"])))
-        edited["ceilings"][first][0]["ceiling"] -= 1
-        for base, status in ((shipped, 0), (edited, 1)):
-            with self.subTest(status=status), mock.patch("sys.stdout", new_callable=io.StringIO) as out, \
-                    mock.patch("sys.stderr"), \
-                    mock.patch.object(lint_design, "measured_outside_base", return_value=(base, "the line")) as read:
-                self.assertEqual(lint_design.main(["--measured-outside-base", "abc123"]), status)
-                read.assert_called_once_with("abc123")
-                self.assertEqual(out.getvalue().splitlines()[0], "the line")
-
-    def test_the_base_copy_is_read_from_git_at_the_lint_path(self):
-        base, line = lint_design.measured_outside_base("HEAD")
-        self.assertIn("ceilings", base)
-        self.assertEqual(line, "measured-outside.json: compared with base HEAD")
-        with self.assertRaises(SystemExit):
-            lint_design.measured_outside_base("f" * 40)
-
-    def test_no_base_says_why(self):
-        # Blind review of PR 33, L3: a run with no base compared nothing and
-        # said nothing.
-        for ref, why in (("", "(a manual run has none)"),
-                         ("0" * 40, "(the push created its branch, so GitHub's before is all zeros)")):
-            with self.subTest(ref=ref), mock.patch("sys.stdout", new_callable=io.StringIO) as out, \
-                    mock.patch("sys.stderr"):
-                self.assertEqual(lint_design.main(["--measured-outside-base", ref]), 0)
-                self.assertEqual(out.getvalue().splitlines()[0],
-                                 f"measured-outside.json: no base commit {why}, so entries were not compared with one")
-
-    def git_repo(self, tmp, commits):
-        """A throwaway repository with one commit per {path: text} in
-        `commits`, each the whole tree; returns their hashes."""
-        def git(*args):
-            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=tmp,
-                                  check=True, capture_output=True, text=True).stdout.strip()
-        git("init", "-q")
-        hashes = []
-        for tree in commits:
-            git("rm", "-rq", "--ignore-unmatch", ".")
-            for path, text in tree.items():
-                (tmp / path).parent.mkdir(parents=True, exist_ok=True)
-                (tmp / path).write_text(text, encoding="utf-8")
-            git("add", "-A")
-            git("commit", "-q", "--allow-empty", "-m", "c")
-            hashes.append(git("rev-parse", "HEAD"))
-        return hashes
-
-    def test_a_moved_file_is_compared_with_its_old_copy(self):
-        # Blind review of PR 33, L3: a move read {} at base, so the same
-        # change could edit entries.
-        here = "scripts/screenshots/measured-outside.json"
-        old = json.dumps(self.data())
-        edited = json.dumps(self.data([{"ceiling": 12, "run": 1, "reason": "first"}]))
-        with tempfile.TemporaryDirectory() as folder:
-            tmp = Path(folder)
-            before, moved_away, none, two = self.git_repo(tmp, [
-                {here: old}, {"old/measured-outside.json": old}, {"x.txt": ""},
-                {"a/measured-outside.json": old, "b/measured-outside.json": old}])
-            with mock.patch.object(lint_design, "ROOT", tmp), \
-                    mock.patch.object(lint_design, "MEASURED_OUTSIDE", tmp / here):
-                self.assertEqual(lint_design.measured_outside_base(before),
-                                 (self.data(), f"measured-outside.json: compared with base {before}"))
-                base, line = lint_design.measured_outside_base(moved_away)
-                self.assertEqual(line, f"measured-outside.json: compared with base {moved_away} "
-                                       "(it moved from old/measured-outside.json)")
-                self.assertEqual(len(lint_design.check_measured_outside_kept(base, json.loads(edited))), 1)
-                self.assertEqual(lint_design.check_measured_outside_kept(base, json.loads(old)), [])
-                self.assertEqual(lint_design.measured_outside_base(none),
-                                 ({}, f"measured-outside.json: base {none} has none at any path, so every entry is new"))
-                with self.assertRaises(SystemExit) as two_copies:
-                    lint_design.measured_outside_base(two)
-                self.assertIn("cannot tell which one moved here", str(two_copies.exception))
-
-    def test_ci_passes_a_base_on_pull_requests_and_pushes(self):
-        ci = (lint_design.ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        step = ci.split("- name: Design lint\n", 1)[1].split("\n      - name:", 1)[0]
-        self.assertIn("BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}", step)
-        # Every run passes the flag, so the lint always prints its base line.
-        self.assertIn('python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"\n', step + "\n")
-        self.assertEqual(step.count("scripts/lint_design.py"), 1)
 
 
 class ColorPairs(unittest.TestCase):
