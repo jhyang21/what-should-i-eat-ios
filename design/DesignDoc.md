@@ -1072,24 +1072,27 @@ words under these rules and removes this sentence.
     clock) fails the tour, unless an `AuditTimeout` in the policy names
     its state, type and configuration, with an owner and a removal
     condition. An entry means "this call may fail to run here", on any
-    screen of the state. Each entry gives its own cause. On
-    gallery-places it goes with where the page rests: in four runs, over
-    every state, 10 of the 128 contrast calls with a text wholly under
-    the status bar ran out of time, two of them on gallery-places-06 in
-    small-ax3, and none of the 798 with no text even partly under it.
-    What else it takes is not known (the entry's reason gives the runs
-    and the rest of the count). On gallery-longPlaces the call ran out of
-    time on the same three screens in run after run, at recorded loads
-    from 14 to 486, and has since run on two of them (the entry's reason
-    gives the runs). Where a call keeps running out of time on the same
-    screen, the entry names that screen, per configuration, as a known
-    non-run (`KnownNonRun`), with the run whose PNG was measured and its
-    text contrast measured by hand from that PNG (every text shown whole below the status bar, its glyph
-    pixels against its frame's commonest colour), in its `measured`; the
-    entry's reason gives the lowest. The floor below does not count a
-    screen whose call ran out of time in every configuration that has
-    it, each naming it as a known non-run; a screen whose call left no
-    row still fails, since no timeout allows a call that never logged.
+    screen of the state. Each entry gives its cause as far as it is
+    known. On gallery-places it goes with where the page rests: in the
+    jobs at hand from four runs, over every state, 10 of the 128
+    contrast calls with a text wholly under the status bar (its whole
+    frame between the top of the screen and the bar's lower edge) ran
+    out of time, two of them on gallery-places-06 in small-ax3, and none
+    of the 798 with no text even partly under it. What else it takes is
+    not known (the entry's reason gives the runs and the rest of the
+    count). On gallery-longPlaces the call ran out of time on the same
+    three screens in run after run, at recorded loads from 14 to 486,
+    and has since run on two of them (the entry's reason gives the
+    runs). Where a call keeps running out of time on the same screen,
+    the entry names that screen, per configuration, as a known non-run
+    (`KnownNonRun`), with the run whose PNG was measured and its text
+    contrast measured by hand from that PNG (every text shown whole
+    below the status bar, its glyph pixels against its frame's commonest
+    colour), in its `measured`; the entry's reason gives the lowest. The
+    floor below does not count a screen whose call ran out of time in
+    every configuration that has it, each naming it as a known non-run;
+    a screen whose call left no row still fails, since no timeout allows
+    a call that never logged.
     The tour reports such a call as "a known non-run in
     AuditPolicy.swift; not judged by the audit; measured by hand in run
     N", and the run summary lists it every run the same way. The summary
@@ -1103,20 +1106,25 @@ words under these rules and removes this sentence.
     contrast fault to fix, not a call to stop judging. Owner: design
     module maintainer. A known non-run goes when a probe finds the cause
     and the page or the tour changes, or after two full runs in a row
-    run the call on its screen. A call that ran where a timeout allows
-    it not to is no fault. A call that did not run skips the stale check
-    only for the elements that screen showed, so the rest of the state
-    is still checked. Fix the page first where it shows more than an app
-    screen would. The contrast call's time rises with the answer cards
-    with a glyph shown whole: on the largest phone, gallery-questions-04
-    took 8.0 and 8.9 s with 8 of them (run 49464321026). Taller titles then
-    moved the page down 12 pt and put 10 whole on that screen, and the
-    call ran out of time there in both large configurations, retry
-    included (run 51852284315). A question asks with at most six cards
-    (section 2), so the page is now two, `questions` and `answers`, with
-    at most six such cards whole on any screen; screens with six took 3.1
-    to 7.4 s on that phone, the three plain yes, no and not sure rows
-    above them included.
+    that run the call on its screen or no longer have the screen. In a
+    row means consecutive full runs of the page as it now stands, on any
+    branch; a later run of that same page, full or not, where the call
+    times out there breaks the row. A timeout's own `removeWhen` counts
+    runs the same way, over every screen of the page; a single known
+    non-run goes by its own rule, whatever that says. A call that ran
+    where a timeout allows it not to is no fault. A call that did not
+    run skips the stale check only for the elements that screen showed,
+    so the rest of the state is still checked. Fix the page first where
+    it shows more than an app screen would. The contrast call's time
+    rises with the answer cards with a glyph shown whole: on the largest
+    phone, gallery-questions-04 took 8.0 and 8.9 s with 8 of them (run
+    49464321026). Taller titles then moved the page down 12 pt and put
+    10 whole on that screen, and the call ran out of time there in both
+    large configurations, retry included (run 51852284315). A question
+    asks with at most six cards (section 2), so the page is now two,
+    `questions` and `answers`, with at most six such cards whole on any
+    screen; screens with six took 3.1 to 7.4 s on that phone, the three
+    plain yes, no and not sure rows above them included.
     Only the time-limit error counts
     (`AuditCallError.timeLimit`, the domain and code such calls threw in
     runs 49098849350 and 49104220515); a call that ends with any other
@@ -1301,8 +1309,10 @@ words under these rules and removes this sentence.
     lists the job under "Simulator booted again before the tour", noting
     that the quiet step did not run again, so that job's timings are not a
     quiet simulator's. Its seconds stay out of `TourWeights.proposed.json`,
-    and the run counts toward no timeout or known non-run verdict, for
-    the same reason (`rebooted_jobs`); if not, the job fails with the state and the reason. Run 49420479748 lost two
+    and the run does not count as a full run toward removing a timeout
+    or a known non-run, for the same reason (`rebooted_jobs`), though a
+    call that times out in it still breaks a row; if not, the job fails
+    with the state and the reason. Run 49420479748 lost two
     shards this way with only the build between the boot and the tour
     (the quiet step was not in that run, and it never shuts the simulator
     down); the workflow calls `simctl shutdown` only after the tour. Another project on the same

@@ -37,9 +37,9 @@ weight in UITests/TourWeights.json. OUT also gets
 over it. A job whose simulator had to be booted again before its tour
 leaves `rebooted.txt` (or `rebooted.<k>-of-<n>.txt`; stall_capture.py
 --note); the summary lists those jobs and warns, and their seconds stay
-out of the proposed weights and the run out of the timeout and known
-non-run verdicts: the quiet step does not run again after a second boot, so
-that job did not run under the same conditions as the others.
+out of the proposed weights and the run does not count toward removing a
+timeout or a known non-run: the quiet step does not run again after a second
+boot, so that job did not run under the same conditions as the others.
 
 Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
 configuration or shard of the tour's rows (PLAN) sent no folder or no
@@ -582,14 +582,15 @@ def reboot_lines(rebooted):
     if not found:
         return [], []
     lines = ["### Simulator booted again before the tour", "", f"{len(found)} job(s), left out of "
-             "TourWeights.proposed.json and of the timeout and known non-run verdicts:", "",
+             "TourWeights.proposed.json. This run does not count toward removing a timeout or a known "
+             "non-run, but a call that ran out of time in it still breaks a row:", "",
              *[f"- {line}" for line in found], ""]
     return lines, [f"simulator booted again before the tour: {line}" for line in found]
 
 
 def reboot_reasons(rebooted):
-    """Why a run with a job in `rebooted` counts toward no timeout or
-    known non-run verdict: the quiet step did not run again after the second
+    """Why a run with a job in `rebooted` does not count toward removing a
+    timeout or a known non-run: the quiet step did not run again after the second
     boot, so that job did not run under the same conditions as the others."""
     return [f"{job_name(*key)} booted its simulator a second time" for key in rebooted]
 

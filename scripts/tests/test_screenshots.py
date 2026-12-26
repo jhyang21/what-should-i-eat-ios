@@ -221,8 +221,9 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(list(rebooted), [("large-light", None), ("small-ax3", "2-of-4")])
         lines, warnings = contact_sheet.reboot_lines(rebooted)
         self.assertEqual(lines, ["### Simulator booted again before the tour", "",
-                                 "2 job(s), left out of TourWeights.proposed.json and of the timeout and known "
-                                 "non-run verdicts:", "",
+                                 "2 job(s), left out of TourWeights.proposed.json. This run does not count "
+                                 "toward removing a timeout or a known non-run, but a call that ran out of "
+                                 "time in it still breaks a row:", "",
                                  "- large-light: was Shutdown before the tour; booted again in 9 s",
                                  "- small-ax3 2-of-4: was Shutdown before the tour; booted again in 40 s", ""])
         self.assertEqual(len(warnings), 2)

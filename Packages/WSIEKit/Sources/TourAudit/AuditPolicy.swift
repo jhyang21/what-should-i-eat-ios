@@ -97,7 +97,8 @@ public struct AuditTimeout: Sendable {
     /// Tour configurations where the call may end without running.
     public let configs: Set<String>
     /// Screens where the call kept running out of time when they were
-    /// listed, at any load; the floor does not count them.
+    /// listed, at any load; the floor lets one off only as `KnownNonRun`
+    /// says.
     public let knownNonRuns: [KnownNonRun]
     public let reason: String
     public let owner: String
@@ -107,13 +108,20 @@ public struct AuditTimeout: Sendable {
 
 /// A screen of an `AuditTimeout`'s state, in one configuration, whose call
 /// kept running out of time when it was listed, at any load. The floor in
-/// `contact_sheet.py` does not count it; the run summary lists it every run
-/// as not judged by the audit, with the text contrast measured by hand from
-/// its PNG, and reports a run where its call runs, so the list can shrink.
-/// A non-run on any other screen of the state still falls under the floor.
-/// Owner: design module maintainer. Removal: a probe finds the cause and the
-/// page or the tour changes, or two full screenshot runs in a row run the
-/// call on the screen (DesignDoc.md, section 9).
+/// `contact_sheet.py` lets the screen off only when its call ran out of
+/// time in every configuration that has it, each listed here; the run
+/// summary lists it every run as not judged by the audit, with the text
+/// contrast measured by hand from its PNG, and reports a run where its call
+/// runs, so the list can shrink. A non-run on any other screen of the state
+/// still falls under the floor. Owner: design module maintainer. Removal: a
+/// probe finds the cause and the page or the tour changes, or two full
+/// screenshot runs in a row either run the call on the screen or no longer
+/// have the screen. In a row means consecutive full runs of the page as it
+/// now stands, on any branch; a run with a job whose simulator booted a
+/// second time does not count as full; a later run of that same page, full
+/// or not, where the call times out on the screen breaks the row. Each
+/// entry goes by this rule on its own, whatever its timeout's `removeWhen`
+/// says (DesignDoc.md, section 9).
 public struct KnownNonRun: Sendable {
     public let config: String
     /// The PNG stem, `<state>-<nn>`.
@@ -195,8 +203,10 @@ public enum AuditPolicy {
                 The contrast call ends with "Audit failed to complete in time" (Code=-56) on screens that \
                 change as the page's layout changes. The counts are of the last contrast call on each \
                 screen whose job's tour was at hand, in every state, of runs 49464321026, 51828957869, \
-                51837877094 and 51852284315. With a text wholly under the status bar, 10 of 128 calls ran \
-                out of time; with one only partly under it, 3 of 423, all on one screen of \
+                51837877094 and 51852284315. A text is wholly under the status bar when its whole frame \
+                lies between the top of the screen and the bar's lower edge, and partly under it when its \
+                frame overlaps that strip without lying inside it. With a text wholly under the bar, 10 of \
+                128 calls ran out of time; with one only partly under it, 3 of 423, all on one screen of \
                 gallery-questions, a page since split; with none under it, 0 of 798. Two of the 10 are \
                 gallery-places-06 in small-ax3, after a header, since deleted, moved from partly to wholly \
                 under the bar; before the move the call took 0.6 s. The other 118 calls ran, so it takes \
@@ -206,7 +216,8 @@ public enum AuditPolicy {
             owner: "design module maintainer",
             removeWhen: """
                 the tour or the page keeps every text from resting wholly under the status bar, or two \
-                full screenshot runs in a row run every contrast call on the page
+                full screenshot runs in a row (KnownNonRun says what that means) run every contrast call \
+                on the page
                 """,
             probedOnXcode: "27.2"
         ),
@@ -230,23 +241,24 @@ public enum AuditPolicy {
                 51837877094, where screen 7 still ran out of time, and on screen 17 in run 51852284315; \
                 neither run was full, so neither counts toward removing those entries. In runs 49464321026 \
                 and 51828957869 each of the three screens had a text wholly under the status bar, as on \
-                gallery-places. Screen 17 still had one when it ran, so that alone is not enough; what \
-                else it takes is not yet known. In earlier runs, when the page had 5 screens at default \
-                sizes, the call ran out of time on gallery-longPlaces-02 in both large configurations; it \
-                ran there in full runs 51275627677, 51717431563 and 51790453496, so it is not a known \
-                non-run. The page is the tour's longest: as many rows as the service returns, 6 or 7 \
-                screens at default sizes and 21 at AX3, each audited by every type. The three screens are \
-                the known non-runs; their text, measured by hand from the PNGs of run 49211831478, passes \
-                4.5:1 everywhere: lowest 6.12:1, the row meta and review count. The call also ran out of \
-                time on gallery-longPlaces-04 in small-ax3, retry included, in both attempts of run \
-                50986232940, on runner image 20261216.0451.1; it ran there on the same image in run \
+                gallery-places. Screen 17 still had one when it ran, so that alone is not enough; what else \
+                it takes is not yet known. In runs 48856966432, 49080437047 and 49160420573, when the page \
+                had 5 screens at default sizes, the call ran out of time on gallery-longPlaces-02 in both \
+                large configurations. From run 49211831478 on, once the page had 6 screens there, it ran in \
+                every large job seen, five full runs included (49464321026, 51009945232, 51275627677, \
+                51717431563 and 51790453496), so 02 is not a known non-run. The page is the tour's longest: \
+                as many rows as the service returns, 6 or 7 screens at default sizes and 21 at AX3, each \
+                audited by every type. The three screens are the known non-runs; their text, measured by \
+                hand from the PNGs of run 49211831478, passes 4.5:1 everywhere: lowest 6.12:1, the row meta \
+                and review count. The call also ran out of time on gallery-longPlaces-04 in small-ax3 in \
+                run 50986232940, on runner image 20261216.0451.1; it ran there on the same image in run \
                 51009945232, so the image alone is not the cause.
                 """,
             owner: "design module maintainer",
             removeWhen: """
                 a probe finds what on those screens keeps the contrast call past its limit and the page \
                 or the tour changes so the call runs there, or two full screenshot runs in a row run \
-                every contrast call on the page
+                every contrast call on the page; a single known non-run goes by its own rule (KnownNonRun)
                 """,
             probedOnXcode: "27.2"
         ),
