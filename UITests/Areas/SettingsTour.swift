@@ -11,5 +11,7 @@ extension TourID {
         static let close = "settings.close"
         static let editRestrictions = "settings.editRestrictions"
         static let openAcknowledgements = "settings.openAcknowledgements"
+        static let openReset = "settings.openReset"
+        static let openShared = "settings.openShared"
     }
 }

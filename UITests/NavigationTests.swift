@@ -1,7 +1,8 @@
 import XCTest
 
-/// Opens and closes every sheet and the Nearby cover from the Decide home
-/// (docs/app-spec.md, 6.1, item 5), by the buttons a person taps.
+/// Opens and closes every sheet, the Nearby cover and the pages over
+/// Settings' home from the Decide home (docs/app-spec.md, 6.1, item 5), by
+/// the buttons a person taps.
 final class NavigationTests: XCTestCase {
     /// How long a sheet or the cover may take to show. Owner: app shell;
     /// raised only if a CI run shows a slower presentation.
@@ -19,6 +20,10 @@ final class NavigationTests: XCTestCase {
         tap(TourID.Meals.close, in: app, then: TourID.Decide.home)
 
         tap(TourID.Decide.settings, in: app, then: TourID.Settings.home)
+        tap(TourID.Settings.openReset, in: app, then: TourID.Settings.confirm)
+        tap(TourID.Settings.close, in: app, then: TourID.Settings.home)
+        tap(TourID.Settings.openShared, in: app, then: TourID.Settings.shared)
+        tap(TourID.Settings.close, in: app, then: TourID.Settings.home)
         tap(TourID.Settings.openAcknowledgements, in: app, then: TourID.Settings.acknowledgements)
         tap(TourID.Settings.close, in: app, then: TourID.Settings.home)
         tap(TourID.Settings.editRestrictions, in: app, then: TourID.Settings.restrictions)
@@ -33,7 +38,7 @@ final class NavigationTests: XCTestCase {
     }
 
     /// Taps the one button whose id is `button`, then waits for `id`. A
-    /// screen behind a sheet is out of the tree, so an area's `close` names
+    /// screen behind a sheet or a covering page is out of the tree, so an area's `close` names
     /// one button.
     @MainActor
     private func tap(_ button: String, in app: XCUIApplication, then id: String) {

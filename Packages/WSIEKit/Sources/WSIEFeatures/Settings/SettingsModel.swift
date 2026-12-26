@@ -8,11 +8,11 @@ enum SettingsConfirmation: Hashable {
     case deleteEverything
 }
 
-/// A Settings action that did not go through. Settings says so until a
-/// new confirmation starts; a data switch failure also goes on the
-/// switch's next change. Turning sharing off has no failure: the shell
-/// holds "off" even when the save fails (docs/app-spec.md, 2.1, "The
-/// data-sharing switch").
+/// A Settings action that did not go through. Settings says so, under the
+/// control that failed, until a new confirmation starts; a data switch
+/// failure also goes on the switch's next change. Turning sharing off has
+/// no failure: the shell holds "off" even when the save fails
+/// (docs/app-spec.md, 2.1, "The data-sharing switch").
 enum SettingsFailure: Hashable {
     /// The store could not be read, so Settings shows nothing it would
     /// have to guess.
@@ -23,10 +23,6 @@ enum SettingsFailure: Hashable {
     /// `WipeOutcome.nothingRemoved`: the wipe threw inside its one
     /// transaction.
     case deleteNothingRemoved
-
-    /// Shows under the data switch, not at the top. The switch's next
-    /// change or a new confirmation clears it.
-    var isDataSwitch: Bool { self == .dataSwitchOn }
 }
 
 /// The Settings sheet's model (docs/app-spec.md, 2.2): the restrictions
@@ -50,8 +46,10 @@ final class SettingsModel {
     /// included, so the view speaks every failure (`WSIEAnnounce`).
     private(set) var failureCount = 0
     var sheet: SettingsSheet?
-    /// The "What's shared" list is showing in place of Settings.
+    /// The "What's shared" list is showing over the home page.
     var showingShared = false
+    /// A confirmation or "What's shared" is over the home page.
+    var homeIsCovered: Bool { confirming != nil || showingShared }
     /// The value a change to the data switch is under way to; nil when none
     /// is. A tap meanwhile is ignored.
     private var switchingTo: Bool?
@@ -127,7 +125,7 @@ final class SettingsModel {
         guard switchingTo == nil else { return }
         switchingTo = on
         defer { switchingTo = nil }
-        if failure?.isDataSwitch == true { failure = nil }
+        if failure == .dataSwitchOn { failure = nil }
         do {
             try await env.setTelemetryEnabled(on)
         } catch {

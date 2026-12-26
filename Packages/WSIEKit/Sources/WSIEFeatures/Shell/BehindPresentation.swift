@@ -1,9 +1,10 @@
 import SwiftUI
 
 extension View {
-    /// Takes a screen out of the accessibility tree while a sheet or cover
-    /// is over it. VoiceOver cannot reach it then anyway; the tour then
-    /// finds one ready id and one end line, the top screen's
+    /// Takes a screen out of the accessibility tree while a sheet, a cover
+    /// or a page of its own sheet (`SettingsSheetView`) is over it.
+    /// VoiceOver cannot reach it behind a sheet or cover anyway; behind a
+    /// page, only this keeps it out. The tour then finds one ready id and one end line, the top screen's
     /// (docs/app-spec.md, 4.1). Every view that presents applies it before
     /// its `.sheet` or `.fullScreenCover`; the design lint checks that.
     ///

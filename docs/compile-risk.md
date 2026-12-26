@@ -621,6 +621,11 @@ entries, once the named check passes).
 The area's sources and tests compiled and passed on Apple in CI run
 51857142884, and `NavigationTests` opened Restrictions from Settings and came back.
 
+Compile (open until the `macos` job builds it):
+
+- `SettingsArea.swift`, `SettingsSheetView`: `ScrollViewReader` and
+  `ScrollViewProxy.scrollTo(_:anchor:)` with a nil anchor.
+
 Run time (open until the named check passes):
 
 1. The custom entry field with the keyboard up over the pinned Save bar.
@@ -642,3 +647,18 @@ Run time (open until the named check passes):
    three times the text it had when its tour weights were measured. Check
    that the first tour run reaches its end line at small-ax3, and
    measure its weight again. Removed after that run.
+6. `SettingsSheetView` scrolls to the line of a failed action
+   (`page.scrollTo`), which appears in the same update. The fixtures fail
+   before the sheet opens and never scroll. Check on a device at AX3,
+   with a store that fails, that "Reset failed." and "Delete failed."
+   come into view. Removed after that pass.
+7. `SettingsSheetView` keeps the home page under a confirmation and
+   "What's shared", hidden by `behindPresentation`. The one ready id and
+   end line in the tour's `settings-reset-confirm`,
+   `settings-delete-confirm` and `settings-whats-shared` prove it hides;
+   `NavigationTests` proves it comes back. Removed after both pass.
+8. The same pages on a device. With VoiceOver: focus goes to the new
+   page's title, not its pinned button, and back to the home page on
+   Cancel and Back. At AX3: a tap on the status bar still scrolls "What's
+   shared" to its top with the home page's scroll view under it. Removed
+   after that pass.

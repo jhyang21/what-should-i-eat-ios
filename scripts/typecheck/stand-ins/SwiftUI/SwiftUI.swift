@@ -62,9 +62,12 @@ public struct Image: _Leaf, Sendable { nonisolated public init(systemName: Strin
 public struct Spacer: _Leaf { public init(minLength: CGFloat? = nil) {} }
 public struct VStack<C: View>: _Leaf { public init(alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> C) {} }
 public struct LazyVStack<C: View>: _Leaf { public init(alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> C) {} }
+public struct ZStack<C: View>: _Leaf { public init(alignment: Alignment = .center, @ViewBuilder content: () -> C) {} }
 public struct HStack<C: View>: _Leaf { public init(alignment: VerticalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> C) {} }
 public struct Group<C: View>: _Leaf { public init(@ViewBuilder content: () -> C) {} }
 public struct ScrollView<C: View>: _Leaf { public init(@ViewBuilder content: () -> C) {} }
+public struct ScrollViewProxy { public func scrollTo<ID: Hashable>(_ id: ID, anchor: UnitPoint? = nil) {} }
+public struct ScrollViewReader<C: View>: _Leaf { public init(@ViewBuilder content: @escaping (ScrollViewProxy) -> C) {} }
 public struct ForEach<D: RandomAccessCollection, ID: Hashable, C> { public init(stand: Void) {} }
 extension ForEach: View, _Leaf where C: View {
     public init(_ d: D, id: KeyPath<D.Element, ID>, @ViewBuilder content: @escaping (D.Element) -> C) {}
@@ -219,6 +222,7 @@ public struct ButtonStyleConfiguration { public struct Label: _Leaf {}; public l
 @MainActor @preconcurrency public protocol ButtonStyle { associatedtype Body: View; typealias Configuration = ButtonStyleConfiguration; @ViewBuilder @MainActor @preconcurrency func makeBody(configuration: Configuration) -> Body }
 extension View { public func buttonStyle<S: ButtonStyle>(_ s: S) -> some View { self } }
 public protocol Shape: View, Sendable {}
+extension Shape { public func fill<S: ShapeStyle>(_ s: S) -> some View { self } }
 public enum RoundedCornerStyle: Sendable { case circular, continuous }
 public struct RoundedRectangle: Shape, _Leaf { nonisolated public init(cornerRadius: CGFloat, style: RoundedCornerStyle = .continuous) {} }
 public struct SubmitLabel: Sendable { public static let done = Self(), search = Self(), next = Self(), `return` = Self(), `continue` = Self(), send = Self(), join = Self(), route = Self() }

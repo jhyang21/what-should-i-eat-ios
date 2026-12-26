@@ -1023,7 +1023,9 @@ fixture `AppShell` (`shell.present(_:fixture:)` or
 sheet height, safe areas and large text are those of the real
 presentation. Every view that presents a sheet or cover applies
 `.behindPresentation(_:)` before it (the lint checks this), which takes
-the screen underneath out of the accessibility tree: the tour then sees
+the screen underneath out of the accessibility tree. Settings applies it
+too to its home page while a confirmation or "What's shared" covers it in
+the same sheet. The tour then sees
 one `tour.end` and the clear-top check reads the sheet alone. It sets the
 flag on one container (`accessibilityElement(children: .contain)`), since
 `accessibilityHidden(false)` on its own reaches every element inside and
@@ -1085,7 +1087,7 @@ measured seconds: see the end of this section.
 | settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
 | settings-restrictions-load-failed | D | the store throws on the model's read, once | "Can't load restrictions." with "Try again", no Save | 40 |
 | settings-data-switch-on-failed | D | sharing off; the store throws on the write; switch turned on | switch on while the shell works, then back to off, "Couldn't save." | 40 |
-| settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "No longer offered. Remove it." and Remove; it stays in force until removed | 90 |
+| settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "No longer offered." and Remove; it stays in force until removed | 90 |
 | settings-whats-shared | D | "What's shared" tapped | the list of what sharing sends, the line of what it never sends; with Yelp on, also the line of what goes out either way (the fixture has the shipped value) | 50 |
 | settings-sharing-off | D | 2 presets, telemetry off (the default on a new install) | Settings, "Share usage data" off | 70 |
 
@@ -1206,8 +1208,9 @@ Phase 8 is done when all of these hold on `main`:
    split meets the 30-minute rule in every configuration (lint).
 4. The changes in 3.4 pass, and `tour-complete` passed on the shell PR.
 5. One UI test opens and closes every sheet and the Nearby cover
-   (`UITests/NavigationTests.swift`), by the ids of 3.3. Restrictions
-   opened from Settings closes back to Settings.
+   (`UITests/NavigationTests.swift`), by the ids of 3.3. Restrictions,
+   the Reset taste confirmation and "What's shared", opened from
+   Settings, close back to Settings.
 6. The launch work runs: attest `prepare`, telemetry
    flush, the G2 adapter with its bound test, `KnownDishIDs` from the
    catalogue, one shared `YelpEdgeProvider`, the data layer's install id.

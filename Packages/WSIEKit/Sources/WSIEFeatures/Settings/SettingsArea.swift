@@ -18,54 +18,57 @@ enum SettingsArea {
 
 // MARK: - Settings
 
-/// The Settings sheet (DesignDoc.md, section 3, item 6): restrictions,
-/// Reset taste, the data switch with "What's shared", Delete everything,
-/// the policy and support links, and acknowledgements. Reset taste and
-/// Delete everything each go through a confirmation screen in the same
-/// sheet; "What's shared" shows in the same sheet too.
+/// The Settings sheet (DesignDoc.md, section 3, item 6): what the person
+/// eats, their data, then the links. Reset taste and Delete everything
+/// each go through a confirmation in the same sheet; "What's shared" shows
+/// in the same sheet too.
+///
+/// The home page stays laid out under a confirmation or "What's shared",
+/// out of VoiceOver's reach: it keeps its scroll position, and a failure's
+/// line is there to scroll to.
 struct SettingsSheetView: View {
     @State var model: SettingsModel
     /// False for a fixture that loaded the model already.
     let loads: Bool
 
     var body: some View {
-        WSIEScrollPage {
-            VStack(alignment: .leading, spacing: WSIESpace.s6) {
+        ScrollViewReader { page in
+            ZStack {
+                WSIEScrollPage {
+                    SettingsHome(model: model)
+                        .settingsPagePadding()
+                }
+                .behindPresentation(model.homeIsCovered)
                 if let confirming = model.confirming {
                     SettingsConfirmationView(model: model, confirming: confirming)
                 } else if model.showingShared {
                     SettingsSharedList(model: model)
-                } else {
-                    SettingsTopRow(title: "Settings", readyID: SettingsID.home, closeTitle: "Close") { model.close() }
-                    if model.loaded {
-                        SettingsHomeContent(model: model)
-                    } else if model.loadFailed {
-                        WSIEStateView(
-                            title: SettingsFailure.load.words,
-                            primary: WSIEStateAction("Try again") { model.load() }
-                        )
-                    }
                 }
-                TourEndLine()
             }
-            .padding(.horizontal, WSIESize.screenMargin)
-            .padding(.vertical, WSIESpace.s4)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .onChange(of: model.failureCount) {
+                guard let failure = model.failure else { return }
+                WSIEAnnounce.post(failure.spoken)
+                page.scrollTo(failure)
+            }
         }
         .behindPresentation(model.sheet != nil)
         .sheet(item: $model.sheet) { _ in
             AcknowledgementsView(model: model)
                 .wsieSheetChrome()
         }
-        .onChange(of: model.failureCount) {
-            // Each failure line is also spoken, a repeat included, since it
-            // appears away from VoiceOver's focus.
-            if let failure = model.failure { WSIEAnnounce.post(failure.spoken) }
-        }
         .task {
             guard loads else { return }
             model.load()
         }
+    }
+}
+
+private extension View {
+    /// The margins every Settings page shares.
+    func settingsPagePadding() -> some View {
+        padding(.horizontal, WSIESize.screenMargin)
+            .padding(.vertical, WSIESpace.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -92,60 +95,104 @@ struct SettingsTopRow: View {
     }
 }
 
-/// A heading and one line under it: a setting and its value, or an
-/// acknowledgement.
-struct SettingsGroupHeading: View {
-    let title: String
-    let detail: String
+/// The home page: the top row, then the settings once the store has been
+/// read, or the read error.
+struct SettingsHome: View {
+    let model: SettingsModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: WSIESpace.s1) {
-            Text(title)
-                .wsieText(WSIEType.headline)
-                .accessibilityAddTraits(.isHeader)
-            Text(detail)
-                .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+        VStack(alignment: .leading, spacing: WSIESpace.s6) {
+            SettingsTopRow(title: "Settings", readyID: SettingsID.home, closeTitle: "Close") { model.close() }
+            if model.loaded {
+                SettingsHomeContent(model: model)
+            } else if model.loadFailed {
+                WSIEStateView(
+                    title: SettingsFailure.load.words,
+                    primary: WSIEStateAction("Try again") { model.load() }
+                )
+            }
+            TourEndLine()
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 /// Settings once the store has been read: one control per thing the
-/// person can change, no captions (DesignDoc.md, Copy).
+/// person can change, no captions (DesignDoc.md, Copy). Three groups:
+/// food, data, links.
 struct SettingsHomeContent: View {
     let model: SettingsModel
 
     var body: some View {
-        if let failure = model.failure, !failure.isDataSwitch {
-            SettingsIconLine(icon: WSIEIcon.caution, text: failure.words, color: WSIEColor.caution)
-        }
-        VStack(alignment: .leading, spacing: WSIESpace.s3) {
-            SettingsGroupHeading(title: "Restrictions", detail: model.restrictionSummary ?? "None")
-            WSIESecondaryButton("Edit") { model.openRestrictions() }
-                .accessibilityLabel("Edit restrictions")
-                .accessibilityIdentifier(SettingsID.editRestrictions)
-        }
-        WSIESecondaryButton("Reset taste") { model.confirming = .resetTaste }
-            .accessibilityHint("Forgets picks and passes.")
-        VStack(alignment: .leading, spacing: WSIESpace.s3) {
-            WSIEAdaptiveStack {
-                WSIEChip(WSIEChipItem(id: "usage", title: "Share usage data", isSelected: model.switchShowsOn)) {
-                    Task { await model.setTelemetry(!model.switchShowsOn) }
+        VStack(alignment: .leading, spacing: WSIESpace.s10) {
+            VStack(alignment: .leading, spacing: WSIESpace.s3) {
+                SettingsRestrictionsCard(summary: model.restrictionSummary ?? "None") { model.openRestrictions() }
+                WSIETextButton("Reset taste") { model.confirming = .resetTaste }
+                    .accessibilityHint("Forgets picks and passes.")
+                    .accessibilityIdentifier(SettingsID.openReset)
+                SettingsFailureLine(model: model, failure: .resetTaste)
+            }
+            VStack(alignment: .leading, spacing: WSIESpace.s3) {
+                WSIEAdaptiveStack(verticalAlignment: .top) {
+                    VStack(alignment: .leading, spacing: WSIESpace.s2) {
+                        WSIEChip(WSIEChipItem(id: "usage", title: "Share usage data", isSelected: model.switchShowsOn)) {
+                            Task { await model.setTelemetry(!model.switchShowsOn) }
+                        }
+                        .wsieAnimation(.tap, value: model.switchShowsOn)
+                        SettingsFailureLine(model: model, failure: .dataSwitchOn)
+                    }
+                    Spacer(minLength: 0)
+                    WSIETextButton("What's shared") { model.showingShared = true }
+                        .accessibilityIdentifier(SettingsID.openShared)
                 }
-                .wsieAnimation(.tap, value: model.switchShowsOn)
-                Spacer(minLength: 0)
-                WSIETextButton("What's shared") { model.showingShared = true }
+                WSIETextButton("Delete everything") { model.confirming = .deleteEverything }
+                SettingsFailureLine(model: model, failure: .deleteNothingRemoved)
             }
-            if let failure = model.failure, failure.isDataSwitch {
-                SettingsIconLine(icon: WSIEIcon.caution, text: failure.words, color: WSIEColor.caution)
+            VStack(alignment: .leading, spacing: WSIESpace.s3) {
+                if let page = model.links.privacyPolicy { WSIETextLink("Privacy policy", destination: page) }
+                if let page = model.links.support { WSIETextLink("Support", destination: page) }
+                WSIETextButton("Acknowledgements") { model.sheet = .acknowledgements }
+                    .accessibilityIdentifier(SettingsID.openAcknowledgements)
             }
         }
-        WSIESecondaryButton("Delete everything") { model.confirming = .deleteEverything }
-        VStack(alignment: .leading, spacing: WSIESpace.s1) {
-            if let page = model.links.privacyPolicy { WSIETextLink("Privacy policy", destination: page) }
-            if let page = model.links.support { WSIETextLink("Support", destination: page) }
-            WSIETextButton("Acknowledgements") { model.sheet = .acknowledgements }
-                .accessibilityIdentifier(SettingsID.openAcknowledgements)
+    }
+}
+
+/// The restrictions as one tappable card: the word and the value.
+struct SettingsRestrictionsCard: View {
+    let summary: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: WSIESpace.s1) {
+                Text("Restrictions")
+                    .wsieText(WSIEType.headline)
+                Text(summary)
+                    .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(WSIESpace.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(WSIEPressStyle(.card(radius: WSIERadius.card, isSelected: false)))
+        .accessibilityLabel("Restrictions")
+        .accessibilityValue(summary)
+        .accessibilityHint("Edits restrictions.")
+        .accessibilityIdentifier(SettingsID.editRestrictions)
+    }
+}
+
+/// The caution line of `failure` while it is the model's, placed under the
+/// control that failed. Its id is the failure, for the scroll to it.
+struct SettingsFailureLine: View {
+    let model: SettingsModel
+    let failure: SettingsFailure
+
+    var body: some View {
+        if model.failure == failure {
+            SettingsIconLine(icon: WSIEIcon.caution, text: failure.words, color: WSIEColor.caution)
+                .id(failure)
         }
     }
 }
@@ -176,39 +223,54 @@ struct SettingsSharedList: View {
     let model: SettingsModel
 
     var body: some View {
-        SettingsTopRow(title: "What's shared", readyID: SettingsID.shared, closeTitle: "Back") {
-            model.showingShared = false
-        }
-        VStack(alignment: .leading, spacing: WSIESpace.s2) {
-            ForEach(UsageDataCopy.items(asksYelp: model.deps.asksYelp), id: \.self) { item in
-                Text(item)
-                    .wsieText(WSIEType.body)
+        WSIEScrollPage {
+            VStack(alignment: .leading, spacing: WSIESpace.s6) {
+                SettingsTopRow(title: "What's shared", readyID: SettingsID.shared, closeTitle: "Back") {
+                    model.showingShared = false
+                }
+                VStack(alignment: .leading, spacing: WSIESpace.s2) {
+                    ForEach(UsageDataCopy.items(asksYelp: model.deps.asksYelp), id: \.self) { item in
+                        Text(item)
+                            .wsieText(WSIEType.body)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Text(UsageDataCopy.never)
+                    .wsieText(WSIEType.headline)
                     .fixedSize(horizontal: false, vertical: true)
+                if let always = UsageDataCopy.always(asksYelp: model.deps.asksYelp) {
+                    Text(always)
+                        .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                TourEndLine()
             }
-        }
-        Text(UsageDataCopy.never)
-            .wsieText(WSIEType.headline)
-            .fixedSize(horizontal: false, vertical: true)
-        if let always = UsageDataCopy.always(asksYelp: model.deps.asksYelp) {
-            Text(always)
-                .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            .settingsPagePadding()
         }
     }
 }
 
-/// Reset taste or Delete everything, waiting for Confirm.
+/// Reset taste or Delete everything, waiting for its button.
 struct SettingsConfirmationView: View {
     let model: SettingsModel
     let confirming: SettingsConfirmation
 
     var body: some View {
-        SettingsTopRow(title: title, readyID: SettingsID.confirm, closeTitle: "Cancel") { model.confirming = nil }
-        Text(consequence)
-            .wsieText(WSIEType.body)
-            .fixedSize(horizontal: false, vertical: true)
-        WSIEPrimaryButton(action) {
-            Task { await model.confirmTapped() }
+        WSIEPinnedActionLayout {
+            VStack(alignment: .leading, spacing: WSIESpace.s6) {
+                SettingsTopRow(title: title, readyID: SettingsID.confirm, closeTitle: "Cancel") {
+                    model.confirming = nil
+                }
+                Text(consequence)
+                    .wsieText(WSIEType.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                TourEndLine()
+            }
+            .settingsPagePadding()
+        } action: {
+            WSIEPrimaryButton(action) {
+                Task { await model.confirmTapped() }
+            }
         }
     }
 
@@ -246,13 +308,18 @@ struct AcknowledgementsView: View {
                     model.sheet = nil
                 }
                 ForEach(Acknowledgements.shown(asksYelp: model.deps.asksYelp), id: \.title) { item in
-                    SettingsGroupHeading(title: item.title, detail: item.notice)
+                    VStack(alignment: .leading, spacing: WSIESpace.s1) {
+                        Text(item.title)
+                            .wsieText(WSIEType.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(item.notice)
+                            .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 TourEndLine()
             }
-            .padding(.horizontal, WSIESize.screenMargin)
-            .padding(.vertical, WSIESpace.s4)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .settingsPagePadding()
         }
     }
 }
@@ -273,9 +340,7 @@ struct RestrictionsSheet: View {
             if model.loaded {
                 WSIEPinnedActionLayout {
                     RestrictionsContent(model: model)
-                        .padding(.horizontal, WSIESize.screenMargin)
-                        .padding(.vertical, WSIESpace.s4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .settingsPagePadding()
                 } action: {
                     VStack(alignment: .leading, spacing: WSIESpace.s2) {
                         if model.saveFailed {
@@ -299,9 +364,7 @@ struct RestrictionsSheet: View {
                         }
                         TourEndLine()
                     }
-                    .padding(.horizontal, WSIESize.screenMargin)
-                    .padding(.vertical, WSIESpace.s4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .settingsPagePadding()
                 }
             }
         }
@@ -318,47 +381,48 @@ struct RestrictionsSheet: View {
     static let loadFailedLine = "Can't load restrictions."
 }
 
-/// The Restrictions screen's content above the pinned Save.
+/// The Restrictions screen's content above the pinned Save: the presets
+/// with the diet line, once on this screen (DesignDoc.md, Copy), then the
+/// person's own entries, each stored one on its card.
 struct RestrictionsContent: View {
     @Bindable var model: RestrictionsModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s6) {
             SettingsTopRow(title: title, readyID: SettingsID.restrictions, closeTitle: "Cancel") { model.cancel() }
-            WSIEFlowLayout() {
-                ForEach(model.presets, id: \.id) { preset in
-                    WSIEChip(WSIEChipItem(id: preset.id, title: preset.label, isSelected: model.isOn(preset))) {
-                        model.toggle(preset)
+            VStack(alignment: .leading, spacing: WSIESpace.s10) {
+                VStack(alignment: .leading, spacing: WSIESpace.s3) {
+                    WSIEFlowLayout() {
+                        ForEach(model.presets, id: \.id) { preset in
+                            WSIEChip(WSIEChipItem(id: preset.id, title: preset.label, isSelected: model.isOn(preset))) {
+                                model.toggle(preset)
+                            }
+                        }
                     }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("Restrictions")
+                    Text(WSIEDietCopy.standalone)
+                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Restrictions")
-            // The diet line, once on this screen (DesignDoc.md, Copy).
-            Text(WSIEDietCopy.standalone)
-                .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: WSIESpace.s3) {
-                WSIETextField(
-                    "Add your own",
-                    text: $model.typed,
-                    prompt: "peanuts",
-                    id: SettingsID.customEntry,
-                    message: model.typedEntry == .rejected ? .problem("Too short.") : nil,
-                    onSubmit: { model.addTyped() }
-                )
-                RestrictionsTypedCheck(model: model)
-            }
-            if !model.settings.custom.isEmpty || !model.retiredPresets.isEmpty {
-                VStack(alignment: .leading, spacing: WSIESpace.s4) {
+                VStack(alignment: .leading, spacing: WSIESpace.s3) {
+                    WSIETextField(
+                        "Add your own",
+                        text: $model.typed,
+                        prompt: "peanuts",
+                        id: SettingsID.customEntry,
+                        message: model.typedEntry == .rejected ? .problem("Too short.") : nil,
+                        onSubmit: { model.addTyped() }
+                    )
+                    RestrictionsTypedCheck(model: model)
                     ForEach(model.retiredPresets, id: \.self) { id in
-                        RestrictionsStoredRow(entry: id, remove: { model.remove(retired: id) }) {
+                        RestrictionsStoredCard(entry: id, remove: { model.remove(retired: id) }) {
                             SettingsIconLine(icon: WSIEIcon.caution, text: Self.retiredLine, color: WSIEColor.caution)
                                 .accessibilityHint("No dish shows while it's on.")
                         }
                     }
                     ForEach(Array(model.settings.custom.enumerated()), id: \.offset) { _, entry in
-                        RestrictionsStoredRow(entry: entry, remove: { model.remove(custom: entry) }) {
+                        RestrictionsStoredCard(entry: entry, remove: { model.remove(custom: entry) }) {
                             RestrictionsPartList(parts: model.parts(entry))
                         }
                     }
@@ -373,8 +437,8 @@ struct RestrictionsContent: View {
     }
 
     /// Under a stored preset the catalogue no longer offers. The engine
-    /// shows no dish while one is on, so the line asks for its removal.
-    static let retiredLine = "No longer offered. Remove it."
+    /// shows no dish while one is on; Remove is on the same card.
+    static let retiredLine = "No longer offered."
 }
 
 /// What the engine made of the text in the field, with Add when it can
@@ -393,10 +457,10 @@ struct RestrictionsTypedCheck: View {
     }
 }
 
-/// One stored restriction, the lines under it, and Remove: a custom entry
-/// with what the engine made of it, or a preset the catalogue no longer
-/// offers.
-struct RestrictionsStoredRow<Lines: View>: View {
+/// One stored restriction on a card, with its lines and Remove: a custom
+/// entry with what the engine made of it, or a preset the catalogue no
+/// longer offers.
+struct RestrictionsStoredCard<Lines: View>: View {
     let entry: String
     let remove: () -> Void
     @ViewBuilder let lines: Lines
@@ -412,6 +476,13 @@ struct RestrictionsStoredRow<Lines: View>: View {
                     .accessibilityLabel("Remove \(entry)")
             }
             lines
+        }
+        .padding(WSIESpace.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: WSIERadius.card, style: .continuous)
+                .fill(WSIEColor.surface)
+                .wsieShadow(WSIEShadow.card)
         }
     }
 }
