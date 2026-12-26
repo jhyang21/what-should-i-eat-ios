@@ -198,7 +198,7 @@
   ],
   "art": {"form": [
     {"id": "ball", "means": "Several balls piled on a plate."},
-    {"id": "corn_dog", "means": "One battered sausage on a stick, on a plate, with a zigzag of sauce and one end bitten so the sausage and cheese show.", "shows": [["meat", "poultry"], ["dairy"]]},
+    {"id": "corn_dog", "means": "One battered sausage on a stick, on a plate, with a zigzag of sauce and one end bitten so the sausage and cheese show.", "shows": [["hot_dog"], ["mozzarella"]]},
     {"id": "crescent", "means": "One curved crescent with fold lines, on a plate."},
     {"id": "dip", "means": "A bowl of smooth dip, with a swirl and a pool of oil on top."},
     {"id": "disc", "means": "Two flat rounds stacked on a plate."},
@@ -212,14 +212,14 @@
     {"id": "ring", "means": "One ring with a hole in the middle, on a plate."},
     {"id": "roll", "means": "Two rolls stacked on a plate."},
     {"id": "skewer", "means": "Pieces on one stick, on a plate."},
-    {"id": "slab", "means": "One square cut piece, plain or in the layers of the dish, on a plate."},
+    {"id": "slab", "means": "One square cut piece on a plate: with its layers when the dish is built in layers, as lasagna is, and plain when it is not, as cornbread is."},
     {"id": "split_biscuit", "means": "One round split in two, the top half set on the bottom half, on a plate."},
-    {"id": "spoon_dessert", "means": "A dessert eaten with a spoon from the dish it is served in: a mound in a bowl, or for a baked custard its ramekin."},
+    {"id": "spoon_dessert", "means": "A dessert eaten with a spoon from the dish it is served in: a mound in a bowl, as an ice is, or set in its ramekin, as a baked custard is."},
     {"id": "stew", "means": "A soup bowl full of broth or sauce, with pieces on top."},
     {"id": "sugared_ball", "means": "Several balls with white sugar on top, piled on a plate."},
     {"id": "syrup_ball", "means": "Several brown balls in a pool of syrup."},
     {"id": "tart", "means": "Three small open tarts with a filled crust, on a plate."},
-    {"id": "whole_steak", "means": "One steak, whole and not sliced, on a plate.", "shows": [["beef"]]}
+    {"id": "whole_steak", "means": "One steak, whole and not sliced, on a plate.", "shows": [["steak"]]}
   ]},
   "sourceKinds": [
     {"id": "us_menu", "means": "A US restaurant's own menu or site (or the menu host it runs: Toast, SinglePlatform, Square), opened and read by the editor: the place, its city and state, the address read and the menu line. A listing or review site (Yelp, MenuPages, OpenTable, delivery apps), an article, a recipe or a search snippet is not one.", "provesSide": true}
