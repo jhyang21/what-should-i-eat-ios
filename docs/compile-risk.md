@@ -446,6 +446,8 @@ Written on branch `shell/top-bar-fit`, from memory:
    `ProposedViewSize(width: nil, height: nil)` answers with its label on one
    line, so the row gives way before a label wraps. gallery-buttons at
    small-ax3 shows it: `TourChecks.topBarLabelsStayOnOneLine` fails if not.
+   CI run 51852070942 compiled these calls. The draft tour does not visit
+   gallery-buttons; the full tour of the ready pull request does.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 

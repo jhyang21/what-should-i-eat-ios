@@ -1864,6 +1864,11 @@ class TextButtonRows(unittest.TestCase):
                 self.assertEqual([problem.split(": ", 1)[0] for problem in self.check("HStack {\n    " + body + "\n}")],
                                  ["View.swift:1"])
 
+    def test_an_allow_marker_covers_its_own_row_only(self):
+        code = ("HStack { // design-lint: allow one shows\n    WSIETextButton(\"Undo\") {}\n"
+                "    HStack {\n        WSIETextButton(\"Yes\") {}\n        WSIETextButton(\"No\") {}\n    }\n}")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in self.check(code)], ["View.swift:3"])
+
     def test_an_allow_marker_needs_a_reason(self):
         code = "HStack { // design-lint: allow\n    WSIETextButton(\"Yes\") {}\n    WSIETextButton(\"No\") {}\n}"
         self.assertEqual(len(self.check(code)), 1)

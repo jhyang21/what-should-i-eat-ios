@@ -250,15 +250,16 @@ enum TourChecks {
 
     /// Every top bar button lies between the screen's edges, clear of the
     /// others, and is as tall as a text button with a row to itself, so its
-    /// label is one line (DesignDoc.md, section 2, Top bar).
-    /// At default size the 44 pt minimum hides a second line, so the AX3
-    /// run is the one that can fail.
+    /// label is one line; the two-button bar, which fits at every toured
+    /// size, is one row (DesignDoc.md, section 2, Top bar).
+    /// At default size the 44 pt minimum hides a second line, so only the
+    /// AX3 run can fail the one-line check.
     static func topBarLabelsStayOnOneLine(_ app: XCUIApplication) {
         guard let elements = screenElements(after: TourID.oneLineTextButton, app, missing: "no one-line text button on the page",
                                             check: "the top bar check"),
               let screen = elements.first,
               let oneLine = elements.first(where: { $0.identifier == TourID.oneLineTextButton }) else { return }
-        var placed: [CGRect] = []
+        var placed: [String: CGRect] = [:]
         for name in topBarButtons {
             let found = elements.filter { $0.identifier == TourID.topBarPrefix + name }
             XCTAssertEqual(found.count, 1, "top bar button \(name): \(found.count) elements")  // tour-failure: state
@@ -268,10 +269,13 @@ enum TourChecks {
             XCTAssertTrue(button.frame.minX >= screen.frame.minX && button.frame.maxX <= screen.frame.maxX,  // tour-failure: state
                           "top bar button \"\(button.label)\" passes the screen's edge")
             let clear = button.frame.insetBy(dx: frameRounding, dy: frameRounding)
-            XCTAssertFalse(placed.contains { $0.intersects(clear) },  // tour-failure: state
+            XCTAssertFalse(placed.values.contains { $0.intersects(clear) },  // tour-failure: state
                            "top bar button \"\(button.label)\" lies over another")
-            placed.append(button.frame)
+            placed[name] = button.frame
         }
+        guard let meals = placed["home.meals"], let settings = placed["home.settings"] else { return }
+        XCTAssertEqual(meals.midY, settings.midY, accuracy: frameRounding, "the two-button top bar is not one row")  // tour-failure: state
+        XCTAssertLessThan(meals.maxX, settings.minX, "Settings is not to the right of Meals in the two-button top bar")  // tour-failure: state
     }
 
     /// A toggle chip carries the toggle trait, which XCUI reports as a

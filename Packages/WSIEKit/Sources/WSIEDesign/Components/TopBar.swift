@@ -17,6 +17,7 @@ public nonisolated enum WSIETopBarSolver {
     }
 
     /// The first button on a line of its own, the rest wrapping below it.
+    /// `width` is finite: an unbounded bar is always a row.
     public static func stacked(sizes: [CGSize], width: CGFloat, spacing: CGFloat) -> WSIEFlowSolver.Result {
         guard let first = sizes.first else { return WSIEFlowSolver.Result(origins: [], size: .zero) }
         let rest = WSIEFlowSolver.solve(sizes: Array(sizes.dropFirst()), maxWidth: width, spacing: spacing,
@@ -24,8 +25,7 @@ public nonisolated enum WSIETopBarSolver {
         let top = first.height + spacing
         return WSIEFlowSolver.Result(
             origins: [.zero] + rest.origins.map { CGPoint(x: $0.x, y: $0.y + top) },
-            size: CGSize(width: width.isFinite ? width : max(first.width, rest.size.width),
-                         height: rest.origins.isEmpty ? first.height : top + rest.size.height)
+            size: CGSize(width: width, height: rest.origins.isEmpty ? first.height : top + rest.size.height)
         )
     }
 }

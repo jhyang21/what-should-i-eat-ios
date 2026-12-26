@@ -66,7 +66,7 @@ builds a second telemetry queue store (check_feature_rules); when an
 area's seam and the seam table of docs/app-spec.md, 3.2 disagree on a name
 or a label (check_seams); when RootScene stops hosting the shell's haptics
 player once, or other code hosts or makes one (check_haptics_host);
-when an HStack in feature code holds two text buttons
+when an HStack holds two text buttons
 (check_text_button_rows);
 when an Identifiable type in WSIEFeatures is not nonisolated
 (check_nonisolated_identifiable); when shipped
@@ -1395,7 +1395,6 @@ def check_haptics_host(roots=None):
 
 TEXT_BUTTON_ROW = re.compile(r"\b(?:Lazy)?HStack\b")
 TEXT_BUTTON = re.compile(r"\bWSIETextButton\s*\(")
-PLAIN_ROW = re.compile(r"(?:Lazy)?HStack")
 NESTED_LAYOUT = re.compile(r"\b(?:Lazy[HV]Stack|[HVZ]Stack|WSIEAdaptiveStack|WSIEFlowLayout|WSIETopBar)\b")
 
 
@@ -1410,16 +1409,16 @@ def text_buttons_side_by_side(content):
         count += len(TEXT_BUTTON.findall(content[start:match.start()]))
         inner, start = groups_after(content, match.end())
         beside = text_buttons_side_by_side(inner)
-        count += beside if PLAIN_ROW.fullmatch(match.group()) else min(beside, 1)
+        count += beside if TEXT_BUTTON_ROW.fullmatch(match.group()) else min(beside, 1)
     return count + len(TEXT_BUTTON.findall(content[start:]))
 
 
 def check_text_button_rows(roots=None):
-    """No row (`HStack`) in WSIEFeatures or App/ puts two or more text
+    """No row (`HStack`) in the app or its design module puts two or more text
     buttons side by side (DesignDoc.md, section 2, Top bar; its limits are
     in section 10's denylists). A nested row is part of the outer one."""
     problems = []
-    for root in (FEATURES_DIR, APP_DIR) if roots is None else roots:
+    for root in (DESIGN_DIR, FEATURES_DIR, APP_DIR) if roots is None else roots:
         for path in sorted(root.rglob("*.swift")) if root.exists() else []:
             raw = path.read_text(encoding="utf-8")
             raw_lines = raw.splitlines()
@@ -1431,10 +1430,10 @@ def check_text_button_rows(roots=None):
                 content, end = groups_after(code, match.end())
                 if text_buttons_side_by_side(content) < 2:
                     continue
-                reported_to = end
                 line_no = line_of(code, match.start())
                 allow = ALLOW.search(raw_lines[line_no - 1])
                 if not (allow and allow.group(1).strip()):
+                    reported_to = end
                     problems.append(f"{shown(path)}:{line_no}: two text buttons in an HStack break inside a word at "
                                     "large text; use WSIETopBar, or WSIEFlowLayout elsewhere (DesignDoc.md, "
                                     "section 2, Top bar)")

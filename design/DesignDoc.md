@@ -118,10 +118,10 @@ the first button at the leading edge and the rest at the trailing edge, while
 every label fits on one line. When they do not fit, the first takes its own
 line and the rest wrap below it by whole buttons. The words, their order and
 the 44 pt targets stay the same. It measures the labels instead of testing
-the text size, so where the row gives way depends on the phone, the words and
-Bold Text. A label wider than the screen would still break; "Start over",
-"Meals" and "Settings" each fit the smallest iPhone at AX5. Two text buttons
-never share a plain `HStack` (section 10).
+the text size setting, so where the row gives way depends on the phone, the
+words, the text size and Bold Text. A label wider than the screen would still
+break; "Start over", "Meals" and "Settings" each fit the smallest iPhone at
+AX5. Two text buttons never share a plain `HStack` (section 10).
 
 ### Chip
 
@@ -646,7 +646,8 @@ Haptics setting turns them all off; there is no in-app switch.
   (`\u{00A0}`), so "6 min walk" breaks only before "6". The lint fails on a
   figure and a unit joined by a plain space in copy.
 - No chip or button label breaks inside a word. At large sizes a chip takes
-  the row and its group wraps (section 2, Chip).
+  the row and its group wraps (section 2, Chip). At any size, a top bar that
+  does not fit one row takes more lines (section 2, Top bar).
 - Support every size through AX3 with a real layout, not just bigger text.
   When `dynamicTypeSize.isAccessibilitySize` is true:
   - Answer card pairs stack vertically; their glyphs drop to `glyphInline`.
@@ -654,7 +655,6 @@ Haptics setting turns them all off; there is no in-app switch.
   - The reveal glyph drops from `glyphHero` to `glyphTile`, so the name
     and reason come first.
   - Alternative tiles become a vertical list of rows.
-  - A top bar that no longer fits one row takes more lines (section 2).
   - Place rows stack: badge, then the name at full width, then the
     bookmark and Directions in a row.
   - The pinned primary button scrolls with the content instead of pinning.
@@ -1294,8 +1294,7 @@ These rules are enforced by checks, not by review.
     each of those pairs in `views`, so a child's color on a parent's fill
     is checked like the parent's own;
   - a figure and its unit joined by a plain space in copy (section 6);
-  - two or more text buttons in one `HStack` in feature code (section 2, Top
-    bar);
+  - two or more text buttons in one `HStack` (section 2, Top bar);
   - diet claim words in copy, and "Ask without" words outside `Diet.swift`
     (section 2, Diet note);
   - an announcement posted outside `Announce.swift` (section 9,
@@ -1332,9 +1331,12 @@ These rules are enforced by checks, not by review.
     list; the allowed count calls are matched by name, not by type.
   - Rows of buttons. The rule counts `WSIETextButton(` written inside an
     `HStack`; it cannot see one drawn by a `ForEach`, by a view the row
-    names, or by an `HStackLayout`, two compact buttons side by side, or a
-    row whose `{` starts its own line. It counts both branches of an
-    `if`/`else`; where only one shows, use the allow marker.
+    names, by an `HStackLayout`, by a `GridRow`, or by a `WSIEAdaptiveStack`
+    (a plain row below AX1), nor one written `.init(`, two compact buttons
+    side by side, or a row whose `{` starts its own line. It counts a
+    button in an `.overlay` or `.sheet` closure inside the row, in a
+    container it does not know, and in both branches of an `if`/`else`;
+    where only one shows, use the allow marker.
   The owner of each list is the design module; a rule moves to an
   allowlist when the lint can read types (for example through
   SwiftSyntax), which removes these gaps.

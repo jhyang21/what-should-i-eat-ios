@@ -258,6 +258,8 @@ import Testing
     }
 }
 
+/// The AX3 and AX5 widths are examples near the real labels' widths, not
+/// measured ones.
 @Suite struct TopBarSolverTests {
     private static let smallestRow: CGFloat = 327
     private static let ax3 = [CGSize(width: 173, height: 44), CGSize(width: 110, height: 44), CGSize(width: 147, height: 44)]
