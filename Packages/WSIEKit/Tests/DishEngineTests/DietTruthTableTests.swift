@@ -120,14 +120,14 @@ import Testing
             if st == .absent || st == .unknown { others.insert(st.rawValue) } else { statuses[c.id] = st.rawValue }
         }
         var got: Object = [
-            "passes": verdict.failedBy.isEmpty,
+            "passes": f.allows(0, idx) && verdict.failedBy.isEmpty,
             "failedBy": verdict.failedBy,
             "statuses": statuses,
             "otherClasses": others.count == 1 ? others.first! : Array(others).sorted(),
             "notices": f.allows(0, idx) ? f.notices(0, idx) : NSNull(),
             "disclosures": f.disclosures,
         ]
-        if f.allows(0, idx) != (verdict.failedBy.isEmpty || verdict.ask != nil) {
+        if f.allows(0, idx) != (d.isApproved && (verdict.failedBy.isEmpty || verdict.ask != nil)) {
             got["allowsDisagreesWithVerdict"] = true
         }
         if !f.customRejected.isEmpty { got["customRejected"] = f.customRejected }

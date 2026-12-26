@@ -401,8 +401,9 @@ public struct HardFilter: Sendable {
         }
     }
 
-    /// The active items dish `i` fails, by index. A dish not approved fails
-    /// every one.
+    /// The active items dish `i` fails, by index. A dish whose review is not
+    /// approved, or that names an unknown ingredient, fails every one
+    /// (`DietProfile.approved` is false for both).
     func failing(_ i: Int, _ core: CatalogueIndex) -> [Int] {
         if !core.profiles[i].approved { return Array(items.indices) }
         return items.indices.filter { !Self.passes(items[$0].kind, i, core) }
@@ -421,9 +422,11 @@ public struct HardFilter: Sendable {
         return DietModel.ask(rules, profile: p, asks: core.askProfiles[i])
     }
 
-    /// Whether dish `i` shows: it passes every active item, or it is
-    /// adaptable and shows with its ask.
+    /// Whether dish `i` shows: it is approved, even with nothing active,
+    /// and it passes every active item or is adaptable and shows with its
+    /// ask.
     func allows(_ i: Int, _ core: CatalogueIndex) -> Bool {
+        if !core.dishes[i].isApproved { return false }
         if !unknownPresets.isEmpty { return false }
         let f = failing(i, core)
         return f.isEmpty || askIndex(i, failing: f, core) != nil
@@ -436,7 +439,8 @@ public struct HardFilter: Sendable {
     }
 
     /// The labels dish `i` fails: presets in preset order, then custom
-    /// labels in the order they first fail; and the ask, if any.
+    /// labels in the order they first fail; and the ask, if any. An empty
+    /// `failedBy` does not mean the dish shows; `allows` decides.
     func verdict(_ i: Int, _ core: CatalogueIndex) -> (failedBy: [String], ask: Int?) {
         if !unknownPresets.isEmpty { return (unknownPresets, nil) }
         let f = failing(i, core)

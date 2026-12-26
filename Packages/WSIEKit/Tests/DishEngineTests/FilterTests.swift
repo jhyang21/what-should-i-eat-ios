@@ -168,7 +168,8 @@ struct ReferenceDiet {
             for i in idx.dishes.indices {
                 let entry = entries[i].firstIndex { e in asking.allSatisfy { e[$0] } }
                 let passesServed = asking.allSatisfy { served[i][$0] }
-                let want = strict.allSatisfy { served[i][$0] } && (passesServed || entry != nil)
+                let want = idx.dishes[i].review.status == "approved"
+                    && strict.allSatisfy { served[i][$0] } && (passesServed || entry != nil)
                 let wantAsk = want && !passesServed ? entry.map { idx.dishes[i].adaptable[$0] } : nil
                 if f.allows(i, idx) != want || (want && f.ask(i, idx) != wantAsk) {
                     Issue.record("\(idx.dishes[i].id) combo \(chosen.map { presets[$0].id })")
@@ -185,7 +186,6 @@ struct ReferenceDiet {
         let nutFree = allowed(.init(presets: ["nut_free"]), idx)
         #expect(nutFree.contains("mushroom-risotto"))
         #expect(!nutFree.contains("mushroom-risotto-may"))
-        #expect(!nutFree.contains("mushroom-risotto-draft"))
         #expect(!nutFree.contains("mushroom-risotto-unknown"))
         // crossContact fails an allergy: the pancake griddle shares peanut.
         #expect(!nutFree.contains("buttermilk-pancakes"))
@@ -195,7 +195,7 @@ struct ReferenceDiet {
         let custom = allowed(.init(custom: ["peanut allergy"]), idx)
         #expect(custom.contains("mushroom-risotto"))
         #expect(!custom.contains("mushroom-risotto-may"))
-        #expect(!custom.contains("mushroom-risotto-draft"))
+        #expect(!custom.contains("mushroom-risotto-unknown"))
         #expect(!custom.contains("pork-dumplings"))
     }
 
@@ -585,9 +585,14 @@ struct ReferenceDiet {
 
     @Test func unknownStatusFailsEveryRestriction() {
         let d = Fixture.dish("chana-masala")
-        let idx = index([d.with(id: "draft", status: "draft")])
-        for preset in ["vegetarian", "halal", "kosher", "nut_free"] {
-            #expect(!filter(.init(presets: [preset]), idx).allows(0, idx), "\(preset)")
+        let idx = index([d.with(id: "draft", status: "draft"),
+                         d.with(id: "unknown", ingredients: d.ingredients + ["not_an_ingredient"])])
+        for i in idx.dishes.indices {
+            for preset in ["vegetarian", "halal", "kosher", "nut_free"] {
+                let f = filter(.init(presets: [preset]), idx)
+                #expect(!f.allows(i, idx), "\(idx.dishes[i].id) \(preset)")
+                #expect(f.verdict(i, idx).failedBy == [preset], "\(idx.dishes[i].id) \(preset)")
+            }
         }
     }
 

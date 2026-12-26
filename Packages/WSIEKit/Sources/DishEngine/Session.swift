@@ -105,7 +105,8 @@ public enum RefineResult: Sendable {
     /// dish). It is a dish the session may show (inside the current strict
     /// rule), never the refined dish, the one leading now or a held-back
     /// course, so on a recommendation `choosing` accepts it. Nil when no
-    /// such dish is left.
+    /// such dish is left, or when the refinement names a dish that is
+    /// unknown or not approved.
     case noStrictImprovement(closest: DishPick?)
 }
 
@@ -450,9 +451,13 @@ struct SessionState: Sendable {
         return next
     }
 
-    /// The dish a refinement is about: the named one, else the primary.
+    /// The dish a refinement is about: the named one, else the primary. Nil
+    /// for a named dish that is unknown or not approved.
     func subject(_ op: Refinement, _ base: SessionBase) -> Int? {
-        if let id = op.dishId { return base.core.indexById[id] }
+        if let id = op.dishId {
+            guard let i = base.core.indexById[id], base.core.dishes[i].isApproved else { return nil }
+            return i
+        }
         if case let .recommend(r) = step { return base.core.indexById[r.primary.dish.id] }
         let post = posterior(base)
         return post.ranked().first.map { post.indices[$0] }

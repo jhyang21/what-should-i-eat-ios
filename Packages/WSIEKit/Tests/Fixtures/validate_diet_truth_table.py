@@ -714,8 +714,9 @@ def check_filter_row(where, dish, row, vocab, texts, words, session):
         err(where, f"expect.{k} must be {shapes[k]}")
     if bad:
         return
-    if expect["passes"] != (expect["failedBy"] == []):
-        err(where, "passes and failedBy disagree")
+    approved = dish["review"]["status"] == "approved"
+    if expect["passes"] != (approved and expect["failedBy"] == []):
+        err(where, "passes must hold exactly when the dish is approved and failedBy is empty")
     # An adaptable result (spec "Ask without") fails and names the ask of one of the dish's entries.
     if ("status" in expect) != ("ask" in expect) or expect.get("status", "adaptable") != "adaptable":
         err(where, "an adaptable result states status: adaptable and its ask together")

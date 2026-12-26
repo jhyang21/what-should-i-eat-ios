@@ -287,10 +287,11 @@ struct Oracle {
         }
     }
 
-    /// nil when the dish is not shown; else the `adaptable` entry index it
-    /// shows with, nil inside when it passes as served.
+    /// nil when the dish is not shown, as a draft never is; else the
+    /// `adaptable` entry index it shows with, nil inside when it passes as
+    /// served.
     func verdict(_ id: String, _ r: RestrictionSettings) -> Int?? {
-        guard let d = dishes[id], let st = statuses[id] else { return nil }
+        guard let d = dishes[id], d.review.status == "approved", let st = statuses[id] else { return nil }
         var active = r.presets
         var custom: [Result] = []
         for typed in r.custom {
@@ -308,8 +309,6 @@ struct Oracle {
             guard let p = presets[pid] else { return nil }
             rules.append(p)
         }
-        // A draft fails every active item.
-        if d.review.status != "approved" { return rules.isEmpty && custom.isEmpty ? .some(nil) : nil }
         // Custom class, ingredient and miss results never ask.
         guard custom.allSatisfy({ passesCustom(d, st, $0) }) else { return nil }
         let failing = rules.filter { !passes($0.excludes, $0.excludesTogether, allergy: $0.allergy, st) }

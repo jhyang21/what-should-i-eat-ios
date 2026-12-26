@@ -1,6 +1,7 @@
 #if DEBUG
 // `StrictBetter`, `Engine.core` and `CatalogueIndex` are internal: the
 // dropped refine's case is picked by the refine's own rule.
+import DishCatalogue
 @testable import DishEngine
 import Foundation
 import Testing
@@ -185,6 +186,25 @@ struct DecideRebuildTests {
             }
         }
         Issue.record("no refine lost its improvement under a tighter set")
+    }
+
+    /// The replay drops a saved refine that names a dish whose review is no
+    /// longer approved, and keeps it while the dish is approved.
+    @Test func aRefineThatNamesAnUnapprovedDishIsDropped() throws {
+        let bundled = try Catalogue.bundled()
+        let named = try #require(bundled.dishes.first)
+        let others = Array(bundled.dishes.dropFirst().prefix(40))
+        var record = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(named)) as? [String: Any])
+        for (status, kept) in [("approved", true), ("draft", false)] {
+            record["review"] = ["status": status]
+            let dish = try JSONDecoder().decode(Dish.self, from: JSONSerialization.data(withJSONObject: record))
+            let engine = Engine(catalogue: Catalogue(vocabulary: bundled.vocabulary, dishes: others + [dish]))
+            let context = SessionContext(
+                restrictions: .init(), now: Date(timeIntervalSince1970: 0), timeZone: .gmt, history: [], seed: 7)
+            let revealed = engine.startSession(context: context).recommendNow()
+            let act = SessionAction.refine(Refinement(.moreLike, dishId: dish.id))
+            #expect((DecideModel.apply(act, to: revealed) != nil) == kept, "\(status)")
+        }
     }
 
     /// Undo takes back the last act that applied and every dropped act

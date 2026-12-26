@@ -66,6 +66,13 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
     return d
 }
 
+/// A fixture dish set back to a new draft.
+func draftDish(_ cuisine: String, _ id: String) throws -> JSONValue {
+    try fixtureDish(cuisine, id)
+        .setting("review", .object([("status", .string("draft")), ("commit", .null), ("fingerprint", .null),
+                                    ("allergenReview", .null), ("panel", .null)]))
+}
+
 @Suite struct LintSpecCases {
     @Test func fixturesLintClean() throws {
         let report = Paths.linter.run(paths: [Paths.dishes], ship: true)
@@ -197,9 +204,7 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
     }
 
     @Test func shipModeNeedsApproval() throws {
-        let d = try fixtureDish("american", "oatmeal")
-            .setting("review", .object([("status", .string("draft")), ("commit", .null), ("fingerprint", .null),
-                                        ("allergenReview", .null), ("panel", .null)]))
+        let d = try draftDish("american", "oatmeal")
         #expect(try rules(d) == [])
         #expect(try rules(d, ship: true) == ["review-approved"])
     }
@@ -421,6 +426,22 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(bundled.formatVersion == Catalogue.currentFormat)
         #expect(bundled.vocabulary == fresh.vocabulary)
         #expect(bundled.dishes == fresh.dishes)
+    }
+
+    @Test func everyShippedDishIsApproved() throws {
+        let shipped = try Catalogue.bundled().dishes
+        #expect(!shipped.isEmpty)
+        #expect(shipped.filter { !$0.isApproved }.map(\.id) == [])
+    }
+
+    @Test func mergeDropsAnUnapprovedDish() throws {
+        let approved = try fixtureDish("american", "oatmeal")
+        let draft = try draftDish("american", "breakfast-burrito")
+        let dir = try TempDir()
+        let file = try dir.write("american.json", dishFile("american", [approved, draft]))
+        let merged = try Catalogue.merge(vocabulary: Paths.catalogue, dishes: [file])
+        #expect(merged.catalogue.dishes.map(\.id) == ["oatmeal"])
+        #expect(merged.drafts == 1)
     }
 }
 

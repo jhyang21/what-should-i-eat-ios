@@ -373,7 +373,7 @@ def evaluate(v, texts, words, dish, session):
 
     preset_labels = [p for p in v.preset_order if p in failed]
     failed_by = preset_labels + [f for f in failed if f.startswith("custom:")]
-    passes = not failed_by
+    passes = not draft and not failed_by
 
     active_presets = {i["preset"] for i in active if i["kind"] == "preset"}
     asked = ask(v, dish, failing)
