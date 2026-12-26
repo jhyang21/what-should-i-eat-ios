@@ -1109,14 +1109,15 @@ words under these rules and removes this sentence.
     only for the elements that screen showed, so the rest of the state
     is still checked. Fix the page first where it shows more than an app
     screen would. The contrast call's time rises with the answer cards
-    shown whole: on the largest phone, gallery-questions-04 took 8.0 and
-    8.9 s with 8 of them (run 49464321026). Taller section titles then
+    with a glyph shown whole: on the largest phone, gallery-questions-04
+    took 8.0 and 8.9 s with 8 of them (run 49464321026). Taller titles then
     moved the page down 12 pt and put 10 whole on that screen, and the
     call ran out of time there in both large configurations, retry
     included (run 51852284315). A question asks with at most six cards
     (section 2), so the page is now two, `questions` and `answers`, with
-    at most six whole on any screen; screens with six took 3.1 to 7.4 s
-    on that phone.
+    at most six such cards whole on any screen; screens with six took 3.1
+    to 7.4 s on that phone, the three plain yes, no and not sure rows
+    above them included.
     Only the time-limit error counts
     (`AuditCallError.timeLimit`, the domain and code such calls threw in
     runs 49098849350 and 49104220515); a call that ends with any other

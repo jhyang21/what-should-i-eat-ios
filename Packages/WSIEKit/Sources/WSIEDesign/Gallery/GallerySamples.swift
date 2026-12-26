@@ -133,7 +133,8 @@ nonisolated enum WSIEGallerySample {
         WSIEAnswerOption(id: "korean", title: "Korean", art: dish("Bibimbap").art),
     ]
 
-    /// The second multi-choice, none picked: other cuisines than the first.
+    /// The multi-choice with none picked, on the questions page: other
+    /// cuisines than `multiOptions`, which the answers page shows.
     static let otherMultiOptions = [
         WSIEAnswerOption(id: "japanese", title: "Japanese", art: dish("Tonkotsu ramen").art),
         WSIEAnswerOption(id: "greek", title: "Greek", art: dish("Greek salad").art),

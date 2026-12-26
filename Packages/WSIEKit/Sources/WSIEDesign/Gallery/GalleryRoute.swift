@@ -11,8 +11,8 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
     case buttons
     case chips
     /// Every question with nothing picked. Picked cards are on `answers`, so
-    /// no screen of either page shows more than six whole answer cards, the
-    /// most a question asks with (DesignDoc.md, section 9).
+    /// no screen of either page shows more than six whole answer cards with a
+    /// glyph, the most a question asks with (DesignDoc.md, section 9).
     case questions
     case answers
     case fields
