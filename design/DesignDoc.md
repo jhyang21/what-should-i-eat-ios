@@ -1139,7 +1139,7 @@ words under these rules and removes this sentence.
     (run 49165853518) waited 222 s there while xcodebuild resolved the
     package graph again, and its runner started 20 s before the stop; the
     other jobs of that run resolved it in 11 to 22 s. So `run_tour.sh` runs
-    the tour from the `.xctestrun` file build-for-testing wrote, not the
+    the tour from the `.xctestrun` file the `build` job wrote, not the
     project and scheme, and xcodebuild no longer opens the project there. What
     xcodebuild prints while it stops, such as the result bundle's path,
     reaches the job log and the log file before that message
@@ -1203,7 +1203,7 @@ words under these rules and removes this sentence.
     processes held most of the memory. Two fixes, each behind its own
     switch in the tour job's `env` (`QUIET_SIM`, `SIM_LOG_ONLY_ON_STALL`;
     "on" turns one on), so one can be turned off when a result is unclear.
-    First, `scripts/screenshots/quiet_sim.py` runs between the build and
+    First, `scripts/screenshots/quiet_sim.py` runs between the boot and
     the tour: it waits for the simulator's launchd to answer
     (`READY_CAP`, with a summary line when the wait runs out), then
     disables and boots out each service in
@@ -1222,11 +1222,11 @@ words under these rules and removes this sentence.
     no longer reads the simulator's log; a stall still does. Every
     capture also reads the host's log of CoreSimulatorService and
     simdiskimaged over its own window. A stall's capture also reads it
-    back to the boot step (`SIM_BOOTED_AT`), past the build, in a record
+    back to the boot step (`SIM_BOOTED_AT`) in a record
     of its own: `log show` prints the oldest line first, so a long read
     that runs out of time would lose the stall's minutes. `run_tour.sh`
     first checks that the simulator is Booted: in run 49211831478 the
-    simulator had shut down after the build and the tour's first simctl
+    simulator had shut down before the tour, and the tour's first simctl
     call failed with no record of why. Now a simulator in any other state
     gets a capture, quoting the host log lines that say why a simulator
     stopped, then a second boot (`simctl bootstatus -b`, as in the boot
@@ -1237,7 +1237,7 @@ words under these rules and removes this sentence.
     and the run counts toward no timeout or known non-run verdict, since
     those read the runner's load (`rebooted_jobs`); if not,
     the job fails with the state and the reason. Run 49420479748 lost two
-    shards this way with only the build between the boot and the tour
+    shards this way with only a build between the boot and the tour
     (the quiet step was not in that run, and it never shuts the simulator
     down); the workflow calls `simctl shutdown` only after the tour. Another project on the same
     runner image saw its simulator shut down "because a path is on an
@@ -1451,6 +1451,8 @@ These rules are enforced by checks, not by review.
   shards: the rows `shard: 1-of-2` and `2-of-2` of `UITests/TourMatrix.json`
   (the full tour's jobs, which the lint holds to one shape) are the one
   place the count lives.
+  - *The build.* One `build` job builds the app and the UI tests for
+    every tour job of the run (`docs/app-spec.md`, 7.1).
   - *Uploads.* After the tour step the simulator shuts down, and each
     upload has its own 4-minute limit and `continue-on-error`, so a slow
     upload fails its own step and the job keeps the tour's verdict instead
@@ -1479,7 +1481,7 @@ These rules are enforced by checks, not by review.
   - *The queue.* Tour jobs run one at a time, in turn with every other
     macOS job (`MACOS_PARALLEL` in `.github/macos.env`; `docs/app-spec.md`,
     7.1). A new shard row splits the same states further, so it adds one
-    more set-up, build and simulator quieting to a full tour's time.
+    more set-up and simulator quieting to a full tour's time.
   - *The rule.* No tour step should pass 30 minutes
     (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
     the contact sheet both read). The fix is another shard row; never

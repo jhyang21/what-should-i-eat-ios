@@ -1,6 +1,7 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
 import datetime
+import fnmatch
 import io
 import os
 import re
@@ -1348,16 +1349,21 @@ class TourUploads(unittest.TestCase):
     run 49298902590 uploaded a 256 MB screen recording for 1231 s and the
     job was cancelled)."""
 
-    # The tour job's checkout, tools, project and build, in minutes: the
-    # figure screenshots.yml's job comment gives. Owner: design module;
-    # change it with that comment.
-    SETUP_MINUTES = 15
+    # The tour job's checkout, products and boot, and the build job's
+    # set-up and build, in minutes: the figures screenshots.yml's job
+    # comments give. Owner: design module; change each with its comment.
+    SETUP_MINUTES = 8
+    SETUP_REST = 4
+    BUILD_MINUTES = 17
+
+    def tour_text(self):
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        return workflow.split("\n  tour:\n", 1)[1].split("\n  contact-sheet:\n", 1)[0]
 
     def tour_steps(self):
         """The job's limit, its comment, and its steps from the simulator
-        quieting on (each with a limit; they run after the build)."""
-        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
-        job = workflow.split("\n  tour:\n", 1)[1].split("\n  contact-sheet:\n", 1)[0]
+        quieting on (each with a limit)."""
+        job = self.tour_text()
         limit = int(re.search(r"^    timeout-minutes: (\d+)", job, re.M).group(1))
         steps = job.split("\n      - name: ")[1:]
         return limit, job.split("\n    steps:\n", 1)[0], steps[[s.startswith("Quiet ") for s in steps].index(True):]
@@ -1381,9 +1387,23 @@ class TourUploads(unittest.TestCase):
         # The job's comment gives each figure the sum uses.
         comment = " ".join(line.strip().lstrip("#").strip() for line in header.splitlines())
         quiet, tour = (int(re.search(r"timeout-minutes: (\d+)", s).group(1)) for s in steps[:2])
-        for figure in (f"about {self.SETUP_MINUTES} minutes", f"simulator at most {quiet},",
+        download = int(re.search(r"- name: Download the products\n        timeout-minutes: (\d+)", self.tour_text()).group(1))
+        self.assertEqual(download + self.SETUP_REST, self.SETUP_MINUTES)
+        for figure in (f"about {self.SETUP_MINUTES} minutes",
+                       f"download's limit of {download}, and {self.SETUP_REST} for the rest", f"simulator at most {quiet},",
                        f"tour step at most {tour},"):
             self.assertIn(figure, comment)
+
+    def test_the_build_and_its_uploads_fit_in_the_build_job(self):
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        header, steps = workflow.split("\n  build:\n", 1)[1].split("\n  tour:\n", 1)[0].split("\n    steps:\n", 1)
+        limit = int(re.search(r"^    timeout-minutes: (\d+)", header, re.M).group(1))
+        uploads = [s for s in steps.split("      - name: ") if "actions/upload-artifact" in s]
+        self.assertEqual(len(uploads), 2)
+        minutes = sum(int(re.search(r"\n        timeout-minutes: (\d+)", s).group(1)) for s in uploads)
+        self.assertLessEqual(self.BUILD_MINUTES + minutes, limit)
+        comment = " ".join(line.strip().lstrip("#").strip() for line in header.splitlines())
+        self.assertIn(f"about {self.BUILD_MINUTES} minutes", comment)
 
     def test_the_scheme_keeps_no_screen_recording(self):
         project = (SCRIPTS.parent / "project.yml").read_text(encoding="utf-8")
@@ -1957,7 +1977,7 @@ class QuietSim(unittest.TestCase):
         self.assertIn("running again", record)
 
     def test_a_simulator_that_is_not_booted_is_left_to_the_tour_check(self):
-        # A simulator that shut down after the build would cost the whole
+        # A simulator that shut down after the boot would cost the whole
         # launchd wait, then blame launchd.
         services = self.services("stop com.apple.apsd  push\n")
         with mock.patch.object(stall_capture, "device_state", lambda udid: ("Shutdown", None)), \
@@ -1984,10 +2004,10 @@ class QuietSim(unittest.TestCase):
         workflow = self.WORKFLOW.read_text(encoding="utf-8")
         return workflow.split(f"      - name: {name}", 1)[1].split("\n      - ", 1)[0]
 
-    def test_the_quiet_step_runs_between_the_build_and_the_tour_within_its_limit(self):
+    def test_the_quiet_step_runs_between_the_boot_and_the_tour_within_its_limit(self):
         workflow = self.WORKFLOW.read_text(encoding="utf-8")
         at = workflow.index("- name: Quiet the simulator")
-        self.assertLess(workflow.index("- name: Build app and UI tests"), at)
+        self.assertLess(workflow.index("- name: Boot the simulator"), at)
         self.assertLess(at, workflow.index("- name: Tour "))
         step = self.step("Quiet the simulator")
         self.assertIn("if: ${{ env.QUIET_SIM == 'on' }}", step)
@@ -2151,7 +2171,7 @@ class ScopeWiring(unittest.TestCase):
 
     def test_the_tour_takes_its_rows_and_states_from_the_scope_job(self):
         tour = self.job("tour")
-        self.assertIn("needs: [target, scope]", tour)
+        self.assertIn("needs: [target, scope, build]", tour)
         self.assertIn("matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}", tour)
         self.assertIn("ONLY: ${{ needs.scope.outputs.only }}", tour)
         self.assertNotIn("inputs.only", tour)
@@ -2179,6 +2199,73 @@ class ScopeWiring(unittest.TestCase):
         self.assertIn("set -euo pipefail", gate)
 
 
+class BuildOnce(unittest.TestCase):
+    """screenshots.yml builds the app in one job, and every tour job runs
+    those products (docs/app-spec.md, 7.1)."""
+
+    PRODUCTS = "build-products"
+
+    @classmethod
+    def setUpClass(cls):
+        path = SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml"
+        cls.jobs = ci_workflow.load(path.read_text(encoding="utf-8"), path.name)["jobs"]
+
+    def steps(self, job, action):
+        return [s for s in self.jobs[job]["steps"] if s.get("uses", "").startswith(f"actions/{action}@")]
+
+    def at(self, job, text):
+        """The place of the one step of `job` whose command holds `text`."""
+        found = [i for i, s in enumerate(self.jobs[job]["steps"]) if text in s.get("run", "")]
+        self.assertEqual(len(found), 1, f"{job}: {text}")
+        return found[0]
+
+    def test_only_the_build_job_builds_and_every_tour_job_waits_for_it(self):
+        builders = [name for name, job in self.jobs.items()
+                    if any(re.search(r"build-for-testing|xcodegen|xcodebuild +build", s.get("run", ""))
+                           for s in job.get("steps", []))]
+        self.assertEqual(builders, ["build"])
+        self.assertIn("build", self.jobs["tour"]["needs"])
+        # Without an `if:`, a failed or cancelled build skips the tour, and
+        # tour-complete fails on 'skipped' (FullTour).
+        self.assertNotIn("if", self.jobs["tour"])
+        self.assertNotIn("strategy", self.jobs["build"])
+
+    def test_the_build_is_for_every_iphone_and_boots_none(self):
+        # A build for one simulator can leave out the other iPhone's
+        # resources (ENABLE_ONLY_ACTIVE_RESOURCES).
+        runs = "\n".join(s.get("run", "") for s in self.jobs["build"]["steps"])
+        self.assertIn('-destination "generic/platform=iOS Simulator"', runs)
+        self.assertIn("ARCHS=arm64 ONLY_ACTIVE_ARCH=NO", runs)
+        self.assertNotRegex(runs, r"simctl|pick_simulator|udid|,id=|,name=")
+
+    def test_the_products_travel_as_a_tar_outside_the_tour_output(self):
+        # upload-artifact drops file modes and symlinks; a tar keeps them.
+        build = self.jobs["build"]["steps"]
+        pack = self.at("build", "tar -cf build/build-products.tar")
+        upload = [s for s in self.steps("build", "upload-artifact") if s["with"]["name"] == self.PRODUCTS]
+        self.assertEqual(len(upload), 1)
+        self.assertEqual(upload[0]["with"]["path"], "build/build-products.tar")
+        self.assertEqual(upload[0]["with"]["if-no-files-found"], "error")
+        self.assertNotIn("continue-on-error", upload[0])
+        self.assertLess(self.at("build", "build-for-testing"), pack)
+        self.assertLess(pack, build.index(upload[0]))
+        for job in ("contact-sheet", "tour-complete"):
+            for step in self.steps(job, "download-artifact"):
+                for name in (s["with"]["name"] for s in self.steps("build", "upload-artifact")):
+                    self.assertFalse(fnmatch.fnmatchcase(name, step["with"]["pattern"]), (job, name))
+
+    def test_each_tour_job_unpacks_the_products_before_the_boot(self):
+        tour = self.jobs["tour"]["steps"]
+        download = self.steps("tour", "download-artifact")
+        self.assertEqual([s["with"]["name"] for s in download], [self.PRODUCTS])
+        unpack = self.at("tour", f"tar -xf {download[0]['with']['path']}/build-products.tar")
+        self.assertLess(tour.index(download[0]), unpack)
+        self.assertLess(unpack, self.at("tour", "simctl bootstatus"))
+        self.assertEqual(tour[unpack]["id"], "unpack")
+        output = [s for s in self.steps("tour", "upload-artifact") if s["with"]["path"] == "build/tour"]
+        self.assertEqual([s["if"] for s in output], ["${{ always() && steps.unpack.outcome == 'success' }}"])
+
+
 class MacQueue(unittest.TestCase):
     """macOS jobs take turns before they ask for a runner, since GitHub cancels
     one that waits about 45 minutes (.github/macos.env, MACOS_PARALLEL)."""
@@ -2199,7 +2286,8 @@ class MacQueue(unittest.TestCase):
 
     def test_every_macos_job_waits_in_the_one_group_and_replaces_none(self):
         jobs = self.mac_jobs()
-        self.assertLessEqual({("ci.yml", "macos"), ("screenshots.yml", "tour"), ("testflight.yml", "beta")}, set(jobs))
+        self.assertLessEqual({("ci.yml", "macos"), ("screenshots.yml", "build"), ("screenshots.yml", "tour"),
+                              ("testflight.yml", "beta")}, set(jobs))
         for where, job in jobs.items():
             with self.subTest(where):
                 self.assertEqual(job.get("concurrency"), {"group": "macos-runner", "queue": "max"})

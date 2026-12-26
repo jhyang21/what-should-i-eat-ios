@@ -31,7 +31,7 @@ SERVICES = Path(__file__).with_name("quiet_services.txt")
 
 # Seconds to wait for the simulator's launchd to answer `launchctl list`.
 # Another project's hosted runners answered 135 to 406 s into boot; ours
-# reach this step after the build, minutes after the boot. Owner: design
+# reach this step as soon as `simctl bootstatus` returns. Owner: design
 # module; raise it if a run's summary says the wait ran out and the tour
 # then ran, lower it if no run comes near it.
 READY_CAP = 300.0

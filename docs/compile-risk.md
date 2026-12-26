@@ -447,6 +447,19 @@ show it worked.
   the boot step reaching `run_tour.sh` and `watch_tour.py`. The quiet
   step's record and a since-boot host log in a stall's records show both.
 
+### One build for every tour job (`screenshots.yml`)
+
+Delete each line once a full tour with the `build` job shows it.
+
+- "Build app and UI tests": `build-for-testing` with the generic simulator
+  destination and `ARCHS=arm64 ONLY_ACTIVE_ARCH=NO` writes one
+  `.xctestrun` file and builds the resources for both tour iPhones.
+- "Unpack the products": the `.xctestrun` file and the unsigned app run on
+  another runner, from the products alone, after `tar` and an artifact.
+- `tour-complete` runs, and fails, when GitHub cancels the `build` job
+  because no machine came. GitHub's documentation says `cancelled()` is
+  true when the workflow was cancelled, and does not name this case.
+
 ### Runtime checks the compiler will not make
 
 1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a

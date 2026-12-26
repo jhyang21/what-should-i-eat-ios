@@ -252,8 +252,8 @@ def matrix_problems(shots, configs, shard_counts):
     """Every configuration in `configs` (the tour job's rows) must
     arrive as a folder, with the baselines its rows run: `baseline.json`, or
     one per shard of the `shard_counts[config]` the matrix gives. A job
-    whose build failed uploads nothing, and the other checks here only read
-    folders that arrived. A shard missing within the right count is
+    that stopped before its tour uploads nothing, and the other checks here
+    only read folders that arrived. A shard missing within the right count is
     `shard_problems`'s to report."""
     problems = []
     for config in sorted(configs, key=config_rank):
