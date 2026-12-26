@@ -117,7 +117,7 @@ class Decide(unittest.TestCase):
         self.assertTrue(self.decide(ATTEMPT_1, draft)[0])
 
     def test_one_real_failure_stops_it(self):
-        for conclusion in ("failure", "timed_out", "skipped"):
+        for conclusion in ("failure", "timed_out", "neutral", "action_required", None):
             with self.subTest(conclusion):
                 self.refused("1 job(s) failed", ATTEMPT_1,
                              lambda run, jobs: self.job(jobs, "success").update(conclusion=conclusion))
@@ -139,6 +139,23 @@ class Decide(unittest.TestCase):
                     self.refused("1 job(s) failed", name, lambda run, jobs: next(
                         job for job in jobs if job["conclusion"] == "cancelled").update(annotations=annotations))
 
+    def test_a_skipped_job_neither_stops_a_rerun_nor_starts_one(self):
+        def skip(run, jobs):
+            jobs.append({**jobs[0], "id": 999, "name": "later", "conclusion": "skipped", "runner_name": "", "steps": [],
+                         "annotations": []})
+        for name in LOST:
+            with self.subTest(name):
+                self.assertEqual(self.decide(name, skip), self.decide(name))
+                self.assertTrue(self.decide(name, skip)[0])
+
+        def skip_the_lost(run, jobs):
+            for job in jobs:
+                if job["conclusion"] == "cancelled":
+                    job["conclusion"] = "skipped"
+        for name in LOST:
+            with self.subTest(name):
+                self.refused("the queue cancelled no job", name, skip_the_lost)
+
     def test_only_a_mac_job_can_be_lost(self):
         def lose(run, jobs):
             next(job for job in jobs if job["name"] == "linux").update(
@@ -146,7 +163,7 @@ class Decide(unittest.TestCase):
         self.refused("1 job(s) failed", CI_MAIN, lose)
 
     def test_only_a_cancelled_job_counts_as_lost_to_the_queue(self):
-        for conclusion in ("skipped", "failure"):
+        for conclusion in ("failure", "timed_out"):
             with self.subTest(conclusion):
                 self.refused("1 job(s) failed", ATTEMPT_1, lambda run, jobs: self.job(jobs, "cancelled").update(
                     conclusion=conclusion))
@@ -287,8 +304,8 @@ class Main(unittest.TestCase):
         self.assertIn(("git/matching-refs/heads/a/b%20c",), calls)
         self.assertTrue(any("branch=a%2Fb+c&event=pull_request" in call[0] for call in calls))
         self.assertEqual(out, "Mac jobs lost to the queue: 4 of 10 (screenshots.yml, run 1, attempt 1).\n\n"
-                              "Rerun, because the queue cancelled 4 job(s) before they had a runner, "
-                              "and no other job failed.\n")
+                              "Asking for a rerun, because the queue cancelled 4 job(s) before they had a runner, "
+                              "and no other job failed.\n\nGitHub accepted the rerun: attempt 2 follows.\n")
 
     def test_it_reruns_ci_on_main_and_on_a_pull_request(self):
         for name, branch, pulls in ((CI_MAIN, "main", []), (CI_PULL, "area/5", ["open"])):
@@ -311,7 +328,7 @@ class Main(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     self.run_main(failing=failing)
                 self.assertEqual("lost to the queue: 4 of 10" in self.out.getvalue(), counted)
-                self.assertNotIn("Rerun, because", self.out.getvalue())
+                self.assertNotIn("GitHub accepted", self.out.getvalue())
 
     def test_it_reads_annotations_only_of_mac_jobs_that_never_started(self):
         for name in RECORDED:
@@ -358,10 +375,13 @@ class Main(unittest.TestCase):
                    "/runs?": {"workflow_runs": [run]}, "pulls?": [], "matching-refs": [], "/annotations?": [],
                    "actions/runs/1": run}
         env = {"RUN_ID": "1", "RUN_ATTEMPT": "1", "GITHUB_REPOSITORY": "o/r"}
-        errors = (subprocess.CalledProcessError(1, "gh CHOSEN", b"CHOSEN", b"CHOSEN"),
-                  subprocess.TimeoutExpired("gh CHOSEN", 60, b"CHOSEN", b"CHOSEN"))
+        errors = {"failed (HTTP 403)": subprocess.CalledProcessError(1, "gh CHOSEN", b"CHOSEN",
+                                                                     b"gh: CHOSEN (HTTP 403)"),
+                  "failed (HTTP 502)": subprocess.CalledProcessError(1, "gh CHOSEN", b"CHOSEN", b"gh: HTTP 502"),
+                  "failed (no HTTP status)": subprocess.CalledProcessError(1, "gh CHOSEN", b"CHOSEN", b"CHOSEN"),
+                  "timed out": subprocess.TimeoutExpired("gh CHOSEN", 60, b"CHOSEN", b"CHOSEN")}
         for failing in ("/runs?", "pulls?", "matching-refs"):
-            for error in errors:
+            for told, error in errors.items():
                 def gh(command, **options):
                     self.assertEqual(options, {"check": True, "capture_output": True, "timeout": 60})
                     part = next(part for part in answers if part in command[2])
@@ -370,12 +390,12 @@ class Main(unittest.TestCase):
                         raise error
                     return mock.Mock(stdout=json.dumps(answers[part]).encode())
 
-                with self.subTest(failing=failing, error=type(error).__name__), \
+                with self.subTest(failing=failing, told=told), \
                         mock.patch.dict(os.environ, env), mock.patch("subprocess.run", gh), \
                         redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
                     with self.assertRaises(SystemExit) as stopped:
                         retry_macos.main()
-                    self.assertRegex(stopped.exception.code, r"^error: the API call failed or timed out: [a-z ]+$")
+                    self.assertRegex(stopped.exception.code, rf"^error: the API call {re.escape(told)}: [a-z ]+$")
                     self.assertNotIn("CHOSEN", out.getvalue() + err.getvalue())
 
     def test_a_run_that_always_loses_jobs_ends_after_three_attempts(self):
@@ -447,7 +467,7 @@ class RetryWorkflow(unittest.TestCase):
                                       "RUN_ID": "${{ github.event.workflow_run.id }}",
                                       "RUN_ATTEMPT": "${{ github.event.workflow_run.run_attempt }}"})
         self.assertEqual(run["run"].splitlines(), [
-            "set -euo pipefail", 'python3 -I -B scripts/ci/retry_macos.py | tee -a "$GITHUB_STEP_SUMMARY"'])
+            "set -euo pipefail", 'python3 -I -B -u scripts/ci/retry_macos.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"'])
 
     def test_preflights_reader_reads_the_whole_workflow(self):
         self.assertEqual(ci_workflow.read(self.path).jobs["retry"].runner, "ubuntu-latest")

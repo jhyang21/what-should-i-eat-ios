@@ -12,6 +12,7 @@ job did not pass, so they do not count as failures.
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -88,7 +89,8 @@ def decide(attempt, limit, run, jobs, lost, pulls, head, latest):
         return False, "the API lists no pull request at its commit"
     if head != run["head_sha"] or latest != run["run_number"]:
         return False, "a newer push or run replaced it"
-    failed = sum(job["name"] not in reports and job["conclusion"] != "success" for job in jobs) - len(lost)
+    failed = sum(job["name"] not in reports and job["conclusion"] not in ("success", "skipped")
+                 for job in jobs) - len(lost)
     if failed:
         return False, f"{failed} job(s) failed, or stopped for another reason"
     if not lost:
@@ -97,13 +99,18 @@ def decide(attempt, limit, run, jobs, lost, pulls, head, latest):
 
 
 def gh_api(label, path, *options):
-    """The answer to one API call. A failed call ends the script with `label` alone: the
-    path can hold a branch name, and gh's own message and a traceback both show it."""
+    """The answer to one API call. A failed call ends the script with `label` and the HTTP
+    status alone: the path can hold a branch name, and gh's own message and a traceback
+    both show it."""
     try:
         out = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{path}", *options],
                              check=True, capture_output=True, timeout=60).stdout
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        raise SystemExit(f"error: the API call failed or timed out: {label}") from None
+    except subprocess.TimeoutExpired:
+        raise SystemExit(f"error: the API call timed out: {label}") from None
+    except subprocess.CalledProcessError as error:
+        status = re.search(rb"\bHTTP (\d{3})\b", error.stderr)
+        said = f"HTTP {status[1].decode()}" if status else "no HTTP status"
+        raise SystemExit(f"error: the API call failed ({said}): {label}") from None
     return json.loads(out) if out.strip() else None
 
 
@@ -151,9 +158,10 @@ def main(api=gh_api):
     if run["conclusion"] == "failure":
         place = standing(api, run, workflow)
     rerun, reason = decide(attempt, limit, run, listed["jobs"], lost, **place)
+    print(f"{'Asking for a rerun' if rerun else 'Not rerun'}, because {reason}.")
     if rerun:
         api("rerun the failed jobs", f"actions/runs/{run_id}/rerun-failed-jobs", "--method", "POST")
-    print(f"{'Rerun' if rerun else 'Not rerun'}, because {reason}.")
+        print(f"\nGitHub accepted the rerun: attempt {attempt + 1} follows.")
 
 
 if __name__ == "__main__":
