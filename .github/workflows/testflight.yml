@@ -43,6 +43,11 @@ jobs:
       - name: Check shipped migrations
         run: python3 -I -B scripts/ci/check_shipped_migrations.py
 
+      # Settings leaves out a link whose file has no address, so a build
+      # with a placeholder would have no way to the privacy policy.
+      - name: Check store links
+        run: python3 -I -B scripts/ci/check_store_links.py
+
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 

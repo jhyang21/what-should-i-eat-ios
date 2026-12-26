@@ -31,18 +31,22 @@ struct DecideRootView: View {
                 }
                 WSIEPrimaryButton("Help me choose") { model.helpMeChoose() }
                 WSIESecondaryButton("Just tell me") { model.justTellMe() }
+                    .accessibilityIdentifier(DecideID.justTellMe)
             case .asking:
                 WSIESecondaryButton("Just tell me") { model.justTellMe() }
                 WSIETextButton("Start over") { model.startOver() }
             case .revealed:
                 WSIEPrimaryButton("I'm having this") { model.havingThis() }
+                    .accessibilityIdentifier(DecideID.havingThis)
                 WSIETextButton("Start over") { model.startOver() }
             case .noDishes:
                 WSIESecondaryButton("Restrictions") { model.router.present(.restrictions(.noDishes)) }
                 WSIETextButton("Start over") { model.startOver() }
             }
             WSIETextButton("Meals") { model.router.present(.meals) }
+                .accessibilityIdentifier(DecideID.meals)
             WSIETextButton("Settings") { model.router.present(.settings) }
+                .accessibilityIdentifier(DecideID.settings)
         }
     }
 

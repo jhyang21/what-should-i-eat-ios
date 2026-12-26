@@ -75,8 +75,8 @@ public struct MapKitMapItemLookup: MapItemLookingUp {
     @MainActor
     private static func run(_ id: String) async throws -> LocalSearchHit? {
         // Typed as optional so this reads the same whether the SDK's
-        // initializer can fail or not (docs/compile-risk.md). An id Apple
-        // cannot read is no place, never a crash.
+        // initializer can fail or not. An id Apple cannot read
+        // is no place, never a crash.
         let identifier: MKMapItem.Identifier? = MKMapItem.Identifier(rawValue: id)
         guard let identifier else { return nil }
         let call = MapItemCall(MKMapItemRequest(mapItemIdentifier: identifier))

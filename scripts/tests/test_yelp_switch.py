@@ -37,6 +37,8 @@ POLICY = "docs/store/privacy-policy.md"
 REVIEW_NOTES = "fastlane/metadata/review_information/notes.txt"
 # Turns the switch and every text with it, forward to on and in reverse to off.
 YELP_ON = "docs/store/yelp-on.patch"
+# The tour shows Settings with the value that ships.
+SETTINGS_FIXTURE = "Packages/WSIEKit/Sources/WSIEFeatures/Settings/SettingsFixtures.swift"
 # Reads the value that ships, so it names both.
 ARCHIVE_CHECK = "scripts/ci/check_archive_switch.py"
 # Each names Yelp exactly when the app may ask it.
@@ -132,8 +134,10 @@ def problems(files):
             if re.search(rf"\b{named}\b", text) and name not in files_that_may:
                 found.append(f"{name}: names {named}; only {sorted(files_that_may)} may")
 
-    # The texts say what the value does.
+    # The texts and the tour's Settings say what the value does.
     state = "on" if asks_yelp else "off"
+    if re.findall(r"\.asksYelp = (\w+)", files[SETTINGS_FIXTURE]) != [str(asks_yelp).lower()]:
+        found.append(f"{SETTINGS_FIXTURE}: must set asksYelp once, and Yelp is {state}")
     manifest = plistlib.loads(files[MANIFEST].encode())
     declared = {entry["NSPrivacyCollectedDataType"] for entry in manifest["NSPrivacyCollectedDataTypes"]}
     for data_type, row in YELP_TYPES:
@@ -181,7 +185,7 @@ class YelpSwitch(unittest.TestCase):
         value = re.search(rf"^{SETTING} = (YES|NO)$", self.files[CONFIG], re.MULTILINE)[1]
         flipped = "NO" if value == "YES" else "YES"
         found = self.after(CONFIG, f"{SETTING} = {value}", f"{SETTING} = {flipped}")
-        for name in (MANIFEST, ANSWERS, DESCRIPTION, *PUBLIC_TEXTS):
+        for name in (MANIFEST, ANSWERS, DESCRIPTION, SETTINGS_FIXTURE, *PUBLIC_TEXTS):
             self.assert_names(name, found)
 
     def test_the_patch_turns_the_switch_and_every_text(self):

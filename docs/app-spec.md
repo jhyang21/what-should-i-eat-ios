@@ -58,7 +58,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Screen | Owner | Entry points | Exits |
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
-| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
+| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry writes the restrictions, calls `setIntroDone()`, then bumps `restrictionsChanged` whether or not that call threw (D; a failed intro write is not a failed save, so the card may show once more; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
 | Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
 | No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
@@ -71,7 +71,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
 | Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
 | Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
-| Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
+| Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch with "What's shared"; Delete everything (confirm, D6); Privacy policy and Support (web pages, `SettingsLinks`; section 5); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
 | Acknowledgements | D | Settings | close |
 
@@ -164,8 +164,9 @@ and the privacy manifest do, and so does copy that names or credits Yelp: it
 reads `FeatureDependencies.asksYelp`, which is the search's own source list
 (design/DesignDoc.md, "With Yelp off in the build"). The `beta` lane
 uploads no archive whose value differs from the file's
-(`scripts/ci/check_archive_switch.py`). Fixtures build their own provider
-lists, so the tour shows both sources whatever the switch says. Checks:
+(`scripts/ci/check_archive_switch.py`). Nearby's fixtures build
+their own provider lists, so the tour shows both sources whatever the switch
+says; Settings' fixture has the shipped value. Checks:
 section 5.
 
 After the first frame, detached tasks run, each after the one before:
@@ -884,7 +885,7 @@ told the delete failed once the wipe has gone through:
 | Outcome | When | What the person sees |
 |---|---|---|
 | `.deleted` | wipe and rebuild both went through | every sheet and the cover close (their models hold the old dependencies); Decide on a new model, the first-launch card back (D11) |
-| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed. Nothing was removed." (placeholder heading: "delete failed, nothing was removed") until the next confirmation starts; sending resumes (`resumeSending`, 2.1) and the app goes on as before |
+| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed." until the next confirmation starts; sending resumes (`resumeSending`, 2.1) and the app goes on as before |
 | `.deletedRestartNeeded` | the wipe went through, the rebuild threw (the store could not give the new install id) | every sheet and the cover close, `RootScene` shows only the restart screen and the background hook saves no session: "Everything was deleted." / "The app could not restart itself. Try again, or close and reopen it."; "Try again" runs the rebuild again. The old models are never shown again, since their data is gone, and telemetry stays off (the old client went off before the wipe, and no new one was built; 2.1) |
 
 `AppShellTests` covers the three outcomes and the order of the steps; the `shell-restart-needed` tour
@@ -911,6 +912,18 @@ shell PR and the branch merges `main`.
   `extension TourID { enum Decide { … } }`, mirroring
   `WSIEFeatures/<Area>/<Area>IDs.swift`. The lint check that ties `TourID`
   to the design ids is extended to these pairs (phase 8).
+  The UI tests run only on a Mac, so `check_ui_test_ids`
+  (`scripts/lint_design.py`) holds them to the features on every machine: a
+  UI test finds an element by its id, not by its words; an area's own
+  `*Tour.swift` may check words, if the area's sources hold the same
+  string; every area id a test reads is declared; and the area's code uses
+  every id of its `<Area>ID`. So a feature may reword a button without a
+  change to the UI tests, and one that removes a button must remove its id
+  and the step that taps it. The button that closes a sheet or the cover
+  without saving is its area's `close`, whatever its word. Only the Mac run
+  sees an id that moved to another screen, or one screen of several that
+  lost its `close`. An `AuditBaseline.json` entry names its element's id
+  and label, so a new id or a new word changes its entries too.
 - **Weights and baseline.** `TourWeights.json` and `AuditBaseline.json`
   stay single files. State names start with the area (`shell-`,
   `decide-`, `reveal-`, `nearby-`, `meals-`, `settings-`); with sorted
@@ -1060,11 +1073,21 @@ measured seconds: see the end of this section.
 | meals-history | C | 4 entries: 2 pending, 1 eaten, 1 not | `.history` list | 90 |
 | meals-history-empty | C | empty store | empty state | 40 |
 | meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9) | 60 |
-| settings-home | D | 2 presets, telemetry on | Settings | 70 |
-| settings-restrictions | D | presets on | Restrictions | 90 |
-| settings-restrictions-not-recognised | D | custom "durian, PB&J" typed | entry parts: recognised + not recognised | 80 |
+| settings-home | D | 2 presets, telemetry on, example addresses for the two links | Settings | 70 |
+| settings-restrictions | D | 2 presets, custom "allergic to peanuts and tree nuts" stored | Restrictions, both parts of the entry recognised | 90 |
+| settings-restrictions-not-recognised | D | custom "peanuts, durian" typed | entry parts: recognised + not recognised | 80 |
 | settings-reset-confirm | D | Reset tapped | confirmation | 50 |
 | settings-acknowledgements | D | — | Acknowledgements | 60 |
+| settings-delete-confirm | D | Delete everything tapped | confirmation | 50 |
+| settings-delete-failed | D | the store throws on the wipe (`faults.arm(.write)`), Delete everything confirmed | `.nothingRemoved`: "Delete failed." | 70 |
+| settings-load-failed | D | the store throws on the model's read (`faults.arm(.read)`), once | "Can't load settings." with "Try again" | 40 |
+| settings-restrictions-first-launch | D | intro not done, nothing stored, `.firstLaunch` entry | Restrictions titled "Anything to avoid?" | 90 |
+| settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
+| settings-restrictions-load-failed | D | the store throws on the model's read, once | "Can't load restrictions." with "Try again", no Save | 40 |
+| settings-data-switch-on-failed | D | sharing off; the store throws on the write; switch turned on | switch on while the shell works, then back to off, "Couldn't save." | 40 |
+| settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "No longer offered. Remove it." and Remove; it stays in force until removed | 90 |
+| settings-whats-shared | D | "What's shared" tapped | the list of what sharing sends, the line of what it never sends; with Yelp on, also the line of what goes out either way (the fixture has the shipped value) | 50 |
+| settings-sharing-off | D | 2 presets, telemetry off (the default on a new install) | Settings, "Share usage data" off | 70 |
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the
@@ -1072,13 +1095,17 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-39 states, about 2,850 s at small-ax3 before measuring. One state per
-question screen keeps each screenshot addressable and rerunnable on its
-own. All 39 are registered; `UITests/TourPending.json` lists none, since
-the gaps three waited on (G3, G5, G6) have merged. The first full tour
-(screenshots run 49243723279) measured all 39 in every configuration, and
-`TourWeights.json` stamps each weight with that run; no weight is stamped
-`"estimate"`. `tour-complete` fails if one comes back.
+49 states; `TourWeights.json` holds each one's seconds in every
+configuration. One state per question screen keeps each screenshot
+addressable and rerunnable on its own. All 49 are registered;
+`UITests/TourPending.json` lists none, since the gaps three waited on
+(G3, G5, G6) have merged. The first full tour (screenshots run
+49243723279) measured 39 of them in every configuration, and
+`TourWeights.json` stamps each of those weights with that run. Branch
+D's real screens add the other ten, all `settings-` states, stamped
+`"estimate"` at 25 s each with branch D as owner, until the first full
+tour on the ready Settings pull request measures them; `tour-complete`
+fails while any is left.
 
 `nearby-loading` starts its search, waits until Yelp is asked, and checks
 the model still searches; the cover then starts its own search, which
@@ -1116,9 +1143,12 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 
 | Rule | Check that fails today | Check to add (owner) |
 |---|---|---|
+| Settings' "What's shared" list (`UsageDataCopy.items(asksYelp:)`) names everything sharing sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to an item (a new type does not compile until mapped); every key of an encoded batch holding one event with every stored property set maps to an item (a new field fails until mapped, and a sample that leaves one nil fails); and every item is one of those or a request item listed by hand with its reason (`transportItems`: the IP address, which the server's code keeps only as an HMAC in rate counters but the host's logs may hold, and URLSession's default User-Agent), so the list names nothing that is not sent; the line that place lookups and app checks send the install id either way (`always`) shows only with Yelp on, and holds while the bodies those requests send carry `installId`: `ContractTests.aSearchSendsOnlyContractFieldsWithinItsLimits`, `.aLookupSendsOnlyContractFieldsAndOp` and `.aRegistrationSendsOnlyContractFieldsAndHeaders` pin each body's keys to `supabase/contract.json` and its install id to the one given; no test sets sharing off and watches a request | the request items have no check: whoever changes the request's headers or what the server keeps of the caller updates `transportItems` and the list in the same commit (owner: services) |
+| The policy and support addresses have one source each, `fastlane/metadata/en-US/privacy_url.txt` and `support_url.txt`: the listing uses them, `project.yml` copies them into the app, `SettingsLinks` reads them. A file with no https address gives no link | `scripts/ci/check_store_links.py` fails the TestFlight workflow before it builds, while either holds a placeholder or an example address, or its page's text (`docs/store/privacy-policy.md`, `support.md`) holds a placeholder; `scripts/tests/test_store_links.py`: the app bundles and reads the files the check reads, and the workflow runs it; `AppEnvironmentTests.theAddressFilesReachTheApp`; `SettingsLinksTests` | — |
+| The app carries the notice of every Swift package it links | `scripts/tests/test_notices.py`: every `.package(url:)` in `Package.swift` and every remote package in `project.yml` has an entry in `Acknowledgements.shown` (`WSIEFeatures/Settings/Acknowledgements.swift`), every package entry names a linked package, and each pin is exact and equals the entry's `version`, so a bump fails until the licence is read again | a dependency's own dependencies: GRDB 7.11.1 ships none, and the repo keeps no `Package.resolved` to read them from; whoever adds a package with dependencies adds their notices too (owner: settings) |
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
-| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey` | "What's shared" and Acknowledgements name Yelp only while `asksYelp` (D) |
+| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text or Settings' fixture that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey`; `UsageDataCopyTests.settingsNamesYelpOnlyWhileTheAppAsksIt` | that the Settings views pass `asksYelp` on: the tour's `settings-whats-shared` and `settings-acknowledgements` show the off state (D) |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
 | Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure that says nothing about the ref (a timeout, MapKit's throttle and a lookup's `upstream` that names a reason included) until `resume()`, not remembered; any other failure stops only its ref for a day, and a second ref's such failure since `resume()` pauses until `resume()`, so such failures cost at most two asks per visit; an ask that ends cancelled records nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.aFailedRefIsAskedAgainAfterADay`, `.aRepeatingTimeoutCostsOneAskPerVisitAndIsNotRemembered`, `.theOldestFailedRefIsForgottenFirst`, `.aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit`, `.aRememberedRefThrowsItsOwnFailureWhilePaused`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskThatEndsCancelledRecordsNothing`, `.aStoppedAskRecordsNothing`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessThatCannotBeShownIsGone`, `.anUpstreamReasonMapsToItsServiceFailure`, `.anUpstreamReasonPausesLookupsAndRemembersNoRef`; `ContractTests.theReasonsALookupsUpstreamMayCarryAreTheContract`; edge (`index_test.ts`): a 3xx on a lookup is `place: null`, `lookup: moved`; `a lookup that meets … is 502 upstream` (each Yelp failure with its reason or none; a search never carries one); `contract_test.ts` pins the reasons | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
@@ -1146,7 +1176,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | The app-hosted tests never open the host app's store, defaults or Keychain | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | no test covers the host app's own launch: it rests on the guard reading the process environment, which is set before launch. Nor a device run (2.1, known limit). Owner: app shell |
 | No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after. It does not touch `App/`: the `InstallBound.stopOnDelete` row already names the area model. The place lookup needs no area test: the root stops it |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install, and the data-sharing marker in defaults (D13; 2.1, "The data-sharing switch") | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/` (defaults only in `SharingOffMarker.swift`), and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
-| Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
+| Answering the first-launch card through Restrictions clears it (D11) | `RestrictionsModelTests.savingFromTheFirstLaunchCardSetsTheIntroFlag`, `cancellingFromTheFirstLaunchCardLeavesTheIntroFlag` (D) | — |
 | A test waits for another task's step through its target's `Wait.until`, which sleeps between checks and fails at a deadline with an issue that names the step; only the sleeps count towards it, so time queued for a busy main actor does not | `WaitTests`; `scripts/lint_test_waits.py` (`design` job and preflight; its tests in `scripts/tests/`), over `AppTests/` and the kit tests: no `for`, `while` or `repeat` loop whose body awaits `Task.yield()`; no such loop that calls a `.sleep(` (`Task.sleep`, a clock's `sleep`) outside a `Wait.swift`; and every `Wait.swift` holds the same bytes, so one interval and one default deadline hold for all; only `WaitTests` passes its own (no test-support target is shared by the kit's test targets and the app tests). It does not see a poll by other means, such as a timer or a recursive function. Outside the rule: the loops of `await Task.detached {}.value` (`poolTurns` in `AppTests/AppEnvironmentTests.swift`, `settleTurns` in `AppShellTests`), which show that a step does not happen. The step logs' `reached(_:)` (`HeldAttestor`, `AppShellTests.StepLog`) wait through `Wait.until`. A wait does not raise the priority of the task it waits for, and a busy runner can start a `.utility` task seconds late, so the hosted tests start the root's attest work at `.userInitiated` (`AppEnvironment.live(backgroundPriority:)`); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration` checks it | — |
 | The data-sharing setting changes only with the live client, and "off" holds when the store cannot keep it (2.1, "The data-sharing switch") | `check_feature_rules`: `.setTelemetryEnabled(` only in `Shell/AppShell.swift` or on the shell's hook, and `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in `Shell/SharingOffMarker.swift` or through the hook, the shell or the marker; `AppShellTests` for the order, each failure and the marker; `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` and `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` for the root's closures; `check-hygiene.py` for the manifest's UserDefaults reason (shell) | — |
 | Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data) | owed by branch B: a `NearbySaved` test that its encoded keys hold no `Place` field, coordinate or Yelp text |
@@ -1176,7 +1206,8 @@ Phase 8 is done when all of these hold on `main`:
    split meets the 30-minute rule in every configuration (lint).
 4. The changes in 3.4 pass, and `tour-complete` passed on the shell PR.
 5. One UI test opens and closes every sheet and the Nearby cover
-   (`UITests/NavigationTests.swift`).
+   (`UITests/NavigationTests.swift`), by the ids of 3.3. Restrictions
+   opened from Settings closes back to Settings.
 6. The launch work runs: attest `prepare`, telemetry
    flush, the G2 adapter with its bound test, `KnownDishIDs` from the
    catalogue, one shared `YelpEdgeProvider`, the data layer's install id.
@@ -1191,7 +1222,7 @@ Phase 8 is done when all of these hold on `main`:
 | A `decide` | Decide home, first-launch card, questions, reveal, refine, swap, No dish fits, snapshot and rebuild | shell, engine PR (G1), design PR (G8, G10) | opens D's restrictions sheet and B's cover only through the router |
 | B `nearby` | Nearby cover, map, rows, place chips, location states, type a place, directions | shell, design PR (G7, G10) | needs `NearbyRoute` (shell) |
 | C `meals` | Meals sheet, Saved, History, Did you eat it, Forget dish | shell, PR 2b (live G3 lookups), design PR (G10) | reuses `WSIEPlaceRow`; no code from B |
-| D `settings` | Settings, Restrictions, Reset taste, data switch, Delete everything, acknowledgements | shell, design PR (G7 for the Yelp line in acknowledgements) | — |
+| D `settings` | Settings, Restrictions, Reset taste, data switch, Delete everything, acknowledgements | shell (the `setTelemetryEnabled` hook, through which alone the data switch changes), design PR (G7 for the Yelp line in acknowledgements; `WSIETextField` for custom entries) | — |
 
 At most 3 branches on macOS CI at once (PLAN): start A, B and D when the
 shell, engine and design PRs have merged, and C when the first of them

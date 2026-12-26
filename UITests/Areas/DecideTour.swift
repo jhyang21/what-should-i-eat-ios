@@ -7,5 +7,9 @@ extension TourID {
         static let question = "decide.question"
         static let reveal = "reveal.dish"
         static let noDishes = "decide.noDishes"
+        static let justTellMe = "decide.justTellMe"
+        static let havingThis = "reveal.havingThis"
+        static let meals = "decide.meals"
+        static let settings = "decide.settings"
     }
 }

@@ -1,1 +1,1 @@
-PLACEHOLDER-OWNER: privacy policy URL (docs/store/privacy-policy.md, hosted).
+PLACEHOLDER-OWNER: privacy policy URL. Host the policy page, then put its https address here, alone.

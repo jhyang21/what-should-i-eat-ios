@@ -684,7 +684,7 @@
       "state": "reveal-guided",
       "type": "contrast",
       "element": "button",
-      "identifier": "",
+      "identifier": "reveal.havingThis",
       "label": "i'm having this",
       "configs": [
         "large-light",
@@ -696,7 +696,7 @@
       "state": "reveal-instant",
       "type": "contrast",
       "element": "button",
-      "identifier": "",
+      "identifier": "reveal.havingThis",
       "label": "i'm having this",
       "configs": [
         "large-light",
@@ -708,7 +708,7 @@
       "state": "reveal-long-names",
       "type": "contrast",
       "element": "button",
-      "identifier": "",
+      "identifier": "reveal.havingThis",
       "label": "i'm having this",
       "configs": [
         "large-light",
@@ -720,7 +720,7 @@
       "state": "reveal-no-improvement",
       "type": "contrast",
       "element": "button",
-      "identifier": "",
+      "identifier": "reveal.havingThis",
       "label": "i'm having this",
       "configs": [
         "large-light",
@@ -732,7 +732,7 @@
       "state": "reveal-refined",
       "type": "contrast",
       "element": "button",
-      "identifier": "",
+      "identifier": "reveal.havingThis",
       "label": "i'm having this",
       "configs": [
         "large-light",
@@ -744,7 +744,7 @@
       "state": "reveal-restricted",
       "type": "contrast",
       "element": "button",
-      "identifier": "",
+      "identifier": "reveal.havingThis",
       "label": "i'm having this",
       "configs": [
         "large-light",

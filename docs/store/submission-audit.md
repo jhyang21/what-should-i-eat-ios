@@ -32,7 +32,13 @@ first-launch card) before the first event is queued, or ship with the
 default off. `docs/PROGRESS.md` already lists "telemetry defaults on" as
 the owner's to confirm.
 
-**H2. No privacy policy link inside the app.**
+**H2. No privacy policy link inside the app.** Resolved on branch
+`feature-settings`: Settings shows "Privacy policy" and "Support". Both
+read the listing's own files (`fastlane/metadata/en-US/privacy_url.txt`
+and `support_url.txt`), and a TestFlight build fails while either file, or either page's text,
+holds a placeholder (`scripts/ci/check_store_links.py`). Left for the
+owner: fill in and host `docs/store/privacy-policy.md` and `support.md`,
+and put the addresses in those two files. The finding as written:
 Settings (`WSIEFeatures/Settings/SettingsArea.swift`, `SettingsHomeContent`
 on `feature-settings`) has Restrictions, Reset taste, the data switch,
 Delete everything and Acknowledgements, but no policy link. Guideline
@@ -130,8 +136,9 @@ update the policy's "at most 90 days" if it differs.
 the build: the words go to Apple Maps only. The finding as written, for a
 release that turns it on:
 `Catalogue/enums.json` `searchQualifier`. Declared, with Yelp on, as Search
-History; the open question is Sensitive Info (religious beliefs). Owner's call; see
-`docs/store/app-privacy-answers.md`.
+History; the open question is Sensitive Info (religious beliefs). Owner's call. The
+recommendation is no: many people use the word as a dish filter without that
+belief, and we keep nothing.
 
 **M8. Linked or not linked.** The App Privacy answers mark Device ID and
 Product Interaction as linked, because Apple counts personal data under
@@ -201,7 +208,7 @@ needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
 **L6. Metadata lengths.** Checked with a script against Apple's limits:
 name 18/30, subtitle 25/30, promotional text 95/170, description about
 1,130/4,000, keywords 95/100 bytes (no repeats, none of the name's words,
-no other app or company names), review notes about 2,100/4,000 bytes.
+no other app or company names), review notes about 1,900/4,000 bytes.
 
 **L7. Placeholders.** `fastlane/metadata/copyright.txt`,
 `en-US/support_url.txt`, `marketing_url.txt` and `privacy_url.txt`, and the
@@ -209,8 +216,10 @@ contact lines in `docs/store/privacy-policy.md` and `support.md`, hold
 `PLACEHOLDER-OWNER` lines. Guideline 2.1(a) forbids placeholder text in a
 submission; fill them before any `deliver` run.
 
-**L8. "What's shared" says "App and iOS versions".**
-`SettingsSharedList.items` on `feature-settings`. The event batch carries
+**L8. "What's shared" says "App and iOS versions".** Checked on
+`feature-settings`: kept, since the request does carry both. The finding
+as written:
+`UsageDataCopy.items(asksYelp:)` on `feature-settings`. The event batch carries
 the app version only (`wsie_event`, `APP_VERSION_PATTERN`); the iOS version
 travels only in the User-Agent header, which our code does not store.
 Accurate enough if read as "what the request carries"; check the wording
@@ -219,3 +228,5 @@ when Settings merges.
 **L9. `fastlane/metadata/` was an Apple build input.** Fixed here:
 `.github/not-apple-inputs.txt` lists `fastlane/metadata/**`, since nothing
 in the `macos` job reads it, so a listing edit no longer reruns that job.
+Two files are inputs again: the app ships `privacy_url.txt` and
+`support_url.txt` (H2).

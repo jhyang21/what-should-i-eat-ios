@@ -150,6 +150,16 @@ enum TourRegistry {
         .fixture("settings-restrictions-not-recognised", ready: TourID.Settings.restrictions),
         .fixture("settings-reset-confirm", ready: TourID.Settings.confirm),
         .fixture("settings-acknowledgements", ready: TourID.Settings.acknowledgements),
+        .fixture("settings-delete-confirm", ready: TourID.Settings.confirm),
+        .fixture("settings-delete-failed", ready: TourID.Settings.home),
+        .fixture("settings-load-failed", ready: TourID.Settings.home),
+        .fixture("settings-restrictions-first-launch", ready: TourID.Settings.restrictions),
+        .fixture("settings-restrictions-rejected", ready: TourID.Settings.restrictions),
+        .fixture("settings-restrictions-load-failed", ready: TourID.Settings.restrictions),
+        .fixture("settings-data-switch-on-failed", ready: TourID.Settings.home),
+        .fixture("settings-restrictions-retired", ready: TourID.Settings.restrictions),
+        .fixture("settings-whats-shared", ready: TourID.Settings.shared),
+        .fixture("settings-sharing-off", ready: TourID.Settings.home),
     ]
 }
 

@@ -647,10 +647,10 @@ class GateTests(unittest.TestCase):
     def faults(self, gate=GATE, dirs=("App", "docs", "supabase", ".github", "scripts/ci",
                                       eo.PACKAGE_DIR, f"{eo.PACKAGE_DIR}/Catalogue",
                                       f"{eo.PACKAGE_DIR}/Sources", "fastlane/metadata"),
-               **changed):
+               single_files=(), **changed):
         files = {**GATE_FILES, **changed}
         return eo.gate_faults(eo.parse_list(gate), files, GATE_TARGETS,
-                              lambda d: d in dirs, lambda f: False)
+                              lambda d: d in dirs, lambda f: f in single_files)
 
     def test_clean(self):
         # The linux job and a YAML comment may name listed paths.
@@ -679,6 +679,14 @@ class GateTests(unittest.TestCase):
         self.assertEqual(self.faults(GATE + "fastlane/metadata/**\n", **text), [])
         # Unlisted, it is an input, and what it names counts as read.
         self.assertTrue(any("reads docs/page.md" in f for f in self.faults(**text)))
+
+    def test_a_single_file_the_app_ships_must_be_an_input(self):
+        shipped = "fastlane/metadata/url.txt"
+        project = {"project.yml": GATE_FILES["project.yml"] + f"      - path: {shipped}\n"}
+        listed = GATE + "fastlane/metadata/**\n"
+        self.assertTrue(any(f"project.yml reads {shipped}" in f for f in
+                            self.faults(listed, single_files=[shipped], **project)))
+        self.assertEqual(self.faults(listed + f"!{shipped}\n", single_files=[shipped], **project), [])
 
     def test_xcconfig_includes(self):
         clean = '#include? "Secrets.xcconfig"\n'
@@ -754,7 +762,9 @@ class RepoTests(unittest.TestCase):
                              ("App/Info.plist", False), ("project.yml", False),
                              ("Gemfile.lock", False), ("Config/Debug.xcconfig", False),
                              ("fastlane/Fastfile", False), ("Packages/WSIEKit/Package.swift", False),
-                             ("fastlane/metadata/en-US/privacy_url.txt", True),
+                             ("fastlane/metadata/en-US/name.txt", True),
+                             ("fastlane/metadata/en-US/privacy_url.txt", False),
+                             ("fastlane/metadata/en-US/support_url.txt", False),
                              ("Packages/WSIEKit/Package.resolved", False)]:
             self.assertEqual(eo.on_list(path, patterns), listed, path)
 

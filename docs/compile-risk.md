@@ -88,41 +88,9 @@ no warnings). Run 48855348290 proved the contract round: `ContractTests` reads
 walks the sources with `FileManager.enumerator` (149 kit tests, no
 warnings).
 
-Open (compile; written from memory for the blind-review fixes, not yet
-built):
-
-- `Core/ServiceClock.swift:24,29` — `ContinuousClock.now`,
-  `Instant.duration(to:)` and `Duration / Duration` giving a `Double`.
-- `Network/HTTPTiming.swift:8,14` — `HTTPURLResponse.value(forHTTPHeaderField:)`;
-  `:24-27` — `DateFormatter` with `en_US_POSIX`, GMT and the RFC 1123
-  pattern for `Date` and `Retry-After`.
-- `Places/AppleSearchProvider.swift:210` — `userInfo[NSUnderlyingErrorKey]`
-  cast to `any Error`, then `as? URLError` on the bridged value.
-- `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
-  `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
-  `MKError(_:userInfo:)` built in a test.
-- `Tests/WSIEServicesTests/NetworkTimingTests.swift:6` — the
-  `.timeLimit(.minutes(1))` suite trait. (The `AppAttestClientTests`
-  half of this entry, and its `DCError(.serverUnavailable)` entry, closed:
-  CI run 49298595437 built and ran that suite.)
-- `Places/ApplePlaceLookup.swift:80` — `MKMapItem.Identifier(rawValue:)`.
-  Written from memory, unsure whether it can fail; the result is typed
-  optional so the line compiles either way.
-- `Places/ApplePlaceLookup.swift:82` — `MKMapItemRequest(mapItemIdentifier:)`
-  (iOS 18+).
-- `Places/ApplePlaceLookup.swift:139` — `getMapItem(completionHandler:)`
-  with an `(MKMapItem?, (any Error)?)` handler, written `@Sendable` (open
-  item 8); `:172` `MKMapItemRequest.cancel()`.
-- `Places/ApplePlaceLookup.swift:83-89,99-183` — the checked continuation
-  inside `withTaskCancellationHandler` from a `@MainActor` function,
-  calling the `@MainActor` `MapItemCall.start` from the continuation's
-  body; `Mutex<State>` holding a `CheckedContinuation`; the
-  `@unchecked Sendable` wrapper for `MKMapItem`.
-- `Places/AppleSearchProvider.swift:170` — `@MainActor init?(mapItem:)` in
-  an extension of a `Sendable` struct.
-- `Places/SearchActivity.swift:45` — `withTaskCancellationHandler` and
-  `withCheckedContinuation` inside an actor, writing actor state from the
-  continuation's body.
+The blind-review fixes and their tests compiled and passed on Apple in CI
+run 51857142884. What the two Apple places files do at run time is below;
+`NetworkTimingTests` holds the dates.
 
 Open (run-time only; CI cannot prove them):
 
@@ -283,27 +251,13 @@ Contract notes (not compile risks)
 ## 3. Dish engine (branch `engine`)
 
 The engine targets, their tests and both CLIs compile and pass on Windows
-and on Linux (`swift:6.2` in Docker). These parts have not been compiled on
-macOS or iOS:
+and on Linux (`swift:6.2` in Docker), and the targets and tests in the iOS
+simulator (CI run 51857142884), `ShippingTests` among them. Still open:
 
-1. `Packages/WSIEKit/Package.swift:37` — the gate changed from
-   `#if !os(Linux)` to `#if os(macOS)`, so Windows skips the Apple-only
-   targets. xcodebuild evaluates the manifest on macOS, so the full graph
-   should still appear there.
-2. `Packages/WSIEKit/Package.swift:24` — `resources: [.copy("Resources/catalogue.json")]`
-   and `Bundle.module` in `Sources/DishCatalogue/Catalogue.swift:20`. They
-   work in the SwiftPM build on Windows and Linux; not yet checked inside
-   the app bundle that XcodeGen builds.
-3. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift:5` — `@_spi(Simulation)`
+1. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift` — `@_spi(Simulation)`
    on a public struct and method, used by `wsie-sim`. Compiles with
-   SwiftPM 6.2; not yet checked with library evolution or in an Xcode build.
-4. `Packages/WSIEKit/Tests/DishCatalogueTests/ShippingTests.swift:10`, `:27`
-   and `:50` read `Package.swift` and `project.yml` through `#filePath` and list
-   `Bundle.module.bundleURL` (`Sources/DishCatalogue/Catalogue.swift:32`).
-   Checked with SwiftPM on Windows and Linux. Not yet run in the iOS
-   simulator by xcodebuild, where the bundle layout differs and the test
-   reads the source tree from the host; the test skips `Info.plist`,
-   `PkgInfo`, `CodeResources` and `_CodeSignature` for that layout.
+   SwiftPM 6.2, and in Xcode in CI run 51838337271; not yet checked with
+   library evolution.
 
 ## 4. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
@@ -649,3 +603,35 @@ Run time (open until the named check passes):
    `scripts/ci/check_archive_switch.py` — written from memory of fastlane
    (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
    Removed once the first `beta` run passes it.
+
+## 7. Settings (area D, branch `feature-settings`)
+
+Paths are in `Packages/WSIEKit/Sources/WSIEFeatures/Settings/` and
+`Packages/WSIEKit/Tests/WSIEFeaturesTests/Settings/`. Owner: branch D.
+Delete each entry once the `macos` job builds it (or, for run-time
+entries, once the named check passes).
+
+The area's sources and tests compiled and passed on Apple in CI run
+51857142884, and `NavigationTests` opened Restrictions from Settings and came back.
+
+Run time (open until the named check passes):
+
+1. The custom entry field with the keyboard up over the pinned Save bar.
+   No tour state focuses the field. Watch on a device that the field and
+   the part lines stay visible above the keyboard. Removed after that
+   pass.
+2. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
+   semantics. Check on a device with VoiceOver that it
+   reads the switch's on or off state. Removed after that pass.
+3. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
+   Check on a device with VoiceOver that each failure is heard, a repeat
+   included. Removed after that pass.
+4. The data switch chip springing back after a failed "on"
+   (`switchShowsOn`, `.wsieAnimation(.tap, value:)`). The fixture's store
+   throws at once, so the tour shows only the end state. Check on a
+   device with a hook that waits that the chip shows on, then goes back
+   to off. Removed after that pass.
+5. `settings-acknowledgements` now holds GRDB's full MIT notice, about
+   three times the text it had when its tour weights were measured. Check
+   that the first tour run reaches its end line at small-ax3, and
+   measure its weight again. Removed after that run.
