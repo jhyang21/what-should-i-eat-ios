@@ -1,4 +1,4 @@
-"""Read GitHub workflow files for scripts/preflight.py and scripts/tests/test_preflight.py.
+"""Read GitHub workflow files for scripts/preflight.py, scripts/screenshots/tour_scope.py and their tests.
 
 Standard library only, so it reads a YAML subset: block mappings and sequences, plain
 scalars (also over several lines; this reader refuses one with ':' before a space or tab

@@ -13,10 +13,12 @@ name: Screenshots
 # The design lint and the generator checks run in ci.yml (`design` job) on
 # every pull request; this workflow only tours.
 #
-# Scope (docs/app-spec.md, 7.1): a draft pull request from an area's branch
-# tours that area only; marking it ready (ready_for_review) runs the full
-# tour, and `tour-complete` passes only a full tour (CLAUDE.md, Definition
-# of done, item 4).
+# Scope (docs/app-spec.md, 7.1): a draft pull request tours the areas it
+# changes (its branch's name and its changed files), and the gallery when a
+# shared file changes; past the time rule it runs the full tour. A green
+# draft is no proof: marking it ready (ready_for_review) runs the full tour,
+# and `tour-complete` passes only a full tour (CLAUDE.md, Definition of
+# done, item 4).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -66,7 +68,8 @@ jobs:
     uses: ./.github/workflows/macos-target.yml
 
   # Which states and jobs this run takes: scripts/screenshots/tour_scope.py
-  # reads the rows of UITests/TourMatrix.json and the registry.
+  # reads the rows of UITests/TourMatrix.json, the registry and, on a draft,
+  # the changed files (HEAD^1..HEAD of GitHub's merge commit).
   scope:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -76,6 +79,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
 
       - name: Pick the states and jobs
         id: scope
@@ -356,7 +361,7 @@ jobs:
 
       - name: Build contact sheets
         env:
-          # The rows the tour ran: a draft runs each configuration whole.
+          # The rows the tour ran: a part tour runs each configuration whole.
           TOUR_PLAN: ${{ needs.scope.outputs.matrix }}
         run: |
           set -euo pipefail
@@ -380,8 +385,8 @@ jobs:
   # never skip: a skipped tour-complete is not a pass (CLAUDE.md, Definition
   # of done, item 4). It skips only when the whole run is cancelled, as when
   # a new push replaces it (concurrency above): a red gate on a replaced run
-  # would teach readers to ignore red. Skipped on drafts, which tour one
-  # area. A manual run is not gated: the script reports and exits 0.
+  # would teach readers to ignore red. Skipped on drafts, whose tour is no
+  # proof. A manual run is not gated: the script reports and exits 0.
   tour-complete:
     needs: tour
     if: ${{ !cancelled() && github.event.pull_request.draft != true }}

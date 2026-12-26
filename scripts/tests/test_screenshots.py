@@ -2044,17 +2044,22 @@ class ScreenshotTrigger(unittest.TestCase):
     ROOT = SCRIPTS.parent
     WORKFLOWS = ROOT / ".github" / "workflows"
 
-    def triggers(self):
-        text = (self.WORKFLOWS / "screenshots.yml").read_text(encoding="utf-8")
-        paths = text.split("    paths:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
-        return [line.strip()[3:-1] for line in paths.splitlines() if line.strip().startswith('- "')]
-
     def covered(self, path, patterns):
-        rel = path.relative_to(self.ROOT).as_posix()
-        return any(rel.startswith(p[:-2]) if p.endswith("/**") else rel == p for p in patterns)
+        return tour_scope.on_trigger(path.relative_to(self.ROOT).as_posix(), patterns)
+
+    def test_a_trigger_path_is_a_folder_or_one_file(self):
+        head = "on:\n  pull_request:\n    paths:\n"
+        self.assertEqual(tour_scope.trigger_paths(head + '      - "App/**"\n      - "project.yml"\n'),
+                         ["App/**", "project.yml"])
+        self.assertTrue(tour_scope.on_trigger("App/Main.swift", ["App/**"]))
+        self.assertFalse(tour_scope.on_trigger("Apple/Main.swift", ["App/**"]))
+        self.assertFalse(tour_scope.on_trigger("docs/project.yml", ["project.yml"]))
+        for odd in ("!App/**", "**/*.swift", "App/*", "App/**/Main.swift"):
+            with self.subTest(odd=odd), self.assertRaisesRegex(ValueError, "cannot read the trigger path"):
+                tour_scope.trigger_paths(f'{head}      - "{odd}"\n')
 
     def test_generated_design_files_start_the_tour(self):
-        patterns = self.triggers()
+        patterns = tour_scope.trigger_paths()
         outputs = [gen_tokens.SWIFT_OUT, gen_tokens.AUDIT_OUT, gen_glyph_assets.CATALOG, gen_glyph_assets.SWIFT_OUT]
         for path in outputs:
             self.assertTrue(self.covered(path, patterns), path)
@@ -2066,7 +2071,7 @@ class ScreenshotTrigger(unittest.TestCase):
         scripts = [word for command in commands for word in command.split() if word.endswith(".py")]
         self.assertEqual(scripts, ["scripts/fetch_yelp_assets.py"])
         for script in scripts:
-            self.assertTrue(self.covered(self.ROOT / script, self.triggers()), script)
+            self.assertTrue(self.covered(self.ROOT / script, tour_scope.trigger_paths()), script)
 
     def test_ci_checks_the_generated_files_on_every_pull_request(self):
         ci = (self.WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
@@ -2098,30 +2103,110 @@ class TourPlan(unittest.TestCase):
 
 
 class TourScope(unittest.TestCase):
-    """tour_scope.py: a draft pull request from an area's branch tours that
-    area; everything else tours everything (docs/app-spec.md, 7.1)."""
+    """tour_scope.py: a draft pull request tours the areas it changes;
+    everything else tours everything (docs/app-spec.md, 7.1)."""
 
     LIGHT = {"device": "large", "config": "large-light", "appearance": "light", "text_size": ""}
     AX3 = {"device": "small", "config": "small-ax3", "appearance": "light", "text_size": "AX"}
     ROWS = [LIGHT, {**AX3, "shard": "1-of-2"}, {**AX3, "shard": "2-of-2"}]
     ORDER = ["gallery-index", "gallery-type", "decide-home", "reveal-card", "nearby-map", "settings-home"]
 
-    def scope(self, event="pull_request", branch="decide", draft=True, only=""):
-        return tour_scope.scope(event, branch, draft, only, self.ROWS, self.ORDER)
+    WEIGHTS = {"configs": dict.fromkeys(("large-light", "small-ax3"), {"seconds": dict.fromkeys(ORDER, 60)})}
+    FEATURES = tour_scope.FEATURES
+    SHARED = "Packages/WSIEKit/Sources/WSIEDesign/Tokens.generated.swift"
+    GALLERY = ["gallery-index", "gallery-type"]
+    NO_PROOF = "only the full tour of the ready pull request does"
+    FULL = "Full tour: every state in every configuration"
+    RECORDED = {40: ("design-gaps", []), 55: ("ci/macos-26-trial", []), 58: ("feature-decide", ["shell", "decide"]),
+                60: ("feature-meals", ["meals"]), 66: ("design/dish-art-rule", [])}
+
+    def scope(self, event="pull_request", branch="decide", draft=True, only="", files=(), weights=None):
+        return tour_scope.scope(event, branch, draft, only, self.ROWS, self.ORDER, files, tour_scope.trigger_paths(),
+                                weights or self.WEIGHTS)
+
+    def recorded(self, number):
+        """The changed files of a real pull request; RECORDED holds its
+        branch and the areas picked."""
+        return (SCRIPTS / "tests" / "fixtures" / "draft-files" / f"pr-{number}.txt").read_text(
+            encoding="utf-8").splitlines()
 
     def test_a_draft_from_an_area_branch_tours_the_area_one_job_per_configuration(self):
         states, rows, line = self.scope()
         self.assertEqual(states, ["gallery-index", "decide-home", "reveal-card"])
         self.assertEqual(rows, [self.LIGHT, self.AX3])
-        self.assertIn("marking it ready runs the full tour", line)
+        self.assertIn("Toured: decide states, gallery-index (3 in all).", line)
+        self.assertIn("NOT toured: shell states, nearby states, meals states, settings states, "
+                      "the gallery past gallery-index.", line)
+        self.assertIn(self.NO_PROOF, line)
         self.assertEqual(self.scope(branch="nearby/map-pins")[0], ["gallery-index", "nearby-map"])
         self.assertEqual(self.scope(branch="meals")[0], ["gallery-index"])
 
-    def test_everything_else_tours_everything(self):
-        for case in (dict(draft=False), dict(branch="app-shell"), dict(branch="decided"), dict(branch="nearby-fix"),
-                     dict(event="workflow_dispatch", branch=""), dict(event="push", branch="")):
+    def test_a_draft_tours_each_area_it_changes(self):
+        states, rows, line = self.scope(branch="map-pins", files=[
+            f"{self.FEATURES}/Nearby/NearbyArea.swift", "UITests/Areas/SettingsTour.swift", "docs/app-spec.md"])
+        self.assertEqual((states, rows), (["gallery-index", "nearby-map", "settings-home"], [self.LIGHT, self.AX3]))
+        self.assertIn("NOT toured: shell states, decide states, meals states, the gallery past gallery-index.", line)
+        self.assertEqual(self.scope(files=[f"{self.FEATURES}/Nearby/NearbyArea.swift"])[0],
+                         ["gallery-index", "decide-home", "reveal-card", "nearby-map"])
+
+    def test_a_shared_file_adds_every_state_of_no_area(self):
+        states, rows, line = self.scope(files=[self.SHARED])
+        self.assertEqual((states, rows), (self.GALLERY + ["decide-home", "reveal-card"], [self.LIGHT, self.AX3]))
+        self.assertIn("every gallery state (1 shared file(s) changed)", line)
+        self.assertNotIn("the gallery past", line)
+        self.assertEqual(self.scope(branch="fonts", files=[self.SHARED])[0], self.GALLERY)
+
+    def test_a_trigger_path_no_area_holds_is_shared(self):
+        for path in (f"{self.FEATURES}/WSIEFeaturesModule.swift", f"{self.FEATURES}/Profile/ProfileArea.swift",
+                     f"{self.FEATURES}/decide/DecideArea.swift", "UITests/Areas/ProfileTour.swift",
+                     "UITests/Areas/Decide/DecideTour.swift", "UITests/TourRegistry.swift", ".github/macos.env"):
+            with self.subTest(path=path):
+                self.assertEqual(tour_scope.draft_pick("x", [path], tour_scope.trigger_paths()), ([], [path]))
+
+    def test_recorded_pull_requests_pick_their_areas_and_the_gallery(self):
+        for number, (branch, areas) in self.RECORDED.items():
+            with self.subTest(number=number):
+                files = self.recorded(number)
+                picked, shared = tour_scope.draft_pick(branch, files, tour_scope.trigger_paths())
+                self.assertEqual(picked, areas)
+                self.assertTrue(shared)
+                prefixes = tuple(prefix for area in areas for prefix in tour_scope.TOUR_AREAS[area])
+                self.assertEqual(self.scope(branch=branch, files=files)[0],
+                                 [name for name in self.ORDER if name.startswith(("gallery-", *prefixes))])
+
+    def test_picked_states_past_the_time_rule_run_the_full_tour(self):
+        room = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
+        seconds = {**dict.fromkeys(self.ORDER, 1), "gallery-type": room - 1}
+        weights = {"configs": {"large-light": {"seconds": dict.fromkeys(self.ORDER, 1)},
+                               "small-ax3": {"seconds": seconds}}}
+        case = dict(branch="fonts", files=[self.SHARED], weights=weights)
+        self.assertEqual(self.scope(**case)[0], self.GALLERY)
+        seconds["gallery-type"] += 1
+        states, rows, line = self.scope(**case)
+        self.assertEqual((states, rows), ([], self.ROWS))
+        self.assertIn("one small-ax3 job would take 30.0 minutes, over the 30-minute rule", line)
+        del seconds["gallery-type"]
+        states, rows, line = self.scope(**case)
+        self.assertEqual((states, rows), ([], self.ROWS))
+        self.assertIn("gallery-type has no weight in small-ax3", line)
+
+    def test_a_draft_that_picks_nothing_or_cannot_be_read_runs_the_full_tour(self):
+        for case, why in ((dict(files=None), "the changed files could not be read"),
+                          (dict(branch="app-shell"), "names no area"), (dict(branch="decided"), "names no area"),
+                          (dict(branch="nearby-fix", files=["docs/app-spec.md"]), "names no area")):
             with self.subTest(case=case):
-                self.assertEqual(self.scope(**case), ([], self.ROWS, "Full tour: every state in every configuration"))
+                states, rows, line = self.scope(**case)
+                self.assertEqual((states, rows), ([], self.ROWS))
+                self.assertTrue(line.startswith(self.FULL), line)
+                self.assertIn(why, line)
+                self.assertIn(self.NO_PROOF, line)
+
+    def test_everything_else_tours_everything(self):
+        files = [f"{self.FEATURES}/Nearby/NearbyArea.swift"]
+        for case in (dict(draft=False, files=files), dict(event="workflow_dispatch", branch=""),
+                     dict(event="push", branch="")):
+            with self.subTest(case=case):
+                self.assertEqual(self.scope(**case), ([], self.ROWS, self.FULL))
 
     def test_a_manual_run_with_states_tours_those(self):
         states, rows, _ = self.scope(event="workflow_dispatch", branch="", draft=False, only=" nearby-map, gallery-type,")
@@ -2129,22 +2214,31 @@ class TourScope(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no state gallery-nowhere"):
             self.scope(event="workflow_dispatch", only="gallery-type,gallery-nowhere")
 
-    def test_main_prints_the_outputs(self):
+    def main_lines(self, changed):
+        """main's outputs for a draft from `settings`, with what git gives."""
         env = {"EVENT": "pull_request", "BRANCH": "settings", "DRAFT": "true", "ONLY": ""}
-        with mock.patch.dict("os.environ", env), mock.patch("sys.stdout", new=io.StringIO()) as out:
+        with mock.patch.dict("os.environ", env), mock.patch("sys.stdout", new=io.StringIO()) as out, \
+                mock.patch("sys.stderr"), mock.patch.object(tour_scope, "changed_files", side_effect=[changed]):
             self.assertEqual(tour_scope.main(), 0)
-        lines = dict(line.split("=", 1) for line in out.getvalue().splitlines())
+        return dict(line.split("=", 1) for line in out.getvalue().splitlines())
+
+    def test_main_prints_the_outputs(self):
+        lines = self.main_lines([])
         self.assertEqual(set(lines), {"only", "matrix", "scope"})
         self.assertTrue(lines["only"].startswith("gallery-index"))
         rows = json.loads(lines["matrix"])["include"]
         self.assertEqual([row["config"] for row in rows], list(tour_plan.tour_configs()))
         self.assertFalse(any("shard" in row for row in rows))
+        lines = self.main_lines(subprocess.CalledProcessError(128, ["git"]))
+        self.assertEqual((lines["only"], json.loads(lines["matrix"])["include"]), ("", tour_plan.tour_matrix()))
+        self.assertIn("could not be read", lines["scope"])
         env = {"EVENT": "workflow_dispatch", "BRANCH": "", "DRAFT": "", "ONLY": "gallery-nowhere"}
         with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
             self.assertEqual(tour_scope.main(), 1)
 
     def test_every_pick_is_a_good_matrix(self):
-        for case in (dict(), dict(draft=False), dict(event="workflow_dispatch", only="gallery-type")):
+        for case in (dict(), dict(files=[self.SHARED]), dict(files=None), dict(draft=False),
+                     dict(event="workflow_dispatch", only="gallery-type")):
             with self.subTest(case=case):
                 states, rows, _ = self.scope(**case)
                 self.assertEqual(tour_scope.matrix_problems(states, rows, self.ROWS), [])
@@ -2196,6 +2290,7 @@ class ScopeWiring(unittest.TestCase):
         self.assertNotIn("inputs.only", tour)
         self.assertNotIn("config:", tour, "the rows live in UITests/TourMatrix.json")
         self.assertIn("python3 -I -B scripts/screenshots/tour_scope.py", self.job("scope"))
+        self.assertIn("fetch-depth: 2", self.job("scope"), "a draft's changed files are HEAD^1..HEAD")
 
     def test_the_contact_sheet_judges_the_rows_the_tour_ran(self):
         sheet = self.job("contact-sheet")

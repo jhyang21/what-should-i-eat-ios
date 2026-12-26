@@ -11,12 +11,18 @@ request's head branch), DRAFT ("true" on a draft pull request) and ONLY
     matrix=<the tour job's matrix, as JSON>
     scope=<one line for the run page>
 
-- A draft pull request from a branch named for an area (TOUR_AREAS in
-  tour_plan.py: `decide`, or `decide/<anything>`) tours that area's
-  registered states and gallery-index.
+- A draft pull request tours the areas it changes: the area its branch is
+  named for (TOUR_AREAS in tour_plan.py: `decide`, or `decide/<anything>`)
+  and each area with a changed file in its WSIEFeatures folder or its
+  UITests/Areas file. A changed file on the workflow's own trigger paths
+  and in no area is shared, and adds every state that belongs to no area
+  (the gallery); without one, only gallery-index is added. It takes the
+  full tour instead when the changed files cannot be read, when nothing is
+  picked, or when the picked states would break the time rule
+  (TOUR_STEP_BUDGET) in one job. Its scope line says what it left out.
 - A manual run with states tours those; a name the registry lacks fails
   here, not an hour later on a macOS runner.
-- Both run one job per configuration, unsharded: a part tour is short.
+- A part tour of either kind runs one job per configuration, unsharded.
 - Everything else, a ready pull request included, tours every state on
   every row of UITests/TourMatrix.json.
 
@@ -32,12 +38,49 @@ every configuration, so a scoped run never stands in for a full one.
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+SCRIPTS = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(SCRIPTS / "screenshots"), str(SCRIPTS), str(SCRIPTS / "ci")]
 
-from tour_plan import TOUR_AREAS, tour_matrix, tour_state_order  # noqa: E402
+import ci_workflow  # noqa: E402
+from engine_only import changed_files  # noqa: E402
+from tour_plan import (  # noqa: E402
+    AREA_FOLDERS, ROOT, TOUR_AREAS, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS, minutes, tour_matrix,
+    tour_state_order,
+)
+
+WORKFLOW = ROOT / ".github" / "workflows" / "screenshots.yml"
+FEATURES = "Packages/WSIEKit/Sources/WSIEFeatures"
+FULL = "Full tour: every state in every configuration"
+NO_PROOF = ("This is a draft's run, so it does not count for the Definition of done; only the full tour of the "
+            "ready pull request does")
+
+
+def trigger_paths(text=None):
+    """The `pull_request.paths` of screenshots.yml. Each is `<folder>/**` or
+    one file, the two shapes on_trigger reads; ValueError on any other."""
+    text = WORKFLOW.read_text(encoding="utf-8") if text is None else text
+    patterns = ci_workflow.load(text, WORKFLOW.name)["on"]["pull_request"]["paths"]
+    odd = [p for p in patterns if p.startswith("!") or set("*?[") & set(p.removesuffix("/**"))]
+    if odd:
+        raise ValueError(f"{WORKFLOW.name}: tour_scope.py cannot read the trigger path(s) {', '.join(odd)}; "
+                         "write `<folder>/**` or one file")
+    return patterns
+
+
+def on_trigger(path, patterns):
+    return any(path.startswith(p[:-2]) if p.endswith("/**") else path == p for p in patterns)
+
+
+def file_area(path):
+    """The area a file belongs to, or None."""
+    for folder, area in AREA_FOLDERS.items():
+        if path.startswith(f"{FEATURES}/{folder}/") or path == f"UITests/Areas/{folder}Tour.swift":
+            return area
+    return None
 
 
 def area_of(branch):
@@ -56,23 +99,83 @@ def one_job_each(rows):
     return list(jobs.values())
 
 
-def scope(event, branch, draft, only, rows, order):
+def draft_pick(branch, files, patterns):
+    """(areas, shared files): what a draft pull request changes. A file on
+    the trigger paths that no area holds is shared, never nothing."""
+    touched = {area_of(branch), *map(file_area, files)}
+    shared = [path for path in files if on_trigger(path, patterns) and not file_area(path)]
+    return [area for area in TOUR_AREAS if area in touched], shared
+
+
+def over_budget(states, configs, weights):
+    """Why one job per configuration cannot tour `states` inside the time
+    rule, or None."""
+    predicted = {}
+    for config in configs:
+        seconds = weights["configs"].get(config, {}).get("seconds", {})
+        unweighed = [state for state in states if state not in seconds]
+        if unweighed:
+            return f"{', '.join(unweighed)} has no weight in {config}"
+        predicted[config] = sum(seconds[state] for state in states) + TOUR_OVERHEAD
+    worst = max(predicted, key=predicted.get)
+    if predicted[worst] <= TOUR_STEP_BUDGET:
+        return None
+    return (f"one {worst} job would take {minutes(predicted[worst])} minutes, over the "
+            f"{TOUR_STEP_BUDGET // 60}-minute rule")
+
+
+def draft_scope(branch, files, patterns, rows, order, weights):
+    """`scope` for a draft pull request. `files` is None when the changed
+    files could not be read."""
+    def full(why):
+        return [], rows, f"{FULL}, because {why}. {NO_PROOF}"
+
+    if files is None:
+        return full("the changed files could not be read")
+    areas, shared = draft_pick(branch, files, patterns)
+    if not areas and not shared:
+        return full("the draft names no area and changes no file of an area or of the shared parts")
+    prefixes = tuple(prefix for area in areas for prefix in TOUR_AREAS[area])
+    owned = tuple(prefix for names in TOUR_AREAS.values() for prefix in names)
+    states = [name for name in order if name.startswith(prefixes) or name == "gallery-index"
+              or shared and not name.startswith(owned)]
+    toured = [f"{area} states" for area in areas] + [
+        f"every gallery state ({len(shared)} shared file(s) changed)" if shared else "gallery-index"]
+    jobs = one_job_each(rows)
+    long = over_budget(states, [job["config"] for job in jobs], weights)
+    if long:
+        return full(f"the draft's changes pick {', '.join(toured)} and {long}")
+    left = [f"{area} states" for area in TOUR_AREAS if area not in areas] + (
+        [] if shared else ["the gallery past gallery-index"])
+    return states, jobs, (f"Part tour of a draft, one job per configuration. Toured: {', '.join(toured)} "
+                          f"({len(states)} in all). NOT toured: {', '.join(left) or 'nothing'}. {NO_PROOF}")
+
+
+def scope(event, branch, draft, only, rows, order, files=None, patterns=(), weights=None):
     """(states, rows, line): the states to visit (empty for all), the
     matrix rows to run and a line for the run page. Raises ValueError for
-    a manual run that names a state the registry lacks."""
+    a manual run that names a state the registry lacks. Only a draft pull
+    request reads `files`, `patterns` and `weights`."""
     asked = [name.strip() for name in only.split(",") if name.strip()]
     if event == "workflow_dispatch" and asked:
         unknown = sorted(set(asked) - set(order))
         if unknown:
             raise ValueError(f"TourRegistry.swift has no state {', '.join(unknown)}")
         return asked, one_job_each(rows), f"Part tour: {len(asked)} state(s) asked for, one job per configuration"
-    area = area_of(branch) if event == "pull_request" and draft else None
-    if area:
-        states = [name for name in order if name == "gallery-index" or name.startswith(TOUR_AREAS[area])]
-        return states, one_job_each(rows), (
-            f"Part tour: draft pull request from `{branch}`, the {area} states and gallery-index "
-            f"({len(states)}), one job per configuration; marking it ready runs the full tour")
-    return [], rows, "Full tour: every state in every configuration"
+    if event == "pull_request" and draft:
+        return draft_scope(branch, files, patterns, rows, order, weights)
+    return [], rows, FULL
+
+
+def draft_inputs():
+    """What `scope` needs of a draft: its changed files (None when git
+    cannot give them), the trigger paths and the weights."""
+    try:
+        files = changed_files()
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f"::warning::tour_scope.py: cannot read the changed files: {error}", file=sys.stderr)
+        files = None
+    return files, trigger_paths(), json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
 
 
 def matrix_problems(states, rows, file_rows):
@@ -96,9 +199,11 @@ def matrix_problems(states, rows, file_rows):
 def main():
     env = os.environ
     file_rows = tour_matrix()
+    event = env.get("EVENT", "")
+    draft = event == "pull_request" and env.get("DRAFT") == "true"
     try:
-        states, rows, line = scope(env.get("EVENT", ""), env.get("BRANCH", ""), env.get("DRAFT") == "true",
-                                   env.get("ONLY", ""), file_rows, tour_state_order())
+        states, rows, line = scope(event, env.get("BRANCH", ""), draft, env.get("ONLY", ""), file_rows,
+                                   tour_state_order(), *(draft_inputs() if draft else ()))
     except ValueError as error:
         print(f"::error::{error}", file=sys.stderr)
         return 1

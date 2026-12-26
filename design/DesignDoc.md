@@ -1466,11 +1466,10 @@ These rules are enforced by checks, not by review.
     set-up, simulator quieting, tour step and later steps to the job
     limit, with the job's comment giving the same figures.
   - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
-    run's states and jobs. A draft pull request from an area's branch
-    (`shell`, `decide`, `nearby`, `meals`, `settings`, or one of them and
-    a slash)
-    tours that area's states and gallery-index, one job per configuration;
-    a manual run with states tours those the same way; anything else,
+    run's states and jobs. A draft pull request tours the areas it changes,
+    and the gallery when a shared file changes, one job per configuration,
+    or the full tour when that would break the rule below; a manual run
+    with states tours those, one job per configuration; anything else,
     marking a pull request ready included, runs every row on every state.
     The `tour-complete` job, skipped on drafts, passes only when every
     registered state has screens and an audit log in every configuration,
@@ -1547,10 +1546,10 @@ These rules are enforced by checks, not by review.
     not change; lower it if a real change hides under it.
   A shard tags its whole-configuration files (`baseline.1-of-2.json`), and
   the contact sheet fails when a configuration of the rows the `scope`
-  job chose sent no folder or lacks one of its n baselines (a draft's
-  one job per configuration is whole, not sharded), so a lost job is an error, not
-  a short proposed baseline. The sheet judges what reached the files:
-  audit findings, retried calls, shards, ceilings and timing. The tour
+  job chose sent no folder or lacks one of its n baselines (a part
+  tour's one job per configuration is whole, not sharded), so a lost job is
+  an error, not a short proposed baseline. The sheet judges what reached
+  the files: audit findings, retried calls, shards, ceilings and timing. The tour
   jobs are the gate for every failure the tour reports only to XCTest; the
   `contact_sheet.py` docstring lists them all, each XCTest assertion site
   carries a `// tour-failure:` tag naming its item (or `logged`, when the

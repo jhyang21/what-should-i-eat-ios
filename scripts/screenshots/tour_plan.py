@@ -29,7 +29,7 @@ MATRIX_FIELDS = {"device": ("large", "small"), "config": None, "appearance": ("l
 TOUR_PENDING = ROOT / "UITests" / "TourPending.json"
 # Area: the prefixes of its tour state names (docs/app-spec.md, 3.3 and 7.1).
 # The shell's own screens (the launch failure screen, D7) are an area too.
-# A draft pull request from the branch named for an area tours only these.
+# tour_scope.py picks a draft pull request's areas.
 TOUR_AREAS = {
     "shell": ("shell-",),
     "decide": ("decide-", "reveal-"),

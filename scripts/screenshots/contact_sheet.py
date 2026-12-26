@@ -3,7 +3,7 @@
     python3 scripts/screenshots/contact_sheet.py SHOTS OUT [PLAN]
 
 PLAN is the tour job's matrix as JSON (`{"include": rows}`), the rows the
-workflow's scope job chose (tour_scope.py): a draft runs each
+workflow's scope job chose (tour_scope.py): a part tour runs each
 configuration as one job, so it is judged against those rows, not
 UITests/TourMatrix.json. Without PLAN the sheet reads TourMatrix.json.
 

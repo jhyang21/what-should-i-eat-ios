@@ -1102,8 +1102,8 @@ states.
 Full-tour jobs per run go from 5 to about 11. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
 configuration by its own (D3; the gallery seconds of large-light,
-large-dark and small-default come from run 49160420573). Draft pushes run
-a scoped tour (D2).
+large-dark and small-default come from run 49160420573). A draft push
+runs a scoped tour when its states fit in one job (D2, 7.1).
 
 ---
 
@@ -1349,30 +1349,52 @@ the row says otherwise.
 
 ### 7.1 D2: the check that makes it true
 
-- `scripts/screenshots/tour_scope.py` (**new**) maps the head branch to an
-  area (`decide` → `decide-`, `reveal-`; `shell`, `nearby`, `meals`,
-  `settings` → their own prefix; `TOUR_AREAS` in
-  `scripts/screenshots/tour_plan.py`). The branch is the area's name, or
-  the name, a slash and anything. On a draft PR only, it prints that
-  area's registered states plus `gallery-index` as `ONLY`, one job per
-  configuration with no shard. A manual run with states tours
-  those the same way, and fails at once on a name the registry lacks. Any
-  other branch, a ready PR, or a manual run with an empty `only` gets the
-  full tour.
+- `scripts/screenshots/tour_scope.py` (**new**) picks the states and jobs
+  of a run. A ready PR, or a manual run with an empty `only`, gets the full
+  tour. A manual run with states tours those, one job per configuration
+  with no shard, and fails at once on a name the registry lacks.
+- A draft PR tours what it changes, one job per configuration with no
+  shard:
+  - *Areas* (`decide` → `decide-`, `reveal-`; `shell`, `nearby`, `meals`,
+    `settings` → their own prefix; `TOUR_AREAS` in
+    `scripts/screenshots/tour_plan.py`): the area the branch is named for
+    (the area's name, or the name, a slash and anything), and each area
+    with a changed file under `WSIEFeatures/<Area>/` or at
+    `UITests/Areas/<Area>Tour.swift`.
+  - *Shared files*: a changed file on the workflow's own `paths` list that
+    no area holds, `UITests/TourRegistry.swift` and `TourWeights.json`
+    included. One adds every state that belongs to no area (the
+    `gallery-` states); with none, only `gallery-index` is added. A path
+    the rule cannot place is shared, never nothing. A file off that list
+    adds nothing.
+  - *Full tour instead*: when git cannot give the changed files
+    (`HEAD^1..HEAD` of GitHub's merge commit), when the draft picks no area
+    and no shared file, or when one job for the picked states would pass
+    `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`. On
+    2026-12-26 the gallery states alone need 51 minutes at small-ax3
+    (2,655 s and `TOUR_OVERHEAD`), so a draft with a shared file runs the
+    full tour until those states fit in one job, an area's own branch
+    included: a draft that adds a tour state edits `TourRegistry.swift`.
+  - *The cost*: a design change's effect on another area's screens shows
+    only when the PR is marked ready, and so does that of a change to code
+    in `WSIEFeatures/Shell/` that other areas use. The scope line on
+    the run page names what was toured and what was not, and says that only
+    the ready PR's full tour counts for the Definition of done.
 - What the tour reads is defined once, in
   `scripts/screenshots/tour_plan.py`: the areas, the matrix, the registry's
   names and order, the weights, the pending list, the time rule and the
   ceilings. The design lint imports it to check those files; no tour script
   imports the lint. Most design commits change the lint, so it must not be
-  one of the tour's inputs.
-  `TourPlan` (`scripts/tests/test_screenshots.py`) holds this.
+  one of the tour's inputs. `TourPlan` (`scripts/tests/test_screenshots.py`)
+  holds this.
 - The full tour's rows move from the workflow to `UITests/TourMatrix.json`
   (`{"include": rows}`), so the script can hand a part of them on; the
   lint reads the configurations and shards from it and holds its rows to
   one shape (`check_tour_matrix`).
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
-  a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
+  a `scope` job runs the script (with two commits of history, for a
+  draft's changed files) and feeds `ONLY` and the matrix to `tour`.
 - The app is built once per run. The `build` job builds it and the UI
   tests for the generic simulator and uploads `Build/Products` as a tar
   (`build-products`; an artifact drops file modes and symlinks). Each
