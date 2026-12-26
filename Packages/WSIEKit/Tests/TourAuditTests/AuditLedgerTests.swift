@@ -13,7 +13,7 @@ private func ledger(
     timeouts: [AuditTimeout] = []
 ) -> AuditLedger {
     AuditLedger(config: config, accessibilitySize: accessibilitySize, waivers: waivers, baseline: baseline,
-                timeouts: timeouts)
+                components: shippedComponents, timeouts: timeouts)
 }
 
 private func key(_ label: String, element: String = "staticText", identifier: String = "") -> AuditElementKey {
@@ -267,25 +267,76 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     }
 }
 
-@Test func contrastMeasuredOutsideTheClearPartIsOwed() {
-    // small-default gallery-longPlaces-02: 'Lotus Thai' whole before the
-    // audit, measured at y 2.7 under the clock (screenshots run 49000989956).
-    let under = finding("contrast", "Lotus Thai", measuredWhole: false)
-    let paid = ledger()
-    #expect(!failed(judgeWhole(paid, under)))
-    paid.didRun(type: "contrast", state: "gallery-places")
-    #expect(paid.finish(state: "gallery-places").isEmpty)
-    #expect(paid.observed.isEmpty)
-    // Shown whole, but the call broke off after the finding, so the screen
-    // does not pay it.
-    let brokeOff = ledger(timeouts: [timeout()])
-    #expect(!failed(judgeWhole(brokeOff, under)))
-    _ = brokeOff.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
-    #expect(brokeOff.finish(state: "gallery-places").count == 1)
-    // Measured whole: judged on the spot.
-    #expect(failed(judgeWhole(ledger(), finding("contrast", "Lotus Thai"))))
-    // Clipped text does not depend on what is behind it: judged wherever measured.
-    #expect(failed(judgeWhole(ledger(), finding("textClipped", "Lotus Thai", measuredWhole: false))))
+/// 'Lotus Thai' on small-default gallery-longPlaces-02: whole before the
+/// audit, measured at y 2.7 under the clock (screenshots run 49000989956).
+private let underTheClock = finding("contrast", "Lotus Thai", measuredWhole: false)
+
+@Test func contrastMeasuredOutsideOnAScreenThatShowsItWholeFailsWithNoEntry() {
+    let audit = ledger()
+    guard case .fails(let why) = judgeWhole(audit, underTheClock) else {
+        Issue.record("the screen paid its own finding")
+        return
+    }
+    #expect(why.contains("measured outside the clear part"))
+    #expect(why.contains("AuditBaseline.json has no gallery-places contrast entry"))
+    #expect(audit.observed == [entry("lotus thai", reason: "")])
+}
+
+@Test func anEntryAcceptsContrastMeasuredOutsideOnItsOwnStateElementAndConfigOnly() {
+    let listed = ledger(baseline: [entry("lotus thai")])
+    #expect(judgeWhole(listed, underTheClock)
+        == .reported("whole on this screen but measured outside the clear part; in the baseline"))
+    listed.didRun(type: "contrast", state: "gallery-places")
+    #expect(listed.finish(state: "gallery-places").isEmpty)
+    #expect(failed(judgeWhole(listed, underTheClock, state: "gallery-map")))
+    #expect(failed(judgeWhole(listed, finding("contrast", "Siam Street", measuredWhole: false))))
+    #expect(failed(judgeWhole(ledger(config: "large-dark", baseline: [entry("lotus thai")]), underTheClock)))
+}
+
+@Test func anEntryForContrastMeasuredOutsideThatMatchesNoFindingFails() {
+    let audit = ledger(baseline: [entry("lotus thai")])
+    show(audit, whole: [key("Lotus Thai")])
+    audit.didRun(type: "contrast", state: "gallery-places")
+    let problems = audit.finish(state: "gallery-places")
+    #expect(problems.count == 1)
+    #expect(problems.first?.contains("matched no finding") == true)
+}
+
+@Test func contrastMeasuredOutsideOnAScreenThatCutsItDoesNotFailOnceAnotherShowsItWhole() {
+    let audit = ledger()
+    show(audit, cut: [key("Lotus Thai")])
+    #expect(!failed(audit.judge(underTheClock, state: "gallery-places")))
+    audit.didRun(type: "contrast", state: "gallery-places")
+    show(audit, 2, whole: [key("Lotus Thai")])
+    audit.didRun(type: "contrast", state: "gallery-places")
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test func aKeyTwoElementsCarryFailsMeasuredOutsideEvenWithAnEntry() {
+    let audit = ledger(baseline: [entry("lotus thai")])
+    audit.showScreen(1, elements: [key("Lotus Thai"): [rect(24, 100, 342, 40), rect(24, 300, 342, 40)]], parts: parts)
+    #expect(failed(audit.judge(underTheClock, state: "gallery-places")))
+}
+
+@Test func aCallThatBreaksOffAfterAFindingMeasuredOutsideLeavesItsFailureAndAddsNone() {
+    let audit = ledger(timeouts: [timeout()])
+    #expect(failed(judgeWhole(audit, underTheClock)))
+    _ = audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit)
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+}
+
+@Test func aComponentRuleAcceptsAFindingMeasuredOutsideAndKeepsItOutOfTheBaseline() {
+    let audit = ledger()
+    #expect(judgeWhole(audit, primary(measuredWhole: false))
+        == .reported("whole on this screen but measured outside the clear part; " + accepted))
+    #expect(audit.componentHits[outline.name] == 1)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test func onlyATypeThatDependsOnThePlaceSaysWhereItWasMeasured() {
+    let audit = ledger(baseline: [entry(type: "textClipped", "lotus thai")])
+    #expect(judgeWhole(audit, finding("textClipped", "Lotus Thai", measuredWhole: false)) == .reported("in the baseline"))
 }
 
 @Test func onlyAWholeScreenWhereTheSameCallRanPays() {
@@ -375,7 +426,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(screen.showsWhole(rect(24, 740, 342, 50), key: button))
     #expect(screen.showsWhole(rect(161, 600, 68, 18), key: key("Pad kra pao")))
     // A dish name the audit scrolled under the opaque bar is covered there,
-    // so a contrast finding on it is owed, not judged.
+    // so it does not count as measured whole.
     #expect(!screen.showsWhole(rect(161, 760, 68, 18), key: key("Pad kra pao")))
     // The bar's own button outside the bar is not whole either.
     #expect(!screen.showsWhole(rect(24, 900, 342, 50), key: button))
@@ -512,7 +563,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(failed(dark.didNotRun(type: "trait", state: "gallery-places", error: .timeLimit)))
     #expect(failed(dark.didNotRun(type: "contrast", state: "gallery-map", error: .timeLimit)))
     // A timeout covers every screen of its state: which screen runs out of
-    // time follows the runner's load (screenshots run 49195459523).
+    // time changes with the page's layout (AuditPolicy.timeouts).
     let any = ledger(timeouts: [timeout()])
     for number in [1, 7, 17] {
         show(any, number)
@@ -692,6 +743,155 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     _ = judgeWhole(audit, finding("textClipped", "x", identifier: "place.row.name"))
     _ = judgeWhole(audit, finding("trait", "y"))
     #expect(audit.observed == [entry("apple maps", reason: ""), entry("lotus thai", reason: "")])
+}
+
+// MARK: - Accepted components
+
+private let shippedComponents = try! AuditFiles.components(
+    from: Data(contentsOf: root.appendingPathComponent("UITests/AuditComponents.json")))
+private let outline = shippedComponents.first { $0.name == "primary button outline" }!
+private let plate = shippedComponents.first { $0.name == "plate button title" }!
+private let accepted = "accepted on every state: primary button outline (AuditComponents.json)"
+
+private func primary(_ type: String = "contrast", identifier: String = "wsie.primary",
+                     measuredWhole: Bool = true) -> AuditFinding {
+    finding(type, "I'm having this", element: "button", identifier: identifier, measuredWhole: measuredWhole)
+}
+
+@Test func aComponentRuleWithAnUnknownMatchOrAMissingFieldDoesNotDecode() throws {
+    func decode(_ match: String, configs: String = #", "configs": ["large-light"]"#) throws -> [AcceptedComponentFinding] {
+        try AuditFiles.components(from: Data("""
+            {"components": [{"name": "n", "type": "contrast", "element": "button", "identifier": "a.b",
+                             "identifierMatch": "\(match)"\(configs)}]}
+            """.utf8))
+    }
+    #expect(try decode("exact").first?.identifierMatch == .exact)
+    #expect(throws: DecodingError.self) { try decode("prefix") }
+    #expect(throws: DecodingError.self) { try decode("exact", configs: "") }
+}
+
+@Test func twoPlateTitlesWithTheSameWordsOnOneScreenStillFail() {
+    let title = key("Just tell me", identifier: "wsie.plate")
+    let audit = ledger()
+    audit.showScreen(1, elements: [title: [rect(24, 100, 342, 58), rect(24, 300, 342, 58)]], parts: parts)
+    #expect(failed(audit.judge(plateFinding(), state: "gallery-buttons")))
+    #expect(audit.componentHits[plate.name] == 0)
+}
+
+@Test func anOwedPlateTitleIsAcceptedAtTheEnd() {
+    let title = plateFinding()
+    let audit = ledger()
+    show(audit, whole: [key("Other")], cut: [title.element!])
+    #expect(!failed(audit.judge(title, state: "gallery-buttons")))
+    audit.didRun(type: "contrast", state: "gallery-buttons")
+    #expect(audit.finish(state: "gallery-buttons").isEmpty)
+    #expect(audit.componentHits[plate.name] == 1)
+}
+
+@Test func primaryOutlineIsAcceptedOnEveryStateInLightMode() {
+    for config in ["large-light", "small-default", "small-ax3"] {
+        let audit = ledger(config: config, accessibilitySize: config == "small-ax3")
+        #expect(audit.componentHits[outline.name] == 0)
+        for (state, identifier) in [("gallery-buttons", "wsie.primary"), ("decide-revealed", "wsie.primary.retry")] {
+            #expect(judgeWhole(audit, primary(identifier: identifier), state: state) == .reported(accepted))
+        }
+        #expect(audit.componentHits[outline.name] == 2)
+        // Never in a proposed baseline, and no entry to go stale.
+        #expect(audit.observed.isEmpty)
+        #expect(audit.finish(state: "gallery-buttons").isEmpty)
+    }
+}
+
+@Test func anotherContrastFindingOnTheSameScreenStillFails() {
+    let audit = ledger()
+    #expect(judgeWhole(audit, primary(), state: "gallery-buttons") == .reported(accepted))
+    #expect(failed(judgeWhole(audit, finding("contrast", "Typical recipe"), state: "gallery-buttons")))
+    #expect(audit.componentHits[outline.name] == 1)
+}
+
+@Test func onlyTheComponentsKeyTypeAndConfigsAreAccepted() {
+    // Another identifier, one that only starts with the prefix's letters,
+    // another element type, another audit type, or dark mode.
+    let cases: [(String, AuditFinding)] = [
+        ("large-light", primary(identifier: "")),
+        ("large-light", primary(identifier: "wsie.primaryX")),
+        ("large-light", primary(identifier: "gallery.pressed")),
+        ("large-light", finding("contrast", "I'm having this", identifier: "wsie.primary")),
+        ("large-light", primary("textClipped")),
+        ("large-dark", primary()),
+    ]
+    for (config, finding) in cases {
+        let audit = ledger(config: config)
+        #expect(failed(judgeWhole(audit, finding, state: "gallery-buttons")), "\(config) \(finding.element!)")
+        #expect(audit.componentHits.values.allSatisfy { $0 == 0 })
+    }
+    #expect(ledger(config: "large-dark").componentHits[outline.name] == nil)
+}
+
+@Test func anOwedPrimaryOutlineIsAcceptedAtTheEnd() {
+    // Never whole on a screen of the state, so `finish` judges it.
+    let button = primary()
+    let audit = ledger()
+    show(audit, whole: [key("Other")], cut: [button.element!])
+    #expect(!failed(audit.judge(button, state: "gallery-buttons")))
+    audit.didRun(type: "contrast", state: "gallery-buttons")
+    #expect(audit.componentHits[outline.name] == 0)
+    #expect(audit.finish(state: "gallery-buttons").isEmpty)
+    #expect(audit.componentHits[outline.name] == 1)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test func aPrimaryIDTheUITestsBuildIsAccepted() {
+    // The exact id WSIEPrimaryButton(identifier: "reveal.havingThis") sets.
+    #expect(AuditPolicy.primaryPrefix == outline.identifier)
+    #expect(AuditPolicy.primaryID("reveal.havingThis") == "wsie.primary.reveal.havingThis")
+    let audit = ledger()
+    let button = primary(identifier: AuditPolicy.primaryID("reveal.havingThis"))
+    #expect(judgeWhole(audit, button, state: "decide-revealed") == .reported(accepted))
+}
+
+@Test func aPrimaryKeyTwoButtonsCarryStillFails() {
+    // Two plain primaries with one title on one screen: the shared-key
+    // check comes before the component rule.
+    let button = key("I'm having this", element: "button", identifier: "wsie.primary")
+    let audit = ledger()
+    audit.showScreen(1, elements: [button: [rect(24, 100, 342, 58), rect(24, 300, 342, 58)]], parts: parts)
+    #expect(failed(audit.judge(primary(), state: "gallery-buttons")))
+    #expect(audit.componentHits[outline.name] == 0)
+}
+
+private func plateFinding(_ type: String = "contrast", _ label: String = "Just tell me",
+                          element: String = "staticText", identifier: String = "wsie.plate") -> AuditFinding {
+    finding(type, label, element: element, identifier: identifier)
+}
+
+@Test(arguments: ["large-light", "large-dark", "small-default", "small-ax3"])
+func plateTitleIsAcceptedOnEveryStateWhateverItsWords(config: String) {
+    let audit = ledger(config: config, accessibilitySize: config == "small-ax3")
+    #expect(audit.componentHits[plate.name] == 0)
+    for (state, title) in [("gallery-buttons", "Just tell me"), ("decide-home", "Pick for me")] {
+        let verdict = judgeWhole(audit, plateFinding("contrast", title), state: state)
+        #expect(verdict == .reported("accepted on every state: plate button title (AuditComponents.json)"))
+        #expect(audit.finish(state: state).isEmpty)
+    }
+    #expect(audit.componentHits[plate.name] == 2)
+    #expect(audit.observed.isEmpty)
+}
+
+@Test(arguments: [
+    plateFinding(identifier: ""),
+    plateFinding(identifier: "wsie.plates"),
+    plateFinding(identifier: "wsie.plate.subtitle"),
+    plateFinding(identifier: "decide.justTellMe"),
+    plateFinding(element: "button"),
+    plateFinding("textClipped"),
+])
+func aFindingOffThePlateTitlesKeyStillFails(finding: AuditFinding) {
+    for config in ["large-light", "large-dark"] {
+        let audit = ledger(config: config)
+        #expect(failed(judgeWhole(audit, finding, state: "gallery-buttons")), "\(config)")
+        #expect(audit.componentHits[plate.name] == 0)
+    }
 }
 
 // MARK: - Files

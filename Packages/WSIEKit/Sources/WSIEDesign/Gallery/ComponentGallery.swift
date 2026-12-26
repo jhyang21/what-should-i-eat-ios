@@ -64,6 +64,7 @@ struct WSIEGalleryPageView: View {
         case .buttons: WSIEGalleryButtonsPage()
         case .chips: WSIEGalleryChipsPage()
         case .questions: WSIEGalleryQuestionsPage()
+        case .answers: WSIEGalleryAnswersPage()
         case .fields: WSIEGalleryFieldsPage()
         case .dish: WSIEGalleryDishPage()
         case .reveal: WSIEGalleryRevealPage()
@@ -72,6 +73,7 @@ struct WSIEGalleryPageView: View {
         case .longPlaces: WSIEGalleryLongPlacesPage()
         case .states: WSIEGalleryStatesPage()
         case .map: WSIEGalleryMapPage()
+        case .meals: WSIEGalleryMealsPage()
         case .coveredEnd: WSIEGalleryCoveredEndPage()
         }
     }
@@ -119,7 +121,9 @@ struct WSIEGalleryEnd: View {
     }
 }
 
-/// A titled group of samples.
+/// A titled group of samples. The title is `callout`, not `eyebrow`: the
+/// tour's audit flags some tracked capitals as clipped when they are whole
+/// (DesignDoc.md, section 9, Clipped text).
 struct WSIEGallerySection<Content: View>: View {
     let title: String
     @ViewBuilder let content: Content
@@ -127,7 +131,7 @@ struct WSIEGallerySection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s3) {
             Text(title)
-                .wsieText(WSIEType.eyebrow, color: WSIEColor.textSecondary)
+                .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             content
         }

@@ -39,6 +39,14 @@ class ContrastMath(unittest.TestCase):
         self.assertGreaterEqual(gen_tokens.MIN_RATIO["text"], 4.5)
         self.assertGreaterEqual(gen_tokens.MIN_RATIO["ui"], 3.0)
 
+    def test_a_translucent_background_has_no_ratio(self):
+        palette = {"ink": "#000000", "page": "#FFFFFF", "glass": "#FFFFFFFE", "faded": "#00000080", "none": "#00000000"}
+        self.assertAlmostEqual(gen_tokens.token_ratio(palette, "ink", "page"), 21)
+        self.assertLess(gen_tokens.token_ratio(palette, "faded", "page"), 21)
+        with self.assertRaises(gen_tokens.TokenError):
+            gen_tokens.token_ratio(palette, "ink", "glass")
+        self.assertEqual([role for role in palette if gen_tokens.is_clear(palette, role)], ["none"])
+
 
 class ContrastReport(unittest.TestCase):
     def test_shipped_tokens_pass(self):

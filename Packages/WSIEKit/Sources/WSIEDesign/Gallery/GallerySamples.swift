@@ -39,6 +39,12 @@ nonisolated enum WSIEGallerySample {
     }
     private static let yelpRatings = [4.5, 4.0, 3.5]
 
+    /// Row `number`'s review count on the places page.
+    static func yelpReviewCount(number: Int) -> Int {
+        yelpReviewCounts[number - 1]
+    }
+    private static let yelpReviewCounts = [128, 42, 9]
+
     /// Row `number`'s Yelp rating on the long places page: `number` half
     /// stars, wrapping after 5 stars, so the list shows each of Yelp's 11
     /// star images.
@@ -127,7 +133,8 @@ nonisolated enum WSIEGallerySample {
         WSIEAnswerOption(id: "korean", title: "Korean", art: dish("Bibimbap").art),
     ]
 
-    /// The second multi-choice, none picked: other cuisines than the first.
+    /// The multi-choice with none picked, on the questions page: other
+    /// cuisines than `multiOptions`, which the answers page shows.
     static let otherMultiOptions = [
         WSIEAnswerOption(id: "japanese", title: "Japanese", art: dish("Tonkotsu ramen").art),
         WSIEAnswerOption(id: "greek", title: "Greek", art: dish("Greek salad").art),

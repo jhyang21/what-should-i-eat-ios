@@ -434,10 +434,80 @@ Written on branch `design-gaps` for PR 40, from memory:
 9. `States.swift`, `WSIEStateView.body` — `WSIESymbol` at
    `WSIEType.display` in place of the plate; its size beside the title at
    AX sizes is unseen.
-10. `Questions.swift`, `WSIEAnswerCard.body` — `.accessibilityHint(_:)`
-   given a `String` (`option.hint ?? ""`). That an empty hint speaks
-   nothing, and that VoiceOver reads the card's label and then its hint,
-   is from memory; check on a device with VoiceOver.
+10. `Questions.swift`, `WSIEAnswerCard.body` —
+   `.accessibilityHint(_:isEnabled:)` given a `String`, off when the
+   option has no hint. That a hint that is off leaves the press style's
+   "Shown pressed" in place, and that VoiceOver reads the card's label
+   and then its hint, is from memory; check on a device with VoiceOver.
+
+Written on branch `design-meals-parts` for the Meals parts, from memory:
+
+1. `Segmented.swift`, `WSIESegmentLayout` — a segment's one-line width
+   read as `sizeThatFits(.unspecified)` through its
+   `.frame(maxWidth: .infinity, minHeight:)`, and a `ForEach` over
+   `Array(options.enumerated())` with `id: \.offset` as the layout's
+   subviews. That the unspecified proposal gives the label's one-line
+   width is from memory; gallery-meals shows whether a row label wraps.
+2. `Segmented.swift`, `WSIESegment.body` — `.accessibilityAddTraits` with
+   `.isSelected` or `[]`, and `.accessibilityValue(Text(_:))`, on a
+   `Button`. That `.accessibilityIdentifier` on the group made by
+   `.accessibilityElement(children: .contain)` does not replace the
+   segments' own is from memory; `TourChecks.mealsParts` counts
+   each segment id. What VoiceOver says ("Saved, 1 of 2, selected,
+   button" or another order) waits for a device with VoiceOver.
+3. `Buttons.swift`, `WSIEIconMenu.body` — `Menu(content:label:)` with
+   `.menuStyle(.button)` and `.buttonStyle(WSIEPressStyle(.secondary))`.
+   That the button style draws the menu's label is from memory; if the
+   label shows no outline on gallery-meals, draw the secondary surface
+   around the label in the view instead. Also from memory: that
+   `wsieForcePressed` reaches the label, so the pressed copy sinks. The
+   gallery's items use `Button(_:role:action:)` with `.destructive`.
+4. `UITests/TourRegistry.swift`, `TourChecks.mealsParts` —
+   `isSelected` on an `XCUIElementSnapshot`, and a `for` loop that takes
+   labeled tuples apart by position. That a `Menu` reads as a
+   `.button` element with its label is from memory; the tour shows it.
+5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
+   `WSIEDirectionsAction` called from a closure passed to
+   `WSIEIconButton`'s `() -> Void` action. That the closure takes the
+   view's main-actor isolation, so the call needs no `await`, is from
+   memory.
+6. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
+   on a button style's label reaching the button's element is from
+   memory; gallery pressed copies show it. `Segmented.swift`,
+   `WSIESegmentedControl` — `@Environment(\.displayScale)`.
+
+Written on branch `audit-primary-rule` for the accepted-component audit rules, from
+memory:
+
+1. `Buttons.swift`, `WSIEPrimaryButton.body` — `.accessibilityIdentifier`
+   after `.buttonStyle` on its `Button`. From memory: that the identifier
+   lands on the XCUI button element the audit names, and that the outer
+   `WSIEGalleryID.pressed` that `wsieGalleryPressed()` sets on the pressed
+   copy (`GalleryPages.swift`, `WSIEGalleryButtonsPage`) replaces it or is
+   replaced, either way a key apart from the plain copy's. Proven when the
+   first tour's `components.txt` counts the outline findings and no
+   primary button fails as new. Also from memory: that
+   `NavigationTests.testEverySheetAndTheCoverOpenAndClose`, whose `tap`
+   finds "I'm having this" and "Type a place" through `app.buttons[_:]`,
+   still finds the buttons by label now that they carry an identifier.
+   `ScreenshotTour.testTour`, writing `componentHits` to `components.txt`,
+   is new code in the UI test target.
+2. `Questions.swift`, `WSIEPlateButton.body` — `.accessibilityIdentifier`
+   on the title `Text` inside the `Button`'s label. The tour's element
+   trees show that `Text` as a `staticText` child of the button, with the
+   button's whole frame and no identifier, and an identifier on the button
+   does not reach it. From memory: that one set on the `Text` does reach
+   that child, and stays off the button. Proven when the first tour's
+   `components.txt` counts plate title findings in all four
+   configurations. If the id does not arrive, 'just tell me' fails
+   gallery-buttons as a new contrast finding, since its baseline entry is
+   gone. The rule is exact: a longer identifier on the title fails too.
+3. `ScreenshotTour.testTour` — reads `AuditComponents.json` from the UI test
+   bundle through `AuditTypes.bundled`, as it reads `AuditBaseline.json`
+   and `AuditWaivers.json`; XcodeGen takes every file in UITests/. No new
+   Apple call, but the UI test target compiles only on a Mac. Proven when a
+   tour gets past its setup; a file that is not there fails every
+   configuration at once.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 

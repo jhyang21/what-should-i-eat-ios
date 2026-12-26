@@ -121,7 +121,8 @@ final class ScreenshotTour: XCTestCase {
             config: config,
             accessibilitySize: accessibilitySize,
             waivers: try AuditFiles.waivers(from: AuditTypes.bundled("AuditWaivers")),  // tour-failure: setup
-            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline"))  // tour-failure: setup
+            baseline: try AuditFiles.baseline(from: AuditTypes.bundled("AuditBaseline")),  // tour-failure: setup
+            components: try AuditFiles.components(from: AuditTypes.bundled("AuditComponents"))  // tour-failure: setup
         )
         guard let clearTop = clearTop(extraArguments: extraArguments) else {
             XCTFail("\(TourID.galleryIndex) never appeared, so the tour cannot tell where the status bar ends")  // tour-failure: clear-top
@@ -143,6 +144,8 @@ final class ScreenshotTour: XCTestCase {
             XCTFail("\(TourID.galleryIndex) never appeared at the end of the run, so the clear top cannot be checked")  // tour-failure: clear-top
         }
         save(try AuditFiles.encode(ledger.observed), to: tagged("baseline", "json"))  // tour-failure: file
+        save(ledger.componentHits.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)\n" }.joined(),
+             to: tagged("components", "txt"))
     }
 
     /// The top of the screen's clear part: where the gallery index's heading

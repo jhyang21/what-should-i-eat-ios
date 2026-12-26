@@ -172,6 +172,39 @@ class ContactSheet(unittest.TestCase):
                                          "a `logged` site appends its line to the audit log just before it")
         self.assertGreater(sites, 0)
 
+    def test_the_sheet_sums_each_accepted_component(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = Path(tmp)
+            for config in ("small-default", "large-light", "large-dark"):
+                (shots / config).mkdir()
+            (shots / "small-default" / "components.1-of-2.txt").write_text("primary button outline: 3\n"
+                                                                          "unused rule: 0\n", encoding="utf-8")
+            (shots / "small-default" / "components.2-of-2.txt").write_text("primary button outline: 4\n",
+                                                                          encoding="utf-8")
+            (shots / "large-light" / "components.txt").write_text("primary button outline: 0\n", encoding="utf-8")
+            (shots / "large-dark" / "components.txt").write_text("", encoding="utf-8")
+            (shots / "large-light" / "components-notes.txt").write_text("not a count", encoding="utf-8")
+            hits = contact_sheet.component_hits(shots)
+            (shots / "large-dark" / "components.txt").write_text("primary button outline 3\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "large-dark/components.txt: unreadable line"):
+                contact_sheet.component_hits(shots)
+        self.assertEqual(hits, {"primary button outline": {"large-light": 0, "small-default": 7},
+                                "unused rule": {"small-default": 0}})
+        lines, warnings = contact_sheet.component_lines(hits)
+        self.assertEqual(lines, ["### Findings accepted on every state", "",
+                                 "UITests/AuditComponents.json; no baseline entry lists them:", "",
+                                 "- primary button outline: 7 (large-light 0, small-default 7)",
+                                 "- unused rule: 0 (small-default 0)", ""])
+        self.assertEqual(len(warnings), 2)
+        self.assertIn("'primary button outline' accepted no finding in large-light;", warnings[0])
+        self.assertIn("'unused rule' accepted no finding in small-default;", warnings[1])
+        self.assertEqual(contact_sheet.component_lines({}), ([], []))
+
+    def test_the_tour_writes_the_line_the_sheet_reads(self):
+        tour = (SCRIPTS.parent / "UITests" / "ScreenshotTour.swift").read_text(encoding="utf-8")
+        self.assertIn('"\\($0.key): \\($0.value)\\n"', tour)
+        self.assertIn('tagged("components", "txt")', tour)
+
     def test_the_sheet_lists_each_job_booted_again(self):
         with tempfile.TemporaryDirectory() as tmp:
             shots = Path(tmp)
@@ -188,8 +221,9 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(list(rebooted), [("large-light", None), ("small-ax3", "2-of-4")])
         lines, warnings = contact_sheet.reboot_lines(rebooted)
         self.assertEqual(lines, ["### Simulator booted again before the tour", "",
-                                 "2 job(s), left out of TourWeights.proposed.json and of the timeout and known "
-                                 "non-run verdicts:", "",
+                                 "2 job(s), left out of TourWeights.proposed.json. This run does not count "
+                                 "toward removing a timeout or a known non-run, but a call that ran out of "
+                                 "time in it still breaks a row:", "",
                                  "- large-light: was Shutdown before the tour; booted again in 9 s",
                                  "- small-ax3 2-of-4: was Shutdown before the tour; booted again in 40 s", ""])
         self.assertEqual(len(warnings), 2)
@@ -618,22 +652,21 @@ class ContactSheet(unittest.TestCase):
         self.assertLessEqual(set(counts), set(contact_sheet.CONFIG_ORDER))
         self.assertTrue(all(isinstance(n, int) and n >= 2 for n in counts.values()), counts)
 
-    def test_main_fails_a_run_over_its_ceiling(self):
-        line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured=outside | y"
-        with tempfile.TemporaryDirectory() as tmp:
-            self.make_shots(Path(tmp) / "shots", reported_text=line)
-            out, err = io.StringIO(), io.StringIO()
-            with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
-                    mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", out), \
-                    mock.patch("sys.stderr", err), \
-                    mock.patch.object(contact_sheet, "measured_outside_ceilings",
-                                      return_value={"large-light": 1, "small-ax3": 2}):
-                status = contact_sheet.main()
-        self.assertEqual(status, 1)
-        self.assertIn("::error::large-light: 2 finding(s) measured outside the clear part, over the ceiling of 1",
-                      err.getvalue())
-        # The summary's table shows the same counts the ceilings judged.
-        self.assertIn("| contrast | 2 | 2 |", out.getvalue())
+    def test_main_lists_a_count_measured_outside_and_it_changes_no_problem_or_status(self):
+        line = "gallery-chips-01: [contrast] Contrast failed | x frame=(0, 0, 1, 1) before=[] measured={} | y"
+        runs = {}
+        for place in ("whole", "outside"):
+            with tempfile.TemporaryDirectory() as tmp:
+                self.make_shots(Path(tmp) / "shots", reported_text=line.format(place))
+                out, err = io.StringIO(), io.StringIO()
+                with mock.patch.object(sys, "argv", ["contact_sheet.py", str(Path(tmp) / "shots"), str(Path(tmp) / "out")]), \
+                        mock.patch.object(contact_sheet, "sheet"), mock.patch("sys.stdout", out), \
+                        mock.patch("sys.stderr", err):
+                    status = contact_sheet.main()
+            runs[place] = status, err.getvalue(), out.getvalue().partition("### Problems")[2]
+            self.assertEqual("| contrast | 2 | 2 |" in out.getvalue(), place == "outside")
+        self.assertIn("### Problems", out.getvalue())
+        self.assertEqual(runs["whole"], runs["outside"])
 
     def test_main_leaves_a_job_booted_again_out_of_the_weights_and_verdicts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -701,21 +734,6 @@ class ContactSheet(unittest.TestCase):
                 status = contact_sheet.main()
         self.assertEqual(status, 1)
         self.assertEqual(err.getvalue(), "error: screenshots.yml gives small-ax3 two appearances\n")
-
-    def test_measured_outside_counts_meet_their_ceilings(self):
-        counts = {"contrast": {"large-light": 3, "small-ax3": 1}, "other": {"large-light": 1}}
-        configs = ["large-light", "small-ax3", "small-default"]
-        warnings, problems = contact_sheet.outside_ceilings(counts, configs,
-                                                            {"large-light": 4, "small-ax3": 2, "small-default": 0})
-        # All types count; at the ceiling passes, under it warns, 0 of 0 passes.
-        self.assertEqual(problems, [])
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("small-ax3: 1 finding(s)", warnings[0])
-        warnings, problems = contact_sheet.outside_ceilings(counts, configs, {"large-light": 3, "small-ax3": 1})
-        self.assertEqual(warnings, [])
-        self.assertEqual(len(problems), 2, problems)
-        self.assertIn("large-light: 4 finding(s) measured outside the clear part, over the ceiling of 3", problems[0])
-        self.assertIn("gives small-default no ceiling", problems[1])
 
     def test_shard_problems_reach_the_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1272,7 +1290,7 @@ class TourLogReplay(unittest.TestCase):
 
     # Gallery states added after the recorded run. Owner: design module.
     # Empty it when a newer passing run's log replaces the recorded one.
-    NEWER_THAN_RECORDED_RUN = {"gallery-fields"}
+    NEWER_THAN_RECORDED_RUN = {"gallery-answers", "gallery-fields", "gallery-meals"}
 
     def test_state_times_of_a_passing_run_cover_every_state(self):
         # The recorded run predates the feature states, so it covers every

@@ -60,7 +60,9 @@ public struct WSIEAnswerCard: View {
         }
         .buttonStyle(WSIEPressStyle(.card(radius: WSIERadius.card, isSelected: isSelected)))
         .accessibilityLabel(option.title)
-        .accessibilityHint(option.hint ?? "")
+        // Off with no hint: an empty one set here could replace the press
+        // style's "Shown pressed".
+        .accessibilityHint(option.hint ?? "", isEnabled: option.hint != nil)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -274,10 +276,19 @@ private struct WSIEStickerView: View {
     }
 }
 
+/// The accessibility identifier of `WSIEPlateButton`'s title. The screenshot
+/// tour accepts the audit's contrast finding on the title on any screen by
+/// this identifier (`UITests/AuditComponents.json`). The design lint lets
+/// this file alone set it, once.
+nonisolated enum WSIEPlateID {
+    static let prefix = "wsie.plate"
+}
+
 /// The empty plate that is the "Just tell me" button on the decide screen.
 /// Primary-button semantics; VoiceOver reads the title, then the subtitle
 /// when there is one. The Copy rules give it none (DesignDoc.md, Copy,
-/// rule 2).
+/// rule 2). The title carries `WSIEPlateID.prefix`; an identifier a caller
+/// chains onto the button names the button and leaves the title's alone.
 public struct WSIEPlateButton: View {
     private let title: String
     private let subtitle: String?
@@ -296,7 +307,8 @@ public struct WSIEPlateButton: View {
                 WSIEDishGlyph(.emptyPlate, size: WSIEAdaptive.revealGlyphSize(dynamicTypeSize))
                 VStack(spacing: WSIESpace.s1) {
                     Text(title)
-                        .wsieText(WSIEType.headline)
+                        .wsieText(WSIEType.headline, color: WSIEColor.textPrimary)
+                        .accessibilityIdentifier(WSIEPlateID.prefix)
                     if let subtitle {
                         Text(subtitle)
                             .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)

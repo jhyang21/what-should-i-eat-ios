@@ -9,9 +9,9 @@ against their fill and the colors around them (`contrastEdges`).
 |---|---|---|---|---|
 | textPrimary on background | text 4.5:1 | 15.06 ok | 15.57 ok | all primary text |
 | textSecondary on background | text 4.5:1 | 6.12 ok | 8.86 ok | secondary text, captions |
-| textPrimary on surface | text 4.5:1 | 16.53 ok | 13.75 ok | card text; chip and icon-button label at rest |
+| textPrimary on surface | text 4.5:1 | 16.53 ok | 13.75 ok | card text; chip, icon-button and icon-menu label at rest; segment label pressed under Reduce Motion |
 | textSecondary on surface | text 4.5:1 | 6.71 ok | 7.83 ok | card secondary text; a struck chip's label at rest |
-| textPrimary on surfaceSunken | text 4.5:1 | 13.55 ok | 16.45 ok | sunken tile text; chip and secondary-button label while pressed under Reduce Motion |
+| textPrimary on surfaceSunken | text 4.5:1 | 13.55 ok | 16.45 ok | sunken tile text; chip and secondary-button label while pressed under Reduce Motion; unselected segment label |
 | textSecondary on surfaceSunken | text 4.5:1 | 5.50 ok | 9.36 ok | sunken tile secondary text; a struck chip's label while pressed under Reduce Motion |
 | onAccent on accentFill | text 4.5:1 | 9.36 ok | 9.36 ok | primary button label |
 | onAccent on accentFillPressed | text 4.5:1 | 7.86 ok | 7.86 ok | primary button label, pressed |
@@ -26,8 +26,8 @@ against their fill and the colors around them (`contrastEdges`).
 | caution on surface | text 4.5:1 | 6.89 ok | 7.87 ok | Closed now on a place row; text field outline with a problem (fill) |
 | caution on background | text 4.5:1 | 6.27 ok | 8.90 ok | caution notice rows on the page; text field outline with a problem (around) |
 | caution on surfaceSunken | text 4.5:1 | 5.64 ok | 9.41 ok | caution words on a sunken tile |
-| selected on surfaceSunken | ui 3.0:1 | 13.55 ok | 16.45 ok | picked checkmark on a card pressed under Reduce Motion |
-| onSelected on selected | text 4.5:1 | 16.53 ok | 15.57 ok | selected chip, So-far sticker |
+| selected on surfaceSunken | ui 3.0:1 | 13.55 ok | 16.45 ok | picked checkmark on a card pressed under Reduce Motion; selected segment on the segmented track |
+| onSelected on selected | text 4.5:1 | 16.53 ok | 15.57 ok | selected chip, So-far sticker, selected segment label |
 | onMapPin on mapPin | text 4.5:1 | 16.53 ok | 15.57 ok | pin number |
 | skeleton on background | shape 1.25:1 | 1.27 ok | 1.55 ok | loading rows on the page |
 | skeleton on surface | shape 1.25:1 | 1.39 ok | 1.37 ok | loading rows on a card or sheet |

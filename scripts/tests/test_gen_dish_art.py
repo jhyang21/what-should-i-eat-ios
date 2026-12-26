@@ -213,7 +213,7 @@ class Repo(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.object(gen, "problems", return_value=["dish x: no vessel"]), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(lint_design.main([]), 1)
+            self.assertEqual(lint_design.main(), 1)
         self.assertIn("dish x: no vessel", out.getvalue())
 
 

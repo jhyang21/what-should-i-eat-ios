@@ -24,6 +24,10 @@ A configuration that ran as shards (TourAudit/TourShard.swift) arrives as
 one folder whose whole-configuration files carry the shard,
 `baseline.1-of-2.json` and so on; the shards' artifacts merge into it.
 
+Each job's `components.txt` gives, per UITests/AuditComponents.json
+rule that applies to its configuration, the findings the rule accepted;
+the summary sums them and warns on a rule that accepted none.
+
 Each job's `timing.json` (watch_tour.py) gives its tour's seconds, in all
 and per state. The summary lists them and warns (DesignDoc.md, section 10,
 Workflow) when a job passes the 30-minute rule, spends more than the
@@ -33,8 +37,9 @@ weight in UITests/TourWeights.json. OUT also gets
 over it. A job whose simulator had to be booted again before its tour
 leaves `rebooted.txt` (or `rebooted.<k>-of-<n>.txt`; stall_capture.py
 --note); the summary lists those jobs and warns, and their seconds stay
-out of the proposed weights and the run out of the timeout and known
-non-run verdicts, which judge the runner's load: a fresh boot adds its own.
+out of the proposed weights and the run does not count toward removing a
+timeout or a known non-run: the quiet step does not run again after a second
+boot, so that job did not run under the same conditions as the others.
 
 Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
 configuration or shard of the tour's rows (PLAN) sent no folder or no
@@ -47,12 +52,10 @@ state); when a configuration retried more audit calls after the audit's
 time limit than AUDIT_RETRY_CEILING (the `retried` lines of the audit
 logs, which are not issues); when a screen of a state an AuditPolicy
 timeout names ran that timeout's audit type in no configuration (the
-floor; every call that did not run is listed with the host's load); when
-a configuration measured more findings outside the clear part than its
-ceiling in
-scripts/screenshots/measured-outside.json; or when a shard visited a
-state the design lint's predicted split gives another shard. A count under its
-ceiling warns to lower it. Time only warns: runner speed varies run to
+floor; every call that did not run is listed with the host's load); or
+when a shard visited a state the design lint's predicted split gives
+another shard. The count of findings measured outside the clear part is
+reported and fails nothing. Time only warns: runner speed varies run to
 run, and the design lint already holds the weights to the rule.
 
 The tour jobs, not this sheet, are the gate for every failure the tour
@@ -99,8 +102,8 @@ from typing import NamedTuple
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
-    AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    audit_timeouts, estimated_states, known_non_runs, measured_outside_ceilings, minutes, split_tour,
+    AUDIT_RETRY_CEILING, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
+    audit_timeouts, estimated_states, known_non_runs, minutes, split_tour,
     check_tour_matrix, tour_appearances, tour_configs, tour_shards, tour_state_order,
 )
 
@@ -114,6 +117,9 @@ BASELINE_FILE = re.compile(r"^baseline(?:\.(?P<index>\d+)-of-(?P<count>\d+))?\.j
 # from it counts as an issue, so a change to either side fails the run.
 RETRIED = re.compile(r"^\S+: \[\w+\] retried after the audit's time limit; first call \d+\.\d s$")
 TIMING_FILE = re.compile(r"^timing(?:\.(?P<tag>\d+-of-\d+))?\.json$")
+COMPONENTS_FILE = re.compile(r"^components(?:\.\d+-of-\d+)?\.txt$")
+# The line ScreenshotTour writes per AuditLedger.componentHits entry.
+COMPONENT_LINE = re.compile(r"^(?P<name>.+): (?P<count>\d+)$")
 CELL_WIDTH = 280
 GAP = 12
 LABEL_HEIGHT = 22
@@ -279,7 +285,7 @@ def layout(count):
 def summarize(table, audits, reported, calls, outside, problems=(), timing=(), timeouts=None, appearances=None,
               jobs=None, tour_states=None, known=None, unfinished=(), not_counted=()):
     """Markdown summary and the list of problems, starting from `problems`
-    (shard_problems, matrix_problems, ceilings, tour_time), then retry_problems and the timeout floor; `outside` is
+    (shard_problems, matrix_problems, tour_time), then retry_problems and the timeout floor; `outside` is
     measured_outside's counts, `timing` is tour_time's lines and then reboot_lines', `timeouts` the (state, type, configs) of
     AuditPolicy.swift's timeouts, `appearances` each configuration's colour scheme (UITests/TourMatrix.json) and `jobs`
     the shard jobs that toured each sharded (config, state) (shard_jobs), `tour_states` the states a full run
@@ -337,9 +343,9 @@ MEASURED_OUTSIDE = re.compile(r"\[(\w+)\][^\n]*\bmeasured=outside\b")
 
 
 def measured_outside(audits, reported):
-    """{type: {config: count}} of findings of a type judged where measured
-    (AuditPolicy, judgedWhereMeasured) whose frame in the audit's handler lay
-    outside the clear part."""
+    """{type: {config: count}} of findings tagged `measured=outside`: their
+    frame in the audit's handler lay outside the clear part (AuditPolicy,
+    judgedWhereMeasured)."""
     counts = {}
     for logs in (audits, reported):
         for config, per_state in logs.items():
@@ -350,32 +356,13 @@ def measured_outside(audits, reported):
     return counts
 
 
-def outside_ceilings(counts, configs, ceilings):
-    """Warnings and problems from each configuration's measured-outside count,
-    all types, against its ceiling: over it, or no ceiling, is a problem, so
-    growth cannot pass unseen; under it warns to lower the ceiling
-    (DesignDoc.md, section 9)."""
-    warnings, problems = [], []
-    where = MEASURED_OUTSIDE_FILE.name
-    for config in configs:
-        total = sum(row.get(config, 0) for row in counts.values())
-        ceiling = ceilings.get(config)
-        said = f"{config}: {total} finding(s) measured outside the clear part"
-        if ceiling is None:
-            problems.append(f"{said}, and {where} gives {config} no ceiling")
-        elif total > ceiling:
-            problems.append(f"{said}, over the ceiling of {ceiling} in {where}; find the cause in the audit logs' "
-                            "measured=outside lines, or add a raised ceiling with a reason")
-        elif total < ceiling:
-            warnings.append(f"{said}, under the ceiling of {ceiling}; add a lower ceiling to {where}")
-    return warnings, problems
-
-
 def measured_outside_table(counts, configs):
     """The summary's table of `measured_outside` counts."""
     lines = ["### Measured outside the clear part", "",
-             "Findings judged where measured whose frame in the audit's handler lay outside the clear part "
-             "(removal rule: DesignDoc.md, section 9).", ""]
+             "Contrast findings whose frame in the audit's handler lay outside the clear part. This count fails "
+             "nothing. The ledger judges a finding when its screen shows the element whole; otherwise another screen "
+             "that does, and flags nothing, lets it pass, and if no screen does, the ledger judges it at the state's "
+             "end (DesignDoc.md, section 9).", ""]
     if not counts:
         return lines + ["None in any configuration.", ""]
     lines += ["| Type | " + " | ".join(configs) + " |", "|---|" + "---|" * len(configs)]
@@ -574,16 +561,56 @@ def reboot_lines(rebooted):
     if not found:
         return [], []
     lines = ["### Simulator booted again before the tour", "", f"{len(found)} job(s), left out of "
-             "TourWeights.proposed.json and of the timeout and known non-run verdicts:", "",
+             "TourWeights.proposed.json. This run does not count toward removing a timeout or a known "
+             "non-run, but a call that ran out of time in it still breaks a row:", "",
              *[f"- {line}" for line in found], ""]
     return lines, [f"simulator booted again before the tour: {line}" for line in found]
 
 
 def reboot_reasons(rebooted):
-    """Why a run with a job in `rebooted` counts toward no timeout or
-    known non-run verdict: those read the runner's load, and a second boot
-    is not it."""
+    """Why a run with a job in `rebooted` does not count toward removing a
+    timeout or a known non-run: the quiet step did not run again after the second
+    boot, so that job did not run under the same conditions as the others."""
     return [f"{job_name(*key)} booted its simulator a second time" for key in rebooted]
+
+
+def component_hits(shots):
+    """{rule name: {config: findings accepted}} from each job's
+    components file, shards summed. A line in another shape raises
+    ValueError, so a change to either side fails the run."""
+    found = {}
+    for path in sorted(shots.glob("*/components*.txt"), key=lambda p: (config_rank(p.parent.name), p.name)):
+        if not COMPONENTS_FILE.match(path.name):
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            match = COMPONENT_LINE.match(line)
+            if not match:
+                raise ValueError(f"{path.parent.name}/{path.name}: unreadable line {line!r}")
+            per_config = found.setdefault(match["name"], {})
+            per_config[path.parent.name] = per_config.get(path.parent.name, 0) + int(match["count"])
+    return found
+
+
+def component_lines(hits):
+    """(summary lines, warnings) for `hits` (component_hits). A rule that
+    accepted no finding in a configuration warns rather than fails: a
+    draft tours one area, which may not show the component. On a full tour
+    it means the finding is gone there or the rule no longer sees the
+    element; either way that configuration, or the rule, is due for removal
+    (DesignDoc.md, section 9)."""
+    if not hits:
+        return [], []
+    lines = ["### Findings accepted on every state", "",
+             "UITests/AuditComponents.json; no baseline entry lists them:", ""]
+    warnings = []
+    for name, per_config in sorted(hits.items()):
+        counts = ", ".join(f"{config} {count}" for config, count in per_config.items())
+        lines.append(f"- {name}: {sum(per_config.values())} ({counts})")
+        none = [config for config, count in per_config.items() if not count]
+        if none:
+            warnings.append(f"AuditComponents.json '{name}' accepted no finding in {', '.join(none)}; "
+                            "on a full tour, remove those configurations from the rule (DesignDoc.md, section 9)")
+    return lines + [""], warnings
 
 
 def read_timings(shots):
@@ -761,6 +788,7 @@ def main():
     try:
         table, audits, reported, calls = scan(shots)
         appearances = tour_appearances(rows)
+        components, component_warnings = component_lines(component_hits(shots))
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -772,14 +800,12 @@ def main():
     timing, warnings, split_problems = tour_time(timings, weights, tour_state_order())
     shard_counts = matrix_shard_counts(rows)
     outside = measured_outside(audits, reported)
-    outside_warnings, outside_problems = outside_ceilings(outside, list(table), measured_outside_ceilings())
-    warnings += outside_warnings
     unfinished = [*matrix_problems(shots, tour_configs(rows), shard_counts), *shard_problems(shots)]
     rebooted = rebooted_jobs(shots)
     reboots, reboot_warnings = reboot_lines(rebooted)
-    warnings += reboot_warnings
+    warnings += reboot_warnings + component_warnings
     summary, problems = summarize(table, audits, reported, calls, outside,
-                                  [*unfinished, *split_problems, *outside_problems], timing + reboots,
+                                  [*unfinished, *split_problems], timing + reboots + components,
                                   appearances=appearances, jobs=shard_jobs(timings, shard_counts),
                                   unfinished=unfinished, not_counted=reboot_reasons(rebooted))
     committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]

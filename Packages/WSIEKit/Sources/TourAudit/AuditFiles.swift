@@ -63,7 +63,48 @@ public struct BaselineFinding: Codable, Sendable, Equatable {
     }
 }
 
+/// One rule of `UITests/AuditComponents.json`: a finding the tour accepts on
+/// every state, keyed on the component that draws it rather than on a state:
+/// one audit type, on one element type and identifier, in the configurations
+/// listed. Any other finding on the same screen is judged as before. The
+/// file also gives each rule's token pairs, reason, owner and removal
+/// condition, which only the design lint reads (DesignDoc.md, section 9).
+/// The tour writes how many findings each rule accepted to `components.txt`.
+public struct AcceptedComponentFinding: Decodable, Sendable {
+    public enum IdentifierMatch: String, Decodable, Sendable {
+        /// The identifier alone.
+        case exact
+        /// The identifier, or one that starts with it and a dot.
+        case exactOrDotted
+    }
+
+    /// What the tour's reports call it.
+    public let name: String
+    /// An `AuditPolicy.types` name whose rule is ratcheted.
+    public let type: String
+    /// `AuditElementKey.element`, "button".
+    public let element: String
+    public let identifier: String
+    public let identifierMatch: IdentifierMatch
+    /// Tour configurations, light or dark.
+    public let configs: Set<String>
+
+    /// True when the rule accepts a finding of `type` on `element`; the
+    /// ledger keeps only the rules for its configuration.
+    public func accepts(_ element: AuditElementKey, type: String) -> Bool {
+        guard type == self.type, element.element == self.element else { return false }
+        switch identifierMatch {
+        case .exact: return element.identifier == identifier
+        case .exactOrDotted: return element.identifier == identifier || element.identifier.hasPrefix(identifier + ".")
+        }
+    }
+}
+
 public enum AuditFiles {
+    public struct Components: Decodable, Sendable {
+        public let components: [AcceptedComponentFinding]
+    }
+
     public struct Waivers: Decodable, Sendable {
         public let waivers: [ClippedTextWaiver]
     }
@@ -78,6 +119,10 @@ public enum AuditFiles {
 
     public static func waivers(from data: Data) throws -> [ClippedTextWaiver] {
         try JSONDecoder().decode(Waivers.self, from: data).waivers
+    }
+
+    public static func components(from data: Data) throws -> [AcceptedComponentFinding] {
+        try JSONDecoder().decode(Components.self, from: data).components
     }
 
     public static func baseline(from data: Data) throws -> [BaselineFinding] {

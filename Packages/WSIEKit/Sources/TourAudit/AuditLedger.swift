@@ -8,8 +8,11 @@ public struct AuditFinding: Sendable {
     public let element: AuditElementKey?
     /// Whether the frame the audit reports for the element, read in its
     /// handler after the audit's own scroll, shows whole by
-    /// `AuditScreen.showsWhole`: where it measured the element
-    /// (`AuditTypePolicy.judgedWhereMeasured`).
+    /// `AuditScreen.showsWhole`: where it measured the element. Whether the
+    /// ledger judges or owes the finding rests on the frames read before the
+    /// audit, not on this; when it judges a finding measured outside, on a
+    /// type that depends on the place (`AuditTypePolicy.judgedWhereMeasured`),
+    /// its verdict says so.
     public let measuredWhole: Bool
 
     public init(type: String, element: AuditElementKey, measuredWhole: Bool) {
@@ -187,6 +190,9 @@ public final class AuditLedger {
     private let accessibilitySize: Bool
     private let types: [AuditTypePolicy]
     private let timeouts: [AuditTimeout]
+    private let components: [AcceptedComponentFinding]
+    /// Findings each `AcceptedComponentFinding` accepted, by name.
+    public private(set) var componentHits: [String: Int] = [:]
     private let waivers: [ClippedTextWaiver]
     private var waiverHits: [Int]
     /// Baseline elements per state and type, this configuration only.
@@ -205,7 +211,9 @@ public final class AuditLedger {
     /// Elements shown whole on a screen where the type's call ran.
     private var shownWhole: [Pair: Set<AuditElementKey>] = [:]
     /// Elements of findings on screens that did not show them whole: owed
-    /// until a screen of the state shows them whole (`finish(state:)`).
+    /// until a screen of the state shows them whole (`finish(state:)`). A
+    /// finding on an element its own screen shows whole is never owed, or
+    /// that screen would pay it unjudged.
     private var owed: [Pair: Set<AuditElementKey>] = [:]
     /// Elements on screens where the type's call did not run: no stale
     /// check for them, since their finding may sit there.
@@ -218,7 +226,8 @@ public final class AuditLedger {
         let type: String
     }
 
-    /// Keeps only the waivers, timeouts and baseline entries for `config`.
+    /// Keeps only the waivers, timeouts, accepted components and baseline
+    /// entries for `config`.
     /// `accessibilitySize` is true when the configuration runs at an
     /// accessibility text size, where `.wsieLineLimit` lifts every cap.
     public init(
@@ -226,6 +235,7 @@ public final class AuditLedger {
         accessibilitySize: Bool,
         waivers: [ClippedTextWaiver],
         baseline: [BaselineFinding],
+        components: [AcceptedComponentFinding],
         types: [AuditTypePolicy] = AuditPolicy.types,
         timeouts: [AuditTimeout] = AuditPolicy.timeouts
     ) {
@@ -233,6 +243,10 @@ public final class AuditLedger {
         self.accessibilitySize = accessibilitySize
         self.types = types
         self.timeouts = timeouts.filter { $0.configs.contains(config) }
+        self.components = components.filter { $0.configs.contains(config) }
+        for component in self.components {
+            componentHits[component.name] = 0
+        }
         self.waivers = waivers.filter { $0.configs.contains(config) }
         self.waiverHits = Array(repeating: 0, count: self.waivers.count)
         var keys: [Pair: Set<AuditElementKey>] = [:]
@@ -291,11 +305,13 @@ public final class AuditLedger {
                 owed[pair, default: []].insert(element)
                 return .reported("not whole on this screen; owed until a screen of \(state) shows it whole")
             }
-            guard finding.measuredWhole || !policy.judgedWhereMeasured else {
-                owed[pair, default: []].insert(element)
-                return .reported("measured outside the clear part; owed until a screen of \(state) shows it whole")
+            let verdict = judgeAgainstBaseline(element, pair: pair)
+            guard policy.judgedWhereMeasured, !finding.measuredWhole else { return verdict }
+            let place = "whole on this screen but measured outside the clear part; "
+            return switch verdict {
+            case .fails(let why): .fails(place + why)
+            case .reported(let why): .reported(place + why)
             }
-            return judgeAgainstBaseline(element, pair: pair)
         }
         return .fails("\(finding.type) fails on every finding")
     }
@@ -388,7 +404,13 @@ public final class AuditLedger {
         timeouts.contains { $0.state == state && $0.type == type }
     }
 
+    /// A finding an `AcceptedComponentFinding` accepts passes here and stays
+    /// out of `observed`, so a proposed baseline never lists it.
     private func judgeAgainstBaseline(_ element: AuditElementKey, pair: Pair) -> AuditVerdict {
+        if let component = components.first(where: { $0.accepts(element, type: pair.type) }) {
+            componentHits[component.name, default: 0] += 1
+            return .reported("accepted on every state: \(component.name) (AuditComponents.json)")
+        }
         seen[pair, default: []].insert(element)
         if baseline[pair]?.contains(element) == true {
             return .reported("in the baseline")

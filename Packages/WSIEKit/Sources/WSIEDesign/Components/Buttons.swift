@@ -6,6 +6,19 @@ public nonisolated enum WSIEButtonSize: Sendable, Hashable {
     case large, compact
 }
 
+/// The accessibility identifier every `WSIEPrimaryButton` carries. The
+/// screenshot tour accepts the primary button's light-mode outline finding
+/// on any screen by this prefix (`UITests/AuditComponents.json`). The design
+/// lint lets this file alone set it, once.
+public nonisolated enum WSIEPrimaryID {
+    public static let prefix = "wsie.primary"
+
+    /// `prefix`, or `prefix.<id>` when the caller names the button.
+    public static func identifier(_ id: String?) -> String {
+        id.map { "\(prefix).\($0)" } ?? prefix
+    }
+}
+
 /// The one "go" on a screen. Never two on one screen. There is no disabled
 /// look: hide an action that cannot run; where a field blocks it, the
 /// field's own message says why, in 3 words or fewer.
@@ -14,21 +27,27 @@ public struct WSIEPrimaryButton: View {
     private let systemImage: String?
     private let size: WSIEButtonSize
     private let isLoading: Bool
+    private let identifier: String?
     private let action: () -> Void
 
     /// - Parameter isLoading: keeps the label and swaps the trailing icon for
     ///   a spinner. The button stays tappable; use it only where a second tap is safe.
+    /// - Parameter identifier: names the button for tests and the audit; it
+    ///   follows `WSIEPrimaryID.prefix`. Pass it here: the design lint refuses
+    ///   an identifier chained onto the button, which would replace the prefix.
     public init(
         _ title: String,
         systemImage: String? = nil,
         size: WSIEButtonSize = .large,
         isLoading: Bool = false,
+        identifier: String? = nil,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.systemImage = systemImage
         self.size = size
         self.isLoading = isLoading
+        self.identifier = identifier
         self.action = action
     }
 
@@ -37,6 +56,7 @@ public struct WSIEPrimaryButton: View {
             WSIEButtonLabel(title: title, systemImage: systemImage, size: size, color: WSIEColor.onAccent, isLoading: isLoading)
         }
         .buttonStyle(WSIEPressStyle(.primary))
+        .accessibilityIdentifier(WSIEPrimaryID.identifier(identifier))
     }
 }
 
@@ -85,6 +105,34 @@ public struct WSIEIconButton: View {
                 .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
         }
         .buttonStyle(WSIEPressStyle(isPrimary ? .primary : .secondary))
+        .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+/// A secondary icon button that opens a system menu: "More" on a saved
+/// meal. 44 pt, and `accessibilityLabel` names the whole target ("More for
+/// Thai Basil Kitchen"). `items` are plain system `Button`s; one that
+/// deletes takes `role: .destructive`.
+public struct WSIEIconMenu<Items: View>: View {
+    private let systemImage: String
+    private let accessibilityLabel: String
+    private let items: Items
+
+    public init(systemImage: String, accessibilityLabel: String, @ViewBuilder items: () -> Items) {
+        self.systemImage = systemImage
+        self.accessibilityLabel = accessibilityLabel
+        self.items = items()
+    }
+
+    public var body: some View {
+        Menu {
+            items
+        } label: {
+            WSIESymbol(systemImage, style: WSIEType.button, color: WSIEColor.textPrimary)
+                .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
+        }
+        .menuStyle(.button)
+        .buttonStyle(WSIEPressStyle(.secondary))
         .accessibilityLabel(accessibilityLabel)
     }
 }
