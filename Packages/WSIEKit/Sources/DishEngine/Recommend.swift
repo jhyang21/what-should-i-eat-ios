@@ -118,7 +118,7 @@ enum Recommender {
         let mode: SessionMode
         /// Positions in `post` that may be shown.
         let allowed: (Int) -> Bool
-        /// Overrides the primary's reason (refinements).
+        /// Overrides the primary's reason (refinements); nil gives the normal one.
         let primaryReason: String?
         /// Forces the primary: instant mode samples it (never held back),
         /// and a choose act names it (spec section 5, "Choose").
@@ -209,6 +209,14 @@ enum Recommender {
             notices: s.filter.notices(i, core),
             probability: k.map { input.post.p[$0] } ?? 0,
             citations: cites)
+    }
+
+    /// `template` with the dish's name for `{dish}`, or nil when the current
+    /// restrictions fail the dish or it is not approved. The only way a dish's
+    /// name gets into a reason (`ReasonNameTests`).
+    static func naming(_ i: Int, in template: String, _ base: SessionBase) -> String? {
+        guard base.allowed[i] else { return nil }
+        return UnicodeText.filling(template, "{dish}", with: base.core.dishes[i].name)
     }
 
     /// Up to `citeMax` answers with c > 0 and m ≥ `citeMinMatch`, plus the

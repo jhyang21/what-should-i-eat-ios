@@ -188,7 +188,7 @@ struct DecideRebuildTests {
         Issue.record("no refine lost its improvement under a tighter set")
     }
 
-    /// The replay drops a saved refine that names a dish whose review is no
+    /// `apply`, which the replay uses, drops a refine that names a dish no
     /// longer approved, and keeps it while the dish is approved.
     @Test func aRefineThatNamesAnUnapprovedDishIsDropped() throws {
         let bundled = try Catalogue.bundled()
@@ -204,6 +204,29 @@ struct DecideRebuildTests {
             let revealed = engine.startSession(context: context).recommendNow()
             let act = SessionAction.refine(Refinement(.moreLike, dishId: dish.id))
             #expect((DecideModel.apply(act, to: revealed) != nil) == kept, "\(status)")
+        }
+    }
+
+    /// A "More like this" still applies once the restrictions fail the dish
+    /// it names, but no text on the reveal names that dish.
+    @Test func aRefineOnADishNowRestrictedKeepsTheActAndNotTheName() throws {
+        let harness = try DecideHarness()
+        let model = harness.model()
+        for seed in Self.seeds {
+            try fresh(harness, model, seed: seed)
+            model.justTellMe()
+            model.settle()
+            let named = try #require(model.shown).primary.dish
+            #expect(model.refine(.moreLike))
+            #expect(try #require(model.shown).primary.reason.contains(named.name))
+            let made = model.session?.actions
+            try harness.restrict(model, try #require(restrictionsHiding(named, harness.deps)))
+            let shown = try #require(model.shown)
+            #expect(model.session?.actions == made)
+            for pick in [shown.primary] + shown.alternatives {
+                #expect(!pick.reason.isEmpty)
+                #expect(!"\(pick.reason) \(pick.contrast ?? "")".contains(named.name))
+            }
         }
     }
 

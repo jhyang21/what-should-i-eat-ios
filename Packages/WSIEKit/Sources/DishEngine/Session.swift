@@ -467,7 +467,6 @@ struct SessionState: Sendable {
         let core = base.core
         let c = core.config
         guard let star = subject(op, base) else { return .failure(RefineFailure(closest: nil)) }
-        let name = core.dishes[star].name
         var next = self
         next.finished = true
         next.instant = nil
@@ -486,7 +485,7 @@ struct SessionState: Sendable {
                 if sim > c.moreLikeMaxSimilarity { next.excluded[i] = true }
             }
             next.excluded[star] = true
-            next.reasonOverride = UnicodeText.filling(c.text.moreLike, "{dish}", with: name)
+            next.reasonOverride = Recommender.naming(star, in: c.text.moreLike, base)
         case .lighter, .cheaper, .lessSpicy, .warmer:
             guard let axis = c.refineAxes[op.kind.rawValue] else { return .failure(RefineFailure(closest: nil)) }
             let ref = core.attr(star, axis.attribute)
@@ -533,8 +532,8 @@ struct SessionState: Sendable {
             next.strict = rule
             let words = c.text.contrast[axis.attribute] ?? []
             let word = words.count == 2 ? words[axis.lower ? 0 : 1] : ""
-            next.reasonOverride = UnicodeText.filling(UnicodeText.filling(c.text.refined, "{word}", with: word),
-                                                      "{dish}", with: name)
+            next.reasonOverride = Recommender.naming(
+                star, in: UnicodeText.filling(c.text.refined, "{word}", with: word), base)
         }
         next.advance(base)
         return .success(next)

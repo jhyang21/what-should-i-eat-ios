@@ -1513,7 +1513,8 @@ In `DecideRebuildTests` (A):
 
 1. an answer to a question the new context no longer asks is dropped;
    later answers still apply where the new session asks them;
-2. a refine with no strict improvement under the new filter is dropped;
+2. a refine with no strict improvement under the new filter is dropped,
+   and so is one that names a dish no longer approved;
 3. `recommendNow` when the new context has no dish is dropped, and the
    state is `.noDishes(canUndo: false)`;
 4. `choose(dishId)` is dropped when the session may no longer show the
@@ -1524,7 +1525,9 @@ In `DecideRebuildTests` (A):
 5. restrictions that pass no dish give `.noDishes(canUndo: false)`; the
    acts stay in the model, and removing the restriction brings the
    session back;
-6. any drop sets the notice; no drop sets none.
+6. any drop sets the notice; no drop sets none;
+7. a refine that names a dish the new filter fails is kept unless case 2
+   drops it, and no reason or contrast names that dish.
 
 ### 7.3 Where the code changed a first ruling (approved)
 
