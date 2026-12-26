@@ -82,6 +82,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/chicken-tikka-masala",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Grilled chicken in a creamy spiced tomato sauce",
    "review": {
     "status": "approved",
@@ -176,6 +179,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/butter-chicken",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Tandoori chicken in a mild, buttery tomato cream sauce",
    "review": {
     "status": "approved",
@@ -376,6 +382,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/lamb-rogan-josh",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Slow-cooked lamb in a spiced yogurt and tomato gravy",
    "review": {
     "status": "approved",
@@ -554,6 +563,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/palak-paneer",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Cubes of fresh cheese in a creamy spiced spinach sauce",
    "review": {
     "status": "approved",
@@ -640,6 +652,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/chana-masala",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Chickpeas simmered in a tangy spiced tomato and onion gravy",
    "review": {
     "status": "approved",
@@ -725,6 +740,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/dal-makhani",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Black lentils and kidney beans slow-cooked with butter and cream",
    "review": {
     "status": "approved",
@@ -996,6 +1014,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/vegetable-korma",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Mixed vegetables in a mild, creamy cashew sauce",
    "review": {
     "status": "approved",
@@ -1093,6 +1114,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/malai-kofta",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Fried potato and cheese dumplings in a rich cashew cream sauce",
    "review": {
     "status": "approved",
@@ -1400,6 +1424,9 @@
     "fallback": "south indian"
    },
    "imageKey": "dish/medu-vada",
+   "art": {
+    "form": "ring"
+   },
    "blurb": "Fried lentil doughnuts, crisp outside and fluffy inside, with sambar and chutney",
    "review": {
     "status": "approved",
@@ -2093,6 +2120,9 @@
     "fallback": "indian"
    },
    "imageKey": "dish/gulab-jamun",
+   "art": {
+    "form": "syrup_ball"
+   },
    "blurb": "Fried milk dumplings soaked in warm cardamom and rose syrup",
    "review": {
     "status": "approved",

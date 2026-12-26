@@ -526,6 +526,9 @@
     "fallback": "taiwanese"
    },
    "imageKey": "dish/dan-bing",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Thin wheat crepe cooked with egg and scallion, rolled with soy glaze",
    "review": {
     "status": "approved",
@@ -611,6 +614,9 @@
     "fallback": "taiwanese"
    },
    "imageKey": "dish/soy-milk-and-youtiao",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Warm sweet soy milk with a long crisp fried dough stick for dipping",
    "review": {
     "status": "approved",
@@ -881,6 +887,9 @@
     "fallback": "shaved ice"
    },
    "imageKey": "dish/mango-shaved-snow",
+   "art": {
+    "form": "spoon_dessert"
+   },
    "blurb": "Milky shaved snow piled with fresh mango and a condensed milk drizzle",
    "review": {
     "status": "approved",
@@ -1050,6 +1059,9 @@
     "fallback": "taiwanese"
    },
    "imageKey": "dish/sweet-potato-congee",
+   "art": {
+    "form": "porridge"
+   },
    "blurb": "Plain rice porridge cooked with chunks of sweet potato",
    "review": {
     "status": "approved",

@@ -1993,6 +1993,9 @@
     "fallback": "steakhouses"
    },
    "imageKey": "dish/ribeye-steak",
+   "art": {
+    "form": "whole_steak"
+   },
    "blurb": "Grilled bone-in or boneless ribeye finished with garlic butter",
    "review": {
     "status": "approved",
@@ -3354,6 +3357,9 @@
     "fallback": "bagels"
    },
    "imageKey": "dish/peanut-butter-bagel",
+   "art": {
+    "form": "ring"
+   },
    "blurb": "A toasted plain bagel spread with peanut butter",
    "review": {
     "status": "approved",
@@ -3608,6 +3614,9 @@
     "fallback": "dessert"
    },
    "imageKey": "dish/italian-ice",
+   "art": {
+    "form": "spoon_dessert"
+   },
    "blurb": "Smooth shaved fruit ice in flavors like lemon and cherry",
    "review": {
     "status": "approved",

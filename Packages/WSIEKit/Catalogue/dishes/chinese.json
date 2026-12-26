@@ -415,6 +415,9 @@
     "fallback": "sichuan"
    },
    "imageKey": "dish/mapo-tofu",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Soft tofu and minced pork in a numbing, spicy chili sauce",
    "review": {
     "status": "approved",
@@ -1067,6 +1070,9 @@
     "fallback": "chinese"
    },
    "imageKey": "dish/egg-rolls",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Crisp fried wrapper filled with pork and cabbage",
    "review": {
     "status": "approved",
@@ -1158,6 +1164,9 @@
     "fallback": "chinese"
    },
    "imageKey": "dish/vegetable-spring-rolls",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Thin crisp wrappers filled with cabbage, carrot and mushroom",
    "review": {
     "status": "approved",
@@ -1842,6 +1851,9 @@
     "fallback": "hot pot"
    },
    "imageKey": "dish/sichuan-hot-pot",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Table-top bubbling chili broth for cooking meat, seafood and vegetables",
    "review": {
     "status": "approved",
@@ -2370,6 +2382,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/egg-tarts",
+   "art": {
+    "form": "tart"
+   },
    "blurb": "Flaky pastry shell with a smooth baked egg custard",
    "review": {
     "status": "approved",
@@ -2460,6 +2475,9 @@
     "fallback": "chinese dessert"
    },
    "imageKey": "dish/tanghulu",
+   "art": {
+    "form": "skewer"
+   },
    "blurb": "Fruit on a skewer in a thin, glassy shell of hard candy",
    "review": {
     "status": "approved",

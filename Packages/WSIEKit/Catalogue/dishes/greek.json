@@ -336,6 +336,9 @@
     "fallback": "greek"
    },
    "imageKey": "dish/moussaka",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Baked layers of eggplant and spiced meat sauce under creamy bechamel",
    "review": {
     "status": "approved",
@@ -418,6 +421,9 @@
     "fallback": "greek"
    },
    "imageKey": "dish/pastitsio",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Baked tube pasta with cinnamon beef sauce and a thick bechamel top",
    "review": {
     "status": "approved",
@@ -929,6 +935,9 @@
     "fallback": "greek"
    },
    "imageKey": "dish/spanakopita",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Flaky phyllo filled with spinach, feta and herbs",
    "review": {
     "status": "approved",
@@ -1012,6 +1021,9 @@
     "fallback": "greek"
    },
    "imageKey": "dish/dolmades",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Grape leaves rolled around lemony herbed rice",
    "review": {
     "status": "approved",
@@ -1495,6 +1507,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/baklava",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Layers of buttery phyllo and chopped nuts soaked in honey syrup",
    "review": {
     "status": "approved",
@@ -1591,6 +1606,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/loukoumades",
+   "art": {
+    "form": "ball"
+   },
    "blurb": "Fried yeast dough puffs with honey syrup, cinnamon and walnuts",
    "review": {
     "status": "approved",
@@ -1831,6 +1849,9 @@
     "fallback": "greek"
    },
    "imageKey": "dish/fava-santorini",
+   "art": {
+    "form": "dip"
+   },
    "blurb": "Smooth yellow split pea purée with olive oil, red onion and capers",
    "review": {
     "status": "approved",
