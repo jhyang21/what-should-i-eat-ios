@@ -65,7 +65,7 @@ extension TourChecks {
         let all = page + 1
         let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "More for "))
         let heading = app.staticTexts[TourID.Meals.saved]
-        guard let top = restingY(heading) else {
+        guard let top = ScreenshotTour.restingY(heading) else {
             XCTFail("meals-saved-long: the page never came to rest")  // tour-failure: state
             return
         }
@@ -75,18 +75,11 @@ extension TourChecks {
         }
         XCTAssertEqual(rows.count, all, "meals-saved-long: the last row never came")  // tour-failure: state
         for _ in 0..<all {
-            guard let y = restingY(heading), y < top - AuditScreen.frameNoise else { break }
+            guard let y = ScreenshotTour.restingY(heading), y < top - AuditScreen.frameNoise else { break }
             app.swipeDown()
         }
-        XCTAssertEqual(restingY(heading) ?? .infinity, top, accuracy: AuditScreen.frameNoise,  // tour-failure: state
+        XCTAssertEqual(ScreenshotTour.restingY(heading) ?? .infinity, top, accuracy: AuditScreen.frameNoise,  // tour-failure: state
                        "meals-saved-long: the page did not rest at its top again")
-    }
-
-    /// Where `element` comes to rest; nil when it still moves after 25 reads,
-    /// the tour's own guard and pause (`ScreenshotTour.maxRestReads`,
-    /// `restInterval`).
-    private static func restingY(_ element: XCUIElement) -> CGFloat? {
-        TourStep.rest(maxReads: 25, read: { element.frame.minY }, pause: { Thread.sleep(forTimeInterval: 0.2) })
     }
 
     /// An Apple place carries its source's tag.

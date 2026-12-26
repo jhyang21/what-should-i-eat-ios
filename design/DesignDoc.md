@@ -699,7 +699,9 @@ Haptics setting turns them all off; there is no in-app switch.
   `.minimumScaleFactor(` outside `Typography.swift`. The tour's
   `dynamicType` audit also flags a clamp as a failure (probe run
   48773169558, every configuration).
-- Put text rows in a plain `VStack`, not a `LazyVStack`. The Meals rows
+- Put text rows in a plain stack, not a `LazyVStack` or `LazyHStack`. The
+  lint refuses both names; a stack that holds no text takes
+  `// design-lint: allow <reason>` on its line. The Meals rows
   failed the `dynamicType` audit in a lazy one (screenshots run
   51852284315) and passed in a plain one with the same frames
   (screenshots run 51870859196). A list with no small bound builds a window
@@ -1297,6 +1299,7 @@ These rules are enforced by checks, not by review.
   - any `.font` or built font outside `Typography.swift`, and any
     `.lineLimit` or `.truncationMode` there too (section 6);
   - a Dynamic Type clamp (section 6);
+  - a `LazyVStack` or `LazyHStack` (section 6);
   - a fixed `height:` or finite `maxHeight:` on a view that may hold text
     (section 6);
   - a number other than 0 and 1 anywhere but a count: a call argument

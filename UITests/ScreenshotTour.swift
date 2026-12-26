@@ -304,6 +304,14 @@ final class ScreenshotTour: XCTestCase {
         save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
 
+    /// Where the top edge of `element` comes to rest; nil when it still
+    /// moves after `maxRestReads` reads.
+    @MainActor
+    static func restingY(_ element: XCUIElement) -> CGFloat? {
+        TourStep.rest(maxReads: maxRestReads, read: { element.frame.minY },
+                      pause: { Thread.sleep(forTimeInterval: restInterval) })
+    }
+
     /// One step down (`TourStep.down`), each wait timed into `waited`.
     /// Pixels cannot tell the bottom: the scroll bar is still fading there,
     /// so two screens differ (screenshots run 48675867887).
@@ -313,8 +321,7 @@ final class ScreenshotTour: XCTestCase {
         func rested() -> CGFloat? {
             let began = Date()
             defer { waited += Date().timeIntervalSince(began) }
-            return TourStep.rest(maxReads: Self.maxRestReads, read: { end.frame.minY },
-                                 pause: { Thread.sleep(forTimeInterval: Self.restInterval) })
+            return Self.restingY(end)
         }
         return TourStep.down(from: shownY, maxStep: maxStep, maxDrags: Self.maxDragsPerStep,
                              rested: { rested() }, drag: {

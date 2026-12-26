@@ -1350,7 +1350,9 @@ class doc and supabase/README.md point to it:
 - R4: a ref is asked at most once per cache lifetime, found or gone, and
   lookups of a ref while its ask runs share that ask. A lookup cancelled
   while others wait leaves the ask to them; the ask is cancelled when
-  every lookup waiting on it was. A search answer also files each place
+  every lookup waiting on it was. An ask cancelled before its answer
+  arrives files nothing, so the next lookup may send it again (known
+  limit, `docs/compile-risk.md`, section 7). A search answer also files each place
   with a stable id by ref, without distance, so a place a search just
   showed needs no lookup.
 

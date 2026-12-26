@@ -6,9 +6,8 @@ import WSIEServices
 
 /// The rows built of either Meals list. It builds more when the last one
 /// built comes on screen (`MealsWindow`), and tells each row whether it is
-/// on screen. The tour's one long state, `meals-saved-long`, runs this
-/// growth for Saved; no test covers the closures `MealsContent` gives it for
-/// History.
+/// on screen. The tour's `meals-saved-long` checks this growth for Saved; no
+/// test grows History through the view, only its model.
 struct MealsList<Row: Identifiable, Content: View>: View {
     let built: ArraySlice<Row>
     let isCut: (Row) -> Bool

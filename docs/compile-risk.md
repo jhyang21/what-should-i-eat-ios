@@ -726,3 +726,11 @@ Run time (open until the named check passes):
    the page's top and may carry on into the sheet and move or close it. The
    check then fails; it cannot pass by mistake. Removed when the screenshot
    run passes `meals-saved-long` in all four configurations.
+
+Known limit, `LivePlaceLookup.leave`: when a Meals row leaves the screen, the
+sheet closes or the list reloads, and no other lookup waits on the place,
+the ask is cancelled even if it was already sent. An ask cancelled before its
+answer arrives files nothing, so the next lookup may send it again and cost
+one more of the day's Yelp lookups. Yelp is off in the first public build. Removed
+when a sent request finishes and fills the cache, and only queued ones
+cancel.

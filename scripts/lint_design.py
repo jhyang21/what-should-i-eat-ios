@@ -35,6 +35,9 @@ Fails (exit 1) when a view file:
     which puts a solid backdrop over the status bar (DesignDoc.md, section 2,
     Scrolling); a scroll view that never reaches the status bar gives its
     reason on the line,
+  - names `LazyVStack` or `LazyHStack`: text rows in a lazy stack fail the
+    dynamicType audit (DesignDoc.md, section 6); a stack that holds no text
+    gives its reason on the line,
   - is a gallery file with a line of code outside a `#if DEBUG` block, or
     names a gallery symbol outside a `#if DEBUG` block, so no gallery code
     reaches Release,
@@ -234,6 +237,8 @@ LINES_OUTSIDE_TYPOGRAPHY = "line limit set outside Typography.swift; use .wsieLi
 CLAMP_OUTSIDE_TYPOGRAPHY = ("Dynamic Type clamped outside Typography.swift; text grows with the reader's setting "
                             "(DesignDoc.md, section 6)")
 TYPOGRAPHY_ONLY = {FONT_OUTSIDE_TYPOGRAPHY, LINES_OUTSIDE_TYPOGRAPHY, CLAMP_OUTSIDE_TYPOGRAPHY}
+LAZY_STACK = ("lazy stack; text rows in one fail the dynamicType audit, so use a plain stack and build a long list "
+              "a window at a time (DesignDoc.md, section 6)")
 
 # (pattern, message). Run on text with strings and comments blanked.
 FORBIDDEN = [
@@ -254,6 +259,7 @@ FORBIDDEN = [
     (re.compile(r"(?<!\w)\.(?:dynamicTypeSize|minimumScaleFactor)\s*\("), CLAMP_OUTSIDE_TYPOGRAPHY),
     (re.compile(r"\.(?:environment|transformEnvironment)\s*\(\s*\\\s*\.\s*(?:dynamicTypeSize|sizeCategory)\b"),
      CLAMP_OUTSIDE_TYPOGRAPHY),
+    (re.compile(r"\bLazy[VH]Stack\b"), LAZY_STACK),
 ]
 
 # A fixed or capped height on a view with text clips the text when it grows
