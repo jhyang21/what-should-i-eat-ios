@@ -149,12 +149,6 @@ struct MealsFailureLine: View {
     }
 }
 
-/// PROBE, not for merge: a plain stack in place of `LazyVStack`, to see if
-/// the lazy stack causes the Dynamic Type finding on the last row. Every
-/// saved row asks for its place at once, against app-spec 6.3. Owner: branch C, who
-/// reverts this commit once one screenshot run has shown the Meals states.
-private typealias MealsUnlazyProbe = VStack
-
 /// The list the segment names, its empty state, or the read error. Before
 /// the first read nothing shows here, and no words stand in for rows.
 struct MealsContent: View {
@@ -175,7 +169,7 @@ struct MealsContent: View {
                 } else {
                     // Lazy, so a row asks for its place only once it is on
                     // screen (app-spec 6.3).
-                    MealsUnlazyProbe(alignment: .leading, spacing: WSIESpace.s6) {
+                    LazyVStack(alignment: .leading, spacing: WSIESpace.s6) {
                         ForEach(model.saved) { meal in
                             MealsSavedRow(model: model, meal: meal)
                         }
@@ -185,7 +179,7 @@ struct MealsContent: View {
                 if model.history.isEmpty {
                     WSIEStateView(title: MealsCopy.noHistory)
                 } else {
-                    MealsUnlazyProbe(alignment: .leading, spacing: WSIESpace.s6) {
+                    LazyVStack(alignment: .leading, spacing: WSIESpace.s6) {
                         ForEach(model.history) { entry in
                             MealsHistoryRow(model: model, entry: entry)
                         }

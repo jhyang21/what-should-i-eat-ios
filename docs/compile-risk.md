@@ -699,18 +699,11 @@ Run time (open until the named check passes):
    only rows on screen ask, once per load. Removed when a device run with
    more saved Yelp meals than fit on screen shows asks only for the rows
    shown (6.3).
-   `MealsUnlazyProbe` stands in for the lazy stack for one screenshot run,
-   so this entry does not hold until that commit is reverted. Not for merge.
-3. `meals-forget-confirm`: `MealsConfirmationView` in a `.sheet(item:)`
-   over the Meals sheet, set before the Meals sheet itself is up. The
-   second sheet may not open in the same pass, or the tour's scrolls may
-   dismiss it. Removed when the screenshot run passes the state in all
-   four configurations.
-4. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
+3. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
    question as a `.staticText` and for Yes and No as `.button`, each by its
    spoken label. Removed when the screenshot run passes it in all four
    configurations.
-5. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
+4. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
    line returns `.systemAction`, so a tap on the logo or the link must
    record `place_opened` and still open Yelp. `MealsModelTests` covers the
    record alone. Removed when a device pass opens Yelp from both.
