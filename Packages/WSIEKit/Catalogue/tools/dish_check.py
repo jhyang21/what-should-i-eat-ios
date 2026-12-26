@@ -1631,7 +1631,10 @@ def check_allocation(path, emit):
     for c, items in cu.items():
         if c not in CUISINES:
             emit(f"{path}: -: allocation: unknown cuisine {c!r}")
-        for x in items if isinstance(items, list) else []:
+        if not isinstance(items, list):
+            emit(f"{path}: -: allocation: {c!r} must be a list of {{id, name}}")
+            continue
+        for x in items:
             did = x.get("id") if isinstance(x, dict) else None
             if not isinstance(x, dict) or set(x) != {"id", "name"} or not isinstance(did, str) or not SLUG.match(did):
                 emit(f"{path}: {did}: allocation: each entry is {{id, name}} with a slug id")
@@ -4435,6 +4438,13 @@ def self_test():
             failures.append("allocation duplicate not caught")
         if not any(": allocation: 'veggie-test-bowl' is not in" in ln for ln in lines):
             failures.append("allocation not enforced")
+        not_a_list = os.path.join(tmp, "alloc", "not-a-list.json")
+        with open(not_a_list, "w", encoding="utf-8") as f:
+            json.dump({"cuisines": {"american": "x"}}, f)
+        lines = []
+        run([tmp], emit=lines.append, allocation=not_a_list, reviews=None)
+        if not any(": allocation: 'american' must be a list" in ln for ln in lines):
+            failures.append("allocation cuisine that is not a list not caught")
         with open(os.path.join(tmp, "american.missing.json"), "w", encoding="utf-8") as f:
             json.dump({"cuisine": "american", "missing": [
                 {"id": "cheddar", "name": "Cheddar", "classes": ["dairy"], "note": "x", "neededBy": ["veggie-test-bowl"]},
