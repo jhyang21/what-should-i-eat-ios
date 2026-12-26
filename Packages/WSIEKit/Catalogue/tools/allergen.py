@@ -6,9 +6,9 @@ Usage (from the Catalogue folder):
     python -B tools/allergen.py record --round <id> --cuisine <id>   record the review and its findings in findings.json
     python -B tools/allergen.py --self-test
 
-A reviewer sees the full dish record and its ingredients, so a review covers a dish only at the fingerprint its packet
-gave. A later change to the dish needs a reviewer again: --stale writes packets only for dishes no allergen review
-covers at their current fingerprint.
+A reviewer sees the dish record (its review and art aside) and its ingredients, so a review covers a dish only at the
+fingerprint its packet gave. A later change to the dish needs a reviewer again: --stale writes packets only for dishes
+no allergen review covers at their current fingerprint.
 """
 
 import copy
@@ -60,7 +60,7 @@ def packet_entry(d):
     ings, cus = dc.strings(d.get("ingredients")), dc.strings(d.get("cuisines"))
     named = sorted(set(ings) | set(dc.strings(d.get("sometimes"))) | set(dc.strings(d.get("absentChecked"))))
     return {"dish": d["id"], "fingerprint": dc.fingerprint(d),
-            "record": {k: v for k, v in d.items() if k != "review"},
+            "record": dc.reviewed_facts(d),
             "ingredients": {i: dc.INGS[i] for i in named},
             "cuisineMayContain": dc.cuisine_defaults(d),
             "rules": [f"hidden:{r['id']}" for r in dc.RULES if dc.rule_matches(r["match"], d, names, ings, cus)]
@@ -252,6 +252,8 @@ def self_test():
     e = packet_entry(d)
     if "review" in e["record"] or e["statuses"] != dc.statuses(d, True) or set(e["ingredients"]) < set(d["ingredients"]):
         failures.append(f"packet entry: {sorted(e)}")
+    if packet_entry(dict(d, art=dc.SAMPLE_ART)) != e:
+        failures.append("packet entry: a dish's art reaches the reviewer")
     packet = {"round": "a1", "cuisine": "american", "prompt": "0" * 64, "dishes": [e]}
     absent = next(c for c in dc.CLASSES if e["statuses"][c] == "absent")
     marked = next(c for c in dc.CLASSES if e["statuses"][c] != "absent")

@@ -9,7 +9,7 @@ of the dish should fail. People with allergies rely on this catalogue, so a wron
 Your packet file holds one cuisine. For each dish it gives:
 
 - `dish` and `fingerprint`: copy both into your return file unchanged.
-- `record`: the full dish record.
+- `record`: the dish record, without its review and its `art` (how the picture is drawn).
 - `ingredients`: the record of every ingredient the dish names, with its `classes`, its own `mayContain` and notes.
 - `cuisineMayContain`: the classes every dish of its cuisines may contain by default.
 - `rules`: the ids of the lint rules the dish matches (hidden ingredients, and the shared equipment it states,

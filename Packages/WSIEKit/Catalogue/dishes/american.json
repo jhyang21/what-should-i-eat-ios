@@ -1033,6 +1033,9 @@
     "fallback": "bagels"
    },
    "imageKey": "dish/bagel-cream-cheese",
+   "art": {
+    "form": "ring"
+   },
    "blurb": "Toasted chewy bagel spread with cream cheese",
    "review": {
     "status": "approved",

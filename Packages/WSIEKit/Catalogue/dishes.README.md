@@ -49,6 +49,7 @@ Drafters do not write in the repo. Two folders matter (the commands below are fo
 | `ingredients`, `sometimes`, `sources`, `mayContain`, `crossContact`, `equipment`, `crossContactChecked`, `adaptable`, `absentChecked`, `claims` | see "Ingredients and allergens". `sometimes`, `sources` and `crossContactChecked` are optional and default to empty. `equipment` is required, even when empty. |
 | `search` | see "Search terms" |
 | `imageKey` | `dish/<id>` |
+| `art` | optional; `form`, the shape of the food in the picture, from `enums.json` `art`. Leave it out when the picture needs no such word. A change costs no approval |
 | `blurb` | one plain line, 80 characters at most, about what is in it and how it eats. No diet words, no "safe", "free of", "-free", "certified", "halal" or "kosher". |
 
 Unknown fields are errors. There is no `vegan`, `contains` or similar field: diet facts come only from ingredients.

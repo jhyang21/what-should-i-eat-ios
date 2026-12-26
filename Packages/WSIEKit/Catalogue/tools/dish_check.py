@@ -21,6 +21,7 @@ Allergen model: mayContain (the recipe varies; an ingredient's own mayContain an
 sometimes ingredients fold in) fails every preset that excludes the class; crossContact (shared fryer, grill, wok)
 fails only allergy presets. Claims must equal exactly the presets the dish passes.
 """
+import ast
 import copy
 import functools
 import hashlib
@@ -63,6 +64,7 @@ VOCAB_SHAPES = {
         "attributes": [{"id": str, "min": int, "max": int, "scale": str}, ...],
         "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
         "asks": [{"id": str, "means": str, "allowsBase": bool, "minSources": int, "manyItems": bool, "atPlating": bool}, ...],
+        "art": {"form": [str, ...]},
         "sourceKinds": [{"id": str, "means": str, "provesSide": bool}, ...],
         "restrictions": [{"id": str, "label": str, "excludes": [str, ...], "?excludesTogether": [[str]],
                           "adaptableAllowed": bool, "allergy": bool, "searchQualifier": (str, None), "disclosure": str,
@@ -277,8 +279,9 @@ SIDE_KINDS = " or ".join(k for k, v in SOURCE_KINDS.items() if v["provesSide"]) 
 
 KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures", "proteins", "seasons",
         "popularity", "availability", "ingredients", "mayContain", "crossContact", "adaptable", "absentChecked", "claims", "search",
-        "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources"}
-OPTIONAL = {"seasons", "sometimes", "crossContactChecked", "alcoholic", "sources"}  # alcoholic: on drinks only (rule drink)
+        "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources", "art"}
+OPTIONAL = {"seasons", "sometimes", "crossContactChecked", "alcoholic", "sources", "art"}  # alcoholic: on drinks only (rule drink)
+NOT_REVIEWED = {"review", "art"}
 SOURCE_KEYS = {"kind", "for", "source"}  # a dish sources entry
 ADAPTABLE_KEYS = {"remove", "ask", "note"}  # an adaptable entry; sources is optional
 SEARCH_KEYS = {"term", "alt", "fallback"}
@@ -575,15 +578,34 @@ def strings(x):
     return [v for v in x if isinstance(v, str)] if isinstance(x, list) else []
 
 
+def reviewed_facts(d):
+    """The dish as an allergen reviewer judges it: without its review record and its drawing facts."""
+    return {k: v for k, v in d.items() if k not in NOT_REVIEWED}
+
+
+def check_art(d, err):
+    """Rule art: how the picture is drawn, in the closed words of enums.json art."""
+    if "art" not in d:
+        return
+    art, words = d["art"], E["art"]
+    if not isinstance(art, dict) or not art:
+        return err("art", "art must be a non-empty object; leave it out when there is nothing to say")
+    for k in sorted(art):
+        if k not in words:
+            err("art", f"unknown art key {k!r}")
+        elif art[k] not in words[k]:
+            err("art", f"unknown {k} {art[k]!r}")
+
+
 def fingerprint(d):
-    """sha256 over the facts an approval rests on: the dish without its review, every ingredient record it names, the
+    """sha256 over the facts an approval rests on: the dish's reviewed facts, every ingredient record it names, the
     hidden rules it matches, the equipment rules it states, inherits or matches (with the shares for its cuisines), its cuisines'
     defaults (none for a drink) and CHECKER_SCHEMA. Any other vocabulary edit (synonyms, classImplies, a rule the dish does not use, another
     cuisine's sharesByCuisine) leaves it alone."""
     names = strings([d.get("name")]) + strings(d.get("aliases"))
     ings, cus = strings(d.get("ingredients")), strings(d.get("cuisines"))
     named = set(ings) | set(strings(d.get("sometimes"))) | set(strings(d.get("absentChecked")))
-    facts = {"schema": CHECKER_SCHEMA, "dish": {k: v for k, v in d.items() if k != "review"},
+    facts = {"schema": CHECKER_SCHEMA, "dish": reviewed_facts(d),
              "ingredients": {i: INGS.get(i) for i in sorted(named)},
              "rules": [r for r in RULES if rule_matches(r["match"], d, names, ings, cus)],
              "equipment": [dict({k: v for k, v in q.items() if k != "sharesByCuisine"}, shares=rule_shares(q, cus))
@@ -684,6 +706,7 @@ def check_dish(d, cuisine, ship, err, ledger):
         err("id-slug", f"id {did!r} must match ^[a-z0-9-]+$")
     if d.get("imageKey") != f"dish/{did}":
         err("image-key", f"imageKey must be 'dish/{did}'")
+    check_art(d, err)
     if not name.strip():
         err("schema", "name must be non-empty text")
     if not str_list(d.get("aliases", [])):
@@ -1940,7 +1963,7 @@ def uncommitted(path, d):
     rel = os.path.relpath(path, CAT).replace(os.sep, "/")
     old = at_head(rel)
     olds = [x for x in old["dishes"] if isinstance(x, dict) and x.get("id") == d["id"]] if isinstance(old, dict) else []
-    if [{k: v for k, v in x.items() if k != "review"} for x in olds] != [{k: v for k, v in d.items() if k != "review"}]:
+    if [reviewed_facts(x) for x in olds] != [reviewed_facts(d)]:
         out.append(f"{d['id']} in {rel} differs from HEAD; commit it first")
     return head.strip(), out
 
@@ -2052,6 +2075,8 @@ ONE_SOURCE = TWO_SOURCES[:1]
 # a fattoush test dish that pita's accounting exception (hidden-ingredients.json) lets past the soy pita may carry
 FATTOUSH = _many(_set(["id"], "fattoush"), _set(["imageKey"], "dish/fattoush"), _set(["name"], "Fattoush test bowl"),
                  _set(["ingredients"], GOOD["ingredients"] + ["couscous"]), _set(["mayContain"], ["sesame"]))
+
+SAMPLE_ART = {"form": E["art"]["form"][0]}
 
 BAD = [
     ("schema", _set(["vegan"], True)),
@@ -2374,6 +2399,11 @@ BAD = [
     ("drink", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], True))),
     ("drink", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], False),
                     _set(["ingredients"], GOOD["ingredients"] + [SPIRIT]))),
+    ("art", _set(["art"], dict(SAMPLE_ART, contains="peanut"))),
+    ("art", _set(["art"], {"form": "no-such-form"})),
+    ("art", _set(["art"], {"form": [SAMPLE_ART["form"]]})),
+    ("art", _set(["art"], {})),
+    ("art", _set(["art"], "ring")),
     ("review", _set(["review", "commit"], "Dec 10")),
     ("review", _set(["review", "fingerprint"], "abc")),
     ("review", _set(["review", "panel"], " ")),
@@ -3637,7 +3667,7 @@ def review_test():
         if rc != 1 or "differs from HEAD" not in out:
             failures.append(f"approve with uncommitted facts: exit {rc}: {out[-300:]}")
         with open(dish_file, "w", encoding="utf-8") as f:
-            f.write(text)
+            json.dump({"cuisine": "american", "dishes": [dict(GOOD, art=SAMPLE_ART)]}, f)
         rc, out = cli("--approve", GOOD["id"])
         rv = review_of()
         if rc != 0 or rv != dict(approved["review"], commit=head, panel=None):
@@ -3738,6 +3768,7 @@ def shape_keys(s, seen=frozenset()):
 
 
 DISH_SHAPE = ({(k, k in OPTIONAL) for k in KEYS} | {(k, False) for k in SOURCE_KEYS | ADAPTABLE_KEYS | SEARCH_KEYS}
+              | {(k, True) for k in VOCAB_SHAPES["enums.json"]["art"]}
               | {(k, False) for k in REVIEW_KEYS})  # adaptable sources is optional, as the dish key is
 
 
@@ -3804,6 +3835,64 @@ def coverage_test():
         got = [ln for ln in lines if ln.startswith(f"FAIL {slot} x vegetarian")]
         if (want is None and got) or (want is not None and not any(want in ln for ln in got)):
             out.append(f"coverage {name}: got {got}")
+    return out
+
+
+def decided(d):
+    """Everything this file works out from a dish that a diner or an approval rests on."""
+    errors = []
+    check_dish(d, d["cuisines"][0], False, lambda rule, msg: errors.append((rule, msg)), EMPTY_LEDGER)
+    return {"errors": errors, "fingerprint": fingerprint(d), "approved": statuses(d, True), "draft": statuses(d, False),
+            "presets": {p: (eligible(d, p), ask_without(d, p)) for p in PRESETS}}
+
+
+def moved_by_art(dishes, decide):
+    """Ids of the dishes whose answers change when their art is taken off."""
+    return [d["id"] for d in dishes if decide(d) != decide({k: v for k, v in d.items() if k != "art"})]
+
+
+ART_READERS = {"VOCAB_SHAPES", "KEYS", "OPTIONAL", "NOT_REVIEWED", "check_art", "SAMPLE_ART", "BAD", "DISH_SHAPE",
+               "moved_by_art", "art_readers", "art_test"}
+
+
+def art_readers(source):
+    """The top-level names (or line numbers) of a tool whose code holds the text "art"."""
+    found = set()
+    for node in ast.parse(source).body:
+        targets = [t.id for t in getattr(node, "targets", []) if isinstance(t, ast.Name)]
+        if any(isinstance(n, ast.Constant) and n.value == "art" for n in ast.walk(node)):
+            found.add(getattr(node, "name", None) or (targets or [f"line {node.lineno}"])[0])
+    return found
+
+
+def art_test():
+    """No approval and no diet answer rests on a dish's art: the real dishes give the same answers with it taken off,
+    and only the names in ART_READERS mention it in the tools. Each half also finds a planted fault."""
+    out, drawn = [], []
+    for path in dish_files([DISHES]):
+        with open(path, encoding="utf-8") as f:
+            drawn += [d for d in json.load(f)["dishes"] if "art" in d]
+    if not drawn:
+        out.append("art: no dish holds art, so the check proves nothing")
+    moved = moved_by_art(drawn, decided)
+    if moved:
+        out.append(f"art: changes the answers for {moved}")
+
+    def planted(d):
+        return statuses(dict(d, mayContain=CLASSES) if "art" in d else d, True)
+    if moved_by_art(drawn, planted) != [d["id"] for d in drawn]:
+        out.append("art: a planted read of art in the statuses is not found")
+    tools = os.path.dirname(os.path.abspath(__file__))
+    for name in sorted(n for n in os.listdir(tools) if n.endswith(".py")):
+        with open(os.path.join(tools, name), encoding="utf-8") as f:
+            extra = art_readers(f.read()) - (ART_READERS if name == os.path.basename(__file__) else set())
+        if extra:
+            out.append(f"art: {name} reads it in {sorted(extra)}")
+    for source, want in (("def statuses(d):\n    return d.get('art')", {"statuses"}), ("X = {'art'}", {"X"}),
+                         ("print(D['art'])", {"line 1"}), ("def part(d):\n    return d['cart']", set())):
+        got = art_readers(source)
+        if got != want:
+            out.append(f"art: planted {source!r} gives {got}")
     return out
 
 
@@ -4240,6 +4329,7 @@ def self_test():
     if coverage([("x", copy.deepcopy(GOOD))], emit=lines.append) == 0:
         failures.append("coverage passed on one dish")
     failures += coverage_test()
+    failures += art_test()
     print("\n".join(failures) if failures else f"self-test: PASS ({len(BAD)} bad fixtures, {len(GOOD_EXTRA) + 1} good)")
     return 1 if failures else 0
 

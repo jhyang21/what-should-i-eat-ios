@@ -555,6 +555,8 @@ def self_test(require_xlsx=False):
     d = json.loads(json.dumps(dc.GOOD))
     rec = {"id": "r1", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}]}
     batches = {"batch-01": {"run": "r1", "batch": "batch-01", "dishes": [judge_input(d)], "inputs": {d["id"]: input_hash(d)}}}
+    if judge_input(dict(d, art=dc.SAMPLE_ART)) != judge_input(d):
+        failures.append("judge input: a dish's art reaches the judges")
     # which dishes a new run batches: none judged, input changed, or a newer prompt's scope covers the dish
     fp = dc.fingerprint(d)
 

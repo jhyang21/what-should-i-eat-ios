@@ -6,7 +6,7 @@ These files are the shared vocabulary for every dish file. `docs/engine-spec.md`
 
 ## Files
 
-**`enums.json`** holds every closed list a dish may use: 24 cuisines (each with a tier, A or B, and a family), the 8 cuisine families, courses, formats (12; `drink` is the format of every `drink`-course dish and of nothing else), slots, textures, proteins, seasons, the 8 attributes with their ranges, the allergen classes, the two `asks` an `adaptable` entry may name, the `sourceKinds` a dish's `sources` entry may name, and the 12 restriction presets. `cuisineMayContain` gives the classes that every dish of a cuisine gets in `mayContain` by default; a dish with two cuisines gets both lists. `crossContactNotice` is the text the app shows for each `crossContact` class on a dish; `{class}` stands for the class's `sentenceLabel`, the lower-case form used inside a sentence ("tree nuts", "eggs"). Every class needs one. `customDisclosure` is the line the app shows once whenever a custom class, ingredient or unmatched entry is active; it must say "typical recipe" and "confirm with the restaurant". `classImplies` maps a class to the classes it implies directly: `pork` and `beef` imply `meat`, `nonkosher_fish` implies `fish`, `nonkosher_meat` implies `meat`, `animal_rennet` implies `dairy`, and every animal class implies `animal_product`. Wherever a class appears, each class it implies (through any chain) is there at the same status or higher: the checker holds every ingredient's `classes` and `mayContain` to it, and every dish's derived statuses (`implied-class`).
+**`enums.json`** holds every closed list a dish may use: 24 cuisines (each with a tier, A or B, and a family), the 8 cuisine families, courses, formats (12; `drink` is the format of every `drink`-course dish and of nothing else), slots, textures, proteins, seasons, the 8 attributes with their ranges, the allergen classes, the two `asks` an `adaptable` entry may name, the `sourceKinds` a dish's `sources` entry may name, the `art` words a dish's picture may use, and the 12 restriction presets. `cuisineMayContain` gives the classes that every dish of a cuisine gets in `mayContain` by default; a dish with two cuisines gets both lists. `crossContactNotice` is the text the app shows for each `crossContact` class on a dish; `{class}` stands for the class's `sentenceLabel`, the lower-case form used inside a sentence ("tree nuts", "eggs"). Every class needs one. `customDisclosure` is the line the app shows once whenever a custom class, ingredient or unmatched entry is active; it must say "typical recipe" and "confirm with the restaurant". `classImplies` maps a class to the classes it implies directly: `pork` and `beef` imply `meat`, `nonkosher_fish` implies `fish`, `nonkosher_meat` implies `meat`, `animal_rennet` implies `dairy`, and every animal class implies `animal_product`. Wherever a class appears, each class it implies (through any chain) is there at the same status or higher: the checker holds every ingredient's `classes` and `mayContain` to it, and every dish's derived statuses (`implied-class`).
 
 Each preset lists the classes it `excludes`, whether `adaptable` may pass it, whether it is an `allergy`, its search qualifier, and a `disclosure`: the line the app shows with every result for that preset. Some presets add fields:
 
@@ -123,7 +123,7 @@ Rule ids. Each error the checker prints names one of these. The self-test fails 
 
 <!-- rule-ids -->
 - `absent-checked`, `adaptable`, `adaptable-ask`, `adaptable-base`, `adaptable-diet-only`, `adaptable-missing`, `adaptable-no-effect`, `adaptable-pass`
-- `attr`, `availability`, `blurb`, `copy`, `cuisines`, `diet-word`, `drink`, `enum`, `id-slug`, `image-key`, `other-dish-name`, `popularity`, `proteins`, `schema`, `search`, `seasons`, `slots`, `textures`
+- `art`, `attr`, `availability`, `blurb`, `copy`, `cuisines`, `diet-word`, `drink`, `enum`, `id-slug`, `image-key`, `other-dish-name`, `popularity`, `proteins`, `schema`, `search`, `seasons`, `slots`, `textures`
 - `claims`, `claims-unclaimed`, `composite`, `cross-contact`, `cross-contact-checked`, `cuisine-id`, `equipment`, `implied-class`, `ingredient-unknown`, `ingredients`, `may-contain`, `may-contain-named`, `name-term`, `name-term-exception`, `obvious-flesh`, `side-source`, `sometimes`, `twin`
 - `counter-choice:<…>`, `equipment:<…>`, `hidden:<…>`, `hidden-exception`, `sentinel:<…>`, `frozen-temp`, `soup-temp`, `review`
 - Full run only: `file`, `text`, `missing`, `allocation`, `id-unique`, `review-approved`, `review-stale`, `review-findings`, `review-panel`, `review-ledger`, `review-held`, `review-rejected`
@@ -154,6 +154,7 @@ The single statement of the shape the app reads: the runtime files above, field 
 - `adaptable` [{`remove` [Ingredient], `ask` Ask, `note` String, `sources`? [String]}]: vegetarian and vegan only.
 - `absentChecked` [Ingredient]: lint only; the engine ignores it.
 - `sources`? [{`kind` SourceKind, `for` [Ingredient], `source` String}]: editor evidence; the engine ignores it.
+- `art`? {`form`? Form}: how the picture is drawn, at least one key; the engine ignores it and no approval rests on it.
 - `claims` [Restriction]: exactly the presets the dish passes strictly, checked by lint; the engine derives its own.
 - `search` {`term` String, `alt` [String], `fallback` String}.
 - `imageKey` String, `dish/<id>`. `blurb` String, 80 characters or fewer.
@@ -177,6 +178,7 @@ The single statement of the shape the app reads: the runtime files above, field 
 - `attributes` [{`id`, `min` Int, `max` Int, `scale` String}].
 - `allergenClasses` [{`id`, `label`, `sentenceLabel`, `covers`}]: the class list.
 - `asks` [{`id`, `means`, `allowsBase` Bool, `minSources` Int, `manyItems` Bool, `atPlating` Bool}].
+- `art` {`form` [String]}: the words for each key of a dish's `art`.
 - `sourceKinds` [{`id`, `means`, `provesSide` Bool}].
 - `restrictions` [{`id`, `label`, `excludes` [Class], `excludesTogether`? [[Class, Class]], `adaptableAllowed` Bool, `allergy` Bool, `searchQualifier` String or null, `disclosure` String, `notices`? [{`class` Class, `text` String}], `note`? String}].
 
