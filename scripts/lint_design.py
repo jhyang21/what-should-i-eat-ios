@@ -66,6 +66,8 @@ builds a second telemetry queue store (check_feature_rules); when an
 area's seam and the seam table of docs/app-spec.md, 3.2 disagree on a name
 or a label (check_seams); when RootScene stops hosting the shell's haptics
 player once, or other code hosts or makes one (check_haptics_host);
+when an HStack holds two text buttons
+(check_text_button_rows);
 when an Identifiable type in WSIEFeatures is not nonisolated
 (check_nonisolated_identifiable); when shipped
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
@@ -113,6 +115,7 @@ TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
 SCROLL_PAGE_FILE = DESIGN_DIR / "Components" / "ScrollPage.swift"
 GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
+GALLERY_PAGES = GALLERY_DIR / "GalleryPages.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
@@ -980,6 +983,7 @@ def check_tour():
         ("end", "end", route_file),
         ("fonts", "fonts", route_file),
         ("chipAction", "chipAction", route_file),
+        ("oneLineTextButton", "oneLineTextButton", route_file),
         ("chipOff", "chipOff", route_file),
         ("chipOn", "chipOn", route_file),
         ("on", "chipStateOn", chips_file),
@@ -1014,6 +1018,17 @@ def check_tour():
             or sorted(re.split(r"\s*,\s*", field_states.group(1)))
             != sorted(re.findall(r"\(\s*\"(\w+)\",", toured_fields.group(1)))):
         problems.append("TourRegistry.swift: TourChecks.fieldsReadTheirMessage must check every WSIEGalleryFieldState")
+    top_bar_id = re.search(r"func topBar\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
+    if not top_bar_id or top_bar_id.group(1) != string_constant(registry, "topBarPrefix"):
+        problems.append("TourRegistry.swift: TourID.topBarPrefix must match WSIEGalleryID.topBar's prefix")
+    shown_bars = re.findall(r"WSIEGalleryID\.topBar\(\"([^\"]*)\"\)", GALLERY_PAGES.read_text(encoding="utf-8"))
+    toured_bars = re.search(r"static\s+let\s+topBarButtons\s*=\s*\[(.*?)\]", registry, re.S)
+    if not re.search(r"\.gallery\(\"buttons\", check: TourChecks\.topBarLabelsStayOnOneLine\)", registry) \
+            or not re.search(r"func topBarLabelsStayOnOneLine\b(?:(?!\bfunc\b).)*?\bin\s+topBarButtons\b", registry, re.S):
+        toured_bars = None
+    if not toured_bars or sorted(shown_bars) != sorted(re.findall(r"\"([^\"]*)\"", toured_bars.group(1))):
+        problems.append("TourRegistry.swift: the buttons page must run TourChecks.topBarLabelsStayOnOneLine over "
+                        "topBarButtons, which must name every WSIEGalleryID.topBar button")
     page_id = re.search(r"func page\([^)]*\)\s*->\s*String\s*\{\s*\"([^\"\\]*)\\\(", route)
     tour_page_id = re.search(r"readyIdentifier:\s*\"([^\"\\]*)\\\(page\)", registry)
     if not page_id or not tour_page_id or page_id.group(1) != tour_page_id.group(1):
@@ -1375,6 +1390,53 @@ def check_haptics_host(roots=None):
     if hosted != 1:
         problems.append(f"{shown(host)}: hosts .wsieHaptics(shell.haptics) {hosted} times, not once; without it every "
                         "area's haptics are silent (docs/app-spec.md, 3.2)")
+    return problems
+
+
+TEXT_BUTTON_ROW = re.compile(r"\b(?:Lazy)?HStack\b")
+TEXT_BUTTON = re.compile(r"\bWSIETextButton\s*\(")
+NESTED_LAYOUT = re.compile(r"\b(?:Lazy[HV]Stack|[HVZ]Stack|WSIEAdaptiveStack|WSIEFlowLayout|WSIETopBar)\b")
+
+
+def text_buttons_side_by_side(content):
+    """How many text buttons claim the width of a row that holds `content`:
+    its own and a nested row's each count, any other nested layout counts
+    once when it holds one."""
+    count, start = 0, 0
+    for match in NESTED_LAYOUT.finditer(content):
+        if match.start() < start:
+            continue
+        count += len(TEXT_BUTTON.findall(content[start:match.start()]))
+        inner, start = groups_after(content, match.end())
+        beside = text_buttons_side_by_side(inner)
+        count += beside if TEXT_BUTTON_ROW.fullmatch(match.group()) else min(beside, 1)
+    return count + len(TEXT_BUTTON.findall(content[start:]))
+
+
+def check_text_button_rows(roots=None):
+    """No row (`HStack`) in the app or its design module puts two or more text
+    buttons side by side (DesignDoc.md, section 2, Top bar; its limits are
+    in section 10's denylists). A nested row is part of the outer one."""
+    problems = []
+    for root in (DESIGN_DIR, FEATURES_DIR, APP_DIR) if roots is None else roots:
+        for path in sorted(root.rglob("*.swift")) if root.exists() else []:
+            raw = path.read_text(encoding="utf-8")
+            raw_lines = raw.splitlines()
+            code = blank_strings_and_comments(raw)
+            reported_to = 0
+            for match in TEXT_BUTTON_ROW.finditer(code):
+                if match.start() < reported_to:
+                    continue
+                content, end = groups_after(code, match.end())
+                if text_buttons_side_by_side(content) < 2:
+                    continue
+                line_no = line_of(code, match.start())
+                allow = ALLOW.search(raw_lines[line_no - 1])
+                if not (allow and allow.group(1).strip()):
+                    reported_to = end
+                    problems.append(f"{shown(path)}:{line_no}: two text buttons in an HStack break inside a word at "
+                                    "large text; use WSIETopBar, or WSIEFlowLayout elsewhere (DesignDoc.md, "
+                                    "section 2, Top bar)")
     return problems
 
 
@@ -2309,7 +2371,7 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
         print(message)

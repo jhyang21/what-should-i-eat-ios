@@ -66,6 +66,8 @@ enum TourID {
     static let chipStateOn = "On"
     static let chipStateOff = "Off"
     static let fieldPrefix = "gallery.field."
+    static let oneLineTextButton = "gallery.textButton.oneLine"
+    static let topBarPrefix = "gallery.topBar."
     static let yelpLogo = "yelp.logo"
     static let yelpStars = "yelp.stars"
     static let yelpReviewCount = "yelp.reviewCount"
@@ -94,7 +96,7 @@ enum TourRegistry {
         .gallery("type", check: TourChecks.fontsLoaded),
         .gallery("colors"),
         .gallery("glyphs"),
-        .gallery("buttons"),
+        .gallery("buttons", check: TourChecks.topBarLabelsStayOnOneLine),
         .gallery("chips", check: TourChecks.toggleChips),
         .gallery("questions"),
         .gallery("fields", check: TourChecks.fieldsReadTheirMessage),
@@ -236,6 +238,44 @@ enum TourChecks {
             XCTAssertEqual(field.elementType, .textField, "\(state) field: element type \(field.elementType.rawValue)")  // tour-failure: state
             XCTAssertEqual(field.label, spoken, "\(state) field reads \"\(field.label)\"")  // tour-failure: state
         }
+    }
+
+    /// The buttons of the buttons page's two top bars.
+    static let topBarButtons = [
+        "session.startOver", "session.meals", "session.settings", "home.meals", "home.settings",
+    ]
+
+    /// The most two frames of equal height may differ once rounded to pixels.
+    static let frameRounding: CGFloat = 1
+
+    /// Every top bar button lies between the screen's edges, clear of the
+    /// others, and is as tall as a text button with a row to itself, so its
+    /// label is one line; the two-button bar, which fits at every toured
+    /// size, is one row (DesignDoc.md, section 2, Top bar).
+    /// At default size the 44 pt minimum hides a second line, so only the
+    /// AX3 run can fail the one-line check.
+    static func topBarLabelsStayOnOneLine(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.oneLineTextButton, app, missing: "no one-line text button on the page",
+                                            check: "the top bar check"),
+              let screen = elements.first,
+              let oneLine = elements.first(where: { $0.identifier == TourID.oneLineTextButton }) else { return }
+        var placed: [String: CGRect] = [:]
+        for name in topBarButtons {
+            let found = elements.filter { $0.identifier == TourID.topBarPrefix + name }
+            XCTAssertEqual(found.count, 1, "top bar button \(name): \(found.count) elements")  // tour-failure: state
+            guard let button = found.first else { continue }
+            XCTAssertEqual(button.frame.height, oneLine.frame.height, accuracy: frameRounding,  // tour-failure: state
+                           "top bar button \"\(button.label)\" takes more than one line")
+            XCTAssertTrue(button.frame.minX >= screen.frame.minX && button.frame.maxX <= screen.frame.maxX,  // tour-failure: state
+                          "top bar button \"\(button.label)\" passes the screen's edge")
+            let clear = button.frame.insetBy(dx: frameRounding, dy: frameRounding)
+            XCTAssertFalse(placed.values.contains { $0.intersects(clear) },  // tour-failure: state
+                           "top bar button \"\(button.label)\" lies over another")
+            placed[name] = button.frame
+        }
+        guard let meals = placed["home.meals"], let settings = placed["home.settings"] else { return }
+        XCTAssertEqual(meals.midY, settings.midY, accuracy: frameRounding, "the two-button top bar is not one row")  // tour-failure: state
+        XCTAssertLessThan(meals.maxX, settings.minX, "Settings is not to the right of Meals in the two-button top bar")  // tour-failure: state
     }
 
     /// A toggle chip carries the toggle trait, which XCUI reports as a

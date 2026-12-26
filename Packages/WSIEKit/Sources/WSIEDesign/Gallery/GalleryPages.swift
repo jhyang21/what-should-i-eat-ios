@@ -166,6 +166,25 @@ struct WSIEGalleryButtonsPage: View {
             WSIEGallerySection(title: "Text") {
                 WSIETextButton("Undo", systemImage: WSIEIcon.undo) {}
                 WSIETextButton("Not now") {}
+                    .accessibilityIdentifier(WSIEGalleryID.oneLineTextButton)
+            }
+            WSIEGallerySection(title: "Top bar, three buttons") {
+                WSIETopBar() {
+                    WSIETextButton("Start over") {}
+                        .accessibilityIdentifier(WSIEGalleryID.topBar("session.startOver"))
+                    WSIETextButton("Meals") {}
+                        .accessibilityIdentifier(WSIEGalleryID.topBar("session.meals"))
+                    WSIETextButton("Settings") {}
+                        .accessibilityIdentifier(WSIEGalleryID.topBar("session.settings"))
+                }
+            }
+            WSIEGallerySection(title: "Top bar, two buttons") {
+                WSIETopBar() {
+                    WSIETextButton("Meals") {}
+                        .accessibilityIdentifier(WSIEGalleryID.topBar("home.meals"))
+                    WSIETextButton("Settings") {}
+                        .accessibilityIdentifier(WSIEGalleryID.topBar("home.settings"))
+                }
             }
             WSIEGallerySection(title: "Plate") {
                 WSIEPlateButton(title: "Just tell me") {}

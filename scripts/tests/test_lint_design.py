@@ -415,6 +415,17 @@ class Repository(unittest.TestCase):
         problems = self.edited_registry('fieldPrefix = "gallery.field."', 'fieldPrefix = "gallery.fields."')
         self.assertTrue(any("TourID.fieldPrefix" in p for p in problems), problems)
 
+    def test_the_top_bar_check_names_every_button_the_gallery_shows(self):
+        for old, new, expected in (
+                ('"home.meals", "home.settings",', '"home.meals",', "over topBarButtons"),
+                ('.gallery("buttons", check: TourChecks.topBarLabelsStayOnOneLine)', '.gallery("buttons")', "over topBarButtons"),
+                ("for name in topBarButtons", 'for name in ["home.meals"]', "over topBarButtons"),
+                ('topBarPrefix = "gallery.topBar."', 'topBarPrefix = "gallery.bar."', "TourID.topBarPrefix"),
+                ('"gallery.textButton.oneLine"', '"gallery.textButton"', "TourID.oneLineTextButton")):
+            with self.subTest(new=new):
+                problems = self.edited_registry(old, new)
+                self.assertTrue(any(expected in problem for problem in problems), problems)
+
     def test_drifted_chip_state_is_caught(self):
         problems = self.edited_registry('chipStateOn = "On"', 'chipStateOn = "Selected"')
         self.assertTrue(any("TourID.chipStateOn" in p for p in problems), problems)
@@ -429,7 +440,7 @@ class Main(unittest.TestCase):
               "check_long_list", "check_color_pairs", "check_tour_time", "check_measured_outside",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules",
               "check_unbound_marks", "check_seams",
-              "check_haptics_host", "check_nonisolated_identifiable", "check_dish_art")
+              "check_haptics_host", "check_text_button_rows", "check_nonisolated_identifiable", "check_dish_art")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -1812,6 +1823,55 @@ class NonisolatedIdentifiable(unittest.TestCase):
         self.assertEqual(self.check("import SwiftUI\n\nstruct Row: Identifiable { let id = 0 }"), [
             "Route.swift:3: struct Row conforms to Identifiable, so mark it nonisolated; under the target's "
             "main-actor default the conformance is isolated and Swift 6 rejects it (docs/app-spec.md, 1.2)"])
+
+
+class TextButtonRows(unittest.TestCase):
+    """No plain row of text buttons (check_text_button_rows)."""
+
+    def check(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "View.swift").write_text(code, encoding="utf-8")
+            return lint_design.check_text_button_rows((Path(tmp),))
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_text_button_rows(), [])
+
+    def test_two_text_buttons_in_a_plain_row_fail(self):
+        for row in ("HStack {", "HStack(spacing: WSIESpace.s2) {"):
+            with self.subTest(row=row):
+                problems = self.check(row + "\n    if on { WSIETextButton(\"Start over\") {} }\n    Spacer()\n"
+                                      "    WSIETextButton(Copy.meals, action: open)\n}")
+                self.assertEqual([problem.split(": ", 1)[0] for problem in problems], ["View.swift:1"])
+
+    def test_one_button_or_a_layout_that_changes_shape_passes(self):
+        pair = "{\n    WSIETextButton(\"Yes\") {}\n    WSIETextButton(\"No\") {}\n}"
+        for code in ("HStack {\n    Text(title)\n    WSIETextButton(\"Close\") {}\n}\nWSIETextButton(\"Undo\") {}",
+                     "WSIEAdaptiveStack " + pair,
+                     "WSIETopBar() " + pair,
+                     "HStack {\n    Text(title)\n    WSIEAdaptiveStack " + pair + "\n}",
+                     "HStack { // design-lint: allow only one of the two ever shows\n    " + pair[1:]):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
+
+    def test_a_nested_layout_beside_a_text_button_fails_once(self):
+        yes, no = "WSIETextButton(\"Yes\") {}", "WSIETextButton(\"No\") {}"
+        for body in (f"{yes}\n    HStack {{ {no} }}",
+                     f"HStack {{ {yes}\n    {no} }}",
+                     f"VStack {{ {yes} }}\n    VStack {{ {no} }}",
+                     f"{yes}\n    WSIEFlowLayout() {{ {no} }}",
+                     f"VStack {{ Text(title) }}\n    {yes}\n    {no}"):
+            with self.subTest(body=body):
+                self.assertEqual([problem.split(": ", 1)[0] for problem in self.check("HStack {\n    " + body + "\n}")],
+                                 ["View.swift:1"])
+
+    def test_an_allow_marker_covers_its_own_row_only(self):
+        code = ("HStack { // design-lint: allow one shows\n    WSIETextButton(\"Undo\") {}\n"
+                "    HStack {\n        WSIETextButton(\"Yes\") {}\n        WSIETextButton(\"No\") {}\n    }\n}")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in self.check(code)], ["View.swift:3"])
+
+    def test_an_allow_marker_needs_a_reason(self):
+        code = "HStack { // design-lint: allow\n    WSIETextButton(\"Yes\") {}\n    WSIETextButton(\"No\") {}\n}"
+        self.assertEqual(len(self.check(code)), 1)
 
 
 class HapticsHost(unittest.TestCase):

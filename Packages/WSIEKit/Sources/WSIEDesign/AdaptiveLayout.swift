@@ -2,7 +2,7 @@ import SwiftUI
 
 // The one place that decides when a screen switches to its accessibility-size
 // layout (DesignDoc.md, section 6). Screens use these helpers instead of
-// testing Dynamic Type themselves.
+// testing Dynamic Type themselves. WSIETopBar goes by width instead.
 
 public nonisolated enum WSIEAdaptive {
     /// True at AX1 and above: pairs stack, chips wrap, tiles become rows,
@@ -133,17 +133,21 @@ public nonisolated struct WSIEFlowLayout: Layout {
     public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let maxWidth = proposal.width ?? .infinity
         return WSIEFlowSolver.solve(
-            sizes: sizes(of: subviews, maxWidth: maxWidth),
+            sizes: Self.sizes(of: subviews, maxWidth: maxWidth),
             maxWidth: maxWidth, spacing: spacing, lineSpacing: lineSpacing, alignment: alignment
         ).size
     }
 
     public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let sizes = sizes(of: subviews, maxWidth: bounds.width)
+        let sizes = Self.sizes(of: subviews, maxWidth: bounds.width)
         let result = WSIEFlowSolver.solve(sizes: sizes, maxWidth: bounds.width, spacing: spacing,
                                           lineSpacing: lineSpacing, alignment: alignment)
+        Self.place(subviews, sizes: sizes, at: result.origins, in: bounds)
+    }
+
+    static func place(_ subviews: Subviews, sizes: [CGSize], at origins: [CGPoint], in bounds: CGRect) {
         for (index, subview) in subviews.enumerated() {
-            let origin = result.origins[index]
+            let origin = origins[index]
             subview.place(
                 at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
                 anchor: .topLeading,
@@ -152,7 +156,7 @@ public nonisolated struct WSIEFlowLayout: Layout {
         }
     }
 
-    private func sizes(of subviews: Subviews, maxWidth: CGFloat) -> [CGSize] {
+    static func sizes(of subviews: Subviews, maxWidth: CGFloat) -> [CGSize] {
         subviews.map { subview in
             let size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
             return CGSize(width: min(size.width, maxWidth), height: size.height)
