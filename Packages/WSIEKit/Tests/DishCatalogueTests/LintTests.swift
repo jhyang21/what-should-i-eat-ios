@@ -33,6 +33,13 @@ final class TempDir {
         try Data(value.serialized().utf8).write(to: u)
         return u
     }
+
+    /// Copies the `.json` files directly in `source`.
+    func copyJSONFiles(from source: URL) throws {
+        for n in try FileManager.default.contentsOfDirectory(atPath: source.path) where n.hasSuffix(".json") {
+            try FileManager.default.copyItem(at: source.appendingPathComponent(n), to: url.appendingPathComponent(n))
+        }
+    }
 }
 
 func dishFile(_ cuisine: String, _ dishes: [JSONValue]) -> JSONValue {
