@@ -96,8 +96,8 @@ public struct AuditTimeout: Sendable {
     public let type: String
     /// Tour configurations where the call may end without running.
     public let configs: Set<String>
-    /// Screens where the call has not run in any run so far, whatever the
-    /// load; the floor does not count them.
+    /// Screens where the call kept running out of time when they were
+    /// listed, at any load; the floor does not count them.
     public let knownNonRuns: [KnownNonRun]
     public let reason: String
     public let owner: String
@@ -106,7 +106,7 @@ public struct AuditTimeout: Sendable {
 }
 
 /// A screen of an `AuditTimeout`'s state, in one configuration, whose call
-/// has not run in any run so far, whatever the load. The floor in
+/// kept running out of time when it was listed, at any load. The floor in
 /// `contact_sheet.py` does not count it; the run summary lists it every run
 /// as not judged by the audit, with the text contrast measured by hand from
 /// its PNG, and reports a run where its call runs, so the list can shrink.
@@ -184,7 +184,7 @@ public enum AuditPolicy {
 
     /// Calls the tour reports, rather than fails, when they do not run.
     /// An entry covers every screen of its state; its reason gives the
-    /// cause, the runner's load or the page.
+    /// cause as far as it is known.
     public static let timeouts: [AuditTimeout] = [
         AuditTimeout(
             state: "gallery-places",
@@ -193,16 +193,20 @@ public enum AuditPolicy {
             knownNonRuns: [],
             reason: """
                 The contrast call ends with "Audit failed to complete in time" (Code=-56) on screens that \
-                change from run to run: on gallery-places-02 in three configurations of runs 48758382196 \
-                and 48764898174, and run 49195459523 ran it there in all three. The runners are loaded \
-                far past their 3 CPUs: the pre-tour checks of run 49195618368 read load averages of 323 \
-                to 561 with 69 to 77 MB free. That load was on every configuration's runner, so the entry \
-                names small-ax3 too, though no run has yet timed out there on this state.
+                change as the page's layout changes. The counts are of the last contrast call on each \
+                screen whose job's tour was at hand, in every state, of runs 49464321026, 51828957869, \
+                51837877094 and 51852284315. With a text wholly under the status bar, 10 of 128 calls ran \
+                out of time; with one only partly under it, 3 of 423, all on one screen of \
+                gallery-questions, a page since split; with none under it, 0 of 798. Two of the 10 are \
+                gallery-places-06 in small-ax3, after a header, since deleted, moved from partly to wholly \
+                under the bar; before the move the call took 0.6 s. The other 118 calls ran, so it takes \
+                something more, not yet known. A later layout change can put a text there again, in any \
+                configuration.
                 """,
             owner: "design module maintainer",
             removeWhen: """
-                the cause of the runners' load is found and fixed, or two full screenshot runs in a row \
-                end with no audit call that did not run
+                the tour or the page keeps every text from resting wholly under the status bar, or two \
+                full screenshot runs in a row run every contrast call on the page
                 """,
             probedOnXcode: "27.2"
         ),
@@ -223,15 +227,19 @@ public enum AuditPolicy {
                             measured: "6 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
             ],
             reason: """
-                The contrast call ends with "Audit failed to complete in time" (Code=-56) on the same \
-                screens run after run, whatever the load: on gallery-longPlaces-02 in both large \
-                configurations of runs 48856966432, 49000989956, 49080437047 and 49160420573, and, since \
-                the page grew from 5 to 7 screens at default sizes, on screens 4 and 7 in small-default \
-                and 17 in small-ax3 of runs 49195459523 and 49211831478, at a one-minute load of 26 and \
-                23 on screens 4 and 7. Every other contrast call on the page in run 49211831478 ran in \
-                1.6 s or less. So the page, not the runner, decides: something on those screens, not \
-                yet found, keeps the call past its limit. The page is the tour's longest: as many rows \
-                as the service returns, 6 or 7 screens at default sizes and 21 at AX3, each audited by \
+                The contrast call ends with "Audit failed to complete in time" (Code=-56) on a few screens, \
+                the same ones for several runs: on gallery-longPlaces-02 in both large configurations of \
+                runs 48856966432, 49000989956, 49080437047 and 49160420573, and, since the page grew from \
+                5 to 7 screens at default sizes, on screens 4 and 7 in small-default and 17 in small-ax3 \
+                of runs 49195459523, 49211831478, 49464321026 and 51828957869, at a one-minute load from \
+                19 to 109. The call has since run on all but screen 7: on 02 in both large configurations \
+                in every run seen from 49464321026 on, on screen 4 in run 51837877094, where screen 7 \
+                still ran out of time, and on screen 17 in run 51852284315. The last three of those runs \
+                were not full, so they count toward no removal. In runs 49464321026 and 51828957869 each \
+                of the three screens that ran out of time had a text wholly under the status bar, as on \
+                gallery-places, and screen 17 had none when it ran. What else it takes is not yet known. \
+                The page is the tour's longest: as many rows as the service returns, 6 or 7 screens at \
+                default sizes and 21 at AX3, each audited by \
                 every type. Those screens are the known non-runs; their text, measured by hand from the \
                 PNGs of run 49211831478, passes 4.5:1 everywhere: lowest 6.12:1 in light and 8.86:1 in \
                 dark, the row meta and review count. The runner image matters too: on xcode-27-arm64 \

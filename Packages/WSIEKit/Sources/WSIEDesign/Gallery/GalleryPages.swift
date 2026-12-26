@@ -458,11 +458,6 @@ struct WSIEGalleryPlacesPage: View {
             WSIEGallerySection(title: "Provider link only (no rating or count)") {
                 WSIEYelpAttribution(business: WSIEGallerySample.yelpBusiness(number: 4), linkTitle: "View on Yelp")
             }
-            // The old source header stays shown until app-spec stops
-            // naming it and it is deleted (DesignDoc.md, Rating line).
-            WSIEGallerySection(title: "Source header (going)") {
-                WSIESourceHeader("From Apple Maps")
-            }
             WSIEGallerySection(title: "Apple Maps source") {
                 WSIETag("Apple Maps")
                 WSIEPlaceRow(

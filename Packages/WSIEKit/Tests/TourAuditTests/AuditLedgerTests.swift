@@ -512,7 +512,7 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(failed(dark.didNotRun(type: "trait", state: "gallery-places", error: .timeLimit)))
     #expect(failed(dark.didNotRun(type: "contrast", state: "gallery-map", error: .timeLimit)))
     // A timeout covers every screen of its state: which screen runs out of
-    // time follows the runner's load (screenshots run 49195459523).
+    // time changes with the page's layout (AuditPolicy.timeouts).
     let any = ledger(timeouts: [timeout()])
     for number in [1, 7, 17] {
         show(any, number)

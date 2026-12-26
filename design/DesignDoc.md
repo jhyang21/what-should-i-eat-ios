@@ -152,8 +152,6 @@ such as a source ("Apple Maps") or a diet or refine word. `footnote` in
 `textPrimary` on a `surfaceSunken` capsule; not a button. With
 `notApplied` it is struck through in `textSecondary` and the words are
 VoiceOver's value, so the mark never comes without them (Copy, rule 5).
-It replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
-gallery still shows until app-spec stops naming it and it is deleted.
 
 ### Segmented control
 
@@ -1075,16 +1073,18 @@ words under these rules and removes this sentence.
     its state, type and configuration, with an owner and a removal
     condition. An entry means "this call may fail to run here", on any
     screen of the state. Each entry gives its own cause. On
-    gallery-places the suspect is the runner's load: run 49195459523 ran
-    gallery-places-02's contrast call in every configuration that had
-    timed out there in earlier runs, and the pre-tour checks of run
-    49195618368 read one-minute load averages of 323 to 561 with 69 to
-    77 MB free. On gallery-longPlaces it is the page: the call runs out
-    of time on the same screens run after run, at loads as low as 23
-    (the entry's reason gives the runs). A call that never runs on the
-    same screen is not a load timeout, so the entry names those screens,
-    per configuration, as known non-runs (`KnownNonRun`), each with the
-    run whose PNG was measured and its text contrast measured by hand
+    gallery-places it goes with where the page rests: in four runs, over
+    every state, 10 of the 128 contrast calls with a text wholly under
+    the status bar ran out of time, two of them on gallery-places-06 in
+    small-ax3, and none of the 798 with no text even partly under it.
+    What else it takes is not known (the entry's reason gives the runs
+    and the rest of the count). On gallery-longPlaces the call ran out of
+    time on the same few screens for several runs, at loads from 19 to
+    109, and has since run on four of the five (the entry's reason gives
+    the runs). Where a call keeps running out of time on the same screen,
+    the entry names that screen, per configuration, as a known non-run
+    (`KnownNonRun`), with the run whose PNG was measured and its text
+    contrast measured by hand
     from that PNG (every text shown whole below the status bar, its glyph
     pixels against its frame's commonest colour), in its `measured`; the
     entry's reason gives the lowest. The floor below does not count a
@@ -1303,7 +1303,7 @@ words under these rules and removes this sentence.
     that the quiet step did not run again, so that job's timings are not a
     quiet simulator's. Its seconds stay out of `TourWeights.proposed.json`,
     and the run counts toward no timeout or known non-run verdict, since
-    those read the runner's load (`rebooted_jobs`); if not,
+    those count normal runs only (`rebooted_jobs`); if not,
     the job fails with the state and the reason. Run 49420479748 lost two
     shards this way with only the build between the boot and the tour
     (the quiet step was not in that run, and it never shuts the simulator

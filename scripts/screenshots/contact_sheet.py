@@ -38,7 +38,8 @@ over it. A job whose simulator had to be booted again before its tour
 leaves `rebooted.txt` (or `rebooted.<k>-of-<n>.txt`; stall_capture.py
 --note); the summary lists those jobs and warns, and their seconds stay
 out of the proposed weights and the run out of the timeout and known
-non-run verdicts, which judge the runner's load: a fresh boot adds its own.
+non-run verdicts, which count normal runs only: the quiet step did not run
+again after the second boot.
 
 Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
 configuration or shard of the tour's rows (PLAN) sent no folder or no
@@ -588,8 +589,8 @@ def reboot_lines(rebooted):
 
 def reboot_reasons(rebooted):
     """Why a run with a job in `rebooted` counts toward no timeout or
-    known non-run verdict: those read the runner's load, and a second boot
-    is not it."""
+    known non-run verdict: those count normal runs only, and the quiet step
+    did not run again after the second boot."""
     return [f"{job_name(*key)} booted its simulator a second time" for key in rebooted]
 
 

@@ -313,20 +313,3 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
         }
     }
 }
-
-/// The header over a list from one source, "From Apple Maps". Places from
-/// different sources never share a list.
-public struct WSIESourceHeader: View {
-    private let title: String
-
-    public init(_ title: String) {
-        self.title = title
-    }
-
-    public var body: some View {
-        Text(title)
-            .wsieText(WSIEType.eyebrow, color: WSIEColor.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
