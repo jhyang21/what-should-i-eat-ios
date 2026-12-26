@@ -939,7 +939,7 @@ def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
 
 
 XCUI_ELEMENT_KEY_PATH = re.compile(
-    r"\\[\w.?!<>\[\]]*\.(label|identifier|value|elementType|frame|title|placeholderValue|children"
+    r"\\(?:\(any [\w.]+\))?[\w.?!<>\[\]]*\.(label|identifier|value|elementType|frame|title|placeholderValue|children"
     r"|isEnabled|isSelected|hasFocus|exists|isHittable|horizontalSizeClass|verticalSizeClass)\b")
 
 
@@ -947,15 +947,21 @@ def check_ui_test_key_paths(ui_tests=ROOT / "UITests"):
     """A UI test reads a screen element's property in a closure, never by key
     path. XCTest isolates those properties to the main actor, and Swift 6
     refuses the key path in code that is not, such as a function nested in a
-    closure. UITests/ is compiled only on a Mac (docs/compile-risk.md). The
-    check reads names, not types, so a plain struct's `label` needs the
-    closure too."""
+    closure. The closure itself must be on the main actor, which this check
+    cannot see. UITests/ is compiled only on a Mac (docs/compile-risk.md).
+    The check reads names, not types, so a plain struct's `label` needs the
+    closure too. It reads all of a string for interpolated code, so plain
+    text such as `\\n.value` is flagged too."""
     problems = []
     for path in sorted(ui_tests.rglob("*.swift")):
-        code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
-        for hit in XCUI_ELEMENT_KEY_PATH.finditer(code):
-            problems.append(f"{shown(path)}:{line_of(code, hit.start())}: a key path to a screen element's {hit.group(1)} "
-                            f"fails to build off the main actor; use a closure, {{ $0.{hit.group(1)} }}")
+        strings = []
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+        for start, part in [(0, code), *strings]:
+            for hit in XCUI_ELEMENT_KEY_PATH.finditer(part):
+                name = hit.group(1)
+                problems.append(f"{shown(path)}:{line_of(code, start + hit.start())}: a key path to a screen element's "
+                                f"{name} fails to build off the main actor; use a closure, {{ $0.{name} }}, in code on "
+                                "the main actor")
     return problems
 
 

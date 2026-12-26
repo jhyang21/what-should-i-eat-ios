@@ -581,7 +581,9 @@ class UITestKeyPaths(unittest.TestCase):
     def test_a_key_path_to_an_element_property_is_caught(self):
         for code in (r"let a = tags.map(\.label)", r"let a = tags.map(\XCUIElement.identifier)",
                      r"let a = tags.sorted(using: KeyPathComparator(\.frame.minY))",
-                     r"let a = rows.map(\.element.label)", r"let a = pairs.map(\.[0].label)"):
+                     r"let a = rows.map(\.element.label)", r"let a = pairs.map(\.[0].label)",
+                     r"let a = tags.map(\(any XCUIElementSnapshot).label)",
+                     r'let a = "\(tags.map(\.label))"'):
             with self.subTest(code=code):
                 problems = self.check("import XCTest\n" + code)
                 self.assertEqual(len(problems), 1, problems)
