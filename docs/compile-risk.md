@@ -699,6 +699,8 @@ Run time (open until the named check passes):
    only rows on screen ask, once per load. Removed when a device run with
    more saved Yelp meals than fit on screen shows asks only for the rows
    shown (6.3).
+   `MealsUnlazyProbe` stands in for the lazy stack for one screenshot run,
+   so this entry does not hold until that commit is reverted. Not for merge.
 3. `meals-forget-confirm`: `MealsConfirmationView` in a `.sheet(item:)`
    over the Meals sheet, set before the Meals sheet itself is up. The
    second sheet may not open in the same pass, or the tour's scrolls may
