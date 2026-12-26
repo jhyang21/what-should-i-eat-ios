@@ -149,6 +149,7 @@ enum TourRegistry {
         .fixture("nearby-loading", ready: TourID.Nearby.searching),
         // Meals (branch C)
         .fixture("meals-saved", ready: TourID.Meals.saved),
+        .fixture("meals-saved-long", ready: TourID.Meals.saved, check: TourChecks.mealsLongListGrows),
         .fixture("meals-apple", ready: TourID.Meals.saved, check: TourChecks.mealsShowsAppleTag),
         .fixture("meals-saved-empty", ready: TourID.Meals.saved),
         .fixture("meals-history", ready: TourID.Meals.history, check: TourChecks.mealsAsksDidYouEatIt),

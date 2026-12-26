@@ -523,6 +523,19 @@ failed act (`actFailure`): only a read that goes through clears the first,
 the next act clears the second, and both lines show if both hold. Remove
 has no undo: saving again makes a new meal and a new `saved` event.
 
+*Rows built.* Each list is a plain `VStack` over a window of its rows
+(`MealsList`, `MealsWindow`), not a lazy stack: rows in a `LazyVStack` failed the
+Dynamic Type audit, and the same rows in a plain one passed (DesignDoc §6).
+A plain stack builds every row it is given, and History alone may hold 500,
+so the window opens at one page of 20 and grows by a page when the last
+built row comes on screen. Why 20: the shortest row is the 44 pt "More"
+button and the 24 pt gap, 68 pt, so the tallest phone toured (956 pt)
+shows at most 14. Each segment has its own count. A reload keeps it, held
+to the rows left and never under a page, because every Remove and answer
+reloads; only opening the sheet goes back to one page. A row is on screen
+when `onScrollVisibilityChange` says half of it shows; only then does it
+have a key to ask for its place under (`lookupKey(for:onScreen:)`).
+
 **`SettingsModel`** and **`RestrictionsModel`** (D): restrictions as
 `RestrictionSettings`, preset rows from `catalogue.vocabulary.restrictions`
 (`DishCatalogue/Vocabulary.swift`), each custom entry checked live with
@@ -1083,6 +1096,7 @@ measured seconds: see the end of this section.
 | nearby-refined | B | Yelp down after Cheaper was asked: Apple results | unapplied "Cheaper" line, Undo, no Cheaper or Open now chip | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
+| meals-saved-long | C | 21 saved meals, no places: one more than a page (2.2) | `.saved` list; the tour scrolls until row 21 is built, then back to the top | 350 |
 | meals-apple | C | 3 saved meals, 2 with Apple places | `.saved` list, each place tagged "Apple Maps" | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
 | meals-history | C | 4 entries: the 2 newest pending, then 1 eaten, 1 not | `.history` list, asking "Did you eat it?" | 90 |
@@ -1104,9 +1118,9 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-44 states, about 3,200 s at small-ax3 before measuring. One state per
+45 states, about 3,550 s at small-ax3 before measuring. One state per
 question screen keeps each screenshot addressable and rerunnable on its
-own. All 44 are registered; `UITests/TourPending.json` lists none, since
+own. All 45 are registered; `UITests/TourPending.json` lists none, since
 the gaps three waited on (G3, G5, G6) have merged. `TourWeights.json`
 stamps each weight with the run that measured it, or `"estimate"` for a
 state no full tour has reached; its `estimates` entry names those and
@@ -1122,23 +1136,24 @@ asked for both places and found neither.
 The rule (DesignDoc §10, Workflow): no tour step passes 30 minutes; the
 heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
 `TOUR_STEP_BUDGET` (1,800 s), so each shard holds at most 1,380 s of
-states. The table sums `TourWeights.json` for the 61 registered states (17
-gallery, 44 from 4.2) and splits them over the shards of
+states. The table sums `TourWeights.json` for the 62 registered states (17
+gallery, 45 from 4.2) and splits them over the shards of
 `TourMatrix.json`. Those two files are in force and the lint checks one
 against the other; a change to either updates this table.
 
 | Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
 |---|---|---|---|---|---|
-| small-ax3 | 2,705 s | 1,040 s | 3,745 s | 4 | 1,170 s (`gallery-longPlaces` alone) |
-| small-default | 1,062 s | 1,058 s | 2,120 s | 2 | 1,068 s |
-| large-light | 949 s | 1,163 s | 2,112 s | 2 | 1,056 s |
-| large-dark | 1,039 s | 1,168 s | 2,207 s | 2 | 1,113 s |
+| small-ax3 | 2,705 s | 1,390 s | 4,095 s | 4 | 1,170 s (`gallery-longPlaces` alone) |
+| small-default | 1,062 s | 1,138 s | 2,200 s | 2 | 1,100 s |
+| large-light | 949 s | 1,233 s | 2,182 s | 2 | 1,101 s |
+| large-dark | 1,039 s | 1,238 s | 2,277 s | 2 | 1,139 s |
 
-The 4.2 states measured far below their estimates: about 1,040 s at
-small-ax3, not 3,200 s. The estimates would have needed a fifth small-ax3
-shard; the seconds in force do not, and a fifth would not shorten the
-heaviest, which is one state. Six states per configuration are still
-estimates (`gallery-meals` and five Meals states, stamped `"estimate"`).
+Before `meals-saved-long` came, the 4.2 states took about 1,040 s at
+small-ax3, not the 3,200 s first estimated. That estimate would have needed
+a fifth small-ax3 shard; the seconds in force do not, and a fifth would not
+shorten the heaviest, which is one state. Seven states per configuration
+are still estimates (`gallery-meals` and six Meals states, stamped
+`"estimate"`).
 
 A full tour is 10 macOS jobs, one per matrix row. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
@@ -1343,8 +1358,8 @@ The caller's rules (Meals, the app shell; `PlaceLookup.swift` says the
 same). The first keeps cost down; R1's drop of expired answers and the end
 of R2's pauses depend on the second:
 
-- Look up only rows on screen: each Yelp lookup spends the install's
-  daily Yelp share.
+- Look up only rows on screen (Meals: `onScrollVisibilityChange`, 2.2):
+  each Yelp lookup spends the install's daily Yelp share.
 - Call `resume()` when Meals opens and when the app returns to the
   foreground.
 - On nil or on any throw, a dish-only row: no place line, no Yelp line
@@ -1527,6 +1542,13 @@ Meals with VoiceOver on, when "Forget this dish" fails: does it speak
 posts the words, so the closing sheet may cut them off. Not confirmed; a
 debug build needs the store's write fault armed to reach it. If the words
 are lost, branch C posts them once the sheet has gone.
+
+Meals with VoiceOver on, with more than 20 meals in History: swipe right
+from the first row to the last. Does focus pass from row 20 to row 21 with
+no stop, no repeat and no jump to the top, and does it reach the oldest
+meal? The list builds 20 rows at a time and adds the next page when the
+last built row comes on screen. If focus stops at row 20, branch C starts
+the next page earlier.
 
 ---
 

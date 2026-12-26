@@ -4,6 +4,44 @@ import WSIEData
 import WSIEDesign
 import WSIEServices
 
+/// The rows built of either Meals list. It builds more when the last one
+/// built comes on screen (`MealsWindow`), and tells each row whether it is
+/// on screen. The tour's one long state, `meals-saved-long`, runs this
+/// growth for Saved; no test covers the closures `MealsContent` gives it for
+/// History.
+struct MealsList<Row: Identifiable, Content: View>: View {
+    let built: ArraySlice<Row>
+    let isCut: (Row) -> Bool
+    let buildMore: () -> Void
+    @ViewBuilder let content: (Row, Bool) -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: WSIESpace.s6) {
+            ForEach(built) { row in
+                MealsListRow(isCut: isCut(row), buildMore: buildMore) { onScreen in
+                    content(row, onScreen)
+                }
+            }
+        }
+    }
+}
+
+/// One row's place in `MealsList`: it holds whether the row is on screen.
+struct MealsListRow<Content: View>: View {
+    let isCut: Bool
+    let buildMore: () -> Void
+    @ViewBuilder let content: (Bool) -> Content
+    @State private var onScreen = false
+
+    var body: some View {
+        content(onScreen)
+            .onScrollVisibilityChange { onScreen = $0 }
+            .onChange(of: onScreen && isCut) { _, needsMore in
+                if needsMore { buildMore() }
+            }
+    }
+}
+
 /// One saved meal: the dish, its "More" menu, and under them its place as
 /// looked up now. With no place found, none saved, a place that cannot
 /// carry its source's attribution, or a Yelp place while the Yelp switch is
@@ -12,9 +50,11 @@ import WSIEServices
 struct MealsSavedRow: View {
     let model: MealsModel
     let meal: SavedMeal
+    let onScreen: Bool
 
     var body: some View {
         let name = model.dishName(meal.dishId)
+        let lookup = model.lookupKey(for: meal, onScreen: onScreen)
         VStack(alignment: .leading, spacing: WSIESpace.s2) {
             MealsRowHeading(title: name, detail: nil, menuLabel: MealsCopy.moreLabel(name)) {
                 Button(MealsCopy.remove) { model.remove(meal) }
@@ -25,9 +65,9 @@ struct MealsSavedRow: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .task(id: model.lookupsOpen ? meal.place.map { MealsLookupKey(ref: $0, load: model.loadCount) } : nil) {
-            guard let ref = meal.place else { return }
-            await model.lookUp(ref)
+        .task(id: lookup) {
+            guard let lookup else { return }
+            await model.lookUp(lookup.ref)
         }
     }
 }

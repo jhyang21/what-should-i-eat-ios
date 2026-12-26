@@ -1,3 +1,4 @@
+import TourAudit
 import XCTest
 
 extension TourID {
@@ -52,6 +53,40 @@ extension TourChecks {
                       "meals-reload-failed: no error line")
         XCTAssertTrue(app.buttons["Try again"].exists, "meals-reload-failed: no Try again")  // tour-failure: state
         XCTAssertTrue(first(app.buttons, startingWith: "More for ").exists, "meals-reload-failed: the rows went")  // tour-failure: state
+    }
+
+    /// A list longer than one page builds the rest once its last built row
+    /// comes on screen. It ends back at the top, at rest, with every row
+    /// built, so the page keeps its height while the tour steps down it. A
+    /// swipe down starts only from a page at rest below its top, since one
+    /// at the top would close the sheet.
+    static func mealsLongListGrows(_ app: XCUIApplication) {
+        let page = 20
+        let all = page + 1
+        let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "More for "))
+        let heading = app.staticTexts[TourID.Meals.saved]
+        guard let top = restingY(heading) else {
+            XCTFail("meals-saved-long: the page never came to rest")  // tour-failure: state
+            return
+        }
+        XCTAssertEqual(rows.count, page, "meals-saved-long: not one page of rows at first")  // tour-failure: state
+        for _ in 0..<all where rows.count < all {
+            app.swipeUp()
+        }
+        XCTAssertEqual(rows.count, all, "meals-saved-long: the last row never came")  // tour-failure: state
+        for _ in 0..<all {
+            guard let y = restingY(heading), y < top - AuditScreen.frameNoise else { break }
+            app.swipeDown()
+        }
+        XCTAssertEqual(restingY(heading) ?? .infinity, top, accuracy: AuditScreen.frameNoise,  // tour-failure: state
+                       "meals-saved-long: the page did not rest at its top again")
+    }
+
+    /// Where `element` comes to rest; nil when it still moves after 25 reads,
+    /// the tour's own guard and pause (`ScreenshotTour.maxRestReads`,
+    /// `restInterval`).
+    private static func restingY(_ element: XCUIElement) -> CGFloat? {
+        TourStep.rest(maxReads: 25, read: { element.frame.minY }, pause: { Thread.sleep(forTimeInterval: 0.2) })
     }
 
     /// An Apple place carries its source's tag.

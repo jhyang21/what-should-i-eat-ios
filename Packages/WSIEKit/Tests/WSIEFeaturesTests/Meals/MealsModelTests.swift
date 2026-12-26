@@ -94,6 +94,25 @@ struct MealsModelTests {
         #expect(lookup.placeAsks.count == 3)
     }
 
+    /// A row asks only while it is on screen and the lookup has resumed,
+    /// and under a new key after each load.
+    @Test func aRowHasAKeyToAskUnderOnlyOnScreenAndOnceTheLookupResumed() async throws {
+        let ref = try #require(PlaceFixtures.yelp.first).ref
+        let meals = try await Meals(opens: false) { try save($0, places: [ref, nil]) }
+        meals.model.load()
+        let placed = try #require(meals.model.saved.first { $0.place == ref })
+        let dishOnly = try #require(meals.model.saved.first { $0.place == nil })
+        #expect(meals.model.lookupKey(for: placed, onScreen: true) == nil, "asked before the lookup resumed")
+        await meals.model.resume()
+        #expect(meals.model.lookupKey(for: placed, onScreen: false) == nil, "a row off screen asked")
+        #expect(meals.model.lookupKey(for: dishOnly, onScreen: true) == nil)
+        let key = try #require(meals.model.lookupKey(for: placed, onScreen: true))
+        #expect(key.ref == ref)
+        meals.model.load()
+        let next = try #require(meals.model.lookupKey(for: placed, onScreen: true))
+        #expect(next != key, "a new load gave no new key, so the row would not ask again")
+    }
+
     /// A failure is no error state: the row stays dish-only (D9).
     @Test func aLookupThatThrowsLeavesADishOnlyRow() async throws {
         let ref = try #require(PlaceFixtures.yelp.first).ref
@@ -292,6 +311,69 @@ struct MealsModelTests {
         let priced = Place(ref: ref, name: "Pho Synthetic One", priceLevel: 2, categories: [blank])
         #expect(MealsCopy.meta(priced) == "$$")
         #expect(MealsCopy.spokenMeta(priced) == "Price 2 of 4")
+    }
+
+    // MARK: The window (2.2)
+
+    /// A list opens with one page built, or all of it when it is shorter,
+    /// and only a list with rows left is cut after its last built row.
+    @Test(arguments: [0, 1, MealsWindow.rowsPerPage, MealsWindow.rowsPerPage + 1])
+    func aListOpensWithOnePageBuilt(count: Int) async throws {
+        let meals = try await Meals { try record($0, count: count) }
+        #expect(meals.model.history.count == count)
+        #expect(Array(meals.model.builtHistory) == Array(meals.model.history.prefix(MealsWindow.rowsPerPage)))
+        let cuts = meals.model.history.filter { meals.model.isCut(after: $0) }
+        #expect(cuts == (count > MealsWindow.rowsPerPage ? [meals.model.history[MealsWindow.rowsPerPage - 1]] : []))
+    }
+
+    @Test func aListGrowsByAPageAndStopsAtItsEnd() async throws {
+        let count = MealsWindow.rowsPerPage * 2 + 1
+        let meals = try await Meals { try record($0, count: count) }
+        meals.model.buildMoreHistory()
+        #expect(meals.model.builtHistory.count == MealsWindow.rowsPerPage * 2)
+        #expect(meals.model.isCut(after: meals.model.history[MealsWindow.rowsPerPage * 2 - 1]))
+        meals.model.buildMoreHistory()
+        #expect(Array(meals.model.builtHistory) == meals.model.history)
+        let last = try #require(meals.model.history.last)
+        #expect(!meals.model.isCut(after: last))
+    }
+
+    @Test func eachSegmentGrowsAlone() async throws {
+        let count = MealsWindow.rowsPerPage + 1
+        let meals = try await Meals { deps in
+            try save(deps, places: Array(repeating: nil, count: count))
+            try record(deps, count: count)
+        }
+        meals.model.buildMoreHistory()
+        #expect(meals.model.builtHistory.count == count)
+        #expect(meals.model.builtSaved.count == MealsWindow.rowsPerPage)
+        meals.model.buildMoreSaved()
+        #expect(meals.model.builtSaved.count == count)
+    }
+
+    /// Every Remove and answer reloads, so a reload that went back to one
+    /// page would take the row under the person's finger away.
+    @Test func aReloadKeepsTheRowsBuilt() async throws {
+        let meals = try await Meals { try record($0, count: MealsWindow.rowsPerPage * 3) }
+        meals.model.buildMoreHistory()
+        meals.model.load()
+        #expect(meals.model.builtHistory.count == MealsWindow.rowsPerPage * 2)
+    }
+
+    /// After a removal the window holds the rows left. A meal added later
+    /// is then past it, and the last built row, already on screen, is cut:
+    /// that turns true under the row, so the list still grows.
+    @Test func aRemovalClampsTheWindowAndALaterMealStillGrowsIt() async throws {
+        let count = MealsWindow.rowsPerPage + 1
+        let meals = try await Meals { try save($0, places: Array(repeating: nil, count: count)) }
+        meals.model.buildMoreSaved()
+        meals.model.remove(try #require(meals.model.saved.first))
+        #expect(Array(meals.model.builtSaved) == meals.model.saved)
+        let dish = try #require(meals.deps.catalogue.dishes.dropFirst(count).first)
+        try meals.deps.store.savedMeals.save(dishId: dish.id, place: nil, sessionId: nil, mode: .guided)
+        meals.model.load()
+        #expect(meals.model.builtSaved.count == MealsWindow.rowsPerPage)
+        #expect(meals.model.isCut(after: meals.model.saved[MealsWindow.rowsPerPage - 1]))
     }
 
     // MARK: Failures (2.4)

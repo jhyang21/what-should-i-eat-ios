@@ -78,13 +78,19 @@ nonisolated enum MealsPlaceLine: Hashable {
 /// (D9), and the acts on a row.
 ///
 /// Store calls are synchronous GRDB calls on the main actor, like every
-/// feature's (2.3): `all()` is bounded by `MealHistoryRepository.defaultLimit`
-/// and by the meals the user saved by hand.
+/// feature's (2.3). History is bounded by `MealHistoryRepository.defaultLimit`.
+/// Saved meals have no cap. Each is one the person saved by hand, so expect
+/// tens, not thousands; the window builds at most one page past the furthest
+/// row reached.
 @Observable
 final class MealsModel {
     var segment: MealsSegment = .saved
     private(set) var saved: [SavedMeal] = []
     private(set) var history: [MealHistoryEntry] = []
+    /// How far each list is built. A reload keeps both, since every Remove
+    /// and answer reloads.
+    private var savedWindow = MealsWindow()
+    private var historyWindow = MealsWindow()
     /// Saved meals' places by ref, from `deps.placeLookup` (D9). In memory
     /// only: never written to the store, a log or telemetry (Yelp terms).
     /// A ref with no entry shows a dish-only row: the lookup answered nil,
@@ -161,6 +167,8 @@ final class MealsModel {
             let newHistory = try deps.store.history.all()
             saved = newSaved
             history = newHistory
+            savedWindow.clamp(toFit: saved.count)
+            historyWindow.clamp(toFit: history.count)
             loaded = true
             loadFailed = false
         } catch {
@@ -171,6 +179,15 @@ final class MealsModel {
         let refs = Set(saved.compactMap(\.place))
         places = places.filter { refs.contains($0.key) }
     }
+
+    var builtSaved: ArraySlice<SavedMeal> { savedWindow.built(saved) }
+    var builtHistory: ArraySlice<MealHistoryEntry> { historyWindow.built(history) }
+
+    func isCut(after meal: SavedMeal) -> Bool { savedWindow.isCut(after: meal, in: saved) }
+    func isCut(after entry: MealHistoryEntry) -> Bool { historyWindow.isCut(after: entry, in: history) }
+
+    func buildMoreSaved() { savedWindow.grow(toFit: saved.count) }
+    func buildMoreHistory() { historyWindow.grow(toFit: history.count) }
 
     /// Takes places older than `PlaceCache.defaultLifetime` off the screen.
     private func dropAgedPlaces() {
@@ -194,6 +211,13 @@ final class MealsModel {
         await deps.placeLookup.resume()
         lookupsOpen = true
         if !opening { load() }
+    }
+
+    /// What a row asks under now; nil while it has nothing to ask: no
+    /// place saved, off screen, or the lookup not resumed yet (6.3).
+    func lookupKey(for meal: SavedMeal, onScreen: Bool) -> MealsLookupKey? {
+        guard onScreen, lookupsOpen, let ref = meal.place else { return nil }
+        return MealsLookupKey(ref: ref, load: loadCount)
     }
 
     /// Asks the lookup for one saved place, at most once per load. The

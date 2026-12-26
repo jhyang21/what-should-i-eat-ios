@@ -556,6 +556,8 @@ problem plays nothing.
 5. **Meals.** Saved and History in one screen with a segmented control.
    History rows ask "Did you eat it?" with Yes / No text buttons.
    "Forget this dish" asks first, in a sheet over the rows.
+   A long list builds its rows a page at a time as you scroll, with no
+   "show more" button (`docs/app-spec.md`, 2.2).
 6. **Settings.** Restrictions, Reset taste, data switch, "Delete everything"
    (under the data switch, behind a confirmation; `docs/app-spec.md`,
    D6), acknowledgements.
@@ -697,6 +699,11 @@ Haptics setting turns them all off; there is no in-app switch.
   `.minimumScaleFactor(` outside `Typography.swift`. The tour's
   `dynamicType` audit also flags a clamp as a failure (probe run
   48773169558, every configuration).
+- Put text rows in a plain `VStack`, not a `LazyVStack`. The Meals rows
+  failed the `dynamicType` audit in a lazy one (screenshots run
+  51852284315) and passed in a plain one with the same frames
+  (screenshots run 51870859196). A list with no small bound builds a window
+  of its rows (`docs/app-spec.md`, 2.2).
 - Above AX3 (AX4, AX5): the same layouts; content scrolls. Check, but the
   tour matrix covers default and AX3.
 

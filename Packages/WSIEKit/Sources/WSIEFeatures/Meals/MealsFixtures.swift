@@ -14,6 +14,10 @@ enum MealsFixtures {
               write: { try saveMeals($0) }, reached: {
             $0.loaded && $0.saved.count == savedRows && $0.places.count == placedRows
         }),
+        meals("meals-saved-long", wanted: "more saved meals than one page, one page built", segment: .saved,
+              write: { try saveMeals($0, count: longRows, at: []) }, reached: {
+            $0.loaded && $0.saved.count == longRows && $0.builtSaved.count == MealsWindow.rowsPerPage
+        }),
         // Apple Maps places: the "Apple Maps" tag and the address, no rating.
         meals("meals-apple", wanted: "saved meals, the first ones with Apple places found", segment: .saved,
               write: { try saveMeals($0, at: PlaceFixtures.apple) }, reached: { model in
@@ -86,10 +90,14 @@ enum MealsFixtures {
     private static let savedRows = 3
     private static let placedRows = 2
     private static let historyEntries = 4
+    /// One more than a page, the fewest rows that make the list grow.
+    private static let longRows = MealsWindow.rowsPerPage + 1
 
-    /// `savedRows` meals, the first `placedRows` at the first of `fixtures`.
-    private static func saveMeals(_ deps: FeatureDependencies, at fixtures: [Place] = PlaceFixtures.yelp) throws {
-        let dishes = try firstDishes(deps, count: savedRows)
+    /// `count` meals, the first `placedRows` at the first of `fixtures`.
+    private static func saveMeals(
+        _ deps: FeatureDependencies, count: Int = savedRows, at fixtures: [Place] = PlaceFixtures.yelp
+    ) throws {
+        let dishes = try firstDishes(deps, count: count)
         let places = fixtures.prefix(placedRows).map(\.ref)
         for (index, dish) in dishes.enumerated() {
             try deps.store.savedMeals.save(

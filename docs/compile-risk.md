@@ -695,8 +695,9 @@ Run time (open until the named check passes):
    calls. Removed when a device pass shows a meal saved in Nearby appear in
    an open Meals sheet, and a lookup again after the app returns from the
    background.
-2. `MealsSavedRow`: `.task(id: MealsLookupKey)` inside a `LazyVStack`, so
-   only rows on screen ask, once per load. Removed when a device run with
+2. `MealsSavedRow`: `.task(id: MealsLookupKey?)`, nil while
+   `onScrollVisibilityChange` says the row is off screen, so only rows on
+   screen ask, once per load. Removed when a device run with
    more saved Yelp meals than fit on screen shows asks only for the rows
    shown (6.3).
 3. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
@@ -707,3 +708,21 @@ Run time (open until the named check passes):
    line returns `.systemAction`, so a tap on the logo or the link must
    record `place_opened` and still open Yelp. `MealsModelTests` covers the
    record alone. Removed when a device pass opens Yelp from both.
+5. `MealsListRow`: `onScrollVisibilityChange` must fire for a row already
+   on screen when it appears (Apple's page says it does), and for a row
+   that layout moves on or off screen with no scroll, such as after Remove
+   or when a place fills the row above (the page does not say). If it does
+   not, that row asks for its place only after the next scroll. No local
+   test shows it: fixtures look places up themselves. Removed when a device
+   run shows places on the first screen of Saved before any scroll, and on
+   a row that a Remove brought up.
+6. `MealsListRow`: the action fires at half of the row visible, so a row
+   more than twice the screen's height would never count as on screen: it
+   would not ask, and as the last built row it would end the list early.
+   Removed when the screenshot run passes `meals-saved-long`, and the
+   small-ax3 trees of `meals-saved` and `meals-history` show no row taller
+   than one screen.
+7. `TourChecks.mealsLongListGrows`: the last swipe down starts just below
+   the page's top and may carry on into the sheet and move or close it. The
+   check then fails; it cannot pass by mistake. Removed when the screenshot
+   run passes `meals-saved-long` in all four configurations.

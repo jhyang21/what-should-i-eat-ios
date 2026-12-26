@@ -167,23 +167,19 @@ struct MealsContent: View {
                 if model.saved.isEmpty {
                     WSIEStateView(title: MealsCopy.noSaved)
                 } else {
-                    // Lazy, so a row asks for its place only once it is on
-                    // screen (app-spec 6.3).
-                    LazyVStack(alignment: .leading, spacing: WSIESpace.s6) {
-                        ForEach(model.saved) { meal in
-                            MealsSavedRow(model: model, meal: meal)
-                        }
-                    }
+                    MealsList(
+                        built: model.builtSaved, isCut: { model.isCut(after: $0) },
+                        buildMore: { model.buildMoreSaved() },
+                        content: { MealsSavedRow(model: model, meal: $0, onScreen: $1) })
                 }
             case .history:
                 if model.history.isEmpty {
                     WSIEStateView(title: MealsCopy.noHistory)
                 } else {
-                    LazyVStack(alignment: .leading, spacing: WSIESpace.s6) {
-                        ForEach(model.history) { entry in
-                            MealsHistoryRow(model: model, entry: entry)
-                        }
-                    }
+                    MealsList(
+                        built: model.builtHistory, isCut: { model.isCut(after: $0) },
+                        buildMore: { model.buildMoreHistory() },
+                        content: { entry, _ in MealsHistoryRow(model: model, entry: entry) })
                 }
             }
         }
