@@ -1372,9 +1372,11 @@ the row says otherwise.
   there because the tour runs on two iPhones, and a build for one can
   leave out resources for the other. A failed or cancelled `build` skips
   every tour job, so `tour-complete` fails. A rerun of failed tour jobs
-  uses the first attempt's products for the 7 days they are kept; after
-  that, rerun all jobs. `BuildOnce` (`scripts/tests/test_screenshots.py`)
-  holds the workflow to this.
+  uses the first attempt's products for the 7 days they are kept (a full
+  tour takes hours, so its rerun can come the next day or later); after
+  that, rerun all jobs. A rerun of `build` replaces them (`overwrite`).
+  `BuildOnce` (`scripts/tests/test_screenshots.py`) holds the workflow to
+  this.
 - macOS jobs take turns. The runner label gives one to four machines at a
   time, and GitHub cancels a job that waits about 45 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in

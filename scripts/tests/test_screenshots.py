@@ -1401,7 +1401,7 @@ class TourUploads(unittest.TestCase):
         uploads = [s for s in steps.split("      - name: ") if "actions/upload-artifact" in s]
         self.assertEqual(len(uploads), 2)
         minutes = sum(int(re.search(r"\n        timeout-minutes: (\d+)", s).group(1)) for s in uploads)
-        self.assertLessEqual(self.BUILD_MINUTES + minutes, limit)
+        self.assertLess(self.BUILD_MINUTES + minutes, limit)
         comment = " ".join(line.strip().lstrip("#").strip() for line in header.splitlines())
         self.assertIn(f"about {self.BUILD_MINUTES} minutes", comment)
 
@@ -2225,6 +2225,7 @@ class BuildOnce(unittest.TestCase):
                            for s in job.get("steps", []))]
         self.assertEqual(builders, ["build"])
         self.assertIn("build", self.jobs["tour"]["needs"])
+        self.assertIn("scope", self.jobs["build"]["needs"], "a manual run with an unknown state must stop before the build")
         # Without an `if:`, a failed or cancelled build skips the tour, and
         # tour-complete fails on 'skipped' (FullTour).
         self.assertNotIn("if", self.jobs["tour"])
@@ -2253,6 +2254,11 @@ class BuildOnce(unittest.TestCase):
             for step in self.steps(job, "download-artifact"):
                 for name in (s["with"]["name"] for s in self.steps("build", "upload-artifact")):
                     self.assertFalse(fnmatch.fnmatchcase(name, step["with"]["pattern"]), (job, name))
+
+    def test_a_rerun_of_the_build_replaces_its_artifacts(self):
+        # upload-artifact refuses a name the run already holds.
+        for step in self.steps("build", "upload-artifact"):
+            self.assertEqual(step["with"].get("overwrite"), "true", step["name"])
 
     def test_each_tour_job_unpacks_the_products_before_the_boot(self):
         tour = self.jobs["tour"]["steps"]

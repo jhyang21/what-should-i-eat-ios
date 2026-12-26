@@ -456,6 +456,9 @@ Delete each line once a full tour with the `build` job shows it.
   `.xctestrun` file and builds the resources for both tour iPhones.
 - "Unpack the products": the `.xctestrun` file and the unsigned app run on
   another runner, from the products alone, after `tar` and an artifact.
+- "Upload the products": `overwrite: true` replaces the artifact when
+  `build` is rerun, and a rerun of only the failed tour jobs finds the
+  `build-products` of the earlier attempt.
 - `tour-complete` runs, and fails, when GitHub cancels the `build` job
   because no machine came. GitHub's documentation says `cancelled()` is
   true when the workflow was cancelled, and does not name this case.
