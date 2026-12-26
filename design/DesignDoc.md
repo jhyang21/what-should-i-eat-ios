@@ -974,7 +974,11 @@ words under these rules and removes this sentence.
     counts findings, not the elements they sit
     on: if one counted finding goes away while a new fault on another
     element is measured outside the clear part, the count holds and the
-    run passes. The count at the top will not reach
+    run passes. Two ceilings are due to drop: run 51885996591 counted 5 for
+    large light (ceiling 10) and 12 for large dark (ceiling 20). The design
+    module maintainer adds the lower entries when a second full run of the
+    same layout gives the same counts, and takes these two sentences out.
+    The count at the top will not reach
     0 while the audit measures text that the status-bar backdrop (section
     2, Scrolling) hides. Run 49052112064 counted 57 (10 large light, 18
     large dark, 13 small default, 16 small AX3): 33 under the backdrop and
