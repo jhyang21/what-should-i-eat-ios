@@ -64,10 +64,12 @@ deno.lock
 # select-xcode.sh).
 scripts/**
 !scripts/ci/**
-# No slash: the gate reads project.yml's paths from the package folder too,
-# and the Fastfile's, whose beta lane runs check_archive_switch.py.
+# No slash: the gate reads the paths of project.yml, the macos job (which
+# runs check_ui_test_isolation.py) and the Fastfile (whose beta lane runs
+# check_archive_switch.py) from the package folder too.
 !fetch_yelp_assets.py
 !check_archive_switch.py
+!check_ui_test_isolation.py
 
 # Catalogue data and the diet truth table are inputs: the macos job runs
 # the WSIEKit-Package tests, and the engine's tests read Catalogue/ (its

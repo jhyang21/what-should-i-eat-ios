@@ -434,10 +434,47 @@ Written on branch `design-gaps` for PR 40, from memory:
 9. `States.swift`, `WSIEStateView.body` — `WSIESymbol` at
    `WSIEType.display` in place of the plate; its size beside the title at
    AX sizes is unseen.
-10. `Questions.swift`, `WSIEAnswerCard.body` — `.accessibilityHint(_:)`
-   given a `String` (`option.hint ?? ""`). That an empty hint speaks
-   nothing, and that VoiceOver reads the card's label and then its hint,
-   is from memory; check on a device with VoiceOver.
+10. `Questions.swift`, `WSIEAnswerCard.body` —
+   `.accessibilityHint(_:isEnabled:)` given a `String`, off when the
+   option has no hint. That a hint that is off leaves the press style's
+   "Shown pressed" in place, and that VoiceOver reads the card's label
+   and then its hint, is from memory; check on a device with VoiceOver.
+
+Written on branch `design-meals-parts` for the Meals parts, from memory:
+
+1. `Segmented.swift`, `WSIESegmentLayout` — a segment's one-line width
+   read as `sizeThatFits(.unspecified)` through its
+   `.frame(maxWidth: .infinity, minHeight:)`, and a `ForEach` over
+   `Array(options.enumerated())` with `id: \.offset` as the layout's
+   subviews. That the unspecified proposal gives the label's one-line
+   width is from memory; gallery-meals shows whether a row label wraps.
+2. `Segmented.swift`, `WSIESegment.body` — `.accessibilityAddTraits` with
+   `.isSelected` or `[]`, and `.accessibilityValue(Text(_:))`, on a
+   `Button`. That `.accessibilityIdentifier` on the group made by
+   `.accessibilityElement(children: .contain)` does not replace the
+   segments' own is from memory; `TourChecks.mealsParts` counts
+   each segment id. What VoiceOver says ("Saved, 1 of 2, selected,
+   button" or another order) waits for a device with VoiceOver.
+3. `Buttons.swift`, `WSIEIconMenu.body` — `Menu(content:label:)` with
+   `.menuStyle(.button)` and `.buttonStyle(WSIEPressStyle(.secondary))`.
+   That the button style draws the menu's label is from memory; if the
+   label shows no outline on gallery-meals, draw the secondary surface
+   around the label in the view instead. Also from memory: that
+   `wsieForcePressed` reaches the label, so the pressed copy sinks. The
+   gallery's items use `Button(_:role:action:)` with `.destructive`.
+4. `UITests/TourRegistry.swift`, `TourChecks.mealsParts` —
+   `isSelected` on an `XCUIElementSnapshot`, and a `for` loop that takes
+   labeled tuples apart by position. That a `Menu` reads as a
+   `.button` element with its label is from memory; the tour shows it.
+5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
+   `WSIEDirectionsAction` called from a closure passed to
+   `WSIEIconButton`'s `() -> Void` action. That the closure takes the
+   view's main-actor isolation, so the call needs no `await`, is from
+   memory.
+6. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
+   on a button style's label reaching the button's element is from
+   memory; gallery pressed copies show it. `Segmented.swift`,
+   `WSIESegmentedControl` — `@Environment(\.displayScale)`.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 
@@ -649,3 +686,54 @@ Run time (open until the named check passes):
    `scripts/ci/check_archive_switch.py` — written from memory of fastlane
    (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
    Removed once the first `beta` run passes it.
+
+## 7. Nearby (branch `feature-nearby`)
+
+The `macos` job of PR 64 (3d3b3dc) built and ran everything Nearby had
+listed here to compile. Those entries are gone. Paths are under
+`Packages/WSIEKit/Sources/WSIEFeatures/Nearby/` unless named. Owner:
+branch B (Nearby). Delete each entry once its named check passes.
+
+Compile:
+
+1. `scripts/ci/check_ui_test_isolation.py`, `WARNING` and `COMPILED` —
+   the `macos` job fails when its build log warns of the main actor in
+   `UITests/`. The patterns match the Xcode 27.2 logs saved up to
+   2026-12-25. Only a Mac run proves that the text of a later log matches:
+   if Swift words the warning another way, the check passes what it should
+   fail, so look at the log again when the Xcode version changes.
+   `ScreenshotTour.swift`, `key(_:)`, is on the main actor for the three
+   warnings that every one of those logs holds. Delete that last point
+   when the `macos` job passes the check.
+
+Run time (open until the named check passes):
+
+1. `NearbyMap` — the map's own elements (the legal link, the Maps logo)
+   in the accessibility audit and the clear-top check on `nearby-yelp`.
+   The map stays inside the safe area (`WSIEMapCardShell` adds no
+   `ignoresSafeArea`). Removed when the screenshot tour passes every
+   Nearby state.
+2. `NearbyYelpLine` — the `openURL` override on the whole attribution
+   sends `place_opened` and still opens the page (`.systemAction`). Watch on a device: tap the
+   Yelp logo, Yelp opens. Removed after that pass.
+3. `TourChecks.nearbyYelpLine` (`UITests/Areas/NearbyTour.swift`) —
+   expects one element each with `TourID.yelpStars`, `yelpReviewCount` and
+   `yelpLogo` per place row, and the logo to read as `.link`. Removed when `nearby-yelp`
+   and `nearby-long-names` pass it.
+4. `WSIERemovableTag` (`Chips.swift`) — a `Button` with both an
+   `accessibilityLabel` and an `accessibilityValue`, expected to read as one
+   `.button` with that label and value, and to pass the hit region audit on
+   gallery-chips and `nearby-refined`. Removed when both pass, the second
+   with `TourChecks.nearbyRefinementTags`. The same check expects a plain
+   removable tag to read an empty value (`nearby-apple-refined`,
+   `nearby-empty-refined`).
+5. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
+   again when the pins change. Check on a device or simulator that a
+   refinement or Another place frames the new pins; if it stays on the
+   old ones, set a region built from the pins. Removed after that pass.
+6. `NearbyResultsCard` — the ready id now sits on the card container
+   (`nearby.results`, or `nearby.searching` while a refinement runs), and
+   `nearby.searching` on the loading screen's skeleton. Check the tour
+   finds them on `nearby-yelp`, `nearby-refined` and `nearby-loading`, and
+   that the clear-top check accepts a card with no title line. Removed
+   when the tour passes every Nearby state.

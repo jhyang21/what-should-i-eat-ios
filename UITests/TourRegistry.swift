@@ -65,6 +65,14 @@ enum TourID {
     static let chipOn = "gallery.chip.on"
     static let chipStateOn = "On"
     static let chipStateOff = "Off"
+    static let segmentedTwo = "gallery.segmented.two"
+    static let segmentedThree = "gallery.segmented.three"
+    static let segmentedThreeShort = "gallery.segmented.threeShort"
+    static let segmentedPressed = "gallery.segmented.pressed"
+    static let segmentPositionJoin = " of "
+    static let segmentIdentifierJoin = "."
+    static let iconMenu = "gallery.iconMenu"
+    static let iconMenuLabel = "More for Pho Saigon Noodle"
     static let fieldPrefix = "gallery.field."
     static let yelpLogo = "yelp.logo"
     static let yelpStars = "yelp.stars"
@@ -105,6 +113,7 @@ enum TourRegistry {
         .gallery("longPlaces", check: TourChecks.yelpAttribution(withLink: false)),
         .gallery("states"),
         .gallery("map"),
+        .gallery("meals", check: TourChecks.mealsParts),
         .gallery("coveredEnd", endLineIsCovered: true),
         // Shell
         .fixture("shell-launch-failure", ready: TourID.Shell.launchFailure),
@@ -124,19 +133,24 @@ enum TourRegistry {
         .fixture("decide-no-dishes-restrictions", ready: TourID.Decide.noDishes),
         .fixture("decide-first-launch", ready: TourID.Decide.firstLaunch),
         // Nearby (branch B)
-        .fixture("nearby-yelp", ready: TourID.Nearby.results),
+        .fixture("nearby-yelp", ready: TourID.Nearby.results, check: TourChecks.nearbyYelpLine),
         .fixture("nearby-yelp-down", ready: TourID.Nearby.results),
         .fixture("nearby-fallback-rung", ready: TourID.Nearby.results),
         .fixture("nearby-location-ask", ready: TourID.Nearby.asking),
         .fixture("nearby-location-denied", ready: TourID.Nearby.locationNeeded),
         .fixture("nearby-type-place", ready: TourID.Nearby.typePlace),
-        .fixture("nearby-place-not-found", ready: TourID.Nearby.locationNeeded),
-        .fixture("nearby-place-lookup-failed", ready: TourID.Nearby.locationNeeded),
+        .fixture("nearby-place-not-found", ready: TourID.Nearby.typePlace),
+        .fixture("nearby-place-lookup-failed", ready: TourID.Nearby.typePlace),
         .fixture("nearby-offline", ready: TourID.Nearby.offline),
         .fixture("nearby-empty", ready: TourID.Nearby.empty),
+        .fixture("nearby-empty-refined", ready: TourID.Nearby.empty,
+                 check: TourChecks.nearbyRefinementTags(applied: ["Closer"])),
         .fixture("nearby-provider-down", ready: TourID.Nearby.providerDown),
-        .fixture("nearby-refined", ready: TourID.Nearby.results),
-        .fixture("nearby-long-names", ready: TourID.Nearby.results),
+        .fixture("nearby-refined", ready: TourID.Nearby.results,
+                 check: TourChecks.nearbyRefinementTags(applied: ["Closer"], dropped: ["Cheaper"])),
+        .fixture("nearby-apple", ready: TourID.Nearby.results, check: TourChecks.nearbyNamesNoYelp),
+        .fixture("nearby-apple-refined", ready: TourID.Nearby.results, check: TourChecks.nearbyAppleRefined),
+        .fixture("nearby-long-names", ready: TourID.Nearby.results, check: TourChecks.nearbyYelpLine),
         .fixture("nearby-loading", ready: TourID.Nearby.searching),
         // Meals (branch C)
         .fixture("meals-saved", ready: TourID.Meals.saved),
@@ -264,11 +278,53 @@ enum TourChecks {
         }
     }
 
+    /// The meals page. Each segmented control reads as the system
+    /// segmented picker does (DesignDoc.md, Segmented control): every
+    /// segment a button whose value is its place, "1 of 2", and only the one
+    /// the page chose selected. The chosen places here are the starting
+    /// selections in `WSIEGalleryMealsPage`; change both together.
+    /// Segment ids are the control's, the join and the place
+    /// (`WSIESegmentState.identifier`). The icon menu is a button that
+    /// reads its accessibility label, since its symbol is hidden.
+    static func mealsParts(_ app: XCUIApplication) {
+        func segmentID(_ control: String, _ position: Int) -> String {
+            control + TourID.segmentIdentifierJoin + String(position)
+        }
+        guard let elements = screenElements(after: segmentID(TourID.segmentedTwo, 1), app,
+                                            missing: "no segmented control on the page",
+                                            check: "the segmented control check") else { return }
+        let controls = [
+            (id: TourID.segmentedTwo, count: 2, chosen: 1),
+            (id: TourID.segmentedThree, count: 3, chosen: 2),
+            (id: TourID.segmentedThreeShort, count: 3, chosen: 3),
+            (id: TourID.segmentedPressed, count: 2, chosen: 1),
+        ]
+        for (control, count, chosen) in controls {
+            for position in 1...count {
+                let id = segmentID(control, position)
+                let found = elements.filter { $0.identifier == id }
+                XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")  // tour-failure: state
+                guard let segment = found.first else { continue }
+                XCTAssertEqual(segment.elementType, .button, "\(id): element type \(segment.elementType.rawValue)")  // tour-failure: state
+                XCTAssertEqual(segment.value as? String, "\(position)\(TourID.segmentPositionJoin)\(count)",  // tour-failure: state
+                               "\(id): reads \(String(describing: segment.value))")
+                XCTAssertEqual(segment.isSelected, position == chosen,  // tour-failure: state
+                               "\(id): selected is \(segment.isSelected), and segment \(chosen) is the chosen one")
+            }
+        }
+        let menus = elements.filter { $0.identifier == TourID.iconMenu }
+        XCTAssertEqual(menus.count, 1, "\(TourID.iconMenu): \(menus.count) elements")  // tour-failure: state
+        if let menu = menus.first {
+            XCTAssertEqual(menu.elementType, .button, "\(TourID.iconMenu): element type \(menu.elementType.rawValue)")  // tour-failure: state
+            XCTAssertEqual(menu.label, TourID.iconMenuLabel, "\(TourID.iconMenu): reads \(menu.label)")  // tour-failure: state
+        }
+    }
+
     /// Every element on screen, read in one snapshot once the element `id`
     /// has appeared (the first, where rows repeat it); nil, with a test
     /// failure, if it never appears or the screen cannot be read.
-    private static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
-                                       check: String) -> [any XCUIElementSnapshot]? {
+    static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
+                               check: String) -> [any XCUIElementSnapshot]? {
         guard app.descendants(matching: .any)[id].firstMatch.waitForExistence(timeout: statusTimeout) else {
             XCTFail(missing)  // tour-failure: state
             return nil

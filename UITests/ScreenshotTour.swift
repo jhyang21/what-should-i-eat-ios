@@ -480,6 +480,7 @@ final class ScreenshotTour: XCTestCase {
     /// How the audit baseline names an element. The type's name, since
     /// `ElementType` prints as "XCUIElementType(rawValue: 48)"; a type the
     /// tour has not met keeps its number.
+    @MainActor
     private static func key(_ element: any XCUIElementSnapshot) -> AuditElementKey {
         key(element.elementType, identifier: element.identifier, label: element.label)
     }

@@ -115,6 +115,9 @@ struct PlaceFiltersTests {
 
     @Test func requestedRefinementsFollowTheFilters() {
         #expect(PlaceFilters.default.requestedRefinements.isEmpty)
+        for refinement in PlaceRefinement.allCases {
+            #expect(PlaceFilters.default.refined(refinement).requestedRefinements == [refinement])
+        }
         #expect(PlaceFilters.default.refined(.cheaper).refined(.openNow).requestedRefinements == [.cheaper, .openNow])
     }
 
@@ -124,6 +127,18 @@ struct PlaceFiltersTests {
         #expect(PlaceFilters.default.refined(.cheaper).priceMax == 2)
         #expect(PlaceFilters.default.refined(.cheaper).refined(.cheaper).priceMax == 1)
         #expect(PlaceFilters.default.refined(.cheaper).refined(.cheaper).refined(.cheaper).priceMax == 1)
+    }
+
+    /// Taking one refinement off leaves the others: what is left is what
+    /// asking for the others alone gives.
+    @Test(arguments: PlaceRefinement.allCases)
+    func withoutTakesOffOneRefinementAlone(_ refinement: PlaceRefinement) {
+        func asking(_ refinements: [PlaceRefinement]) -> PlaceFilters {
+            refinements.reduce(.default) { $0.refined($1) }
+        }
+        let all = asking(PlaceRefinement.allCases)
+        #expect(all.without(refinement) == asking(PlaceRefinement.allCases.filter { $0 != refinement }))
+        #expect(PlaceFilters.default.without(refinement) == .default)
     }
 
     @Test func openNowSetsTheFlag() {

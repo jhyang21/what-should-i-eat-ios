@@ -15,7 +15,7 @@ public enum PlaceRefinement: Sendable, Hashable, CaseIterable {
 }
 
 /// The search filters, as a value the UI keeps and can step back through
-/// for undo. Only `init` and `refined` set them, so every value is in range.
+/// for undo. Only `init`, `refined` and `without` set them, so every value is in range.
 public struct PlaceFilters: Sendable, Hashable {
     /// Search radius in metres, 1–40,000 (the edge function's range).
     public private(set) var radiusMeters: Int
@@ -47,14 +47,9 @@ public struct PlaceFilters: Sendable, Hashable {
         self.limit = min(max(limit, 1), Self.maximumLimit)
     }
 
-    /// The refinements these filters ask for: `.cheaper` when there is a
-    /// price cap, `.openNow` when set. Not `.closer`, which leaves no mark a
-    /// provider could fail to apply: a sort and a radius.
+    /// The refinements in force: those `without(_:)` would take off.
     public var requestedRefinements: Set<PlaceRefinement> {
-        var asked = Set<PlaceRefinement>()
-        if priceMax != nil { asked.insert(.cheaper) }
-        if openNow { asked.insert(.openNow) }
-        return asked
+        Set(PlaceRefinement.allCases.filter { without($0) != self })
     }
 
     /// One refinement applied.
@@ -75,6 +70,22 @@ public struct PlaceFilters: Sendable, Hashable {
             next.priceMax = max(1, min(base - 1, priceMax ?? Self.maximumPriceLevel))
         case .openNow:
             next.openNow = true
+        }
+        return next
+    }
+
+    /// The same filters with one refinement taken off, as if never asked
+    /// for: its fields go back to `default`, the rest stay.
+    public func without(_ refinement: PlaceRefinement) -> PlaceFilters {
+        var next = self
+        switch refinement {
+        case .closer:
+            next.sort = Self.default.sort
+            next.radiusMeters = Self.default.radiusMeters
+        case .cheaper:
+            next.priceMax = Self.default.priceMax
+        case .openNow:
+            next.openNow = Self.default.openNow
         }
         return next
     }

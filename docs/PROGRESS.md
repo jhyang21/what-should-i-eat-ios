@@ -466,12 +466,12 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   applies and that the texts then match.
   Owed when each branch takes this change: `feature-settings` (branch D's
   writer): "What's shared" and Acknowledgements name Yelp; make both follow
-  `FeatureDependencies.asksYelp`. The Nearby branch (B's writer): show
-  Closer, Cheaper and Open now only when in
-  `PlaceResults.supportedRefinements` (lead's ruling, 2026-12-25). Each
-  provider declares what it can apply; Apple applies Closer alone. That
-  branch also owes a model test (Apple's results offer Closer alone), and
-  its `PlaceResults(` calls need the new `supportedRefinements` argument.
+  `FeatureDependencies.asksYelp`. Nearby shows Closer, Cheaper and Open
+  now only when in `PlaceResults.supportedRefinements` (lead's ruling,
+  2026-12-25). Each provider declares what it can apply; Apple applies
+  Closer alone. `nearby-apple` and `nearby-apple-refined` tour that screen.
+  Every refinement in force has a tag that takes it off, on results and on
+  every state screen (lead's ruling, 2026-12-25; `NearbyModel.tags`).
   A saved Yelp place whose lookup fails shows the dish only, and no link is
   ever built from an id (app spec 6.3, D9): `YelpLinks.businessPage` is gone.
   Off, App Attest does not run either (lead's ruling, 2026-12-24): nothing

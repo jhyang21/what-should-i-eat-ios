@@ -64,12 +64,12 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
 | Nearby (map + place rows + place chips) | B | `router.openNearby` from "I'm having this" | Directions → Apple Maps (app backgrounds); place link → provider page; bookmark; close → reveal |
 | Nearby: location ask (explain first) | B | `LocationNeed.notDetermined` | "Use my location" → system prompt; "Type a place" |
-| Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | "Type a place"; "Open Settings" (denied only); "Try again" (unavailable) |
-| Nearby: type a place (sheet) | B | any location state; "Change" on the "near …" line | submit → search with `OriginRequest.typed`; cancel |
+| Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | denied: the place field itself and "Open Settings"; restricted: "Type a place"; unavailable: "Try again", "Type a place" |
+| Nearby: type a place (sheet) | B | "Type a place" on a state; "Change" on the "near …" line | submit → search with `OriginRequest.typed`; cancel |
 | Nearby: place not found / lookup failed | B | `.placeNotFound(text)`, `.placeLookupFailed(text)` | edit text; "Try again" (lookup failed only); "Use my location" |
 | Nearby: offline | B | `NearbyState.offline` | "Try again" |
-| Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
-| Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
+| Nearby: no places | B | `NearbyState.empty` | "Type a place"; Undo chip after a refinement; "Close" → reveal (D8) |
+| Nearby: no places service answered | B | `NearbyState.providerDown` | "Try again" |
 | Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
 | Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
@@ -465,8 +465,8 @@ calls `session.choosing(closest.dish.id)` (G1).
 
 ```swift
 enum NearbyPhase {
-    case asking(LocationNeed)               // explain screen before any prompt
-    case searching(previous: NearbyState?)  // skeleton rows, or old rows dimmed
+    case asking(LocationNeed)               // ask screen before any prompt
+    case searching(previous: NearbyState?)  // after results: their card, skeleton rows for the places; else the loading screen (skeleton rows only)
     case shown(NearbyState)
 }
 ```
@@ -474,23 +474,61 @@ enum NearbyPhase {
 | `NearbyState` (Services) | Screen |
 |---|---|
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
-| `.results(r)`, `r.source == .apple` | same, with the tag "Apple Maps" (`WSIETag`); no rating line |
-| `.results(r)`, `r.rung > 0` | title "No {dish} nearby." then "Places for {r.matchedTerm}" (D8) |
+| `.results(r)`, `r.source == .apple` | same, under the tag "Apple Maps"; no rating line |
+| `.results(r)` | title "Places for {r.matchedTerm}", the one title; on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
 | `.results(r)`, refine chips | Closer, Cheaper and Open now only when in `r.supportedRefinements`, what the provider that answered can apply: Yelp all three, Apple Closer alone |
-| `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | one line: "{words} not applied to this search" |
+| any `.shown` state, a refinement in force | a tag per refinement (`NearbyModel.tags`): over the rows, or under a state's title. A button, "Remove Closer", that takes it off (`NearbyModel.remove(_:)`); plain when applied or when no provider answered, struck with VoiceOver value "not applied to this search" when in `r.unappliedRefinements` |
+| `.results(r)`, `r.unappliedQualifiers` not empty | a struck tag per diet word over the rows, under its label in the restrictions list ("Halal"), with the same value; not a button |
+| any other `.shown` state, a step to undo | an "Undo" chip |
 | `.empty` | "No places" state (D8) |
-| `.offline` | Offline state, "Try again" |
-| `.locationNeeded(.notDetermined)` | explain screen, then `location.requestAuthorization()` |
-| `.locationNeeded(.denied / .restricted / .unavailable)` | Location state; "Type a place" always offered |
+| `.offline` | offline symbol, "Offline", "Try again" |
+| `.locationNeeded(.notDetermined)` | ask screen, then `location.requestAuthorization()` |
+| `.locationNeeded(.denied / .restricted / .unavailable)` | Location state; a way to type a place always offered (denied: the field itself) |
 | `.locationNeeded(.placeNotFound(t) / .placeLookupFailed(t))` | type-a-place sheet with `t` kept |
-| `.providerDown` | Places service down state |
+| `.providerDown` | No places service answered state |
 
 The model keeps an undo stack of `(NearbyRequest, focus: Place.ID?)`.
 Closer, Cheaper and Open now call `NearbyRequest.refined(_:current:)`;
-"Another place" moves `focus` with `PlaceResults.place(after:)` and does
-not search. The rows show 3 places starting at `focus`, in wrap order
-(PROGRESS: up to 3 places and 3 pins in v1). Searches are async; a result
-for a request the user has since replaced is dropped.
+Open now is a toggle, and a tap while it is on turns it off. A refine
+chip that would not change the search, or that the provider cannot apply,
+is hidden. Closer and Cheaper chips only go further; the tag takes any
+refinement off. The filters outlive a relaunch and the undo steps do not, so every refinement
+in force has its tag wherever a search's outcome shows: a tap takes it off
+and searches again, with an undo step
+(`NearbyModelTests.everyRefinementHasATagThatTakesItOff`).
+"Another place" moves `focus` with
+`PlaceResults.place(after:)` and does not search; it shows only when
+there are more places than rows. The rows show 3 places starting at
+`focus`, in wrap order (PROGRESS: up to 3 places and 3 pins in v1).
+Results pin the search to their resolved origin, so a refinement or Undo
+asks neither the location nor the geocoder again. Typing a place or "Use
+my location" starts a new search with no refinements and clears Undo.
+Searches are async, each in a task the model owns: a result for a request
+the user has since replaced is dropped, and closing the cover cancels the
+search in flight (`NearbyModelTests`). A save or unsave bumps
+`events.mealsChanged` once the write succeeds, never when it throws. The
+model starts from `restored` (2.5, "Nearby's slot"); a typed origin needs
+no location, so it skips the ask screen. Each time the filters or the
+chosen origin change, it hands the new `NearbySaved` to `save` once; a
+pinned origin, Another place, a retry or an Undo that lands on the same
+value saves nothing. The type-a-place sheet stays up while its search
+runs, "Search" busy; the answer closes it unless the place was not found
+or the lookup failed. A typed place not found, or a failed lookup, opens
+the sheet with the text kept, also after a relaunch from `restored`; any
+other search (a refinement, Undo) leaves the sheet as it was. When the app comes back to the front on location denied or
+restricted and location is now allowed, the search runs again
+(`becameActive`); otherwise nothing changes. That includes the ask
+screen: the system prompt sends the app inactive and back, and "Use my
+location" already runs the one search. `errorShown` plays when the
+problem shown changes: a search keeps the problem it started from
+(`errorKey(of:)`). A search started while another runs keeps the screen
+the first one started from behind the spinner. "Try again" (`retry`)
+runs the same search and shows only on location unavailable, offline
+and service down. The search cache (`PlaceCache`) never
+holds those: offline and location end the search before any provider,
+and a provider failure is not stored. So "Try again" always asks again;
+a retry of a search that did answer is served from the cache, which is
+meant.
 
 **`MealsModel`** (C): `segment: .saved | .history`, `saved: [SavedMeal]`,
 `history: [MealHistoryEntry]` (`MealHistoryRepository.defaultLimit`),
@@ -560,7 +598,7 @@ engine, changes when learning reads it.
 | Bookmark on a place row | `savedMeals.save(dishId:place: place.savableRef, …)`; hidden when `savableRef` is nil | saved | `meal_saved` |
 | Unsave | `savedMeals.remove(dishId:place:)` | — (the event stays) | — |
 | Places shown | — | — | `places_shown` (`source`, `rung`, `milliseconds`) |
-| Directions | `events.record(.directions, …)`, then `history.attachPlace(ref, to: route.historyEntryId)` | directions | `directions_opened` (`source`) |
+| Directions | `events.record(.directions, …)`, then `history.attachPlace(ref, to: route.historyEntryId)` | directions | `directions_opened` (`source`), only when Apple Maps opened |
 | Provider link opened | — | — | `place_opened` (`source`) |
 | "Did you eat it?" Yes | `history.confirm(id, ate: true)` (logs `confirmedEaten` only if `mayLearn`) | confirmedEaten | `meal_confirmed` |
 | "Did you eat it?" No | `history.confirm(id, ate: false)` | — | — |
@@ -1046,14 +1084,17 @@ measured seconds: see the end of this section.
 | nearby-fallback-rung | B | Yelp places on rung 2 | `.results`, `rung > 0` | 70 |
 | nearby-location-ask | B | `authorization: .notDetermined` | `.asking(.notDetermined)` | 50 |
 | nearby-location-denied | B | `.denied` | `.shown(.locationNeeded(.denied))`, no provider query | 50 |
-| nearby-type-place | B | denied, sheet open | type-a-place sheet | 70 |
+| nearby-type-place | B | results, sheet open ("Change") | type-a-place sheet | 70 |
 | nearby-place-not-found | B | `FixedGeocoder([:])`, typed "Nowhereville" | `.placeNotFound` | 60 |
 | nearby-place-lookup-failed | B | `FixedGeocoder(failure: .unavailable)` | `.placeLookupFailed` | 60 |
 | nearby-offline | B | `FixedReachability(online: false)` | `.offline` | 50 |
 | nearby-empty | B | both `.empty` | `.empty` | 60 |
+| nearby-empty-refined | B | restored with Closer asked for, `asksYelp` false, Apple `.empty` | `.empty` with a plain "Closer" tag, no Undo | 60 |
 | nearby-provider-down | B | both `.failure(.unavailable)` | `.providerDown` | 50 |
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
-| nearby-refined | B | Yelp down after Cheaper was asked: Apple results | unapplied "Cheaper" line, Undo, no Cheaper or Open now chip | 90 |
+| nearby-refined | B | restored with Cheaper asked for, Yelp down, then Closer | Apple results: plain "Closer" and struck "Cheaper" tags, each a button (`TourChecks.nearbyRefinementTags`), Undo, no Cheaper or Open now chip | 90 |
+| nearby-apple | B | `asksYelp` false, as in the first release | `.results`, source apple, not `isFallback`; Closer the one chip, no word of Yelp | 90 |
+| nearby-apple-refined | B | `asksYelp` false, then Closer | the same, with Undo and a plain "Closer" tag (`TourChecks.nearbyAppleRefined`) | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
@@ -1072,13 +1113,15 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-39 states, about 2,850 s at small-ax3 before measuring. One state per
+42 states, about 3,090 s at small-ax3 before measuring. One state per
 question screen keeps each screenshot addressable and rerunnable on its
-own. All 39 are registered; `UITests/TourPending.json` lists none, since
+own. All 42 are registered; `UITests/TourPending.json` lists none, since
 the gaps three waited on (G3, G5, G6) have merged. The first full tour
-(screenshots run 49243723279) measured all 39 in every configuration, and
-`TourWeights.json` stamps each weight with that run; no weight is stamped
-`"estimate"`. `tour-complete` fails if one comes back.
+(screenshots run 49243723279) measured the first 39 in every
+configuration, and `TourWeights.json` stamps each of those weights with
+that run. `nearby-apple`, `nearby-apple-refined` and
+`nearby-empty-refined` came later and are stamped `"estimate"` until a run
+measures them; `tour-complete` fails on an estimate.
 
 `nearby-loading` starts its search, waits until Yelp is asked, and checks
 the model still searches; the cover then starts its own search, which
@@ -1094,10 +1137,10 @@ states.
 
 | Configuration | Gallery now | Feature states (est.) | Total | Shards needed |
 |---|---|---|---|---|
-| small-ax3 | 2,383 s | 2,850 s | 5,233 s | 4 (1,308 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
-| small default | 759–874 s | ~1,710 s (0.6 of AX3) | ~2,580 s | 2 |
-| large light | ~870 s | ~1,710 s | ~2,580 s | 2 |
-| large dark | ~870 s | ~1,710 s | ~2,580 s | 2 |
+| small-ax3 | 2,383 s | 3,030 s | 5,413 s | 4 (1,353 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
+| small default | 759–874 s | ~1,820 s (0.6 of AX3) | ~2,690 s | 2 |
+| large light | ~870 s | ~1,820 s | ~2,690 s | 2 |
+| large dark | ~870 s | ~1,820 s | ~2,690 s | 2 |
 
 Full-tour jobs per run go from 5 to about 11. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
@@ -1117,8 +1160,8 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Rule | Check that fails today | Check to add (owner) |
 |---|---|---|
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
-| Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
-| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey` | "What's shared" and Acknowledgements name Yelp only while `asksYelp` (D) |
+| Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | `TourChecks.nearbyYelpLine` on `nearby-yelp` and `nearby-long-names`: as many `yelp.stars`, `yelp.reviewCount` and `yelp.logo` as place rows, each logo a link to the business. `WSIEYelpAttribution` sets these ids itself (`WSIEYelpID`); B tags nothing (B); `NearbyCopyTests` checks the services and the logo accept the same Yelp hosts; assets are G7 |
+| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey` | "What's shared" and Acknowledgements name Yelp only while `asksYelp` (D); `TourChecks.nearbyNamesNoYelp` on `nearby-apple` and `nearby-apple-refined` (B) |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
 | Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
 | Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure that says nothing about the ref (a timeout, MapKit's throttle and a lookup's `upstream` that names a reason included) until `resume()`, not remembered; any other failure stops only its ref for a day, and a second ref's such failure since `resume()` pauses until `resume()`, so such failures cost at most two asks per visit; an ask that ends cancelled records nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.aFailedRefIsAskedAgainAfterADay`, `.aRepeatingTimeoutCostsOneAskPerVisitAndIsNotRemembered`, `.theOldestFailedRefIsForgottenFirst`, `.aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit`, `.aRememberedRefThrowsItsOwnFailureWhilePaused`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskThatEndsCancelledRecordsNothing`, `.aStoppedAskRecordsNothing`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessThatCannotBeShownIsGone`, `.anUpstreamReasonMapsToItsServiceFailure`, `.anUpstreamReasonPausesLookupsAndRemembersNoRef`; `ContractTests.theReasonsALookupsUpstreamMayCarryAreTheContract`; edge (`index_test.ts`): a 3xx on a lookup is `place: null`, `lookup: moved`; `a lookup that meets … is 502 upstream` (each Yelp failure with its reason or none; a search never carries one); `contract_test.ts` pins the reasons | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
@@ -1126,7 +1169,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch`, `.aSearchThatEndsNormallyEndsItsMark`, `.aMarkEndsWhetherTheSearchReturnsOrThrows`; a search is marked only through `SearchActivity.marking`, which ends the mark on every path; the coordinator's `activity` and `cache` have no default, so every caller chooses them; root: `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark` (one `SearchActivity`) | — |
 | No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aGoneRefPausesNothing`, `.aPlaceASearchShowedNeedsNoLookup`, `.anAskReadsTheCacheAgainInItsTurn`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers`; edge `place: null` reasons (supabase/README.md); root: `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark` (one `PlaceCache`) | — |
 | Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
-| Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit test that `unappliedQualifiers` always shows its line (B) |
+| Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit tests that every `unappliedQualifiers` word and every refinement in force gets a tag, struck when unapplied (B); the diet line `WSIEDietCopy.standalone` once under the rows, checked by reading `NearbyResultsCard`, a stopgap: owner the design owner, removed when the copy lint (DesignDoc.md, Copy) lands in the follow-up PR after #40 |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
 | Restrictions reach every pick | engine hard filter; `startSession` and `sessionInput(asOf:)` read the store | `DecideRebuildTests` (2.5, D4) (A) |
 | A rebuild reads the history its live start read | `EngineInputTests` (data, 2.5) | — |
@@ -1335,7 +1378,7 @@ the row says otherwise.
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
-| D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
+| D8 | Rung > 0 results are titled "Places for {term}" with that rung's term (another name for the dish, or its cuisine), its places below; the changed term shows the dish's own name found nothing (no second line since the 2026-12-14 copy cut); `.empty` offers "Type a place", and "Close" goes back to the dish | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
 | D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil or a failure a dish-only row, with no link made from the id and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |

@@ -111,6 +111,11 @@ Directions on the 2nd and 3rd place, "Try again", "Type a place".
 ("Directions to Thai Basil Kitchen"). Used where a row repeats one action
 for each item: place rows.
 
+**Icon menu.** `WSIEIconMenu`: a secondary icon button that opens a system
+menu, labelled the same way ("More for Pho Saigon Noodle"). Its items are
+plain system buttons; one that deletes takes the destructive role. The
+tour checks it is a button that reads its label (`TourChecks.mealsParts`).
+
 **Text button.** `accentText` label, no fill. "Undo", "Not now".
 
 ### Chip
@@ -124,7 +129,6 @@ this"; "Closer", "Cheaper", "Open now", "Another place").
 | Pressed | Sinks 2 pt. |
 | Selected (toggle chips like "Open now") | `selected` fill, `onSelected` label, a leading checkmark. Never color alone. |
 | Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
-| Not applied (`notApplied:`) | The last search left this chip's words out: the label is struck through, in `textSecondary` (or `onSelected` when selected). The words ("not applied to this search") are VoiceOver's value, after "On" or "Off" on a toggle (`WSIEChipState.value`). Copy, rule 5. |
 
 Chips sit in one horizontal scrolling row with `screenMargin` insets. At
 accessibility sizes they wrap instead (section 6). A chip label never
@@ -144,8 +148,44 @@ such as a source ("Apple Maps") or a diet or refine word. `footnote` in
 `textPrimary` on a `surfaceSunken` capsule; not a button. With
 `notApplied` it is struck through in `textSecondary` and the words are
 VoiceOver's value, so the mark never comes without them (Copy, rule 5).
-It replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
+A word the user can take off is a `WSIERemovableTag`: the same tag, plain
+or struck, with a cross (`WSIEIcon.dismiss`) after the word, the whole of
+it a button at least `minTapTarget` tall. VoiceOver reads "Remove Open
+now", then, when struck, "not applied to this search". Every refinement in
+force gets one. A diet word's
+tag is not a button, since the restrictions own it.
+`WSIETag` replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
 gallery still shows until app-spec stops naming it and it is deleted.
+
+### Segmented control
+
+`WSIESegmentedControl(selection:options:identifier:)`: two or three views
+of one screen, such as Saved and History on Meals (section 3). It reads to
+VoiceOver as the system segmented picker does.
+
+| State | Look |
+|---|---|
+| Track | `surfaceSunken`, radius `button`, `s1` inside. |
+| Rest | No fill; `callout` label in `textPrimary`. |
+| Selected | `selected` fill, `onSelected` label and a leading checkmark, so color is never alone. The fill meets 3:1 against the track (`selected` on `surfaceSunken`). |
+| Pressed | Sinks 2 pt. Under Reduce Motion an unselected segment takes the `surface` fill instead; a selected one keeps its fill, as a selected chip does. |
+
+Each segment is a button at least 44 pt tall, `s2` from the next. In a
+row every segment takes the widest one's width, so the segments sit side
+by side only while the widest label fits its share on one line; when it
+does not, they stack, each the full width, and a label wraps between
+words, never truncates (`WSIESegmentLayout`). This is a fit rule, not
+the size switch of section 6. Every segment keeps the checkmark's room
+on both sides of its label, so labels sit centred and a tap never moves
+the control between row and stack. A change of selection fades the
+fill over `tap`.
+VoiceOver: each segment is a button, with the selected trait on the
+chosen one and its place, "1 of 2", as its value (`WSIESegmentState`).
+The control's identifier is on the group and `<identifier>.<n>` on each
+segment, counted from 1. A count other than two or three stops the app
+(`WSIESegmentState.counts`). The tour checks each segment's role and
+value and that only the chosen one is selected, on gallery-meals
+(`TourChecks.mealsParts`).
 
 ### Answer card (question screen)
 
@@ -222,7 +262,10 @@ map pins. Each row: number badge, place name (`headline`), one meta line
 at the trailing edge the bookmark (when the place can be saved) and an
 icon-only Directions button (the standard directions symbol, 44 pt
 minimum, labelled "Directions to <place name>"). The nearest row's
-Directions is primary; others are secondary.
+Directions is primary; others are secondary. The number is the place's
+map pin number; where no map shows (Meals) there is no pin, so the row
+has no number (`number: nil`) and the name takes the badge's width; a
+row with no route to give has no Directions (`directions: nil`).
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the
@@ -258,11 +301,12 @@ line, `init(rating:reviewCount:business:)`, with stars, count and logo
 together; and the link-only form, `init(business:linkTitle:)`, the logo
 and a "View on Yelp" link, for a place Yelp gives without a rating or a
 review count. A saved Yelp meal whose lookup fails, or that Yelp no longer
-lists, shows a dish-only row and no Yelp line: no link is built from an id
-(app-spec 6.3, D9).
-`reviewCount` is the whole phrase ("128 reviews"); the component adds no
-word to it. Neither form shows stars
-without a count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
+lists, shows a dish-only row and no Yelp line (app-spec 6.3, D9): it keeps
+only the place's id, and no Yelp link is built from an id. `reviewCount`
+is the number alone; the component writes the words (`WSIEReviewCopy`), so
+no caller words a count of one wrong. Neither form shows stars without a
+count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are
+internal to
 WSIEDesign on purpose, so no feature builds a part on its own; the
 compiler is the check. To observe a tap on
 either link, a feature puts `.environment(\.openURL, …)` on the whole
@@ -273,7 +317,8 @@ attribution.
   `WSIEYelpStars(rating:)` rounds a rating between steps down, so the
   image never shows more than Yelp gave, and VoiceOver reads the rating
   itself: "Rated 4.3 of 5 on Yelp".
-- Review count as text: "128 reviews".
+- Review count as text: "128 reviews", "1 review"; the figure never splits
+  from its noun (section 6).
 - The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) beside them. Stars and
   logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
   stars, and do not scale with Dynamic Type; the review count does.
@@ -470,7 +515,8 @@ reads its message (`TourChecks.fieldsReadTheirMessage`).
 
 One layout for every state screen (`WSIEStateView`): a glyph (empty plate on a
 `neutral` placemat at `glyphAnswer`, or a symbol in its place via
-`symbol:`), one `title` line, one primary action, and at most one
+`symbol:`), one `title` line, the tags of what limited the search
+(`tags:`), one primary action, and at most one
 secondary (Copy, rules 1 and 6). No body line: `message:` is optional and
 stays only for the launch failure screen until its copy is cut. Never a
 dead end; every state has a way forward. Three rows are not state screens:
@@ -489,19 +535,29 @@ type-a-place rows show their line as the sheet field's message.
 | Place lookup failed | Can't search right now. | In the type-a-place sheet, as the field's message, with the text kept; the button reads "Try again"; "Use my location" |
 | Offline (nearby) | Offline | The offline symbol (`WSIEIcon.offline`, via `symbol:`) in place of the plate; "Try again" |
 | Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine |
-| No places found | Nothing close by. | "Type a place"; an "Undo" chip after a refinement |
+| No places found | Nothing close by. | "Type a place" |
 | Places service down | none | Apple's places under the "Apple Maps" tag (`WSIETag`), the whole signal; no haptic, since the user has places |
 | No places service answered | Can't search right now. | "Try again" |
 | No saved meals | Nothing saved yet. | none |
 
 "Close", at the top of every Nearby screen, goes back to the dish, so no
-state adds a second way back. On the results card, Undo is the chip row's,
-whenever there is a step to undo.
+state adds a second way back. Whenever there is a step to undo, Undo is
+the first of the chip row on the results card and a chip on a state
+screen. A state screen also shows the tag of each refinement in force,
+under its title, so a filter that found nothing can be taken off there.
 
 Haptic `errorShown` on location denied, offline and no places service
 answered; not on empty states, and not when a fallback service answered.
 It plays once per new problem: a retry or chip that lands on the same
 problem plays nothing.
+
+Under every list of places, once: the diet line `WSIEDietCopy.standalone`
+("Typical recipe; confirm with the restaurant."). A place is a suggestion,
+never a claim that it serves the dish or suits a diet. A refinement in
+force shows as a tag, struck when the provider could not apply it; a tap on
+the tag takes the refinement off and searches again. A diet word the
+provider could not apply shows as a struck tag too, under its label in the
+restrictions list, and is not a button (section 2, Tag).
 
 ## 3. Screens (P0 flow)
 
@@ -707,7 +763,7 @@ part of rule 8 that asks whether sight now carries a cut line's meaning,
 stay review rules after the checks land. The components take no words they do not
 need: `WSIEStateView`'s message and `WSIEPlateButton`'s subtitle are
 optional, the So far row's label and an answer's hint are spoken only,
-and a dropped word is a struck chip or tag. Where app-spec quotes a string
+and a dropped word is a struck tag. Where app-spec quotes a string
 that breaks these rules (on 2026-12-14: its Decide "No dish fits" row,
 the Nearby state table, D8, and the tour states' expected text), these
 rules win, and each feature owner fixes those lines in the commit that changes
@@ -930,6 +986,13 @@ words under these rules and removes this sentence.
     fixed heights on text (section 6), and the baseline, which fails on
     every new finding. It goes back to failing when a probe on a newer
     Xcode shows no finding on uncapped text that the PNGs show whole.
+    A gallery section title (`WSIEGallerySection`) names a sample and never
+    ships, so it is `callout`, in sentence case with no tracking, rather
+    than the shipped `eyebrow`: as an eyebrow, one title in five needed a
+    baseline entry for this false flag, and so would new ones. Setting
+    the titles as eyebrows again fails the tour with those findings. The
+    shipped eyebrows stay as designed and are still audited, in the type
+    page's sample and in the components that draw them.
   - **Clipped-text waivers** live in one data file,
     `UITests/AuditWaivers.json`, never in code comments, and only for an
     element that truncates by design at default sizes (a place name at two
@@ -1289,9 +1352,10 @@ These rules are enforced by checks, not by review.
     Announcements), and an `.accessibilityIdentifier` chained onto a Yelp
     part (section 2, Rating line);
   - a tour copy of a gallery id or value that differs from WSIEDesign's:
-    the chip ids and their "On" and "Off", the `WSIEYelpID` ids, and the
-    field id prefix, with every `WSIEGalleryFieldState` checked by
-    `TourChecks.fieldsReadTheirMessage`;
+    the chip ids and their "On" and "Off", the segmented control ids and
+    the joins of a segment's id and value, the icon menu's id and label,
+    the `WSIEYelpID` ids, and the field id prefix, with every
+    `WSIEGalleryFieldState` checked by `TourChecks.fieldsReadTheirMessage`;
   - a line of gallery code outside a `#if DEBUG` block (one block or several per file),
     or a gallery name outside a `#if DEBUG` block.
 

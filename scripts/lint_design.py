@@ -69,10 +69,11 @@ player once, or other code hosts or makes one (check_haptics_host);
 when an Identifiable type in WSIEFeatures is not nonisolated
 (check_nonisolated_identifiable); when shipped
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
-.unbound( (check_unbound_marks); and when a
+.unbound( (check_unbound_marks); when a
 catalogue dish has no drawn art, a dish's art names an unknown glyph or a
 protein the dish lacks, or WSIEDesign's DishArt.json is stale
-(scripts/gen_dish_art.py, check_dish_art).
+(scripts/gen_dish_art.py, check_dish_art); and when a UI test forms a key
+path to a screen element's property (check_ui_test_key_paths).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -116,6 +117,7 @@ GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
+SEGMENTED_FILE = DESIGN_DIR / "Components" / "Segmented.swift"
 ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
 YELP_FILE = DESIGN_DIR / "Components" / "Yelp.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
@@ -936,6 +938,33 @@ def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
     return problems
 
 
+XCUI_ELEMENT_KEY_PATH = re.compile(
+    r"\\(?:\(any [\w.]+\))?[\w.?!<>\[\]]*\.(label|identifier|value|elementType|frame|title|placeholderValue|children"
+    r"|isEnabled|isSelected|hasFocus|exists|isHittable|horizontalSizeClass|verticalSizeClass)\b")
+
+
+def check_ui_test_key_paths(ui_tests=ROOT / "UITests"):
+    """A UI test reads a screen element's property in a closure, never by key
+    path. XCTest isolates those properties to the main actor, and Swift 6
+    refuses the key path in code that is not, such as a function nested in a
+    closure. The closure itself must be on the main actor, which only the Mac
+    build can tell (scripts/ci/check_ui_test_isolation.py).
+    The check reads names, not types, so a plain struct's `label` needs the
+    closure too. It reads all of a string for interpolated code, so plain
+    text such as `\\n.value` is flagged too."""
+    problems = []
+    for path in sorted(ui_tests.rglob("*.swift")):
+        strings = []
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+        for start, part in [(0, code), *strings]:
+            for hit in XCUI_ELEMENT_KEY_PATH.finditer(part):
+                name = hit.group(1)
+                problems.append(f"{shown(path)}:{line_of(code, start + hit.start())}: a key path to a screen element's "
+                                f"{name} fails to build off the main actor; use a closure, {{ $0.{name} }}, in code on "
+                                "the main actor")
+    return problems
+
+
 def string_constant(text, name):
     match = re.search(rf"\b{name}\s*=\s*\"([^\"]*)\"", text)
     return match.group(1) if match else None
@@ -972,6 +1001,7 @@ def check_tour():
     route_file = (GALLERY_ROUTE.name, route)
     states_file = (STATES_FILE.name, STATES_FILE.read_text(encoding="utf-8"))
     chips_file = (CHIPS_FILE.name, CHIPS_FILE.read_text(encoding="utf-8"))
+    segmented_file = (SEGMENTED_FILE.name, SEGMENTED_FILE.read_text(encoding="utf-8"))
     pairs = [
         ("fixtureArgument", "fixtureArgument", route_file),
         ("fixtureName", "galleryFixture", route_file),
@@ -984,6 +1014,14 @@ def check_tour():
         ("chipOn", "chipOn", route_file),
         ("on", "chipStateOn", chips_file),
         ("off", "chipStateOff", chips_file),
+        ("segmentedTwo", "segmentedTwo", route_file),
+        ("segmentedThree", "segmentedThree", route_file),
+        ("segmentedThreeShort", "segmentedThreeShort", route_file),
+        ("segmentedPressed", "segmentedPressed", route_file),
+        ("iconMenu", "iconMenu", route_file),
+        ("iconMenuLabel", "iconMenuLabel", route_file),
+        ("positionJoin", "segmentPositionJoin", segmented_file),
+        ("identifierJoin", "segmentIdentifierJoin", segmented_file),
         ("pinnedActionBar", "pinnedActionBar", states_file),
     ]
     for app_name, tour_name, (app_file, app_text) in pairs:
@@ -2309,7 +2347,7 @@ def main(argv=()):
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_measured_outside(), *check_dish_art(), *check_tour_pending(), *kept]:
         print(message)
