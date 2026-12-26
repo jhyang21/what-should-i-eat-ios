@@ -1079,13 +1079,12 @@ words under these rules and removes this sentence.
     small-ax3, and none of the 798 with no text even partly under it.
     What else it takes is not known (the entry's reason gives the runs
     and the rest of the count). On gallery-longPlaces the call ran out of
-    time on the same few screens for several runs, at loads from 19 to
-    109, and has since run on four of the five (the entry's reason gives
-    the runs). Where a call keeps running out of time on the same screen,
-    the entry names that screen, per configuration, as a known non-run
-    (`KnownNonRun`), with the run whose PNG was measured and its text
-    contrast measured by hand
-    from that PNG (every text shown whole below the status bar, its glyph
+    time on the same three screens in run after run, at recorded loads
+    from 14 to 486, and has since run on two of them (the entry's reason
+    gives the runs). Where a call keeps running out of time on the same
+    screen, the entry names that screen, per configuration, as a known
+    non-run (`KnownNonRun`), with the run whose PNG was measured and its
+    text contrast measured by hand from that PNG (every text shown whole below the status bar, its glyph
     pixels against its frame's commonest colour), in its `measured`; the
     entry's reason gives the lowest. The floor below does not count a
     screen whose call ran out of time in every configuration that has
@@ -1302,9 +1301,8 @@ words under these rules and removes this sentence.
     lists the job under "Simulator booted again before the tour", noting
     that the quiet step did not run again, so that job's timings are not a
     quiet simulator's. Its seconds stay out of `TourWeights.proposed.json`,
-    and the run counts toward no timeout or known non-run verdict, since
-    those count normal runs only (`rebooted_jobs`); if not,
-    the job fails with the state and the reason. Run 49420479748 lost two
+    and the run counts toward no timeout or known non-run verdict, for
+    the same reason (`rebooted_jobs`); if not, the job fails with the state and the reason. Run 49420479748 lost two
     shards this way with only the build between the boot and the tour
     (the quiet step was not in that run, and it never shuts the simulator
     down); the workflow calls `simctl shutdown` only after the tour. Another project on the same

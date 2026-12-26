@@ -215,10 +215,6 @@ public enum AuditPolicy {
             type: "contrast",
             configs: ["large-light", "large-dark", "small-default", "small-ax3"],
             knownNonRuns: [
-                KnownNonRun(config: "large-light", screen: "gallery-longPlaces-02", measuredInRun: "49211831478",
-                            measured: "26 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
-                KnownNonRun(config: "large-dark", screen: "gallery-longPlaces-02", measuredInRun: "49211831478",
-                            measured: "26 texts; lowest 8.86:1, row meta and review count, #C4B4A0 on #1C1611; names and numbers 15.57:1"),
                 KnownNonRun(config: "small-default", screen: "gallery-longPlaces-04", measuredInRun: "49211831478",
                             measured: "24 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
                 KnownNonRun(config: "small-default", screen: "gallery-longPlaces-07", measuredInRun: "49211831478",
@@ -227,25 +223,24 @@ public enum AuditPolicy {
                             measured: "6 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
             ],
             reason: """
-                The contrast call ends with "Audit failed to complete in time" (Code=-56) on a few screens, \
-                the same ones for several runs: on gallery-longPlaces-02 in both large configurations of \
-                runs 48856966432, 49000989956, 49080437047 and 49160420573, and, since the page grew from \
-                5 to 7 screens at default sizes, on screens 4 and 7 in small-default and 17 in small-ax3 \
-                of runs 49195459523, 49211831478, 49464321026 and 51828957869, at a one-minute load from \
-                19 to 109. The call has since run on all but screen 7: on 02 in both large configurations \
-                in every run seen from 49464321026 on, on screen 4 in run 51837877094, where screen 7 \
-                still ran out of time, and on screen 17 in run 51852284315. The last three of those runs \
-                were not full, so they count toward no removal. In runs 49464321026 and 51828957869 each \
-                of the three screens that ran out of time had a text wholly under the status bar, as on \
-                gallery-places, and screen 17 had none when it ran. What else it takes is not yet known. \
-                The page is the tour's longest: as many rows as the service returns, 6 or 7 screens at \
-                default sizes and 21 at AX3, each audited by \
-                every type. Those screens are the known non-runs; their text, measured by hand from the \
-                PNGs of run 49211831478, passes 4.5:1 everywhere: lowest 6.12:1 in light and 8.86:1 in \
-                dark, the row meta and review count. The runner image matters too: on xcode-27-arm64 \
-                20261123.0387.2 the call ran on gallery-longPlaces-04 in small-ax3 (run 49476728481), as \
-                in the 20 earlier small-ax3 runs checked; on 20261216.0451.1 both calls there, retry included, hit \
-                the limit in both attempts of run 50986232940.
+                The contrast call ends with "Audit failed to complete in time" (Code=-56) on a few screens. \
+                On screens 4 and 7 in small-default and 17 in small-ax3 it did so in runs 49195459523, \
+                49211831478, 49464321026, 51009945232, 51275627677, 51717431563, 51790453496 and \
+                51828957869, at a recorded one-minute load from 14 to 486. It then ran on screen 4 in run \
+                51837877094, where screen 7 still ran out of time, and on screen 17 in run 51852284315; \
+                neither run was full, so neither counts toward removing those entries. In runs 49464321026 \
+                and 51828957869 each of the three screens had a text wholly under the status bar, as on \
+                gallery-places. Screen 17 still had one when it ran, so that alone is not enough; what \
+                else it takes is not yet known. In earlier runs, when the page had 5 screens at default \
+                sizes, the call ran out of time on gallery-longPlaces-02 in both large configurations; it \
+                ran there in full runs 51275627677, 51717431563 and 51790453496, so it is not a known \
+                non-run. The page is the tour's longest: as many rows as the service returns, 6 or 7 \
+                screens at default sizes and 21 at AX3, each audited by every type. The three screens are \
+                the known non-runs; their text, measured by hand from the PNGs of run 49211831478, passes \
+                4.5:1 everywhere: lowest 6.12:1, the row meta and review count. The call also ran out of \
+                time on gallery-longPlaces-04 in small-ax3, retry included, in both attempts of run \
+                50986232940, on runner image 20261216.0451.1; it ran there on the same image in run \
+                51009945232, so the image alone is not the cause.
                 """,
             owner: "design module maintainer",
             removeWhen: """
