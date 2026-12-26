@@ -169,15 +169,6 @@ jobs:
           set -euo pipefail
           python3 scripts/screenshots/pick_simulator.py "${{ matrix.device }}" | tee -a "$GITHUB_OUTPUT"
 
-      - name: Boot the simulator
-        run: |
-          set -euo pipefail
-          UDID="${{ steps.sim.outputs.udid }}"
-          # A capture's host log reaches back to here (stall_capture.py).
-          echo "SIM_BOOTED_AT=$(date +%s)" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$UDID" -b
-          echo "Tour on ${{ steps.sim.outputs.name }}, ${{ steps.sim.outputs.runtime }}" >> "$GITHUB_STEP_SUMMARY"
-
       - name: Build app and UI tests (unsigned)
         id: build
         run: |
@@ -191,6 +182,15 @@ jobs:
             -resultBundlePath build/results/build.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/logs/build.log
+
+      - name: Boot the simulator
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.sim.outputs.udid }}"
+          # A capture's host log reaches back to here (stall_capture.py).
+          echo "SIM_BOOTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "Tour on ${{ steps.sim.outputs.name }}, ${{ steps.sim.outputs.runtime }}" >> "$GITHUB_STEP_SUMMARY"
 
       # Waits for the simulator's launchd, then stops the services the tour
       # never uses. A service that will not stop is a summary line, not a
