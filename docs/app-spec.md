@@ -1134,7 +1134,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Engine steps stay fast enough for the main actor | none (timing printed, not gated) | `wsie-sim --gates` timing gates in the `linux` job (engine, 2.3) |
 | Telemetry queue fits its store | `DataTelemetryQueueStoreTests` (shell) and the repository bound (data), G2 | — |
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
-| Every dish has art | none | dish-art coverage check (design, G10) |
+| Every dish has true art | none | the seven dish-art checks in the design lint (design, G10) |
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
 | Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
@@ -1365,6 +1365,39 @@ the row says otherwise.
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
+- macOS jobs take turns. The runner label gives one to four machines at a
+  time, and GitHub cancels a job that waits about 45 minutes for one, so
+  ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
+  `.github/macos.env` (with its owner and the condition that raises it) is
+  the tour's `max-parallel`, and every macOS job (`tour`, `macos` in
+  `ci.yml`, `beta` in `testflight.yml`) is in the concurrency group
+  `macos-runner` with `queue: max`: one runs, the rest wait in the group,
+  before they ask for a runner, and none replaces another. A run has one
+  tour job in line at a time, so two pull requests' tours alternate and a
+  `macos` job waits for one tour job of each run, not a whole tour. This
+  trades speed for a tour that finishes: it uses one machine even when the
+  label would give four. At 15 to 35 minutes a job, a full tour of ten
+  runs for 2.5 to 6 hours, plus the wait for a machine before each job
+  (none to 45 minutes), and about twice that beside another. A push to the
+  branch still cancels its tour, so push only when the tour may start
+  again. `MacQueue` (`scripts/tests/test_screenshots.py`) holds every
+  macOS job to the group and the tour to the number.
+  GitHub's docs do not give the limit, so the 45 minutes is what runs
+  showed: 44 in run 51734894298, and 40 to 50 for six jobs of the
+  `macos-26` trial (PR #55). The same run showed that a job held by
+  `max-parallel` is outside the runner's queue: GitHub created each tour
+  job only when the one before it ended. It also showed what turns cannot
+  fix: its first job waited 35 minutes and passed, and its second was
+  alone in line and was cancelled because no machine came. On 2026-12-25,
+  three of four full tours lost jobs that way, and no job failed a test.
+  Rerun the failed jobs of such a run once it has ended
+  (`gh run rerun <id> --failed`): each time that took in the cancelled
+  jobs, and the gate read the earlier attempts' artifacts too (run
+  51790453496 passed on its third attempt).
+  Not shown yet: that a job held by the group for another run's job is
+  outside the queue too. The first two runs with this rule that overlap
+  must show a job held over 50 minutes that then ran. Owner: the repo
+  owner; replace these sentences with that run's id.
 - `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
   `tour` with `!cancelled()`, so on a ready PR it skips only when the
   whole run was cancelled (a new push replaced it), never because the tour
@@ -1487,7 +1520,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEYelpAttribution` draws them, in its two forms (the full line; the link-only form) | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |
 | G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (state outside the data layer, apart from `SharingOffMarker.swift`; `UserDefaults` is also a required-reason API, which the privacy manifest declares for that file alone), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
-| G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), with a default derived from catalogue attributes for dishes with no entry. A check in `scripts/lint_design.py` reads `catalogue.json` and the resource and fails on an unknown id or on a dish with neither an entry nor a derivable default. Shallow: no per-dish research | A, B, C |
+| G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), which `scripts/gen_dish_art.py` draws from each dish's ingredients by one rule; no dish has a map of its own. The rule's data is `design/glyphs/dish-art.json`. The design lint runs seven checks on it (Bare, Base, Trace, Class, Coverage, Dead data, Placeholder; `design/glyphs/README.md`, Dish art) and fails while the resource is stale. Shallow: no per-dish research | A, B, C |
 | G11 | WSIEData | A rebuild cannot read the history its live start read: every write trimmed the log to `historyMax`, and a read by time takes in events stamped before the start but written after it | `DataStore.startSession(...) -> SessionInput` (the context and its `HistoryMark` as one value) trims and reads in one transaction and ends earlier sessions; `sessionInput(asOf:...)` reads through the mark, bound to it, and never trims; writes only append; ids `AUTOINCREMENT` (2.5) | A |
 
 Already true, so not gaps: the location purpose string

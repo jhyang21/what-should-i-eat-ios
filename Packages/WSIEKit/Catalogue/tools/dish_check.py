@@ -21,6 +21,7 @@ Allergen model: mayContain (the recipe varies; an ingredient's own mayContain an
 sometimes ingredients fold in) fails every preset that excludes the class; crossContact (shared fryer, grill, wok)
 fails only allergy presets. Claims must equal exactly the presets the dish passes.
 """
+import ast
 import copy
 import functools
 import hashlib
@@ -35,9 +36,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CAT = os.path.dirname(HERE)
 
 
+def without_repeats(pairs):
+    """One JSON object. A repeated key raises ValueError; json alone keeps the last value and drops the others."""
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        repeated = sorted(k for k, n in Counter(k for k, _ in pairs).items() if n > 1)
+        raise ValueError(f"repeated key {', '.join(map(repr, repeated))}")
+    return out
+
+
+def parse_json(text):
+    """The one JSON parser of the catalogue tools (json_test holds them to it)."""
+    return json.loads(text, object_pairs_hook=without_repeats)
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return parse_json(f.read())
+
+
 def load(name):
-    with open(os.path.join(CAT, name), encoding="utf-8") as f:
-        return json.load(f)
+    return read_json(os.path.join(CAT, name))
 
 
 # ---------------------------------------------------------------- vocabulary shape (README "Vocabulary shape")
@@ -63,6 +82,7 @@ VOCAB_SHAPES = {
         "attributes": [{"id": str, "min": int, "max": int, "scale": str}, ...],
         "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
         "asks": [{"id": str, "means": str, "allowsBase": bool, "minSources": int, "manyItems": bool, "atPlating": bool}, ...],
+        "art": {"form": [{"id": str, "means": str, "?shows": [[str, ...], ...]}, ...]},
         "sourceKinds": [{"id": str, "means": str, "provesSide": bool}, ...],
         "restrictions": [{"id": str, "label": str, "excludes": [str, ...], "?excludesTogether": [[str]],
                           "adaptableAllowed": bool, "allergy": bool, "searchQualifier": (str, None), "disclosure": str,
@@ -277,8 +297,9 @@ SIDE_KINDS = " or ".join(k for k, v in SOURCE_KINDS.items() if v["provesSide"]) 
 
 KEYS = {"id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures", "proteins", "seasons",
         "popularity", "availability", "ingredients", "mayContain", "crossContact", "adaptable", "absentChecked", "claims", "search",
-        "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources"}
-OPTIONAL = {"seasons", "sometimes", "crossContactChecked", "alcoholic", "sources"}  # alcoholic: on drinks only (rule drink)
+        "imageKey", "blurb", "review", "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources", "art"}
+OPTIONAL = {"seasons", "sometimes", "crossContactChecked", "alcoholic", "sources", "art"}  # alcoholic: on drinks only (rule drink)
+NOT_REVIEWED = {"review", "art"}
 SOURCE_KEYS = {"kind", "for", "source"}  # a dish sources entry
 ADAPTABLE_KEYS = {"remove", "ask", "note"}  # an adaptable entry; sources is optional
 SEARCH_KEYS = {"term", "alt", "fallback"}
@@ -575,15 +596,43 @@ def strings(x):
     return [v for v in x if isinstance(v, str)] if isinstance(x, list) else []
 
 
+def reviewed_facts(d):
+    """The dish as an allergen reviewer judges it: without its review record and its drawing facts."""
+    return {k: v for k, v in d.items() if k not in NOT_REVIEWED}
+
+
+def not_brought(shows, ingredients):
+    """The groups of an art word's shows that a dish lacks: it needs every group, and any one id of a group is enough."""
+    return [group for group in shows if not set(group) & set(ingredients)]
+
+
+def check_art(d, err):
+    """Rule art: how the picture is drawn, in the closed words of enums.json art. A word whose drawing shows a food
+    names the ingredients that are that food (shows); only the dish's ingredients count, never its sometimes."""
+    if "art" not in d:
+        return
+    art, words = d["art"], E["art"]
+    if not isinstance(art, dict) or not art:
+        return err("art", "art must be a non-empty object; leave it out when there is nothing to say")
+    for k in sorted(art):
+        if k not in words:
+            err("art", f"unknown art key {k!r}")
+        elif (word := next((w for w in words[k] if w["id"] == art[k]), None)) is None:
+            err("art", f"unknown {k} {art[k]!r}")
+        else:
+            for group in not_brought(word.get("shows", []), strings(d.get("ingredients"))):
+                err("art", f"{k} {art[k]!r} shows {' or '.join(group)}, which is not in ingredients")
+
+
 def fingerprint(d):
-    """sha256 over the facts an approval rests on: the dish without its review, every ingredient record it names, the
+    """sha256 over the facts an approval rests on: the dish's reviewed facts, every ingredient record it names, the
     hidden rules it matches, the equipment rules it states, inherits or matches (with the shares for its cuisines), its cuisines'
     defaults (none for a drink) and CHECKER_SCHEMA. Any other vocabulary edit (synonyms, classImplies, a rule the dish does not use, another
     cuisine's sharesByCuisine) leaves it alone."""
     names = strings([d.get("name")]) + strings(d.get("aliases"))
     ings, cus = strings(d.get("ingredients")), strings(d.get("cuisines"))
     named = set(ings) | set(strings(d.get("sometimes"))) | set(strings(d.get("absentChecked")))
-    facts = {"schema": CHECKER_SCHEMA, "dish": {k: v for k, v in d.items() if k != "review"},
+    facts = {"schema": CHECKER_SCHEMA, "dish": reviewed_facts(d),
              "ingredients": {i: INGS.get(i) for i in sorted(named)},
              "rules": [r for r in RULES if rule_matches(r["match"], d, names, ings, cus)],
              "equipment": [dict({k: v for k, v in q.items() if k != "sharesByCuisine"}, shares=rule_shares(q, cus))
@@ -684,6 +733,7 @@ def check_dish(d, cuisine, ship, err, ledger):
         err("id-slug", f"id {did!r} must match ^[a-z0-9-]+$")
     if d.get("imageKey") != f"dish/{did}":
         err("image-key", f"imageKey must be 'dish/{did}'")
+    check_art(d, err)
     if not name.strip():
         err("schema", "name must be non-empty text")
     if not str_list(d.get("aliases", [])):
@@ -1400,8 +1450,7 @@ def load_ledger(folder, emit):
     for name, shape in LEDGER_SHAPES.items():
         path = os.path.join(folder, name)
         try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
+            data = read_json(path)
         except (OSError, ValueError) as ex:
             emit(f"{path}: -: review-ledger: cannot read: {ex}")
             continue
@@ -1560,8 +1609,7 @@ ALLOCATION = os.path.join(CAT, "dishes", "_allocation.json")
 def load_allocation(a):
     """The allocation if it reads and has the right shape; check_allocation reports it otherwise."""
     try:
-        with open(a, encoding="utf-8") as f:
-            al = json.load(f)
+        al = read_json(a)
     except (OSError, ValueError):
         return None
     cu = al.get("cuisines") if isinstance(al, dict) else None
@@ -1573,8 +1621,7 @@ def load_allocation(a):
 def check_allocation(path, emit):
     """_allocation.json: {"cuisines": {cuisine: [{id, name}]}}; each id in one cuisine only."""
     try:
-        with open(path, encoding="utf-8") as f:
-            a = json.load(f)
+        a = read_json(path)
     except (OSError, ValueError) as e:
         return emit(f"{path}: -: allocation: cannot read: {e}")
     cu = a.get("cuisines") if isinstance(a, dict) else None
@@ -1598,8 +1645,7 @@ def check_missing_file(path, alloc, emit):
     def err(rule, msg, did="-"):
         emit(f"{path}: {did}: {rule}: {msg}")
     try:
-        with open(path, encoding="utf-8") as f:
-            m = json.load(f)
+        m = read_json(path)
     except (OSError, ValueError) as e:
         return err("file", f"cannot read: {e}")
     cuisine = os.path.basename(path).split(".")[0]
@@ -1642,8 +1688,7 @@ def run(paths, ship=False, emit=print, allocation=ALLOCATION, reviews=REVIEWS):
             check_missing_file(path, alloc, out)
             continue
         try:
-            with open(path, encoding="utf-8") as f:
-                doc = json.load(f)
+            doc = read_json(path)
         except (OSError, ValueError) as e:
             out(f"{path}: -: file: cannot read: {e}")
             continue
@@ -1714,7 +1759,7 @@ def lint_main(text, emit=print):
     Prints <label>: <rule id>: <message> per error (label: the row's "row", else its list index); exit 1 on any error,
     2 when the input is not JSON of that shape."""
     try:
-        rows = json.loads(text)
+        rows = parse_json(text)
     except ValueError as e:
         emit(f"-: file: cannot read: {e}")
         return 2
@@ -1907,7 +1952,7 @@ def set_reviews(path, reviews):
     """Write review records (dish id -> record) into a dish file, keeping its layout: indent 1, UTF-8, LF."""
     with open(path, encoding="utf-8", newline="") as f:
         raw = f.read()
-    doc = json.loads(raw)
+    doc = parse_json(raw)
     for d in doc["dishes"]:
         if d.get("id") in reviews:
             d["review"] = reviews[d["id"]]
@@ -1933,14 +1978,14 @@ def uncommitted(path, d):
 
     def at_head(rel):
         try:
-            return json.loads(git("show", f"HEAD:./{rel}") or "null")
+            return parse_json(git("show", f"HEAD:./{rel}") or "null")
         except ValueError:
             return None
     out = [f"{name} differs from HEAD; commit it first" for name in VOCAB_SHAPES if at_head(name) != VOCAB[name]]
     rel = os.path.relpath(path, CAT).replace(os.sep, "/")
     old = at_head(rel)
     olds = [x for x in old["dishes"] if isinstance(x, dict) and x.get("id") == d["id"]] if isinstance(old, dict) else []
-    if [{k: v for k, v in x.items() if k != "review"} for x in olds] != [{k: v for k, v in d.items() if k != "review"}]:
+    if [reviewed_facts(x) for x in olds] != [reviewed_facts(d)]:
         out.append(f"{d['id']} in {rel} differs from HEAD; commit it first")
     return head.strip(), out
 
@@ -2052,6 +2097,8 @@ ONE_SOURCE = TWO_SOURCES[:1]
 # a fattoush test dish that pita's accounting exception (hidden-ingredients.json) lets past the soy pita may carry
 FATTOUSH = _many(_set(["id"], "fattoush"), _set(["imageKey"], "dish/fattoush"), _set(["name"], "Fattoush test bowl"),
                  _set(["ingredients"], GOOD["ingredients"] + ["couscous"]), _set(["mayContain"], ["sesame"]))
+
+SAMPLE_ART = {"form": next(w["id"] for w in E["art"]["form"] if "shows" not in w)}
 
 BAD = [
     ("schema", _set(["vegan"], True)),
@@ -2374,6 +2421,17 @@ BAD = [
     ("drink", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], True))),
     ("drink", _many(_set(["course"], "drink"), _set(["format"], "drink"), _set(["alcoholic"], False),
                     _set(["ingredients"], GOOD["ingredients"] + [SPIRIT]))),
+    ("art", _set(["art"], dict(SAMPLE_ART, contains="peanut"))),
+    ("art", _set(["art"], {"form": "no-such-form"})),
+    ("art", _set(["art"], {"form": [SAMPLE_ART["form"]]})),
+    ("art", _set(["art"], {})),
+    ("art", _set(["art"], "ring")),
+    ("art", _many(_set(["art"], {"form": "whole_steak"}), _set(["ingredients"], None))),
+    ("art", _many(_set(["art"], {"form": "whole_steak"}), _set(["ingredients"], GOOD["ingredients"] + ["beef_stock"]))),
+    ("art", _many(_set(["art"], {"form": "whole_steak"}), _set(["sometimes"], ["steak"]))),
+    ("art", _many(_set(["art"], {"form": "whole_steak"}), _set(["ingredients"], [["steak"]]))),
+    ("art", _many(_set(["art"], {"form": "corn_dog"}), _set(["ingredients"], ["mozzarella", "brown_rice"]))),
+    ("art", _many(_set(["art"], {"form": "corn_dog"}), _set(["ingredients"], ["hot_dog", "brown_rice"]))),
     ("review", _set(["review", "commit"], "Dec 10")),
     ("review", _set(["review", "fingerprint"], "abc")),
     ("review", _set(["review", "panel"], " ")),
@@ -2918,10 +2976,23 @@ def coverage_vocab_errors(cov, e):
     return out
 
 
+def art_word_errors(e):
+    """Each art word says in one line what it draws, and shows only known ingredients."""
+    out = []
+    for key, words in e["art"].items():
+        for w in words:
+            if len(w["means"].strip().splitlines()) != 1:
+                out.append(f"art {key} {w['id']}: means must be one line that says what the word draws")
+            unknown = {i for group in w.get("shows", []) for i in group} - set(INGS)
+            if unknown:
+                out.append(f"art {key} {w['id']}: unknown ingredient {', '.join(sorted(unknown))}")
+    return out
+
+
 def enum_errors(e, syn_file):
     """Checks on enums.json and synonyms.json. Every table the checker indexes by class must name known classes, so a
     bad vocabulary reports here instead of crashing a dish check."""
-    out = []
+    out = art_word_errors(e)
     ids = {c["id"] for c in e["allergenClasses"]}
     if "{class}" not in e["crossContactNotice"]:
         out.append("crossContactNotice must hold {class}")
@@ -3153,6 +3224,10 @@ def _preset(files, pid):
     return next(p for p in files["enums.json"]["restrictions"] if p["id"] == pid)
 
 
+def _form(files, fid):
+    return next(f for f in files["enums.json"]["art"]["form"] if f["id"] == fid)
+
+
 def _first(files, name, key):
     return files[name][key][0]
 
@@ -3213,8 +3288,15 @@ def vocab_file_bad():
     (f"questions.json: questions[{Q0}].options[{OPT0}].match.table: missing",
      lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "temp"})),
     ("questions.json: (file): cannot read", lambda v: v.update({"questions.json": "{not json"})),
+    ("enums.json: (file): cannot read: repeated key 'version'",
+     lambda v: v.update({"enums.json": '{"version": 1,' + json.dumps(v["enums.json"])[1:]})),
     ("sentinels.json: (file): cannot read", lambda v: v.pop("sentinels.json")),
     ("coverage.json: (file): cannot read", lambda v: v.pop("coverage.json")),
+    ("enums.json: art.form[ball].means: missing", lambda v: _form(v, "ball").pop("means")),
+    ("enums.json: art.form[ball]: repeats an id", lambda v: v["enums.json"]["art"]["form"].append(_form(v, "ball"))),
+    ("art form ball: means must be one line", lambda v: _form(v, "ball").update(means=" ")),
+    ("art form ball: means must be one line", lambda v: _form(v, "ball").update(means="Balls.\nOn a plate.")),
+    ("art form ball: unknown ingredient red_meat", lambda v: _form(v, "ball").update(shows=[["steak"], ["steak", "red_meat"]])),
     ("classImplies pork: unknown class red_meat", lambda v: v["enums.json"]["classImplies"].update(pork=["red_meat"])),
     ("restriction vegan: unknown class red_meat", lambda v: _preset(v, "vegan")["excludes"].append("red_meat")),
     ("restriction vegan: unknown class rennett",
@@ -3618,8 +3700,7 @@ def review_test():
                            capture_output=True, check=True)
 
         def review_of():
-            with open(dish_file, encoding="utf-8") as f:
-                return json.load(f)["dishes"][0]["review"]
+            return read_json(dish_file)["dishes"][0]["review"]
         ledger(*ledger_files(fp, findings=[finding("open")]))
         git_in("init", "-q")
         git_in("add", "-A")
@@ -3637,7 +3718,7 @@ def review_test():
         if rc != 1 or "differs from HEAD" not in out:
             failures.append(f"approve with uncommitted facts: exit {rc}: {out[-300:]}")
         with open(dish_file, "w", encoding="utf-8") as f:
-            f.write(text)
+            json.dump({"cuisine": "american", "dishes": [dict(GOOD, art=SAMPLE_ART)]}, f)
         rc, out = cli("--approve", GOOD["id"])
         rv = review_of()
         if rc != 0 or rv != dict(approved["review"], commit=head, panel=None):
@@ -3655,8 +3736,7 @@ def review_test():
             failures.append(f"a judge prompt edit that prompts.json does not list passes: exit {rc}: {out[-300:]}")
         with open(tmp_prompt, "w", encoding="utf-8", newline="") as f:
             f.write(prompt_text)
-        with open(os.path.join(tmp, "ingredients.json"), encoding="utf-8") as f:
-            ings = json.load(f)
+        ings = read_json(os.path.join(tmp, "ingredients.json"))
         next(i for i in ings["ingredients"] if i["id"] == "cheddar")["notes"] = "changed"
         with open(os.path.join(tmp, "ingredients.json"), "w", encoding="utf-8") as f:
             json.dump(ings, f)
@@ -3738,6 +3818,7 @@ def shape_keys(s, seen=frozenset()):
 
 
 DISH_SHAPE = ({(k, k in OPTIONAL) for k in KEYS} | {(k, False) for k in SOURCE_KEYS | ADAPTABLE_KEYS | SEARCH_KEYS}
+              | {(k, True) for k in VOCAB_SHAPES["enums.json"]["art"]}
               | {(k, False) for k in REVIEW_KEYS})  # adaptable sources is optional, as the dish key is
 
 
@@ -3807,9 +3888,142 @@ def coverage_test():
     return out
 
 
+def decided(d):
+    """Everything this file works out from a dish that a diner or an approval rests on."""
+    errors = []
+    check_dish(d, d["cuisines"][0], False, lambda rule, msg: errors.append((rule, msg)), EMPTY_LEDGER)
+    return {"errors": errors, "fingerprint": fingerprint(d), "approved": statuses(d, True), "draft": statuses(d, False),
+            "presets": {p: (eligible(d, p), ask_without(d, p)) for p in PRESETS}}
+
+
+def moved_by_art(dishes, decide):
+    """Ids of the dishes whose answers change when their art is taken off."""
+    return [d["id"] for d in dishes if decide(d) != decide({k: v for k, v in d.items() if k != "art"})]
+
+
+ART_READERS = {"VOCAB_SHAPES", "KEYS", "OPTIONAL", "NOT_REVIEWED", "check_art", "art_word_errors", "_form", "SAMPLE_ART",
+               "BAD", "DISH_SHAPE", "moved_by_art", "named_art", "art_test", "vocab_file_bad"}
+
+
+def named_art(node):
+    return isinstance(node, ast.Constant) and node.value == "art"
+
+
+def places(source, wanted):
+    """The top-level names (or line numbers) of a tool whose code holds a node that wanted accepts."""
+    found = set()
+    for node in ast.parse(source).body:
+        targets = [t.id for t in getattr(node, "targets", []) if isinstance(t, ast.Name)]
+        if any(wanted(n) for n in ast.walk(node)):
+            found.add(getattr(node, "name", None) or (targets or [f"line {node.lineno}"])[0])
+    return found
+
+
+def tool_sources():
+    """(file name, text) of each Python tool in this folder."""
+    for name in sorted(n for n in os.listdir(HERE) if n.endswith(".py")):
+        with open(os.path.join(HERE, name), encoding="utf-8") as f:
+            yield name, f.read()
+
+
+def parses_json(node):
+    return (isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "json"
+            or isinstance(node, ast.Import) and any(a.name.split(".")[0] == "json" and (a.asname or a.name != "json")
+                                                    for a in node.names)
+            or isinstance(node, ast.Attribute) and node.attr in ("load", "loads", "JSONDecoder")
+            and isinstance(node.value, ast.Name) and node.value.id == "json")
+
+
+JSON_PARSERS = {"dish_check.py": {"parse_json"}, "obvious_check.py": {"run", "self_test"}}
+
+
+def unreadable(folder):
+    """(path, fault) of each JSON file under folder, at any depth, that parse_json refuses."""
+    out = []
+    for at, _, names in os.walk(folder):
+        for name in sorted(n for n in names if n.endswith(".json")):
+            try:
+                read_json(os.path.join(at, name))
+            except ValueError as ex:
+                out.append((os.path.relpath(os.path.join(at, name), folder).replace(os.sep, "/"), str(ex)))
+    return out
+
+
+def json_test():
+    """No catalogue file repeats a key: every JSON file under Catalogue reads through parse_json, and no tool parses
+    JSON another way (JSON_PARSERS: obvious_check.py shares no code with this file on purpose, and this test reads the
+    dish files it reads). Each half also finds a planted fault."""
+    import tempfile
+    out = [f"json: {path}: {fault}" for path, fault in unreadable(CAT)]
+    with tempfile.TemporaryDirectory() as tmp:
+        os.mkdir(os.path.join(tmp, "dishes"))
+        for name, text in (("good.json", '{"a": 1}'), ("dishes/bad.json", '{"a": 1, "a": 2}')):
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        got = unreadable(tmp)
+        if got != [("dishes/bad.json", "repeated key 'a'")]:
+            out.append(f"json: a planted file with a repeated key gives {got}")
+    for text, want in (('{"a": 1, "b": 2}', None), ('[{"a": 1}, {"a": 1}]', None),
+                       ('{"a": 1, "b": 2, "a": 1}', "repeated key 'a'"),
+                       ('{"x": [{"b": 1, "a": 1, "b": 2, "a": 2}]}', "repeated key 'a', 'b'")):
+        try:
+            parse_json(text)
+            got = None
+        except ValueError as ex:
+            got = str(ex)
+        if got != want:
+            out.append(f"json: {text} gives {got}, want {want}")
+    for name, source in tool_sources():
+        found = places(source, parses_json)
+        if found != JSON_PARSERS.get(name, set()):
+            out.append(f"json: {name} parses JSON in {sorted(found)}; use parse_json or read_json")
+    for source in ("def f(p):\n    return json.load(p)", "def f(p):\n    from json.decoder import JSONDecoder",
+                   "def f(p):\n    import json as j\n    return j.load(p)"):
+        if places(source, parses_json) != {"f"}:
+            out.append(f"json: planted {source!r} is not found")
+    return out
+
+
+def art_test():
+    """No approval and no diet answer rests on a dish's art: the real dishes give the same answers with it taken off,
+    and only the names in ART_READERS mention it in the tools. Each half also finds a planted fault."""
+    out, drawn = [], []
+    for path in dish_files([DISHES]):
+        drawn += [d for d in read_json(path)["dishes"] if "art" in d]
+    if not drawn:
+        out.append("art: no dish holds art, so the check proves nothing")
+    moved = moved_by_art(drawn, decided)
+    if moved:
+        out.append(f"art: changes the answers for {moved}")
+
+    def planted(d):
+        return statuses(dict(d, mayContain=CLASSES) if "art" in d else d, True)
+    if moved_by_art(drawn, planted) != [d["id"] for d in drawn]:
+        out.append("art: a planted read of art in the statuses is not found")
+    meats, cheese = ["steak", "hot_dog"], ["mozzarella"]
+    for held, want in ((["steak", "mozzarella"], []), (["hot_dog", "mozzarella"], []), (meats, [cheese]),
+                       (cheese, [meats]), ([], [meats, cheese])):
+        got = not_brought([meats, cheese], held)
+        if got != want:
+            out.append(f"art: a dish with {held} lacks {got}, want {want}")
+    for name, source in tool_sources():
+        extra = places(source, named_art) - (ART_READERS if name == os.path.basename(__file__) else set())
+        if extra:
+            out.append(f"art: {name} reads it in {sorted(extra)}")
+    for source, want in (("def statuses(d):\n    return d.get('art')", {"statuses"}), ("X = {'art'}", {"X"}),
+                         ("print(D['art'])", {"line 1"}), ("def part(d):\n    return d['cart']", set())):
+        got = places(source, named_art)
+        if got != want:
+            out.append(f"art: planted {source!r} gives {got}")
+    return out
+
+
 def self_test():
     import tempfile
-    failures = []
+    failures = json_test()
+    if failures:
+        print("\n".join(failures + ["nothing else checked until these are fixed"]))
+        return 1
 
     def run_lines(d):
         with tempfile.TemporaryDirectory() as tmp:
@@ -3914,8 +4128,8 @@ def self_test():
                        ("x", "under 2 characters"), ("nuts", "listed twice")):
         enum_case(f"synonym {term!r}: {want}", fs=lambda syn, t=term: syn.append(dict(syn[0], term=t)))
     # The (typed, folded) cases every implementation of the custom-entry fold tests against.
-    with open(os.path.join(CAT, "..", "Tests", "Fixtures", "entry-fold-cases.json"), encoding="utf-8") as f:
-        fold_cases = [(c["typed"], c["folded"]) for c in json.load(f)["cases"]]
+    fold_file = os.path.join(CAT, "..", "Tests", "Fixtures", "entry-fold-cases.json")
+    fold_cases = [(c["typed"], c["folded"]) for c in read_json(fold_file)["cases"]]
     if len(fold_cases) <= 20:  # the floor EntryFoldTests holds, so a cut file fails
         failures.append(f"entry-fold-cases.json: {len(fold_cases)} cases, want more than 20")
     for raw, want in fold_cases:
@@ -4112,7 +4326,8 @@ def self_test():
             or (ask_without(d, "vegetarian") or {}).get("remove") != ["bacon"]):
         failures.append(f"removable class in crossContact: {lint_dish(d)}")
     rows = json.dumps([dict(diet, row="ok"), dict(diet, row="bad", ingredients=["unicorn_x"])])
-    for text, code, line in ((rows, 1, "bad: ingredient-unknown: "), ("[1]", 2, "-: file: "), ("{", 2, "-: file: ")):
+    for text, code, line in ((rows, 1, "bad: ingredient-unknown: "), ("[1]", 2, "-: file: "), ("{", 2, "-: file: "),
+                             ('{"id": "a", "id": "b"}', 2, "-: file: cannot read: repeated key 'id'")):
         lines = []
         if lint_main(text, lines.append) != code or not lines or not lines[0].startswith(line):
             failures.append(f"--lint-dish {text[:20]!r}: {lines}")
@@ -4240,6 +4455,7 @@ def self_test():
     if coverage([("x", copy.deepcopy(GOOD))], emit=lines.append) == 0:
         failures.append("coverage passed on one dish")
     failures += coverage_test()
+    failures += art_test()
     print("\n".join(failures) if failures else f"self-test: PASS ({len(BAD)} bad fixtures, {len(GOOD_EXTRA) + 1} good)")
     return 1 if failures else 0
 

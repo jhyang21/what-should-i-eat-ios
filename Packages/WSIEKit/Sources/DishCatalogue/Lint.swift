@@ -49,10 +49,11 @@ enum LintWords {
     static let keys: Set<String> = ["id", "name", "aliases", "cuisines", "course", "format", "slots", "attr", "textures",
                                     "proteins", "seasons", "popularity", "availability", "ingredients", "mayContain",
                                     "crossContact", "adaptable", "absentChecked", "claims", "search", "imageKey", "blurb", "review",
-                                    "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources"]
+                                    "sometimes", "crossContactChecked", "equipment", "alcoholic", "sources", "art"]
     /// `alcoholic` sits on drinks only (rule `drink`). `sources` is editor
-    /// evidence that only `dish_check.py` reads (rule `side-source`).
-    static let optional: Set<String> = ["seasons", "sometimes", "crossContactChecked", "alcoholic", "sources"]
+    /// evidence that only `dish_check.py` reads (rule `side-source`); `art`
+    /// is how the picture is drawn, checked there too (rule `art`).
+    static let optional: Set<String> = ["seasons", "sometimes", "crossContactChecked", "alcoholic", "sources", "art"]
     /// Recipe variation in these classes names the ingredient in
     /// `sometimes`, never a bare `mayContain` class.
     static let namedOnly: Set<String> = ["meat", "poultry", "pork", "beef", "fish", "shellfish", "other_animal",

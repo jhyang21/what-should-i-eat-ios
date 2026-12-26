@@ -1,12 +1,11 @@
 [
   {
     "dish": "Pad kra pao",
-    "id": "pad-krapow",
     "cuisine": "thai",
     "map": {
       "vessel": "rice_plate",
       "toppings": [
-        "minced_chicken",
+        "chicken_pieces",
         "fried_egg",
         "basil"
       ],
@@ -15,7 +14,6 @@
   },
   {
     "dish": "Pho bo",
-    "id": "pho-bo",
     "cuisine": "vietnamese",
     "map": {
       "vessel": "noodle_soup_bowl",
@@ -30,7 +28,6 @@
   },
   {
     "dish": "Tonkotsu ramen",
-    "id": "tonkotsu-ramen",
     "cuisine": "japanese",
     "map": {
       "vessel": "noodle_soup_bowl",
@@ -45,13 +42,12 @@
   },
   {
     "dish": "Bibimbap",
-    "id": "bibimbap",
     "cuisine": "korean",
     "map": {
       "vessel": "rice_bowl",
       "toppings": [
+        "beef_slices",
         "fried_egg",
-        "kimchi",
         "sesame"
       ],
       "placemat": "korean"
@@ -59,7 +55,6 @@
   },
   {
     "dish": "Tacos al pastor",
-    "id": "tacos-al-pastor",
     "cuisine": "mexican",
     "map": {
       "vessel": "taco",
@@ -73,7 +68,6 @@
   },
   {
     "dish": "Cheeseburger",
-    "id": "cheeseburger",
     "cuisine": "american",
     "map": {
       "vessel": "burger",
@@ -87,12 +81,10 @@
   },
   {
     "dish": "Margherita slice",
-    "id": "margherita-pizza",
     "cuisine": "italian",
     "map": {
       "vessel": "slice",
       "toppings": [
-        "tomato",
         "basil"
       ],
       "placemat": "italian"
@@ -100,7 +92,6 @@
   },
   {
     "dish": "Spaghetti and meatballs",
-    "id": "spaghetti-and-meatballs",
     "cuisine": "italian",
     "map": {
       "vessel": "noodle_plate",
@@ -115,22 +106,20 @@
   },
   {
     "dish": "Doro wat",
-    "id": "doro-wat",
     "cuisine": "ethiopian",
     "map": {
       "vessel": "flatbread",
       "fill": "injera",
       "toppings": [
-        "stew",
+        "chicken_pieces",
         "soft_egg",
-        "cabbage_slaw"
+        "red_onion"
       ],
       "placemat": "ethiopian"
     }
   },
   {
     "dish": "Chicken shawarma",
-    "id": "chicken-shawarma-wrap",
     "cuisine": "middle_eastern",
     "map": {
       "vessel": "wrap",
@@ -144,7 +133,6 @@
   },
   {
     "dish": "Banh mi",
-    "id": "banh-mi-thit",
     "cuisine": "vietnamese",
     "map": {
       "vessel": "sandwich",
@@ -158,7 +146,6 @@
   },
   {
     "dish": "Xiao long bao",
-    "id": "xiao-long-bao",
     "cuisine": "chinese",
     "map": {
       "vessel": "steamer",
@@ -170,7 +157,6 @@
   },
   {
     "dish": "Gumbo",
-    "id": "gumbo",
     "cuisine": "cajun_creole",
     "map": {
       "vessel": "soup_bowl",
@@ -178,20 +164,19 @@
       "toppings": [
         "shrimp",
         "sausage",
-        "scallion"
+        "peppers"
       ],
       "placemat": "cajun_creole"
     }
   },
   {
     "dish": "Greek salad",
-    "id": "greek-salad",
     "cuisine": "greek",
     "map": {
-      "vessel": "salad_bowl",
+      "vessel": "bowl",
       "toppings": [
-        "feta",
         "tomato",
+        "feta",
         "olives"
       ],
       "placemat": "greek"
@@ -199,7 +184,6 @@
   },
   {
     "dish": "Halo-halo",
-    "id": "halo-halo",
     "cuisine": "filipino",
     "map": {
       "vessel": "cup",
@@ -214,7 +198,6 @@
   },
   {
     "dish": "Pupusas",
-    "id": "pupusa-revuelta",
     "cuisine": "salvadoran",
     "map": {
       "vessel": "flatbread",
@@ -228,21 +211,19 @@
   },
   {
     "dish": "Lomo saltado",
-    "id": "lomo-saltado",
     "cuisine": "peruvian",
     "map": {
       "vessel": "rice_plate",
       "toppings": [
-        "beef_chunks",
+        "beef_slices",
         "fries",
-        "red_onion"
+        "tomato"
       ],
       "placemat": "peruvian"
     }
   },
   {
     "dish": "Poke bowl",
-    "id": "poke-bowl",
     "cuisine": "hawaiian",
     "map": {
       "vessel": "rice_bowl",
@@ -269,14 +250,13 @@
   },
   {
     "dish": "Ropa vieja",
-    "id": "ropa-vieja",
     "cuisine": "cuban",
     "map": {
       "vessel": "rice_plate",
       "toppings": [
         "beef_slices",
         "tomato",
-        "plantain"
+        "peppers"
       ],
       "placemat": "cuban"
     }

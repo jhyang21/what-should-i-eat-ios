@@ -66,7 +66,9 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   TestFlight run with `create_profile=true` may write to it.
 - The macOS runner, Xcode and CI's XcodeGen release are set once, in
   `.github/macos.env` (the fallback is written there). Never put a macOS
-  runner label or Xcode version in a workflow.
+  runner label or Xcode version in a workflow. macOS jobs take turns on it:
+  every one is in the concurrency group `macos-runner` (`MACOS_PARALLEL`,
+  same file).
 - **Public-repo hygiene.** No sibling product names, personal names, local
   user paths or Supabase project refs in tracked files; CI's `hygiene` job
   (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's

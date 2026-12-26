@@ -412,6 +412,9 @@
     "fallback": "peruvian"
    },
    "imageKey": "dish/anticuchos",
+   "art": {
+    "form": "skewer"
+   },
    "blurb": "Grilled beef heart skewers in a chili-vinegar marinade, with potato and corn",
    "review": {
     "status": "approved",
@@ -595,6 +598,9 @@
     "fallback": "peruvian"
    },
    "imageKey": "dish/picarones",
+   "art": {
+    "form": "ring"
+   },
    "blurb": "Fried sweet potato and squash rings with spiced cane syrup",
    "review": {
     "status": "approved",

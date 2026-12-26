@@ -670,6 +670,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/pastelitos-de-guayaba",
+   "art": {
+    "form": "pillow"
+   },
    "blurb": "Flaky puff pastry filled with sweet guava paste and cream cheese",
    "review": {
     "status": "approved",

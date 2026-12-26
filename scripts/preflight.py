@@ -131,6 +131,7 @@ STEPS = (
 
     # Design lint, generated files and catalogue data
     Step("tokens and contrast are current", ".", ("python3 -I -B scripts/gen_tokens.py --check",)),
+    Step("glyph SVGs are current", ".", ("node design/glyphs/build.mjs --check",), needs=("node",)),
     Step("glyph catalog is current", ".", ("python3 -I -B scripts/gen_glyph_assets.py --check",)),
     Step("Unicode tables match their generator", ".", ("python -I -B scripts/gen-unicode-tables.py --check",),
          needs=("unicode",)),
@@ -336,8 +337,8 @@ def derive(line, values=None):
         launcher = [sys.executable]
     elif head == "swift":
         launcher = swift_launcher()
-    elif head == "deno":
-        launcher = ["deno"]
+    elif head in ("deno", "node"):
+        launcher = [head]
     elif head == "cmp":
         launcher = internal_argv("cmp")
     else:
@@ -379,6 +380,7 @@ NEEDS = {
                      "scripts/typecheck_features.py --fetch",
              lambda: typecheck_features.grdb_checkout().is_dir()),
     "deno": ("deno", lambda: shutil.which("deno") is not None),
+    "node": ("Node.js", lambda: shutil.which("node") is not None),
     "Pillow": ("Pillow (pip install pillow)", lambda: output_of([sys.executable, "-c", "import PIL"]) is not None),
     "openpyxl": (f"openpyxl (pip install -r {CATALOGUE}/tools/requirements.txt)",
                  lambda: output_of([sys.executable, "-c", "import openpyxl"]) is not None),
