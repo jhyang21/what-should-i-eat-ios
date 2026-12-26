@@ -93,13 +93,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-# -I leaves the script's folder off sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent / "screenshots"))
+# -I leaves the script's folder off sys.path; gen_dish_art sits beside this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_dish_art  # noqa: E402
 import gen_tokens  # noqa: E402
 from tour_plan import (  # noqa: E402
-    AREA_FOLDERS, AUDIT_POLICY, ESTIMATE, FIXTURE_LINE, MEASURED_OUTSIDE, TOUR_AREAS, TOUR_MATRIX,
+    AREA_FOLDERS, AUDIT_POLICY, ESTIMATE, FIXTURE_LINE, TOUR_AREAS, TOUR_MATRIX,
     TOUR_OVERHEAD, TOUR_PENDING, TOUR_REGISTRY, TOUR_STEP_BUDGET, TOUR_WEIGHTS, audit_timeouts,
     check_tour_matrix, estimated_states, known_non_runs, minutes, split_tour, tour_configs, tour_pending,
     tour_shards, tour_state_names, tour_state_order, toured_pages,
@@ -144,6 +144,10 @@ FEATURE_TOUR_ID_FILE = Path("Shell/ShellIDs.swift")
 FIXTURE_NAME = re.compile(
     r"(?<![\w.])(?:FeatureFixture|[a-z]\w*)\(\s*\"((?:" + "|".join(re.escape(p) for ps in TOUR_AREAS.values() for p in ps) + r")[a-z0-9-]+)\"")
 TOUR_FIXTURE = re.compile(r"^\s*" + FIXTURE_LINE + r"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)", re.M)
+# Per configuration, the most contrast findings a tour run may measure
+# outside the clear part; contact_sheet.py fails a run past it
+# (DesignDoc.md, section 9).
+MEASURED_OUTSIDE = ROOT / "scripts" / "screenshots" / "measured-outside.json"
 CEILING_FIELDS = ("ceiling", "run", "reason")
 WAIVER_FIELDS = ("state", "type", "identifier", "configs", "reason")
 BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs", "reason")
@@ -1795,6 +1799,12 @@ def measured_outside_base(ref):
                  "cannot tell which one moved here")
     moved = "" if paths[0] == here else f" (it moved from {paths[0]})"
     return json.loads(git("show", f"{ref}:{paths[0]}").stdout), f"{name}: compared with base {ref}{moved}"
+
+
+def measured_outside_ceilings(data=None):
+    """{config: the ceiling in force}, the last entry of each list."""
+    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
+    return {config: entries[-1]["ceiling"] for config, entries in data["ceilings"].items()}
 
 
 def check_dish_art():

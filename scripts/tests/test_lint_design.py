@@ -855,12 +855,12 @@ class MeasuredOutside(unittest.TestCase):
 
     def test_shipped_ceilings_are_well_formed(self):
         self.assertEqual(lint_design.check_measured_outside(), [])
-        self.assertEqual(set(tour_plan.measured_outside_ceilings()), set(tour_plan.tour_configs()))
+        self.assertEqual(set(lint_design.measured_outside_ceilings()), set(tour_plan.tour_configs()))
 
     def test_good_ceilings_pass_and_the_last_is_in_force(self):
         light = [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 7, "run": 2, "reason": ""}]
         self.assertEqual(self.check(self.data(light)), [])
-        self.assertEqual(tour_plan.measured_outside_ceilings(self.data(light)), {"large-light": 7, "small-ax3": 10})
+        self.assertEqual(lint_design.measured_outside_ceilings(self.data(light)), {"large-light": 7, "small-ax3": 10})
 
     def test_first_entry_and_a_raise_need_a_reason(self):
         for light in ([{"ceiling": 10, "run": 1, "reason": " "}],
@@ -917,7 +917,7 @@ class MeasuredOutside(unittest.TestCase):
         self.assertEqual(lint_design.check_measured_outside_kept(base, gone), [])
 
     def test_main_checks_the_base_copy_it_is_given(self):
-        shipped = json.loads(tour_plan.MEASURED_OUTSIDE.read_text(encoding="utf-8"))
+        shipped = json.loads(lint_design.MEASURED_OUTSIDE.read_text(encoding="utf-8"))
         edited = json.loads(json.dumps(shipped))
         first = next(iter(sorted(edited["ceilings"])))
         edited["ceilings"][first][0]["ceiling"] -= 1

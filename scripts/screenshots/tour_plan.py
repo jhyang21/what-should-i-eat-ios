@@ -2,9 +2,10 @@
 states, time rule and ceilings, and the functions that read them.
 
 The scripts in this folder and scripts/lint_design.py, which checks these
-files, import them from here. No script in this folder imports lint_design
-(TourPlan in scripts/tests/test_screenshots.py), so a design rule can change
-without changing what the tour reads (docs/app-spec.md, 7.1).
+files, import them from here. No script in this folder imports lint_design,
+but for the names TourPlan (scripts/tests/test_screenshots.py) lists, so a
+design rule can change without changing what the tour reads
+(docs/app-spec.md, 7.1).
 
 Standard library only.
 """
@@ -43,10 +44,6 @@ TOUR_AREAS = {
 AREA_FOLDERS = {area.capitalize(): area for area in TOUR_AREAS}
 # A registry line for a feature state.
 FIXTURE_LINE = r"\.fixture\(\s*\"([\w-]+)\""
-# Per configuration, the most contrast findings a tour run may measure
-# outside the clear part; contact_sheet.py fails a run past it
-# (DesignDoc.md, section 9).
-MEASURED_OUTSIDE = ROOT / "scripts" / "screenshots" / "measured-outside.json"
 # The longest a tour step may run before its configuration needs another
 # shard: the 30-minute rule (DesignDoc.md, section 10, Workflow), well
 # inside the step's 55-minute limit in screenshots.yml. check_tour_time
@@ -237,9 +234,3 @@ def known_non_runs(policy=None):
             for config, screen, run, measured in KNOWN_NON_RUN.findall(block):
                 known[(config, header[1], header[2], screen)] = (run, measured)
     return known
-
-
-def measured_outside_ceilings(data=None):
-    """{config: the ceiling in force}, the last entry of each list."""
-    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
-    return {config: entries[-1]["ceiling"] for config, entries in data["ceilings"].items()}

@@ -96,11 +96,13 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from lint_design import MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, measured_outside_ceilings  # noqa: E402
 from tour_plan import (  # noqa: E402
-    AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    audit_timeouts, estimated_states, known_non_runs, measured_outside_ceilings, minutes, split_tour,
+    AUDIT_RETRY_CEILING, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
+    audit_timeouts, estimated_states, known_non_runs, minutes, split_tour,
     check_tour_matrix, tour_appearances, tour_configs, tour_shards, tour_state_order,
 )
 

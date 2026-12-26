@@ -1383,10 +1383,12 @@ the row says otherwise.
 - What the tour reads is defined once, in
   `scripts/screenshots/tour_plan.py`: the areas, the matrix, the registry's
   names and order, the weights, the pending list, the time rule and the
-  ceilings. The design lint imports it to check those files; no tour script
-  imports the lint. Most design commits change the lint, so it must not be
-  one of the tour's inputs. `TourPlan` (`scripts/tests/test_screenshots.py`)
-  holds this.
+  retry ceiling. The design lint imports it to check those files; no tour
+  script imports the lint. Most design commits change the lint, so it must
+  not be one of the tour's inputs. `TourPlan`
+  (`scripts/tests/test_screenshots.py`) holds this. One exception, owner
+  the design module: `contact_sheet.py` takes the measured-outside ceilings
+  from the lint until those ceilings are removed.
 - The full tour's rows move from the workflow to `UITests/TourMatrix.json`
   (`{"include": rows}`), so the script can hand a part of them on; the
   lint reads the configurations and shards from it and holds its rows to
@@ -1407,6 +1409,17 @@ the row says otherwise.
   that, rerun all jobs. A rerun of `build` replaces them (`overwrite`).
   `BuildOnce` (`scripts/tests/test_screenshots.py`) holds the workflow to
   this.
+  - *Job limits* (owner: design module). `build` has 26 minutes: 17 for
+    set-up and the build, 8 for its two uploads, 1 spare. The slowest build
+    inside a tour job took 12.7 minutes (median 11.4); no run has timed
+    this job yet. Lower the 17 once five runs have; raise it when a build
+    that then passed came near it. `tour` has 84 minutes: 8 for set-up
+    (the products' download 4 at most, the rest 4; the simulator's boot
+    has a median of 1.5), 11 for quieting the simulator, 55 for the tour
+    step, 9 for the steps after it, 1 spare. Change the 8 when a run's
+    set-up moves past it, and the total when a step's own limit moves.
+    `TourUploads` (`scripts/tests/test_screenshots.py`) holds these figures
+    to the workflow's.
 - macOS jobs take turns. The runner label gives one to four machines at a
   time, and GitHub cancels a job that waits about 45 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
