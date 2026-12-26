@@ -806,3 +806,8 @@ Written on branch `feature-decide` for PR 58, from memory:
    variables, passed as `@MainActor () -> ShownScreen`.
 3. Not known until a tour runs: that a drag starting on a chip scrolls the
    row and does not tap the chip.
+4. The same file, `key(_:)` — on the main actor, since it reads an
+   element's properties. Mac builds since at least 2026-12-15 warned of it
+   three times each, and Swift may make that an error. Only a Mac build whose
+   log has no "can not be referenced from a nonisolated context" proves the
+   fix.

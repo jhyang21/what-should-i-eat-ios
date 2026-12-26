@@ -267,13 +267,14 @@ private func findEmptying(_ deps: FeatureDependencies) throws -> RestrictionSett
     return settings
 }
 
-/// The first set that leaves one dish alone. The dish is never a held-back
-/// course, which the engine does not lead with. Throws when no dish can be
-/// kept alone.
+/// The first set that leaves one dish alone, of the dishes that fit. The
+/// dish is never a held-back course, which the engine does not lead with.
+/// Throws when no such dish can be kept alone.
 @MainActor
-private func findOneDish(_ deps: FeatureDependencies) throws -> RestrictionSettings {
+func findOneDish(_ deps: FeatureDependencies, where fits: (Dish) -> Bool = { _ in true }) throws
+    -> RestrictionSettings {
     let core = deps.engine.core
-    for (index, dish) in core.dishes.enumerated() where !core.isHeld[index] {
+    for (index, dish) in core.dishes.enumerated() where !core.isHeld[index] && fits(dish) {
         if let settings = restrictionsLeaving([dish.id], deps) { return settings }
     }
     throw NoCase(wanted: "restrictions that leave one dish alone")

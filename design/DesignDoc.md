@@ -388,9 +388,11 @@ could not be ruled out. Words, never color alone:
 - Unknown: "**May contain shellfish** in the typical recipe; confirm with the
   restaurant."
 
-The phrase "typical recipe; confirm with the restaurant" appears in every
-diet note, and once on a screen of notices: the engine's disclosures say
-it, so no row repeats it. Never write "safe", "free from" or "allergy-friendly".
+Every disclosure names the typical recipe and says to confirm with the
+restaurant. The exact sentence "Typical recipe; confirm with the
+restaurant." shows at most once on a screen of notices: it is one of the
+engine's disclosures, so no row repeats it. Never write "safe", "free from"
+or "allergy-friendly".
 
 Who writes what: the subject ("No peanuts") and every class-specific
 notice (for example the catalogue's `crossContactNotice`, "May share a
@@ -1377,8 +1379,9 @@ These rules are enforced by checks, not by review.
   them. So on the first screen that shows a cut row whole, the tour also
   drags the row sideways, half its width a step, and shoots and audits a
   screen per step until the last item shows whole (`TourRow`). These
-  screens take the next numbers of the state. An item that shows whole on
-  none of them fails the tour, so a cut item never needs a baseline entry.
+  screens take the next numbers of the state. In a row the tour drags, an
+  item that shows whole on none of them fails the tour, so a cut item there
+  never needs a baseline entry.
   The `coveredEnd` gallery page
   lays the bar over its end line on purpose, and the tour fails unless the
   check reports it.

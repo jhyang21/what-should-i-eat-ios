@@ -17,7 +17,7 @@ struct DecideRevealView: View {
     let reveal: RevealState
     /// A refine or a swap replays the layers without growing the placemat
     /// (DesignDoc.md, Refining).
-    private let timeline: WSIERevealTimeline
+    let timeline: WSIERevealTimeline
     @State private var isRevealed: Bool
     /// Whether `start()` has run: once the screen is first uncovered.
     @State private var started = false
