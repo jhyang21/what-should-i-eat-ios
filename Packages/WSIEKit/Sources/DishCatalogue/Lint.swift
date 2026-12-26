@@ -259,12 +259,18 @@ public struct CatalogueLinter: Sendable {
 
     // MARK: Files
 
+    /// A folder's `_allocation.json` is checked whole. The one beside a dish
+    /// file named on its own is checked only when `allocation(near:)` gets no
+    /// plan from it, which would leave the dishes unchecked without a word.
     public func run(paths: [URL], ship: Bool) -> LintReport {
         var report = LintReport()
         var seen: [ScalarText: String] = [:]  // an id that fails id-slug may be any text
-        for p in paths where isDirectory(p) {
-            let a = p.appendingPathComponent("_allocation.json")
-            if FileManager.default.fileExists(atPath: a.path) { checkAllocation(a, &report) }
+        var checked: Set<ScalarText> = []
+        for p in paths {
+            let isFolder = isDirectory(p)
+            let a = (isFolder ? p : p.deletingLastPathComponent()).appendingPathComponent("_allocation.json")
+            if FileManager.default.fileExists(atPath: a.path), isFolder || allocation(near: p) == nil,
+               checked.insert(ScalarText(a.path)).inserted { checkAllocation(a, &report) }
         }
         for url in dishFiles(paths) {
             let path = url.path
@@ -373,8 +379,11 @@ public struct CatalogueLinter: Sendable {
         func emit(_ did: String, _ msg: String) {
             report.issues.append(LintIssue(path: path, dishId: did, rule: "allocation", message: msg, isWarning: false))
         }
-        guard let data = try? Data(contentsOf: url), let doc = try? JSONValue.parse(data) else {
-            return emit("-", "cannot read")
+        let doc: JSONValue
+        do {
+            doc = try JSONValue.parse(Data(contentsOf: url))
+        } catch {
+            return emit("-", "cannot read: \(error)")
         }
         guard case let .object(pairs)? = doc["cuisines"] else {
             return emit("-", "expected {\"cuisines\": {...}}")
@@ -382,7 +391,11 @@ public struct CatalogueLinter: Sendable {
         var seen: [String: String] = [:]
         for (c, items) in pairs {
             if cuisineById[c] == nil { emit("-", "unknown cuisine \(Self.q(c))") }
-            for x in items.array ?? [] {
+            guard let list = items.array else {
+                emit("-", "\(Self.q(c)) must be a list of {id, name}")
+                continue
+            }
+            for x in list {
                 let did = x["id"]?.string
                 if !x.isObject || Self.scalarSet(x.objectKeys ?? []) != Self.scalarSet(["id", "name"]) || did == nil || !Self.isSlug(did!) {
                     emit(did ?? "None", "each entry is {id, name} with a slug id")

@@ -57,10 +57,7 @@ import Testing
         #expect(throws: Never.self) { try Catalogue.decode(JSONEncoder().encode(Catalogue(vocabulary: Self.shipped, dishes: []))) }
 
         let dir = try TempDir()
-        for name in try FileManager.default.contentsOfDirectory(atPath: Paths.catalogue.path) where name.hasSuffix(".json") {
-            try FileManager.default.copyItem(at: Paths.catalogue.appendingPathComponent(name),
-                                             to: dir.url.appendingPathComponent(name))
-        }
+        try dir.copyJSONFiles(from: Paths.catalogue)
         let syn = dir.url.appendingPathComponent("synonyms.json")
         var o = try JSONSerialization.jsonObject(with: Data(contentsOf: syn)) as! [String: Any]
         o["synonyms"] = (o["synonyms"] as! [Any]) + [["term": "peanutz", "ingredients": [], "classes": ["peanutt"]]]
