@@ -73,7 +73,7 @@ def cmd_packets(rnd, stale):
         sys.exit("allergen: a round id is lower-case letters, digits and hyphens")
     if os.path.exists(round_dir(rnd)):
         sys.exit(f"allergen: round {rnd!r} exists; start a new round id")
-    ledger = pn.read_json(FINDINGS)
+    ledger = dc.read_json(FINDINGS)
     cuisines = by_cuisine()
     taken = sorted({r["id"] for r in ledger["reviews"]} & {review_id(rnd, c) for c in cuisines})
     if taken:
@@ -164,12 +164,12 @@ def return_faults(ret, packet):
 
 def load_pair(rnd, cu):
     """(packet, return or None, faults)."""
-    packet = pn.read_json(os.path.join(round_dir(rnd), "packets", cu + ".json"))
+    packet = dc.read_json(os.path.join(round_dir(rnd), "packets", cu + ".json"))
     path = os.path.join(round_dir(rnd), "returns", cu + ".json")
     if not os.path.exists(path):
         return packet, None, ["missing"]
     try:
-        ret = pn.read_json(path)
+        ret = dc.read_json(path)
     except ValueError as ex:
         return packet, None, [f"cannot read: {ex}"]
     return packet, ret, return_faults(ret, packet)
@@ -229,7 +229,7 @@ def cmd_record(rnd, cu):
     packet, ret, faults = load_pair(rnd, cu)
     if faults:
         sys.exit(f"allergen: refused; {cu} has {len(faults)} faults; run check")
-    ledger = pn.read_json(FINDINGS)
+    ledger = dc.read_json(FINDINGS)
     if any(r["id"] == review_id(rnd, cu) for r in ledger["reviews"]):
         sys.exit(f"allergen: review {review_id(rnd, cu)!r} is already recorded")
     before = len(ledger["findings"])

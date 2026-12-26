@@ -12,6 +12,7 @@ Judges see only a dish's name, other names, cuisines and blurb, so stored answer
 ingredients; score can run again after each fix. A change to what judges see sends the dish back to the judges.
 """
 
+import copy
 import csv
 import datetime
 import hashlib
@@ -41,11 +42,6 @@ def write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
-
-
-def read_json(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
 
 
 def sha(text):
@@ -97,7 +93,7 @@ def cmd_batches(run, judges, size, note):
     if not re.match(r"^[a-z0-9][a-z0-9-]*$", run):
         sys.exit("panel: a run id is lower-case letters, digits and hyphens")
     panel_path = os.path.join(dc.REVIEWS, "panel.json")
-    panel = read_json(panel_path)
+    panel = dc.read_json(panel_path)
     if any(r["id"] == run for r in panel["runs"]) or os.path.exists(run_dir(run)):
         sys.exit(f"panel: run {run!r} exists; start a new run id")
     js = [dict(zip(("model", "vendor"), j.split(":", 1))) for j in judges.split(",")]
@@ -221,12 +217,12 @@ def check_judge(files, batches, emit):
 
 
 def load_run(run):
-    panel = read_json(os.path.join(dc.REVIEWS, "panel.json"))
+    panel = dc.read_json(os.path.join(dc.REVIEWS, "panel.json"))
     rec = next((r for r in panel["runs"] if r["id"] == run), None)
     if rec is None:
         sys.exit(f"panel: no run {run!r} in panel.json")
     bdir = os.path.join(run_dir(run), "batches")
-    batches = {n[:-5]: read_json(os.path.join(bdir, n)) for n in sorted(os.listdir(bdir)) if n.endswith(".json")}
+    batches = {n[:-5]: dc.read_json(os.path.join(bdir, n)) for n in sorted(os.listdir(bdir)) if n.endswith(".json")}
     return panel, rec, batches
 
 
@@ -240,7 +236,7 @@ def read_answers(run, model, batches):
             faults.append(f"{name}: missing")
             continue
         try:
-            files.append((name, read_json(p)))
+            files.append((name, dc.read_json(p)))
         except ValueError as ex:
             faults.append(f"{name}: cannot read: {ex}")
     return files, faults
@@ -333,7 +329,7 @@ def cmd_score(run, rescore=False):
         files, _ = read_answers(run, j["model"], batches)
         answers[j["model"]] = {a["dish"]: a["classes"] for _, ans in files for a in ans["answers"]}
     fpath = os.path.join(dc.REVIEWS, "findings.json")
-    ledger = read_json(fpath)
+    ledger = dc.read_json(fpath)
     summary, results = score(run, rec, batches, answers, catalogue(), ledger)
     panel["results"] = [r for r in panel["results"] if not (r["run"] == run and r["dish"] in results)]
     panel["results"] += [r for _, r in sorted(results.items()) if r]
@@ -523,7 +519,7 @@ def self_test(require_xlsx=False):
         failures.append("templated reasons accepted")
     if not any("add nothing" in f for f in check_judge([("batch-01", echoed)], {"batch-01": batch}, quiet)):
         failures.append("recipe lines echoing the input accepted")
-    broken = json.loads(json.dumps(varied))
+    broken = copy.deepcopy(varied)
     del broken["answers"][0]["classes"]["dairy"]
     broken["answers"][1]["classes"]["egg"] = {"answer": "contains"}
     broken["answers"][2]["classes"]["soy"] = {"answer": "maybe"}
@@ -531,7 +527,7 @@ def self_test(require_xlsx=False):
     fs = check_judge([("batch-01", broken)], {"batch-01": batch}, quiet)
     if len(fs) != 4:
         failures.append(f"shape faults: want 4, got {fs}")
-    swapped = json.loads(json.dumps(varied))
+    swapped = copy.deepcopy(varied)
     swapped["answers"].reverse()
     if not check_judge([("batch-01", swapped)], {"batch-01": batch}, quiet):
         failures.append("answers out of batch order accepted")
@@ -552,7 +548,7 @@ def self_test(require_xlsx=False):
             or fs[1] != "batch-02: missing":
         failures.append(f"read_answers: files {[n for n, _ in files]}, faults {fs}")
     # scoring: GOOD (cheddar, so dairy contains; gluten absent). Judges disagree on gluten and on egg.
-    d = json.loads(json.dumps(dc.GOOD))
+    d = copy.deepcopy(dc.GOOD)
     rec = {"id": "r1", "judges": [{"model": "a", "vendor": "v"}, {"model": "b", "vendor": "v"}]}
     batches = {"batch-01": {"run": "r1", "batch": "batch-01", "dishes": [judge_input(d)], "inputs": {d["id"]: input_hash(d)}}}
     if judge_input(dict(d, art=dc.SAMPLE_ART)) != judge_input(d):
