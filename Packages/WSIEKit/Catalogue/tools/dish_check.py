@@ -64,7 +64,7 @@ VOCAB_SHAPES = {
         "attributes": [{"id": str, "min": int, "max": int, "scale": str}, ...],
         "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
         "asks": [{"id": str, "means": str, "allowsBase": bool, "minSources": int, "manyItems": bool, "atPlating": bool}, ...],
-        "art": {"form": [str, ...]},
+        "art": {"form": [{"id": str, "means": str, "?shows": [[str, ...], ...]}, ...]},
         "sourceKinds": [{"id": str, "means": str, "provesSide": bool}, ...],
         "restrictions": [{"id": str, "label": str, "excludes": [str, ...], "?excludesTogether": [[str]],
                           "adaptableAllowed": bool, "allergy": bool, "searchQualifier": (str, None), "disclosure": str,
@@ -584,7 +584,8 @@ def reviewed_facts(d):
 
 
 def check_art(d, err):
-    """Rule art: how the picture is drawn, in the closed words of enums.json art."""
+    """Rule art: how the picture is drawn, in the closed words of enums.json art. A word whose drawing shows a food
+    lists the classes of that food (shows, in groups); each group needs a class that a listed ingredient carries."""
     if "art" not in d:
         return
     art, words = d["art"], E["art"]
@@ -593,8 +594,15 @@ def check_art(d, err):
     for k in sorted(art):
         if k not in words:
             err("art", f"unknown art key {k!r}")
-        elif art[k] not in words[k]:
+            continue
+        word = next((w for w in words[k] if w["id"] == art[k]), None)
+        if word is None:
             err("art", f"unknown {k} {art[k]!r}")
+            continue
+        held = classes_of(strings(d.get("ingredients")))
+        for group in word.get("shows", []):
+            if not held & set(group):
+                err("art", f"{k} {art[k]!r} shows {' or '.join(group)}, which no ingredient brings")
 
 
 def fingerprint(d):
@@ -2076,7 +2084,7 @@ ONE_SOURCE = TWO_SOURCES[:1]
 FATTOUSH = _many(_set(["id"], "fattoush"), _set(["imageKey"], "dish/fattoush"), _set(["name"], "Fattoush test bowl"),
                  _set(["ingredients"], GOOD["ingredients"] + ["couscous"]), _set(["mayContain"], ["sesame"]))
 
-SAMPLE_ART = {"form": E["art"]["form"][0]}
+SAMPLE_ART = {"form": next(w["id"] for w in E["art"]["form"] if "shows" not in w)}
 
 BAD = [
     ("schema", _set(["vegan"], True)),
@@ -2404,6 +2412,11 @@ BAD = [
     ("art", _set(["art"], {"form": [SAMPLE_ART["form"]]})),
     ("art", _set(["art"], {})),
     ("art", _set(["art"], "ring")),
+    ("art", _many(_set(["art"], {"form": "whole_steak"}), _set(["ingredients"], None))),
+    ("art", _many(_set(["art"], {"form": "whole_steak"}), _set(["ingredients"], GOOD["ingredients"] + ["lard"]))),
+    ("art", _many(_set(["art"], {"form": "whole_steak"}), _set(["sometimes"], ["steak"]))),
+    ("art", _set(["art"], {"form": "corn_dog"})),
+    ("art", _many(_set(["art"], {"form": "corn_dog"}), _set(["ingredients"], ["hot_dog", "brown_rice"]))),
     ("review", _set(["review", "commit"], "Dec 10")),
     ("review", _set(["review", "fingerprint"], "abc")),
     ("review", _set(["review", "panel"], " ")),
@@ -2948,10 +2961,23 @@ def coverage_vocab_errors(cov, e):
     return out
 
 
+def art_word_errors(e):
+    """Each art word says in one line what it draws, and shows only known classes."""
+    out, ids = [], {c["id"] for c in e["allergenClasses"]}
+    for key, words in e["art"].items():
+        for w in words:
+            if len(w["means"].strip().splitlines()) != 1:
+                out.append(f"art {key} {w['id']}: means must be one line that says what the word draws")
+            unknown = {c for group in w.get("shows", []) for c in group} - ids
+            if unknown:
+                out.append(f"art {key} {w['id']}: unknown class {', '.join(sorted(unknown))}")
+    return out
+
+
 def enum_errors(e, syn_file):
     """Checks on enums.json and synonyms.json. Every table the checker indexes by class must name known classes, so a
     bad vocabulary reports here instead of crashing a dish check."""
-    out = []
+    out = art_word_errors(e)
     ids = {c["id"] for c in e["allergenClasses"]}
     if "{class}" not in e["crossContactNotice"]:
         out.append("crossContactNotice must hold {class}")
@@ -3183,6 +3209,10 @@ def _preset(files, pid):
     return next(p for p in files["enums.json"]["restrictions"] if p["id"] == pid)
 
 
+def _form(files, fid):
+    return next(f for f in files["enums.json"]["art"]["form"] if f["id"] == fid)
+
+
 def _first(files, name, key):
     return files[name][key][0]
 
@@ -3245,6 +3275,11 @@ def vocab_file_bad():
     ("questions.json: (file): cannot read", lambda v: v.update({"questions.json": "{not json"})),
     ("sentinels.json: (file): cannot read", lambda v: v.pop("sentinels.json")),
     ("coverage.json: (file): cannot read", lambda v: v.pop("coverage.json")),
+    ("enums.json: art.form[ball].means: missing", lambda v: _form(v, "ball").pop("means")),
+    ("enums.json: art.form[ball]: repeats an id", lambda v: v["enums.json"]["art"]["form"].append(_form(v, "ball"))),
+    ("art form ball: means must be one line", lambda v: _form(v, "ball").update(means=" ")),
+    ("art form ball: means must be one line", lambda v: _form(v, "ball").update(means="Balls.\nOn a plate.")),
+    ("art form ball: unknown class red_meat", lambda v: _form(v, "ball").update(shows=[["red_meat"]])),
     ("classImplies pork: unknown class red_meat", lambda v: v["enums.json"]["classImplies"].update(pork=["red_meat"])),
     ("restriction vegan: unknown class red_meat", lambda v: _preset(v, "vegan")["excludes"].append("red_meat")),
     ("restriction vegan: unknown class rennett",
@@ -3851,8 +3886,8 @@ def moved_by_art(dishes, decide):
     return [d["id"] for d in dishes if decide(d) != decide({k: v for k, v in d.items() if k != "art"})]
 
 
-ART_READERS = {"VOCAB_SHAPES", "KEYS", "OPTIONAL", "NOT_REVIEWED", "check_art", "SAMPLE_ART", "BAD", "DISH_SHAPE",
-               "moved_by_art", "art_readers", "art_test"}
+ART_READERS = {"VOCAB_SHAPES", "KEYS", "OPTIONAL", "NOT_REVIEWED", "check_art", "art_word_errors", "_form", "SAMPLE_ART",
+               "BAD", "DISH_SHAPE", "moved_by_art", "art_readers", "art_test", "vocab_file_bad"}
 
 
 def art_readers(source):
@@ -3882,6 +3917,11 @@ def art_test():
         return statuses(dict(d, mayContain=CLASSES) if "art" in d else d, True)
     if moved_by_art(drawn, planted) != [d["id"] for d in drawn]:
         out.append("art: a planted read of art in the statuses is not found")
+    for sausage in ("hot_dog", "turkey"):
+        faults = []
+        check_art({"art": {"form": "corn_dog"}, "ingredients": [sausage, "cheddar"]}, lambda *fault: faults.append(fault))
+        if faults:
+            out.append(f"art: corn_dog fails with {sausage}, though one class of each group is enough: {faults}")
     tools = os.path.dirname(os.path.abspath(__file__))
     for name in sorted(n for n in os.listdir(tools) if n.endswith(".py")):
         with open(os.path.join(tools, name), encoding="utf-8") as f:

@@ -44,6 +44,7 @@ import Testing
             "version": "a file version for editors",
             "art": drawing,
             "form": drawing,
+            "shows": drawing,
             "sourceKinds": "only dish_check.py reads them (rule side-source)",
             "provesSide": "a source kind field: only dish_check.py reads it (rule side-source)",
         ],

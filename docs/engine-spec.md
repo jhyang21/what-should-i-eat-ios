@@ -39,7 +39,7 @@ This table gives what each field means. The record shape the app decodes, with t
 | `claims[]` | double entry: exactly the preset ids the dish passes, no more and no fewer; lint fails on any difference |
 | `search` | `{term, alt[], fallback}`; `term` ≤ 4 words and specific; `fallback` a cuisine or category |
 | `imageKey` | `dish/<id>` |
-| `art` | `{form}`: how the picture is drawn, in the words of `enums.json` → `art`; at least one key (lint rule `art`). The bundle, the allergen fingerprint, the review packet and the judges' input leave it out, so a change costs no approval; `DishArtTests` and the self-tests of the Python tools hold that. Optional |
+| `art` | `{form}`: how the picture is drawn, in the words of `enums.json` → `art`; at least one key. A word whose drawing shows a food names that food's classes in `shows`, and the dish needs an ingredient with a class from each group, so no picture shows meat on a dish whose ingredients carry no meat class (lint rule `art`). The bundle, the allergen fingerprint, the review packet and the judges' input leave it out, so a change costs no approval; `DishArtTests` and the self-tests of the Python tools hold that. Optional |
 | `blurb` | ≤ 80 characters |
 | `review` | `{status: draft|approved, commit, fingerprint, allergenReview, panel}`; the last four are null on a new draft, and an approved dish has `commit` and `fingerprint` |
 | `sometimes[]` | ingredient ids some kitchens add; their classes and their own `mayContain` give **mayContain**, or **adaptable** when one `adaptable` entry removes every item that brings the class (the status order below). Optional |
