@@ -99,7 +99,7 @@ supabase/**
 """
 TREE = [("100644", "1" * 40, "App/Info.plist"), ("100644", "2" * 40, "docs/PLAN.md"),
         ("100644", "3" * 40, "supabase/contract.json"), ("100644", "4" * 40, "supabase/f.ts")]
-VOUCHER = eo.Voucher("https://github.com/o/r/actions/runs/7", "2026-12-12T00:00:00Z")
+VOUCHER = eo.Voucher("https://github.com/o/r/actions/runs/7", "2026-12-12T00:00:00Z", 7, SHA)
 
 
 class FakeIO:
@@ -330,7 +330,7 @@ class VoucherTests(unittest.TestCase):
     def test_a_good_record_vouches(self):
         found = self.find()
         self.assertEqual(found, eo.Voucher("https://github.com/o/r/actions/runs/101",
-                                           "2026-12-12T11:00:00Z"))
+                                           "2026-12-12T11:00:00Z", 101, HEAD))
 
     def test_push_and_manual_records(self):
         for event in ["push", "workflow_dispatch"]:

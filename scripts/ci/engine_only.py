@@ -66,6 +66,9 @@ $GITHUB_OUTPUT and a note to $GITHUB_STEP_SUMMARY, and always exits 0. On a
 pull request, actions/checkout puts HEAD on GitHub's merge commit, so HEAD^1
 is the base and HEAD^1..HEAD is exactly what the pull request changes.
 
+scripts/ci/tour_record.py holds the screenshot tour to the same record rules,
+through a Gate of its own; MACOS below is this script's.
+
 check_list() and gate_faults() check the two lists against Package.swift,
 project.yml, the macos job, the .xcconfig files and the Swift files that read
 the source tree; scripts/ci/test_engine_only.py runs them on the real files.
@@ -264,20 +267,41 @@ def case_clashes(changed: list[str], tracked: list[str]) -> list[str]:
 
 # --- The input key ----------------------------------------------------------
 
-def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern]) -> str:
-    """A hash of the tree's Apple build inputs: every path that the list
-    does not name, and, whatever the list says, ALWAYS_FULL paths, odd paths
-    (odd_path) and paths that differ only by case from another (the macOS
-    checkout folds case)."""
+@dataclass(frozen=True)
+class Gate:
+    """A job whose pass one run can carry to a later run, and what its key
+    and its records need."""
+    workflow: str
+    job: str
+    events: tuple[str, ...]        # the events whose runs may vouch
+    prefix: str                    # of the record artifact's name
+    key_version: str
+    also: tuple[Pattern, ...] = ()  # inputs, even when the not-an-input list names them
+
+
+MACOS = Gate(WORKFLOW, "macos", ("pull_request", "push", "workflow_dispatch"), RECORD_PREFIX,
+             KEY_VERSION)
+
+
+def is_input(path: str, patterns: list[Pattern], gate: Gate = MACOS) -> bool:
+    return (path.startswith(ALWAYS_FULL) or odd_path(path) or not on_list(path, patterns)
+            or on_list(path, gate.also))
+
+
+def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern],
+              gate: Gate = MACOS) -> str:
+    """A hash of the tree's inputs: every path that the list does not name,
+    and, whatever the list says, ALWAYS_FULL paths, odd paths (odd_path),
+    the gate's own (`also`) and paths that differ only by case from another
+    (the macOS checkout folds case)."""
     if any(mode == "120000" for mode, _, _ in entries):
         # A link could point an input at a listed file. None are tracked.
         raise ValueError("the tree holds a symbolic link")
     paths = [path for _, _, path in entries]
     clashes = set(case_clashes(paths, paths))
-    digest = hashlib.sha256(f"{KEY_VERSION}\n".encode())
+    digest = hashlib.sha256(f"{gate.key_version}\n".encode())
     for mode, sha, path in entries:
-        if (path.startswith(ALWAYS_FULL) or odd_path(path) or path in clashes
-                or not on_list(path, patterns)):
+        if path in clashes or is_input(path, patterns, gate):
             digest.update(f"{mode} {sha} {path}\0".encode())
     return digest.hexdigest()
 
@@ -288,24 +312,29 @@ def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern]) -> s
 class Voucher:
     url: str
     made: str  # when the record was made (ISO 8601)
+    run: int
+    head: str
+    pull_request: int | None = None  # only a gate whose records name one
 
 
 def parse_time(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def trusted_run(run: dict, repo: str) -> bool:
-    return (run.get("path") == WORKFLOW
-            and run.get("event") in ("pull_request", "push", "workflow_dispatch")
+def trusted_run(run: dict, repo: str, gate: Gate = MACOS) -> bool:
+    return (run.get("path") == gate.workflow
+            and run.get("event") in gate.events
             and (run.get("repository") or {}).get("full_name") == repo
             and (run.get("head_repository") or {}).get("full_name") == repo)
 
 
 def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
-                 tested_tree, entries_of, now: datetime) -> Voucher | None:
-    """The newest run that passed `macos` on a tree with this input key in
-    the last MAX_AGE, or None. Raises on any lookup error."""
-    name = RECORD_PREFIX + key
+                 tested_tree, entries_of, now: datetime, gate: Gate = MACOS,
+                 accepts=lambda run, jobs, record: True) -> Voucher | None:
+    """The newest run that passed the gate's job on a tree with this input
+    key in the last MAX_AGE, or None. `accepts` is the gate's own rule, on
+    top of these. Raises on any lookup error."""
+    name = gate.prefix + key
     listing = api(f"actions/artifacts?name={name}&per_page=100")
     artifacts = sorted((a for a in listing["artifacts"]
                         if a["name"] == name and not a["expired"]),
@@ -315,12 +344,12 @@ def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
         if now - made > MAX_AGE:
             break
         run = api(f"actions/runs/{int(artifact['workflow_run']['id'])}")
-        if not trusted_run(run, repo):
+        if not trusted_run(run, repo, gate):
             continue
         jobs = api(f"actions/runs/{int(run['id'])}/jobs?filter=latest&per_page=100")["jobs"]
-        macos = [j for j in jobs if j["name"] == "macos"]
-        if (len(macos) != 1 or macos[0]["conclusion"] != "success"
-                or parse_time(macos[0]["completed_at"]) > made):
+        passed = [j for j in jobs if j["name"] == gate.job]
+        if (len(passed) != 1 or passed[0]["conclusion"] != "success"
+                or parse_time(passed[0]["completed_at"]) > made):
             continue
         record = read_record(artifact)
         if record.get("head") != run["head_sha"] or record.get("event") != run["event"]:
@@ -328,9 +357,12 @@ def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
         tree = tested_tree(record)
         if tree is None or tree != record.get("tree"):
             continue
-        if input_key(entries_of(tree), patterns) != key:
+        if input_key(entries_of(tree), patterns, gate) != key:
             continue
-        return Voucher(run["html_url"], artifact["created_at"])
+        if not accepts(run, jobs, record):
+            continue
+        return Voucher(run["html_url"], artifact["created_at"], run["id"], run["head_sha"],
+                       record.get("pull_request"))
     return None
 
 
@@ -500,22 +532,23 @@ def run_decide() -> int:
     return 0
 
 
-def run_vouch() -> int:
-    """Write the record for this run's tree; `vouch` uploads it."""
+def run_vouch(gate: Gate = MACOS, **more) -> int:
+    """Write the record for this run's tree, with the gate's own fields;
+    `vouch` uploads it."""
     event = os.environ["GITHUB_EVENT_NAME"]
     rev = lambda ref: git("rev-parse", "--verify", ref).strip()  # noqa: E731
-    record = {"event": event, "tree": rev("HEAD^{tree}")}
+    record = {"event": event, "tree": rev("HEAD^{tree}"), **more}
     if event == "pull_request":
         record.update(base=rev("HEAD^1"), head=rev("HEAD^2"))
     else:
         record.update(base=None, head=rev("HEAD"))
     patterns = parse_list((REPO / NOT_INPUT_FILE).read_text(encoding="utf-8"))
-    record["key"] = input_key(tree_entries("HEAD"), patterns)
-    out = Path(os.environ["RUNNER_TEMP"]) / "macos-pass"
+    record["key"] = input_key(tree_entries("HEAD"), patterns, gate)
+    out = Path(os.environ["RUNNER_TEMP"]) / gate.prefix.rstrip("-")
     out.mkdir(parents=True, exist_ok=True)
     (out / RECORD_FILE).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    write("GITHUB_OUTPUT", f"name={RECORD_PREFIX}{record['key']}\npath={out / RECORD_FILE}\n")
-    print(f"Recorded {RECORD_PREFIX}{record['key']} for tree {record['tree']}.")
+    write("GITHUB_OUTPUT", f"name={gate.prefix}{record['key']}\npath={out / RECORD_FILE}\n")
+    print(f"Recorded {gate.prefix}{record['key']} for tree {record['tree']}.")
     return 0
 
 

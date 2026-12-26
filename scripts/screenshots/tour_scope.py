@@ -5,10 +5,11 @@
 
 Reads from the environment EVENT (github.event_name), BRANCH (the pull
 request's head branch), DRAFT ("true" on a draft pull request) and ONLY
-(a manual run's comma-separated states), and prints three outputs:
+(a manual run's comma-separated states), and prints four outputs:
 
     only=<states for WSIE_TOUR_ONLY, comma-separated; empty for all>
     matrix=<the tour job's matrix, as JSON>
+    full=<true when the run tours every state on every row, else false>
     scope=<one line for the run page>
 
 - A draft pull request tours the areas it changes: the area its branch is
@@ -211,6 +212,7 @@ def main():
         return 1
     print(f"only={','.join(states)}")
     print(f"matrix={json.dumps({'include': rows}, separators=(',', ':'))}")
+    print(f"full={'false' if states else 'true'}")
     print(f"scope={line}")
     return 0
 

@@ -108,6 +108,7 @@ STEPS = (
 
     # Python tests (hygiene, design and catalogue jobs)
     Step("macOS gate tests", ".", ("python3 -I -B scripts/ci/test_engine_only.py",)),
+    Step("tour record tests", ".", ("python3 -I -B scripts/ci/test_tour_record.py",)),
     Step("shipped-migrations check tests", ".", ("python3 -I -B scripts/ci/test_check_shipped_migrations.py",)),
     Step("shipped migrations are frozen", ".", ("python3 -I -B scripts/ci/check_shipped_migrations.py --frozen-only",),
          needs=("merge-base",)),
@@ -270,6 +271,7 @@ WHY_CHANGES = "changes job: picks whether macos runs; a manual run skips it and 
 WHY_VOUCH = "vouch job: records a macos pass after it; it checks nothing, so it may fail without failing the run"
 CI_CONDITIONS = (
     ("hygiene", "macOS gate tests", "if", ALWAYS, WHY_ALWAYS),
+    ("hygiene", "Tour record tests", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Shipped-migrations check tests", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Shipped migrations are frozen", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Python for the Unicode tables", "if", ALWAYS, WHY_ALWAYS),

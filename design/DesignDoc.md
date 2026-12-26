@@ -1474,7 +1474,8 @@ These rules are enforced by checks, not by review.
     The `tour-complete` job, skipped on drafts, passes only when every
     registered state has screens and an audit log in every configuration,
     no weight is an estimate and `UITests/TourPending.json` (planned states
-    that wait on a gap) is empty (`scripts/screenshots/check_full_tour.py`;
+    that wait on a gap) is empty, or when an earlier run's full tour
+    passed on the same inputs (`scripts/screenshots/check_full_tour.py`;
     `docs/app-spec.md`, 7.1). A pull request merges only after it passed on
     its final head commit (CLAUDE.md, Definition of done).
   - *The queue.* Tour jobs run one at a time, in turn with every other

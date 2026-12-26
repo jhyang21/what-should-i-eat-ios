@@ -1395,8 +1395,9 @@ the row says otherwise.
   one shape (`check_tour_matrix`).
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
-  a `scope` job runs the script (with two commits of history, for a
-  draft's changed files) and feeds `ONLY` and the matrix to `tour`.
+  a `scope` job runs the script (with full history, to rebuild the tree an
+  earlier tour's record names, below) and feeds `ONLY` and the matrix to
+  `tour`.
 - The app is built once per run. The `build` job builds it and the UI
   tests for the generic simulator and uploads `Build/Products` as a tar
   (`build-products`; an artifact drops file modes and symlinks). Each
@@ -1461,7 +1462,8 @@ the row says otherwise.
   failed or skipped, and
   runs `scripts/screenshots/check_full_tour.py` (**new**) over the tour
   output. On a `pull_request` event it fails unless the tour jobs
-  succeeded (a skipped, failed or cancelled tour fails it), every state
+  succeeded (a failed or cancelled tour fails it, and so does a skipped one
+  unless an earlier run stands for it, below), every state
   in `TourRegistry.states`
   (read with `tour_state_names`) has a first screen and an audit log in
   every configuration, `TourWeights.json` stamps no weight "estimate", and
@@ -1470,6 +1472,39 @@ the row says otherwise.
   A scoped run, a tour split by guessed seconds, or one that skips a
   planned state can never pass it. A manual run (`workflow_dispatch`) is
   not gated: the script prints the same problems as notices and exits 0.
+- A full tour that passed counts for a later run on the same inputs
+  (`scripts/ci/tour_record.py`), as a `macos` pass does in `ci.yml`. The
+  two share their record rules (`scripts/ci/engine_only.py`).
+  - *The key* is a hash of every Apple build input (every tracked path not
+    on `.github/not-apple-inputs.txt`; `.github/` and `scripts/ci/`
+    always) and every path on `.github/tour-inputs.txt`: the tour's
+    scripts and what they import. A test follows the imports of every
+    script the tour runs and fails on one outside the key, but for the lint
+    exception above. So a change to docs or to the lint alone does not tour
+    again, and any doubt means a tour.
+  - *Looking*: on a pull request, a draft included, the `scope` job runs
+    the base commit's copy of the script and lists, so a pull request
+    cannot judge itself. A record counts for 7 days (`MAX_AGE`), and only
+    if its run was a `screenshots.yml` run of this repo on a pull request,
+    not from a fork; every row of the matrix toured and succeeded in those
+    7 days; `contact-sheet` passed (it fails on audit findings that
+    `tour-complete` does not read); `tour-complete` passed, and ended before
+    the record was made; and the tree rebuilt from the record's commits has
+    the same key. A base without the script, an error or no such record
+    means the tour runs. A manual run always tours.
+  - *Passing*: `build`, every `tour` job and `contact-sheet` are skipped.
+    `tour-complete` runs and passes, and its summary names the earlier run,
+    its head commit and its pull request. The pass carries over. The
+    screenshot inspection (Definition of done, item 5) carries over only
+    when that run was on the same pull request; otherwise open that run's
+    contact sheets and inspect them. GitHub keeps them longer than the
+    record.
+  - *Writing*: the `vouch` job stores the record after `tour-complete`
+    passed on a ready pull request's full tour. A manual run, a draft (even
+    one that ran the full tour) and a run that passed by a record write
+    none, so no pass can renew itself past the 7 days.
+  - *The cost*: the key leaves out the runner image and the simulator
+    runtime, which GitHub changes about weekly; the 7 days bound that.
 - CLAUDE.md DoD item 4 gains: "…with the screenshot workflow's
   `tour-complete` job passed on the ready PR's final head commit; a
   skipped `tour-complete` is not a pass." A merge without it breaks DoD

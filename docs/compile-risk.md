@@ -463,6 +463,24 @@ Delete each line once a full tour with the `build` job shows it.
   because no machine came. GitHub's documentation says `cancelled()` is
   true when the workflow was cancelled, and does not name this case.
 
+### A record of a passed tour (`screenshots.yml`)
+
+Delete each line once two runs on the same inputs show it. If one is wrong,
+the tour runs when it could have been skipped, or `tour-complete` fails.
+
+- `scripts/ci/tour_record.py`, `LEG`: GitHub names a matrix job
+  `tour (<values>)`, and a matrix job skipped before it expands `tour`.
+- `scripts/ci/tour_record.py`, `full_tour_of_its_pull_request`: after a
+  rerun of only the failed jobs, `jobs?filter=latest` still lists the jobs
+  that passed on an earlier attempt, with the time each ended. If GitHub
+  gives them a new time, a rerun can make a tour count past 7 days.
+- "Look for an earlier tour": the base commit's two scripts run side by side
+  from `RUNNER_TEMP`, and `HEAD^1` is the base with full history.
+- `build` skipped by its own `if:` skips every `tour` job, which has none,
+  and `tour-complete` then reads `skipped` and the `vouched` output.
+- `vouch`: `needs.tour-complete.result`, a name with a hyphen, reads as a
+  property. If not, no run writes a record.
+
 ### Runtime checks the compiler will not make
 
 1. `Motion.swift:13` — `WSIEReduceMotion` holds an `@Environment` inside a

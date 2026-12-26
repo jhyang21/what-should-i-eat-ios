@@ -18,6 +18,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SCRIPTS / "screenshots"))
 sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(SCRIPTS / "ci"))
 
 import check_full_tour  # noqa: E402
 import ci_workflow  # noqa: E402
@@ -26,6 +27,7 @@ import pick_simulator  # noqa: E402
 import quiet_sim  # noqa: E402
 import stall_capture  # noqa: E402
 import tour_plan  # noqa: E402
+import tour_record  # noqa: E402
 import tour_scope  # noqa: E402
 import watch_tour  # noqa: E402
 import gen_glyph_assets  # noqa: E402
@@ -2249,13 +2251,15 @@ class TourScope(unittest.TestCase):
 
     def test_main_prints_the_outputs(self):
         lines = self.main_lines([])
-        self.assertEqual(set(lines), {"only", "matrix", "scope"})
+        self.assertEqual(set(lines), {"only", "matrix", "full", "scope"})
+        self.assertEqual(lines["full"], "false")
         self.assertTrue(lines["only"].startswith("gallery-index"))
         rows = json.loads(lines["matrix"])["include"]
         self.assertEqual([row["config"] for row in rows], list(tour_plan.tour_configs()))
         self.assertFalse(any("shard" in row for row in rows))
         lines = self.main_lines(subprocess.CalledProcessError(128, ["git"]))
         self.assertEqual((lines["only"], json.loads(lines["matrix"])["include"]), ("", tour_plan.tour_matrix()))
+        self.assertEqual(lines["full"], "true")
         self.assertIn("could not be read", lines["scope"])
         env = {"EVENT": "workflow_dispatch", "BRANCH": "", "DRAFT": "", "ONLY": "gallery-nowhere"}
         with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
@@ -2315,7 +2319,6 @@ class ScopeWiring(unittest.TestCase):
         self.assertNotIn("inputs.only", tour)
         self.assertNotIn("config:", tour, "the rows live in UITests/TourMatrix.json")
         self.assertIn("python3 -I -B scripts/screenshots/tour_scope.py", self.job("scope"))
-        self.assertIn("fetch-depth: 2", self.job("scope"), "a draft's changed files are HEAD^1..HEAD")
 
     def test_the_contact_sheet_judges_the_rows_the_tour_ran(self):
         sheet = self.job("contact-sheet")
@@ -2328,13 +2331,16 @@ class ScopeWiring(unittest.TestCase):
         # it runs unless the whole run is cancelled (a newer push replaced
         # it), and the script fails a tour that did not succeed.
         gate = self.job("tour-complete")
-        self.assertIn("needs: tour\n", gate)
+        self.assertIn("needs: [scope, tour]\n", gate)
         self.assertIn("if: ${{ !cancelled() && github.event.pull_request.draft != true }}", gate)
         self.assertNotIn("always()", gate)
         self.assertIn("EVENT: ${{ github.event_name }}", gate)
         self.assertIn("TOUR_RESULT: ${{ needs.tour.result }}", gate)
         self.assertIn('scripts/screenshots/check_full_tour.py build/shots \\\n'
-                      '            --event "$EVENT" --tour-result "$TOUR_RESULT"', gate)
+                      '            --event "$EVENT" --tour-result "$TOUR_RESULT" \\\n'
+                      '            --vouched "$VOUCHED" --pull-request "$PR_NUMBER"', gate)
+        self.assertIn("VOUCHED: ${{ needs.scope.outputs.vouched }}", gate)
+        self.assertIn("PR_NUMBER: ${{ github.event.pull_request.number }}", gate)
         self.assertIn("set -euo pipefail", gate)
 
 
@@ -2409,6 +2415,59 @@ class BuildOnce(unittest.TestCase):
         self.assertEqual(tour[unpack]["id"], "unpack")
         output = [s for s in self.steps("tour", "upload-artifact") if s["with"]["path"] == "build/tour"]
         self.assertEqual([s["if"] for s in output], ["${{ always() && steps.unpack.outcome == 'success' }}"])
+
+
+class EarlierTour(unittest.TestCase):
+    """screenshots.yml skips a tour that already passed on the same inputs,
+    and records a full tour that passed (scripts/ci/tour_record.py, whose
+    rules scripts/ci/test_tour_record.py tests)."""
+
+    @classmethod
+    def setUpClass(cls):
+        path = SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml"
+        cls.jobs = ci_workflow.load(path.read_text(encoding="utf-8"), path.name)["jobs"]
+
+    def step(self, job, name):
+        return next(s for s in self.jobs[job]["steps"] if s["name"] == name)
+
+    def test_the_base_commits_scripts_decide_on_a_pull_request_only(self):
+        scope = self.jobs["scope"]
+        look = self.step("scope", "Look for an earlier tour")
+        self.assertEqual(look["if"], "${{ github.event_name == 'pull_request' }}")
+        self.assertEqual(look["continue-on-error"], "true")
+        self.assertLess(int(look["timeout-minutes"]), int(scope["timeout-minutes"]), "a slow look must not end the job")
+        self.assertEqual(look["run"].splitlines(), [
+            'git show "HEAD^1:scripts/ci/engine_only.py" > "$RUNNER_TEMP/engine_only.py"',
+            'git show "HEAD^1:scripts/ci/tour_record.py" > "$RUNNER_TEMP/tour_record.py"',
+            'python3 -I -B "$RUNNER_TEMP/tour_record.py" decide'])
+        self.assertEqual(self.step("scope", "Checkout")["with"]["fetch-depth"], "0")
+        self.assertEqual(scope["outputs"]["vouched"], f"${{{{ steps.{look['id']}.outputs.vouched }}}}")
+        self.assertEqual(scope["permissions"], {"contents": "read", "pull-requests": "read", "actions": "read"})
+
+    def test_an_earlier_tour_skips_the_build_and_with_it_the_legs(self):
+        # No status function: a failed scope job still skips the build, and a
+        # skipped build skips the legs, which have no `if:` (BuildOnce).
+        self.assertEqual(self.jobs["build"]["if"], "${{ needs.scope.outputs.vouched == '' }}")
+        self.assertIn("needs.tour.result != 'skipped'", self.jobs["contact-sheet"]["if"])
+
+    def test_only_a_full_tour_of_a_ready_pull_request_is_recorded(self):
+        vouch = self.jobs["vouch"]
+        self.assertEqual(vouch["needs"], ["scope", "tour-complete"])
+        self.assertEqual(set(vouch["if"].removeprefix("${{ ").removesuffix(" }}").split(" && ")), {
+            "github.event_name == 'pull_request'", "github.event.pull_request.draft == false",
+            "needs.scope.outputs.full == 'true'", "needs.scope.outputs.vouched == ''",
+            "needs.tour-complete.result == 'success'"})
+        self.assertEqual(vouch["continue-on-error"], "true")
+        self.assertNotIn("permissions", vouch)
+        self.assertEqual(self.step("vouch", "Record")["run"], "python3 -I -B scripts/ci/tour_record.py vouch")
+
+    def test_the_record_lives_as_long_as_it_counts_and_is_no_tour_output(self):
+        upload = self.step("vouch", "Upload the record")["with"]
+        self.assertEqual(upload["retention-days"], str(tour_record.eo.MAX_AGE.days))
+        self.assertEqual((upload["overwrite"], upload["if-no-files-found"]), ("true", "error"))
+        for job in ("contact-sheet", "tour-complete"):
+            pattern = self.step(job, "Download tour output")["with"]["pattern"]
+            self.assertFalse(fnmatch.fnmatchcase(tour_record.RECORD_PREFIX + "0", pattern), job)
 
 
 class MacQueue(unittest.TestCase):
@@ -2553,6 +2612,36 @@ class FullTour(unittest.TestCase):
                     [missing, "--event", "workflow_dispatch", "--tour-result", "skipped"]), 0)
                 self.assertIn("::notice::the tour jobs ended 'skipped'", err.getvalue())
                 self.assertNotIn("::error::", err.getvalue())
+
+    def gate(self, vouched="", number="7", event="pull_request", result="skipped", pending=()):
+        """(exit code, summary) of a run with no tour output."""
+        with tempfile.TemporaryDirectory() as tmp:
+            weights = Path(tmp) / "TourWeights.json"
+            weights.write_text('{"configs": {}, "estimates": {}}', encoding="utf-8")
+            with mock.patch.object(check_full_tour, "tour_pending", return_value=list(pending)), \
+                    mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights), \
+                    mock.patch("sys.stdout", new=io.StringIO()) as out, mock.patch("sys.stderr"):
+                code = check_full_tour.main([str(Path(tmp) / "shots"), "--event", event, "--tour-result", result,
+                                             "--vouched", vouched, "--pull-request", number])
+        return code, out.getvalue()
+
+    def test_a_skipped_tour_passes_only_by_an_earlier_run(self):
+        run = {"run": 12, "url": "https://github.com/o/r/actions/runs/12", "head": "c" * 40, "pull_request": 7}
+        code, summary = self.gate(json.dumps(run))
+        self.assertEqual(code, 0)
+        for text in ("[run 12](https://github.com/o/r/actions/runs/12)", "c" * 40, "pull request #7",
+                     "item 5) carries over too"):
+            self.assertIn(text, summary)
+        code, summary = self.gate(json.dumps(run), number="8")
+        self.assertEqual(code, 0)
+        self.assertIn("item 5) does NOT carry over", summary)
+        self.assertIn("Open that run's contact sheets and inspect them.", summary)
+        self.assertEqual(self.gate()[0], 1)
+        for result in ("failure", "cancelled", "success"):
+            with self.subTest(result=result):
+                self.assertEqual(self.gate(json.dumps(run), result=result)[0], 1)
+        self.assertEqual(self.gate(json.dumps(run), pending=[{"name": "a", "area": "nearby", "gap": "G6"}])[0], 1)
+        self.assertIn("Not gated", self.gate(json.dumps(run), event="workflow_dispatch")[1])
 
     def test_pending_states_fail_a_ready_pull_request(self):
         with tempfile.TemporaryDirectory() as tmp:
