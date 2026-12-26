@@ -1,10 +1,12 @@
-"""Tests for scripts/ci/retry_tour.py and .github/workflows/tour-retry.yml.
+"""Tests for scripts/ci/retry_macos.py and .github/workflows/macos-retry.yml.
 Run: python -m unittest discover -s scripts/tests
 
-fixtures/tour-runs.json holds five Screenshots run attempts as GitHub's API gave them
-on 2026-12-25 (runs 51790453496, 51779706016 and 51781325848), cut to the fields the
-script or these tests read and to each job's first step. Ids, commits, branches and runner names are
-made up; Fixture holds the file to that."""
+fixtures/macos-runs.json holds run attempts as GitHub's API gave them on 2026-12-26: five
+of Screenshots (runs 51790453496, 51779706016 and 51781325848) and four of CI (runs
+51999522875, 51979566103, 51978216123 and 51845620516), cut to the fields the script or
+these tests read and to each job's first step, with each cancelled job's annotations put
+beside it. Ids, commits, branches, runner names and the names inside messages are made up;
+Fixture holds the file to that."""
 
 import copy
 import io
@@ -23,11 +25,17 @@ sys.path.insert(0, str(SCRIPTS / "ci"))
 sys.path.insert(0, str(SCRIPTS))
 
 import ci_workflow  # noqa: E402
-import retry_tour  # noqa: E402
+import retry_macos  # noqa: E402
 
 GITHUB = SCRIPTS.parent / ".github"
-RECORDED = json.loads((Path(__file__).parent / "fixtures" / "tour-runs.json").read_text(encoding="utf-8"))
+RECORDED = json.loads((Path(__file__).parent / "fixtures" / "macos-runs.json").read_text(encoding="utf-8"))
 ATTEMPT_1, ATTEMPT_2 = "queue-attempt-1", "queue-attempt-2"
+CI_MAIN, CI_PULL = "ci-queue-on-main", "ci-queue-on-a-pull-request"
+LOST = (ATTEMPT_1, ATTEMPT_2, CI_MAIN, CI_PULL)
+
+
+def notes(job):
+    return [note["message"] for note in job["annotations"]]
 
 
 class Fixture(unittest.TestCase):
@@ -43,7 +51,10 @@ class Fixture(unittest.TestCase):
                 for repository in (run["repository"], run["head_repository"]):
                     self.assertEqual(set(repository), {"id"})
                 for job in case["jobs"]:
-                    self.assertEqual(set(job), {"name", "conclusion", "runner_name", "steps"})
+                    self.assertEqual(set(job), {"id", "name", "conclusion", "created_at", "started_at", "runner_name",
+                                                "steps", "annotations"})
+                    for note in job["annotations"]:
+                        self.assertEqual(set(note), {"message"})
                     for step in job["steps"]:
                         self.assertEqual(set(step), {"started_at"})
 
@@ -54,7 +65,13 @@ class Fixture(unittest.TestCase):
                 self.assertLess(max(run["id"], run["run_number"], run["repository"]["id"],
                                     run["head_repository"]["id"]), 100)
                 self.assertRegex(run["head_sha"], r"^(\d)\1{39}$")
-                self.assertRegex(run["head_branch"], r"^area/\d$")
+                self.assertRegex(run["head_branch"], r"^(area/\d|main)$")
+                self.assertLess(max(job["id"] for job in case["jobs"]), 1000)
+                for message in sum(map(notes, case["jobs"]), []):
+                    self.assertRegex(message, r"^(The job was not acquired by Runner of type hosted even after "
+                                              r"multiple attempts|The run was canceled by @someone\.|Canceling since "
+                                              r"a higher priority waiting request for (ci|screenshots)-refs/pull/\d/"
+                                              r"merge exists)$")
                 self.assertLessEqual({job["runner_name"] for job in case["jobs"]}, {"runner", "", None})
 
 
@@ -65,7 +82,8 @@ class Decide(unittest.TestCase):
         args = {"attempt": run["run_attempt"], "limit": 3, "pulls": ["open"], "head": run["head_sha"],
                 "latest": run["run_number"], **given}
         change(run, jobs)
-        return retry_tour.decide(run=run, jobs=jobs, **args)
+        lost = retry_macos.lost_jobs(retry_macos.workflow_of(run), jobs, notes)
+        return retry_macos.decide(run=run, jobs=jobs, lost=lost, **args)
 
     def refused(self, why, name, *args, **given):
         rerun, reason = self.decide(name, *args, **given)
@@ -77,7 +95,7 @@ class Decide(unittest.TestCase):
         return next(job for job in jobs if job["name"].startswith("tour (") and job["conclusion"] == conclusion)
 
     def test_jobs_lost_to_the_queue_are_rerun(self):
-        for name, lost in ((ATTEMPT_1, 4), (ATTEMPT_2, 3)):
+        for name, lost in ((ATTEMPT_1, 4), (ATTEMPT_2, 3), (CI_MAIN, 1), (CI_PULL, 1)):
             with self.subTest(name):
                 rerun, reason = self.decide(name)
                 self.assertTrue(rerun, reason)
@@ -87,7 +105,8 @@ class Decide(unittest.TestCase):
         def lose_all(run, jobs):
             for job in jobs:
                 if job["name"].startswith("tour ("):
-                    job.update(conclusion="cancelled", runner_name="", steps=[])
+                    job.update(conclusion="cancelled", runner_name="", steps=[],
+                               annotations=[{"message": retry_macos.NO_RUNNER}])
         rerun, reason = self.decide(ATTEMPT_1, lose_all)
         self.assertTrue(rerun, reason)
         self.assertIn("cancelled 10 job(s)", reason)
@@ -103,6 +122,29 @@ class Decide(unittest.TestCase):
                 self.refused("1 job(s) failed", ATTEMPT_1,
                              lambda run, jobs: self.job(jobs, "success").update(conclusion=conclusion))
 
+    def test_a_ci_job_that_failed_stops_it_whether_or_not_the_queue_took_the_mac(self):
+        self.refused("1 job(s) failed", "ci-macos-failed")
+        for name in (CI_MAIN, CI_PULL):
+            with self.subTest(name):
+                self.refused("1 job(s) failed", name, lambda run, jobs: next(
+                    job for job in jobs if job["name"] == "linux").update(conclusion="failure"))
+
+    def test_a_job_the_queue_did_not_name_is_not_lost(self):
+        messages = {note for case in RECORDED.values() for job in case["jobs"] for note in notes(job)}
+        others = {message for message in messages if not message.startswith(retry_macos.NO_RUNNER)}
+        self.assertEqual(len(others), 3)
+        for name in LOST:
+            for annotations in ([], *([{"message": message}] for message in sorted(others))):
+                with self.subTest(name=name, annotations=annotations):
+                    self.refused("1 job(s) failed", name, lambda run, jobs: next(
+                        job for job in jobs if job["conclusion"] == "cancelled").update(annotations=annotations))
+
+    def test_only_a_mac_job_can_be_lost(self):
+        def lose(run, jobs):
+            next(job for job in jobs if job["name"] == "linux").update(
+                conclusion="cancelled", runner_name="", steps=[], annotations=[{"message": retry_macos.NO_RUNNER}])
+        self.refused("1 job(s) failed", CI_MAIN, lose)
+
     def test_only_a_cancelled_job_counts_as_lost_to_the_queue(self):
         for conclusion in ("skipped", "failure"):
             with self.subTest(conclusion):
@@ -117,9 +159,9 @@ class Decide(unittest.TestCase):
                              lambda run, jobs: self.job(jobs, "cancelled").update(change))
 
     def test_a_cancelled_run_whose_tour_jobs_look_like_the_queues_is_not_rerun(self):
-        for name in ("replaced-by-a-push", "cancelled-by-a-person"):
+        for name in ("replaced-by-a-push", "cancelled-by-a-person", "ci-replaced-by-a-push"):
             with self.subTest(name):
-                self.assertTrue(any(map(retry_tour.never_started, RECORDED[name]["jobs"])))
+                self.assertTrue(any(map(retry_macos.never_started, RECORDED[name]["jobs"])))
                 self.refused("did not end as a failure", name)
                 self.refused("whole run was cancelled", name, lambda run, jobs: run.update(conclusion="failure"))
 
@@ -128,6 +170,7 @@ class Decide(unittest.TestCase):
         for given in ({"head": "0" * 40}, {"head": None}, {"latest": number + 1}, {"latest": None}):
             with self.subTest(given):
                 self.refused("newer push or run", ATTEMPT_1, **given)
+                self.refused("newer push or run", CI_MAIN, **given)
 
     def test_a_closed_or_merged_pull_request_is_not_rerun(self):
         self.refused("pull request is closed", ATTEMPT_1, pulls=["closed"])
@@ -136,20 +179,23 @@ class Decide(unittest.TestCase):
     def test_only_a_run_of_another_event_may_have_no_pull_request(self):
         self.refused("lists no pull request", ATTEMPT_1, pulls=[])
         self.assertTrue(self.decide(ATTEMPT_1, lambda run, jobs: run.update(event="workflow_dispatch"), pulls=[])[0])
+        self.assertTrue(self.decide(CI_MAIN, pulls=[])[0])
 
     def test_a_report_job_that_did_not_run_to_its_end_stops_it(self):
-        for name, conclusion in (("contact-sheet", "cancelled"), ("contact-sheet", "skipped"),
-                                 ("tour-complete", "cancelled")):
+        for case, name, conclusion in (
+                (ATTEMPT_1, "contact-sheet", "cancelled"), (ATTEMPT_1, "contact-sheet", "skipped"),
+                (ATTEMPT_1, "tour-complete", "cancelled"), (CI_PULL, "vouch", "cancelled")):
             with self.subTest(name=name, conclusion=conclusion):
-                self.refused("whole run was cancelled", ATTEMPT_1, lambda run, jobs: next(
+                self.refused("whole run was cancelled", case, lambda run, jobs: next(
                     job for job in jobs if job["name"] == name).update(conclusion=conclusion))
 
     def test_a_missing_report_job_stops_it(self):
-        for name in retry_tour.REPORTS:
-            with self.subTest(name):
-                def drop(run, jobs):
-                    jobs[:] = [job for job in jobs if job["name"] != name]
-                self.refused("whole run was cancelled", ATTEMPT_1, drop)
+        for case, workflow in ((ATTEMPT_1, "screenshots.yml"), (CI_PULL, "ci.yml")):
+            for name in retry_macos.WORKFLOWS[workflow]["reports"]:
+                with self.subTest(name):
+                    def drop(run, jobs):
+                        jobs[:] = [job for job in jobs if job["name"] != name]
+                    self.refused("whole run was cancelled", case, drop)
 
     def test_the_last_attempt_is_not_rerun(self):
         self.refused("attempt 2 of at most 2", ATTEMPT_2, limit=2)
@@ -164,37 +210,62 @@ class Decide(unittest.TestCase):
                      lambda run, jobs: run.update(status="in_progress", conclusion=None))
 
     def test_a_report_job_that_fails_on_a_whole_tour_is_not_rerun(self):
-        for name in retry_tour.REPORTS:
+        for name in retry_macos.WORKFLOWS["screenshots.yml"]["reports"]:
             with self.subTest(name):
                 def fail(run, jobs):
                     run.update(conclusion="failure")
                     next(job for job in jobs if job["name"] == name)["conclusion"] = "failure"
                 self.refused("the queue cancelled no job", "passed-attempt-3", fail, limit=9)
 
-    def test_only_this_repos_screenshots_runs(self):
-        self.refused("not one of", ATTEMPT_1, lambda run, jobs: run.update(path=".github/workflows/other.yml"))
+    def test_only_this_repos_runs_of_the_two_workflows(self):
+        with self.assertRaisesRegex(SystemExit, "not one of screenshots.yml, ci.yml"):
+            self.decide(ATTEMPT_1, lambda run, jobs: run.update(path=".github/workflows/other.yml"))
         self.refused("fork", ATTEMPT_1, lambda run, jobs: run.update(head_repository={"id": 1}))
         self.refused("fork", ATTEMPT_1, lambda run, jobs: run.update(head_repository=None))
+
+
+class Count(unittest.TestCase):
+    """The loss count in the job summary: Mac jobs lost, of those that asked in this attempt."""
+
+    def test_recorded_attempts(self):
+        for name, count in {ATTEMPT_1: (4, 10), ATTEMPT_2: (3, 4), "passed-attempt-3": (0, 3), CI_MAIN: (1, 1),
+                            CI_PULL: (1, 1), "ci-macos-failed": (0, 1), "ci-replaced-by-a-push": (0, 0),
+                            "replaced-by-a-push": (0, 0), "cancelled-by-a-person": (0, 1)}.items():
+            with self.subTest(name):
+                workflow = retry_macos.workflow_of(RECORDED[name]["run"])
+                jobs = RECORDED[name]["jobs"]
+                lost = retry_macos.lost_jobs(workflow, jobs, notes)
+                self.assertEqual((len(lost), retry_macos.asked(workflow, jobs, lost)), count)
+
+    def test_a_job_that_started_the_second_it_was_made_asked_in_this_attempt(self):
+        jobs = copy.deepcopy(RECORDED["ci-macos-failed"]["jobs"])
+        for job in jobs:
+            job["started_at"] = job["created_at"]
+        self.assertEqual(retry_macos.asked("ci.yml", jobs, []), 1)
 
 
 class Main(unittest.TestCase):
     """main() against a stand-in for the API."""
 
     def run_main(self, newer=(), total=None, name=ATTEMPT_1, branch="a/b c", attempt=None, pulls=("open",),
-                 event="pull_request"):
+                 event=None, now=None, failing=None):
         case = copy.deepcopy(RECORDED[name])
         run, jobs = case["run"], case["jobs"]
-        run["run_attempt"] = attempt or run["run_attempt"]
-        run.update(head_branch=branch, event=event)
+        event_attempt = attempt or run["run_attempt"]
+        run.update(head_branch=branch, event=event or run["event"], run_attempt=now or event_attempt)
         self.id, calls = run["id"], []
 
         def api(label, path, *options):
             calls.append((path, *options))
-            if path == f"actions/runs/{self.id}/attempts/{run['run_attempt']}/jobs?per_page=100":
+            if failing and failing in path:
+                raise SystemExit(f"error: {label}")
+            if path == f"actions/runs/{self.id}/attempts/{event_attempt}/jobs?per_page=100":
                 return {"total_count": total or len(jobs), "jobs": jobs}
             if path == f"actions/runs/{self.id}":
                 return run
-            if path.startswith("actions/workflows/screenshots.yml/runs?"):
+            if match := re.fullmatch(r"check-runs/(\d+)/annotations\?per_page=100", path):
+                return next(job["annotations"] for job in jobs if job["id"] == int(match[1]))
+            if path.startswith(f"actions/workflows/{run['path'].rsplit('/', 1)[1]}/runs?"):
                 return {"workflow_runs": [*newer, run]}
             if path.startswith("pulls?"):
                 closed_at_an_older_commit = {"state": "closed", "head": {"sha": "0" * 40}}
@@ -205,17 +276,49 @@ class Main(unittest.TestCase):
                         {"ref": f"refs/heads/{branch}", "object": {"sha": run["head_sha"]}}]
             self.assertEqual((path, *options), (f"actions/runs/{self.id}/rerun-failed-jobs", "--method", "POST"))
 
-        env = {"RUN_ID": str(self.id), "RUN_ATTEMPT": str(run["run_attempt"]), "GITHUB_REPOSITORY": "o/r"}
-        with mock.patch.dict(os.environ, env), redirect_stdout(io.StringIO()) as out:
-            retry_tour.main(api)
-        return calls, out.getvalue()
+        env = {"RUN_ID": str(self.id), "RUN_ATTEMPT": str(event_attempt), "GITHUB_REPOSITORY": "o/r"}
+        with mock.patch.dict(os.environ, env), redirect_stdout(io.StringIO()) as self.out:
+            retry_macos.main(api)
+        return calls, self.out.getvalue()
 
     def test_it_reruns_the_failed_jobs_once(self):
         calls, out = self.run_main()
         self.assertEqual(calls[-1], (f"actions/runs/{self.id}/rerun-failed-jobs", "--method", "POST"))
         self.assertIn(("git/matching-refs/heads/a/b%20c",), calls)
         self.assertTrue(any("branch=a%2Fb+c&event=pull_request" in call[0] for call in calls))
-        self.assertIn("attempt 1: rerun", out)
+        self.assertEqual(out, "Mac jobs lost to the queue: 4 of 10 (screenshots.yml, run 1, attempt 1).\n\n"
+                              "Rerun, because the queue cancelled 4 job(s) before they had a runner, "
+                              "and no other job failed.\n")
+
+    def test_it_reruns_ci_on_main_and_on_a_pull_request(self):
+        for name, branch, pulls in ((CI_MAIN, "main", []), (CI_PULL, "area/5", ["open"])):
+            with self.subTest(name):
+                calls, out = self.run_main(name=name, branch=branch, pulls=pulls)
+                self.assertIn("POST", calls[-1])
+                self.assertIn("lost to the queue: 1 of 1 (ci.yml, ", out)
+
+    def test_a_run_that_passed_is_counted_and_not_rerun(self):
+        calls, out = self.run_main(name="passed-attempt-3")
+        self.assertFalse(any("POST" in call for call in calls))
+        self.assertIn("lost to the queue: 0 of 3 (screenshots.yml, run 1, attempt 3).", out)
+        self.assertIn("Not rerun, because the run did not end as a failure.", out)
+        self.assertFalse([path for path, *_ in calls if not path.startswith("actions/runs/")])
+
+    def test_a_failed_call_ends_the_script_after_the_count(self):
+        for failing, counted in (("/annotations?", False), ("pulls?", True), ("/runs?", True),
+                                 ("matching-refs", True), ("rerun-failed-jobs", True)):
+            with self.subTest(failing):
+                with self.assertRaises(SystemExit):
+                    self.run_main(failing=failing)
+                self.assertEqual("lost to the queue: 4 of 10" in self.out.getvalue(), counted)
+                self.assertNotIn("Rerun, because", self.out.getvalue())
+
+    def test_it_reads_annotations_only_of_mac_jobs_that_never_started(self):
+        for name in RECORDED:
+            with self.subTest(name):
+                calls, _ = self.run_main(name=name)
+                read = {int(path.split("/")[1]) for path, *_ in calls if path.startswith("check-runs/")}
+                self.assertEqual(read, {job["id"] for job in RECORDED[name]["jobs"] if job["annotations"]})
 
     def test_the_checks_for_a_newer_push_come_last(self):
         calls, _ = self.run_main()
@@ -237,7 +340,7 @@ class Main(unittest.TestCase):
         newer = {"run_number": run["run_number"] + 1, "head_repository": run["repository"]}
         calls, out = self.run_main(newer=[newer])
         self.assertFalse(any("POST" in call for call in calls))
-        self.assertIn("not rerun", out)
+        self.assertIn("Not rerun", out)
         calls, _ = self.run_main(newer=[{**newer, "head_repository": {"id": 1}}, {**newer, "head_repository": None}])
         self.assertIn("POST", calls[-1])
 
@@ -252,7 +355,8 @@ class Main(unittest.TestCase):
         case = RECORDED[ATTEMPT_1]
         run = {**case["run"], "head_branch": "CHOSEN"}
         answers = {"/jobs?": {"total_count": len(case["jobs"]), "jobs": case["jobs"]},
-                   "/runs?": {"workflow_runs": [run]}, "pulls?": [], "matching-refs": [], "actions/runs/1": run}
+                   "/runs?": {"workflow_runs": [run]}, "pulls?": [], "matching-refs": [], "/annotations?": [],
+                   "actions/runs/1": run}
         env = {"RUN_ID": "1", "RUN_ATTEMPT": "1", "GITHUB_REPOSITORY": "o/r"}
         errors = (subprocess.CalledProcessError(1, "gh CHOSEN", b"CHOSEN", b"CHOSEN"),
                   subprocess.TimeoutExpired("gh CHOSEN", 60, b"CHOSEN", b"CHOSEN"))
@@ -270,15 +374,25 @@ class Main(unittest.TestCase):
                         mock.patch.dict(os.environ, env), mock.patch("subprocess.run", gh), \
                         redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
                     with self.assertRaises(SystemExit) as stopped:
-                        retry_tour.main()
+                        retry_macos.main()
                     self.assertRegex(stopped.exception.code, r"^error: the API call failed or timed out: [a-z ]+$")
                     self.assertNotIn("CHOSEN", out.getvalue() + err.getvalue())
 
-    def test_a_run_gets_at_most_three_attempts(self):
-        for attempt, rerun in ((1, True), (2, True), (3, False)):
-            with self.subTest(attempt):
-                calls, _ = self.run_main(attempt=attempt)
-                self.assertEqual("POST" in calls[-1], rerun)
+    def test_a_run_that_always_loses_jobs_ends_after_three_attempts(self):
+        """GitHub ends attempt after attempt the same way, and tells the workflow of each end twice."""
+        for name in LOST:
+            with self.subTest(name):
+                attempt, told = 1, []
+                while attempt not in told:
+                    self.assertLess(attempt, 10, "a loop")
+                    told.append(attempt)
+                    calls, _ = self.run_main(name=name, attempt=attempt)
+                    if "POST" in calls[-1]:
+                        attempt += 1
+                        again, out = self.run_main(name=name, attempt=attempt - 1, now=attempt)
+                        self.assertNotIn("POST", again[-1])
+                        self.assertIn("someone has rerun it already", out)
+                self.assertEqual(told, [1, 2, 3])
 
     def test_a_job_list_cut_short_is_an_error(self):
         with self.assertRaises(SystemExit):
@@ -286,14 +400,14 @@ class Main(unittest.TestCase):
 
 
 class RetryWorkflow(unittest.TestCase):
-    """tour-retry.yml holds a write token after a pull request's run, so its shape is fixed."""
+    """macos-retry.yml holds a write token after a pull request's run, so its shape is fixed."""
 
     @classmethod
     def setUpClass(cls):
-        cls.path = GITHUB / "workflows" / "tour-retry.yml"
+        cls.path = GITHUB / "workflows" / "macos-retry.yml"
         cls.doc = ci_workflow.load(cls.path.read_text(encoding="utf-8"), cls.path.name)
-        cls.tour = ci_workflow.load((GITHUB / "workflows" / "screenshots.yml").read_text(encoding="utf-8"),
-                                    "screenshots.yml")
+        cls.watched = {name: ci_workflow.load((GITHUB / "workflows" / name).read_text(encoding="utf-8"), name)
+                       for name in retry_macos.WORKFLOWS}
         cls.job = cls.doc["jobs"]["retry"]
 
     def test_it_has_no_other_key_and_no_other_expression(self):
@@ -305,17 +419,19 @@ class RetryWorkflow(unittest.TestCase):
                          ["github.event.workflow_run.id", "github.token", "github.event.workflow_run.id",
                           "github.event.workflow_run.run_attempt"])
 
-    def test_it_starts_only_when_a_screenshots_run_ends(self):
-        self.assertEqual(self.doc["on"], {"workflow_run": {"workflows": [self.tour["name"]], "types": ["completed"]}})
-        self.assertEqual(self.job["if"], "github.event.workflow_run.conclusion == 'failure'")
+    def test_it_starts_only_when_a_watched_run_ends_and_was_not_cancelled(self):
+        names = sorted(doc["name"] for doc in self.watched.values())
+        self.assertEqual(self.doc["on"], {"workflow_run": {"workflows": names, "types": ["completed"]}})
+        self.assertEqual(self.job["if"], "github.event.workflow_run.conclusion == 'success' "
+                                         "|| github.event.workflow_run.conclusion == 'failure'")
 
     def test_its_permissions(self):
         self.assertEqual(self.doc["permissions"], {})
         self.assertEqual(list(self.doc["jobs"]), ["retry"])
-        self.assertEqual(self.job["permissions"], {"actions": "write", "contents": "read"})
+        self.assertEqual(self.job["permissions"], {"actions": "write", "checks": "read", "contents": "read"})
 
     def test_one_at_a_time_for_each_run(self):
-        self.assertEqual(self.doc["concurrency"], {"group": "tour-retry-${{ github.event.workflow_run.id }}",
+        self.assertEqual(self.doc["concurrency"], {"group": "macos-retry-${{ github.event.workflow_run.id }}",
                                                    "cancel-in-progress": "false"})
 
     def test_it_checks_out_mains_own_commit_with_no_ref_or_repository(self):
@@ -323,7 +439,7 @@ class RetryWorkflow(unittest.TestCase):
         self.assertRegex(checkout["uses"], r"^actions/checkout@[0-9a-f]{40}$")
         self.assertEqual(checkout["with"], {
             "persist-credentials": "false", "sparse-checkout-cone-mode": "false",
-            "sparse-checkout": ".github/macos.env\nscripts/ci/retry_tour.py\nscripts/ci_workflow.py"})
+            "sparse-checkout": ".github/macos.env\nscripts/ci/retry_macos.py\nscripts/ci_workflow.py"})
 
     def test_the_event_reaches_the_script_only_as_two_numbers(self):
         run = self.job["steps"][1]
@@ -331,25 +447,32 @@ class RetryWorkflow(unittest.TestCase):
                                       "RUN_ID": "${{ github.event.workflow_run.id }}",
                                       "RUN_ATTEMPT": "${{ github.event.workflow_run.run_attempt }}"})
         self.assertEqual(run["run"].splitlines(), [
-            "set -euo pipefail", 'python3 -I -B scripts/ci/retry_tour.py | tee -a "$GITHUB_STEP_SUMMARY"'])
+            "set -euo pipefail", 'python3 -I -B scripts/ci/retry_macos.py | tee -a "$GITHUB_STEP_SUMMARY"'])
 
     def test_preflights_reader_reads_the_whole_workflow(self):
         self.assertEqual(ci_workflow.read(self.path).jobs["retry"].runner, "ubuntu-latest")
 
-    def test_the_report_jobs_are_the_ones_that_need_the_tour(self):
+    def test_the_report_jobs_are_the_ones_that_need_the_mac_job(self):
         def needs(job):
             value = job.get("needs") or []
             return [value] if isinstance(value, str) else value
-        self.assertEqual({name for name, job in self.tour["jobs"].items() if "tour" in needs(job)},
-                         set(retry_tour.REPORTS))
-        for name in retry_tour.REPORTS:
-            self.assertIn("!cancelled()", self.tour["jobs"][name]["if"])
-            self.assertNotIn("name", self.tour["jobs"][name], "the API gives a job's `name:`, not its key")
+        for file, spec in retry_macos.WORKFLOWS.items():
+            jobs = self.watched[file]["jobs"]
+            with self.subTest(file):
+                self.assertEqual([name for name, job in jobs.items()
+                                  if (job.get("concurrency") or {}).get("group") == "macos-runner"], [spec["mac"]])
+                self.assertEqual({name for name, job in jobs.items() if spec["mac"] in needs(job)},
+                                 set(spec["reports"]))
+                for name in (spec["mac"], *spec["reports"]):
+                    self.assertNotIn("name", jobs[name], "the API gives a job's `name:`, not its key")
+        for name in retry_macos.WORKFLOWS["screenshots.yml"]["reports"]:
+            self.assertIn("!cancelled()", self.watched["screenshots.yml"]["jobs"][name]["if"])
+        self.assertEqual(self.watched["ci.yml"]["jobs"]["vouch"]["if"], "${{ needs.macos.result == 'success' }}")
 
     def test_the_limit_is_set_with_its_owner_and_what_removes_it(self):
         text = (GITHUB / "macos.env").read_text(encoding="utf-8")
-        self.assertEqual(ci_workflow.env_file(GITHUB / "macos.env")["TOUR_ATTEMPTS"], "3")
-        comment = re.search(r"((?:^#.*\n)+)TOUR_ATTEMPTS=", text, re.M).group(1)
+        self.assertEqual(ci_workflow.env_file(GITHUB / "macos.env")["MACOS_ATTEMPTS"], "3")
+        comment = re.search(r"((?:^#.*\n)+)MACOS_ATTEMPTS=", text, re.M).group(1)
         self.assertIn("Owner: the repo owner. Remove this number", comment)
 
 

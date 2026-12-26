@@ -1395,26 +1395,31 @@ the row says otherwise.
   A rerun of the failed jobs, once the run has ended, takes in the
   cancelled jobs, and the gate reads the earlier attempts' artifacts too
   (run 51790453496 passed on its third attempt).
-- `tour-retry.yml` makes that rerun. It starts when a Screenshots run
-  ends, and reruns the failed jobs only when every job that did not pass
-  was cancelled before it had a runner. `contact-sheet` and
-  `tour-complete` do not count: they fail because the tour is not whole.
+- `macos-retry.yml` makes that rerun, for a tour job and for the `macos` job
+  of `ci.yml`, on a pull request and on `main`. It starts when a Screenshots
+  or CI run ends, and reruns the failed jobs only when every job that did not
+  pass is a Mac job lost to the queue: cancelled, with no runner and no step,
+  and with GitHub's annotation "The job was not acquired by Runner of type
+  hosted". The annotation is the proof, since a job that a person or a newer
+  push cancels in the queue looks the same without it. The jobs that need the
+  Mac job (`contact-sheet` and `tour-complete`; `vouch` in CI) do not count:
+  they fail or are skipped because it did not pass.
   It does not rerun a run with a real failure or a job cancelled after it
   started, a run that a person or a newer push cancelled (such a run ends
-  as `cancelled`, and those two jobs never start; the tour jobs look the
-  same as when the queue cancels them, and then the two jobs run, fail and
-  end the run as `failure`), a run whose branch has moved on or has a newer
-  run (a higher run number for the same event and branch; Screenshots
-  cancels the older run on a branch, so rerunning it would cancel the new
+  as `cancelled`, and the jobs that need the Mac job are cancelled too), a run
+  whose branch has moved on or has a newer
+  run (a higher run number for the same event and branch; on a pull request
+  both workflows cancel the older run, so rerunning it would cancel the new
   one), a run whose pull request is closed or
   merged, a fork's run, or a run at its last attempt
-  (`TOUR_ATTEMPTS` in `.github/macos.env`, with its owner and the
+  (`MACOS_ATTEMPTS` in `.github/macos.env`, with its owner and the
   condition that removes it all). The rule is `decide` in
-  `scripts/ci/retry_tour.py`; `scripts/tests/test_retry_tour.py` runs it
-  on recorded runs and holds the workflow to its two permissions and to
+  `scripts/ci/retry_macos.py`; `scripts/tests/test_retry_macos.py` runs it
+  on recorded runs and holds the workflow to its three permissions and to
   main's code. A rerun must still pass `tour-complete`. Past the last
-  attempt, rerun by hand: `gh run rerun <id> --failed`.
-  A manual run at a commit with no pull request has none to close, so the
+  attempt, rerun by hand: `gh run rerun <id> --failed`. `beta` is not
+  covered: a person starts each TestFlight run, watches it and reruns it.
+  A push to `main` or a manual run has no pull request to close, so the
   other rules decide. A `pull_request` run for which the API lists no pull
   request at its commit is a doubt, so it is not rerun. Nor is a run that
   the API does not yet call `completed`: the script says so and does not
@@ -1423,44 +1428,66 @@ the row says otherwise.
   names a pull request chose. So it checks out main's own commit
   (`workflow_run` runs main's copy) and downloads no artifact; only the run
   id and the attempt leave the event, through `env`; the script reads the
-  rest from the API and prints no branch, title or job name, and a failed
-  call prints a fixed label and fails the job. The token gets
-  `actions: write` for the rerun and `contents: read` for the checkout and
-  the branch's commit. GitHub's
+  rest from the API and prints no branch, title, job name or annotation, and
+  a failed call prints a fixed label and fails the job. The token gets
+  `actions: write` for the rerun, `checks: read` for the annotations and
+  `contents: read` for the checkout and the branch's commit. GitHub's
   docs say the list of pull requests needs no permission while only public
   resources are asked for ("List pull requests", read 2026-12-25). The
   first live run shows whether it works with this token; if the call
   fails, nothing is rerun.
-  If `contact-sheet` or `tour-complete` also has a fault of its own, the
-  rerun does not see it, because either one fails when the tour is not
-  whole. The fault costs at most the attempts left, and it still fails the
-  run once the tour is whole; that run is not rerun.
+  If a job that needs the Mac job also has a fault of its own, the
+  rerun does not see it, because the job fails or is skipped anyway. The
+  fault costs at most the attempts left, and it still shows once the Mac jobs
+  pass; that run is not rerun.
   The script reads the newest run and the branch's commit last, just
-  before the rerun. Two gaps stay open, both the time of a few API calls,
-  so there is no lock. Owner of both: the repo owner; add one if either
-  happens.
+  before the rerun. Three gaps stay open, the first two only for the time
+  of a few API calls, so there is no lock. Owner of all three: the repo
+  owner; close one if it happens.
   First, a push, or a new run on the same commit (the pull request marked
   ready or reopened), after the check that would see it (the branch's
   commit, the newest run) and before the rerun request. The rerun then
-  cancels that one newer tour, which ends as `cancelled`, so nothing reruns
+  cancels that one newer run, which ends as `cancelled`, so nothing reruns
   it: a person must (`gh run rerun <id>`). On the same commit
-  `tour-complete` may then show as skipped, which is not a pass.
+  `tour-complete` may then show as skipped, which is not a pass. On `main`
+  the rerun waits for a CI run that has started; it can cancel only one that
+  is still waiting behind that run. A CI run pushed to `main` during a rerun
+  waits for the rerun to end, and a third push cancels the one that waits,
+  as with any CI run on `main`.
   Second, a pull request closed or merged, with its branch left in place,
-  after its state is read. It costs one tour nobody needs.
-  Not shown yet: that the end of an attempt this workflow started starts
-  it again. GitHub's docs ("Triggering a workflow", read 2026-12-25) say
+  after its state is read. It costs one run nobody needs.
+  Third, on `main`, a manual CI run that waits behind another run: the
+  newest-run check compares runs of one event, so it does not see that run,
+  and the rerun cancels it.
+  The end of an attempt this workflow started starts it again, so the limit
+  is what ends a run that always loses jobs. GitHub's docs leave this open:
   "events triggered by the `GITHUB_TOKEN` will not create a new workflow
-  run", except `workflow_dispatch`, `repository_dispatch` and some
-  `pull_request` events. They do not say whether the `workflow_run` event
-  at the end of a rerun made with that token counts as triggered by it. If
-  it does, a run gets two attempts, not three, and a person makes the
-  third. The docs set a second limit that may also stop the third attempt:
-  "You can't use `workflow_run` to chain together more than three levels of
-  workflows" ("Events that trigger workflows", same date). They do not say
-  whether reruns count. The test of both is the first live run whose
-  second attempt, started by this workflow, also loses jobs to the queue. Do not use a personal token
-  to get round it. Owner: the repo owner; replace these sentences with
-  that run's id.
+  run" ("Triggering a workflow") and "You can't use `workflow_run` to chain
+  together more than three levels of workflows" ("Events that trigger
+  workflows"; both read 2026-12-26) do not mention the end of a rerun. Run
+  data shows it: on 2026-12-26, in 53 public repositories whose `workflow_run`
+  retry uses only that token, the Actions bot had started two or more
+  attempts of one run in a row, in 17 of them three or more, and up to six.
+  A test drives the script through a run that loses jobs at every attempt:
+  two reruns, then none.
+- The number of attempts is to be set from data. Each run of
+  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 10" with the
+  workflow, run and attempt to its job summary and its log, for a run that
+  passed too but not for a cancelled one; the second number is the Mac
+  jobs that asked for a machine in that attempt. Read them with
+  `gh run list --workflow macos-retry.yml --limit 1000`, leaving out the
+  skipped runs, and `gh run view <id> --log`, within the days GitHub keeps
+  logs. Owner: the repo owner, who reviews `MACOS_ATTEMPTS` after ten full
+  tours. A first estimate: the first tour in the group (run 51979696435)
+  lost two of its first five jobs. If each job were lost at that rate, apart
+  from the others, all ten would pass within three attempts about 52% of the
+  time ((1 - 0.4^3)^10), and within five about 90%. With the `macos` jobs and
+  the sixth tour job of that day, GitHub had lost four of nine, which gives
+  about 40% and 84%. Nine jobs of one afternoon are too few to set a number
+  by, and the losses may come together, since they follow how many machines
+  GitHub has free that hour.
+  Nothing else in this repo asked for a machine while the tour's two lost
+  jobs waited: turns do not prevent this loss.
 - Not shown yet of the group: that a job it holds for another run's job is
   outside the runner's queue too. The first two runs in the group that
   overlap must show a job held over 50 minutes that then ran. Owner: the
