@@ -440,6 +440,7 @@ jobs:
           echo "Simulator: $NAME, $RUNTIME" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build app and tests (unsigned)
+        id: build
         run: |
           set -euo pipefail
           mkdir -p build/logs build/results
@@ -518,6 +519,10 @@ jobs:
             exit 1
           fi
           echo "No gallery or fixture names in the Release app."
+
+      - name: UI tests stay on the main actor
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python3 -I -B scripts/ci/check_ui_test_isolation.py build/logs/app-build.log
 
       - name: Summarize result bundles
         if: always()

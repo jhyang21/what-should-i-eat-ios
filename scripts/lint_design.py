@@ -947,8 +947,8 @@ def check_ui_test_key_paths(ui_tests=ROOT / "UITests"):
     """A UI test reads a screen element's property in a closure, never by key
     path. XCTest isolates those properties to the main actor, and Swift 6
     refuses the key path in code that is not, such as a function nested in a
-    closure. The closure itself must be on the main actor, which this check
-    cannot see. UITests/ is compiled only on a Mac (docs/compile-risk.md).
+    closure. The closure itself must be on the main actor, which only the Mac
+    build can tell (scripts/ci/check_ui_test_isolation.py).
     The check reads names, not types, so a plain struct's `label` needs the
     closure too. It reads all of a string for interpolated code, so plain
     text such as `\\n.value` is flagged too."""

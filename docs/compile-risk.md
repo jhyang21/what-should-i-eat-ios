@@ -696,133 +696,22 @@ Run time (open until the named check passes):
 
 ## 7. Nearby (branch `feature-nearby`)
 
-Not built on Apple yet. Paths are under
+The `macos` job of PR 64 (3d3b3dc) built and ran everything Nearby had
+listed here to compile. Those entries are gone. Paths are under
 `Packages/WSIEKit/Sources/WSIEFeatures/Nearby/` unless named. Owner:
-branch B (Nearby). Delete each entry once the `macos` job builds it (or,
-for run-time entries, once the named check passes).
+branch B (Nearby). Delete each entry once its named check passes.
 
 Compile:
 
-1. `NearbyResults.swift`, `NearbyMap` — MapKit for SwiftUI:
-   `Map(position:content:)` with a `MapContentBuilder` `ForEach` over
-   `Identifiable` pins; `Annotation(_:coordinate:content:)` with a
-   `String` title (the `StringProtocol` overload);
-   `.annotationTitles(.hidden)` on the annotation;
-   `.mapStyle(.standard(pointsOfInterest: .excludingAll))`;
-   `MapCameraPosition.automatic`; `CLLocationCoordinate2D(latitude:longitude:)`
-   through `import MapKit`. All written from memory, fairly sure.
-   `NearbyMapPin` is `nonisolated` so its `Identifiable` conformance is
-   not main-actor (see 14).
-2. `NearbyResults.swift`, `NearbyYelpLine` —
-   `.environment(\.openURL, OpenURLAction { _ in … return .systemAction })`
-   around `WSIEYelpAttribution`, whose handler calls the main-actor
-   `NearbyModel.providerLinkOpened(_:)` with no `Task`. Apple documents
-   the init as `@MainActor @preconcurrency` with a handler that is not
-   `@Sendable`, so the closure takes the view's isolation. `attribution`
-   returns from an `if let …, let … { } else { }` expression.
-3. `NearbyResults.swift`, `NearbyResultsCard` — `ForEach(Array(rows.enumerated()), id: \.element.id)`;
-   `if case let .refine(refinement) = kind, …` in `tap(_:)`.
-4. `NearbyStates.swift`, `NearbyStateScreen` —
-   `UIApplication.openSettingsURLString` (with `import UIKit`) and
-   `@Environment(\.openURL)` called as a function; nested enum patterns
-   such as `.shown(.empty)` and `.shown(.locationNeeded(.denied))` in one
-   `switch`; `case let .shown(.locationNeeded(need)) where …` in a
-   `switch` expression (now in `NearbyPlaceForm.problem`);
-   `if case … { true } else { false }` as a computed
-   property's single expression (`isDenied`, `symbol`); the
-   `private extension View` `nearbyPageMargins()`.
-5. `NearbyStates.swift`, `NearbyPlaceForm` (in the sheet and on the denied
-   screen) — `@Bindable var model` and
-   `$model.typedText` into `WSIETextField(_:text:prompt:id:message:submitLabel:onSubmit:)`,
-   with `.problem(_:)` as a `WSIEFieldMessage?` built in `Optional.map`;
-   `submitLabel: .search`.
-6. `NearbyArea.swift`, `NearbyCover` — `.presentationDetents([.medium, .large])`
-   inside the sheet; `.onChange(of:initial:_:)` with the two-value
-   closure on an optional `String`; `@Environment(\.scenePhase)` and
-   `.onChange(of: scenePhase)` comparing with `.active`.
-7. `NearbyModel.swift`, `run(_:focus:)` — `withTaskCancellationHandler`
-   with an `async` operation awaiting `task.value` and a `Task` captured
-   in `onCancel` (needs the `Task` to be `Sendable`, which it is);
-   `let previous: NearbyState? = switch phase { … }`. `show(_:focus:started:)`:
-   `let typedPlaceProblem = if case let … { … } else { false }`.
-   `errorKey(of:)`: `case let .searching(previous: previous?)` and
-   `case .searching(previous: nil), .asking` in one `switch`.
-8. `NearbyFixtures.swift`, `longNamePlaces` — `enumerated().compactMap`
-   with a `(index, entry) -> Place?` closure over labelled tuples.
-9. `Tests/WSIEFeaturesTests/Nearby/` — `#expect(await …)` and
-   `#expect(try …)`; `try #require` inside the static helper `make`;
-   `yelpIsAsked`, whose `@Sendable` closure reads `FixtureProvider.queries`
-   through `Wait.until`.
-10. `NearbyResults.swift`, `NearbyPlaceRow` —
-    `WSIEDirectionsAction(label:action:)` given the view's method
-    `directions` as its `@MainActor () -> Void`.
-11. `NearbyModelTests.swift`, `refuse` and `allow` — `store.database.write`
-    (internal to WSIEData, reached through `@testable import WSIEData`)
-    and `db.execute(sql:)` on GRDB's `Database` with no `import GRDB`:
-    the test target lists no GRDB dependency. If GRDB's members are not
-    visible, add the import. No store API or fake makes a `saved_meal`
-    insert or delete throw, so the raw SQL stays until the data layer
-    offers one; branch B asked the lead for it.
-12. `NearbySaved.swift` — a `nonisolated struct` with synthesized
-    `Codable` reading `PlaceFilters.default` and building `OriginRequest`
-    from WSIEServices.
-13. `NearbyModel.swift` — the stored `@MainActor (NearbySaved) -> Void`
-    closure under `@ObservationIgnored private let`.
-14. Every `Identifiable` type in WSIEFeatures is `nonisolated`
-    (`NearbyMapPin`; the chips are WSIEDesign's `WSIEChipItem`): the
-    package has no `InferIsolatedConformances`, so a main-actor type's
-    `Identifiable` conformance fails. `check_nonisolated_identifiable`
-    (`lint_design.py`) fails on one that is not.
-15. `NearbyCopy.swift`, `meta(_:locale:)` — LESS SURE, from memory:
-    `Measurement<UnitLength>.formatted(.measurement(width:usage: .road).locale(_:))`
-    with `.abbreviated` and `.wide`.
-16. `NearbyModelTests.swift` — `SettableLocation`, an `actor` that
-    conforms to `LocationProviding` (all `async` requirements);
-    `currentLocation()` as a `switch` expression with `throw` branches;
-    `make` rebuilding `FeatureDependencies` through its public `init` from
-    the fixture's internal fields (`@testable`), with
-    `RestaurantSearchCoordinator(providers:location:geocoder:reachability:cache:activity:)`.
-17. `Sources/WSIEServices/Places/PlaceFilters.swift`,
-    `PlaceFilters.without(_:)` (public;
-    `SearchLadderTests.withoutTakesOffOneRefinementAlone`).
-18. `NearbyModel.swift` — `nonisolated extension NearbyRequest` (a
-    WSIEServices type) with `toggling(_:current:)`;
-    `NearbyChipKind.all` built as `PlaceRefinement.allCases.map(Self.refine)`
-    (a case with a payload used as a function); `switch` cases such as
-    `case .refine(.closer)` on a nested payload; `init?(id:)` assigning
-    `self` in a `nonisolated enum`.
-19. Calls into WSIEDesign from Nearby:
-    `WSIEStateView(title:message:symbol:chips:onChip:primary:secondary:tags:)`
-    called with `message` left out, which needs its default of nil, and
-    `tags` as a labelled closure; the generic `WSIEStateView<Tags>` and its
-    `where Tags == EmptyView` init (`States.swift`), which every caller
-    with no tags must resolve to
-    (`NearbyStates.swift`, `NearbyStateScreen`), `WSIEIcon.offline`,
-    `WSIEChipItem(id:title:isSelected:)` (`NearbyModel.chips(for:)`), and
-    `WSIETag(_:notApplied:)` and
-    `WSIERemovableTag(_:notApplied:accessibilityLabel:action:)` with a
-    trailing closure and an identifier after it (`NearbyResults.swift`,
-    `NearbyTags`).
-20. `NearbyStates.swift` — `case let .asking(need), let .shown(.locationNeeded(need)):`
-    binding one name in two patterns; `NearbyPlaceForm` with
-    `@Bindable var model` built from a plain `NearbyModel` in
-    `NearbyStateScreen`; `.accessibilityIdentifier` on
-    `WSIEPlaceRowSkeleton` (an element that ignores its children).
-    `NearbyResults.swift` — `.accessibilityElement(children: .contain)`
-    with an identifier on the card, and `ForEach(Array(tags.enumerated()), id: \.offset)`
-    with an `if let` inside `WSIEFlowLayout(…, alignment: .center)`.
-    `NearbyCopy.tags(_:restrictions:)` takes
-    DishCatalogue's `Restriction` (new `import DishCatalogue` in
-    `NearbyCopy.swift`, `NearbyResults.swift` and `NearbyCopyTests.swift`).
-    `NearbyCopyTests.everyDietWordFindsItsLabel` — a trailing closure
-    inside `try #require(...)`.
-21. `UITests/Areas/NearbyTour.swift`, every check in it — the first Mac
-    build (PR 64, c60d894) stopped at a key path to a snapshot's `label`
-    in `nearbyRefinementTags`. XCTest isolates an element's properties to
-    the main actor, and a function nested in a closure is not on it, even
-    when the closure is. The check now reads in closures, with no nested
-    function; `check_ui_test_key_paths` (`lint_design.py`) refuses the key
-    path. No Mac has compiled the fix.
+1. `scripts/ci/check_ui_test_isolation.py`, `WARNING` and `COMPILED` —
+   the `macos` job fails when its build log warns of the main actor in
+   `UITests/`. The patterns match the Xcode 27.2 logs saved up to
+   2026-12-25. Only a Mac run proves that the text of a later log matches:
+   if Swift words the warning another way, the check passes what it should
+   fail, so look at the log again when the Xcode version changes.
+   `ScreenshotTour.swift`, `key(_:)`, is on the main actor for the three
+   warnings that every one of those logs holds. Delete that last point
+   when the `macos` job passes the check.
 
 Run time (open until the named check passes):
 
