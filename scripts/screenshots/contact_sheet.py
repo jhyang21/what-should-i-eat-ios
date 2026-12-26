@@ -96,9 +96,9 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lint_design import (  # noqa: E402
+from tour_plan import (  # noqa: E402
     AUDIT_RETRY_CEILING, MEASURED_OUTSIDE as MEASURED_OUTSIDE_FILE, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
     audit_timeouts, estimated_states, known_non_runs, measured_outside_ceilings, minutes, split_tour,
     check_tour_matrix, tour_appearances, tour_configs, tour_shards, tour_state_order,
@@ -622,7 +622,7 @@ def tour_time(timings, weights, order):
                             "says whether to add a shard")
         if outside > TOUR_OVERHEAD:
             warnings.append(f"{job}: {outside:.0f} s outside the tour states, over the {TOUR_OVERHEAD} s "
-                            "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats")
+                            "allowance (TOUR_OVERHEAD in scripts/screenshots/tour_plan.py); raise it if this repeats")
         if config not in weights["configs"]:
             continue
         seconds = weights["configs"][config]["seconds"]
@@ -637,7 +637,7 @@ def tour_time(timings, weights, order):
             given = {order[p] for p in split_tour([seconds[state] for state in order], count)[index - 1]}
             stray = sorted(set(timing["states"]) - given)
             if stray:
-                problems.append(f"{job} visited {', '.join(stray)}, which split_tour in scripts/lint_design.py "
+                problems.append(f"{job} visited {', '.join(stray)}, which split_tour in scripts/screenshots/tour_plan.py "
                                 "gives another shard; make it and TourShard.split agree")
     if not timings:
         lines.append("| (no timing files) | | | |")

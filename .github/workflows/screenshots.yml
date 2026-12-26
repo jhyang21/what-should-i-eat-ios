@@ -36,9 +36,9 @@ on:
       # project.yml runs it before XcodeGen writes the project (preGenCommand).
       - "scripts/fetch_yelp_assets.py"
       - "Config/**"
-      # watch_tour.py and contact_sheet.py also read scripts/lint_design.py;
-      # ci.yml's design job tests them together on every pull request, so
-      # lint changes alone do not start the tour.
+      # No script here reads scripts/lint_design.py (TourPlan in
+      # scripts/tests/test_screenshots.py), so lint changes alone do not
+      # start the tour.
       - "scripts/screenshots/**"
       - ".github/workflows/screenshots.yml"
       - ".github/workflows/macos-target.yml"
@@ -278,7 +278,7 @@ jobs:
       # job limit and uploaded nothing). Small AX3 in one job took 44 min
       # 42 s in run 48923844138, so it runs as shards (matrix, above). A
       # step should stay under 30 minutes (TOUR_STEP_BUDGET in
-      # scripts/lint_design.py); when one does not, add a shard, never
+      # scripts/screenshots/tour_plan.py); when one does not, add a shard, never
       # raise this limit.
       - name: Tour ${{ matrix.config }} ${{ matrix.shard }}
         timeout-minutes: 55

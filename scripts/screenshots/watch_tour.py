@@ -43,11 +43,10 @@ import time
 from pathlib import Path
 
 # -I leaves the script's folder off the path.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import stall_capture  # noqa: E402
-from lint_design import tour_state_names  # noqa: E402
+from tour_plan import tour_state_names  # noqa: E402
 
 # Seconds without a step line before the tour counts as hung. The evidence,
 # owner and change condition are in DesignDoc.md, section 9.

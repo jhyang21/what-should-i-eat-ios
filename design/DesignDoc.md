@@ -1075,8 +1075,8 @@ words under these rules and removes this sentence.
     reruns the contact sheet; "Re-run failed jobs" reruns only the sheet,
     since the tour jobs passed. A screen that fails again at a low load
     suggests the page. The floor reads the timeouts from `AuditPolicy.swift`
-    with the lint's parser (`audit_timeouts`), so an entry the lint
-    cannot read fails the lint, not the floor. The run summary lists
+    with the parser the lint uses (`audit_timeouts` in `tour_plan.py`), so
+    an entry the lint cannot read fails the lint, not the floor. The run summary lists
     every call that did not run, in any state, with the host's one-minute
     load when it ended. Then, for each timeout, it says whether every
     screen of the timeout's state ran the timeout's type in every
@@ -1117,8 +1117,8 @@ words under these rules and removes this sentence.
     have the same median time as later screens' (elementDetection 0.7 s
     against 0.6 s). The contact sheet lists the retried lines and fails a
     run that retried more than `AUDIT_RETRY_CEILING` (1, in
-    `scripts/lint_design.py`) calls in one configuration, so a slow host
-    cannot hide a screen that now needs a timeout. Owner: design module.
+    `scripts/screenshots/tour_plan.py`) calls in one configuration, so a
+    slow host cannot hide a screen that now needs a timeout. Owner: design module.
     Remove the retry, the ceiling and this rule when 10 screenshots runs in
     a row retry nothing: one sighting in the three runs with call logs puts
     the rate near one run in three, and at that rate 10 clean runs in a row
@@ -1483,8 +1483,8 @@ These rules are enforced by checks, not by review.
     7.1). A new shard row splits the same states further, so it adds one
     more set-up and simulator quieting to a full tour's time.
   - *The rule.* No tour step should pass 30 minutes
-    (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
-    the contact sheet both read). The fix is another shard row; never
+    (`TOUR_STEP_BUDGET` in `scripts/screenshots/tour_plan.py`, which the
+    lint and the contact sheet both read). The fix is another shard row; never
     raise the 55-minute step limit instead.
   - *The split.* `UITests/TourWeights.json` gives each tour state its
     seconds in each configuration, each stamped with the run that measured
@@ -1501,8 +1501,8 @@ These rules are enforced by checks, not by review.
     gallery-longPlaces (1151 s) and its share of the others come to
     1400 s, against 1195 s for the heaviest of two weighted shards (the
     weights of run 49080437047). A state with no weight fails the tour
-    rather than getting a guess. `split_tour` in the lint predicts the
-    same split, and both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
+    rather than getting a guess. `split_tour` in `tour_plan.py` predicts
+    the same split, and both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
   - *Estimates.* A new state has no measure until a tour runs it, so it
     enters with an estimate, stamped `"estimate"` in `runs`; while any
     state is, `estimates` names an owner (a role) and the condition that

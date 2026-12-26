@@ -903,10 +903,10 @@ shell PR and the branch merges `main`.
   `ShellFixtures.all + DecideFixtures.all + NearbyFixtures.all + MealsFixtures.all + SettingsFixtures.all`,
   written once. Adding a fixture edits only the area's file.
 - **Tour states.** The shell registers every planned state (section 4) in
-  phase 8. `TourRegistry.states` stays one array, one line per state (the
-  lint's `tour_state_order` and `tour_state_names` read it so; the shard
-  split breaks ties by its order), grouped by area under a comment; a new
-  state goes at the end of its group, so groups merge without conflict.
+  phase 8. `TourRegistry.states` stays one array, one line per state
+  (`tour_state_order` and `tour_state_names` in `tour_plan.py` read it so;
+  the shard split breaks ties by its order), grouped by area under a
+  comment; a new state goes at the end of its group, so groups merge without conflict.
 - **Ids.** Each area's ids live in its `UITests/Areas/*Tour.swift` as
   `extension TourID { enum Decide { … } }`, mirroring
   `WSIEFeatures/<Area>/<Area>IDs.swift`. The lint check that ties `TourID`
@@ -1351,13 +1351,21 @@ the row says otherwise.
 
 - `scripts/screenshots/tour_scope.py` (**new**) maps the head branch to an
   area (`decide` → `decide-`, `reveal-`; `shell`, `nearby`, `meals`,
-  `settings` → their own prefix; `TOUR_AREAS` in `lint_design.py`). The branch is the
-  area's name, or the name, a slash and anything. On a draft PR only, it
-  prints that area's registered states plus `gallery-index` as `ONLY`,
-  one job per configuration with no shard. A manual run with states tours
+  `settings` → their own prefix; `TOUR_AREAS` in
+  `scripts/screenshots/tour_plan.py`). The branch is the area's name, or
+  the name, a slash and anything. On a draft PR only, it prints that
+  area's registered states plus `gallery-index` as `ONLY`, one job per
+  configuration with no shard. A manual run with states tours
   those the same way, and fails at once on a name the registry lacks. Any
   other branch, a ready PR, or a manual run with an empty `only` gets the
   full tour.
+- What the tour reads is defined once, in
+  `scripts/screenshots/tour_plan.py`: the areas, the matrix, the registry's
+  names and order, the weights, the pending list, the time rule and the
+  ceilings. The design lint imports it to check those files; no tour script
+  imports the lint. Most design commits change the lint, so it must not be
+  one of the tour's inputs.
+  `TourPlan` (`scripts/tests/test_screenshots.py`) holds this.
 - The full tour's rows move from the workflow to `UITests/TourMatrix.json`
   (`{"include": rows}`), so the script can hand a part of them on; the
   lint reads the configurations and shards from it and holds its rows to

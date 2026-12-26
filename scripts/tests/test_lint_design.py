@@ -13,6 +13,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import lint_design  # noqa: E402
+import tour_plan  # noqa: E402
 
 
 def lint(source):
@@ -383,7 +384,7 @@ class Repository(unittest.TestCase):
         self.assertTrue(any("TourID.end" in p for p in problems), problems)
 
     def edited_registry(self, old, new):
-        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
+        registry = tour_plan.TOUR_REGISTRY.read_text(encoding="utf-8")
         self.assertIn(old, registry)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "TourRegistry.swift"
@@ -729,7 +730,7 @@ class Baseline(unittest.TestCase):
 
     def test_state_names_are_read_from_the_registry(self):
         registry = 'TourState(\n    name: "gallery-index",\n)\n.gallery("dish"),\n.gallery("coveredEnd", endLineIsCovered: true),\n'
-        self.assertEqual(lint_design.tour_state_names(registry), {"gallery-index", "gallery-dish", "gallery-coveredEnd"})
+        self.assertEqual(tour_plan.tour_state_names(registry), {"gallery-index", "gallery-dish", "gallery-coveredEnd"})
 
 
 class LongList(unittest.TestCase):
@@ -800,17 +801,17 @@ class AuditPolicy(unittest.TestCase):
             self.assertTrue(any("in that order" in p for p in problems), (new, problems))
 
     def test_audit_timeouts_reads_state_type_and_configs(self):
-        self.assertEqual(lint_design.audit_timeouts(self.TIMEOUT), [("gallery-places", "contrast", ["large-light"])])
-        shipped = {(state, type_name) for state, type_name, _ in lint_design.audit_timeouts()}
+        self.assertEqual(tour_plan.audit_timeouts(self.TIMEOUT), [("gallery-places", "contrast", ["large-light"])])
+        shipped = {(state, type_name) for state, type_name, _ in tour_plan.audit_timeouts()}
         self.assertEqual(shipped, {("gallery-places", "contrast"), ("gallery-longPlaces", "contrast")})
 
     KNOWN = ('    knownNonRuns: [\n        KnownNonRun(config: "large-light", screen: "gallery-places-02", '
              'measuredInRun: "49211831478",\n                    measured: "lowest 6.12:1"),\n    ],\n')
 
     def test_known_non_runs_are_read_per_timeout(self):
-        self.assertEqual(lint_design.known_non_runs(self.TIMEOUT + self.KNOWN), {
+        self.assertEqual(tour_plan.known_non_runs(self.TIMEOUT + self.KNOWN), {
             ("large-light", "gallery-places", "contrast", "gallery-places-02"): ("49211831478", "lowest 6.12:1")})
-        shipped = lint_design.known_non_runs()
+        shipped = tour_plan.known_non_runs()
         self.assertEqual({(state, type_name) for _, state, type_name, _ in shipped},
                          {("gallery-longPlaces", "contrast")})
 
@@ -854,12 +855,12 @@ class MeasuredOutside(unittest.TestCase):
 
     def test_shipped_ceilings_are_well_formed(self):
         self.assertEqual(lint_design.check_measured_outside(), [])
-        self.assertEqual(set(lint_design.measured_outside_ceilings()), set(lint_design.tour_configs()))
+        self.assertEqual(set(tour_plan.measured_outside_ceilings()), set(tour_plan.tour_configs()))
 
     def test_good_ceilings_pass_and_the_last_is_in_force(self):
         light = [{"ceiling": 10, "run": 1, "reason": "first"}, {"ceiling": 7, "run": 2, "reason": ""}]
         self.assertEqual(self.check(self.data(light)), [])
-        self.assertEqual(lint_design.measured_outside_ceilings(self.data(light)), {"large-light": 7, "small-ax3": 10})
+        self.assertEqual(tour_plan.measured_outside_ceilings(self.data(light)), {"large-light": 7, "small-ax3": 10})
 
     def test_first_entry_and_a_raise_need_a_reason(self):
         for light in ([{"ceiling": 10, "run": 1, "reason": " "}],
@@ -916,7 +917,7 @@ class MeasuredOutside(unittest.TestCase):
         self.assertEqual(lint_design.check_measured_outside_kept(base, gone), [])
 
     def test_main_checks_the_base_copy_it_is_given(self):
-        shipped = json.loads(lint_design.MEASURED_OUTSIDE.read_text(encoding="utf-8"))
+        shipped = json.loads(tour_plan.MEASURED_OUTSIDE.read_text(encoding="utf-8"))
         edited = json.loads(json.dumps(shipped))
         first = next(iter(sorted(edited["ceilings"])))
         edited["ceilings"][first][0]["ceiling"] -= 1
@@ -1227,7 +1228,7 @@ class TourTime(unittest.TestCase):
         self.assertTrue(cases)
         for case in cases:
             with self.subTest(case["name"]):
-                self.assertEqual(lint_design.split_tour(case["weights"], case["count"]), case["shards"])
+                self.assertEqual(tour_plan.split_tour(case["weights"], case["count"]), case["shards"])
 
     def test_registry_order_is_read_from_the_states_array(self):
         registry = ("struct TourState {\n    let name: String\n}\n"
@@ -1235,21 +1236,21 @@ class TourTime(unittest.TestCase):
                     "        TourState(\n            name: \"gallery-index\",\n            launchArguments: [x],\n"
                     "        ),\n        .gallery(\"type\", check: y),\n        .gallery(\"colors\"),\n    ]\n}\n"
                     ".gallery(\"stray\")\n")
-        self.assertEqual(lint_design.tour_state_order(registry), ["gallery-index", "gallery-type", "gallery-colors"])
+        self.assertEqual(tour_plan.tour_state_order(registry), ["gallery-index", "gallery-type", "gallery-colors"])
 
     def test_matrix_shards_are_read_per_row(self):
         rows = [{"config": "large-light", "text_size": ""},
                 {"config": "small-ax3", "text_size": "X", "shard": "1-of-2"},
                 {"config": "small-ax3", "text_size": "X", "shard": "2-of-2"}]
-        self.assertEqual(lint_design.tour_shards(rows), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
+        self.assertEqual(tour_plan.tour_shards(rows), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
 
     def test_appearances_are_read_per_configuration(self):
         # check_tour_matrix keeps one appearance, light or dark, per configuration.
         rows = [{"config": "large-dark", "appearance": "dark"},
                 {"config": "small-ax3", "appearance": "light", "shard": "1-of-2"},
                 {"config": "small-ax3", "appearance": "light", "shard": "2-of-2"}]
-        self.assertEqual(lint_design.tour_appearances(rows), {"large-dark": "dark", "small-ax3": "light"})
-        self.assertEqual(set(lint_design.tour_appearances().values()), {"light", "dark"})
+        self.assertEqual(tour_plan.tour_appearances(rows), {"large-dark": "dark", "small-ax3": "light"})
+        self.assertEqual(set(tour_plan.tour_appearances().values()), {"light", "dark"})
 
     def test_weights_must_cover_the_registry_exactly(self):
         problems = self.check({"gallery-a": 100, "gallery-b": 50, "gallery-z": 40})
@@ -1298,7 +1299,7 @@ class TourTime(unittest.TestCase):
         self.assertEqual(self.check(shards=shards), [])
 
     def test_each_configuration_is_split_by_its_own_seconds(self):
-        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
         # small-ax3 fits in two shards; large-light runs whole and its own
         # seconds pass the rule, though small-ax3's would not.
         heavy = {"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}
@@ -1326,7 +1327,7 @@ class TourTime(unittest.TestCase):
 
     def test_estimated_states_lists_each_configuration_s_stamps(self):
         weights = {"configs": {"a": {"runs": {"x": "estimate", "y": 1, "w": "estimate"}}, "b": {"runs": {"x": 1}}}}
-        self.assertEqual(lint_design.estimated_states(weights), {"a": ["w", "x"]})
+        self.assertEqual(tour_plan.estimated_states(weights), {"a": ["w", "x"]})
 
     def test_shard_rows_are_one_to_n(self):
         for shards in (({"small-ax3": [1, 3]}, {"small-ax3": {3}}), ({"small-ax3": [1, 2]}, {"small-ax3": {2, 3}}),
@@ -1336,7 +1337,7 @@ class TourTime(unittest.TestCase):
                     "TourMatrix.json: the small-ax3 rows must be shards 1-of-n to n-of-n of one n"])
 
     def test_the_heaviest_shard_must_fit_the_rule(self):
-        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
         # Two shards: a alone, b and c together.
         self.assertEqual(self.check({"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}), [])
         problems = self.check({"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 481})
@@ -1345,14 +1346,14 @@ class TourTime(unittest.TestCase):
                                       r"\d+ s overhead allowance, over the 30-minute rule .*; add a shard row")
 
     def test_a_state_too_long_for_any_shard_is_named(self):
-        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
         problems = self.check({"gallery-a": budget + 1, "gallery-b": 50, "gallery-c": 40})
         self.assertEqual(len(problems), 1)
         self.assertRegex(problems[0], r"^TourWeights.json: small-ax3 gallery-a alone is predicted .* no shard count "
                                       r"fixes that, so split the state$")
 
     def test_a_configuration_that_runs_whole_is_held_to_the_rule_whole(self):
-        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
         self.assertEqual(self.check({"gallery-a": budget - 90, "gallery-b": 50, "gallery-c": 40}, shards=({}, {})), [])
         self.assertRegex(self.check({"gallery-a": budget - 89, "gallery-b": 50, "gallery-c": 40}, shards=({}, {}))[0],
                          r"small-ax3 the whole tour is predicted")
@@ -1373,16 +1374,16 @@ class TourMatrix(unittest.TestCase):
            "text_size": "UICTContentSizeCategoryAccessibilityXL"}
 
     def check(self, *rows):
-        return lint_design.check_tour_matrix({"include": list(rows)})
+        return tour_plan.check_tour_matrix({"include": list(rows)})
 
     def test_shipped_matrix_is_well_formed(self):
-        shipped = json.loads(lint_design.TOUR_MATRIX.read_text(encoding="utf-8"))
-        self.assertEqual(lint_design.check_tour_matrix(shipped), [])
+        shipped = json.loads(tour_plan.TOUR_MATRIX.read_text(encoding="utf-8"))
+        self.assertEqual(tour_plan.check_tour_matrix(shipped), [])
         # Only a matrix object passes; nothing stands in for the file.
         for bad in (None, [], "rows"):
-            self.assertEqual(lint_design.check_tour_matrix(bad, where="PLAN"),
+            self.assertEqual(tour_plan.check_tour_matrix(bad, where="PLAN"),
                              ['PLAN: must be {"include": [rows]} with at least one row'])
-        self.assertEqual(lint_design.tour_configs(),
+        self.assertEqual(tour_plan.tour_configs(),
                          {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True})
 
     def test_whole_and_sharded_rows_pass(self):
@@ -1391,7 +1392,7 @@ class TourMatrix(unittest.TestCase):
     def test_the_file_is_one_list_of_rows(self):
         for matrix in ([], {"include": []}, {"include": [self.LIGHT], "exclude": []}, {"rows": [self.LIGHT]}):
             with self.subTest(matrix=matrix):
-                self.assertEqual(lint_design.check_tour_matrix(matrix),
+                self.assertEqual(tour_plan.check_tour_matrix(matrix),
                                  ['TourMatrix.json: must be {"include": [rows]} with at least one row'])
 
     def test_rows_name_each_field_once_and_no_other(self):
@@ -1428,7 +1429,7 @@ class FeatureTour(unittest.TestCase):
     def tree(self, tmp, decide_ids='static let home = "decide.home"', tour_ids=None, end="tour.end"):
         """A WSIEFeatures and a UITests/Areas folder with one id per area."""
         features, areas = Path(tmp) / "features", Path(tmp) / "areas"
-        for folder, area in lint_design.AREA_FOLDERS.items():
+        for folder, area in tour_plan.AREA_FOLDERS.items():
             ids = decide_ids if area == "decide" else f'static let one = "{area}.one"'
             (features / folder).mkdir(parents=True, exist_ok=True)
             (features / folder / f"{folder}IDs.swift").write_text(f"enum {folder}ID {{\n    {ids}\n}}\n",
@@ -1892,7 +1893,7 @@ class TourPending(unittest.TestCase):
 
     def test_a_good_entry_passes(self):
         self.assertEqual(self.check(self.ENTRY, {"name": "reveal-x", "area": "decide", "gap": "G12"}), [])
-        self.assertEqual(lint_design.tour_pending({"states": [self.ENTRY]}), [self.ENTRY])
+        self.assertEqual(tour_plan.tour_pending({"states": [self.ENTRY]}), [self.ENTRY])
 
     def test_the_file_is_one_list(self):
         for data in ([], {"states": {}}, {"states": [], "note": ""}):

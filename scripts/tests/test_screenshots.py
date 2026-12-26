@@ -1,5 +1,6 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
+import ast
 import datetime
 import fnmatch
 import io
@@ -24,6 +25,7 @@ import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
 import quiet_sim  # noqa: E402
 import stall_capture  # noqa: E402
+import tour_plan  # noqa: E402
 import tour_scope  # noqa: E402
 import watch_tour  # noqa: E402
 import gen_glyph_assets  # noqa: E402
@@ -672,7 +674,7 @@ class ContactSheet(unittest.TestCase):
         # Draft run 49404624620: the scope job ran large-light whole, and the
         # sheet judged it by TourMatrix.json's shards.
         # The draft's rows, one job per configuration, for make_shots's two.
-        rows = [row for row in tour_scope.one_job_each(lint_design.tour_matrix())
+        rows = [row for row in tour_scope.one_job_each(tour_plan.tour_matrix())
                 if row["config"] in ("large-light", "small-ax3")]
         with tempfile.TemporaryDirectory() as tmp:
             _, err = self.run_main(tmp)
@@ -770,7 +772,7 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(warnings, [])
         _, warnings, _ = self.times(**{"small_1-of-2": {"seconds": 101.0 + overhead}})
         self.assertEqual(warnings, [f"small-ax3 1-of-2: {overhead + 1} s outside the tour states, over the {overhead} s "
-                                    "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats"])
+                                    "allowance (TOUR_OVERHEAD in scripts/screenshots/tour_plan.py); raise it if this repeats"])
 
     def test_a_state_far_from_its_configurations_weight_warns(self):
         _, warnings, _ = self.times(**{"large": {"states": {"gallery-a": 100.0, "gallery-b": 400.0}, "seconds": 600.0}})
@@ -796,7 +798,7 @@ class ContactSheet(unittest.TestCase):
 
     def test_a_shard_off_the_predicted_split_is_a_problem(self):
         _, _, problems = self.times(**{"small_1-of-2": {"states": {"gallery-a": 100.0, "gallery-c": 40.0}}})
-        self.assertEqual(problems, ["small-ax3 1-of-2 visited gallery-c, which split_tour in scripts/lint_design.py "
+        self.assertEqual(problems, ["small-ax3 1-of-2 visited gallery-c, which split_tour in scripts/screenshots/tour_plan.py "
                                     "gives another shard; make it and TourShard.split agree"])
 
     def test_a_folder_with_whole_and_shard_timings_sorts_and_proposes(self):
@@ -2078,6 +2080,23 @@ class ScreenshotTrigger(unittest.TestCase):
 
 
 
+class TourPlan(unittest.TestCase):
+    """What the tour reads is in tour_plan.py, so the design lint can change
+    without changing the tour's inputs (docs/app-spec.md, 7.1)."""
+
+    def imports(self, path):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                yield from (alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                yield node.module
+
+    def test_no_tour_script_imports_the_design_lint(self):
+        found = {path.name: set(self.imports(path)) for path in sorted((SCRIPTS / "screenshots").glob("*.py"))}
+        self.assertIn("tour_plan", found["tour_scope.py"])
+        self.assertEqual([name for name, modules in found.items() if "lint_design" in modules], [])
+
+
 class TourScope(unittest.TestCase):
     """tour_scope.py: a draft pull request from an area's branch tours that
     area; everything else tours everything (docs/app-spec.md, 7.1)."""
@@ -2118,7 +2137,7 @@ class TourScope(unittest.TestCase):
         self.assertEqual(set(lines), {"only", "matrix", "scope"})
         self.assertTrue(lines["only"].startswith("gallery-index"))
         rows = json.loads(lines["matrix"])["include"]
-        self.assertEqual([row["config"] for row in rows], list(lint_design.tour_configs()))
+        self.assertEqual([row["config"] for row in rows], list(tour_plan.tour_configs()))
         self.assertFalse(any("shard" in row for row in rows))
         env = {"EVENT": "workflow_dispatch", "BRANCH": "", "DRAFT": "", "ONLY": "gallery-nowhere"}
         with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):

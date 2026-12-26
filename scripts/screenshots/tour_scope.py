@@ -12,8 +12,8 @@ request's head branch), DRAFT ("true" on a draft pull request) and ONLY
     scope=<one line for the run page>
 
 - A draft pull request from a branch named for an area (TOUR_AREAS in
-  scripts/lint_design.py: `decide`, or `decide/<anything>`) tours that
-  area's registered states and gallery-index.
+  tour_plan.py: `decide`, or `decide/<anything>`) tours that area's
+  registered states and gallery-index.
 - A manual run with states tours those; a name the registry lacks fails
   here, not an hour later on a macOS runner.
 - Both run one job per configuration, unsharded: a part tour is short.
@@ -35,9 +35,9 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lint_design import TOUR_AREAS, tour_matrix, tour_state_order  # noqa: E402
+from tour_plan import TOUR_AREAS, tour_matrix, tour_state_order  # noqa: E402
 
 
 def area_of(branch):

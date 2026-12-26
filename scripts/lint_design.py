@@ -93,10 +93,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-# -I leaves the script's folder off sys.path; gen_dish_art sits beside this file.
+# -I leaves the script's folder off sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "screenshots"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_dish_art  # noqa: E402
 import gen_tokens  # noqa: E402
+from tour_plan import (  # noqa: E402
+    AREA_FOLDERS, AUDIT_POLICY, ESTIMATE, FIXTURE_LINE, MEASURED_OUTSIDE, TOUR_AREAS, TOUR_MATRIX,
+    TOUR_OVERHEAD, TOUR_PENDING, TOUR_REGISTRY, TOUR_STEP_BUDGET, TOUR_WEIGHTS, audit_timeouts,
+    check_tour_matrix, estimated_states, known_non_runs, minutes, split_tour, tour_configs, tour_pending,
+    tour_shards, tour_state_names, tour_state_order, toured_pages,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "Packages" / "WSIEKit"
@@ -114,47 +121,20 @@ TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
 SCROLL_PAGE_FILE = DESIGN_DIR / "Components" / "ScrollPage.swift"
 GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
-TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
 ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
 YELP_FILE = DESIGN_DIR / "Components" / "Yelp.swift"
 AUDIT_WAIVERS = ROOT / "UITests" / "AuditWaivers.json"
 AUDIT_BASELINE = ROOT / "UITests" / "AuditBaseline.json"
-AUDIT_POLICY = SOURCES / "TourAudit" / "AuditPolicy.swift"
 PLACE_FILTERS = SOURCES / "WSIEServices" / "Places" / "PlaceFilters.swift"
 GALLERY_SAMPLES = GALLERY_DIR / "GallerySamples.swift"
 MACOS_ENV = ROOT / ".github" / "macos.env"
 TOKENS = ROOT / "design" / "tokens.json"
-TOUR_WEIGHTS = ROOT / "UITests" / "TourWeights.json"
-# The full tour's jobs, one row each, in the shape of a workflow matrix:
-# screenshots.yml's scope job hands them to its tour job
-# (scripts/screenshots/tour_scope.py), and check_tour_matrix holds them to
-# one shape.
-TOUR_MATRIX = ROOT / "UITests" / "TourMatrix.json"
-MATRIX_FIELDS = {"device": ("large", "small"), "config": None, "appearance": ("light", "dark"), "text_size": None}
-# Planned tour states that wait on a lower-layer change, each with its gap
-# (docs/app-spec.md, Gaps). check_full_tour.py fails a ready pull request
-# while any is listed.
-TOUR_PENDING = ROOT / "UITests" / "TourPending.json"
 PENDING_FIELDS = ("name", "area", "gap")
 FEATURES_DIR = SOURCES / "WSIEFeatures"
 TOUR_AREAS_DIR = ROOT / "UITests" / "Areas"
-# Area: the prefixes of its tour state names (docs/app-spec.md, 3.3 and 7.1).
-# The shell's own screens (the launch failure screen, D7) are an area too.
-# A draft pull request from the branch named for an area tours only these.
-TOUR_AREAS = {
-    "shell": ("shell-",),
-    "decide": ("decide-", "reveal-"),
-    "nearby": ("nearby-",),
-    "meals": ("meals-",),
-    "settings": ("settings-",),
-}
-# An area's folder in WSIEFeatures is its name capitalised; its ids are the
-# enum `<Folder>ID` in `<Folder>/<Folder>IDs.swift`, mirrored by
-# `TourID.<Folder>` in UITests/Areas/<Folder>Tour.swift (app-spec 3.3).
 # `FeatureTourID` sits beside the shell's ids.
-AREA_FOLDERS = {area.capitalize(): area for area in TOUR_AREAS}
 FEATURE_TOUR_ID_FILE = Path("Shell/ShellIDs.swift")
 # A feature fixture in a *Fixtures.swift: `FeatureFixture(` or an area's
 # own helper (a free function, lower case, not a member call) whose first
@@ -163,33 +143,8 @@ FEATURE_TOUR_ID_FILE = Path("Shell/ShellIDs.swift")
 # is not one.
 FIXTURE_NAME = re.compile(
     r"(?<![\w.])(?:FeatureFixture|[a-z]\w*)\(\s*\"((?:" + "|".join(re.escape(p) for ps in TOUR_AREAS.values() for p in ps) + r")[a-z0-9-]+)\"")
-# A registry line for a feature state, and the same with its ready id.
-FIXTURE_LINE = r"\.fixture\(\s*\"([\w-]+)\""
 TOUR_FIXTURE = re.compile(r"^\s*" + FIXTURE_LINE + r"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)", re.M)
-# Per configuration, the most contrast findings a tour run may measure
-# outside the clear part; contact_sheet.py fails a run past it
-# (DesignDoc.md, section 9).
-MEASURED_OUTSIDE = ROOT / "scripts" / "screenshots" / "measured-outside.json"
 CEILING_FIELDS = ("ceiling", "run", "reason")
-# The longest a tour step may run before its configuration needs another
-# shard: the 30-minute rule (DesignDoc.md, section 10, Workflow), well
-# inside the step's 55-minute limit in screenshots.yml. check_tour_time
-# holds the predicted split to it, and contact_sheet.py warns when a run
-# passes it.
-TOUR_STEP_BUDGET = 30 * 60
-# Seconds a tour step spends outside its states: starting xcodebuild and the
-# app, the second clear-top read and writing the result bundle. The evidence,
-# owner and change condition are in DesignDoc.md, section 10, Workflow.
-TOUR_OVERHEAD = 420
-# The most audit calls, per configuration in one screenshots run, that
-# AuditLedger.retry may give a second call after the audit's time limit;
-# contact_sheet.py fails a run over it. The evidence, owner and removal
-# condition are in DesignDoc.md, section 9.
-AUDIT_RETRY_CEILING = 1
-# contact_sheet.py warns when a state's measured seconds and its weight
-# differ by more than this factor either way, so stale weights are seen.
-# The evidence, owner and change condition are in DesignDoc.md, section 10.
-STALE_WEIGHT_FACTOR = 2
 WAIVER_FIELDS = ("state", "type", "identifier", "configs", "reason")
 BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs", "reason")
 # The design owner reviews the list once it passes this many entries
@@ -942,12 +897,6 @@ def string_constant(text, name):
     return match.group(1) if match else None
 
 
-def toured_pages(registry):
-    """The gallery pages in TourRegistry.swift, one per `.gallery("<page>")`
-    line, in order (a repeat stays, so check_tour can report it)."""
-    return re.findall(r"\.gallery\(\s*\"(\w+)\"", registry)
-
-
 def check_tour():
     """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
     registry, and the identifiers the tour copies match the app's. Feature
@@ -1379,85 +1328,6 @@ def check_haptics_host(roots=None):
     return problems
 
 
-def tour_matrix():
-    """The rows of UITests/TourMatrix.json, one per full-tour job."""
-    return json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))["include"]
-
-
-def tour_configs(rows=None):
-    """{config: True when it runs at an accessibility text size} from the
-    tour matrix."""
-    rows = tour_matrix() if rows is None else rows
-    return {row["config"]: "Accessibility" in row["text_size"] for row in rows}
-
-
-SHARD = re.compile(r"^(\d+)-of-(\d+)$")
-
-
-def tour_appearances(rows=None):
-    """{config: "light" or "dark"} from the tour matrix; check_tour_matrix
-    keeps one appearance per configuration. The run summary reads it to say
-    which colour scheme judged a screen (DesignDoc.md, section 9)."""
-    rows = tour_matrix() if rows is None else rows
-    return {row["config"]: row["appearance"] for row in rows}
-
-
-def tour_shards(rows=None):
-    """{config: [k for each `shard: k-of-n` row]} and {config: {n}} from the
-    tour matrix; a configuration with no shard rows runs whole and is in
-    neither."""
-    rows = tour_matrix() if rows is None else rows
-    indexes, counts = {}, {}
-    for row in rows:
-        shard = SHARD.match(str(row.get("shard", "")))
-        if shard:
-            indexes.setdefault(row["config"], []).append(int(shard.group(1)))
-            counts.setdefault(row["config"], set()).add(int(shard.group(2)))
-    return indexes, counts
-
-
-def check_tour_matrix(matrix, where="TourMatrix.json"):
-    """UITests/TourMatrix.json is {"include": rows}, the shape a workflow
-    matrix takes. Each row names a device, a configuration, an appearance
-    and a text size, and a shard (`k-of-n`) when its configuration runs as
-    shards; every row of a configuration agrees on the rest, so a shard
-    tours the same screens as its siblings. `where` names the source in
-    each problem."""
-    if not isinstance(matrix, dict) or set(matrix) != {"include"} or not isinstance(matrix["include"], list) \
-            or not matrix["include"]:
-        return [f"{where}: must be {{\"include\": [rows]}} with at least one row"]
-    problems, seen, sharded = [], {}, {}
-    for number, row in enumerate(matrix["include"], 1):
-        if not isinstance(row, dict):
-            problems.append(f"{where}: row {number} must be an object")
-            continue
-        missing = [field for field in MATRIX_FIELDS if not isinstance(row.get(field), str)]
-        unknown = sorted(set(row) - set(MATRIX_FIELDS) - {"shard"})
-        if missing or unknown:
-            problems += [f"{where}: row {number} needs {field} (a string)" for field in missing]
-            problems += [f"{where}: row {number} has unknown field {field}" for field in unknown]
-            continue
-        problems += [f"{where}: row {number} {field} must be one of {', '.join(allowed)}"
-                     for field, allowed in MATRIX_FIELDS.items() if allowed and row[field] not in allowed]
-        if not re.fullmatch(r"[a-z]+(-[a-z0-9]+)*", row["config"]):
-            problems.append(f"{where}: row {number} config '{row['config']}' must be lower-case words and hyphens")
-        if "shard" in row and not SHARD.match(str(row["shard"])):
-            problems.append(f"{where}: row {number} shard must read k-of-n")
-        rest = {field: row[field] for field in MATRIX_FIELDS}
-        if seen.setdefault(row["config"], rest) != rest:
-            problems.append(f"{where}: the rows of {row['config']} differ in more than their shard")
-        sharded.setdefault(row["config"], set()).add("shard" in row)
-    problems += [f"{where}: {config} runs both whole and as shards"
-                 for config, kinds in sharded.items() if len(kinds) > 1]
-    return problems
-
-
-def tour_pending(data=None):
-    """The planned states of UITests/TourPending.json."""
-    data = json.loads(TOUR_PENDING.read_text(encoding="utf-8")) if data is None else data
-    return data["states"]
-
-
 def check_tour_pending(data=None, names=None):
     """UITests/TourPending.json lists the planned tour states that wait on a
     lower-layer change: each names a state of an area (TOUR_AREAS, by its
@@ -1488,31 +1358,6 @@ def check_tour_pending(data=None, names=None):
             problems.append(f"{where}: {name} is listed twice")
         seen.add(name)
     return problems
-
-
-def tour_state_order(registry=None):
-    """The TourRegistry.states names in array order, which the shard split
-    breaks ties by."""
-    registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
-    array = re.search(r"static let states:\s*\[TourState\]\s*=\s*\[\n(.*?)^\s*\]\s*$", registry, re.S | re.M)
-    if not array:
-        return []
-    found = re.findall(r"\bname:\s*\"([\w-]+)\"|\.gallery\(\s*\"(\w+)\"|" + FIXTURE_LINE, array.group(1))
-    return [name or fixture or f"gallery-{page}" for name, page, fixture in found]
-
-
-def split_tour(weights, count):
-    """For each of `count` shards, the positions in `weights` it gets, in
-    ascending order: TourShard.split in TourAudit, which the tour runs.
-    Heaviest first, ties in position order, each goes to the shard with the
-    least weight so far, ties to the lower shard. Both test against
-    Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json."""
-    loads, shards = [0] * count, [[] for _ in range(count)]
-    for position in sorted(range(len(weights)), key=lambda p: (-weights[p], p)):
-        lightest = min(range(count), key=lambda k: (loads[k], k))
-        shards[lightest].append(position)
-        loads[lightest] += weights[position]
-    return [sorted(shard) for shard in shards]
 
 
 def check_tour_time(weights=None, order=None, names=None, configs=None, shards=None):
@@ -1561,10 +1406,6 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
     return problems
 
 
-# The stamp of seconds no run has measured yet.
-ESTIMATE = "estimate"
-
-
 def config_weight_problems(where, entry, order, names):
     """One configuration's `{"runs": {state: run id or "estimate"},
     "seconds": {state: seconds}}`. Each state carries the run that measured
@@ -1599,20 +1440,6 @@ def config_weight_problems(where, entry, order, names):
 
 
 ESTIMATE_FIELDS = ("owner", "removal")
-
-
-def estimated_states(weights):
-    """{config: [states stamped "estimate"]}, configurations with none left
-    out. check_full_tour.py fails a ready pull request while any is left."""
-    found = {}
-    for config, entry in (weights.get("configs") or {}).items():
-        runs = entry.get("runs") if isinstance(entry, dict) else None
-        if not isinstance(runs, dict):
-            continue
-        listed = sorted(state for state, run in runs.items() if run == ESTIMATE)
-        if listed:
-            found[config] = listed
-    return found
 
 
 def estimate_problems(estimates, weighed):
@@ -1654,10 +1481,6 @@ def shard_time_problems(config, seconds, order, count):
     tag = f"{heaviest + 1}-of-{count}" if count > 1 else "the whole tour"
     return [f"{where}: {config} {tag} is predicted at {minutes(loads[heaviest] + TOUR_OVERHEAD)} min "
             f"with the {TOUR_OVERHEAD} s overhead allowance, {budget}; add a shard row to TourMatrix.json"]
-
-
-def minutes(seconds):
-    return f"{seconds / 60:.1f}"
 
 
 LINE_LIMIT_CALL = re.compile(r"\.wsieLineLimit\s*\([^()]*\bid\s*:\s*\.(\w+)")
@@ -1734,16 +1557,6 @@ def check_waivers(waivers=None, identifiers=None, configs=None, called=None, sta
     return problems
 
 
-def tour_state_names(registry=None):
-    """The TourState names in TourRegistry.swift: `name: "..."` lines,
-    `.gallery("<page>")` lines, which name gallery-<page>, and
-    `.fixture("<name>"` lines."""
-    registry = TOUR_REGISTRY.read_text(encoding="utf-8") if registry is None else registry
-    named = re.findall(r"^\s*name:\s*\"([\w-]+)\"", registry, re.M)
-    fixtures = re.findall(r"^\s*" + FIXTURE_LINE, registry, re.M)
-    return set(named) | set(fixtures) | {f"gallery-{page}" for page in toured_pages(registry)}
-
-
 def xcode_version(macos_env=None):
     """XCODE_VERSION from .github/macos.env, or None when it names none."""
     macos_env = MACOS_ENV.read_text(encoding="utf-8") if macos_env is None else macos_env
@@ -1813,37 +1626,6 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None):
                             f"'{entry['identifier']}' '{entry['label']}'")
         seen.add(key)
     return problems
-
-
-AUDIT_TIMEOUT = re.compile(r"AuditTimeout\(\s*state:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",\s*configs:\s*\[([^\]]*)\],")
-
-
-def audit_timeouts(policy=None):
-    """[(state, type, [configs])] for each AuditTimeout in AuditPolicy.swift
-    written in the shape check_audit_policy holds them to. contact_sheet.py
-    reads it for the floor on calls that did not run (DesignDoc.md, section 9)."""
-    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
-    return [(state, type_name, re.findall(r"\"([^\"]*)\"", listed))
-            for state, type_name, listed in AUDIT_TIMEOUT.findall(policy)]
-
-
-KNOWN_NON_RUN = re.compile(r"KnownNonRun\(\s*config:\s*\"([^\"]*)\",\s*screen:\s*\"([^\"]*)\",\s*"
-                           r"measuredInRun:\s*\"([^\"]*)\",\s*measured:\s*\"([^\"]*)\"\s*\)")
-
-
-def known_non_runs(policy=None):
-    """{(config, state, type, screen): (run, measured)} for each KnownNonRun
-    of an AuditTimeout in AuditPolicy.swift: a screen whose call has never
-    run, which contact_sheet.py's floor does not count (DesignDoc.md,
-    section 9)."""
-    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
-    known = {}
-    for block in re.split(r"(?=\bAuditTimeout\()", policy):
-        header = AUDIT_TIMEOUT.match(block)
-        if header:
-            for config, screen, run, measured in KNOWN_NON_RUN.findall(block):
-                known[(config, header[1], header[2], screen)] = (run, measured)
-    return known
 
 
 def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None):
@@ -2013,12 +1795,6 @@ def measured_outside_base(ref):
                  "cannot tell which one moved here")
     moved = "" if paths[0] == here else f" (it moved from {paths[0]})"
     return json.loads(git("show", f"{ref}:{paths[0]}").stdout), f"{name}: compared with base {ref}{moved}"
-
-
-def measured_outside_ceilings(data=None):
-    """{config: the ceiling in force}, the last entry of each list."""
-    data = json.loads(MEASURED_OUTSIDE.read_text(encoding="utf-8")) if data is None else data
-    return {config: entries[-1]["ceiling"] for config, entries in data["ceilings"].items()}
 
 
 def check_dish_art():
