@@ -3,11 +3,12 @@ import Testing
 @testable import DishCatalogue
 
 /// The bundle builder refuses a repeated key in a vocabulary file, a dish file
-/// or a folder's allocation, and names the file. `JSONDecoder` keeps one of
+/// or the allocation, and names the file. `JSONDecoder` keeps one of
 /// the two values and says nothing.
 @Suite struct RepeatedKeyTests {
     /// `Catalogue/*.json` less the coverage quotas, which only the Python
-    /// checker reads: a new vocabulary file is tested without an edit here.
+    /// checker reads: a new vocabulary file is tested without an edit here. A
+    /// new file that the builder does not read must be excluded here too.
     static let vocabularyFiles: [String] = try! FileManager.default
         .contentsOfDirectory(atPath: Paths.catalogue.path)
         .filter { $0.hasSuffix(".json") && $0 != "coverage.json" }
@@ -15,10 +16,10 @@ import Testing
 
     enum Place: CaseIterable { case topLevel, nested }
 
-    /// Why the build of these folders failed; a build that works fails the test.
-    static func buildFailure(vocabulary: URL, dishes: URL) throws -> String {
+    /// Why this build failed; a build that works fails the test.
+    static func buildFailure(vocabulary: URL, dishes: [URL]) throws -> String {
         let error = try #require(throws: CatalogueError.self) {
-            _ = try Catalogue.merge(vocabulary: vocabulary, dishes: [dishes])
+            _ = try Catalogue.merge(vocabulary: vocabulary, dishes: dishes)
         }
         return error.description
     }
@@ -43,7 +44,7 @@ import Testing
         let dir = try TempDir()
         try dir.copyJSONFiles(from: Paths.catalogue)
         let key = try Self.plant(place, in: dir.url.appendingPathComponent(name))
-        let failure = try Self.buildFailure(vocabulary: dir.url, dishes: Paths.dishes)
+        let failure = try Self.buildFailure(vocabulary: dir.url, dishes: [Paths.dishes])
         #expect(failure.contains("/\(name):") && failure.contains("duplicate key \"\(key)\""), "\(failure)")
     }
 
@@ -52,16 +53,21 @@ import Testing
         let dir = try TempDir()
         try dir.copyJSONFiles(from: Paths.dishes)
         let key = try Self.plant(place, in: dir.url.appendingPathComponent("thai.json"))
-        let failure = try Self.buildFailure(vocabulary: Paths.catalogue, dishes: dir.url)
+        let failure = try Self.buildFailure(vocabulary: Paths.catalogue, dishes: [dir.url])
         #expect(failure.contains("/thai.json:") && failure.contains("duplicate key \"\(key)\""), "\(failure)")
     }
 
-    @Test func repeatInTheAllocation() throws {
+    /// Given a folder, or two dish files in it, the build reports it once.
+    @Test(arguments: [[], ["american.json", "thai.json"]])
+    func repeatInTheAllocation(_ files: [String]) throws {
         let dir = try TempDir()
+        try dir.copyJSONFiles(from: Paths.dishes)
         let entries = JSONValue.object([("thai", .array([])), ("thai", .array([]))])
         try dir.write("_allocation.json", .object([("cuisines", entries)]))
-        let failure = try Self.buildFailure(vocabulary: Paths.catalogue, dishes: dir.url)
-        #expect(failure.contains("_allocation.json: -: allocation: cannot read"), "\(failure)")
+        let paths = files.isEmpty ? [dir.url] : files.map { dir.url.appendingPathComponent($0) }
+        let failure = try Self.buildFailure(vocabulary: Paths.catalogue, dishes: paths)
+        let reports = failure.split(separator: "\n").filter { $0.contains("/_allocation.json: -: allocation: cannot read") }
+        #expect(reports.count == 1 && reports[0].contains("duplicate key \"thai\""), "\(failure)")
     }
 }
 

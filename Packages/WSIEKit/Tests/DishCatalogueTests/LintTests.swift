@@ -263,6 +263,10 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         #expect(lines.contains { $0.contains(": allocation: listed under") })
         #expect(lines.contains { $0.contains(": allocation: 'veggie-test-bowl' is not in") })
 
+        let american = dir.url.appendingPathComponent("american.json")
+        lines = Paths.linter.run(paths: [american, dir.url], ship: false).issues.map(\.line)
+        #expect(lines.filter { $0.contains(": allocation: listed under") }.count == 1)
+
         func missing(_ id: String, _ needed: [String]) -> JSONValue {
             .object([("id", .string(id)), ("name", .string("x")), ("classes", .strings(["dairy"])),
                      ("note", .string("x")), ("neededBy", .strings(needed))])
@@ -276,9 +280,20 @@ func fixtureDish(_ cuisine: String, _ id: String) throws -> JSONValue {
         // Exists, not snake_case, neededBy not in the allocation.
         #expect(lines.filter { $0.contains(": missing: ") }.count == 3)
 
-        let bad = dir.url.appendingPathComponent("american.json")
-        try Data(#"{"dishes": []}"#.utf8).write(to: bad)
-        #expect(Paths.linter.run(paths: [bad], ship: false).errors.map(\.rule) == ["file"])
+        try Data(#"{"dishes": []}"#.utf8).write(to: american)
+        #expect(Paths.linter.run(paths: [american], ship: false).errors.map(\.rule) == ["file"])
+    }
+
+    /// A cuisine whose value is not a list leaves no plan to check against, so
+    /// it is an error for a folder and for a dish file named on its own.
+    @Test func allocationCuisineMustBeAList() throws {
+        let dir = try TempDir()
+        let file = try dir.write("american.json", dishFile("american", [fixtureDish("american", "oatmeal")]))
+        try dir.write("_allocation.json", .object([("cuisines", .object([("american", .string("x"))]))]))
+        for path in [dir.url, file] {
+            let errors = Paths.linter.run(paths: [path], ship: false).errors
+            #expect(errors.count == 1 && errors[0].message == "'american' must be a list of {id, name}", "\(errors.map(\.line))")
+        }
     }
 
     /// The oracle's diet truth table over the good cases: for each dish and
