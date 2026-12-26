@@ -70,7 +70,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Nearby: offline | B | `NearbyState.offline` | "Try again" |
 | Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
 | Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
-| Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
+| Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; each row's "More" menu: Remove, "Forget this dish" (asks once, in a sheet over the rows; no swipe in v1); a saved place shows its looked-up place row with Directions, or a dish-only row (D9); close |
 | Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
 | Acknowledgements | D | Settings | close |
@@ -494,9 +494,47 @@ for a request the user has since replaced is dropped.
 
 **`MealsModel`** (C): `segment: .saved | .history`, `saved: [SavedMeal]`,
 `history: [MealHistoryEntry]` (`MealHistoryRepository.defaultLimit`),
-`places: [PlaceRef: PlaceDisplay]` filled by `placeLookup` (G3, D9); a
-ref with no entry is a dish-only row. The phase 8 placeholder keeps the
-lookup's `Place` there and asks once per ref after each load.
+`places: [PlaceRef: Place]` filled by `placeLookup` (G3, D9), in memory
+only; a ref with no entry is a dish-only row. Each saved row on screen
+asks for its ref once per load (`lookUp`): a ref counts as asked only once
+a lookup for it finished un-cancelled, and calls that overlap all reach
+the lookup, which joins them into one ask per ref (R4). An answer from an
+earlier load is dropped, and each load drops places older than
+`PlaceCache.defaultLifetime`, so a row off screen keeps no old Yelp
+content, and lets rows ask again, even if its read fails; a cancelled
+ask stores nothing and asks no further ref, and the row asks again when it shows. `resume()`, on open
+and each time the scene becomes active: until a read went through it
+reads the store first, so the rows show at once; then it resumes the
+lookup, and only then may rows ask (`lookupsOpen`, then a new read on
+each later call). A later call drops aged places before it waits for the
+lookup, so none shows after a long suspension. One read per call, so a
+failing store shows its error once. One rule (`MealsPlaceLine.of`)
+decides a place's line: a Yelp place shows only with a Yelp business
+link, stars and a review count (5); missing any one, with the Yelp
+switch off (2.1), or for a source with no rule, the row is dish-only. An
+Apple place shows the "Apple Maps" tag. Directions shows only when
+`DirectionsLink` has a URL, and its haptic plays once Apple Maps opened;
+a second tap for the same place while Apple Maps is opening does
+nothing. A place with no price, category or address (blank counts as
+none) has no line under its name.
+A failed read after the first keeps the rows and offers "Try again" on
+the error line. The model holds a failed read (`loadFailed`) apart from a
+failed act (`actFailure`): only a read that goes through clears the first,
+the next act clears the second, and both lines show if both hold. Remove
+has no undo: saving again makes a new meal and a new `saved` event.
+
+*Rows built.* Each list is a plain `VStack` over a window of its rows
+(`MealsList`, `MealsWindow`), not a lazy stack: rows in a `LazyVStack` failed the
+Dynamic Type audit, and the same rows in a plain one passed (DesignDoc §6).
+A plain stack builds every row it is given, and History alone may hold 500,
+so the window opens at one page of 20 and grows by a page when the last
+built row comes on screen. Why 20: the shortest row is the 44 pt "More"
+button and the 24 pt gap, 68 pt, so the tallest phone toured (956 pt)
+shows at most 14. Each segment has its own count. A reload keeps it, held
+to the rows left and never under a page, because every Remove and answer
+reloads; only opening the sheet goes back to one page. A row is on screen
+when `onScrollVisibilityChange` says half of it shows; only then does it
+have a key to ask for its place under (`lookupKey(for:onScreen:)`).
 
 **`SettingsModel`** and **`RestrictionsModel`** (D): restrictions as
 `RestrictionSettings`, preset rows from `catalogue.vocabulary.restrictions`
@@ -564,9 +602,11 @@ engine, changes when learning reads it.
 | Provider link opened | — | — | `place_opened` (`source`) |
 | "Did you eat it?" Yes | `history.confirm(id, ate: true)` (logs `confirmedEaten` only if `mayLearn`) | confirmedEaten | `meal_confirmed` |
 | "Did you eat it?" No | `history.confirm(id, ate: false)` | — | — |
+| Remove (Meals history row) | `history.remove(id)` | — (the events stay) | — |
+| Directions (Meals saved row) | — (not a session choice: no event, no `attachPlace`) | — | `directions_opened` (`source`) |
 | Leaves a guided session with no reveal (Start over, or the snapshot expires) | — | — | `guided_abandoned` |
 | Reset taste | `store.resetTaste()`; snapshot cleared | — | — |
-| Forget this dish (Meals row) | `events.forgetDish(dishId)`; snapshot cleared | — | — |
+| Forget this dish (Meals row, after one confirmation) | `events.forgetDish(dishId)`; snapshot cleared; `tasteErased += 1` | — | — |
 
 Impressions come only from the view's `model.dishDidAppear(_:)`, never
 from model code that runs before the dish shows (the old prototype's bug,
@@ -1056,10 +1096,16 @@ measured seconds: see the end of this section.
 | nearby-refined | B | Yelp down after Cheaper was asked: Apple results | unapplied "Cheaper" line, Undo, no Cheaper or Open now chip | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
+| meals-saved-long | C | 21 saved meals, no places: one more than a page (2.2) | `.saved` list; the tour scrolls until row 21 is built, then back to the top | 350 |
+| meals-apple | C | 3 saved meals, 2 with Apple places | `.saved` list, each place tagged "Apple Maps" | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
-| meals-history | C | 4 entries: 2 pending, 1 eaten, 1 not | `.history` list | 90 |
+| meals-history | C | 4 entries: the 2 newest pending, then 1 eaten, 1 not | `.history` list, asking "Did you eat it?" | 90 |
 | meals-history-empty | C | empty store | empty state | 40 |
 | meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9) | 60 |
+| meals-forget-confirm | C | as meals-saved; Forget asked for the first row | the Forget sheet: "Forget this dish?", the dish, "Only its picks and passes are forgotten.", its two buttons | 80 |
+| meals-load-failed | C | saved meals; the store's fault hook fails Meals' first read | error and "Try again", no rows | 40 |
+| meals-reload-failed | C | as meals-saved; the fault hook fails the next read; reload | rows unchanged, "Can't load meals." and "Try again" above them | 80 |
+| meals-act-failed | C | as meals-saved; the fault hook fails the next write; Remove | rows unchanged, "Couldn't remove." | 80 |
 | settings-home | D | 2 presets, telemetry on | Settings | 70 |
 | settings-restrictions | D | presets on | Restrictions | 90 |
 | settings-restrictions-not-recognised | D | custom "durian, PB&J" typed | entry parts: recognised + not recognised | 80 |
@@ -1072,13 +1118,13 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-39 states, about 2,850 s at small-ax3 before measuring. One state per
+45 states, about 3,550 s at small-ax3 before measuring. One state per
 question screen keeps each screenshot addressable and rerunnable on its
-own. All 39 are registered; `UITests/TourPending.json` lists none, since
-the gaps three waited on (G3, G5, G6) have merged. The first full tour
-(screenshots run 49243723279) measured all 39 in every configuration, and
-`TourWeights.json` stamps each weight with that run; no weight is stamped
-`"estimate"`. `tour-complete` fails if one comes back.
+own. All 45 are registered; `UITests/TourPending.json` lists none, since
+the gaps three waited on (G3, G5, G6) have merged. `TourWeights.json`
+stamps each weight with the run that measured it, or `"estimate"` for a
+state no full tour has reached; its `estimates` entry names those and
+what removes them. `tour-complete` fails while one is left.
 
 `nearby-loading` starts its search, waits until Yelp is asked, and checks
 the model still searches; the cover then starts its own search, which
@@ -1090,19 +1136,29 @@ asked for both places and found neither.
 The rule (DesignDoc §10, Workflow): no tour step passes 30 minutes; the
 heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
 `TOUR_STEP_BUDGET` (1,800 s), so each shard holds at most 1,380 s of
-states.
+states. The table sums `TourWeights.json` for the 62 registered states (17
+gallery, 45 from 4.2) and splits them over the shards of
+`TourMatrix.json`. Those two files are in force and the lint checks one
+against the other; a change to either updates this table.
 
-| Configuration | Gallery now | Feature states (est.) | Total | Shards needed |
-|---|---|---|---|---|
-| small-ax3 | 2,383 s | 2,850 s | 5,233 s | 4 (1,308 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
-| small default | 759–874 s | ~1,710 s (0.6 of AX3) | ~2,580 s | 2 |
-| large light | ~870 s | ~1,710 s | ~2,580 s | 2 |
-| large dark | ~870 s | ~1,710 s | ~2,580 s | 2 |
+| Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
+|---|---|---|---|---|---|
+| small-ax3 | 2,705 s | 1,390 s | 4,095 s | 4 | 1,170 s (`gallery-longPlaces` alone) |
+| small-default | 1,062 s | 1,138 s | 2,200 s | 2 | 1,100 s |
+| large-light | 949 s | 1,233 s | 2,182 s | 2 | 1,101 s |
+| large-dark | 1,039 s | 1,238 s | 2,277 s | 2 | 1,139 s |
 
-Full-tour jobs per run go from 5 to about 11. `TourWeights.json` holds
+Before `meals-saved-long` came, the 4.2 states took about 1,040 s at
+small-ax3, not the 3,200 s first estimated. That estimate would have needed
+a fifth small-ax3 shard; the seconds in force do not, and a fifth would not
+shorten the heaviest, which is one state. Seven states per configuration
+are still estimates (`gallery-meals` and six Meals states, stamped
+`"estimate"`).
+
+A full tour is 10 macOS jobs, one per matrix row. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
-configuration by its own (D3; the gallery seconds of large-light,
-large-dark and small-default come from run 49160420573). Draft pushes run
+configuration by its own (D3); `runs` there names the run that measured
+each. Draft pushes run
 a scoped tour (D2).
 
 ---
@@ -1118,9 +1174,9 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 |---|---|---|
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
-| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey` | "What's shared" and Acknowledgements name Yelp only while `asksYelp` (D) |
+| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey` | "What's shared" and Acknowledgements name Yelp only while `asksYelp` (D); `MealsModelTests.noYelpPlaceShowsWithYelpOff` (C) |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
-| Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
+| Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above); `MealsModelTests.aLoadDropsAPlacePastTheCachesLifetime` (C) |
 | Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure that says nothing about the ref (a timeout, MapKit's throttle and a lookup's `upstream` that names a reason included) until `resume()`, not remembered; any other failure stops only its ref for a day, and a second ref's such failure since `resume()` pauses until `resume()`, so such failures cost at most two asks per visit; an ask that ends cancelled records nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.aFailedRefIsAskedAgainAfterADay`, `.aRepeatingTimeoutCostsOneAskPerVisitAndIsNotRemembered`, `.theOldestFailedRefIsForgottenFirst`, `.aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit`, `.aRememberedRefThrowsItsOwnFailureWhilePaused`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskThatEndsCancelledRecordsNothing`, `.aStoppedAskRecordsNothing`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessThatCannotBeShownIsGone`, `.anUpstreamReasonMapsToItsServiceFailure`, `.anUpstreamReasonPausesLookupsAndRemembersNoRef`; `ContractTests.theReasonsALookupsUpstreamMayCarryAreTheContract`; edge (`index_test.ts`): a 3xx on a lookup is `place: null`, `lookup: moved`; `a lookup that meets … is 502 upstream` (each Yelp failure with its reason or none; a search never carries one); `contract_test.ts` pins the reasons | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
 | "Delete everything" stops lookups (6.3): `stop()` cancels every running ask, shared or not, and returns once each has ended; until `restart()` no lookup starts an ask, though cached answers still answer; `restart()` waits for the asks a `stop()` cancelled, and a later `stop()` wins | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`, `.aStoppedLookupStillAnswersFromTheCache`, `.restartWaitsForARunningStop`, `.aStopCalledDuringARestartWins`; root: `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (`stopSending()` awaits `stop()`, `resumeSending` awaits `restart()`; 2.1) | — |
 | A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch`, `.aSearchThatEndsNormallyEndsItsMark`, `.aMarkEndsWhetherTheSearchReturnsOrThrows`; a search is marked only through `SearchActivity.marking`, which ends the mark on every path; the coordinator's `activity` and `cache` have no default, so every caller chooses them; root: `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark` (one `SearchActivity`) | — |
@@ -1269,8 +1325,8 @@ class doc and supabase/README.md point to it:
     5xx, a 403 or another Yelp 4xx, a body that is not a business, our
     own database) counts here.
   - Cost bound: such failures spend at most two lookups per source per
-    Meals visit, however many rows ask, and those two rows show saved
-    data for a day; a ref that always fails costs one lookup a day. A
+    Meals visit, however many rows ask, and those two rows stay
+    dish-only for a day; a ref that always fails costs one lookup a day. A
     definite answer about one business is different: it is kept like
     "gone" (the last item).
   - Cancellation is no failure. An ask that ends cancelled, by `stop()`
@@ -1302,12 +1358,18 @@ The caller's rules (Meals, the app shell; `PlaceLookup.swift` says the
 same). The first keeps cost down; R1's drop of expired answers and the end
 of R2's pauses depend on the second:
 
-- Look up only rows on screen: each Yelp lookup spends the install's
-  daily Yelp share.
+- Look up only rows on screen (Meals: `onScrollVisibilityChange`, 2.2):
+  each Yelp lookup spends the install's daily Yelp share.
 - Call `resume()` when Meals opens and when the app returns to the
   foreground.
-- On nil or a throw, a dish-only row, with no error state. No link is ever
-  made from an id: a Yelp link comes only with a place Yelp has just given.
+- On nil or on any throw, a dish-only row: no place line, no Yelp line
+  and no error state. A Yelp place that lacks its business link, stars or
+  review count is dish-only too: its name never shows without Yelp's
+  full attribution (5). With the Yelp switch off (2.1), so is every Yelp
+  place. A ref is all Meals stores, so there is no saved
+  place data to show, and a Yelp line needs Yelp's own content. No link
+  is ever made from an id: a Yelp link comes only with a place Yelp has
+  just given.
 
 Open item for the owner (product): each Yelp lookup spends one unit of
 the install's daily Yelp share (a tenth of the daily cap, 15 at the
@@ -1329,14 +1391,14 @@ the row says otherwise.
 | # | Decision | Reason | Doc change |
 |---|---|---|---|
 | D1 | Sheets (Meals, Settings, Restrictions) and a full-screen cover (Nearby), each with its own top row; no tab bar, no pushed screens | one job; DesignDoc §3 already puts Meals and Settings in Decide's corners; a tab bar takes height the AX3 reveal lacks; a system bar fails `ClearTop` (DesignDoc §9) | — |
-| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is about 11 macOS jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
+| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 10 macOS jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
 | D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts show "Updated for your restrictions"; one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
 | D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
 | D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
-| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil or a failure a dish-only row, with no link made from the id and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
+| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil, on any failure, or for a Yelp place missing its link, stars or review count or met with the Yelp switch off, a dish-only row, with no Yelp line, no link made from the id and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |
@@ -1502,6 +1564,24 @@ people who only want to look? Telemetry that sizes it: `dish_accepted` →
 `session_started`, read per install in time order (events carry no
 session id; a cover closed at the location ask leaves no `places_shown`,
 and closing the cover logs nothing; D18).
+
+Meals with VoiceOver on: after Remove, and after Yes or No on "Did you eat
+it?", the control that had focus is gone. Does focus land on the next row
+or the answer, and not back at the top of the sheet? No code moves it
+today; if it jumps, branch C adds the focus move.
+
+Meals with VoiceOver on, when "Forget this dish" fails: does it speak
+"Couldn't forget."? The confirmation sheet closes in the same update that
+posts the words, so the closing sheet may cut them off. Not confirmed; a
+debug build needs the store's write fault armed to reach it. If the words
+are lost, branch C posts them once the sheet has gone.
+
+Meals with VoiceOver on, with more than 20 meals in History: swipe right
+from the first row to the last. Does focus pass from row 20 to row 21 with
+no stop, no repeat and no jump to the top, and does it reach the oldest
+meal? The list builds 20 rows at a time and adds the next page when the
+last built row comes on screen. If focus stops at row 20, branch C starts
+the next page earlier.
 
 ---
 

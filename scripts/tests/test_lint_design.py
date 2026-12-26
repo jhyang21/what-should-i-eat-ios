@@ -1702,6 +1702,14 @@ class FeatureRules(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("View.swift:3: .fullScreenCover needs .behindPresentation("), problems)
 
+    def test_no_view_asks_with_a_system_dialog(self):
+        for dialog in ("confirmationDialog", "alert"):
+            with self.subTest(dialog=dialog):
+                problems = self.check(f"Screen()\n    .{dialog}(title, isPresented: $asking) {{ }}")
+                self.assertEqual(len(problems), 1, problems)
+                self.assertTrue(problems[0].startswith(
+                    f"View.swift:2: ask on a screen of our own, not .{dialog}("), problems)
+
 
 class Seams(unittest.TestCase):
     """The seam table of docs/app-spec.md, 3.2 against each area's

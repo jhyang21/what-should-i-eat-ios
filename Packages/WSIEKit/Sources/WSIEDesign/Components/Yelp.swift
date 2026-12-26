@@ -62,7 +62,7 @@ public nonisolated enum WSIEYelpID: String, Sendable, CaseIterable {
 /// on the whole view to observe the links.
 public struct WSIEYelpAttribution: View {
     private enum Kind {
-        case full(rating: Double, reviewCount: String)
+        case full(rating: Double, reviewCount: Int)
         case linkOnly(linkTitle: String)
     }
 
@@ -73,8 +73,9 @@ public struct WSIEYelpAttribution: View {
     /// links to the business. A Yelp place shows all three together.
     /// - Parameters:
     ///   - rating: Yelp's rating, 0 to 5.
-    ///   - reviewCount: "128 reviews".
-    public init(rating: Double, reviewCount: String, business: WSIEYelpBusinessLink) {
+    ///   - reviewCount: the number alone; the line writes "1 review" or
+    ///     "128 reviews".
+    public init(rating: Double, reviewCount: Int, business: WSIEYelpBusinessLink) {
         self.kind = .full(rating: rating, reviewCount: reviewCount)
         self.business = business
     }

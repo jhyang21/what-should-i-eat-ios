@@ -14,6 +14,10 @@ public struct WSIEPressStyle: ButtonStyle {
         case secondary
         /// No fill; for text buttons and the plate button.
         case plain
+        /// A segment of a segmented control; `isSelected` adds the
+        /// `selected` fill. At rest an unselected one has no fill, and
+        /// `surface` while pressed under Reduce Motion.
+        case segment(isSelected: Bool)
         /// A raised card or tile; `isSelected` adds the selected outline.
         case card(radius: CGFloat, isSelected: Bool)
         /// A chip; `isSelected` swaps to the `selected` fill.
@@ -46,6 +50,7 @@ private struct WSIEPressBody<Label: View>: View {
             .contentShape(shape)
             .offset(y: pressed && !reduceMotion ? WSIESpring.pressDepth : 0)
             .animation(WSIEMotion.press.curve(reduceMotion: reduceMotion).animation, value: pressed)
+            .modifier(WSIEForcedPressHint(isOn: forcePressed))
     }
 
     private var shape: RoundedRectangle {
@@ -54,7 +59,7 @@ private struct WSIEPressBody<Label: View>: View {
 
     private var radius: CGFloat {
         switch surface {
-        case .primary, .secondary: return WSIERadius.button
+        case .primary, .secondary, .segment: return WSIERadius.button
         case .chip: return WSIERadius.chip
         case .card(let radius, _): return radius
         case .plain: return 0
@@ -75,6 +80,14 @@ private struct WSIEPressBody<Label: View>: View {
                 .overlay { shape.strokeBorder(WSIEColor.control, lineWidth: WSIESize.controlOutlineWidth) }
         case .plain:
             Color.clear
+        case .segment(let isSelected):
+            if isSelected {
+                shape.fill(WSIEColor.selected)
+            } else if pressed && reduceMotion {
+                shape.fill(WSIEColor.surface)
+            } else {
+                Color.clear
+            }
         case .card(_, let isSelected):
             shape
                 .fill(restingFill)
@@ -102,12 +115,27 @@ private struct WSIEPressBody<Label: View>: View {
     }
 }
 
+/// Tells VoiceOver that a button drawn pressed by `wsieForcePressed` is a
+/// held-down copy. Adds nothing otherwise, so a caller's own hint stands.
+private struct WSIEForcedPressHint: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.accessibilityHint("Shown pressed")
+        } else {
+            content
+        }
+    }
+}
+
 private nonisolated struct WSIEForcePressedKey: EnvironmentKey {
     static let defaultValue = false
 }
 
 nonisolated extension EnvironmentValues {
-    /// Draws every WSIEDesign button as pressed. For the gallery only.
+    /// Draws every WSIEDesign button as pressed, with the hint "Shown
+    /// pressed". For the gallery only.
     var wsieForcePressed: Bool {
         get { self[WSIEForcePressedKey.self] }
         set { self[WSIEForcePressedKey.self] = newValue }

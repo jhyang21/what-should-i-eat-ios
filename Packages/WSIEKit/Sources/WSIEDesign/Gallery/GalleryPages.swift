@@ -9,10 +9,10 @@ import UIKit
 // (DesignDoc.md, section 9).
 
 extension View {
-    /// Shows a component held down, beside its resting copy.
+    /// Shows a component held down, beside its resting copy. The press
+    /// style adds the "Shown pressed" hint.
     func wsieGalleryPressed() -> some View {
         environment(\.wsieForcePressed, true)
-            .accessibilityHint("Shown pressed")
             .accessibilityIdentifier(WSIEGalleryID.pressed)
     }
 }
@@ -455,7 +455,7 @@ struct WSIEGalleryPlacesPage: View {
                 WSIETag("Apple Maps")
                 WSIEPlaceRow(
                     number: 1, name: "Corner Noodle House", meta: "0.5\u{00A0}mi · 10\u{00A0}min walk",
-                    isNearest: true, directionsLabel: "Directions to Corner Noodle House", onDirections: {}
+                    isNearest: true, directions: WSIEDirectionsAction(label: "Directions to Corner Noodle House") {}
                 ) { EmptyView() }
             }
             WSIEGallerySection(title: "Loading") {
@@ -486,23 +486,23 @@ struct WSIEGalleryPlaceRows: View {
             WSIEPlaceRow(
                 number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
-                isNearest: true, directionsLabel: "Directions to Thai Basil Kitchen", onDirections: {}
+                isNearest: true, directions: WSIEDirectionsAction(label: "Directions to Thai Basil Kitchen") {}
             ) {
-                WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: "128 reviews")
+                WSIEGalleryRating(number: 1, rating: WSIEGallerySample.yelpRating(number: 1), reviewCount: WSIEGallerySample.yelpReviewCount(number: 1))
             }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
-                isNearest: false, directionsLabel: "Directions to Siam Street Food and Noodle Bar on the Corner", onDirections: {},
+                isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Siam Street Food and Noodle Bar on the Corner") {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
-            ) { WSIEGalleryRating(number: 2, rating: WSIEGallerySample.yelpRating(number: 2), reviewCount: "42 reviews") }
+            ) { WSIEGalleryRating(number: 2, rating: WSIEGallerySample.yelpRating(number: 2), reviewCount: WSIEGallerySample.yelpReviewCount(number: 2)) }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
                 number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
                 closedLabel: "Closed now",
-                isNearest: false, directionsLabel: "Directions to Lotus Thai", onDirections: {}
-            ) { WSIEGalleryRating(number: 3, rating: WSIEGallerySample.yelpRating(number: 3), reviewCount: "9 reviews") }
+                isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Lotus Thai") {}
+            ) { WSIEGalleryRating(number: 3, rating: WSIEGallerySample.yelpRating(number: 3), reviewCount: WSIEGallerySample.yelpReviewCount(number: 3)) }
         }
     }
 }
@@ -511,7 +511,7 @@ struct WSIEGalleryPlaceRows: View {
 struct WSIEGalleryRating: View {
     let number: Int
     let rating: Double
-    let reviewCount: String
+    let reviewCount: Int
 
     var body: some View {
         WSIEYelpAttribution(rating: rating, reviewCount: reviewCount,
@@ -534,12 +534,96 @@ struct WSIEGalleryLongPlacesPage: View {
                         WSIEPlaceRow(
                             number: number, name: name, meta: "\(number)\u{00A0}min walk · $$",
                             metaAccessibilityLabel: "\(number) minute walk, moderately priced",
-                            isNearest: number == 1, directionsLabel: "Directions to \(name)", onDirections: {}
+                            isNearest: number == 1, directions: WSIEDirectionsAction(label: "Directions to \(name)") {}
                         ) {
                             WSIEGalleryRating(number: number, rating: WSIEGallerySample.longListRating(number),
-                                              reviewCount: "\(number) reviews")
+                                              reviewCount: number)
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Meals parts
+
+/// The tour checks which segment each control starts on
+/// (`TourChecks.mealsParts`); change a starting selection in both.
+struct WSIEGalleryMealsPage: View {
+    @State private var list = "saved"
+    @State private var source = "history"
+    @State private var serving = "any"
+    @State private var meal = "lunch"
+    @State private var saved = true
+
+    var body: some View {
+        WSIEGalleryPageFrame(page: .meals) {
+            WSIEGallerySection(title: "Segmented, two") {
+                WSIESegmentedControl(
+                    selection: $list,
+                    options: [(value: "saved", label: "Saved"), (value: "history", label: "History")],
+                    identifier: WSIEGalleryID.segmentedTwo
+                )
+            }
+            // Stacks where the widest of the three labels outgrows its share.
+            WSIEGallerySection(title: "Segmented, three") {
+                WSIESegmentedControl(
+                    selection: $source,
+                    options: [(value: "kept", label: "Kept for later"), (value: "history", label: "Eaten before"),
+                              (value: "near", label: "Close by")],
+                    identifier: WSIEGalleryID.segmentedThree
+                )
+            }
+            // Short enough for a row at the default text size.
+            WSIEGallerySection(title: "Segmented, three short") {
+                WSIESegmentedControl(
+                    selection: $serving,
+                    options: [(value: "hot", label: "Hot"), (value: "cold", label: "Cold"), (value: "any", label: "Any")],
+                    identifier: WSIEGalleryID.segmentedThreeShort
+                )
+            }
+            WSIEGallerySection(title: "Segmented, shown pressed") {
+                WSIESegmentedControl(
+                    selection: $meal,
+                    options: [(value: "lunch", label: "Lunch"), (value: "dinner", label: "Dinner")],
+                    identifier: WSIEGalleryID.segmentedPressed
+                )
+                // Not wsieGalleryPressed(): its identifier would replace the
+                // group's.
+                .environment(\.wsieForcePressed, true)
+            }
+            WSIEGallerySection(title: "Place row, no number") {
+                WSIEPlaceRow(
+                    number: nil, name: "Golden Dumpling House", meta: "0.4\u{00A0}mi · 8\u{00A0}min walk · $",
+                    metaAccessibilityLabel: "0.4 miles, 8 minute walk, inexpensive",
+                    isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Golden Dumpling House") {}
+                ) { EmptyView() }
+            }
+            WSIEGallerySection(title: "Place row, no line under the name") {
+                WSIEPlaceRow(
+                    number: nil, name: "Little Lantern Cafe", meta: nil,
+                    isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Little Lantern Cafe") {}
+                ) { EmptyView() }
+            }
+            WSIEGallerySection(title: "Place row, no Directions") {
+                WSIEPlaceRow(
+                    number: nil, name: "Pho Saigon Noodle", meta: "Saved Tuesday",
+                    isNearest: false, directions: nil,
+                    save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
+                ) { EmptyView() }
+            }
+            WSIEGallerySection(title: "Icon menu") {
+                HStack(spacing: WSIESpace.s3) {
+                    WSIEIconMenu(systemImage: WSIEIcon.more, accessibilityLabel: WSIEGalleryID.iconMenuLabel) {
+                        Button("Remove") {}
+                        Button("Forget this dish", role: .destructive) {}
+                    }
+                    .accessibilityIdentifier(WSIEGalleryID.iconMenu)
+                    WSIEIconMenu(systemImage: WSIEIcon.more, accessibilityLabel: "More for Golden Dumpling House") {
+                        Button("Remove") {}
+                    }
+                    .wsieGalleryPressed()
                 }
             }
         }
