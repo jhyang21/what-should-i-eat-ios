@@ -761,6 +761,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/quesadilla-salvadorena",
+   "art": {
+    "form": "disc"
+   },
    "blurb": "Dense sweet cheese cake with sesame seeds on top; eaten with coffee",
    "review": {
     "status": "approved",

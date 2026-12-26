@@ -1391,6 +1391,9 @@
     "fallback": "vietnamese"
    },
    "imageKey": "dish/goi-cuon",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Rice paper rolls of shrimp, pork, vermicelli and herbs with peanut sauce",
    "review": {
     "status": "approved",
@@ -1476,6 +1479,9 @@
     "fallback": "vietnamese"
    },
    "imageKey": "dish/cha-gio",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Crisp rolls of pork, shrimp and glass noodles with lettuce, mint and nuoc cham",
    "review": {
     "status": "approved",

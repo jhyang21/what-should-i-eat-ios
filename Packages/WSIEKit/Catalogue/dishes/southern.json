@@ -152,6 +152,9 @@
     "fallback": "breakfast"
    },
    "imageKey": "dish/biscuits-and-gravy",
+   "art": {
+    "form": "split_biscuit"
+   },
    "blurb": "Split buttermilk biscuits under peppery sausage gravy",
    "review": {
     "status": "approved",
@@ -646,6 +649,9 @@
     "fallback": "southern"
    },
    "imageKey": "dish/cornbread",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Lightly sweet corn bread baked in a skillet and served with butter",
    "review": {
     "status": "approved",
@@ -1417,6 +1423,9 @@
     "fallback": "southern"
    },
    "imageKey": "dish/chicken-fried-steak",
+   "art": {
+    "form": "whole_steak"
+   },
    "blurb": "Breaded, fried beef cutlet smothered in peppery cream gravy",
    "review": {
     "status": "approved",

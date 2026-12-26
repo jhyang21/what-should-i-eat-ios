@@ -569,6 +569,9 @@
     "fallback": "italian"
    },
    "imageKey": "dish/lasagna",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Layers of pasta, meat sauce, ricotta and melted mozzarella",
    "review": {
     "status": "approved",
@@ -1558,6 +1561,9 @@
     "fallback": "pizza"
    },
    "imageKey": "dish/garlic-knots",
+   "art": {
+    "form": "knot"
+   },
    "blurb": "Knotted pizza dough baked with garlic butter, served with marinara",
    "review": {
     "status": "approved",
@@ -1645,6 +1651,9 @@
     "fallback": "italian"
    },
    "imageKey": "dish/arancini",
+   "art": {
+    "form": "ball"
+   },
    "blurb": "Fried risotto balls with a melted mozzarella center, served with marinara",
    "review": {
     "status": "approved",
@@ -1723,6 +1732,9 @@
     "fallback": "desserts"
    },
    "imageKey": "dish/tiramisu",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Espresso-soaked ladyfingers layered with mascarpone cream and cocoa",
    "review": {
     "status": "approved",
@@ -1951,6 +1963,9 @@
     "fallback": "desserts"
    },
    "imageKey": "dish/panna-cotta",
+   "art": {
+    "form": "molded_cream"
+   },
    "blurb": "Chilled, wobbly vanilla cream set with gelatin, topped with berry sauce",
    "review": {
     "status": "approved",

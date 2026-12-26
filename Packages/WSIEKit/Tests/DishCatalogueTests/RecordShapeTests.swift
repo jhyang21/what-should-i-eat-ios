@@ -26,12 +26,15 @@ import Testing
 
     static let sideSource = "a dish `sources` entry: only dish_check.py reads them (rule side-source)"
 
+    static let drawing = "how a dish picture is drawn: only dish_check.py reads it (rule art)"
+
     /// Keys the contract lists that Swift does not read, each with its reason.
     static let notRead: [String: [String: String]] = [
         "Dish": [
             "kind": sideSource,
             "for": sideSource,
             "source": sideSource,
+            "form": drawing,
             "min": "names the attribute bound in enums.json, not a dish key",
             "max": "names the attribute bound in enums.json, not a dish key",
             "beverageAlcohol": "names the ingredient field, not a dish key",
@@ -39,6 +42,9 @@ import Testing
         "ingredients.json": ["version": "a file version for editors"],
         "enums.json": [
             "version": "a file version for editors",
+            "art": drawing,
+            "form": drawing,
+            "shows": drawing,
             "sourceKinds": "only dish_check.py reads them (rule side-source)",
             "provesSide": "a source kind field: only dish_check.py reads it (rule side-source)",
         ],

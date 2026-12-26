@@ -67,6 +67,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/croissant",
+   "art": {
+    "form": "crescent"
+   },
    "blurb": "Flaky, buttery layered pastry baked golden",
    "review": {
     "status": "approved",
@@ -140,6 +143,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/pain-au-chocolat",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Flaky croissant dough wrapped around bars of dark chocolate",
    "review": {
     "status": "approved",
@@ -544,6 +550,9 @@
     "fallback": "french"
    },
    "imageKey": "dish/steak-frites",
+   "art": {
+    "form": "whole_steak"
+   },
    "blurb": "Pan-seared steak with herb butter and a pile of crisp fries",
    "review": {
     "status": "approved",
@@ -800,6 +809,9 @@
     "fallback": "french"
    },
    "imageKey": "dish/creme-brulee",
+   "art": {
+    "form": "spoon_dessert"
+   },
    "blurb": "Chilled vanilla custard under a crackling burnt sugar top",
    "review": {
     "status": "approved",

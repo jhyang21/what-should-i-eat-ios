@@ -420,6 +420,9 @@
     "fallback": "filipino"
    },
    "imageKey": "dish/kare-kare",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Oxtail and tripe in a thick peanut sauce with vegetables",
    "review": {
     "status": "approved",
@@ -690,6 +693,9 @@
     "fallback": "filipino"
    },
    "imageKey": "dish/lumpia-shanghai",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Thin crisp rolls of seasoned ground pork and carrot with sweet chili sauce",
    "review": {
     "status": "approved",
@@ -776,6 +782,9 @@
     "fallback": "filipino"
    },
    "imageKey": "dish/turon",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Banana and jackfruit in a thin wrapper, fried with caramelised brown sugar",
    "review": {
     "status": "approved",
@@ -1033,6 +1042,9 @@
     "fallback": "filipino"
    },
    "imageKey": "dish/biko",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Sticky rice cake cooked in coconut milk and brown sugar",
    "review": {
     "status": "approved",
