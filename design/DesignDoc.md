@@ -1398,6 +1398,10 @@ These rules are enforced by checks, not by review.
     that wait on a gap) is empty (`scripts/screenshots/check_full_tour.py`;
     `docs/app-spec.md`, 7.1). A pull request merges only after it passed on
     its final head commit (CLAUDE.md, Definition of done).
+  - *The queue.* Tour jobs run one at a time, in turn with every other
+    macOS job (`MACOS_PARALLEL` in `.github/macos.env`; `docs/app-spec.md`,
+    7.1). A new shard row splits the same states further, so it adds one
+    more set-up, build and simulator quieting to a full tour's time.
   - *The rule.* No tour step should pass 30 minutes
     (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
     the contact sheet both read). The fix is another shard row; never

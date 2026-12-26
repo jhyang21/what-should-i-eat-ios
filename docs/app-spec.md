@@ -1365,6 +1365,39 @@ the row says otherwise.
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
+- macOS jobs take turns. The runner label gives one to four machines at a
+  time, and GitHub cancels a job that waits about 45 minutes for one, so
+  ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
+  `.github/macos.env` (with its owner and the condition that raises it) is
+  the tour's `max-parallel`, and every macOS job (`tour`, `macos` in
+  `ci.yml`, `beta` in `testflight.yml`) is in the concurrency group
+  `macos-runner` with `queue: max`: one runs, the rest wait in the group,
+  before they ask for a runner, and none replaces another. A run has one
+  tour job in line at a time, so two pull requests' tours alternate and a
+  `macos` job waits for one tour job of each run, not a whole tour. This
+  trades speed for a tour that finishes: it uses one machine even when the
+  label would give four. At 15 to 35 minutes a job, a full tour of ten
+  runs for 2.5 to 6 hours, plus the wait for a machine before each job
+  (none to 45 minutes), and about twice that beside another. A push to the
+  branch still cancels its tour, so push only when the tour may start
+  again. `MacQueue` (`scripts/tests/test_screenshots.py`) holds every
+  macOS job to the group and the tour to the number.
+  GitHub's docs do not give the limit, so the 45 minutes is what runs
+  showed: 44 in run 51734894298, and 40 to 50 for six jobs of the
+  `macos-26` trial (PR #55). The same run showed that a job held by
+  `max-parallel` is outside the runner's queue: GitHub created each tour
+  job only when the one before it ended. It also showed what turns cannot
+  fix: its first job waited 35 minutes and passed, and its second was
+  alone in line and was cancelled because no machine came. On 2026-12-25,
+  three of four full tours lost jobs that way, and no job failed a test.
+  Rerun the failed jobs of such a run once it has ended
+  (`gh run rerun <id> --failed`): each time that took in the cancelled
+  jobs, and the gate read the earlier attempts' artifacts too (run
+  51790453496 passed on its third attempt).
+  Not shown yet: that a job held by the group for another run's job is
+  outside the queue too. The first two runs with this rule that overlap
+  must show a job held over 50 minutes that then ran. Owner: the repo
+  owner; replace these sentences with that run's id.
 - `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
   `tour` with `!cancelled()`, so on a ready PR it skips only when the
   whole run was cancelled (a new push replaced it), never because the tour
