@@ -1432,12 +1432,9 @@ the row says otherwise.
   id and the attempt leave the event, through `env`; the script reads the
   rest from the API and prints no branch, title, job name or annotation, and
   a failed call prints a fixed label, with the HTTP status if there is one,
-  and fails the job. The token gets `actions: write` for the rerun, `checks: read` for the annotations and
-  `contents: read` for the checkout and the branch's commit. GitHub's
-  docs say the list of pull requests needs no permission while only public
-  resources are asked for ("List pull requests", read 2026-12-25). The
-  first live run shows whether it works with this token; if the call
-  fails, nothing is rerun.
+  and fails the job. The token gets `actions: write` for the rerun,
+  `checks: read` for the annotations and `contents: read` for the checkout
+  and the branch's commit.
   If a job that needs the Mac job also has a fault of its own, the
   rerun does not see it, because the job fails or is skipped anyway. The
   fault costs at most the attempts left, and it still shows once the Mac jobs
@@ -1461,40 +1458,45 @@ the row says otherwise.
   Third, on `main`, a manual CI run that waits behind another run: the
   newest-run check compares runs of one event, so it does not see that run,
   and the rerun cancels it.
-- Open: whether the end of an attempt that this workflow started starts it
+- Open, both for the first live run on `main` to show. Owner: the CI
+  maintainer, who watches that run and replaces each part with its id.
+  First, whether the token may list pull requests. GitHub's docs say the
+  list needs no permission while only public resources are asked for ("List
+  pull requests", read 2026-12-25). If the call fails, the summary gives the
+  count and the HTTP status, and nothing is rerun. Closed by the first run
+  that ended as `failure` and whose summary gives a reason after the count.
+  Second, whether the end of an attempt that this workflow started starts it
   again. The third attempt needs that; if it does not happen, a run stops at
-  two. GitHub's docs leave it open:
-  "events triggered by the `GITHUB_TOKEN` will not create a new workflow
-  run" ("Triggering a workflow") and "You can't use `workflow_run` to chain
-  together more than three levels of workflows" ("Events that trigger
-  workflows"; both read 2026-12-26) do not mention the end of a rerun. Run
-  data from elsewhere says it does: on 2026-12-26, in 53 public
-  repositories whose `workflow_run` retry uses only that token, the Actions
-  bot had started two or more attempts of one run in a row, in 17 of them
-  three or more, and up to six. Then the limit is what ends a run that
-  always loses jobs; a test drives the script through one: two reruns, then
-  none. Owner: the CI maintainer. Replace this item with the run's id once a
-  run on this repo has lost jobs in attempts 1 and 2. The job summary gives
-  the attempt the workflow saw, and whether GitHub accepted the rerun (or
-  the HTTP status): a summary for attempt 2 that says the rerun was
-  accepted, and an attempt 3 started by the Actions bot, show that it works;
-  an attempt 2 that lost jobs and ended as `failure`, with no
-  `macos-retry.yml` run for it, shows that it does not.
+  two. GitHub's docs leave it open: "events triggered by the `GITHUB_TOKEN`
+  will not create a new workflow run" ("Triggering a workflow") and "You
+  can't use `workflow_run` to chain together more than three levels of
+  workflows" ("Events that trigger workflows"; both read 2026-12-26) do not
+  mention the end of a rerun. A public run says it does: in `PDAL/python`
+  run 51177230044, whose `workflow_run` retry uses only that token, the
+  Actions bot started attempts 2, 3 and 4. Then the limit is what ends a run
+  that always loses jobs; a test drives the script through one: two reruns,
+  then none. Closed by the first run that has lost jobs in attempts 1 and 2:
+  a summary for attempt 2 that says GitHub accepted the rerun, and an
+  attempt 3 started by the Actions bot, show that it works; an attempt 2
+  that lost jobs and ended as `failure`, with no `macos-retry.yml` run for
+  it, shows that it does not.
 - Designed, not built, for the case that it does not work: GitHub's docs
   except `workflow_dispatch` from the rule on `GITHUB_TOKEN`. A last job in
   `ci.yml` and in `screenshots.yml`, on ubuntu, needs every other job, runs
   with `!cancelled()` when `github.run_attempt` is above 1 and the run is
   not from a fork or Dependabot (their token cannot write), checks nothing
   out, and sends `workflow_dispatch` to `macos-retry.yml` on `main` with the
-  run id and the attempt, with `continue-on-error` as `vouch` has. It runs in each attempt, since a rerun of failed
-  jobs reruns the jobs that need them. `macos-retry.yml` takes the two inputs
-  in place of the event's, through `env`; its group is keyed by the run id
-  from either, and its `if:` lets a dispatch through. The script then waits,
-  before it lists the jobs, until the API calls the run `completed`, because
-  the sender is part of that run. The rule and the limit stay as they are,
-  and the new job joins the jobs that need the Mac job. The price is one
-  more job with `actions: write`, in two workflows that run a pull request's
-  code, so it is not built before a run shows the need.
+  run id and the attempt; it has `continue-on-error`, as `vouch` has, so a
+  failed call does not turn the run red. It runs in each attempt, since a
+  rerun of failed jobs reruns the jobs that need them. `macos-retry.yml`
+  takes the two inputs in place of the event's, through `env`; its group is
+  keyed by the run id from either, and its `if:` lets a dispatch through.
+  The script then waits, before it lists the jobs, until the API calls the
+  run `completed`, because the sender is part of that run. The rule and the
+  limit stay as they are, and the new job joins the jobs that need the Mac
+  job. The price is one more job with `actions: write`, in two workflows
+  that run a pull request's code, so it is not built before a run shows the
+  need.
 - The number of attempts is to be set from data. Each run of
   `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 10" with the
   workflow, run and attempt to its job summary and its log, for a run that
@@ -1503,14 +1505,13 @@ the row says otherwise.
   `gh run list --workflow macos-retry.yml --limit 1000`, leaving out the
   skipped runs, and `gh run view <id> --log`, within the days GitHub keeps
   logs. Owner: the repo owner, who reviews `MACOS_ATTEMPTS` after ten full
-  tours. A first estimate: the first tour in the group (run 51979696435)
-  lost two of its first five jobs. If each job were lost at that rate, apart
-  from the others, all ten would pass within three attempts about 52% of the
-  time ((1 - 0.4^3)^10), and within five about 90%. With the `macos` jobs and
-  the sixth tour job of that day, GitHub had lost four of nine, which gives
-  about 40% and 84%. Nine jobs of one afternoon are too few to set a number
-  by, and the losses may come together, since they follow how many machines
-  GitHub has free that hour.
+  tours. A first estimate: on the day of the first tour in the group (run
+  51979696435), GitHub lost four of nine Mac jobs, two of them among that
+  tour's first five. If each job were lost at that rate, apart from the
+  others, all ten would pass within three attempts about 40% of the time
+  ((1 - (4/9)^3)^10), and within five about 84%. Nine jobs of one afternoon
+  are too few to set a number by, and the losses may come together, since
+  they follow how many machines GitHub has free that hour.
   Nothing else in this repo asked for a machine while the tour's two lost
   jobs waited: turns do not prevent this loss.
 - Not shown yet of the group: that a job it holds for another run's job is
