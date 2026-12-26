@@ -1107,7 +1107,17 @@ words under these rules and removes this sentence.
     run the call on its screen. A call that ran where a timeout allows
     it not to is no fault. A call that did not run skips the stale check
     only for the elements that screen showed, so the rest of the state
-    is still checked. Only the time-limit error counts
+    is still checked. Fix the page first where it shows more than an app
+    screen would. The contrast call's time rises with the answer cards
+    shown whole: on the largest phone, gallery-questions-04 took 8.0 and
+    8.9 s with 8 of them (run 49464321026). Taller section titles then
+    moved the page down 12 pt and put 10 whole on that screen, and the
+    call ran out of time there in both large configurations, retry
+    included (run 51852284315). A question asks with at most six cards
+    (section 2), so the page is now two, `questions` and `answers`, with
+    at most six whole on any screen; screens with six took 3.1 to 7.4 s
+    on that phone.
+    Only the time-limit error counts
     (`AuditCallError.timeLimit`, the domain and code such calls threw in
     runs 49098849350 and 49104220515); a call that ends with any other
     error, or on a state, type or configuration no timeout names, fails

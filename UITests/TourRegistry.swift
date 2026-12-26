@@ -105,6 +105,7 @@ enum TourRegistry {
         .gallery("buttons"),
         .gallery("chips", check: TourChecks.toggleChips),
         .gallery("questions"),
+        .gallery("answers"),
         .gallery("fields", check: TourChecks.fieldsReadTheirMessage),
         .gallery("dish"),
         .gallery("reveal"),

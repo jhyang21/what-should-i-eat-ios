@@ -10,7 +10,11 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
     case glyphs
     case buttons
     case chips
+    /// Every question with nothing picked. Picked cards are on `answers`, so
+    /// no screen of either page shows more than six whole answer cards, the
+    /// most a question asks with (DesignDoc.md, section 9).
     case questions
+    case answers
     case fields
     case dish
     case reveal
@@ -38,6 +42,7 @@ public nonisolated enum WSIEGalleryPage: String, CaseIterable, Sendable, Hashabl
         case .buttons: return "Buttons"
         case .chips: return "Chips"
         case .questions: return "Questions"
+        case .answers: return "Answers"
         case .fields: return "Text fields"
         case .dish: return "Dish card"
         case .reveal: return "Reveal"

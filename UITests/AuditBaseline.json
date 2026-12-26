@@ -2,6 +2,83 @@
   "_rule": "Findings of the ratcheted audit types (contrast, textClipped on uncapped text) that a reviewer accepted, per tour state, audit type, element (its type, accessibility identifier and label in lower case) and configuration, each with the reviewer's reason. The tour fails on a finding this list lacks and on an entry its state no longer shows. The contact-sheet job writes the run's findings in this shape (AuditBaseline.json in the contact-sheets artifact), keeping the reasons of entries this file already has; diff it against this file and give every new entry a reason. Rules: DesignDoc.md, section 9. scripts/lint_design.py checks the fields.",
   "findings": [
     {
+      "state": "gallery-answers",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "bread",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-answers",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "italian",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-answers",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "korean",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-answers",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "mexican",
+      "configs": [
+        "large-light",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-answers",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "soup",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
+      "state": "gallery-answers",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "",
+      "label": "thai",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default"
+      ],
+      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
+    },
+    {
       "state": "gallery-coveredEnd",
       "type": "contrast",
       "element": "staticText",
@@ -218,19 +295,6 @@
       "type": "contrast",
       "element": "staticText",
       "identifier": "",
-      "label": "bread",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default"
-      ],
-      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "",
       "label": "ethiopian",
       "configs": [
         "large-dark"
@@ -255,48 +319,10 @@
       "type": "contrast",
       "element": "staticText",
       "identifier": "",
-      "label": "italian",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default"
-      ],
-      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "",
       "label": "japanese",
       "configs": [
         "large-light",
         "large-dark",
-        "small-default"
-      ],
-      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "",
-      "label": "korean",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default"
-      ],
-      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "",
-      "label": "mexican",
-      "configs": [
-        "large-light",
         "small-default"
       ],
       "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
@@ -358,37 +384,10 @@
       "type": "contrast",
       "element": "staticText",
       "identifier": "",
-      "label": "soup",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default"
-      ],
-      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "",
       "label": "tacos",
       "configs": [
         "large-light",
         "small-default"
-      ],
-      "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
-    },
-    {
-      "state": "gallery-questions",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "",
-      "label": "thai",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default",
-        "small-ax3"
       ],
       "reason": "Answer card text: textPrimary on surface (16.53:1 light, 13.75:1 dark) and textSecondary on surface (6.71:1, 7.83:1) in design/contrast.md, beside a placemat glyph; the PNGs show it whole and legible."
     },

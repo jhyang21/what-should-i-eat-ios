@@ -231,15 +231,10 @@ struct WSIEGalleryChipsPage: View {
 // MARK: - Questions
 
 struct WSIEGalleryQuestionsPage: View {
-    @State private var cuisines: Set<String> = ["thai"]
     @State private var empty: Set<String> = []
 
     var body: some View {
         WSIEGalleryPageFrame(page: .questions) {
-            WSIEGallerySection(title: "Answers so far") {
-                WSIESoFarRow(label: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
-                WSIESoFarRow(label: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
-            }
             WSIEGallerySection(title: "Either or") {
                 Text("Noodles or rice?")
                     .wsieText(WSIEType.title)
@@ -250,18 +245,10 @@ struct WSIEGalleryQuestionsPage: View {
                     onPick: { _ in }, onEither: {}
                 )
             }
-            WSIEGallerySection(title: "Answer card pressed and picked") {
-                WSIEAnswerCard(WSIEGallerySample.cardOptions[0]) {}
-                    .wsieGalleryPressed()
-                WSIEAnswerCard(WSIEGallerySample.cardOptions[1], isSelected: true) {}
-            }
             WSIEGallerySection(title: "Yes, no, not sure") {
                 Text("Spicy today?")
                     .wsieText(WSIEType.title)
                 WSIEStackedQuestion(options: WSIEGallerySample.yesNoOptions) { _ in }
-            }
-            WSIEGallerySection(title: "Multi-choice, one picked") {
-                WSIEMultiChoiceQuestion(options: WSIEGallerySample.multiOptions, selection: $cuisines, doneTitle: "Done") {}
             }
             WSIEGallerySection(title: "Multi-choice, none picked") {
                 WSIEMultiChoiceQuestion(options: WSIEGallerySample.otherMultiOptions, selection: $empty, doneTitle: "Done") {}
@@ -274,6 +261,29 @@ struct WSIEGalleryQuestionsPage: View {
                     notSureTitle: "No idea",
                     onPick: { _ in }, onEither: {}, onNotSure: {}
                 )
+            }
+        }
+    }
+}
+
+// MARK: - Answers
+
+struct WSIEGalleryAnswersPage: View {
+    @State private var cuisines: Set<String> = ["thai"]
+
+    var body: some View {
+        WSIEGalleryPageFrame(page: .answers) {
+            WSIEGallerySection(title: "Answers so far") {
+                WSIESoFarRow(label: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
+                WSIESoFarRow(label: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
+            }
+            WSIEGallerySection(title: "Answer card pressed and picked") {
+                WSIEAnswerCard(WSIEGallerySample.cardOptions[0]) {}
+                    .wsieGalleryPressed()
+                WSIEAnswerCard(WSIEGallerySample.cardOptions[1], isSelected: true) {}
+            }
+            WSIEGallerySection(title: "Multi-choice, one picked") {
+                WSIEMultiChoiceQuestion(options: WSIEGallerySample.multiOptions, selection: $cuisines, doneTitle: "Done") {}
             }
         }
     }
