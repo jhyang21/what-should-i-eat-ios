@@ -88,20 +88,9 @@ no warnings). Run 48855348290 proved the contract round: `ContractTests` reads
 walks the sources with `FileManager.enumerator` (149 kit tests, no
 warnings).
 
-Open (compile; written from memory for the blind-review fixes, not yet
-built):
-
-- `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
-  `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
-  `MKError(_:userInfo:)` built in a test.
-- `Tests/WSIEServicesTests/NetworkTimingTests.swift:6` — the
-  `.timeLimit(.minutes(1))` suite trait. (The `AppAttestClientTests`
-  half of this entry, and its `DCError(.serverUnavailable)` entry, closed:
-  CI run 49298595437 built and ran that suite.)
-
-CI run 51838337271 built the sources these fixes touched and the place
-lookup's; their entries are gone. What the two Apple places files do at run
-time is below; `NetworkTimingTests` holds the dates.
+The blind-review fixes and their tests compiled and passed on Apple in CI
+run 51857142884. What the two Apple places files do at run time is below;
+`NetworkTimingTests` holds the dates.
 
 Open (run-time only; CI cannot prove them):
 
@@ -262,19 +251,13 @@ Contract notes (not compile risks)
 ## 3. Dish engine (branch `engine`)
 
 The engine targets, their tests and both CLIs compile and pass on Windows
-and on Linux (`swift:6.2` in Docker). Still open on macOS and iOS:
+and on Linux (`swift:6.2` in Docker), and the targets and tests in the iOS
+simulator (CI run 51857142884), `ShippingTests` among them. Still open:
 
-1. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift:5` — `@_spi(Simulation)`
+1. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift` — `@_spi(Simulation)`
    on a public struct and method, used by `wsie-sim`. Compiles with
    SwiftPM 6.2, and in Xcode in CI run 51838337271; not yet checked with
    library evolution.
-2. `Packages/WSIEKit/Tests/DishCatalogueTests/ShippingTests.swift:10`, `:27`
-   and `:50` read `Package.swift` and `project.yml` through `#filePath` and list
-   `Bundle.module.bundleURL` (`Sources/DishCatalogue/Catalogue.swift:32`).
-   Checked with SwiftPM on Windows and Linux. Not yet run in the iOS
-   simulator by xcodebuild, where the bundle layout differs and the test
-   reads the source tree from the host; the test skips `Info.plist`,
-   `PkgInfo`, `CodeResources` and `_CodeSignature` for that layout.
 
 ## 4. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
@@ -635,56 +618,27 @@ Paths are in `Packages/WSIEKit/Sources/WSIEFeatures/Settings/` and
 Delete each entry once the `macos` job builds it (or, for run-time
 entries, once the named check passes).
 
-CI run 51838337271 built the app with every source file of this area,
-`WSIETextLink` in WSIEDesign and the two address files as resources
-(`AppEnvironmentTests.theAddressFilesReachTheApp` passed). Those entries
-are gone. A UI test failed before the job's WSIEKit step, so the area's own
-tests are not built on Apple yet.
-
-Compile (tests):
-
-1. `SettingsModelTests.swift` — the calls that build
-   `ShellHooks(deleteEverything:setTelemetryEnabled:telemetryEnabled:)`.
-2. `SettingsModelTests.swift` and `RestrictionsModelTests.swift` —
-   `@Test(arguments:)` over `WipeOutcome` and `RestrictionsEntry`, the
-   `Seen` box the wipe closure reads the model through, and
-   `SharingStub`, which waits on `AppShellTests.Gate`.
-   `makeModel(outcome:during:sharing:)` has the default argument
-   `SharingStub()`, a main-actor init, on a main-actor method.
-   `RestrictionsModelTests` passes `answerIntro` to `RestrictionsModel`'s
-   init as a trailing closure (an optional function parameter), and the
-   closure captures the file's `IntroProbe` class.
-3. `UsageDataCopyTests.swift` — `Set(TelemetryEventType.allCases.map(Self.item(for:)))`,
-   a main-actor static function passed by name in a `@MainActor` suite;
-   `@testable import WSIEServices` for the internal `EventBatchBody` and
-   `EdgeJSON.encode`, read back with `JSONSerialization.jsonObject(with:)`;
-   `#require` inside a throwing static helper, not a test; `Mirror`
-   children with `displayStyle == .optional` and no children for nil.
+The area's sources and tests compiled and passed on Apple in CI run
+51857142884, and `NavigationTests` opened Restrictions from Settings and came back.
 
 Run time (open until the named check passes):
 
-4. `SettingsModel.openRestrictions()` and `RestrictionsModel.leave()` hand
-   the one sheet between Settings and Restrictions with `router.present`.
-   SwiftUI should dismiss one sheet and present the next when the item's
-   id changes. `NavigationTests` opens Restrictions from Settings and leaves it
-   by Cancel; Save makes the same `leave()` call. Removed once that test
-   passes.
-5. The custom entry field with the keyboard up over the pinned Save bar.
+1. The custom entry field with the keyboard up over the pinned Save bar.
    No tour state focuses the field. Watch on a device that the field and
    the part lines stay visible above the keyboard. Removed after that
    pass.
-6. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
+2. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
    semantics. Check on a device with VoiceOver that it
    reads the switch's on or off state. Removed after that pass.
-7. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
+3. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
    Check on a device with VoiceOver that each failure is heard, a repeat
    included. Removed after that pass.
-8. The data switch chip springing back after a failed "on"
+4. The data switch chip springing back after a failed "on"
    (`switchShowsOn`, `.wsieAnimation(.tap, value:)`). The fixture's store
    throws at once, so the tour shows only the end state. Check on a
    device with a hook that waits that the chip shows on, then goes back
    to off. Removed after that pass.
-9. `settings-acknowledgements` now holds GRDB's full MIT notice, about
+5. `settings-acknowledgements` now holds GRDB's full MIT notice, about
    three times the text it had when its tour weights were measured. Check
    that the first tour run reaches its end line at small-ax3, and
    measure its weight again. Removed after that run.
