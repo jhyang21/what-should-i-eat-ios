@@ -156,6 +156,11 @@ class ReaderTests(unittest.TestCase):
                         "      - name: 'Lint: no loops'\n        run: curl https://x/a:b # c: d\n")
         self.assertEqual([c.line for c in ci_workflow.read("x.yml", text=text).commands], ["curl https://x/a:b"])
 
+    def test_an_empty_flow_mapping_is_an_empty_mapping(self):
+        self.assertEqual(ci_workflow.load("permissions: {} # none\non: push\n"), {"permissions": {}, "on": "push"})
+        with self.assertRaises(WorkflowError):
+            ci_workflow.load("permissions: {}\n  contents: read\n")
+
     def test_shapes_it_cannot_read_raise(self):
         steps = "  a:\n    runs-on: ubuntu-latest\n    steps:\n"
         cases = {

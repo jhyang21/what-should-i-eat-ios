@@ -68,7 +68,8 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   `.github/macos.env` (the fallback is written there). Never put a macOS
   runner label or Xcode version in a workflow. macOS jobs take turns on it:
   every one is in the concurrency group `macos-runner` (`MACOS_PARALLEL`,
-  same file).
+  same file). `tour-retry.yml` reruns tour jobs the runner queue cancelled
+  (`TOUR_ATTEMPTS`, same file).
 - **Public-repo hygiene.** No sibling product names, personal names, local
   user paths or Supabase project refs in tracked files; CI's `hygiene` job
   (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's
