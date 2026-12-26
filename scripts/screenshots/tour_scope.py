@@ -14,10 +14,10 @@ request's head branch), DRAFT ("true" on a draft pull request) and ONLY
 - A draft pull request tours the areas it changes: the area its branch is
   named for (TOUR_AREAS in tour_plan.py: `decide`, or `decide/<anything>`)
   and each area with a changed file in its WSIEFeatures folder or its
-  UITests/Areas file. A changed file on the workflow's own trigger paths
-  and in no area is shared, and adds every state that belongs to no area
-  (the gallery); without one, only gallery-index is added. It takes the
-  full tour instead when the changed files cannot be read, when nothing is
+  UITests/Areas file, plus gallery-index. A changed file on the workflow's
+  own trigger paths and in no area is shared; it picks nothing, and the
+  scope line says the gallery it can change was not toured. It takes the
+  full tour instead when the changed files cannot be read, when no area is
   picked, or when the picked states would break the time rule
   (TOUR_STEP_BUDGET) in one job. Its scope line says what it left out.
 - A manual run with states tours those; a name the registry lacks fails
@@ -133,22 +133,19 @@ def draft_scope(branch, files, patterns, rows, order, weights):
     if files is None:
         return full("the changed files could not be read")
     areas, shared = draft_pick(branch, files, patterns)
-    if not areas and not shared:
-        return full("the draft names no area and changes no file of an area or of the shared parts")
+    if not areas:
+        return full("the draft names no area and changes no area's files")
     prefixes = tuple(prefix for area in areas for prefix in TOUR_AREAS[area])
-    owned = tuple(prefix for names in TOUR_AREAS.values() for prefix in names)
-    states = [name for name in order if name.startswith(prefixes) or name == "gallery-index"
-              or shared and not name.startswith(owned)]
-    toured = [f"{area} states" for area in areas] + [
-        f"every gallery state ({len(shared)} shared file(s) changed)" if shared else "gallery-index"]
+    states = [name for name in order if name.startswith(prefixes) or name == "gallery-index"]
+    toured = [f"{area} states" for area in areas] + ["gallery-index"]
     jobs = one_job_each(rows)
     long = over_budget(states, [job["config"] for job in jobs], weights)
     if long:
         return full(f"the draft's changes pick {', '.join(toured)} and {long}")
-    left = [f"{area} states" for area in TOUR_AREAS if area not in areas] + (
-        [] if shared else ["the gallery past gallery-index"])
+    left = [f"{area} states" for area in TOUR_AREAS if area not in areas] + [
+        "the gallery (a shared file changed)" if shared else "the gallery past gallery-index"]
     return states, jobs, (f"Part tour of a draft, one job per configuration. Toured: {', '.join(toured)} "
-                          f"({len(states)} in all). NOT toured: {', '.join(left) or 'nothing'}. {NO_PROOF}")
+                          f"({len(states)} in all). NOT toured: {', '.join(left)}. {NO_PROOF}")
 
 
 def scope(event, branch, draft, only, rows, order, files=None, patterns=(), weights=None):

@@ -2131,7 +2131,6 @@ class TourScope(unittest.TestCase):
     WEIGHTS = {"configs": dict.fromkeys(("large-light", "small-ax3"), {"seconds": dict.fromkeys(ORDER, 60)})}
     FEATURES = tour_scope.FEATURES
     SHARED = "Packages/WSIEKit/Sources/WSIEDesign/Tokens.generated.swift"
-    GALLERY = ["gallery-index", "gallery-type"]
     NO_PROOF = "only the full tour of the ready pull request does"
     FULL = "Full tour: every state in every configuration"
     RECORDED = {40: ("design-gaps", []), 55: ("ci/macos-26-trial", []), 58: ("feature-decide", ["shell", "decide"]),
@@ -2154,7 +2153,6 @@ class TourScope(unittest.TestCase):
         self.assertIn("Toured: decide states, gallery-index (3 in all).", line)
         self.assertIn("NOT toured: shell states, nearby states, meals states, settings states, "
                       "the gallery past gallery-index.", line)
-        self.assertIn(self.NO_PROOF, line)
         self.assertEqual(self.scope(branch="nearby/map-pins")[0], ["gallery-index", "nearby-map"])
         self.assertEqual(self.scope(branch="meals")[0], ["gallery-index"])
 
@@ -2166,12 +2164,15 @@ class TourScope(unittest.TestCase):
         self.assertEqual(self.scope(files=[f"{self.FEATURES}/Nearby/NearbyArea.swift"])[0],
                          ["gallery-index", "decide-home", "reveal-card", "nearby-map"])
 
-    def test_a_shared_file_adds_every_state_of_no_area(self):
-        states, rows, line = self.scope(files=[self.SHARED])
-        self.assertEqual((states, rows), (self.GALLERY + ["decide-home", "reveal-card"], [self.LIGHT, self.AX3]))
-        self.assertIn("every gallery state (1 shared file(s) changed)", line)
-        self.assertNotIn("the gallery past", line)
-        self.assertEqual(self.scope(branch="fonts", files=[self.SHARED])[0], self.GALLERY)
+    def test_a_shared_file_leaves_a_picked_area_alone_and_the_line_says_so(self):
+        for case in (dict(files=[self.SHARED]),
+                     dict(branch="x", files=[self.SHARED, f"{self.FEATURES}/Decide/DecideArea.swift"])):
+            with self.subTest(case=case):
+                states, rows, line = self.scope(**case)
+                self.assertEqual((states, rows),
+                                 (["gallery-index", "decide-home", "reveal-card"], [self.LIGHT, self.AX3]))
+                self.assertIn("settings states, the gallery (a shared file changed).", line)
+                self.assertIn(self.NO_PROOF, line)
 
     def test_a_trigger_path_no_area_holds_is_shared(self):
         for path in (f"{self.FEATURES}/WSIEFeaturesModule.swift", f"{self.FEATURES}/Profile/ProfileArea.swift",
@@ -2180,36 +2181,43 @@ class TourScope(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(tour_scope.draft_pick("x", [path], tour_scope.trigger_paths()), ([], [path]))
 
-    def test_recorded_pull_requests_pick_their_areas_and_the_gallery(self):
+    def test_recorded_pull_requests_tour_their_areas_or_everything(self):
+        order, rows = tour_plan.tour_state_order(), tour_plan.tour_matrix()
+        weights = json.loads(tour_plan.TOUR_WEIGHTS.read_text(encoding="utf-8"))
         for number, (branch, areas) in self.RECORDED.items():
             with self.subTest(number=number):
                 files = self.recorded(number)
                 picked, shared = tour_scope.draft_pick(branch, files, tour_scope.trigger_paths())
                 self.assertEqual(picked, areas)
                 self.assertTrue(shared)
+                states, jobs, _ = tour_scope.scope("pull_request", branch, True, "", rows, order, files,
+                                                      tour_scope.trigger_paths(), weights)
+                if not areas:
+                    self.assertEqual((states, jobs), ([], rows))
+                    continue
                 prefixes = tuple(prefix for area in areas for prefix in tour_scope.TOUR_AREAS[area])
-                self.assertEqual(self.scope(branch=branch, files=files)[0],
-                                 [name for name in self.ORDER if name.startswith(("gallery-", *prefixes))])
+                self.assertEqual(states, [name for name in order if name.startswith(("gallery-index", *prefixes))])
+                self.assertEqual(len(jobs), len(tour_plan.tour_configs()))
 
     def test_picked_states_past_the_time_rule_run_the_full_tour(self):
         room = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
-        seconds = {**dict.fromkeys(self.ORDER, 1), "gallery-type": room - 1}
+        seconds = {**dict.fromkeys(self.ORDER, 1), "decide-home": room - 2}
         weights = {"configs": {"large-light": {"seconds": dict.fromkeys(self.ORDER, 1)},
                                "small-ax3": {"seconds": seconds}}}
-        case = dict(branch="fonts", files=[self.SHARED], weights=weights)
-        self.assertEqual(self.scope(**case)[0], self.GALLERY)
-        seconds["gallery-type"] += 1
-        states, rows, line = self.scope(**case)
+        self.assertEqual(self.scope(weights=weights)[0], ["gallery-index", "decide-home", "reveal-card"])
+        seconds["decide-home"] += 1
+        states, rows, line = self.scope(weights=weights)
         self.assertEqual((states, rows), ([], self.ROWS))
         self.assertIn("one small-ax3 job would take 30.0 minutes, over the 30-minute rule", line)
-        del seconds["gallery-type"]
-        states, rows, line = self.scope(**case)
+        del seconds["decide-home"]
+        states, rows, line = self.scope(weights=weights)
         self.assertEqual((states, rows), ([], self.ROWS))
-        self.assertIn("gallery-type has no weight in small-ax3", line)
+        self.assertIn("decide-home has no weight in small-ax3", line)
 
-    def test_a_draft_that_picks_nothing_or_cannot_be_read_runs_the_full_tour(self):
+    def test_a_draft_that_picks_no_area_or_cannot_be_read_runs_the_full_tour(self):
         for case, why in ((dict(files=None), "the changed files could not be read"),
                           (dict(branch="app-shell"), "names no area"), (dict(branch="decided"), "names no area"),
+                          (dict(branch="fonts", files=[self.SHARED]), "names no area"),
                           (dict(branch="nearby-fix", files=["docs/app-spec.md"]), "names no area")):
             with self.subTest(case=case):
                 states, rows, line = self.scope(**case)
@@ -2254,7 +2262,7 @@ class TourScope(unittest.TestCase):
             self.assertEqual(tour_scope.main(), 1)
 
     def test_every_pick_is_a_good_matrix(self):
-        for case in (dict(), dict(files=[self.SHARED]), dict(files=None), dict(draft=False),
+        for case in (dict(), dict(files=None), dict(draft=False),
                      dict(event="workflow_dispatch", only="gallery-type")):
             with self.subTest(case=case):
                 states, rows, _ = self.scope(**case)

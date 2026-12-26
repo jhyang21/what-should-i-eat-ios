@@ -1103,7 +1103,8 @@ Full-tour jobs per run go from 5 to about 11. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
 configuration by its own (D3; the gallery seconds of large-light,
 large-dark and small-default come from run 49160420573). A draft push
-runs a scoped tour when its states fit in one job (D2, 7.1).
+that changes an area runs a scoped tour when its states fit in one job (D2,
+7.1).
 
 ---
 
@@ -1360,26 +1361,25 @@ the row says otherwise.
     `scripts/screenshots/tour_plan.py`): the area the branch is named for
     (the area's name, or the name, a slash and anything), and each area
     with a changed file under `WSIEFeatures/<Area>/` or at
-    `UITests/Areas/<Area>Tour.swift`.
+    `UITests/Areas/<Area>Tour.swift`. `gallery-index` joins them.
   - *Shared files*: a changed file on the workflow's own `paths` list that
     no area holds, `UITests/TourRegistry.swift` and `TourWeights.json`
-    included. One adds every state that belongs to no area (the
-    `gallery-` states); with none, only `gallery-index` is added. A path
-    the rule cannot place is shared, never nothing. A file off that list
-    adds nothing.
+    included. It adds no state, since the gallery does not fit in one job:
+    on 2026-12-26 its states needed 51 minutes at small-ax3 (2,655 s and
+    `TOUR_OVERHEAD`). The scope line then names the gallery, with the
+    reason, among what was not toured. A path on that list that the
+    rule cannot place is shared, never dropped; a file off the list counts
+    for nothing.
   - *Full tour instead*: when git cannot give the changed files
     (`HEAD^1..HEAD` of GitHub's merge commit), when the draft picks no area
-    and no shared file, or when one job for the picked states would pass
-    `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`. On
-    2026-12-26 the gallery states alone need 51 minutes at small-ax3
-    (2,655 s and `TOUR_OVERHEAD`), so a draft with a shared file runs the
-    full tour until those states fit in one job, an area's own branch
-    included: a draft that adds a tour state edits `TourRegistry.swift`.
-  - *The cost*: a design change's effect on another area's screens shows
-    only when the PR is marked ready, and so does that of a change to code
-    in `WSIEFeatures/Shell/` that other areas use. The scope line on
-    the run page names what was toured and what was not, and says that only
-    the ready PR's full tour counts for the Definition of done.
+    (a design or CI draft), or when one job for the picked states would
+    pass `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`.
+  - *The cost*: a draft from a feature branch can break a gallery page or
+    another area's screen and not see it until it is marked ready. A
+    change to code in `WSIEFeatures/Shell/` that other areas use is one
+    way. The scope line on the run page names what was toured and what was
+    not, and says that only the ready PR's full tour counts for the
+    Definition of done.
 - What the tour reads is defined once, in
   `scripts/screenshots/tour_plan.py`: the areas, the matrix, the registry's
   names and order, the weights, the pending list, the time rule and the
