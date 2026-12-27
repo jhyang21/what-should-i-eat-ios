@@ -1622,7 +1622,8 @@ These rules are enforced by checks, not by review.
   - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
     run's states and jobs. A draft pull request tours the areas it changes,
     and gallery-index, one job per configuration, or the full tour when it
-    changes no area or that would break the rule below; a manual run
+    changes no area, changes one with no state in the registry, or that
+    would break the rule below; a manual run
     with states tours those, one job per configuration; anything else,
     marking a pull request ready included, runs every row on every state.
     The `tour-complete` job, skipped on drafts, passes only when every

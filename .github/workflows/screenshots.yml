@@ -15,8 +15,8 @@ name: Screenshots
 #
 # Scope (docs/app-spec.md, 7.1): a draft pull request tours the areas it
 # changes (its branch's name and its changed files), or everything when it
-# changes no area, its changed files cannot be read or the areas would break
-# the time rule. A green draft is no proof, and its scope line says what it
+# changes no area, its changed files cannot be read, an area has no state or
+# the areas would break the time rule. A green draft is no proof, and its scope line says what it
 # did not tour: marking it ready (ready_for_review) runs the full tour, and
 # `tour-complete` passes only a full tour (CLAUDE.md, Definition of done,
 # item 4).

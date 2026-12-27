@@ -2202,7 +2202,6 @@ class TourScope(unittest.TestCase):
         self.assertIn("NOT toured: shell states, nearby states, meals states, settings states, "
                       "the gallery past gallery-index.", line)
         self.assertEqual(self.scope(branch="nearby/map-pins")[0], ["gallery-index", "nearby-map"])
-        self.assertEqual(self.scope(branch="meals")[0], ["gallery-index"])
 
     def test_a_draft_tours_each_area_it_changes(self):
         states, rows, line = self.scope(branch="map-pins", files=[
@@ -2273,6 +2272,18 @@ class TourScope(unittest.TestCase):
                 self.assertTrue(line.startswith(self.FULL), line)
                 self.assertIn(why, line)
                 self.assertIn(self.NO_PROOF, line)
+
+    def test_a_picked_area_with_no_state_runs_the_full_tour(self):
+        # ORDER has no meals state and no shell state.
+        meals = f"{self.FEATURES}/Meals/MealsArea.swift"
+        for case, named in ((dict(branch="meals"), "meals"), (dict(branch="decide", files=[meals]), "meals"),
+                            (dict(branch="shell", files=[meals]), "shell, meals")):
+            with self.subTest(case=case):
+                states, rows, line = self.scope(**case)
+                self.assertEqual((states, rows), ([], self.ROWS))
+                self.assertIn(f"{self.FULL}, because TourRegistry.swift has no state for what the draft changes: "
+                              f"{named}. ", line)
+                self.assertNotIn("Toured:", line)
 
     def test_everything_else_tours_everything(self):
         files = [f"{self.FEATURES}/Nearby/NearbyArea.swift"]

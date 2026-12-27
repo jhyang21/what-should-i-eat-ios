@@ -18,8 +18,9 @@ request's head branch), DRAFT ("true" on a draft pull request) and ONLY
   own trigger paths and in no area is shared; it picks nothing, and the
   scope line says the gallery it can change was not toured. It takes the
   full tour instead when the changed files cannot be read, when no area is
-  picked, or when the picked states would break the time rule
-  (TOUR_STEP_BUDGET) in one job. Its scope line says what it left out.
+  picked, when a picked area has no state in the registry, or when the
+  picked states would break the time rule (TOUR_STEP_BUDGET) in one job.
+  Its scope line says what it left out.
 - A manual run with states tours those; a name the registry lacks fails
   here, not an hour later on a macOS runner.
 - A part tour of either kind runs one job per configuration, unsharded.
@@ -135,6 +136,9 @@ def draft_scope(branch, files, patterns, rows, order, weights):
     areas, shared = draft_pick(branch, files, patterns)
     if not areas:
         return full("the draft names no area and changes no area's files")
+    empty = [area for area in areas if not any(name.startswith(TOUR_AREAS[area]) for name in order)]
+    if empty:
+        return full(f"TourRegistry.swift has no state for what the draft changes: {', '.join(empty)}")
     prefixes = tuple(prefix for area in areas for prefix in TOUR_AREAS[area])
     states = [name for name in order if name.startswith(prefixes) or name == "gallery-index"]
     toured = [f"{area} states" for area in areas] + ["gallery-index"]

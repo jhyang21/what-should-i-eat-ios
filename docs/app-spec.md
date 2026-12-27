@@ -1372,8 +1372,10 @@ the row says otherwise.
     for nothing.
   - *Full tour instead*: when git cannot give the changed files
     (`HEAD^1..HEAD` of GitHub's merge commit), when the draft picks no area
-    (a design or CI draft), or when one job for the picked states would
-    pass `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`.
+    (a design or CI draft), when a picked area has no state in
+    `TourRegistry.swift` (the scope line names it; a part tour would count
+    it as toured), or when one job for the picked states would pass
+    `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`.
   - *The cost*: a draft from a feature branch can break a gallery page or
     another area's screen and not see it until it is marked ready. A
     change to code in `WSIEFeatures/Shell/` that other areas use is one
