@@ -1458,14 +1458,14 @@ the row says otherwise.
   Third, on `main`, a manual CI run that waits behind another run: the
   newest-run check compares runs of one event, so it does not see that run,
   and the rerun cancels it.
-- Open, both for the first live run on `main` to show. Owner: the CI
-  maintainer, who watches that run and replaces each part with its id.
-  First, whether the token may list pull requests. GitHub's docs say the
-  list needs no permission while only public resources are asked for ("List
-  pull requests", read 2026-12-25). If the call fails, the summary gives the
-  count and the HTTP status, and nothing is rerun. Closed by the first run
-  that ended as `failure` and whose summary gives a reason after the count.
-  Second, whether the end of an attempt that this workflow started starts it
+- Shown on `main`: the token may list pull requests, and GitHub accepts its
+  rerun. Screenshots run 52016461323 lost one tour job in attempt 1. Retry
+  run 52098200154 (2026-12-27, with the first form of this workflow, for the
+  tour alone) printed "Run 52016461323, attempt 1: rerun, because the queue
+  cancelled 1 job(s) before they had a runner, and no other job failed.",
+  and the Actions bot started attempt 2. If the list call fails one day, the
+  summary gives the count and the HTTP status, and nothing is rerun.
+- Open: whether the end of an attempt that this workflow started starts it
   again. The third attempt needs that; if it does not happen, a run stops at
   two. GitHub's docs leave it open: "events triggered by the `GITHUB_TOKEN`
   will not create a new workflow run" ("Triggering a workflow") and "You
@@ -1475,7 +1475,8 @@ the row says otherwise.
   run 51177230044, whose `workflow_run` retry uses only that token, the
   Actions bot started attempts 2, 3 and 4. Then the limit is what ends a run
   that always loses jobs; a test drives the script through one: two reruns,
-  then none. Closed by the first run that has lost jobs in attempts 1 and 2:
+  then none. Owner: the CI maintainer, who replaces this item with the run's
+  id. Closed by the first run that has lost jobs in attempts 1 and 2:
   a summary for attempt 2 that says GitHub accepted the rerun, and an
   attempt 3 started by the Actions bot, show that it works; an attempt 2
   that lost jobs and ended as `failure`, with no `macos-retry.yml` run for
