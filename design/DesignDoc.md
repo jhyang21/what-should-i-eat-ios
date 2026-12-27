@@ -1601,7 +1601,9 @@ These rules are enforced by checks, not by review.
   (the full tour's jobs, which the lint holds to one shape) are the one
   place the count lives.
   - *The build.* One `build` job builds the app and the UI tests for
-    every tour job of the run (`docs/app-spec.md`, 7.1).
+    every tour job of the run (`docs/app-spec.md`, 7.1). Its build step
+    took 136 s in run 52017769074 (2026-12-27), against a median of 11.4
+    minutes inside each tour job before, beside a booted simulator.
   - *Uploads.* After the tour step the simulator shuts down, and each
     upload has its own 4-minute limit and `continue-on-error`, so a slow
     upload fails its own step and the job keeps the tour's verdict instead

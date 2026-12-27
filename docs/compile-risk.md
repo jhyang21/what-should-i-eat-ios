@@ -490,7 +490,7 @@ processes in every tour log). Screenshots run 49211831478 compiled
 `getloadavg` in the UI test target, and all 995 `calls.tsv` rows in its
 four tour artifacts have a load (23 to 729).
 
-### Screenshot load fixes: not yet run on a runner
+### Screenshot load fixes: not yet shown by a run's records
 
 Every command here is from other projects' pull requests and scripts, not
 Apple's documentation. Delete each line once a screenshots run's records
@@ -513,20 +513,21 @@ show it worked.
   letting the tour run after the step fails or reaches its
   `timeout-minutes`. GitHub's documentation does not say so for a step
   timeout; quiet_sim.worst() keeps the script under the limit either way.
-- `screenshots.yml`: the step-level `if: ${{ env.QUIET_SIM == 'on' }}`
-  reading the job's `env`, and `SIM_BOOTED_AT` written to `GITHUB_ENV` in
-  the boot step reaching `run_tour.sh` and `watch_tour.py`. The quiet
-  step's record and a since-boot host log in a stall's records show both.
+- `screenshots.yml`: `SIM_BOOTED_AT` written to `GITHUB_ENV` in the boot
+  step reaching `run_tour.sh` and `watch_tour.py`. A since-boot host log in
+  a stall's records shows it. The quiet step's `if:` on the job's `env`
+  works: the step ran in all four jobs of run 52017769074.
 
 ### One build for every tour job (`screenshots.yml`)
 
-Delete each line once a full tour with the `build` job shows it.
+Run 52017769074 (2026-12-27, `gallery-index` in the four configurations)
+closed the entries for the one `.xctestrun` file of the generic build and
+for the unsigned products run on another runner from the tar, on both
+iPhones. Delete each line below once a run shows it.
 
-- "Build app and UI tests": `build-for-testing` with the generic simulator
-  destination and `ARCHS=arm64 ONLY_ACTIVE_ARCH=NO` writes one
-  `.xctestrun` file and builds the resources for both tour iPhones.
-- "Unpack the products": the `.xctestrun` file and the unsigned app run on
-  another runner, from the products alone, after `tar` and an artifact.
+- "Build app and UI tests": the generic build holds the resources of every
+  page for both iPhones. That run opened `gallery-index` alone; the first
+  full tour's sheets show the rest.
 - "Upload the products": `overwrite: true` replaces the artifact when
   `build` is rerun, and a rerun of only the failed tour jobs finds the
   `build-products` of the earlier attempt.
@@ -539,8 +540,9 @@ Delete each line once a full tour with the `build` job shows it.
 Delete each line once two runs on the same inputs show it. If one is wrong,
 the tour runs when it could have been skipped, or `tour-complete` fails.
 
-- `scripts/ci/tour_record.py`, `LEG`: GitHub names a matrix job
-  `tour (<values>)`, and a matrix job skipped before it expands `tour`.
+- `scripts/ci/tour_record.py`, `LEG`: GitHub names a matrix job that was
+  skipped before it expands `tour`. The name of one that ran,
+  `tour (<values>)`, is as `LEG` has it (`scripts/tests/fixtures/tour-runs.json`).
 - "Look for an earlier tour": the base commit's two scripts run side by side
   from `RUNNER_TEMP`, and `HEAD^1` is the base with full history.
 - `build` skipped by its own `if:` skips every `tour` job, which has none,

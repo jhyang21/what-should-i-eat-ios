@@ -1409,14 +1409,18 @@ the row says otherwise.
   `BuildOnce` (`scripts/tests/test_screenshots.py`) holds the workflow to
   this.
   - *Job limits* (owner: design module). `build` has 26 minutes: 17 for
-    set-up and the build, 8 for its two uploads, 1 spare. The slowest build
-    inside a tour job took 12.7 minutes (median 11.4); no run has timed
-    this job yet. Lower the 17 once five runs have; raise it when a build
-    that then passed came near it. `tour` has 84 minutes: 8 for set-up
-    (the products' download 4 at most, the rest 4; the simulator's boot
-    has a median of 1.5), 11 for quieting the simulator, 55 for the tour
+    set-up and the build, 8 for its two uploads, 1 spare. The 17 comes from
+    the slowest build inside a tour job, 12.7 minutes. Lower it once five
+    runs have timed this job; raise it when a build that then passed came
+    near it. `tour` has 84 minutes: 8 for set-up (the products' download 4
+    at most, the rest 4), 11 for quieting the simulator, 55 for the tour
     step, 9 for the steps after it, 1 spare. Change the 8 when a run's
     set-up moves past it, and the total when a step's own limit moves.
+    The first of the five is run 52017769074 (2026-12-27, a manual run of
+    `gallery-index` in the four configurations): `build` took 2 min 46 s,
+    136 s of it the build step. The products were 24.8 MB; their upload
+    took 6 s and each download 5 s. In the tour jobs the boot took 51 to
+    119 s, the quieting 143 to 322 s and the tour step 96 to 201 s.
     `TourUploads` (`scripts/tests/test_screenshots.py`) holds these figures
     to the workflow's.
 - macOS jobs take turns. The runner label gives one to four machines at a
@@ -1431,11 +1435,14 @@ the row says otherwise.
   `macos` job waits for one tour job of each run, not a whole tour. This
   trades speed for a tour that finishes: it uses one machine even when the
   label would give four. At 15 to 35 minutes a job, a full tour of ten
-  ran for 2.5 to 6 hours when each job built the app (11.4 minutes, the
-  median; owner: design module, who puts the new times here after the
-  first full tour with the `build` job), plus the wait for a machine
-  before each job (none to 50 minutes), and about twice that beside
-  another. A push to the branch still cancels its tour, so push only when
+  ran for 2.5 to 6 hours when each job built the app, plus the wait for a
+  machine before each job (none to 50 minutes), and about twice that beside
+  another. Ten builds of about 11 minutes, each beside a booted simulator,
+  are now one of about 2 with none booted (run 52017769074), so a full tour
+  should take about 110 minutes less. No full tour has shown it yet. The
+  quieting now starts right after the boot, not after a build, and may take
+  back a part. Owner: design module; put the new times here after the first
+  full tour with the `build` job. A push to the branch still cancels its tour, so push only when
   the tour may start again. `MacQueue` (`scripts/tests/test_screenshots.py`)
   holds every macOS job to the group and the tour to the number.
   GitHub's docs do not give the limit, and it is not one number. Jobs
