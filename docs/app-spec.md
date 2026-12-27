@@ -1669,9 +1669,9 @@ the row says otherwise.
     screenshot inspection (Definition of done, item 5) carries over only
     when that run was on the same pull request; otherwise open that run's
     contact sheets and inspect them. GitHub keeps them longer than the
-    record. `scope` hands on when the oldest of that run's `build`, `tour`
-    and `tour-complete` jobs ended, and `tour-complete` fails when that is
-    over 7 days ago (the same `MAX_AGE`): a rerun of `tour-complete` alone
+    record. `scope` hands on when the oldest of that run's `build` and
+    `tour` jobs ended, and `tour-complete` fails when that is over 7 days
+    ago (the same `MAX_AGE`): a rerun of `tour-complete` alone
     reads what `scope` found in an earlier attempt. Its error says to rerun
     all jobs, which looks again.
   - *Writing*: the `vouch` job stores the record after `tour-complete`

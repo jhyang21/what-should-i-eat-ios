@@ -201,7 +201,6 @@ class RecordTests(unittest.TestCase):
         for why, jobs in {
             "build": [job("build", done=early), *legs(FULL), job("contact-sheet"), job("tour-complete")],
             "a leg": [job("build"), *legs(FULL - 1), *legs(1, done=early), job("contact-sheet"), job("tour-complete")],
-            "tour-complete": [job("build"), *legs(FULL), job("contact-sheet"), job("tour-complete", done=early)],
         }.items():
             with self.subTest(why=why):
                 self.assertEqual(self.find(jobs=jobs).ended, early)

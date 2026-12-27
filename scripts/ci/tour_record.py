@@ -32,12 +32,12 @@ not judge itself by accident; on any other base, whoever writes that branch
 writes the rules too. This is no wall: someone who can push to this
 repository can edit the workflow. It reads GITHUB_EVENT_NAME,
 GITHUB_EVENT_PATH (the base and the default branch, in GitHub's event),
-GITHUB_REPOSITORY and GH_TOKEN, needs full history, and writes `vouched=` to $GITHUB_OUTPUT: empty, or one line of
-JSON with the vouching run's `run`, `url`, `head`, `pull_request` and
-`ended`, the end of the oldest job its pass rests on: check_full_tour.py
-holds that to MAX_AGE again, since a rerun reuses this output. Empty
-means the tour runs; so does any error, and no output at all. It always
-exits 0.
+GITHUB_REPOSITORY and GH_TOKEN, needs full history, and writes `vouched=`
+to $GITHUB_OUTPUT: empty, or one line of JSON with the vouching run's `run`,
+`url`, `head`, `pull_request` and `ended`, the end of its oldest `build` or
+`tour` job: check_full_tour.py holds that to MAX_AGE again, since a rerun
+reuses this output. Empty means the tour runs; so does any error, and no
+output at all. It always exits 0.
 
 `vouch` also reads PR_NUMBER. screenshots.yml says when it may run; a run
 that passed by a record must not write one, or a pass could renew itself past
@@ -75,13 +75,12 @@ def full_tour_of_its_pull_request(rows: int, repo: str, api, now: datetime):
         builds = [job for job in jobs if job["name"] == "build"]
         legs = [job for job in jobs if job["name"].startswith(LEG)]
         toured = [*builds, *legs]
-        gate = [job for job in jobs if job["name"] == "tour-complete"]
         sheets = [job["conclusion"] for job in jobs if job["name"] == "contact-sheet"]
         number = record.get("pull_request")
         if (len(builds) != 1 or len(legs) != rows or any(job["conclusion"] != "success" for job in toured)
                 or sheets != ["success"] or type(number) is not int):
             return None
-        oldest = min((job["completed_at"] for job in [*toured, *gate]), key=eo.parse_time)
+        oldest = min((job["completed_at"] for job in toured), key=eo.parse_time)
         if now - eo.parse_time(oldest) > eo.MAX_AGE:
             return None
         head = api(f"pulls/{number}")["head"]

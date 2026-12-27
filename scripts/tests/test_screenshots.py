@@ -2274,14 +2274,14 @@ class TourScope(unittest.TestCase):
                 self.assertIn(self.NO_PROOF, line)
 
     def test_a_picked_area_with_no_state_runs_the_full_tour(self):
-        # ORDER has no meals state and no shell state.
+        """ORDER has no meals state and no shell state."""
         meals = f"{self.FEATURES}/Meals/MealsArea.swift"
         for case, named in ((dict(branch="meals"), "meals"), (dict(branch="decide", files=[meals]), "meals"),
                             (dict(branch="shell", files=[meals]), "shell, meals")):
             with self.subTest(case=case):
                 states, rows, line = self.scope(**case)
                 self.assertEqual((states, rows), ([], self.ROWS))
-                self.assertIn(f"{self.FULL}, because TourRegistry.swift has no state for what the draft changes: "
+                self.assertIn(f"{self.FULL}, because TourRegistry.swift has no state for an area the draft picks: "
                               f"{named}. ", line)
                 self.assertNotIn("Toured:", line)
 
@@ -2321,7 +2321,7 @@ class TourScope(unittest.TestCase):
             self.assertEqual(tour_scope.main(), 1)
 
     def test_a_drafts_files_come_from_the_merge_commit(self):
-        # A real repo, so the call into engine_only.py runs. A file moved out of an area still names the area.
+        """On a real repo, through engine_only.py. A file moved out of an area still names the area."""
         with tempfile.TemporaryDirectory() as folder:
             env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
                    "GIT_COMMITTER_EMAIL": "t@t"}
@@ -2721,7 +2721,7 @@ class FullTour(unittest.TestCase):
         return code, out.getvalue()
 
     def earlier(self, age=datetime.timedelta(hours=1)):
-        """The run `scope` hands on, its tour ended `age` ago."""
+        """The run `scope` hands on, its oldest job ended `age` ago."""
         ended = datetime.datetime.now(datetime.timezone.utc) - age
         return {"run": 12, "url": "https://github.com/o/r/actions/runs/12", "head": "c" * 40, "pull_request": 7,
                 "ended": ended.strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -2736,8 +2736,8 @@ class FullTour(unittest.TestCase):
         self.assertEqual(check_full_tour.age_problems(run, now), [])
         run["ended"] = "2026-12-05T11:59:59Z"
         self.assertEqual(check_full_tour.age_problems(run, now), [
-            "the full tour of run 12 ended 2026-12-05T11:59:59Z, over 7 days ago, so it no longer stands for this "
-            "one; rerun all jobs"])
+            "the oldest job of the full tour in run 12 ended 2026-12-05T11:59:59Z, over 7 days ago, so that tour no "
+            "longer stands for this one; rerun all jobs"])
         with self.assertRaises(KeyError):
             self.gate(json.dumps({name: value for name, value in run.items() if name != "ended"}))
 

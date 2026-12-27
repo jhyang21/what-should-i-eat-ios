@@ -56,8 +56,9 @@ anything else, and any error or doubt, runs it.
 On a pull request ci.yml runs the base commit's copy of this script, which
 reads the base's lists, so a change to these rules does not judge itself by
 accident. This is no wall: someone who can push to this repository can edit
-the workflow. On a push to main it runs the pushed commit's copy. A base without them fails the step,
-and the full path runs. Manual runs always run everything.
+the workflow. On a push to main it runs the pushed commit's copy. A base
+without them fails the step, and the full path runs. Manual runs always run
+everything.
 
   python3 -I -B "$RUNNER_TEMP/engine_only.py" decide   # the `changes` job
   python3 -I -B scripts/ci/engine_only.py vouch        # the `vouch` job

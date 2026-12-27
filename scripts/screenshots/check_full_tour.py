@@ -26,9 +26,9 @@ inputs (scripts/ci/tour_record.py). RUN is then that run, as the JSON the
 `scope` job hands on, and empty otherwise; NUMBER is this pull request. A
 skipped tour passes with such a run and only with one: there is no output to
 check, and the summary names the run and says whether the screenshot
-inspection carries over. That run's tour must have ended in the last
-MAX_AGE (engine_only.py): a rerun of `tour-complete` alone reads what
-`scope` found in an earlier attempt.
+inspection carries over. The oldest `build` or `tour` job of that run must
+have ended in the last MAX_AGE (engine_only.py): a rerun of `tour-complete`
+alone reads what `scope` found in an earlier attempt.
 
 Any other event (a manual run) is not gated: it prints the same problems
 as notices and exits 0.
@@ -86,8 +86,8 @@ def age_problems(run, now):
     one."""
     if now - parse_time(run["ended"]) <= MAX_AGE:
         return []
-    return [f"the full tour of run {run['run']} ended {run['ended']}, over {MAX_AGE.days} days ago, so it no longer "
-            "stands for this one; rerun all jobs"]
+    return [f"the oldest job of the full tour in run {run['run']} ended {run['ended']}, over {MAX_AGE.days} days ago, "
+            "so that tour no longer stands for this one; rerun all jobs"]
 
 
 def carried_over(run, number):

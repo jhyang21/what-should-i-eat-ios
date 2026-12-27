@@ -138,7 +138,7 @@ def draft_scope(branch, files, patterns, rows, order, weights):
         return full("the draft names no area and changes no area's files")
     empty = [area for area in areas if not any(name.startswith(TOUR_AREAS[area]) for name in order)]
     if empty:
-        return full(f"TourRegistry.swift has no state for what the draft changes: {', '.join(empty)}")
+        return full(f"TourRegistry.swift has no state for an area the draft picks: {', '.join(empty)}")
     prefixes = tuple(prefix for area in areas for prefix in TOUR_AREAS[area])
     states = [name for name in order if name.startswith(prefixes) or name == "gallery-index"]
     toured = [f"{area} states" for area in areas] + ["gallery-index"]
