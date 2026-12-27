@@ -1,0 +1,40 @@
+name: Tour retry
+
+on:
+  workflow_run:
+    workflows: [Screenshots]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: tour-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Checkout main (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/macos.env
+            scripts/ci/retry_tour.py
+            scripts/ci_workflow.py
+          sparse-checkout-cone-mode: false
+
+      - name: Rerun the jobs the queue cancelled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          python3 -I -B scripts/ci/retry_tour.py | tee -a "$GITHUB_STEP_SUMMARY"

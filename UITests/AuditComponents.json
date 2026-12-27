@@ -1,0 +1,111 @@
+{
+  "_rule": "Findings the screenshot tour accepts on every state, each keyed on the component that draws the element, not on a state. TourAudit's AcceptedComponentFinding decodes the key (name, type, element, identifier, identifierMatch, configs); scripts/lint_design.py checks every field. `component` is the one file, under Sources/WSIEDesign, that may set the identifier. `pairs` lists each token pair the audit could sample there, with the ratio computed from design/tokens.json, or \"not drawn\" for a fully clear foreground, in each appearance the configs run in. `drawnIn` names the file, under Sources/WSIEDesign, that refers to each of those tokens. Rules: DesignDoc.md, section 9.",
+  "components": [
+    {
+      "name": "primary button outline",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "wsie.primary",
+      "identifierMatch": "exactOrDotted",
+      "component": "Components/Buttons.swift",
+      "configs": [
+        "large-light",
+        "small-default",
+        "small-ax3"
+      ],
+      "pairs": [
+        {
+          "foreground": "onAccent",
+          "background": "accentFill",
+          "bar": "text",
+          "computed": {
+            "light": 9.36
+          }
+        },
+        {
+          "foreground": "onAccent",
+          "background": "accentFillPressed",
+          "bar": "text",
+          "computed": {
+            "light": 7.86
+          }
+        },
+        {
+          "foreground": "accentEdge",
+          "background": "accentFill",
+          "bar": "ui",
+          "computed": {
+            "light": 3.82
+          }
+        },
+        {
+          "foreground": "accentEdge",
+          "background": "accentFillPressed",
+          "bar": "ui",
+          "computed": {
+            "light": 3.21
+          }
+        },
+        {
+          "foreground": "accentEdge",
+          "background": "background",
+          "bar": "ui",
+          "computed": {
+            "light": 6.15
+          }
+        },
+        {
+          "foreground": "accentEdge",
+          "background": "surface",
+          "bar": "ui",
+          "computed": {
+            "light": 6.75
+          }
+        }
+      ],
+      "drawnIn": {
+        "onAccent": "Components/Buttons.swift",
+        "accentFill": "Components/PressStyle.swift",
+        "accentFillPressed": "Components/PressStyle.swift",
+        "accentEdge": "Components/PressStyle.swift",
+        "background": "Components/ScrollPage.swift",
+        "surface": "Components/PressStyle.swift"
+      },
+      "reason": "Light mode draws a 2 pt accentEdge stroke inside the primary button's edge. It is a UI part, held to 3:1, while the audit holds the button to the 4.5:1 text bar; the PNG of screenshots run 49227346650 measured the stroke, (122, 82, 10), at 3.82:1 on the fill. The audit flagged the button in large-light and small-default on every state that showed a large primary in that run, and in small-ax3 on gallery-questions; dark mode draws no stroke and gave no finding. So the stroke is most likely what it samples; the audit does not report colors.",
+      "owner": "design module maintainer",
+      "removeWhen": "accentEdge reaches 4.5:1 against the page, the card and both fills, or a probe on a newer Xcode shows the audit no longer flags a UI pair that meets 3:1; then any finding on a primary button is judged by the baseline again"
+    },
+    {
+      "name": "plate button title",
+      "type": "contrast",
+      "element": "staticText",
+      "identifier": "wsie.plate",
+      "identifierMatch": "exact",
+      "component": "Components/Questions.swift",
+      "configs": [
+        "large-light",
+        "large-dark",
+        "small-default",
+        "small-ax3"
+      ],
+      "pairs": [
+        {
+          "foreground": "textPrimary",
+          "background": "background",
+          "bar": "text",
+          "computed": {
+            "light": 15.06,
+            "dark": 15.57
+          }
+        }
+      ],
+      "drawnIn": {
+        "textPrimary": "Components/Questions.swift",
+        "background": "Components/ScrollPage.swift"
+      },
+      "reason": "The title sits on the bare page. The PNGs of screenshots run 49464321026 (gallery-buttons, all four configurations) show it whole, measured at 15.06:1 in light and 15.57:1 in dark, with the plate art ending 31.7 pt or more above it. The frame the audit gives the title is the whole button's, art included, and those PNGs measure the art against the page at 1.12:1 (white plate) and 1.27:1 (tan circle) in light and 1.39:1 in dark. So the art, which holds no text, is most likely what the audit samples; it does not report colors, and no probe without the art has been run.",
+      "owner": "design module maintainer",
+      "removeWhen": "the title's element gets a frame of its own, clear of the art, or a probe on a newer Xcode shows no contrast finding on the title; then any finding on it is judged by the baseline again"
+    }
+  ]
+}

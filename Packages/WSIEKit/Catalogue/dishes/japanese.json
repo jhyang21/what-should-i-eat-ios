@@ -1672,6 +1672,9 @@
     "fallback": "japanese"
    },
    "imageKey": "dish/agedashi-tofu",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Lightly fried silken tofu in warm soy-dashi broth with daikon and bonito",
    "review": {
     "status": "approved",
@@ -1749,6 +1752,9 @@
     "fallback": "japanese"
    },
    "imageKey": "dish/edamame",
+   "art": {
+    "form": "loose"
+   },
    "blurb": "Steamed young soybeans in the pod, tossed with sea salt",
    "review": {
     "status": "approved",
@@ -2226,6 +2232,9 @@
     "fallback": "japanese"
    },
    "imageKey": "dish/spicy-garlic-edamame",
+   "art": {
+    "form": "loose"
+   },
    "blurb": "Edamame in the pod tossed in a wok with garlic, chili, soy and sesame oil",
    "review": {
     "status": "approved",
@@ -2722,6 +2731,9 @@
     "fallback": "japanese dessert"
    },
    "imageKey": "dish/mitarashi-dango",
+   "art": {
+    "form": "skewer"
+   },
    "blurb": "Grilled rice dumplings on a skewer in a sweet soy glaze",
    "review": {
     "status": "approved",

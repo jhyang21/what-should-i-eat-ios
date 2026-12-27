@@ -146,7 +146,9 @@ struct WSIEGalleryButtonsPage: View {
         WSIEGalleryPageFrame(page: .buttons) {
             WSIEGallerySection(title: "Primary") {
                 WSIEPrimaryButton("I'm having this") {}
-                WSIEPrimaryButton("I'm having this") {}
+                // The identifier keeps the pressed copy's key apart from the
+                // plain one's whichever of the two identifiers SwiftUI keeps.
+                WSIEPrimaryButton("I'm having this", identifier: WSIEGalleryID.pressed) {}
                     .wsieGalleryPressed()
                 WSIEPrimaryButton("Finding places", isLoading: true) {}
                 WSIEPrimaryButton("Type a place", systemImage: WSIEIcon.forward, size: .compact) {}
@@ -229,15 +231,10 @@ struct WSIEGalleryChipsPage: View {
 // MARK: - Questions
 
 struct WSIEGalleryQuestionsPage: View {
-    @State private var cuisines: Set<String> = ["thai"]
     @State private var empty: Set<String> = []
 
     var body: some View {
         WSIEGalleryPageFrame(page: .questions) {
-            WSIEGallerySection(title: "Answers so far") {
-                WSIESoFarRow(label: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
-                WSIESoFarRow(label: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
-            }
             WSIEGallerySection(title: "Either or") {
                 Text("Noodles or rice?")
                     .wsieText(WSIEType.title)
@@ -248,18 +245,10 @@ struct WSIEGalleryQuestionsPage: View {
                     onPick: { _ in }, onEither: {}
                 )
             }
-            WSIEGallerySection(title: "Answer card pressed and picked") {
-                WSIEAnswerCard(WSIEGallerySample.cardOptions[0]) {}
-                    .wsieGalleryPressed()
-                WSIEAnswerCard(WSIEGallerySample.cardOptions[1], isSelected: true) {}
-            }
             WSIEGallerySection(title: "Yes, no, not sure") {
                 Text("Spicy today?")
                     .wsieText(WSIEType.title)
                 WSIEStackedQuestion(options: WSIEGallerySample.yesNoOptions) { _ in }
-            }
-            WSIEGallerySection(title: "Multi-choice, one picked") {
-                WSIEMultiChoiceQuestion(options: WSIEGallerySample.multiOptions, selection: $cuisines, doneTitle: "Done") {}
             }
             WSIEGallerySection(title: "Multi-choice, none picked") {
                 WSIEMultiChoiceQuestion(options: WSIEGallerySample.otherMultiOptions, selection: $empty, doneTitle: "Done") {}
@@ -272,6 +261,29 @@ struct WSIEGalleryQuestionsPage: View {
                     notSureTitle: "No idea",
                     onPick: { _ in }, onEither: {}, onNotSure: {}
                 )
+            }
+        }
+    }
+}
+
+// MARK: - Answers
+
+struct WSIEGalleryAnswersPage: View {
+    @State private var cuisines: Set<String> = ["thai"]
+
+    var body: some View {
+        WSIEGalleryPageFrame(page: .answers) {
+            WSIEGallerySection(title: "Answers so far") {
+                WSIESoFarRow(label: "So far", stickers: WSIEGallerySample.stickers, undoTitle: "Undo", onUndo: {})
+                WSIESoFarRow(label: "So far", stickers: [], undoTitle: "Undo", onUndo: nil)
+            }
+            WSIEGallerySection(title: "Answer card pressed and picked") {
+                WSIEAnswerCard(WSIEGallerySample.cardOptions[0]) {}
+                    .wsieGalleryPressed()
+                WSIEAnswerCard(WSIEGallerySample.cardOptions[1], isSelected: true) {}
+            }
+            WSIEGallerySection(title: "Multi-choice, one picked") {
+                WSIEMultiChoiceQuestion(options: WSIEGallerySample.multiOptions, selection: $cuisines, doneTitle: "Done") {}
             }
         }
     }
@@ -445,11 +457,6 @@ struct WSIEGalleryPlacesPage: View {
             // element on its screen.
             WSIEGallerySection(title: "Provider link only (no rating or count)") {
                 WSIEYelpAttribution(business: WSIEGallerySample.yelpBusiness(number: 4), linkTitle: "View on Yelp")
-            }
-            // The old source header stays shown until app-spec stops
-            // naming it and it is deleted (DesignDoc.md, Rating line).
-            WSIEGallerySection(title: "Source header (going)") {
-                WSIESourceHeader("From Apple Maps")
             }
             WSIEGallerySection(title: "Apple Maps source") {
                 WSIETag("Apple Maps")
