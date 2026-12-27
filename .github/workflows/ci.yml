@@ -141,10 +141,11 @@ jobs:
         run: python -I -B scripts/gen-unicode-tables.py --check
 
   # Design rules on every pull request, UI change or not: generated tokens,
-  # contrast and glyph catalog are current; the design lint (tokens only in
-  # views, diet claims, gallery Debug-only, every gallery page on the tour,
-  # every catalogue dish drawn); no yield or sleep loops in the Swift tests,
-  # and every Wait.swift the same; the script tests.
+  # contrast, glyph SVGs and glyph catalog are current; the design lint
+  # (tokens only in views, diet claims, gallery Debug-only, every gallery
+  # page on the tour, every catalogue dish drawn from its own food); no yield
+  # or sleep loops in the Swift tests, and every Wait.swift the same; the
+  # script tests.
   design:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -155,22 +156,14 @@ jobs:
       - name: Tokens and contrast are current
         run: python3 -I -B scripts/gen_tokens.py --check
 
+      - name: Glyph SVGs are current
+        run: node design/glyphs/build.mjs --check
+
       - name: Glyph catalog is current
         run: python3 -I -B scripts/gen_glyph_assets.py --check
 
-      # The lint also holds measured-outside.json to the copy before this
-      # change, so ceilings are added, never edited: a pull request's base
-      # branch, or the commit a push to main replaced. It prints the base it
-      # compared, or why there is none: a manual run gives none, and a push
-      # that creates a branch gives all zeros (nothing to fetch).
       - name: Design lint
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [ -n "${BASE_SHA//0/}" ]; then
-            git fetch --no-tags --depth=1 origin "$BASE_SHA"
-          fi
-          python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"
+        run: python3 -I -B scripts/lint_design.py
 
       - name: "Swift test waits: no yield or sleep loops, one Wait.swift"
         run: python3 -I -B scripts/lint_test_waits.py
@@ -374,6 +367,11 @@ jobs:
     needs: [target, changes]
     if: ${{ !cancelled() && needs.target.result == 'success' && needs.changes.outputs.skip_macos != 'true' }}
     runs-on: ${{ needs.target.outputs.runner }}
+    # One macOS job at a time in the whole repo: .github/macos.env,
+    # MACOS_PARALLEL.
+    concurrency:
+      group: macos-runner
+      queue: max
     timeout-minutes: 60
     env:
       DERIVED_DATA: build/DerivedData

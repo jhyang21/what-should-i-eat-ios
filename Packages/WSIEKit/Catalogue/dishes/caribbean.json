@@ -163,6 +163,9 @@
     "fallback": "jamaican"
    },
    "imageKey": "dish/oxtail-stew",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Oxtail braised until falling off the bone with butter beans in a rich gravy",
    "review": {
     "status": "approved",
@@ -261,6 +264,9 @@
     "fallback": "jamaican"
    },
    "imageKey": "dish/curry-goat",
+   "art": {
+    "form": "stew"
+   },
    "blurb": "Bone-in goat simmered with Jamaican curry powder, thyme and potato",
    "review": {
     "status": "approved",
@@ -616,6 +622,9 @@
     "fallback": "trinidadian"
    },
    "imageKey": "dish/doubles",
+   "art": {
+    "form": "flatbread"
+   },
    "blurb": "Two soft fried flatbreads holding curried chickpeas, tamarind and pepper sauce",
    "review": {
     "status": "approved",
@@ -789,6 +798,9 @@
     "fallback": "jamaican"
    },
    "imageKey": "dish/festival",
+   "art": {
+    "form": "roll"
+   },
    "blurb": "Sweet cornmeal dumpling, fried until crisp outside and soft within",
    "review": {
     "status": "approved",

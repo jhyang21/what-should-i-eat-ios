@@ -1,0 +1,97 @@
+{
+  "queue-attempt-1": {
+    "run": {"id": 1, "path": ".github/workflows/screenshots.yml", "event": "pull_request", "status": "completed", "conclusion": "failure", "run_attempt": 1, "run_number": 11, "head_sha": "1111111111111111111111111111111111111111", "head_branch": "area/1", "repository": {"id": 7}, "head_repository": {"id": 7}},
+    "jobs": [
+      {"name": "scope", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:34Z"}]},
+      {"name": "target / read", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:36Z"}]},
+      {"name": "tour (large, large-dark, dark, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-light, light, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-dark, dark, 1-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:45:06Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 3-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:16:45Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 1-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:47:45Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 2-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:45Z"}]},
+      {"name": "tour (small, small-default, light, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-light, light, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 4-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:37:46Z"}]},
+      {"name": "tour (small, small-default, light, 2-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:37:45Z"}]},
+      {"name": "contact-sheet", "conclusion": "failure", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:15:23Z"}]},
+      {"name": "tour-complete", "conclusion": "failure", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:15:32Z"}]}
+    ]
+  },
+  "queue-attempt-2": {
+    "run": {"id": 1, "path": ".github/workflows/screenshots.yml", "event": "pull_request", "status": "completed", "conclusion": "failure", "run_attempt": 2, "run_number": 11, "head_sha": "1111111111111111111111111111111111111111", "head_branch": "area/1", "repository": {"id": 7}, "head_repository": {"id": 7}},
+    "jobs": [
+      {"name": "tour (large, large-dark, dark, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "target / read", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:36Z"}]},
+      {"name": "tour (small, small-default, light, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-light, light, 2-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:21:29Z"}]},
+      {"name": "tour (large, large-light, light, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 1-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:47:45Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 3-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:16:45Z"}]},
+      {"name": "tour (small, small-default, light, 2-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:37:45Z"}]},
+      {"name": "tour (large, large-dark, dark, 1-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:45:06Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 2-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:45Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 4-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:37:46Z"}]},
+      {"name": "scope", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:34Z"}]},
+      {"name": "tour-complete", "conclusion": "failure", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:52:35Z"}]},
+      {"name": "contact-sheet", "conclusion": "failure", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:52:35Z"}]}
+    ]
+  },
+  "passed-attempt-3": {
+    "run": {"id": 1, "path": ".github/workflows/screenshots.yml", "event": "pull_request", "status": "completed", "conclusion": "success", "run_attempt": 3, "run_number": 11, "head_sha": "1111111111111111111111111111111111111111", "head_branch": "area/1", "repository": {"id": 7}, "head_repository": {"id": 7}},
+    "jobs": [
+      {"name": "tour (large, large-light, light, 1-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:58:20Z"}]},
+      {"name": "tour (large, large-dark, dark, 2-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:58:23Z"}]},
+      {"name": "tour (small, small-default, light, 1-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:58:22Z"}]},
+      {"name": "scope", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:34Z"}]},
+      {"name": "target / read", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:36Z"}]},
+      {"name": "tour (large, large-dark, dark, 1-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:45:06Z"}]},
+      {"name": "tour (large, large-light, light, 2-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T14:21:29Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 4-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:37:46Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 3-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:16:45Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 2-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:12:45Z"}]},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 1-of-4)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:47:45Z"}]},
+      {"name": "tour (small, small-default, light, 2-of-2)", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T13:37:45Z"}]},
+      {"name": "tour-complete", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T15:30:27Z"}]},
+      {"name": "contact-sheet", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T15:30:26Z"}]}
+    ]
+  },
+  "replaced-by-a-push": {
+    "run": {"id": 2, "path": ".github/workflows/screenshots.yml", "event": "pull_request", "status": "completed", "conclusion": "cancelled", "run_attempt": 1, "run_number": 12, "head_sha": "2222222222222222222222222222222222222222", "head_branch": "area/2", "repository": {"id": 7}, "head_repository": {"id": 7}},
+    "jobs": [
+      {"name": "scope", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T11:43:46Z"}]},
+      {"name": "target / read", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T11:43:37Z"}]},
+      {"name": "tour (large, large-light, light, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-light, light, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-dark, dark, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-default, light, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-dark, dark, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 1-of-4)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 4-of-4)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 3-of-4)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 2-of-4)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-default, light, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour-complete", "conclusion": "cancelled", "runner_name": null, "steps": []},
+      {"name": "contact-sheet", "conclusion": "cancelled", "runner_name": null, "steps": []}
+    ]
+  },
+  "cancelled-by-a-person": {
+    "run": {"id": 3, "path": ".github/workflows/screenshots.yml", "event": "pull_request", "status": "completed", "conclusion": "cancelled", "run_attempt": 1, "run_number": 13, "head_sha": "3333333333333333333333333333333333333333", "head_branch": "area/3", "repository": {"id": 7}, "head_repository": {"id": 7}},
+    "jobs": [
+      {"name": "scope", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T11:57:35Z"}]},
+      {"name": "target / read", "conclusion": "success", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T11:57:33Z"}]},
+      {"name": "tour (large, large-light, light, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-light, light, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-dark, dark, 1-of-2)", "conclusion": "cancelled", "runner_name": "runner", "steps": [{"started_at": "2026-12-25T12:07:32Z"}]},
+      {"name": "tour (small, small-default, light, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-default, light, 1-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (large, large-dark, dark, 2-of-2)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 2-of-4)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 4-of-4)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 1-of-4)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL, 3-of-4)", "conclusion": "cancelled", "runner_name": "", "steps": []},
+      {"name": "tour-complete", "conclusion": "cancelled", "runner_name": null, "steps": []},
+      {"name": "contact-sheet", "conclusion": "cancelled", "runner_name": null, "steps": []}
+    ]
+  }
+}

@@ -14,7 +14,7 @@ import Testing
 @Suite struct DietTruthTableLintTests {
     typealias Object = [String: Any]
 
-    static let pythonOnly: Set<String> = ["side-source", "obvious-flesh", "name-term"]
+    static let pythonOnly: Set<String> = ["art", "side-source", "obvious-flesh", "name-term"]
 
     // Read once and never written: safe to share across tests.
     nonisolated(unsafe) static let table: Object = {

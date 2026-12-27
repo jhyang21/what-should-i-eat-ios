@@ -196,6 +196,31 @@
     {"id": "leave_off", "means": "The cook adds the item at plating and leaves it off on request: a garnish, topping or side sauce. One item, never a base ingredient.", "allowsBase": false, "minSources": 0, "manyItems": false, "atPlating": true},
     {"id": "kitchen_version", "means": "Kitchens commonly make the dish without the items, under the same name (Ethiopian lentils cooked in oil instead of niter kibbeh for fasting; pho with vegetable broth and no fish sauce). The entry's sources name two US restaurants, each with its city and its own menu or site showing that whole version.", "allowsBase": true, "minSources": 2, "manyItems": true, "atPlating": false}
   ],
+  "art": {"form": [
+    {"id": "ball", "means": "Several balls piled on a plate."},
+    {"id": "corn_dog", "means": "One battered sausage on a stick, on a plate, with a zigzag of sauce and one end bitten so the sausage and cheese show.", "shows": [["hot_dog"], ["mozzarella"]]},
+    {"id": "crescent", "means": "One curved crescent with fold lines, on a plate."},
+    {"id": "dip", "means": "A bowl of smooth dip, with a swirl and a pool of oil on top."},
+    {"id": "disc", "means": "Two flat rounds stacked on a plate."},
+    {"id": "flat_cake", "means": "One round, flat cake with browned spots, on a plate."},
+    {"id": "flatbread", "means": "One wide flatbread with an uneven edge and browned spots, on a plate."},
+    {"id": "knot", "means": "Several knotted pieces piled on a plate."},
+    {"id": "loose", "means": "Loose pieces in a plain bowl, with no broth."},
+    {"id": "molded_cream", "means": "One pale molded pudding turned out on a plate."},
+    {"id": "pillow", "means": "Three puffed square pastries with white on top, on a plate."},
+    {"id": "porridge", "means": "A soup bowl full of creamy porridge."},
+    {"id": "ring", "means": "One ring with a hole in the middle, on a plate."},
+    {"id": "roll", "means": "Two rolls stacked on a plate."},
+    {"id": "skewer", "means": "Pieces on one stick, on a plate."},
+    {"id": "slab", "means": "One square cut piece on a plate: with its layers when the dish is built in layers, as lasagna is, and plain when it is not, as cornbread is."},
+    {"id": "split_biscuit", "means": "One round split in two, the top half set on the bottom half, on a plate."},
+    {"id": "spoon_dessert", "means": "A dessert eaten with a spoon from the dish it is served in: a mound in a bowl, as an ice is, or set in its ramekin, as a baked custard is."},
+    {"id": "stew", "means": "A soup bowl full of broth or sauce, with pieces on top."},
+    {"id": "sugared_ball", "means": "Several balls with white sugar on top, piled on a plate."},
+    {"id": "syrup_ball", "means": "Several brown balls in a pool of syrup."},
+    {"id": "tart", "means": "Three small open tarts with a filled crust, on a plate."},
+    {"id": "whole_steak", "means": "One steak, whole and not sliced, on a plate.", "shows": [["steak"]]}
+  ]},
   "sourceKinds": [
     {"id": "us_menu", "means": "A US restaurant's own menu or site (or the menu host it runs: Toast, SinglePlatform, Square), opened and read by the editor: the place, its city and state, the address read and the menu line. A listing or review site (Yelp, MenuPages, OpenTable, delivery apps), an article, a recipe or a search snippet is not one.", "provesSide": true}
   ],

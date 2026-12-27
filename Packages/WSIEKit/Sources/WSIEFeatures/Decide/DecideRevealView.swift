@@ -66,11 +66,10 @@ struct DecideRevealView: View {
             }
             .padding(.vertical, WSIESpace.s4)
         } action: {
-            WSIEPrimaryButton("I'm having this") {
+            WSIEPrimaryButton("I'm having this", identifier: DecideID.havingThis) {
                 let opened = model.havingThis(on: revision)
                 haptics?.confirm(opened, .imHavingThis)
             }
-            .accessibilityIdentifier(DecideID.havingThis)
             .wsieRevealStep(.controls, of: timeline, isRevealed: isRevealed)
             .modifier(TakesActsOnceSettled(model: model))
         }

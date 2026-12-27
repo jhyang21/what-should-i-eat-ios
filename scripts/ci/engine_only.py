@@ -674,7 +674,7 @@ SOURCE_TREE_READERS = {
     f"{PACKAGE_DIR}/Tests/WSIEServicesTests/ContractTests.swift":
         ["supabase/contract.json", f"{PACKAGE_DIR}/Sources/WSIEServices/Probe.swift"],
     f"{PACKAGE_DIR}/Tests/TourAuditTests/AuditLedgerTests.swift":
-        ["UITests/AuditWaivers.json", "UITests/AuditBaseline.json"],
+        ["UITests/AuditWaivers.json", "UITests/AuditBaseline.json", "UITests/AuditComponents.json"],
     f"{PACKAGE_DIR}/Tests/TourAuditTests/TourShardTests.swift":
         ["UITests/TourWeights.json", f"{PACKAGE_DIR}/Tests/TourAuditTests/tour-shard-cases.json"],
     f"{PACKAGE_DIR}/Tests/DishCatalogueTests/LintTests.swift":

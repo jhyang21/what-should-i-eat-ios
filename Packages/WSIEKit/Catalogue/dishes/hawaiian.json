@@ -684,6 +684,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/malasadas",
+   "art": {
+    "form": "sugared_ball"
+   },
    "blurb": "Yeast doughnuts fried and rolled in sugar, soft and eggy",
    "review": {
     "status": "approved",
@@ -765,6 +768,9 @@
     "fallback": "shaved ice"
    },
    "imageKey": "dish/shave-ice",
+   "art": {
+    "form": "spoon_dessert"
+   },
    "blurb": "Fine shaved ice soaked in fruit syrups with a condensed milk drizzle",
    "review": {
     "status": "approved",
@@ -850,6 +856,9 @@
     "fallback": "hawaiian"
    },
    "imageKey": "dish/haupia",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Firm coconut milk pudding cut into squares",
    "review": {
     "status": "approved",
