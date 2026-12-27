@@ -1492,9 +1492,12 @@ the row says otherwise.
     `tour` job and `tour-complete` ended in the last 7 days (`MAX_AGE`);
     and the tree rebuilt from the record's commits has the same key. The
     record's own age does not count, here or for `macos`: a rerun of
-    `vouch` alone makes a new record of an old pass. A base without the
-    script, an error or no such record means the tour runs. A manual run
-    always tours.
+    `vouch` alone makes a new record of an old pass. A rerun of some jobs
+    does not renew the others: on 2026-12-26 the jobs list
+    (`filter=latest`) of run 51918649241, after six attempts, still gave
+    each job that had not run again its first `completed_at`. A base
+    without the script, an error or no such record means the tour runs. A
+    manual run always tours.
   - *Passing*: `build`, every `tour` job and `contact-sheet` are skipped.
     `tour-complete` runs and passes, and its summary names the earlier run,
     its head commit and its pull request. The pass carries over. The
