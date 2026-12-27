@@ -338,7 +338,8 @@ minimum, labelled "Directions to <place name>"). The nearest row's
 Directions is primary; others are secondary. The number is the place's
 map pin number; where no map shows (Meals) there is no pin, so the row
 has no number (`number: nil`) and the name takes the badge's width; a
-row with no route to give has no Directions (`directions: nil`).
+row with no route to give has no Directions (`directions: nil`), and a
+place with no figure to show has no meta line (`meta: nil`).
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the
@@ -620,6 +621,8 @@ type-a-place rows show their line as the sheet field's message.
 | Places service down | none | Apple's places under the "Apple Maps" tag (`WSIETag`), the whole signal; no haptic, since the user has places |
 | No places service answered | Can't search right now. | "Try again" |
 | No saved meals | Nothing saved yet. | none |
+| No meals in History | No meals yet. | none |
+| Meals can't be read | Can't load meals. | "Try again" |
 
 "Close", at the top of every Nearby screen, goes back to the dish, so no
 state adds a second way back. Whenever there is a step to undo, Undo is
@@ -650,6 +653,9 @@ restrictions list, and is not a button (section 2, Tag).
 4. **Nearby.** Map with up to 3 pins; sheet with place rows and place chips.
 5. **Meals.** Saved and History in one screen with a segmented control.
    History rows ask "Did you eat it?" with Yes / No text buttons.
+   "Forget this dish" asks first, in a sheet over the rows.
+   A long list builds its rows a page at a time as you scroll, with no
+   "show more" button (`docs/app-spec.md`, 2.2).
 6. **Settings.** No captions, no group headings; once loaded, the home
    page has no primary button. Three groups, `s10` apart and `s3`
    inside. Food: Restrictions, one tappable card
@@ -829,6 +835,13 @@ Haptics setting turns them all off; there is no in-app switch.
   `.minimumScaleFactor(` outside `Typography.swift`. The tour's
   `dynamicType` audit also flags a clamp as a failure (probe run
   48773169558, every configuration).
+- Put text rows in a plain stack, not a `LazyVStack` or `LazyHStack`. The
+  lint refuses both names; a stack that holds no text takes
+  `// design-lint: allow <reason>` on its line. The Meals rows
+  failed the `dynamicType` audit in a lazy one (screenshots run
+  51852284315) and passed in a plain one with the same frames
+  (screenshots run 51870859196). A list with no small bound builds a window
+  of its rows (`docs/app-spec.md`, 2.2).
 - Above AX3 (AX4, AX5): the same layouts; content scrolls. Check, but the
   tour matrix covers default and AX3.
 
@@ -912,7 +925,13 @@ words under these rules and removes this sentence.
    say what did not change, and never say "try again" in text when a
    button says it.
 7. **Confirmations.** A title that is the question, one line of
-   consequence (what is lost), two buttons.
+   consequence (what is lost), two buttons: Cancel in the top row, then
+   the action, which repeats the question's words. When the question does
+   not name its subject, the name is content under the title. A
+   confirmation is one of our own screens, never the system's
+   `confirmationDialog` or `alert`: the app cannot fix the text the system
+   draws, and the `confirmationDialog` on Meals failed the Dynamic Type
+   audit.
 8. **Words leave the screen, not VoiceOver.** When a cut line carried
    meaning that sight now gets from layout or motion, keep it as the
    accessibility label, hint or announcement. The audit still passes.
@@ -1526,6 +1545,7 @@ These rules are enforced by checks, not by review.
   - any `.font` or built font outside `Typography.swift`, and any
     `.lineLimit` or `.truncationMode` there too (section 6);
   - a Dynamic Type clamp (section 6);
+  - a `LazyVStack` or `LazyHStack` (section 6);
   - a fixed `height:` or finite `maxHeight:` on a view that may hold text
     (section 6);
   - a number other than 0 and 1 anywhere but a count: a call argument

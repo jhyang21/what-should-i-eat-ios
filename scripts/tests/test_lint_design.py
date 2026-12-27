@@ -139,6 +139,11 @@ class Flags(unittest.TestCase):
         "List { Text(x) }",
         "List(items) { Text($0.name) }",
         "Form { Toggle(isOn: $on) { Text(x) } }",
+        "LazyVStack { rows }",
+        "LazyHStack { chips }",
+        "SwiftUI.LazyVStack\n{\n    rows\n}",
+        "let stack = LazyVStack<Rows>.self",
+        "// design-lint: allow holds images only\nLazyVStack { images }",
     ]
 
     def test_each_case_is_flagged(self):
@@ -210,6 +215,9 @@ class Passes(unittest.TestCase):
         "Capsule().frame(height: WSIESize.chip).overlay { Capsule().strokeBorder(WSIEColor.edge, lineWidth: WSIESize.hairlineWidth) }",
         "@Environment(\\.dynamicTypeSize) private var dynamicTypeSize",
         "Text(x).containerRelativeFrame(.horizontal)",
+        "LazyVStack { images } // design-lint: allow holds images only",
+        "/// Not a `LazyVStack`: its rows fail the audit.",
+        'let name = "LazyVStack"',
     ]
 
     def test_each_case_passes(self):
@@ -220,6 +228,9 @@ class Passes(unittest.TestCase):
     def test_allow_without_reason_is_flagged(self):
         problems = lint("x.padding(13) // design-lint: allow\n")
         self.assertTrue(any("needs a reason" in message for _, message in problems), problems)
+
+    def test_lazy_stack_names_the_way_out_once(self):
+        self.assertEqual(lint("\nLazyVStack(spacing: WSIESpace.s4) { rows }\n"), [(2, lint_design.LAZY_STACK)])
 
     def test_line_numbers_point_at_the_problem(self):
         problems = lint("let a = 1\n\nx.padding(16)\n")
@@ -2024,6 +2035,14 @@ class FeatureRules(unittest.TestCase):
         problems = self.check("Screen()\n    .padding()\n    .fullScreenCover(item: $route) { _ in Text(\"\") }")
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("View.swift:3: .fullScreenCover needs .behindPresentation("), problems)
+
+    def test_no_view_asks_with_a_system_dialog(self):
+        for dialog in ("confirmationDialog", "alert"):
+            with self.subTest(dialog=dialog):
+                problems = self.check(f"Screen()\n    .{dialog}(title, isPresented: $asking) {{ }}")
+                self.assertEqual(len(problems), 1, problems)
+                self.assertTrue(problems[0].startswith(
+                    f"View.swift:2: ask on a screen of our own, not .{dialog}("), problems)
 
 
 class Seams(unittest.TestCase):

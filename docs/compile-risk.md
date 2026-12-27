@@ -4,10 +4,11 @@ This repo is authored on Windows with no Xcode. Every SDK call, manifest
 API or build setting written from memory gets an entry here: the file and
 the symbol, which do not go stale as lines move. Do not cite line numbers;
 older entries that do lose them when next edited.
-Delete an entry once CI's macOS build proves it compiles or runs. The
-features typecheck proves nothing here: its Apple modules are stand-ins
-written from memory (`docs/app-spec.md`, 7.4). Work top to bottom when
-a run fails; fix every error from one run in one commit.
+Delete an entry once CI's macOS build compiles or runs the code it names;
+the same call compiling elsewhere does not remove it. The features
+typecheck proves nothing here: its Apple modules are stand-ins written
+from memory (`docs/app-spec.md`, 7.4). Work top to bottom when a run
+fails; fix every error from one run in one commit.
 
 ## 0. Get it building
 
@@ -421,15 +422,9 @@ Written on branch `design-meals-parts` for the Meals parts, from memory:
    `isSelected` on an `XCUIElementSnapshot`, and a `for` loop that takes
    labeled tuples apart by position. That a `Menu` reads as a
    `.button` element with its label is from memory; the tour shows it.
-5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
-   `WSIEDirectionsAction` called from a closure passed to
-   `WSIEIconButton`'s `() -> Void` action. That the closure takes the
-   view's main-actor isolation, so the call needs no `await`, is from
-   memory.
-6. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
+5. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
    on a button style's label reaching the button's element is from
-   memory; gallery pressed copies show it. `Segmented.swift`,
-   `WSIESegmentedControl` — `@Environment(\.displayScale)`.
+   memory; gallery pressed copies show it.
 
 Written on branch `audit-primary-rule` for the accepted-component audit rules, from
 memory:
@@ -925,3 +920,56 @@ Run time (open until the named check passes):
    finds them on `nearby-yelp`, `nearby-refined` and `nearby-loading`, and
    that the clear-top check accepts a card with no title line. Removed
    when the tour passes every Nearby state.
+
+## 10. Meals (branch `feature-meals`)
+
+The `macos` job of PR 60 built the Meals sources and ran
+`MealsModelTests`. The compile entries are gone.
+
+Run time (open until the named check passes):
+
+1. `MealsSheet`: `.task(id: scenePhase)` runs `resume()` on open and on
+   each return to `.active`, and `.onChange(of: model.events.mealsChanged)`
+   reloads. No test reaches the view; `MealsModelTests` covers what each
+   calls. Removed when a device pass shows a meal saved in Nearby appear in
+   an open Meals sheet, and a lookup again after the app returns from the
+   background.
+2. `MealsSavedRow`: `.task(id: MealsLookupKey?)`, nil while
+   `onScrollVisibilityChange` says the row is off screen, so only rows on
+   screen ask, once per load. Removed when a device run with
+   more saved Yelp meals than fit on screen shows asks only for the rows
+   shown (6.3).
+3. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
+   question as a `.staticText` and for Yes and No as `.button`, each by its
+   spoken label. Removed when the screenshot run passes it in all four
+   configurations.
+4. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
+   line returns `.systemAction`, so a tap on the logo or the link must
+   record `place_opened` and still open Yelp. `MealsModelTests` covers the
+   record alone. Removed when a device pass opens Yelp from both.
+5. `MealsListRow`: `onScrollVisibilityChange` must fire for a row already
+   on screen when it appears (Apple's page says it does), and for a row
+   that layout moves on or off screen with no scroll, such as after Remove
+   or when a place fills the row above (the page does not say). If it does
+   not, that row asks for its place only after the next scroll. No local
+   test shows it: fixtures look places up themselves. Removed when a device
+   run shows places on the first screen of Saved before any scroll, and on
+   a row that a Remove brought up.
+6. `MealsListRow`: the action fires at half of the row visible, so a row
+   more than twice the screen's height would never count as on screen: it
+   would not ask, and as the last built row it would end the list early.
+   Removed when the screenshot run passes `meals-saved-long`, and the
+   small-ax3 trees of `meals-saved` and `meals-history` show no row taller
+   than one screen.
+7. `TourChecks.mealsLongListGrows`: the last swipe down starts just below
+   the page's top and may carry on into the sheet and move or close it. The
+   check then fails; it cannot pass by mistake. Removed when the screenshot
+   run passes `meals-saved-long` in all four configurations.
+
+Known limit, `LivePlaceLookup.leave`: when a Meals row leaves the screen, the
+sheet closes or the list reloads, and no other lookup waits on the place,
+the ask is cancelled even if it was already sent. An ask cancelled before its
+answer arrives files nothing, so the next lookup may send it again and cost
+one more of the day's Yelp lookups. Yelp is off in the first public build. Removed
+when a sent request finishes and fills the cache, and only queued ones
+cancel.

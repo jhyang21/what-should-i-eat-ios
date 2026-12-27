@@ -324,6 +324,13 @@ final class ScreenshotTour: XCTestCase {
         save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
 
+    /// Where the top edge of `element` comes to rest; nil when it still
+    /// moves after `maxRestReads` reads.
+    @MainActor
+    static func restingY(_ element: XCUIElement) -> CGFloat? {
+        rest { element.frame.minY }
+    }
+
     /// One step down (`TourStep.down`), each wait timed into `waited`.
     /// Pixels cannot tell the bottom: the scroll bar is still fading there,
     /// so two screens differ (screenshots run 48675867887).
@@ -333,16 +340,16 @@ final class ScreenshotTour: XCTestCase {
         func rested() -> CGFloat? {
             let began = Date()
             defer { waited += Date().timeIntervalSince(began) }
-            return rest { end.frame.minY }
+            return Self.restingY(end)
         }
         return TourStep.down(from: shownY, maxStep: maxStep, maxDrags: Self.maxDragsPerStep,
                              rested: { rested() }, drag: { drag(app, from: Self.dragFrom, to: Self.dragTo) })
     }
 
     @MainActor
-    private func rest(_ read: () -> CGFloat) -> CGFloat? {
-        TourStep.rest(maxReads: Self.maxRestReads, read: read,
-                      pause: { Thread.sleep(forTimeInterval: Self.restInterval) })
+    private static func rest(_ read: () -> CGFloat) -> CGFloat? {
+        TourStep.rest(maxReads: maxRestReads, read: read,
+                      pause: { Thread.sleep(forTimeInterval: restInterval) })
     }
 
     @MainActor
@@ -383,7 +390,7 @@ final class ScreenshotTour: XCTestCase {
             }
             let lastItem = element.descendants(matching: .any)[last.label].firstMatch
             let step = TourStep.down(from: row.trailing, maxStep: row.frame.size.width, maxDrags: Self.maxDragsPerStep,
-                                     rested: { rest { lastItem.frame.maxX } },
+                                     rested: { Self.rest { lastItem.frame.maxX } },
                                      drag: { drag(element, from: Self.rowDragFrom, to: Self.rowDragTo) })
             guard case .rests(let trailing) = step else { return "did not step sideways: \(step)" }
             if TourStep.isBottom(restY: trailing, shownY: row.trailing) { break }
@@ -403,7 +410,7 @@ final class ScreenshotTour: XCTestCase {
     @MainActor
     private func bringBack(_ app: XCUIApplication, element: XCUIElement, end: XCUIElement, open: CGRect) -> Bool {
         for _ in 0..<Self.maxDragsPerStep {
-            guard rest({ end.frame.minY }) != nil else { return false }
+            guard Self.restingY(end) != nil else { return false }
             if AuditScreen.holds(open, element.frame) { return true }
             drag(app, from: Self.dragFrom, to: Self.dragTo)
         }
