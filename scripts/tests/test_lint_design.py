@@ -455,7 +455,7 @@ class Main(unittest.TestCase):
               "check_long_list", "check_color_pairs", "check_tour_time",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_ui_test_ids", "check_feature_rules",
               "check_unbound_marks", "check_seams",
-              "check_haptics_host", "check_nonisolated_identifiable", "check_dish_art")
+              "check_haptics_host", "check_nonisolated_identifiable", "check_saved_meal_writes", "check_dish_art")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -2154,6 +2154,46 @@ class NonisolatedIdentifiable(unittest.TestCase):
         self.assertEqual(self.check("import SwiftUI\n\nstruct Row: Identifiable { let id = 0 }"), [
             "Route.swift:3: struct Row conforms to Identifiable, so mark it nonisolated; under the target's "
             "main-actor default the conformance is isolated and Swift 6 rejects it (docs/app-spec.md, 1.2)"])
+
+
+class SavedMealWrites(unittest.TestCase):
+    """A function that saves or removes a saved meal raises `mealsChanged`
+    (check_saved_meal_writes)."""
+
+    REMOVE = "func remove() {\n    try store.savedMeals.remove(dishId: id, place: nil)\n%s}\n"
+    RAISE = "    events.mealsChanged += 1\n"
+
+    def check(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "Model.swift").write_text(code, encoding="utf-8")
+            return lint_design.check_saved_meal_writes(Path(tmp))
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_saved_meal_writes(), [])
+
+    def test_a_write_that_raises_nothing_fails(self):
+        silent = self.REMOVE % ""
+        for code in (silent, silent.replace("remove(dishId", "save(dishId"),
+                     self.REMOVE % "    // events.mealsChanged += 1\n",
+                     self.REMOVE % ("#if DEBUG\n" + self.RAISE + "#endif\n"),
+                     silent + "func other() {\n" + self.RAISE + "}\n"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [
+                    "Model.swift:2: saves or removes a saved meal and does not raise mealsChanged; another area "
+                    "then shows the old state (docs/app-spec.md, 1.4)"])
+
+    def test_a_debug_write_does_not_hide_a_shipped_one(self):
+        write = "    try store.savedMeals.save(dishId: id)\n"
+        problems = self.check("func save() {\n#if DEBUG\n" + write + "#endif\n" + write + "}\n")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("Model.swift:5: "), problems)
+
+    def test_a_raise_a_read_and_debug_code_pass(self):
+        for code in (self.REMOVE % self.RAISE, "func load() { try store.savedMeals.all() }",
+                     "func remove() { try store.history.remove(id) }",
+                     "#if DEBUG\n" + self.REMOVE % "" + "#endif\n"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
 
 
 class HapticsHost(unittest.TestCase):

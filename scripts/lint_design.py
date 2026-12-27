@@ -74,7 +74,8 @@ area's seam and the seam table of docs/app-spec.md, 3.2 disagree on a name
 or a label (check_seams); when RootScene stops hosting the shell's haptics
 player once, or other code hosts or makes one (check_haptics_host);
 when an Identifiable type in WSIEFeatures is not nonisolated
-(check_nonisolated_identifiable); when shipped
+(check_nonisolated_identifiable); when a function there saves or removes a
+saved meal and does not raise mealsChanged (check_saved_meal_writes); when shipped
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
 .unbound( (check_unbound_marks); when a rule of UITests/AuditComponents.json
 is malformed, states a token pair that misses its bar or its computed ratio,
@@ -1478,6 +1479,41 @@ def check_nonisolated_identifiable(features_dir=None):
     return problems
 
 
+SAVED_MEAL_WRITE = re.compile(r"\bsavedMeals\s*\.\s*(?:save|remove)\s*\(")
+MEALS_CHANGED = re.compile(r"\bmealsChanged\s*\+=\s*1\b")
+FUNCTION = re.compile(r"\bfunc\s")
+
+
+def check_saved_meal_writes(features_dir=None):
+    """Each function of shipped code in WSIEFeatures that saves or removes a
+    saved meal also raises `mealsChanged`, so every area that shows the
+    state hears of it (docs/app-spec.md, 1.4).
+
+    Not seen: where a function ends, since the check cuts at each `func`; a
+    second write with no raise of its own, since one raise clears the
+    function (`NearbyModel.toggleSave` has two:
+    `NearbyModelTests.aSaveOrUnsaveTellsMealsOnceItIsWritten`); a raise that
+    runs when the write throws; a write through an alias or in App/."""
+    features_dir = FEATURES_DIR if features_dir is None else features_dir
+    problems = []
+    for path in sorted(features_dir.rglob("*.swift")) if features_dir.exists() else []:
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+        in_debug = debug_flags(code)
+        starts = [0, *(match.start() for match in FUNCTION.finditer(code)), len(code)]
+
+        def shipped(pattern, start, end):
+            lines = (line_of(code, match.start()) for match in pattern.finditer(code, start, end))
+            return [line for line in lines if not in_debug[line - 1]]
+
+        for start, end in zip(starts, starts[1:]):
+            writes = shipped(SAVED_MEAL_WRITE, start, end)
+            if not writes or shipped(MEALS_CHANGED, start, end):
+                continue
+            problems.append(f"{shown(path)}:{writes[0]}: saves or removes a saved meal and does "
+                            "not raise mealsChanged; another area then shows the old state (docs/app-spec.md, 1.4)")
+    return problems
+
+
 HAPTICS_HOST = re.compile(r"\.wsieHaptics\(")
 SHELL_HAPTICS_HOST = re.compile(r"\.wsieHaptics\(\s*shell\.haptics\s*\)")
 HAPTICS_PLAYER = re.compile(r"\bWSIEHaptics\(")
@@ -2627,7 +2663,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

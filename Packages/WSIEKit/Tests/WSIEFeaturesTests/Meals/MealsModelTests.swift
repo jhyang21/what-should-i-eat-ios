@@ -486,6 +486,7 @@ extension MainActorTests {
             #expect(meals.model.places == places)
             #expect(meals.model.forgetting == nil)
             #expect(meals.events.tasteErased == 0)
+            #expect(meals.events.mealsChanged == 0, "an act that threw told Decide")
             #expect(meals.telemetry.events.isEmpty)
             act.perform(on: meals.model, meal: meal, entry: entry)
             #expect(meals.model.actFailure == nil, "the next act left the error line")
@@ -510,6 +511,55 @@ extension MainActorTests {
             #expect(meals.model.lastFailure == nil)
             await meals.model.lookUp(ref)
             #expect(lookup.placeAsks.count == 1, "a ref no saved meal names was asked for")
+        }
+
+        /// Each act that changes a meal or its history raises `mealsChanged`
+        /// once and reads the store once, the watcher's call included; Forget
+        /// does neither (docs/app-spec.md, 1.4).
+        @Test(arguments: MealsAct.allCases)
+        func anActRaisesMealsChangedOnceAndLoadsOnce(_ act: MealsAct) async throws {
+            let meals = try await Meals { deps in
+                try save(deps, places: [nil])
+                try record(deps, count: 1)
+            }
+            let meal = try #require(meals.model.saved.first)
+            let entry = try #require(meals.model.history.first)
+            let loads = meals.model.loadCount
+            act.perform(on: meals.model, meal: meal, entry: entry)
+            meals.model.mealsDidChange()
+            #expect(meals.model.lastFailure == nil)
+            #expect(meals.events.mealsChanged == (act == .forget ? 0 : 1))
+            #expect(meals.model.loadCount == loads + (act == .forget ? 0 : 1))
+        }
+
+        /// Decide and Meals on one store: Remove in Meals turns Decide's
+        /// bookmark off, and the next tap on it saves the dish again.
+        @Test func unsaveTurnsDecidesBookmarkOffAndTheNextTapSaves() throws {
+            let harness = try DecideHarness()
+            let decide = harness.model()
+            decide.justTellMe()
+            decide.settle()
+            #expect(decide.toggleSave())
+            let meals = MealsModel(deps: harness.deps, router: harness.router, events: harness.events)
+            meals.load()
+            let meal = try #require(meals.saved.first)
+            let before = harness.events.mealsChanged
+            meals.remove(meal)
+            #expect(harness.events.mealsChanged == before + 1)
+            decide.refreshSaved()
+            #expect(!decide.isPrimarySaved)
+            #expect(decide.toggleSave())
+            #expect(try harness.deps.store.savedMeals.meal(dishId: meal.dishId, place: nil) != nil)
+        }
+
+        /// A change another area makes is read once.
+        @Test func aChangeFromAnotherAreaIsReadOnce() async throws {
+            let meals = try await Meals()
+            let loads = meals.model.loadCount
+            meals.events.mealsChanged += 1
+            meals.model.mealsDidChange()
+            meals.model.mealsDidChange()
+            #expect(meals.model.loadCount == loads + 1)
         }
 
         /// Remove on a history row: the entry goes, its taste events stay.

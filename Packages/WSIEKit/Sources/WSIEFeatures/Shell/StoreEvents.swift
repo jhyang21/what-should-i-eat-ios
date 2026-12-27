@@ -10,6 +10,7 @@ final class StoreEvents {
     /// Reset taste, Forget dish or Delete everything. Decide drops its
     /// snapshot and starts the next session from the new log.
     var tasteErased = 0
-    /// A meal saved, removed or confirmed. Meals reloads.
+    /// A meal saved or removed in any area, or a history entry removed or
+    /// answered in Meals. Decide rereads its bookmark and Meals reloads.
     var mealsChanged = 0
 }

@@ -930,10 +930,11 @@ Run time (open until the named check passes):
 
 1. `MealsSheet`: `.task(id: scenePhase)` runs `resume()` on open and on
    each return to `.active`, and `.onChange(of: model.events.mealsChanged)`
-   reloads. No test reaches the view; `MealsModelTests` covers what each
-   calls. Removed when a device pass shows a meal saved in Nearby appear in
-   an open Meals sheet, and a lookup again after the app returns from the
-   background.
+   reads again unless the model already read that change. `DecideRootView`
+   watches the same counter under the sheet and rereads its bookmark. No
+   test reaches either view; `MealsModelTests` covers what each calls.
+   Removed when a device pass shows the reveal's bookmark off after Remove
+   in Meals, and a lookup again after the app returns from the background.
 2. `MealsSavedRow`: `.task(id: MealsLookupKey?)`, nil while
    `onScrollVisibilityChange` says the row is off screen, so only rows on
    screen ask, once per load. Removed when a device run with

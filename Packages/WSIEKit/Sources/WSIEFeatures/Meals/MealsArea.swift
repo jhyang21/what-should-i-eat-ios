@@ -54,8 +54,7 @@ struct MealsSheet: View {
             WSIEAnnounce.post(MealsCopy.words(for: failure))
         }
         .onChange(of: model.events.mealsChanged) {
-            // Another area saved, removed or confirmed a meal.
-            if loads { model.load() }
+            if loads { model.mealsDidChange() }
         }
         .task(id: scenePhase) {
             // On open, and each time the scene becomes active again: a

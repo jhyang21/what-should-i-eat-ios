@@ -86,6 +86,16 @@ writer bumps and the readers watch: `restrictionsChanged`, `tasteErased`
 (Reset taste, Forget dish, Delete everything), `mealsChanged`. This is the
 only way one area learns another area wrote to the store.
 
+A write that adds or removes a saved meal raises `mealsChanged` once it
+succeeds, never when it throws, whichever area makes it: Decide's
+bookmark, Nearby's, Remove on a Meals saved row and Delete everything.
+Remove on a Meals history row and an answer to "Did you eat it?" raise
+it too. Decide reads it for its bookmark and Meals for its rows. A Meals
+act reads the store itself, so Meals does not read again for the rise it
+made. `check_saved_meal_writes` (`scripts/lint_design.py`) fails a
+function in WSIEFeatures that saves or removes a saved meal and does not
+raise it.
+
 - On `restrictionsChanged`, A calls `DecideModel.rebuild()` (2.5), the same
   path a relaunch uses. A revealed dish then never breaks a restriction the
   user just added (D4).
@@ -1051,7 +1061,7 @@ these. The shell writes all four with placeholder bodies in phase 8.
 |---|---|---|
 | A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:readEpoch:)`, with `readEpoch: @escaping SnapshotEpochReader` (2.5, "Epoch"); on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `router.sheet` and `router.nearby` (read), `events.restrictionsChanged` (read), `events.mealsChanged` (read, and `+= 1` after a bookmark) |
 | B | `NearbyArea.cover(route:deps:router:events:restored:save:)`, with `restored: NearbySaved?` and `save: @MainActor (NearbySaved) -> Void` (2.5, "Nearby's slot") | `router.closeNearby()`, `events.mealsChanged += 1`, `save` |
-| C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
+| C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read, and `+= 1` after Remove on either list and after an answer) |
 | D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome`, `try await env.setTelemetryEnabled(_:)` and `env.telemetryEnabled() -> Bool` (2.1, "The data-sharing switch"), each through a closure |
 
 `check_seams` (`scripts/lint_design.py`) holds this table to the code: each
@@ -1401,6 +1411,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data) | owed by branch B: a `NearbySaved` test that its encoded keys hold no `Place` field, coordinate or Yelp text |
 | The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |
 | Every area's haptics reach the phone, once (3.2, "Haptics") | `check_haptics_host` (`lint_design.py`, shell): `RootScene` hosts `.wsieHaptics(shell.haptics)` exactly once, no other shipped code in WSIEFeatures or `App/` hosts one, and only `AppShell` makes a `WSIEHaptics`; `AppShellTests.onlyTheLiveShellPlaysHaptics` | a device check that a haptic played from inside the Nearby cover is felt (the host sits under the cover's presenter); owner: the phone pass (section 8) |
+| A write that adds or removes a saved meal raises `mealsChanged` (1.4) | `check_saved_meal_writes` (`lint_design.py`, shell); `MealsModelTests.anActRaisesMealsChangedOnceAndLoadsOnce` and `.unsaveTurnsDecidesBookmarkOffAndTheNextTapSaves` | a device check that the reveal's bookmark goes off after Remove in Meals (`docs/compile-risk.md`, 10); owner: the phone pass (section 8) |
 | An `Identifiable` type in WSIEFeatures is `nonisolated` (1.2) | `check_nonisolated_identifiable` (`lint_design.py`, shell) | — |
 | One failed epoch read costs at most one write: a save, or a start, which then stays on home; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell); `DecideModelTests.oneFailedEpochReadCostsOneWrite`, `oneFailedEpochReadCostsOneStart`, `aModelKeptAfterAWipeWritesNothingEvenAfterAFailedRead` (Decide) | — |
 | A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side), `DecideModelTests.noWritesAfterDeleteEverything` (Decide) | — |
@@ -1890,6 +1901,9 @@ VoiceOver on: after a refine chip or a tile tap, the phone reads the new
 dish's name and reason once. The app moves no focus (D16), and the new
 dish is a new view, so check too that focus does not land somewhere
 unhelpful, such as the top bar.
+
+Save a dish on the reveal, open Meals, remove it there and close Meals:
+the reveal's bookmark is off, and a tap turns it on again (1.4).
 
 Haptics, which no test or screenshot shows: the error tap when a rebuild
 fails, and none after Delete everything.

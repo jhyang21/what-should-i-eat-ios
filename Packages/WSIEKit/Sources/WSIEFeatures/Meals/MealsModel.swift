@@ -119,6 +119,8 @@ final class MealsModel {
     /// ask again; until then rows show their dishes and ask nothing.
     private(set) var lookupsOpen = false
     var forgetting: MealsForgetting?
+    /// `events.mealsChanged` at the newest read.
+    @ObservationIgnored private var changesRead = 0
     /// Refs whose lookup finished un-cancelled in this load; each is asked
     /// at most once per load. Calls that overlap all reach the lookup,
     /// which joins them into one ask per ref (`LivePlaceLookup`, R4).
@@ -160,6 +162,7 @@ final class MealsModel {
     /// too, so a place dropped then comes back.
     func load() {
         dropAgedPlaces()
+        changesRead = events.mealsChanged
         loadCount += 1
         asked = []
         do {
@@ -178,6 +181,14 @@ final class MealsModel {
         }
         let refs = Set(saved.compactMap(\.place))
         places = places.filter { refs.contains($0.key) }
+    }
+
+    /// `events.mealsChanged` rose. Reads the store unless a read since the
+    /// rise already ran: each act reads for itself, and a second read would
+    /// say a failure twice and send the rows to ask again.
+    func mealsDidChange() {
+        guard changesRead != events.mealsChanged else { return }
+        load()
     }
 
     var builtSaved: ArraySlice<SavedMeal> { savedWindow.built(saved) }
@@ -288,6 +299,7 @@ final class MealsModel {
             fail(.remove)
             return
         }
+        events.mealsChanged += 1
         load()
     }
 
@@ -302,6 +314,7 @@ final class MealsModel {
             fail(.remove)
             return
         }
+        events.mealsChanged += 1
         load()
     }
 
@@ -318,6 +331,7 @@ final class MealsModel {
             fail(.answer)
             return
         }
+        events.mealsChanged += 1
         load()
         if took && ate {
             record(.mealConfirmed, dishId: entry.dishId, mode: entry.mode)
