@@ -94,6 +94,9 @@ Use one `ButtonStyle` for this; never animate press by hand in a feature.
 
 The one "go" on a screen: "Just tell me" (the plate, below), "I'm having
 this", Directions on the nearest place (icon only). Never two on one screen.
+It carries the identifier `wsie.primary`, or `wsie.primary.<id>` given
+`identifier:` (`WSIEPrimaryID`); the tour accepts its light-mode outline
+finding by that prefix (section 9).
 
 | State | Look |
 |---|---|
@@ -154,8 +157,6 @@ it a button at least `minTapTarget` tall. VoiceOver reads "Remove Open
 now", then, when struck, "not applied to this search". Every refinement in
 force gets one. A diet word's
 tag is not a button, since the restrictions own it.
-`WSIETag` replaces the "From Apple Maps" header (`WSIESourceHeader`), which the
-gallery still shows until app-spec stops naming it and it is deleted.
 
 ### Segmented control
 
@@ -217,11 +218,81 @@ The empty plate on the decide screen is the "Just tell me" button: a
 `neutral` placemat at `glyphHero` with an empty plate and the label "Just
 tell me" under it, no caption (Copy, rule 2). It uses primary-button
 semantics (VoiceOver: button, "Just tell me"). "Help me choose" sits under
-it as a secondary button.
+it as a secondary button. The title carries the identifier `wsie.plate`
+alone (`WSIEPlateID`), by which the tour accepts the contrast finding on it
+(section 9); an identifier a caller sets names the button.
 
 On the reveal the same spot shows the dish glyph at `glyphHero` (section
 4). Glyph rules live in `design/glyphs/README.md`. The glyph is decorative
 (`accessibilityHidden`); the dish name is the label.
+
+**The picture is true.** One rule draws every dish from its ingredients; no
+dish has a map of its own. The vessel and the toppings show only food the
+typical recipe has, never a food the diner can leave out, and never a class
+that one of the dish's diet claims excludes. A food with no drawing is left
+out, not swapped for another, and so is one a diner would not see, such as
+yogurt in a marinade. A sauce alone on an empty vessel is not a picture of a
+dish. The fried or halved egg is the sign for "has egg": the catalogue does
+not hold how the egg is cooked. The empty plate means "no dish", so no dish
+looks like it.
+
+**Accepted likenesses.** A drawing may stand for a near kind of the food it
+was drawn for. A name with a dot is a vessel's fill: croissants, egg tarts
+and beignets share one round pastry. The table is every likeness the data
+declares; the names are catalogue ids. Foods that look the same at icon
+size, such as a mussel and a clam, share a drawing without a line here. A
+near kind must have every allergen and diet class that the drawn foods share
+(the Class check), so a picture of meat, egg or dairy never stands for a
+food without it. A script test holds the table to
+`design/glyphs/dish-art.json`.
+
+| Drawing | Also stands for |
+|---|---|
+| `chicken_pieces` | roast_duck |
+| `beef_slices` | beef_heart, beef_tongue, beef_tripe |
+| `beef_chunks` | veal |
+| `lamb_chunks` | goat |
+| `pulled_pork` | char_siu, chicharron, ground_pork, ham_hock, pork_ribs |
+| `chashu` | cha_lua |
+| `bacon` | ham, pancetta, serrano_ham |
+| `sausage` | pepperoni, spam |
+| `calamari` | octopus |
+| `fish_fillet` | yellowtail |
+| `claw` | imitation_crab |
+| `clams` | oyster |
+| `fried_tofu` | yuba |
+| `soft_egg` | century_egg |
+| `beans` | anko, red_bean_paste, urad_dal |
+| `chickpeas` | butter_bean, fava_bean, soybean |
+| `peas` | mung_bean |
+| `fritter` | youtiao |
+| `potato` | taro |
+| `cooked_greens` | grape_leaves |
+| `green_beans` | okra |
+| `cucumber` | zucchini |
+| `avocado` | guacamole |
+| `fries` | tater_tots, yuca |
+| `chips` | fried_pita, puri, saltine_cracker |
+| `mango` | green_papaya, jackfruit, melon, peach, pineapple |
+| `berries` | grape |
+| `feta` | halloumi, paneer |
+| `salsa` | marinara |
+| `chocolate` | chocolate_sprinkles, hazelnut_spread |
+| `red_onion` | shallot |
+| `olives` | caper |
+| `sour_cream` | cream_cheese, mascarpone, ricotta |
+| `basil` | curry_leaf |
+| `cilantro` | dill |
+| `chili_slices` | scotch_bonnet |
+| `nori` | seaweed_salad, wakame |
+| `sandwich.roll` | bagel, bao_bun, biscuit, english_muffin, sourdough, white_bread |
+| `wrap.flour` | bara, egg_roll_wrapper, lumpia_wrapper, pita, spring_roll_wrapper |
+| `flatbread.toast` | english_muffin |
+| `flatbread.pancake` | crepe, waffle_batter |
+| `flatbread.pupusa` | dosa_batter, idli_batter |
+| `pastry.round` | bagel, cornbread, cornmeal, croissant, pizza_dough, tapioca, biscuit, wheat_flour |
+| `pastry.pie` | cake_batter, kataifi, ladyfinger |
+| `cup.coffee` | chocolate_syrup, cola |
 
 ### Answer card (reveal screen)
 
@@ -873,8 +944,82 @@ words under these rules and removes this sentence.
     part, and the first finding on one fails the tour and names the key.
     A new finding fails the tour. A baseline entry that no finding matched
     in a configuration it lists fails as stale, so the file only shrinks
-    unless someone adds to it in a reviewed commit. Before each screen's
-    audit the tour reads the element tree and tells the ledger which
+    unless someone adds to it in a reviewed commit.
+    Two findings pass on every state instead, each keyed on the component
+    that draws it, never on its words. They are the rules of
+    `UITests/AuditComponents.json`, one file that both sides read: the tour
+    decodes each rule's key (`AcceptedComponentFinding`), and the design
+    lint checks every field and refuses one it does not know. No Swift
+    source holds a rule. Each rule also gives:
+    - **Its owner in code.** An identifier lets any element that carries it
+      pass at any contrast, so `component` names the one file that may set
+      it: once, through an enum's `static let prefix`, on the view that
+      draws the rule's element type. The lint fails other code, in the
+      package, the app or the UI tests, that spells the identifier or names
+      the enum. The one copy is `AuditPolicy.primaryPrefix`, for UI tests.
+      The lint reads source text, so an identifier joined from parts passes it.
+    - **Its pairs.** `pairs` states every token pair the audit could sample
+      on the component, with the contrast ratio **computed** from
+      `tokens.json`. That is not a measurement; a figure measured from a PNG
+      stands only in `reason`, with its run. Each pair gives a ratio, or
+      `not drawn` for a fully clear foreground, for each appearance the
+      rule's configurations run in and for no other. The lint computes each
+      again and fails one under its WCAG 2.2 bar (4.5:1 for text, SC 1.4.3;
+      3:1 for an edge, SC 1.4.11), one that is not the ratio stated, one on
+      a translucent background, and one `tokens.json` does not declare with
+      that bar. Each appearance needs a drawn text pair, and an edge is
+      stated against every color `contrastEdges` says it touches. There is
+      no lower bar for large text: no rule needs one, and one would have to
+      come with a check of the type size.
+    - **Where its tokens are.** `drawnIn` names, for each token stated, a
+      WSIEDesign file whose code refers to it. It may be another file than
+      `component`: the press style draws the primary's fill, and the scroll
+      page draws the page. This is a presence check, not proof of what is
+      drawn. A finding names the element, not the colors sampled, so neither
+      the lint nor the tour sees a component that draws another pair, as
+      long as the stated tokens still stand in those files. What is left
+      is `gen_tokens.py --check` and the undeclared-pair lint, which hold
+      every declared pair to its bar, and the tour's finding count.
+
+    The lint also fails a baseline entry that lists a finding a rule
+    accepts, since the tour would call that entry stale. Each job writes how
+    many findings each rule accepted to `components.txt`; the run summary
+    sums them, which shows a jump, and warns for each configuration where a
+    rule accepted none. On a full tour such a warning means that the finding
+    is gone there, so the configuration or the rule goes, or that the
+    identifier no longer reaches the element.
+
+    *Primary button outline.* Contrast on a button whose
+    identifier is `wsie.primary` or starts with `wsie.primary.`, in the
+    three light configurations. What the audit samples there is most likely
+    not text. Light mode draws a 2 pt `accentEdge` outline inside the
+    button's edge, a UI part that meets its 3:1 bar against both fills, the
+    page and the card, while the audit holds the button to the 4.5:1 text
+    bar. The label passes that bar on both fills, and dark mode draws no
+    outline and gives no finding. The rule keys
+    on the component, not the state, so a new screen with a primary button
+    needs no entry, and every other finding on the screen is judged as
+    before. `WSIEPrimaryButton` sets the identifier; a caller passes
+    `identifier:`. The lint refuses `.accessibilityIdentifier` or
+    `.wsieIdentifier` chained onto the button, which would replace it, but
+    not one a helper modifier sets (`wsieGalleryPressed`). A UI test that
+    finds a primary by id builds it with `AuditPolicy.primaryID(_:)`, since
+    it cannot import WSIEDesign. Owner: design module maintainer. The rule
+    goes when `accentEdge` reaches 4.5:1 against the page, the card and both
+    fills, or when a probe on a newer Xcode shows the audit no longer flags
+    a UI pair at 3:1.
+    *Plate button title.* Contrast on a static text whose identifier is
+    `wsie.plate`, that and no longer one, in all four configurations. The
+    title is `textPrimary` on `background`, and the PNGs of run 49464321026
+    show it whole, with the art 31.7 pt or more above it. The frame the
+    audit gives the title is the whole button's, art included, so the art,
+    which holds no text and is faint against the page, is most likely what
+    it samples; no probe without the art has been run. A clip on the
+    title still fails, and so does contrast on a subtitle, which carries no
+    identifier. Owner: design module maintainer. The rule goes when the
+    title's element gets a frame of its own, clear of the art, or when a
+    probe on a newer Xcode shows no contrast finding on it.
+    Before each screen's audit the tour reads the element tree and tells the ledger which
     elements the screen shows whole (the frames read inside the audit's
     handler come after the audit scrolls, so they are not what the
     screenshot shows). Whole means inside the clear part of
@@ -891,48 +1036,52 @@ words under these rules and removes this sentence.
     on what lies behind the element where the audit measured it, and the
     handler's frame is that place: in screenshots run 49000989956 it
     measured 30 of 34 new contrast findings under the status bar or at the
-    window's bottom edge, on text our pairs put at 15:1. So a contrast
-    finding is judged on the spot only when that frame also shows whole in
-    the clear part; otherwise it is owed the same way
-    (`AuditTypePolicy.judgedWhereMeasured`). Owner: design module. The
-    run summary's "Measured outside the clear part" table counts, per
-    type and configuration, the findings whose handler frame lay outside
-    the clear part (each such line in the audit logs carries
-    `measured=outside`). The field goes when that table shows 0 in all
-    four configurations of a tour run. Until then the count may not grow
-    unseen: `scripts/screenshots/measured-outside.json` holds a ceiling
-    per configuration, all types together, and the summary job fails when
-    a run counts more and warns when it counts fewer. Entries are added,
-    never edited, and the last is in force, so the file is the count's
-    history. The lint checks that the first entry and a raise give a
-    reason (lowering needs none), and, given the copy before the change by
-    CI's design job (a pull request's base, or the commit a push to main
-    replaced), that each of its entries is still there unchanged. The lint
-    prints which base it compared, or why there is none (a manual run, or
-    a push that created its branch). If the base has the file only at
-    another path, that copy is the base, so a move keeps its entries. A ceiling
-    counts findings, not the elements they sit
-    on: if one counted finding goes away while a new fault on another
-    element is measured outside the clear part, the count holds and the
-    run passes. The count at the top will not reach
-    0 while the audit measures text that the status-bar backdrop (section
-    2, Scrolling) hides. Run 49052112064 counted 57 (10 large light, 18
-    large dark, 13 small default, 16 small AX3): 33 under the backdrop and
-    24 at the window's bottom edge or under the pinned bar. A real contrast
-    fault the audit only ever measures outside the clear part still fails
-    `gen_tokens.py --check` or the undeclared-pair lint. Text clipping does
-    not depend on what is behind the text, so clipped-text findings are
-    judged wherever measured.
+    window's bottom edge, on text our pairs put at 15:1. A contrast finding
+    measured outside the clear part is therefore one of two kinds. On an
+    element its screen does not show whole it is owed, as above. On an
+    element its screen does show whole it is judged at once: it fails
+    unless `UITests/AuditBaseline.json` lists it or a component rule accepts
+    it, and the verdict says where it was measured. It is not owed, because
+    the screen that made the finding would then pay it unjudged. An entry
+    names the element, not the place, so it also accepts a finding measured
+    inside the clear part; the reviewer reads the place from the audit log
+    and gives it in the reason. Run 49000989956 had a finding of the second
+    kind ('Lotus Thai' at y 2.7, under the clock). In run 51885996591 all 46
+    findings measured outside were of the first kind, so no entry was needed
+    when this rule came in, and it has not yet judged a real finding. If one
+    comes and goes between runs, its entry would be needed in one and stale
+    in the next: the design module maintainer then moves the text or probes
+    the audit, and does not add and remove the entry by turns.
+    The run summary's "Measured outside the clear part" table counts both
+    kinds, per type and configuration (each such line in the audit logs
+    carries `measured=outside`). The count fails nothing: it depends on
+    which text a screen happens to cut, so it moves with the layout, and
+    the ceilings it once had let a new fault take the place of one that
+    went away. What this leaves open: a finding that is owed and then paid
+    passes with no person judging it. In run 51885996591 that was 27 of the
+    46; an entry or a component rule names the other 19.
+    `gen_tokens.py --check` and the undeclared-pair lint catch such a fault
+    only when the colors themselves are at fault, not when something behind
+    the text is, and a rise past a ceiling, which failed the run while
+    there were ceilings, now shows only in the table. The tag, the table and
+    `AuditTypePolicy.judgedWhereMeasured` go when the table shows 0 in all
+    four configurations of a tour run. Owner: design module. The count will
+    not reach 0 while the audit measures text that the status-bar backdrop
+    (section 2, Scrolling) hides. Run 49052112064 counted 57 (10 large
+    light, 18 large dark, 13 small default, 16 small AX3): 33 under the
+    backdrop and 24 at the window's bottom edge or under the pinned bar.
+    Text clipping does not depend on what is behind the text, so a
+    clipped-text verdict does not say where it was measured.
     Under the pinned action bar only the bar's own elements count as whole
-    (`AuditScreen`): a page element the audit scrolled under the opaque bar
-    is owed, as under the status bar. This rests on one assumption: the
+    (`AuditScreen`): a page element under the opaque bar does not, as under
+    the status bar. This rests on one assumption: the
     frame the handler reads is where the audit measured the element. Each
     finding's line in `<state>.audit.txt` gives that frame and the frames
     read before the audit (`before=`); a contrast finding whose handler
     frame matches neither the pre-audit frame nor any position a scroll of
-    the page could give, or a finding judged on the spot whose PNG shows
-    clear contrast where the handler frame says it was measured, would
-    show the assumption failing.
+    the page could give, or a finding measured inside the clear part whose
+    PNG shows clear contrast where the handler frame says it was measured,
+    would show the assumption failing.
     The tour measures the clear part's top as the top of the gallery index
     heading right after launch (78 pt on the large phone, 63 pt on the
     small one, at every text size), at the start of a run and again at the
@@ -1012,23 +1161,27 @@ words under these rules and removes this sentence.
     clock) fails the tour, unless an `AuditTimeout` in the policy names
     its state, type and configuration, with an owner and a removal
     condition. An entry means "this call may fail to run here", on any
-    screen of the state. Each entry gives its own cause. On
-    gallery-places the suspect is the runner's load: run 49195459523 ran
-    gallery-places-02's contrast call in every configuration that had
-    timed out there in earlier runs, and the pre-tour checks of run
-    49195618368 read one-minute load averages of 323 to 561 with 69 to
-    77 MB free. On gallery-longPlaces it is the page: the call runs out
-    of time on the same screens run after run, at loads as low as 23
-    (the entry's reason gives the runs). A call that never runs on the
-    same screen is not a load timeout, so the entry names those screens,
-    per configuration, as known non-runs (`KnownNonRun`), each with the
-    run whose PNG was measured and its text contrast measured by hand
-    from that PNG (every text shown whole below the status bar, its glyph
-    pixels against its frame's commonest colour), in its `measured`; the
-    entry's reason gives the lowest. The floor below does not count a
-    screen whose call ran out of time in every configuration that has
-    it, each naming it as a known non-run; a screen whose call left no
-    row still fails, since no timeout allows a call that never logged.
+    screen of the state. Each entry gives its cause as far as it is
+    known. On gallery-places it goes with where the page rests: in the
+    jobs at hand from four runs, over every state, 10 of the 128
+    contrast calls with a text wholly under the status bar (its whole
+    frame between the top of the screen and the bar's lower edge) ran
+    out of time, two of them on gallery-places-06 in small-ax3, and none
+    of the 798 with no text even partly under it. What else it takes is
+    not known (the entry's reason gives the runs and the rest of the
+    count). On gallery-longPlaces the call ran out of time on the same
+    three screens in run after run, at recorded loads from 14 to 486,
+    and has since run on two of them (the entry's reason gives the
+    runs). Where a call keeps running out of time on the same screen,
+    the entry names that screen, per configuration, as a known non-run
+    (`KnownNonRun`), with the run whose PNG was measured and its text
+    contrast measured by hand from that PNG (every text shown whole
+    below the status bar, its glyph pixels against its frame's commonest
+    colour), in its `measured`; the entry's reason gives the lowest. The
+    floor below does not count a screen whose call ran out of time in
+    every configuration that has it, each naming it as a known non-run;
+    a screen whose call left no row still fails, since no timeout allows
+    a call that never logged.
     The tour reports such a call as "a known non-run in
     AuditPolicy.swift; not judged by the audit; measured by hand in run
     N", and the run summary lists it every run the same way. The summary
@@ -1042,10 +1195,26 @@ words under these rules and removes this sentence.
     contrast fault to fix, not a call to stop judging. Owner: design
     module maintainer. A known non-run goes when a probe finds the cause
     and the page or the tour changes, or after two full runs in a row
-    run the call on its screen. A call that ran where a timeout allows
-    it not to is no fault. A call that did not run skips the stale check
-    only for the elements that screen showed, so the rest of the state
-    is still checked. Only the time-limit error counts
+    that run the call on its screen or no longer have the screen. In a
+    row means consecutive full runs of the page as it now stands, on any
+    branch; a later run of that same page, full or not, where the call
+    times out there breaks the row. A timeout's own `removeWhen` counts
+    runs the same way, over every screen of the page; a single known
+    non-run goes by its own rule, whatever that says. A call that ran
+    where a timeout allows it not to is no fault. A call that did not
+    run skips the stale check only for the elements that screen showed,
+    so the rest of the state is still checked. Fix the page first where
+    it shows more than an app screen would. The contrast call's time
+    rises with the answer cards with a glyph shown whole: on the largest
+    phone, gallery-questions-04 took 8.0 and 8.9 s with 8 of them (run
+    49464321026). Taller titles then moved the page down 12 pt and put
+    10 whole on that screen, and the call ran out of time there in both
+    large configurations, retry included (run 51852284315). A question
+    asks with at most six cards (section 2), so the page is now two,
+    `questions` and `answers`, with at most six such cards whole on any
+    screen; screens with six took 3.1 to 7.4 s on that phone, the three
+    plain yes, no and not sure rows above them included.
+    Only the time-limit error counts
     (`AuditCallError.timeLimit`, the domain and code such calls threw in
     runs 49098849350 and 49104220515); a call that ends with any other
     error, or on a state, type or configuration no timeout names, fails
@@ -1229,9 +1398,10 @@ words under these rules and removes this sentence.
     lists the job under "Simulator booted again before the tour", noting
     that the quiet step did not run again, so that job's timings are not a
     quiet simulator's. Its seconds stay out of `TourWeights.proposed.json`,
-    and the run counts toward no timeout or known non-run verdict, since
-    those read the runner's load (`rebooted_jobs`); if not,
-    the job fails with the state and the reason. Run 49420479748 lost two
+    and the run does not count as a full run toward removing a timeout
+    or a known non-run, for the same reason (`rebooted_jobs`), though a
+    call that times out in it still breaks a row; if not, the job fails
+    with the state and the reason. Run 49420479748 lost two
     shards this way with only the build between the boot and the tour
     (the quiet step was not in that run, and it never shuts the simulator
     down); the workflow calls `simctl shutdown` only after the tour. Another project on the same
@@ -1279,8 +1449,18 @@ These rules are enforced by checks, not by review.
   Swift or `design/contrast.md` is stale, or a text pair is under 4.5:1 (UI
   parts and edges 3:1, skeleton shapes 1.25:1). An edge whose colors are
   already a text pair is held to the text pair's 4.5:1 and gets no second
-  row. `python scripts/gen_glyph_assets.py --check` does the same
-  for the glyph catalog.
+  row. `node design/glyphs/build.mjs --check` and
+  `python scripts/gen_glyph_assets.py --check` do the same for the glyph
+  SVGs and the glyph catalog.
+- **Dish art.** The design lint runs the seven checks of
+  `scripts/gen_dish_art.py` on every catalogue dish: Bare (some food
+  shows, more than a sauce),
+  Base (the vessel shows only the dish's food), Trace (each topping draws an
+  ingredient), Class (nothing a claim excludes, no likeness across a diet
+  class), Coverage (each ingredient has a row or is listed as not drawn),
+  Dead data (no unused glyph, row or unknown name) and Placeholder (no dish
+  is the empty plate). It fails too if `DishArt.json` is stale. The rule and
+  the checks are in `design/glyphs/README.md`, Dish art.
 - **Design lint.** `python scripts/lint_design.py` scans WSIEDesign (not
   generated files), `App/` and every target in `Package.swift` that depends
   on WSIEDesign, read from the manifest; it fails if a Swift file outside
@@ -1324,14 +1504,14 @@ These rules are enforced by checks, not by review.
     lacks, a type the policy does not ratchet, no element type, a label not
     in its lower-case form or an unknown configuration, or repeats a state,
     type and element (section 9);
+  - a rule of `UITests/AuditComponents.json` that lacks a field or has an
+    unknown one, names a token, bar, element type, audit type or
+    configuration the lint does not know, states a ratio that misses its
+    bar or is not the computed one, or whose identifier or tokens are not
+    where it says (section 9);
   - an `AuditTimeout` that names a state, type or configuration the tour
     lacks, lists no configurations, or is written in a shape the lint
-    cannot read; a `scripts/screenshots/measured-outside.json`
-    that lacks a configuration, has a malformed entry, sets or raises a
-    ceiling without a reason, or edits or drops an entry of the copy
-    before the change (a pull request's base, or the commit a push to main
-    replaced, at its path or, if moved, at its old one); and a
-    `longestPlaceList` in the gallery that differs from
+    cannot read; and a `longestPlaceList` in the gallery that differs from
     `PlaceFilters.maximumLimit` (section 9);
   - a color pair `tokens.json` does not declare: text in a color on the
     page grounds (`contrastGrounds.page`) or on a fill around it, a
@@ -1462,6 +1642,12 @@ These rules are enforced by checks, not by review.
     that wait on a gap) is empty (`scripts/screenshots/check_full_tour.py`;
     `docs/app-spec.md`, 7.1). A pull request merges only after it passed on
     its final head commit (CLAUDE.md, Definition of done).
+  - *The queue.* Tour jobs run one at a time, in turn with every other
+    macOS job (`MACOS_PARALLEL` in `.github/macos.env`; `docs/app-spec.md`,
+    7.1). A tour job GitHub cancels in the runner queue is rerun by
+    `macos-retry.yml` (`MACOS_ATTEMPTS`, same file). A new shard row
+    splits the same states further, so it adds one more set-up, build and
+    simulator quieting to a full tour's time.
   - *The rule.* No tour step should pass 30 minutes
     (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
     the contact sheet both read). The fix is another shard row; never
@@ -1530,7 +1716,7 @@ These rules are enforced by checks, not by review.
   job chose sent no folder or lacks one of its n baselines (a draft's
   one job per configuration is whole, not sharded), so a lost job is an error, not
   a short proposed baseline. The sheet judges what reached the files:
-  audit findings, retried calls, shards, ceilings and timing. The tour
+  audit findings, retried calls, shards and timing. The tour
   jobs are the gate for every failure the tour reports only to XCTest; the
   `contact_sheet.py` docstring lists them all, each XCTest assertion site
   carries a `// tour-failure:` tag naming its item (or `logged`, when the

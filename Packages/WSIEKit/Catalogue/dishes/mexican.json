@@ -2112,6 +2112,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/tres-leches-cake",
+   "art": {
+    "form": "slab"
+   },
    "blurb": "Sponge cake soaked in three milks and topped with whipped cream",
    "review": {
     "status": "approved",

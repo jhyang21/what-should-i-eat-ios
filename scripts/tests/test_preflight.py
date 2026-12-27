@@ -156,6 +156,11 @@ class ReaderTests(unittest.TestCase):
                         "      - name: 'Lint: no loops'\n        run: curl https://x/a:b # c: d\n")
         self.assertEqual([c.line for c in ci_workflow.read("x.yml", text=text).commands], ["curl https://x/a:b"])
 
+    def test_an_empty_flow_mapping_is_an_empty_mapping(self):
+        self.assertEqual(ci_workflow.load("permissions: {} # none\non: push\n"), {"permissions": {}, "on": "push"})
+        with self.assertRaises(WorkflowError):
+            ci_workflow.load("permissions: {}\n  contents: read\n")
+
     def test_shapes_it_cannot_read_raise(self):
         steps = "  a:\n    runs-on: ubuntu-latest\n    steps:\n"
         cases = {
@@ -533,13 +538,6 @@ class TiedToCiTests(unittest.TestCase):
         words = ci_line("macOS runner is set")
         self.assertEqual(words[:4], ["grep", "-q", preflight.MACOS_RUNNER_PATTERN, preflight.MACOS_ENV])
 
-    def test_design_lint_runs_the_ci_line_on_the_merge_base(self):
-        s = step("design lint")
-        self.assertEqual(s.subst, {"BASE_SHA": "merge-base"})
-        argv = preflight.argv_of(s, {"merge-base": "abc123"})
-        self.assertEqual(argv, [sys.executable, "-I", "-B", "scripts/lint_design.py", "--measured-outside-base",
-                                "abc123"])
-
     def test_lint_cases_compare_reads_the_file_the_export_wrote(self):
         values = {"runner-temp": "TMP"}
         export = preflight.argv_of(step("lint cases export"), values)
@@ -680,9 +678,9 @@ class NeedTests(unittest.TestCase):
         with mock.patch.object(preflight, "UNICODE_PIN", preflight.unicodedata.unidata_version):
             self.assertIsNone(preflight.missing_need(s, ARGS, {}))
 
-    def test_no_merge_base_skips_the_design_lint(self):
+    def test_no_merge_base_skips_the_shipped_migrations_check(self):
         with mock.patch.object(preflight, "merge_base", lambda: ""):
-            self.assertIn("no origin/main", preflight.missing_need(step("design lint"), ARGS, {}) or "")
+            self.assertIn("no origin/main", preflight.missing_need(step("shipped migrations are frozen"), ARGS, {}) or "")
 
     def test_ci_pins_are_read(self):
         for need, (ci_pin, _) in preflight.VERSIONS.items():

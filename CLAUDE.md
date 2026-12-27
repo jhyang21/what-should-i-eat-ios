@@ -37,8 +37,11 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   from `project.yml`. CI writes `Config/Secrets.xcconfig`.
 - **No local Xcode.** Authored on Windows. The engine targets test with the native Windows
   Swift toolchain (`scripts\swiftw.cmd test` from `Packages/WSIEKit`; WSL has
-  no outbound network on this PC). They also run on Linux in CI
-  ; everything else is checked by GitHub Actions. One push
+  no outbound network on this PC). They also run on Linux in CI.
+  `scripts/typecheck_features.py` compiles WSIEFeatures and runs its tests
+  on Windows and Linux against stand-ins for Apple's modules
+  (`docs/app-spec.md`, 7.4), which proves nothing about an Apple call;
+  everything else is checked by GitHub Actions. One push
   per layer or feature; fix every error from a run in one commit.
 - **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation
   only, never read the system clock or system RNG, and sort dictionary
@@ -63,7 +66,10 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   TestFlight run with `create_profile=true` may write to it.
 - The macOS runner, Xcode and CI's XcodeGen release are set once, in
   `.github/macos.env` (the fallback is written there). Never put a macOS
-  runner label or Xcode version in a workflow.
+  runner label or Xcode version in a workflow. macOS jobs take turns on it:
+  every one is in the concurrency group `macos-runner` (`MACOS_PARALLEL`,
+  same file). `macos-retry.yml` reruns a tour or CI macOS job the runner
+  queue cancelled (`MACOS_ATTEMPTS`, same file).
 - **Public-repo hygiene.** No sibling product names, personal names, local
   user paths or Supabase project refs in tracked files; CI's `hygiene` job
   (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's
@@ -97,6 +103,12 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
    the tool, or say in the PR which steps were skipped or ran on another
    version. Preflight prints the local Python version but does not
    compare it with CI's.
+   With `--swift`, preflight also compiles `WSIEFeatures` and its tests
+   with stand-ins for Apple's modules (run
+   `python -I -B scripts/typecheck_features.py --fetch` once per worktree).
+   A pass shows the feature code agrees with our own modules. It proves
+   nothing about an Apple API: only a Mac build retires a
+   `docs/compile-risk.md` entry (`docs/app-spec.md`, 7.4).
    Engine or catalogue changes also pass the safety mutants on the changed
    files (`python -I scripts/safety-mutants.py --touching <paths>`). This is
    a local step today: no PR job runs it. The full set runs nightly on main

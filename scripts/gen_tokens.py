@@ -113,6 +113,21 @@ def ratio(fg, bg):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def is_clear(palette, role):
+    """True when a color token is fully transparent, so nothing is drawn."""
+    return split(rgba(palette[role], role))[3] == 0
+
+
+def token_ratio(palette, foreground, background):
+    """The WCAG contrast ratio of two color tokens in one mode's palette. A
+    translucent background has no ratio of its own: what shows through it
+    is not known here."""
+    ground = rgba(palette[background], background)
+    if split(ground)[3] != 1:
+        raise TokenError(f"contrast: background {background} is translucent, so {foreground} on it has no one ratio")
+    return ratio(rgba(palette[foreground], foreground), ground)
+
+
 def edge_pairs(tokens):
     """The pairs each edge in contrastEdges makes: the edge against every fill
     it outlines and every color around it, all as UI parts. A primary button's
@@ -159,12 +174,10 @@ def contrast_report(tokens):
             for role in (pair["fg"], pair["bg"]):
                 if role not in palette:
                     raise TokenError(f"contrast: {role} missing from color.{mode}")
-            fg = rgba(palette[pair["fg"]], f"color.{mode}.{pair['fg']}")
-            bg = rgba(palette[pair["bg"]], f"color.{mode}.{pair['bg']}")
-            if pair.get("edge") and split(fg)[3] == 0:
+            if pair.get("edge") and is_clear(palette, pair["fg"]):
                 cells.append("not drawn")
                 continue
-            value = ratio(fg, bg)
+            value = token_ratio(palette, pair["fg"], pair["bg"])
             ok = value >= need
             cells.append(f"{value:.2f} {'ok' if ok else 'FAIL'}")
             if not ok:

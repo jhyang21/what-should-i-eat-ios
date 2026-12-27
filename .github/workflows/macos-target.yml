@@ -1,14 +1,17 @@
 name: macOS target
 
-# Called by ci.yml, screenshots.yml and testflight.yml. Reads the macOS runner label from
-# .github/macos.env, the one place that picks the runner and Xcode (the
-# fallback is written there).
+# Called by ci.yml, screenshots.yml and testflight.yml. Reads the macOS runner label
+# and how many macOS jobs may run at once from .github/macos.env, the one
+# place that sets them and Xcode (the fallback is written there).
 on:
   workflow_call:
     outputs:
       runner:
         description: "runs-on label for macOS jobs"
         value: ${{ jobs.read.outputs.runner }}
+      parallel:
+        description: "max-parallel for a matrix of macOS jobs"
+        value: ${{ jobs.read.outputs.parallel }}
 
 permissions:
   contents: read
@@ -19,6 +22,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       runner: ${{ steps.read.outputs.MACOS_RUNNER }}
+      parallel: ${{ steps.read.outputs.MACOS_PARALLEL }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

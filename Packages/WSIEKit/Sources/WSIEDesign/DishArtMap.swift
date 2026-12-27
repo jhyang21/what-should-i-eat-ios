@@ -11,10 +11,10 @@ public nonisolated struct WSIEDishArtSample: Sendable, Hashable, Decodable {
 
 /// The drawn dish for every catalogue dish, by dish id
 /// (design/glyphs/README.md, Dish art). scripts/gen_dish_art.py writes
-/// Resources/DishArt.json from the catalogue and holds the rules; this type
-/// only reads it. The design lint fails when a catalogue dish has no entry,
-/// so nil means an id the catalogue does not hold, such as a saved dish the
-/// catalogue has since dropped: draw `WSIEDishArt.emptyPlate` for it.
+/// Resources/DishArt.json from each dish's ingredients and holds the rule;
+/// this type only reads it. The design lint fails when a catalogue dish has
+/// no entry or its art shows food it lacks, so nil means an id the catalogue
+/// does not hold, such as a saved dish it has since dropped: draw `WSIEDishArt.emptyPlate` for it.
 ///
 /// Main actor, the module default, because SwiftPM's generated
 /// `Bundle.module` takes the module's default isolation; views are its only
@@ -22,8 +22,7 @@ public nonisolated struct WSIEDishArtSample: Sendable, Hashable, Decodable {
 public enum WSIEDishArtMap {
     public static func art(forDish id: String) -> WSIEDishArt? { file?.dishes[id] }
 
-    /// One dish per catalogue format, drawn by the rules where the format
-    /// has a dish with no hand map, for the gallery.
+    /// One dish per catalogue format, for the gallery.
     public static var formatSamples: [WSIEDishArtSample] { file?.formatSamples ?? [] }
 
     /// `nonisolated`, like the types it holds, so its Decodable conformance

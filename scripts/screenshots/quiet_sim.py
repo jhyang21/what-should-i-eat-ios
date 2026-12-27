@@ -10,7 +10,7 @@ waits for the simulator's launchd to answer, then for each service runs
 job list and the disabled list back. A service that will not stop, or comes
 back, is a warning and a job-summary line, never a failure: the tour runs
 either way. A simulator that is not Booted is left alone; the tour's own
-booted check then fails the job with a record of why. A services file that
+booted check then records why and boots it again. A services file that
 breaks its own rules, or any error this script did not expect, marks the
 step failed, and the workflow lets the tour run after it
 (continue-on-error); the script tests refuse such a file first.

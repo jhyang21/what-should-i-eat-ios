@@ -92,6 +92,13 @@ jobs:
   tour:
     needs: [target, scope]
     runs-on: ${{ needs.target.outputs.runner }}
+    # One macOS job at a time in the whole repo (.github/macos.env,
+    # MACOS_PARALLEL), so no job waits for a runner long enough for GitHub to
+    # cancel it. `queue: max` keeps every waiting job; the default keeps one
+    # and cancels the rest.
+    concurrency:
+      group: macos-runner
+      queue: max
     # Set-up and build take about 15 minutes, quieting the simulator at most
     # 11, the tour step at most 55, and the steps after it at most their own
     # limits (TourUploads in scripts/tests/test_screenshots.py adds them up;
@@ -99,6 +106,9 @@ jobs:
     timeout-minutes: 91
     strategy:
       fail-fast: false
+      # Puts one of this run's tour jobs in the group's line at a time, so
+      # another pull request's macOS job waits for one of them, not ten.
+      max-parallel: ${{ fromJSON(needs.target.outputs.parallel) }}
       # One configuration per job, each on a fresh simulator. Two tours in
       # one job did not fit: the second test runner failed to start on the
       # same boot (run 48669187392), and with a reboot the small leg passed

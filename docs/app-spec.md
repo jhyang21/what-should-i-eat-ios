@@ -1118,8 +1118,8 @@ question screen keeps each screenshot addressable and rerunnable on its
 own. All 42 are registered; `UITests/TourPending.json` lists none, since
 the gaps three waited on (G3, G5, G6) have merged. The first full tour
 (screenshots run 49243723279) measured the first 39 in every
-configuration, and `TourWeights.json` stamps each of those weights with
-that run. `nearby-apple`, `nearby-apple-refined` and
+configuration; `TourWeights.json` stamps each weight with the run that
+measured it. `nearby-apple`, `nearby-apple-refined` and
 `nearby-empty-refined` came later and are stamped `"estimate"` until a run
 measures them; `tour-complete` fails on an estimate.
 
@@ -1177,7 +1177,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Engine steps stay fast enough for the main actor | none (timing printed, not gated) | `wsie-sim --gates` timing gates in the `linux` job (engine, 2.3) |
 | Telemetry queue fits its store | `DataTelemetryQueueStoreTests` (shell) and the repository bound (data), G2 | — |
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
-| Every dish has art | none | dish-art coverage check (design, G10) |
+| Every dish has true art | none | the seven dish-art checks in the design lint (design, G10) |
 | VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
 | Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
@@ -1408,6 +1408,160 @@ the row says otherwise.
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
+- macOS jobs take turns. The runner label gives one to four machines at a
+  time, and GitHub cancels a job that waits 15 to 50 minutes for one, so
+  ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
+  `.github/macos.env` (with its owner and the condition that raises it) is
+  the tour's `max-parallel`, and every macOS job (`tour`, `macos` in
+  `ci.yml`, `beta` in `testflight.yml`) is in the concurrency group
+  `macos-runner` with `queue: max`: one runs, the rest wait in the group,
+  before they ask for a runner, and none replaces another. A run has one
+  tour job in line at a time, so two pull requests' tours alternate and a
+  `macos` job waits for one tour job of each run, not a whole tour. This
+  trades speed for a tour that finishes: it uses one machine even when the
+  label would give four. At 15 to 35 minutes a job, a full tour of ten
+  runs for 2.5 to 6 hours, plus the wait for a machine before each job
+  (none to 50 minutes), and about twice that beside another. A push to the
+  branch still cancels its tour, so push only when the tour may start
+  again. `MacQueue` (`scripts/tests/test_screenshots.py`) holds every
+  macOS job to the group and the tour to the number.
+  GitHub's docs do not give the limit, and it is not one number. Jobs
+  were cancelled after 44 minutes in run 51734894298, 40 to 50 in the
+  `macos-26` trial (PR #55), and 32 to 37 and then exactly 15 in attempts
+  1 and 2 of run 51790453496. Run 51734894298 also showed that a job held
+  by `max-parallel` is outside the runner's queue: GitHub created each tour
+  job only when the one before it ended. And it showed what turns cannot
+  fix: its first job waited 35 minutes and passed, and its second was
+  alone in line and was cancelled because no machine came. On 2026-12-25,
+  three of four full tours lost jobs to the queue, and no job failed a
+  test.
+  A rerun of the failed jobs, once the run has ended, takes in the
+  cancelled jobs, and the gate reads the earlier attempts' artifacts too
+  (run 51790453496 passed on its third attempt).
+- `macos-retry.yml` makes that rerun, for a tour job and for the `macos` job
+  of `ci.yml`, on a pull request and on `main`. It starts when a Screenshots
+  or CI run ends, and reruns the failed jobs only when every job that did not
+  pass is a Mac job lost to the queue: cancelled, with no runner and no step,
+  and with GitHub's annotation "The job was not acquired by Runner of type
+  hosted". The annotation is the proof, since a job that a person or a newer
+  push cancels in the queue looks the same without it. The jobs that need the
+  Mac job (`contact-sheet` and `tour-complete`; `vouch` in CI) do not count:
+  they fail or are skipped because it did not pass.
+  A job skipped by its own `if:` does not count either: it neither stops a
+  rerun nor starts one.
+  It does not rerun a run with a real failure or a job cancelled after it
+  started, a run that a person or a newer push cancelled (such a run ends
+  as `cancelled`, and the jobs that need the Mac job are cancelled too), a run
+  whose branch has moved on or has a newer
+  run (a higher run number for the same event and branch; on a pull request
+  both workflows cancel the older run, so rerunning it would cancel the new
+  one), a run whose pull request is closed or
+  merged, a fork's run, or a run at its last attempt
+  (`MACOS_ATTEMPTS` in `.github/macos.env`, with its owner and the
+  condition that removes it all). The rule is `decide` in
+  `scripts/ci/retry_macos.py`; `scripts/tests/test_retry_macos.py` runs it
+  on recorded runs and holds the workflow to its three permissions and to
+  main's code. A rerun must still pass `tour-complete`. Past the last
+  attempt, rerun by hand: `gh run rerun <id> --failed`. `beta` is not
+  covered: a person starts each TestFlight run, watches it and reruns it.
+  A push to `main` or a manual run has no pull request to close, so the
+  other rules decide. A `pull_request` run for which the API lists no pull
+  request at its commit is a doubt, so it is not rerun. Nor is a run that
+  the API does not yet call `completed`: the script says so and does not
+  ask again, and a person reruns it.
+  The workflow holds a token that can write, after a run whose code and job
+  names a pull request chose. So it checks out main's own commit
+  (`workflow_run` runs main's copy) and downloads no artifact; only the run
+  id and the attempt leave the event, through `env`; the script reads the
+  rest from the API and prints no branch, title, job name or annotation, and
+  a failed call prints a fixed label, with the HTTP status if there is one,
+  and fails the job. The token gets `actions: write` for the rerun,
+  `checks: read` for the annotations and `contents: read` for the checkout
+  and the branch's commit.
+  If a job that needs the Mac job also has a fault of its own, the
+  rerun does not see it, because the job fails or is skipped anyway. The
+  fault costs at most the attempts left, and it still shows once the Mac jobs
+  pass; that run is not rerun.
+  The script reads the newest run and the branch's commit last, just
+  before the rerun. Three gaps stay open, the first two only for the time
+  of a few API calls, so there is no lock. Owner of all three: the repo
+  owner; close one if it happens.
+  First, a push, or a new run on the same commit (the pull request marked
+  ready or reopened), after the check that would see it (the branch's
+  commit, the newest run) and before the rerun request. The rerun then
+  cancels that one newer run, which ends as `cancelled`, so nothing reruns
+  it: a person must (`gh run rerun <id>`). On the same commit
+  `tour-complete` may then show as skipped, which is not a pass. On `main`
+  the rerun waits for a CI run that has started; it can cancel only one that
+  is still waiting behind that run. A CI run pushed to `main` during a rerun
+  waits for the rerun to end, and a third push cancels the one that waits,
+  as with any CI run on `main`.
+  Second, a pull request closed or merged, with its branch left in place,
+  after its state is read. It costs one run nobody needs.
+  Third, on `main`, a manual CI run that waits behind another run: the
+  newest-run check compares runs of one event, so it does not see that run,
+  and the rerun cancels it.
+- Shown on `main`: the token may list pull requests, and GitHub accepts its
+  rerun. Screenshots run 52016461323 lost one tour job in attempt 1. Retry
+  run 52098200154 (2026-12-27, with the first form of this workflow, for the
+  tour alone) printed "Run 52016461323, attempt 1: rerun, because the queue
+  cancelled 1 job(s) before they had a runner, and no other job failed.",
+  and the Actions bot started attempt 2. If the list call fails one day, the
+  summary gives the count and the HTTP status, and nothing is rerun.
+- Open: whether the end of an attempt that this workflow started starts it
+  again. The third attempt needs that; if it does not happen, a run stops at
+  two. GitHub's docs leave it open: "events triggered by the `GITHUB_TOKEN`
+  will not create a new workflow run" ("Triggering a workflow") and "You
+  can't use `workflow_run` to chain together more than three levels of
+  workflows" ("Events that trigger workflows"; both read 2026-12-26) do not
+  mention the end of a rerun. A public run says it does: in `PDAL/python`
+  run 51177230044, whose `workflow_run` retry uses only that token, the
+  Actions bot started attempts 2, 3 and 4. Then the limit is what ends a run
+  that always loses jobs; a test drives the script through one: two reruns,
+  then none. Owner: the CI maintainer, who replaces this item with the run's
+  id. Closed by the first run that has lost jobs in attempts 1 and 2:
+  a summary for attempt 2 that says GitHub accepted the rerun, and an
+  attempt 3 started by the Actions bot, show that it works; an attempt 2
+  that lost jobs and ended as `failure`, with no `macos-retry.yml` run for
+  it, shows that it does not.
+- Designed, not built, for the case that it does not work: GitHub's docs
+  except `workflow_dispatch` from the rule on `GITHUB_TOKEN`. A last job in
+  `ci.yml` and in `screenshots.yml`, on ubuntu, needs every other job, runs
+  with `!cancelled()` when `github.run_attempt` is above 1 and the run is
+  not from a fork or Dependabot (their token cannot write), checks nothing
+  out, and sends `workflow_dispatch` to `macos-retry.yml` on `main` with the
+  run id and the attempt; it has `continue-on-error`, as `vouch` has, so a
+  failed call does not turn the run red. It runs in each attempt, since a
+  rerun of failed jobs reruns the jobs that need them. `macos-retry.yml`
+  takes the two inputs in place of the event's, through `env`; its group is
+  keyed by the run id from either, and its `if:` lets a dispatch through.
+  The script then waits, before it lists the jobs, until the API calls the
+  run `completed`, because the sender is part of that run. The rule and the
+  limit stay as they are, and the new job joins the jobs that need the Mac
+  job. The price is one more job with `actions: write`, in two workflows
+  that run a pull request's code, so it is not built before a run shows the
+  need.
+- The number of attempts is to be set from data. Each run of
+  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 10" with the
+  workflow, run and attempt to its job summary and its log, for a run that
+  passed too but not for a cancelled one; the second number is the Mac
+  jobs that asked for a machine in that attempt. Read them with
+  `gh run list --workflow macos-retry.yml --limit 1000`, leaving out the
+  skipped runs, and `gh run view <id> --log`, within the days GitHub keeps
+  logs. Owner: the repo owner, who reviews `MACOS_ATTEMPTS` after ten full
+  tours. A first estimate: on the day of the first tour in the group (run
+  51979696435), GitHub lost four of nine Mac jobs, two of them among that
+  tour's first five. If each job were lost at that rate, apart from the
+  others, all ten would pass within three attempts about 40% of the time
+  ((1 - (4/9)^3)^10), and within five about 84%. Nine jobs of one afternoon
+  are too few to set a number by, and the losses may come together, since
+  they follow how many machines GitHub has free that hour.
+  Nothing else in this repo asked for a machine while the tour's two lost
+  jobs waited: turns do not prevent this loss.
+- Not shown yet of the group: that a job it holds for another run's job is
+  outside the runner's queue too. The first two runs in the group that
+  overlap must show a job held over 50 minutes that then ran. Owner: the
+  repo owner; replace these sentences with that run's id.
 - `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
   `tour` with `!cancelled()`, so on a ready PR it skips only when the
   whole run was cancelled (a new push replaced it), never because the tour
@@ -1530,7 +1684,7 @@ Smallest addition that fits each layer's rules. PRs and order in 6.3.
 | G7 | WSIEDesign (assets) | No Yelp logo or Yelp star images in any target; `WSIEYelpAttribution` draws them, in its two forms (the full line; the link-only form) | Yelp's official logo and star images (half steps 1–5, light and dark) fetched from Yelp's own source, with a `WSIEYelpStars(rating:)` view. The task records the source URL and the terms in the PR and in acknowledgements, and stops and asks the lead if the terms bar redistribution in a public repo | B, D |
 | G8 | WSIEDesign | No Swift for the "Ask without" lines ("Usually made with {item}. Ask for it without.", "Ask for the {restriction} version.") | `WSIEDietCopy.askWithout(item:sometimes:)` and `.askVersion(restriction:)`, with tests, so features never build diet copy | A |
 | G9 | WSIEServices | `InstallID.loadOrCreate(in:)` duplicates the data layer's id | remove it and `InstallID.generate()` (D13); `check-hygiene.py` fails on `UserDefaults`, `AppStorage`, `SceneStorage`, `CFPreferences…` or `NSUbiquitousKeyValueStore` in kit sources or `App/` (state outside the data layer, apart from `SharingOffMarker.swift`; `UserDefaults` is also a required-reason API, which the privacy manifest declares for that file alone), and on `SecItem…` calls outside `AppAttestClient.swift` | shell |
-| G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), with a default derived from catalogue attributes for dishes with no entry. A check in `scripts/lint_design.py` reads `catalogue.json` and the resource and fails on an unknown id or on a dish with neither an entry nor a derivable default. Shallow: no per-dish research | A, B, C |
+| G10 | WSIEDesign | No per-dish glyph map: `design/glyphs/README.md` gives a map shape and 20 examples, and no code maps a dish to `WSIEDishArt` | a WSIEDesign resource keyed by dish id (vessel, fill, toppings, placemat), which `scripts/gen_dish_art.py` draws from each dish's ingredients by one rule; no dish has a map of its own. The rule's data is `design/glyphs/dish-art.json`. The design lint runs seven checks on it (Bare, Base, Trace, Class, Coverage, Dead data, Placeholder; `design/glyphs/README.md`, Dish art) and fails while the resource is stale. Shallow: no per-dish research | A, B, C |
 | G11 | WSIEData | A rebuild cannot read the history its live start read: every write trimmed the log to `historyMax`, and a read by time takes in events stamped before the start but written after it | `DataStore.startSession(...) -> SessionInput` (the context and its `HistoryMark` as one value) trims and reads in one transaction and ends earlier sessions; `sessionInput(asOf:...)` reads through the mark, bound to it, and never trims; writes only append; ids `AUTOINCREMENT` (2.5) | A |
 
 Already true, so not gaps: the location purpose string
