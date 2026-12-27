@@ -1366,7 +1366,7 @@ the row says otherwise.
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
   a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
 - macOS jobs take turns. The runner label gives one to four machines at a
-  time, and GitHub cancels a job that waits about 45 minutes for one, so
+  time, and GitHub cancels a job that waits 15 to 50 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
   `.github/macos.env` (with its owner and the condition that raises it) is
   the tour's `max-parallel`, and every macOS job (`tour`, `macos` in
@@ -1378,26 +1378,93 @@ the row says otherwise.
   trades speed for a tour that finishes: it uses one machine even when the
   label would give four. At 15 to 35 minutes a job, a full tour of ten
   runs for 2.5 to 6 hours, plus the wait for a machine before each job
-  (none to 45 minutes), and about twice that beside another. A push to the
+  (none to 50 minutes), and about twice that beside another. A push to the
   branch still cancels its tour, so push only when the tour may start
   again. `MacQueue` (`scripts/tests/test_screenshots.py`) holds every
   macOS job to the group and the tour to the number.
-  GitHub's docs do not give the limit, so the 45 minutes is what runs
-  showed: 44 in run 51734894298, and 40 to 50 for six jobs of the
-  `macos-26` trial (PR #55). The same run showed that a job held by
-  `max-parallel` is outside the runner's queue: GitHub created each tour
-  job only when the one before it ended. It also showed what turns cannot
+  GitHub's docs do not give the limit, and it is not one number. Jobs
+  were cancelled after 44 minutes in run 51734894298, 40 to 50 in the
+  `macos-26` trial (PR #55), and 32 to 37 and then exactly 15 in attempts
+  1 and 2 of run 51790453496. Run 51734894298 also showed that a job held
+  by `max-parallel` is outside the runner's queue: GitHub created each tour
+  job only when the one before it ended. And it showed what turns cannot
   fix: its first job waited 35 minutes and passed, and its second was
   alone in line and was cancelled because no machine came. On 2026-12-25,
-  three of four full tours lost jobs that way, and no job failed a test.
-  Rerun the failed jobs of such a run once it has ended
-  (`gh run rerun <id> --failed`): each time that took in the cancelled
-  jobs, and the gate read the earlier attempts' artifacts too (run
-  51790453496 passed on its third attempt).
-  Not shown yet: that a job held by the group for another run's job is
-  outside the queue too. The first two runs with this rule that overlap
-  must show a job held over 50 minutes that then ran. Owner: the repo
-  owner; replace these sentences with that run's id.
+  three of four full tours lost jobs to the queue, and no job failed a
+  test.
+  A rerun of the failed jobs, once the run has ended, takes in the
+  cancelled jobs, and the gate reads the earlier attempts' artifacts too
+  (run 51790453496 passed on its third attempt).
+- `tour-retry.yml` makes that rerun. It starts when a Screenshots run
+  ends, and reruns the failed jobs only when every job that did not pass
+  was cancelled before it had a runner. `contact-sheet` and
+  `tour-complete` do not count: they fail because the tour is not whole.
+  It does not rerun a run with a real failure or a job cancelled after it
+  started, a run that a person or a newer push cancelled (such a run ends
+  as `cancelled`, and those two jobs never start; the tour jobs look the
+  same as when the queue cancels them, and then the two jobs run, fail and
+  end the run as `failure`), a run whose branch has moved on or has a newer
+  run (a higher run number for the same event and branch; Screenshots
+  cancels the older run on a branch, so rerunning it would cancel the new
+  one), a run whose pull request is closed or
+  merged, a fork's run, or a run at its last attempt
+  (`TOUR_ATTEMPTS` in `.github/macos.env`, with its owner and the
+  condition that removes it all). The rule is `decide` in
+  `scripts/ci/retry_tour.py`; `scripts/tests/test_retry_tour.py` runs it
+  on recorded runs and holds the workflow to its two permissions and to
+  main's code. A rerun must still pass `tour-complete`. Past the last
+  attempt, rerun by hand: `gh run rerun <id> --failed`.
+  A manual run at a commit with no pull request has none to close, so the
+  other rules decide. A `pull_request` run for which the API lists no pull
+  request at its commit is a doubt, so it is not rerun. Nor is a run that
+  the API does not yet call `completed`: the script says so and does not
+  ask again, and a person reruns it.
+  The workflow holds a token that can write, after a run whose code and job
+  names a pull request chose. So it checks out main's own commit
+  (`workflow_run` runs main's copy) and downloads no artifact; only the run
+  id and the attempt leave the event, through `env`; the script reads the
+  rest from the API and prints no branch, title or job name, and a failed
+  call prints a fixed label and fails the job. The token gets
+  `actions: write` for the rerun and `contents: read` for the checkout and
+  the branch's commit. GitHub's
+  docs say the list of pull requests needs no permission while only public
+  resources are asked for ("List pull requests", read 2026-12-25). The
+  first live run shows whether it works with this token; if the call
+  fails, nothing is rerun.
+  If `contact-sheet` or `tour-complete` also has a fault of its own, the
+  rerun does not see it, because either one fails when the tour is not
+  whole. The fault costs at most the attempts left, and it still fails the
+  run once the tour is whole; that run is not rerun.
+  The script reads the newest run and the branch's commit last, just
+  before the rerun. Two gaps stay open, both the time of a few API calls,
+  so there is no lock. Owner of both: the repo owner; add one if either
+  happens.
+  First, a push, or a new run on the same commit (the pull request marked
+  ready or reopened), after the check that would see it (the branch's
+  commit, the newest run) and before the rerun request. The rerun then
+  cancels that one newer tour, which ends as `cancelled`, so nothing reruns
+  it: a person must (`gh run rerun <id>`). On the same commit
+  `tour-complete` may then show as skipped, which is not a pass.
+  Second, a pull request closed or merged, with its branch left in place,
+  after its state is read. It costs one tour nobody needs.
+  Not shown yet: that the end of an attempt this workflow started starts
+  it again. GitHub's docs ("Triggering a workflow", read 2026-12-25) say
+  "events triggered by the `GITHUB_TOKEN` will not create a new workflow
+  run", except `workflow_dispatch`, `repository_dispatch` and some
+  `pull_request` events. They do not say whether the `workflow_run` event
+  at the end of a rerun made with that token counts as triggered by it. If
+  it does, a run gets two attempts, not three, and a person makes the
+  third. The docs set a second limit that may also stop the third attempt:
+  "You can't use `workflow_run` to chain together more than three levels of
+  workflows" ("Events that trigger workflows", same date). They do not say
+  whether reruns count. The test of both is the first live run whose
+  second attempt, started by this workflow, also loses jobs to the queue. Do not use a personal token
+  to get round it. Owner: the repo owner; replace these sentences with
+  that run's id.
+- Not shown yet of the group: that a job it holds for another run's job is
+  outside the runner's queue too. The first two runs in the group that
+  overlap must show a job held over 50 minutes that then ran. Owner: the
+  repo owner; replace these sentences with that run's id.
 - `tour-complete` (**new** job, ubuntu, skipped on drafts) runs after
   `tour` with `!cancelled()`, so on a ready PR it skips only when the
   whole run was cancelled (a new push replaced it), never because the tour
