@@ -111,11 +111,6 @@ class Decide(unittest.TestCase):
         self.assertTrue(rerun, reason)
         self.assertIn("cancelled 10 job(s)", reason)
 
-    def test_a_draft_skips_tour_complete_and_is_rerun(self):
-        def draft(run, jobs):
-            next(job for job in jobs if job["name"] == "tour-complete")["conclusion"] = "skipped"
-        self.assertTrue(self.decide(ATTEMPT_1, draft)[0])
-
     def test_one_real_failure_stops_it(self):
         for conclusion in ("failure", "timed_out", "neutral", "action_required", None):
             with self.subTest(conclusion):
@@ -233,6 +228,61 @@ class Decide(unittest.TestCase):
                     run.update(conclusion="failure")
                     next(job for job in jobs if job["name"] == name)["conclusion"] = "failure"
                 self.refused("the queue cancelled no job", "passed-attempt-3", fail, limit=9)
+
+    NO_TOUR = dict.fromkeys(("tour", "contact-sheet", "vouch"), "skipped")
+
+    def tour_run(self, ends, conclusion="failure"):
+        """decide() and the loss count for a tour run whose jobs after `target` ended as `ends` says. No
+        recorded run has a `build` job; the fields of each end are as GitHub gave them for other jobs."""
+        fields = {"success": {}, "failure": {"conclusion": "failure"},
+                  "lost": {"conclusion": "cancelled", "runner_name": "", "steps": [],
+                           "annotations": [{"message": retry_macos.NO_RUNNER}]},
+                  "skipped": {"conclusion": "skipped", "runner_name": None, "steps": []}}
+        made = []
+
+        def change(run, jobs):
+            run.update(conclusion=conclusion)
+            ran = next(job for job in jobs if job["name"] == "scope")
+            jobs[:] = [job for job in jobs if job["name"] in ("scope", "target / read")]
+            jobs += [{**ran, "id": 900 + n, "name": name, **fields[end]} for n, (name, end) in enumerate(ends.items())]
+            made.extend(jobs)
+        rerun, reason = self.decide(ATTEMPT_1, change)
+        lost = retry_macos.lost_jobs("screenshots.yml", made, notes)
+        return rerun, reason, (len(lost), retry_macos.asked("screenshots.yml", made, lost))
+
+    def test_a_tour_run_that_lost_a_build_or_a_leg_is_rerun(self):
+        full = [job["name"] for job in RECORDED[ATTEMPT_1]["jobs"] if job["name"].startswith("tour (")]
+        draft = ["tour (large, large-light, light)", "tour (large, large-dark, dark)",
+                 "tour (small, small-default, light)",
+                 "tour (small, small-ax3, light, UICTContentSizeCategoryAccessibilityXL)"]
+        no_build = {"build": "lost", **self.NO_TOUR}
+        for case, ends, count in (
+                ("a leg", {"build": "success", **dict.fromkeys(full, "success"), full[0]: "lost",
+                           "contact-sheet": "failure", "tour-complete": "failure", "vouch": "skipped"}, (1, 11)),
+                ("a draft's leg", {"build": "success", **dict.fromkeys(draft, "success"), draft[0]: "lost",
+                                   "contact-sheet": "failure", "tour-complete": "skipped", "vouch": "skipped"},
+                 (1, 5)),
+                ("the build", {**no_build, "tour-complete": "failure"}, (1, 1)),
+                ("a draft's build", {**no_build, "tour-complete": "skipped"}, (1, 1)),
+                ("a manual run's build", {**no_build, "tour-complete": "success"}, (1, 1))):
+            with self.subTest(case):
+                rerun, reason, counted = self.tour_run(ends)
+                self.assertTrue(rerun, reason)
+                self.assertEqual(counted, count)
+
+    def test_a_tour_run_that_lost_no_job_is_not_rerun(self):
+        for case, ends, conclusion, why, count in (
+                ("vouched", {"build": "skipped", **self.NO_TOUR, "tour-complete": "success"}, "success",
+                 "did not end as a failure", (0, 0)),
+                ("vouched, but the gate failed", {"build": "skipped", **self.NO_TOUR, "tour-complete": "failure"},
+                 "failure", "the queue cancelled no job", (0, 0)),
+                ("the build failed", {"build": "failure", **self.NO_TOUR, "tour-complete": "failure"}, "failure",
+                 "1 job(s) failed", (0, 1))):
+            with self.subTest(case):
+                rerun, reason, counted = self.tour_run(ends, conclusion)
+                self.assertFalse(rerun, reason)
+                self.assertIn(why, reason)
+                self.assertEqual(counted, count)
 
     def test_only_this_repos_runs_of_the_two_workflows(self):
         with self.assertRaisesRegex(SystemExit, "not one of screenshots.yml, ci.yml"):

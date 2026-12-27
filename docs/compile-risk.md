@@ -37,7 +37,7 @@ ran green in run 48609165407 (Xcode 26.6). A queued `xcode-27` job that gets
 no runner is cancelled by GitHub after 15 to 50 minutes ("not acquired by
 Runner of type hosted"; the times seen are in `docs/app-spec.md`, 7.1), so
 macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`), and
-`macos-retry.yml` reruns the tour jobs and the `macos` job lost that way
+`macos-retry.yml` reruns a `build`, `tour` or `macos` job lost that way
 (`MACOS_ATTEMPTS`, same file); rerun a `beta` job once by hand before
 switching.
 

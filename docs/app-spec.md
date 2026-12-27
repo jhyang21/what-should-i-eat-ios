@@ -1492,20 +1492,23 @@ the row says otherwise.
   A rerun of the failed jobs, once the run has ended, takes in the
   cancelled jobs, and the gate reads the earlier attempts' artifacts too
   (run 51790453496 passed on its third attempt).
-- `macos-retry.yml` makes that rerun, for a tour job and for the `macos` job
-  of `ci.yml`, on a pull request and on `main`. It starts when a Screenshots
-  or CI run ends, and reruns the failed jobs only when every job that did not
-  pass is a Mac job lost to the queue: cancelled, with no runner and no step,
-  and with GitHub's annotation "The job was not acquired by Runner of type
-  hosted". The annotation is the proof, since a job that a person or a newer
-  push cancels in the queue looks the same without it. The jobs that need the
-  Mac job (`contact-sheet` and `tour-complete`; `vouch` in CI) do not count:
-  they fail or are skipped because it did not pass.
-  A job skipped by its own `if:` does not count either: it neither stops a
-  rerun nor starts one.
+- `macos-retry.yml` makes that rerun, for the `build` and `tour` jobs and for
+  the `macos` job of `ci.yml`, on a pull request and on `main`. It starts
+  when a Screenshots or CI run ends, and reruns the failed jobs only when
+  every job that did not pass is a Mac job lost to the queue: cancelled, with
+  no runner and no step, and with GitHub's annotation "The job was not
+  acquired by Runner of type hosted". The annotation is the proof, since a
+  job that a person or a newer push cancels in the queue looks the same
+  without it. The other jobs that need a Mac job (`contact-sheet` and
+  `tour-complete`; `vouch` in CI) do not count: they fail or are skipped
+  because it did not pass. When `build` is lost, `tour` and `contact-sheet`
+  are skipped, and `tour-complete` fails on a ready pull request, is skipped
+  on a draft and passes on a manual run.
+  Any other skipped job does not count either, `tour` after a lost `build`
+  included: it neither stops a rerun nor starts one.
   It does not rerun a run with a real failure or a job cancelled after it
   started, a run that a person or a newer push cancelled (such a run ends
-  as `cancelled`, and the jobs that need the Mac job are cancelled too), a run
+  as `cancelled`, and the jobs that need a Mac job are cancelled too), a run
   whose branch has moved on or has a newer
   run (a higher run number for the same event and branch; on a pull request
   both workflows cancel the older run, so rerunning it would cancel the new
@@ -1532,7 +1535,7 @@ the row says otherwise.
   and fails the job. The token gets `actions: write` for the rerun,
   `checks: read` for the annotations and `contents: read` for the checkout
   and the branch's commit.
-  If a job that needs the Mac job also has a fault of its own, the
+  If `contact-sheet` or `tour-complete` also has a fault of its own, the
   rerun does not see it, because the job fails or is skipped anyway. The
   fault costs at most the attempts left, and it still shows once the Mac jobs
   pass; that run is not rerun.
@@ -1562,41 +1565,26 @@ the row says otherwise.
   cancelled 1 job(s) before they had a runner, and no other job failed.",
   and the Actions bot started attempt 2. If the list call fails one day, the
   summary gives the count and the HTTP status, and nothing is rerun.
-- Open: whether the end of an attempt that this workflow started starts it
-  again. The third attempt needs that; if it does not happen, a run stops at
-  two. GitHub's docs leave it open: "events triggered by the `GITHUB_TOKEN`
-  will not create a new workflow run" ("Triggering a workflow") and "You
-  can't use `workflow_run` to chain together more than three levels of
-  workflows" ("Events that trigger workflows"; both read 2026-12-26) do not
-  mention the end of a rerun. A public run says it does: in `PDAL/python`
-  run 51177230044, whose `workflow_run` retry uses only that token, the
-  Actions bot started attempts 2, 3 and 4. Then the limit is what ends a run
-  that always loses jobs; a test drives the script through one: two reruns,
-  then none. Owner: the CI maintainer, who replaces this item with the run's
-  id. Closed by the first run that has lost jobs in attempts 1 and 2:
-  a summary for attempt 2 that says GitHub accepted the rerun, and an
-  attempt 3 started by the Actions bot, show that it works; an attempt 2
-  that lost jobs and ended as `failure`, with no `macos-retry.yml` run for
-  it, shows that it does not.
-- Designed, not built, for the case that it does not work: GitHub's docs
-  except `workflow_dispatch` from the rule on `GITHUB_TOKEN`. A last job in
-  `ci.yml` and in `screenshots.yml`, on ubuntu, needs every other job, runs
-  with `!cancelled()` when `github.run_attempt` is above 1 and the run is
-  not from a fork or Dependabot (their token cannot write), checks nothing
-  out, and sends `workflow_dispatch` to `macos-retry.yml` on `main` with the
-  run id and the attempt; it has `continue-on-error`, as `vouch` has, so a
-  failed call does not turn the run red. It runs in each attempt, since a
-  rerun of failed jobs reruns the jobs that need them. `macos-retry.yml`
-  takes the two inputs in place of the event's, through `env`; its group is
-  keyed by the run id from either, and its `if:` lets a dispatch through.
-  The script then waits, before it lists the jobs, until the API calls the
-  run `completed`, because the sender is part of that run. The rule and the
-  limit stay as they are, and the new job joins the jobs that need the Mac
-  job. The price is one more job with `actions: write`, in two workflows
-  that run a pull request's code, so it is not built before a run shows the
-  need.
+- Shown on 2026-12-27: the end of an attempt that this workflow started
+  starts it again. Run 52016461323 lost the same tour job in attempt 2, which
+  the Actions bot had started, retry run 52101660386 reran it, and attempt 3
+  passed. So the limit is what ends a run that always loses jobs; a test
+  drives the script through one: two reruns, then none. A run can need more
+  than the limit: run 52099843704 lost one tour job in each of attempts 1 to
+  4 and passed on attempt 5, and a person started the last two. CI run
+  52152291617 lost `macos` once and passed when a person reran it.
+- Not shown yet, for a lost `build`. Owner: the CI maintainer, who replaces
+  this item with the id of the first run that loses one.
+  - That a rerun of the failed jobs also starts the `tour` jobs that were
+    skipped. If it does not, no job is lost in the new attempt, so the
+    script stops: `tour-complete` fails again on a ready pull request (a
+    draft's or a manual run passes with no tour), and a person reruns all
+    jobs.
+  - That GitHub puts its annotation on `build`, and how many times. Each lost
+    job in the recorded runs has it once. The script needs one; with none it
+    counts `build` as failed and reruns nothing.
 - The number of attempts is to be set from data. Each run of
-  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 10" with the
+  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 11" with the
   workflow, run and attempt to its job summary and its log, for a run that
   passed too but not for a cancelled one; the second number is the Mac
   jobs that asked for a machine in that attempt. Read them with
@@ -1606,10 +1594,12 @@ the row says otherwise.
   tours. A first estimate: on the day of the first tour in the group (run
   51979696435), GitHub lost four of nine Mac jobs, two of them among that
   tour's first five. If each job were lost at that rate, apart from the
-  others, all ten would pass within three attempts about 40% of the time
-  ((1 - (4/9)^3)^10), and within five about 84%. Nine jobs of one afternoon
-  are too few to set a number by, and the losses may come together, since
-  they follow how many machines GitHub has free that hour.
+  others, all ten tour jobs would pass within three attempts about 40% of the
+  time ((1 - (4/9)^3)^10), and within five about 84%. Nine jobs of one
+  afternoon are too few to set a number by, and the losses may come together,
+  since they follow how many machines GitHub has free that hour. The estimate
+  leaves out `build`: one more Mac job in each run is one more chance of
+  loss, and no tour job can start before it passes.
   Nothing else in this repo asked for a machine while the tour's two lost
   jobs waited: turns do not prevent this loss.
 - Not shown yet of the group: that a job it holds for another run's job is
