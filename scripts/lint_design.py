@@ -75,11 +75,12 @@ when an Identifiable type in WSIEFeatures is not nonisolated
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
 .unbound( (check_unbound_marks); when a rule of UITests/AuditComponents.json
 is malformed, states a token pair that misses its bar or its computed ratio,
-or shares its identifier with other code (check_accepted_components); and when a
+or shares its identifier with other code (check_accepted_components); when a
 catalogue dish's art breaks one of the seven checks of
 scripts/gen_dish_art.py (food the dish lacks, a class its claims exclude, no
 food at all and so on), or WSIEDesign's DishArt.json is stale
-(check_dish_art).
+(check_dish_art); and when a UI test forms a key path to a screen element's
+property (check_ui_test_key_paths).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -942,6 +943,33 @@ def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
             for at, name, instead in sorted(found):
                 problems.append(f"{shown(path)}:{line_of(code, at)}: {name} comes from CoreGraphics, "
                                 f"which this file does not import, so macOS fails to build it; use {instead}")
+    return problems
+
+
+XCUI_ELEMENT_KEY_PATH = re.compile(
+    r"\\(?:\(any [\w.]+\))?[\w.?!<>\[\]]*\.(label|identifier|value|elementType|frame|title|placeholderValue|children"
+    r"|isEnabled|isSelected|hasFocus|exists|isHittable|horizontalSizeClass|verticalSizeClass)\b")
+
+
+def check_ui_test_key_paths(ui_tests=ROOT / "UITests"):
+    """A UI test reads a screen element's property in a closure, never by key
+    path. XCTest isolates those properties to the main actor, and Swift 6
+    refuses the key path in code that is not, such as a function nested in a
+    closure. The closure itself must be on the main actor, which only the Mac
+    build can tell (scripts/ci/check_ui_test_isolation.py).
+    The check reads names, not types, so a plain struct's `label` needs the
+    closure too. It reads all of a string for interpolated code, so plain
+    text such as `\\n.value` is flagged too."""
+    problems = []
+    for path in sorted(ui_tests.rglob("*.swift")):
+        strings = []
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+        for start, part in [(0, code), *strings]:
+            for hit in XCUI_ELEMENT_KEY_PATH.finditer(part):
+                name = hit.group(1)
+                problems.append(f"{shown(path)}:{line_of(code, start + hit.start())}: a key path to a screen element's "
+                                f"{name} fails to build off the main actor; use a closure, {{ $0.{name} }}, in code on "
+                                "the main actor")
     return problems
 
 
@@ -2587,7 +2615,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

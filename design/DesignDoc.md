@@ -132,7 +132,6 @@ this"; "Closer", "Cheaper", "Open now", "Another place").
 | Pressed | Sinks 2 pt. |
 | Selected (toggle chips like "Open now") | `selected` fill, `onSelected` label, a leading checkmark. Never color alone. |
 | Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
-| Not applied (`notApplied:`) | The last search left this chip's words out: the label is struck through, in `textSecondary` (or `onSelected` when selected). The words ("not applied to this search") are VoiceOver's value, after "On" or "Off" on a toggle (`WSIEChipState.value`). Copy, rule 5. |
 
 Chips sit in one horizontal scrolling row with `screenMargin` insets. At
 accessibility sizes they wrap instead (section 6). A chip label never
@@ -152,6 +151,12 @@ such as a source ("Apple Maps") or a diet or refine word. `footnote` in
 `textPrimary` on a `surfaceSunken` capsule; not a button. With
 `notApplied` it is struck through in `textSecondary` and the words are
 VoiceOver's value, so the mark never comes without them (Copy, rule 5).
+A word the user can take off is a `WSIERemovableTag`: the same tag, plain
+or struck, with a cross (`WSIEIcon.dismiss`) after the word, the whole of
+it a button at least `minTapTarget` tall. VoiceOver reads "Remove Open
+now", then, when struck, "not applied to this search". Every refinement in
+force gets one. A diet word's
+tag is not a button, since the restrictions own it.
 
 ### Segmented control
 
@@ -369,11 +374,12 @@ line, `init(rating:reviewCount:business:)`, with stars, count and logo
 together; and the link-only form, `init(business:linkTitle:)`, the logo
 and a "View on Yelp" link, for a place Yelp gives without a rating or a
 review count. A saved Yelp meal whose lookup fails, or that Yelp no longer
-lists, shows a dish-only row and no Yelp line: no link is built from an id
-(app-spec 6.3, D9). `reviewCount` is the number alone; the
-component writes the words (`WSIEReviewCopy`), so no caller words a count
-of one wrong. Neither form shows stars without a count or a count without
-stars. `WSIEYelpStars` and `WSIEYelpLogo` are internal to
+lists, shows a dish-only row and no Yelp line (app-spec 6.3, D9): it keeps
+only the place's id, and no Yelp link is built from an id. `reviewCount`
+is the number alone; the component writes the words (`WSIEReviewCopy`), so
+no caller words a count of one wrong. Neither form shows stars without a
+count or a count without stars. `WSIEYelpStars` and `WSIEYelpLogo` are
+internal to
 WSIEDesign on purpose, so no feature builds a part on its own; the
 compiler is the check. To observe a tap on
 either link, a feature puts `.environment(\.openURL, …)` on the whole
@@ -590,7 +596,8 @@ reads its message (`TourChecks.fieldsReadTheirMessage`).
 
 One layout for every state screen (`WSIEStateView`): a glyph (empty plate on a
 `neutral` placemat at `glyphAnswer`, or a symbol in its place via
-`symbol:`), one `title` line, one primary action, and at most one
+`symbol:`), one `title` line, the tags of what limited the search
+(`tags:`), one primary action, and at most one
 secondary (Copy, rules 1 and 6). No body line: `message:` is optional and
 stays only for the launch failure screen until its copy is cut. Never a
 dead end; every state has a way forward. Three rows are not state screens:
@@ -609,19 +616,29 @@ type-a-place rows show their line as the sheet field's message.
 | Place lookup failed | Can't search right now. | In the type-a-place sheet, as the field's message, with the text kept; the button reads "Try again"; "Use my location" |
 | Offline (nearby) | Offline | The offline symbol (`WSIEIcon.offline`, via `symbol:`) in place of the plate; "Try again" |
 | Dish not nearby, broader term found | Places for Thai | That term's places below; the changed term is the only sign the dish's own name found nothing. The term is the ladder's (`docs/app-spec.md`, D8): another name for the dish, or its cuisine |
-| No places found | Nothing close by. | "Type a place"; an "Undo" chip after a refinement |
+| No places found | Nothing close by. | "Type a place" |
 | Places service down | none | Apple's places under the "Apple Maps" tag (`WSIETag`), the whole signal; no haptic, since the user has places |
 | No places service answered | Can't search right now. | "Try again" |
 | No saved meals | Nothing saved yet. | none |
 
 "Close", at the top of every Nearby screen, goes back to the dish, so no
-state adds a second way back. On the results card, Undo is the chip row's,
-whenever there is a step to undo.
+state adds a second way back. Whenever there is a step to undo, Undo is
+the first of the chip row on the results card and a chip on a state
+screen. A state screen also shows the tag of each refinement in force,
+under its title, so a filter that found nothing can be taken off there.
 
 Haptic `errorShown` on location denied, offline and no places service
 answered; not on empty states, and not when a fallback service answered.
 It plays once per new problem: a retry or chip that lands on the same
 problem plays nothing.
+
+Under every list of places, once: the diet line `WSIEDietCopy.standalone`
+("Typical recipe; confirm with the restaurant."). A place is a suggestion,
+never a claim that it serves the dish or suits a diet. A refinement in
+force shows as a tag, struck when the provider could not apply it; a tap on
+the tag takes the refinement off and searches again. A diet word the
+provider could not apply shows as a struck tag too, under its label in the
+restrictions list, and is not a button (section 2, Tag).
 
 ## 3. Screens (P0 flow)
 
@@ -865,7 +882,7 @@ part of rule 8 that asks whether sight now carries a cut line's meaning,
 stay review rules after the checks land. The components take no words they do not
 need: `WSIEStateView`'s message and `WSIEPlateButton`'s subtitle are
 optional, the So far row's label and an answer's hint are spoken only,
-and a dropped word is a struck chip or tag. Where app-spec quotes a string
+and a dropped word is a struck tag. Where app-spec quotes a string
 that breaks these rules (on 2026-12-14: its Decide "No dish fits" row,
 the Nearby state table, D8, and the tour states' expected text), these
 rules win, and each feature owner fixes those lines in the commit that changes

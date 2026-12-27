@@ -1,6 +1,7 @@
 #if DEBUG
 import DishEngine
 import SwiftUI
+import WSIEData
 import WSIEServices
 
 /// Nearby's named states (docs/app-spec.md, 4.2). Each runs the real
@@ -39,21 +40,25 @@ enum NearbyFixtures {
         }, reached: {
             if case .shown(.locationNeeded(.denied)) = $0.phase { true } else { false }
         }),
-        nearby("nearby-type-place", wanted: "denied, type-a-place sheet", parts: {
-            $0.location = FixedLocationService(authorization: .denied)
-        }, then: { $0.sheet = .typePlace }, reached: {
-            guard case .shown(.locationNeeded(.denied)) = $0.phase else { return false }
+        // The sheet over results ("Change"); the denied screen has the
+        // field itself.
+        nearby("nearby-type-place", wanted: "results, type-a-place sheet", parts: { _ in }, then: {
+            $0.sheet = .typePlace
+        }, reached: {
+            guard case .shown(.results) = $0.phase else { return false }
             return $0.sheet == .typePlace
         }),
-        nearby("nearby-place-not-found", wanted: "locationNeeded(placeNotFound)", parts: {
+        nearby("nearby-place-not-found", wanted: "locationNeeded(placeNotFound), type-a-place sheet", parts: {
             $0.geocoder = FixedGeocoder([:])
         }, typed: "Nowhereville", reached: {
-            if case .shown(.locationNeeded(.placeNotFound)) = $0.phase { true } else { false }
+            guard case .shown(.locationNeeded(.placeNotFound)) = $0.phase else { return false }
+            return $0.sheet == .typePlace && $0.typedText == "Nowhereville"
         }),
-        nearby("nearby-place-lookup-failed", wanted: "locationNeeded(placeLookupFailed)", parts: {
+        nearby("nearby-place-lookup-failed", wanted: "locationNeeded(placeLookupFailed), type-a-place sheet", parts: {
             $0.geocoder = FixedGeocoder([:], failure: .unavailable)
         }, typed: "Nowhereville", reached: {
-            if case .shown(.locationNeeded(.placeLookupFailed)) = $0.phase { true } else { false }
+            guard case .shown(.locationNeeded(.placeLookupFailed)) = $0.phase else { return false }
+            return $0.sheet == .typePlace && $0.typedText == "Nowhereville"
         }),
         nearby("nearby-offline", wanted: "offline", parts: {
             $0.reachability = FixedReachability(online: false)
@@ -66,27 +71,52 @@ enum NearbyFixtures {
         }, reached: {
             if case .shown(.empty) = $0.phase { true } else { false }
         }),
+        // Closer kept across a relaunch, Yelp off in the build: the tag is
+        // the one way off, since there is no Undo.
+        nearby("nearby-empty-refined", wanted: "empty, Closer applied, no Undo", parts: {
+            $0.asksYelp = false
+            $0.apple = .apple(.empty)
+        }, restored: NearbySaved(typedOrigin: nil, filters: PlaceFilters.default.refined(.closer)), reached: {
+            guard case .shown(.empty) = $0.phase else { return false }
+            return $0.tags.map(\.removes) == [.closer] && $0.undoStack.isEmpty
+        }),
         nearby("nearby-provider-down", wanted: "providerDown", parts: {
             $0.yelp = .yelp(.failure(.unavailable))
             $0.apple = .apple(.failure(.unavailable))
         }, reached: {
             if case .shown(.providerDown) = $0.phase { true } else { false }
         }),
-        // Branch B adds the Cheaper step and its Undo; the placeholder
-        // shows the Apple results it starts from.
-        nearby("nearby-refined", wanted: "results from apple", parts: {
+        // Cheaper asked for while Yelp answered, kept across a relaunch;
+        // Yelp is down now, so Apple answers and cannot apply it.
+        nearby("nearby-refined", wanted: "results from apple, Cheaper not applied, Undo", parts: {
             $0.yelp = .yelp(.failure(.unavailable))
+        }, restored: NearbySaved(typedOrigin: nil, filters: PlaceFilters.default.refined(.cheaper)),
+        refine: .closer, reached: {
+            guard case let .shown(.results(results)) = $0.phase else { return false }
+            return results.source == .apple && results.unappliedRefinements == [.cheaper] && !$0.undoStack.isEmpty
+        }),
+        // Yelp off in the build, as in the first release: Apple is the one
+        // source, so its answer is no fallback.
+        nearby("nearby-apple", wanted: "results from apple, no fallback", parts: {
+            $0.asksYelp = false
+        }, reached: { isApplesOwnAnswer($0) }),
+        nearby("nearby-apple-refined", wanted: "results from apple, no fallback, Undo", parts: {
+            $0.asksYelp = false
+        }, refine: .closer, reached: { isApplesOwnAnswer($0) && !$0.undoStack.isEmpty }),
+        nearby("nearby-long-names", wanted: "results from yelp, long names", parts: {
+            $0.yelp = .yelp(.places(longNamePlaces, rung: 0))
         }, reached: {
             guard case let .shown(.results(results)) = $0.phase else { return false }
-            return results.source == .apple
-        }),
-        // Branch B swaps in long-name places (G10 brings none); until then
-        // the default places.
-        nearby("nearby-long-names", wanted: "results", parts: { _ in }, reached: {
-            if case .shown(.results) = $0.phase { true } else { false }
+            return results.places.count == longNamePlaces.count
         }),
         loading(),
     ]
+
+    /// Apple answered, and nothing was asked before it.
+    private static func isApplesOwnAnswer(_ model: NearbyModel) -> Bool {
+        guard let results = model.shownResults else { return false }
+        return results.source == .apple && !results.isFallback
+    }
 
     /// How long `nearby-loading` waits for its search to ask Yelp, and how
     /// often it looks. Owner: app shell. A bound, not a wait: the fakes
@@ -109,7 +139,8 @@ enum NearbyFixtures {
             let yelp = parts.yelp
             let shell = AppShell(fixture: try FeatureDependencies.fixture(parts))
             let route = try route(shell.deps)
-            let model = NearbyModel(route: route, deps: shell.deps, router: shell.router)
+            let model = NearbyModel(
+                route: route, deps: shell.deps, router: shell.router, events: shell.events, restored: nil, save: { _ in })
             let search = Task { await model.start() }
             defer { search.cancel() }
             let deadline = ContinuousClock.now + askBound
@@ -125,14 +156,16 @@ enum NearbyFixtures {
     }
 
     /// A Nearby fixture: fixture dependencies changed by `parts`, a route
-    /// to `dishId` with its history entry, the model started (and searched
-    /// from `typed` if given), then the cover over it. Labels only, no
-    /// trailing closures.
+    /// to `dishId` with its history entry, the model started from
+    /// `restored` (searched from `typed` if given, then refined by `refine`
+    /// if given), then the cover over it. Labels only, no trailing closures.
     private static func nearby(
         _ name: String,
         wanted: String,
         parts change: @escaping (inout FixtureParts) -> Void,
+        restored: NearbySaved? = nil,
         typed: String? = nil,
+        refine: PlaceRefinement? = nil,
         then: @escaping (NearbyModel) -> Void = { _ in },
         reached: @escaping (NearbyModel) -> Bool
     ) -> FeatureFixture {
@@ -141,14 +174,44 @@ enum NearbyFixtures {
             change(&parts)
             let shell = AppShell(fixture: try FeatureDependencies.fixture(parts))
             let route = try route(shell.deps)
-            let model = NearbyModel(route: route, deps: shell.deps, router: shell.router)
+            let model = NearbyModel(
+                route: route, deps: shell.deps, router: shell.router, events: shell.events, restored: restored,
+                save: { _ in })
             await model.start()
             if let typed { await model.searchTyped(typed) }
+            if let refine { await model.refine(refine) }
             then(model)
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
             shell.openNearby(route, fixture: NearbyCover(model: model, starts: false))
             return AnyView(RootScene(shell: shell))
         }
+    }
+
+    /// Five Yelp places with long names and addresses, for wrapping at
+    /// every text size; five, so "Another place" shows. Synthetic ids.
+    private static let longNameEntries: [(id: String, name: String, meters: Double)] = [
+        ("synthLong000000000001a", "The Grand Northeastern Vietnamese Noodle Kitchen and Late Night Bar", 420), // design-lint: allow fixture data: a distance, not a size
+        ("synthLong000000000002b", "Auntie Nguyen's Original Slow Simmered Beef Pho and Fresh Spring Roll House", 760), // design-lint: allow fixture data: a distance, not a size
+        ("synthLong000000000003c", "Pho Saigon Number One Famous Family Restaurant of the Tenderloin District", 1_150), // design-lint: allow fixture data: a distance, not a size
+        ("synthLong000000000004d", "Little Hanoi Street Food Collective and Neighborhood Noodle Counter", 1_480), // design-lint: allow fixture data: a distance, not a size
+        ("synthLong000000000005e", "Golden Lotus Traditional Northern Style Pho Shop and Banh Mi Bakery", 2_240), // design-lint: allow fixture data: a distance, not a size
+    ]
+    static let longNamePlaces: [Place] = longNameEntries.enumerated().compactMap { (index, entry) -> Place? in
+        guard let ref = try? PlaceRef(source: .yelp, id: entry.id) else { return nil }
+        let step = Double(index) / 1_000 // design-lint: allow fixture data: spreads the pins, not a size
+        return Place(
+            ref: ref,
+            name: entry.name,
+            distanceMeters: entry.meters,
+            coordinate: GeoPoint(latitude: PlaceFixtures.origin.latitude + step, longitude: PlaceFixtures.origin.longitude - step),
+            address: "1234 Extraordinarily Long Example Boulevard, Suite 5678, San Francisco, CA 94102",
+            rating: 4.5, // design-lint: allow fixture data: a Yelp rating, not a size
+            reviewCount: 1_024 + index, // design-lint: allow fixture data: a review count, not a size
+            priceLevel: index % 4 + 1, // design-lint: allow fixture data: price levels 1 to 4, not a size
+            categories: ["Vietnamese"],
+            link: URL(string: "https://www.yelp.com/biz/\(entry.id)"),
+            isClosedNow: index == 2 // design-lint: allow fixture data: one closed place, not a size
+        )
     }
 
     /// The route "I'm having this" makes for `dishId` in a new live start,

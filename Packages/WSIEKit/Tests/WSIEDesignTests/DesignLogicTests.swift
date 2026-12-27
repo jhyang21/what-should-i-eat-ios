@@ -86,12 +86,10 @@ import Testing
         #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: true) == nil)
     }
 
-    @Test func aChipSaysItsStateThenWhatWasNotApplied() {
-        #expect(WSIEChipState.value(isOn: nil, notApplied: nil) == nil)
-        #expect(WSIEChipState.value(isOn: true, notApplied: nil) == "On")
-        #expect(WSIEChipState.value(isOn: false, notApplied: nil) == "Off")
-        #expect(WSIEChipState.value(isOn: nil, notApplied: "not applied") == "not applied")
-        #expect(WSIEChipState.value(isOn: true, notApplied: "not applied") == "On, not applied")
+    @Test func onlyAToggleChipSaysAState() {
+        #expect(WSIEChipState.value(isOn: nil) == nil)
+        #expect(WSIEChipState.value(isOn: true) == "On")
+        #expect(WSIEChipState.value(isOn: false) == "Off")
     }
 
     // The trait side of TourChecks.toggleChips, which sees only the element

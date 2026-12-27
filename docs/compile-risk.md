@@ -822,11 +822,6 @@ Written on branch `feature-decide` for PR 58, from memory:
    variables, passed as `@MainActor () -> ShownScreen`.
 3. Not known until a tour runs: that a drag starting on a chip scrolls the
    row and does not tap the chip.
-4. The same file, `key(_:)` — on the main actor, since it reads an
-   element's properties. Mac builds since at least 2026-12-15 warned of it
-   three times each, and Swift may make that an error. Only a Mac build whose
-   log has no "can not be referenced from a nonisolated context" proves the
-   fix.
 
 ## 8. Settings (area D, branch `feature-settings`)
 
@@ -879,3 +874,54 @@ Run time (open until the named check passes):
    Cancel and Back. At AX3: a tap on the status bar still scrolls "What's
    shared" to its top with the home page's scroll view under it. Removed
    after that pass.
+
+## 9. Nearby (branch `feature-nearby`)
+
+The `macos` job of PR 64 (3d3b3dc) built and ran everything Nearby had
+listed here to compile. Those entries are gone. Paths are under
+`Packages/WSIEKit/Sources/WSIEFeatures/Nearby/` unless named. Owner:
+branch B (Nearby). Delete each entry once its named check passes.
+
+Compile:
+
+1. `scripts/ci/check_ui_test_isolation.py`, `WARNING` and `COMPILED` —
+   the `macos` job fails when its build log warns of the main actor in
+   `UITests/`. The patterns match the Xcode 27.2 logs saved up to
+   2026-12-25. Only a Mac run proves that the text of a later log matches:
+   if Swift words the warning another way, the check passes what it should
+   fail, so look at the log again when the Xcode version changes.
+   `ScreenshotTour.swift`, `key(_:)`, is on the main actor for the three
+   warnings that every one of those logs holds. Delete that last point
+   when the `macos` job passes the check.
+
+Run time (open until the named check passes):
+
+1. `NearbyMap` — the map's own elements (the legal link, the Maps logo)
+   in the accessibility audit and the clear-top check on `nearby-yelp`.
+   The map stays inside the safe area (`WSIEMapCardShell` adds no
+   `ignoresSafeArea`). Removed when the screenshot tour passes every
+   Nearby state.
+2. `NearbyYelpLine` — the `openURL` override on the whole attribution
+   sends `place_opened` and still opens the page (`.systemAction`). Watch on a device: tap the
+   Yelp logo, Yelp opens. Removed after that pass.
+3. `TourChecks.nearbyYelpLine` (`UITests/Areas/NearbyTour.swift`) —
+   expects one element each with `TourID.yelpStars`, `yelpReviewCount` and
+   `yelpLogo` per place row, and the logo to read as `.link`. Removed when `nearby-yelp`
+   and `nearby-long-names` pass it.
+4. `WSIERemovableTag` (`Chips.swift`) — a `Button` with both an
+   `accessibilityLabel` and an `accessibilityValue`, expected to read as one
+   `.button` with that label and value, and to pass the hit region audit on
+   gallery-chips and `nearby-refined`. Removed when both pass, the second
+   with `TourChecks.nearbyRefinementTags`. The same check expects a plain
+   removable tag to read an empty value (`nearby-apple-refined`,
+   `nearby-empty-refined`).
+5. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
+   again when the pins change. Check on a device or simulator that a
+   refinement or Another place frames the new pins; if it stays on the
+   old ones, set a region built from the pins. Removed after that pass.
+6. `NearbyResultsCard` — the ready id now sits on the card container
+   (`nearby.results`, or `nearby.searching` while a refinement runs), and
+   `nearby.searching` on the loading screen's skeleton. Check the tour
+   finds them on `nearby-yelp`, `nearby-refined` and `nearby-loading`, and
+   that the clear-top check accepts a card with no title line. Removed
+   when the tour passes every Nearby state.

@@ -136,19 +136,24 @@ enum TourRegistry {
         .fixture("decide-no-dishes-restrictions", ready: TourID.Decide.noDishes),
         .fixture("decide-first-launch", ready: TourID.Decide.firstLaunch),
         // Nearby (branch B)
-        .fixture("nearby-yelp", ready: TourID.Nearby.results),
+        .fixture("nearby-yelp", ready: TourID.Nearby.results, check: TourChecks.nearbyYelpLine),
         .fixture("nearby-yelp-down", ready: TourID.Nearby.results),
         .fixture("nearby-fallback-rung", ready: TourID.Nearby.results),
         .fixture("nearby-location-ask", ready: TourID.Nearby.asking),
         .fixture("nearby-location-denied", ready: TourID.Nearby.locationNeeded),
         .fixture("nearby-type-place", ready: TourID.Nearby.typePlace),
-        .fixture("nearby-place-not-found", ready: TourID.Nearby.locationNeeded),
-        .fixture("nearby-place-lookup-failed", ready: TourID.Nearby.locationNeeded),
+        .fixture("nearby-place-not-found", ready: TourID.Nearby.typePlace),
+        .fixture("nearby-place-lookup-failed", ready: TourID.Nearby.typePlace),
         .fixture("nearby-offline", ready: TourID.Nearby.offline),
         .fixture("nearby-empty", ready: TourID.Nearby.empty),
+        .fixture("nearby-empty-refined", ready: TourID.Nearby.empty,
+                 check: TourChecks.nearbyRefinementTags(applied: ["Closer"])),
         .fixture("nearby-provider-down", ready: TourID.Nearby.providerDown),
-        .fixture("nearby-refined", ready: TourID.Nearby.results),
-        .fixture("nearby-long-names", ready: TourID.Nearby.results),
+        .fixture("nearby-refined", ready: TourID.Nearby.results,
+                 check: TourChecks.nearbyRefinementTags(applied: ["Closer"], dropped: ["Cheaper"])),
+        .fixture("nearby-apple", ready: TourID.Nearby.results, check: TourChecks.nearbyNamesNoYelp),
+        .fixture("nearby-apple-refined", ready: TourID.Nearby.results, check: TourChecks.nearbyAppleRefined),
+        .fixture("nearby-long-names", ready: TourID.Nearby.results, check: TourChecks.nearbyYelpLine),
         .fixture("nearby-loading", ready: TourID.Nearby.searching),
         // Meals (branch C)
         .fixture("meals-saved", ready: TourID.Meals.saved),
@@ -361,8 +366,8 @@ enum TourChecks {
     /// Every element on screen, read in one snapshot once the element `id`
     /// has appeared (the first, where rows repeat it); nil, with a test
     /// failure, if it never appears or the screen cannot be read.
-    private static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
-                                       check: String) -> [any XCUIElementSnapshot]? {
+    static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
+                               check: String) -> [any XCUIElementSnapshot]? {
         guard app.descendants(matching: .any)[id].firstMatch.waitForExistence(timeout: statusTimeout) else {
             XCTFail(missing)  // tour-failure: state
             return nil
