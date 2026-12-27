@@ -1575,6 +1575,10 @@ the row says otherwise.
   than the limit: run 52099843704 lost one tour job in each of attempts 1 to
   4 and passed on attempt 5, and a person started the last two. CI run
   52152291617 lost `macos` once and passed when a person reran it.
+- Shown on 2026-12-27, by one run: a run whose only bad job was lost to the
+  queue ends as `failure`, which is what the script needs to rerun it. In
+  attempt 1 of CI run 52152291617 GitHub cancelled `macos`, `vouch` was
+  skipped, no job failed, and the run's conclusion was `failure`.
 - Not shown yet, for a lost `build`. Owner: the CI maintainer, who replaces
   this item with the id of the first run that loses one.
   - That a rerun of the failed jobs also starts the `tour` jobs that were
@@ -1585,6 +1589,9 @@ the row says otherwise.
   - That GitHub puts its annotation on `build`, and how many times. Each lost
     job in the recorded runs has it once. The script needs one; with none it
     counts `build` as failed and reruns nothing.
+  - That a lost `build` on a draft or manual run ends the run as `failure`.
+    No other job fails there, as in the CI run above, but no recorded run
+    lost `build` itself. If the run ends as `cancelled`, nothing is rerun.
 - The number of attempts is to be set from data. Each run of
   `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 11" with the
   workflow, run and attempt to its job summary and its log, for a run that

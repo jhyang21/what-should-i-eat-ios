@@ -233,7 +233,9 @@ class Decide(unittest.TestCase):
 
     def tour_run(self, ends, conclusion="failure"):
         """decide() and the loss count for a tour run whose jobs after `target` ended as `ends` says. No
-        recorded run has a `build` job; the fields of each end are as GitHub gave them for other jobs."""
+        recorded run has a `build` job; the fields of each end are as GitHub gave them for other jobs. The
+        run's `conclusion` is written by hand: that a run with a lost job and no failed one ends as `failure`
+        rests on attempt 1 of CI run 52152291617, which lost `macos`."""
         fields = {"success": {}, "failure": {"conclusion": "failure"},
                   "lost": {"conclusion": "cancelled", "runner_name": "", "steps": [],
                            "annotations": [{"message": retry_macos.NO_RUNNER}]},
