@@ -33,7 +33,9 @@ writes the rules too. This is no wall: someone who can push to this
 repository can edit the workflow. It reads GITHUB_EVENT_NAME,
 GITHUB_EVENT_PATH (the base and the default branch, in GitHub's event),
 GITHUB_REPOSITORY and GH_TOKEN, needs full history, and writes `vouched=` to $GITHUB_OUTPUT: empty, or one line of
-JSON with the vouching run's `run`, `url`, `head` and `pull_request`. Empty
+JSON with the vouching run's `run`, `url`, `head`, `pull_request` and
+`ended`, the end of the oldest job its pass rests on: check_full_tour.py
+holds that to MAX_AGE again, since a rerun reuses this output. Empty
 means the tour runs; so does any error, and no output at all. It always
 exits 0.
 
@@ -69,20 +71,22 @@ def tour_gate(tour_inputs: str) -> eo.Gate:
 
 def full_tour_of_its_pull_request(rows: int, repo: str, api, now: datetime):
     """find_voucher's `accepts` for the tour, for a matrix of `rows` rows."""
-    def accepts(run: dict, jobs: list[dict], record: dict) -> bool:
+    def accepts(run: dict, jobs: list[dict], record: dict) -> str | None:
         builds = [job for job in jobs if job["name"] == "build"]
         legs = [job for job in jobs if job["name"].startswith(LEG)]
         toured = [*builds, *legs]
+        gate = [job for job in jobs if job["name"] == "tour-complete"]
         sheets = [job["conclusion"] for job in jobs if job["name"] == "contact-sheet"]
         number = record.get("pull_request")
         if (len(builds) != 1 or len(legs) != rows or any(job["conclusion"] != "success" for job in toured)
                 or sheets != ["success"] or type(number) is not int):
-            return False
-        if any(now - eo.parse_time(job["completed_at"]) > eo.MAX_AGE for job in toured):
-            return False
+            return None
+        oldest = min((job["completed_at"] for job in [*toured, *gate]), key=eo.parse_time)
+        if now - eo.parse_time(oldest) > eo.MAX_AGE:
+            return None
         head = api(f"pulls/{number}")["head"]
-        return (head["ref"] == run["head_branch"]
-                and (head.get("repo") or {}).get("full_name") == repo)
+        own = head["ref"] == run["head_branch"] and (head.get("repo") or {}).get("full_name") == repo
+        return oldest if own else None
     return accepts
 
 
@@ -117,7 +121,7 @@ def decide(event: str, read_payload, find) -> tuple[eo.Voucher | None, str]:
                       f"these inputs (key `{key[:12]}`).")
     return voucher, (f"**Tour skipped: the full tour of {voucher.url} (pull request "
                      f"#{voucher.pull_request}) passed on the same inputs** (key `{key[:12]}`, "
-                     f"`tour-complete` ended {voucher.ended}).")
+                     f"its oldest job ended {voucher.ended}).")
 
 
 def run_decide() -> int:
@@ -128,7 +132,7 @@ def run_decide() -> int:
                             datetime.now(timezone.utc)))
     vouched = "" if voucher is None else json.dumps(
         {"run": voucher.run, "url": voucher.url, "head": voucher.head,
-         "pull_request": voucher.pull_request}, separators=(",", ":"))
+         "pull_request": voucher.pull_request, "ended": voucher.ended}, separators=(",", ":"))
     eo.write("GITHUB_OUTPUT", f"vouched={vouched}\n")
     eo.write("GITHUB_STEP_SUMMARY", f"## Earlier tour\n\n{note}\n\n")
     return 0

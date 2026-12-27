@@ -2679,8 +2679,29 @@ class FullTour(unittest.TestCase):
                                              "--vouched", vouched, "--pull-request", number])
         return code, out.getvalue()
 
+    def earlier(self, age=datetime.timedelta(hours=1)):
+        """The run `scope` hands on, its tour ended `age` ago."""
+        ended = datetime.datetime.now(datetime.timezone.utc) - age
+        return {"run": 12, "url": "https://github.com/o/r/actions/runs/12", "head": "c" * 40, "pull_request": 7,
+                "ended": ended.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+    def test_an_earlier_tour_past_its_age_does_not_pass(self):
+        limit, minute = check_full_tour.MAX_AGE, datetime.timedelta(minutes=1)
+        self.assertIs(limit, sys.modules["engine_only"].MAX_AGE)
+        self.assertEqual(self.gate(json.dumps(self.earlier(limit - minute)))[0], 0)
+        self.assertEqual(self.gate(json.dumps(self.earlier(limit + minute))), (1, ""))
+        now = datetime.datetime(2026, 12, 12, 12, tzinfo=datetime.timezone.utc)
+        run = {**self.earlier(), "ended": "2026-12-05T12:00:00Z"}
+        self.assertEqual(check_full_tour.age_problems(run, now), [])
+        run["ended"] = "2026-12-05T11:59:59Z"
+        self.assertEqual(check_full_tour.age_problems(run, now), [
+            "the full tour of run 12 ended 2026-12-05T11:59:59Z, over 7 days ago, so it no longer stands for this "
+            "one; rerun all jobs"])
+        with self.assertRaises(KeyError):
+            self.gate(json.dumps({name: value for name, value in run.items() if name != "ended"}))
+
     def test_a_skipped_tour_passes_only_by_an_earlier_run(self):
-        run = {"run": 12, "url": "https://github.com/o/r/actions/runs/12", "head": "c" * 40, "pull_request": 7}
+        run = self.earlier()
         code, summary = self.gate(json.dumps(run))
         self.assertEqual(code, 0)
         for text in ("[run 12](https://github.com/o/r/actions/runs/12)", "c" * 40, "pull request #7",

@@ -314,7 +314,7 @@ def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern],
 @dataclass(frozen=True)
 class Voucher:
     url: str
-    ended: str  # when the gate's job ended (ISO 8601)
+    ended: str  # when the oldest job of the pass ended (ISO 8601)
     run: int
     head: str
     pull_request: int | None = None  # only a gate whose records name one
@@ -333,11 +333,12 @@ def trusted_run(run: dict, repo: str, gate: Gate = MACOS) -> bool:
 
 def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
                  tested_tree, entries_of, now: datetime, gate: Gate = MACOS,
-                 accepts=lambda run, jobs, record: True) -> Voucher | None:
+                 accepts=None) -> Voucher | None:
     """The newest run that passed the gate's job on a tree with this input
     key in the last MAX_AGE, or None. The age is the job's, from the time it
-    ended, not the record's. `accepts` is the gate's own rule, on top of
-    these. Raises on any lookup error."""
+    ended, not the record's. `accepts(run, jobs, record)` is the gate's own
+    rule, on top of these: it gives the end of the oldest job the pass
+    rests on, or None to refuse. Raises on any lookup error."""
     name = gate.prefix + key
     listing = api(f"actions/artifacts?name={name}&per_page=100")
     artifacts = sorted((a for a in listing["artifacts"]
@@ -363,9 +364,10 @@ def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
             continue
         if input_key(entries_of(tree), patterns, gate) != key:
             continue
-        if not accepts(run, jobs, record):
+        oldest = accepts(run, jobs, record) if accepts else passed[0]["completed_at"]
+        if oldest is None:
             continue
-        return Voucher(run["html_url"], passed[0]["completed_at"], run["id"], run["head_sha"],
+        return Voucher(run["html_url"], oldest, run["id"], run["head_sha"],
                        record.get("pull_request"))
     return None
 

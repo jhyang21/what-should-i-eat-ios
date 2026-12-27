@@ -26,7 +26,9 @@ inputs (scripts/ci/tour_record.py). RUN is then that run, as the JSON the
 `scope` job hands on, and empty otherwise; NUMBER is this pull request. A
 skipped tour passes with such a run and only with one: there is no output to
 check, and the summary names the run and says whether the screenshot
-inspection carries over.
+inspection carries over. That run's tour must have ended in the last
+MAX_AGE (engine_only.py): a rerun of `tour-complete` alone reads what
+`scope` found in an earlier attempt.
 
 Any other event (a manual run) is not gated: it prints the same problems
 as notices and exits 0.
@@ -38,10 +40,13 @@ this passed on its final head commit.
 import argparse
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+SCRIPTS = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(SCRIPTS / "screenshots"), str(SCRIPTS / "ci")]
 
+from engine_only import MAX_AGE, parse_time  # noqa: E402
 from tour_plan import TOUR_WEIGHTS, estimated_states, tour_configs, tour_pending, tour_state_names  # noqa: E402
 
 SHOT_SUFFIX = "-01.png"
@@ -74,6 +79,15 @@ def tour_result_problems(result):
     if result == "success":
         return []
     return [f"the tour jobs ended '{result}'; a skipped, failed or cancelled tour is not a full tour"]
+
+
+def age_problems(run, now):
+    """A problem when the earlier run's tour is too old to stand for this
+    one."""
+    if now - parse_time(run["ended"]) <= MAX_AGE:
+        return []
+    return [f"the full tour of run {run['run']} ended {run['ended']}, over {MAX_AGE.days} days ago, so it no longer "
+            "stands for this one; rerun all jobs"]
 
 
 def carried_over(run, number):
@@ -117,7 +131,9 @@ def main(argv=None):
     gated = args.event == GATED_EVENT
     vouched = json.loads(args.vouched) if args.vouched and args.tour_result == "skipped" else None
     problems = ledger_problems(weights, tour_pending())
-    if not vouched:
+    if vouched:
+        problems = [*age_problems(vouched, datetime.now(timezone.utc)), *problems]
+    else:
         problems = [*tour_result_problems(args.tour_result), *coverage_problems(args.shots, configs, names), *problems]
     for problem in problems:
         print(f"::{'error' if gated else 'notice'}::{problem}", file=sys.stderr)

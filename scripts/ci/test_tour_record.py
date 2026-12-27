@@ -196,6 +196,16 @@ class RecordTests(unittest.TestCase):
             with self.subTest(why=why):
                 self.assertIsNone(self.find(**case))
 
+    def test_the_voucher_ended_when_its_oldest_job_did(self):
+        early = "2026-12-08T00:00:00Z"
+        for why, jobs in {
+            "build": [job("build", done=early), *legs(FULL), job("contact-sheet"), job("tour-complete")],
+            "a leg": [job("build"), *legs(FULL - 1), *legs(1, done=early), job("contact-sheet"), job("tour-complete")],
+            "tour-complete": [job("build"), *legs(FULL), job("contact-sheet"), job("tour-complete", done=early)],
+        }.items():
+            with self.subTest(why=why):
+                self.assertEqual(self.find(jobs=jobs).ended, early)
+
     def test_a_record_whose_tree_has_another_key_does_not_count(self):
         # Another run could store its record under our key's name.
         self.git("checkout", "-q", "-b", "other", "base")
@@ -227,7 +237,8 @@ class RecordTests(unittest.TestCase):
             self.assertEqual(tr.run_decide(), 0)
         name, value = self.outputs.read_text().rstrip("\n").split("=", 1)
         self.assertEqual(name, "vouched")
-        self.assertEqual(json.loads(value), {"run": 101, "url": URL, "head": self.head, "pull_request": 7})
+        self.assertEqual(json.loads(value), {"run": 101, "url": URL, "head": self.head, "pull_request": 7,
+                                             "ended": DONE})
         self.assertIn(URL, Path(os.environ["GITHUB_STEP_SUMMARY"]).read_text())
         for case in (dict(return_value=("k" * 64, None)), dict(side_effect=OSError("no network"))):
             with self.subTest(case=case), mock.patch.object(tr, "passed_tour", **case):
