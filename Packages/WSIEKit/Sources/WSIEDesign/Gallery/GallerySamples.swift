@@ -97,7 +97,8 @@ nonisolated enum WSIEGallerySample {
     // WSIEDesign states no diet fact of its own.
     static let dietPassSubject = "Sample pass subject"
     static let dietCautionSubject = "Sample caution subject"
-    static let dietNotice = "Sample notice from the catalogue, with its class filled in by the engine."
+    static let dietNotice = "Sample notice from the catalogue, with its classes filled in by the engine."
+    static let dietDisclosure = "Sample disclosure from the catalogue."
 
     static let pangram = "Hungry? Let's settle it."
 

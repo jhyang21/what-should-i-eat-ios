@@ -24,10 +24,13 @@ final class NavigationTests: XCTestCase {
         tap("Restrictions", in: app, then: TourID.Settings.restrictions)
         tap("Close", in: app, then: TourID.Decide.home)
 
-        tap("Just tell me", in: app, then: TourID.Decide.reveal)
-        tap("I'm having this", in: app, then: TourID.Nearby.results)
+        tap(TourID.Decide.justTellMe, in: app, then: TourID.Decide.reveal)
+        tap(TourID.Decide.havingThis, in: app, then: TourID.Nearby.results)
         tap("Type a place", in: app, then: TourID.Nearby.typePlace)
         tap("Close", in: app, then: TourID.Nearby.results)
+        tap("Close", in: app, then: TourID.Decide.reveal)
+        // The reveal takes a tap again once the cover has gone.
+        tap(TourID.Decide.havingThis, in: app, then: TourID.Nearby.results)
         tap("Close", in: app, then: TourID.Decide.reveal)
     }
 

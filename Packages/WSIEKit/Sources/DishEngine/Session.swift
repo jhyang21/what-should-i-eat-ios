@@ -105,7 +105,8 @@ public enum RefineResult: Sendable {
     /// dish). It is a dish the session may show (inside the current strict
     /// rule), never the refined dish, the one leading now or a held-back
     /// course, so on a recommendation `choosing` accepts it. Nil when no
-    /// such dish is left.
+    /// such dish is left, or when the refinement names a dish that is
+    /// unknown or not approved.
     case noStrictImprovement(closest: DishPick?)
 }
 
@@ -450,9 +451,13 @@ struct SessionState: Sendable {
         return next
     }
 
-    /// The dish a refinement is about: the named one, else the primary.
+    /// The dish a refinement is about: the named one, else the primary. Nil
+    /// for a named dish that is unknown or not approved.
     func subject(_ op: Refinement, _ base: SessionBase) -> Int? {
-        if let id = op.dishId { return base.core.indexById[id] }
+        if let id = op.dishId {
+            guard let i = base.core.indexById[id], base.core.dishes[i].isApproved else { return nil }
+            return i
+        }
         if case let .recommend(r) = step { return base.core.indexById[r.primary.dish.id] }
         let post = posterior(base)
         return post.ranked().first.map { post.indices[$0] }
@@ -462,7 +467,6 @@ struct SessionState: Sendable {
         let core = base.core
         let c = core.config
         guard let star = subject(op, base) else { return .failure(RefineFailure(closest: nil)) }
-        let name = core.dishes[star].name
         var next = self
         next.finished = true
         next.instant = nil
@@ -481,7 +485,7 @@ struct SessionState: Sendable {
                 if sim > c.moreLikeMaxSimilarity { next.excluded[i] = true }
             }
             next.excluded[star] = true
-            next.reasonOverride = UnicodeText.filling(c.text.moreLike, "{dish}", with: name)
+            next.reasonOverride = Recommender.naming(star, in: c.text.moreLike, base)
         case .lighter, .cheaper, .lessSpicy, .warmer:
             guard let axis = c.refineAxes[op.kind.rawValue] else { return .failure(RefineFailure(closest: nil)) }
             let ref = core.attr(star, axis.attribute)
@@ -528,8 +532,8 @@ struct SessionState: Sendable {
             next.strict = rule
             let words = c.text.contrast[axis.attribute] ?? []
             let word = words.count == 2 ? words[axis.lower ? 0 : 1] : ""
-            next.reasonOverride = UnicodeText.filling(UnicodeText.filling(c.text.refined, "{word}", with: word),
-                                                      "{dish}", with: name)
+            next.reasonOverride = Recommender.naming(
+                star, in: UnicodeText.filling(c.text.refined, "{word}", with: word), base)
         }
         next.advance(base)
         return .success(next)

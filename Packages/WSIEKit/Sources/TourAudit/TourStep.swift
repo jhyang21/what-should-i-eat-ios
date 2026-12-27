@@ -72,3 +72,45 @@ public enum TourStep {
         abs(restY - shownY) <= AuditScreen.frameNoise
     }
 }
+
+/// A row the page scrolls sideways, as one screen shows it: what the tour
+/// needs to step it to its end (DesignDoc.md, section 9).
+public struct TourRow: Equatable, Sendable {
+    public struct Item: Equatable, Sendable {
+        public let label: String
+        public let frame: CGRect
+
+        public init(label: String, frame: CGRect) {
+            self.label = label
+            self.frame = frame
+        }
+    }
+
+    public let label: String
+    public let frame: CGRect
+    public let items: [Item]
+
+    public init(label: String, frame: CGRect, items: [Item]) {
+        self.label = label
+        self.frame = frame
+        self.items = items
+    }
+
+    /// The item that reaches farthest right, nil when the row is empty.
+    public var last: Item? {
+        items.max { Self.edge($0.frame) < Self.edge($1.frame) }
+    }
+
+    /// The right edge of `last`.
+    public var trailing: CGFloat { last.map { Self.edge($0.frame) } ?? 0 }
+
+    /// True when an item passes the row's right edge.
+    public var isCut: Bool { trailing > Self.edge(frame) + AuditScreen.frameNoise }
+
+    /// The labels of the items the row shows whole.
+    public var whole: Set<String> {
+        Set(items.filter { AuditScreen.holds(frame, $0.frame) }.map(\.label))
+    }
+
+    private static func edge(_ frame: CGRect) -> CGFloat { frame.origin.x + frame.size.width }
+}

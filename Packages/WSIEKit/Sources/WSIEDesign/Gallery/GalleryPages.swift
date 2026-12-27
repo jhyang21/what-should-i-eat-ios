@@ -436,8 +436,9 @@ struct WSIEGalleryDietPage: View {
             WSIEGallerySection(title: "Could not rule out") {
                 WSIEDietNote(.caution, subject: WSIEGallerySample.dietCautionSubject)
             }
-            WSIEGallerySection(title: "Notice row") {
-                WSIEDietNoticeRow(notice: WSIEGallerySample.dietNotice)
+            WSIEGallerySection(title: "Notices") {
+                WSIEDietNotices(notices: [WSIEGallerySample.dietNotice],
+                                disclosures: [WSIEGallerySample.dietDisclosure])
             }
         }
     }

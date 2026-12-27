@@ -340,7 +340,7 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     /// Courses the pick leaves out until an answer admits them.
     public var heldBack: [String]
     /// Shown when a dish passes a restriction despite `crossContact`;
-    /// `{class}` stands for the class's `sentenceLabel`.
+    /// `{class}` stands for the list of the classes' `sentenceLabel`s.
     public var crossContactNotice: String
     /// Shown once whenever a custom class, ingredient or unmatched entry is
     /// active.
