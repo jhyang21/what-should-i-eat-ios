@@ -2320,6 +2320,42 @@ class TourScope(unittest.TestCase):
         with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
             self.assertEqual(tour_scope.main(), 1)
 
+    def test_a_drafts_files_come_from_the_merge_commit(self):
+        # A real repo, so the call into engine_only.py runs. A file moved out of an area still names the area.
+        with tempfile.TemporaryDirectory() as folder:
+            env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                   "GIT_COMMITTER_EMAIL": "t@t"}
+
+            def git(*args):
+                subprocess.run(["git", "-C", folder, *args], check=True, capture_output=True, env=env)
+
+            def write(path):
+                Path(folder, path).parent.mkdir(parents=True, exist_ok=True)
+                Path(folder, path).write_text(f"// {path}\n" * 20, encoding="utf-8")
+
+            old, new = f"{self.FEATURES}/Decide/Card.swift", "Packages/WSIEKit/Sources/WSIEDesign/Card.swift"
+            git("init", "-q", "-b", "base")
+            write(old)
+            git("add", "-A")
+            git("commit", "-q", "-m", "base")
+            git("checkout", "-q", "-b", "pr")
+            Path(folder, new).parent.mkdir(parents=True)
+            git("mv", old, new)
+            git("commit", "-q", "-m", "move")
+            git("checkout", "-q", "base")
+            write("docs/from-the-base.md")
+            git("add", "-A")
+            git("commit", "-q", "-m", "more on the base")
+            git("merge", "-q", "--no-ff", "-m", "merge", "pr")
+            with mock.patch.object(sys.modules["engine_only"], "REPO", Path(folder)):
+                files, patterns, weights = tour_scope.draft_inputs()
+                self.assertEqual(sorted(files), sorted([old, new]))
+                self.assertEqual(tour_scope.draft_pick("x", files, patterns), (["decide"], [new]))
+                self.assertIn("configs", weights)
+                git("checkout", "-q", "pr")
+                with mock.patch("sys.stderr"):
+                    self.assertIsNone(tour_scope.draft_inputs()[0], "HEAD is no merge commit")
+
     def test_every_pick_is_a_good_matrix(self):
         for case in (dict(), dict(files=None), dict(draft=False),
                      dict(event="workflow_dispatch", only="gallery-type")):
