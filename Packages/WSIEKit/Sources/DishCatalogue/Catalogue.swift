@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 /// The merged catalogue: the engine vocabulary plus every dish. One JSON
 /// resource, `catalogue.json`, written by `catalogue-lint --merge`.

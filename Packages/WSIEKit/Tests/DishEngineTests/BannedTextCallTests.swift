@@ -1,8 +1,8 @@
 import Foundation
 import Testing
 
-/// DishEngine, DishCatalogue, the sweep (WSIESim, wsie-sim, wsie-safety) and
-/// catalogue-lint read Unicode only through `UnicodeText` and its pinned
+/// DishEngine, DishCatalogue, StrictJSON, the sweep (WSIESim, wsie-sim,
+/// wsie-safety) and catalogue-lint read Unicode only through `UnicodeText` and its pinned
 /// tables (spec section 1, "Custom free-text entries"). The calls below read
 /// the runtime's own Unicode data or compare by grapheme cluster, so their
 /// result can differ between iOS, macOS and Linux and between OS versions:
@@ -112,7 +112,8 @@ import Testing
     /// files at least, so a moved folder fails instead of scanning nothing.
     static let targets: [(name: String, expecting: String, atLeast: Int)] = [
         ("DishEngine", "Restrictions.swift", 6),
-        ("DishCatalogue", "JSONValue.swift", 6),
+        ("StrictJSON", "JSONValue.swift", 2),
+        ("DishCatalogue", "UnicodeText.swift", 6),
         ("WSIESim", "Oracle.swift", 6),
         ("wsie-sim", "main.swift", 1),
         ("wsie-safety", "main.swift", 1),

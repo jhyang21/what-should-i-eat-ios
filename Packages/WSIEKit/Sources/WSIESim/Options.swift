@@ -1,6 +1,7 @@
 import DishCatalogue
 import DishEngine
 import Foundation
+import StrictJSON
 
 /// The two evaluation commands (spec section 7). Safety and quality keep
 /// separate gate files so a quality change can never move a safety gate.

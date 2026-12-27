@@ -18,8 +18,8 @@ permissions:
   contents: read
 
 jobs:
-  # The Foundation-only targets (DishCatalogue, DishEngine, WSIESim,
-  # TourAudit, the three CLIs and their tests). Package.swift leaves every other target out on Linux.
+  # The Foundation-only targets (StrictJSON, DishCatalogue, DishEngine,
+  # WSIESim, TourAudit, the three CLIs and their tests). Package.swift leaves every other target out on Linux.
   linux:
     runs-on: ubuntu-latest
     # swift:6.2.4 (Ubuntu 24.04) by digest, the same image as mutants.yml

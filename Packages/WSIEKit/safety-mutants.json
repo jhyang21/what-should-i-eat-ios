@@ -246,7 +246,7 @@
     {"id": "fold-keeps-format", "file": "Sources/DishCatalogue/UnicodeText.swift",
      "find": "package static func isFormat(_ u: Unicode.Scalar) -> Bool { tables.format.contains(u.value) }",
      "replace": "package static func isFormat(_ u: Unicode.Scalar) -> Bool { false }"},
-    {"id": "json-drops-bom", "file": "Sources/DishCatalogue/JSONValue.swift",
+    {"id": "json-drops-bom", "file": "Sources/StrictJSON/JSONValue.swift",
      "find": "let s = String(decoding: out, as: UTF8.self)",
      "replace": "let s = String(bytes: out, encoding: .utf8) ?? \"\"; return s"},
     {"id": "data-halal-pork", "file": "Catalogue/enums.json",

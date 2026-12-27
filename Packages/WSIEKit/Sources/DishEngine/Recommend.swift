@@ -1,5 +1,6 @@
 import DishCatalogue
 import Foundation
+import StrictJSON
 
 /// The place search for one dish, with the active diet qualifiers
 /// ("halal", "kosher") appended.

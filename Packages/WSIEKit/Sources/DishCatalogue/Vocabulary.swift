@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 // The vocabulary files under `Catalogue/` are the source of truth. These
 // types mirror them field for field; nothing here adds diet knowledge.

@@ -16,8 +16,8 @@ xcodegen generate
 cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
 ```
 
-Fix errors package-first, in dependency order: DishCatalogue → DishEngine →
-WSIEData → WSIEServices → WSIEDesign → WSIEFeatures → app target → tests.
+Fix errors package-first, in dependency order: StrictJSON → DishCatalogue →
+DishEngine → WSIEData → WSIEServices → WSIEDesign → WSIEFeatures → app target → tests.
 CI uploads a `diagnostics` artifact on every macOS run
 (`gh run download <id> -n diagnostics`): xcresult build and test summaries
 plus the raw xcodebuild logs.

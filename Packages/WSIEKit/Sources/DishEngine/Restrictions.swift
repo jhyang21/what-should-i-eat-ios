@@ -1,5 +1,6 @@
 import DishCatalogue
 import Foundation
+import StrictJSON
 
 /// What the user set on the restrictions screen.
 public struct RestrictionSettings: Sendable, Hashable, Codable {

@@ -1,5 +1,6 @@
 import DishCatalogue
 import DishEngine
+import StrictJSON
 
 /// The on-device store: diet restrictions, the taste event log, saved meals,
 /// meal history, settings and the session in progress, in one SQLite file
@@ -50,5 +51,5 @@ import DishEngine
 /// `YelpColumnGuardTests` fails if a column for any of them appears.
 public enum WSIEDataModule {
     public static let name = "WSIEData"
-    public static let dependsOn = [DishCatalogueModule.name, DishEngineModule.name]
+    public static let dependsOn = [StrictJSONModule.name, DishCatalogueModule.name, DishEngineModule.name]
 }

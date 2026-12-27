@@ -53,9 +53,9 @@ GRDB_URL = "https://github.com/groue/GRDB.swift.git"
 # ending in ^{} if there is one; the hash from the error --fetch then gives.
 GRDB_PINS = {"7.11.1": ("b83108d10f42680d78f23fe4d4d80fc88dab3212", "a311c1900c713eeeba79cf886d69f6f5f6cb0cbb964554fe9b68e633d137a7e1")}
 
-LAYERS = ("DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures")
+LAYERS = ("StrictJSON", "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures")
 # These import Foundation only (CLAUDE.md), so they get no stand-in.
-FOUNDATION_ONLY = ("DishCatalogue", "DishEngine")
+FOUNDATION_ONLY = ("StrictJSON", "DishCatalogue", "DishEngine")
 TESTS = "WSIEFeaturesTests"
 # The time budget of one test run, without the build. Measured 2026-12-25 with 39 tests: 3 s
 # for the whole step in CI's Linux job, 1.6 s of it in the tests; 3 s in the tests on the

@@ -1,6 +1,7 @@
 import DishCatalogue
 import DishEngine
 import Foundation
+import StrictJSON
 import Testing
 import WSIEData
 import WSIEDesign
@@ -19,7 +20,8 @@ import WSIEServices
 @MainActor
 @Test func dependsOnMatchesThePackageManifest() throws {
     let modules: [(name: String, dependsOn: [String])] = [
-        (DishCatalogueModule.name, []),
+        (StrictJSONModule.name, []),
+        (DishCatalogueModule.name, DishCatalogueModule.dependsOn),
         (DishEngineModule.name, DishEngineModule.dependsOn),
         (WSIEDataModule.name, WSIEDataModule.dependsOn),
         (WSIEServicesModule.name, WSIEServicesModule.dependsOn),
@@ -48,7 +50,7 @@ import WSIEServices
 }
 
 /// The header comment's layer line, left to right:
-/// `//   DishCatalogue ← DishEngine ← ...`.
+/// `//   StrictJSON ← DishCatalogue ← DishEngine ← ...`.
 private func layerLine(in manifest: String) throws -> [String] {
     let line = try #require(manifest.firstMatch(of: /\/\/\s*(\w+(?:\s*←\s*\w+)+)/))
     return line.output.1.split(separator: "←").map { part in String(part.filter { !$0.isWhitespace }) }

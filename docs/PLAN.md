@@ -37,6 +37,7 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 
 | Target | Holds | Tested where |
 |---|---|---|
+| `StrictJSON` | Reads JSON and refuses a repeated key; text that compares scalar by scalar. Foundation only. | WSL locally + Linux CI + macOS CI |
 | `DishCatalogue`, `DishEngine` | Models, loader, validator; prior, Bayesian update, question choice, stopping, alternatives, reasons, refinement, learning. Foundation only, seeded RNG, injected clock. Plus CLIs `catalogue-lint`, `wsie-sim`. | WSL locally + Linux CI + macOS CI |
 | `WSIEData` | GRDB/SQLite: restrictions, event log, saved meals, history | macOS CI |
 | `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `PlaceLookup` protocol (`NoPlaceLookup`, `FixturePlaceLookup`; live lookups in services PR 2b), `RestaurantSearchCoordinator`, location, telemetry (queue storage is a protocol here; the app shell adapts WSIEData to it), App Attest. No haptics: they live in `WSIEDesign`. | macOS CI |

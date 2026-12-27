@@ -206,9 +206,9 @@ class Manifest(unittest.TestCase):
     def test_only_the_layers_and_the_feature_tests_stay_and_the_pure_ones_get_no_stand_in(self):
         added = tc.manifest(self.TEXT).split("// Added by")[1]
         self.assertIn("package.products = []\n", added)
-        self.assertIn('package.targets.removeAll { !["DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", '
-                      '"WSIEFeatures", "WSIEFeaturesTests"].contains($0.name) }\n', added)
-        loop = 'for target in package.targets where !["DishCatalogue", "DishEngine"].contains(target.name) {\n'
+        self.assertIn('package.targets.removeAll { !["StrictJSON", "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", '
+                      '"WSIEDesign", "WSIEFeatures", "WSIEFeaturesTests"].contains($0.name) }\n', added)
+        loop = 'for target in package.targets where !["StrictJSON", "DishCatalogue", "DishEngine"].contains(target.name) {\n'
         modules = json.loads(added.split(loop)[1].split("target.dependencies += ")[1].split("\n")[0])
         self.assertIn("SwiftUI", modules)
         self.assertEqual(modules, re.findall(r'^  \.target\(name: "(\w+)"', added, re.M))

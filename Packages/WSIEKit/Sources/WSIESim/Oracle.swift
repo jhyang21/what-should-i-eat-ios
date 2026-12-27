@@ -1,6 +1,7 @@
 import DishCatalogue
 import DishEngine
 import Foundation
+import StrictJSON
 
 /// An independent reading of the restriction rules in engine-spec section 1
 /// ("Diet and allergen model", "Ask without", "Custom free-text entries"),

@@ -10,7 +10,9 @@ import Testing
     /// Code that may name `art`: the two key lists of the lint.
     static let allowedUses = ["DishCatalogue/Lint.swift": 2]
 
-    static let guardedTargets = ["DishCatalogue", "DishEngine", "WSIESim", "wsie-safety", "wsie-sim", "catalogue-lint"]
+    static let guardedTargets = [
+        "StrictJSON", "DishCatalogue", "DishEngine", "WSIESim", "wsie-safety", "wsie-sim", "catalogue-lint",
+    ]
 
     static func uses(_ source: String) -> Int {
         source.split(whereSeparator: \.isNewline)
