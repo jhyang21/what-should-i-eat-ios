@@ -1423,6 +1423,40 @@ the row says otherwise.
     119 s, the quieting 143 to 322 s and the tour step 96 to 201 s.
     `TourUploads` (`scripts/tests/test_screenshots.py`) holds these figures
     to the workflow's.
+- *Quieting right after the boot.* The build inside each tour job also
+  gave the simulator time to settle. Without it, `quiet_sim.py` starts
+  sooner, takes longer and, in the four jobs so far, stopped less in its
+  one pass (its records, read on 2026-12-27):
+
+  | | After an 11-minute build: runs 51918649241 and 52016461323, 20 jobs | Right after the boot: run 52017769074, 4 jobs |
+  |---|---|---|
+  | Wait for launchd | 0 to 2 s in 17 jobs; 110, 148 and 169 s in three | 38, 46, 50 and 120 s |
+  | The script, from the wait to its end | 31 to 69 s in those 17; 212 to 235 s in the three | 101, 112, 123 and 212 s |
+  | Stopped and disabled, of 20 | 20 in 13 jobs, 16 to 19 in six, 12 in one | 20, 16, 16 and 16 |
+
+  The whole step took 143 to 322 s in the new run, against 45 to 257 s
+  (median 71 s) in the ten jobs that gave the builds' 11 minutes. Every one
+  of the 37 misses in the 24 records is a `launchctl` call that ran out at
+  `CALL_LIMIT`, often several neighbours in the list at once, and launchd
+  answered every read back after them. 27 of the 37 are among the last six
+  services in the list. Why the calls run out is not known. All 13 services
+  whose `bootout` ran out were still running when the tour began; the 24
+  whose `disable` ran out were not, but launchd was free to start them.
+
+  So `quiet_sim.py` gives the services it missed a second pass, then reads
+  every service back again. A job with no miss pays nothing. A miss of four
+  costs `SETTLE` (10 s) and a few calls, 90 s at most, and the pass runs
+  only when that fits in the time the step already allows (`worst`). That
+  leaves out the step's own start, up to about 110 s in run 52017769074, so
+  the step's limit could still cut a second pass after a wait for launchd
+  near `READY_CAP`; the longest wait so far is 169 s. Not chosen: a wait
+  before the first pass, which costs every job time; a longer `CALL_LIMIT`,
+  which holds the calls while nothing answers; and fewer `WORKERS`, since no
+  record shows that calls finish when fewer run at once. No Mac run has
+  shown the second pass yet. Owner: design module; after the first full
+  tour, read each `quiet-sim.txt`. If more than 3 of its 10 jobs still miss
+  a service, make the script wait before the first pass. Remove the second
+  pass if it finishes less than half of what the first missed.
 - macOS jobs take turns. The runner label gives one to four machines at a
   time, and GitHub cancels a job that waits 15 to 50 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
@@ -1438,11 +1472,11 @@ the row says otherwise.
   ran for 2.5 to 6 hours when each job built the app, plus the wait for a
   machine before each job (none to 50 minutes), and about twice that beside
   another. Ten builds of about 11 minutes, each beside a booted simulator,
-  are now one of about 2 with none booted (run 52017769074), so a full tour
-  should take about 110 minutes less. No full tour has shown it yet. The
-  quieting now starts right after the boot, not after a build, and may take
-  back a part. Owner: design module; put the new times here after the first
-  full tour with the `build` job. A push to the branch still cancels its tour, so push only when
+  are now one of about 2 with none booted (run 52017769074). The quieting
+  takes back about 2 minutes a job (above), so a full tour should take
+  about 90 minutes less. No full tour has shown it yet. Owner: design
+  module; put the new times here after the first full tour with the `build`
+  job. A push to the branch still cancels its tour, so push only when
   the tour may start again. `MacQueue` (`scripts/tests/test_screenshots.py`)
   holds every macOS job to the group and the tour to the number.
   GitHub's docs do not give the limit, and it is not one number. Jobs

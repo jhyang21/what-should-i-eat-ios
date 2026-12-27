@@ -503,6 +503,11 @@ show it worked.
 - `quiet_sim.py`: bootout's exit status 3 for a service that is not
   loaded, and `launchctl print-disabled system` printing
   `"<label>" => disabled` (or `=> true`).
+- `quiet_sim.py`, the second pass: `disable` and `bootout` finish for a
+  service whose first call ran out of time. Only a Mac run shows this. The
+  first line of `quiet-sim.txt`'s summary then ends "with a second pass for
+  <n>" and counts 20 of 20, or names what is still missed; the "first pass:"
+  lines above it name what the second pass was given.
 - `stall_capture.py`: `/usr/bin/log show --last <n>s --style compact
   --info --predicate 'process IN {"CoreSimulatorService", "simdiskimaged"}'`
   on the host (another project used `--start` and `==` with `OR`), and the

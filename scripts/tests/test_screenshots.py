@@ -1890,8 +1890,9 @@ class QuietSim(unittest.TestCase):
         """A fake subprocess.run for `simctl spawn U launchctl ...`, with a
         clock that each call and sleep moves on."""
         def __init__(self, answers_after=0, running=("com.apple.chronod", "com.apple.apsd"), back=(),
-                     fail_disable=(), not_loaded=(), off=None, disabled_word="disabled"):
+                     fail_disable=(), not_loaded=(), off=None, disabled_word="disabled", hangs=None):
             self.now, self.calls, self.lists = 0.0, [], 0
+            self.hangs = dict(hangs or {})
             self.answers_after, self.running, self.back = answers_after, set(running), set(back)
             self.fail_disable, self.not_loaded, self.off = set(fail_disable), set(not_loaded), off
             self.stopped, self.disabled_word = set(), disabled_word
@@ -1906,6 +1907,11 @@ class QuietSim(unittest.TestCase):
             self.now += 1
             self.assert_spawn(command)
             verb, args = command[5], command[6:]
+            left = self.hangs.get((verb, *args), 0)
+            if left:
+                self.hangs[(verb, *args)] = left - 1
+                self.now += quiet_sim.CALL_LIMIT
+                raise subprocess.TimeoutExpired(command, quiet_sim.CALL_LIMIT)
             self.calls.append((verb, *args))
             if verb == "list":
                 self.lists += 1
@@ -1986,6 +1992,54 @@ class QuietSim(unittest.TestCase):
             "quiet sim: com.apple.chronod: not in the disabled list",
             "quiet sim: com.apple.apsd: running again (pid 77)",
         ])
+
+    HANGS = {("bootout", "system/com.apple.apsd"): 1, ("disable", "system/com.apple.chronod"): 1}
+
+    def test_a_service_the_first_pass_missed_gets_a_second(self):
+        sim = self.Sim(hangs=self.HANGS)
+        lines, recorded = self.quiet(sim)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertRegex(lines[0], r"^quiet sim: 3 of 3 services stopped and disabled .* s in all, "
+                                   r"with a second pass for 2$")
+        self.assertEqual(sim.calls.count(("disable", "system/com.apple.remindd")), 1)
+        self.assertEqual([line for line in recorded if line.startswith("first pass: ")], [
+            "first pass: com.apple.chronod: disable did not finish in 20 s; not in the disabled list",
+            "first pass: com.apple.apsd: bootout did not finish in 20 s; running again (pid 77)"])
+
+    def test_a_service_back_during_the_second_pass_is_named(self):
+        sim = self.Sim(hangs=self.HANGS)
+        settle = sim.sleep
+
+        def sleep(seconds):
+            settle(seconds)
+            if sim.calls.count(("bootout", "system/com.apple.chronod")) == 2:
+                sim.back.add("com.apple.remindd")
+        sim.sleep = sleep
+        lines, _ = self.quiet(sim)
+        self.assertTrue(lines[0].startswith("quiet sim: 2 of 3 services stopped and disabled"), lines[0])
+        self.assertEqual(lines[1:], ["quiet sim: com.apple.remindd: running again (pid 77)"])
+
+    def test_an_unreadable_list_gets_a_second_pass(self):
+        lines, recorded = self.quiet(self.Sim(hangs={("print-disabled", "system"): 1}))
+        self.assertIn("first pass: com.apple.apsd: disabled list unreadable", recorded)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertTrue(lines[0].endswith("with a second pass for 3"), lines[0])
+
+    def test_there_is_no_third_pass(self):
+        sim = self.Sim(hangs={("bootout", "system/com.apple.apsd"): 2})
+        lines, _ = self.quiet(sim)
+        self.assertTrue(lines[0].startswith("quiet sim: 2 of 3 services stopped and disabled"), lines[0])
+        self.assertEqual(lines[1:], ["quiet sim: com.apple.apsd: bootout did not finish in 20 s",
+                                     "quiet sim: com.apple.apsd: running again (pid 77)"])
+        self.assertEqual(sim.lists, 3)
+
+    def test_the_second_pass_stays_inside_the_time_the_step_allows(self):
+        self.assertEqual([quiet_sim.pass_worst(count) for count in (4, 5)], [90, 130])
+        for answers_after, ran in ((quiet_sim.READY_CAP / 2, True), (quiet_sim.READY_CAP - 2 * quiet_sim.READY_POLL, False)):
+            sim = self.Sim(answers_after=answers_after, hangs=self.HANGS)
+            lines, _ = self.quiet(sim)
+            self.assertIn("with a second pass for 2" if ran else "no time for a second pass for 2", lines[0])
+            self.assertEqual(len(lines), 1 if ran else 5, lines)
 
     def test_main_warns_and_summarises_but_never_fails_on_a_stop(self):
         sim = self.Sim(back={"com.apple.apsd"})

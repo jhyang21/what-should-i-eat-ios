@@ -7,13 +7,15 @@ The services and the reason for each are in quiet_services.txt. The script
 waits for the simulator's launchd to answer, then for each service runs
 `launchctl disable`, which keeps launchd from starting it again, and
 `launchctl bootout`, which stops the copy that runs now. Then it reads the
-job list and the disabled list back. A service that will not stop, or comes
-back, is a warning and a job-summary line, never a failure: the tour runs
-either way. A simulator that is not Booted is left alone; the tour's own
-booted check then records why and boots it again. A services file that
-breaks its own rules, or any error this script did not expect, marks the
-step failed, and the workflow lets the tour run after it
-(continue-on-error); the script tests refuse such a file first.
+job list and the disabled list back, and gives each service that is not
+stopped and disabled a second pass, if `worst` has the time left. A service
+that still will not stop, or comes back, is a warning and a job-summary
+line, never a failure: the tour runs either way. A simulator that is not
+Booted is left alone; the tour's own booted check then records why and
+boots it again. A services file that breaks its own rules, or any error
+this script did not expect, marks the step failed, and the workflow lets
+the tour run after it (continue-on-error); the script tests refuse such a
+file first.
 """
 
 import argparse
@@ -43,8 +45,9 @@ READY_POLL = 15.0
 
 # Seconds one launchctl call gets. The slowest `launchctl list` finished in
 # 1.1 s (run 49195618368), and one ran out at 20 s on a loaded host (run
-# 49232062527, small-ax3 2-of-2). Owner: design module; raise it if a run's
-# record shows calls stopped at this limit that the next try finished.
+# 49232062527, small-ax3 2-of-2). The second pass tries such calls again
+# (docs/app-spec.md, 7.1). Owner: design module; raise it if a run's record
+# shows calls stopped at this limit in both passes.
 CALL_LIMIT = 20.0
 
 # launchctl calls at once. Another project stopped 23 services in 33 s one
@@ -165,44 +168,74 @@ def stop_one(udid, label, run):
     return problems
 
 
-def quiet(udid, stop, run=subprocess.run, clock=time.monotonic, sleep=time.sleep, record=print):
-    """Summary lines: the first says what was done, each further one names
-    a service that did not stop."""
-    began = clock()
-    before = wait_ready(udid, run, clock, sleep, record)
-    if before is None:
-        return [f"quiet sim: the simulator's launchd did not answer in {READY_CAP:g} s; no service stopped"]
-    waited = clock() - began
+def stop_all(udid, labels, run):
+    """{label: problems} from one try at each service."""
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        results = list(pool.map(lambda entry: (entry[0], stop_one(udid, entry[0], run)), stop))
+        return dict(zip(labels, pool.map(lambda label: stop_one(udid, label, run), labels)))
+
+
+def read_back(udid, tried, run, sleep):
+    """{label: problems} for every service in `tried`: its last try's, then
+    what the two lists show."""
     sleep(SETTLE)
     status, output = call(launchctl(udid, "list"), run)
     after = jobs(output) if status == 0 else None
     status, output = call(launchctl(udid, "print-disabled", "system"), run)
     off = disabled(output) if status == 0 else None
-    problems, bad = [], 0
-    for label, failed in results:
+    found = {label: list(problems) for label, problems in tried.items()}
+    for label, problems in found.items():
         if after is None:
-            failed.append("job list unreadable after the stops")
+            problems.append("job list unreadable after the stops")
         elif after.get(label, "-") != "-":
-            failed.append(f"running again (pid {after[label]})")
+            problems.append(f"running again (pid {after[label]})")
         if off is None:
-            failed.append("disabled list unreadable")
+            problems.append("disabled list unreadable")
         elif label not in off:
-            failed.append("not in the disabled list")
-        bad += bool(failed)
-        problems.extend(f"quiet sim: {label}: {problem}" for problem in failed)
+            problems.append("not in the disabled list")
+    return found
+
+
+def quiet(udid, stop, run=subprocess.run, clock=time.monotonic, sleep=time.sleep, record=print):
+    """Summary lines: the first says what was done, each further one names
+    a service that did not stop. The second pass uses time the step already
+    allows (`worst`), mostly what the wait for launchd left."""
+    began = clock()
+    before = wait_ready(udid, run, clock, sleep, record)
+    if before is None:
+        return [f"quiet sim: the simulator's launchd did not answer in {READY_CAP:g} s; no service stopped"]
+    waited = clock() - began
+    tried = stop_all(udid, [label for label, _ in stop], run)
+    found = read_back(udid, tried, run, sleep)
+    missed = [label for label, problems in found.items() if problems]
+    second = ""
+    if missed:
+        for label in missed:
+            record(f"first pass: {label}: {'; '.join(found[label])}")
+        if clock() - began + pass_worst(len(missed)) <= worst(len(stop)) - stall_capture.LISTS_LIMIT:
+            tried.update(stop_all(udid, missed, run))
+            found = read_back(udid, tried, run, sleep)
+            second = f", with a second pass for {len(missed)}"
+        else:
+            second = f", no time for a second pass for {len(missed)}"
+    bad = sum(1 for problems in found.values() if problems)
     running = sum(1 for label, _ in stop if before.get(label, "-") != "-")
     head = (f"quiet sim: {len(stop) - bad} of {len(stop)} services stopped and disabled "
-            f"({running} were running) after {waited:.0f} s waiting for launchd, {clock() - began:.0f} s in all")
-    return [head] + problems
+            f"({running} were running) after {waited:.0f} s waiting for launchd, "
+            f"{clock() - began:.0f} s in all{second}")
+    return [head] + [f"quiet sim: {label}: {problem}" for label, problems in found.items() for problem in problems]
+
+
+def pass_worst(count):
+    """The longest one pass can take, for `count` services: the stops, the
+    settle and the two reads back."""
+    return -(-count // WORKERS) * 2 * CALL_LIMIT + SETTLE + 2 * CALL_LIMIT
 
 
 def worst(count):
     """The longest a run can take, for `count` services: the simulator's
-    state, the wait, the stops, the settle and the two reads back."""
-    stops = -(-count // WORKERS) * 2 * CALL_LIMIT
-    return stall_capture.LISTS_LIMIT + READY_CAP + CALL_LIMIT + stops + SETTLE + 2 * CALL_LIMIT
+    state, the wait and the first pass. A second pass runs only inside
+    this."""
+    return stall_capture.LISTS_LIMIT + READY_CAP + CALL_LIMIT + pass_worst(count)
 
 
 def main(argv=None):
