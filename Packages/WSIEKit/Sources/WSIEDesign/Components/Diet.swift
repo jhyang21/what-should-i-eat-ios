@@ -13,6 +13,9 @@ public nonisolated enum WSIEDietCopy {
     /// What follows the stressed subject in a diet note.
     public static let sentenceTail = "in the \(phrase)."
 
+    /// The phrase as its own sentence, for a page that says it once.
+    public static let standalone = String(phrase.prefix(1)).uppercased() + String(phrase.dropFirst()) + "."
+
     /// A diet note's subject and the framing as one sentence.
     public static func sentence(subject: String) -> String {
         "\(subject) \(sentenceTail)"

@@ -753,7 +753,9 @@ def gate_faults(patterns: list[Pattern], files: dict[str, str], targets: list[Ta
     readers[package_swift] = ((PACKAGE_DIR,), " ".join(
         re.findall(r'"([^"]*)"', strip_comments(files[package_swift]))))
     sources = {f"{PACKAGE_DIR}/{t.folder}" for t in targets}
-    sources |= set(re.findall(r"^\s*-\s*path:\s*(\S+)", files["project.yml"], re.M))
+    # A single file under `- path:` holds no others; the readers' loop checks it.
+    sources |= {path for path in re.findall(r"^\s*-\s*path:\s*(\S+)", files["project.yml"], re.M)
+                if not is_file(path)}
     folders = set(sources)
     for reader, (bases, text) in sorted(readers.items()):
         for path in sorted(referenced_paths(text, bases)):

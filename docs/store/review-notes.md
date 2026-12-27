@@ -37,8 +37,8 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
 
 1. The notes match the build: button names ("Help me choose", "I'm having
    this", "Share usage data", "Delete everything") and the number of
-   questions. The Settings and Nearby screens were still on feature
-   branches when this was written.
+   questions. The Nearby screen was still on a feature branch when this
+   was written.
 2. `wsie_event` is deployed, its secrets set, and usage data arrives from a
    TestFlight build with sharing on. With Yelp on, `wsie_nearby` too, with
    App Attest registration. A search from that build returns places.
@@ -49,16 +49,15 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
    uses the API." (https://terms.yelp.com/developers/api_terms/20250113_en_us/)
 4. With Yelp on: App Attest grace mode (`WSIE_ATTEST_MODE=grace`) or
    enforcement is chosen on purpose; a reviewer's device must not be refused.
-5. The privacy policy URL opens, and the same policy is reachable inside
-   the app (audit, H2).
+5. The privacy policy and support URLs open, from the listing and from
+   Settings (audit, H2).
 6. Review contact fields (name, phone, email) are filled by the owner in
    App Store Connect. They are personal and stay out of this public repo;
    do not add `first_name.txt` and the like under `review_information/`.
 
 ## If the reviewer asks
 
-- **"Where is the privacy policy in the app?"** Settings (once H2 is
-  built).
+- **"Where is the privacy policy in the app?"** Settings > Privacy policy.
 - **"Why does it need location?"** To find places near the user after they
   choose a dish; it works without it by typing a place.
 - **"Is this a medical app?"** No. It filters dishes by typical

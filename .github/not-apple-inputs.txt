@@ -39,8 +39,11 @@
 docs/**
 
 # App Store listing text, for fastlane's `deliver`. No lane calls that, and
-# the macos job does not run fastlane.
+# the macos job does not run fastlane. project.yml ships the two address
+# files in the app, so they stay inputs.
 fastlane/metadata/**
+!fastlane/metadata/en-US/privacy_url.txt
+!fastlane/metadata/en-US/support_url.txt
 
 # Design sources. Nothing the macos job runs reads them. The generators
 # (scripts/gen_tokens.py, scripts/gen_glyph_assets.py) write their output

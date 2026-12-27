@@ -26,7 +26,9 @@ struct NearbyCover: View {
     var body: some View {
         PlaceholderScreen(heading: model.stateName, readyID: readyID) {
             WSIESecondaryButton("Type a place") { model.sheet = .typePlace }
+                .accessibilityIdentifier(NearbyID.changePlace)
             WSIETextButton("Close") { model.router.closeNearby() }
+                .accessibilityIdentifier(NearbyID.close)
         }
         .behindPresentation(model.sheet != nil)
         .sheet(item: $model.sheet) { _ in
@@ -62,6 +64,7 @@ struct NearbyTypePlace: View {
     var body: some View {
         PlaceholderScreen(heading: "type a place", readyID: NearbyID.typePlace) {
             WSIETextButton("Close") { model.sheet = nil }
+                .accessibilityIdentifier(NearbyID.close)
         }
     }
 }

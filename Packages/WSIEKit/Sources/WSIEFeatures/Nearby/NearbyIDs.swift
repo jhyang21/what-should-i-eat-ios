@@ -10,4 +10,8 @@ nonisolated enum NearbyID {
     static let locationNeeded = "nearby.locationNeeded"
     static let providerDown = "nearby.providerDown"
     static let typePlace = "nearby.typePlace"
+    /// Opens the type-a-place sheet.
+    static let changePlace = "nearby.changePlace"
+    /// The way out of the cover, or of the sheet over it.
+    static let close = "nearby.close"
 }

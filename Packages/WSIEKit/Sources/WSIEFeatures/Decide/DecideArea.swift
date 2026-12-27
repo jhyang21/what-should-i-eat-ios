@@ -78,12 +78,15 @@ struct DecideTopBar: View {
                     .modifier(TakesActsOnceSettled(model: model))
             } else {
                 WSIETextButton("Meals") { model.router.present(.meals) }
+                    .accessibilityIdentifier(DecideID.meals)
             }
             Spacer(minLength: 0)
             if startsOver {
                 WSIETextButton("Meals") { model.router.present(.meals) }
+                    .accessibilityIdentifier(DecideID.meals)
             }
             WSIETextButton("Settings") { model.router.present(.settings) }
+                .accessibilityIdentifier(DecideID.settings)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(readyID)

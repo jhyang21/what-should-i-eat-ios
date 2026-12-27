@@ -61,6 +61,10 @@ when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
 when an entry of UITests/TourPending.json is malformed or names a registered
 state (check_tour_pending); when a feature fixture and the tour's
 .fixture lines or the areas' copied ids disagree (check_feature_tour);
+when a UI test finds an element by its words, or by an area's id that
+is not declared, when no view carries an area's id, and when the tour's
+copy of a primary button's id is built without its prefix, or another id
+with it (check_ui_test_ids);
 when feature code breaks a rule of docs/app-spec.md, section 5, or
 builds a second telemetry queue store (check_feature_rules); when an
 area's seam and the seam table of docs/app-spec.md, 3.2 disagree on a name
@@ -141,7 +145,8 @@ MATRIX_FIELDS = {"device": ("large", "small"), "config": None, "appearance": ("l
 TOUR_PENDING = ROOT / "UITests" / "TourPending.json"
 PENDING_FIELDS = ("name", "area", "gap")
 FEATURES_DIR = SOURCES / "WSIEFeatures"
-TOUR_AREAS_DIR = ROOT / "UITests" / "Areas"
+UI_TESTS_DIR = ROOT / "UITests"
+TOUR_AREAS_DIR = UI_TESTS_DIR / "Areas"
 # Area: the prefixes of its tour state names (docs/app-spec.md, 3.3 and 7.1).
 # The shell's own screens (the launch failure screen, D7) are an area too.
 # A draft pull request from the branch named for an area tours only these.
@@ -1057,6 +1062,11 @@ def enum_constants(text, enum):
                            match.group(1)))
 
 
+def file_constants(path, enum):
+    """enum_constants of a file, or None when there is no file."""
+    return enum_constants(path.read_text(encoding="utf-8"), enum) if path.exists() else None
+
+
 def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=None, areas_dir=None):
     """The feature half of check_tour (docs/app-spec.md, 3.3 and 3.4):
     every `.fixture("x", ready: TourID.<Area>.<id>)` line in TourRegistry.swift
@@ -1083,10 +1093,7 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
             problems.append(f"TourPending.json: {name} has a fixture; register it and take it off the list")
     for name in sorted({name for name in toured if toured.count(name) > 1}):
         problems.append(f"TourRegistry.swift: .fixture(\"{name}\") is listed twice")
-    def constants(path, enum):
-        return enum_constants(path.read_text(encoding="utf-8"), enum) if path.exists() else None
-
-    tour_ids = {folder: constants(areas_dir / f"{folder}Tour.swift", folder) for folder in AREA_FOLDERS}
+    tour_ids = {folder: file_constants(areas_dir / f"{folder}Tour.swift", folder) for folder in AREA_FOLDERS}
     for name, folder, ident in lines:
         if name not in fixtures:
             problems.append(f"TourRegistry.swift: .fixture(\"{name}\") names no fixture in a *Fixtures.swift")
@@ -1102,7 +1109,7 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
             problems.append(f"TourRegistry.swift: {name} waits for TourID.{folder}.{ident}, which "
                             f"UITests/Areas/{folder}Tour.swift does not declare")
     for folder in AREA_FOLDERS:
-        app_ids = constants(features_dir / folder / f"{folder}IDs.swift", f"{folder}ID")
+        app_ids = file_constants(features_dir / folder / f"{folder}IDs.swift", f"{folder}ID")
         if app_ids is None:
             problems.append(f"WSIEFeatures/{folder}/{folder}IDs.swift: enum {folder}ID not found")
         elif tour_ids[folder] is None:
@@ -1110,10 +1117,95 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
         elif app_ids != tour_ids[folder]:
             problems.append(f"UITests/Areas/{folder}Tour.swift: TourID.{folder} {sorted(tour_ids[folder].items())} "
                             f"must equal {folder}ID {sorted(app_ids.items())}")
-    feature_end = constants(features_dir / FEATURE_TOUR_ID_FILE, "FeatureTourID")
+    feature_end = file_constants(features_dir / FEATURE_TOUR_ID_FILE, "FeatureTourID")
     tour_end = string_constant(registry, "end")
     if not feature_end or feature_end.get("end") != tour_end:
         problems.append(f"{FEATURE_TOUR_ID_FILE.name}: FeatureTourID.end must equal TourID.end ({tour_end!r})")
+    return problems
+
+
+UI_TEST_LITERAL = re.compile(r'\b(?:tap|expect)\(\s*"|\bidentifier:\s*"|(?P<owner>\w+|[)\]])[?!]?\[\s*"')
+ENVIRONMENT_NAMES = ("env", "environment", "launchEnvironment")
+UI_TEST_AREA_ID = re.compile(rf"\bTourID\.({'|'.join(AREA_FOLDERS)})\.(\w+)")
+PRIMARY_BUTTON = re.compile(r"\bWSIEPrimaryButton(?:\.init)?\(")
+PRIMARY_ACTION = re.compile(r"(?<!\.)(?<!let )(?<!var )\bprimary:")
+STATE_ACTION = re.compile(r"\bWSIEStateAction(?:\.init)?\(|(?<!\w)\.init\(")
+TOUR_PRIMARY = re.compile(r"\bstatic\s+let\s+(\w+)\s*=\s*AuditPolicy\.primaryID\(")
+
+
+def primary_button_ids(code, enum):
+    """The names of `enum` that `code` passes as `identifier:` in the own
+    arguments of a WSIEPrimaryButton, or of the action given to a state
+    view's `primary:`."""
+    calls = [argument_after(code, match.end(), whole_call=True) for match in PRIMARY_BUTTON.finditer(code)]
+    for label in PRIMARY_ACTION.finditer(code):
+        value = argument_after(code, label.end(), whole_call=False)
+        calls += [argument_after(value, match.end(), whole_call=True) for match in STATE_ACTION.finditer(value)]
+    return {ident for call in calls for argument in split_arguments(call)
+            if argument.strip().startswith("identifier:")
+            for ident in re.findall(rf"\b{enum}\.(\w+)", argument)}
+
+
+def check_ui_test_ids(ui_tests_dir=UI_TESTS_DIR, features_dir=FEATURES_DIR):
+    """The UI tests run only on a Mac, so what they look for is checked here
+    (docs/app-spec.md, 3.3, "Ids"). A UI test names an element by an id, not
+    by a string literal, since a feature may reword a button. An area's own
+    UITests/Areas file may check words, not ids, that a string in the area's
+    sources spells in full. Each `TourID.<Area>.<id>` is declared. The area's
+    code outside its fixtures reads each id of `<Area>ID`, so a feature that
+    drops a button drops its id, and the test that taps it is caught. The
+    tour's copy of an id is built with `AuditPolicy.primaryID` when a view
+    passes the id to a primary button, and only then, since that button
+    prefixes it. Any subscript with a literal key counts, except on
+    ENVIRONMENT_NAMES. Not seen: a literal in a variable, a raw string, a
+    predicate or another helper, or not first in its brackets; an id that
+    reaches a primary button through a variable, or is shared with another
+    element; an id that moved to another screen; and one element of several
+    that lost a shared id."""
+    problems = []
+    declared, words = {}, {}
+    for folder in AREA_FOLDERS:
+        declared[folder] = file_constants(ui_tests_dir / "Areas" / f"{folder}Tour.swift", folder) or {}
+        ids = file_constants(features_dir / folder / f"{folder}IDs.swift", f"{folder}ID") or {}
+        strings, views = [], []
+        for path in sorted((features_dir / folder).rglob("*.swift")):
+            code = blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+            if path.name != f"{folder}Fixtures.swift":
+                views.append(code)
+        words[f"{folder}Tour.swift"] = {contents for _, contents in strings} - set(ids.values())
+        for ident in ids:
+            if not re.search(rf"\b{folder}ID\.{ident}\b", "\n".join(views)):
+                problems.append(f"{folder}IDs.swift: no view of the area carries {folder}ID.{ident}; put it on the "
+                                f"element, or delete it here, in UITests/Areas/{folder}Tour.swift and in the UI tests")
+        tour = ui_tests_dir / "Areas" / f"{folder}Tour.swift"
+        built = set(TOUR_PRIMARY.findall(blank_strings_and_comments(tour.read_text(encoding="utf-8")))
+                    ) if tour.exists() else set()
+        named = primary_button_ids("\n".join(views), f"{folder}ID")
+        for ident in sorted(named - built):
+            problems.append(f"{tour.name}: {folder}ID.{ident} is on a primary button, which prefixes it; build "
+                            f"TourID.{folder}.{ident} with AuditPolicy.primaryID(_:)")
+        for ident in sorted(built - named):
+            problems.append(f"{tour.name}: TourID.{folder}.{ident} is built with AuditPolicy.primaryID(_:), but no "
+                            f"primary button gets {folder}ID.{ident} in its own arguments")
+    for path in sorted(ui_tests_dir.rglob("*.swift")):
+        strings = []
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+        contents = dict(strings)
+        for match in UI_TEST_LITERAL.finditer(code):
+            if match["owner"] in ENVIRONMENT_NAMES:
+                continue
+            where, literal = f"{shown(path)}:{line_of(code, match.start())}", contents[match.end()]
+            if path.name not in words:
+                problems.append(f"{where}: a UI test finds an element by its TourID, not by \"{literal}\"")
+            elif literal not in words[path.name]:
+                problems.append(f"{where}: \"{literal}\" is an id, or no string in the area's sources reads it")
+        if path.name == TOUR_REGISTRY.name:
+            continue
+        for match in UI_TEST_AREA_ID.finditer(code):
+            folder, ident = match.groups()
+            if ident not in declared[folder]:
+                problems.append(f"{shown(path)}:{line_of(code, match.start())}: TourID.{folder}.{ident} is not "
+                                f"declared in UITests/Areas/{folder}Tour.swift")
     return problems
 
 
@@ -2495,7 +2587,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

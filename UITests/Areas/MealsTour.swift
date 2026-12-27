@@ -4,5 +4,6 @@ extension TourID {
     enum Meals {
         static let saved = "meals.saved"
         static let history = "meals.history"
+        static let close = "meals.close"
     }
 }

@@ -442,7 +442,7 @@ class Repository(unittest.TestCase):
 class Main(unittest.TestCase):
     CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
               "check_long_list", "check_color_pairs", "check_tour_time",
-              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules",
+              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_ui_test_ids", "check_feature_rules",
               "check_unbound_marks", "check_seams",
               "check_haptics_host", "check_nonisolated_identifiable", "check_dish_art")
 
@@ -1708,6 +1708,108 @@ class FeatureTour(unittest.TestCase):
     def test_feature_end_equals_the_tours(self):
         self.assertEqual(self.check(end="feature.end"),
                          ["ShellIDs.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
+
+
+class UITestIds(unittest.TestCase):
+    """What the UI tests look for, against the features (check_ui_test_ids)."""
+
+    def check(self, test, view="Text(title).accessibilityIdentifier(DecideID.home)", file="DecideArea.swift", area="",
+              tour_id='"decide.home"'):
+        with tempfile.TemporaryDirectory() as tmp:
+            ui_tests, features = Path(tmp) / "UITests", Path(tmp) / "features"
+            (ui_tests / "Areas").mkdir(parents=True)
+            for folder in ("Decide", "Meals"):
+                (features / folder).mkdir(parents=True)
+            ids = 'static let home = "decide.home"'
+            (ui_tests / "Areas" / "DecideTour.swift").write_text(
+                f"extension TourID {{\n    enum Decide {{\n        static let home = {tour_id}\n    }}\n}}\n{area}",
+                encoding="utf-8")
+            (ui_tests / "NavigationTests.swift").write_text(test, encoding="utf-8")
+            (features / "Decide" / "DecideIDs.swift").write_text(f"enum DecideID {{\n    {ids}\n}}\n", encoding="utf-8")
+            (features / "Decide" / file).write_text(view, encoding="utf-8")
+            return lint_design.check_ui_test_ids(ui_tests, features)
+
+    UNCARRIED = ("DecideIDs.swift: no view of the area carries DecideID.home; put it on the element, or delete it "
+                 "here, in UITests/Areas/DecideTour.swift and in the UI tests")
+
+    def test_shipped_tree_is_clean(self):
+        self.assertEqual(lint_design.check_ui_test_ids(), [])
+
+    def test_an_element_named_by_its_words_is_caught(self):
+        for query in ('tap("Close", in: app, then: TourID.Decide.home)', 'expect("Close", in: app)',
+                      'app.buttons["Close"].tap()', 'app.descendants(matching: .any)["Close"]',
+                      'apps[0]["Close"]', 'app?["Close"]', 'app.buttons.matching(identifier: "Close")',
+                      'app.buttons[\n    "Close"\n]'):
+            with self.subTest(query=query):
+                self.assertEqual(self.check(query), [
+                    'NavigationTests.swift:1: a UI test finds an element by its TourID, not by "Close"'])
+
+    def test_an_areas_own_checks_may_read_the_words_its_sources_hold(self):
+        check = 'app.staticTexts["Offline"]'
+        self.assertEqual(self.check("", view='Text("Offline").accessibilityIdentifier(DecideID.home)', area=check), [])
+        for view in ('Text("Offline now").accessibilityIdentifier(DecideID.home)',
+                     'Text(DecideID.home) /// "Offline"'):
+            with self.subTest(view=view):
+                self.assertEqual(self.check("", view=view, area=check), [
+                    'DecideTour.swift:6: "Offline" is an id, or no string in the area\'s sources reads it'])
+        self.assertEqual(self.check("", area='app.buttons["decide.home"]'), [
+            'DecideTour.swift:6: "decide.home" is an id, or no string in the area\'s sources reads it'])
+
+    def test_ids_arguments_and_the_environment_pass(self):
+        for line in ('tap(TourID.Decide.home, in: app)', 'app.buttons[TourID.Decide.home].tap()',
+                     'app.launchArguments = [TourID.fixtureArgument, "decide-home"]', 'env["WSIE_TOUR_OUT"]',
+                     'app.launchEnvironment["X"] = "1"', 'ProcessInfo.processInfo.environment["X"]',
+                     '/// app.buttons["Close"]', 'target.tap()'):
+            with self.subTest(line=line):
+                self.assertEqual(self.check(line), [])
+
+    PRIMARY_ID = 'AuditPolicy.primaryID("decide.home")'
+
+    def test_a_primary_buttons_id_is_built_with_its_prefix(self):
+        for view in ('WSIEPrimaryButton("Go", identifier: DecideID.home) { go() }',
+                     'WSIEPrimaryButton(title(for: kind(of: x)), identifier: DecideID.home, action: go)',
+                     'WSIEPrimaryButton(names.map { $0 } ?? "x", identifier: DecideID.home) {}',
+                     'WSIEPrimaryButton.init("Go", identifier: ok ? DecideID.home : nil) {}',
+                     'WSIEStateView(title: "Offline", primary: .init("Go", identifier: DecideID.home) {})',
+                     'WSIEStateView(primary: ok ? WSIEStateAction("Go", identifier: DecideID.home) {} : nil)',
+                     'WSIEStateView(title: "Offline", primary: WSIEStateAction("Go", identifier: DecideID.home) {})'):
+            with self.subTest(view=view):
+                self.assertEqual(self.check("", view=view, tour_id=self.PRIMARY_ID), [])
+                self.assertEqual(self.check("", view=view), [
+                    "DecideTour.swift: DecideID.home is on a primary button, which prefixes it; build "
+                    "TourID.Decide.home with AuditPolicy.primaryID(_:)"])
+
+    def test_no_other_id_is_built_with_the_primary_prefix(self):
+        for view in ('Text(title).accessibilityIdentifier(DecideID.home)',
+                     'WSIEPrimaryButton("Go", action: go)\nWSIEOther(identifier: DecideID.home)',
+                     'WSIEPrimaryButton("Go", identifier: MealsID.home) {}\nWSIEOther(identifier: DecideID.home)',
+                     'WSIEStateView(primary: retry, secondary: .init("Go", identifier: DecideID.home) {})',
+                     'WSIEPrimaryButton("Go", identifier: nil, action: { show(DecideID.home) })',
+                     'WSIEPrimaryButton("Go", action: { open(identifier: DecideID.home) })',
+                     'WSIEStateView(primary: WSIEStateAction("Go") { open(identifier: DecideID.home) })',
+                     'let primary: WSIEStateAction?\nvar body: some View { Row(identifier: DecideID.home) }',
+                     'case .primary: go()\ncase .other: Row(identifier: DecideID.home)',
+                     'var primary: some View { Text(title) }\nvar row: some View { Row(identifier: DecideID.home) }',
+                     'Swatch(primary: Row(identifier: DecideID.home))',
+                     'WSIEPrimaryButton(title(identifier: DecideID.home), action: go)',
+                     'WSIEStateView(title: "Offline", secondary: WSIEStateAction("Go", identifier: DecideID.home) {})'):
+            with self.subTest(view=view):
+                self.assertEqual(self.check("", view=view), [])
+                self.assertEqual(self.check("", view=view, tour_id=self.PRIMARY_ID), [
+                    "DecideTour.swift: TourID.Decide.home is built with AuditPolicy.primaryID(_:), but no primary "
+                    "button gets DecideID.home in its own arguments"])
+
+    def test_an_undeclared_id_is_caught(self):
+        self.assertEqual(self.check("tap(TourID.Decide.away, in: app)"), [
+            "NavigationTests.swift:1: TourID.Decide.away is not declared in UITests/Areas/DecideTour.swift"])
+
+    def test_an_id_no_view_carries_is_caught(self):
+        for view in ("Text(title)", "/// DecideID.home", "DecideID.homeCard"):
+            with self.subTest(view=view):
+                self.assertEqual(self.check("", view=view), [self.UNCARRIED])
+        for file in ("DecideFixtures.swift", "../Meals/MealsArea.swift"):
+            with self.subTest(file=file):
+                self.assertEqual(self.check("", view="DecideID.home", file=file), [self.UNCARRIED])
 
 
 class FieldAnnouncement(unittest.TestCase):

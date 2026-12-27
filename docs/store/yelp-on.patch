@@ -77,6 +77,19 @@ index 8ce851a..6819402 100644
  // they match.
 -YELP_PROVIDER_ENABLED = NO
 +YELP_PROVIDER_ENABLED = YES
+diff --git a/Packages/WSIEKit/Sources/WSIEFeatures/Settings/SettingsFixtures.swift b/Packages/WSIEKit/Sources/WSIEFeatures/Settings/SettingsFixtures.swift
+index c88e8ef..d8dac7d 100644
+--- a/Packages/WSIEKit/Sources/WSIEFeatures/Settings/SettingsFixtures.swift
++++ b/Packages/WSIEKit/Sources/WSIEFeatures/Settings/SettingsFixtures.swift
+@@ -88,7 +88,7 @@ enum SettingsFixtures {
+                               introDone: Bool = true) throws -> FeatureDependencies {
+         var parts = FixtureParts()
+         parts.introDone = introDone
+-        parts.asksYelp = false
++        parts.asksYelp = true
+         let deps = try FeatureDependencies.fixture(parts)
+         try deps.store.restrictions.save(stored)
+         try deps.store.settings.setTelemetryEnabled(sharing)
 diff --git a/docs/store/app-privacy-answers.md b/docs/store/app-privacy-answers.md
 index 799f2ef..d6ea4f2 100644
 --- a/docs/store/app-privacy-answers.md

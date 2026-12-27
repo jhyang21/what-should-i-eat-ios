@@ -4,4 +4,6 @@
 nonisolated enum MealsID {
     static let saved = "meals.saved"
     static let history = "meals.history"
+    /// The way out of the Meals sheet.
+    static let close = "meals.close"
 }

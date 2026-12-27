@@ -67,6 +67,14 @@ struct AppEnvironmentTests {
         }
     }
 
+    /// The store's address files, which Settings makes its links from,
+    /// reach the app (project.yml).
+    @Test(arguments: ["privacy_url", "support_url"])
+    func theAddressFilesReachTheApp(file: String) throws {
+        let source = try #require(Bundle.main.url(forResource: file, withExtension: "txt"))
+        #expect(try !String(contentsOf: source, encoding: .utf8).isEmpty)
+    }
+
     /// The live build order (docs/app-spec.md, 2.1) runs to the end in the
     /// simulator: the bundled catalogue loads and the store opens.
     @Test func compositionRootBuilds() throws {

@@ -22,6 +22,7 @@ struct MealsSheet: View {
             case .history: WSIESecondaryButton("Saved") { model.segment = .saved }
             }
             WSIETextButton("Close") { model.router.dismissSheet() }
+                .accessibilityIdentifier(MealsID.close)
         }
         .task(id: model.events.mealsChanged) {
             guard loads else { return }

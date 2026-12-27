@@ -12,4 +12,8 @@ nonisolated enum DecideID {
     static let justTellMe = "decide.justTellMe"
     /// "I'm having this" on the reveal, the one way into Nearby.
     static let havingThis = "reveal.havingThis"
+    /// Opens the Meals sheet.
+    static let meals = "decide.meals"
+    /// Opens the Settings sheet.
+    static let settings = "decide.settings"
 }

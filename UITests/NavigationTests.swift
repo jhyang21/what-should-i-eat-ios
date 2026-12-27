@@ -1,7 +1,8 @@
 import XCTest
 
-/// Opens and closes every sheet and the Nearby cover from the Decide home
-/// (docs/app-spec.md, 6.1, item 5), by the buttons a person taps.
+/// Opens and closes every sheet, the Nearby cover and the pages over
+/// Settings' home from the Decide home (docs/app-spec.md, 6.1, item 5), by
+/// the buttons a person taps.
 final class NavigationTests: XCTestCase {
     /// How long a sheet or the cover may take to show. Owner: app shell;
     /// raised only if a CI run shows a slower presentation.
@@ -15,27 +16,32 @@ final class NavigationTests: XCTestCase {
         app.launch()
         expect(TourID.Decide.home, in: app)
 
-        tap("Meals", in: app, then: TourID.Meals.saved)
-        tap("Close", in: app, then: TourID.Decide.home)
+        tap(TourID.Decide.meals, in: app, then: TourID.Meals.saved)
+        tap(TourID.Meals.close, in: app, then: TourID.Decide.home)
 
-        tap("Settings", in: app, then: TourID.Settings.home)
-        tap("Acknowledgements", in: app, then: TourID.Settings.acknowledgements)
-        tap("Close", in: app, then: TourID.Settings.home)
-        tap("Restrictions", in: app, then: TourID.Settings.restrictions)
-        tap("Close", in: app, then: TourID.Decide.home)
+        tap(TourID.Decide.settings, in: app, then: TourID.Settings.home)
+        tap(TourID.Settings.openReset, in: app, then: TourID.Settings.confirm)
+        tap(TourID.Settings.close, in: app, then: TourID.Settings.home)
+        tap(TourID.Settings.openShared, in: app, then: TourID.Settings.shared)
+        tap(TourID.Settings.close, in: app, then: TourID.Settings.home)
+        tap(TourID.Settings.openAcknowledgements, in: app, then: TourID.Settings.acknowledgements)
+        tap(TourID.Settings.close, in: app, then: TourID.Settings.home)
+        tap(TourID.Settings.editRestrictions, in: app, then: TourID.Settings.restrictions)
+        tap(TourID.Settings.close, in: app, then: TourID.Settings.home)
+        tap(TourID.Settings.close, in: app, then: TourID.Decide.home)
 
         tap(TourID.Decide.justTellMe, in: app, then: TourID.Decide.reveal)
         tap(TourID.Decide.havingThis, in: app, then: TourID.Nearby.results)
-        tap("Type a place", in: app, then: TourID.Nearby.typePlace)
-        tap("Close", in: app, then: TourID.Nearby.results)
-        tap("Close", in: app, then: TourID.Decide.reveal)
-        // The reveal takes a tap again once the cover has gone.
+        tap(TourID.Nearby.changePlace, in: app, then: TourID.Nearby.typePlace)
+        tap(TourID.Nearby.close, in: app, then: TourID.Nearby.results)
+        tap(TourID.Nearby.close, in: app, then: TourID.Decide.reveal)
         tap(TourID.Decide.havingThis, in: app, then: TourID.Nearby.results)
-        tap("Close", in: app, then: TourID.Decide.reveal)
+        tap(TourID.Nearby.close, in: app, then: TourID.Decide.reveal)
     }
 
-    /// Taps the one button labelled `button`, then waits for `id`. A screen
-    /// behind a sheet is out of the tree, so "Close" names one button.
+    /// Taps the one button whose id is `button`, then waits for `id`. A
+    /// screen behind a sheet or a covering page is out of the tree, so an
+    /// area's `close` names one button.
     @MainActor
     private func tap(_ button: String, in app: XCUIApplication, then id: String) {
         let target = app.buttons[button]

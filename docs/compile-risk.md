@@ -443,8 +443,8 @@ memory:
    first tour's `components.txt` counts the outline findings and no
    primary button fails as new. Also from memory: that
    `NavigationTests.testEverySheetAndTheCoverOpenAndClose`, whose `tap`
-   finds "I'm having this" and "Type a place" through `app.buttons[_:]`,
-   still finds the buttons by label now that they carry an identifier.
+   taps `TourID.Decide.havingThis` through `app.buttons[_:]`, finds the
+   button by its prefixed identifier (`AuditPolicy.primaryID`).
    `ScreenshotTour.testTour`, writing `componentHits` to `components.txt`,
    is new code in the UI test target.
 2. `Questions.swift`, `WSIEPlateButton.body` — `.accessibilityIdentifier`
@@ -827,3 +827,55 @@ Written on branch `feature-decide` for PR 58, from memory:
    three times each, and Swift may make that an error. Only a Mac build whose
    log has no "can not be referenced from a nonisolated context" proves the
    fix.
+
+## 8. Settings (area D, branch `feature-settings`)
+
+Paths are in `Packages/WSIEKit/Sources/WSIEFeatures/Settings/` and
+`Packages/WSIEKit/Tests/WSIEFeaturesTests/Settings/`. Owner: branch D.
+Delete each entry once the `macos` job builds it (or, for run-time
+entries, once the named check passes).
+
+The area's sources and tests compiled and passed on Apple in CI run
+51857142884, and `NavigationTests` opened Restrictions from Settings and came back.
+
+Compile (open until the `macos` job builds it):
+
+- `SettingsArea.swift`, `SettingsSheetView`: `ScrollViewReader` and
+  `ScrollViewProxy.scrollTo(_:anchor:)` with a nil anchor.
+
+Run time (open until the named check passes):
+
+1. The custom entry field with the keyboard up over the pinned Save bar.
+   No tour state focuses the field. Watch on a device that the field and
+   the part lines stay visible above the keyboard. Removed after that
+   pass.
+2. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
+   semantics. Check on a device with VoiceOver that it
+   reads the switch's on or off state. Removed after that pass.
+3. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
+   Check on a device with VoiceOver that each failure is heard, a repeat
+   included. Removed after that pass.
+4. The data switch chip springing back after a failed "on"
+   (`switchShowsOn`, `.wsieAnimation(.tap, value:)`). The fixture's store
+   throws at once, so the tour shows only the end state. Check on a
+   device with a hook that waits that the chip shows on, then goes back
+   to off. Removed after that pass.
+5. `settings-acknowledgements` now holds GRDB's full MIT notice, about
+   three times the text it had when its tour weights were measured. Check
+   that the first tour run reaches its end line at small-ax3, and
+   measure its weight again. Removed after that run.
+6. `SettingsSheetView` scrolls to the line of a failed action
+   (`page.scrollTo`), which appears in the same update. The fixtures fail
+   before the sheet opens and never scroll. Check on a device at AX3,
+   with a store that fails, that "Reset failed." and "Delete failed."
+   come into view. Removed after that pass.
+7. `SettingsSheetView` keeps the home page under a confirmation and
+   "What's shared", hidden by `behindPresentation`. The one ready id and
+   end line in the tour's `settings-reset-confirm`,
+   `settings-delete-confirm` and `settings-whats-shared` prove it hides;
+   `NavigationTests` proves it comes back. Removed after both pass.
+8. The same pages on a device. With VoiceOver: focus goes to the new
+   page's title, not its pinned button, and back to the home page on
+   Cancel and Back. At AX3: a tap on the status bar still scrolls "What's
+   shared" to its top with the home page's scroll view under it. Removed
+   after that pass.

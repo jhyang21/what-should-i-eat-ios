@@ -11,5 +11,7 @@ extension TourID {
         static let noDishes = "decide.noDishes"
         static let justTellMe = "decide.justTellMe"
         static let havingThis = AuditPolicy.primaryID("reveal.havingThis")
+        static let meals = "decide.meals"
+        static let settings = "decide.settings"
     }
 }

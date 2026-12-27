@@ -339,6 +339,7 @@ import Testing
     @Test func phraseMatchesTheRule() {
         // CLAUDE.md, Diet safety.
         #expect(WSIEDietCopy.phrase == "typical recipe; confirm with the restaurant")
+        #expect(WSIEDietCopy.standalone == "Typical recipe; confirm with the restaurant.")
     }
 }
 
