@@ -3,7 +3,8 @@
 Standard library only, so it reads a YAML subset: block mappings and sequences, plain
 scalars (also over several lines; this reader refuses one with ':' before a space or tab
 or at a line's end, which YAML refuses too in a block value), one-line quoted scalars,
-one-line flow sequences of scalars, `|` and `>` block scalars, and comments. Anything else raises WorkflowError:
+one-line flow sequences of scalars, the empty mapping `{}`, `|` and `>` block scalars,
+and comments. Anything else raises WorkflowError:
 the reader fails closed, so a shape it does not know fails the parity test until someone
 teaches this reader to read it.
 
@@ -207,6 +208,8 @@ class _Reader:
                 raise WorkflowError(f"{self.where(start)}: text after a quoted scalar")
             self.no_continuation(indent, start)
             return value
+        if _cut_comment(rest) == "{}":
+            return {}
         if rest[0] in "&*!%@`{?":
             raise WorkflowError(f"{self.where(start)}: {rest[0]!r} is not read here")
         # A plain scalar continues on every following line indented deeper than its key.

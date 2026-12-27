@@ -233,12 +233,6 @@ class RecordTests(unittest.TestCase):
 class RealRepoTests(unittest.TestCase):
     """The tour's key on this repo's files."""
 
-    # An import whose module is off the key on purpose. Owner: design module.
-    # Remove the entry when contact_sheet.py stops taking the
-    # measured-outside ceilings from the lint; until then a lint change alone
-    # does not tour again (docs/app-spec.md, 7.1).
-    OFF_THE_KEY = {("scripts/screenshots/contact_sheet.py", "scripts/lint_design.py")}
-
     @classmethod
     def setUpClass(cls):
         cls.patterns = eo.parse_list((eo.REPO / eo.NOT_INPUT_FILE).read_text(encoding="utf-8"))
@@ -288,7 +282,7 @@ class RealRepoTests(unittest.TestCase):
                     todo.append(read)
                 else:
                     off.add((path, read))
-        self.assertEqual(off, self.OFF_THE_KEY)
+        self.assertEqual(off, set())
         for path in ("scripts/screenshots/watch_tour.py", "scripts/screenshots/tour_plan.py",
                      "scripts/ci_workflow.py", "scripts/ci/engine_only.py"):
             self.assertIn(path, reached)

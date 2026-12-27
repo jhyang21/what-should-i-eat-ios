@@ -85,8 +85,7 @@ public struct WSIEStateView: View {
                 }
             }
             if let primary {
-                WSIEPrimaryButton(primary.title, action: primary.action)
-                    .wsieIdentifier(primary.identifier)
+                WSIEPrimaryButton(primary.title, identifier: primary.identifier, action: primary.action)
             }
             if let secondary {
                 WSIESecondaryButton(secondary.title, action: secondary.action)

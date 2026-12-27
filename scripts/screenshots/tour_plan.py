@@ -1,10 +1,9 @@
 """What the screenshot tour covers: its jobs, states, areas, weights, pending
-states, time rule and ceilings, and the functions that read them.
+states, time rule and retry ceiling, and the functions that read them.
 
 The scripts in this folder and scripts/lint_design.py, which checks these
 files, import them from here. No script in this folder imports lint_design,
-but for the names TourPlan (scripts/tests/test_screenshots.py) lists, so a
-design rule can change without changing what the tour reads
+so a design rule can change without changing what the tour reads
 (docs/app-spec.md, 7.1).
 
 Standard library only.
@@ -223,9 +222,9 @@ KNOWN_NON_RUN = re.compile(r"KnownNonRun\(\s*config:\s*\"([^\"]*)\",\s*screen:\s
 
 def known_non_runs(policy=None):
     """{(config, state, type, screen): (run, measured)} for each KnownNonRun
-    of an AuditTimeout in AuditPolicy.swift: a screen whose call has never
-    run, which contact_sheet.py's floor does not count (DesignDoc.md,
-    section 9)."""
+    of an AuditTimeout in AuditPolicy.swift: a screen whose call kept
+    running out of time when it was listed, which contact_sheet.py's floor
+    does not count (DesignDoc.md, section 9)."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     known = {}
     for block in re.split(r"(?=\bAuditTimeout\()", policy):

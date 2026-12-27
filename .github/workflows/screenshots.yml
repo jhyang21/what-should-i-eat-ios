@@ -45,9 +45,8 @@ on:
       # project.yml runs it before XcodeGen writes the project (preGenCommand).
       - "scripts/fetch_yelp_assets.py"
       - "Config/**"
-      # The scripts here read tour_plan.py, not scripts/lint_design.py, but
-      # for the ceilings TourPlan (scripts/tests/test_screenshots.py) names,
-      # so lint changes alone do not start the tour.
+      # The scripts here read tour_plan.py, not scripts/lint_design.py, so
+      # lint changes alone do not start the tour.
       - "scripts/screenshots/**"
       - ".github/workflows/screenshots.yml"
       - ".github/workflows/macos-target.yml"
