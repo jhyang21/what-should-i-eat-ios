@@ -12,10 +12,10 @@ import sys
 sys.path.insert(0, os.path.abspath(sys.argv[1]))
 import dish_check as dc  # noqa: E402
 
-# Rules only dish_check.py runs (CI runs it on every dish file): editor evidence (side-source) and the obvious-facts
-# guards (obvious-flesh, name-term). The Swift lint does not port them, so the cases leave them out. The ledger rules
+# Rules only dish_check.py runs (CI runs it on every dish file): the picture words (art), editor evidence
+# (side-source) and the obvious-facts guards (obvious-flesh, name-term). The Swift lint does not port them, so the cases leave them out. The ledger rules
 # (review-findings, review-panel) never fire here: rules_of passes an empty ledger.
-PYTHON_ONLY = {"side-source", "obvious-flesh", "name-term"}
+PYTHON_ONLY = {"art", "side-source", "obvious-flesh", "name-term"}
 
 
 def rules_of(d):

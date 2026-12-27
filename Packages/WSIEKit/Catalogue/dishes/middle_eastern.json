@@ -1252,6 +1252,9 @@
     "fallback": "mediterranean"
    },
    "imageKey": "dish/hummus",
+   "art": {
+    "form": "dip"
+   },
    "blurb": "Creamy chickpea and tahini dip with olive oil and warm pita",
    "review": {
     "status": "approved",
@@ -1325,6 +1328,9 @@
     "fallback": "mediterranean"
    },
    "imageKey": "dish/baba-ghanoush",
+   "art": {
+    "form": "dip"
+   },
    "blurb": "Smoky mashed eggplant with tahini and lemon, served with pita",
    "review": {
     "status": "approved",
@@ -1410,6 +1416,9 @@
     "fallback": "mediterranean"
    },
    "imageKey": "dish/kibbeh",
+   "art": {
+    "form": "ball"
+   },
    "blurb": "Crisp bulgur shells filled with spiced minced meat, onion and pine nuts",
    "review": {
     "status": "approved",
@@ -1997,6 +2006,9 @@
     "fallback": "turkish"
    },
    "imageKey": "dish/simit",
+   "art": {
+    "form": "ring"
+   },
    "blurb": "Bread ring dipped in grape molasses and crusted thick with sesame",
    "review": {
     "status": "approved",
@@ -2088,6 +2100,9 @@
     "fallback": "mediterranean"
    },
    "imageKey": "dish/muhammara",
+   "art": {
+    "form": "dip"
+   },
    "blurb": "Roasted red pepper and walnut dip with pomegranate molasses and pita",
    "review": {
     "status": "approved",

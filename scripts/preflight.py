@@ -71,8 +71,7 @@ MACOS_ENV, MACOS_RUNNER_PATTERN = ".github/macos.env", "^MACOS_RUNNER=."
 CATALOGUE_ENV = {"PYTHONIOENCODING": "utf-8"}
 
 # The values a step's `subst` can name, and how --list shows each.
-VALUES = {"merge-base": "<merge base of HEAD and origin/main>",
-          "runner-temp": "<temporary folder, one per run, as CI's RUNNER_TEMP>"}
+VALUES = {"runner-temp": "<temporary folder, one per run, as CI's RUNNER_TEMP>"}
 
 
 @dataclass(frozen=True)
@@ -132,16 +131,11 @@ STEPS = (
 
     # Design lint, generated files and catalogue data
     Step("tokens and contrast are current", ".", ("python3 -I -B scripts/gen_tokens.py --check",)),
+    Step("glyph SVGs are current", ".", ("node design/glyphs/build.mjs --check",), needs=("node",)),
     Step("glyph catalog is current", ".", ("python3 -I -B scripts/gen_glyph_assets.py --check",)),
     Step("Unicode tables match their generator", ".", ("python -I -B scripts/gen-unicode-tables.py --check",),
          needs=("unicode",)),
-    Step("design lint", ".", (
-        'if [ -n "${BASE_SHA//0/}" ]; then',
-        'git fetch --no-tags --depth=1 origin "$BASE_SHA"',
-        'python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"',
-    ), run='python3 -I -B scripts/lint_design.py --measured-outside-base "$BASE_SHA"', needs=("merge-base",),
-        env={"BASE_SHA": "${{ github.event.pull_request.base.sha || github.event.before }}"},
-        subst={"BASE_SHA": "merge-base"}),
+    Step("design lint", ".", ("python3 -I -B scripts/lint_design.py",)),
     Step("swift test waits: no yield or sleep loops, one Wait.swift", ".", ("python3 -I -B scripts/lint_test_waits.py",)),
     Step("dish files lint and coverage", CATALOGUE, ("python3 -B -I tools/dish_check.py --coverage dishes",),
          env=CATALOGUE_ENV),
@@ -343,8 +337,8 @@ def derive(line, values=None):
         launcher = [sys.executable]
     elif head == "swift":
         launcher = swift_launcher()
-    elif head == "deno":
-        launcher = ["deno"]
+    elif head in ("deno", "node"):
+        launcher = [head]
     elif head == "cmp":
         launcher = internal_argv("cmp")
     else:
@@ -373,8 +367,7 @@ def output_of(argv):
 
 @cache
 def merge_base():
-    """The commit this branch left origin/main at, CI's base for the design lint; '' when
-    git or origin/main is missing. Nothing is fetched."""
+    """The commit this branch left origin/main at; '' when git or origin/main is missing. Nothing is fetched."""
     return (output_of(["git", "merge-base", "HEAD", "origin/main"]) or "").strip()
 
 
@@ -387,6 +380,7 @@ NEEDS = {
                      "scripts/typecheck_features.py --fetch",
              lambda: typecheck_features.grdb_checkout().is_dir()),
     "deno": ("deno", lambda: shutil.which("deno") is not None),
+    "node": ("Node.js", lambda: shutil.which("node") is not None),
     "Pillow": ("Pillow (pip install pillow)", lambda: output_of([sys.executable, "-c", "import PIL"]) is not None),
     "openpyxl": (f"openpyxl (pip install -r {CATALOGUE}/tools/requirements.txt)",
                  lambda: output_of([sys.executable, "-c", "import openpyxl"]) is not None),
@@ -639,12 +633,12 @@ def main(argv):
         return 0
 
     print(f"preflight: Python {sys.version.split()[0]} (Unicode {unicodedata.unidata_version}); "
-          f"design lint base: {merge_base() or 'none (no origin/main)'}")
+          f"merge base with origin/main: {merge_base() or 'none (no origin/main)'}")
     # Steps' output is read as UTF-8; this changes what a child Python writes, not what it checks.
     base_env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     results, found, seen, started = [], {}, {}, time.monotonic()
     with tempfile.TemporaryDirectory() as runner_temp:
-        values = {"merge-base": merge_base(), "runner-temp": runner_temp}
+        values = {"runner-temp": runner_temp}
         for step in STEPS + LOCAL_STEPS:
             skipped = missing_need(step, args, found)
             if skipped:

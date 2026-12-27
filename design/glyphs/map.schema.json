@@ -17,6 +17,7 @@
         "rice_plate",
         "plate",
         "rice_bowl",
+        "bowl",
         "noodle_soup_bowl",
         "soup_bowl",
         "noodle_plate",
@@ -25,13 +26,15 @@
         "sandwich",
         "burger",
         "slice",
+        "roll",
         "board",
         "skewer",
         "steamer",
         "salad_bowl",
         "flatbread",
         "pastry",
-        "cup"
+        "cup",
+        "mug"
       ]
     },
     "fill": {
@@ -45,7 +48,6 @@
       "uniqueItems": true,
       "items": {
         "enum": [
-          "minced_chicken",
           "ground_beef",
           "chicken_pieces",
           "fried_chicken",
@@ -66,9 +68,13 @@
           "fried_tofu",
           "fried_egg",
           "soft_egg",
-          "falafel",
+          "fritter",
+          "rice_balls",
           "beans",
           "chickpeas",
+          "lentils",
+          "clams",
+          "claw",
           "basil",
           "cilantro",
           "mint",
@@ -86,29 +92,40 @@
           "avocado",
           "red_onion",
           "corn",
+          "potato",
+          "peppers",
+          "pickled_radish",
           "peas",
+          "cooked_greens",
+          "green_beans",
+          "broccoli",
+          "cauliflower",
+          "eggplant",
+          "squash",
           "mushroom",
           "kimchi",
           "nori",
           "sesame",
           "peanuts",
+          "tree_nuts",
           "olives",
           "fries",
+          "chips",
           "plantain",
           "mango",
+          "banana",
+          "citrus",
           "berries",
           "cheese_shreds",
           "melted_cheese",
           "feta",
           "sour_cream",
-          "guacamole",
           "salsa",
           "white_drizzle",
           "red_drizzle",
           "brown_drizzle",
           "gravy",
-          "curry",
-          "stew",
+          "spread",
           "chocolate",
           "whipped_cream",
           "ice_cream",
@@ -207,9 +224,28 @@
         "properties": {
           "fill": {
             "enum": [
-              "white",
-              "fried",
-              "yellow"
+              "white"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vessel": {
+            "const": "bowl"
+          }
+        },
+        "required": [
+          "vessel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fill": {
+            "enum": [
+              "plain"
             ]
           }
         }
@@ -234,8 +270,7 @@
               "clear",
               "red",
               "creamy",
-              "curry",
-              "green"
+              "curry"
             ]
           }
         }
@@ -256,7 +291,6 @@
         "properties": {
           "fill": {
             "enum": [
-              "rich",
               "clear",
               "red",
               "creamy",
@@ -373,7 +407,7 @@
           "fill": {
             "enum": [
               "sesame",
-              "plain"
+              "plant"
             ]
           }
         }
@@ -395,7 +429,28 @@
           "fill": {
             "enum": [
               "red",
-              "white"
+              "plain"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vessel": {
+            "const": "roll"
+          }
+        },
+        "required": [
+          "vessel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fill": {
+            "enum": [
+              "nori"
             ]
           }
         }
@@ -503,7 +558,9 @@
             "enum": [
               "injera",
               "naan",
-              "pupusa"
+              "pupusa",
+              "toast",
+              "pancake"
             ]
           }
         }
@@ -525,8 +582,14 @@
           "fill": {
             "enum": [
               "empanada",
-              "bun",
-              "flan"
+              "flan",
+              "round",
+              "pie",
+              "cookie",
+              "pudding",
+              "churro",
+              "cannoli",
+              "truffle"
             ]
           }
         }
@@ -551,8 +614,36 @@
               "coffee",
               "matcha",
               "mango",
+              "milk",
               "ube",
-              "ice"
+              "ice",
+              "tea",
+              "red",
+              "milk_boba",
+              "fruit_boba"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vessel": {
+            "const": "mug"
+          }
+        },
+        "required": [
+          "vessel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fill": {
+            "enum": [
+              "clear",
+              "coffee",
+              "milky"
             ]
           }
         }

@@ -29,6 +29,11 @@ jobs:
   beta:
     needs: target
     runs-on: ${{ needs.target.outputs.runner }}
+    # One macOS job at a time in the whole repo: .github/macos.env,
+    # MACOS_PARALLEL.
+    concurrency:
+      group: macos-runner
+      queue: max
     timeout-minutes: 90
 
     steps:

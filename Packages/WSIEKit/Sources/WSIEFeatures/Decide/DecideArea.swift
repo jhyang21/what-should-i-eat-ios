@@ -36,8 +36,7 @@ struct DecideRootView: View {
                 WSIESecondaryButton("Just tell me") { model.justTellMe() }
                 WSIETextButton("Start over") { model.startOver() }
             case .revealed:
-                WSIEPrimaryButton("I'm having this") { model.havingThis() }
-                    .accessibilityIdentifier(DecideID.havingThis)
+                WSIEPrimaryButton("I'm having this", identifier: DecideID.havingThis) { model.havingThis() }
                 WSIETextButton("Start over") { model.startOver() }
             case .noDishes:
                 WSIESecondaryButton("Restrictions") { model.router.present(.restrictions(.noDishes)) }

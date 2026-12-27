@@ -328,6 +328,9 @@
     "fallback": "brazilian"
    },
    "imageKey": "dish/pao-de-queijo",
+   "art": {
+    "form": "ball"
+   },
    "blurb": "Warm, chewy cheese rolls made with tapioca starch",
    "review": {
     "status": "approved",
@@ -408,6 +411,9 @@
     "fallback": "brazilian"
    },
    "imageKey": "dish/coxinha",
+   "art": {
+    "form": "ball"
+   },
    "blurb": "Teardrop fritter of shredded chicken and cream cheese in a crisp crust",
    "review": {
     "status": "approved",

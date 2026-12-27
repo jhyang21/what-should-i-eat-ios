@@ -49,11 +49,12 @@ public struct AuditTypePolicy: Sendable {
     /// audit measured it. The audit scrolls the page before it measures, and
     /// in screenshots run 49000989956 it measured 30 of 34 new contrast
     /// findings under the status bar or at the window's bottom edge ('Lotus
-    /// Thai' at y 2.7, under the clock). Such a finding is judged on the
-    /// spot only when the frame the audit reports shows whole in the clear
-    /// part; otherwise it is owed like a finding on an element the screen
-    /// does not show whole (DesignDoc.md, section 9). Owner: design module.
-    /// Removal rule: DesignDoc.md, section 9.
+    /// Thai' at y 2.7, under the clock). The tour tags each finding of the
+    /// type `measured=whole` or `measured=outside`. The place does not decide
+    /// whether the ledger judges a finding: one on an element its screen
+    /// shows whole is judged, any other is owed unless two elements share its
+    /// key, and a baseline or component verdict on one measured outside says
+    /// so. Owner: design module. Removal rule: DesignDoc.md, section 9.
     public let judgedWhereMeasured: Bool
 
     init(name: String, rule: AuditRule, judgedWhereMeasured: Bool = false) {
@@ -96,8 +97,9 @@ public struct AuditTimeout: Sendable {
     public let type: String
     /// Tour configurations where the call may end without running.
     public let configs: Set<String>
-    /// Screens where the call has not run in any run so far, whatever the
-    /// load; the floor does not count them.
+    /// Screens where the call kept running out of time when they were
+    /// listed, at any load; the floor lets one off only as `KnownNonRun`
+    /// says.
     public let knownNonRuns: [KnownNonRun]
     public let reason: String
     public let owner: String
@@ -106,14 +108,21 @@ public struct AuditTimeout: Sendable {
 }
 
 /// A screen of an `AuditTimeout`'s state, in one configuration, whose call
-/// has not run in any run so far, whatever the load. The floor in
-/// `contact_sheet.py` does not count it; the run summary lists it every run
-/// as not judged by the audit, with the text contrast measured by hand from
-/// its PNG, and reports a run where its call runs, so the list can shrink.
-/// A non-run on any other screen of the state still falls under the floor.
-/// Owner: design module maintainer. Removal: a probe finds the cause and the
-/// page or the tour changes, or two full screenshot runs in a row run the
-/// call on the screen (DesignDoc.md, section 9).
+/// kept running out of time when it was listed, at any load. The floor in
+/// `contact_sheet.py` lets the screen off only when its call ran out of
+/// time in every configuration that has it, each listed here; the run
+/// summary lists it every run as not judged by the audit, with the text
+/// contrast measured by hand from its PNG, and reports a run where its call
+/// runs, so the list can shrink. A non-run on any other screen of the state
+/// still falls under the floor. Owner: design module maintainer. Removal: a
+/// probe finds the cause and the page or the tour changes, or two full
+/// screenshot runs in a row either run the call on the screen or no longer
+/// have the screen. In a row means consecutive full runs of the page as it
+/// now stands, on any branch; a run with a job whose simulator booted a
+/// second time does not count as full; a later run of that same page, full
+/// or not, where the call times out on the screen breaks the row. Each
+/// entry goes by this rule on its own, whatever its timeout's `removeWhen`
+/// says (DesignDoc.md, section 9).
 public struct KnownNonRun: Sendable {
     public let config: String
     /// The PNG stem, `<state>-<nn>`.
@@ -184,7 +193,7 @@ public enum AuditPolicy {
 
     /// Calls the tour reports, rather than fails, when they do not run.
     /// An entry covers every screen of its state; its reason gives the
-    /// cause, the runner's load or the page.
+    /// cause as far as it is known.
     public static let timeouts: [AuditTimeout] = [
         AuditTimeout(
             state: "gallery-places",
@@ -193,16 +202,23 @@ public enum AuditPolicy {
             knownNonRuns: [],
             reason: """
                 The contrast call ends with "Audit failed to complete in time" (Code=-56) on screens that \
-                change from run to run: on gallery-places-02 in three configurations of runs 48758382196 \
-                and 48764898174, and run 49195459523 ran it there in all three. The runners are loaded \
-                far past their 3 CPUs: the pre-tour checks of run 49195618368 read load averages of 323 \
-                to 561 with 69 to 77 MB free. That load was on every configuration's runner, so the entry \
-                names small-ax3 too, though no run has yet timed out there on this state.
+                change as the page's layout changes. The counts are of the last contrast call on each \
+                screen whose job's tour was at hand, in every state, of runs 49464321026, 51828957869, \
+                51837877094 and 51852284315. A text is wholly under the status bar when its whole frame \
+                lies between the top of the screen and the bar's lower edge, and partly under it when its \
+                frame overlaps that strip without lying inside it. With a text wholly under the bar, 10 of \
+                128 calls ran out of time; with one only partly under it, 3 of 423, all on one screen of \
+                gallery-questions, a page since split; with none under it, 0 of 798. Two of the 10 are \
+                gallery-places-06 in small-ax3, after a header, since deleted, moved from partly to wholly \
+                under the bar; before the move the call took 0.6 s. The other 118 calls ran, so it takes \
+                something more, not yet known. A later layout change can put a text there again, in any \
+                configuration.
                 """,
             owner: "design module maintainer",
             removeWhen: """
-                the cause of the runners' load is found and fixed, or two full screenshot runs in a row \
-                end with no audit call that did not run
+                the tour or the page keeps every text from resting wholly under the status bar, or two \
+                full screenshot runs in a row (KnownNonRun says what that means) run every contrast call \
+                on the page
                 """,
             probedOnXcode: "27.2"
         ),
@@ -211,10 +227,6 @@ public enum AuditPolicy {
             type: "contrast",
             configs: ["large-light", "large-dark", "small-default", "small-ax3"],
             knownNonRuns: [
-                KnownNonRun(config: "large-light", screen: "gallery-longPlaces-02", measuredInRun: "49211831478",
-                            measured: "26 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
-                KnownNonRun(config: "large-dark", screen: "gallery-longPlaces-02", measuredInRun: "49211831478",
-                            measured: "26 texts; lowest 8.86:1, row meta and review count, #C4B4A0 on #1C1611; names and numbers 15.57:1"),
                 KnownNonRun(config: "small-default", screen: "gallery-longPlaces-04", measuredInRun: "49211831478",
                             measured: "24 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
                 KnownNonRun(config: "small-default", screen: "gallery-longPlaces-07", measuredInRun: "49211831478",
@@ -223,31 +235,48 @@ public enum AuditPolicy {
                             measured: "6 texts; lowest 6.12:1, row meta and review count, #665848 on #F7F1E6; names 15.06:1; numbers 16.53:1"),
             ],
             reason: """
-                The contrast call ends with "Audit failed to complete in time" (Code=-56) on the same \
-                screens run after run, whatever the load: on gallery-longPlaces-02 in both large \
-                configurations of runs 48856966432, 49000989956, 49080437047 and 49160420573, and, since \
-                the page grew from 5 to 7 screens at default sizes, on screens 4 and 7 in small-default \
-                and 17 in small-ax3 of runs 49195459523 and 49211831478, at a one-minute load of 26 and \
-                23 on screens 4 and 7. Every other contrast call on the page in run 49211831478 ran in \
-                1.6 s or less. So the page, not the runner, decides: something on those screens, not \
-                yet found, keeps the call past its limit. The page is the tour's longest: as many rows \
-                as the service returns, 6 or 7 screens at default sizes and 21 at AX3, each audited by \
-                every type. Those screens are the known non-runs; their text, measured by hand from the \
-                PNGs of run 49211831478, passes 4.5:1 everywhere: lowest 6.12:1 in light and 8.86:1 in \
-                dark, the row meta and review count. The runner image matters too: on xcode-27-arm64 \
-                20261123.0387.2 the call ran on gallery-longPlaces-04 in small-ax3 (run 49476728481), as \
-                in the 20 earlier small-ax3 runs checked; on 20261216.0451.1 both calls there, retry included, hit \
-                the limit in both attempts of run 50986232940.
+                The contrast call ends with "Audit failed to complete in time" (Code=-56) on a few screens. \
+                On screens 4 and 7 in small-default and 17 in small-ax3 it did so in runs 49195459523, \
+                49211831478, 49464321026, 51009945232, 51275627677, 51717431563, 51790453496 and \
+                51828957869, at a recorded one-minute load from 14 to 486. It then ran on screen 4 in run \
+                51837877094, where screen 7 still ran out of time, and on screen 17 in run 51852284315; \
+                neither run was full, so neither counts toward removing those entries. In runs 49464321026 \
+                and 51828957869 each of the three screens had a text wholly under the status bar, as on \
+                gallery-places. Screen 17 still had one when it ran, so that alone is not enough; what else \
+                it takes is not yet known. In runs 48856966432, 49080437047 and 49160420573, when the page \
+                had 5 screens at default sizes, the call ran out of time on gallery-longPlaces-02 in both \
+                large configurations. From run 49211831478 on, once the page had 6 screens there, it ran in \
+                every large job seen, five full runs included (49464321026, 51009945232, 51275627677, \
+                51717431563 and 51790453496), so 02 is not a known non-run. The page is the tour's longest: \
+                as many rows as the service returns, 6 or 7 screens at default sizes and 21 at AX3, each \
+                audited by every type. The three screens are the known non-runs; their text, measured by \
+                hand from the PNGs of run 49211831478, passes 4.5:1 everywhere: lowest 6.12:1, the row meta \
+                and review count. The call also ran out of time on gallery-longPlaces-04 in small-ax3 in \
+                run 50986232940, on runner image 20261216.0451.1; it ran there on the same image in run \
+                51009945232, so the image alone is not the cause.
                 """,
             owner: "design module maintainer",
             removeWhen: """
                 a probe finds what on those screens keeps the contrast call past its limit and the page \
                 or the tour changes so the call runs there, or two full screenshot runs in a row run \
-                every contrast call on the page
+                every contrast call on the page; a single known non-run goes by its own rule (KnownNonRun)
                 """,
             probedOnXcode: "27.2"
         ),
     ]
+
+    /// The identifier WSIEPrimaryButton gives a button its caller names
+    /// `id` (`WSIEPrimaryID.identifier`, in WSIEDesign, which the UI tests
+    /// cannot import). UI tests build a primary button's id here: the design
+    /// lint refuses the literal anywhere but in `WSIEPrimaryID` and
+    /// `primaryPrefix`.
+    public static func primaryID(_ id: String) -> String {
+        "\(primaryPrefix).\(id)"
+    }
+
+    /// A copy of the primary button's identifier in
+    /// `UITests/AuditComponents.json`; TourAuditTests checks the two match.
+    static let primaryPrefix = "wsie.primary"
 
     /// Every audit type name, in call order.
     public static var typeNames: [String] { types.map(\.name) }

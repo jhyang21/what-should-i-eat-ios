@@ -89,15 +89,15 @@ A dish's `review` is `{status, commit, fingerprint, allergenReview, panel}`. A d
 The data panel and a second allergen round are not approval conditions (owner direction 2026-12-11); the panel stays a
 tool the editor may run. No human review is a condition either: the allergen review a dish rests on is a model's
 audit of the obvious facts, and the user confirms with the restaurant (same direction). `python -I tools/dish_check.py --approve <id>` refuses unless both hold and every vocabulary file and the dish's
-record (its review aside) equal `HEAD`. It then writes `approved`, the `HEAD` commit, the fingerprint and the review
+record (its review and `art` aside) equal `HEAD`. It then writes `approved`, the `HEAD` commit, the fingerprint and the review
 it rests on, with `panel` null. It approves one dish per call; there is no bulk approval.
 
-The fingerprint is a sha256 over the dish without its review, every ingredient record it names (`ingredients`,
+The fingerprint is a sha256 over the dish without its review and `art` (the packet leaves both out too), every ingredient record it names (`ingredients`,
 `sometimes`, `absentChecked`), the hidden rules it matches, the equipment rules it states, inherits or matches, its
 cuisines' `cuisineMayContain` (none for a drink) and `CHECKER_SCHEMA`. Synonyms and `classImplies` are left out: neither feeds a dish's statuses. `classImplies` is a
 check that runs on every dish, so an edit to it that a dish no longer meets fails the checker instead. Raise `CHECKER_SCHEMA` in
 `tools/dish_check.py` when `statuses()`, `passes()` or `fingerprint()` change what they read; every approval then
-goes stale on purpose.
+goes stale on purpose. A new field that the fingerprint skips from its first day needs no raise.
 
 On every run, an approved dish must still meet both conditions, and the panel run its record names, if any:
 
@@ -164,7 +164,7 @@ is an owner decision, raised at the TestFlight checkpoint.
 ## The allergen round
 
 One round runs after the panel is scored and its findings are fixed. Reviewers are non-author agents. Unlike the
-judges, they see the full dish record, its ingredient records, its cuisine defaults, the lint rules it matches and
+judges, they see the dish record (its review and `art` aside), its ingredient records, its cuisine defaults, the lint rules it matches and
 the status of every class. Each works on one cuisine and tries to break every `absent` and `crossContact` cell.
 
 1. `python -B tools/allergen.py packets --round <id>` writes `allergen/<round>/prompt.md` (the rendered prompt) and

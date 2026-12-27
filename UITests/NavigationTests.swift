@@ -38,8 +38,8 @@ final class NavigationTests: XCTestCase {
     }
 
     /// Taps the one button whose id is `button`, then waits for `id`. A
-    /// screen behind a sheet or a covering page is out of the tree, so an area's `close` names
-    /// one button.
+    /// screen behind a sheet or a covering page is out of the tree, so an
+    /// area's `close` names one button.
     @MainActor
     private func tap(_ button: String, in app: XCUIApplication, then id: String) {
         let target = app.buttons[button]
