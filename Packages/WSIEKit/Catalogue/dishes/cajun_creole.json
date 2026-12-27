@@ -835,6 +835,9 @@
     "fallback": "bakery"
    },
    "imageKey": "dish/beignets",
+   "art": {
+    "form": "pillow"
+   },
    "blurb": "Square fried dough puffs buried in powdered sugar",
    "review": {
     "status": "approved",

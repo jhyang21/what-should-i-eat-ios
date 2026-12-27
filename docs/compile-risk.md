@@ -34,8 +34,11 @@ deployment target stays iOS 26.0.
 The fallback (`macos-26` + newest Xcode 26.x, at least 26.4), its owner and
 the condition for switching are written in `.github/macos.env`. That path
 ran green in run 48609165407 (Xcode 26.6). A queued `xcode-27` job that gets
-no runner is cancelled by GitHub after 15 minutes ("not acquired by Runner
-of type hosted"); rerun the failed job once before switching.
+no runner is cancelled by GitHub after 15 to 50 minutes ("not acquired by
+Runner of type hosted"; the times seen are in `docs/app-spec.md`, 7.1), so
+macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`), and
+`tour-retry.yml` reruns the tour jobs lost that way (`TOUR_ATTEMPTS`, same
+file); rerun any other macOS job once by hand before switching.
 
 ## Proven by CI
 
@@ -88,41 +91,16 @@ no warnings). Run 48855348290 proved the contract round: `ContractTests` reads
 walks the sources with `FileManager.enumerator` (149 kit tests, no
 warnings).
 
-Open (compile; written from memory for the blind-review fixes, not yet
-built):
+The `macos` job of PR 66 (Xcode 27.2, iOS 27.2) built the blind-review
+fixes and the place lookup by id, and all 260 WSIEServices tests passed.
+Their compile entries are gone; what they do at run time is below.
 
-- `Core/ServiceClock.swift:24,29` — `ContinuousClock.now`,
-  `Instant.duration(to:)` and `Duration / Duration` giving a `Double`.
-- `Network/HTTPTiming.swift:8,14` — `HTTPURLResponse.value(forHTTPHeaderField:)`;
-  `:24-27` — `DateFormatter` with `en_US_POSIX`, GMT and the RFC 1123
-  pattern for `Date` and `Retry-After`.
-- `Places/AppleSearchProvider.swift:210` — `userInfo[NSUnderlyingErrorKey]`
-  cast to `any Error`, then `as? URLError` on the bridged value.
-- `Tests/WSIEServicesTests/SearchLadderTests.swift:230-236` and
-  `Tests/WSIEServicesTests/CoordinatorTableTests.swift:543,551` —
-  `MKError(_:userInfo:)` built in a test.
-- `Tests/WSIEServicesTests/NetworkTimingTests.swift:6` — the
-  `.timeLimit(.minutes(1))` suite trait. (The `AppAttestClientTests`
-  half of this entry, and its `DCError(.serverUnavailable)` entry, closed:
-  CI run 49298595437 built and ran that suite.)
-- `Places/ApplePlaceLookup.swift:80` — `MKMapItem.Identifier(rawValue:)`.
-  Written from memory, unsure whether it can fail; the result is typed
-  optional so the line compiles either way.
-- `Places/ApplePlaceLookup.swift:82` — `MKMapItemRequest(mapItemIdentifier:)`
-  (iOS 18+).
-- `Places/ApplePlaceLookup.swift:139` — `getMapItem(completionHandler:)`
-  with an `(MKMapItem?, (any Error)?)` handler, written `@Sendable` (open
-  item 8); `:172` `MKMapItemRequest.cancel()`.
-- `Places/ApplePlaceLookup.swift:83-89,99-183` — the checked continuation
-  inside `withTaskCancellationHandler` from a `@MainActor` function,
-  calling the `@MainActor` `MapItemCall.start` from the continuation's
-  body; `Mutex<State>` holding a `CheckedContinuation`; the
-  `@unchecked Sendable` wrapper for `MKMapItem`.
-- `Places/AppleSearchProvider.swift:170` — `@MainActor init?(mapItem:)` in
-  an extension of a `Sendable` struct.
-- `Places/SearchActivity.swift:45` — `withTaskCancellationHandler` and
-  `withCheckedContinuation` inside an actor, writing actor state from the
-  continuation's body.
+Open (compiled, but a build cannot show it):
+
+- `Places/ApplePlaceLookup.swift`, `MKMapItem.Identifier(rawValue:)` —
+  whether it can fail is not known. The result is typed optional, so the
+  line compiles either way. Removed once Apple's documentation or the SDK
+  interface shows it.
 
 Open (run-time only; CI cannot prove them):
 
@@ -283,27 +261,12 @@ Contract notes (not compile risks)
 ## 3. Dish engine (branch `engine`)
 
 The engine targets, their tests and both CLIs compile and pass on Windows
-and on Linux (`swift:6.2` in Docker). These parts have not been compiled on
-macOS or iOS:
-
-1. `Packages/WSIEKit/Package.swift:37` — the gate changed from
-   `#if !os(Linux)` to `#if os(macOS)`, so Windows skips the Apple-only
-   targets. xcodebuild evaluates the manifest on macOS, so the full graph
-   should still appear there.
-2. `Packages/WSIEKit/Package.swift:24` — `resources: [.copy("Resources/catalogue.json")]`
-   and `Bundle.module` in `Sources/DishCatalogue/Catalogue.swift:20`. They
-   work in the SwiftPM build on Windows and Linux; not yet checked inside
-   the app bundle that XcodeGen builds.
-3. `Packages/WSIEKit/Sources/DishEngine/Simulation.swift:5` — `@_spi(Simulation)`
-   on a public struct and method, used by `wsie-sim`. Compiles with
-   SwiftPM 6.2; not yet checked with library evolution or in an Xcode build.
-4. `Packages/WSIEKit/Tests/DishCatalogueTests/ShippingTests.swift:10`, `:27`
-   and `:50` read `Package.swift` and `project.yml` through `#filePath` and list
-   `Bundle.module.bundleURL` (`Sources/DishCatalogue/Catalogue.swift:32`).
-   Checked with SwiftPM on Windows and Linux. Not yet run in the iOS
-   simulator by xcodebuild, where the bundle layout differs and the test
-   reads the source tree from the host; the test skips `Info.plist`,
-   `PkgInfo`, `CodeResources` and `_CodeSignature` for that layout.
+and on Linux (`swift:6.2` in Docker). The `macos` job of PR 66 built them
+in Xcode and passed their tests in the iOS simulator: the `#if os(macOS)`
+manifest gate gave the full target graph, `ShippingTests` read the source
+tree and the resource bundle, `@_spi(Simulation)` built for `WSIESim`, and
+the app loaded the bundled catalogue at launch (`LaunchTests`). No open
+entries here.
 
 ## 4. WSIEDesign, the gallery and the screenshot tour (Phase 6)
 
@@ -354,15 +317,12 @@ known; only a member read on them is flagged. `NSSet.intersects(_:)` is
 flagged though it is not geometry. A miss fails on macOS CI, not on a
 phone.
 
-### Not yet compiled on Apple
+### Compiled on Apple, with behavior still open
 
 Written on branch `design-gaps` for PR 40, from memory:
 
-1. `Announce.swift`, `WSIEAnnounce.post(_:)` — `import Accessibility` and
-   `AccessibilityNotification.Announcement(_:).post()` called from a
-   `@MainActor` static. If it does not compile, use
-   `UIAccessibility.post(notification: .announcement, argument:)` there
-   and keep the lint's file rule.
+1. (Removed: `WSIEAnnounce.post(_:)` in `Announce.swift` compiles; the
+   `macos` job of PR 66 built it.)
 2. `Chips.swift`, `WSIEChip.body` — `accessibilityAddTraits` given
    `WSIEChipState.traits(isOn:)`, with an `accessibilityValue(Text(_:))`.
    Screenshots run 49464321026 (iOS 27.2) settled the element type: XCUI
@@ -371,9 +331,7 @@ Written on branch `design-gaps` for PR 40, from memory:
    `TourChecks.toggleChips` (`UITests/TourRegistry.swift`) accepts either
    type and still checks the value "On" or "Off", and
    `DesignLogicTests`, `onlyAToggleChipCarriesTheToggleTrait`, checks the
-   traits the chip adds. From memory: that `AccessibilityTraits` is a
-   `SetAlgebra` with `contains(_:)` and `isEmpty`, so the test needs
-   `import SwiftUI`. Not known (`WSIEChip`, the toggle branch): whether
+   traits the chip adds. Not known (`WSIEChip`, the toggle branch): whether
    VoiceOver reads the "On"/"Off" value and then the toggle trait's own
    state, so the state twice; and the chip no longer adds `.isSelected`,
    which changes what VoiceOver says for every selected chip. Settle both
@@ -409,10 +367,6 @@ Written on branch `design-gaps` for PR 40, from memory:
    modifiers mutate a `@State` `WSIERevealOnce` inside `.task`.
    `aRevealDoesItsWorkOncePerReveal` tests the once-per-reveal rule; that
    `.task` runs again on reappear, which the rule answers, is from memory.
-   `WSIERevealOnce` is `nonisolated` because WSIEDesign defaults to the
-   main actor and that test suite is not; that a `nonisolated` struct sits
-   in `@State` and is mutated from the main-actor `.task` without a
-   warning is unchecked.
 6. `project.yml`, scheme `WhatShouldIEat`, `test:` —
    `captureScreenshotsAutomatically: false`. Not yet seen: that XcodeGen
    writes it and that it reaches the `.xctestrun`. `run_tour.sh` prints
@@ -434,10 +388,80 @@ Written on branch `design-gaps` for PR 40, from memory:
 9. `States.swift`, `WSIEStateView.body` — `WSIESymbol` at
    `WSIEType.display` in place of the plate; its size beside the title at
    AX sizes is unseen.
-10. `Questions.swift`, `WSIEAnswerCard.body` — `.accessibilityHint(_:)`
-   given a `String` (`option.hint ?? ""`). That an empty hint speaks
-   nothing, and that VoiceOver reads the card's label and then its hint,
-   is from memory; check on a device with VoiceOver.
+10. `Questions.swift`, `WSIEAnswerCard.body` —
+   `.accessibilityHint(_:isEnabled:)` given a `String`, off when the
+   option has no hint. That a hint that is off leaves the press style's
+   "Shown pressed" in place, and that VoiceOver reads the card's label
+   and then its hint, is from memory; check on a device with VoiceOver.
+
+Written on branch `design-meals-parts` for the Meals parts, from memory:
+
+1. `Segmented.swift`, `WSIESegmentLayout` — a segment's one-line width
+   read as `sizeThatFits(.unspecified)` through its
+   `.frame(maxWidth: .infinity, minHeight:)`, and a `ForEach` over
+   `Array(options.enumerated())` with `id: \.offset` as the layout's
+   subviews. That the unspecified proposal gives the label's one-line
+   width is from memory; gallery-meals shows whether a row label wraps.
+2. `Segmented.swift`, `WSIESegment.body` — `.accessibilityAddTraits` with
+   `.isSelected` or `[]`, and `.accessibilityValue(Text(_:))`, on a
+   `Button`. That `.accessibilityIdentifier` on the group made by
+   `.accessibilityElement(children: .contain)` does not replace the
+   segments' own is from memory; `TourChecks.mealsParts` counts
+   each segment id. What VoiceOver says ("Saved, 1 of 2, selected,
+   button" or another order) waits for a device with VoiceOver.
+3. `Buttons.swift`, `WSIEIconMenu.body` — `Menu(content:label:)` with
+   `.menuStyle(.button)` and `.buttonStyle(WSIEPressStyle(.secondary))`.
+   That the button style draws the menu's label is from memory; if the
+   label shows no outline on gallery-meals, draw the secondary surface
+   around the label in the view instead. Also from memory: that
+   `wsieForcePressed` reaches the label, so the pressed copy sinks. The
+   gallery's items use `Button(_:role:action:)` with `.destructive`.
+4. `UITests/TourRegistry.swift`, `TourChecks.mealsParts` —
+   `isSelected` on an `XCUIElementSnapshot`, and a `for` loop that takes
+   labeled tuples apart by position. That a `Menu` reads as a
+   `.button` element with its label is from memory; the tour shows it.
+5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
+   `WSIEDirectionsAction` called from a closure passed to
+   `WSIEIconButton`'s `() -> Void` action. That the closure takes the
+   view's main-actor isolation, so the call needs no `await`, is from
+   memory.
+6. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
+   on a button style's label reaching the button's element is from
+   memory; gallery pressed copies show it. `Segmented.swift`,
+   `WSIESegmentedControl` — `@Environment(\.displayScale)`.
+
+Written on branch `audit-primary-rule` for the accepted-component audit rules, from
+memory:
+
+1. `Buttons.swift`, `WSIEPrimaryButton.body` — `.accessibilityIdentifier`
+   after `.buttonStyle` on its `Button`. From memory: that the identifier
+   lands on the XCUI button element the audit names, and that the outer
+   `WSIEGalleryID.pressed` that `wsieGalleryPressed()` sets on the pressed
+   copy (`GalleryPages.swift`, `WSIEGalleryButtonsPage`) replaces it or is
+   replaced, either way a key apart from the plain copy's. Proven when the
+   first tour's `components.txt` counts the outline findings and no
+   primary button fails as new. Also from memory: that
+   `NavigationTests.testEverySheetAndTheCoverOpenAndClose`, whose `tap`
+   finds "I'm having this" and "Type a place" through `app.buttons[_:]`,
+   still finds the buttons by label now that they carry an identifier.
+   `ScreenshotTour.testTour`, writing `componentHits` to `components.txt`,
+   is new code in the UI test target.
+2. `Questions.swift`, `WSIEPlateButton.body` — `.accessibilityIdentifier`
+   on the title `Text` inside the `Button`'s label. The tour's element
+   trees show that `Text` as a `staticText` child of the button, with the
+   button's whole frame and no identifier, and an identifier on the button
+   does not reach it. From memory: that one set on the `Text` does reach
+   that child, and stays off the button. Proven when the first tour's
+   `components.txt` counts plate title findings in all four
+   configurations. If the id does not arrive, 'just tell me' fails
+   gallery-buttons as a new contrast finding, since its baseline entry is
+   gone. The rule is exact: a longer identifier on the title fails too.
+3. `ScreenshotTour.testTour` — reads `AuditComponents.json` from the UI test
+   bundle through `AuditTypes.bundled`, as it reads `AuditBaseline.json`
+   and `AuditWaivers.json`; XcodeGen takes every file in UITests/. No new
+   Apple call, but the UI test target compiles only on a Mac. Proven when a
+   tour gets past its setup; a file that is not there fails every
+   configuration at once.
 
 Written on branch `shell/top-bar-fit`, from memory:
 
@@ -464,10 +488,8 @@ failed only entry 2's element type, now fixed (it passed the one-shot
 chip, the last open part of an old entry 8, which went); what they say
 about VoiceOver waits for a device. `DesignLogicTests` did not build at
 4fc7710, because `#expect` holds its subject immutable and the test called
-the mutating `WSIERevealOnce.owed` inside it. Fixed, but at ace8368 the
-app tests failed first (`AttestRegistrationTests` timed out), so the
-WSIEKit test step did not run; `DesignLogicTests` waits for the next
-macOS run.
+the mutating `WSIERevealOnce.owed` inside it. Fixed: the `macos`
+job of PR 66 built it, and all 69 WSIEDesign tests passed.
 
 Before this branch: none. Screenshots run 49211540598 ran the stall capture's last three:
 the simulator log's filter (34,572 and 77,114 lines in large-dark and
