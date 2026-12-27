@@ -99,7 +99,6 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from tour_plan import (  # noqa: E402
@@ -595,7 +594,7 @@ def component_hits(shots):
 def component_lines(hits):
     """(summary lines, warnings) for `hits` (component_hits). A rule that
     accepted no finding in a configuration warns rather than fails: a
-    draft tours one area, which may not show the component. On a full tour
+    part tour may not show the component. On a full tour
     it means the finding is gone there or the rule no longer sees the
     element; either way that configuration, or the rule, is due for removal
     (DesignDoc.md, section 9)."""

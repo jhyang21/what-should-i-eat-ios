@@ -1,6 +1,5 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
-import ast
 import datetime
 import fnmatch
 import io
@@ -2168,25 +2167,6 @@ class ScreenshotTrigger(unittest.TestCase):
 
 
 
-class TourPlan(unittest.TestCase):
-    """What the tour reads is in tour_plan.py, so the design lint can change
-    without changing the tour's inputs (docs/app-spec.md, 7.1)."""
-
-    def imports(self, path):
-        found = set()
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            if isinstance(node, ast.Import):
-                found.update(alias.name for alias in node.names)
-            elif isinstance(node, ast.ImportFrom):
-                found.add(node.module)
-        return found
-
-    def test_no_tour_script_imports_the_design_lint(self):
-        found = {path.name: self.imports(path) for path in sorted((SCRIPTS / "screenshots").glob("*.py"))}
-        self.assertIn("tour_plan", found["tour_scope.py"])
-        self.assertEqual([name for name, modules in found.items() if "lint_design" in modules], [])
-
-
 class TourScope(unittest.TestCase):
     """tour_scope.py: a draft pull request tours the areas it changes;
     everything else tours everything (docs/app-spec.md, 7.1)."""
@@ -2202,7 +2182,7 @@ class TourScope(unittest.TestCase):
     NO_PROOF = "only the full tour of the ready pull request does"
     FULL = "Full tour: every state in every configuration"
     RECORDED = {40: ("design-gaps", []), 55: ("ci/macos-26-trial", []), 58: ("feature-decide", ["shell", "decide"]),
-                60: ("feature-meals", ["meals"]), 66: ("design/dish-art-rule", [])}
+                60: ("feature-meals", ["meals"])}
 
     def scope(self, event="pull_request", branch="decide", draft=True, only="", files=(), weights=None):
         return tour_scope.scope(event, branch, draft, only, self.ROWS, self.ORDER, files, tour_scope.trigger_paths(),
@@ -2317,15 +2297,13 @@ class TourScope(unittest.TestCase):
 
     def test_main_prints_the_outputs(self):
         lines = self.main_lines([])
-        self.assertEqual(set(lines), {"only", "matrix", "full", "scope"})
-        self.assertEqual(lines["full"], "false")
+        self.assertEqual(set(lines), {"only", "matrix", "scope"})
         self.assertTrue(lines["only"].startswith("gallery-index"))
         rows = json.loads(lines["matrix"])["include"]
         self.assertEqual([row["config"] for row in rows], list(tour_plan.tour_configs()))
         self.assertFalse(any("shard" in row for row in rows))
         lines = self.main_lines(subprocess.CalledProcessError(128, ["git"]))
         self.assertEqual((lines["only"], json.loads(lines["matrix"])["include"]), ("", tour_plan.tour_matrix()))
-        self.assertEqual(lines["full"], "true")
         self.assertIn("could not be read", lines["scope"])
         env = {"EVENT": "workflow_dispatch", "BRANCH": "", "DRAFT": "", "ONLY": "gallery-nowhere"}
         with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
@@ -2521,8 +2499,7 @@ class EarlierTour(unittest.TestCase):
         self.assertEqual(vouch["needs"], ["scope", "tour-complete"])
         self.assertEqual(set(vouch["if"].removeprefix("${{ ").removesuffix(" }}").split(" && ")), {
             "github.event_name == 'pull_request'", "github.event.pull_request.draft == false",
-            "needs.scope.outputs.full == 'true'", "needs.scope.outputs.vouched == ''",
-            "needs.tour-complete.result == 'success'"})
+            "needs.scope.outputs.vouched == ''", "needs.tour-complete.result == 'success'"})
         self.assertEqual(vouch["continue-on-error"], "true")
         self.assertNotIn("permissions", vouch)
         self.assertEqual(self.step("vouch", "Record")["run"], "python3 -I -B scripts/ci/tour_record.py vouch")

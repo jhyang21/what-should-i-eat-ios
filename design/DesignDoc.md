@@ -1358,10 +1358,7 @@ words under these rules and removes this sentence.
     next start and bootout alone lets launchd start it again, so it does
     both, then reads the job list and the disabled list back. A service
     that is not stopped and disabled gets one more pass, if the step has the
-    time. Since the build left the tour job, the step starts right after the
-    boot and one pass stopped all 20 services in one job of four (run
-    52017769074, 2026-12-27), against 13 of 20 in runs 51918649241 and
-    52016461323; `docs/app-spec.md`, 7.1, has the figures and says when to
+    time; `docs/app-spec.md`, 7.1, has the figures and says when to
     change this. The file
     keeps each service with the reason the app never uses it, and a keep
     list of what the tour needs (SpringBoard, backboardd, runningboardd,

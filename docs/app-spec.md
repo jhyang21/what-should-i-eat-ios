@@ -1385,8 +1385,8 @@ the row says otherwise.
   names and order, the weights, the pending list, the time rule and the
   retry ceiling. The design lint imports it to check those files; no tour
   script imports the lint. Most design commits change the lint, so it must
-  not be one of the tour's inputs. `TourPlan`
-  (`scripts/tests/test_screenshots.py`) holds this.
+  not be one of the tour's inputs. The import test of the tour's key (below)
+  holds this.
 - The full tour's rows move from the workflow to `UITests/TourMatrix.json`
   (`{"include": rows}`), so the script can hand a part of them on; the
   lint reads the configurations and shards from it and holds its rows to
