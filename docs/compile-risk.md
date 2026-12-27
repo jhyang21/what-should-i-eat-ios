@@ -465,15 +465,19 @@ Delete each line once a full tour with the `build` job shows it.
 
 ### A record of a passed tour (`screenshots.yml`)
 
-Delete each line once two runs on the same inputs show it. If one is wrong,
-the tour runs when it could have been skipped, or `tour-complete` fails.
+Delete each line once two runs on the same inputs show it, or by the proof
+the line names. If one is wrong, the tour runs when it could have been
+skipped, or `tour-complete` fails, unless the line says otherwise.
 
 - `scripts/ci/tour_record.py`, `LEG`: GitHub names a matrix job
   `tour (<values>)`, and a matrix job skipped before it expands `tour`.
-- `scripts/ci/tour_record.py`, `full_tour_of_its_pull_request`: after a
-  rerun of only the failed jobs, `jobs?filter=latest` still lists the jobs
-  that passed on an earlier attempt, with the time each ended. If GitHub
-  gives them a new time, a rerun can make a tour count past 7 days.
+- `scripts/ci/engine_only.py`, `find_voucher`, and
+  `scripts/ci/tour_record.py`, `full_tour_of_its_pull_request`: after a
+  rerun of some jobs, `jobs?filter=latest` still lists the jobs that did not
+  run again, with the time each ended. If GitHub gives them a new
+  `completed_at`, a rerun can make an old `macos` pass or an old tour count
+  past 7 days. Proof: rerun one job, then compare the other jobs'
+  `completed_at` with the first attempt's.
 - "Look for an earlier tour": the base commit's two scripts run side by side
   from `RUNNER_TEMP`, and `HEAD^1` is the base with full history.
 - `build` skipped by its own `if:` skips every `tour` job, which has none,

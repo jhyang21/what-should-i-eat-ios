@@ -14,10 +14,10 @@ script adds what differs for the tour:
 - A record counts only if its run was a screenshots.yml run on a
   pull_request event whose `tour-complete` job passed, and which toured the
   full matrix: as many `tour` jobs as UITests/TourMatrix.json has rows, and
-  every one succeeded, none longer ago than MAX_AGE (a rerun of other jobs
-  makes a new record, not a new tour). GitHub's list of the run's jobs shows
-  that, not the record. A draft's part tour and a run that itself skipped
-  its tour have fewer.
+  every one succeeded, none longer ago than MAX_AGE (a rerun of
+  `tour-complete` alone gives that job a new time, not the tour). GitHub's
+  list of the run's jobs shows that, not the record. A draft's part tour and
+  a run that itself skipped its tour have fewer.
 - That run's `contact-sheet` job passed too: it fails on audit findings that
   `tour-complete` does not read, and a skipped one would hide them.
 - The record names its pull request, and GitHub must say that the pull
@@ -104,7 +104,7 @@ def decide(event: str, find) -> tuple[eo.Voucher | None, str]:
                       f"these inputs (key `{key[:12]}`).")
     return voucher, (f"**Tour skipped: the full tour of {voucher.url} (pull request "
                      f"#{voucher.pull_request}) passed on the same inputs** (key `{key[:12]}`, "
-                     f"record made {voucher.made}).")
+                     f"`tour-complete` ended {voucher.ended}).")
 
 
 def run_decide() -> int:

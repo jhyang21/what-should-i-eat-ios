@@ -309,8 +309,7 @@ def macos_job(conclusion="success", done="2026-12-12T10:59:00Z"):
 class VoucherTests(unittest.TestCase):
     """find_voucher() with the API, the record and git injected."""
 
-    def find(self, artifacts=None, runs=None, jobs=None, record=None, tree=T, entries=TREE,
-             now=NOW):
+    def find(self, artifacts=None, runs=None, jobs=None, record=None, tree=T, entries=TREE):
         artifacts = [artifact()] if artifacts is None else artifacts
         runs = runs or {101: run()}
         jobs = jobs or {101: [{"name": "linux", "conclusion": "success",
@@ -325,12 +324,12 @@ class VoucherTests(unittest.TestCase):
             return {"jobs": jobs[number]} if "/jobs" in path else runs[number]
 
         return eo.find_voucher(KEY, eo.parse_list(GATE), REPO_NAME, api, lambda a: record,
-                               lambda r: tree, lambda t: entries if t == T else [], now)
+                               lambda r: tree, lambda t: entries if t == T else [], NOW)
 
     def test_a_good_record_vouches(self):
         found = self.find()
         self.assertEqual(found, eo.Voucher("https://github.com/o/r/actions/runs/101",
-                                           "2026-12-12T11:00:00Z", 101, HEAD))
+                                           "2026-12-12T10:59:00Z", 101, HEAD))
 
     def test_push_and_manual_records(self):
         for event in ["push", "workflow_dispatch"]:
@@ -341,7 +340,8 @@ class VoucherTests(unittest.TestCase):
         cases = {
             "none": dict(artifacts=[]),
             "expired": dict(artifacts=[artifact(expired=True)]),
-            "too old": dict(now=NOW + eo.MAX_AGE + eo.timedelta(hours=2)),
+            "macos passed over a week ago, recorded again": dict(
+                jobs={101: [macos_job(done="2026-12-05T11:59:59Z")]}),
             "other workflow": dict(runs={101: run(path=".github/workflows/x.yml")}),
             "fork": dict(runs={101: run(head_repository={"full_name": "x/r"})}),
             "no head repo": dict(runs={101: run(head_repository=None)}),
@@ -361,6 +361,7 @@ class VoucherTests(unittest.TestCase):
             # The record's tree, rebuilt here, hashes to another key.
             "other key": dict(entries=TREE[1:]),
         }
+        self.assertIsNotNone(self.find(jobs={101: [macos_job(done="2026-12-05T12:00:00Z")]}))
         for why, kw in cases.items():
             self.assertIsNone(self.find(**kw), why)
 

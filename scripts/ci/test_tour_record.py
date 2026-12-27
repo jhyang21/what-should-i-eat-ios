@@ -13,7 +13,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -108,14 +107,14 @@ class RecordTests(unittest.TestCase):
         self.name, self.record = name, json.loads(Path(path).read_text())
         self.head = self.git("rev-parse", "pr")
 
-    def find(self, run=None, jobs=None, record=None, made=MADE, now=NOW, pull=None):
+    def find(self, run=None, jobs=None, record=None, pull=None):
         """passed_tour's voucher, with one record on GitHub."""
         run = {"id": 101, "path": tr.WORKFLOW, "event": "pull_request", "head_sha": self.head,
                "head_branch": "feature", "repository": {"full_name": NAME},
                "head_repository": {"full_name": NAME}, "html_url": URL, **(run or {})}
         jobs = [job("build"), *legs(FULL), job("contact-sheet"), job("tour-complete")] if jobs is None else jobs
         pull = {"head": {"ref": "feature", "repo": {"full_name": NAME}}} if pull is None else pull
-        artifact = {"id": 1, "name": self.name, "expired": False, "created_at": made,
+        artifact = {"id": 1, "name": self.name, "expired": False, "created_at": MADE,
                     "size_in_bytes": 300, "workflow_run": {"id": 101}}
 
         def api(path):
@@ -126,11 +125,11 @@ class RecordTests(unittest.TestCase):
                 return pull
             return {"jobs": jobs} if "/jobs" in path else run
 
-        return tr.passed_tour(NAME, api, lambda a: {**self.record, **(record or {})}, now)[1]
+        return tr.passed_tour(NAME, api, lambda a: {**self.record, **(record or {})}, NOW)[1]
 
     def test_a_full_tour_of_the_same_inputs_vouches(self):
         self.assertTrue(self.name.startswith(tr.RECORD_PREFIX))
-        self.assertEqual(self.find(), eo.Voucher(URL, MADE, 101, self.head, 7))
+        self.assertEqual(self.find(), eo.Voucher(URL, DONE, 101, self.head, 7))
 
     def test_a_change_to_an_input_needs_a_new_tour(self):
         for path in ("App/main.swift", "scripts/screenshots/run_tour.sh", "scripts/screenshots/new.txt",
@@ -155,8 +154,8 @@ class RecordTests(unittest.TestCase):
             "fork": dict(run={"head_repository": {"full_name": "x/r"}}),
             "other repo": dict(run={"repository": {"full_name": "x/r"}}),
             "other workflow": dict(run={"path": eo.WORKFLOW}),
-            "too old": dict(jobs=[*legs(FULL, done="2026-12-20T00:00:00Z"), *rest],
-                            now=eo.parse_time(MADE) + eo.MAX_AGE + timedelta(seconds=1)),
+            "tour-complete passed over a week ago, recorded again": dict(
+                jobs=[*good, job("tour-complete", done=old)]),
             "a draft: tour-complete skipped": dict(jobs=[
                 job("build"), *legs(PART), job("contact-sheet"), job("tour-complete", "skipped")]),
             "a part tour": dict(jobs=[job("build"), *legs(PART), *rest]),
@@ -177,10 +176,9 @@ class RecordTests(unittest.TestCase):
             "a pull request of another branch": dict(pull={"head": {"ref": "x", "repo": {"full_name": NAME}}}),
             "a pull request from a fork": dict(pull={"head": {"ref": "feature", "repo": {"full_name": "x/r"}}}),
         }
-        week = [*legs(FULL, done="2026-12-05T12:00:00Z"), *rest]
-        self.assertIsNotNone(self.find(jobs=week))
-        fresh = [*legs(FULL, done=MADE), *rest]
-        self.assertIsNotNone(self.find(jobs=fresh, now=eo.parse_time(MADE) + eo.MAX_AGE))
+        week = "2026-12-05T12:00:00Z"
+        self.assertIsNotNone(self.find(jobs=[
+            *legs(FULL, done=week), job("contact-sheet"), job("tour-complete", done=week)]))
         for why, case in cases.items():
             with self.subTest(why=why):
                 self.assertIsNone(self.find(**case))

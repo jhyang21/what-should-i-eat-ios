@@ -8,11 +8,11 @@ anything else, and any error or doubt, runs it.
    path is an input of the Apple build or its tests unless
    .github/not-apple-inputs.txt lists it (its header gives the proof for
    each entry). The input key is a hash of the input paths and their
-   contents. When `macos` passed on a tree with the same key in the last
-   MAX_AGE, this run skips it, and the job summary links the run that
-   vouched. So a docs-only or supabase-only change, a progress commit, and
-   the push of a merged up-to-date pull request skip macOS, as long as the
-   inputs passed once. The key compares content, not a diff, so a force push
+   contents. When `macos` passed on a tree with the same key, and ended in
+   the last MAX_AGE, this run skips it, and the job summary links the run
+   that vouched. So a docs-only or supabase-only change, a progress commit,
+   and the push of a merged up-to-date pull request skip macOS, as long as
+   the inputs passed once. The key compares content, not a diff, so a force push
    or a first push needs no special case.
 
    The `vouch` job writes the record: an artifact named RECORD_PREFIX + key,
@@ -22,6 +22,8 @@ anything else, and any error or doubt, runs it.
      SHA (set by GitHub, not by the run) is the record's head;
    - that run's `macos` job succeeded, and finished before the record was
      made, so code the job ran cannot have written it;
+   - that job finished no longer than MAX_AGE ago. The record's own age does
+     not count: a rerun of `vouch` alone makes a new record of an old pass;
    - the tree rebuilt here from the record's commits is the tree the record
      names, and has the same input key under this run's list.
    ALWAYS_FULL (.github/, scripts/ci/) is always in the key, whatever the
@@ -311,7 +313,7 @@ def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern],
 @dataclass(frozen=True)
 class Voucher:
     url: str
-    made: str  # when the record was made (ISO 8601)
+    ended: str  # when the gate's job ended (ISO 8601)
     run: int
     head: str
     pull_request: int | None = None  # only a gate whose records name one
@@ -332,8 +334,9 @@ def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
                  tested_tree, entries_of, now: datetime, gate: Gate = MACOS,
                  accepts=lambda run, jobs, record: True) -> Voucher | None:
     """The newest run that passed the gate's job on a tree with this input
-    key in the last MAX_AGE, or None. `accepts` is the gate's own rule, on
-    top of these. Raises on any lookup error."""
+    key in the last MAX_AGE, or None. The age is the job's, from the time it
+    ended, not the record's. `accepts` is the gate's own rule, on top of
+    these. Raises on any lookup error."""
     name = gate.prefix + key
     listing = api(f"actions/artifacts?name={name}&per_page=100")
     artifacts = sorted((a for a in listing["artifacts"]
@@ -341,15 +344,15 @@ def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
                        key=lambda a: a["created_at"], reverse=True)
     for artifact in artifacts[:CANDIDATES]:
         made = parse_time(artifact["created_at"])
-        if now - made > MAX_AGE:
-            break
         run = api(f"actions/runs/{int(artifact['workflow_run']['id'])}")
         if not trusted_run(run, repo, gate):
             continue
         jobs = api(f"actions/runs/{int(run['id'])}/jobs?filter=latest&per_page=100")["jobs"]
         passed = [j for j in jobs if j["name"] == gate.job]
-        if (len(passed) != 1 or passed[0]["conclusion"] != "success"
-                or parse_time(passed[0]["completed_at"]) > made):
+        if len(passed) != 1 or passed[0]["conclusion"] != "success":
+            continue
+        ended = parse_time(passed[0]["completed_at"])
+        if ended > made or now - ended > MAX_AGE:
             continue
         record = read_record(artifact)
         if record.get("head") != run["head_sha"] or record.get("event") != run["event"]:
@@ -361,7 +364,7 @@ def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
             continue
         if not accepts(run, jobs, record):
             continue
-        return Voucher(run["html_url"], artifact["created_at"], run["id"], run["head_sha"],
+        return Voucher(run["html_url"], passed[0]["completed_at"], run["id"], run["head_sha"],
                        record.get("pull_request"))
     return None
 
@@ -480,7 +483,7 @@ def same_inputs(io) -> tuple[bool, str]:
         return False, (f"Full run: no run in the last {MAX_AGE.days} days passed `macos` "
                        f"on these Apple build inputs (key `{key[:12]}`).")
     return True, (f"**macOS skipped: {voucher.url} passed `macos` on the same Apple "
-                  f"build inputs.**\n\nThat run's record was made {voucher.made}. Every "
+                  f"build inputs.**\n\nThat job ended {voucher.ended}. Every "
                   f"file that differs from the tree it tested is on `{NOT_INPUT_FILE}` "
                   f"(input key `{key[:12]}`). GitHub counts a job skipped by its `if` "
                   "as passed.\n")
