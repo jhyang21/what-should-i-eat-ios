@@ -162,9 +162,15 @@ class RecordTests(unittest.TestCase):
             "a tour that was itself skipped": dict(jobs=[
                 job("build", "skipped"), job("tour", "skipped"), job("contact-sheet"), job("tour-complete")]),
             "a leg failed": dict(jobs=[job("build"), *legs(FULL - 1), *legs(1, "failure"), *rest]),
-            "a leg from a week ago, recorded again": dict(jobs=[*legs(FULL - 1), *legs(1, done=old), *rest]),
-            "contact-sheet failed": dict(jobs=[*legs(FULL), job("contact-sheet", "failure"), job("tour-complete")]),
-            "no contact-sheet": dict(jobs=[*legs(FULL), job("tour-complete")]),
+            "a leg from a week ago, recorded again": dict(jobs=[
+                job("build"), *legs(FULL - 1), *legs(1, done=old), *rest]),
+            "no build": dict(jobs=[*legs(FULL), *rest]),
+            "two builds": dict(jobs=[job("build"), job("build"), *legs(FULL), *rest]),
+            "the build failed": dict(jobs=[job("build", "failure"), *legs(FULL), *rest]),
+            "a build from a week ago, recorded again": dict(jobs=[job("build", done=old), *legs(FULL), *rest]),
+            "contact-sheet failed": dict(jobs=[
+                job("build"), *legs(FULL), job("contact-sheet", "failure"), job("tour-complete")]),
+            "no contact-sheet": dict(jobs=[job("build"), *legs(FULL), job("tour-complete")]),
             "tour-complete failed": dict(jobs=[*good, job("tour-complete", "failure")]),
             "tour-complete runs again": dict(jobs=[*good, job("tour-complete", None, None)]),
             "no tour-complete": dict(jobs=good),
@@ -178,7 +184,8 @@ class RecordTests(unittest.TestCase):
         }
         week = "2026-12-05T12:00:00Z"
         self.assertIsNotNone(self.find(jobs=[
-            *legs(FULL, done=week), job("contact-sheet"), job("tour-complete", done=week)]))
+            job("build", done=week), *legs(FULL, done=week), job("contact-sheet"),
+            job("tour-complete", done=week)]))
         for why, case in cases.items():
             with self.subTest(why=why):
                 self.assertIsNone(self.find(**case))

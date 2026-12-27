@@ -13,11 +13,12 @@ script adds what differs for the tour:
   .github/tour-inputs.txt, under a version of its own.
 - A record counts only if its run was a screenshots.yml run on a
   pull_request event whose `tour-complete` job passed, and which toured the
-  full matrix: as many `tour` jobs as UITests/TourMatrix.json has rows, and
-  every one succeeded, none longer ago than MAX_AGE (a rerun of
-  `tour-complete` alone gives that job a new time, not the tour). GitHub's
-  list of the run's jobs shows that, not the record. A draft's part tour and
-  a run that itself skipped its tour have fewer.
+  full matrix: one `build` job, and as many `tour` jobs as
+  UITests/TourMatrix.json has rows. Every one succeeded, none longer ago
+  than MAX_AGE (a rerun of `tour-complete` alone gives that job a new time,
+  not the tour or the app it toured). GitHub's list of the run's jobs shows
+  that, not the record. A draft's part tour and a run that itself skipped
+  its tour have fewer `tour` jobs.
 - That run's `contact-sheet` job passed too: it fails on audit findings that
   `tour-complete` does not read, and a skipped one would hide them.
 - The record names its pull request, and GitHub must say that the pull
@@ -65,13 +66,15 @@ def tour_gate(tour_inputs: str) -> eo.Gate:
 def full_tour_of_its_pull_request(rows: int, repo: str, api, now: datetime):
     """find_voucher's `accepts` for the tour, for a matrix of `rows` rows."""
     def accepts(run: dict, jobs: list[dict], record: dict) -> bool:
+        builds = [job for job in jobs if job["name"] == "build"]
         legs = [job for job in jobs if job["name"].startswith(LEG)]
+        toured = [*builds, *legs]
         sheets = [job["conclusion"] for job in jobs if job["name"] == "contact-sheet"]
         number = record.get("pull_request")
-        if (len(legs) != rows or any(leg["conclusion"] != "success" for leg in legs)
+        if (len(builds) != 1 or len(legs) != rows or any(job["conclusion"] != "success" for job in toured)
                 or sheets != ["success"] or type(number) is not int):
             return False
-        if any(now - eo.parse_time(leg["completed_at"]) > eo.MAX_AGE for leg in legs):
+        if any(now - eo.parse_time(job["completed_at"]) > eo.MAX_AGE for job in toured):
             return False
         head = api(f"pulls/{number}")["head"]
         return (head["ref"] == run["head_branch"]
