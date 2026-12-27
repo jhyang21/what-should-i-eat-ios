@@ -2668,6 +2668,11 @@ class FullTour(unittest.TestCase):
             try:
                 self.assertEqual(check_full_tour.main(pull), 0)
                 self.assertEqual(check_full_tour.main(manual), 0)
+                good = weights.read_text(encoding="utf-8")
+                weights.write_text('{"configs": {"small-ax3": {"runs": {"decide-home": "estimate"}}}, "estimates": {}}',
+                                   encoding="utf-8")
+                self.assertEqual(check_full_tour.main(pull), 1, "an estimated weight fails the gate")
+                weights.write_text(good, encoding="utf-8")
                 (shots / "small-ax3" / "decide-home.audit.txt").unlink()
                 self.assertEqual(check_full_tour.main(pull), 1)
                 self.assertEqual(check_full_tour.main(manual), 0, "a manual run reports and is not gated")
