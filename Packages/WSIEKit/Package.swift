@@ -6,7 +6,7 @@ import PackageDescription
 //   StrictJSON ← DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
 // TourAudit (the screenshot tour's audit policy and bookkeeping, linked by
-// the UI test target) stands apart and imports Foundation only.
+// the UI test target) stands apart and uses only StrictJSON.
 //
 // StrictJSON, DishCatalogue, DishEngine, WSIESim, TourAudit, their tests and
 // the three CLIs are Foundation-only and also build on Windows (the native toolchain
@@ -29,7 +29,7 @@ var targets: [Target] = [
     .target(name: "StrictJSON"),
     .target(name: "DishCatalogue", dependencies: ["StrictJSON"], resources: [.copy("Resources/catalogue.json")]),
     .target(name: "DishEngine", dependencies: ["StrictJSON", "DishCatalogue"]),
-    .target(name: "TourAudit"),
+    .target(name: "TourAudit", dependencies: ["StrictJSON"]),
     .executableTarget(name: "catalogue-lint", dependencies: ["DishCatalogue"]),
     // The offline evaluation: the oracle, the sim user and the sweeps.
     // Never linked into the app.
@@ -40,7 +40,7 @@ var targets: [Target] = [
     .testTarget(name: "DishEngineTests", dependencies: ["DishEngine", "DishCatalogue", "StrictJSON"]),
     .testTarget(name: "WSIESimTests", dependencies: ["WSIESim", "DishEngine", "DishCatalogue", "StrictJSON"]),
     // The split cases are data the design lint's tests read too, not a resource.
-    .testTarget(name: "TourAuditTests", dependencies: ["TourAudit"], exclude: ["tour-shard-cases.json"]),
+    .testTarget(name: "TourAuditTests", dependencies: ["TourAudit", "StrictJSON"], exclude: ["tour-shard-cases.json"]),
 ]
 
 #if os(macOS)
@@ -97,7 +97,7 @@ targets += [
     .testTarget(name: "WSIEDataTests", dependencies: [
         "WSIEData", "DishEngine", "DishCatalogue", .product(name: "GRDB", package: "GRDB.swift"),
     ], exclude: ["shipped-migrations"]),
-    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices", "WSIEData"]),
+    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices", "WSIEData", "StrictJSON"]),
     .testTarget(name: "WSIEDesignTests", dependencies: ["WSIEDesign"]),
     // Imports every layer: ModuleDependencyTests compares each `dependsOn`
     // with this file.

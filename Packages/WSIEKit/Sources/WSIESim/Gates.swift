@@ -1,6 +1,7 @@
 import DishCatalogue
 import DishEngine
 import Foundation
+import StrictJSON
 
 /// The 1,000-dish timing run (spec section 7, "Timing"): clones of the
 /// catalogue's dishes with shifted attributes, and a history of
@@ -158,7 +159,7 @@ public enum Gates {
     public static func check(_ url: URL, metrics: [String: Double]) -> [String] {
         let file: File
         do {
-            file = try JSONDecoder().decode(File.self, from: Data(contentsOf: url))
+            file = try JSONValue.decode(File.self, from: Data(contentsOf: url))
         } catch {
             return ["cannot read \(url.path): \(error)"]
         }

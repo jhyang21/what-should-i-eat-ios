@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 import Testing
 import WSIEData
 @testable import WSIEServices
@@ -69,7 +70,7 @@ struct ContractTests {
     }
 
     private func contract() throws -> Contract {
-        try JSONDecoder().decode(Contract.self, from: Data(contentsOf: Self.contractURL))
+        try JSONValue.decode(Contract.self, from: Data(contentsOf: Self.contractURL))
     }
 
     @Test func theErrorCodesAndStatusesAreTheContract() throws {

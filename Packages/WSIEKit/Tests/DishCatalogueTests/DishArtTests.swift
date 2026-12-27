@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 import Testing
 @testable import DishCatalogue
 
@@ -28,7 +29,7 @@ import Testing
         for name in try FileManager.default.contentsOfDirectory(atPath: dishes.path) where CatalogueLinter.isDishFile(name) {
             let raw = try Data(contentsOf: dishes.appendingPathComponent(name))
             held = held || raw.range(of: Data("\"\(key)\"".utf8)) != nil
-            let plain = RecordShapeTests.strip(try JSONSerialization.jsonObject(with: raw), key)
+            let plain = RecordShapeTests.strip(try JSONValue.parse(raw).plain, key)
             try JSONSerialization.data(withJSONObject: plain).write(to: temp.url.appendingPathComponent(name))
         }
         #expect(held, "no dish holds \(key), so this proves nothing")

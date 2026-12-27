@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 /// One entry of `UITests/AuditWaivers.json`: a textClipped finding the tour
 /// accepts on one state's element that truncates by design at default text
@@ -118,15 +119,15 @@ public enum AuditFiles {
     }
 
     public static func waivers(from data: Data) throws -> [ClippedTextWaiver] {
-        try JSONDecoder().decode(Waivers.self, from: data).waivers
+        try JSONValue.decode(Waivers.self, from: data).waivers
     }
 
     public static func components(from data: Data) throws -> [AcceptedComponentFinding] {
-        try JSONDecoder().decode(Components.self, from: data).components
+        try JSONValue.decode(Components.self, from: data).components
     }
 
     public static func baseline(from data: Data) throws -> [BaselineFinding] {
-        try JSONDecoder().decode(Baseline.self, from: data).findings
+        try JSONValue.decode(Baseline.self, from: data).findings
     }
 
     /// The findings one configuration saw, one entry per state, type and

@@ -115,6 +115,14 @@ public enum JSONValue: Sendable, Hashable {
         try parse(Data(text.utf8))
     }
 
+    /// Reads a file of this repo into `T`: `parse` first, so a repeated key
+    /// throws, then `JSONDecoder` on the same bytes. `JSONDecoder` alone keeps
+    /// one of the two values and says nothing (`RepoJSONReadTests`).
+    package static func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        _ = try parse(data)
+        return try JSONDecoder().decode(type, from: data)
+    }
+
     private struct Parser {
         let bytes: [UInt8]
         var i = 0

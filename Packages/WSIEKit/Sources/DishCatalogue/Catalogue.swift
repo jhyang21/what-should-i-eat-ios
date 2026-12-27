@@ -74,10 +74,9 @@ public struct Catalogue: Codable, Sendable {
     /// A folder that cannot be listed throws.
     static func unlinted(vocabulary: URL, dishesIn dir: URL) throws -> Catalogue {
         struct File: Decodable { let dishes: [Dish] }
-        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
-            .filter { CatalogueLinter.isDishFile($0.lastPathComponent) }
-            .sorted { $0.lastPathComponent < $1.lastPathComponent }
-        let dishes = try files.flatMap { try JSONDecoder().decode(File.self, from: Data(contentsOf: $0)).dishes }
+        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { CatalogueLinter.isDishFile($0) }.sorted()
+        let dishes = try files.flatMap { try Vocabulary.read(File.self, dir, $0).dishes }
         return Catalogue(vocabulary: try Vocabulary.load(directory: vocabulary), dishes: dishes.sorted { $0.id < $1.id })
     }
 

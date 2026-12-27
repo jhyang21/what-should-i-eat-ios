@@ -413,14 +413,11 @@ extension Vocabulary {
     }
     struct AsksFile: Decodable, Equatable { let asks: [AskKind] }
 
-    /// `JSONValue.parse` reads the file first, as it does a dish file, so a
-    /// repeated key is a load error: `JSONDecoder` alone keeps one of the two.
+    /// One file of a catalogue folder. A repeated key is a load error.
     static func read<T: Decodable>(_ type: T.Type, _ dir: URL, _ name: String) throws -> T {
         let url = dir.appendingPathComponent(name)
         do {
-            let data = try Data(contentsOf: url)
-            _ = try JSONValue.parse(data)
-            return try JSONDecoder().decode(T.self, from: data)
+            return try JSONValue.decode(T.self, from: Data(contentsOf: url))
         } catch {
             throw CatalogueError.unreadable(path: url.path, reason: "\(error)")
         }

@@ -28,18 +28,20 @@ import WSIEServices
         (WSIEDesignModule.name, []),
         (WSIEFeaturesModule.name, WSIEFeaturesModule.dependsOn),
     ]
-    let manifest = try String(
-        contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("Package.swift"),
-        encoding: .utf8
-    )
+    let manifest = try packageManifest()
     // Targets outside the layer line: the tour's audit policy and the
     // offline evaluation, which the app never links.
-    let standApart: Set<String> = ["TourAudit", "WSIESim"]
+    let standApart: [String: Set<String>] = [
+        "TourAudit": ["StrictJSON"],
+        "WSIESim": ["StrictJSON", "DishCatalogue", "DishEngine"],
+    ]
     let layers = try layerLine(in: manifest)
     #expect(modules.map(\.name) == layers, "the table lists Package.swift's layer line, in order")
     let targets = Set(manifest.matches(of: /\.target\(\s*name: "(\w+)"/).map { String($0.output.1) })
-    #expect(targets == Set(layers).union(standApart), "every .target is a layer or stands apart")
+    #expect(targets == Set(layers).union(standApart.keys), "every .target is a layer or stands apart")
+    for (name, dependsOn) in standApart {
+        #expect(try targetDependencies(name, in: manifest) == dependsOn, "\(name)")
+    }
     for (index, module) in modules.enumerated() {
         #expect(try targetDependencies(module.name, in: manifest) == Set(module.dependsOn), "\(module.name)")
         for used in module.dependsOn {
@@ -47,6 +49,51 @@ import WSIEServices
             #expect(usedIndex.map { $0 < index } == true, "\(module.name) uses \(used), not a layer to its left")
         }
     }
+}
+
+/// `StrictJSON` imports Foundation only. The other Foundation-only targets
+/// import Foundation and the targets they declare, so `TourAudit`, which
+/// declares only `StrictJSON`, never imports `DishCatalogue`.
+@Test(arguments: ["StrictJSON", "DishCatalogue", "DishEngine", "TourAudit", "WSIESim"])
+func aFoundationOnlyTargetImportsOnlyWhatItDeclares(target: String) throws {
+    let allowed = try targetDependencies(target, in: packageManifest()).union(["Foundation"])
+    let folder = packageRoot.appendingPathComponent("Sources/" + target)
+    let names = FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String } ?? []
+    let files = names.filter { $0.hasSuffix(".swift") }
+    #expect(!files.isEmpty, "\(target) has no Swift files")
+    for file in files {
+        let found = imports(in: try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8))
+        #expect(found.isSubset(of: allowed), "\(target)/\(file) imports \(found.subtracting(allowed).sorted())")
+    }
+}
+
+@Test func everyFormOfImportIsRead() {
+    let source = """
+        import A
+        @testable import B
+        @_spi(Test) public import C
+        package import struct D.Part
+        #if canImport(E)
+            import E.Sub
+        #endif
+        import F; import G
+        // import H
+        """
+    #expect(imports(in: source) == ["A", "B", "C", "D", "E", "F", "G"])
+}
+
+private let packageRoot = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
+private func packageManifest() throws -> String {
+    try String(contentsOf: packageRoot.appendingPathComponent("Package.swift"), encoding: .utf8)
+}
+
+/// The modules that `source` imports, comment lines left out.
+private func imports(in source: String) -> Set<String> {
+    let code = source.split(whereSeparator: \.isNewline).filter { !$0.drop(while: \.isWhitespace).starts(with: "//") }
+    let form = /\bimport\s+(?:(?:struct|class|enum|protocol|typealias|func|let|var|actor)\s+)?(\w+)/
+    return Set(code.flatMap { $0.matches(of: form) }.map { String($0.output.1) })
 }
 
 /// The header comment's layer line, left to right:

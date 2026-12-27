@@ -58,6 +58,18 @@ import Testing
         #expect(failure.contains("/thai.json:") && failure.contains("duplicate key \"\(key)\""), "\(failure)")
     }
 
+    /// The test catalogue loads without lint, so nothing else would tell.
+    @Test(arguments: Place.allCases)
+    func repeatInAnUnlintedDishFile(_ place: Place) throws {
+        let dir = try TempDir()
+        try dir.copyJSONFiles(from: Paths.fixtures.appendingPathComponent("dishes"))
+        let key = try Self.plant(place, in: dir.url.appendingPathComponent("thai.json"))
+        let error = try #require(throws: CatalogueError.self) {
+            _ = try Catalogue.unlinted(vocabulary: Paths.catalogue, dishesIn: dir.url)
+        }
+        #expect(error.description.contains("/thai.json:") && error.description.contains("duplicate key \"\(key)\""), "\(error)")
+    }
+
     /// Given a folder, or two dish files in it, the build reports it once.
     @Test(arguments: [[], ["american.json", "thai.json"]])
     func repeatInTheAllocation(_ files: [String]) throws {
