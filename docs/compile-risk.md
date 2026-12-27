@@ -37,8 +37,9 @@ ran green in run 48609165407 (Xcode 26.6). A queued `xcode-27` job that gets
 no runner is cancelled by GitHub after 15 to 50 minutes ("not acquired by
 Runner of type hosted"; the times seen are in `docs/app-spec.md`, 7.1), so
 macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`), and
-`tour-retry.yml` reruns the tour jobs lost that way (`TOUR_ATTEMPTS`, same
-file); rerun any other macOS job once by hand before switching.
+`macos-retry.yml` reruns the tour jobs and the `macos` job lost that way
+(`MACOS_ATTEMPTS`, same file); rerun a `beta` job once by hand before
+switching.
 
 ## Proven by CI
 
@@ -547,7 +548,7 @@ the tour runs when it could have been skipped, or `tour-complete` fails.
 
 - `scripts/ci/tour_record.py`, `LEG`: GitHub names a matrix job that was
   skipped before it expands `tour`. The name of one that ran,
-  `tour (<values>)`, is as `LEG` has it (`scripts/tests/fixtures/tour-runs.json`).
+  `tour (<values>)`, is as `LEG` has it (`scripts/tests/fixtures/macos-runs.json`).
 - "Look for an earlier tour": the base commit's two scripts run side by side
   from `RUNNER_TEMP`, and `HEAD^1` is the base with full history.
 - `build` skipped by its own `if:` skips every `tour` job, which has none,
