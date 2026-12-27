@@ -1635,8 +1635,13 @@ the row says otherwise.
     docs or to the lint alone does not tour again, and any doubt means a
     tour.
   - *Looking*: on a pull request, a draft included, the `scope` job runs
-    the base commit's copy of the script and lists, so a pull request
-    cannot judge itself. A record counts only if its run was a
+    the base commit's copy of the script and lists, so a change to these
+    rules does not judge itself by accident. That is all the copies do:
+    someone who can push to this repo can still edit the workflow. The
+    script looks only when the pull request's base is the repo's default
+    branch, as GitHub's event file names both; on another base, whoever
+    writes that branch writes the rules, so the tour runs and the run page
+    says why. A record counts only if its run was a
     `screenshots.yml` run of this repo on a pull request, not from a fork;
     its one `build` job succeeded; every row of the matrix toured and
     succeeded; `contact-sheet` passed (it fails on audit findings that

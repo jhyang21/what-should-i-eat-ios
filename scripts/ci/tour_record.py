@@ -25,10 +25,14 @@ script adds what differs for the tour:
   request's branch is the run's. The full-tour gate uses it to say whether
   the screenshot inspection carries over.
 
-`decide` runs on pull requests only, from the base commit's copies of this
-script and engine_only.py, side by side, so a pull request cannot judge
-itself. It reads GITHUB_EVENT_NAME, GITHUB_REPOSITORY and GH_TOKEN, needs
-full history, and writes `vouched=` to $GITHUB_OUTPUT: empty, or one line of
+`decide` looks for a record only on a pull request into the repository's
+default branch. It runs from the base commit's copies of this script and
+engine_only.py, side by side, so a pull request that edits these rules does
+not judge itself by accident; on any other base, whoever writes that branch
+writes the rules too. This is no wall: someone who can push to this
+repository can edit the workflow. It reads GITHUB_EVENT_NAME,
+GITHUB_EVENT_PATH (the base and the default branch, in GitHub's event),
+GITHUB_REPOSITORY and GH_TOKEN, needs full history, and writes `vouched=` to $GITHUB_OUTPUT: empty, or one line of
 JSON with the vouching run's `run`, `url`, `head` and `pull_request`. Empty
 means the tour runs; so does any error, and no output at all. It always
 exits 0.
@@ -94,11 +98,17 @@ def passed_tour(repo: str, api, read_record, now: datetime) -> tuple[str, eo.Vou
                                 full_tour_of_its_pull_request(rows, repo, api, now))
 
 
-def decide(event: str, find) -> tuple[eo.Voucher | None, str]:
-    """(voucher, Markdown note). Never raises."""
+def decide(event: str, read_payload, find) -> tuple[eo.Voucher | None, str]:
+    """(voucher, Markdown note). `read_payload` gives GitHub's event. Never
+    raises."""
     try:
         if event != "pull_request":
             return None, f"The tour runs: `{event or 'this event'}` never uses a record."
+        payload = read_payload()
+        base, default = payload["pull_request"]["base"]["ref"], payload["repository"]["default_branch"]
+        if base != default:
+            return None, (f"The tour runs: this pull request's base is `{base}`, and only one into "
+                          f"`{default}` uses a record.")
         key, voucher = find()
     except Exception as error:  # noqa: BLE001 — any doubt means a tour
         return None, f"The tour runs: could not look for a record ({type(error).__name__}: {error})."
@@ -113,6 +123,7 @@ def decide(event: str, find) -> tuple[eo.Voucher | None, str]:
 def run_decide() -> int:
     voucher, note = decide(
         os.environ.get("GITHUB_EVENT_NAME", ""),
+        lambda: json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")),
         lambda: passed_tour(os.environ["GITHUB_REPOSITORY"], eo.gh_api, eo.read_record,
                             datetime.now(timezone.utc)))
     vouched = "" if voucher is None else json.dumps(

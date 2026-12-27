@@ -94,7 +94,10 @@ class RecordTests(unittest.TestCase):
         patcher = mock.patch.object(eo, "REPO", Path(self.dir))
         patcher.start()
         self.addCleanup(patcher.stop)
+        self.event = Path(tmp.name, "event.json")
+        self.event.write_text(json.dumps(self.payload("main")))
         env = mock.patch.dict(os.environ, {
+            "GITHUB_EVENT_PATH": str(self.event),
             "GITHUB_EVENT_NAME": "pull_request", "PR_NUMBER": "7", "RUNNER_TEMP": tmp.name,
             "GITHUB_OUTPUT": str(Path(tmp.name, "output")), "GITHUB_REPOSITORY": NAME,
             "GITHUB_STEP_SUMMARY": str(Path(tmp.name, "summary"))})
@@ -106,6 +109,9 @@ class RecordTests(unittest.TestCase):
         name, path = (line.split("=", 1)[1] for line in self.outputs.read_text().splitlines())
         self.name, self.record = name, json.loads(Path(path).read_text())
         self.head = self.git("rev-parse", "pr")
+
+    def payload(self, base, default="main"):
+        return {"pull_request": {"base": {"ref": base}}, "repository": {"default_branch": default}}
 
     def find(self, run=None, jobs=None, record=None, pull=None):
         """passed_tour's voucher, with one record on GitHub."""
@@ -233,7 +239,29 @@ class RecordTests(unittest.TestCase):
         for event in ("workflow_dispatch", "push", ""):
             with self.subTest(event=event):
                 look = mock.Mock(return_value=("k" * 64, self.find()))
-                self.assertIsNone(tr.decide(event, look)[0])
+                self.assertIsNone(tr.decide(event, lambda: self.payload("main"), look)[0])
+                look.assert_not_called()
+
+    def test_only_a_pull_request_into_the_default_branch_looks_for_a_record(self):
+        found = ("k" * 64, self.find())
+        for base, default in (("main", "main"), ("trunk", "trunk")):
+            with self.subTest(base=base, default=default):
+                self.assertEqual(tr.decide("pull_request", lambda: self.payload(base, default), lambda: found)[0],
+                                 found[1])
+        for base, default in (("feature", "main"), ("main", "trunk"), ("Main", "main"), (None, "main")):
+            with self.subTest(base=base, default=default):
+                look = mock.Mock(return_value=found)
+                voucher, note = tr.decide("pull_request", lambda: self.payload(base, default), look)
+                self.assertIsNone(voucher)
+                self.assertIn(f"base is `{base}`, and only one into `{default}` uses a record", note)
+                look.assert_not_called()
+        for event in ("{}", "", json.dumps({"pull_request": {"base": {"ref": "main"}}}),
+                      json.dumps(self.payload("feature"))):
+            with self.subTest(event=event), mock.patch.object(tr, "passed_tour", return_value=found) as look:
+                self.event.write_text(event)
+                self.outputs.write_text("")
+                self.assertEqual(tr.run_decide(), 0)
+                self.assertEqual(self.outputs.read_text(), "vouched=\n")
                 look.assert_not_called()
 
 

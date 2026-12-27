@@ -551,6 +551,9 @@ the tour runs when it could have been skipped, or `tour-complete` fails.
   `tour (<values>)`, is as `LEG` has it (`scripts/tests/fixtures/macos-runs.json`).
 - "Look for an earlier tour": the base commit's two scripts run side by side
   from `RUNNER_TEMP`, and `HEAD^1` is the base with full history.
+- `scripts/ci/tour_record.py`, `decide`: the file at `GITHUB_EVENT_PATH`
+  has `pull_request.base.ref` and `repository.default_branch`. If not, no
+  record is used.
 - `build` skipped by its own `if:` skips every `tour` job, which has none,
   and `tour-complete` then reads `skipped` and the `vouched` output.
 - `vouch`: `needs.tour-complete.result`, a name with a hyphen, reads as a

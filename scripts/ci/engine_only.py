@@ -53,9 +53,10 @@ anything else, and any error or doubt, runs it.
    fast path also needs the pull request, read live through `gh api`, to
    still be a draft with the head SHA the event named.
 
-A pull request must not judge itself, so on a pull request ci.yml runs the
-base commit's copy of this script, which reads the base's lists. On a push to
-main it runs the pushed commit's copy. A base without them fails the step,
+On a pull request ci.yml runs the base commit's copy of this script, which
+reads the base's lists, so a change to these rules does not judge itself by
+accident. This is no wall: someone who can push to this repository can edit
+the workflow. On a push to main it runs the pushed commit's copy. A base without them fails the step,
 and the full path runs. Manual runs always run everything.
 
   python3 -I -B "$RUNNER_TEMP/engine_only.py" decide   # the `changes` job

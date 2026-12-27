@@ -209,7 +209,7 @@ jobs:
           fetch-depth: 0
 
       # On a pull request the base commit's script and lists decide, so a
-      # pull request cannot judge itself with its own copies; on a push to
+      # change to them does not judge itself by accident; on a push to
       # main, the pushed commit's. A base without them fails this step, and
       # macos runs. A manual run skips the step, so macos runs.
       - name: Decide
