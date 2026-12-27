@@ -1789,6 +1789,9 @@ class UITestIds(unittest.TestCase):
                      'WSIEStateView(primary: WSIEStateAction("Go") { open(identifier: DecideID.home) })',
                      'let primary: WSIEStateAction?\nvar body: some View { Row(identifier: DecideID.home) }',
                      'case .primary: go()\ncase .other: Row(identifier: DecideID.home)',
+                     'var primary: some View { Text(title) }\nvar row: some View { Row(identifier: DecideID.home) }',
+                     'Swatch(primary: Row(identifier: DecideID.home))',
+                     'WSIEPrimaryButton(title(identifier: DecideID.home), action: go)',
                      'WSIEStateView(title: "Offline", secondary: WSIEStateAction("Go", identifier: DecideID.home) {})'):
             with self.subTest(view=view):
                 self.assertEqual(self.check("", view=view), [])
