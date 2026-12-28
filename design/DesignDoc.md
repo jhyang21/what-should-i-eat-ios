@@ -1720,7 +1720,8 @@ These rules are enforced by checks, not by review.
   screen per step until the last item shows whole (`TourRow`). These
   screens take the next numbers of the state. In a row the tour drags, an
   item that shows whole on none of them fails the tour, so a cut item there
-  never needs a baseline entry.
+  never needs a baseline entry. The tour drags a row only where it shows
+  whole; it fails a state with a cut row it never dragged, and names the row.
   The `coveredEnd` gallery page
   lays the bar over its end line on purpose, and the tour fails unless the
   check reports it.

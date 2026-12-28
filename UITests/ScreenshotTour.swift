@@ -247,6 +247,7 @@ final class ScreenshotTour: XCTestCase {
         var reachedBottom = false
         var screen = 0
         var swept: Set<String> = []
+        var rowsSeen: [TourRow] = []
         func show() -> ShownScreen {
             screen += 1
             let shot = XCUIScreen.main.screenshot()
@@ -261,7 +262,8 @@ final class ScreenshotTour: XCTestCase {
             let shownY = end.exists ? end.frame.minY : nil
             let (page, rows) = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
                                      failed: &failed, reported: &reported, retried: &retried, calls: &calls)
-            return ShownScreen(stem: stem, endY: shownY, page: page, rows: rows)
+            rowsSeen += rows
+            return ShownScreen(stem: stem, endY: shownY, page: page, rows: rows.filter(\.isInView))
         }
         screens: while screen < Self.maxScreensPerState {
             let shown = show()
@@ -318,6 +320,9 @@ final class ScreenshotTour: XCTestCase {
             }
         } else {
             XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")  // tour-failure: state
+        }
+        for label in TourRow.neverDragged(rowsSeen, dragged: swept) {
+            XCTFail("\(state.name): row '\(label)' is cut at its right edge and no screen the tour drags rows on showed it whole, so its cut items were never judged")  // tour-failure: state
         }
         // Here, not in testTour: only a state whose screens were all
         // audited can settle what it owes and call its baseline entries
@@ -431,17 +436,16 @@ final class ScreenshotTour: XCTestCase {
         return false
     }
 
-    /// The scroll views under `node` that show whole on the screen `parts`
-    /// describes, as rows. `scrollViews` are those above `node`.
+    /// The scroll views under `node` on the screen `parts` describes, as
+    /// rows. `scrollViews` are those above `node`.
     @MainActor
     private static func rows(in node: any XCUIElementSnapshot, parts: AuditScreen,
                              scrollViews: [CGRect] = []) -> [TourRow] {
         let inside = node.elementType == .scrollView ? scrollViews + [node.frame] : scrollViews
         let inner = node.children.flatMap { rows(in: $0, parts: parts, scrollViews: inside) }
-        let visible = parts.visible(in: scrollViews)
-        guard node.elementType == .scrollView, AuditScreen.holds(visible, node.frame) else { return inner }
+        guard node.elementType == .scrollView else { return inner }
         let items = rowItems(in: node).map { TourRow.Item(label: $0.label, frame: $0.frame) }
-        return [TourRow(label: node.label, frame: node.frame, items: items, visible: visible)] + inner
+        return [TourRow(label: node.label, frame: node.frame, items: items, visible: parts.visible(in: scrollViews))] + inner
     }
 
     /// The labelled elements under `node` that no scroll view inside it holds.
@@ -488,7 +492,7 @@ final class ScreenshotTour: XCTestCase {
     /// `retried` and prints it to the job log. Each call's time and whether
     /// it ran, did not run or was retried go to `calls`, one tab-separated
     /// line each. Returns the part that shows the page, which the next
-    /// screen must overlap (`TourStep.down`), and the rows that show whole.
+    /// screen must overlap (`TourStep.down`), and the screen's rows.
     @MainActor
     private func audit(_ app: XCUIApplication, state tourState: TourState, screen: Int, stem: String,
                        ledger: AuditLedger, clearTop: CGFloat,

@@ -108,7 +108,17 @@ public struct TourRow: Sendable {
     public var trailing: CGFloat { last.map { Self.edge($0.frame) } ?? 0 }
 
     /// True when an item passes the row's right edge.
-    public var isCut: Bool { trailing > Self.edge(frame) + AuditScreen.frameNoise }
+    public var isCut: Bool { last != nil && trailing > Self.edge(frame) + AuditScreen.frameNoise }
+
+    /// True when the screen shows the row whole, so the tour can drag it.
+    public var isInView: Bool { AuditScreen.holds(visible, frame) }
+
+    /// The labels, sorted, of the cut rows among `rows`, a state's rows on
+    /// all its screens, that are not in `dragged`, the labels of the rows
+    /// the tour dragged: nothing judged their cut items.
+    public static func neverDragged(_ rows: [TourRow], dragged: Set<String>) -> [String] {
+        Set(rows.filter(\.isCut).map(\.label)).subtracting(dragged).sorted()
+    }
 
     /// The labels of the items the row shows whole.
     public var whole: Set<String> {

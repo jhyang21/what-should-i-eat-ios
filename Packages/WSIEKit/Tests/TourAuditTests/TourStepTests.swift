@@ -150,8 +150,8 @@ private let pixel: CGFloat = 1.0 / 3
 }
 
 /// The reveal's chip row on the small phone (screenshots run on PR 58),
-/// scrolled `offset` pt.
-private func chipRow(offset: CGFloat = 0) -> TourRow {
+/// scrolled `offset` pt; `hidden` when a scroll view around it cuts it.
+private func chipRow(offset: CGFloat = 0, label: String = "Refine", hidden: Bool = false) -> TourRow {
     let chips: [(String, CGFloat, CGFloat)] = [
         ("Not this", 24, 88.7), ("Lighter", 120.7, 82), ("Cheaper", 210.7, 92.3), ("Less spicy", 311, 106.7),
         ("More like this", 425.7, 128),
@@ -159,8 +159,8 @@ private func chipRow(offset: CGFloat = 0) -> TourRow {
     func frame(_ x: CGFloat, _ width: CGFloat) -> CGRect {
         CGRect(origin: CGPoint(x: x, y: 430), size: CGSize(width: width, height: 44))
     }
-    return TourRow(label: "Refine", frame: frame(0, 390),
-                   items: chips.map { .init(label: $0.0, frame: frame($0.1 - offset, $0.2)) }, visible: frame(0, 390))
+    return TourRow(label: label, frame: frame(0, 390),
+                   items: chips.map { .init(label: $0.0, frame: frame($0.1 - offset, $0.2)) }, visible: frame(hidden ? 200 : 0, 390))
 }
 
 @Test func aRowIsCutUntilItsLastItemShowsWhole() {
@@ -174,8 +174,22 @@ private func chipRow(offset: CGFloat = 0) -> TourRow {
     #expect(start.whole.union(end.whole) == Set(start.items.map(\.label)))
 }
 
+/// Only a drag settles a cut row. The page's own scroll view has no label
+/// either, so one that shows whole must not clear a cut row with none.
+@Test func aCutRowTheTourNeverDraggedIsNamed() {
+    #expect(chipRow().isInView)
+    #expect(!chipRow(hidden: true).isInView)
+    let rows = [chipRow(label: "Sort", hidden: true), chipRow(hidden: true), chipRow()]
+    #expect(TourRow.neverDragged(rows, dragged: []) == ["Refine", "Sort"])
+    #expect(TourRow.neverDragged(rows, dragged: ["Refine"]) == ["Sort"])
+    #expect(TourRow.neverDragged([chipRow(offset: 187.7, hidden: true)], dragged: []).isEmpty)
+    #expect(TourRow.neverDragged([chipRow(offset: 187.7, label: ""), chipRow(label: "", hidden: true)], dragged: []) == [""])
+}
+
 @Test func aRowWithNoItemsIsNotCut() {
     let row = TourRow(label: "Empty", frame: chipRow().frame, items: [], visible: chipRow().visible)
     #expect(!row.isCut)
     #expect(row.last == nil)
+    let left = CGRect(origin: CGPoint(x: -500, y: 430), size: chipRow().frame.size)
+    #expect(!TourRow(label: "", frame: left, items: [], visible: chipRow().visible).isCut)
 }

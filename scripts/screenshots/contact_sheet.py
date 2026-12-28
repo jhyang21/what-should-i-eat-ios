@@ -77,7 +77,8 @@ carries in the Swift (`// tour-failure: <tag>`):
   text field or does not read its message; or a feature state with no
   enabled button, the way
   forward of docs/app-spec.md section 5), a step stuck, still moving or
-  past the overlap, no end line, an end line off screen or under the pinned bar, the covered
+  past the overlap, a row that scrolls sideways and did not step to its
+  end or was never dragged, no end line, an end line off screen or under the pinned bar, the covered
   fixture's check not reporting its covered end line, and a page that
   never reached its bottom;
 - file: a file the tour could not write, or the observed baseline could
