@@ -34,6 +34,11 @@ Views use tokens only. No literal colors, sizes, durations or font names.
 | `WSIEDuration.*`, `WSIESpring.*` | Motion (section 4). |
 | `WSIEHapticEvent` | Haptics (section 5). |
 
+A shadow goes on a surface's filled shape alone, right after its `.fill`.
+On a view with content, each text, image and stroke inside casts its own
+shadow on that surface; the map card did this (screenshots run 52202490380).
+The design lint checks it.
+
 The 24 placemat colors are new: the mockup tuned 8 by hand. All 24 come
 from one OKLCH rule (hue 2 + 15k degrees for catalogue slot k, chroma 0.11,
 lightness alternating between two steps so neighbours differ), so no
@@ -1548,6 +1553,7 @@ These rules are enforced by checks, not by review.
   - a `LazyVStack` or `LazyHStack` (section 6);
   - a fixed `height:` or finite `maxHeight:` on a view that may hold text
     (section 6);
+  - `.wsieShadow` on anything but a filled shape (section 1);
   - a number other than 0 and 1 anywhere but a count: a call argument
     (`padding`, `safeAreaPadding`, `contentMargins`, `aspectRatio`,
     `asyncAfter`, `Task.sleep`, a default argument), a bare literal in an

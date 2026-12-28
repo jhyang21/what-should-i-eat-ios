@@ -191,7 +191,7 @@ public struct WSIEMapPin: View {
     public var body: some View {
         WSIENumberBadge(number: number, id: WSIEPlaceID.mapPin)
             .overlay { Capsule().strokeBorder(WSIEColor.surface, lineWidth: WSIESize.pinRingWidth) }
-            .wsieShadow(WSIEShadow.card)
+            .background { Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card) }
     }
 }
 

@@ -164,9 +164,9 @@ public struct WSIEMapCardShell<MapContent: View, Card: View>: View {
                         style: .continuous
                     )
                     .fill(WSIEColor.surface)
+                    .wsieShadow(WSIEShadow.float)
                     .ignoresSafeArea(edges: .bottom)
                 }
-                .wsieShadow(WSIEShadow.float)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { safeHeight = $0 }
             .background(WSIEColor.background)

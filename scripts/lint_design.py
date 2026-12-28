@@ -23,6 +23,9 @@ Fails (exit 1) when a view file:
     vertical containerRelativeFrame, on a view that may hold text (anything
     but a shape, image, symbol, color, divider or spacer whose overlays and
     backgrounds hold no text; use minHeight),
+  - applies `.wsieShadow` to anything but a filled shape, right after its
+    `.fill` (on a view with content, each text and image casts its own
+    shadow; DesignDoc.md, section 1),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), that
@@ -283,6 +286,11 @@ TEXT_FREE_HEADS = {
 TEXT_FREE_NAMES = TEXT_FREE_HEADS | {
     "WSIESize", "WSIESpace", "WSIERadius", "WSIEMove", "StrokeStyle", "true", "false", "nil",
 }
+SHADOW_CALL = re.compile(r"\.wsieShadow\s*\(")
+SHAPE_TYPES = ("Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse")
+SHAPE_PROPERTY = re.compile(rf"\b(?:var|let)\s+(\w+)\s*(?::\s*(?:some\s+)?|=\s*)(?:{'|'.join(SHAPE_TYPES)}|InsettableShape|Shape)\b")
+SHADOW_MESSAGE = ("shadow on a view that is not a filled shape; put .wsieShadow right after the .fill of the shape "
+                  "in its background, or its content casts shadows too")
 # Content a text-free chain may still hold: `Capsule().overlay(Text(x))`.
 CONTENT_CALL = re.compile(r"\.(?:overlay|background)\b")
 FIRST_WORD = re.compile(r"\s*(\w*)")
@@ -517,6 +525,17 @@ def may_hold_text(code, index):
     return False
 
 
+def on_filled_shape(code, index):
+    """Whether the modifier at `index` comes right after the `.fill` of a
+    shape: a SwiftUI shape, or a constant or property of this file that is
+    one. SwiftUI draws a view's shadow for each layer inside it, so on a view
+    with content every text, image and stroke casts its own on the surface
+    behind it (the map card, screenshots run 52202490380)."""
+    shapes = {*SHAPE_TYPES, *SHAPE_PROPERTY.findall(code)}
+    chain = top_level(code[chain_start(code, index):index])
+    return chain_head(code, index) in shapes and re.findall(r"\.\s*(\w+)", chain) == ["fill"]
+
+
 def context_at(code, index):
     """(opener, call, label) for the innermost bracket around `index`: the
     bracket character or '', the name before a `(`, and the label of the
@@ -734,6 +753,10 @@ def lint_file(path, others=()):
         argument = argument_after(code, match.end(), whole_call=False)
         if "vertical" in argument and may_hold_text(code, match.start()):
             report(match.start(), FIXED_HEIGHT_MESSAGE)
+
+    for match in SHADOW_CALL.finditer(code):
+        if not on_filled_shape(code, match.start()):
+            report(match.start(), SHADOW_MESSAGE)
 
     constants = {}
     for match in NUMBER.finditer(code):

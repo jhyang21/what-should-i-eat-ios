@@ -152,6 +152,41 @@ class Flags(unittest.TestCase):
                 self.assertNotEqual(lint(line + "\n"), [], f"not flagged: {line}")
 
 
+class Shadows(unittest.TestCase):
+    """`.wsieShadow` goes on a filled shape alone (DesignDoc.md, section 1)."""
+
+    PASS = [
+        "card.background {\n    Capsule()\n        .fill(WSIEColor.surface)\n        .wsieShadow(WSIEShadow.card)\n}",
+        "x.background { Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card) }",
+        "UnevenRoundedRectangle(\n    topLeadingRadius: WSIERadius.sheet,\n    style: .continuous\n)\n"
+        ".fill(WSIEColor.surface)\n.wsieShadow(WSIEShadow.float)\n.ignoresSafeArea(edges: .bottom)",
+        "private var shape: RoundedRectangle {\n    made\n}\nvar body: some View {\n    shape\n"
+        "        .fill(on ? WSIEColor.accentFill : WSIEColor.surface)\n        .wsieShadow(WSIEShadow.card)\n"
+        "        .overlay { Text(name) }\n}",
+    ]
+    FAIL = [
+        "ScrollView(.horizontal) { rows }\n    .background { Capsule().fill(WSIEColor.surface) }\n"
+        "    .wsieShadow(WSIEShadow.float)",
+        "Text(name).wsieShadow(WSIEShadow.card)",
+        "badge\n    .overlay { Capsule().strokeBorder(WSIEColor.surface) }\n    .wsieShadow(WSIEShadow.card)",
+        "Capsule()\n    .fill(WSIEColor.surface)\n    .overlay { Text(name) }\n    .wsieShadow(WSIEShadow.card)",
+        "let shape = Capsule()\nvar body: some View {\n    shape\n        .strokeBorder(WSIEColor.control)\n"
+        "        .wsieShadow(WSIEShadow.card)\n}",
+        "shape\n    .fill(WSIEColor.surface)\n    .wsieShadow(WSIEShadow.card)",
+        "WSIEColor.surface\n    .wsieShadow(WSIEShadow.card)",
+    ]
+
+    def test_a_filled_shape_may_cast_one(self):
+        for source in self.PASS:
+            with self.subTest(source=source):
+                self.assertEqual(lint(source), [])
+
+    def test_anything_else_may_not(self):
+        for source in self.FAIL:
+            with self.subTest(source=source):
+                self.assertEqual([message for _, message in lint(source)], [lint_design.SHADOW_MESSAGE])
+
+
 class Passes(unittest.TestCase):
     """Each line is correct token use and must pass."""
 
