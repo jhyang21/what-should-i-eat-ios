@@ -945,7 +945,12 @@ def geometry_comparisons(code):
     one written out, a name declared as one, where it is in force, or its
     `origin` or `size`. A comparison with nil needs no `==`. A name the file
     also writes with another type, value or label, or binds with `in`, and an
-    enum case are left to the compiler (docs/compile-risk.md)."""
+    enum case are left to the compiler (docs/compile-risk.md).
+
+    Still flagged though valid: a name declared as geometry here and read as
+    something else that the file never says, such as another file's `size: Int`
+    (`font.size == 12`), a closure's first of two parameters
+    (`{ size, n in size == n }`) or a pattern's (`case .big(let size)`)."""
     scopes = {name: spans for name, spans in cgrect_scopes(code, GEOMETRY_NAME).items()
               if not re.search(rf"\b{name}(?:\s*:\s*[\[(]*(?!{GEOMETRY_TYPES}\b)(?:any\s|some\s|[A-Z])|\s+in\b)"
                                rf"|\b(?:let|var)\s+{name}\s*=\s*(?!{GEOMETRY_TYPES}\b)", code)}

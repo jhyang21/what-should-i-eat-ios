@@ -306,7 +306,11 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
 - `==` on `CGRect` (CI run 49000989862). Linted for CGRect, CGPoint and
   CGSize on a name declared as one, on its `origin` or `size`, and on a
   value written out (`CGRect.zero`, `CGPoint(…)`). Not linted: a name the
-  file also writes with another type, value or label, or binds with `in`. A comparison with nil passes. Compare
+  file also writes with another type or value, or binds with `in`. An
+  argument label before any other capitalized type
+  (`make(frame: Self.start)`) counts as another type, so it turns this
+  check off for that name in the whole file; outside `TourAudit` only the
+  Mac build covers that. A comparison with nil passes. Compare
   fields, as `AuditLedgerTests.same` does.
 - A synthesized `Equatable`, `Hashable` or `Comparable` on a struct or
   enum that stores one of the three (CI run 52196109871, `TourRow` and

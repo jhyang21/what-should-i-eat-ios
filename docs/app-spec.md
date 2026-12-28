@@ -1852,7 +1852,7 @@ language mode. GRDB is held to the commit in the script (`GRDB_PINS`) when
 it is fetched, and on every use to the hash beside it, taken over the very
 bytes that are built; no later use runs git in the clone. A second, release
 build compiles `WSIEFeatures` for what `#if DEBUG` leaves to its `#else`.
-The first build also compiles `TourAudit` and its tests, which the script
+The first, debug build also compiles `TourAudit` and its tests, which the script
 does not run, on a `CGRect` with none of CoreGraphics' additions
 (`docs/compile-risk.md`, "Foundation-only targets on Apple").
 One run at a time works in a worktree; a second fails at once and says so.
