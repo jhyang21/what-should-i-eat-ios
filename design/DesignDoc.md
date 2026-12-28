@@ -561,8 +561,14 @@ chips) are not screens and may scroll on their own.
 
 Places, settings pickers and "Type a place". Radius `sheet` on the top
 corners, `surface` fill, `float` shadow, `scrim` behind it. Presents on the
-`sheet` spring. Use system sheets (`.presentationDetents`) and set their
-background and corner radius from tokens; do not build a custom sheet.
+`sheet` spring. Use system sheets and set their background and corner
+radius from tokens (`.wsieSheetChrome()`); do not build a custom sheet.
+
+Every sheet opens at full height, the system's default; none sets
+`.presentationDetents` (the design lint checks it). iOS 26 draws a
+half-height sheet inset from the screen's edges by scaling its content: 0.964
+on the large phone, so a 44 pt target is 42.4 pt, under the minimum of
+section 6 (screenshots run 52202490380, nearby-type-place).
 
 ### Text field
 
@@ -1554,6 +1560,7 @@ These rules are enforced by checks, not by review.
   - a fixed `height:` or finite `maxHeight:` on a view that may hold text
     (section 6);
   - `.wsieShadow` on anything but a filled shape (section 1);
+  - `.presentationDetents` on a sheet (section 2, Sheet);
   - a number other than 0 and 1 anywhere but a count: a call argument
     (`padding`, `safeAreaPadding`, `contentMargins`, `aspectRatio`,
     `asyncAfter`, `Task.sleep`, a default argument), a bare literal in an

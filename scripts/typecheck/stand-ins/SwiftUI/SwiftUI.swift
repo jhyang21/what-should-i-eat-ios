@@ -244,9 +244,7 @@ extension View {
     @_disfavoredOverload public func accessibilityHint<S: StringProtocol>(_ s: S) -> some View { self }
 }
 extension View { public func background<S: ShapeStyle, T: Shape>(_ s: S, in t: T) -> some View { self } }
-public struct PresentationDetent: Hashable, Sendable { public static let medium = Self(), large = Self() }
 extension View {
-    public func presentationDetents(_ d: Set<PresentationDetent>) -> some View { self }
     public func onDisappear(perform a: (() -> Void)? = nil) -> some View { self }
     public func disabled(_ d: Bool) -> some View { self }
 }

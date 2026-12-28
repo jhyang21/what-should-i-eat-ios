@@ -26,6 +26,8 @@ Fails (exit 1) when a view file:
   - applies `.wsieShadow` to anything but a filled shape, right after its
     `.fill` (on a view with content, each text and image casts its own
     shadow; DesignDoc.md, section 1),
+  - sets a sheet's detents: every sheet opens at full height, the system's
+    default (DesignDoc.md, section 2, Sheet),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), that
@@ -247,6 +249,9 @@ TYPOGRAPHY_ONLY = {FONT_OUTSIDE_TYPOGRAPHY, LINES_OUTSIDE_TYPOGRAPHY, CLAMP_OUTS
 LAZY_STACK = ("lazy stack; text rows in one fail the dynamicType audit, so use a plain stack and build a long list "
               "a window at a time (DesignDoc.md, section 6)")
 
+SHEET_DETENTS = ("sheet height set by detents; leave them out, so the sheet opens at full height: iOS draws a lower one "
+                 "scaled down, which takes its tap targets under the 44 pt minimum")
+
 # (pattern, message). Run on text with strings and comments blanked.
 FORBIDDEN = [
     (re.compile(rf"\b(?:{COLOR_TYPES})\s*(?:\.\s*init\s*)?\("), COLOR_MESSAGE),
@@ -267,6 +272,7 @@ FORBIDDEN = [
     (re.compile(r"\.(?:environment|transformEnvironment)\s*\(\s*\\\s*\.\s*(?:dynamicTypeSize|sizeCategory)\b"),
      CLAMP_OUTSIDE_TYPOGRAPHY),
     (re.compile(r"\bLazy[VH]Stack\b"), LAZY_STACK),
+    (re.compile(r"(?<!\w)\.presentationDetents\b"), SHEET_DETENTS),
 ]
 
 # A fixed or capped height on a view with text clips the text when it grows

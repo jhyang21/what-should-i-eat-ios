@@ -1394,6 +1394,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
 | Every dish has true art | none | the seven dish-art checks in the design lint (design, G10) |
 | VoiceOver labels | tour audit (element description) | `DecideModelTests`: each new dish is announced once, when its reveal has settled uncovered (DesignDoc, The reveal); the app moves no focus (D16), so the owner's phone pass (8) hears what focus does (A) |
+| Every sheet opens at full height, "Type a place" included: iOS scales a half-height one down, and 44 pt targets with it (DesignDoc §2, Sheet) | lint: no `.presentationDetents` in a view (`lint_design.py`) | — |
 | Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
 | The session is saved when the app goes to the background (2.1, 2.5) | `DecideModelTests.aBackgroundSaveKeepsTheSnapshot` (Decide): with the stored snapshot cleared, `shell.didEnterBackground()` saves the live session again | — |

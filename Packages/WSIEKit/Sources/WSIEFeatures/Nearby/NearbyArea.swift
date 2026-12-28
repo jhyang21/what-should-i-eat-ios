@@ -34,7 +34,6 @@ struct NearbyCover: View {
             .behindPresentation(model.sheet != nil)
             .sheet(item: $model.sheet) { _ in
                 NearbyTypePlace(model: model)
-                    .presentationDetents([.medium, .large])
                     .wsieSheetChrome()
             }
             .task {

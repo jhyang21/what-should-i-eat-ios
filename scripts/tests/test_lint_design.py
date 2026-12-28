@@ -152,6 +152,20 @@ class Flags(unittest.TestCase):
                 self.assertNotEqual(lint(line + "\n"), [], f"not flagged: {line}")
 
 
+class SheetHeight(unittest.TestCase):
+    """Every sheet opens at full height (DesignDoc.md, section 2, Sheet)."""
+
+    def test_no_sheet_sets_its_detents(self):
+        for detents in ("[.medium, .large]", "[.medium]", "[.fraction(half)]", "[.height(rowHeight)]", "heights",
+                        "[.medium, .large], selection: $height"):
+            with self.subTest(detents=detents):
+                source = f"NearbyTypePlace(model: model)\n    .presentationDetents({detents})\n    .wsieSheetChrome()"
+                self.assertEqual(lint(source), [(2, lint_design.SHEET_DETENTS)])
+
+    def test_the_default_height_passes(self):
+        self.assertEqual(lint("NearbyTypePlace(model: model)\n    .wsieSheetChrome()"), [])
+
+
 class Shadows(unittest.TestCase):
     """`.wsieShadow` goes on a filled shape alone (DesignDoc.md, section 1)."""
 
