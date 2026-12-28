@@ -156,32 +156,34 @@ class SheetHeight(unittest.TestCase):
     """Every sheet opens at full height (DesignDoc.md, section 2, Sheet)."""
 
     def test_no_sheet_sets_its_detents(self):
-        for detents in ("[.medium, .large]", "[.medium]", "[.fraction(half)]", "[.height(rowHeight)]", "heights",
-                        "[.medium, .large], selection: $height"):
-            with self.subTest(detents=detents):
-                source = f"NearbyTypePlace(model: model)\n    .presentationDetents({detents})\n    .wsieSheetChrome()"
-                self.assertEqual(lint(source), [(2, lint_design.SHEET_DETENTS)])
-
-    def test_the_default_height_passes(self):
-        self.assertEqual(lint("NearbyTypePlace(model: model)\n    .wsieSheetChrome()"), [])
+        for source in ("NearbyTypePlace(model: model)\n    .presentationDetents([.medium, .large])",
+                       "content.presentationDetents([.medium])",
+                       "extension View {\n    func half() -> some View { presentationDetents([.medium]) }\n}"):
+            with self.subTest(source=source):
+                self.assertEqual([message for _, message in lint(source)], [lint_design.SHEET_DETENTS])
 
 
 class Shadows(unittest.TestCase):
     """`.wsieShadow` goes on a filled shape alone (DesignDoc.md, section 1)."""
 
     PASS = [
-        "card.background {\n    Capsule()\n        .fill(WSIEColor.surface)\n        .wsieShadow(WSIEShadow.card)\n}",
         "x.background { Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card) }",
         "UnevenRoundedRectangle(\n    topLeadingRadius: WSIERadius.sheet,\n    style: .continuous\n)\n"
         ".fill(WSIEColor.surface)\n.wsieShadow(WSIEShadow.float)\n.ignoresSafeArea(edges: .bottom)",
         "private var shape: RoundedRectangle {\n    made\n}\nvar body: some View {\n    shape\n"
         "        .fill(on ? WSIEColor.accentFill : WSIEColor.surface)\n        .wsieShadow(WSIEShadow.card)\n"
         "        .overlay { Text(name) }\n}",
+        "let shape = Capsule()\nvar body: some View {\n    self.shape.fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)\n}",
+        "return Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)",
+        "let raised = Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)",
+        "Capsule()\n    .fill(WSIEColor.surface)\n    // The edge comes after.\n\n    .wsieShadow(WSIEShadow.card)",
     ]
     FAIL = [
         "ScrollView(.horizontal) { rows }\n    .background { Capsule().fill(WSIEColor.surface) }\n"
         "    .wsieShadow(WSIEShadow.float)",
         "Text(name).wsieShadow(WSIEShadow.card)",
+        "return Text(name).wsieShadow(WSIEShadow.card)",
+        "extension View {\n    func raised() -> some View { wsieShadow(WSIEShadow.card) }\n}",
         "badge\n    .overlay { Capsule().strokeBorder(WSIEColor.surface) }\n    .wsieShadow(WSIEShadow.card)",
         "Capsule()\n    .fill(WSIEColor.surface)\n    .overlay { Text(name) }\n    .wsieShadow(WSIEShadow.card)",
         "let shape = Capsule()\nvar body: some View {\n    shape\n        .strokeBorder(WSIEColor.control)\n"

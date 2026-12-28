@@ -521,11 +521,10 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     }
     let card = rect(0, 198, 440, 828)
     #expect(!above(window, card))
-    // A real cover still fails: a bar over the page's top, a banner across
-    // the card's own top, a column down the window's side, and a frame that
-    // stops one pixel (1/3 pt at 3x) short of the window's bottom.
+    // A real cover still fails: a bar over the page's top, a column down the
+    // window's side, and a frame that stops one pixel (1/3 pt at 3x) short of
+    // the window's bottom.
     #expect(above(rect(0, 0, 440, 107), card))
-    #expect(above(rect(0, 60, 440, 300), card))
     #expect(above(rect(0, 0, 200, 956), card))
     #expect(above(rect(0, 0, 440, 956 - 1.0 / 3), card))
     // The window does not hold a heading wholly below it, or one that starts

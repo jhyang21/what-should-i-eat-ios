@@ -272,7 +272,7 @@ FORBIDDEN = [
     (re.compile(r"\.(?:environment|transformEnvironment)\s*\(\s*\\\s*\.\s*(?:dynamicTypeSize|sizeCategory)\b"),
      CLAMP_OUTSIDE_TYPOGRAPHY),
     (re.compile(r"\bLazy[VH]Stack\b"), LAZY_STACK),
-    (re.compile(r"(?<!\w)\.presentationDetents\b"), SHEET_DETENTS),
+    (re.compile(r"\bpresentationDetents\b"), SHEET_DETENTS),
 ]
 
 # A fixed or capped height on a view with text clips the text when it grows
@@ -281,27 +281,28 @@ FRAME_CALL = re.compile(r"\.frame\s*\(")
 FIXED_HEIGHT = re.compile(r"(?<!\w)(?:height|maxHeight)\s*:\s*([^,]+)")
 # A frame sized from its container's height is a fixed height too.
 CONTAINER_FRAME = re.compile(r"\.containerRelativeFrame\s*\(")
+SHAPE_TYPES = ("Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse")
 # Chain heads that cannot hold text. Anything else (Text, a stack, a scroll
 # view, a custom view) may.
 TEXT_FREE_HEADS = {
-    "Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse",
-    "Image", "WSIESymbol", "Color", "WSIEColor", "Divider", "Spacer",
+    *SHAPE_TYPES, "Image", "WSIESymbol", "Color", "WSIEColor", "Divider", "Spacer",
 }
 # Names that may appear in a text-free overlay or background besides the
 # heads above: token enums and shape strokes.
 TEXT_FREE_NAMES = TEXT_FREE_HEADS | {
     "WSIESize", "WSIESpace", "WSIERadius", "WSIEMove", "StrokeStyle", "true", "false", "nil",
 }
-SHADOW_CALL = re.compile(r"\.wsieShadow\s*\(")
-SHAPE_TYPES = ("Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse")
-SHAPE_PROPERTY = re.compile(rf"\b(?:var|let)\s+(\w+)\s*(?::\s*(?:some\s+)?|=\s*)(?:{'|'.join(SHAPE_TYPES)}|InsettableShape|Shape)\b")
-SHADOW_MESSAGE = ("shadow on a view that is not a filled shape; put .wsieShadow right after the .fill of the shape "
-                  "in its background, or its content casts shadows too")
 # Content a text-free chain may still hold: `Capsule().overlay(Text(x))`.
 CONTENT_CALL = re.compile(r"\.(?:overlay|background)\b")
 FIRST_WORD = re.compile(r"\s*(\w*)")
-MODIFIER_LINE = re.compile(r"[ \t]*\.")
+MODIFIER_LINE = re.compile(r"\s*\.")
 FIXED_HEIGHT_MESSAGE = "fixed height on a view that may hold text; use minHeight so the text can grow"
+
+SHADOW_CALL = re.compile(r"(?<!func )\bwsieShadow\s*\(")
+SHAPE_PROPERTY = re.compile(rf"\b(?:var|let)\s+(\w+)\s*(?::\s*(?:some\s+)?|=\s*)(?:{'|'.join(SHAPE_TYPES)}|InsettableShape|Shape)\b")
+SHADOW_MESSAGE = ("shadow on a view that is not a filled shape; put .wsieShadow right after the .fill of the shape "
+                  "in its background, or its content casts shadows too")
+SHAPE_PREFIX = re.compile(r"\s*(?:return\s+|(?:let|var)\s+\w+\s*(?::[^=]*)?=\s*)?(?:self\s*\.\s*)?")
 
 # Run on string literal contents only. A figure and its unit joined by a
 # plain space can break apart at the end of a line (DesignDoc.md, section 6).
@@ -534,12 +535,10 @@ def may_hold_text(code, index):
 def on_filled_shape(code, index):
     """Whether the modifier at `index` comes right after the `.fill` of a
     shape: a SwiftUI shape, or a constant or property of this file that is
-    one. SwiftUI draws a view's shadow for each layer inside it, so on a view
-    with content every text, image and stroke casts its own on the surface
-    behind it (the map card, screenshots run 52202490380)."""
+    one."""
     shapes = {*SHAPE_TYPES, *SHAPE_PROPERTY.findall(code)}
-    chain = top_level(code[chain_start(code, index):index])
-    return chain_head(code, index) in shapes and re.findall(r"\.\s*(\w+)", chain) == ["fill"]
+    chain = SHAPE_PREFIX.sub("", top_level(code[chain_start(code, index):index]), count=1)
+    return FIRST_WORD.match(chain).group(1) in shapes and re.findall(r"\.\s*(\w+)", chain) == ["fill"]
 
 
 def context_at(code, index):
