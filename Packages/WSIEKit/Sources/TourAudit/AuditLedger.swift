@@ -33,21 +33,23 @@ public struct AuditFinding: Sendable {
         self.auditText = ""
     }
 
-    /// True when `frame` shows whole in `visible`, the part of the screen
-    /// nothing covers: inside it, or larger than it and on it, since such an
-    /// element is never more whole. The ledger judges a finding only on a
+    /// True when `frame` shows whole in `visible`, a part of the screen: on
+    /// it and, across and down each on its own, inside it or longer than it,
+    /// since such an element is never more whole that way. The ledger judges a finding only on a
     /// screen that shows its element whole (DesignDoc.md, section 9).
     /// Reads only `origin` and `size`: on Apple platforms `width`, `minX` and
     /// the rest come from CoreGraphics, which this Foundation-only target does
     /// not import (CI run 48901655245).
     public static func showsWhole(_ frame: CGRect, in visible: CGRect) -> Bool {
-        let (f, w) = (frame, visible)
-        let overlaps = f.size.width > 0 && f.size.height > 0
-            && f.origin.x < w.origin.x + w.size.width && f.origin.x + f.size.width > w.origin.x
-            && f.origin.y < w.origin.y + w.size.height && f.origin.y + f.size.height > w.origin.y
-        let inside = AuditScreen.holds(w, f)
-        let tooBig = f.size.width > w.size.width || f.size.height > w.size.height
-        return overlaps && (inside || tooBig)
+        fits(frame.origin.x, frame.size.width, in: visible.origin.x, visible.size.width)
+            && fits(frame.origin.y, frame.size.height, in: visible.origin.y, visible.size.height)
+    }
+
+    /// `showsWhole` along one axis, to within `AuditScreen.frameNoise`.
+    private static func fits(_ start: CGFloat, _ length: CGFloat, in from: CGFloat, _ room: CGFloat) -> Bool {
+        let (end, limit, noise) = (start + length, from + room, AuditScreen.frameNoise)
+        return length > 0 && start < limit && end > from
+            && (length > room + noise || (start + noise >= from && end <= limit + noise))
     }
 
     /// The part of `clear` above a pinned action bar's top. Content scrolls
@@ -73,6 +75,24 @@ public struct AuditPlace: Sendable {
         self.frame = frame
         self.scrollViews = scrollViews
     }
+
+    /// The part of a finding's log line on `places`, its element's places
+    /// before the audit: their frames, and in the same order the frame of the
+    /// outermost scroll view that holds each, which tells why a finding reads
+    /// `measured=outside` when its frame is inside the clear part.
+    public static func log(_ places: [AuditPlace]) -> String {
+        guard !places.isEmpty else { return "before=none" }
+        let before = "before=" + list(places.map(\.frame))
+        guard places.contains(where: { !$0.scrollViews.isEmpty }) else { return before }
+        return before + " outermostScrollViews=" + list(places.map(\.scrollViews.first))
+    }
+
+    private static func list(_ frames: [CGRect?]) -> String {
+        let texts = frames.map { frame in
+            frame.map { "(\($0.origin.x), \($0.origin.y), \($0.size.width), \($0.size.height))" } ?? "none"
+        }
+        return "[" + texts.joined(separator: ", ") + "]"
+    }
 }
 
 /// What one screen leaves uncovered, read from the element tree before the
@@ -93,6 +113,18 @@ public struct AuditScreen: Sendable {
         self.open = AuditFinding.clearPart(clear, above: bar)
         self.bar = bar
         self.barElements = barElements
+    }
+
+    /// The part of `open` that every one of `scrollViews` shows: where an
+    /// element they hold can be seen.
+    public func visible(in scrollViews: [CGRect]) -> CGRect {
+        scrollViews.reduce(open) { part, view in
+            let x = max(part.origin.x, view.origin.x)
+            let y = max(part.origin.y, view.origin.y)
+            let right = min(part.origin.x + part.size.width, view.origin.x + view.size.width)
+            let bottom = min(part.origin.y + part.size.height, view.origin.y + view.size.height)
+            return CGRect(origin: CGPoint(x: x, y: y), size: CGSize(width: max(0, right - x), height: max(0, bottom - y)))
+        }
     }
 
     /// True when the element at `place` shows whole: in every scroll view

@@ -41,7 +41,7 @@ public enum TourStep {
     /// (DesignDoc.md, section 9), so any move larger is a scroll.
     ///
     /// The step must end with the next screen overlapping the one shown:
-    /// less than `maxStep` (the height of the screen's clear part) past
+    /// less than `maxStep` (the height of the part that shows the page) past
     /// `shownY`, or the step fails as `pastOverlap`. If the audit already
     /// left the page past `shownY`, the step takes no drag; if not, it
     /// stops at the first rest past `shownY`. `rested` waits for the page to
@@ -89,11 +89,14 @@ public struct TourRow: Sendable {
     public let label: String
     public let frame: CGRect
     public let items: [Item]
+    /// The part of the screen that shows the row (`AuditScreen.visible`).
+    public let visible: CGRect
 
-    public init(label: String, frame: CGRect, items: [Item]) {
+    public init(label: String, frame: CGRect, items: [Item], visible: CGRect) {
         self.label = label
         self.frame = frame
         self.items = items
+        self.visible = visible
     }
 
     /// The item that reaches farthest right, nil when the row is empty.

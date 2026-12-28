@@ -1118,7 +1118,9 @@ words under these rules and removes this sentence.
     (screenshots run 52219475722). For the handler's frame only the
     outermost scroll view counts, since the audit's scroll moves the inner
     ones (`AuditScreen.measuredWhole`). Below, "outside the clear part"
-    means outside it or outside that scroll view. A finding on
+    means outside it or outside that scroll view. An element longer than
+    such a part, across or down, counts as whole that way, since no scroll
+    shows more of it, but it still has to fit the other way. A finding on
     an element the screen does not show whole is owed, not judged: a later
     or earlier screen of the same state where the same audit type ran and
     showed the element whole pays it, and that screen's own finding, if
@@ -1169,8 +1171,9 @@ words under these rules and removes this sentence.
     (`AuditScreen`): a page element under the opaque bar does not, as under
     the status bar. This rests on one assumption: the
     frame the handler reads is where the audit measured the element. Each
-    finding's line in `<state>.audit.txt` gives that frame and the frames
-    read before the audit (`before=`); a contrast finding whose handler
+    finding's line in `<state>.audit.txt` gives that frame, the frames
+    read before the audit (`before=`) and the outermost scroll view that
+    held each (`outermostScrollViews=`); a contrast finding whose handler
     frame matches neither the pre-audit frame nor any position a scroll of
     the page could give, or a finding measured inside the clear part whose
     PNG shows clear contrast where the handler frame says it was measured,
@@ -1688,8 +1691,10 @@ These rules are enforced by checks, not by review.
   and clear of the pinned action bar (`pinned.action.bar`). A step ends
   at the first rest past where the screen was shown, so it takes no drag
   when the audit already left the page there, and it must end with the
-  next screen overlapping the one shown: less than the clear part's height
-  (clear top to the pinned bar, or to the window's bottom) down, or the
+  next screen overlapping the one shown: less than the height of the
+  part that shows the page (clear top to the pinned bar, or to the
+  window's bottom, inside the scroll view that holds the end line;
+  `AuditScreen.visible`) down, or the
   tour fails with the reads, since a strip between the two screens would
   be neither shot nor judged. The audit has never left a page further
   down: in 541 screens of runs 49098849350, 49104220515 and 49149211578
@@ -1709,7 +1714,8 @@ These rules are enforced by checks, not by review.
   17.5 s a step at AX3. The tour accepts that wait so no screen is shot
   while the page moves. A row that scrolls sideways (`WSIEChipRow`) cuts
   its last items off at the screen's edge, where the audit cannot judge
-  them. So on the first screen that shows a cut row whole, the tour also
+  them. So on the first screen that shows a cut row whole, inside
+  the scroll views around it too, the tour also
   drags the row sideways, half its width a step, and shoots and audits a
   screen per step until the last item shows whole (`TourRow`). These
   screens take the next numbers of the state. In a row the tour drags, an

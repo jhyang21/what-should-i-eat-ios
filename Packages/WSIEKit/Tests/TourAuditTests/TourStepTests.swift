@@ -160,7 +160,7 @@ private func chipRow(offset: CGFloat = 0) -> TourRow {
         CGRect(origin: CGPoint(x: x, y: 430), size: CGSize(width: width, height: 44))
     }
     return TourRow(label: "Refine", frame: frame(0, 390),
-                   items: chips.map { .init(label: $0.0, frame: frame($0.1 - offset, $0.2)) })
+                   items: chips.map { .init(label: $0.0, frame: frame($0.1 - offset, $0.2)) }, visible: frame(0, 390))
 }
 
 @Test func aRowIsCutUntilItsLastItemShowsWhole() {
@@ -175,7 +175,7 @@ private func chipRow(offset: CGFloat = 0) -> TourRow {
 }
 
 @Test func aRowWithNoItemsIsNotCut() {
-    let row = TourRow(label: "Empty", frame: chipRow().frame, items: [])
+    let row = TourRow(label: "Empty", frame: chipRow().frame, items: [], visible: chipRow().visible)
     #expect(!row.isCut)
     #expect(row.last == nil)
 }

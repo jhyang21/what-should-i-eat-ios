@@ -259,14 +259,14 @@ final class ScreenshotTour: XCTestCase {
             add(attachment)
 
             let shownY = end.exists ? end.frame.minY : nil
-            let (open, rows) = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
+            let (page, rows) = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
                                      failed: &failed, reported: &reported, retried: &retried, calls: &calls)
-            return ShownScreen(stem: stem, endY: shownY, open: open, rows: rows)
+            return ShownScreen(stem: stem, endY: shownY, page: page, rows: rows)
         }
         screens: while screen < Self.maxScreensPerState {
             let shown = show()
             let stem = shown.stem
-            let maxStep = shown.open.size.height
+            let maxStep = shown.page.size.height
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
             guard let shownY = shown.endY else { break }
@@ -276,7 +276,7 @@ final class ScreenshotTour: XCTestCase {
             // was shown, not from where the audit left the page.
             let auditedY = end.frame.minY
             for row in shown.rows where row.isCut && swept.insert(row.label).inserted {
-                if let problem = sweep(app, row: row, end: end, open: shown.open, log: &scrollLog, show: show) {
+                if let problem = sweep(app, row: row, end: end, log: &scrollLog, show: show) {
                     XCTFail("\(stem): row '\(row.label)' \(problem)")  // tour-failure: state
                 }
             }
@@ -297,7 +297,7 @@ final class ScreenshotTour: XCTestCase {
                 break screens
             case .pastOverlap(let y, let drags):
                 let by = drags == 0 ? "the audit" : "drag \(drags) of the step"
-                XCTFail("\(stem): \(by) left the end line at y \(y), \(shownY - y) pt past y \(shownY) where this screen showed it (y \(auditedY) after the audit), and the clear part is \(maxStep) pt high, so the next screen would not overlap this one and a strip of the page would be neither shot nor judged")  // tour-failure: state
+                XCTFail("\(stem): \(by) left the end line at y \(y), \(shownY - y) pt past y \(shownY) where this screen showed it (y \(auditedY) after the audit), and the part that shows the page is \(maxStep) pt high, so the next screen would not overlap this one and a strip of the page would be neither shot nor judged")  // tour-failure: state
                 break screens
             }
             if TourStep.isBottom(restY: nextY, shownY: shownY) {
@@ -377,9 +377,10 @@ final class ScreenshotTour: XCTestCase {
         let stem: String
         /// The end line's y, nil when the page has none.
         let endY: CGFloat?
-        /// The clear part above the pinned bar.
-        let open: CGRect
-        /// The rows that show whole in `open`.
+        /// The part that shows the page: the clear part above the pinned
+        /// bar, inside the scroll view that holds the end line.
+        let page: CGRect
+        /// The rows that show whole.
         let rows: [TourRow]
     }
 
@@ -388,8 +389,8 @@ final class ScreenshotTour: XCTestCase {
     /// section 9). Returns what went wrong, nil when every item showed
     /// whole on some screen.
     @MainActor
-    private func sweep(_ app: XCUIApplication, row first: TourRow, end: XCUIElement, open: CGRect,
-                       log: inout [String], show: @MainActor () -> ShownScreen) -> String? {
+    private func sweep(_ app: XCUIApplication, row first: TourRow, end: XCUIElement, log: inout [String],
+                       show: @MainActor () -> ShownScreen) -> String? {
         var row = first
         var unseen = Set(row.items.map { $0.label }).subtracting(row.whole)
         let sameLabel = app.scrollViews.matching(identifier: row.label)
@@ -398,8 +399,8 @@ final class ScreenshotTour: XCTestCase {
         let element = sameLabel.element
         for _ in 1...Self.maxScreensPerState {
             guard row.isCut, let last = row.last else { break }
-            guard bringBack(app, element: element, end: end, open: open) else {
-                return "did not come back to the clear part after the audit"
+            guard bringBack(app, element: element, end: end, visible: row.visible) else {
+                return "did not come back to the part of the screen that shows it after the audit"
             }
             let lastItem = element.descendants(matching: .any)[last.label].firstMatch
             let step = TourStep.down(from: row.trailing, maxStep: row.frame.size.width, maxDrags: Self.maxDragsPerStep,
@@ -410,7 +411,7 @@ final class ScreenshotTour: XCTestCase {
             let shown = show()
             log.append("\(shown.stem): row '\(row.label)' sideways, last item's edge from x \(row.trailing) to \(trailing)")
             guard let next = shown.rows.first(where: { $0.label == row.label }) else {
-                return "left the clear part on \(shown.stem)"
+                return "left the part of the screen that shows it on \(shown.stem)"
             }
             row = next
             unseen.subtract(row.whole)
@@ -418,25 +419,29 @@ final class ScreenshotTour: XCTestCase {
         return unseen.isEmpty ? nil : "never showed \(unseen.sorted()) whole"
     }
 
-    /// Drags the page down until `element` rests whole in `open`: the audit
+    /// Drags the page down until `element` rests whole in `visible`: the audit
     /// can leave the page scrolled up.
     @MainActor
-    private func bringBack(_ app: XCUIApplication, element: XCUIElement, end: XCUIElement, open: CGRect) -> Bool {
+    private func bringBack(_ app: XCUIApplication, element: XCUIElement, end: XCUIElement, visible: CGRect) -> Bool {
         for _ in 0..<Self.maxDragsPerStep {
             guard Self.restingY(end) != nil else { return false }
-            if AuditScreen.holds(open, element.frame) { return true }
+            if AuditScreen.holds(visible, element.frame) { return true }
             drag(app, from: Self.dragFrom, to: Self.dragTo)
         }
         return false
     }
 
-    /// The scroll views under `node` that show whole in `open`, as rows.
+    /// The scroll views under `node` that show whole on the screen `parts`
+    /// describes, as rows. `scrollViews` are those above `node`.
     @MainActor
-    private static func rows(in node: any XCUIElementSnapshot, open: CGRect) -> [TourRow] {
-        let inner = node.children.flatMap { rows(in: $0, open: open) }
-        guard node.elementType == .scrollView, AuditScreen.holds(open, node.frame) else { return inner }
+    private static func rows(in node: any XCUIElementSnapshot, parts: AuditScreen,
+                             scrollViews: [CGRect] = []) -> [TourRow] {
+        let inside = node.elementType == .scrollView ? scrollViews + [node.frame] : scrollViews
+        let inner = node.children.flatMap { rows(in: $0, parts: parts, scrollViews: inside) }
+        let visible = parts.visible(in: scrollViews)
+        guard node.elementType == .scrollView, AuditScreen.holds(visible, node.frame) else { return inner }
         let items = rowItems(in: node).map { TourRow.Item(label: $0.label, frame: $0.frame) }
-        return [TourRow(label: node.label, frame: node.frame, items: items)] + inner
+        return [TourRow(label: node.label, frame: node.frame, items: items, visible: visible)] + inner
     }
 
     /// The labelled elements under `node` that no scroll view inside it holds.
@@ -472,9 +477,9 @@ final class ScreenshotTour: XCTestCase {
     /// frame read in its handler is not what the screenshot shows (blind
     /// review of PR 3, H1). Whole is `AuditScreen.showsWhole`;
     /// `AuditScreen.measuredWhole` asks it of the frame read in the handler.
-    /// Each finding's line gives both frames, the handler's and the one read
-    /// before the audit, so a run shows whether the handler's frame is where
-    /// the audit measured (DesignDoc.md, section 9). On a state's first screen it also
+    /// Each finding's line gives the handler's frame, the one read before the
+    /// audit and the outermost scroll view, so a run shows whether the
+    /// handler's frame is where the audit measured (DesignDoc.md, section 9). On a state's first screen it also
     /// checks that nothing but the status bar sits above the clear top
     /// (`coverTop`), from the same tree read.
     /// A finding the ledger fails goes to `failed` and fails the test (the
@@ -482,14 +487,13 @@ final class ScreenshotTour: XCTestCase {
     /// ledger gives a second call (`AuditLedger.retry`) adds its line to
     /// `retried` and prints it to the job log. Each call's time and whether
     /// it ran, did not run or was retried go to `calls`, one tab-separated
-    /// line each. Returns the screen's clear part above the pinned bar,
-    /// which the next screen must overlap (`TourStep.down`), and the rows
-    /// that show whole in it.
+    /// line each. Returns the part that shows the page, which the next
+    /// screen must overlap (`TourStep.down`), and the rows that show whole.
     @MainActor
     private func audit(_ app: XCUIApplication, state tourState: TourState, screen: Int, stem: String,
                        ledger: AuditLedger, clearTop: CGFloat,
                        failed: inout [String], reported: inout [String], retried: inout [String],
-                       calls: inout [String]) -> (open: CGRect, rows: [TourRow]) {
+                       calls: inout [String]) -> (page: CGRect, rows: [TourRow]) {
         let state = tourState.name
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
@@ -504,7 +508,7 @@ final class ScreenshotTour: XCTestCase {
             parts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
             before = Self.places(in: tree)
             ledger.showScreen(screen, elements: before, parts: parts)
-            rows = Self.rows(in: tree, open: parts.open)
+            rows = Self.rows(in: tree, parts: parts)
             if screen == 1 {
                 let id = tourState.readyIdentifier
                 let problems = all.first { $0.identifier == id }.map {
@@ -536,12 +540,11 @@ final class ScreenshotTour: XCTestCase {
                         var element = "no element"
                         if let found = issue.element {
                             let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
+                            let places = before[key] ?? []
                             finding = AuditFinding(type: name, element: key,
-                                                   measuredWhole: parts.measuredWhole(found.frame, key: key,
-                                                                                      before: before[key] ?? []),
+                                                   measuredWhole: parts.measuredWhole(found.frame, key: key, before: places),
                                                    auditText: issue.detailedDescription)
-                            let earlier = before[key].map { "\($0.map { $0.frame })" } ?? "none"
-                            element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
+                            element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) \(AuditPlace.log(places))"
                             // contact_sheet.py counts the "outside" tags per type
                             // and configuration (DesignDoc.md, section 9).
                             if policy.judgedWhereMeasured {
@@ -589,7 +592,8 @@ final class ScreenshotTour: XCTestCase {
             failed += fails
             reported += reports
         }
-        return (parts.open, rows)
+        let endLine = before.first { $0.key.identifier == TourID.end }?.value.first
+        return (parts.visible(in: endLine?.scrollViews ?? []), rows)
     }
 
     /// The host's one-minute load average as a whole number, "?" when it

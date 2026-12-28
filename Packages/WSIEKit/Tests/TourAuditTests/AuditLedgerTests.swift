@@ -429,6 +429,36 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(!whole(rect(24, 850, 342, 900)))
 }
 
+/// Being too long one way does not excuse a cut the other way, and a length
+/// within float noise of the view's is not too long.
+@Test func anElementTooLongOneWayStillHasToFitTheOther() {
+    #expect(AuditFinding.showsWhole(rect(-10, 200, 460, 44), in: mapCard))
+    #expect(!AuditFinding.showsWhole(rect(-10, 160, 460, 44), in: mapCard))
+    #expect(!AuditFinding.showsWhole(rect(400, 100, 80, 900), in: mapCard))
+    #expect(AuditFinding.showsWhole(rect(-10, 100, 460, 900), in: mapCard))
+    #expect(!AuditFinding.showsWhole(rect(0, 160, 440, 774.005), in: mapCard))
+}
+
+/// The step limit and the rows' part of nearby-long-names, and a scroll view
+/// that is off the clear part.
+@Test func theVisiblePartIsWhatEveryScrollViewShows() {
+    #expect(same(mapScreen.visible(in: []), rect(0, 78, 440, 878)))
+    #expect(same(mapScreen.visible(in: [mapCard]), rect(0, 182, 440, 774)))
+    #expect(same(mapScreen.visible(in: [rect(0, 0, 440, 956)]), rect(0, 78, 440, 878)))
+    #expect(same(mapScreen.visible(in: [mapCard, rect(24, 100, 392, 200)]), rect(24, 182, 392, 118)))
+    #expect(mapScreen.visible(in: [rect(0, 0, 440, 60)]).size.height == 0)
+    let refineBehindTheMap = rect(0, 120, 440, 44)
+    #expect(AuditScreen.holds(mapScreen.open, refineBehindTheMap))
+    #expect(!AuditScreen.holds(mapScreen.visible(in: [mapCard]), refineBehindTheMap))
+}
+
+@Test func aFindingsLineGivesTheOutermostScrollView() {
+    #expect(AuditPlace.log([]) == "before=none")
+    #expect(AuditPlace.log([place(24, 78, 55.5, 44)]) == "before=[(24.0, 78.0, 55.5, 44.0)]")
+    #expect(AuditPlace.log([place(24, 78, 55.5, 44, in: [mapCard, rect(0, 60, 440, 44)]), place(1, 2, 3, 4)])
+        == "before=[(24.0, 78.0, 55.5, 44.0), (1.0, 2.0, 3.0, 4.0)] outermostScrollViews=[(0.0, 182.0, 440.0, 774.0), none]")
+}
+
 @Test func clearPartEndsAtThePinnedBar() {
     let clear = rect(0, 63, 390, 781)
     #expect(same(AuditFinding.clearPart(clear, above: nil), clear))
