@@ -1359,6 +1359,16 @@ class RunTour(unittest.TestCase):
         self.assertTrue(contact_sheet.REBOOT_FILE.match("rebooted.2-of-2.txt"))
         self.assertLess(text.index('NAME="$CONFIG'), check)
 
+    def test_the_audits_text_log_runs_beside_the_tour_and_never_fails_it(self):
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        stream = text.index("log stream")
+        self.assertLess(stream, text.index("xcodebuild test-without-building"))
+        block = text[text.index('AUDIT_LOG="build/logs/audit-text-$NAME.log"'):text.index("trap stop_audit_log EXIT")]
+        self.assertIn("eventMessage CONTAINS", block)
+        self.assertIn('> "$AUDIT_LOG" 2>&1 &\n', block)
+        self.assertIn('kill "$AUDIT_LOG_PID" 2>/dev/null \\\n    || echo "::warning::', block)
+        self.assertNotIn("exit", block)
+
     def test_the_tour_checks_the_stall_capture_and_hands_it_the_simulator(self):
         text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
         check = text.rindex("stall_capture.py", 0, text.index(" --check"))

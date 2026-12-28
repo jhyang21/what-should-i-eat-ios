@@ -19,6 +19,11 @@
 #   SIM_BOOTED_AT  Unix seconds when the boot step began; a capture's host
 #                 log reaches back to it
 #
+# While the tour runs, the audit's own log lines that quote text it reports as
+# inaccessible go to build/logs/audit-text-<name>.log. A failure there warns
+# and never fails the job, and an empty file proves nothing (docs/app-spec.md,
+# 7.5).
+#
 # The tour also gets the Xcode version this runner selected, so it can fail
 # when an audit exemption was probed on another (AuditPolicy.xcodeProblems).
 #
@@ -89,6 +94,17 @@ SIM_LOG_FLAG=""
 if [ "${SIM_LOG_ONLY_ON_STALL:-off}" = on ]; then SIM_LOG_FLAG="--no-sim-log"; fi
 python3 -I -B scripts/screenshots/stall_capture.py --udid "$UDID" \
   --out "build/logs/stall-check-$NAME" --last 360 --check $SIM_LOG_FLAG
+
+AUDIT_LOG="build/logs/audit-text-$NAME.log"
+xcrun simctl spawn "$UDID" log stream --level debug --style compact \
+  --predicate 'eventMessage CONTAINS "Reporting the following feature as inaccessible"' \
+  > "$AUDIT_LOG" 2>&1 &
+AUDIT_LOG_PID=$!
+stop_audit_log() {
+  kill "$AUDIT_LOG_PID" 2>/dev/null \
+    || echo "::warning::$NAME: the audit log stream ended before the tour, so $AUDIT_LOG may be short"
+}
+trap stop_audit_log EXIT
 
 # watch_tour.py copies the output to the log, stops the run when no test
 # step comes in time (DesignDoc.md, section 9), and writes the run's

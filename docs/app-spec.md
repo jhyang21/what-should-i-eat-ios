@@ -1894,6 +1894,26 @@ names the tests that had not finished. Nothing runs it again.
 - When a correct Apple call fails for want of a stand-in, add the stand-in,
   no wider than the call. Never change a correct call to suit one.
 
+### 7.5 The audit's text log
+
+A finding with no element does not say which text it means. The audit's
+own debug log does, so `run_tour.sh` streams the lines that say "Reporting
+the following feature as inaccessible" from the simulator to
+`build/logs/audit-text-<config>.log`, in the diagnostics artifact. In the
+probe (screenshots run 52255801288) each of the 25 lines gave the text, its
+frame and a confidence.
+
+The log is evidence for a person, never a gate. The stream starts just
+before the tour and stops when the script exits; if it ends early, the job
+warns and goes on. An empty file proves nothing: the lines are Apple's, not
+an interface, and an Xcode that words them another way, a stream that did
+not start and a tour with no finding all leave the same file. Read the
+tour's own findings first. The probe also turned on debug logging for the
+`com.apple.AccessibilityAudit` subsystem; the lines carry no subsystem, so
+the tour does not, and the first tour with a finding shows whether that is
+right. Owner: tour maintainer (a role). It goes with
+`AuditPolicy.liveMap`, unless another finding needs it by then.
+
 ---
 
 ## 8. Owner's phone pass
