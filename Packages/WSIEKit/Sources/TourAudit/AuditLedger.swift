@@ -148,6 +148,20 @@ public struct AuditScreen: Sendable {
         return holders.contains { showsWhole(AuditPlace(frame: frame, scrollViews: $0), key: key) }
     }
 
+    /// True when a text among `elements` rests wholly between the top of the
+    /// screen and the clear part: the audit's contrast call can run out of
+    /// time with one under the status bar (DesignDoc.md, section 9). The
+    /// tour reads the clear top, not the bar's edge just above it, so this
+    /// also holds for a text partly below the bar.
+    public func hidesText(_ elements: [AuditElementKey: [AuditPlace]]) -> Bool {
+        elements.contains { key, places in
+            key.element == "staticText" && places.contains { place in
+                let (top, height) = (place.frame.origin.y, place.frame.size.height)
+                return height > 0 && top >= -Self.frameNoise && top + height <= open.origin.y + Self.frameNoise
+            }
+        }
+    }
+
     /// How far an edge of `inner` may pass `outer`'s and still count as held.
     /// One snapshot gives frames at two precisions: a combined tile on
     /// gallery-glyphs read 152.3333282470703 wide (single precision) and its
@@ -303,6 +317,13 @@ public final class AuditLedger {
     private var skipped: [Pair: Set<AuditElementKey>] = [:]
     /// Types whose call `retry` gave a second call on the current screen.
     private var retried: Set<String> = []
+    /// Per type on the current screen, what the screen of a first call that
+    /// `retry` gave a second showed whole and held, until the second ends.
+    private var pending: [String: (whole: Set<AuditElementKey>, present: Set<AuditElementKey>)] = [:]
+    /// Elements a first call's screen showed whole and the screen of its
+    /// second call, which ran, did not: another screen where the type's call
+    /// ran must show them whole.
+    private var unjudged: [Pair: Set<AuditElementKey>] = [:]
 
     private struct Pair: Hashable {
         let state: String
@@ -344,10 +365,12 @@ public final class AuditLedger {
     /// Screen `number` of a state (from 1): the places of every element in
     /// its tree by key, read before its audit calls run, and what the screen
     /// leaves uncovered. An element shows whole when one of its places does
-    /// (`AuditScreen.showsWhole`).
-    public func showScreen(_ number: Int, elements: [AuditElementKey: [AuditPlace]], parts: AuditScreen) {
+    /// (`AuditScreen.showsWhole`). `moved` is true when the tour moved screen
+    /// `number` for a second call (`retry`), which gets no third.
+    public func showScreen(_ number: Int, elements: [AuditElementKey: [AuditPlace]], parts: AuditScreen,
+                           moved: Bool = false) {
         screen = number
-        retried = []
+        if !moved { (retried, pending) = ([], [:]) }
         present = Set(elements.keys)
         met.formUnion(present)
         whole = Set(elements.filter { key, places in places.contains { parts.showsWhole($0, key: key) } }.keys)
@@ -414,31 +437,45 @@ public final class AuditLedger {
     /// or passed here.
     public func didRun(type: String, state: String) {
         shownWhole[Pair(state: state, type: type), default: []].formUnion(whole)
+        if let first = pending.removeValue(forKey: type) {
+            unjudged[Pair(state: state, type: type), default: []].formUnion(first.whole)
+        }
     }
 
     /// The line for `<state>.audit.txt` when a call of `type` that ended
     /// with `error` on the current screen of `state`, `seconds` after it
     /// began, gets a second call; nil when it does not, and the tour passes
-    /// the error to `didNotRun`. Only for the audit's time limit on a state
-    /// and type no `AuditPolicy.timeouts` entry names, once per call, and never for
-    /// a call that judged a finding before it ended (`judged`), since the
-    /// ledger already holds those verdicts. contact_sheet.py counts these
-    /// lines and fails a run over its ceiling (DesignDoc.md, section 9).
+    /// the error to `didNotRun`. Only for the audit's time limit, once per
+    /// call, and never for a call that judged a finding before it ended
+    /// (`judged`), since the ledger already holds those verdicts. `moves`
+    /// is true when the tour moves the page first (`AuditScreen.hidesText`);
+    /// a call in place on a state and type an `AuditPolicy.timeouts` entry
+    /// names gets no second one. `endLine` is the identifier of the tour's
+    /// own last line, no part of an app screen, which a move at the bottom
+    /// can push off the screen: nothing has to judge it. contact_sheet.py
+    /// counts these lines and fails a run over its ceiling (DesignDoc.md,
+    /// section 9).
     public func retry(type: String, state: String, error: AuditCallError, judged: Int,
-                      seconds: TimeInterval) -> String? {
-        guard error == .timeLimit, judged == 0, !hasTimeout(type: type, state: state),
+                      seconds: TimeInterval, moves: Bool, endLine: String) -> String? {
+        guard error == .timeLimit, judged == 0, moves || !hasTimeout(type: type, state: state),
               retried.insert(type).inserted else { return nil }
+        pending[type] = (whole.filter { $0.identifier != endLine }, present)
         return "\(stem(state)): [\(type)] retried after the audit's time limit; first call "
-            + String(format: "%.1f", seconds) + " s"
+            + String(format: "%.1f", seconds) + " s" + (moves ? "; second call on \(Self.movedStem(stem(state))).png" : "")
     }
+
+    /// The PNG name of the screen `stem` once the tour moved it for a second
+    /// call. contact_sheet.py takes no such name for a screen of its own.
+    public static func movedStem(_ stem: String) -> String { "\(stem)-moved" }
 
     /// The verdict on a call of `type` that ended with `error` on the
     /// current screen of `state`. A time-limit error on a state and type an
     /// `AuditPolicy.timeouts` entry names is reported; any other fails.
-    /// Either way the elements of this screen skip the stale check for the
-    /// type, and only they.
+    /// Either way the elements of this screen, and of the first call's when
+    /// this was a second, skip the stale check for the type, and only they.
     public func didNotRun(type: String, state: String, error: AuditCallError) -> AuditVerdict {
-        skipped[Pair(state: state, type: type), default: []].formUnion(present)
+        let first = pending.removeValue(forKey: type)?.present ?? []
+        skipped[Pair(state: state, type: type), default: []].formUnion(present.union(first))
         guard error == .timeLimit else {
             return .fails("did not run with \(error.domain) code \(error.code), not the audit's time limit")
         }
@@ -468,9 +505,11 @@ public final class AuditLedger {
     /// where its type ran: it is judged against the baseline like any
     /// finding. Then the stale baseline entries, which matched no finding,
     /// except for elements on a screen where the type's call did not run:
-    /// the missing finding may sit there. Then every waiver for the state
-    /// that matched nothing in this configuration. A timeout never fails
-    /// here: a call that ran is what the tour wants.
+    /// the missing finding may sit there. Then, for every type, each element
+    /// a second call's screen did not show whole and no other screen did
+    /// where the type's call ran (`unjudged`). Then every waiver for the
+    /// state that matched nothing in this configuration. A timeout never
+    /// fails here: a call that ran is what the tour wants.
     public func finish(state: String) -> [String] {
         defer { met = [] }
         var problems: [String] = []
@@ -486,6 +525,13 @@ public final class AuditLedger {
                 .subtracting(skipped[pair] ?? [])
             for element in missing.sorted() {
                 problems.append("AuditBaseline.json: the \(state) \(type.name) entry \(element) matched no finding in \(config); remove \(config) from it")
+            }
+        }
+        for type in types {
+            let pair = Pair(state: state, type: type.name)
+            let unseen = (unjudged[pair] ?? []).subtracting(shownWhole[pair] ?? [])
+            for element in unseen.sorted() {
+                problems.append("\(state): \(element) was whole only on a screen whose \(type.name) call ran out of time, so its second call did not judge it")
             }
         }
         for (index, waiver) in waivers.enumerated() where waiver.state == state && waiverHits[index] == 0 {

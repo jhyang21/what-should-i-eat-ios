@@ -193,3 +193,35 @@ private func chipRow(offset: CGFloat = 0, label: String = "Refine", hidden: Bool
     let left = CGRect(origin: CGPoint(x: -500, y: 430), size: chipRow().frame.size)
     #expect(!TourRow(label: "", frame: left, items: [], visible: chipRow().visible).isCut)
 }
+
+/// `TourStep.moveForRetry` from 700 with 371-pt drags, 5 unless given.
+private func move(maxDrags: Int = 5, rests: [CGFloat?]) -> (end: TourStep.End, drags: [CGFloat]) {
+    var waits = rests[...]
+    var drags: [CGFloat] = []
+    let end = TourStep.moveForRetry(from: 700, maxDrag: 371, maxDrags: maxDrags,
+                                    rested: { waits.popFirst() ?? nil }, drag: { drags.append($0) })
+    return (end, drags)
+}
+
+@Test func aRetryMoveTakesThePageDownFromWhereItWasShown() {
+    let there = 700 + TourStep.retryMove
+    let one = move(rests: [700, there + 1])
+    #expect(one.end == .rests(there + 1))
+    #expect(one.drags == [TourStep.retryMove + TourStep.dragSlop])
+    // The audit left the page further down, then too far down for one drag.
+    #expect(move(rests: [there + 73, there]).drags == [-83])
+    #expect(move(rests: [there + 500, there + 139, there]).drags == [-371, -149])
+    // The audit left it where the move would.
+    #expect(move(rests: [there - TourStep.moveTolerance]).drags.isEmpty)
+    // The last drag allowed can be the one that arrives.
+    #expect(move(maxDrags: 1, rests: [700, there]).end == .rests(there))
+}
+
+@Test func aRetryMoveEndsAtThePagesTopOrWhenItCannotRest() {
+    let top = move(rests: [700, 720, 720])
+    #expect(top.end == .rests(720))
+    #expect(top.drags.count == 2)
+    #expect(move(rests: [nil]).end == .moving(drags: 0))
+    #expect(move(rests: [700, nil]).end == .moving(drags: 1))
+    #expect(move(maxDrags: 2, rests: [700, 710, 720]).end == .stuck)
+}

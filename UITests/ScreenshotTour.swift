@@ -252,22 +252,36 @@ final class ScreenshotTour: XCTestCase {
         var screen = 0
         var swept: Set<String> = []
         var rowsSeen: [TourRow] = []
-        func show() -> ShownScreen {
-            screen += 1
+        var moveLog: [String] = []
+        func shoot(_ stem: String) {
             let shot = XCUIScreen.main.screenshot()
-            let png = shot.pngRepresentation
-            let stem = "\(state.name)-\(String(format: "%02d", screen))"
-            save(png, to: folder.appendingPathComponent("\(stem).png"))
+            save(shot.pngRepresentation, to: folder.appendingPathComponent("\(stem).png"))
             let attachment = XCTAttachment(screenshot: shot)
             attachment.name = "\(config)/\(stem)"
             attachment.lifetime = .keepAlways
             add(attachment)
-
+        }
+        func show() -> ShownScreen {
+            screen += 1
+            let stem = "\(state.name)-\(String(format: "%02d", screen))"
+            shoot(stem)
             let shownY = end.exists ? end.frame.minY : nil
-            let (page, rows) = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
-                                     failed: &failed, reported: &reported, retried: &retried, calls: &calls)
-            rowsSeen += rows
-            return ShownScreen(stem: stem, endY: shownY, page: page, rows: rows.filter(\.isInView))
+            let audited = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
+                                pass: .shown(canMove: shownY != nil),
+                                failed: &failed, reported: &reported, retried: &retried, calls: &calls)
+            if let shownY, !audited.toMove.isEmpty {
+                let ended = moveForRetry(app, end: end, from: shownY)
+                moveLog.append("\(stem): moved for a second audit call, end line from y \(shownY); it ended \(ended)")
+                if case .moving = ended {
+                    XCTFail("\(stem): the end line still moved \(Self.maxRestReads) reads after the move for a second audit call")  // tour-failure: state
+                }
+                shoot(AuditLedger.movedStem(stem))
+                _ = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
+                          pass: .moved(audited.toMove),
+                          failed: &failed, reported: &reported, retried: &retried, calls: &calls)
+            }
+            rowsSeen += audited.rows
+            return ShownScreen(stem: stem, endY: shownY, page: audited.page, rows: audited.rows.filter(\.isInView))
         }
         screens: while screen < Self.maxScreensPerState {
             let shown = show()
@@ -343,7 +357,7 @@ final class ScreenshotTour: XCTestCase {
              to: folder.appendingPathComponent("\(state.name).reported.txt"))
         save((["screen\ttype\tseconds\tresult\tload"] + calls).joined(separator: "\n") + "\n",
              to: folder.appendingPathComponent("\(state.name).calls.tsv"))
-        save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
+        save((scrollLog + moveLog).joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
     }
 
     /// Where the top edge of `element` comes to rest; nil when it still
@@ -366,6 +380,17 @@ final class ScreenshotTour: XCTestCase {
         }
         return TourStep.down(from: shownY, maxStep: maxStep, maxDrags: Self.maxDragsPerStep,
                              rested: { rested() }, drag: { drag(app, from: Self.dragFrom, to: Self.dragTo) })
+    }
+
+    /// Moves the page for a second audit call (`TourStep.moveForRetry`).
+    @MainActor
+    private func moveForRetry(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat) -> TourStep.End {
+        let height = app.frame.height
+        return TourStep.moveForRetry(from: shownY, maxDrag: (Self.dragFrom.dy - Self.dragTo.dy) * height,
+                                     maxDrags: Self.maxDragsPerStep, rested: { Self.restingY(end) }, drag: { points in
+            let start = points > 0 ? Self.dragTo : Self.dragFrom
+            drag(app, from: start, to: CGVector(dx: start.dx, dy: start.dy + points / height))
+        })
     }
 
     @MainActor
@@ -479,6 +504,15 @@ final class ScreenshotTour: XCTestCase {
         return nil
     }
 
+    /// Which calls `audit` makes.
+    private enum AuditPass {
+        /// Every type, on a screen as shown; `canMove` is false on a page
+        /// with no end line to move it by.
+        case shown(canMove: Bool)
+        /// These types' second calls, on the screen after `moveForRetry`.
+        case moved([AuditTypePolicy])
+    }
+
     /// Audits what is on screen, one call per type in `AuditPolicy.types`.
     /// First it tells the ledger which elements the screen shows whole,
     /// read from the tree before any call: the audit scrolls the page, so a
@@ -494,16 +528,25 @@ final class ScreenshotTour: XCTestCase {
     /// handler returns false); the others go to `reported`, and text on
     /// Apple's map (`AuditPolicy.liveMap`) to the job log too. A call the
     /// ledger gives a second call (`AuditLedger.retry`) adds its line to
-    /// `retried` and prints it to the job log. Each call's time and whether
-    /// it ran, did not run or was retried go to `calls`, one tab-separated
-    /// line each. Returns the part that shows the page, which the next
-    /// screen must overlap (`TourStep.down`), and the screen's rows.
+    /// `retried` and prints it to the job log. That call comes at once, or,
+    /// when a text rests wholly above the clear top (`AuditScreen.hidesText`),
+    /// in a `moved` pass once this one ends: its type is in `toMove`. Each
+    /// call's time and whether it ran, did not run or was retried go to
+    /// `calls`, one tab-separated line each, a moved pass's under the name of
+    /// the screen it moved. Returns the part that shows the page, which the
+    /// next screen must overlap (`TourStep.down`), and the screen's rows.
     @MainActor
     private func audit(_ app: XCUIApplication, state tourState: TourState, screen: Int, stem: String,
-                       ledger: AuditLedger, clearTop: CGFloat,
+                       ledger: AuditLedger, clearTop: CGFloat, pass: AuditPass,
                        failed: inout [String], reported: inout [String], retried: inout [String],
-                       calls: inout [String]) -> (page: CGRect, rows: [TourRow]) {
+                       calls: inout [String]) -> (page: CGRect, rows: [TourRow], toMove: [AuditTypePolicy]) {
         let state = tourState.name
+        let (types, moved, canMove) = switch pass {
+        case .shown(let canMove): (AuditPolicy.types, false, canMove)
+        case .moved(let types): (types, true, false)
+        }
+        let shot = moved ? AuditLedger.movedStem(stem) : stem
+        var toMove: [AuditTypePolicy] = []
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
         var parts = AuditScreen(clear: clear, bar: nil, barElements: [])
@@ -516,9 +559,9 @@ final class ScreenshotTour: XCTestCase {
             let barElements = bar.map { Self.elements(in: $0).map { Self.key($0) } } ?? []
             parts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
             before = Self.places(in: tree)
-            ledger.showScreen(screen, elements: before, parts: parts)
+            ledger.showScreen(screen, elements: before, parts: parts, moved: moved)
             rows = Self.rows(in: tree, parts: parts)
-            if screen == 1 {
+            if screen == 1, !moved {
                 let id = tourState.readyIdentifier
                 let problems = all.first { $0.identifier == id }.map {
                     Self.coverTop(all, top: clearTop, heading: $0.frame, headingID: id, window: window)
@@ -529,12 +572,13 @@ final class ScreenshotTour: XCTestCase {
                 }
             }
         } catch {
-            ledger.showScreen(screen, elements: [:], parts: parts)
-            let line = "\(stem): could not read the accessibility tree, so every finding here is owed: \(error)"
+            ledger.showScreen(screen, elements: [:], parts: parts, moved: moved)
+            let line = "\(shot): could not read the accessibility tree, so every finding here is owed: \(error)"
             failed.append(line)
             XCTFail(line)  // tour-failure: logged
         }
-        for policy in AuditPolicy.types {
+        let moves = canMove && parts.hidesText(before)
+        for policy in types {
             let name = policy.name
             guard let type = AuditTypes.byName[name] else { continue }
             var fails: [String] = []
@@ -562,7 +606,7 @@ final class ScreenshotTour: XCTestCase {
                         } else {
                             finding = AuditFinding(type: name)
                         }
-                        let line = "\(stem): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
+                        let line = "\(shot): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
                         switch ledger.judge(finding, state: state) {
                         case .fails(let why):
                             fails.append("\(line) | \(why)")
@@ -581,13 +625,15 @@ final class ScreenshotTour: XCTestCase {
                     let thrown = error as NSError
                     let callError = AuditCallError(domain: thrown.domain, code: thrown.code)
                     if let line = ledger.retry(type: name, state: state, error: callError,
-                                               judged: fails.count + reports.count, seconds: seconds) {
+                                               judged: fails.count + reports.count, seconds: seconds, moves: moves,
+                                               endLine: TourID.end) {
                         retried.append(line)
                         print(line)
+                        if moves { toMove.append(policy) }
                         result = "retried"
                     } else {
                         result = "did not run"
-                        let line = "\(stem): [\(name)] audit did not run: \(error)"
+                        let line = "\(shot): [\(name)] audit did not run: \(error)"
                         switch ledger.didNotRun(type: name, state: state, error: callError) {
                         case .fails(let why):
                             fails.append("\(line) | \(why)")
@@ -599,13 +645,13 @@ final class ScreenshotTour: XCTestCase {
                 }
                 calls.append("\(stem)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)"
                              + "\t\(Self.hostLoad())")
-                if result != "retried" { break }
+                if result != "retried" || moves { break }
             }
             failed += fails
             reported += reports
         }
         let endLine = before.first { $0.key.identifier == TourID.end }?.value.first
-        return (parts.visible(in: endLine?.scrollViews ?? []), rows)
+        return (parts.visible(in: endLine?.scrollViews ?? []), rows, toMove)
     }
 
     /// The host's one-minute load average as a whole number, "?" when it

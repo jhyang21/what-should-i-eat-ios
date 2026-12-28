@@ -754,8 +754,9 @@ private let mapCard = rect(0, 182, 440, 774)
 /// `retry` on the current screen of gallery-places after a first call of
 /// 18.9 s.
 private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditCallError = .timeLimit,
-                   judged: Int = 0) -> String? {
-    audit.retry(type: type, state: "gallery-places", error: error, judged: judged, seconds: 18.94)
+                   judged: Int = 0, moves: Bool = false) -> String? {
+    audit.retry(type: type, state: "gallery-places", error: error, judged: judged, seconds: 18.94, moves: moves,
+                endLine: "tour.end")
 }
 
 @Test func aTimeLimitNoTimeoutNamesGetsOneMoreCallPerScreen() {
@@ -782,6 +783,83 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     #expect(retry(audit, error: AuditCallError(domain: AuditCallError.timeLimit.domain, code: -1)) == nil)
     #expect(retry(audit, error: AuditCallError(domain: "NSCocoaErrorDomain", code: AuditCallError.timeLimit.code)) == nil)
     #expect(retry(audit) != nil)
+}
+
+@Test func aTimeoutsTypeIsRetriedOnItsStateOnceThePageMoves() {
+    let audit = ledger(timeouts: [timeout()])
+    show(audit, 7)
+    #expect(retry(audit, "contrast", moves: true)
+        == "gallery-places-07: [contrast] retried after the audit's time limit; first call 18.9 s; "
+        + "second call on gallery-places-07-moved.png")
+    // The moved screen gets no third call, and the timeout allows the second
+    // as it would the first.
+    audit.showScreen(7, elements: [:], parts: parts, moved: true)
+    #expect(retry(audit, "contrast", moves: true) == nil)
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported(allowed))
+}
+
+@Test func anElementOnlyTheTimedOutScreenShowedWholeFails() {
+    let (kept, lost) = (key("kept"), key("lost"))
+    let end = key("End of page", identifier: "tour.end")
+    func finish(ran: Bool = true, later: [AuditElementKey] = []) -> [String] {
+        let audit = ledger()
+        show(audit, 7, whole: [kept, lost, end])
+        #expect(retry(audit, moves: true) != nil)
+        audit.showScreen(7, elements: [kept: [place(24, 162, 342, 40)], lost: [place(24, 830, 342, 40)]],
+                         parts: parts, moved: true)
+        if ran {
+            audit.didRun(type: "trait", state: "gallery-places")
+        } else {
+            #expect(failed(audit.didNotRun(type: "trait", state: "gallery-places", error: .timeLimit)))
+        }
+        if !later.isEmpty {
+            show(audit, 8, whole: later)
+            audit.didRun(type: "trait", state: "gallery-places")
+        }
+        return audit.finish(state: "gallery-places")
+    }
+    #expect(finish() == ["gallery-places: staticText 'lost' was whole only on a screen whose trait call ran out of time, so its second call did not judge it"])
+    #expect(finish(later: [lost]).isEmpty)
+    // The second call's own failure covers its screen.
+    #expect(finish(ran: false).isEmpty)
+}
+
+@Test func aLaterAllowedTimeoutDoesNotExcuseAnElementAMoveLost() {
+    // Blind review: the state-wide `skipped` hid it.
+    let audit = ledger(timeouts: [timeout()])
+    let lost = key("lost")
+    show(audit, 4, whole: [lost])
+    #expect(retry(audit, "contrast", moves: true) != nil)
+    audit.showScreen(4, elements: [:], parts: parts, moved: true)
+    audit.didRun(type: "contrast", state: "gallery-places")
+    show(audit, 5, cut: [lost])
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported(allowed))
+    #expect(audit.finish(state: "gallery-places").count == 1)
+}
+
+@Test func anAllowedSecondTimeoutCoversWhatTheFirstScreenHeld() {
+    // The moved tree may no longer hold an element of the first.
+    let audit = ledger(baseline: [entry("gone")], timeouts: [timeout()])
+    show(audit, 7, whole: [key("gone")])
+    #expect(retry(audit, "contrast", moves: true) != nil)
+    audit.showScreen(7, elements: [:], parts: parts, moved: true)
+    #expect(audit.didNotRun(type: "contrast", state: "gallery-places", error: .timeLimit) == .reported(allowed))
+    #expect(audit.finish(state: "gallery-places").isEmpty)
+}
+
+@Test func aTextWhollyAboveTheClearPartIsHidden() {
+    func hides(_ y: Double, _ height: Double, element: String = "staticText") -> Bool {
+        parts.hidesText([key("a", element: element): [place(24, y, 342, height)]])
+    }
+    // gallery-longPlaces-07 and decide-no-dishes-restrictions-03, small-default.
+    #expect(hides(30.5, 15.7))
+    #expect(hides(5.7, 33.7))
+    #expect(hides(0, 63))
+    #expect(!hides(-2.3, 33.7))
+    #expect(!hides(47.3, 33.7))
+    #expect(!hides(100, 20))
+    #expect(!hides(10, 0))
+    #expect(!hides(10, 20, element: "image"))
 }
 
 @Test func aTimeoutsTypeIsNotRetriedOnItsState() {

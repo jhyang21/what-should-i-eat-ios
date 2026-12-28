@@ -304,12 +304,41 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(len(problems), 2, problems)
         self.assertIn("large-light: 2 audit calls retried after the audit's time limit, over the ceiling of 1",
                       problems[0])
-        self.assertEqual(contact_sheet.retry_problems({"large-light": [self.RETRIED]}), [])
+        self.assertEqual(contact_sheet.retry_problems({"large-light": [self.RETRIED]}, []), [])
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
             summary, _ = self.summarize(Path(tmp))
         self.assertIn("### Audit calls retried", summary)
         self.assertIn("None in any configuration.", summary)
+
+    def test_a_moved_retry_is_a_retry(self):
+        moved = self.RETRIED + "; second call on gallery-chips-01-moved.png"
+        self.assertEqual(contact_sheet.audit_result(moved), "ok")
+        self.assertEqual(contact_sheet.audit_result(moved + " | late"), "1")
+
+    def test_a_moved_second_call_counts_for_the_screen_it_moved(self):
+        # The tour logs both calls under the screen's own name.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            for config in ("large-light", "small-ax3"):
+                folder = Path(tmp) / config
+                (folder / "gallery-chips-02-moved.png").write_bytes((folder / "gallery-chips-02.png").read_bytes())
+                log = folder / "gallery-chips.calls.tsv"
+                rows = log.read_text(encoding="utf-8").replace("\tdid not run\t", "\tretried\t")
+                log.write_text(rows + "gallery-chips-02\tcontrast\t0.6\tran\t300\n", encoding="utf-8")
+            table, _, _, calls = contact_sheet.scan(Path(tmp))
+            _, problems = contact_sheet.timeout_floor(table, calls, self.CHIPS, self.LIGHT, known={})
+        self.assertEqual(problems, [])
+        self.assertEqual([png.stem for png in table["large-light"]["gallery-chips"]],
+                         ["gallery-chips-01", "gallery-chips-02"])
+
+    def test_the_ceiling_does_not_count_a_retry_a_timeout_covers(self):
+        retried = {"large-light": [self.RETRIED] * 2}
+        covered = [("gallery-chips", "elementDetection", ["large-light"])]
+        self.assertEqual(contact_sheet.retry_problems(retried, covered), [])
+        for other in (("gallery-chips", "contrast", ["large-light"]), ("gallery-chips", "elementDetection", ["small-ax3"]),
+                      ("gallery", "elementDetection", ["large-light"])):
+            self.assertEqual(len(contact_sheet.retry_problems(retried, [other])), 1, other)
 
     def test_a_retried_line_that_drifted_or_sits_beside_an_issue_is_counted(self):
         drifted = self.RETRIED.replace("18.9 s", "18.94 s")

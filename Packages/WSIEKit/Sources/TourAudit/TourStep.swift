@@ -64,6 +64,48 @@ public enum TourStep {
         return shownY - y < maxStep ? .rests(y) : .pastOverlap(y, drags: drags)
     }
 
+    /// How far down the tour moves a page before the second call of an audit
+    /// that ran out of time with a text wholly above the clear part, in
+    /// points from where the screen was shown (why: DesignDoc.md, section 9).
+    /// The amount is measured in screenshots runs 5 and 6 of PR 70, not
+    /// derived: on the small phone, moves of 54.5 to 77.5 pt leave no text
+    /// wholly under the status bar (47 pt high) on both screens that timed
+    /// out, and moves up to 67.5 pt leave none on a third. No amount does so
+    /// on every page, as lines set close together always leave one there.
+    /// Owner: tour maintainer. Goes when a probe on a newer Xcode shows no
+    /// timeout with a text wholly under the bar.
+    static let retryMove: CGFloat = 62
+    /// What a slow drag loses before the page follows the finger: drags of
+    /// 371.4 and 420.6 pt moved the page 361.3 and 410.7 pt on the small and
+    /// the large phone (the same runs' scroll logs). Owner and removal:
+    /// `retryMove`'s.
+    static let dragSlop: CGFloat = 10
+    /// How far from `retryMove` the page may rest: 58 to 66 pt lies in the
+    /// ranges `retryMove` was picked from. Owner and removal: `retryMove`'s.
+    static let moveTolerance: CGFloat = 4
+
+    /// Takes the page to `retryMove` below the place where its end line was
+    /// shown at `shownY`, wherever the audit left it: drags of at most
+    /// `maxDrag` points, down when positive, until the end line rests within
+    /// `moveTolerance` of it or a drag leaves the page in place.
+    public static func moveForRetry(from shownY: CGFloat, maxDrag: CGFloat, maxDrags: Int,
+                                    rested: () -> CGFloat?, drag: (CGFloat) -> Void) -> End {
+        guard var y = rested() else { return .moving(drags: 0) }
+        let target = shownY + retryMove
+        var drags = 0
+        while abs(target - y) > moveTolerance {
+            guard drags < maxDrags else { return .stuck }
+            let travel = target - y
+            let length = min(abs(travel) + dragSlop, maxDrag)
+            drag(travel > 0 ? length : -length)
+            drags += 1
+            guard let after = rested() else { return .moving(drags: drags) }
+            if abs(after - y) <= AuditScreen.frameNoise { return .rests(after) }
+            y = after
+        }
+        return .rests(y)
+    }
+
     /// True when the step after a screen shown with its end line at
     /// `shownY` ended at rest at `restY`: the page did not move, so the
     /// screen shown was the bottom. A step that ended at the bottom but

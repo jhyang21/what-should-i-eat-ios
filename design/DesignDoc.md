@@ -1449,9 +1449,10 @@ words under these rules and removes this sentence.
     findings are judged as usual and `<state>.audit.txt` gets a `retried`
     line (state, screen, type and the first call's seconds), which fails no
     test; if it times out again, it fails as above. A type a timeout names
-    is not retried on its state (run 49195459523's three second calls there
-    timed out too; the floor covers them), nor is a call that judged a
-    finding before it ended, since the ledger already holds those verdicts.
+    is not retried in place on its state (run 49195459523's three second
+    calls there timed out too; the floor covers them), nor is a call that
+    judged a finding before it ended, since the ledger already holds those
+    verdicts.
     Evidence: screenshots run 49149211578, attempt 1, small-ax3 shard 2 of
     2: gallery-index-01's elementDetection call gave up after 18.9 s, where
     it took 2.3 s and 2.2 s in that configuration in runs 49098849350 and
@@ -1463,10 +1464,35 @@ words under these rules and removes this sentence.
     run that retried more than `AUDIT_RETRY_CEILING` (1, in
     `scripts/lint_design.py`) calls in one configuration, so a slow host
     cannot hide a screen that now needs a timeout. Owner: design module.
-    Remove the retry, the ceiling and this rule when 10 screenshots runs in
-    a row retry nothing: one sighting in the three runs with call logs puts
+    Remove the retry in place, the ceiling and this rule when 10 screenshots
+    runs in a row retry nothing in place (the next rule's move has its own
+    condition): one sighting in the three runs with call logs puts
     the rate near one run in three, and at that rate 10 clean runs in a row
     come by chance under 2% of the time ((2/3)^10 = 0.017).
+  - **A second call with a text under the status bar** comes after the tour
+    moves the page. When a text rests wholly between the top of the screen
+    and the clear part (`AuditScreen.hidesText`), a call that ran out of
+    time runs again once the screen's other calls end, with the page
+    `TourStep.retryMove` lower than it was shown, on a state a timeout
+    names too. In runs 5 and 6 of PR 70 (seven tours), 4 of the 30 last
+    screens with a text wholly under the status bar ran out of time on
+    contrast, and none of the 244 others did; second calls in place ran out
+    too. The moved screen gets its own `<state>-<NN>-moved.png`, its
+    findings carry that name, and the scroll log says how the move ended;
+    `<state>.calls.tsv` keeps both calls under the screen's own name, so
+    the floor counts the second. The `retried` line names the PNG; the
+    contact sheet does not show it. An element that only the first
+    call's screen showed whole fails the state, unless the second call
+    ran out of time too, which fails or is allowed as above; only the
+    tour's own last line is let off, as the move can push it off the
+    screen. Elements are told apart by type, identifier and words, as in
+    every ledger rule, so one lost by the move passes if another screen
+    shows its double. If the page cannot move that far, the second call runs where it
+    rests. A retry on a state and type a timeout names does not count
+    toward the ceiling: that screen has its timeout. No Mac run has shown
+    yet that the move works. Owner: tour maintainer.
+    Remove the move when a probe on a newer Xcode shows no timeout with a
+    text wholly under the bar.
   - **A simulator that stops answering** stops the tour well before the
     step limit. XCTest prints a step line for every step;
     `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
