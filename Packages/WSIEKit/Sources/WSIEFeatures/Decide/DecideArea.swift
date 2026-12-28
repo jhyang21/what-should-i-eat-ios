@@ -76,14 +76,9 @@ struct DecideTopBar: View {
             if startsOver {
                 WSIETextButton("Start over") { model.startOver(on: revision) }
                     .modifier(TakesActsOnceSettled(model: model))
-            } else {
-                WSIETextButton("Meals") { model.router.present(.meals) }
-                    .accessibilityIdentifier(DecideID.meals)
             }
-            if startsOver {
-                WSIETextButton("Meals") { model.router.present(.meals) }
-                    .accessibilityIdentifier(DecideID.meals)
-            }
+            WSIETextButton("Meals") { model.router.present(.meals) }
+                .accessibilityIdentifier(DecideID.meals)
             WSIETextButton("Settings") { model.router.present(.settings) }
                 .accessibilityIdentifier(DecideID.settings)
         }

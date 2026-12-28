@@ -347,7 +347,10 @@ enum TourChecks {
                            "top bar button \"\(button.label)\" lies over another")
             placed[name] = button.frame
         }
-        guard let meals = placed[homeMeals], let settings = placed[homeSettings] else { return }
+        guard let meals = placed[homeMeals], let settings = placed[homeSettings] else {
+            XCTFail("the two-button top bar was not placed, so nothing checked that it is one row")  // tour-failure: state
+            return
+        }
         XCTAssertEqual(meals.midY, settings.midY, accuracy: frameRounding, "the two-button top bar is not one row")  // tour-failure: state
         XCTAssertLessThan(meals.maxX, settings.minX, "Settings is not to the right of Meals in the two-button top bar")  // tour-failure: state
     }
