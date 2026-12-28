@@ -1503,9 +1503,10 @@ the row says otherwise.
   job that a person or a newer push cancels in the queue looks the same
   without it. The other jobs that need a Mac job (`contact-sheet` and
   `tour-complete`; `vouch` in CI) do not count: they fail or are skipped
-  because it did not pass. When `build` is lost, `tour` and `contact-sheet`
-  are skipped, and `tour-complete` fails on a ready pull request, is skipped
-  on a draft and passes on a manual run.
+  because it did not pass. When `build` is lost, the workflow's conditions
+  skip `tour` and `contact-sheet`, and `tour-complete` fails on a ready
+  pull request, is skipped on a draft and passes on a manual run (no run
+  has lost `build` yet; see below).
   Any other skipped job does not count either, `tour` after a lost `build`
   included: it neither stops a rerun nor starts one.
   It does not rerun a run with a real failure or a job cancelled after it
@@ -1680,10 +1681,11 @@ the row says otherwise.
     none, so no pass can renew itself past the 7 days.
   - *The cost*: the key leaves out the runner image and the simulator
     runtime, which GitHub changes about weekly; the 7 days bound that.
-- CLAUDE.md DoD item 4 gains: "…with the screenshot workflow's
-  `tour-complete` job passed on the ready PR's final head commit; a
-  skipped `tour-complete` is not a pass." A merge without it breaks DoD
-  item 4.
+- CLAUDE.md DoD item 4 asks that the screenshot workflow's `tour-complete`
+  job passed on the ready PR's final head commit, by a full tour in that
+  run or by naming the earlier full tour that passed on the same tour
+  inputs; a draft's tour does not count, and a skipped `tour-complete` is
+  not a pass. A merge without it breaks DoD item 4.
 
 ### 7.2 D4: one test per dropped-act case
 
