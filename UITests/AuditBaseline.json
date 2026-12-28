@@ -427,6 +427,17 @@
       "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
     },
     {
+      "state": "reveal-ask-without",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
+      "label": "sometimes made with cotija. ask for it without.",
+      "configs": [
+        "large-light"
+      ],
+      "reason": "One line, 294 pt wide with 76 pt spare; ink lies inside the frame; the PNG shows all of it. With gallery-diet's \"Sample disclosure\" line, the second one-line notice in WSIEDietNoticeRow the audit flags; on a third, probe the row instead of adding an entry."
+    },
+    {
       "state": "settings-data-switch-on-failed",
       "type": "contrast",
       "element": "button",
