@@ -1741,7 +1741,16 @@ These rules are enforced by checks, not by review.
   moving page and no screen after a drag is shot while the page still moves (gallery-chips
   at AX3 was shot 6 pt short of where it came to rest, run 49092293282); a
   page still moving after `maxRestReads` reads fails the tour, and the
-  scroll log gives each step's wait and how it ended. Screenshots run
+  scroll log gives each step's wait and how it ended. The check that each
+  place has its pin (`nearbyPins`) uses the same pause between its reads,
+  and no run has yet shown that it outlasts a pause in the motion of
+  Apple's map. Owner: tour maintainer (a role). The scroll log starts with
+  each read's time and pin frames. The check stops at its first two equal
+  reads with no fault, so set the last read beside the pin frames in the
+  state's `tree.txt`, saved after the last screen. A `nearby-apple-map`
+  run confirms the pause when the pins kept their places on the map there
+  (a scroll moves them all alike); if they did not, the map gets a pause of
+  its own. Either way this note goes. Screenshots run
   49098849350 waited
   534 s over 205 steps (mean 2.6 s, median 1.4 s, longest 17.5 s): 1.2
   min in large light, 1.4 in large dark, 0.9 in small default and 5.4

@@ -47,18 +47,21 @@ extension TourChecks {
     /// a screen with no row is a fault. Between reads it pauses as the tour
     /// does for a page at rest (`ScreenshotTour.restInterval`); no run has
     /// yet shown that this outlasts a pause in the map's own motion. Owner:
-    /// tour maintainer (a role), who gives Apple's map its own pause if a
-    /// `nearby-apple-map` screenshot shows pins off the places this check
-    /// passed, and drops this note once three tours show none. That none
-    /// sits over the status bar is the tour's own check on every first
-    /// screen (`ClearTop.sitsAbove`).
+    /// tour maintainer (a role). The scroll log gives each read's time and
+    /// pin frames: a `nearby-apple-map` run whose log settles it confirms
+    /// the pause or sets the map's own, and this note goes (DesignDoc.md,
+    /// section 9). That none sits over the status bar is the tour's own
+    /// check on every first screen (`ClearTop.sitsAbove`).
     private static func nearbyPins(_ app: XCUIApplication) {
-        let deadline = Date(timeIntervalSinceNow: statusTimeout)
+        let began = Date()
+        let deadline = began.addingTimeInterval(statusTimeout)
         var last: [CGRect]?
         while true {
             guard let elements = screenElements(app, check: "the pins check") else { return }
             let faults = pinFaults(elements, window: app.windows.firstMatch.frame)
             let pins = elements.filter { $0.identifier == mapPin }.map { $0.frame }
+            ScreenshotTour.checkLog.append(
+                "pins read at \(Date().timeIntervalSince(began)) s: \(pins), faults \(faults)")
             if faults.isEmpty && pins == last { return }
             if Date() >= deadline && (last != nil || !faults.isEmpty) {
                 let problem = faults.isEmpty ? "still moving, last at \(pins)" : faults.joined(separator: "; ")

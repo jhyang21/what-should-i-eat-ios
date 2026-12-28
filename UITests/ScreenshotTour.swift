@@ -65,6 +65,9 @@ final class ScreenshotTour: XCTestCase {
     /// each step's wait.
     static let restInterval: TimeInterval = 0.2
     private static let maxRestReads = 25
+    /// What a state's check has to say of its reads. `visit` empties it
+    /// before the check and starts the state's scroll log with it.
+    @MainActor static var checkLog: [String] = []
 
     @MainActor
     func testTour() throws {
@@ -232,6 +235,7 @@ final class ScreenshotTour: XCTestCase {
             save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
             return
         }
+        Self.checkLog = []
         state.check?(app)
 
         let end = app.descendants(matching: .any)[TourID.end]
@@ -243,7 +247,7 @@ final class ScreenshotTour: XCTestCase {
         // <state>.audit.txt, but they fail no test.
         var retried: [String] = []
         var calls: [String] = []
-        var scrollLog: [String] = []
+        var scrollLog = Self.checkLog
         var reachedBottom = false
         var screen = 0
         var swept: Set<String> = []
