@@ -198,14 +198,14 @@ enum NearbyFixtures {
 
     /// Five Yelp places with long names and addresses, for wrapping at
     /// every text size; five, so "Another place" shows. Synthetic ids.
-    private static let longNameEntries: [(id: String, name: String, meters: Double)] = [
+    private nonisolated static let longNameEntries: [(id: String, name: String, meters: Double)] = [
         ("synthLong000000000001a", "The Grand Northeastern Vietnamese Noodle Kitchen and Late Night Bar", 420), // design-lint: allow fixture data: a distance, not a size
         ("synthLong000000000002b", "Auntie Nguyen's Original Slow Simmered Beef Pho and Fresh Spring Roll House", 760), // design-lint: allow fixture data: a distance, not a size
         ("synthLong000000000003c", "Pho Saigon Number One Famous Family Restaurant of the Tenderloin District", 1_150), // design-lint: allow fixture data: a distance, not a size
         ("synthLong000000000004d", "Little Hanoi Street Food Collective and Neighborhood Noodle Counter", 1_480), // design-lint: allow fixture data: a distance, not a size
         ("synthLong000000000005e", "Golden Lotus Traditional Northern Style Pho Shop and Banh Mi Bakery", 2_240), // design-lint: allow fixture data: a distance, not a size
     ]
-    static let longNamePlaces: [Place] = longNameEntries.enumerated().compactMap { (index, entry) -> Place? in
+    nonisolated static let longNamePlaces: [Place] = longNameEntries.enumerated().compactMap { (index, entry) -> Place? in
         guard let ref = try? PlaceRef(source: .yelp, id: entry.id) else { return nil }
         let step = Double(index) / 1_000 // design-lint: allow fixture data: spreads the pins, not a size
         return Place(
