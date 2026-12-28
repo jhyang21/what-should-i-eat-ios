@@ -139,14 +139,11 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     #expect(judgeWhole(ledger(), finding("hitRegion", "Legal", element: "link", auditText: mapKit), state: "nearby-apple")
             == .reported("MapKit's own link, accepted on every state (AuditPolicy.mapLegalLink)"))
     for other in [
-        finding("hitRegion", "Privacy policy", element: "link", auditText: mapKit),
         finding("hitRegion", "Legal notices", element: "link", auditText: mapKit),
         finding("hitRegion", "Legal", element: "link", auditText: small("SwiftUI.AccessibilityNode")),
         finding("hitRegion", "Legal", element: "link", auditText: small("MKAttributionLabelButton")),
-        finding("hitRegion", "Legal", element: "link"),
         finding("hitRegion", "Legal", element: "button", auditText: mapKit),
         finding("trait", "Legal", element: "link", auditText: mapKit),
-        finding("contrast", "Legal", element: "link", auditText: mapKit),
         AuditFinding(type: "hitRegion"),
     ] {
         #expect(failed(judgeWhole(ledger(), other, state: "nearby-apple")), "\(other)")

@@ -2056,10 +2056,11 @@ def xcode_version(macos_env=None):
 
 
 def check_long_names(sources=None, waivers=None, configs=None):
-    """Every feature fixture that shows long place names, so one whose call
-    uses a list named `long...Places`, has a clipped-text waiver for the
-    place name in every configuration at default text sizes: a name stops at
-    two lines there, and the tour fails on it only on a Mac."""
+    """Every toured feature fixture that shows long place names has a
+    clipped-text waiver for the place name in every configuration at default
+    text sizes: a name stops at two lines there, and the tour fails on it
+    only on a Mac. The check goes by name: it sees a fixture whose own call,
+    trailing closures included, uses a list named `long...Places`."""
     if sources is None:
         sources = [path.read_text(encoding="utf-8") for path in sorted(FEATURES_DIR.rglob("*Fixtures.swift"))]
     if waivers is None:
@@ -2068,10 +2069,13 @@ def check_long_names(sources=None, waivers=None, configs=None):
     waived = {(waiver["state"], config) for waiver in waivers
               if (waiver["type"], waiver["identifier"]) == ("textClipped", "place.row.name")
               for config in waiver["configs"]}
+    toured = tour_state_names()
     problems = []
     for source in sources:
+        code = blank_strings_and_comments(source)
         for match in FIXTURE_NAME.finditer(source):
-            if not LONG_PLACES.search(argument_after(source, match.end(), whole_call=True)):
+            call, _ = groups_after(code, source.index("(", match.start()))
+            if match.group(1) not in toured or not LONG_PLACES.search(call):
                 continue
             missing = [config for config, accessibility in configs.items()
                        if not accessibility and (match.group(1), config) not in waived]

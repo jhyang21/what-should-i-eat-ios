@@ -260,6 +260,7 @@ class Passes(unittest.TestCase):
         "Text(count, format: .number).wsieContentTransition(.number)",
         "store.transition(to: .next)",
         "machine\n    .transition(to: .next)",
+        "let presentationDetents = kinds",
         ".background(status == .pass ? WSIEColor.positiveFill : WSIEColor.cautionFill, in: Capsule())",
         ".overlay(alignment: .topTrailing) { check }",
         ".fill(.clear)",
@@ -784,6 +785,19 @@ class LongNames(unittest.TestCase):
         problems = self.check(dict(self.WAIVER, configs=["large-light"]))
         self.assertEqual(len(problems), 1, problems)
         self.assertTrue(problems[0].endswith("in small-default"), problems)
+
+    def test_a_list_in_a_trailing_closure_is_caught(self):
+        source = 'FeatureFixture("nearby-loading") {\n    parts.yelp = .yelp(.places(longNamePlaces, rung: 0))\n}'
+        problems = lint_design.check_long_names([source], [], self.CONFIGS)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("nearby-loading", problems[0])
+
+    def test_a_comment_or_an_untoured_fixture_needs_none(self):
+        for source in ('// nearby("nearby-loading", places: longNamePlaces)',
+                       'nearby("nearby-loading", wanted: "longNamePlaces")',
+                       'nearby("nearby-untoured", places: longNamePlaces)'):
+            with self.subTest(source=source):
+                self.assertEqual(lint_design.check_long_names([source], [], self.CONFIGS), [])
 
     def test_the_shipped_fixture_is_read(self):
         problems = lint_design.check_long_names(waivers=[])

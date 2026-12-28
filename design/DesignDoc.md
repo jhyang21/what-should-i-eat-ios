@@ -1242,8 +1242,8 @@ words under these rules and removes this sentence.
     unless capped (`textClipped`), and its `identifier` a
     `WSIELineLimitID` value. The tour fails on a clipped-text finding on
     capped text that no entry names (the lint asks for one for each
-    fixture with long place names), and, at the end of each state it
-    ran, on an entry for that state that matched nothing in a listed
+    fixture whose call uses a list named `long...Places`), and, at the
+    end of each state it ran, on an entry for that state that matched nothing in a listed
     configuration. The lint checks the fields, the state and the type,
     that some view passes the id's case to `.wsieLineLimit(…, id:)`, and
     fails past 10 entries; a longer list goes to the design owner first.

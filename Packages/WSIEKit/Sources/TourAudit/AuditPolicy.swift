@@ -5,7 +5,8 @@ import Foundation
 /// type's name; `UITests/ScreenshotTour.swift` maps each name to its
 /// `XCUIAccessibilityAuditType` (DesignDoc.md, section 9).
 public enum AuditRule: Sendable, Equatable {
-    /// Every finding fails the tour.
+    /// Every finding fails the tour, except the one
+    /// `AuditPolicy.mapLegalLink` accepts.
     case failing
     /// A finding fails unless `UITests/AuditBaseline.json` lists it for the
     /// state and configuration. A listed finding the state no longer shows
@@ -68,13 +69,13 @@ public struct AuditTypePolicy: Sendable {
 /// every state: the finding must be on a link with this label, and the
 /// audit's text must name this class. Any other finding of the type fails,
 /// a link of ours with the same label included (DesignDoc.md, section 9).
-public struct AcceptedSystemLink: Sendable {
+struct AcceptedSystemLink: Sendable {
     /// An `AuditPolicy.types` name.
-    public let type: String
+    let type: String
     /// `AuditElementKey.label`, so in lower case.
-    public let label: String
-    public let className: String
-    public let exemption: AuditExemption
+    let label: String
+    let className: String
+    let exemption: AuditExemption
 
     func accepts(_ finding: AuditFinding) -> Bool {
         guard finding.type == type, let element = finding.element else { return false }
