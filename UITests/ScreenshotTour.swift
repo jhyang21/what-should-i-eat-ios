@@ -205,6 +205,19 @@ final class ScreenshotTour: XCTestCase {
         [node] + node.children.flatMap { elements(in: $0) }
     }
 
+    /// Every element's place in a snapshot tree by key, with the scroll
+    /// views above it, outermost first. `scrollViews` are those above `node`.
+    @MainActor
+    private static func places(in node: any XCUIElementSnapshot,
+                               scrollViews: [CGRect] = []) -> [AuditElementKey: [AuditPlace]] {
+        let inside = node.elementType == .scrollView ? scrollViews + [node.frame] : scrollViews
+        var found = [key(node): [AuditPlace(frame: node.frame, scrollViews: scrollViews)]]
+        for child in node.children {
+            found.merge(places(in: child, scrollViews: inside)) { $0 + $1 }
+        }
+        return found
+    }
+
     @MainActor
     private func visit(_ state: TourState, config: String, extraArguments: [String], folder: URL, ledger: AuditLedger,
                        clearTop: CGFloat) {
@@ -457,12 +470,11 @@ final class ScreenshotTour: XCTestCase {
     /// First it tells the ledger which elements the screen shows whole,
     /// read from the tree before any call: the audit scrolls the page, so a
     /// frame read in its handler is not what the screenshot shows (blind
-    /// review of PR 3, H1). Whole is `AuditScreen.showsWhole`; the same test
-    /// on the frame read in the handler says whether the audit measured the
-    /// element whole (`AuditFinding.measuredWhole`). Each finding's line
-    /// gives both frames, the handler's and the one read before the audit,
-    /// so a run shows whether the handler's frame is where the audit
-    /// measured (DesignDoc.md, section 9). On a state's first screen it also
+    /// review of PR 3, H1). Whole is `AuditScreen.showsWhole`;
+    /// `AuditScreen.measuredWhole` asks it of the frame read in the handler.
+    /// Each finding's line gives both frames, the handler's and the one read
+    /// before the audit, so a run shows whether the handler's frame is where
+    /// the audit measured (DesignDoc.md, section 9). On a state's first screen it also
     /// checks that nothing but the status bar sits above the clear top
     /// (`coverTop`), from the same tree read.
     /// A finding the ledger fails goes to `failed` and fails the test (the
@@ -482,7 +494,7 @@ final class ScreenshotTour: XCTestCase {
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
         var parts = AuditScreen(clear: clear, bar: nil, barElements: [])
-        var before: [AuditElementKey: [CGRect]] = [:]
+        var before: [AuditElementKey: [AuditPlace]] = [:]
         var rows: [TourRow] = []
         do {
             let tree = try app.snapshot()  // tour-failure: caught
@@ -490,9 +502,7 @@ final class ScreenshotTour: XCTestCase {
             let bar = all.first { $0.identifier == TourID.pinnedActionBar }
             let barElements = bar.map { Self.elements(in: $0).map { Self.key($0) } } ?? []
             parts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
-            for element in all {
-                before[Self.key(element), default: []].append(element.frame)
-            }
+            before = Self.places(in: tree)
             ledger.showScreen(screen, elements: before, parts: parts)
             rows = Self.rows(in: tree, open: parts.open)
             if screen == 1 {
@@ -527,9 +537,10 @@ final class ScreenshotTour: XCTestCase {
                         if let found = issue.element {
                             let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
                             finding = AuditFinding(type: name, element: key,
-                                                   measuredWhole: parts.showsWhole(found.frame, key: key),
+                                                   measuredWhole: parts.measuredWhole(found.frame, key: key,
+                                                                                      before: before[key] ?? []),
                                                    auditText: issue.detailedDescription)
-                            let earlier = before[key].map { "\($0)" } ?? "none"
+                            let earlier = before[key].map { "\($0.map { $0.frame })" } ?? "none"
                             element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
                             // contact_sheet.py counts the "outside" tags per type
                             // and configuration (DesignDoc.md, section 9).

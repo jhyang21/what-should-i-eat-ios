@@ -1110,7 +1110,15 @@ words under these rules and removes this sentence.
     screenshot shows). Whole means inside the clear part of
     the screen: below the status bar and the blur iOS draws under it,
     inside the window, and above a pinned action bar (`AuditFinding.
-    clearPart`), or for the bar's own elements inside the bar. A finding on
+    clearPart`), or for the bar's own elements inside the bar; and inside
+    every scroll view that holds the element (`AuditPlace`), since the tree
+    gives a frame to text scrolled out of a card. On nearby-long-names the
+    results card's "Close" and heading, scrolled up out of the card, had
+    frames over the map, and the audit's contrast findings there were judged
+    (screenshots run 52219475722). For the handler's frame only the
+    outermost scroll view counts, since the audit's scroll moves the inner
+    ones (`AuditScreen.measuredWhole`). Below, "outside the clear part"
+    means outside it or outside that scroll view. A finding on
     an element the screen does not show whole is owed, not judged: a later
     or earlier screen of the same state where the same audit type ran and
     showed the element whole pays it, and that screen's own finding, if

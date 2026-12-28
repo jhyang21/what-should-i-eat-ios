@@ -8,7 +8,7 @@ public struct AuditFinding: Sendable {
     public let element: AuditElementKey?
     /// Whether the frame the audit reports for the element, read in its
     /// handler after the audit's own scroll, shows whole by
-    /// `AuditScreen.showsWhole`: where it measured the element. Whether the
+    /// `AuditScreen.measuredWhole`: where it measured the element. Whether the
     /// ledger judges or owes the finding rests on the frames read before the
     /// audit, not on this; when it judges a finding measured outside, on a
     /// type that depends on the place (`AuditTypePolicy.judgedWhereMeasured`),
@@ -61,12 +61,26 @@ public struct AuditFinding: Sendable {
     }
 }
 
+/// Where one element sits on a screen: its frame, and the frames of the
+/// scroll views that hold it, outermost first. The element tree gives a
+/// frame to an element scrolled out of its scroll view, and that frame can
+/// lie inside the clear part (DesignDoc.md, section 9).
+public struct AuditPlace: Sendable {
+    public let frame: CGRect
+    public let scrollViews: [CGRect]
+
+    public init(frame: CGRect, scrollViews: [CGRect]) {
+        self.frame = frame
+        self.scrollViews = scrollViews
+    }
+}
+
 /// What one screen leaves uncovered, read from the element tree before the
 /// screen's audit calls. The pinned action bar is opaque: a page element
 /// under it is covered, and only the bar's own elements show whole inside
-/// it. The tour asks the same question of the frames read before the audit
-/// (which elements the screen shows whole) and of the frames read in the
-/// audit's handler (`AuditFinding.measuredWhole`), so one rule answers both.
+/// it. The tour asks it of the places read before the audit (`showsWhole`:
+/// which elements the screen shows whole) and of the frames read in the
+/// audit's handler (`measuredWhole`).
 public struct AuditScreen: Sendable {
     /// The clear part above the bar (`AuditFinding.clearPart`).
     public let open: CGRect
@@ -81,12 +95,25 @@ public struct AuditScreen: Sendable {
         self.barElements = barElements
     }
 
-    /// True when the element at `frame` shows whole: in the clear part, or
-    /// for one of the bar's own elements, inside the bar.
-    public func showsWhole(_ frame: CGRect, key: AuditElementKey) -> Bool {
-        if AuditFinding.showsWhole(frame, in: open) { return true }
+    /// True when the element at `place` shows whole: in every scroll view
+    /// that holds it, and in the clear part, or for one of the bar's own
+    /// elements, inside the bar. Each scroll view is asked on its own, not
+    /// cut to the clear part first: an element taller than the part of a row
+    /// left on screen would count as too big to show more of.
+    public func showsWhole(_ place: AuditPlace, key: AuditElementKey) -> Bool {
+        guard place.scrollViews.allSatisfy({ AuditFinding.showsWhole(place.frame, in: $0) }) else { return false }
+        if AuditFinding.showsWhole(place.frame, in: open) { return true }
         guard let bar, barElements.contains(key) else { return false }
-        return AuditFinding.showsWhole(frame, in: bar)
+        return AuditFinding.showsWhole(place.frame, in: bar)
+    }
+
+    /// True when `frame`, read in the audit's handler, shows whole. The
+    /// handler gives no tree, so the scroll views come from `before`, the
+    /// element's places read before the audit. Only the outermost counts:
+    /// the audit's scroll moves the ones inside it, not the outermost.
+    public func measuredWhole(_ frame: CGRect, key: AuditElementKey, before: [AuditPlace]) -> Bool {
+        let holders: [[CGRect]] = before.isEmpty ? [[]] : before.map { Array($0.scrollViews.prefix(1)) }
+        return holders.contains { showsWhole(AuditPlace(frame: frame, scrollViews: $0), key: key) }
     }
 
     /// How far an edge of `inner` may pass `outer`'s and still count as held.
@@ -273,17 +300,17 @@ public final class AuditLedger {
         self.baseline = keys
     }
 
-    /// Screen `number` of a state (from 1): the frames of every element in
+    /// Screen `number` of a state (from 1): the places of every element in
     /// its tree by key, read before its audit calls run, and what the screen
-    /// leaves uncovered. An element shows whole when one of its frames does
+    /// leaves uncovered. An element shows whole when one of its places does
     /// (`AuditScreen.showsWhole`).
-    public func showScreen(_ number: Int, elements: [AuditElementKey: [CGRect]], parts: AuditScreen) {
+    public func showScreen(_ number: Int, elements: [AuditElementKey: [AuditPlace]], parts: AuditScreen) {
         screen = number
         retried = []
         present = Set(elements.keys)
-        whole = Set(elements.filter { key, frames in frames.contains { parts.showsWhole($0, key: key) } }.keys)
-        shared = elements.compactMapValues { frames in
-            let count = AuditScreen.separate(frames)
+        whole = Set(elements.filter { key, places in places.contains { parts.showsWhole($0, key: key) } }.keys)
+        shared = elements.compactMapValues { places in
+            let count = AuditScreen.separate(places.map(\.frame))
             return count > 1 ? count : nil
         }
     }

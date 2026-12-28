@@ -45,9 +45,9 @@ private let parts = AuditScreen(clear: rect(0, 63, 390, 781), bar: nil, barEleme
 /// Shows screen `number`: one element per key in `whole`, inside the clear
 /// part, and one per key in `cut`, under the status bar.
 private func show(_ audit: AuditLedger, _ number: Int = 1, whole: [AuditElementKey] = [], cut: [AuditElementKey] = []) {
-    var elements: [AuditElementKey: [CGRect]] = [:]
-    for key in whole { elements[key, default: []].append(rect(24, 100, 342, 40)) }
-    for key in cut { elements[key, default: []].append(rect(24, 10, 342, 40)) }
+    var elements: [AuditElementKey: [AuditPlace]] = [:]
+    for key in whole { elements[key, default: []].append(place(24, 100, 342, 40)) }
+    for key in cut { elements[key, default: []].append(place(24, 10, 342, 40)) }
     audit.showScreen(number, elements: elements, parts: parts)
 }
 
@@ -335,7 +335,7 @@ private let underTheClock = finding("contrast", "Lotus Thai", measuredWhole: fal
 
 @Test func aKeyTwoElementsCarryFailsMeasuredOutsideEvenWithAnEntry() {
     let audit = ledger(baseline: [entry("lotus thai")])
-    audit.showScreen(1, elements: [key("Lotus Thai"): [rect(24, 100, 342, 40), rect(24, 300, 342, 40)]], parts: parts)
+    audit.showScreen(1, elements: [key("Lotus Thai"): [place(24, 100, 342, 40), place(24, 300, 342, 40)]], parts: parts)
     #expect(failed(audit.judge(underTheClock, state: "gallery-places")))
 }
 
@@ -393,6 +393,10 @@ private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -
     CGRect(origin: CGPoint(x: x, y: y), size: CGSize(width: width, height: height))
 }
 
+private func place(_ x: Double, _ y: Double, _ width: Double, _ height: Double, in scrollViews: [CGRect] = []) -> AuditPlace {
+    AuditPlace(frame: rect(x, y, width, height), scrollViews: scrollViews)
+}
+
 /// CGRect's `==` comes from CoreGraphics, which this Foundation-only target
 /// does not import on Apple platforms (CI run 49000989862).
 private func same(_ a: CGRect, _ b: CGRect) -> Bool {
@@ -443,17 +447,78 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     // gallery-dish on the small phone: the bar from 724 to 810.
     let button = key("I'm having this", element: "button")
     let screen = AuditScreen(clear: rect(0, 63, 390, 781), bar: rect(0, 724, 390, 86), barElements: [button])
-    #expect(screen.showsWhole(rect(24, 740, 342, 50), key: button))
-    #expect(screen.showsWhole(rect(161, 600, 68, 18), key: key("Pad kra pao")))
+    #expect(screen.showsWhole(place(24, 740, 342, 50), key: button))
+    #expect(screen.showsWhole(place(161, 600, 68, 18), key: key("Pad kra pao")))
     // A dish name the audit scrolled under the opaque bar is covered there,
     // so it does not count as measured whole.
-    #expect(!screen.showsWhole(rect(161, 760, 68, 18), key: key("Pad kra pao")))
+    #expect(!screen.showsWhole(place(161, 760, 68, 18), key: key("Pad kra pao")))
     // The bar's own button outside the bar is not whole either.
-    #expect(!screen.showsWhole(rect(24, 900, 342, 50), key: button))
+    #expect(!screen.showsWhole(place(24, 900, 342, 50), key: button))
     // Without a bar, nothing is the bar's.
     let open = AuditScreen(clear: rect(0, 63, 390, 781), bar: nil, barElements: [button])
-    #expect(open.showsWhole(rect(24, 740, 342, 50), key: button))
-    #expect(!open.showsWhole(rect(24, 20, 342, 50), key: button))
+    #expect(open.showsWhole(place(24, 740, 342, 50), key: button))
+    #expect(!open.showsWhole(place(24, 20, 342, 50), key: button))
+}
+
+/// nearby-long-names on the large phone (screenshots run 52219475722): the
+/// clear part starts at y 78, the map card's scroll view at y 182.
+private let mapScreen = AuditScreen(clear: rect(0, 78, 440, 878), bar: nil, barElements: [])
+private let mapCard = rect(0, 182, 440, 774)
+
+/// Every scroll view has to hold the element, a sideways row and the card
+/// around it alike. One taller than its scroll view is never more whole. A
+/// row half under the status bar does not make its chip too big to show
+/// more of.
+@Test func anElementAScrollViewHidesDoesNotShowWhole() {
+    let close = key("Close", element: "button", identifier: "nearby.close")
+    #expect(mapScreen.showsWhole(place(24, 78, 55.7, 44), key: close))
+    #expect(!mapScreen.showsWhole(place(24, 78, 55.7, 44, in: [mapCard]), key: close))
+    #expect(!mapScreen.showsWhole(place(24, 160, 55.7, 44, in: [mapCard]), key: close))
+    #expect(mapScreen.showsWhole(place(24, 198, 55.7, 44, in: [mapCard]), key: close))
+    let page = rect(0, 0, 440, 956)
+    #expect(mapScreen.showsWhole(place(24, 100, 342, 900, in: [mapCard]), key: close))
+    let row = rect(24, 250, 392, 44)
+    #expect(mapScreen.showsWhole(place(24, 250, 80, 44, in: [mapCard, row]), key: close))
+    #expect(!mapScreen.showsWhole(place(360, 250, 70, 44, in: [mapCard, row]), key: close))
+    #expect(!mapScreen.showsWhole(place(24, 130, 80, 44, in: [mapCard, rect(0, 130, 440, 44)]), key: close))
+    let cutRow = rect(0, 60, 440, 44)
+    #expect(!mapScreen.showsWhole(place(24, 60, 80, 44, in: [page, cutRow]), key: close))
+}
+
+@Test func theBarsOwnElementsStillNeedTheirScrollViews() {
+    let button = key("I'm having this", element: "button")
+    let screen = AuditScreen(clear: rect(0, 63, 390, 781), bar: rect(0, 724, 390, 86), barElements: [button])
+    #expect(screen.showsWhole(place(24, 740, 342, 50, in: [rect(0, 0, 390, 844)]), key: button))
+    #expect(!screen.showsWhole(place(24, 740, 342, 50, in: [rect(0, 0, 390, 700)]), key: button))
+}
+
+/// The audit scrolled the card by 50 pt, and the row with it. An element the
+/// tree did not hold before the audit answers to the clear part only.
+@Test func theHandlersFrameIsHeldToTheOutermostScrollViewOnly() {
+    let chip = key("Open now", element: "button")
+    let before = [place(24, 250, 80, 44, in: [mapCard, rect(0, 250, 440, 44)])]
+    #expect(mapScreen.measuredWhole(rect(24, 200, 80, 44), key: chip, before: before))
+    #expect(!mapScreen.measuredWhole(rect(24, 100, 80, 44), key: chip, before: before))
+    #expect(mapScreen.measuredWhole(rect(24, 100, 80, 44), key: chip, before: []))
+    #expect(!mapScreen.measuredWhole(rect(24, 20, 80, 44), key: chip, before: []))
+}
+
+/// Text hidden on every screen is paid by none, so it fails at the end.
+@Test func aFindingOnTextScrolledOutOfItsCardIsOwedAndPaidWhereItShows() {
+    let close = key("Close", element: "button", identifier: "nearby.close")
+    let hidden = AuditFinding(type: "contrast", element: close, measuredWhole: false, auditText: "")
+    let paid = ledger()
+    paid.showScreen(1, elements: [close: [place(24, 198, 55.7, 44, in: [mapCard])]], parts: mapScreen)
+    paid.didRun(type: "contrast", state: "nearby-long-names")
+    paid.showScreen(2, elements: [close: [place(24, 78, 55.7, 44, in: [mapCard])]], parts: mapScreen)
+    #expect(!failed(paid.judge(hidden, state: "nearby-long-names")))
+    paid.didRun(type: "contrast", state: "nearby-long-names")
+    #expect(paid.finish(state: "nearby-long-names").isEmpty)
+    let unpaid = ledger()
+    unpaid.showScreen(1, elements: [close: [place(24, 78, 55.7, 44, in: [mapCard])]], parts: mapScreen)
+    #expect(!failed(unpaid.judge(hidden, state: "nearby-long-names")))
+    unpaid.didRun(type: "contrast", state: "nearby-long-names")
+    #expect(unpaid.finish(state: "nearby-long-names").count == 1)
 }
 
 @Test func clearTopHeadingMustBeFirstBelowTheStatusBar() {
@@ -712,7 +777,7 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     // review of PR 3, third round, H1).
     let thai = key("Thai")
     let audit = ledger(baseline: [entry("thai")])
-    audit.showScreen(1, elements: [thai: [rect(24, 100, 160, 40), rect(200, 100, 160, 40)]], parts: parts)
+    audit.showScreen(1, elements: [thai: [place(24, 100, 160, 40), place(200, 100, 160, 40)]], parts: parts)
     let verdict = audit.judge(finding("contrast", "Thai"), state: "gallery-places")
     #expect(failed(verdict))
     if case .fails(let why) = verdict { #expect(why.contains("2 elements")) }
@@ -721,13 +786,13 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     // A waiver cannot cover a shared key either.
     let name = key("Lotus Thai", identifier: "place.row.name")
     let waived = ledger(waivers: [waiver])
-    waived.showScreen(1, elements: [name: [rect(24, 100, 342, 40), rect(24, 300, 342, 40)]], parts: parts)
+    waived.showScreen(1, elements: [name: [place(24, 100, 342, 40), place(24, 300, 342, 40)]], parts: parts)
     #expect(failed(waived.judge(finding("textClipped", "Lotus Thai", identifier: "place.row.name"), state: "gallery-places")))
     // Another key on the same screen, carried once, goes through the
     // baseline as usual.
     let mexican = ledger(baseline: [entry("mexican")])
-    mexican.showScreen(1, elements: [thai: [rect(24, 100, 160, 40), rect(200, 100, 160, 40)],
-                                     key("Mexican"): [rect(24, 200, 160, 40)]], parts: parts)
+    mexican.showScreen(1, elements: [thai: [place(24, 100, 160, 40), place(200, 100, 160, 40)],
+                                     key("Mexican"): [place(24, 200, 160, 40)]], parts: parts)
     #expect(mexican.judge(finding("contrast", "Mexican"), state: "gallery-places") == .reported("in the baseline"))
 }
 
@@ -816,7 +881,7 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
 @Test func twoPlateTitlesWithTheSameWordsOnOneScreenStillFail() {
     let title = key("Just tell me", identifier: "wsie.plate")
     let audit = ledger()
-    audit.showScreen(1, elements: [title: [rect(24, 100, 342, 58), rect(24, 300, 342, 58)]], parts: parts)
+    audit.showScreen(1, elements: [title: [place(24, 100, 342, 58), place(24, 300, 342, 58)]], parts: parts)
     #expect(failed(audit.judge(plateFinding(), state: "gallery-buttons")))
     #expect(audit.componentHits[plate.name] == 0)
 }
@@ -898,7 +963,7 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
     // check comes before the component rule.
     let button = key("I'm having this", element: "button", identifier: "wsie.primary")
     let audit = ledger()
-    audit.showScreen(1, elements: [button: [rect(24, 100, 342, 58), rect(24, 300, 342, 58)]], parts: parts)
+    audit.showScreen(1, elements: [button: [place(24, 100, 342, 58), place(24, 300, 342, 58)]], parts: parts)
     #expect(failed(audit.judge(primary(), state: "gallery-buttons")))
     #expect(audit.componentHits[outline.name] == 0)
 }
