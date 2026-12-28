@@ -115,9 +115,10 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     let problems = AuditPolicy.xcodeProblems(running: "26.4")
     let exemptions = AuditPolicy.types.filter { $0.rule.exemption != nil }.count
     #expect(exemptions > 0 && !AuditPolicy.timeouts.isEmpty)
-    // One line for each exemption, one for MapKit's link and one for each
-    // timeout.
-    #expect(problems.count == exemptions + 1 + AuditPolicy.timeouts.count)
+    // One line for each exemption, one for MapKit's link, one for the map's
+    // text and one for each timeout.
+    #expect(problems.count == exemptions + 2 + AuditPolicy.timeouts.count)
+    #expect(problems.contains { $0.contains(AuditPolicy.liveMap.state) })
     #expect(problems.contains { $0.contains("MKAttributionLabel") })
     #expect(problems.allSatisfy { $0.contains("26.4") })
 }
@@ -147,6 +148,23 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
         AuditFinding(type: "hitRegion"),
     ] {
         #expect(failed(judgeWhole(ledger(), other, state: "nearby-apple")), "\(other)")
+    }
+}
+
+@Test func onlyTheLiveMapStateMayReportTextWithNoElement() {
+    let map = AuditPolicy.liveMap
+    let text = AuditFinding(type: map.type)
+    guard case .reported(let why) = judgeWhole(ledger(), text, state: map.state) else {
+        Issue.record("text on the live map must be reported")
+        return
+    }
+    #expect(why.contains("(AuditPolicy.liveMap)"))
+    for state in [map.twin, "\(map.twin)-refined", "gallery-map"] {
+        #expect(failed(judgeWhole(ledger(), text, state: state)), "\(state)")
+    }
+    #expect(failed(judgeWhole(ledger(), finding(map.type, "Sutter St"), state: map.state)))
+    for type in AuditPolicy.typeNames where type != map.type {
+        #expect(failed(judgeWhole(ledger(), AuditFinding(type: type), state: map.state)), "\(type)")
     }
 }
 

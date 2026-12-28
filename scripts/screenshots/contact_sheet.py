@@ -104,7 +104,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lint_design import (  # noqa: E402
     AUDIT_RETRY_CEILING, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    audit_timeouts, estimated_states, known_non_runs, minutes, split_tour,
+    audit_timeouts, estimated_states, known_non_runs, live_map, minutes, split_tour,
     check_tour_matrix, tour_appearances, tour_configs, tour_shards, tour_state_order,
 )
 
@@ -230,6 +230,27 @@ def retry_section(retried):
     return lines + [f"- {config}: {line}" for config, found in retried.items() for line in found] + [""]
 
 
+LIVE_MAP_TAG = "(AuditPolicy.liveMap)"
+
+
+def live_map_section(reported, state):
+    """The summary's list of text the audit reported on Apple's map, the
+    screens per configuration that toured `state`, the one state that shows
+    it (AuditPolicy.liveMap). The count fails nothing; a configuration with
+    none reads 0, since full tours with none remove the rule."""
+    if state is None:
+        return []
+    lines = ["### Text on Apple's map", "",
+             f"Findings with no element on {state}, reported and not failed (AuditPolicy.liveMap; removal rule: "
+             "DesignDoc.md, section 9).", ""]
+    counts = []
+    for config, per_state in reported.items():
+        if state in per_state:
+            found = [line.split(":", 1)[0] for line in per_state[state].splitlines() if line.endswith(LIVE_MAP_TAG)]
+            counts.append(f"- {config}: {len(found)}" + (f" ({', '.join(found)})" if found else ""))
+    return lines + (counts or [f"No configuration toured {state}."]) + [""]
+
+
 def shard_problems(shots):
     """A configuration's baseline files must be one `baseline.json` or
     exactly shards 1 to n of one n, so a lost shard fails here instead of
@@ -329,6 +350,8 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
     retried = retried_calls(audits)
     problems += retry_problems(retried)
     lines += retry_section(retried)
+    named = live_map()
+    lines += live_map_section(reported, named and named[0])
     lines += call_table(states, calls)
     floor_lines, floor_problems = timeout_floor(table, calls, timeouts, appearances, jobs, tour_states, known,
                                                 unfinished, not_counted)

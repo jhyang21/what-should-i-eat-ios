@@ -514,7 +514,7 @@ class Repository(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_waivers", "check_long_names", "check_baseline", "check_audit_policy",
+    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_waivers", "check_long_names", "check_baseline", "check_audit_policy", "check_live_map",
               "check_long_list", "check_color_pairs", "check_tour_time",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_ui_test_ids", "check_feature_rules",
               "check_unbound_marks", "check_seams",
@@ -805,6 +805,59 @@ class LongNames(unittest.TestCase):
     def test_the_shipped_fixture_is_read(self):
         problems = lint_design.check_long_names(waivers=[])
         self.assertTrue(any("nearby-long-names" in p for p in problems), problems)
+
+
+class LiveMap(unittest.TestCase):
+    """One state shows Apple's map, and only it may report map text."""
+
+    POLICY = ('static let liveMap = AcceptedMapText(\n    state: "nearby-apple-map",\n    twin: "nearby-apple",\n'
+              '    type: "elementDetection",\n    exemption: e)\n')
+    SOURCE = 'apple("nearby-apple", on: .plain),\napple("nearby-apple-map", on: .mapKit),\n'
+    STATES = {"nearby-apple", "nearby-apple-map", "nearby-yelp"}
+
+    def check(self, policy=POLICY, source=SOURCE):
+        return lint_design.check_live_map(policy, {"NearbyFixtures.swift": source}, self.STATES)
+
+    def assert_one(self, problems, words):
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(words, problems[0])
+
+    def test_the_named_state_passes(self):
+        self.assertEqual(self.check(), [])
+        self.assertEqual(lint_design.check_live_map(), [])
+        self.assertEqual(lint_design.live_map(), ("nearby-apple-map", "nearby-apple", "elementDetection"))
+
+    def test_the_names_are_checked(self):
+        for old, new, words in (('twin: "nearby-apple"', 'twin: "nearby-nowhere"', "TourRegistry.swift lacks"),
+                                ('twin: "nearby-apple"', 'twin: "nearby-apple-map"', "its own twin"),
+                                ('"elementDetection"', '"trait"', "only elementDetection")):
+            with self.subTest(new=new):
+                self.assert_one(self.check(self.POLICY.replace(old, new)), words)
+
+    def test_a_second_entry_is_caught(self):
+        self.assert_one(self.check(self.POLICY * 2), "2 AcceptedMapText entries")
+
+    def test_another_shape_is_caught(self):
+        problems = self.check(self.POLICY.replace('state: "nearby-apple-map"', "state: name"))
+        self.assertTrue(any("in that order" in p for p in problems), problems)
+
+    def test_another_fixture_on_apples_map_is_caught(self):
+        for call in ('nearby("nearby-yelp", parts: { $0.map = .mapKit })',
+                     'FeatureFixture("nearby-yelp") {\n    parts.map = .mapKit\n}'):
+            with self.subTest(call=call):
+                self.assert_one(self.check(source=self.SOURCE + call), "fixture nearby-yelp shows Apple's map")
+
+    def test_apples_map_as_a_default_is_caught(self):
+        self.assert_one(self.check(source=self.SOURCE + "var map = MapSurface.mapKit\n"), "outside a fixture's own call")
+
+    def test_a_comment_or_the_declaration_is_no_use(self):
+        self.assertEqual(self.check(source=self.SOURCE + "/// `.mapKit`\nstatic let mapKit = MapSurface { }\n"), [])
+
+    def test_an_entry_with_no_fixture_is_caught(self):
+        self.assert_one(self.check(source='apple("nearby-apple", on: .plain)'), "accepts nothing")
+
+    def test_a_fixture_with_no_entry_is_caught(self):
+        self.assert_one(self.check(policy=""), "fixture nearby-apple-map shows Apple's map")
 
 
 class Waivers(unittest.TestCase):

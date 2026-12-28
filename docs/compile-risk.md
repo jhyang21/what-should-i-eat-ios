@@ -920,10 +920,12 @@ Run time (open until the named check passes):
    the clear-top check. Screenshots run 52202490380 flagged the "Legal"
    link as too small, which `AuditPolicy.mapLegalLink` accepts now, and
    the map's `AnnotationContainer` as above the heading, which
-   `ClearTop.sitsAbove` allows now. No tour has run with either.
+   `ClearTop.sitsAbove` allows now. Only `nearby-apple-map` shows this map.
    The map stays inside the safe area (`WSIEMapCardShell` adds no
-   `ignoresSafeArea`). Removed when the screenshot tour passes every
-   Nearby state.
+   `ignoresSafeArea`). Removed when the screenshot tour passes
+   `nearby-apple-map` in all four configurations, its pins and "Legal"
+   link whole above the card (`TourChecks.nearbyResults`,
+   `nearbyMapLegalLink`).
 2. `NearbyYelpLine` — the `openURL` override on the whole attribution
    sends `place_opened` and still opens the page (`.systemAction`). Watch on a device: tap the
    Yelp logo, Yelp opens. Removed after that pass.

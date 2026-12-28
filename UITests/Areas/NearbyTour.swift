@@ -22,6 +22,50 @@ extension TourID {
 extension TourChecks {
     /// Mirrors `WSIEPlaceID.rowNumber`: the number badge of a place row.
     private static let placeRowNumber = "place.row.number"
+    /// Mirrors `WSIEPlaceID.mapPin`: a place's pin on the map.
+    private static let mapPin = "map.pin"
+    /// The label of the link Apple's map must show.
+    private static let mapLegal = "Legal"
+
+    /// A results screen with no sheet over it: its pins, then `checks`.
+    static func nearbyResults(
+        _ checks: @MainActor (XCUIApplication) -> Void...
+    ) -> @MainActor (XCUIApplication) -> Void {
+        { app in
+            nearbyPins(app)
+            for check in checks { check(app) }
+        }
+    }
+
+    /// One pin for each place row, each whole in the window and above the
+    /// card. That none sits over the status bar is the tour's own check on
+    /// every first screen (`ClearTop.sitsAbove`).
+    private static func nearbyPins(_ app: XCUIApplication) {
+        let window = app.windows.firstMatch.frame
+        guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on the results screen",
+                                            check: "the pins check"),
+              let card = elements.first(where: { $0.identifier == TourID.Nearby.results })
+        else { return }
+        let rows = elements.filter { $0.identifier == placeRowNumber }
+        let pins = elements.filter { $0.identifier == mapPin }
+        XCTAssertEqual(pins.count, rows.count, "\(rows.count) place rows but \(pins.count) pins")  // tour-failure: state
+        for pin in pins {
+            let shows = window.contains(pin.frame) && pin.frame.maxY <= card.frame.minY
+            XCTAssertTrue(shows, "pin '\(pin.label)' at \(pin.frame): cut off or under the card at \(card.frame)")  // tour-failure: state
+        }
+    }
+
+    /// Apple's map shows its "Legal" link whole, above the card.
+    static func nearbyMapLegalLink(_ app: XCUIApplication) {
+        let link = app.links.matching(NSPredicate(format: "label == %@", mapLegal)).firstMatch
+        guard link.waitForExistence(timeout: statusTimeout) else {
+            XCTFail("no \(mapLegal) link on Apple's map")  // tour-failure: state
+            return
+        }
+        let card = app.descendants(matching: .any)[TourID.Nearby.results].firstMatch.frame
+        let shows = app.windows.firstMatch.frame.contains(link.frame) && link.frame.maxY <= card.minY
+        XCTAssertTrue(shows, "\(mapLegal) link at \(link.frame): cut off or under the card at \(card)")  // tour-failure: state
+    }
 
     /// With Yelp off in the build, no element on the screen names or
     /// credits Yelp, by its label, value or id (DesignDoc.md, section 2,
@@ -33,12 +77,6 @@ extension TourChecks {
         let texts = elements.flatMap { [$0.label, $0.value as? String ?? "", $0.identifier] }
         let yelp = texts.filter { $0.localizedCaseInsensitiveContains("yelp") }
         XCTAssertTrue(yelp.isEmpty, "the Apple screen names Yelp: \(yelp)")  // tour-failure: state
-    }
-
-    /// The Apple screen after Closer: no word of Yelp, and Closer's tag.
-    static func nearbyAppleRefined(_ app: XCUIApplication) {
-        nearbyNamesNoYelp(app)
-        nearbyRefinementTags(applied: ["Closer"])(app)
     }
 
     /// Every refinement in force is a button that says what a tap does,

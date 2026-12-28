@@ -2540,6 +2540,66 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
     return problems
 
 
+LIVE_MAP = re.compile(r"\bAcceptedMapText\(\s*state:\s*\"([^\"]*)\",\s*twin:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",")
+APPLE_MAP = re.compile(r"\.mapKit\b")
+
+
+def live_map(policy=None):
+    """(state, twin, type) of the AcceptedMapText in AuditPolicy.swift, None
+    when there is none in the shape check_live_map holds it to.
+    contact_sheet.py lists what the tour reports under it."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    found = LIVE_MAP.search(policy)
+    return found.groups() if found else None
+
+
+def check_live_map(policy=None, sources=None, states=None):
+    """At most one state may report text on Apple's map: it and its twin are
+    toured, its type is element detection, and it is the one feature fixture
+    that names `.mapKit`, so the audit reads street names nowhere else
+    (DesignDoc.md, section 9)."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    if sources is None:
+        sources = {path.name: path.read_text(encoding="utf-8") for path in sorted(FEATURES_DIR.rglob("*.swift"))}
+    states = tour_state_names() if states is None else states
+    where = "AuditPolicy.swift"
+    problems = []
+    written = len(re.findall(r"\bAcceptedMapText\(", policy))
+    found = live_map(policy)
+    if written > 1:
+        problems.append(f"{where}: {written} AcceptedMapText entries; one state shows Apple's map")
+    if written and not found:
+        problems.append(f"{where}: AcceptedMapText must give state, twin and type in that order, each a literal")
+    state, twin, type_name = found or (None, None, None)
+    if found:
+        for name in (state, twin):
+            if name not in states:
+                problems.append(f"{where}: AcceptedMapText names state '{name}', which TourRegistry.swift lacks")
+        if state == twin:
+            problems.append(f"{where}: AcceptedMapText names '{state}' as its own twin")
+        if type_name != "elementDetection":
+            problems.append(f"{where}: AcceptedMapText names type '{type_name}'; only elementDetection reads map text")
+    named = []
+    for name, source in sources.items():
+        code = blank_strings_and_comments(source)
+        in_fixtures = 0
+        for match in FIXTURE_NAME.finditer(source):
+            uses = len(APPLE_MAP.findall(groups_after(code, source.index("(", match.start()))[0]))
+            in_fixtures += uses
+            if uses:
+                named.append(match.group(1))
+        if len(APPLE_MAP.findall(code)) > in_fixtures:
+            problems.append(f"{name}: .mapKit outside a fixture's own call; the app names it in AppEnvironment.swift, "
+                            "and a fixture names it where this lint can see which state it is")
+    for name in named:
+        if name != state:
+            problems.append(f"fixture {name} shows Apple's map; only AuditPolicy.liveMap's state may, since the audit "
+                            "reads the street names on it")
+    if found and state not in named:
+        problems.append(f"{where}: no fixture call for {state} names .mapKit, so AcceptedMapText accepts nothing; delete it")
+    return problems
+
+
 def check_dish_art():
     """Every catalogue dish has art that shows only its own food (app-spec G10)."""
     return gen_dish_art.problems()
@@ -2819,7 +2879,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_long_names(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_long_names(), *check_baseline(), *check_audit_policy(), *check_live_map(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

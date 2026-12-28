@@ -583,6 +583,22 @@ class ContactSheet(unittest.TestCase):
         self.assertIn("### Measured outside the clear part", summary)
         self.assertIn("None in any configuration.", summary)
 
+    def test_text_on_apples_map_is_listed_per_config_and_fails_nothing(self):
+        ledger = (SCRIPTS.parent / "Packages/WSIEKit/Sources/TourAudit/AuditLedger.swift").read_text(encoding="utf-8")
+        self.assertIn(contact_sheet.LIVE_MAP_TAG + '")', ledger)
+        line = "gallery-index-0{}: [elementDetection] Potentially inaccessible text | no element | x | text {}"
+        text = "\n".join([line.format(1, contact_sheet.LIVE_MAP_TAG), line.format(2, contact_sheet.LIVE_MAP_TAG),
+                          line.format(2, "(AuditPolicy.mapLegalLink)")])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), reported_text=text)
+            (Path(tmp) / "small-ax3" / "gallery-index.reported.txt").write_text("none\n", encoding="utf-8")
+            with mock.patch.object(contact_sheet, "live_map", return_value=("gallery-index", "t", "elementDetection")):
+                summary, problems = self.summarize(Path(tmp))
+            self.assertEqual(problems, [])
+            self.assertIn("- large-light: 2 (gallery-index-01, gallery-index-02)\n- small-ax3: 0\n", summary)
+            summary, _ = self.summarize(Path(tmp))
+        self.assertIn("No configuration toured nearby-apple-map.", summary)
+
     def shard(self, root, tags):
         """small-ax3 as shards, one baseline per tag ("1-of-2")."""
         folder = root / "small-ax3"

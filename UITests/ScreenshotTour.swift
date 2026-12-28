@@ -487,7 +487,8 @@ final class ScreenshotTour: XCTestCase {
     /// checks that nothing but the status bar sits above the clear top
     /// (`coverTop`), from the same tree read.
     /// A finding the ledger fails goes to `failed` and fails the test (the
-    /// handler returns false); the others go to `reported`. A call the
+    /// handler returns false); the others go to `reported`, and text on
+    /// Apple's map (`AuditPolicy.liveMap`) to the job log too. A call the
     /// ledger gives a second call (`AuditLedger.retry`) adds its line to
     /// `retried` and prints it to the job log. Each call's time and whether
     /// it ran, did not run or was retried go to `calls`, one tab-separated
@@ -564,6 +565,9 @@ final class ScreenshotTour: XCTestCase {
                             return false
                         case .reported(let why):
                             reports.append("\(line) | \(why)")
+                            if AuditPolicy.liveMap.accepts(finding, state: state) {
+                                print("\(line) | \(why)")
+                            }
                             return true
                         }
                     }

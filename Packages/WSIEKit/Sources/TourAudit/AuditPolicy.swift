@@ -5,8 +5,8 @@ import Foundation
 /// type's name; `UITests/ScreenshotTour.swift` maps each name to its
 /// `XCUIAccessibilityAuditType` (DesignDoc.md, section 9).
 public enum AuditRule: Sendable, Equatable {
-    /// Every finding fails the tour, except the one
-    /// `AuditPolicy.mapLegalLink` accepts.
+    /// Every finding fails the tour, except the ones
+    /// `AuditPolicy.mapLegalLink` and `AuditPolicy.liveMap` accept.
     case failing
     /// A finding fails unless `UITests/AuditBaseline.json` lists it for the
     /// state and configuration. A listed finding the state no longer shows
@@ -81,6 +81,27 @@ struct AcceptedSystemLink: Sendable {
         guard finding.type == type, let element = finding.element else { return false }
         return element.element == "link" && element.label == label
             && finding.auditText.split { !$0.isLetter && !$0.isNumber && $0 != "_" }.contains { $0 == className }
+    }
+}
+
+/// The one state that shows Apple's own map, where the audit may read a
+/// street name off the tiles and report it with no element. A finding of
+/// `type` that names no element is reported there; one that names an element
+/// fails, and so does every finding with no element on any other state
+/// (DesignDoc.md, section 9). The design lint checks the names and that no
+/// other fixture shows Apple's map.
+public struct AcceptedMapText: Sendable {
+    /// A `TourState` name.
+    public let state: String
+    /// The state with the same card and pins on a flat colour, where every
+    /// finding fails.
+    public let twin: String
+    /// An `AuditPolicy.types` name.
+    public let type: String
+    let exemption: AuditExemption
+
+    public func accepts(_ finding: AuditFinding, state: String) -> Bool {
+        state == self.state && finding.type == type && finding.element == nil
     }
 }
 
@@ -223,6 +244,32 @@ public enum AuditPolicy {
         )
     )
 
+    /// Street names on Apple's map tiles.
+    public static let liveMap = AcceptedMapText(
+        state: "nearby-apple-map",
+        twin: "nearby-apple",
+        type: "elementDetection",
+        exemption: AuditExemption(
+            reason: """
+                The audit reads text in the pixels and reports "SUTTER ST", a label Apple's tiles draw, as \
+                inaccessible text with no element (probe, run 52255801288, large-light: 25 of 63 passes over \
+                the card on Apple's map, 0 of 42 over the same card on a flat colour). It reads the label in some passes and not in others with the label in the same \
+                place; the cause is not known. The tiles are Apple's, so the label is not ours to describe.
+                """,
+            gate: """
+                nearby-apple, the same card and pins on a flat colour, fails on every finding; so does a \
+                finding here that names an element or is of another type
+                """,
+            owner: "tour maintainer",
+            removeWhen: """
+                Apple's audit stops reporting map labels, shown by three full tours in a row with none in \
+                any configuration (KnownNonRun says what in a row means): both walks down the shipped \
+                card in the probe reported one, so three tours with none are not chance
+                """,
+            probedOnXcode: "27.2"
+        )
+    )
+
     /// Identifiers of the elements `.wsieLineLimit` caps at default text
     /// sizes: a copy of `WSIELineLimitID` in WSIEDesign, which this target
     /// does not import. The design lint checks that the two match.
@@ -318,8 +365,8 @@ public enum AuditPolicy {
     /// Every audit type name, in call order.
     public static var typeNames: [String] { types.map(\.name) }
 
-    /// One line per exemption, accepted system link or timeout probed on
-    /// another Xcode than `running`, the Xcode the tour runs on
+    /// One line per exemption, accepted system link or map text, or timeout,
+    /// probed on another Xcode than `running`, the Xcode the tour runs on
     /// (`xcodebuild -version`).
     public static func xcodeProblems(
         running: String,
@@ -328,7 +375,7 @@ public enum AuditPolicy {
     ) -> [String] {
         var problems: [String] = []
         let exemptions = types.compactMap { type in type.rule.exemption.map { (type.name, $0) } }
-            + [("\(mapLegalLink.className) link", mapLegalLink.exemption)]
+            + [("\(mapLegalLink.className) link", mapLegalLink.exemption), ("\(liveMap.state) map text", liveMap.exemption)]
         for (name, exemption) in exemptions where exemption.probedOnXcode != running {
             problems.append("""
                 AuditPolicy: the \(name) exemption was probed on Xcode \(exemption.probedOnXcode), \

@@ -978,6 +978,38 @@ words under these rules and removes this sentence.
     and never swap a screen's scroll view on the text size, since the audit
     raises the text size as it checks (`WSIEPinnedActionLayout` keeps one
     scroll view and moves only the action; run 48880883893).
+    One state has an exception, for element detection only:
+    `nearby-apple-map` (`AuditPolicy.liveMap`), the one fixture on Apple's
+    own map. The audit reads text in the pixels, street names on Apple's
+    tiles included, and reports some with no element. There such a finding
+    is reported, not failed; the tour prints it in the job log, and the run
+    summary counts it per configuration ("Text on Apple's map"). A finding
+    there that names an element fails, and so does one with no element of
+    another type. `nearby-apple` is its twin, the same card and pins on a
+    flat colour (`MapSurface.plain`), and fails on every finding, as every
+    other state does. The design lint (`check_live_map`) allows one such
+    state, and no other fixture on Apple's map. Evidence (probe,
+    screenshots run 52255801288, large-light, Xcode 27.2; two rounds, each
+    three screens down the card and five passes at the bottom, the second
+    with five more at the top):
+
+    | Card in the probe | Passes that reported text |
+    |---|---|
+    | as shipped, on Apple's map | 12 of 21 |
+    | the same, "Close" and the heading cleared | 12 of 21 |
+    | on a flat colour, two arms | 0 of 42 |
+    | header pinned, on Apple's map | 1 of 21 |
+
+    All 25 are one label, "SUTTER ST", in one place. "Close" is not the
+    cause: it never covers the label, and clearing it changed nothing. The
+    label shows in the same place on passes that report it and passes that
+    do not; the audit's text reader read it in exactly the 25 that do.
+    Scrolling the card changes what it reads. Why, and why it reads
+    "POST ST" and never reports it, is not known. Other configurations
+    were not probed. Owner: tour maintainer (a role). The exception goes
+    when three full tours in a row report none in any configuration; both
+    walks down the shipped card in the probe reported one, so three tours
+    with none are not chance.
   - **Ratcheted types: contrast, and clipped text on uncapped text.** A
     finding passes only when `UITests/AuditBaseline.json` lists it: its
     state, its type, its element (`AuditElementKey`: the element type, the

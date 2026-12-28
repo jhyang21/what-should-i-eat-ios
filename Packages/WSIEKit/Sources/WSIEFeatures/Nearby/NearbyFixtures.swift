@@ -97,9 +97,8 @@ enum NearbyFixtures {
         }),
         // Yelp off in the build, as in the first release: Apple is the one
         // source, so its answer is no fallback.
-        nearby("nearby-apple", wanted: "results from apple, no fallback", parts: {
-            $0.asksYelp = false
-        }, reached: { isApplesOwnAnswer($0) }),
+        appleAnswer("nearby-apple", on: .plain),
+        appleAnswer("nearby-apple-map", on: .mapKit),
         nearby("nearby-apple-refined", wanted: "results from apple, no fallback, Undo", parts: {
             $0.asksYelp = false
         }, refine: .closer, reached: { isApplesOwnAnswer($0) && !$0.undoStack.isEmpty }),
@@ -111,6 +110,16 @@ enum NearbyFixtures {
         }),
         loading(),
     ]
+
+    /// Yelp off in the build and Apple's own answer, on `map`. Only
+    /// `nearby-apple-map` names `.mapKit` (`AuditPolicy.liveMap`); the
+    /// design lint holds the fixtures to it.
+    private static func appleAnswer(_ name: String, on map: MapSurface) -> FeatureFixture {
+        nearby(name, wanted: "results from apple, no fallback", parts: {
+            $0.asksYelp = false
+            $0.map = map
+        }, reached: { isApplesOwnAnswer($0) })
+    }
 
     /// Apple answered, and nothing was asked before it.
     private static func isApplesOwnAnswer(_ model: NearbyModel) -> Bool {

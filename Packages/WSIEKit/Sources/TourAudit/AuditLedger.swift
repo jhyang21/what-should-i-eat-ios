@@ -355,6 +355,10 @@ public final class AuditLedger {
         if AuditPolicy.mapLegalLink.accepts(finding) {
             return .reported("MapKit's own link, accepted on every state (AuditPolicy.mapLegalLink)")
         }
+        let map = AuditPolicy.liveMap
+        if map.accepts(finding, state: state) {
+            return .reported("text on Apple's map, accepted on this state only; \(map.twin) fails on it (AuditPolicy.liveMap)")
+        }
         guard case .failing = policy.rule else {
             guard let element = finding.element else {
                 return .fails("names no element, so nothing can match it")
