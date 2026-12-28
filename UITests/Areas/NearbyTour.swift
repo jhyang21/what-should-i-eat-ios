@@ -39,22 +39,28 @@ extension TourChecks {
 
     /// One pin for each place row, each whole in the window and above the
     /// card. Apple's map adds its pins after the rows show and moves them
-    /// while it settles, so the check reads until the screen holds, for
-    /// `statusTimeout`, and judges the last read. That none sits over the
+    /// while it settles, so the check reads until two reads in a row find no
+    /// fault and the same pins in the same places, and fails when
+    /// `statusTimeout` passes first (a first read with no fault always gets
+    /// a second, however slow the machine). That none sits over the
     /// status bar is the tour's own check on every first screen
     /// (`ClearTop.sitsAbove`).
     private static func nearbyPins(_ app: XCUIApplication) {
         let deadline = Date(timeIntervalSinceNow: statusTimeout)
+        var last: [CGRect]?
         while true {
             guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on the results screen",
                                                 check: "the pins check")
             else { return }
             let faults = pinFaults(elements, window: app.windows.firstMatch.frame)
-            if faults.isEmpty { return }
-            if Date() >= deadline {
-                XCTFail("pins: \(faults.joined(separator: "; "))")  // tour-failure: state
+            let pins = elements.filter { $0.identifier == mapPin }.map { $0.frame }
+            if faults.isEmpty && pins == last { return }
+            if Date() >= deadline && (last != nil || !faults.isEmpty) {
+                let problem = faults.isEmpty ? "still moving, last at \(pins)" : faults.joined(separator: "; ")
+                XCTFail("pins: \(problem)")  // tour-failure: state
                 return
             }
+            last = faults.isEmpty ? pins : nil
         }
     }
 
@@ -85,9 +91,9 @@ extension TourChecks {
             return
         }
         guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on Apple's map",
-                                            check: "the \(mapLegal) check"),
-              let top = cardTop(elements)
-        else {
+                                            check: "the \(mapLegal) check")
+        else { return }
+        guard let top = cardTop(elements) else {
             XCTFail("no card to hold the \(mapLegal) link against")  // tour-failure: state
             return
         }

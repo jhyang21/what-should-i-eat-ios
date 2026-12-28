@@ -850,7 +850,7 @@ class LiveMap(unittest.TestCase):
         self.assert_one(self.check(source=self.SOURCE + "var map = MapSurface.mapKit\n"), "outside a fixture's own call")
 
     def test_a_map_built_past_the_surface_is_caught(self):
-        for view in ("NearbyMap(pins: $0)", "Map(position: $position) { }"):
+        for view in ("NearbyMap(pins: $0)", "Map(position: $position) { }", "Map { }", "MKMapView()"):
             with self.subTest(view=view):
                 source = self.SOURCE + 'nearby("nearby-yelp", parts: { $0.map = MapSurface { ' + view + " } })\n"
                 self.assert_one(self.check(source=source), "builds Apple's map itself")

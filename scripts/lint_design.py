@@ -2542,7 +2542,7 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
 
 LIVE_MAP = re.compile(r"\bAcceptedMapText\(\s*state:\s*\"([^\"]*)\",\s*twin:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",")
 APPLE_MAP = re.compile(r"\.mapKit\b")
-MAP_VIEW = re.compile(r"\b(?:NearbyMap|Map)\(")
+MAP_VIEW = re.compile(r"\b(?:NearbyMap|MKMapView)\b|\bMap\s*(?:<[^>]*>\s*)?[({]|\bMap\.init\b")
 
 # The files that build Apple's map: NearbyMap's own body, and `.mapKit`.
 MAP_VIEW_FILES = {"NearbyResults.swift", "MapSurface.swift"}
@@ -2561,7 +2561,7 @@ def check_live_map(policy=None, sources=None, states=None):
     """At most one state may report text on Apple's map: it and its twin are
     toured, its type is element detection, and it is the one feature fixture
     that names `.mapKit`, so the audit reads street names nowhere else
-    (DesignDoc.md, section 9)."""
+    (DesignDoc.md, section 9). No file but MAP_VIEW_FILES builds the map."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     if sources is None:
         sources = {path.name: path.read_text(encoding="utf-8") for path in sorted(FEATURES_DIR.rglob("*.swift"))}

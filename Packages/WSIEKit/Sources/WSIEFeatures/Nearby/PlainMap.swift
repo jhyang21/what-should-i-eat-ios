@@ -44,16 +44,17 @@ nonisolated enum PlainMapPlacement {
     /// east right, each direction spread over all the room it has, with
     /// every pin of `pinSize` inside `margin`. Pins level with each other
     /// sit in the middle of that direction. Distances do not keep their
-    /// shape: this is no map, and spread pins do not cover each other on the
-    /// small map an accessibility text size leaves.
+    /// shape: this is no map, and spread out, the fixtures' pins do not
+    /// cover each other on the small map an accessibility text size leaves
+    /// (`PlainMapPlacementTests`).
     static func points(for pins: [NearbyMapPin], in size: CGSize, pinSize: CGSize) -> [CGPoint] {
         guard let south = pins.map(\.latitude).min(), let north = pins.map(\.latitude).max(),
               let west = pins.map(\.longitude).min(), let east = pins.map(\.longitude).max() else { return [] }
         let group = CGRect(x: west, y: south, width: east - west, height: north - south)
         let map = CGRect(origin: .zero, size: size)
         let room = map.insetBy(dx: margin, dy: margin)
-        let across = scale(room.isNull ? 0 : room.width - pinSize.width, over: group.width)
-        let up = scale(room.isNull ? 0 : room.height - pinSize.height, over: group.height)
+        let across = scale(room.width - pinSize.width, over: group.width)
+        let up = scale(room.height - pinSize.height, over: group.height)
         return pins.map { pin in
             CGPoint(x: map.midX + (pin.longitude - group.midX) * across,
                     y: map.midY - (pin.latitude - group.midY) * up)

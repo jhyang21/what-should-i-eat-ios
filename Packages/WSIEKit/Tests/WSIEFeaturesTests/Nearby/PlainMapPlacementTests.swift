@@ -63,7 +63,7 @@ nonisolated struct PlainMapPlacementTests {
 
     /// The small phone's map at AX3 is `WSIESize.mapPeek` high, and a pin
     /// there is about 49 pt across.
-    @Test(arguments: [PlaceFixtures.yelp, PlaceFixtures.apple])
+    @Test(arguments: [PlaceFixtures.yelp, PlaceFixtures.apple, Array(NearbyFixtures.longNamePlaces.prefix(3))])
     func noFixturePinCoversAnotherOnTheSmallestMap(_ places: [Place]) throws {
         let pins = places.enumerated().compactMap { NearbyMapPin(place: $0.element, number: $0.offset + 1) }
         let pin = CGSize(width: 49, height: 49)
