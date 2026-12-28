@@ -172,10 +172,10 @@ final class ScreenshotTour: XCTestCase {
         guard heading.waitForExistence(timeout: Self.readyTimeout) else { return nil }
         let frame = heading.frame
         let top = frame.minY
-        let windowTop = app.windows.firstMatch.frame.minY
+        let window = app.windows.firstMatch.frame
         do {
             for problem in Self.coverTop(Self.elements(in: try app.snapshot()), top: top, heading: frame,  // tour-failure: caught
-                                         headingID: TourID.galleryIndex, windowTop: windowTop) {
+                                         headingID: TourID.galleryIndex, window: window) {
                 XCTFail("launch: \(problem)")  // tour-failure: clear-top
             }
         } catch {
@@ -189,10 +189,10 @@ final class ScreenshotTour: XCTestCase {
     /// covers the top of the page, so the clear top is wrong there.
     @MainActor
     private static func coverTop(_ all: [any XCUIElementSnapshot], top: CGFloat, heading: CGRect, headingID: String,
-                                 windowTop: CGFloat) -> [String] {
+                                 window: CGRect) -> [String] {
         all.filter {
             $0.identifier != headingID
-                && ClearTop.sitsAbove($0.frame, top: top, heading: heading, windowTop: windowTop,
+                && ClearTop.sitsAbove($0.frame, top: top, heading: heading, window: window,
                                       isOther: $0.elementType == .other, label: $0.label, identifier: $0.identifier)
         }.map {
             "\($0.elementType) '\($0.label)' (id '\($0.identifier)', \($0.frame.size.width) wide) at y \($0.frame.minY) starts above the clear top (y \(top)) without holding \(headingID), so something other than the status bar covers the top of the page; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)"
@@ -498,7 +498,7 @@ final class ScreenshotTour: XCTestCase {
             if screen == 1 {
                 let id = tourState.readyIdentifier
                 let problems = all.first { $0.identifier == id }.map {
-                    Self.coverTop(all, top: clearTop, heading: $0.frame, headingID: id, windowTop: window.minY)
+                    Self.coverTop(all, top: clearTop, heading: $0.frame, headingID: id, window: window)
                 } ?? ["\(id) is not in the tree, so the clear top cannot be checked here"]
                 for problem in problems {
                     failed.append("\(stem): \(problem)")

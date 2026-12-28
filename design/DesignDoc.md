@@ -1175,7 +1175,11 @@ words under these rules and removes this sentence.
     its first heading fails there and not only on the index. An element
     whose frame holds the heading's is a container whatever its
     type: iOS 26 puts a full-window `Toolbar` in every page's tree (run
-    49000989956), so a list of container types cannot stay complete. An
+    49000989956), so a list of container types cannot stay complete. A
+    ready element taller than the screen, such as Nearby's results card,
+    counts only down to the window's bottom, since no frame of the window
+    holds the rest (nearby-long-names, run 52202490380); a bar over its top
+    does not reach that far, so it still fails. An
     element of type Other never counts in two cases, both from run
     49052112064: when it has no label and no identifier, which makes it
     layout or decoration such as the status-bar backdrop (section 2,

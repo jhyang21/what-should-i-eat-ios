@@ -147,8 +147,11 @@ public enum ClearTop {
     /// holds the heading's is a container whatever its type: iOS 26 puts a
     /// full-window 'Toolbar' in every page's tree (screenshots run
     /// 49000989956), so the tour judges by geometry, not by a list of
-    /// container types. Frames that end above `windowTop` are scrolled off
-    /// screen.
+    /// container types. A heading may run past `window`'s bottom, as a
+    /// results card taller than the screen does; only its part above that
+    /// edge has to be held, since no frame of the window can hold the rest
+    /// (nearby-long-names, screenshots run 52202490380). Frames that end above
+    /// the window's top are scrolled off screen.
     ///
     /// An element of type Other (`isOther`) never counts when it has no
     /// label and no identifier, which makes it layout or decoration, or when
@@ -159,14 +162,22 @@ public enum ClearTop {
     /// backdrop (y 0 to 62 on the large phone, 440 wide, no label), the
     /// scroll indicator (30 wide, labelled 'Vertical scroll bar, 2 pages')
     /// and its thumb (3 wide, no label).
-    public static func sitsAbove(_ f: CGRect, top: CGFloat, heading h: CGRect, windowTop: CGFloat,
+    public static func sitsAbove(_ f: CGRect, top: CGFloat, heading: CGRect, window: CGRect,
                                  isOther: Bool, label: String, identifier: String) -> Bool {
         if isOther && ((label.isEmpty && identifier.isEmpty) || f.size.width < AuditTokens.minTapTarget) {
             return false
         }
-        return f.size.width > 0 && f.size.height > 0 && !AuditScreen.holds(f, h)
-            && f.origin.y + f.size.height > windowTop
+        return f.size.width > 0 && f.size.height > 0 && !AuditScreen.holds(f, shown(heading, in: window))
+            && f.origin.y + f.size.height > window.origin.y
             && f.origin.y < top - AuditScreen.frameNoise
+    }
+
+    /// `heading` cut at the bottom of `window`; all of it when none of it is
+    /// above that edge.
+    private static func shown(_ heading: CGRect, in window: CGRect) -> CGRect {
+        let above = window.origin.y + window.size.height - heading.origin.y
+        guard above > 0, above < heading.size.height else { return heading }
+        return CGRect(origin: heading.origin, size: CGSize(width: heading.size.width, height: above))
     }
 }
 

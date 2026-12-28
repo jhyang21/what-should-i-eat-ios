@@ -440,8 +440,8 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     // The small phone right after launch: the heading at 63 pt.
     let heading = rect(24, 63, 286, 120)
     let above = { (frame: CGRect) in
-        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, windowTop: 0, isOther: false, label: "",
-                           identifier: "")
+        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, window: rect(0, 0, 390, 844),
+                           isOther: false, label: "", identifier: "")
     }
     #expect(!above(heading))
     // A row that does not hold the heading: float noise above the top is not
@@ -465,8 +465,8 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     // The large phone's index in run 49052112064: the heading at 78 pt.
     let heading = rect(24, 78, 263.3, 36)
     let above = { (frame: CGRect, isOther: Bool, label: String, identifier: String) in
-        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, windowTop: 0, isOther: isOther, label: label,
-                           identifier: identifier)
+        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, window: rect(0, 0, 440, 956),
+                           isOther: isOther, label: label, identifier: identifier)
     }
     let scrollBar = "Vertical scroll bar, 2 pages"
     // The status-bar backdrop: an Other with no label and no identifier.
@@ -491,8 +491,8 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     // Small phone at AX3, same run: the wrapped heading's row ends at x 366,
     // past the indicator's x 357, so the two share a column and only the
     // width rule keeps the indicator out.
-    #expect(!ClearTop.sitsAbove(rect(357, 47.3, 30, 749.3), top: 63, heading: rect(24, 63, 342, 120), windowTop: 0,
-                                isOther: true, label: scrollBar, identifier: ""))
+    #expect(!ClearTop.sitsAbove(rect(357, 47.3, 30, 749.3), top: 63, heading: rect(24, 63, 342, 120),
+                                window: rect(0, 0, 390, 844), isOther: true, label: scrollBar, identifier: ""))
 }
 
 @Test func clearTopHoldsOnEveryStatesFirstScreen() {
@@ -500,7 +500,8 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     // card, far below the clear top (78 pt), and the full-window map holds it.
     let heading = rect(24, 700, 200, 36)
     let above = { (frame: CGRect) in
-        ClearTop.sitsAbove(frame, top: 78, heading: heading, windowTop: 0, isOther: false, label: "x", identifier: "")
+        ClearTop.sitsAbove(frame, top: 78, heading: heading, window: rect(0, 0, 440, 956), isOther: false, label: "x",
+                           identifier: "")
     }
     #expect(!above(rect(0, 0, 440, 956)))
     // A pin or a text under the clock counts, though it starts well above
@@ -508,6 +509,29 @@ private func same(_ a: CGRect, _ b: CGRect) -> Bool {
     #expect(above(rect(100, 40, 30, 30)))
     #expect(!above(rect(100, 78, 30, 30)))
     #expect(!above(rect(100, 300, 30, 30)))
+}
+
+@Test func clearTopAsksAFrameToHoldOnlyTheHeadingsPartInTheWindow() {
+    // nearby-long-names on the large phone, screenshots run 52202490380: the
+    // ready element is the results card, which runs past the window's bottom.
+    let window = rect(0, 0, 440, 956)
+    let above = { (frame: CGRect, heading: CGRect) in
+        ClearTop.sitsAbove(frame, top: 78, heading: heading, window: window, isOther: false, label: "",
+                           identifier: "AnnotationContainer")
+    }
+    let card = rect(0, 198, 440, 828)
+    #expect(!above(window, card))
+    // A real cover still fails: a bar over the page's top, a banner across
+    // the card's own top, a column down the window's side, and a frame that
+    // stops one pixel (1/3 pt at 3x) short of the window's bottom.
+    #expect(above(rect(0, 0, 440, 107), card))
+    #expect(above(rect(0, 60, 440, 300), card))
+    #expect(above(rect(0, 0, 200, 956), card))
+    #expect(above(rect(0, 0, 440, 956 - 1.0 / 3), card))
+    // The window does not hold a heading wholly below it, or one that starts
+    // above it.
+    #expect(above(window, rect(0, 956, 440, 40)))
+    #expect(above(window, rect(0, -20, 440, 120)))
 }
 
 @Test func clearTopMovesOnlyByMoreThanFloatNoise() {
@@ -728,8 +752,8 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     // heading's still holds it; 0.02 pt short, it sits above the heading.
     let heading = rect(24, 63, 286, 120)
     let above = { (frame: CGRect) in
-        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, windowTop: 0, isOther: false, label: "",
-                           identifier: "")
+        ClearTop.sitsAbove(frame, top: heading.origin.y, heading: heading, window: rect(0, 0, 390, 844),
+                           isOther: false, label: "", identifier: "")
     }
     #expect(!above(rect(0, 0, 390, 182.995)))
     #expect(above(rect(0, 0, 390, 182.98)))
