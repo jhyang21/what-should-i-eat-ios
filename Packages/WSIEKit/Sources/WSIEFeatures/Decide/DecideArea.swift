@@ -72,7 +72,7 @@ struct DecideTopBar: View {
     let startsOver: Bool
 
     var body: some View {
-        HStack(spacing: WSIESpace.s2) {
+        WSIETopBar() {
             if startsOver {
                 WSIETextButton("Start over") { model.startOver(on: revision) }
                     .modifier(TakesActsOnceSettled(model: model))
@@ -80,7 +80,6 @@ struct DecideTopBar: View {
                 WSIETextButton("Meals") { model.router.present(.meals) }
                     .accessibilityIdentifier(DecideID.meals)
             }
-            Spacer(minLength: 0)
             if startsOver {
                 WSIETextButton("Meals") { model.router.present(.meals) }
                     .accessibilityIdentifier(DecideID.meals)
