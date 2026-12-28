@@ -2542,6 +2542,10 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
 
 LIVE_MAP = re.compile(r"\bAcceptedMapText\(\s*state:\s*\"([^\"]*)\",\s*twin:\s*\"([^\"]*)\",\s*type:\s*\"([^\"]*)\",")
 APPLE_MAP = re.compile(r"\.mapKit\b")
+MAP_VIEW = re.compile(r"\b(?:NearbyMap|Map)\(")
+
+# The files that build Apple's map: NearbyMap's own body, and `.mapKit`.
+MAP_VIEW_FILES = {"NearbyResults.swift", "MapSurface.swift"}
 
 
 def live_map(policy=None):
@@ -2588,6 +2592,8 @@ def check_live_map(policy=None, sources=None, states=None):
             in_fixtures += uses
             if uses:
                 named.append(match.group(1))
+        if MAP_VIEW.search(code) and name not in MAP_VIEW_FILES:
+            problems.append(f"{name}: builds Apple's map itself; name MapSurface.mapKit, so this lint sees who shows it")
         if len(APPLE_MAP.findall(code)) > in_fixtures:
             problems.append(f"{name}: .mapKit outside a fixture's own call; the app names it in AppEnvironment.swift, "
                             "and a fixture names it where this lint can see which state it is")

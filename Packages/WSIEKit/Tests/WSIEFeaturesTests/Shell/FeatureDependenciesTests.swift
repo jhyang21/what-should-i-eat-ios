@@ -12,8 +12,11 @@ extension MainActorTests {
     struct FeatureDependenciesTests {
         @Test func replacingInstallBoundKeepsEverythingElse() throws {
             var parts = FixtureParts()
-            let drawn = Drawn()
-            parts.map = MapSurface { _ in drawn.view() }
+            var drawn = 0
+            parts.map = MapSurface { _ in
+                drawn += 1
+                return EmptyView()
+            }
             let deps = try FeatureDependencies.fixture(parts)
             let rebuilt = try FeatureDependencies.fixture(FixtureParts())
             let replaced = deps.replacingInstallBound(
@@ -29,17 +32,7 @@ extension MainActorTests {
             #expect(replaced.location as AnyObject !== rebuilt.location as AnyObject)
             #expect(replaced.directions as AnyObject === deps.directions as AnyObject)
             _ = replaced.map.view(pins: [])
-            #expect(drawn.count == 1)
-        }
-
-        /// Counts the times its surface was asked for a view.
-        private final class Drawn {
-            var count = 0
-
-            func view() -> some View {
-                count += 1
-                return EmptyView()
-            }
+            #expect(drawn == 1)
         }
 
         /// The copy's Yelp switch is the search's own source list. A fixture

@@ -21,8 +21,8 @@
 #
 # While the tour runs, the audit's own log lines that quote text it reports as
 # inaccessible go to build/logs/audit-text-<name>.log. A failure there warns
-# and never fails the job, and an empty file proves nothing (docs/app-spec.md,
-# 7.5).
+# and never fails the job, and a file with no such line proves nothing
+# (docs/app-spec.md, 7.5).
 #
 # The tour also gets the Xcode version this runner selected, so it can fail
 # when an audit exemption was probed on another (AuditPolicy.xcodeProblems).

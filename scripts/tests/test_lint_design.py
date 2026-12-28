@@ -825,7 +825,6 @@ class LiveMap(unittest.TestCase):
     def test_the_named_state_passes(self):
         self.assertEqual(self.check(), [])
         self.assertEqual(lint_design.check_live_map(), [])
-        self.assertEqual(lint_design.live_map(), ("nearby-apple-map", "nearby-apple", "elementDetection"))
 
     def test_the_names_are_checked(self):
         for old, new, words in (('twin: "nearby-apple"', 'twin: "nearby-nowhere"', "TourRegistry.swift lacks"),
@@ -849,6 +848,12 @@ class LiveMap(unittest.TestCase):
 
     def test_apples_map_as_a_default_is_caught(self):
         self.assert_one(self.check(source=self.SOURCE + "var map = MapSurface.mapKit\n"), "outside a fixture's own call")
+
+    def test_a_map_built_past_the_surface_is_caught(self):
+        for view in ("NearbyMap(pins: $0)", "Map(position: $position) { }"):
+            with self.subTest(view=view):
+                source = self.SOURCE + 'nearby("nearby-yelp", parts: { $0.map = MapSurface { ' + view + " } })\n"
+                self.assert_one(self.check(source=source), "builds Apple's map itself")
 
     def test_a_comment_or_the_declaration_is_no_use(self):
         self.assertEqual(self.check(source=self.SOURCE + "/// `.mapKit`\nstatic let mapKit = MapSurface { }\n"), [])

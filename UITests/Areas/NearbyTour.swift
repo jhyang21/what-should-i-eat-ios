@@ -38,21 +38,43 @@ extension TourChecks {
     }
 
     /// One pin for each place row, each whole in the window and above the
-    /// card. That none sits over the status bar is the tour's own check on
-    /// every first screen (`ClearTop.sitsAbove`).
+    /// card. Apple's map adds its pins after the rows show and moves them
+    /// while it settles, so the check reads until the screen holds, for
+    /// `statusTimeout`, and judges the last read. That none sits over the
+    /// status bar is the tour's own check on every first screen
+    /// (`ClearTop.sitsAbove`).
     private static func nearbyPins(_ app: XCUIApplication) {
-        let window = app.windows.firstMatch.frame
-        guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on the results screen",
-                                            check: "the pins check"),
-              let card = elements.first(where: { $0.identifier == TourID.Nearby.results })
-        else { return }
+        let deadline = Date(timeIntervalSinceNow: statusTimeout)
+        while true {
+            guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on the results screen",
+                                                check: "the pins check")
+            else { return }
+            let faults = pinFaults(elements, window: app.windows.firstMatch.frame)
+            if faults.isEmpty { return }
+            if Date() >= deadline {
+                XCTFail("pins: \(faults.joined(separator: "; "))")  // tour-failure: state
+                return
+            }
+        }
+    }
+
+    private static func pinFaults(_ elements: [any XCUIElementSnapshot], window: CGRect) -> [String] {
+        guard let top = cardTop(elements) else { return ["no card on the screen"] }
         let rows = elements.filter { $0.identifier == placeRowNumber }
         let pins = elements.filter { $0.identifier == mapPin }
-        XCTAssertEqual(pins.count, rows.count, "\(rows.count) place rows but \(pins.count) pins")  // tour-failure: state
-        for pin in pins {
-            let shows = window.contains(pin.frame) && pin.frame.maxY <= card.frame.minY
-            XCTAssertTrue(shows, "pin '\(pin.label)' at \(pin.frame): cut off or under the card at \(card.frame)")  // tour-failure: state
+        let count = pins.count == rows.count ? [] : ["\(rows.count) place rows but \(pins.count) pins"]
+        return count + pins.filter { !window.contains($0.frame) || $0.frame.maxY > top }.map {
+            "'\($0.label)' at \($0.frame) is cut off or under the card, which starts at y \(top)"
         }
+    }
+
+    /// The card's top edge: the innermost scroll view that holds the
+    /// results. `nearby.results` itself starts below the card's padding.
+    private static func cardTop(_ elements: [any XCUIElementSnapshot]) -> CGFloat? {
+        elements.filter { view in
+            view.elementType == .scrollView
+                && ScreenshotTour.elements(in: view).contains { $0.identifier == TourID.Nearby.results }
+        }.map { $0.frame.minY }.max()
     }
 
     /// Apple's map shows its "Legal" link whole, above the card.
@@ -62,9 +84,15 @@ extension TourChecks {
             XCTFail("no \(mapLegal) link on Apple's map")  // tour-failure: state
             return
         }
-        let card = app.descendants(matching: .any)[TourID.Nearby.results].firstMatch.frame
-        let shows = app.windows.firstMatch.frame.contains(link.frame) && link.frame.maxY <= card.minY
-        XCTAssertTrue(shows, "\(mapLegal) link at \(link.frame): cut off or under the card at \(card)")  // tour-failure: state
+        guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on Apple's map",
+                                            check: "the \(mapLegal) check"),
+              let top = cardTop(elements)
+        else {
+            XCTFail("no card to hold the \(mapLegal) link against")  // tour-failure: state
+            return
+        }
+        let shows = app.windows.firstMatch.frame.contains(link.frame) && link.frame.maxY <= top
+        XCTAssertTrue(shows, "\(mapLegal) link at \(link.frame): cut off or under the card, which starts at y \(top)")  // tour-failure: state
     }
 
     /// With Yelp off in the build, no element on the screen names or

@@ -1,8 +1,6 @@
 #if DEBUG
-import Foundation
 import SwiftUI
 import WSIEDesign
-import WSIEServices
 
 extension MapSurface {
     /// The pins on a flat colour: no text, no network.
@@ -37,26 +35,35 @@ struct PlainMap: View {
 
 /// Where `PlainMap` puts each pin.
 nonisolated enum PlainMapPlacement {
+    /// The least gap between a pin and the map's edges. The tour fails when
+    /// an element starts above the gallery index's heading, which sits this
+    /// far under the status bar (`ClearTop` in TourAudit).
+    static let margin = WSIESpace.s4
+
     /// The centre of each pin in `size`, in the order of `pins`: north up,
-    /// east right, one scale for both directions, the whole group centred
-    /// and as large as fits with every pin of `pinSize` inside. Pins at one
-    /// point sit at the centre.
+    /// east right, each direction spread over all the room it has, with
+    /// every pin of `pinSize` inside `margin`. Pins level with each other
+    /// sit in the middle of that direction. Distances do not keep their
+    /// shape: this is no map, and spread pins do not cover each other on the
+    /// small map an accessibility text size leaves.
     static func points(for pins: [NearbyMapPin], in size: CGSize, pinSize: CGSize) -> [CGPoint] {
-        guard let south = pins.map(\.latitude).min(), let north = pins.map(\.latitude).max() else { return [] }
-        let narrowing = cos(south * .pi / 180) // design-lint: allow degrees to radians, not a size
-        let eastings = pins.map { $0.longitude * narrowing }
-        guard let west = eastings.min(), let east = eastings.max() else { return [] }
-        let group = CGRect(x: west, y: -north, width: east - west, height: north - south)
-        let room = CGRect(origin: .zero, size: size)
-        let directions: [(room: Double, span: Double)] = [
-            (Double(size.width - pinSize.width), Double(group.width)),
-            (Double(size.height - pinSize.height), Double(group.height)),
-        ]
-        let scale = directions.filter { $0.span > 0 }.map { max(0, $0.room) / $0.span }.min() ?? 0
-        return zip(eastings, pins).map { easting, pin in
-            CGPoint(x: Double(room.midX) + (easting - Double(group.midX)) * scale,
-                    y: Double(room.midY) - (pin.latitude + Double(group.midY)) * scale)
+        guard let south = pins.map(\.latitude).min(), let north = pins.map(\.latitude).max(),
+              let west = pins.map(\.longitude).min(), let east = pins.map(\.longitude).max() else { return [] }
+        let group = CGRect(x: west, y: south, width: east - west, height: north - south)
+        let map = CGRect(origin: .zero, size: size)
+        let room = map.insetBy(dx: margin, dy: margin)
+        let across = scale(room.isNull ? 0 : room.width - pinSize.width, over: group.width)
+        let up = scale(room.isNull ? 0 : room.height - pinSize.height, over: group.height)
+        return pins.map { pin in
+            CGPoint(x: map.midX + (pin.longitude - group.midX) * across,
+                    y: map.midY - (pin.latitude - group.midY) * up)
         }
+    }
+
+    /// Points for each degree; none before the first layout, or when the
+    /// pins are level.
+    private static func scale(_ room: CGFloat, over span: CGFloat) -> CGFloat {
+        span > 0 ? max(0, room) / span : 0
     }
 }
 #endif

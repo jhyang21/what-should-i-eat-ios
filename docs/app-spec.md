@@ -1192,7 +1192,7 @@ starts from these and each fixture changes only what its row says:
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
 | places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider supports the refinements its real provider does and leaves the same diet words unapplied, by the same rule (`supportedRefinements`, `unappliedQualifiers`; `FixtureProviderTests`). With `parts.asksYelp` false, search and the place lookup ask Apple alone, as with the Yelp switch off (2.1). |
 | directions | `RecordingURLOpener()` |
-| map | `MapSurface.plain`: the pins at their places on `surfaceSunken`, no text, no network (`Nearby/PlainMap.swift`). Every element of a fixture's screen is then ours, and the audit reads the same screen each run. A fixture whose row below says so draws Apple's map |
+| map | `MapSurface.plain`: the pins spread over `surfaceSunken`, north up and east right, no text, no network (`Nearby/PlainMap.swift`). Every element of a fixture's screen is then ours, and the audit reads the same screen each run. A fixture whose row below says so draws Apple's map |
 | telemetry | `RecordingTelemetry()` |
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
 | place lookup | `FixturePlaceLookup()` over `PlaceFixtures` (`.recorded`) |
@@ -1905,9 +1905,10 @@ frame and a confidence.
 
 The log is evidence for a person, never a gate. The stream starts just
 before the tour and stops when the script exits; if it ends early, the job
-warns and goes on. An empty file proves nothing: the lines are Apple's, not
-an interface, and an Xcode that words them another way, a stream that did
-not start and a tour with no finding all leave the same file. Read the
+warns and goes on. A file with no such line proves nothing (`log stream`
+writes a header of its own): the lines are Apple's, not an interface, and
+an Xcode that words them another way, a stream that stopped and a tour with
+no finding all leave no line. Read the
 tour's own findings first. The probe also turned on debug logging for the
 `com.apple.AccessibilityAudit` subsystem; the lines carry no subsystem, so
 the tour does not, and the first tour with a finding shows whether that is

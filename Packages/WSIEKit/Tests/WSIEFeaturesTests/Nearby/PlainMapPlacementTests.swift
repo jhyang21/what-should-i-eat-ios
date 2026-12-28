@@ -3,6 +3,7 @@ import CoreGraphics
 import Foundation
 import Testing
 import WSIEData
+import WSIEDesign
 import WSIEServices
 @testable import WSIEFeatures
 
@@ -43,26 +44,35 @@ nonisolated struct PlainMapPlacementTests {
         [(37.78, -122.42), (37.78, -122.40)],
         [(37.78, -122.42), (37.80, -122.42)],
     ])
-    func everyPinIsWhollyInsideAndTheGroupFillsOneDirection(_ places: [(Double, Double)]) throws {
+    func everyPinKeepsTheMarginAndTheGroupFillsEachDirection(_ places: [(Double, Double)]) throws {
         let points = try Self.placed(places.map { (latitude: $0.0, longitude: $0.1) })
         let room = CGRect(origin: .zero, size: Self.size)
-            .insetBy(dx: Self.pinSize.width / 2, dy: Self.pinSize.height / 2)
+            .insetBy(dx: PlainMapPlacement.margin + Self.pinSize.width / 2,
+                     dy: PlainMapPlacement.margin + Self.pinSize.height / 2)
         let slack = 0.001
         for point in points {
             #expect(room.insetBy(dx: -slack, dy: -slack).contains(point), "\(point)")
         }
         let width = try #require(points.map(\.x).max()) - (try #require(points.map(\.x).min()))
         let height = try #require(points.map(\.y).max()) - (try #require(points.map(\.y).min()))
-        #expect(abs(width - room.width) < slack || abs(height - room.height) < slack, "\(width) x \(height)")
+        let level = Set(places.map(\.0)).count == 1
+        let inLine = Set(places.map(\.1)).count == 1
+        #expect(abs(height - (level ? 0 : room.height)) < slack, "\(height) high")
+        #expect(abs(width - (inLine ? 0 : room.width)) < slack, "\(width) wide")
     }
 
-    /// A degree of longitude at 60 degrees north is half as long as one of
-    /// latitude, and one scale serves both directions.
-    @Test func distancesKeepTheirShape() throws {
-        let points = try Self.placed([(59.99, 10), (60.01, 10), (60, 10.04)])
-        let north = points[0].y - points[1].y
-        let east = points[2].x - points[0].x
-        #expect(abs(north - east) < 0.1, "\(north) up, \(east) right")
+    /// The small phone's map at AX3 is `WSIESize.mapPeek` high, and a pin
+    /// there is about 49 pt across.
+    @Test(arguments: [PlaceFixtures.yelp, PlaceFixtures.apple])
+    func noFixturePinCoversAnotherOnTheSmallestMap(_ places: [Place]) throws {
+        let pins = places.enumerated().compactMap { NearbyMapPin(place: $0.element, number: $0.offset + 1) }
+        let pin = CGSize(width: 49, height: 49)
+        let points = PlainMapPlacement.points(for: pins, in: CGSize(width: 390, height: WSIESize.mapPeek), pinSize: pin)
+        let frames = points.map { CGRect(origin: $0, size: pin) }
+        try #require(frames.count > 1)
+        for (index, frame) in frames.enumerated() {
+            #expect(!frames[(index + 1)...].contains { $0.intersects(frame) }, "pin \(index + 1) at \(frame)")
+        }
     }
 
     /// Before the first layout pass there is no room: no pin leaves the centre.

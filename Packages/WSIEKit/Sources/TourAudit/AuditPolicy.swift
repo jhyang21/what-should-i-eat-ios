@@ -92,12 +92,12 @@ struct AcceptedSystemLink: Sendable {
 /// other fixture shows Apple's map.
 public struct AcceptedMapText: Sendable {
     /// A `TourState` name.
-    public let state: String
+    let state: String
     /// The state with the same card and pins on a flat colour, where every
     /// finding fails.
-    public let twin: String
+    let twin: String
     /// An `AuditPolicy.types` name.
-    public let type: String
+    let type: String
     let exemption: AuditExemption
 
     public func accepts(_ finding: AuditFinding, state: String) -> Bool {
@@ -253,8 +253,9 @@ public enum AuditPolicy {
             reason: """
                 The audit reads text in the pixels and reports "SUTTER ST", a label Apple's tiles draw, as \
                 inaccessible text with no element (probe, run 52255801288, large-light: 25 of 63 passes over \
-                the card on Apple's map, 0 of 42 over the same card on a flat colour). It reads the label in some passes and not in others with the label in the same \
-                place; the cause is not known. The tiles are Apple's, so the label is not ours to describe.
+                the card on Apple's map, 0 of 42 over the same card on a flat colour). It reads the label in \
+                some passes and not in others with the label in the same place; the cause is not known. The \
+                tiles are Apple's, so the label is not ours to describe.
                 """,
             gate: """
                 nearby-apple, the same card and pins on a flat colour, fails on every finding; so does a \
