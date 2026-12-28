@@ -302,7 +302,7 @@ SHADOW_CALL = re.compile(r"(?<!func )\bwsieShadow\s*\(")
 SHAPE_PROPERTY = re.compile(rf"\b(?:var|let)\s+(\w+)\s*(?::\s*(?:some\s+)?|=\s*)(?:{'|'.join(SHAPE_TYPES)}|InsettableShape|Shape)\b")
 SHADOW_MESSAGE = ("shadow on a view that is not a filled shape; put .wsieShadow right after the .fill of the shape "
                   "in its background, or its content casts shadows too")
-SHAPE_PREFIX = re.compile(r"\s*(?:return\s+|(?:let|var)\s+\w+\s*(?::[^=]*)?=\s*)?(?:self\s*\.\s*)?")
+SHAPE_PREFIX = re.compile(r"\s*(?:return\s+|(?:\w+\s+)*(?:let|var)\s+\w+\s*(?::[^=]*)?=\s*)?(?:self\s*\.\s*)?")
 
 # Run on string literal contents only. A figure and its unit joined by a
 # plain space can break apart at the end of a line (DesignDoc.md, section 6).

@@ -176,6 +176,7 @@ class Shadows(unittest.TestCase):
         "let shape = Capsule()\nvar body: some View {\n    self.shape.fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)\n}",
         "return Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)",
         "let raised = Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)",
+        "private static let raised: some View = Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)",
         "Capsule()\n    .fill(WSIEColor.surface)\n    // The edge comes after.\n\n    .wsieShadow(WSIEShadow.card)",
     ]
     FAIL = [
