@@ -325,7 +325,7 @@ public nonisolated enum WSIESize {
     public static let hairlineWidth: CGFloat = 1
 }
 
-/// One shadow. Apply with `.shadow(color: s.color, radius: s.radius, x: s.x, y: s.y)`.
+/// One shadow. Apply with `.wsieShadow(_:)`.
 public nonisolated struct WSIEShadowStyle: Sendable, Hashable {
     public let color: Color
     public let radius: CGFloat

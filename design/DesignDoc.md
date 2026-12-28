@@ -1563,7 +1563,8 @@ These rules are enforced by checks, not by review.
   - a `LazyVStack` or `LazyHStack` (section 6);
   - a fixed `height:` or finite `maxHeight:` on a view that may hold text
     (section 6);
-  - `.wsieShadow` on anything but a filled shape (section 1);
+  - `.wsieShadow` on anything but a filled shape, and `.shadow` outside
+    `Elevation.swift` (section 1);
   - `.presentationDetents` on a sheet (section 2, Sheet);
   - a number other than 0 and 1 anywhere but a count: a call argument
     (`padding`, `safeAreaPadding`, `contentMargins`, `aspectRatio`,

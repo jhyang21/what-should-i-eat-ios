@@ -158,6 +158,7 @@ class SheetHeight(unittest.TestCase):
     def test_no_sheet_sets_its_detents(self):
         for source in ("NearbyTypePlace(model: model)\n    .presentationDetents([.medium, .large])",
                        "content.presentationDetents([.medium])",
+                       "self.presentationDetents([.medium, .large])",
                        "extension View {\n    func half() -> some View { presentationDetents([.medium]) }\n}"):
             with self.subTest(source=source):
                 self.assertEqual([message for _, message in lint(source)], [lint_design.SHEET_DETENTS])
@@ -197,6 +198,14 @@ class Shadows(unittest.TestCase):
         for source in self.PASS:
             with self.subTest(source=source):
                 self.assertEqual(lint(source), [])
+
+    def test_only_elevation_builds_a_shadow(self):
+        call = "shadow(color: style.color, radius: style.radius, x: style.x, y: style.y)"
+        for source in (f"content.{call}", f"Capsule()\n    .fill(WSIEColor.surface)\n    .{call}",
+                       f"extension View {{\n    func raised() -> some View {{ {call} }}\n}}"):
+            with self.subTest(source=source):
+                self.assertEqual([message for _, message in lint(source)], [lint_design.RAW_SHADOW])
+        self.assertEqual(lint_design.lint_file(lint_design.ELEVATION_FILE), [])
 
     def test_anything_else_may_not(self):
         for source in self.FAIL:
@@ -251,7 +260,6 @@ class Passes(unittest.TestCase):
         "Text(count, format: .number).wsieContentTransition(.number)",
         "store.transition(to: .next)",
         "machine\n    .transition(to: .next)",
-        ".shadow(color: WSIEColor.shadow, radius: WSIEShadow.radius, x: .zero, y: WSIEShadow.y)",
         ".background(status == .pass ? WSIEColor.positiveFill : WSIEColor.cautionFill, in: Capsule())",
         ".overlay(alignment: .topTrailing) { check }",
         ".fill(.clear)",

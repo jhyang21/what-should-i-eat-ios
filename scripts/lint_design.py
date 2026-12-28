@@ -25,7 +25,8 @@ Fails (exit 1) when a view file:
     backgrounds hold no text; use minHeight),
   - applies `.wsieShadow` to anything but a filled shape, right after its
     `.fill` (on a view with content, each text and image casts its own
-    shadow; DesignDoc.md, section 1),
+    shadow; DesignDoc.md, section 1), or calls `.shadow` outside
+    Elevation.swift,
   - sets a sheet's detents: every sheet opens at full height, the system's
     default (DesignDoc.md, section 2, Sheet),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
@@ -125,6 +126,7 @@ PRESS_FILE = DESIGN_DIR / "Components" / "PressStyle.swift"
 DIET_FILE = DESIGN_DIR / "Components" / "Diet.swift"
 MOTION_FILES = {MOTION_FILE, PRESS_FILE, DESIGN_DIR / "RevealTimeline.swift"}
 TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
+ELEVATION_FILE = DESIGN_DIR / "Elevation.swift"
 SCROLL_PAGE_FILE = DESIGN_DIR / "Components" / "ScrollPage.swift"
 GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
@@ -252,8 +254,11 @@ LAZY_STACK = ("lazy stack; text rows in one fail the dynamicType audit, so use a
 SHEET_DETENTS = ("sheet height set by detents; leave them out, so the sheet opens at full height: iOS draws a lower one "
                  "scaled down, which takes its tap targets under the 44 pt minimum")
 
+RAW_SHADOW = "shadow built outside Elevation.swift; use .wsieShadow with a WSIEShadow, on a filled shape"
+
 # (pattern, message). Run on text with strings and comments blanked.
 FORBIDDEN = [
+    (re.compile(r"\bshadow\s*\("), RAW_SHADOW),
     (re.compile(rf"\b(?:{COLOR_TYPES})\s*(?:\.\s*init\s*)?\("), COLOR_MESSAGE),
     (re.compile(rf"\b(?:{COLOR_TYPES})\s*\.\s*(?!clear\b)\w+"), COLOR_MESSAGE),
     (re.compile(r"#colorLiteral"), "color literal; use a WSIEColor role"),
@@ -272,7 +277,7 @@ FORBIDDEN = [
     (re.compile(r"\.(?:environment|transformEnvironment)\s*\(\s*\\\s*\.\s*(?:dynamicTypeSize|sizeCategory)\b"),
      CLAMP_OUTSIDE_TYPOGRAPHY),
     (re.compile(r"\bLazy[VH]Stack\b"), LAZY_STACK),
-    (re.compile(r"\bpresentationDetents\b"), SHEET_DETENTS),
+    (re.compile(r"\bpresentationDetents\s*\("), SHEET_DETENTS),
 ]
 
 # A fixed or capped height on a view with text clips the text when it grows
@@ -535,7 +540,12 @@ def may_hold_text(code, index):
 def on_filled_shape(code, index):
     """Whether the modifier at `index` comes right after the `.fill` of a
     shape: a SwiftUI shape, or a constant or property of this file that is
-    one."""
+    one. Some correct code still fails and needs a `design-lint: allow`: a
+    shape on one line after `case x:` or a closure's `size in`, as a labelled
+    argument or a ternary's branch, `Self.shape`, `.rect`, a custom or
+    generic shape, and `.inset(by:)` before the `.fill`. Some wrong code
+    passes: a property name counts as a shape in the whole file, so another
+    type's view of the same name does too."""
     shapes = {*SHAPE_TYPES, *SHAPE_PROPERTY.findall(code)}
     chain = SHAPE_PREFIX.sub("", top_level(code[chain_start(code, index):index]), count=1)
     return FIRST_WORD.match(chain).group(1) in shapes and re.findall(r"\.\s*(\w+)", chain) == ["fill"]
@@ -700,6 +710,8 @@ def lint_file(path, others=()):
 
     for pattern, message in FORBIDDEN:
         if message in TYPOGRAPHY_ONLY and path == TYPOGRAPHY_FILE:
+            continue
+        if message == RAW_SHADOW and path == ELEVATION_FILE:
             continue
         for match in pattern.finditer(code):
             report(match.start(), message)
