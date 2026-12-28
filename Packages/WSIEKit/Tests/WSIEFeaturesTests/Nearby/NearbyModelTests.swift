@@ -779,7 +779,7 @@ extension MainActorTests {
                         providers: parts.asksYelp ? [parts.yelp, parts.apple] : [parts.apple], location: location, geocoder: parts.geocoder,
                         reachability: parts.reachability, cache: PlaceCache(), activity: SearchActivity()),
                     placeLookup: fixture.placeLookup, location: location, directions: directions ?? parts.directions,
-                    telemetry: fixture.telemetry, clock: fixture.clock, timeZone: fixture.timeZone, seed: fixture.seed)
+                    map: fixture.map, telemetry: fixture.telemetry, clock: fixture.clock, timeZone: fixture.timeZone, seed: fixture.seed)
             }
             let shell = AppShell(fixture: fixture)
             let deps = shell.deps

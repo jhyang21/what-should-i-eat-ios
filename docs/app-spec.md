@@ -127,6 +127,7 @@ struct FeatureDependencies {
     let placeLookup: any PlaceLookup            // WSIEServices/Places/PlaceLookup.swift; install-bound (G3)
     let location: any LocationProviding         // for authorization() / requestAuthorization()
     let directions: any DirectionsOpening
+    let map: MapSurface                         // what Nearby draws its pins on; live: .mapKit, Apple's map
     let telemetry: any TelemetryRecording
     let clock: WallClock                        // the store's clock; features never call Date()
     let timeZone: TimeZone
@@ -1191,6 +1192,7 @@ starts from these and each fixture changes only what its row says:
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
 | places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider supports the refinements its real provider does and leaves the same diet words unapplied, by the same rule (`supportedRefinements`, `unappliedQualifiers`; `FixtureProviderTests`). With `parts.asksYelp` false, search and the place lookup ask Apple alone, as with the Yelp switch off (2.1). |
 | directions | `RecordingURLOpener()` |
+| map | `MapSurface.plain`: the pins at their places on `surfaceSunken`, no text, no network (`Nearby/PlainMap.swift`). Every element of a fixture's screen is then ours, and the audit reads the same screen each run. A fixture whose row below says so draws Apple's map |
 | telemetry | `RecordingTelemetry()` |
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
 | place lookup | `FixturePlaceLookup()` over `PlaceFixtures` (`.recorded`) |

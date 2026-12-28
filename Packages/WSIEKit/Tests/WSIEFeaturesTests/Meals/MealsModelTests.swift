@@ -731,8 +731,8 @@ extension MainActorTests {
                     deps = FeatureDependencies(
                         catalogue: deps.catalogue, engine: deps.engine, store: deps.store,
                         knownDishIDs: deps.knownDishIDs, places: deps.places, placeLookup: deps.placeLookup,
-                        location: deps.location, directions: opener, telemetry: deps.telemetry, clock: deps.clock,
-                        timeZone: deps.timeZone, seed: deps.seed)
+                        location: deps.location, directions: opener, map: deps.map, telemetry: deps.telemetry,
+                        clock: deps.clock, timeZone: deps.timeZone, seed: deps.seed)
                 }
                 try write(deps)
                 let shell = AppShell(fixture: deps)

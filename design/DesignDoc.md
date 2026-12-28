@@ -493,7 +493,10 @@ content but never taller than the screen's safe height less `mapPeek`
 (120 pt, room for a pin and its ring at AX3); past that it scrolls inside
 itself. So no card text reaches the status bar and some map always shows
 (blind review of PR 3, M4: at AX3 the card had scrolled text under the
-status bar, hidden the pins and left a map strip below it).
+status bar, hidden the pins and left a map strip below it). The app draws
+Apple's map there. A tour fixture draws the same pins on `surfaceSunken`
+(`MapSurface`, docs/app-spec.md, 4.1), so the audit judges our screen and
+not the street names on Apple's tiles.
 
 ### Diet note
 

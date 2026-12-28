@@ -1,4 +1,5 @@
 #if DEBUG
+import SwiftUI
 import Testing
 import WSIEServices
 @testable import WSIEFeatures
@@ -10,7 +11,10 @@ extension MainActorTests {
     @MainActor
     struct FeatureDependenciesTests {
         @Test func replacingInstallBoundKeepsEverythingElse() throws {
-            let deps = try FeatureDependencies.fixture()
+            var parts = FixtureParts()
+            let drawn = Drawn()
+            parts.map = MapSurface { _ in drawn.view() }
+            let deps = try FeatureDependencies.fixture(parts)
             let rebuilt = try FeatureDependencies.fixture(FixtureParts())
             let replaced = deps.replacingInstallBound(
                 places: rebuilt.places, placeLookup: rebuilt.placeLookup, telemetry: rebuilt.telemetry)
@@ -24,6 +28,18 @@ extension MainActorTests {
             #expect(replaced.location as AnyObject === deps.location as AnyObject)
             #expect(replaced.location as AnyObject !== rebuilt.location as AnyObject)
             #expect(replaced.directions as AnyObject === deps.directions as AnyObject)
+            _ = replaced.map.view(pins: [])
+            #expect(drawn.count == 1)
+        }
+
+        /// Counts the times its surface was asked for a view.
+        private final class Drawn {
+            var count = 0
+
+            func view() -> some View {
+                count += 1
+                return EmptyView()
+            }
         }
 
         /// The copy's Yelp switch is the search's own source list. A fixture

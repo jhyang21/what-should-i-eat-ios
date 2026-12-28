@@ -330,7 +330,7 @@ ASK_COPY = re.compile(r"\b(?:usually|sometimes)\s+made\s+with\b"
 
 # The same names the ci.yml step "Release build has no gallery or fixtures"
 # searches for.
-GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*|\bFeatureFixtures\b")
+GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*|\bFeatureFixtures\b|\bPlainMap\w*")
 
 # Only Motion.swift may do these.
 MOTION_ONLY = [

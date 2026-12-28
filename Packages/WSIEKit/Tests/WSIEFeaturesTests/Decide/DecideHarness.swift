@@ -71,7 +71,7 @@ final class DecideHarness {
         deps = FeatureDependencies(
             catalogue: base.catalogue, engine: base.engine, store: store, knownDishIDs: base.knownDishIDs,
             places: base.places, placeLookup: base.placeLookup, location: base.location,
-            directions: base.directions, telemetry: telemetry, clock: wall, timeZone: base.timeZone,
+            directions: base.directions, map: base.map, telemetry: telemetry, clock: wall, timeZone: base.timeZone,
             seed: { seed.value })
     }
 

@@ -14,7 +14,8 @@ struct NearbyResultsScreen: View {
     var body: some View {
         let rows = model.rows(of: results)
         WSIEMapCardShell {
-            NearbyMap(pins: rows.enumerated().compactMap { NearbyMapPin(place: $0.element, number: $0.offset + 1) })
+            model.deps.map.view(
+                pins: rows.enumerated().compactMap { NearbyMapPin(place: $0.element, number: $0.offset + 1) })
         } card: {
             NearbyResultsCard(model: model, results: results, rows: rows)
         }
@@ -241,6 +242,16 @@ nonisolated struct NearbyMapPin: Identifiable, Equatable, Sendable {
     }
 }
 
+/// A pin as every map surface draws it: VoiceOver reads the place.
+struct NearbyPin: View {
+    let pin: NearbyMapPin
+
+    var body: some View {
+        WSIEMapPin(number: pin.number)
+            .accessibilityLabel(pin.name)
+    }
+}
+
 /// The Apple map behind the card, framed on the pins. No points of
 /// interest of its own, so only our places show.
 struct NearbyMap: View {
@@ -251,8 +262,7 @@ struct NearbyMap: View {
         Map(position: $position) {
             ForEach(pins) { pin in
                 Annotation(pin.name, coordinate: CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude)) {
-                    WSIEMapPin(number: pin.number)
-                        .accessibilityLabel(pin.name)
+                    NearbyPin(pin: pin)
                 }
                 .annotationTitles(.hidden)
             }

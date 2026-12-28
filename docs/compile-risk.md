@@ -912,6 +912,7 @@ Compile:
    `ScreenshotTour.swift`, `key(_:)`, is on the main actor for the three
    warnings that every one of those logs holds. Delete that last point
    when the `macos` job passes the check.
+2. `PlainMap` (`PlainMap.swift`) — `.position(_: CGPoint)`.
 
 Run time (open until the named check passes):
 

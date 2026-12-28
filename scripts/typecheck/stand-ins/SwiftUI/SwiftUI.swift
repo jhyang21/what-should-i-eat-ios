@@ -165,6 +165,8 @@ extension View {
     public func frame(width: CGFloat? = nil, height: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }
     public func frame(minWidth: CGFloat? = nil, idealWidth: CGFloat? = nil, maxWidth: CGFloat? = nil, minHeight: CGFloat? = nil, idealHeight: CGFloat? = nil, maxHeight: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }
     public func fixedSize(horizontal: Bool, vertical: Bool) -> some View { self }
+    public func ignoresSafeArea() -> some View { self }
+    public func position(_ p: CGPoint) -> some View { self }
     public func accessibilityIdentifier(_ s: String) -> some View { self }
     public func accessibilityLabel(_ s: Text) -> some View { self }
     public func accessibilityLabel(_ s: LocalizedStringKey) -> some View { self }
