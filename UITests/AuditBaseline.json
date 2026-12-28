@@ -99,7 +99,7 @@
       "configs": [
         "large-light"
       ],
-      "reason": "Uncapped text that wraps in full; the PNG shows every line."
+      "reason": "Uncapped text on one line; the PNG shows all of it."
     },
     {
       "state": "gallery-diet",
