@@ -52,7 +52,7 @@ on:
         required: false
         default: ""
       audit_text_log:
-        description: "Log the text the audit finds with no element (slows the tour; docs/app-spec.md, 7.5)"
+        description: "Log the text the audit finds with no element (docs/app-spec.md, 7.5)"
         type: boolean
         default: false
 

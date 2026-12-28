@@ -1903,12 +1903,12 @@ the following feature as inaccessible" from the simulator to
 diagnostics artifact. In the probe (screenshots run 52255801288) each of the
 25 lines gave the text, its frame and a confidence.
 
-It is off by default, on every pull request too, because it slows the
-tour. The first leg that carried it (screenshots run 52282386284,
-large-light 1-of-2) took 152 to 244 s longer than each of three earlier legs
-over the 31 states they share that show no results map, and the log's own
-processes were among the busiest on the host throughout. That runner also
-started busier, so not all of the difference need be the stream's.
+It is off by default, on every pull request too: no gate reads it, and
+what it costs is not known. In screenshots run 52282386284, which carried
+it, large-light 1-of-2 took 152 to 244 s longer than each of three earlier
+legs without it, over the 31 states they share that show no results map, but
+large-light 2-of-2 took 1,017 s against 1,014 s over 33 shared states. The
+slow leg's runner also started busier. What slowed it is unproved.
 
 To turn it on, start the workflow by hand, with few states to keep it short:
 `gh workflow run screenshots.yml --ref <branch> -f audit_text_log=true

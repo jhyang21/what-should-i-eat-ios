@@ -21,8 +21,8 @@
 #   AUDIT_TEXT_LOG  "on": while the tour runs, the audit's own log lines
 #                 that quote text it reports as inaccessible go to
 #                 build/logs/audit-text-<name>.log (docs/app-spec.md, 7.5);
-#                 anything else keeps no such file. It slows the tour. A
-#                 failure there warns and never fails the job
+#                 anything else keeps no such file. A failure there warns and
+#                 never fails the job
 #
 # The tour also gets the Xcode version this runner selected, so it can fail
 # when an audit exemption was probed on another (AuditPolicy.xcodeProblems).

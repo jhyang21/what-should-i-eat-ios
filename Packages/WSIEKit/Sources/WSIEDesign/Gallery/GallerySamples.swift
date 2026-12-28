@@ -156,6 +156,13 @@ nonisolated enum WSIEGallerySample {
         WSIEChipItem(id: "cheaper", title: "Cheaper", isSelected: false),
     ]
 
+    /// The row without Undo. No other chip on the page has these words: the
+    /// tour's audit cannot tell apart two elements with one label.
+    static let placeChips = [
+        WSIEChipItem(id: "quieter", title: "Quieter"),
+        WSIEChipItem(id: "outdoors", title: "Outdoors"),
+    ]
+
     /// A label longer than the small phone's row at AX3, beside a short one.
     static let longChips = [
         WSIEChipItem(id: "short", title: "Closer"),

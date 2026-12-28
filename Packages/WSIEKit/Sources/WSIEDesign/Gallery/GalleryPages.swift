@@ -235,7 +235,7 @@ struct WSIEGalleryChipsPage: View {
                 .padding(.horizontal, -WSIESize.screenMargin)
             }
             WSIEGallerySection(title: "Refine row without Undo") {
-                WSIEChipRow(label: "Places", items: Array(WSIEGallerySample.refineChips.prefix(2))) { _ in }
+                WSIEChipRow(label: "Places", items: WSIEGallerySample.placeChips) { _ in }
                     .padding(.horizontal, -WSIESize.screenMargin)
             }
             // At AX3 the long chip takes its own line and wraps between words.
