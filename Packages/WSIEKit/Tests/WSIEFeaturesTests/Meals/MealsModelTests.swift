@@ -599,7 +599,7 @@ extension MainActorTests {
         }
 
         /// Forget, confirmed: the dish's taste events and the session snapshot
-        /// go and Decide hears `tasteErased`; other dishes' events, and the
+        /// go and `tasteErased` goes up by one; other dishes' events, and the
         /// dish's own history, stay.
         @Test func forgetClearsTheDishsEventsAndTheSnapshotAndBumpsTasteErased() async throws {
             let meals = try await Meals { deps in try record(deps, count: 2) }

@@ -345,8 +345,8 @@ final class MealsModel {
     }
 
     /// "Forget this dish", confirmed: the dish's taste events go and the
-    /// session snapshot is cleared, in one transaction; Decide hears it
-    /// through `tasteErased`. The dish's saved meals and history stay.
+    /// session snapshot is cleared, in one transaction; then `tasteErased`
+    /// goes up by one. The dish's saved meals and history stay.
     func forget(_ dishId: String) {
         forgetting = nil
         do {

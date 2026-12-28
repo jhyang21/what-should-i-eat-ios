@@ -8,7 +8,7 @@ claims), and go above the screen when the frames are made.
 | # | Tour state | Caption | What it shows |
 |---|---|---|---|
 | 1 | `reveal-guided` | One dish. Decided. | The answer card: dish, reason, three alternatives |
-| 2 | `decide-questions-1` | A few quick questions | One question, answer cards (and, today, the line "I stop asking as soon as I know.", an app "I" line the owner may remove) |
+| 2 | `decide-questions-1` | A few quick questions | One question, answer cards |
 | 3 | `reveal-instant` | Or skip them | A pick from "Just tell me" |
 | 4 | `reveal-restricted` | Set what you avoid | Diet note with "typical recipe; confirm with the restaurant" |
 | 5 | `nearby-apple` | Places close by | Map with pins and place rows, "Apple Maps" tag |

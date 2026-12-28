@@ -7,8 +7,9 @@ import Observation
 final class StoreEvents {
     /// Restrictions saved. Decide rebuilds its session (2.5).
     var restrictionsChanged = 0
-    /// Reset taste, Forget dish or Delete everything. Decide drops its
-    /// snapshot and starts the next session from the new log.
+    /// Reset taste, Forget dish or Delete everything. No area watches it:
+    /// the erase clears the stored snapshot itself, and Decide's next
+    /// session starts from the new log.
     var tasteErased = 0
     /// A meal saved or removed in any area, or a history entry removed or
     /// answered in Meals. Decide rereads its bookmark and Meals reloads.

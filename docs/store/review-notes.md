@@ -37,8 +37,8 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
 
 1. The notes match the build: button names ("Help me choose", "I'm having
    this", "Share usage data", "Delete everything") and the number of
-   questions. The Nearby screen was still on a feature branch when this
-   was written.
+   questions. Both were read against the code on branch
+   `features/combined` (2026-12-27), not against a running build.
 2. `wsie_event` is deployed, its secrets set, and usage data arrives from a
    TestFlight build with sharing on. With Yelp on, `wsie_nearby` too, with
    App Attest registration. A search from that build returns places.
