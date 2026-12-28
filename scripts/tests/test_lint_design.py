@@ -792,10 +792,11 @@ class LongNames(unittest.TestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("nearby-loading", problems[0])
 
-    def test_a_comment_or_an_untoured_fixture_needs_none(self):
+    def test_a_comment_a_short_list_or_an_untoured_fixture_needs_none(self):
         for source in ('// nearby("nearby-loading", places: longNamePlaces)',
                        'nearby("nearby-loading", wanted: "longNamePlaces")',
-                       'nearby("nearby-untoured", places: longNamePlaces)'):
+                       'nearby("nearby-untoured", places: longNamePlaces)',
+                       'nearby("nearby-loading", places: nearbyPlaces)'):
             with self.subTest(source=source):
                 self.assertEqual(lint_design.check_long_names([source], [], self.CONFIGS), [])
 
