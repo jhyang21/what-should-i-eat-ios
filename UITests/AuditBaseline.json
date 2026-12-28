@@ -426,6 +426,28 @@
         "small-ax3"
       ],
       "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "settings-data-switch-on-failed",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "settings.openReset",
+      "label": "reset taste",
+      "configs": [
+        "large-light"
+      ],
+      "reason": "Text is 5.77:1, and 5.37:1 on the darkest shadow in its frame; the card's soft shadow crosses the top of the frame, not the text. Remove when the hard-shadow design lands; the entry fails as stale then."
+    },
+    {
+      "state": "settings-home",
+      "type": "contrast",
+      "element": "button",
+      "identifier": "settings.openReset",
+      "label": "reset taste",
+      "configs": [
+        "large-light"
+      ],
+      "reason": "Text is 5.77:1, and 5.37:1 on the darkest shadow in its frame; the card's soft shadow crosses the top of the frame, not the text. Remove when the hard-shadow design lands; the entry fails as stale then."
     }
   ]
 }
