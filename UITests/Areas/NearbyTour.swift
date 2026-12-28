@@ -42,16 +42,21 @@ extension TourChecks {
     /// while it settles, so the check reads until two reads in a row find no
     /// fault and the same pins in the same places, and fails when
     /// `statusTimeout` passes first (a first read with no fault always gets
-    /// a second, however slow the machine). That none sits over the
-    /// status bar is the tour's own check on every first screen
-    /// (`ClearTop.sitsAbove`).
+    /// a second, however slow the machine). It reads without a wait for the
+    /// rows, since `waitForExistence` takes a second even when they show;
+    /// a screen with no row is a fault. Between reads it pauses as the tour
+    /// does for a page at rest (`ScreenshotTour.restInterval`); no run has
+    /// yet shown that this outlasts a pause in the map's own motion. Owner:
+    /// tour maintainer (a role), who gives Apple's map its own pause if a
+    /// `nearby-apple-map` screenshot shows pins off the places this check
+    /// passed, and drops this note once three tours show none. That none
+    /// sits over the status bar is the tour's own check on every first
+    /// screen (`ClearTop.sitsAbove`).
     private static func nearbyPins(_ app: XCUIApplication) {
         let deadline = Date(timeIntervalSinceNow: statusTimeout)
         var last: [CGRect]?
         while true {
-            guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on the results screen",
-                                                check: "the pins check")
-            else { return }
+            guard let elements = screenElements(app, check: "the pins check") else { return }
             let faults = pinFaults(elements, window: app.windows.firstMatch.frame)
             let pins = elements.filter { $0.identifier == mapPin }.map { $0.frame }
             if faults.isEmpty && pins == last { return }
@@ -61,12 +66,14 @@ extension TourChecks {
                 return
             }
             last = faults.isEmpty ? pins : nil
+            Thread.sleep(forTimeInterval: ScreenshotTour.restInterval)
         }
     }
 
     private static func pinFaults(_ elements: [any XCUIElementSnapshot], window: CGRect) -> [String] {
         guard let top = cardTop(elements) else { return ["no card on the screen"] }
         let rows = elements.filter { $0.identifier == placeRowNumber }
+        guard !rows.isEmpty else { return ["no place rows on the results screen"] }
         let pins = elements.filter { $0.identifier == mapPin }
         let count = pins.count == rows.count ? [] : ["\(rows.count) place rows but \(pins.count) pins"]
         return count + pins.filter { !window.contains($0.frame) || $0.frame.maxY > top }.map {

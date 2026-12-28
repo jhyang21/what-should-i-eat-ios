@@ -63,7 +63,7 @@ final class ScreenshotTour: XCTestCase {
     /// 0.2 s); `maxRestReads` is a guard. Owner: design module. Go when
     /// XCUITest can wait for a scroll view to stop. The scroll log gives
     /// each step's wait.
-    private static let restInterval: TimeInterval = 0.2
+    static let restInterval: TimeInterval = 0.2
     private static let maxRestReads = 25
 
     @MainActor

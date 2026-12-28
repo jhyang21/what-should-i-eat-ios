@@ -386,6 +386,12 @@ enum TourChecks {
             XCTFail(missing)  // tour-failure: state
             return nil
         }
+        return screenElements(app, check: check)
+    }
+
+    /// Every element on screen now, read in one snapshot; nil, with a test
+    /// failure, if it cannot be read.
+    static func screenElements(_ app: XCUIApplication, check: String) -> [any XCUIElementSnapshot]? {
         guard let screen = try? app.snapshot() else {
             XCTFail("could not read the screen for \(check)")  // tour-failure: state
             return nil
