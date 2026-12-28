@@ -51,6 +51,10 @@ on:
         description: "Comma-separated tour state names (empty = all)"
         required: false
         default: ""
+      audit_text_log:
+        description: "Log the text the audit finds with no element (slows the tour; docs/app-spec.md, 7.5)"
+        type: boolean
+        default: false
 
 concurrency:
   group: screenshots-${{ github.ref }}
@@ -134,6 +138,8 @@ jobs:
       # the check before the tour. Any other value turns one off.
       QUIET_SIM: "on"
       SIM_LOG_ONLY_ON_STALL: "on"
+      # Off but on a manual run that asks for it (docs/app-spec.md, 7.5).
+      AUDIT_TEXT_LOG: ${{ inputs.audit_text_log && 'on' || 'off' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

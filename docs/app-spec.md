@@ -1897,11 +1897,22 @@ names the tests that had not finished. Nothing runs it again.
 ### 7.5 The audit's text log
 
 A finding with no element does not say which text it means. The audit's
-own debug log does, so `run_tour.sh` streams the lines that say "Reporting
+own debug log does, so `run_tour.sh` can stream the lines that say "Reporting
 the following feature as inaccessible" from the simulator to
-`build/logs/audit-text-<config>.log`, in the diagnostics artifact. In the
-probe (screenshots run 52255801288) each of the 25 lines gave the text, its
-frame and a confidence.
+`build/logs/audit-text-<name>.log` (the configuration and shard), in the
+diagnostics artifact. In the probe (screenshots run 52255801288) each of the
+25 lines gave the text, its frame and a confidence.
+
+It is off by default, on every pull request too, because it slows the
+tour. The first leg that carried it (screenshots run 52282386284,
+large-light 1-of-2) took 152 to 244 s longer than each of three earlier legs
+over the 31 states they share that show no results map, and the log's own
+processes were among the busiest on the host throughout. That runner also
+started busier, so not all of the difference need be the stream's.
+
+To turn it on, start the workflow by hand, with few states to keep it short:
+`gh workflow run screenshots.yml --ref <branch> -f audit_text_log=true
+-f only=<states>`. The script reads it as `AUDIT_TEXT_LOG`.
 
 The log is evidence for a person, never a gate. The stream starts just
 before the tour and stops when the script exits; if it ends early, the job
@@ -1911,8 +1922,8 @@ an Xcode that words them another way, a stream that stopped and a tour with
 no finding all leave no line. Read the
 tour's own findings first. The probe also turned on debug logging for the
 `com.apple.AccessibilityAudit` subsystem; the lines carry no subsystem, so
-the tour does not, and the first tour with a finding shows whether that is
-right. Owner: tour maintainer (a role). It goes with
+the tour does not, and the first run with the log on and a finding shows
+whether that is right. Owner: tour maintainer (a role). It goes with
 `AuditPolicy.liveMap`, unless another finding needs it by then.
 
 ---

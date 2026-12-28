@@ -4,6 +4,7 @@ import datetime
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import json
@@ -1359,15 +1360,72 @@ class RunTour(unittest.TestCase):
         self.assertTrue(contact_sheet.REBOOT_FILE.match("rebooted.2-of-2.txt"))
         self.assertLess(text.index('NAME="$CONFIG'), check)
 
-    def test_the_audits_text_log_runs_beside_the_tour_and_never_fails_it(self):
+    @staticmethod
+    def bash():
+        """The bash that runs a script here, or None. On Windows, Git's own:
+        the one PATH finds first may be WSL's, which expands the script's
+        variables before it runs."""
+        if os.name != "nt":
+            return shutil.which("bash")
+        try:
+            core = subprocess.run(["git", "--exec-path"], capture_output=True, text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+        found = Path(core).parents[2] / "bin" / "bash.exe"
+        return str(found) if found.is_file() else None
+
+    def audit_text_log(self, setting, xcrun, then="", until=""):
+        """Runs the script's audit-log block with `setting` before it, a
+        stand-in `xcrun` and `then` in the tour's place. Returns the exit
+        code, the output and the log's text, or None for no log; the log is
+        read once it holds `until`."""
+        bash = self.bash()
+        if not bash:
+            self.skipTest("no bash")
         text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
-        stream = text.index("log stream")
-        self.assertLess(stream, text.index("xcodebuild test-without-building"))
-        block = text[text.index('AUDIT_LOG="build/logs/audit-text-$NAME.log"'):text.index("trap stop_audit_log EXIT")]
-        self.assertIn("eventMessage CONTAINS", block)
-        self.assertIn('> "$AUDIT_LOG" 2>&1 &\n', block)
-        self.assertIn('kill "$AUDIT_LOG_PID" 2>/dev/null \\\n    || echo "::warning::', block)
-        self.assertNotIn("exit", block)
+        start = text.index('if [ "${AUDIT_TEXT_LOG:-off}" = on ]')
+        self.assertLess(start, text.index("xcodebuild test-without-building"))
+        block = text[start:text.index("\nfi\n", start) + 4]
+        script = f"set -euo pipefail\nunset AUDIT_TEXT_LOG\nNAME=n UDID=u\n{setting}\nxcrun() {{ {xcrun}; }}\n{block}{then}\n"
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            logs = Path(folder) / "build" / "logs"
+            logs.mkdir(parents=True)
+            done = subprocess.run([bash, "-c", script], cwd=folder, capture_output=True, text=True, timeout=30)
+            files = list(logs.iterdir())
+            self.assertIn([f.name for f in files], ([], ["audit-text-n.log"]))
+            log = files[0].read_text(encoding="utf-8") if files else None
+            deadline = time.monotonic() + 5
+            while files and until not in log and time.monotonic() < deadline:
+                time.sleep(0.05)
+                log = files[0].read_text(encoding="utf-8")
+        return done.returncode, done.stdout + done.stderr, log
+
+    def test_the_audits_text_log_is_off_unless_asked_for(self):
+        for setting in ("", "AUDIT_TEXT_LOG=off", "AUDIT_TEXT_LOG="):
+            with self.subTest(setting=setting):
+                self.assertEqual(self.audit_text_log(setting, "echo called >&2"), (0, "", None))
+
+    def test_the_audits_text_log_runs_beside_the_tour_when_asked_for_and_stops_with_it(self):
+        stream = 'trap "echo stopped; exit" TERM; echo "$*"; for i in {1..100}; do sleep 0.1; done'
+        started = "for i in {1..100}; do [ -s build/logs/audit-text-n.log ] && break; sleep 0.1; done"
+        code, output, log = self.audit_text_log("AUDIT_TEXT_LOG=on", stream, started, until="stopped")
+        self.assertEqual((code, output), (0, ""))
+        self.assertTrue(log.startswith("simctl spawn u log stream "), log)
+        self.assertIn('eventMessage CONTAINS "Reporting the following feature as inaccessible"', log)
+        self.assertTrue(log.endswith("\nstopped\n"), log)
+
+    def test_an_audit_text_log_that_stops_early_warns_and_keeps_the_tours_result(self):
+        for result in (0, 65):
+            with self.subTest(result=result):
+                code, output, _ = self.audit_text_log("AUDIT_TEXT_LOG=on", "exit 1", f"wait; exit {result}")
+                self.assertEqual(code, result)
+                self.assertIn("::warning::n: the audit log stream ended before the tour", output)
+
+    def test_only_a_manual_run_can_ask_for_the_audits_text_log(self):
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        asked = workflow.split("\n      audit_text_log:\n", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("        type: boolean\n        default: false", asked)
+        self.assertEqual(re.findall(r"AUDIT_TEXT_LOG: (.*)", workflow), ["${{ inputs.audit_text_log && 'on' || 'off' }}"])
 
     def test_the_tour_checks_the_stall_capture_and_hands_it_the_simulator(self):
         text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
