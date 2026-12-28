@@ -1643,12 +1643,10 @@ These rules are enforced by checks, not by review.
     limit, with the job's comment giving the same figures.
   - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
     run's states and jobs. A draft pull request tours the areas it changes,
-    and gallery-index, one job per configuration, or the full tour when its
-    changed files cannot be read, when it changes no area or one with no
-    state in the registry, or when one job would break the rule below; a
-    manual run with states tours those, one job per configuration; anything
-    else, marking a pull request ready included, runs every row on every
-    state.
+    and gallery-index, one job per configuration, or the full tour in the
+    cases `docs/app-spec.md`, 7.1, lists; a manual run with states tours
+    those, one job per configuration; anything else, marking a pull request
+    ready included, runs every row on every state.
     The `tour-complete` job, skipped on drafts, passes only when every
     registered state has screens and an audit log in every configuration,
     no weight is an estimate and `UITests/TourPending.json` (planned states

@@ -1573,12 +1573,12 @@ the row says otherwise.
   passed. So the limit is what ends a run that always loses jobs; a test
   drives the script through one: two reruns, then none. A run can need more
   than the limit: run 52099843704 lost one tour job in each of attempts 1 to
-  4 and passed on attempt 5, and a person started the last two. CI run
-  52152291617 lost `macos` once and passed when a person reran it.
+  4 and passed on attempt 5, and a person started the last two.
 - Shown on 2026-12-27, by one run: a run whose only bad job was lost to the
   queue ends as `failure`, which is what the script needs to rerun it. In
   attempt 1 of CI run 52152291617 GitHub cancelled `macos`, `vouch` was
-  skipped, no job failed, and the run's conclusion was `failure`.
+  skipped, no job failed, and the run's conclusion was `failure`. It passed
+  when a person reran it.
 - Not shown yet, for a lost `build`. Owner: the CI maintainer, who replaces
   this item with the id of the first run that loses one.
   - That a rerun of the failed jobs also starts the `tour` jobs that were

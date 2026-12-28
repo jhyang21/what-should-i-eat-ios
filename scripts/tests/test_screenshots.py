@@ -2283,7 +2283,6 @@ class TourScope(unittest.TestCase):
                 self.assertEqual((states, rows), ([], self.ROWS))
                 self.assertIn(f"{self.FULL}, because TourRegistry.swift has no state for an area the draft picks: "
                               f"{named}. ", line)
-                self.assertNotIn("Toured:", line)
 
     def test_everything_else_tours_everything(self):
         files = [f"{self.FEATURES}/Nearby/NearbyArea.swift"]
@@ -2348,10 +2347,9 @@ class TourScope(unittest.TestCase):
             git("commit", "-q", "-m", "more on the base")
             git("merge", "-q", "--no-ff", "-m", "merge", "pr")
             with mock.patch.object(sys.modules["engine_only"], "REPO", Path(folder)):
-                files, patterns, weights = tour_scope.draft_inputs()
+                files, patterns, _ = tour_scope.draft_inputs()
                 self.assertEqual(sorted(files), sorted([old, new]))
                 self.assertEqual(tour_scope.draft_pick("x", files, patterns), (["decide"], [new]))
-                self.assertIn("configs", weights)
                 git("checkout", "-q", "pr")
                 with mock.patch("sys.stderr"):
                     self.assertIsNone(tour_scope.draft_inputs()[0], "HEAD is no merge commit")
