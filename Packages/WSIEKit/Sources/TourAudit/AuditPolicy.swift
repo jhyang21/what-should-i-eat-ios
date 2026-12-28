@@ -64,6 +64,25 @@ public struct AuditTypePolicy: Sendable {
     }
 }
 
+/// A link of Apple's own that the tour accepts one type of finding on, on
+/// every state: the finding must be on a link with this label, and the
+/// audit's text must name this class. Any other finding of the type fails,
+/// a link of ours with the same label included (DesignDoc.md, section 9).
+public struct AcceptedSystemLink: Sendable {
+    /// An `AuditPolicy.types` name.
+    public let type: String
+    /// `AuditElementKey.label`, so in lower case.
+    public let label: String
+    public let className: String
+    public let exemption: AuditExemption
+
+    func accepts(_ finding: AuditFinding) -> Bool {
+        guard finding.type == type, let element = finding.element else { return false }
+        return element.element == "link" && element.label == label
+            && finding.auditText.split { !$0.isLetter && !$0.isNumber && $0 != "_" }.contains { $0 == className }
+    }
+}
+
 /// The domain and code of the error an audit call ended with, read from the
 /// `NSError` the call throws.
 public struct AuditCallError: Equatable, Sendable {
@@ -186,6 +205,23 @@ public enum AuditPolicy {
         AuditTypePolicy(name: "trait", rule: .failing),
     ]
 
+    /// The "Legal" link MapKit draws on every map.
+    static let mapLegalLink = AcceptedSystemLink(
+        type: "hitRegion",
+        label: "legal",
+        className: "MKAttributionLabel",
+        exemption: AuditExemption(
+            reason: """
+                Apple requires this link on a map and draws it, 28.6 x 10.7 pt; it is not ours to resize \
+                (screenshots run 52202490380, six findings on four Nearby states).
+                """,
+            gate: "every other hit region finding fails",
+            owner: "design module",
+            removeWhen: "a tour on a newer Xcode shows a map and no finding on the link",
+            probedOnXcode: "27.2"
+        )
+    )
+
     /// Identifiers of the elements `.wsieLineLimit` caps at default text
     /// sizes: a copy of `WSIELineLimitID` in WSIEDesign, which this target
     /// does not import. The design lint checks that the two match.
@@ -281,21 +317,22 @@ public enum AuditPolicy {
     /// Every audit type name, in call order.
     public static var typeNames: [String] { types.map(\.name) }
 
-    /// One line per exemption or timeout probed on another Xcode than
-    /// `running`, the Xcode the tour runs on (`xcodebuild -version`).
+    /// One line per exemption, accepted system link or timeout probed on
+    /// another Xcode than `running`, the Xcode the tour runs on
+    /// (`xcodebuild -version`).
     public static func xcodeProblems(
         running: String,
         types: [AuditTypePolicy] = types,
         timeouts: [AuditTimeout] = timeouts
     ) -> [String] {
         var problems: [String] = []
-        for type in types {
-            if let exemption = type.rule.exemption, exemption.probedOnXcode != running {
-                problems.append("""
-                    AuditPolicy: the \(type.name) exemption was probed on Xcode \(exemption.probedOnXcode), \
-                    but the tour runs on \(running); rerun its probe there and update reason and probedOnXcode
-                    """)
-            }
+        let exemptions = types.compactMap { type in type.rule.exemption.map { (type.name, $0) } }
+            + [("\(mapLegalLink.className) link", mapLegalLink.exemption)]
+        for (name, exemption) in exemptions where exemption.probedOnXcode != running {
+            problems.append("""
+                AuditPolicy: the \(name) exemption was probed on Xcode \(exemption.probedOnXcode), \
+                but the tour runs on \(running); rerun its probe there and update reason and probedOnXcode
+                """)
         }
         for timeout in timeouts where timeout.probedOnXcode != running {
             problems.append("""

@@ -95,6 +95,17 @@
       "type": "textClipped",
       "element": "staticText",
       "identifier": "",
+      "label": "sample disclosure from the catalogue.",
+      "configs": [
+        "large-light"
+      ],
+      "reason": "Uncapped text that wraps in full; the PNG shows every line."
+    },
+    {
+      "state": "gallery-diet",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "",
       "label": "sample pass subject in the typical recipe; confirm with the restaurant.",
       "configs": [
         "small-default",

@@ -962,7 +962,13 @@ words under these rules and removes this sentence.
   same target applies it; `TourAuditTests` test it on every platform:
   - **Failing types:** element description, hit region, traits, Dynamic
     Type, and element detection ("potentially inaccessible text"). Fix
-    each finding in a component.
+    each finding in a component. One finding is accepted: a hit region on
+    a link labelled "Legal" whose audit text names the class
+    `MKAttributionLabel` (`AuditPolicy.mapLegalLink`). Apple requires that
+    link on a map and MapKit draws it, 28.6 by 10.7 pt, so it is not ours
+    to resize (run 52202490380). Any other small link still fails, a
+    "Legal" link of another class included. Owner: design module. The rule
+    goes when a tour on a newer Xcode shows a map and no finding on it.
   - **A finding with no element fails** under every rule. Trace it to its
     elements and fix the layout, or take it to the design owner. Rule for
     views: never hide visible text from VoiceOver (section 2, Place row),
@@ -1235,7 +1241,8 @@ words under these rules and removes this sentence.
     same name on another. Its `type` must be one the policy ratchets
     unless capped (`textClipped`), and its `identifier` a
     `WSIELineLimitID` value. The tour fails on a clipped-text finding on
-    capped text that no entry names, and, at the end of each state it
+    capped text that no entry names (the lint asks for one for each
+    fixture with long place names), and, at the end of each state it
     ran, on an entry for that state that matched nothing in a listed
     configuration. The lint checks the fields, the state and the type,
     that some view passes the id's case to `.wsieLineLimit(…, id:)`, and

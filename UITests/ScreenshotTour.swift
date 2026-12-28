@@ -527,7 +527,8 @@ final class ScreenshotTour: XCTestCase {
                         if let found = issue.element {
                             let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
                             finding = AuditFinding(type: name, element: key,
-                                                   measuredWhole: parts.showsWhole(found.frame, key: key))
+                                                   measuredWhole: parts.showsWhole(found.frame, key: key),
+                                                   auditText: issue.detailedDescription)
                             let earlier = before[key].map { "\($0)" } ?? "none"
                             element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
                             // contact_sheet.py counts the "outside" tags per type

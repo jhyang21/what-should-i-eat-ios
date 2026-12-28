@@ -21,9 +21,9 @@ private func key(_ label: String, element: String = "staticText", identifier: St
 }
 
 private func finding(_ type: String, _ label: String, element: String = "staticText",
-                     identifier: String = "", measuredWhole: Bool = true) -> AuditFinding {
+                     identifier: String = "", measuredWhole: Bool = true, auditText: String = "") -> AuditFinding {
     AuditFinding(type: type, element: key(label, element: element, identifier: identifier),
-                 measuredWhole: measuredWhole)
+                 measuredWhole: measuredWhole, auditText: auditText)
 }
 
 private func entry(state: String = "gallery-places", type: String = "contrast", _ label: String,
@@ -115,8 +115,10 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     let problems = AuditPolicy.xcodeProblems(running: "26.4")
     let exemptions = AuditPolicy.types.filter { $0.rule.exemption != nil }.count
     #expect(exemptions > 0 && !AuditPolicy.timeouts.isEmpty)
-    // One line for each exemption and each timeout.
-    #expect(problems.count == exemptions + AuditPolicy.timeouts.count)
+    // One line for each exemption, one for MapKit's link and one for each
+    // timeout.
+    #expect(problems.count == exemptions + 1 + AuditPolicy.timeouts.count)
+    #expect(problems.contains { $0.contains("MKAttributionLabel") })
     #expect(problems.allSatisfy { $0.contains("26.4") })
 }
 
@@ -128,6 +130,27 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     // Whole or not.
     show(audit)
     #expect(failed(audit.judge(finding("trait", "x"), state: "gallery-places")))
+}
+
+/// The words are the audit's own, from screenshots run 52202490380.
+@Test func onlyMapKitsLegalLinkMayBeSmall() {
+    let small = { (className: String) in "The size of this \(className) is too small for user to interact." }
+    let mapKit = small("MKAttributionLabel")
+    #expect(judgeWhole(ledger(), finding("hitRegion", "Legal", element: "link", auditText: mapKit), state: "nearby-apple")
+            == .reported("MapKit's own link, accepted on every state (AuditPolicy.mapLegalLink)"))
+    for other in [
+        finding("hitRegion", "Privacy policy", element: "link", auditText: mapKit),
+        finding("hitRegion", "Legal notices", element: "link", auditText: mapKit),
+        finding("hitRegion", "Legal", element: "link", auditText: small("SwiftUI.AccessibilityNode")),
+        finding("hitRegion", "Legal", element: "link", auditText: small("MKAttributionLabelButton")),
+        finding("hitRegion", "Legal", element: "link"),
+        finding("hitRegion", "Legal", element: "button", auditText: mapKit),
+        finding("trait", "Legal", element: "link", auditText: mapKit),
+        finding("contrast", "Legal", element: "link", auditText: mapKit),
+        AuditFinding(type: "hitRegion"),
+    ] {
+        #expect(failed(judgeWhole(ledger(), other, state: "nearby-apple")), "\(other)")
+    }
 }
 
 @Test func unknownTypeFails() {

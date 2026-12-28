@@ -14,11 +14,15 @@ public struct AuditFinding: Sendable {
     /// type that depends on the place (`AuditTypePolicy.judgedWhereMeasured`),
     /// its verdict says so.
     public let measuredWhole: Bool
+    /// The audit's own text for the finding (`detailedDescription`), which
+    /// names the class of the element's view.
+    public let auditText: String
 
-    public init(type: String, element: AuditElementKey, measuredWhole: Bool) {
+    public init(type: String, element: AuditElementKey, measuredWhole: Bool, auditText: String) {
         self.type = type
         self.element = element
         self.measuredWhole = measuredWhole
+        self.auditText = auditText
     }
 
     /// A finding that names no element.
@@ -26,6 +30,7 @@ public struct AuditFinding: Sendable {
         self.type = type
         self.element = nil
         self.measuredWhole = false
+        self.auditText = ""
     }
 
     /// True when `frame` shows whole in `visible`, the part of the screen
@@ -287,6 +292,9 @@ public final class AuditLedger {
     public func judge(_ finding: AuditFinding, state: String) -> AuditVerdict {
         guard let policy = types.first(where: { $0.name == finding.type }) else {
             return .fails("\(finding.type) is not an AuditPolicy type")
+        }
+        if AuditPolicy.mapLegalLink.accepts(finding) {
+            return .reported("MapKit's own link, accepted on every state (AuditPolicy.mapLegalLink)")
         }
         guard case .failing = policy.rule else {
             guard let element = finding.element else {

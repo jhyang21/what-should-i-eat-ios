@@ -915,8 +915,10 @@ Compile:
 
 Run time (open until the named check passes):
 
-1. `NearbyMap` — the map's own elements (the legal link, the Maps logo)
-   in the accessibility audit and the clear-top check on `nearby-yelp`.
+1. `NearbyMap` — the map's own elements in the accessibility audit and
+   the clear-top check. Screenshots run 52202490380 flagged one, the
+   "Legal" link, as too small; `AuditPolicy.mapLegalLink` accepts it now,
+   and no tour has run with that rule.
    The map stays inside the safe area (`WSIEMapCardShell` adds no
    `ignoresSafeArea`). Removed when the screenshot tour passes every
    Nearby state.

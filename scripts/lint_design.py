@@ -210,6 +210,9 @@ BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs",
 # (DesignDoc.md, section 9). Raise it only with that review on record.
 MAX_WAIVERS = 10
 
+# A fixture's list of places with names past two lines.
+LONG_PLACES = re.compile(r"\blong\w*Places\b")
+
 ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
 
 # Color: an allowlist. Only the generated tokens (not scanned) build colors.
@@ -2052,6 +2055,32 @@ def xcode_version(macos_env=None):
     return match.group(1) if match else None
 
 
+def check_long_names(sources=None, waivers=None, configs=None):
+    """Every feature fixture that shows long place names, so one whose call
+    uses a list named `long...Places`, has a clipped-text waiver for the
+    place name in every configuration at default text sizes: a name stops at
+    two lines there, and the tour fails on it only on a Mac."""
+    if sources is None:
+        sources = [path.read_text(encoding="utf-8") for path in sorted(FEATURES_DIR.rglob("*Fixtures.swift"))]
+    if waivers is None:
+        waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
+    configs = tour_configs() if configs is None else configs
+    waived = {(waiver["state"], config) for waiver in waivers
+              if (waiver["type"], waiver["identifier"]) == ("textClipped", "place.row.name")
+              for config in waiver["configs"]}
+    problems = []
+    for source in sources:
+        for match in FIXTURE_NAME.finditer(source):
+            if not LONG_PLACES.search(argument_after(source, match.end(), whole_call=True)):
+                continue
+            missing = [config for config, accessibility in configs.items()
+                       if not accessibility and (match.group(1), config) not in waived]
+            if missing:
+                problems.append(f"AuditWaivers.json: {match.group(1)} shows long place names and needs a textClipped "
+                                f"waiver for place.row.name in {', '.join(missing)}")
+    return problems
+
+
 def policy_types(policy=None):
     """{type name: rule case} from the AuditPolicy.types table."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
@@ -2786,7 +2815,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_long_names(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

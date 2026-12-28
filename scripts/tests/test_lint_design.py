@@ -511,7 +511,7 @@ class Repository(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
+    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_waivers", "check_long_names", "check_baseline", "check_audit_policy",
               "check_long_list", "check_color_pairs", "check_tour_time",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_ui_test_ids", "check_feature_rules",
               "check_unbound_marks", "check_seams",
@@ -750,6 +750,44 @@ class UITestKeyPaths(unittest.TestCase):
                      r'let a = "\(tag.label)"', r"/// tags.map(\.label)"):
             with self.subTest(code=code):
                 self.assertEqual(self.check(code), [])
+
+
+class LongNames(unittest.TestCase):
+    """Each fixture with long place names has a waiver."""
+
+    SOURCE = """
+        nearby("nearby-long-names", wanted: "long names", parts: {
+            $0.yelp = .yelp(.places(longNamePlaces, rung: 0))
+        }, reached: { _ in true }),
+        nearby("nearby-yelp", wanted: "results", parts: { _ in }, reached: { _ in true }),
+    ]
+    static let longNamePlaces: [Place] = []
+    """
+    CONFIGS = {"large-light": False, "small-default": False, "small-ax3": True}
+    WAIVER = {"state": "nearby-long-names", "type": "textClipped", "identifier": "place.row.name",
+              "configs": ["large-light", "small-default"], "reason": "r"}
+
+    def check(self, *waivers):
+        return lint_design.check_long_names([self.SOURCE], waivers, self.CONFIGS)
+
+    def test_a_waived_fixture_passes(self):
+        self.assertEqual(self.check(self.WAIVER), [])
+
+    def test_a_missing_waiver_is_caught(self):
+        for waivers in ([], [dict(self.WAIVER, state="nearby-yelp")], [dict(self.WAIVER, identifier="place.row.meta")]):
+            with self.subTest(waivers=waivers):
+                problems = self.check(*waivers)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("nearby-long-names", problems[0])
+
+    def test_a_missing_configuration_is_caught(self):
+        problems = self.check(dict(self.WAIVER, configs=["large-light"]))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].endswith("in small-default"), problems)
+
+    def test_the_shipped_fixture_is_read(self):
+        problems = lint_design.check_long_names(waivers=[])
+        self.assertTrue(any("nearby-long-names" in p for p in problems), problems)
 
 
 class Waivers(unittest.TestCase):
