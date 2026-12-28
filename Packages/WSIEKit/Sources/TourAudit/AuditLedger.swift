@@ -267,6 +267,8 @@ public final class AuditLedger {
     private let types: [AuditTypePolicy]
     private let timeouts: [AuditTimeout]
     private let components: [AcceptedComponentFinding]
+    /// The clipped-text rules an accessibility text size must do without.
+    private let sizeGates: [AcceptedComponentFinding]
     /// Findings each `AcceptedComponentFinding` accepted, by name.
     public private(set) var componentHits: [String: Int] = [:]
     private let waivers: [ClippedTextWaiver]
@@ -275,10 +277,15 @@ public final class AuditLedger {
     private let baseline: [Pair: Set<AuditElementKey>]
     /// Elements of ratcheted findings judged, per state and type.
     private var seen: [Pair: Set<AuditElementKey>] = [:]
+    /// Elements `sizeGate` failed: no stale check for their baseline entries,
+    /// and never in `observed`.
+    private var gated: [Pair: Set<AuditElementKey>] = [:]
     /// The current screen's number in its state, from 1.
     private var screen = 0
     /// Every element key in the current screen's tree.
     private var present: Set<AuditElementKey> = []
+    /// Every element key read on the current state so far.
+    private var met: Set<AuditElementKey> = []
     /// Keys more than one element of the current screen carries, with how
     /// many (`AuditScreen.separate`).
     private var shared: [AuditElementKey: Int] = [:]
@@ -303,7 +310,8 @@ public final class AuditLedger {
     }
 
     /// Keeps only the waivers, timeouts, accepted components and baseline
-    /// entries for `config`.
+    /// entries for `config`, and at an accessibility text size every
+    /// clipped-text rule as a gate (`sizeGate`).
     /// `accessibilitySize` is true when the configuration runs at an
     /// accessibility text size, where `.wsieLineLimit` lifts every cap.
     public init(
@@ -320,6 +328,7 @@ public final class AuditLedger {
         self.types = types
         self.timeouts = timeouts.filter { $0.configs.contains(config) }
         self.components = components.filter { $0.configs.contains(config) }
+        self.sizeGates = accessibilitySize ? components.filter { $0.type == "textClipped" } : []
         for component in self.components {
             componentHits[component.name] = 0
         }
@@ -340,6 +349,7 @@ public final class AuditLedger {
         screen = number
         retried = []
         present = Set(elements.keys)
+        met.formUnion(present)
         whole = Set(elements.filter { key, places in places.contains { parts.showsWhole($0, key: key) } }.keys)
         shared = elements.compactMapValues { places in
             let count = AuditScreen.separate(places.map(\.frame))
@@ -462,6 +472,7 @@ public final class AuditLedger {
     /// that matched nothing in this configuration. A timeout never fails
     /// here: a call that ran is what the tour wants.
     public func finish(state: String) -> [String] {
+        defer { met = [] }
         var problems: [String] = []
         for type in types where type.rule != .failing {
             let pair = Pair(state: state, type: type.name)
@@ -471,7 +482,8 @@ public final class AuditLedger {
                     problems.append("never whole on a screen of \(state) where \(type.name) ran, so \(why)")
                 }
             }
-            let missing = (baseline[pair] ?? []).subtracting(seen[pair] ?? []).subtracting(skipped[pair] ?? [])
+            let missing = (baseline[pair] ?? []).subtracting(seen[pair] ?? []).subtracting(gated[pair] ?? [])
+                .subtracting(skipped[pair] ?? [])
             for element in missing.sorted() {
                 problems.append("AuditBaseline.json: the \(state) \(type.name) entry \(element) matched no finding in \(config); remove \(config) from it")
             }
@@ -494,11 +506,48 @@ public final class AuditLedger {
             componentHits[component.name, default: 0] += 1
             return .reported("accepted on every state: \(component.name) (AuditComponents.json)")
         }
+        if let rule = sizeGate(element, type: pair.type) {
+            gated[pair, default: []].insert(element)
+            return .fails("""
+                \(element) has the words of '\(rule.name)' (AuditComponents.json), which passes at default text sizes \
+                only because \(config) must pass it, so no baseline entry counts here; look at the PNG, then follow \
+                the rule's removeWhen
+                """)
+        }
         seen[pair, default: []].insert(element)
         if baseline[pair]?.contains(element) == true {
             return .reported("in the baseline")
         }
-        return .fails("new: AuditBaseline.json has no \(pair.state) \(pair.type) entry for \(element) in \(config)")
+        return .fails("new: AuditBaseline.json has no \(pair.state) \(pair.type) entry for \(element) in \(config)"
+            + missedRules(element, type: pair.type))
+    }
+
+    /// For a new finding, one clause per accepted component of its type whose
+    /// identifier may have missed the element: another element read on the
+    /// state so far has it with the same words, or the rule has matched no
+    /// finding yet. The clause gives what the rule is keyed on and what
+    /// carries that key, so one run shows what to key it on instead.
+    private func missedRules(_ element: AuditElementKey, type: String) -> String {
+        components.filter { $0.type == type }.compactMap { rule in
+            let carriers = met.filter { rule.names($0.identifier) }.sorted()
+            let sameWords = carriers.filter { $0.label == element.label }
+            guard !sameWords.isEmpty || componentHits[rule.name] == 0 else { return nil }
+            let carrier = (sameWords.isEmpty ? carriers : sameWords).map(\.description).joined(separator: ", ")
+            let longer = rule.names(rule.identifier + ".x") ? " (or that, a dot and more)" : ""
+            return "; AuditComponents.json '\(rule.name)' did not match: it takes a \(rule.element) with identifier "
+                + "'\(rule.identifier)'\(longer), which the tour has read on \(carrier.isEmpty ? "no element" : carrier) of this state"
+        }.joined()
+    }
+
+    /// The clipped-text rule that covers the element's words at default text
+    /// sizes, when this configuration must judge them with no exception: the
+    /// element carries the rule's identifier, or another element read on the
+    /// state so far does with the same words.
+    private func sizeGate(_ element: AuditElementKey, type: String) -> AcceptedComponentFinding? {
+        sizeGates.first { rule in
+            rule.type == type
+                && (rule.names(element.identifier) || met.contains { rule.names($0.identifier) && $0.label == element.label })
+        }
     }
 
     /// Every ratcheted finding judged so far, one entry per state, type and

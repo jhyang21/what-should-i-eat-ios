@@ -123,6 +123,14 @@ public struct WSIEDietNotices: View {
     }
 }
 
+/// The accessibility identifier of a diet notice line's words. The screenshot
+/// tour accepts the audit's clipped-text finding on them at default text
+/// sizes on any screen by this identifier (`UITests/AuditComponents.json`).
+/// The design lint lets this file alone set it, once.
+nonisolated enum WSIEDietNoticeID {
+    static let prefix = "wsie.dietNotice"
+}
+
 /// One diet line: info icon and `footnote` words.
 private struct WSIEDietNoticeRow: View {
     let line: String
@@ -133,6 +141,7 @@ private struct WSIEDietNoticeRow: View {
             Text(line)
                 .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(WSIEDietNoticeID.prefix)
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)

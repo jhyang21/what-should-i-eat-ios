@@ -1324,6 +1324,51 @@ class AcceptedComponents(unittest.TestCase):
         self.assertIn("it is set on nothing", self.check(exact)[0])
         self.assertEqual(self.check(exact, sources=self.with_source(self.BUTTONS, "identifier(id))", "prefix)")), [])
 
+    NOTICE = DESIGN + "Components/Notice.swift"
+    CLIP_RULE = {
+        "name": "notice line", "type": "textClipped", "element": "staticText", "identifier": "wsie.notice",
+        "identifierMatch": "exact", "component": "Components/Notice.swift", "configs": ["large-light", "large-dark"],
+        "gate": "what still fails", "probedOnXcode": "27.2", "reason": "why", "owner": "who", "removeWhen": "when",
+    }
+    CLIP_SOURCES = {NOTICE: ('enum WSIENoticeID {\n    static let prefix = "wsie.notice"\n}\n'
+                             "        Text(line)\n            .accessibilityIdentifier(WSIENoticeID.prefix)\n")}
+    CLIP_ENTRY = {"state": "home", "type": "textClipped", "element": "staticText", "identifier": "wsie.notice",
+                  "label": "ask", "configs": ["small-ax3"], "reason": "why"}
+
+    def check_clip(self, sizes=None, baseline=(), timeouts=(), sources=None, **changes):
+        sizes = {"large-light": False, "large-dark": False, "small-ax3": True} if sizes is None else sizes
+        return lint_design.check_accepted_components(
+            [{**self.CLIP_RULE, **changes}], sources or self.CLIP_SOURCES, {**self.APPEARANCES, "small-ax3": "light"},
+            {"textClipped"}, self.TOKENS, sizes, list(baseline), list(timeouts), "27.2")
+
+    def one_clip(self, word, **inputs):
+        problems = self.check_clip(**inputs)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(word, problems[0])
+
+    def test_a_clip_rule_gives_its_gate_and_xcode_instead_of_pairs(self):
+        self.assertEqual(self.check_clip(), [])
+        self.one_clip("rule 1 has an empty gate", gate=" ")
+        self.one_clip("rule 1 has unknown field pairs", pairs=self.RULE["pairs"])
+        self.one("rule 1 has unknown field gate", self.rule(gate="what still fails"))
+        self.one_clip("was probed on Xcode 27.1", probedOnXcode="27.1")
+
+    def test_a_clip_rule_leaves_every_accessibility_size_to_judge_its_text(self):
+        self.one_clip("accepts clipped text in small-ax3", configs=["large-light", "small-ax3"])
+        self.one_clip("runs no accessibility text size", sizes={"large-light": False, "large-dark": False})
+        self.one_clip("AuditBaseline.json accepts 'ask' on home", baseline=[self.CLIP_ENTRY])
+        self.one_clip("lets the textClipped call on home not run", timeouts=[("home", "textClipped", ["small-ax3"])])
+        self.one_clip("AuditBaseline.json accepts 'ask'", baseline=[{**self.CLIP_ENTRY, "element": "other"}])
+        for other in ({"identifier": "wsie.notices"}, {"type": "contrast"}, {"configs": ["small-default"]},
+                      {"configs": None}, {"configs": [["small-ax3"]]}):
+            self.assertEqual(self.check_clip(baseline=[{**self.CLIP_ENTRY, **other}]), [], other)
+        self.assertEqual(self.check_clip(timeouts=[("home", "contrast", ["small-ax3"]),
+                                                   ("home", "textClipped", ["large-light"])]), [])
+
+    def test_a_clip_rules_identifier_has_one_owner(self):
+        self.one_clip(f"but {self.FEATURE}:1",
+                      sources={**self.CLIP_SOURCES, self.FEATURE: "let id = WSIENoticeID.prefix\n"})
+
     def test_the_policy_may_hold_one_copy_and_nothing_else(self):
         for text in ('static let other = "wsie.go"\n', 'let id = "wsie.go.retry"\n'):
             self.one(f"but {self.POLICY}:2", sources=self.with_source(self.POLICY, add=text))
@@ -1343,7 +1388,8 @@ class AcceptedComponents(unittest.TestCase):
 
     def test_shipped_pairs_are_the_ones_the_components_can_show(self):
         pairs = {rule["name"]: [(pair["foreground"], pair["background"], pair["bar"])
-                                for pair in rule["pairs"]] for rule in lint_design.accepted_components()}
+                                for pair in rule["pairs"]] for rule in lint_design.accepted_components()
+                 if "pairs" in rule}
         self.assertEqual(pairs, {
             "primary button outline": [("onAccent", "accentFill", "text"),
                                        ("onAccent", "accentFillPressed", "text"),

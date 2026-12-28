@@ -469,7 +469,7 @@ memory:
    trees show that `Text` as a `staticText` child of the button, with the
    button's whole frame and no identifier, and an identifier on the button
    does not reach it. From memory: that one set on the `Text` does reach
-   that child, and stays off the button. Proven when the first tour's
+   that child; later trees show it on the button too. Proven when the first tour's
    `components.txt` counts plate title findings in all four
    configurations. If the id does not arrive, 'just tell me' fails
    gallery-buttons as a new contrast finding, since its baseline entry is
@@ -480,6 +480,16 @@ memory:
    Apple call, but the UI test target compiles only on a Mac. Proven when a
    tour gets past its setup; a file that is not there fails every
    configuration at once.
+4. `Diet.swift`, `WSIEDietNoticeRow.body` — `.accessibilityIdentifier` on
+   the `Text` of a row with `.accessibilityElement(children: .combine)`.
+   The probe's trees (run 52348402679) show the words as a `staticText`
+   inside the row's own, both with the same label, and its findings name
+   the inner one by its frame. From memory: that the identifier reaches the
+   inner one, as it does in `WSIEPlateButton`, where the tree shows it on
+   the outer button too; on both elements of a row it is still one key,
+   since one frame holds the other. Proven when `components.txt`
+   counts diet notice findings; if not, the finding fails as new and its
+   line says what carries the identifier.
 
 Written on branch `shell/top-bar-fit`, from memory:
 

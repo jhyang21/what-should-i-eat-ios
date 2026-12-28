@@ -514,7 +514,9 @@ Shown on the dish detail. The reveal shows no pass note: a line that
 says a dish passed reads as a safety claim. The reveal shows only the
 ask line ("Ask for it without", "Ask for the vegan version"), the
 engine's notices and its disclosures, once, in that order
-(`WSIEDietNotices`). A
+(`WSIEDietNotices`). The words of each line carry the identifier
+`wsie.dietNotice` (`WSIEDietNoticeID`), by which the tour accepts the
+clipped-text finding on them at default text sizes (section 9). A
 rounded `positiveFill` box with a check icon and `positive` text,
 or `cautionFill` with an alert icon and `caution` text when a restriction
 could not be ruled out. Words, never color alone:
@@ -1076,20 +1078,20 @@ words under these rules and removes this sentence.
     A new finding fails the tour. A baseline entry that no finding matched
     in a configuration it lists fails as stale, so the file only shrinks
     unless someone adds to it in a reviewed commit.
-    Two findings pass on every state instead, each keyed on the component
+    Three findings pass on every state instead, each keyed on the component
     that draws it, never on its words. They are the rules of
     `UITests/AuditComponents.json`, one file that both sides read: the tour
     decodes each rule's key (`AcceptedComponentFinding`), and the design
     lint checks every field and refuses one it does not know. No Swift
     source holds a rule. Each rule also gives:
-    - **Its owner in code.** An identifier lets any element that carries it
-      pass at any contrast, so `component` names the one file that may set
-      it: once, through an enum's `static let prefix`, on the view that
+    - **Its owner in code.** The tour accepts the rule's finding on any
+      element that carries the identifier, so `component` names the one file
+      that may set it: once, through an enum's `static let prefix`, on the view that
       draws the rule's element type. The lint fails other code, in the
       package, the app or the UI tests, that spells the identifier or names
       the enum. The one copy is `AuditPolicy.primaryPrefix`, for UI tests.
       The lint reads source text, so an identifier joined from parts passes it.
-    - **Its pairs.** `pairs` states every token pair the audit could sample
+    - **Its pairs**, for a contrast rule. `pairs` states every token pair the audit could sample
       on the component, with the contrast ratio **computed** from
       `tokens.json`. That is not a measurement; a figure measured from a PNG
       stands only in `reason`, with its run. Each pair gives a ratio, or
@@ -1102,7 +1104,7 @@ words under these rules and removes this sentence.
       stated against every color `contrastEdges` says it touches. There is
       no lower bar for large text: no rule needs one, and one would have to
       come with a check of the type size.
-    - **Where its tokens are.** `drawnIn` names, for each token stated, a
+    - **Where its tokens are**, for a contrast rule. `drawnIn` names, for each token stated, a
       WSIEDesign file whose code refers to it. It may be another file than
       `component`: the press style draws the primary's fill, and the scroll
       page draws the page. This is a presence check, not proof of what is
@@ -1111,6 +1113,22 @@ words under these rules and removes this sentence.
       long as the stated tokens still stand in those files. What is left
       is `gen_tokens.py --check` and the undeclared-pair lint, which hold
       every declared pair to its bar, and the tour's finding count.
+    - **Its gate and its Xcode**, for a clipped-text rule, in place of the two
+      above. `gate` says what still fails on a real clip, and
+      `probedOnXcode` must be the Xcode `.github/macos.env` names. The
+      audit's message is that text "may be clipped at larger Dynamic Type
+      sizes", so such a rule is honest only while the largest toured size
+      judges the same words with no rule. The lint holds it to that: the rule
+      names no configuration at an accessibility text size, the matrix has
+      one, and there no baseline entry with the rule's identifier, waiver
+      or `AuditTimeout` excuses the finding. The ledger refuses any other
+      baseline entry there for an element with the same words as one that
+      carries the identifier, since the audit may name the row around them.
+      Every state is toured in every configuration, and the run summary fails
+      when one lacks a state, so a state where the rule matched is judged at
+      that size too. A finding there on a screen that cuts the words is owed
+      like any other: it passes only when the audit finds nothing on a screen
+      that shows them whole.
 
     The lint also fails a baseline entry that lists a finding a rule
     accepts, since the tour would call that entry stale. Each job writes how
@@ -1118,7 +1136,11 @@ words under these rules and removes this sentence.
     sums them, which shows a jump, and warns for each configuration where a
     rule accepted none. On a full tour such a warning means that the finding
     is gone there, so the configuration or the rule goes, or that the
-    identifier no longer reaches the element.
+    identifier no longer reaches the element. In that last case the finding
+    itself fails as new. Its line names the element, its identifier and its
+    words, with its frame unless it was owed, and says which elements the tour has read on the
+    state carry the rule's identifier. Once the rule has matched, it says so
+    only when one of them has the same words.
 
     *Primary button outline.* Contrast on a button whose
     identifier is `wsie.primary` or starts with `wsie.primary.`, in the
@@ -1150,6 +1172,17 @@ words under these rules and removes this sentence.
     identifier. Owner: design module maintainer. The rule goes when the
     title's element gets a frame of its own, clear of the art, or when a
     probe on a newer Xcode shows no contrast finding on it.
+    *Diet notice line.* Clipped text on a static text whose identifier is
+    `wsie.dietNotice`, that and no longer one, in the three configurations at
+    default text size. `WSIEDietNoticeRow` sets it on the words of each line.
+    A probe (screenshots run 52348402679; the rule's `reason` gives its arms
+    and results) showed that the flag varies with the string and the width,
+    and that no change it tried to the row clears it, so an entry per string
+    would grow with every new notice. Owner: tour maintainer. The rule goes when a rerun of the
+    probe's arms n0 (as shipped) and n4 (50 pt narrower) shows no finding,
+    when the row's shape changes, or when small-ax3 fails on the line. The
+    PNG then decides: a cut line is fixed in the row, and for a whole one the
+    tour maintainer reruns the probe at that size and decides what judges it.
     Before each screen's audit the tour reads the element tree and tells the ledger which
     elements the screen shows whole (the frames read inside the audit's
     handler come after the audit scrolls, so they are not what the
@@ -1659,7 +1692,9 @@ These rules are enforced by checks, not by review.
     unknown one, names a token, bar, element type, audit type or
     configuration the lint does not know, states a ratio that misses its
     bar or is not the computed one, or whose identifier or tokens are not
-    where it says (section 9);
+    where it says; or one for clipped text that names an accessibility text
+    size, or whose finding a baseline entry or an `AuditTimeout` excuses
+    there, or that was probed on another Xcode (section 9);
   - an `AuditTimeout` that names a state, type or configuration the tour
     lacks, lists no configurations, or is written in a shape the lint
     cannot read; and a `longestPlaceList` in the gallery that differs from

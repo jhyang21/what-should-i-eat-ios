@@ -1050,6 +1050,70 @@ func aFindingOffThePlateTitlesKeyStillFails(finding: AuditFinding) {
     }
 }
 
+private let notice = shippedComponents.first { $0.name == "diet notice line" }!
+
+private func noticeFinding(_ label: String = "Ask for it without.",
+                           identifier: String = notice.identifier) -> AuditFinding {
+    finding("textClipped", label, identifier: identifier)
+}
+
+@Test func aDietNoticeClipIsReportedAtDefaultSizes() {
+    for config in ["large-light", "large-dark", "small-default"] {
+        let audit = ledger(config: config)
+        for (state, line) in [("gallery-diet", "Sample disclosure"), ("reveal-ask-without", "Ask for it without.")] {
+            #expect(judgeWhole(audit, noticeFinding(line), state: state)
+                == .reported("accepted on every state: diet notice line (AuditComponents.json)"))
+        }
+        #expect(audit.componentHits[notice.name] == 2)
+    }
+}
+
+private func why(_ verdict: AuditVerdict) -> String {
+    if case .fails(let why) = verdict { return why }
+    return ""
+}
+
+@Test func atTheLargestSizeNoBaselineEntryExcusesADietNotice() {
+    // The words' own element, or the row around them, which has no identifier.
+    let words = noticeFinding(), row = noticeFinding(identifier: "")
+    for flagged in [words, row] {
+        let audit = ledger(config: "small-ax3", accessibilitySize: true, baseline: [BaselineFinding(
+            state: "gallery-diet", type: "textClipped", key: flagged.element!, configs: ["small-ax3"], reason: "r")])
+        show(audit, 1, whole: [words.element!, row.element!])
+        #expect(why(audit.judge(flagged, state: "gallery-diet")).contains("small-ax3 must pass it"))
+        #expect(audit.observed.isEmpty)
+        #expect(audit.finish(state: "gallery-diet").isEmpty)
+        #expect(audit.componentHits[notice.name] == nil)
+    }
+    // Owed on a screen that cuts it, and judged once the state ends on another.
+    let owed = ledger(config: "small-ax3", accessibilitySize: true)
+    show(owed, 1, cut: [words.element!, row.element!])
+    #expect(!failed(owed.judge(row, state: "gallery-diet")))
+    show(owed, 2, whole: [key("Other")])
+    #expect(owed.finish(state: "gallery-diet").filter { $0.contains("small-ax3 must pass it") }.count == 1)
+    // The next state starts with nothing read: the same words are plain text there.
+    #expect(why(judgeWhole(owed, row, state: "gallery-dish")).hasPrefix("new: "))
+}
+
+@Test func aNewFindingSaysWhereAMissedRulesIdentifierIs() {
+    let row = noticeFinding(identifier: "")
+    let words = noticeFinding().element!, other = noticeFinding("Other").element!
+    func missed(_ carriers: String) -> String {
+        "AuditComponents.json 'diet notice line' did not match: it takes a staticText with identifier "
+            + "'wsie.dietNotice', which the tour has read on \(carriers) of this state"
+    }
+    let audit = ledger()
+    #expect(why(judgeWhole(audit, row, state: "gallery-diet")).hasSuffix(missed("no element")))
+    show(audit, 2, whole: [row.element!, other])
+    #expect(why(audit.judge(row, state: "gallery-diet")).hasSuffix(missed("\(other)")))
+    show(audit, 3, whole: [row.element!, other, words])
+    #expect(why(audit.judge(row, state: "gallery-diet")).hasSuffix(missed("\(words)")))
+    // Once the rule has matched, only a carrier of the same words is a miss.
+    _ = audit.judge(noticeFinding(), state: "gallery-diet")
+    #expect(why(audit.judge(row, state: "gallery-diet")).hasSuffix(missed("\(words)")))
+    #expect(!why(judgeWhole(audit, finding("textClipped", "Elsewhere"), state: "gallery-diet")).contains("did not match"))
+}
+
 // MARK: - Files
 
 @Test func keyLowersAndJoinsTheLabel() {

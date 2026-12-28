@@ -86,7 +86,8 @@ saved meal and does not raise mealsChanged (check_saved_meal_writes); when shipp
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
 .unbound( (check_unbound_marks); when a rule of UITests/AuditComponents.json
 is malformed, states a token pair that misses its bar or its computed ratio,
-or shares its identifier with other code (check_accepted_components); when a
+shares its identifier with other code, or accepts clipped text that an
+accessibility size does not judge (check_accepted_components); when a
 catalogue dish's art breaks one of the seven checks of
 scripts/gen_dish_art.py (food the dish lacks, a class its claims exclude, no
 food at all and so on), or WSIEDesign's DishArt.json is stale
@@ -2153,8 +2154,10 @@ def policy_types(policy=None):
 
 
 COMPONENT_FIELDS = {"name": str, "type": str, "element": str, "identifier": str, "identifierMatch": str,
-                    "component": str, "configs": list, "pairs": list, "drawnIn": dict, "reason": str, "owner": str,
-                    "removeWhen": str}
+                    "component": str, "configs": list, "reason": str, "owner": str, "removeWhen": str}
+PAIR_EVIDENCE = {"pairs": list, "drawnIn": dict}
+CLIP_TYPE = "textClipped"
+CLIP_EVIDENCE = {"gate": str, "probedOnXcode": str}
 PAIR_FIELDS = {"foreground": str, "background": str, "bar": str, "computed": dict}
 PAIR_BARS = {bar: gen_tokens.MIN_RATIO[bar] for bar in ("text", "ui")}
 NOT_DRAWN = "not drawn"
@@ -2193,12 +2196,16 @@ def field_problems(entry, fields):
 
 def component_shape_problems(rule):
     """Problems with the shape of one AuditComponents.json rule and of the
-    pairs in it; the checks that follow read a rule only when it has none."""
-    problems = field_problems(rule, COMPONENT_FIELDS)
+    pairs in it; the checks that follow read a rule only when it has none.
+    A textClipped rule gives CLIP_EVIDENCE, any other PAIR_EVIDENCE."""
+    clip = isinstance(rule, dict) and rule.get("type") == CLIP_TYPE
+    problems = field_problems(rule, {**COMPONENT_FIELDS, **(CLIP_EVIDENCE if clip else PAIR_EVIDENCE)})
     if problems:
         return problems
     if not all(isinstance(config, str) for config in rule["configs"]):
         problems.append("lists a configuration that is not text")
+    if clip:
+        return problems
     if not all(isinstance(file, str) for file in rule["drawnIn"].values()):
         problems.append("names a drawnIn file that is not text")
     for number, pair in enumerate(rule["pairs"], 1):
@@ -2320,8 +2327,8 @@ def check_identifier_owner(rule, sources):
     """Problems with who sets a rule's identifier. The rule's component file
     declares it once, as an enum's `static let prefix`, and applies that enum
     once, to the view that draws the rule's element type. No other code
-    spells the identifier or names the enum, since any view that carries it
-    is accepted at any contrast. The one copy allowed is
+    spells the identifier or names the enum, since the tour accepts the
+    rule's finding on any view that carries it. The one copy allowed is
     AuditPolicy.primaryPrefix, which gives the UI tests the primary's id."""
     owner = design_path(rule["component"])
     if owner not in sources:
@@ -2372,23 +2379,61 @@ def check_drawn_in(rule, sources):
     return problems
 
 
+def component_names(rule, identifier):
+    """True when `identifier` is accepted component `rule`'s by its
+    identifierMatch, as AcceptedComponentFinding.names says."""
+    return identifier == rule["identifier"] or (
+        rule["identifierMatch"] == "exactOrDotted" and identifier.startswith(rule["identifier"] + "."))
+
+
 def component_covers(rule, entry):
     """The configurations of baseline `entry` in which accepted component
     `rule` accepts its finding, as AcceptedComponentFinding.accepts does. The
     ledger never matches an entry there, so the tour would call it stale."""
-    dotted = rule["identifierMatch"] == "exactOrDotted" and entry["identifier"].startswith(rule["identifier"] + ".")
     if (entry["type"] != rule["type"] or entry["element"] != rule["element"]
-            or not (entry["identifier"] == rule["identifier"] or dotted)):
+            or not component_names(rule, entry["identifier"])):
         return []
     return [config for config in entry["configs"] if config in rule["configs"]]
 
 
-def check_accepted_components(rules=None, sources=None, appearances=None, ratcheted=None, tokens=None):
+def check_clip_rule(rule, sizes, baseline, timeouts, xcode):
+    """Problems with a rule that accepts clipped text: the accessibility
+    configurations in `sizes` (tour_configs) must judge the same words with
+    nothing in the way (DesignDoc.md, section 9). check_waivers refuses a
+    waiver there. An entry that leaves the identifier out is the ledger's to
+    refuse (AuditLedger.sizeGate), since only a tour knows a line's words."""
+    largest = {config for config, accessibility in sizes.items() if accessibility}
+    problems = []
+    if not largest:
+        problems.append("accepts clipped text, but TourMatrix.json runs no accessibility text size to judge it")
+    named = sorted(largest & set(rule["configs"]))
+    if named:
+        problems.append(f"accepts clipped text in {', '.join(named)}; an accessibility text size must judge it")
+    for entry in baseline:
+        same = entry["type"] == rule["type"] and component_names(rule, entry["identifier"])
+        excused = sorted(largest & set(entry["configs"])) if same else []
+        if excused:
+            problems.append(f"needs {', '.join(excused)} to judge its text, but AuditBaseline.json accepts "
+                            f"'{entry['label']}' on {entry['state']} there")
+    for state, type_name, configs in timeouts:
+        excused = sorted(largest & set(configs)) if type_name == rule["type"] else []
+        if excused:
+            problems.append(f"needs {', '.join(excused)} to judge its text, but an AuditTimeout lets the "
+                            f"{type_name} call on {state} not run there")
+    if rule["probedOnXcode"] != xcode:
+        problems.append(f"was probed on Xcode {rule['probedOnXcode']}, but .github/macos.env names "
+                        f"{xcode or 'no XCODE_VERSION'}; rerun "
+                        "the probe there and update reason and probedOnXcode")
+    return problems
+
+
+def check_accepted_components(rules=None, sources=None, appearances=None, ratcheted=None, tokens=None, sizes=None,
+                              baseline=None, timeouts=None, xcode=None):
     """Every rule of UITests/AuditComponents.json has exactly the known
     fields, names a ratcheted type, an element type and tour configurations
     the lint knows, has a name and an identifier of its own, and passes
-    check_token_pairs, check_identifier_owner and check_drawn_in
-    (DesignDoc.md, section 9)."""
+    check_identifier_owner and, by its type, check_clip_rule or
+    check_token_pairs and check_drawn_in (DesignDoc.md, section 9)."""
     where = "AuditComponents.json"
     if rules is None:
         try:
@@ -2400,6 +2445,13 @@ def check_accepted_components(rules=None, sources=None, appearances=None, ratche
     if ratcheted is None:
         ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
     tokens = json.loads(TOKENS.read_text(encoding="utf-8")) if tokens is None else tokens
+    sizes = tour_configs() if sizes is None else sizes
+    if baseline is None:
+        baseline = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
+    baseline = [entry for entry in baseline if set(BASELINE_FIELDS) <= set(entry) and isinstance(entry["configs"], list)
+                and all(isinstance(text, str) for text in (entry["identifier"], *entry["configs"]))]
+    timeouts = audit_timeouts() if timeouts is None else timeouts
+    xcode = xcode_version() if xcode is None else xcode
     problems, sound = [], []
     for number, rule in enumerate(rules, 1):
         shape = component_shape_problems(rule)
@@ -2424,9 +2476,12 @@ def check_accepted_components(rules=None, sources=None, appearances=None, ratche
         found += [f"names configuration '{config}', which TourMatrix.json lacks" for config in unknown]
         if len(set(rule["configs"])) != len(rule["configs"]):
             found.append("lists a configuration twice")
-        if not unknown:
-            found += check_token_pairs(rule, {appearances[config] for config in rule["configs"]}, tokens)
-        found += check_drawn_in(rule, sources)
+        if rule["type"] == CLIP_TYPE:
+            found += check_clip_rule(rule, sizes, baseline, timeouts, xcode)
+        else:
+            if not unknown:
+                found += check_token_pairs(rule, {appearances[config] for config in rule["configs"]}, tokens)
+            found += check_drawn_in(rule, sources)
         problems += [f"{where}: '{rule['name']}' {problem}" for problem in found]
     return problems
 
