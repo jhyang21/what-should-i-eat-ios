@@ -251,7 +251,6 @@
       "identifier": "yelp.reviewCount",
       "label": "9 reviews",
       "configs": [
-        "large-light",
         "large-dark",
         "small-default"
       ],
