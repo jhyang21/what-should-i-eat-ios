@@ -670,9 +670,9 @@ restrictions list, and is not a button (section 2, Tag).
 6. **Settings.** No captions, no group headings; once loaded, the home
    page has no primary button. Three groups, `s10` apart and `s3`
    inside. Food: Restrictions, one tappable card
-   (`WSIEPressStyle(.card)`) with its value ("None" when empty), then
-   Reset taste. Data: the data switch, then "Delete everything" (behind
-   a confirmation; `docs/app-spec.md`, D6). Links: "Privacy policy" and
+   (`WSIEPressStyle(.card)`) with its value ("None" when empty). Data:
+   the data switch, Reset taste, then "Delete everything", the larger
+   erase last (`docs/app-spec.md`, D6). Links: "Privacy policy" and
    "Support", which open web pages (`WSIETextLink`: a text button's
    look, read as a link), and Acknowledgements, which shows each notice
    the app ships in full (`Acknowledgements.shown`). Reset taste and

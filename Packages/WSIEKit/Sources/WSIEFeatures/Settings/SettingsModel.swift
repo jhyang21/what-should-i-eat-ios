@@ -26,7 +26,7 @@ enum SettingsFailure: Hashable {
 }
 
 /// The Settings sheet's model (docs/app-spec.md, 2.2): the restrictions
-/// summary, Reset taste, the data switch, Delete everything and
+/// summary, the data switch, Reset taste, Delete everything and
 /// Acknowledgements.
 @Observable
 final class SettingsModel {

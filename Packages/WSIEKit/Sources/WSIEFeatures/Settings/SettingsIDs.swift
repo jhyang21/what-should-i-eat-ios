@@ -15,6 +15,8 @@ nonisolated enum SettingsID {
     static let editRestrictions = "settings.editRestrictions"
     /// Opens the acknowledgements sheet.
     static let openAcknowledgements = "settings.openAcknowledgements"
+    /// Opens the Delete everything confirmation.
+    static let openDelete = "settings.openDelete"
     /// Opens the Reset taste confirmation.
     static let openReset = "settings.openReset"
     /// Opens "What's shared".

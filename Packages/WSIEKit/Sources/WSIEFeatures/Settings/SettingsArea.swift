@@ -124,13 +124,7 @@ struct SettingsHomeContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s10) {
-            VStack(alignment: .leading, spacing: WSIESpace.s3) {
-                SettingsRestrictionsCard(summary: model.restrictionSummary ?? "None") { model.openRestrictions() }
-                WSIETextButton("Reset taste") { model.confirming = .resetTaste }
-                    .accessibilityHint("Forgets picks and passes.")
-                    .accessibilityIdentifier(SettingsID.openReset)
-                SettingsFailureLine(model: model, failure: .resetTaste)
-            }
+            SettingsRestrictionsCard(summary: model.restrictionSummary ?? "None") { model.openRestrictions() }
             VStack(alignment: .leading, spacing: WSIESpace.s3) {
                 WSIEAdaptiveStack(verticalAlignment: .top) {
                     VStack(alignment: .leading, spacing: WSIESpace.s2) {
@@ -144,7 +138,12 @@ struct SettingsHomeContent: View {
                     WSIETextButton("What's shared") { model.showingShared = true }
                         .accessibilityIdentifier(SettingsID.openShared)
                 }
+                WSIETextButton("Reset taste") { model.confirming = .resetTaste }
+                    .accessibilityHint("Forgets picks and passes.")
+                    .accessibilityIdentifier(SettingsID.openReset)
+                SettingsFailureLine(model: model, failure: .resetTaste)
                 WSIETextButton("Delete everything") { model.confirming = .deleteEverything }
+                    .accessibilityIdentifier(SettingsID.openDelete)
                 SettingsFailureLine(model: model, failure: .deleteNothingRemoved)
             }
             VStack(alignment: .leading, spacing: WSIESpace.s3) {

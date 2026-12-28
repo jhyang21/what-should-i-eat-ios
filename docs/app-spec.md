@@ -71,7 +71,7 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Nearby: no places | B | `NearbyState.empty` | "Type a place"; Undo chip after a refinement; "Close" → reveal (D8) |
 | Nearby: no places service answered | B | `NearbyState.providerDown` | "Try again" |
 | Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; each row's "More" menu: Remove, "Forget this dish" (asks once, in a sheet over the rows; no swipe in v1); a saved place shows its looked-up place row with Directions, or a dish-only row (D9); close |
-| Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch with "What's shared"; Delete everything (confirm, D6); Privacy policy and Support (web pages, `SettingsLinks`; section 5); Acknowledgements; close |
+| Settings | D | Decide corner button | Restrictions; data switch with "What's shared"; Reset taste (confirm); Delete everything (confirm, D6); Privacy policy and Support (web pages, `SettingsLinks`; section 5); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
 | Acknowledgements | D | Settings | close |
 
@@ -1439,7 +1439,8 @@ Phase 8 is done when all of these hold on `main`:
 5. One UI test opens and closes every sheet and the Nearby cover
    (`UITests/NavigationTests.swift`), by the ids of 3.3. Restrictions,
    the Reset taste confirmation and "What's shared", opened from
-   Settings, close back to Settings.
+   Settings, close back to Settings. It also checks the order of
+   Settings' data group (DesignDoc §3).
 6. The launch work runs: attest `prepare`, telemetry
    flush, the G2 adapter with its bound test, `KnownDishIDs` from the
    catalogue, one shared `YelpEdgeProvider`, the data layer's install id.
@@ -1604,7 +1605,7 @@ the row says otherwise.
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
 | D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts replay the reveal (2.5); one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
-| D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
+| D6 | "Delete everything" in Settings, last in the data switch's group, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
 | D8 | Rung > 0 results are titled "Places for {term}" with that rung's term (another name for the dish, or its cuisine), its places below; the changed term shows the dish's own name found nothing (no second line since the 2026-12-14 copy cut); `.empty` offers "Type a place", and "Close" goes back to the dish | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
 | D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil, on any failure, or for a Yelp place missing its link, stars or review count or met with the Yelp switch off, a dish-only row, with no Yelp line, no link made from the id and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
