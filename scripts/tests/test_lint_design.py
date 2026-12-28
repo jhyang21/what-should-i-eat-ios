@@ -593,6 +593,76 @@ class FoundationGeometry(unittest.TestCase):
                                                 "Property.swift:6", "Returns.swift:3", "Returns.swift:6",
                                                 "Top.swift:3"])
 
+    def test_a_synthesized_conformance_over_stored_geometry_is_caught(self):
+        """Row.swift is the shape that failed CI run 52196109871."""
+        files = {
+            "Row.swift": "public struct Row: Equatable, Sendable {\n    public struct Item: Equatable, Sendable {\n"
+                         "        public let label: String\n        public let frame: CGRect\n    }\n"
+                         "    public let frame: CGRect\n    public let items: [Item]\n}\n",
+            "Forms.swift": "struct A: Hashable { let p: CGPoint? }\nstruct B: Equatable { var all: [String: CGSize] = [:] }\n"
+                           "struct C: Comparable {\n    var r = CGRect(origin: a, size: b)\n"
+                           "    static func < (a: C, b: C) -> Bool { true }\n}\n"
+                           "struct D: Equatable { var r: CGRect { didSet { count += 1 } } }\n",
+            "Values.swift": "struct A: Equatable { var r = CGRect.zero }\nstruct B<T>: Equatable where T: Equatable {\n"
+                            "    var r = CGRect(origin: CGPoint(x: f(1), y: 2), size: s)\n}\n"
+                            "enum E: Equatable { case a(Int = 1, r: CGRect) }\n",
+            "Case.swift": "enum E: Equatable {\n    case none\n    case shown(\n        frame: CGRect\n    )\n}\n",
+            "Extension.swift": "struct F {\n    struct G {\n        let p: CGPoint\n    }\n}\nextension F.G: Equatable {}\n",
+            "HalfWritten.swift": "struct H: Hashable {\n    let p: CGPoint\n"
+                                 "    static func == (a: H, b: H) -> Bool { a.p.x == b.p.x }\n}\n",
+        }
+        self.assertEqual(self.geometry(files), ["Case.swift:2", "Extension.swift:3", "Forms.swift:2", "Forms.swift:3",
+                                                "Forms.swift:4", "Forms.swift:8", "HalfWritten.swift:2",
+                                                "Row.swift:2", "Row.swift:3", "Values.swift:2", "Values.swift:3",
+                                                "Values.swift:6"])
+
+    def test_a_type_that_needs_no_equality_of_its_geometry_passes(self):
+        files = {
+            "None.swift": "struct A: Sendable {\n    let frame: CGRect\n}\nclass B: Equatable {\n    var r: CGRect\n}\n",
+            "Written.swift": "struct A: Equatable {\n    let frame: CGRect\n"
+                             "    static func == (a: A, b: A) -> Bool { a.frame.origin.x == b.frame.origin.x }\n}\n"
+                             "struct B {\n    let frame: CGRect\n}\nextension B: Hashable {\n"
+                             "    static func == (a: B, b: B) -> Bool { true }\n    func hash(into h: inout Hasher) {}\n}\n",
+            "Unstored.swift": "struct A: Equatable {\n    let x: CGFloat\n    static let start: CGPoint = p\n"
+                              "    var frame: CGRect { make() }\n    init(r: CGRect) { let q: CGRect = r; x = q.origin.x }\n"
+                              "    func f(r: CGRect) -> CGSize { r.size }\n    struct Inner { let r: CGRect }\n"
+                              "    let wide = CGSize(width: 1, height: 2).width\n"
+                              "    let far = CGPoint(x: 1, y: 2)\n        .x\n"
+                              "    static private let end: CGPoint = p\n}\n"
+                              "enum E: Equatable {\n    case one, two(Int)\n    func f(r: CGRect) {}\n}\n",
+            "Named.swift": "struct A { struct Item { let r: CGRect } }\nstruct B { struct Item { let n: Int } }\n"
+                           "extension B.Item: Equatable {}\n",
+        }
+        self.assertEqual(self.geometry(files), [])
+
+    def test_comparing_geometry_values_is_caught(self):
+        files = {
+            "Names.swift": "func f(a: CGRect, b: CGRect?, p: CGPoint) -> Bool {\n    a == b\n        || x != p\n"
+                           "        || a.size == s\n        || t == a.origin\n        || b!.size != t\n        || a == .zero\n}\n",
+            "Chain.swift": "struct A { let frame: CGRect }\nlet same = x.frame == y.frame\nlet zero = v == CGPoint.zero\n"
+                           "let last = v == rows[0].item.frame\n",
+            "Left.swift": "let a = CGPoint.zero == v\nlet b = CGPoint(x: 1, y: 2) != v\n",
+        }
+        self.assertEqual(self.geometry(files), ["Chain.swift:3", "Chain.swift:4", "Chain.swift:5", "Left.swift:2",
+                                                "Left.swift:3", "Names.swift:3",
+                                                "Names.swift:4", "Names.swift:5", "Names.swift:6", "Names.swift:7",
+                                                "Names.swift:8"])
+
+    def test_comparing_fields_or_with_nil_passes(self):
+        files = {
+            "Fields.swift": "func f(a: CGRect, b: CGRect?) -> Bool {\n    a.origin.x == b!.origin.x && b == nil && nil != b\n"
+                            "        && 1 == a.size.width && a.size.height != 2\n}\nfunc g(a: Int) -> Bool { a == 1 }\n",
+            "Where.swift": "extension Array where Element == CGRect {}\n",
+            "Nil.swift": "func f(b: CGRect?) -> Bool {\n    nil  == b || nil\n        == b\n}\n",
+            "Number.swift": "let a = n == CGPoint(x: 1, y: 2).x\nlet b = n == CGRect(origin: o, size: s).size.width\n",
+            "Shared.swift": "struct A { let size: CGSize }\nstruct Font { let size: Int }\nlet a = font.size == 12\n"
+                            "struct B { let frame: CGRect }\nfunc f(frame: Int) -> Bool { frame == 3 }\n",
+            "Value.swift": "struct A { let size: CGSize }\nfunc f() -> Bool {\n    let size = 3\n    return size == 3\n}\n",
+            "Bound.swift": "struct A { let size: CGSize }\nlet a = numbers.filter { size in size == 3 }\n",
+            "Case.swift": "struct A { let frame: CGRect }\nlet a = kind == Kind.frame || Kind.frame != kind\n",
+        }
+        self.assertEqual(self.geometry(files), [])
+
 
 class UITestKeyPaths(unittest.TestCase):
     def check(self, code):

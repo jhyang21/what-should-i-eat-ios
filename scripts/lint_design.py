@@ -874,9 +874,15 @@ CGRECT_ADDITIONS = (
 # `width`): found only on a name declared as a CGRect where that
 # declaration is in force (cgrect_scopes). A CGRect reached another way (an
 # array element, a property chain, a loop variable, a typealias) is not
-# found, and neither is `==` (docs/compile-risk.md). A name followed by `(`
-# or `.` is an argument label (`f(frame: CGRect(...))`), not a declaration.
-CGRECT_NAME = re.compile(r"\b(\w+)\s*:\s*CGRect\b(?!\s*[(.])|\b(?:let|var)\s+(\w+)\s*=\s*CGRect\s*\(")
+# found (docs/compile-risk.md). A name followed by `(` or `.` is an
+# argument label (`f(frame: CGRect(...))`), not a declaration.
+def geometry_name(types):
+    return re.compile(rf"\b(\w+)\s*:\s*{types}\b(?!\s*[(.])|\b(?:let|var)\s+(\w+)\s*=\s*{types}\s*\(")
+
+
+GEOMETRY_TYPES = r"CG(?:Rect|Point|Size)"
+CGRECT_NAME = geometry_name("CGRect")
+GEOMETRY_NAME = geometry_name(GEOMETRY_TYPES)
 TYPE_BODY = re.compile(r"\b(?:struct|class|enum|extension|actor|protocol)\b[^{};]*$")
 # Between a parameter list and the next `{`: a declaration or an
 # assignment there means the list had no body (a protocol requirement, a
@@ -899,15 +905,15 @@ def bracket_pairs(code, opener, closer):
     return pairs
 
 
-def cgrect_scopes(code):
-    """{name: [(start, end)]}: where each name declared as a CGRect is in
-    force. A property (a declaration directly in a type body, or at the top
-    level) holds in the whole file; a local in the rest of its block; a
-    closure's parameter in the closure; a function's parameter in the body
-    that follows its parameter list."""
+def cgrect_scopes(code, declaration=CGRECT_NAME):
+    """{name: [(start, end)]}: where each name declared as a CGRect, or as
+    what `declaration` finds, is in force. A property (a declaration
+    directly in a type body, or at the top level) holds in the whole file; a
+    local in the rest of its block; a closure's parameter in the closure; a
+    function's parameter in the body that follows its parameter list."""
     braces, parens = bracket_pairs(code, "{", "}"), bracket_pairs(code, "(", ")")
     scopes = {}
-    for match in CGRECT_NAME.finditer(code):
+    for match in declaration.finditer(code):
         at = match.start()
         block = max((o for o, c in braces.items() if o < at < c), default=None)
         paren = max((o for o, c in parens.items() if o < at < c and (block is None or o > block)), default=None)
@@ -926,6 +932,73 @@ def cgrect_scopes(code):
             scope = (at, end)
         scopes.setdefault(match.group(1) or match.group(2), []).append(scope)
     return scopes
+
+
+# A geometry value written out, up to two brackets deep, and not a member
+# read on it (`CGRect(...).size.width` is a number).
+GEOMETRY_VALUE = (rf"\b{GEOMETRY_TYPES}\s*(?:\.\s*(?:zero|null|infinite)\b"
+                  r"|(?:\.\s*init\s*)?\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))(?!\s*\.)")
+
+
+def geometry_comparisons(code):
+    """The index of each `==` or `!=` with a geometry value on one side:
+    one written out, a name declared as one, where it is in force, or its
+    `origin` or `size`. A comparison with nil needs no `==`. A name the file
+    also writes with another type, value or label, or binds with `in`, and an
+    enum case are left to the compiler (docs/compile-risk.md)."""
+    scopes = {name: spans for name, spans in cgrect_scopes(code, GEOMETRY_NAME).items()
+              if not re.search(rf"\b{name}(?:\s*:\s*[\[(]*(?!{GEOMETRY_TYPES}\b)(?:any\s|some\s|[A-Z])|\s+in\b)"
+                               rf"|\b(?:let|var)\s+{name}\s*=\s*(?!{GEOMETRY_TYPES}\b)", code)}
+    names = "|".join(sorted(scopes)) or "(?!)"
+    value = rf"(?:{GEOMETRY_VALUE}|\b(?P<name>{names})\b\s*[?!]?(?:\s*\.\s*(?:origin|size)\b)?)"
+    found = set()
+    for pattern in (rf"{value}\s*(?P<operator>[=!]=)(?!\s*nil\b)",
+                    rf"(?P<operator>[=!]=)\s*(?:[\w$]+(?:\[[^\]\n]*\])?[?!]?\s*\.\s*)*{value}(?!\s*[?!]?\s*[.(\[])"):
+        found |= {hit.start("operator") for hit in re.finditer(pattern, code)
+                  if not re.search(r"\bnil\s*$", code[:hit.start("operator")])
+                  and (hit["name"] is None or not re.search(r"\b[A-Z]\w*\s*\.\s*$", code[:hit.start("name")])
+                       and any(start < hit.start("name") < end for start, end in scopes[hit["name"]]))}
+    return found
+
+
+# A type or extension: group 1 the keyword, group 2 the name, group 3 the
+# inheritance clause, if any.
+TYPE_HEADER = re.compile(r"\b(struct|enum|class|actor|extension)\s+([\w.]+)\s*(?:<[^>{]*>)?\s*"
+                         r"(?::([^{]*?))?(?:\bwhere\b[^{]*)?\{")
+MEMBER_START = re.compile(r"(?=\b(?:case|let|var|func|init|subscript|typealias|struct|enum|class)\b)")
+STORED_GEOMETRY = re.compile(
+    rf"case\b[^{{]*\b{GEOMETRY_TYPES}\b"
+    rf"|(?:let|var)\b[^={{]*:[^={{]*\b{GEOMETRY_TYPES}\b[^={{]*(?:=|$|\{{\s*(?:didSet|willSet)\b)"
+    rf"|(?:let|var)\s+\w+\s*=\s*{GEOMETRY_VALUE}")
+
+
+def synthesized_geometry_equality(code):
+    """(index, type name) of each struct or enum whose `==` or `hash(into:)`
+    the compiler must write over a stored geometry value. The conformance
+    may stand on an extension: Swift writes it only in the type's file."""
+    braces = bracket_pairs(code, "{", "}")
+    bodies = [(header, header.end() - 1, braces[header.end() - 1]) for header in TYPE_HEADER.finditer(code)]
+    types = {}
+    for header, start, end in bodies:
+        outer = [h.group(2) for h, s, e in bodies if s < header.start() < e]
+        name = ".".join([*outer, header.group(2)])
+        own = list(code[start + 1:end])
+        for o, c in braces.items():
+            if start < o and c < end and not re.match(r"\{\s*(?:didSet|willSet)\b", code[o:]):
+                own[o - start:c - start - 1] = " " * (c - o - 1)
+        types.setdefault(name, []).append((header, "".join(own)))
+    found = []
+    for name, parts in types.items():
+        clauses = " ".join(header.group(3) or "" for header, _ in parts)
+        bodies_text = "\n".join(own for _, own in parts)
+        writes = ((r"\b(?:Equatable|Hashable|Comparable)\b", r"\bfunc\s*==\s*\("),
+                  (r"\bHashable\b", r"\bfunc\s+hash\s*\(\s*into\b"))
+        if not any(re.search(asks, clauses) and not re.search(hand, bodies_text) for asks, hand in writes):
+            continue
+        found += [(header.start(), name) for header, own in parts if header.group(1) in ("struct", "enum")
+                  and any(STORED_GEOMETRY.match(member)
+                          for member in MEMBER_START.split(re.sub(r"\bstatic\b[^\n={]*?\b(?:let|var)\b", "func", own)))]
+    return found
 
 
 def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
@@ -947,6 +1020,11 @@ def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
                 found += [(hit.start(), "CGRect's contains, width and the like", "origin and size")
                           for hit in shared.finditer(code)
                           if any(start < hit.start() < end for start, end in scopes[hit.group(1)])]
+            found += [(at, "`==` on CGRect, CGPoint and CGSize", "their fields: compare each one")
+                      for at in geometry_comparisons(code)]
+            found += [(at, f"the Equatable that {name}'s synthesized conformance needs of its stored geometry",
+                       "no conformance, or write `==` over the fields")
+                      for at, name in synthesized_geometry_equality(code)]
             for at, name, instead in sorted(found):
                 problems.append(f"{shown(path)}:{line_of(code, at)}: {name} comes from CoreGraphics, "
                                 f"which this file does not import, so macOS fails to build it; use {instead}")

@@ -75,8 +75,8 @@ public enum TourStep {
 
 /// A row the page scrolls sideways, as one screen shows it: what the tour
 /// needs to step it to its end (DesignDoc.md, section 9).
-public struct TourRow: Equatable, Sendable {
-    public struct Item: Equatable, Sendable {
+public struct TourRow: Sendable {
+    public struct Item: Sendable {
         public let label: String
         public let frame: CGRect
 

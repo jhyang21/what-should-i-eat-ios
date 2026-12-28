@@ -281,7 +281,7 @@ still at the clear top); git history names the run that proved each part.
 
 On Apple platforms Foundation gives `CGRect` without CoreGraphics'
 additions; Windows and Linux Foundation have them, so code that uses one
-builds locally and fails on macOS. Three have bitten. The design lint
+builds locally and fails on macOS. Four have bitten. The design lint
 (`check_foundation_geometry`) checks every WSIEKit file that imports none
 of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
 
@@ -303,21 +303,39 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
   Also linted: `$0.width` and `$1.height` in a closure (a CGSize element
   is flagged too; name the parameter), `r!.width`, and a shared member on
   `CGRect.zero`, `.null` or `.infinite`. Read `origin` and `size`.
-- `==` on `CGRect` (CI run 49000989862). Not linted: compare fields, as
-  `AuditLedgerTests.same` does.
+- `==` on `CGRect` (CI run 49000989862). Linted for CGRect, CGPoint and
+  CGSize on a name declared as one, on its `origin` or `size`, and on a
+  value written out (`CGRect.zero`, `CGPoint(…)`). Not linted: a name the
+  file also writes with another type, value or label, or binds with `in`. A comparison with nil passes. Compare
+  fields, as `AuditLedgerTests.same` does.
+- A synthesized `Equatable`, `Hashable` or `Comparable` on a struct or
+  enum that stores one of the three (CI run 52196109871, `TourRow` and
+  `TourRow.Item`). Linted, with a declared optional or array type, an
+  associated value and a conformance on an extension in the same file.
+  Drop the conformance when nothing compares the type, as `TourRow` does,
+  or write `==` (and `hash(into:)`) over the fields.
+
+The features typecheck (`docs/app-spec.md`, 7.4) also builds `TourAudit`
+and its tests, the only Foundation-only code that uses these types, on
+stand-ins that have none of CoreGraphics' additions. There the compiler
+finds each fault above, and what the lint misses below, except an `init`
+that takes `Double` values. It also refuses `CGRect()` and `CGRect.zero`,
+which no macOS run has settled.
 
 Not covered: a typealias of CGRect, an array element (`rects[0].width`),
 a property chain (`screen.frame.width`), `.init(x:` where the type comes
 from context (`rects.append(.init(x:`), a loop variable
 (`for f in frames where f.isEmpty`), a closure parameter with no type
-(`{ r in r.width }`), a member on a call's result
-(`CGRect(origin:size:).width`), and CoreGraphics' `CGPoint` and `CGSize`
+(`{ r in r.width }`), an array or a call's result compared with `==`,
+`contains` on an array of rects, `[CGRect]()` as a stored property's
+value, a conformance through a protocol of ours, a member on a call's
+result (`CGRect(origin:size:).width`), and CoreGraphics' `CGPoint` and `CGSize`
 `init(x: Double, …)` and `init(x: Int, …)`: text cannot tell their
 arguments from CGFloat ones, so only the CGFloat form is known to build.
 Whether `CGRect.zero` or `.null` alone build without CoreGraphics is not
-known; only a member read on them is flagged. `NSSet.intersects(_:)` is
-flagged though it is not geometry. A miss fails on macOS CI, not on a
-phone.
+known; only a member read on them, or an `==`, is flagged. `NSSet.intersects(_:)` is
+flagged though it is not geometry. A miss outside `TourAudit` fails on
+macOS CI, not on a phone.
 
 ### Compiled on Apple, with behavior still open
 
