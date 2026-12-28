@@ -1271,7 +1271,7 @@ measured seconds: see the end of this section.
 | reveal-ask-without | A | vegan, engine over the dishes with an item to leave off | `.revealed` with an "Ask without" line | 90 |
 | reveal-long-names | A | engine over `Catalogue(vocabulary:dishes:)` holding the 12 longest names | `.revealed` | 150 |
 | decide-no-dishes | A | every preset, then "Not this" until no dish is left | `.noDishes(canUndo: true)` | 60 |
-| decide-no-dishes-restrictions | A | every preset, then each pick's first ingredient as a custom entry until no dish passes | `.noDishes(canUndo: false)` | 60 |
+| decide-no-dishes-restrictions | A | every preset, then each pick's commonest ingredient in the catalogue as a custom entry until no dish passes | `.noDishes(canUndo: false)` | 60 |
 | nearby-yelp | B | defaults | `.shown(.results)`, source yelp | 90 |
 | nearby-yelp-down | B | Yelp `.failure(.unavailable)` | `.results`, source apple, `isFallback` | 90 |
 | nearby-fallback-rung | B | Yelp places on rung 2 | `.results`, `rung > 0` | 70 |

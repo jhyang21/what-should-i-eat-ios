@@ -89,23 +89,7 @@ enum DecideFixtures {
         }, reached: {
             if case .noDishes(_, canUndo: true) = $0.state { true } else { false }
         }),
-        decide("decide-no-dishes-restrictions", wanted: "noDishes", drive: { model in
-            // Every preset, then each pick's first ingredient as a custom
-            // entry until no dish is left: the list follows the catalogue.
-            var settings = allPresets(model.deps.catalogue)
-            for _ in model.deps.catalogue.dishes {
-                try model.deps.store.restrictions.save(settings)
-                model.justTellMe(on: model.revision)
-                guard case let .revealed(reveal) = model.state,
-                      let next = reveal.recommendation.primary.dish.ingredients
-                          .map({ $0.replacingOccurrences(of: "_", with: " ") })
-                          .first(where: { !settings.custom.contains($0) })
-                else { break }
-                settings.custom.append(next)
-                seen(model)
-                model.startOver(on: model.revision)
-            }
-        }, reached: {
+        decide("decide-no-dishes-restrictions", wanted: "noDishes", drive: { try restrictingAll($0) }, reached: {
             if case .noDishes(_, canUndo: false) = $0.state { true } else { false }
         }),
     ]
@@ -115,6 +99,32 @@ enum DecideFixtures {
     /// function cannot convert to.
     nonisolated private static func allPresets(_ catalogue: Catalogue) -> RestrictionSettings {
         RestrictionSettings(presets: catalogue.vocabulary.restrictions.map(\.id))
+    }
+
+    /// Every preset, then from each pick the ingredient most dishes list and
+    /// no entry names yet, as a custom entry, until no dish is left. The
+    /// entries follow the catalogue. Each can draw a notice line, so taking
+    /// the commonest ingredient keeps the page short: with the 14
+    /// lines of commit f092f39, the tour's last screen in small-default
+    /// rested one wholly under the status bar, where the audit's contrast
+    /// call can run out of time (DesignDoc.md, section 9).
+    private static func restrictingAll(_ model: DecideModel) throws {
+        let dishes = model.deps.catalogue.dishes
+        let words = { (id: String) in id.replacingOccurrences(of: "_", with: " ") }
+        let uses = Dictionary(dishes.flatMap(\.ingredients).map { (words($0), 1) }, uniquingKeysWith: +)
+        var settings = allPresets(model.deps.catalogue)
+        for _ in dishes {
+            try model.deps.store.restrictions.save(settings)
+            model.justTellMe(on: model.revision)
+            guard case let .revealed(reveal) = model.state,
+                  let next = reveal.recommendation.primary.dish.ingredients.map(words)
+                      .filter({ !settings.custom.contains($0) })
+                      .max(by: { (uses[$0, default: 0], $0) < (uses[$1, default: 0], $1) })
+            else { break }
+            settings.custom.append(next)
+            seen(model)
+            model.startOver(on: model.revision)
+        }
     }
 
     /// How many questions `guided` answers. Owner: branch A; three cites
