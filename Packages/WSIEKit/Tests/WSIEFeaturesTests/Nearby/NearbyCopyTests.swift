@@ -117,7 +117,7 @@ extension MainActorTests {
             let near = try #require(PlaceFixtures.yelp.first)
             let meta = NearbyCopy.meta(near, locale: Locale(identifier: "en_US"))
             #expect(meta.text.contains("\u{00A0}min\u{00A0}walk"))
-            #expect(meta.text.contains("$$"))
+            #expect(meta.text.contains("$\u{2060}$"))
             #expect(meta.text.range(of: #"\d [A-Za-z]"#, options: .regularExpression) == nil, "\(meta.text)")
             #expect(meta.spoken.contains("minute walk"))
             #expect(meta.spoken.contains("price 2 of 4"))

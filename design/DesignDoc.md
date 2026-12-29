@@ -842,6 +842,9 @@ Haptics setting turns them all off; there is no in-app switch.
 - A figure never splits from its unit: join them with a non-breaking space
   (`\u{00A0}`), so "6 min walk" breaks only before "6". The lint fails on a
   figure and a unit joined by a plain space in copy.
+- A price ("$$") is one figure and never splits. `Place.priceText` joins its
+  signs with word joiners (`\u{2060}`), so every row drawn from a `Place`
+  has them; a test holds the text.
 - No chip or button label breaks inside a word. At large sizes a chip takes
   the row and its group wraps (section 2, Chip). At any size, a top bar that
   does not fit one row takes more lines (section 2, Top bar).

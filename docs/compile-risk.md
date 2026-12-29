@@ -510,6 +510,14 @@ Written on branch `features/combined`, from memory:
    a wrapped chip gets the inset. At small-ax3 `TourChecks.toggleChips` fails if a
    one-line chip gets it; the picture of gallery-chips shows the long chip's.
 
+Compiles on Windows; what iOS draws is from memory:
+
+- `Place.swift`, `priceText` — that a line never breaks at a word joiner
+  (U+2060), and that it draws nothing and leaves the line's height alone,
+  though the bundled font has no glyph for it. Proven when the second row
+  of nearby-long-names at small-ax3 shows "$$" whole on one line, with no
+  gap or box, and the third row's one-line meta ("$$$") is still 35 pt high.
+
 Not compile risks, but unproven until a run shows them (PR 40):
 
 - `scripts/gen_tokens.py`, `edge_pairs` — an edge whose colours already
