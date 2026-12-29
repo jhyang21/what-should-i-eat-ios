@@ -57,6 +57,15 @@ unproven until its first runs:
 4. With the switch on: that the marker outlives the cancel, that a job which
    waits after the cancel ends as `cancelled`, and that a rerun of the
    failed jobs starts it again.
+5. `retry_macos.py` `read_marks()`: that the artifacts of earlier attempts
+   stay listed after a rerun. If not, the limit of 8 never applies, only the
+   total of 11 attempts does, and stopped attempts count against
+   `MACOS_ATTEMPTS`: after two of them, a job lost in attempt 3 is not rerun.
+6. `retry_macos.py` `stoppable_jobs()`: how the API reports a cancelled
+   `continue-on-error` job of a called workflow, and whether the run then
+   ends as `cancelled`. The rerun needs both to say `cancelled`.
+7. A pull request from a fork with the switch on: its token is normally
+   read-only, so the cancel should fail and the run go on.
 
 ## Proven by CI
 

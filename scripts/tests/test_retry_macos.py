@@ -378,6 +378,22 @@ class Decide(unittest.TestCase):
         self.refused("stopped 1 attempts, and at most 0", name, self.only_waiting, attempt=number,
                      marks={(number, waiting)}, wait_limit=0)
 
+    def test_no_marker_lifts_the_total_of_attempts(self):
+        name = self.STOPPED[0]
+        waiting = self.waiting(name)
+        for attempt in (10, 11, 50):
+            def later(run, jobs):
+                run.update(run_attempt=attempt)
+                self.only_waiting(run, jobs)
+            with self.subTest(attempt):
+                given = {"attempt": attempt, "limit": 3, "marks": {(attempt, waiting)}, "wait_limit": 8}
+                if attempt == 10:
+                    self.assertTrue(self.decide(name, later, **given)[0])
+                    continue
+                self.refused(f"attempt {attempt} of at most 11", name, later, **given)
+                self.refused("of at most 3", ATTEMPT_1, lambda run, jobs: run.update(run_attempt=attempt),
+                             attempt=attempt, marks={(number, 7) for number in range(1, attempt)}, wait_limit=8)
+
     def test_attempts_the_watcher_stopped_do_not_count_against_the_queues_limit(self):
         def fifth(run, jobs):
             run.update(run_attempt=5)
@@ -424,11 +440,12 @@ class Main(unittest.TestCase):
     """main() against a stand-in for the API."""
 
     def run_main(self, newer=(), total=None, name=ATTEMPT_1, branch="a/b c", attempt=None, pulls=("open",),
-                 event=None, now=None, failing=None, act="0", artifacts=()):
+                 event=None, now=None, failing=None, act="0", artifacts=(),
+                 watcher="cancelled"):
         case = copy.deepcopy(RECORDED[name])
         run, jobs = case["run"], case["jobs"]
         if run["conclusion"] == "cancelled":
-            jobs = Decide.with_watcher(jobs)
+            jobs = Decide.with_watcher(jobs, watcher)
         event_attempt = attempt or run["run_attempt"]
         run.update(head_branch=branch, event=event or run["event"], run_attempt=now or event_attempt)
         self.id, calls = run["id"], []
@@ -532,6 +549,31 @@ class Main(unittest.TestCase):
                     self.run_main(failing=failing)
                 self.assertEqual("lost to the queue: 4 of 10" in self.out.getvalue(), counted)
                 self.assertNotIn("GitHub accepted", self.out.getvalue())
+
+    def test_a_failed_artifact_call_loses_no_count_and_no_rerun_that_needs_no_marker(self):
+        calls, _ = self.run_main(act="1", failing="/artifacts?")
+        self.assertIn("POST", calls[-1], "below the limit no marker can change the answer")
+        with self.assertRaises(SystemExit):
+            self.run_main(act="1", failing="/artifacts?", attempt=3)
+        self.assertIn("lost to the queue: 4 of 10", self.out.getvalue())
+        self.assertNotIn("GitHub accepted", self.out.getvalue())
+
+    def test_markers_are_read_only_when_they_can_change_the_answer(self):
+        def reads(**given):
+            calls, _ = self.run_main(act="1", **given)
+            return any("/artifacts?" in path for path, *_ in calls)
+        self.assertEqual([attempt for attempt in range(1, 14) if reads(attempt=attempt)], list(range(3, 11)))
+        for name, case in RECORDED.items():
+            if case["run"]["conclusion"] == "success":
+                self.assertFalse(reads(name=name, attempt=3), name)
+        self.assertFalse(reads(name="ci-macos-failed", attempt=3), "the queue took no job")
+        self.assertFalse(reads(name="ci-replaced-by-a-push", watcher="success"), "the watcher cancelled nothing")
+
+    def test_an_attempt_past_the_limit_is_rerun_when_the_watcher_stopped_an_earlier_one(self):
+        calls, _ = self.run_main(act="1", attempt=3, artifacts=["runner-wait-attempt-1-job-7"])
+        self.assertIn("POST", calls[-1])
+        calls, _ = self.run_main(act="1", attempt=3)
+        self.assertNotIn("POST", calls[-1])
 
     def test_it_reads_annotations_only_of_mac_jobs_that_never_started(self):
         for name in RECORDED:

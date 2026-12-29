@@ -64,15 +64,20 @@ def lost_jobs(workflow, jobs, messages):
             if never_started(job) and any(text.startswith(NO_RUNNER) for text in messages(job))]
 
 
-def stopped_jobs(workflow, attempt, jobs, lost, marks):
-    """The Mac jobs the watcher stopped the run for in this attempt. The watcher marks before
-    it cancels, so a marker alone does not say who cancelled. After its own cancel the watcher
-    waits and is cancelled too; if it gave up the cancel, or the call failed, it has ended
-    another way. A marked job that had a runner, or that GitHub cancelled, is not one either."""
+def stoppable_jobs(workflow, jobs, lost):
+    """The Mac jobs the watcher may have stopped the run for, before any marker is read. The
+    watcher marks before it cancels, so a marker alone does not say who cancelled. After its
+    own cancel the watcher waits and is cancelled too; if it gave up the cancel, or the call
+    failed, it has ended another way. A job that had a runner, or that GitHub cancelled, is
+    not one either."""
     if not any(job["name"] == WATCHER and job["conclusion"] == "cancelled" for job in jobs):
         return []
-    return [job for job in mac_jobs(workflow, jobs)
-            if never_started(job) and job not in lost and (attempt, job["id"]) in marks]
+    return [job for job in mac_jobs(workflow, jobs) if never_started(job) and job not in lost]
+
+
+def stopped_jobs(workflow, attempt, jobs, lost, marks):
+    """The Mac jobs the watcher stopped the run for in this attempt."""
+    return [job for job in stoppable_jobs(workflow, jobs, lost) if (attempt, job["id"]) in marks]
 
 
 def asked(workflow, jobs, lost):
@@ -88,9 +93,9 @@ def decide(attempt, limit, run, jobs, lost, pulls, head, latest, stopped=(), mar
     commit the run's branch points at now (None if it is gone), `latest` the number of the
     newest run of the same event on that branch, `stopped` the jobs from stopped_jobs(),
     `marks` the (attempt, job id) pairs of the run's markers, `wait_limit` how many attempts
-    the watcher may stop and have rerun. Those do not count against `limit`. Never more than
-    `wait_limit` are left out, so forged markers cannot lift the total. The reason names no
-    job: a pull request picks those names."""
+    the watcher may stop and have rerun. Those do not count against `limit`. No attempt from
+    `limit` + `wait_limit` on is rerun, whatever the markers say: a pull request can forge
+    and delete them. The reason names no job: a pull request picks those names."""
     reports = WORKFLOWS[workflow_of(run)]["reports"]
     stopped = run["conclusion"] == "cancelled" and bool(stopped)
     marked = {number for number, _ in marks}
@@ -102,6 +107,9 @@ def decide(attempt, limit, run, jobs, lost, pulls, head, latest, stopped=(), mar
         return False, "the API does not say yet that the run has ended"
     if run["conclusion"] != "failure" and not stopped:
         return False, "the run did not end as a failure"
+    if stopped and attempt >= limit + wait_limit:
+        return False, (f"attempt {attempt} of at most {limit + wait_limit} (MACOS_ATTEMPTS and "
+                       "MACOS_RUNNER_WAIT_RERUNS in .github/macos.env)")
     if stopped and len(marked) > wait_limit:
         return False, (f"the watcher has stopped {len(marked)} attempts, and at most {wait_limit} are rerun "
                        "(MACOS_RUNNER_WAIT_RERUNS in .github/macos.env)")
@@ -192,7 +200,9 @@ def standing(api, run, workflow):
 
 def main(api=gh_api):
     """Print the count before the calls that only a rerun needs: a failure of one must not
-    lose it, and a run that passed makes none of them."""
+    lose it, and a run that passed makes none of them. The markers are read only when they can
+    change the answer: for a cancelled run before the count, which they are part of, and for a
+    failed one after it, once its attempts are spent unless some were the watcher's."""
     run_id, attempt = int(os.environ["RUN_ID"]), int(os.environ["RUN_ATTEMPT"])
     settings = ci_workflow.env_file(ROOT / ".github" / "macos.env")
     limit, wait_limit = int(settings["MACOS_ATTEMPTS"]), int(settings["MACOS_RUNNER_WAIT_RERUNS"])
@@ -201,15 +211,18 @@ def main(api=gh_api):
     workflow = workflow_of(run)
     lost = lost_jobs(workflow, jobs, lambda job: [note["message"] for note in api(
         "read a job's annotations", f"check-runs/{job['id']}/annotations?per_page=100")])
+    acting, failed = settings["MACOS_RUNNER_WAIT_ACT"] == "1", run["conclusion"] == "failure"
     marks = set()
-    if settings["MACOS_RUNNER_WAIT_ACT"] == "1" and run["conclusion"] in ("failure", "cancelled"):
+    if acting and run["conclusion"] == "cancelled" and stoppable_jobs(workflow, jobs, lost):
         marks = read_marks(api, run_id)
     stopped = stopped_jobs(workflow, attempt, jobs, lost, marks)
     none = lost + stopped
     print(f"Mac jobs lost to the queue: {len(none)} of {asked(workflow, jobs, none)} "
           f"({workflow}, run {run_id}, attempt {attempt}).\n")
+    if acting and failed and lost and limit <= attempt < limit + wait_limit:
+        marks = read_marks(api, run_id)
     place = {"pulls": [], "head": None, "latest": None}
-    if run["conclusion"] == "failure" or stopped:
+    if failed or stopped:
         place = standing(api, run, workflow)
     rerun, reason = decide(attempt, limit, run, jobs, lost, **place, stopped=stopped, marks=marks,
                             wait_limit=wait_limit)

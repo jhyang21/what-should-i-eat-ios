@@ -2622,8 +2622,13 @@ class MacQueue(unittest.TestCase):
             first = workflow["jobs"][retry_macos.WORKFLOWS[file]["mac"][0]]
             with self.subTest(file):
                 self.assertEqual((self.needs(job), job["if"]), (self.needs(first), first["if"]))
-                self.assertEqual("runner-wait / watch", retry_macos.WATCHER)
                 self.assertIs(workflow["jobs"]["runner-wait"], job)
+
+    def test_the_retry_knows_the_watcher_by_the_name_github_shows(self):
+        """The API gives a job's `name:`, or its key if it has none."""
+        called = self.workflows["runner-wait.yml"]["jobs"]["watch"].get("name", "watch")
+        for file, (job, _) in self.watchers().items():
+            self.assertEqual(f"{job.get('name', 'runner-wait')} / {called}", retry_macos.WATCHER, file)
 
     def test_no_job_needs_the_watcher(self):
         for file, (_, workflow) in self.watchers().items():

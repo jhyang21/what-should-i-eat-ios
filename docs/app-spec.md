@@ -1741,18 +1741,26 @@ the row says otherwise.
     watcher may stop, and those do not count against `MACOS_ATTEMPTS`. When
     GitHub cancels a tour job, the rest of the run goes on, so one attempt
     can lose several jobs. A cancel ends the attempt at its first lost job.
-    The arithmetic behind the 8 is beside the number. No run gets more than
-    the two numbers added up from this workflow (3 + 8).
+    The arithmetic behind the 8 is beside the number. No attempt from the two
+    numbers added up (3 + 8 = 11) on is rerun, whatever the markers say. The
+    script reads the markers only when they can change the answer, so a
+    failed read costs neither the count of a failed run nor a rerun that
+    needs no marker.
   - *A cancel that does not happen.* If the job gets a runner while the
     marker goes up, or the cancel call fails, the watcher ends and the run
     goes on. Its marker stays, but the watcher was not cancelled with the
-    run, so a person's later cancel stands. That the rest of the attempt then
-    has no watcher must be fixed before the switch is 1 (phase 2, above).
-    That the marker gives the run one attempt more is accepted. Owner: the
-    repo owner, who looks at it again if the watcher's log shows it twice.
+    run, so a person's later cancel stands. Items 2 and 3 above are about
+    the rest of that attempt. That the marker gives the run one attempt more,
+    within the 11, is accepted. Owner: the repo owner, who looks at it again
+    if the watcher's log shows it twice.
   - *A forged marker.* A pull request from this repo can edit its own
-    workflow and upload any artifact. It gains a rerun of its own run, at
-    most the 8, which its author can start by hand anyway. The name gives two
+    workflow, and upload or delete any artifact of its run. Reruns stay
+    within the 11 attempts. But they are more than its author could start by
+    hand: a marker uploaded as soon as the Mac job is listed, by a watcher
+    that then sleeps, makes the retry start again a run that a maintainer
+    cancelled to free the Mac, and nobody has to act for it. One way to close
+    it: act only when the run's copies of the workflow files and scripts
+    match main's. Owner: the repo owner (item 5 above). The name gives two
     numbers and nothing else, and no text of it is printed. A fork's run is
     never rerun.
   - *A person cancels at the same time.* Before the marker is up, the
