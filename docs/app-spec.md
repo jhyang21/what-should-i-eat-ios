@@ -1348,14 +1348,17 @@ against the other; a change to either updates this table.
 
 | Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
 |---|---|---|---|---|---|
-| small-ax3 | 2,156 s | 1,666 s | 3,822 s | 4 | 960 s |
-| small-default | 921 s | 1,320 s | 2,241 s | 2 | 1,121 s |
-| large-light | 732 s | 1,323 s | 2,055 s | 2 | 1,035 s |
-| large-dark | 880 s | 1,417 s | 2,297 s | 2 | 1,150 s |
+| small-ax3 | 2,156 s | 1,994 s | 4,150 s | 4 | 1,048 s |
+| small-default | 921 s | 1,410 s | 2,331 s | 2 | 1,168 s |
+| large-light | 732 s | 1,335 s | 2,067 s | 2 | 1,041 s |
+| large-dark | 880 s | 1,326 s | 2,206 s | 2 | 1,103 s |
 
-The heaviest shard is 230 s under the limit. 22 states per configuration
-are still estimates (stamped `"estimate"`): 851 s of the small-ax3
-total, 350 s of it `meals-saved-long`.
+The heaviest shard is 212 s under the limit, and no weight is an estimate:
+run 52423597773 measured the last 22 states. The other 57 keep the seconds
+of run 51885996591, and many are low: by run 52423597773's own seconds this
+split's heaviest shard takes 1,498 s (small-default) and 1,410 s
+(small-ax3), over the 1,380 s limit. A refresh of all 79 needs a third
+small-default shard.
 
 A full tour is 10 macOS jobs, one per matrix row. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
