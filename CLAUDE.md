@@ -68,7 +68,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   `.github/macos.env` (the fallback is written there). Never put a macOS
   runner label or Xcode version in a workflow. macOS jobs take turns on it:
   every one is in the concurrency group `macos-runner` (`MACOS_PARALLEL`,
-  same file). `macos-retry.yml` reruns a tour or CI macOS job the runner
+  same file). `macos-retry.yml` reruns a Screenshots or CI macOS job the runner
   queue cancelled (`MACOS_ATTEMPTS`, same file).
 - **Public-repo hygiene.** No sibling product names, personal names, local
   user paths or Supabase project refs in tracked files; CI's `hygiene` job
@@ -117,7 +117,7 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
    maintainer (a role).
 2. `/simplify` pass by an agent that did not write the code.
 3. Blind review by a fresh agent (diff and description only).
-4. CI green on the ready PR, with the `macos` job succeeded on the final tree's Apple build inputs, in this run or in the run that vouched for it; screenshot workflow green for UI changes, with the screenshot workflow's `tour-complete` job passed on the ready PR's final head commit (a draft tours one area only; `docs/app-spec.md`, 7.1). A skipped `tour-complete` is not a pass: on a ready PR it runs unless the whole run was cancelled, so read the newest run; a skip there means the run went wrong.
+4. CI green on the ready PR, with the `macos` job succeeded on the final tree's Apple build inputs, in this run or in the run that vouched for it; screenshot workflow green for UI changes, with the screenshot workflow's `tour-complete` job passed on the ready PR's final head commit, by a full tour in that run or by naming the earlier full tour that passed on the same tour inputs (a draft's tour does not count, even a full one; `docs/app-spec.md`, 7.1). A named earlier tour carries over the pass; the screenshot inspection of item 5 carries over only if that tour ran on the same pull request. A skipped `tour-complete` is not a pass: on a ready PR it runs unless the whole run was cancelled, so read the newest run; a skip there means the run went wrong.
 5. Screenshots inspected; the PR body lists each state viewed.
 6. `docs/compile-risk.md` updated.
 

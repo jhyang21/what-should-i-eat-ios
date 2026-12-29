@@ -37,7 +37,7 @@ ran green in run 48609165407 (Xcode 26.6). A queued `xcode-27` job that gets
 no runner is cancelled by GitHub after 15 to 50 minutes ("not acquired by
 Runner of type hosted"; the times seen are in `docs/app-spec.md`, 7.1), so
 macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`), and
-`macos-retry.yml` reruns the tour jobs and the `macos` job lost that way
+`macos-retry.yml` reruns a `build`, `tour` or `macos` job lost that way
 (`MACOS_ATTEMPTS`, same file); rerun a `beta` job once by hand before
 switching.
 
@@ -501,7 +501,7 @@ processes in every tour log). Screenshots run 49211831478 compiled
 `getloadavg` in the UI test target, and all 995 `calls.tsv` rows in its
 four tour artifacts have a load (23 to 729).
 
-### Screenshot load fixes: not yet run on a runner
+### Screenshot load fixes: not yet shown by a run's records
 
 Every command here is from other projects' pull requests and scripts, not
 Apple's documentation. Delete each line once a screenshots run's records
@@ -514,6 +514,11 @@ show it worked.
 - `quiet_sim.py`: bootout's exit status 3 for a service that is not
   loaded, and `launchctl print-disabled system` printing
   `"<label>" => disabled` (or `=> true`).
+- `quiet_sim.py`, the second pass: `disable` and `bootout` finish for a
+  service whose first call ran out of time. Only a Mac run shows this. The
+  first line of `quiet-sim.txt`'s summary then ends "with a second pass for
+  <n>" and counts 20 of 20, or names what is still missed; the "first pass:"
+  lines above it name what the second pass was given.
 - `stall_capture.py`: `/usr/bin/log show --last <n>s --style compact
   --info --predicate 'process IN {"CoreSimulatorService", "simdiskimaged"}'`
   on the host (another project used `--start` and `==` with `OR`), and the
@@ -524,10 +529,45 @@ show it worked.
   letting the tour run after the step fails or reaches its
   `timeout-minutes`. GitHub's documentation does not say so for a step
   timeout; quiet_sim.worst() keeps the script under the limit either way.
-- `screenshots.yml`: the step-level `if: ${{ env.QUIET_SIM == 'on' }}`
-  reading the job's `env`, and `SIM_BOOTED_AT` written to `GITHUB_ENV` in
-  the boot step reaching `run_tour.sh` and `watch_tour.py`. The quiet
-  step's record and a since-boot host log in a stall's records show both.
+- `screenshots.yml`: `SIM_BOOTED_AT` written to `GITHUB_ENV` in the boot
+  step reaching `run_tour.sh` and `watch_tour.py`. A since-boot host log in
+  a stall's records shows it. The quiet step's `if:` on the job's `env`
+  works: the step ran in all four jobs of run 52017769074.
+
+### One build for every tour job (`screenshots.yml`)
+
+Run 52017769074 (2026-12-27, `gallery-index` in the four configurations)
+closed the entries for the one `.xctestrun` file of the generic build and
+for the unsigned products run on another runner from the tar, on both
+iPhones. Delete each line below once a run shows it.
+
+- "Build app and UI tests": the generic build holds the resources of every
+  page for both iPhones. That run opened `gallery-index` alone; the first
+  full tour's sheets show the rest.
+- "Upload the products": `overwrite: true` replaces the artifact when
+  `build` is rerun, and a rerun of only the failed tour jobs finds the
+  `build-products` of the earlier attempt.
+- `tour-complete` runs, and fails, when GitHub cancels the `build` job
+  because no machine came. GitHub's documentation says `cancelled()` is
+  true when the workflow was cancelled, and does not name this case.
+
+### A record of a passed tour (`screenshots.yml`)
+
+Delete each line once two runs on the same inputs show it. If one is wrong,
+the tour runs when it could have been skipped, or `tour-complete` fails.
+
+- `scripts/ci/tour_record.py`, `LEG`: GitHub names a matrix job that was
+  skipped before it expands `tour`. The name of one that ran,
+  `tour (<values>)`, is as `LEG` has it (`scripts/tests/fixtures/macos-runs.json`).
+- "Look for an earlier tour": the base commit's two scripts run side by side
+  from `RUNNER_TEMP`, and `HEAD^1` is the base with full history.
+- `scripts/ci/tour_record.py`, `decide`: the file at `GITHUB_EVENT_PATH`
+  has `pull_request.base.ref` and `repository.default_branch`. If not, no
+  record is used.
+- `build` skipped by its own `if:` skips every `tour` job, which has none,
+  and `tour-complete` then reads `skipped` and the `vouched` output.
+- `vouch`: `needs.tour-complete.result`, a name with a hyphen, reads as a
+  property. If not, no run writes a record.
 
 ### Runtime checks the compiler will not make
 

@@ -1,6 +1,7 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
 import datetime
+import fnmatch
 import io
 import os
 import re
@@ -16,6 +17,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SCRIPTS / "screenshots"))
 sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(SCRIPTS / "ci"))
 
 import check_full_tour  # noqa: E402
 import ci_workflow  # noqa: E402
@@ -23,6 +25,8 @@ import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
 import quiet_sim  # noqa: E402
 import stall_capture  # noqa: E402
+import tour_plan  # noqa: E402
+import tour_record  # noqa: E402
 import tour_scope  # noqa: E402
 import watch_tour  # noqa: E402
 import gen_glyph_assets  # noqa: E402
@@ -704,7 +708,7 @@ class ContactSheet(unittest.TestCase):
         # Draft run 49404624620: the scope job ran large-light whole, and the
         # sheet judged it by TourMatrix.json's shards.
         # The draft's rows, one job per configuration, for make_shots's two.
-        rows = [row for row in tour_scope.one_job_each(lint_design.tour_matrix())
+        rows = [row for row in tour_scope.one_job_each(tour_plan.tour_matrix())
                 if row["config"] in ("large-light", "small-ax3")]
         with tempfile.TemporaryDirectory() as tmp:
             _, err = self.run_main(tmp)
@@ -787,7 +791,7 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(warnings, [])
         _, warnings, _ = self.times(**{"small_1-of-2": {"seconds": 101.0 + overhead}})
         self.assertEqual(warnings, [f"small-ax3 1-of-2: {overhead + 1} s outside the tour states, over the {overhead} s "
-                                    "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats"])
+                                    "allowance (TOUR_OVERHEAD in scripts/screenshots/tour_plan.py); raise it if this repeats"])
 
     def test_a_state_far_from_its_configurations_weight_warns(self):
         _, warnings, _ = self.times(**{"large": {"states": {"gallery-a": 100.0, "gallery-b": 400.0}, "seconds": 600.0}})
@@ -813,7 +817,7 @@ class ContactSheet(unittest.TestCase):
 
     def test_a_shard_off_the_predicted_split_is_a_problem(self):
         _, _, problems = self.times(**{"small_1-of-2": {"states": {"gallery-a": 100.0, "gallery-c": 40.0}}})
-        self.assertEqual(problems, ["small-ax3 1-of-2 visited gallery-c, which split_tour in scripts/lint_design.py "
+        self.assertEqual(problems, ["small-ax3 1-of-2 visited gallery-c, which split_tour in scripts/screenshots/tour_plan.py "
                                     "gives another shard; make it and TourShard.split agree"])
 
     def test_a_folder_with_whole_and_shard_timings_sorts_and_proposes(self):
@@ -1366,16 +1370,27 @@ class TourUploads(unittest.TestCase):
     run 49298902590 uploaded a 256 MB screen recording for 1231 s and the
     job was cancelled)."""
 
-    # The tour job's checkout, tools, project and build, in minutes: the
-    # figure screenshots.yml's job comment gives. Owner: design module;
-    # change it with that comment.
-    SETUP_MINUTES = 15
+    # The tour job's checkout, products and boot, and the build job's
+    # set-up and build, in minutes: the figures screenshots.yml's job
+    # comments give. Owner: design module; change each with its comment.
+    SETUP_MINUTES = 8
+    SETUP_REST = 4
+    BUILD_MINUTES = 17
+
+    def assert_spec_gives(self, *figures):
+        spec = " ".join((SCRIPTS.parent / "docs" / "app-spec.md").read_text(encoding="utf-8").split())
+        limits = spec.split("- *Job limits*", 1)[1].split(" - ", 1)[0]
+        for figure in figures:
+            self.assertIn(figure, limits)
+
+    def tour_text(self):
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        return workflow.split("\n  tour:\n", 1)[1].split("\n  contact-sheet:\n", 1)[0]
 
     def tour_steps(self):
         """The job's limit, its comment, and its steps from the simulator
-        quieting on (each with a limit; they run after the build)."""
-        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
-        job = workflow.split("\n  tour:\n", 1)[1].split("\n  contact-sheet:\n", 1)[0]
+        quieting on (each with a limit)."""
+        job = self.tour_text()
         limit = int(re.search(r"^    timeout-minutes: (\d+)", job, re.M).group(1))
         steps = job.split("\n      - name: ")[1:]
         return limit, job.split("\n    steps:\n", 1)[0], steps[[s.startswith("Quiet ") for s in steps].index(True):]
@@ -1399,9 +1414,26 @@ class TourUploads(unittest.TestCase):
         # The job's comment gives each figure the sum uses.
         comment = " ".join(line.strip().lstrip("#").strip() for line in header.splitlines())
         quiet, tour = (int(re.search(r"timeout-minutes: (\d+)", s).group(1)) for s in steps[:2])
-        for figure in (f"about {self.SETUP_MINUTES} minutes", f"simulator at most {quiet},",
+        download = int(re.search(r"- name: Download the products\n        timeout-minutes: (\d+)", self.tour_text()).group(1))
+        self.assertEqual(download + self.SETUP_REST, self.SETUP_MINUTES)
+        for figure in (f"about {self.SETUP_MINUTES} minutes",
+                       f"download's limit of {download}, and {self.SETUP_REST} for the rest", f"simulator at most {quiet},",
                        f"tour step at most {tour},"):
             self.assertIn(figure, comment)
+        self.assert_spec_gives(f"`tour` has {job_limit} minutes: {self.SETUP_MINUTES} for", f"{quiet} for quieting",
+                               f"{tour} for the tour step", f"{minutes - quiet - tour} for the steps after it")
+
+    def test_the_build_and_its_uploads_fit_in_the_build_job(self):
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        header, steps = workflow.split("\n  build:\n", 1)[1].split("\n  tour:\n", 1)[0].split("\n    steps:\n", 1)
+        limit = int(re.search(r"^    timeout-minutes: (\d+)", header, re.M).group(1))
+        uploads = [s for s in steps.split("      - name: ") if "actions/upload-artifact" in s]
+        self.assertEqual(len(uploads), 2)
+        minutes = sum(int(re.search(r"\n        timeout-minutes: (\d+)", s).group(1)) for s in uploads)
+        self.assertLess(self.BUILD_MINUTES + minutes, limit)
+        comment = " ".join(line.strip().lstrip("#").strip() for line in header.splitlines())
+        self.assertIn(f"about {self.BUILD_MINUTES} minutes", comment)
+        self.assert_spec_gives(f"`build` has {limit} minutes: {self.BUILD_MINUTES} for", f"{minutes} for its two uploads")
 
     def test_the_scheme_keeps_no_screen_recording(self):
         project = (SCRIPTS.parent / "project.yml").read_text(encoding="utf-8")
@@ -1857,8 +1889,9 @@ class QuietSim(unittest.TestCase):
         """A fake subprocess.run for `simctl spawn U launchctl ...`, with a
         clock that each call and sleep moves on."""
         def __init__(self, answers_after=0, running=("com.apple.chronod", "com.apple.apsd"), back=(),
-                     fail_disable=(), not_loaded=(), off=None, disabled_word="disabled"):
+                     fail_disable=(), not_loaded=(), off=None, disabled_word="disabled", hangs=None):
             self.now, self.calls, self.lists = 0.0, [], 0
+            self.hangs = dict(hangs or {})
             self.answers_after, self.running, self.back = answers_after, set(running), set(back)
             self.fail_disable, self.not_loaded, self.off = set(fail_disable), set(not_loaded), off
             self.stopped, self.disabled_word = set(), disabled_word
@@ -1873,6 +1906,11 @@ class QuietSim(unittest.TestCase):
             self.now += 1
             self.assert_spawn(command)
             verb, args = command[5], command[6:]
+            left = self.hangs.get((verb, *args), 0)
+            if left:
+                self.hangs[(verb, *args)] = left - 1
+                self.now += quiet_sim.CALL_LIMIT
+                raise subprocess.TimeoutExpired(command, quiet_sim.CALL_LIMIT)
             self.calls.append((verb, *args))
             if verb == "list":
                 self.lists += 1
@@ -1954,6 +1992,54 @@ class QuietSim(unittest.TestCase):
             "quiet sim: com.apple.apsd: running again (pid 77)",
         ])
 
+    HANGS = {("bootout", "system/com.apple.apsd"): 1, ("disable", "system/com.apple.chronod"): 1}
+
+    def test_a_service_the_first_pass_missed_gets_a_second(self):
+        sim = self.Sim(hangs=self.HANGS)
+        lines, recorded = self.quiet(sim)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertRegex(lines[0], r"^quiet sim: 3 of 3 services stopped and disabled .* s in all, "
+                                   r"with a second pass for 2$")
+        self.assertEqual(sim.calls.count(("disable", "system/com.apple.remindd")), 1)
+        self.assertEqual([line for line in recorded if line.startswith("first pass: ")], [
+            "first pass: com.apple.chronod: disable did not finish in 20 s; not in the disabled list",
+            "first pass: com.apple.apsd: bootout did not finish in 20 s; running again (pid 77)"])
+
+    def test_a_service_back_during_the_second_pass_is_named(self):
+        sim = self.Sim(hangs=self.HANGS)
+        settle = sim.sleep
+
+        def sleep(seconds):
+            settle(seconds)
+            if sim.calls.count(("bootout", "system/com.apple.chronod")) == 2:
+                sim.back.add("com.apple.remindd")
+        sim.sleep = sleep
+        lines, _ = self.quiet(sim)
+        self.assertTrue(lines[0].startswith("quiet sim: 2 of 3 services stopped and disabled"), lines[0])
+        self.assertEqual(lines[1:], ["quiet sim: com.apple.remindd: running again (pid 77)"])
+
+    def test_an_unreadable_list_gets_a_second_pass(self):
+        lines, recorded = self.quiet(self.Sim(hangs={("print-disabled", "system"): 1}))
+        self.assertIn("first pass: com.apple.apsd: disabled list unreadable", recorded)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertTrue(lines[0].endswith("with a second pass for 3"), lines[0])
+
+    def test_there_is_no_third_pass(self):
+        sim = self.Sim(hangs={("bootout", "system/com.apple.apsd"): 2})
+        lines, _ = self.quiet(sim)
+        self.assertTrue(lines[0].startswith("quiet sim: 2 of 3 services stopped and disabled"), lines[0])
+        self.assertEqual(lines[1:], ["quiet sim: com.apple.apsd: bootout did not finish in 20 s",
+                                     "quiet sim: com.apple.apsd: running again (pid 77)"])
+        self.assertEqual(sim.lists, 3)
+
+    def test_the_second_pass_stays_inside_the_time_the_step_allows(self):
+        self.assertEqual([quiet_sim.pass_worst(count) for count in (4, 5)], [90, 130])
+        for answers_after, ran in ((quiet_sim.READY_CAP / 2, True), (quiet_sim.READY_CAP - 2 * quiet_sim.READY_POLL, False)):
+            sim = self.Sim(answers_after=answers_after, hangs=self.HANGS)
+            lines, _ = self.quiet(sim)
+            self.assertIn("with a second pass for 2" if ran else "no time for a second pass for 2", lines[0])
+            self.assertEqual(len(lines), 1 if ran else 5, lines)
+
     def test_main_warns_and_summarises_but_never_fails_on_a_stop(self):
         sim = self.Sim(back={"com.apple.apsd"})
         services = self.services("stop com.apple.apsd  push\n")
@@ -1975,7 +2061,7 @@ class QuietSim(unittest.TestCase):
         self.assertIn("running again", record)
 
     def test_a_simulator_that_is_not_booted_is_left_to_the_tour_check(self):
-        # A simulator that shut down after the build would cost the whole
+        # A simulator that shut down after the boot would cost the whole
         # launchd wait, then blame launchd.
         services = self.services("stop com.apple.apsd  push\n")
         with mock.patch.object(stall_capture, "device_state", lambda udid: ("Shutdown", None)), \
@@ -2002,10 +2088,10 @@ class QuietSim(unittest.TestCase):
         workflow = self.WORKFLOW.read_text(encoding="utf-8")
         return workflow.split(f"      - name: {name}", 1)[1].split("\n      - ", 1)[0]
 
-    def test_the_quiet_step_runs_between_the_build_and_the_tour_within_its_limit(self):
+    def test_the_quiet_step_runs_between_the_boot_and_the_tour_within_its_limit(self):
         workflow = self.WORKFLOW.read_text(encoding="utf-8")
         at = workflow.index("- name: Quiet the simulator")
-        self.assertLess(workflow.index("- name: Build app and UI tests"), at)
+        self.assertLess(workflow.index("- name: Boot the simulator"), at)
         self.assertLess(at, workflow.index("- name: Tour "))
         step = self.step("Quiet the simulator")
         self.assertIn("if: ${{ env.QUIET_SIM == 'on' }}", step)
@@ -2040,17 +2126,22 @@ class ScreenshotTrigger(unittest.TestCase):
     ROOT = SCRIPTS.parent
     WORKFLOWS = ROOT / ".github" / "workflows"
 
-    def triggers(self):
-        text = (self.WORKFLOWS / "screenshots.yml").read_text(encoding="utf-8")
-        paths = text.split("    paths:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
-        return [line.strip()[3:-1] for line in paths.splitlines() if line.strip().startswith('- "')]
-
     def covered(self, path, patterns):
-        rel = path.relative_to(self.ROOT).as_posix()
-        return any(rel.startswith(p[:-2]) if p.endswith("/**") else rel == p for p in patterns)
+        return tour_scope.on_trigger(path.relative_to(self.ROOT).as_posix(), patterns)
+
+    def test_a_trigger_path_is_a_folder_or_one_file(self):
+        head = "on:\n  pull_request:\n    paths:\n"
+        self.assertEqual(tour_scope.trigger_paths(head + '      - "App/**"\n      - "project.yml"\n'),
+                         ["App/**", "project.yml"])
+        self.assertTrue(tour_scope.on_trigger("App/Main.swift", ["App/**"]))
+        self.assertFalse(tour_scope.on_trigger("Apple/Main.swift", ["App/**"]))
+        self.assertFalse(tour_scope.on_trigger("docs/project.yml", ["project.yml"]))
+        for odd in ("!App/**", "**/*.swift", "App/*", "App/**/Main.swift"):
+            with self.subTest(odd=odd), self.assertRaisesRegex(ValueError, "cannot read the trigger path"):
+                tour_scope.trigger_paths(f'{head}      - "{odd}"\n')
 
     def test_generated_design_files_start_the_tour(self):
-        patterns = self.triggers()
+        patterns = tour_scope.trigger_paths()
         outputs = [gen_tokens.SWIFT_OUT, gen_tokens.AUDIT_OUT, gen_glyph_assets.CATALOG, gen_glyph_assets.SWIFT_OUT]
         for path in outputs:
             self.assertTrue(self.covered(path, patterns), path)
@@ -2062,7 +2153,7 @@ class ScreenshotTrigger(unittest.TestCase):
         scripts = [word for command in commands for word in command.split() if word.endswith(".py")]
         self.assertEqual(scripts, ["scripts/fetch_yelp_assets.py"])
         for script in scripts:
-            self.assertTrue(self.covered(self.ROOT / script, self.triggers()), script)
+            self.assertTrue(self.covered(self.ROOT / script, tour_scope.trigger_paths()), script)
 
     def test_ci_checks_the_generated_files_on_every_pull_request(self):
         ci = (self.WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
@@ -2077,30 +2168,128 @@ class ScreenshotTrigger(unittest.TestCase):
 
 
 class TourScope(unittest.TestCase):
-    """tour_scope.py: a draft pull request from an area's branch tours that
-    area; everything else tours everything (docs/app-spec.md, 7.1)."""
+    """tour_scope.py: a draft pull request tours the areas it changes;
+    everything else tours everything (docs/app-spec.md, 7.1)."""
 
     LIGHT = {"device": "large", "config": "large-light", "appearance": "light", "text_size": ""}
     AX3 = {"device": "small", "config": "small-ax3", "appearance": "light", "text_size": "AX"}
     ROWS = [LIGHT, {**AX3, "shard": "1-of-2"}, {**AX3, "shard": "2-of-2"}]
     ORDER = ["gallery-index", "gallery-type", "decide-home", "reveal-card", "nearby-map", "settings-home"]
 
-    def scope(self, event="pull_request", branch="decide", draft=True, only=""):
-        return tour_scope.scope(event, branch, draft, only, self.ROWS, self.ORDER)
+    WEIGHTS = {"configs": dict.fromkeys(("large-light", "small-ax3"), {"seconds": dict.fromkeys(ORDER, 60)})}
+    FEATURES = tour_scope.FEATURES
+    SHARED = "Packages/WSIEKit/Sources/WSIEDesign/Tokens.generated.swift"
+    NO_PROOF = "only the full tour of the ready pull request does"
+    FULL = "Full tour: every state in every configuration"
+    RECORDED = {40: ("design-gaps", []), 55: ("ci/macos-26-trial", []), 58: ("feature-decide", ["shell", "decide"]),
+                60: ("feature-meals", ["meals"])}
+
+    def scope(self, event="pull_request", branch="decide", draft=True, only="", files=(), weights=None):
+        return tour_scope.scope(event, branch, draft, only, self.ROWS, self.ORDER, files, tour_scope.trigger_paths(),
+                                weights or self.WEIGHTS)
+
+    def recorded(self, number):
+        """The changed files of a real pull request; RECORDED holds its
+        branch and the areas picked."""
+        return (SCRIPTS / "tests" / "fixtures" / "draft-files" / f"pr-{number}.txt").read_text(
+            encoding="utf-8").splitlines()
 
     def test_a_draft_from_an_area_branch_tours_the_area_one_job_per_configuration(self):
         states, rows, line = self.scope()
         self.assertEqual(states, ["gallery-index", "decide-home", "reveal-card"])
         self.assertEqual(rows, [self.LIGHT, self.AX3])
-        self.assertIn("marking it ready runs the full tour", line)
+        self.assertIn("Toured: decide states, gallery-index (3 in all).", line)
+        self.assertIn("NOT toured: shell states, nearby states, meals states, settings states, "
+                      "the gallery past gallery-index.", line)
         self.assertEqual(self.scope(branch="nearby/map-pins")[0], ["gallery-index", "nearby-map"])
-        self.assertEqual(self.scope(branch="meals")[0], ["gallery-index"])
+
+    def test_a_draft_tours_each_area_it_changes(self):
+        states, rows, line = self.scope(branch="map-pins", files=[
+            f"{self.FEATURES}/Nearby/NearbyArea.swift", "UITests/Areas/SettingsTour.swift", "docs/app-spec.md"])
+        self.assertEqual((states, rows), (["gallery-index", "nearby-map", "settings-home"], [self.LIGHT, self.AX3]))
+        self.assertIn("NOT toured: shell states, decide states, meals states, the gallery past gallery-index.", line)
+        self.assertEqual(self.scope(files=[f"{self.FEATURES}/Nearby/NearbyArea.swift"])[0],
+                         ["gallery-index", "decide-home", "reveal-card", "nearby-map"])
+
+    def test_a_shared_file_leaves_a_picked_area_alone_and_the_line_says_so(self):
+        for case in (dict(files=[self.SHARED]),
+                     dict(branch="x", files=[self.SHARED, f"{self.FEATURES}/Decide/DecideArea.swift"])):
+            with self.subTest(case=case):
+                states, rows, line = self.scope(**case)
+                self.assertEqual((states, rows),
+                                 (["gallery-index", "decide-home", "reveal-card"], [self.LIGHT, self.AX3]))
+                self.assertIn("settings states, the gallery (a shared file changed).", line)
+                self.assertIn(self.NO_PROOF, line)
+
+    def test_a_trigger_path_no_area_holds_is_shared(self):
+        for path in (f"{self.FEATURES}/WSIEFeaturesModule.swift", f"{self.FEATURES}/Profile/ProfileArea.swift",
+                     f"{self.FEATURES}/decide/DecideArea.swift", "UITests/Areas/ProfileTour.swift",
+                     "UITests/Areas/Decide/DecideTour.swift", "UITests/TourRegistry.swift", ".github/macos.env"):
+            with self.subTest(path=path):
+                self.assertEqual(tour_scope.draft_pick("x", [path], tour_scope.trigger_paths()), ([], [path]))
+
+    def test_recorded_pull_requests_tour_their_areas_or_everything(self):
+        order, rows = tour_plan.tour_state_order(), tour_plan.tour_matrix()
+        weights = json.loads(tour_plan.TOUR_WEIGHTS.read_text(encoding="utf-8"))
+        for number, (branch, areas) in self.RECORDED.items():
+            with self.subTest(number=number):
+                files = self.recorded(number)
+                picked, shared = tour_scope.draft_pick(branch, files, tour_scope.trigger_paths())
+                self.assertEqual(picked, areas)
+                self.assertTrue(shared)
+                states, jobs, _ = tour_scope.scope("pull_request", branch, True, "", rows, order, files,
+                                                      tour_scope.trigger_paths(), weights)
+                if not areas:
+                    self.assertEqual((states, jobs), ([], rows))
+                    continue
+                prefixes = tuple(prefix for area in areas for prefix in tour_scope.TOUR_AREAS[area])
+                self.assertEqual(states, [name for name in order if name.startswith(("gallery-index", *prefixes))])
+                self.assertEqual(len(jobs), len(tour_plan.tour_configs()))
+
+    def test_picked_states_past_the_time_rule_run_the_full_tour(self):
+        room = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
+        seconds = {**dict.fromkeys(self.ORDER, 1), "decide-home": room - 2}
+        weights = {"configs": {"large-light": {"seconds": dict.fromkeys(self.ORDER, 1)},
+                               "small-ax3": {"seconds": seconds}}}
+        self.assertEqual(self.scope(weights=weights)[0], ["gallery-index", "decide-home", "reveal-card"])
+        seconds["decide-home"] += 1
+        states, rows, line = self.scope(weights=weights)
+        self.assertEqual((states, rows), ([], self.ROWS))
+        self.assertIn("one small-ax3 job would take 30.0 minutes, over the 30-minute rule", line)
+        del seconds["decide-home"]
+        states, rows, line = self.scope(weights=weights)
+        self.assertEqual((states, rows), ([], self.ROWS))
+        self.assertIn("decide-home has no weight in small-ax3", line)
+
+    def test_a_draft_that_picks_no_area_or_cannot_be_read_runs_the_full_tour(self):
+        for case, why in ((dict(files=None), "the changed files could not be read"),
+                          (dict(branch="app-shell"), "names no area"), (dict(branch="decided"), "names no area"),
+                          (dict(branch="fonts", files=[self.SHARED]), "names no area"),
+                          (dict(branch="nearby-fix", files=["docs/app-spec.md"]), "names no area")):
+            with self.subTest(case=case):
+                states, rows, line = self.scope(**case)
+                self.assertEqual((states, rows), ([], self.ROWS))
+                self.assertTrue(line.startswith(self.FULL), line)
+                self.assertIn(why, line)
+                self.assertIn(self.NO_PROOF, line)
+
+    def test_a_picked_area_with_no_state_runs_the_full_tour(self):
+        """ORDER has no meals state and no shell state."""
+        meals = f"{self.FEATURES}/Meals/MealsArea.swift"
+        for case, named in ((dict(branch="meals"), "meals"), (dict(branch="decide", files=[meals]), "meals"),
+                            (dict(branch="shell", files=[meals]), "shell, meals")):
+            with self.subTest(case=case):
+                states, rows, line = self.scope(**case)
+                self.assertEqual((states, rows), ([], self.ROWS))
+                self.assertIn(f"{self.FULL}, because TourRegistry.swift has no state for an area the draft picks: "
+                              f"{named}. ", line)
 
     def test_everything_else_tours_everything(self):
-        for case in (dict(draft=False), dict(branch="app-shell"), dict(branch="decided"), dict(branch="nearby-fix"),
-                     dict(event="workflow_dispatch", branch=""), dict(event="push", branch="")):
+        files = [f"{self.FEATURES}/Nearby/NearbyArea.swift"]
+        for case in (dict(draft=False, files=files), dict(event="workflow_dispatch", branch=""),
+                     dict(event="push", branch="")):
             with self.subTest(case=case):
-                self.assertEqual(self.scope(**case), ([], self.ROWS, "Full tour: every state in every configuration"))
+                self.assertEqual(self.scope(**case), ([], self.ROWS, self.FULL))
 
     def test_a_manual_run_with_states_tours_those(self):
         states, rows, _ = self.scope(event="workflow_dispatch", branch="", draft=False, only=" nearby-map, gallery-type,")
@@ -2108,22 +2297,66 @@ class TourScope(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no state gallery-nowhere"):
             self.scope(event="workflow_dispatch", only="gallery-type,gallery-nowhere")
 
-    def test_main_prints_the_outputs(self):
+    def main_lines(self, changed):
+        """main's outputs for a draft from `settings`, with what git gives."""
         env = {"EVENT": "pull_request", "BRANCH": "settings", "DRAFT": "true", "ONLY": ""}
-        with mock.patch.dict("os.environ", env), mock.patch("sys.stdout", new=io.StringIO()) as out:
+        with mock.patch.dict("os.environ", env), mock.patch("sys.stdout", new=io.StringIO()) as out, \
+                mock.patch("sys.stderr"), mock.patch.object(tour_scope, "changed_files", side_effect=[changed]):
             self.assertEqual(tour_scope.main(), 0)
-        lines = dict(line.split("=", 1) for line in out.getvalue().splitlines())
+        return dict(line.split("=", 1) for line in out.getvalue().splitlines())
+
+    def test_main_prints_the_outputs(self):
+        lines = self.main_lines([])
         self.assertEqual(set(lines), {"only", "matrix", "scope"})
         self.assertTrue(lines["only"].startswith("gallery-index"))
         rows = json.loads(lines["matrix"])["include"]
-        self.assertEqual([row["config"] for row in rows], list(lint_design.tour_configs()))
+        self.assertEqual([row["config"] for row in rows], list(tour_plan.tour_configs()))
         self.assertFalse(any("shard" in row for row in rows))
+        lines = self.main_lines(subprocess.CalledProcessError(128, ["git"]))
+        self.assertEqual((lines["only"], json.loads(lines["matrix"])["include"]), ("", tour_plan.tour_matrix()))
+        self.assertIn("could not be read", lines["scope"])
         env = {"EVENT": "workflow_dispatch", "BRANCH": "", "DRAFT": "", "ONLY": "gallery-nowhere"}
         with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
             self.assertEqual(tour_scope.main(), 1)
 
+    def test_a_drafts_files_come_from_the_merge_commit(self):
+        """On a real repo, through engine_only.py. A file moved out of an area still names the area."""
+        with tempfile.TemporaryDirectory() as folder:
+            env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                   "GIT_COMMITTER_EMAIL": "t@t"}
+
+            def git(*args):
+                subprocess.run(["git", "-C", folder, *args], check=True, capture_output=True, env=env)
+
+            def write(path):
+                Path(folder, path).parent.mkdir(parents=True, exist_ok=True)
+                Path(folder, path).write_text(f"// {path}\n" * 20, encoding="utf-8")
+
+            old, new = f"{self.FEATURES}/Decide/Card.swift", "Packages/WSIEKit/Sources/WSIEDesign/Card.swift"
+            git("init", "-q", "-b", "base")
+            write(old)
+            git("add", "-A")
+            git("commit", "-q", "-m", "base")
+            git("checkout", "-q", "-b", "pr")
+            Path(folder, new).parent.mkdir(parents=True)
+            git("mv", old, new)
+            git("commit", "-q", "-m", "move")
+            git("checkout", "-q", "base")
+            write("docs/from-the-base.md")
+            git("add", "-A")
+            git("commit", "-q", "-m", "more on the base")
+            git("merge", "-q", "--no-ff", "-m", "merge", "pr")
+            with mock.patch.object(sys.modules["engine_only"], "REPO", Path(folder)):
+                files, patterns, _ = tour_scope.draft_inputs()
+                self.assertEqual(sorted(files), sorted([old, new]))
+                self.assertEqual(tour_scope.draft_pick("x", files, patterns), (["decide"], [new]))
+                git("checkout", "-q", "pr")
+                with mock.patch("sys.stderr"):
+                    self.assertIsNone(tour_scope.draft_inputs()[0], "HEAD is no merge commit")
+
     def test_every_pick_is_a_good_matrix(self):
-        for case in (dict(), dict(draft=False), dict(event="workflow_dispatch", only="gallery-type")):
+        for case in (dict(), dict(files=None), dict(draft=False),
+                     dict(event="workflow_dispatch", only="gallery-type")):
             with self.subTest(case=case):
                 states, rows, _ = self.scope(**case)
                 self.assertEqual(tour_scope.matrix_problems(states, rows, self.ROWS), [])
@@ -2169,7 +2402,7 @@ class ScopeWiring(unittest.TestCase):
 
     def test_the_tour_takes_its_rows_and_states_from_the_scope_job(self):
         tour = self.job("tour")
-        self.assertIn("needs: [target, scope]", tour)
+        self.assertIn("needs: [target, scope, build]", tour)
         self.assertIn("matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}", tour)
         self.assertIn("ONLY: ${{ needs.scope.outputs.only }}", tour)
         self.assertNotIn("inputs.only", tour)
@@ -2187,14 +2420,142 @@ class ScopeWiring(unittest.TestCase):
         # it runs unless the whole run is cancelled (a newer push replaced
         # it), and the script fails a tour that did not succeed.
         gate = self.job("tour-complete")
-        self.assertIn("needs: tour\n", gate)
+        self.assertIn("needs: [scope, tour]\n", gate)
         self.assertIn("if: ${{ !cancelled() && github.event.pull_request.draft != true }}", gate)
         self.assertNotIn("always()", gate)
         self.assertIn("EVENT: ${{ github.event_name }}", gate)
         self.assertIn("TOUR_RESULT: ${{ needs.tour.result }}", gate)
         self.assertIn('scripts/screenshots/check_full_tour.py build/shots \\\n'
-                      '            --event "$EVENT" --tour-result "$TOUR_RESULT"', gate)
+                      '            --event "$EVENT" --tour-result "$TOUR_RESULT" \\\n'
+                      '            --vouched "$VOUCHED" --pull-request "$PR_NUMBER"', gate)
+        self.assertIn("VOUCHED: ${{ needs.scope.outputs.vouched }}", gate)
+        self.assertIn("PR_NUMBER: ${{ github.event.pull_request.number }}", gate)
         self.assertIn("set -euo pipefail", gate)
+
+
+class BuildOnce(unittest.TestCase):
+    """screenshots.yml builds the app in one job, and every tour job runs
+    those products (docs/app-spec.md, 7.1)."""
+
+    PRODUCTS = "build-products"
+
+    @classmethod
+    def setUpClass(cls):
+        path = SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml"
+        cls.jobs = ci_workflow.load(path.read_text(encoding="utf-8"), path.name)["jobs"]
+
+    def steps(self, job, action):
+        return [s for s in self.jobs[job]["steps"] if s.get("uses", "").startswith(f"actions/{action}@")]
+
+    def at(self, job, text):
+        """The place of the one step of `job` whose command holds `text`."""
+        found = [i for i, s in enumerate(self.jobs[job]["steps"]) if text in s.get("run", "")]
+        self.assertEqual(len(found), 1, f"{job}: {text}")
+        return found[0]
+
+    def test_only_the_build_job_builds_and_every_tour_job_waits_for_it(self):
+        builders = [name for name, job in self.jobs.items()
+                    if any(re.search(r"build-for-testing|xcodegen|xcodebuild +build", s.get("run", ""))
+                           for s in job.get("steps", []))]
+        self.assertEqual(builders, ["build"])
+        self.assertIn("build", self.jobs["tour"]["needs"])
+        self.assertIn("scope", self.jobs["build"]["needs"], "a manual run with an unknown state must stop before the build")
+        # Without an `if:`, a failed or cancelled build skips the tour, and
+        # tour-complete fails on 'skipped' (FullTour).
+        self.assertNotIn("if", self.jobs["tour"])
+        self.assertNotIn("strategy", self.jobs["build"])
+
+    def test_the_build_is_for_every_iphone_and_boots_none(self):
+        # A build for one simulator can leave out the other iPhone's
+        # resources (ENABLE_ONLY_ACTIVE_RESOURCES).
+        runs = "\n".join(s.get("run", "") for s in self.jobs["build"]["steps"])
+        self.assertIn('-destination "generic/platform=iOS Simulator"', runs)
+        self.assertIn("ARCHS=arm64 ONLY_ACTIVE_ARCH=NO", runs)
+        self.assertNotRegex(runs, r"simctl|pick_simulator|udid|,id=|,name=")
+
+    def test_the_products_travel_as_a_tar_outside_the_tour_output(self):
+        # upload-artifact drops file modes and symlinks; a tar keeps them.
+        build = self.jobs["build"]["steps"]
+        pack = self.at("build", "tar -cf build/build-products.tar")
+        upload = [s for s in self.steps("build", "upload-artifact") if s["with"]["name"] == self.PRODUCTS]
+        self.assertEqual(len(upload), 1)
+        self.assertEqual(upload[0]["with"]["path"], "build/build-products.tar")
+        self.assertEqual(upload[0]["with"]["if-no-files-found"], "error")
+        self.assertNotIn("continue-on-error", upload[0])
+        self.assertLess(self.at("build", "build-for-testing"), pack)
+        self.assertLess(pack, build.index(upload[0]))
+        for job in ("contact-sheet", "tour-complete"):
+            for step in self.steps(job, "download-artifact"):
+                for name in (s["with"]["name"] for s in self.steps("build", "upload-artifact")):
+                    self.assertFalse(fnmatch.fnmatchcase(name, step["with"]["pattern"]), (job, name))
+
+    def test_a_rerun_of_the_build_replaces_its_artifacts(self):
+        # upload-artifact refuses a name the run already holds.
+        for step in self.steps("build", "upload-artifact"):
+            self.assertEqual(step["with"].get("overwrite"), "true", step["name"])
+
+    def test_each_tour_job_unpacks_the_products_before_the_boot(self):
+        tour = self.jobs["tour"]["steps"]
+        download = self.steps("tour", "download-artifact")
+        self.assertEqual([s["with"]["name"] for s in download], [self.PRODUCTS])
+        unpack = self.at("tour", f"tar -xf {download[0]['with']['path']}/build-products.tar")
+        self.assertLess(tour.index(download[0]), unpack)
+        self.assertLess(unpack, self.at("tour", "simctl bootstatus"))
+        self.assertEqual(tour[unpack]["id"], "unpack")
+        output = [s for s in self.steps("tour", "upload-artifact") if s["with"]["path"] == "build/tour"]
+        self.assertEqual([s["if"] for s in output], ["${{ always() && steps.unpack.outcome == 'success' }}"])
+
+
+class EarlierTour(unittest.TestCase):
+    """screenshots.yml skips a tour that already passed on the same inputs,
+    and records a full tour that passed (scripts/ci/tour_record.py, whose
+    rules scripts/ci/test_tour_record.py tests)."""
+
+    @classmethod
+    def setUpClass(cls):
+        path = SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml"
+        cls.jobs = ci_workflow.load(path.read_text(encoding="utf-8"), path.name)["jobs"]
+
+    def step(self, job, name):
+        return next(s for s in self.jobs[job]["steps"] if s["name"] == name)
+
+    def test_the_base_commits_scripts_decide_on_a_pull_request_only(self):
+        scope = self.jobs["scope"]
+        look = self.step("scope", "Look for an earlier tour")
+        self.assertEqual(look["if"], "${{ github.event_name == 'pull_request' }}")
+        self.assertEqual(look["continue-on-error"], "true")
+        self.assertLess(int(look["timeout-minutes"]), int(scope["timeout-minutes"]), "a slow look must not end the job")
+        self.assertEqual(look["run"].splitlines(), [
+            'git show "HEAD^1:scripts/ci/engine_only.py" > "$RUNNER_TEMP/engine_only.py"',
+            'git show "HEAD^1:scripts/ci/tour_record.py" > "$RUNNER_TEMP/tour_record.py"',
+            'python3 -I -B "$RUNNER_TEMP/tour_record.py" decide'])
+        self.assertEqual(self.step("scope", "Checkout")["with"]["fetch-depth"], "0")
+        self.assertEqual(scope["outputs"]["vouched"], f"${{{{ steps.{look['id']}.outputs.vouched }}}}")
+        self.assertEqual(scope["permissions"], {"contents": "read", "pull-requests": "read", "actions": "read"})
+
+    def test_an_earlier_tour_skips_the_build_and_with_it_the_legs(self):
+        # No status function: a failed scope job still skips the build, and a
+        # skipped build skips the legs, which have no `if:` (BuildOnce).
+        self.assertEqual(self.jobs["build"]["if"], "${{ needs.scope.outputs.vouched == '' }}")
+        self.assertIn("needs.tour.result != 'skipped'", self.jobs["contact-sheet"]["if"])
+
+    def test_only_a_full_tour_of_a_ready_pull_request_is_recorded(self):
+        vouch = self.jobs["vouch"]
+        self.assertEqual(vouch["needs"], ["scope", "tour-complete"])
+        self.assertEqual(set(vouch["if"].removeprefix("${{ ").removesuffix(" }}").split(" && ")), {
+            "github.event_name == 'pull_request'", "github.event.pull_request.draft == false",
+            "needs.scope.outputs.vouched == ''", "needs.tour-complete.result == 'success'"})
+        self.assertEqual(vouch["continue-on-error"], "true")
+        self.assertNotIn("permissions", vouch)
+        self.assertEqual(self.step("vouch", "Record")["run"], "python3 -I -B scripts/ci/tour_record.py vouch")
+
+    def test_the_record_lives_as_long_as_it_counts_and_is_no_tour_output(self):
+        upload = self.step("vouch", "Upload the record")["with"]
+        self.assertEqual(upload["retention-days"], str(tour_record.eo.MAX_AGE.days))
+        self.assertEqual((upload["overwrite"], upload["if-no-files-found"]), ("true", "error"))
+        for job in ("contact-sheet", "tour-complete"):
+            pattern = self.step(job, "Download tour output")["with"]["pattern"]
+            self.assertFalse(fnmatch.fnmatchcase(tour_record.RECORD_PREFIX + "0", pattern), job)
 
 
 class MacQueue(unittest.TestCase):
@@ -2217,7 +2578,8 @@ class MacQueue(unittest.TestCase):
 
     def test_every_macos_job_waits_in_the_one_group_and_replaces_none(self):
         jobs = self.mac_jobs()
-        self.assertLessEqual({("ci.yml", "macos"), ("screenshots.yml", "tour"), ("testflight.yml", "beta")}, set(jobs))
+        self.assertLessEqual({("ci.yml", "macos"), ("screenshots.yml", "build"), ("screenshots.yml", "tour"),
+                              ("testflight.yml", "beta")}, set(jobs))
         for where, job in jobs.items():
             with self.subTest(where):
                 self.assertEqual(job.get("concurrency"), {"group": "macos-runner", "queue": "max"})
@@ -2304,6 +2666,11 @@ class FullTour(unittest.TestCase):
             try:
                 self.assertEqual(check_full_tour.main(pull), 0)
                 self.assertEqual(check_full_tour.main(manual), 0)
+                good = weights.read_text(encoding="utf-8")
+                weights.write_text('{"configs": {"small-ax3": {"runs": {"decide-home": "estimate"}}}, "estimates": {}}',
+                                   encoding="utf-8")
+                self.assertEqual(check_full_tour.main(pull), 1, "an estimated weight fails the gate")
+                weights.write_text(good, encoding="utf-8")
                 (shots / "small-ax3" / "decide-home.audit.txt").unlink()
                 self.assertEqual(check_full_tour.main(pull), 1)
                 self.assertEqual(check_full_tour.main(manual), 0, "a manual run reports and is not gated")
@@ -2338,6 +2705,57 @@ class FullTour(unittest.TestCase):
                     [missing, "--event", "workflow_dispatch", "--tour-result", "skipped"]), 0)
                 self.assertIn("::notice::the tour jobs ended 'skipped'", err.getvalue())
                 self.assertNotIn("::error::", err.getvalue())
+
+    def gate(self, vouched="", number="7", event="pull_request", result="skipped", pending=()):
+        """(exit code, summary) of a run with no tour output."""
+        with tempfile.TemporaryDirectory() as tmp:
+            weights = Path(tmp) / "TourWeights.json"
+            weights.write_text('{"configs": {}, "estimates": {}}', encoding="utf-8")
+            with mock.patch.object(check_full_tour, "tour_pending", return_value=list(pending)), \
+                    mock.patch.object(check_full_tour, "TOUR_WEIGHTS", weights), \
+                    mock.patch("sys.stdout", new=io.StringIO()) as out, mock.patch("sys.stderr"):
+                code = check_full_tour.main([str(Path(tmp) / "shots"), "--event", event, "--tour-result", result,
+                                             "--vouched", vouched, "--pull-request", number])
+        return code, out.getvalue()
+
+    def earlier(self, age=datetime.timedelta(hours=1)):
+        """The run `scope` hands on, its oldest job ended `age` ago."""
+        ended = datetime.datetime.now(datetime.timezone.utc) - age
+        return {"run": 12, "url": "https://github.com/o/r/actions/runs/12", "head": "c" * 40, "pull_request": 7,
+                "ended": ended.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+    def test_an_earlier_tour_past_its_age_does_not_pass(self):
+        limit, minute = check_full_tour.MAX_AGE, datetime.timedelta(minutes=1)
+        self.assertIs(limit, sys.modules["engine_only"].MAX_AGE)
+        self.assertEqual(self.gate(json.dumps(self.earlier(limit - minute)))[0], 0)
+        self.assertEqual(self.gate(json.dumps(self.earlier(limit + minute))), (1, ""))
+        now = datetime.datetime(2026, 12, 12, 12, tzinfo=datetime.timezone.utc)
+        run = {**self.earlier(), "ended": "2026-12-05T12:00:00Z"}
+        self.assertEqual(check_full_tour.age_problems(run, now), [])
+        run["ended"] = "2026-12-05T11:59:59Z"
+        self.assertEqual(check_full_tour.age_problems(run, now), [
+            "the oldest job of the full tour in run 12 ended 2026-12-05T11:59:59Z, over 7 days ago, so that tour no "
+            "longer stands for this one; rerun all jobs"])
+        with self.assertRaises(KeyError):
+            self.gate(json.dumps({name: value for name, value in run.items() if name != "ended"}))
+
+    def test_a_skipped_tour_passes_only_by_an_earlier_run(self):
+        run = self.earlier()
+        code, summary = self.gate(json.dumps(run))
+        self.assertEqual(code, 0)
+        for text in ("[run 12](https://github.com/o/r/actions/runs/12)", "c" * 40, "pull request #7",
+                     "item 5) carries over too"):
+            self.assertIn(text, summary)
+        code, summary = self.gate(json.dumps(run), number="8")
+        self.assertEqual(code, 0)
+        self.assertIn("item 5) does NOT carry over", summary)
+        self.assertIn("Open that run's contact sheets and inspect them.", summary)
+        self.assertEqual(self.gate()[0], 1)
+        for result in ("failure", "cancelled", "success"):
+            with self.subTest(result=result):
+                self.assertEqual(self.gate(json.dumps(run), result=result)[0], 1)
+        self.assertEqual(self.gate(json.dumps(run), pending=[{"name": "a", "area": "nearby", "gap": "G6"}])[0], 1)
+        self.assertIn("Not gated", self.gate(json.dumps(run), event="workflow_dispatch")[1])
 
     def test_pending_states_fail_a_ready_pull_request(self):
         with tempfile.TemporaryDirectory() as tmp:
