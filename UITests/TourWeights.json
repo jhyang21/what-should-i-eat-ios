@@ -659,6 +659,6 @@
   },
   "estimates": {
     "owner": "release integrator (branch features/combined)",
-    "removal": "the first full tour on the ready combined features pull request measures every state marked estimate; copy its TourWeights.proposed.json values and run ids over them before the merge"
+    "removal": "a full tour of the combined features branch measures every state marked estimate; copy its TourWeights.proposed.json values and run ids over them before the merge"
   }
 }
