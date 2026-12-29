@@ -237,7 +237,7 @@ jobs:
     strategy:
       fail-fast: false
       # Puts one of this run's tour jobs in the group's line at a time, so
-      # another pull request's macOS job waits for one of them, not ten.
+      # another pull request's macOS job waits for one of them, not all.
       max-parallel: ${{ fromJSON(needs.target.outputs.parallel) }}
       # One configuration per job, each on a fresh simulator. Two tours in
       # one job did not fit: the second test runner failed to start on the

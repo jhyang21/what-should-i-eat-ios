@@ -1853,7 +1853,7 @@ These rules are enforced by checks, not by review.
   largest iPhone (light, dark) and the smallest (default, AX3), and uploads
   the PNGs and one contact sheet per state. No configuration fits in one job
   under the 30-minute rule (below), so each runs as shards, and a full
-  tour is ten tour jobs. The `shard: k-of-n` rows of
+  tour is eleven tour jobs. The `shard: k-of-n` rows of
   `UITests/TourMatrix.json` (the full tour's jobs, which the lint holds to
   one shape) are the one place each configuration's count lives; AX3, the
   longest tour, has the most.

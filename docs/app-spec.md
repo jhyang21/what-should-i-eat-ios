@@ -1348,19 +1348,18 @@ against the other; a change to either updates this table.
 
 | Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
 |---|---|---|---|---|---|
-| small-ax3 | 2,156 s | 1,994 s | 4,150 s | 4 | 1,048 s |
-| small-default | 921 s | 1,410 s | 2,331 s | 2 | 1,168 s |
-| large-light | 732 s | 1,335 s | 2,067 s | 2 | 1,041 s |
-| large-dark | 880 s | 1,326 s | 2,206 s | 2 | 1,103 s |
+| small-ax3 | 2,145 s | 3,162 s | 5,307 s | 4 | 1,336 s |
+| small-default | 1,008 s | 1,870 s | 2,878 s | 3 | 965 s |
+| large-light | 891 s | 1,686 s | 2,577 s | 2 | 1,295 s |
+| large-dark | 822 s | 1,573 s | 2,395 s | 2 | 1,202 s |
 
-The heaviest shard is 212 s under the limit, and no weight is an estimate:
-run 52423597773 measured the last 22 states. The other 57 keep the seconds
-of run 51885996591, and many are low: by run 52423597773's own seconds this
-split's heaviest shard takes 1,498 s (small-default) and 1,410 s
-(small-ax3), over the 1,380 s limit. A refresh of all 79 needs a third
-small-default shard.
+Run 52423597773 measured every weight. The heaviest shard, small-ax3
+1-of-4, is 44 s under the limit: 1,756 s with `TOUR_OVERHEAD`. That run's
+jobs spent 54 to 112 s outside their states, so the step should take about
+24 minutes. In two shards small-default's heaviest would hold 1,440 s, over
+the limit.
 
-A full tour is 10 macOS jobs, one per matrix row. `TourWeights.json` holds
+A full tour is 11 macOS tour jobs, one per matrix row. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
 configuration by its own (D3); `runs` there names the run that measured
 each. A draft push that changes an area runs a scoped tour when its states
@@ -1607,7 +1606,7 @@ the row says otherwise.
 | # | Decision | Reason | Doc change |
 |---|---|---|---|
 | D1 | Sheets (Meals, Settings, Restrictions) and a full-screen cover (Nearby), each with its own top row; no tab bar, no pushed screens | one job; DesignDoc §3 already puts Meals and Settings in Decide's corners; a tab bar takes height the AX3 reveal lacks; a system bar fails `ClearTop` (DesignDoc §9) | — |
-| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 10 macOS jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
+| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 11 macOS tour jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
 | D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts replay the reveal (2.5); one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
@@ -1733,7 +1732,7 @@ the row says otherwise.
   which holds the calls while nothing answers; and fewer `WORKERS`, since no
   record shows that calls finish when fewer run at once. No Mac run has
   shown the second pass yet. Owner: design module; after the first full
-  tour, read each `quiet-sim.txt`. If more than 3 of its 10 jobs still miss
+  tour with the `build` job, read each `quiet-sim.txt`. If more than 3 of its 11 jobs still miss
   a service, make the script wait before the first pass. Remove the second
   pass if it finishes less than half of what the first missed.
 - macOS jobs take turns. The runner label gives one to four machines at a
@@ -1752,8 +1751,9 @@ the row says otherwise.
   machine before each job (none to 50 minutes), and about twice that beside
   another. Ten builds of about 11 minutes, each beside a booted simulator,
   are now one of about 2 with none booted (run 52017769074). The quieting
-  takes back about 2 minutes a job (above), so a full tour should take
-  about 90 minutes less. No full tour has shown it yet. Owner: design
+  takes back about 2 minutes a job (above), so a full tour of ten
+  should take about 90 minutes less; an eleventh job (4.3) adds its own
+  set-up. No full tour has shown it yet. Owner: design
   module; put the new times here after the first full tour with the `build`
   job. A push to the branch still cancels its tour, so push only when
   the tour may start again. `MacQueue` (`scripts/tests/test_screenshots.py`)
@@ -1871,7 +1871,7 @@ the row says otherwise.
     No other job fails there, as in the CI run above, but no recorded run
     lost `build` itself. If the run ends as `cancelled`, nothing is rerun.
 - The number of attempts is to be set from data. Each run of
-  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 11" with the
+  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 12" with the
   workflow, run and attempt to its job summary and its log, for a run that
   passed too but not for a cancelled one; the second number is the Mac
   jobs that asked for a machine in that attempt. Read them with
@@ -1881,8 +1881,8 @@ the row says otherwise.
   tours. A first estimate: on the day of the first tour in the group (run
   51979696435), GitHub lost four of nine Mac jobs, two of them among that
   tour's first five. If each job were lost at that rate, apart from the
-  others, all ten tour jobs would pass within three attempts about 40% of the
-  time ((1 - (4/9)^3)^10), and within five about 84%. Nine jobs of one
+  others, all 11 tour jobs would pass within three attempts about 36% of the
+  time ((1 - (4/9)^3)^11), and within five about 82%. Nine jobs of one
   afternoon are too few to set a number by, and the losses may come together,
   since they follow how many machines GitHub has free that hour. The estimate
   leaves out `build`: one more Mac job in each run is one more chance of
