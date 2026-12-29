@@ -358,6 +358,17 @@
         "small-ax3"
       ],
       "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "nearby-long-names",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "the grand northeastern vietnamese noodle kitchen and late night bar",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); nearby-long-names-02.png shows all six lines, so the flag is not a clip. It fired on one of three six-line names in the same list: the flag follows the string."
     }
   ]
 }
