@@ -202,17 +202,6 @@
     },
     {
       "state": "gallery-map",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name on the map card at AX3, inside the clear part: measured in the PNGs (gallery-map-02 and -03) at 16.5:1, textPrimary on the card's plain surface, as design/contrast.md gives it; nothing lies behind the card's text, so the audit is wrong here."
-    },
-    {
-      "state": "gallery-map",
       "type": "textClipped",
       "element": "staticText",
       "identifier": "place.row.name",
