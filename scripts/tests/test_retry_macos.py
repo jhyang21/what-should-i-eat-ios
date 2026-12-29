@@ -82,8 +82,10 @@ class Decide(unittest.TestCase):
         args = {"attempt": run["run_attempt"], "limit": 3, "pulls": ["open"], "head": run["head_sha"],
                 "latest": run["run_number"], **given}
         change(run, jobs)
-        lost = retry_macos.lost_jobs(retry_macos.workflow_of(run), jobs, notes)
-        return retry_macos.decide(run=run, jobs=jobs, lost=lost, **args)
+        workflow = retry_macos.workflow_of(run)
+        lost = retry_macos.lost_jobs(workflow, jobs, notes)
+        stopped = retry_macos.stopped_jobs(workflow, args["attempt"], jobs, lost, args.get("marks", ()))
+        return retry_macos.decide(run=run, jobs=jobs, lost=lost, stopped=stopped, **args)
 
     def refused(self, why, name, *args, **given):
         rerun, reason = self.decide(name, *args, **given)
@@ -286,6 +288,91 @@ class Decide(unittest.TestCase):
                 self.assertIn(why, reason)
                 self.assertEqual(counted, count)
 
+    # The recorded cancelled runs stand in for one the watcher cancelled: none has been yet.
+    STOPPED = ("cancelled-by-a-person", "ci-replaced-by-a-push")
+
+    @staticmethod
+    def waiting(name):
+        """The id of a Mac job of the recorded run that never had a runner."""
+        case = RECORDED[name]
+        return next(job["id"] for job in retry_macos.mac_jobs(retry_macos.workflow_of(case["run"]), case["jobs"])
+                    if retry_macos.never_started(job))
+
+    @staticmethod
+    def only_waiting(run, jobs):
+        """Leave out the Mac jobs that had a runner: with one group, no job of the run has one then."""
+        jobs[:] = [job for job in jobs if job["conclusion"] != "cancelled" or not job["runner_name"]]
+
+    def test_a_run_the_watcher_stopped_is_rerun(self):
+        for name in self.STOPPED:
+            with self.subTest(name):
+                attempt = RECORDED[name]["run"]["run_attempt"]
+                rerun, reason = self.decide(name, self.only_waiting, marks={(attempt, self.waiting(name))},
+                                            wait_limit=1)
+                self.assertTrue(rerun, reason)
+                self.assertIn("the watcher stopped the run", reason)
+
+    def test_a_marker_that_does_not_fit_the_run_reruns_nothing(self):
+        for name in self.STOPPED:
+            attempt, waiting = RECORDED[name]["run"]["run_attempt"], self.waiting(name)
+            linux = next(job["id"] for job in RECORDED[name]["jobs"] if job["name"] in ("scope", "linux"))
+            for case, mark in (("another attempt", (attempt + 1, waiting)), ("no such job", (attempt, 998)),
+                               ("a Linux job", (attempt, linux))):
+                with self.subTest(name=name, case=case):
+                    self.refused("did not end as a failure", name, self.only_waiting, marks={mark}, wait_limit=9)
+
+    def test_a_marked_job_that_had_a_runner_or_that_github_cancelled_reruns_nothing(self):
+        for name in self.STOPPED:
+            waiting = self.waiting(name)
+            mark = {(RECORDED[name]["run"]["run_attempt"], waiting)}
+            for change in ({"runner_name": "runner"}, {"annotations": [{"message": retry_macos.NO_RUNNER}]}):
+                with self.subTest(name=name, change=change):
+                    self.refused("did not end as a failure", name, lambda run, jobs: next(
+                        job for job in jobs if job["id"] == waiting).update(change), marks=mark, wait_limit=9)
+
+    def test_a_stopped_run_keeps_every_other_rule(self):
+        name = self.STOPPED[0]
+        run = RECORDED[name]["run"]
+        given = {"marks": {(run["run_attempt"], self.waiting(name))}, "wait_limit": 9}
+        for why, more in (("newer push or run", {"head": "0" * 40}), ("newer push or run", {"latest": 99}),
+                          ("pull request is closed", {"pulls": ["closed"]}), ("lists no pull request", {"pulls": []})):
+            with self.subTest(more):
+                self.refused(why, name, self.only_waiting, **given, **more)
+        self.refused("fork", name, lambda run, jobs: run.update(head_repository={"id": 1}), **given)
+        for conclusion in ("failure", "timed_out"):
+            with self.subTest(conclusion):
+                self.refused("1 job(s) failed", name, lambda run, jobs: next(
+                    job for job in jobs if job["name"] == "scope").update(conclusion=conclusion), **given)
+
+    def test_the_watchers_reruns_have_their_own_limit(self):
+        name = self.STOPPED[0]
+        number, waiting = RECORDED[name]["run"]["run_attempt"], self.waiting(name)
+        at = {"attempt": 9, "limit": 3}
+
+        def ninth(run, jobs):
+            run.update(run_attempt=9)
+            self.only_waiting(run, jobs)
+        marks = {(attempt, waiting) for attempt in range(2, 10)}
+        self.assertTrue(self.decide(name, ninth, **at, marks=marks, wait_limit=8)[0])
+        self.refused("stopped 8 attempts, and at most 7 are rerun", name, ninth, **at, marks=marks, wait_limit=7)
+        self.refused("stopped 1 attempts, and at most 0", name, self.only_waiting, attempt=number,
+                     marks={(number, waiting)}, wait_limit=0)
+
+    def test_attempts_the_watcher_stopped_do_not_count_against_the_queues_limit(self):
+        def fifth(run, jobs):
+            run.update(run_attempt=5)
+        marks = {(attempt, 7) for attempt in (1, 2, 3)}
+        self.assertTrue(self.decide(ATTEMPT_1, fifth, attempt=5, marks=marks, wait_limit=8)[0])
+        self.refused("attempt 5 of at most 3", ATTEMPT_1, fifth, attempt=5)
+        self.refused("attempt 4 of at most 3", ATTEMPT_1, fifth, attempt=5, marks={(1, 7), (5, 7)}, wait_limit=8)
+        self.refused("attempt 3 of at most 3", ATTEMPT_1, fifth, attempt=5, marks=marks, wait_limit=2)
+
+    def test_the_watchers_own_end_is_no_failure(self):
+        for conclusion in ("failure", "cancelled", "timed_out", None):
+            with self.subTest(conclusion):
+                self.assertTrue(self.decide(CI_PULL, lambda run, jobs: jobs.append(
+                    {**jobs[0], "id": 997, "name": retry_macos.WATCHER, "conclusion": conclusion}))[0])
+
     def test_only_this_repos_runs_of_the_two_workflows(self):
         with self.assertRaisesRegex(SystemExit, "not one of screenshots.yml, ci.yml"):
             self.decide(ATTEMPT_1, lambda run, jobs: run.update(path=".github/workflows/other.yml"))
@@ -317,7 +404,7 @@ class Main(unittest.TestCase):
     """main() against a stand-in for the API."""
 
     def run_main(self, newer=(), total=None, name=ATTEMPT_1, branch="a/b c", attempt=None, pulls=("open",),
-                 event=None, now=None, failing=None):
+                 event=None, now=None, failing=None, act="0", artifacts=()):
         case = copy.deepcopy(RECORDED[name])
         run, jobs = case["run"], case["jobs"]
         event_attempt = attempt or run["run_attempt"]
@@ -336,6 +423,9 @@ class Main(unittest.TestCase):
                 return next(job["annotations"] for job in jobs if job["id"] == int(match[1]))
             if path.startswith(f"actions/workflows/{run['path'].rsplit('/', 1)[1]}/runs?"):
                 return {"workflow_runs": [*newer, run]}
+            if match := re.fullmatch(rf"actions/runs/{self.id}/artifacts\?per_page=100&page=(\d+)", path):
+                page = artifacts[100 * int(match[1]) - 100:100 * int(match[1])]
+                return {"total_count": len(artifacts), "artifacts": [{"name": name} for name in page]}
             if path.startswith("pulls?"):
                 closed_at_an_older_commit = {"state": "closed", "head": {"sha": "0" * 40}}
                 return [*({"state": state, "head": {"sha": run["head_sha"]}} for state in pulls),
@@ -346,7 +436,9 @@ class Main(unittest.TestCase):
             self.assertEqual((path, *options), (f"actions/runs/{self.id}/rerun-failed-jobs", "--method", "POST"))
 
         env = {"RUN_ID": str(self.id), "RUN_ATTEMPT": str(event_attempt), "GITHUB_REPOSITORY": "o/r"}
-        with mock.patch.dict(os.environ, env), redirect_stdout(io.StringIO()) as self.out:
+        settings = {**ci_workflow.env_file(GITHUB / "macos.env"), "MACOS_RUNNER_WAIT_ACT": act}
+        with mock.patch.dict(os.environ, env), redirect_stdout(io.StringIO()) as self.out, \
+                mock.patch.object(ci_workflow, "env_file", return_value=settings):
             retry_macos.main(api)
         return calls, self.out.getvalue()
 
@@ -372,6 +464,43 @@ class Main(unittest.TestCase):
         self.assertIn("lost to the queue: 0 of 3 (screenshots.yml, run 1, attempt 3).", out)
         self.assertIn("Not rerun, because the run did not end as a failure.", out)
         self.assertFalse([path for path, *_ in calls if not path.startswith("actions/runs/")])
+
+    def marked(self, name="ci-replaced-by-a-push", **given):
+        """main() on a recorded cancelled run that holds the watcher's marker, after a page of other artifacts."""
+        case = RECORDED[name]
+        attempt = case["run"]["run_attempt"]
+        job = Decide.waiting(name)
+        others = [f"tour-{n}" for n in range(100)] + ["runner-wait-attempt-x-job-1", "runner-wait-attempt-01-job-1"]
+        return self.run_main(name=name, artifacts=[*others, f"runner-wait-attempt-{attempt}-job-{job}"], **given)
+
+    def test_a_run_the_watcher_stopped_is_counted_and_rerun(self):
+        calls, out = self.marked(act="1")
+        self.assertEqual(calls[-1], (f"actions/runs/{self.id}/rerun-failed-jobs", "--method", "POST"))
+        self.assertIn("lost to the queue: 1 of 1 (ci.yml, ", out)
+        self.assertIn("because the watcher stopped the run", out)
+        for (path, *_), start in zip(calls[-3:], ("actions/workflows/", "git/matching-refs/", "actions/runs/")):
+            self.assertTrue(path.startswith(start), path)
+
+    def test_while_the_switch_is_off_a_marker_is_not_even_read(self):
+        for name in Decide.STOPPED:
+            with self.subTest(name):
+                calls, out = self.marked(name)
+                self.assertFalse(any("artifacts" in path or "POST" in options for path, *options in calls))
+                self.assertIn("Not rerun, because the run did not end as a failure.", out)
+
+    def test_a_cancelled_run_without_a_marker_is_not_rerun(self):
+        for name in ("replaced-by-a-push", *Decide.STOPPED):
+            with self.subTest(name):
+                calls, out = self.run_main(name=name, act="1", artifacts=["runner-wait-attempt-7-job-1", "diagnostics"])
+                self.assertFalse(any("POST" in call for call in calls))
+                self.assertIn("Not rerun, because the run did not end as a failure.", out)
+
+    def test_a_newer_push_stops_the_rerun_of_a_stopped_run(self):
+        run = RECORDED["ci-replaced-by-a-push"]["run"]
+        calls, out = self.marked(act="1", newer=[{"run_number": run["run_number"] + 1,
+                                                  "head_repository": run["repository"]}])
+        self.assertFalse(any("POST" in call for call in calls))
+        self.assertIn("a newer push or run replaced it", out)
 
     def test_a_failed_call_ends_the_script_after_the_count(self):
         for failing, counted in (("/annotations?", False), ("pulls?", True), ("/runs?", True),
@@ -491,11 +620,12 @@ class RetryWorkflow(unittest.TestCase):
                          ["github.event.workflow_run.id", "github.token", "github.event.workflow_run.id",
                           "github.event.workflow_run.run_attempt"])
 
-    def test_it_starts_only_when_a_watched_run_ends_and_was_not_cancelled(self):
+    def test_it_starts_only_when_a_watched_run_ends(self):
         names = sorted(doc["name"] for doc in self.watched.values())
         self.assertEqual(self.doc["on"], {"workflow_run": {"workflows": names, "types": ["completed"]}})
         self.assertEqual(self.job["if"], "github.event.workflow_run.conclusion == 'success' "
-                                         "|| github.event.workflow_run.conclusion == 'failure'")
+                                         "|| github.event.workflow_run.conclusion == 'failure' "
+                                         "|| github.event.workflow_run.conclusion == 'cancelled'")
 
     def test_its_permissions(self):
         self.assertEqual(self.doc["permissions"], {})
@@ -546,6 +676,13 @@ class RetryWorkflow(unittest.TestCase):
         self.assertEqual(ci_workflow.env_file(GITHUB / "macos.env")["MACOS_ATTEMPTS"], "3")
         comment = re.search(r"((?:^#.*\n)+)MACOS_ATTEMPTS=", text, re.M).group(1)
         self.assertIn("Owner: the repo owner. Remove this number", comment)
+
+    def test_the_watchers_limit_is_set_with_its_owner_and_what_removes_it(self):
+        text = (GITHUB / "macos.env").read_text(encoding="utf-8")
+        self.assertEqual(ci_workflow.env_file(GITHUB / "macos.env")["MACOS_RUNNER_WAIT_RERUNS"], "8")
+        comment = re.search(r"((?:^#.*\n)+)MACOS_RUNNER_WAIT_RERUNS=", text, re.M).group(1)
+        self.assertIn("# Owner: the repo owner", comment)
+        self.assertIn("Remove it with MACOS_RUNNER_WAIT.", comment)
 
 
 if __name__ == "__main__":

@@ -1511,7 +1511,8 @@ the row says otherwise.
   included: it neither stops a rerun nor starts one.
   It does not rerun a run with a real failure or a job cancelled after it
   started, a run that a person or a newer push cancelled (such a run ends
-  as `cancelled`, and the jobs that need a Mac job are cancelled too), a run
+  as `cancelled`, and the jobs that need a Mac job are cancelled too; the
+  one cancelled run it does rerun is the watcher's, below), a run
   whose branch has moved on or has a newer
   run (a higher run number for the same event and branch; on a pull request
   both workflows cancel the older run, so rerunning it would cancel the new
@@ -1531,7 +1532,8 @@ the row says otherwise.
   ask again, and a person reruns it.
   The workflow holds a token that can write, after a run whose code and job
   names a pull request chose. So it checks out main's own commit
-  (`workflow_run` runs main's copy) and downloads no artifact; only the run
+  (`workflow_run` runs main's copy) and downloads no artifact (of the
+  watcher's marker, below, it reads the name alone); only the run
   id and the attempt leave the event, through `env`; the script reads the
   rest from the API and prints no branch, title, job name or annotation, and
   a failed call prints a fixed label, with the HTTP status if there is one,
@@ -1601,8 +1603,9 @@ the row says otherwise.
 - The number of attempts is to be set from data. Each run of
   `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 11" with the
   workflow, run and attempt to its job summary and its log, for a run that
-  passed too but not for a cancelled one; the second number is the Mac
-  jobs that asked for a machine in that attempt. Read them with
+  passed or was cancelled too (cancelled runs since the runner-wait rule,
+  below); the second number is the Mac jobs that asked for a machine in that
+  attempt and got one or were lost. Read them with
   `gh run list --workflow macos-retry.yml --limit 1000`, leaving out the
   skipped runs, and `gh run view <id> --log`, within the days GitHub keeps
   logs. Owner: the repo owner, who reviews `MACOS_ATTEMPTS` after ten full
@@ -1617,6 +1620,43 @@ the row says otherwise.
   loss, and no tour job can start before it passes.
   Nothing else in this repo asked for a machine while the tour's two lost
   jobs waited: turns do not prevent this loss.
+- *A run the watcher cancelled* (the acting half of the runner-wait rule;
+  nothing here happens while `MACOS_RUNNER_WAIT_ACT` in `.github/macos.env`
+  is 0). GitHub can cancel a run, not a job, and it ends as `cancelled`, as
+  when a person cancels it. So the watcher first uploads a marker, a small
+  artifact named `runner-wait-attempt-<attempt>-job-<job id>`, and then
+  cancels. `macos-retry.yml` starts for cancelled runs too, and
+  `retry_macos.py` reruns the failed jobs of one only when a marker names
+  the attempt that ended and a Mac job of it that never had a runner and that
+  GitHub did not cancel itself. Every other cancelled run stays as it is.
+  The other rules hold too: no newer push or run, an open pull request, no
+  fork, and no job that failed (a job cancelled with the run, a Linux one
+  included, is no failure and runs again). The workflow's `if:` cannot read
+  the switch, so while it is 0 each cancelled run costs one short Linux job
+  that reads no marker and reruns nothing.
+  - *Its own count.* `MACOS_RUNNER_WAIT_RERUNS` (8) limits the attempts the
+    watcher may stop, and those do not count against `MACOS_ATTEMPTS`. When
+    GitHub cancels a tour job, the rest of the run goes on, so one attempt
+    can lose several jobs. A cancel ends the attempt at its first lost job.
+    At the measured rate (23 lost of 82) a full tour's 11 Mac jobs lose 4.3
+    on average before all have passed, if each is lost apart from the
+    others; eight reruns are enough 94% of the time, five 72%. No run gets
+    more than the two numbers added up from this workflow (3 + 8).
+  - *A forged marker.* A pull request from this repo can edit its own
+    workflow and upload any artifact. It gains a rerun of its own run, at
+    most the 8, which its author can start by hand anyway. The name gives two
+    numbers and nothing else, and no text of it is printed. A fork's run is
+    never rerun.
+  - *A person cancels at the same time.* Before the marker is up, the
+    person's cancel ends the watcher, so there is no marker and no rerun.
+    In the seconds between the marker and the watcher's cancel, the two look
+    the same and the run is rerun once; the person cancels it again, and that
+    attempt has no marker. If the job got a runner in those seconds, the
+    script does not rerun: a person may have cancelled it, so a person reruns
+    it.
+  - *A newer push.* It cancels the run, or finds it cancelled. The branch has
+    then moved on, so nothing is rerun, with a marker or without. The gap
+    between that check and the rerun is the first of the three above.
 - Not shown yet of the group: that a job it holds for another run's job is
   outside the runner's queue too. The first two runs in the group that
   overlap must show a job held over 50 minutes that then ran. Owner: the

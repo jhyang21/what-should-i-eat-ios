@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Count the Mac jobs of a run that GitHub cancelled in the runner queue, and rerun
-them if nothing else went wrong (.github/workflows/macos-retry.yml; docs/app-spec.md, 7.1).
+"""Count the Mac jobs of a run that got no runner, and rerun them if nothing else went
+wrong (.github/workflows/macos-retry.yml; docs/app-spec.md, 7.1).
 
   RUN_ID=1 RUN_ATTEMPT=1 GITHUB_REPOSITORY=o/r GH_TOKEN=... python3 -I -B scripts/ci/retry_macos.py
 
@@ -8,6 +8,11 @@ decide() holds the rule, and every doubt means no rerun. WORKFLOWS names, for ea
 workflow it covers, the jobs that run on a Mac and the others that need one, which end in
 one of REPORT_ENDS when the run was not cancelled. Those fail or are skipped because a Mac
 job did not pass, so they do not count as failures.
+
+A Mac job gets no runner in two ways: GitHub cancels it in the queue, or, once
+MACOS_RUNNER_WAIT_ACT is 1, the run's watcher (scripts/ci/runner_wait.py) stops the whole
+run and leaves a marker: an artifact whose name, MARKER, gives the attempt and the job's
+id. The name is all this script reads of it. Each way has its own limit on reruns.
 """
 
 import json
@@ -29,6 +34,9 @@ WORKFLOWS = {
 }
 REPORT_ENDS = ("success", "failure", "skipped")
 NO_RUNNER = "The job was not acquired by Runner of type hosted"
+WATCHER = "runner-wait / watch"
+MARKER = "runner-wait-attempt-{attempt}-job-{job}"
+MARKER_NAME = re.compile(MARKER.format(attempt=r"([1-9]\d*)", job=r"([1-9]\d*)"), re.ASCII)
 
 
 def never_started(job):
@@ -56,6 +64,14 @@ def lost_jobs(workflow, jobs, messages):
             if never_started(job) and any(text.startswith(NO_RUNNER) for text in messages(job))]
 
 
+def stopped_jobs(workflow, attempt, jobs, lost, marks):
+    """The Mac jobs the watcher stopped the run for in this attempt. A marked job that had a
+    runner after all, or that GitHub cancelled, is not one: the watcher marks before it
+    cancels, so someone else may have cancelled that run."""
+    return [job for job in mac_jobs(workflow, jobs)
+            if never_started(job) and job not in lost and (attempt, job["id"]) in marks]
+
+
 def asked(workflow, jobs, lost):
     """How many Mac jobs asked for a machine in this attempt and got one or were lost. A
     rerun lists the jobs that had passed again, with a start before their creation."""
@@ -63,25 +79,34 @@ def asked(workflow, jobs, lost):
                            for job in mac_jobs(workflow, jobs))
 
 
-def decide(attempt, limit, run, jobs, lost, pulls, head, latest):
+def decide(attempt, limit, run, jobs, lost, pulls, head, latest, stopped=(), marks=frozenset(), wait_limit=0):
     """(rerun, reason). `attempt` is the one the event named, `lost` the jobs from
     lost_jobs(), `pulls` the states of the pull requests at the run's commit, `head` the
     commit the run's branch points at now (None if it is gone), `latest` the number of the
-    newest run of the same event on that branch. The reason names no job: a pull request
-    picks those names."""
+    newest run of the same event on that branch, `stopped` the jobs from stopped_jobs(),
+    `marks` the (attempt, job id) pairs of the run's markers, `wait_limit` how many attempts
+    the watcher may stop and have rerun. Those do not count against `limit`. Never more than
+    `wait_limit` are left out, so forged markers cannot lift the total. The reason names no
+    job: a pull request picks those names."""
     reports = WORKFLOWS[workflow_of(run)]["reports"]
+    stopped = run["conclusion"] == "cancelled" and bool(stopped)
+    marked = {number for number, _ in marks}
     if (run["head_repository"] or {}).get("id") != run["repository"]["id"]:
         return False, "the run is a fork's"
     if run["run_attempt"] != attempt:
         return False, "someone has rerun it already"
     if run["status"] != "completed":
         return False, "the API does not say yet that the run has ended"
-    if run["conclusion"] != "failure":
+    if run["conclusion"] != "failure" and not stopped:
         return False, "the run did not end as a failure"
-    if attempt >= limit:
-        return False, f"attempt {attempt} of at most {limit} (MACOS_ATTEMPTS in .github/macos.env)"
+    if stopped and len(marked) > wait_limit:
+        return False, (f"the watcher has stopped {len(marked)} attempts, and at most {wait_limit} are rerun "
+                       "(MACOS_RUNNER_WAIT_RERUNS in .github/macos.env)")
+    spent = attempt - min(len(marked - {attempt}), wait_limit)
+    if not stopped and spent >= limit:
+        return False, f"attempt {spent} of at most {limit} (MACOS_ATTEMPTS in .github/macos.env)"
     ended = {job["name"]: job["conclusion"] for job in jobs if job["name"] in reports}
-    if any(ended.get(name) not in REPORT_ENDS for name in reports):
+    if not stopped and any(ended.get(name) not in REPORT_ENDS for name in reports):
         return False, "the whole run was cancelled: a job that needs a Mac job did not end as it would have"
     if pulls and "open" not in pulls:
         return False, "its pull request is closed"
@@ -89,10 +114,13 @@ def decide(attempt, limit, run, jobs, lost, pulls, head, latest):
         return False, "the API lists no pull request at its commit"
     if head != run["head_sha"] or latest != run["run_number"]:
         return False, "a newer push or run replaced it"
-    failed = sum(job["name"] not in reports and job["conclusion"] not in ("success", "skipped")
-                 for job in jobs) - len(lost)
+    fine = ("success", "skipped", "cancelled") if stopped else ("success", "skipped")
+    failed = sum(job["name"] not in (*reports, WATCHER) and job["conclusion"] not in fine
+                 for job in jobs) - (0 if stopped else len(lost))
     if failed:
         return False, f"{failed} job(s) failed, or stopped for another reason"
+    if stopped:
+        return True, "the watcher stopped the run for a Mac job that had no runner, and no job failed"
     if not lost:
         return False, "the queue cancelled no job"
     return True, f"the queue cancelled {len(lost)} job(s) before they had a runner, and no other job failed"
@@ -130,6 +158,25 @@ def branch_head(api, branch):
     return next((ref["object"]["sha"] for ref in refs if ref["ref"] == f"refs/heads/{branch}"), None)
 
 
+def list_jobs(api, run_id, attempt):
+    listed = api("list the jobs", f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+    if listed["total_count"] != len(listed["jobs"]):
+        raise SystemExit(f"error: read {len(listed['jobs'])} of {listed['total_count']} jobs")
+    return listed["jobs"]
+
+
+def read_marks(api, run_id):
+    """The (attempt, job id) pairs of every marker in the run. A run's artifacts outlive a
+    rerun, so this lists those of earlier attempts too."""
+    names, page = [], 1
+    while True:
+        listed = api("list the artifacts", f"actions/runs/{run_id}/artifacts?per_page=100&page={page}")
+        names += [artifact["name"] for artifact in listed["artifacts"]]
+        if not listed["artifacts"] or len(names) >= listed["total_count"]:
+            return {(int(found[1]), int(found[2])) for found in map(MARKER_NAME.fullmatch, names) if found}
+        page += 1
+
+
 def standing(api, run, workflow):
     """decide()'s `pulls`, `head` and `latest`. The two that show a newer push come last."""
     pulls = pull_states(api, run)
@@ -144,20 +191,25 @@ def main(api=gh_api):
     """Print the count before the calls that only a rerun needs: a failure of one must not
     lose it, and a run that passed makes none of them."""
     run_id, attempt = int(os.environ["RUN_ID"]), int(os.environ["RUN_ATTEMPT"])
-    limit = int(ci_workflow.env_file(ROOT / ".github" / "macos.env")["MACOS_ATTEMPTS"])
-    listed = api("list the jobs", f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
-    if listed["total_count"] != len(listed["jobs"]):
-        raise SystemExit(f"error: read {len(listed['jobs'])} of {listed['total_count']} jobs")
+    settings = ci_workflow.env_file(ROOT / ".github" / "macos.env")
+    limit, wait_limit = int(settings["MACOS_ATTEMPTS"]), int(settings["MACOS_RUNNER_WAIT_RERUNS"])
+    jobs = list_jobs(api, run_id, attempt)
     run = api("read the run", f"actions/runs/{run_id}")
     workflow = workflow_of(run)
-    lost = lost_jobs(workflow, listed["jobs"], lambda job: [note["message"] for note in api(
+    lost = lost_jobs(workflow, jobs, lambda job: [note["message"] for note in api(
         "read a job's annotations", f"check-runs/{job['id']}/annotations?per_page=100")])
-    print(f"Mac jobs lost to the queue: {len(lost)} of {asked(workflow, listed['jobs'], lost)} "
+    marks = set()
+    if settings["MACOS_RUNNER_WAIT_ACT"] == "1" and run["conclusion"] in ("failure", "cancelled"):
+        marks = read_marks(api, run_id)
+    stopped = stopped_jobs(workflow, attempt, jobs, lost, marks)
+    none = lost + stopped
+    print(f"Mac jobs lost to the queue: {len(none)} of {asked(workflow, jobs, none)} "
           f"({workflow}, run {run_id}, attempt {attempt}).\n")
     place = {"pulls": [], "head": None, "latest": None}
-    if run["conclusion"] == "failure":
+    if run["conclusion"] == "failure" or stopped:
         place = standing(api, run, workflow)
-    rerun, reason = decide(attempt, limit, run, listed["jobs"], lost, **place)
+    rerun, reason = decide(attempt, limit, run, jobs, lost, **place, stopped=stopped, marks=marks,
+                            wait_limit=wait_limit)
     print(f"{'Asking for a rerun' if rerun else 'Not rerun'}, because {reason}.")
     if rerun:
         api("rerun the failed jobs", f"actions/runs/{run_id}/rerun-failed-jobs", "--method", "POST")
