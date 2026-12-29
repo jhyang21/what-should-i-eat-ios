@@ -179,26 +179,26 @@ class ContactSheet(unittest.TestCase):
             shots = Path(tmp)
             for config in ("small-default", "large-light", "large-dark"):
                 (shots / config).mkdir()
-            (shots / "small-default" / "components.1-of-2.txt").write_text("primary button outline: 3\n"
+            (shots / "small-default" / "components.1-of-2.txt").write_text("go button edge: 3\n"
                                                                           "unused rule: 0\n", encoding="utf-8")
-            (shots / "small-default" / "components.2-of-2.txt").write_text("primary button outline: 4\n",
+            (shots / "small-default" / "components.2-of-2.txt").write_text("go button edge: 4\n",
                                                                           encoding="utf-8")
-            (shots / "large-light" / "components.txt").write_text("primary button outline: 0\n", encoding="utf-8")
+            (shots / "large-light" / "components.txt").write_text("go button edge: 0\n", encoding="utf-8")
             (shots / "large-dark" / "components.txt").write_text("", encoding="utf-8")
             (shots / "large-light" / "components-notes.txt").write_text("not a count", encoding="utf-8")
             hits = contact_sheet.component_hits(shots)
-            (shots / "large-dark" / "components.txt").write_text("primary button outline 3\n", encoding="utf-8")
+            (shots / "large-dark" / "components.txt").write_text("go button edge 3\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "large-dark/components.txt: unreadable line"):
                 contact_sheet.component_hits(shots)
-        self.assertEqual(hits, {"primary button outline": {"large-light": 0, "small-default": 7},
+        self.assertEqual(hits, {"go button edge": {"large-light": 0, "small-default": 7},
                                 "unused rule": {"small-default": 0}})
         lines, warnings = contact_sheet.component_lines(hits)
         self.assertEqual(lines, ["### Findings accepted on every state", "",
                                  "UITests/AuditComponents.json; no baseline entry lists them:", "",
-                                 "- primary button outline: 7 (large-light 0, small-default 7)",
+                                 "- go button edge: 7 (large-light 0, small-default 7)",
                                  "- unused rule: 0 (small-default 0)", ""])
         self.assertEqual(len(warnings), 2)
-        self.assertIn("'primary button outline' accepted no finding in large-light;", warnings[0])
+        self.assertIn("'go button edge' accepted no finding in large-light;", warnings[0])
         self.assertIn("'unused rule' accepted no finding in small-default;", warnings[1])
         self.assertEqual(contact_sheet.component_lines({}), ([], []))
 

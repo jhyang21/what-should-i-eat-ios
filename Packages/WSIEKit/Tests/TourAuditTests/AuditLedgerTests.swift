@@ -13,7 +13,7 @@ private func ledger(
     timeouts: [AuditTimeout] = []
 ) -> AuditLedger {
     AuditLedger(config: config, accessibilitySize: accessibilitySize, waivers: waivers, baseline: baseline,
-                components: shippedComponents, timeouts: timeouts)
+                components: shippedComponents + [goRule], timeouts: timeouts)
 }
 
 private func key(_ label: String, element: String = "staticText", identifier: String = "") -> AuditElementKey {
@@ -366,9 +366,9 @@ private let underTheClock = finding("contrast", "Lotus Thai", measuredWhole: fal
 
 @Test func aComponentRuleAcceptsAFindingMeasuredOutsideAndKeepsItOutOfTheBaseline() {
     let audit = ledger()
-    #expect(judgeWhole(audit, primary(measuredWhole: false))
+    #expect(judgeWhole(audit, goButton(measuredWhole: false))
         == .reported("whole on this screen but measured outside the clear part; " + accepted))
-    #expect(audit.componentHits[outline.name] == 1)
+    #expect(audit.componentHits[goRule.name] == 1)
     #expect(audit.observed.isEmpty)
 }
 
@@ -983,13 +983,19 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
 
 private let shippedComponents = try! AuditFiles.components(
     from: Data(contentsOf: root.appendingPathComponent("UITests/AuditComponents.json")))
-private let outline = shippedComponents.first { $0.name == "primary button outline" }!
 private let plate = shippedComponents.first { $0.name == "plate button title" }!
-private let accepted = "accepted on every state: primary button outline (AuditComponents.json)"
 
-private func primary(_ type: String = "contrast", identifier: String = "wsie.primary",
-                     measuredWhole: Bool = true) -> AuditFinding {
-    finding(type, "I'm having this", element: "button", identifier: identifier, measuredWhole: measuredWhole)
+/// A rule of this file's own, since no shipped one matches by
+/// `exactOrDotted` or leaves dark mode out.
+private let goRule = try! AuditFiles.components(from: Data("""
+    {"components": [{"name": "go button edge", "type": "contrast", "element": "button", "identifier": "wsie.go",
+                     "identifierMatch": "exactOrDotted", "configs": ["large-light", "small-default", "small-ax3"]}]}
+    """.utf8))[0]
+private let accepted = "accepted on every state: go button edge (AuditComponents.json)"
+
+private func goButton(_ type: String = "contrast", identifier: String = "wsie.go",
+                      measuredWhole: Bool = true) -> AuditFinding {
+    finding(type, "Go", element: "button", identifier: identifier, measuredWhole: measuredWhole)
 }
 
 @Test func aComponentRuleWithAnUnknownMatchOrAMissingFieldDoesNotDecode() throws {
@@ -1022,14 +1028,14 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
     #expect(audit.componentHits[plate.name] == 1)
 }
 
-@Test func primaryOutlineIsAcceptedOnEveryStateInLightMode() {
+@Test func aDottedRuleIsAcceptedOnEveryStateInItsConfigurations() {
     for config in ["large-light", "small-default", "small-ax3"] {
         let audit = ledger(config: config, accessibilitySize: config == "small-ax3")
-        #expect(audit.componentHits[outline.name] == 0)
-        for (state, identifier) in [("gallery-buttons", "wsie.primary"), ("decide-revealed", "wsie.primary.retry")] {
-            #expect(judgeWhole(audit, primary(identifier: identifier), state: state) == .reported(accepted))
+        #expect(audit.componentHits[goRule.name] == 0)
+        for (state, identifier) in [("gallery-buttons", "wsie.go"), ("decide-revealed", "wsie.go.retry")] {
+            #expect(judgeWhole(audit, goButton(identifier: identifier), state: state) == .reported(accepted))
         }
-        #expect(audit.componentHits[outline.name] == 2)
+        #expect(audit.componentHits[goRule.name] == 2)
         // Never in a proposed baseline, and no entry to go stale.
         #expect(audit.observed.isEmpty)
         #expect(audit.finish(state: "gallery-buttons").isEmpty)
@@ -1038,60 +1044,60 @@ private func primary(_ type: String = "contrast", identifier: String = "wsie.pri
 
 @Test func anotherContrastFindingOnTheSameScreenStillFails() {
     let audit = ledger()
-    #expect(judgeWhole(audit, primary(), state: "gallery-buttons") == .reported(accepted))
+    #expect(judgeWhole(audit, goButton(), state: "gallery-buttons") == .reported(accepted))
     #expect(failed(judgeWhole(audit, finding("contrast", "Typical recipe"), state: "gallery-buttons")))
-    #expect(audit.componentHits[outline.name] == 1)
+    #expect(audit.componentHits[goRule.name] == 1)
 }
 
 @Test func onlyTheComponentsKeyTypeAndConfigsAreAccepted() {
     // Another identifier, one that only starts with the prefix's letters,
     // another element type, another audit type, or dark mode.
     let cases: [(String, AuditFinding)] = [
-        ("large-light", primary(identifier: "")),
-        ("large-light", primary(identifier: "wsie.primaryX")),
-        ("large-light", primary(identifier: "gallery.pressed")),
-        ("large-light", finding("contrast", "I'm having this", identifier: "wsie.primary")),
-        ("large-light", primary("textClipped")),
-        ("large-dark", primary()),
+        ("large-light", goButton(identifier: "")),
+        ("large-light", goButton(identifier: "wsie.gone")),
+        ("large-light", goButton(identifier: "gallery.pressed")),
+        ("large-light", finding("contrast", "Go", identifier: "wsie.go")),
+        ("large-light", goButton("textClipped")),
+        ("large-dark", goButton()),
     ]
     for (config, finding) in cases {
         let audit = ledger(config: config)
         #expect(failed(judgeWhole(audit, finding, state: "gallery-buttons")), "\(config) \(finding.element!)")
         #expect(audit.componentHits.values.allSatisfy { $0 == 0 })
     }
-    #expect(ledger(config: "large-dark").componentHits[outline.name] == nil)
+    #expect(ledger(config: "large-dark").componentHits[goRule.name] == nil)
 }
 
-@Test func anOwedPrimaryOutlineIsAcceptedAtTheEnd() {
+@Test func anOwedDottedRuleFindingIsAcceptedAtTheEnd() {
     // Never whole on a screen of the state, so `finish` judges it.
-    let button = primary()
+    let button = goButton()
     let audit = ledger()
     show(audit, whole: [key("Other")], cut: [button.element!])
     #expect(!failed(audit.judge(button, state: "gallery-buttons")))
     audit.didRun(type: "contrast", state: "gallery-buttons")
-    #expect(audit.componentHits[outline.name] == 0)
+    #expect(audit.componentHits[goRule.name] == 0)
     #expect(audit.finish(state: "gallery-buttons").isEmpty)
-    #expect(audit.componentHits[outline.name] == 1)
+    #expect(audit.componentHits[goRule.name] == 1)
     #expect(audit.observed.isEmpty)
 }
 
-@Test func aPrimaryIDTheUITestsBuildIsAccepted() {
-    // The exact id WSIEPrimaryButton(identifier: "reveal.havingThis") sets.
-    #expect(AuditPolicy.primaryPrefix == outline.identifier)
-    #expect(AuditPolicy.primaryID("reveal.havingThis") == "wsie.primary.reveal.havingThis")
-    let audit = ledger()
-    let button = primary(identifier: AuditPolicy.primaryID("reveal.havingThis"))
-    #expect(judgeWhole(audit, button, state: "decide-revealed") == .reported(accepted))
+@Test func contrastOnAPrimaryButtonFailsAsNewInEveryConfiguration() {
+    let identifier = AuditPolicy.primaryID("reveal.havingThis")
+    #expect(identifier == "wsie.primary.reveal.havingThis")
+    for config in ["large-light", "large-dark", "small-default", "small-ax3"] {
+        let audit = ledger(config: config, accessibilitySize: config == "small-ax3")
+        #expect(failed(judgeWhole(audit, goButton(identifier: identifier), state: "decide-revealed")), "\(config)")
+    }
 }
 
-@Test func aPrimaryKeyTwoButtonsCarryStillFails() {
-    // Two plain primaries with one title on one screen: the shared-key
+@Test func aRulesKeyTwoButtonsCarryStillFails() {
+    // Two such buttons with one title on one screen: the shared-key
     // check comes before the component rule.
-    let button = key("I'm having this", element: "button", identifier: "wsie.primary")
+    let button = key("Go", element: "button", identifier: "wsie.go")
     let audit = ledger()
     audit.showScreen(1, elements: [button: [place(24, 100, 342, 58), place(24, 300, 342, 58)]], parts: parts)
-    #expect(failed(audit.judge(primary(), state: "gallery-buttons")))
-    #expect(audit.componentHits[outline.name] == 0)
+    #expect(failed(audit.judge(goButton(), state: "gallery-buttons")))
+    #expect(audit.componentHits[goRule.name] == 0)
 }
 
 private func plateFinding(_ type: String = "contrast", _ label: String = "Just tell me",

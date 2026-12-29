@@ -61,10 +61,10 @@ policy does not ratchet, no element type, a label not in lower case with
 single spaces or a configuration the tour matrix lacks, or repeats; when the
 audit policy (Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift)
 records a probe on an Xcode that .github/macos.env no longer names, its
-copy of the line-limited identifiers drifts from WSIELineLimitID, or a
-timeout names a state, type or configuration the tour lacks; when the
-gallery's longest place list differs from PlaceFilters.maximumLimit; and
-when UITests/TourWeights.json misses a tour state or weighs an unknown one,
+copy of the line-limited identifiers drifts from WSIELineLimitID or its
+primary-button prefix from WSIEPrimaryID, or a timeout names a state, type or
+configuration the tour lacks; when the gallery's longest place list differs
+from PlaceFilters.maximumLimit; and when UITests/TourWeights.json misses a tour state or weighs an unknown one,
 or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time);
 when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
 when an entry of UITests/TourPending.json is malformed or names a registered
@@ -135,6 +135,7 @@ GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 GALLERY_PAGES = GALLERY_DIR / "GalleryPages.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
+BUTTONS_FILE = DESIGN_DIR / "Components" / "Buttons.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
 TOKENS_FILE = DESIGN_DIR / "Tokens.generated.swift"
 SEGMENTED_FILE = DESIGN_DIR / "Components" / "Segmented.swift"
@@ -356,14 +357,14 @@ ANNOUNCEMENT_MESSAGE = "VoiceOver announcement outside Announce.swift; use WSIEA
 # Views that set their own identifier, which one chained onto them would
 # replace. Yelp's attribution views set their WSIEYelpID (Yelp.swift); a
 # wrapper that hides the view from this pattern is caught by the tour's Yelp
-# check instead. WSIEPrimaryButton sets WSIEPrimaryID's prefix, which
-# UITests/AuditComponents.json names; it takes `identifier:` instead.
+# check instead. WSIEPrimaryButton sets WSIEPrimaryID's prefix, by which
+# the UI tests find it; it takes `identifier:` instead.
 YELP_ID_VIEWS = {"WSIEYelpAttribution", "WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
 IDENTIFIER_CALL = re.compile(r"\.\s*(?:accessibilityIdentifier|wsieIdentifier)\s*\(")
 YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets its own WSIEYelpID, "
                    "which the tour looks for")
 PRIMARY_ID_MESSAGE = ("accessibilityIdentifier on WSIEPrimaryButton; pass identifier: instead, so the button "
-                      "keeps WSIEPrimaryID's prefix, which the audit policy reads")
+                      "keeps WSIEPrimaryID's prefix, by which the UI tests find it")
 OWN_ID_VIEWS = {**{view: YELP_ID_MESSAGE for view in YELP_ID_VIEWS}, "WSIEPrimaryButton": PRIMARY_ID_MESSAGE}
 
 # Vertical scrolling: only WSIEScrollPage builds it.
@@ -2343,8 +2344,7 @@ def check_identifier_owner(rule, sources):
     declares it once, as an enum's `static let prefix`, and applies that enum
     once, to the view that draws the rule's element type. No other code
     spells the identifier or names the enum, since the tour accepts the
-    rule's finding on any view that carries it. The one copy allowed is
-    AuditPolicy.primaryPrefix, which gives the UI tests the primary's id."""
+    rule's finding on any view that carries it."""
     owner = design_path(rule["component"])
     if owner not in sources:
         return [f"names component file '{rule['component']}', which WSIEDesign lacks"]
@@ -2357,8 +2357,6 @@ def check_identifier_owner(rule, sources):
                 "static let prefix"]
     enum = held[0].group(1)
     allowed = {(owner, held[0].start(2)), (owner, held[0].start(1))}
-    policy = AUDIT_POLICY.relative_to(ROOT).as_posix()
-    allowed |= {(policy, match.start(1)) for match in PRIMARY_COPY.finditer(sources.get(policy, ""))}
     applied = re.compile(rf"\.accessibilityIdentifier\(\s*({enum})\.{IDENTIFIER_CALLS[rule['identifierMatch']]}")
     views = []
     for match in applied.finditer(code):
@@ -2370,8 +2368,7 @@ def check_identifier_owner(rule, sources):
                         f"set on {', '.join(views) or 'nothing'}")
     spelled = rf"(?<![\w.]){re.escape(rule['identifier'])}(?!\w)|\b{enum}\b"
     for path, source in sources.items():
-        problems += [f"owns '{rule['identifier']}' ({enum}), but {path}:{line_of(source, start)} uses it too; a "
-                     "UI test builds a primary button's id with AuditPolicy.primaryID(_:)"
+        problems += [f"owns '{rule['identifier']}' ({enum}), but {path}:{line_of(source, start)} uses it too"
                      for start in live_matches(source, spelled) if (path, start) not in allowed]
     return problems
 
@@ -2598,13 +2595,14 @@ def known_non_runs(policy=None):
     return known
 
 
-def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None):
+def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None, buttons=None):
     """Every audit exemption and timeout was probed on the Xcode that
     .github/macos.env names, the policy's copy of the line-limited
-    identifiers matches WSIELineLimitID, every timeout names a toured
-    state, a policy type and tour configurations, and every known non-run
-    sits in its timeout with one of its configurations, a screen of its
-    state, a run and ratios that pass."""
+    identifiers matches WSIELineLimitID and its primaryPrefix matches
+    WSIEPrimaryID's, every timeout names a toured state, a policy type and
+    tour configurations, and every known non-run sits in its timeout with
+    one of its configurations, a screen of its state, a run and ratios that
+    pass."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     states = tour_state_names() if states is None else states
     configs = tour_configs() if configs is None else configs
@@ -2627,6 +2625,14 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
         problems.append("Typography.swift: WSIELineLimitID not found or empty")
     if capped != copied:
         problems.append(f"{where}: lineLimited {sorted(copied)} must equal WSIELineLimitID's values {sorted(capped)}")
+
+    buttons = BUTTONS_FILE.read_text(encoding="utf-8") if buttons is None else buttons
+    prefix = dict(ID_PREFIX.findall(buttons)).get("WSIEPrimaryID")
+    copy = PRIMARY_COPY.search(policy)
+    if prefix is None:
+        problems.append("Buttons.swift: WSIEPrimaryID's prefix not found")
+    elif not copy or copy.group(1) != prefix:
+        problems.append(f"{where}: primaryPrefix {copy and copy.group(1)!r} must equal WSIEPrimaryID's prefix '{prefix}'")
 
     types = policy_types(policy)
     timeouts = audit_timeouts(policy)

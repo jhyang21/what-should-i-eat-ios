@@ -1031,7 +1031,7 @@ class Baseline(unittest.TestCase):
             self.assertIn(word, problems[0])
 
     def test_entry_an_accepted_component_covers_is_caught(self):
-        component = {"name": "primary button outline", "type": "contrast", "element": "button",
+        component = {"name": "go button edge", "type": "contrast", "element": "button",
                      "identifier": "wsie.primary", "identifierMatch": "exactOrDotted",
                      "configs": ["large-light", "small-ax3"]}
         primary = dict(self.GOOD, element="button", identifier="wsie.primary.retry", label="try again")
@@ -1048,7 +1048,7 @@ class Baseline(unittest.TestCase):
                                  ({"configs": ["large-light", "small-ax3"]}, "large-light, small-ax3")):
             problems = check(dict(primary, **changes))
             self.assertEqual(len(problems), 1, (changes, problems))
-            self.assertIn(f"'primary button outline' accepts it in {covered},", problems[0])
+            self.assertIn(f"'go button edge' accepts it in {covered},", problems[0])
         # Not covered: another identifier, element or type, or only configs
         # the rule does not name.
         for changes in ({"identifier": "wsie.primaryx"}, {"identifier": ""}, {"element": "staticText"},
@@ -1103,7 +1103,6 @@ class AcceptedComponents(unittest.TestCase):
     BUTTONS = DESIGN + "Components/Buttons.swift"
     STYLE = DESIGN + "Components/Style.swift"
     FEATURE = "Packages/WSIEKit/Sources/WSIEFeatures/Home.swift"
-    POLICY = "Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift"
     APPLIED = "        .accessibilityIdentifier(WSIEGoID.identifier(id))\n"
     RULE = {
         "name": "go button edge", "type": "contrast", "element": "button", "identifier": "wsie.go",
@@ -1131,7 +1130,6 @@ class AcceptedComponents(unittest.TestCase):
                   "        Button(action: action) { label(WSIEColor.ink) }\n" + APPLIED),
         STYLE: "shape.fill(WSIEColor.fill).stroke(WSIEColor.edge).background(WSIEColor.page)\n",
         FEATURE: "Text(title)\n",
-        POLICY: 'static let primaryPrefix = "wsie.go"\n',
     }
     APPEARANCES = {"large-light": "light", "small-default": "light", "large-dark": "dark"}
 
@@ -1382,10 +1380,6 @@ class AcceptedComponents(unittest.TestCase):
         self.one_clip(f"but {self.FEATURE}:1",
                       sources={**self.CLIP_SOURCES, self.FEATURE: "let id = WSIENoticeID.prefix\n"})
 
-    def test_the_policy_may_hold_one_copy_and_nothing_else(self):
-        for text in ('static let other = "wsie.go"\n', 'let id = "wsie.go.retry"\n'):
-            self.one(f"but {self.POLICY}:2", sources=self.with_source(self.POLICY, add=text))
-
     def test_every_token_is_referred_to_in_the_file_named_for_it(self):
         for path, swap in ((self.BUTTONS, ("WSIEColor.ink", "WSIEColor.inkSoft")), (self.BUTTONS, ("WSIEColor.ink", "ink")),
                            (self.STYLE, ("WSIEColor.fill", "WSIEColor.page")),
@@ -1404,19 +1398,11 @@ class AcceptedComponents(unittest.TestCase):
                                 for pair in rule["pairs"]] for rule in lint_design.accepted_components()
                  if "pairs" in rule}
         self.assertEqual(pairs, {
-            "primary button outline": [("onAccent", "accentFill", "text"),
-                                       ("onAccent", "accentFillPressed", "text"),
-                                       ("accentEdge", "accentFill", "ui"),
-                                       ("accentEdge", "accentFillPressed", "ui"),
-                                       ("accentEdge", "background", "ui"),
-                                       ("accentEdge", "surface", "ui")],
             "plate button title": [("textPrimary", "background", "text")]})
 
     def test_a_shipped_token_that_fades_fails_its_rule(self):
         for foreground, background, mode, name in (("textPrimary", "background", "light", "plate button title"),
-                                                   ("textPrimary", "background", "dark", "plate button title"),
-                                                   ("onAccent", "accentFill", "light", "primary button outline"),
-                                                   ("accentEdge", "accentFillPressed", "light", "primary button outline")):
+                                                   ("textPrimary", "background", "dark", "plate button title")):
             with self.subTest(token=foreground, mode=mode):
                 tokens = json.loads(lint_design.TOKENS.read_text(encoding="utf-8"))
                 tokens["color"][mode][foreground] = tokens["color"][mode][background]
@@ -1432,7 +1418,7 @@ class AcceptedComponents(unittest.TestCase):
                  (questions, subtitle, subtitle + "    .accessibilityIdentifier(WSIEPlateID.prefix)\n", "Text, Text"),
                  (self.DESIGN + "Components/Chips.swift", "import SwiftUI\n",
                   'import SwiftUI\nlet borrowed = "wsie.plate"\n', "uses it too"),
-                 ("App/RootView.swift", "import SwiftUI\n", 'import SwiftUI\nlet borrowed = "wsie.primary.go"\n',
+                 ("App/RootView.swift", "import SwiftUI\n", 'import SwiftUI\nlet borrowed = "wsie.plate"\n',
                   "uses it too"))
         for path, old, new, word in cases:
             sources = lint_design.audited_sources()
@@ -1444,16 +1430,18 @@ class AcceptedComponents(unittest.TestCase):
 
 
 class AuditPolicy(unittest.TestCase):
-    POLICY = 'probedOnXcode: "27.2"\nprobedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = ["a.b", "c.d"]\n'
+    POLICY = 'probedOnXcode: "27.2"\nprobedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = ["a.b", "c.d"]\n' \
+             'static let primaryPrefix = "a.go"\n'
     ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"
     TYPOGRAPHY = 'enum WSIELineLimitID: String {\n    case one = "a.b"\n    case two = "c.d"\n}\n'
+    BUTTONS = 'enum WSIEPrimaryID {\n    static let prefix = "a.go"\n}\n'
 
     TIMEOUT = 'AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
     TYPES = 'AuditTypePolicy(name: "contrast", rule: .ratcheted(\n'
 
-    def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY):
+    def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY, buttons=BUTTONS):
         return lint_design.check_audit_policy(policy, env, typography, states={"gallery-places"},
-                                              configs={"large-light": False})
+                                              configs={"large-light": False}, buttons=buttons)
 
     def test_shipped_policy_is_well_formed(self):
         self.assertEqual(lint_design.check_audit_policy(), [])
@@ -1539,6 +1527,15 @@ class AuditPolicy(unittest.TestCase):
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))
         self.assertTrue(any("lineLimited" in p for p in problems), problems)
+
+    def test_drifted_primary_prefix_is_caught(self):
+        for changes, word in (({"buttons": self.BUTTONS.replace("a.go", "b.go")}, "primaryPrefix 'a.go' must equal"),
+                              ({"policy": self.POLICY.replace("primaryPrefix", "other")}, "primaryPrefix None must equal"),
+                              ({"buttons": ""}, "WSIEPrimaryID's prefix not found")):
+            with self.subTest(word=word):
+                problems = self.check(**changes)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(word, problems[0])
 
 
 class ColorPairs(unittest.TestCase):

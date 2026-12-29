@@ -100,8 +100,11 @@ Use one `ButtonStyle` for this; never animate press by hand in a feature.
 The one "go" on a screen: "Just tell me" (the plate, below), "I'm having
 this", Directions on the nearest place (icon only). Never two on one screen.
 It carries the identifier `wsie.primary`, or `wsie.primary.<id>` given
-`identifier:` (`WSIEPrimaryID`); the tour accepts its light-mode outline
-finding by that prefix (section 9).
+`identifier:` (`WSIEPrimaryID`). The lint refuses `.accessibilityIdentifier`
+or `.wsieIdentifier` chained onto the button, which would replace it, but not
+one a helper modifier sets (`wsieGalleryPressed`). A UI test that finds a
+primary by id builds it with `AuditPolicy.primaryID(_:)`, since it cannot
+import WSIEDesign; the lint checks that the two prefixes match.
 
 | State | Look |
 |---|---|
@@ -1081,7 +1084,7 @@ words under these rules and removes this sentence.
     A new finding fails the tour. A baseline entry that no finding matched
     in a configuration it lists fails as stale, so the file only shrinks
     unless someone adds to it in a reviewed commit.
-    Three findings pass on every state instead, each keyed on the component
+    Two findings pass on every state instead, each keyed on the component
     that draws it, never on its words. They are the rules of
     `UITests/AuditComponents.json`, one file that both sides read: the tour
     decodes each rule's key (`AcceptedComponentFinding`), and the design
@@ -1092,8 +1095,7 @@ words under these rules and removes this sentence.
       that may set it: once, through an enum's `static let prefix`, on the view that
       draws the rule's element type. The lint fails other code, in the
       package, the app or the UI tests, that spells the identifier or names
-      the enum. The one copy is `AuditPolicy.primaryPrefix`, for UI tests.
-      The lint reads source text, so an identifier joined from parts passes it.
+      the enum. The lint reads source text, so an identifier joined from parts passes it.
     - **Its pairs**, for a contrast rule. `pairs` states every token pair the audit could sample
       on the component, with the contrast ratio **computed** from
       `tokens.json`. That is not a measurement; a figure measured from a PNG
@@ -1109,9 +1111,8 @@ words under these rules and removes this sentence.
       come with a check of the type size.
     - **Where its tokens are**, for a contrast rule. `drawnIn` names, for each token stated, a
       WSIEDesign file whose code refers to it. It may be another file than
-      `component`: the press style draws the primary's fill, and the scroll
-      page draws the page. This is a presence check, not proof of what is
-      drawn. A finding names the element, not the colors sampled, so neither
+      `component`: the scroll page draws the page behind the plate's title.
+      This is a presence check, not proof of what is drawn. A finding names the element, not the colors sampled, so neither
       the lint nor the tour sees a component that draws another pair, as
       long as the stated tokens still stand in those files. What is left
       is `gen_tokens.py --check` and the undeclared-pair lint, which hold
@@ -1145,25 +1146,6 @@ words under these rules and removes this sentence.
     state carry the rule's identifier. Once the rule has matched, it says so
     only when one of them has the same words.
 
-    *Primary button outline.* Contrast on a button whose
-    identifier is `wsie.primary` or starts with `wsie.primary.`, in the
-    three light configurations. What the audit samples there is most likely
-    not text. Light mode draws a 2 pt `accentEdge` outline inside the
-    button's edge, a UI part that meets its 3:1 bar against both fills, the
-    page and the card, while the audit holds the button to the 4.5:1 text
-    bar. The label passes that bar on both fills, and dark mode draws no
-    outline and gives no finding. The rule keys
-    on the component, not the state, so a new screen with a primary button
-    needs no entry, and every other finding on the screen is judged as
-    before. `WSIEPrimaryButton` sets the identifier; a caller passes
-    `identifier:`. The lint refuses `.accessibilityIdentifier` or
-    `.wsieIdentifier` chained onto the button, which would replace it, but
-    not one a helper modifier sets (`wsieGalleryPressed`). A UI test that
-    finds a primary by id builds it with `AuditPolicy.primaryID(_:)`, since
-    it cannot import WSIEDesign. Owner: design module maintainer. The rule
-    goes when `accentEdge` reaches 4.5:1 against the page, the card and both
-    fills, or when a probe on a newer Xcode shows the audit no longer flags
-    a UI pair at 3:1.
     *Plate button title.* Contrast on a static text whose identifier is
     `wsie.plate`, that and no longer one, in all four configurations. The
     title is `textPrimary` on `background`, and the PNGs of run 49464321026
@@ -1710,7 +1692,8 @@ These rules are enforced by checks, not by review.
     any Reduce Motion read outside `Motion.swift` (section 4);
   - an audit exemption probed on an Xcode other than the one
     `.github/macos.env` names, or a tour copy of the line-limited ids that
-    differs from `WSIELineLimitID` (section 9);
+    differs from `WSIELineLimitID` (section 9), or its copy of the primary
+    button's prefix from `WSIEPrimaryID`;
   - a malformed entry in `UITests/AuditWaivers.json`: a waiver that lacks a
     field or has an unknown one, names a state the tour lacks, a type the
     policy does not ratchet unless capped, an id outside `WSIELineLimitID`,

@@ -355,15 +355,12 @@ public enum AuditPolicy {
 
     /// The identifier WSIEPrimaryButton gives a button its caller names
     /// `id` (`WSIEPrimaryID.identifier`, in WSIEDesign, which the UI tests
-    /// cannot import). UI tests build a primary button's id here: the design
-    /// lint refuses the literal anywhere but in `WSIEPrimaryID` and
-    /// `primaryPrefix`.
+    /// cannot import). UI tests build a primary button's id here.
     public static func primaryID(_ id: String) -> String {
         "\(primaryPrefix).\(id)"
     }
 
-    /// A copy of the primary button's identifier in
-    /// `UITests/AuditComponents.json`; TourAuditTests checks the two match.
+    /// A copy of `WSIEPrimaryID.prefix`; the design lint checks the two match.
     static let primaryPrefix = "wsie.primary"
 
     /// Every audit type name, in call order.

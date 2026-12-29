@@ -6,10 +6,8 @@ public nonisolated enum WSIEButtonSize: Sendable, Hashable {
     case large, compact
 }
 
-/// The accessibility identifier every `WSIEPrimaryButton` carries. The
-/// screenshot tour accepts the primary button's light-mode outline finding
-/// on any screen by this prefix (`UITests/AuditComponents.json`). The design
-/// lint lets this file alone set it, once.
+/// The accessibility identifier every `WSIEPrimaryButton` carries. UI tests
+/// find the button by it, through `AuditPolicy.primaryID(_:)`.
 public nonisolated enum WSIEPrimaryID {
     public static let prefix = "wsie.primary"
 

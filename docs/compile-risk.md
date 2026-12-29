@@ -456,9 +456,9 @@ memory:
    lands on the XCUI button element the audit names, and that the outer
    `WSIEGalleryID.pressed` that `wsieGalleryPressed()` sets on the pressed
    copy (`GalleryPages.swift`, `WSIEGalleryButtonsPage`) replaces it or is
-   replaced, either way a key apart from the plain copy's. Proven when the
-   first tour's `components.txt` counts the outline findings and no
-   primary button fails as new. Also from memory: that
+   replaced, either way a key apart from the plain copy's. Proven when
+   the tour's element trees show the identifier on the button. Also from
+   memory: that
    `NavigationTests.testEverySheetAndTheCoverOpenAndClose`, whose `tap`
    taps `TourID.Decide.havingThis` through `app.buttons[_:]`, finds the
    button by its prefixed identifier (`AuditPolicy.primaryID`).
