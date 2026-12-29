@@ -288,7 +288,6 @@ class Decide(unittest.TestCase):
                 self.assertIn(why, reason)
                 self.assertEqual(counted, count)
 
-    # The recorded cancelled runs stand in for one the watcher cancelled: none has been yet.
     STOPPED = ("cancelled-by-a-person", "ci-replaced-by-a-push")
 
     @staticmethod
@@ -299,11 +298,28 @@ class Decide(unittest.TestCase):
                     if retry_macos.never_started(job))
 
     @staticmethod
-    def only_waiting(run, jobs):
-        """Leave out the Mac jobs that had a runner: with one group, no job of the run has one then."""
-        jobs[:] = [job for job in jobs if job["conclusion"] != "cancelled" or not job["runner_name"]]
+    def with_watcher(jobs, conclusion="cancelled"):
+        return [*jobs, {**jobs[0], "id": 996, "name": retry_macos.WATCHER, "conclusion": conclusion}]
+
+    @classmethod
+    def only_waiting(cls, run, jobs):
+        """Leave out the Mac jobs that had a runner, since with one group no job of the run has
+        one then, and add the watcher, cancelled with the run."""
+        jobs[:] = cls.with_watcher([job for job in jobs if job["conclusion"] != "cancelled" or not job["runner_name"]])
+
+    def test_a_marker_whose_watcher_was_not_cancelled_with_the_run_reruns_nothing(self):
+        name = self.STOPPED[0]
+        given = {"marks": {(RECORDED[name]["run"]["run_attempt"], self.waiting(name))}, "wait_limit": 9}
+        for conclusion in ("success", "failure"):
+            with self.subTest(conclusion):
+                def ended(run, jobs):
+                    self.only_waiting(run, jobs)
+                    jobs[-1]["conclusion"] = conclusion
+                self.refused("did not end as a failure", name, ended, **given)
+        self.refused("did not end as a failure", name, **given)
 
     def test_a_run_the_watcher_stopped_is_rerun(self):
+        """STOPPED's recorded runs stand in for one the watcher cancelled: none has been yet."""
         for name in self.STOPPED:
             with self.subTest(name):
                 attempt = RECORDED[name]["run"]["run_attempt"]
@@ -327,8 +343,10 @@ class Decide(unittest.TestCase):
             mark = {(RECORDED[name]["run"]["run_attempt"], waiting)}
             for change in ({"runner_name": "runner"}, {"annotations": [{"message": retry_macos.NO_RUNNER}]}):
                 with self.subTest(name=name, change=change):
-                    self.refused("did not end as a failure", name, lambda run, jobs: next(
-                        job for job in jobs if job["id"] == waiting).update(change), marks=mark, wait_limit=9)
+                    def changed(run, jobs):
+                        self.only_waiting(run, jobs)
+                        next(job for job in jobs if job["id"] == waiting).update(change)
+                    self.refused("did not end as a failure", name, changed, marks=mark, wait_limit=9)
 
     def test_a_stopped_run_keeps_every_other_rule(self):
         name = self.STOPPED[0]
@@ -341,8 +359,10 @@ class Decide(unittest.TestCase):
         self.refused("fork", name, lambda run, jobs: run.update(head_repository={"id": 1}), **given)
         for conclusion in ("failure", "timed_out"):
             with self.subTest(conclusion):
-                self.refused("1 job(s) failed", name, lambda run, jobs: next(
-                    job for job in jobs if job["name"] == "scope").update(conclusion=conclusion), **given)
+                def failed(run, jobs):
+                    self.only_waiting(run, jobs)
+                    next(job for job in jobs if job["name"] == "scope").update(conclusion=conclusion)
+                self.refused("1 job(s) failed", name, failed, **given)
 
     def test_the_watchers_reruns_have_their_own_limit(self):
         name = self.STOPPED[0]
@@ -407,6 +427,8 @@ class Main(unittest.TestCase):
                  event=None, now=None, failing=None, act="0", artifacts=()):
         case = copy.deepcopy(RECORDED[name])
         run, jobs = case["run"], case["jobs"]
+        if run["conclusion"] == "cancelled":
+            jobs = Decide.with_watcher(jobs)
         event_attempt = attempt or run["run_attempt"]
         run.update(head_branch=branch, event=event or run["event"], run_attempt=now or event_attempt)
         self.id, calls = run["id"], []

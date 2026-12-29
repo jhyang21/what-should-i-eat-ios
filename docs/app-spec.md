@@ -1684,7 +1684,8 @@ the row says otherwise.
   cancels. `macos-retry.yml` starts for cancelled runs too, and
   `retry_macos.py` reruns the failed jobs of one only when a marker names
   the attempt that ended and a Mac job of it that never had a runner and that
-  GitHub did not cancel itself. Every other cancelled run stays as it is.
+  GitHub did not cancel itself, and the watcher was cancelled with the run,
+  as it is after its own cancel. Every other cancelled run stays as it is.
   The other rules hold too: no newer push or run, an open pull request, no
   fork, and no job that failed (a job cancelled with the run, a Linux one
   included, is no failure and runs again). The workflow's `if:` cannot read
@@ -1696,6 +1697,13 @@ the row says otherwise.
     can lose several jobs. A cancel ends the attempt at its first lost job.
     The arithmetic behind the 8 is beside the number. No run gets more than
     the two numbers added up from this workflow (3 + 8).
+  - *A cancel that does not happen.* If the job gets a runner while the
+    marker goes up, or the cancel call fails, the watcher ends and the run
+    goes on. Its marker stays, but the watcher was not cancelled with the
+    run, so a person's later cancel stands. Two costs are accepted: the rest
+    of that attempt has no watcher, as before this rule, and the marker
+    gives that run one attempt more. Owner: the repo owner, who looks at it
+    again if the watcher's log shows it twice.
   - *A forged marker.* A pull request from this repo can edit its own
     workflow and upload any artifact. It gains a rerun of its own run, at
     most the 8, which its author can start by hand anyway. The name gives two

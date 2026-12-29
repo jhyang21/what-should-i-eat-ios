@@ -65,9 +65,12 @@ def lost_jobs(workflow, jobs, messages):
 
 
 def stopped_jobs(workflow, attempt, jobs, lost, marks):
-    """The Mac jobs the watcher stopped the run for in this attempt. A marked job that had a
-    runner after all, or that GitHub cancelled, is not one: the watcher marks before it
-    cancels, so someone else may have cancelled that run."""
+    """The Mac jobs the watcher stopped the run for in this attempt. The watcher marks before
+    it cancels, so a marker alone does not say who cancelled. After its own cancel the watcher
+    waits and is cancelled too; if it gave up the cancel, or the call failed, it has ended
+    another way. A marked job that had a runner, or that GitHub cancelled, is not one either."""
+    if not any(job["name"] == WATCHER and job["conclusion"] == "cancelled" for job in jobs):
+        return []
     return [job for job in mac_jobs(workflow, jobs)
             if never_started(job) and job not in lost and (attempt, job["id"]) in marks]
 
