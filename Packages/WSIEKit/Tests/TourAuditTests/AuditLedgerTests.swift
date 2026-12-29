@@ -862,7 +862,7 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     #expect(!hides(10, 20, element: "image"))
 }
 
-@Test func aTimeoutsTypeIsNotRetriedOnItsState() {
+@Test func aTimeoutsTypeIsNotRetriedInPlaceOnItsState() {
     // Run 49195459523 retried gallery-longPlaces 04, 07 and 17 and each
     // second call ran out of time too; the floor, not a retry, covers them.
     let audit = ledger(timeouts: [timeout()])

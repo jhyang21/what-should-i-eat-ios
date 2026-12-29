@@ -304,7 +304,7 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(len(problems), 2, problems)
         self.assertIn("large-light: 2 audit calls retried after the audit's time limit, over the ceiling of 1",
                       problems[0])
-        self.assertEqual(contact_sheet.retry_problems({"large-light": [self.RETRIED]}, []), [])
+        self.assertEqual(contact_sheet.retry_problems({"large-light": [self.RETRIED]}, {}), [])
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
             summary, _ = self.summarize(Path(tmp))
@@ -332,13 +332,15 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual([png.stem for png in table["large-light"]["gallery-chips"]],
                          ["gallery-chips-01", "gallery-chips-02"])
 
-    def test_the_ceiling_does_not_count_a_retry_a_timeout_covers(self):
-        retried = {"large-light": [self.RETRIED] * 2}
-        covered = [("gallery-chips", "elementDetection", ["large-light"])]
-        self.assertEqual(contact_sheet.retry_problems(retried, covered), [])
-        for other in (("gallery-chips", "contrast", ["large-light"]), ("gallery-chips", "elementDetection", ["small-ax3"]),
-                      ("gallery", "elementDetection", ["large-light"])):
-            self.assertEqual(len(contact_sheet.retry_problems(retried, [other])), 1, other)
+    def test_the_ceiling_does_not_count_a_retry_on_a_known_non_run(self):
+        other = self.RETRIED.replace("chips-01", "chips-02")
+        retried = {"large-light": [self.RETRIED, other]}
+        named = ("large-light", "gallery-chips", "elementDetection", "gallery-chips-01")
+        self.assertEqual(contact_sheet.retry_problems(retried, {named}), [])
+        self.assertIn(self.RETRIED, "\n".join(contact_sheet.retry_section(retried)))
+        for miss in (("small-ax3", *named[1:]), (named[0], "gallery", *named[2:]), (*named[:2], "contrast", named[3]),
+                     (*named[:3], "gallery-chips-03")):
+            self.assertEqual(len(contact_sheet.retry_problems(retried, {miss})), 1, miss)
 
     def test_a_retried_line_that_drifted_or_sits_beside_an_issue_is_counted(self):
         drifted = self.RETRIED.replace("18.9 s", "18.94 s")

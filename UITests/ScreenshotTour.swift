@@ -513,7 +513,7 @@ final class ScreenshotTour: XCTestCase {
         case moved([AuditTypePolicy])
     }
 
-    /// Audits what is on screen, one call per type in `AuditPolicy.types`.
+    /// Audits what is on screen, one call per type `pass` names.
     /// First it tells the ledger which elements the screen shows whole,
     /// read from the tree before any call: the audit scrolls the page, so a
     /// frame read in its handler is not what the screenshot shows (blind

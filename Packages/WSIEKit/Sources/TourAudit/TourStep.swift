@@ -8,7 +8,7 @@ public enum TourStep {
     public enum End: Equatable, Sendable {
         /// The end line rests at this y.
         case rests(CGFloat)
-        /// `maxDrags` drags neither passed `shownY` nor left the page in place.
+        /// `maxDrags` drags neither reached the target nor left the page in place.
         case stuck
         /// The end line had not come to rest after the drags made so far: 0
         /// when the page still moved after the audit, before any drag.

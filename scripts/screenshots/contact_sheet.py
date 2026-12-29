@@ -117,7 +117,7 @@ SHOT = re.compile(r"^(?P<state>.+)-(?P<screen>\d{2})\.png$")
 BASELINE_FILE = re.compile(r"^baseline(?:\.(?P<index>\d+)-of-(?P<count>\d+))?\.json$")
 # The line AuditLedger.retry writes to `<state>.audit.txt`. A line that drifts
 # from it counts as an issue, so a change to either side fails the run.
-RETRIED = re.compile(r"^(?P<state>\S+)-\d{2}: \[(?P<type>\w+)\] retried after the audit's time limit; "
+RETRIED = re.compile(r"^(?P<screen>(?P<state>\S+)-\d{2}): \[(?P<type>\w+)\] retried after the audit's time limit; "
                      r"first call \d+\.\d s"
                      r"(; second call on \S+-moved\.png)?$")
 TIMING_FILE = re.compile(r"^timing(?:\.(?P<tag>\d+-of-\d+))?\.json$")
@@ -215,14 +215,14 @@ def retried_calls(audits):
     return found
 
 
-def retry_problems(retried, timeouts):
+def retry_problems(retried, known):
     """A problem for each configuration that retried more calls than
-    AUDIT_RETRY_CEILING (DesignDoc.md, section 9). A retry an AuditPolicy
-    timeout covers (`timeouts`, as summarize takes them) does not count: the
-    ceiling keeps a slow host from hiding a screen that needs a timeout, and
-    that one has it."""
-    covered = {(config, state, type_name) for state, type_name, configs in timeouts for config in configs}
-    counted = {config: [line for line in lines if (config, *RETRIED.match(line).group("state", "type")) not in covered]
+    AUDIT_RETRY_CEILING (DesignDoc.md, section 9). A retry on a known
+    non-run (`known`, as summarize takes them) does not count: the ceiling
+    keeps a slow host from hiding a screen that needs a timeout, and an
+    AuditPolicy timeout names that screen."""
+    counted = {config: [line for line in lines
+                        if (config, *RETRIED.match(line).group("state", "type", "screen")) not in known]
                for config, lines in retried.items()}
     return [f"{config}: {len(lines)} audit calls retried after the audit's time limit, over the ceiling of "
             f"{AUDIT_RETRY_CEILING} per configuration; a slow host, or a screen that now needs an AuditPolicy timeout"
@@ -233,9 +233,9 @@ def retry_section(retried):
     """The summary's list of retried calls."""
     lines = ["### Audit calls retried", "",
              "Calls that hit the audit's time limit and got a second call, in place or, where the line names a "
-             "`-moved.png`, after the tour moved the page. Look at that PNG: the contact sheet does not show it "
-             f"(ceiling {AUDIT_RETRY_CEILING} per configuration where no AuditPolicy timeout covers the call; "
-             "removal rule: DesignDoc.md, section 9).", ""]
+             "`-moved.png`, after the tour moved the page "
+             f"(ceiling {AUDIT_RETRY_CEILING} per configuration, known non-runs aside; "
+             "removal rule: DesignDoc.md, section 9). Look at each PNG a line names: the contact sheet does not show it.", ""]
     if not retried:
         return lines + ["None in any configuration.", ""]
     return lines + [f"- {config}: {line}" for config, found in retried.items() for line in found] + [""]
@@ -327,6 +327,7 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
     counts toward no verdict without being a problem (reboot_reasons)."""
     timeouts = audit_timeouts() if timeouts is None else timeouts
     appearances = tour_appearances() if appearances is None else appearances
+    known = known_non_runs() if known is None else known
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
     problems = list(problems)
@@ -359,7 +360,7 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
     lines.append("")
     lines += measured_outside_table(outside, configs)
     retried = retried_calls(audits)
-    problems += retry_problems(retried, timeouts)
+    problems += retry_problems(retried, known)
     lines += retry_section(retried)
     named = live_map()
     lines += live_map_section(reported, named and named[0])

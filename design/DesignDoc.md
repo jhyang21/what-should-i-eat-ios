@@ -1473,26 +1473,25 @@ words under these rules and removes this sentence.
     moves the page. When a text rests wholly between the top of the screen
     and the clear part (`AuditScreen.hidesText`), a call that ran out of
     time runs again once the screen's other calls end, with the page
-    `TourStep.retryMove` lower than it was shown, on a state a timeout
-    names too. In runs 5 and 6 of PR 70 (seven tours), 4 of the 30 last
-    screens with a text wholly under the status bar ran out of time on
-    contrast, and none of the 244 others did; second calls in place ran out
-    too. The moved screen gets its own `<state>-<NN>-moved.png`, its
-    findings carry that name, and the scroll log says how the move ended;
-    `<state>.calls.tsv` keeps both calls under the screen's own name, so
-    the floor counts the second. The `retried` line names the PNG; the
-    contact sheet does not show it. An element that only the first
-    call's screen showed whole fails the state, unless the second call
-    ran out of time too, which fails or is allowed as above; only the
-    tour's own last line is let off, as the move can push it off the
-    screen. Elements are told apart by type, identifier and words, as in
-    every ledger rule, so one lost by the move passes if another screen
-    shows its double. If the page cannot move that far, the second call runs where it
-    rests. A retry on a state and type a timeout names does not count
-    toward the ceiling: that screen has its timeout. No Mac run has shown
-    yet that the move works. Owner: tour maintainer.
-    Remove the move when a probe on a newer Xcode shows no timeout with a
-    text wholly under the bar.
+    `TourStep.retryMove` lower than it was shown, on a state a timeout names
+    too. In runs 5 and 6 of PR 70 (seven tours), 4 of the 30 last screens
+    with a text wholly under the status bar ran out of time on contrast, and
+    none of the 244 others did; second calls in place ran out too. The moved
+    screen gets its own `<state>-<NN>-moved.png`, its findings carry that
+    name, and the scroll log says how the move ended; `<state>.calls.tsv`
+    keeps both calls under the screen's own name, so the floor counts the
+    second. The `retried` line names the PNG; the contact sheet does not
+    show it. An element that only the first call's screen showed whole fails
+    the state, unless the second call ran out of time too, which fails or is
+    allowed as above; only the tour's own last line is let off, as the move
+    can push it off the screen. Elements are told apart by type, identifier
+    and words, as in every ledger rule, so one lost by the move passes if
+    another screen shows its double. If the page cannot move that far, the
+    second call runs where it rests. The summary lists every retry; all
+    count toward the ceiling but one on a known non-run of that
+    configuration. No Mac run has shown yet that the move works. Owner: tour
+    maintainer. Remove the move when a probe on a newer Xcode shows no
+    timeout with a text wholly under the bar.
   - **A simulator that stops answering** stops the tour well before the
     step limit. XCTest prints a step line for every step;
     `scripts/screenshots/watch_tour.py` runs the tour's xcodebuild and,
