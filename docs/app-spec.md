@@ -1647,9 +1647,14 @@ the row says otherwise.
   - *Phase 2, act (`MACOS_RUNNER_WAIT_ACT=1`).* The watcher cancels the run
     and `macos-retry.yml` reruns it (next item). It reads the job once more
     just before it cancels, and leaves the run if the job has a runner by
-    then. The condition for the switch is beside it in `macos.env`. The
-    commit that sets it also gives the watcher `actions: write` in the three
-    workflow files; a test fails if one changes without the other.
+    then. The condition for the switch is beside it in `macos.env`. Two parts
+    of it are work, not evidence. First, after a cancel it declined or that
+    failed, the watcher must go on watching the attempt's later Mac jobs;
+    today it ends there. Second, the commit that sets the switch to 1 changes
+    the test that pins it to 0 (`Settings` in
+    `scripts/tests/test_runner_wait.py`) and gives the watcher
+    `actions: write` in the three workflow files; a test fails if the switch
+    changes without them.
   - *Another Mac job of the run on a runner.* A cancel would end it too, so
     no job counts as late while one is. This cannot happen while
     `MACOS_PARALLEL` is 1 and all Mac jobs share one group; it could if that
@@ -1700,10 +1705,10 @@ the row says otherwise.
   - *A cancel that does not happen.* If the job gets a runner while the
     marker goes up, or the cancel call fails, the watcher ends and the run
     goes on. Its marker stays, but the watcher was not cancelled with the
-    run, so a person's later cancel stands. Two costs are accepted: the rest
-    of that attempt has no watcher, as before this rule, and the marker
-    gives that run one attempt more. Owner: the repo owner, who looks at it
-    again if the watcher's log shows it twice.
+    run, so a person's later cancel stands. That the rest of the attempt then
+    has no watcher must be fixed before the switch is 1 (phase 2, above).
+    That the marker gives the run one attempt more is accepted. Owner: the
+    repo owner, who looks at it again if the watcher's log shows it twice.
   - *A forged marker.* A pull request from this repo can edit its own
     workflow and upload any artifact. It gains a rerun of its own run, at
     most the 8, which its author can start by hand anyway. The name gives two

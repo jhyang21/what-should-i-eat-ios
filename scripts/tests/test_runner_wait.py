@@ -181,6 +181,25 @@ class Script(unittest.TestCase):
             self.assertTrue(self.summary)
             self.assertEqual(self.run_main([error], act="1"), 1)
 
+    def test_a_missing_or_bad_setting_is_logged_and_only_a_switch_that_is_on_fails_the_step(self):
+        limit, off = {"MACOS_RUNNER_WAIT": "10"}, {"MACOS_RUNNER_WAIT_ACT": "0"}
+        for command, given, error, code in (
+                ("watch", {"return_value": limit}, "KeyError: 'MACOS_RUNNER_WAIT_ACT'", 0),
+                ("cancel", {"return_value": limit}, "KeyError: 'MACOS_RUNNER_WAIT_ACT'", 0),
+                ("watch", {"return_value": {**limit, "MACOS_RUNNER_WAIT_ACT": "yes"}}, "is not 0 or 1", 0),
+                ("watch", {"return_value": off}, "KeyError: 'MACOS_RUNNER_WAIT'", 0),
+                ("watch", {"return_value": {**off, "MACOS_RUNNER_WAIT": "ten"}}, "ValueError", 0),
+                ("watch", {"side_effect": FileNotFoundError("macos.env")}, "FileNotFoundError", 0),
+                ("watch", {"return_value": {"MACOS_RUNNER_WAIT": "ten", "MACOS_RUNNER_WAIT_ACT": "1"}},
+                 "ValueError", 1)):
+            with self.subTest(command=command, given=given), redirect_stderr(io.StringIO()) as err, \
+                    mock.patch.object(ci_workflow, "env_file", **given):
+                api, sleep = mock.Mock(), mock.Mock()
+                self.assertEqual(runner_wait.main([command], api=api, sleep=sleep), code)
+                self.assertIn(error, err.getvalue())
+                api.assert_not_called()
+                sleep.assert_not_called()
+
     def test_acting_it_hands_over_a_marker_for_the_first_late_job_and_stops(self):
         self.assertEqual(self.run_main([[asking(number=41)]], act="1"), 0)
         self.assertEqual(self.clock - START, timedelta(minutes=11))

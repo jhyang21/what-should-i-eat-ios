@@ -181,9 +181,14 @@ def cancel(api, sleep, acting):
 
 
 def main(argv, api=retry_macos.gh_api, now=lambda: datetime.now(timezone.utc), sleep=time.sleep):
-    settings = ci_workflow.env_file(ROOT / ".github" / "macos.env")
-    acting = settings["MACOS_RUNNER_WAIT_ACT"] == "1"
+    """The exit code. Only a switch that was read and is 1 can make it anything but 0."""
+    acting = False
     try:
+        settings = ci_workflow.env_file(ROOT / ".github" / "macos.env")
+        switch = settings["MACOS_RUNNER_WAIT_ACT"]
+        if switch not in ("0", "1"):
+            raise SystemExit("error: MACOS_RUNNER_WAIT_ACT in .github/macos.env is not 0 or 1")
+        acting = switch == "1"
         if argv == ["watch"]:
             watch(api, now, sleep, timedelta(minutes=int(settings["MACOS_RUNNER_WAIT"])), acting)
         elif argv == ["cancel"]:
