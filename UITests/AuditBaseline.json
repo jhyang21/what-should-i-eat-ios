@@ -213,17 +213,6 @@
     },
     {
       "state": "gallery-map",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "yelp.reviewCount",
-      "label": "9 reviews",
-      "configs": [
-        "small-default"
-      ],
-      "reason": "Review count on the map card's surface, textSecondary 6.71:1 light and 7.83:1 dark. Measured where the audit's frame says it measured, in the PNGs of screenshots run 49211831478 (gallery-map-01): 6.5:1 large light, 7.9:1 large dark, 6.6:1 small default, the plain card behind the whole frame."
-    },
-    {
-      "state": "gallery-map",
       "type": "textClipped",
       "element": "staticText",
       "identifier": "place.row.name",
