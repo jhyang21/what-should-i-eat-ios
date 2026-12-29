@@ -510,7 +510,7 @@ class ContactSheet(unittest.TestCase):
         self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; a known non-run, "
                       "not judged by the audit; measured by hand in run 1: lowest 6.12:1\n", summary)
         self.assertNotIn("not judged in light", summary)
-        self.assertNotIn("Known non-runs (AuditPolicy.swift) that ran", summary)
+        self.assertNotIn("Known non-runs (AuditPolicy.swift) whose first call ran", summary)
         for floor in (one, other, unlogged):
             self.assertEqual(len(floor), 1, floor)
             self.assertTrue(floor[0].startswith("gallery-chips-02: the [contrast] audit call ran in no configuration "
@@ -520,6 +520,42 @@ class ContactSheet(unittest.TestCase):
                       "not on the page this run\n\n", gone)
         self.assertIn("- small-ax3: gallery-index-03 is not on the page this run\n- Not a full run, so it counts "
                       "toward none: no calls were logged for large-light gallery-map, small-ax3 gallery-map.\n", only)
+
+    def test_a_known_non_run_that_needed_a_second_call_stays(self):
+        # Only the first call running lets the entry go. A second call that
+        # also ran out of time is listed with the calls that did not run; a
+        # retry on another screen holds neither the entry nor the timeout.
+        named = {("large-light", "gallery-chips", "contrast", "gallery-chips-02"): ("1", "lowest 6.12:1")}
+        full = dict(timeouts=self.CHIPS, appearances=self.LIGHT, tour_states=self.STATES, known=named)
+        summaries = {}
+        for case, screen, second in (("ran", None, None), ("retried", "gallery-chips-02", "ran"),
+                                     ("twice", "gallery-chips-02", "did not run"),
+                                     ("other", "gallery-chips-01", "ran")):
+            with tempfile.TemporaryDirectory() as tmp:
+                self.make_shots(Path(tmp))
+                for config in self.LIGHT:
+                    log = Path(tmp) / config / "gallery-chips.calls.tsv"
+                    rows = log.read_text(encoding="utf-8").replace("\tdid not run\t", "\tran\t")
+                    if screen and config == "large-light":
+                        rows = "".join(line.replace("\tran\t", "\tretried\t") + line.replace("\tran\t", f"\t{second}\t")
+                                       if line.startswith(f"{screen}\tcontrast") else line
+                                       for line in rows.splitlines(keepends=True))
+                    log.write_text(rows, encoding="utf-8")
+                summaries[case], problems = self.summarize(Path(tmp), **full)
+                self.assertEqual(problems, [])
+        goes, stays = "takes the entry out:", "Known non-runs that stay:"
+        for case in ("ran", "other"):
+            self.assertIn(goes, summaries[case])
+            self.assertNotIn(stays, summaries[case])
+            self.assertIn("- gallery-chips [contrast]: every screen ran it in every configuration.\n", summaries[case])
+        self.assertNotIn(goes, summaries["twice"])
+        self.assertNotIn(stays, summaries["twice"])
+        self.assertIn("- gallery-chips [contrast]: no call ran for large-light gallery-chips-02.\n", summaries["twice"])
+        self.assertNotIn(goes, summaries["retried"])
+        self.assertIn(stays, summaries["retried"])
+        self.assertIn("\n- large-light gallery-chips-02 [contrast]\n", summaries["retried"])
+        self.assertIn("- gallery-chips [contrast]: every screen ran it in every configuration. It stays: known "
+                      "non-runs needed a second call (large-light gallery-chips-02).\n", summaries["retried"])
 
     def test_each_timeout_gets_its_own_verdict(self):
         # gallery-chips-02's contrast call did not run anywhere; every

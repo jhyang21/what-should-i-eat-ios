@@ -150,20 +150,22 @@ public struct AuditTimeout: Sendable {
 
 /// A screen of an `AuditTimeout`'s state, in one configuration, whose call
 /// kept running out of time when it was listed, at any load. The floor in
-/// `contact_sheet.py` lets the screen off only when its call ran out of
-/// time in every configuration that has it, each listed here; the run
-/// summary lists it every run as not judged by the audit, with the text
-/// contrast measured by hand from its PNG, and reports a run where its call
+/// `contact_sheet.py` lets the screen off only when its call ran out of time
+/// in every configuration that has it, each listed here; the run summary
+/// lists it every run as not judged by the audit, with the text contrast
+/// measured by hand from its PNG, and reports a run where its first call
 /// runs, so the list can shrink. A non-run on any other screen of the state
 /// still falls under the floor. Owner: design module maintainer. Removal: a
-/// probe finds the cause and the page or the tour changes, or two full
-/// screenshot runs in a row either run the call on the screen or no longer
-/// have the screen. In a row means consecutive full runs of the page as it
-/// now stands, on any branch; a run with a job whose simulator booted a
-/// second time does not count as full; a later run of that same page, full
-/// or not, where the call times out on the screen breaks the row. Each
-/// entry goes by this rule on its own, whatever its timeout's `removeWhen`
-/// says (DesignDoc.md, section 9).
+/// probe finds the cause and the page or the tour changes so the first call
+/// runs, or two full screenshot runs in a row either run the first call on
+/// the screen or no longer have the screen. A call that ran only as a second
+/// one (`AuditLedger.retry`) keeps the entry, and with it the timeout. In a
+/// row means consecutive full runs of the page as it now stands, on any
+/// branch; a run with a job whose simulator booted a second time does not
+/// count as full; a later run of that same page, full or not, where the first
+/// call times out on the screen breaks the row. Each entry goes by this rule
+/// on its own, whatever its timeout's `removeWhen` says (DesignDoc.md,
+/// section 9).
 public struct KnownNonRun: Sendable {
     public let config: String
     /// The PNG stem, `<state>-<nn>`.
@@ -343,8 +345,9 @@ public enum AuditPolicy {
             owner: "design module maintainer",
             removeWhen: """
                 a probe finds what on those screens keeps the contrast call past its limit and the page \
-                or the tour changes so the call runs there, or two full screenshot runs in a row run \
-                every contrast call on the page; a single known non-run goes by its own rule (KnownNonRun)
+                or the tour changes so the first call runs there, or two full screenshot runs in a row run \
+                every contrast call on the page, and on the known non-runs at the first call; a single \
+                known non-run goes by its own rule (KnownNonRun)
                 """,
             probedOnXcode: "27.2"
         ),

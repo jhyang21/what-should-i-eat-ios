@@ -1365,25 +1365,31 @@ words under these rules and removes this sentence.
     The tour reports such a call as "a known non-run in
     AuditPolicy.swift; not judged by the audit; measured by hand in run
     N", and the run summary lists it every run the same way. The summary
-    also lists a known non-run whose call ran, or whose screen is no
-    longer on the page, so the entry can shrink, and says when the run
-    is not full and so counts toward none. A non-run on any other screen
-    of the state still falls under the floor. The design lint checks
-    that each known non-run sits in its timeout, names one of the
+    also lists a known non-run whose first call ran, or whose screen is
+    no longer on the page, so the entry can shrink, and says when the
+    run is not full and so counts toward none. One whose call ran only
+    as a second one (below) it lists as staying. A non-run on any other
+    screen of the state still falls under the floor. The design lint
+    checks that each known non-run sits in its timeout, names one of the
     timeout's configurations and a screen of its state, and gives the
     run and the ratios, the lowest at least 4.5:1: a lower ratio is a
     contrast fault to fix, not a call to stop judging. Owner: design
     module maintainer. A known non-run goes when a probe finds the cause
-    and the page or the tour changes, or after two full runs in a row
-    that run the call on its screen or no longer have the screen. In a
-    row means consecutive full runs of the page as it now stands, on any
-    branch; a later run of that same page, full or not, where the call
-    times out there breaks the row. A timeout's own `removeWhen` counts
-    runs the same way, over every screen of the page; a single known
-    non-run goes by its own rule, whatever that says. A call that ran
-    where a timeout allows it not to is no fault. A call that did not
-    run skips the stale check only for the elements that screen showed,
-    so the rest of the state is still checked. Fix the page first where
+    and the page or the tour changes so the first call runs, or after
+    two full runs in a row that run the first call on its screen or no
+    longer have the screen. While its screen needs a second call it
+    stays, and so does its timeout: without the entry those retries
+    would count toward the ceiling. In a row means consecutive full runs
+    of the page as it now stands, on any branch; a later run of that
+    same page, full or not, where the first call times out there breaks
+    the row. A timeout's own `removeWhen` counts runs the same way, over
+    every screen of the page; a single known non-run goes by its own
+    rule, whatever that says. A second call that ran on any other screen
+    counts as run for the timeout: its retry counts toward the ceiling
+    with or without it. A call that ran where a timeout allows it not to
+    is no fault. A call that did not run skips the stale check only for
+    the elements that screen showed, so the rest of the state is still
+    checked. Fix the page first where
     it shows more than an app screen would. The contrast call's time
     rises with the answer cards with a glyph shown whole: on the largest
     phone, gallery-questions-04 took 8.0 and 8.9 s with 8 of them (run

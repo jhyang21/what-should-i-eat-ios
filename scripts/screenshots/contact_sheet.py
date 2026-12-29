@@ -472,16 +472,17 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
     is its own scheme. A known non-run (`known`, by default
     AuditPolicy.swift's) is listed as measured by hand, and the floor does
     not count a screen whose call did not run in every configuration that
-    has it, each naming it as one; one whose call ran, or that is not on
-    the page, is listed so the entry can shrink. Then, for each timeout, whether every screen of its
-    state ran its type in every configuration, which its removal condition
-    reads; only in a full run, where every configuration in `appearances`
-    logged calls for every tour state (`tour_states`, by default
-    TourRegistry's) and no job stopped short (`unfinished`, the
-    matrix_problems and shard_problems of the run: a shard that stopped
-    mid-state logged only the screens it reached), and nothing in
-    `not_counted` holds it back (a job booted a second time)
-    (DesignDoc.md, section 9)."""
+    has it, each naming it as one; one whose first call ran, or that is not
+    on the page, is listed so the entry can shrink, and one whose call ran
+    only after a retry is listed as staying, which keeps its timeout too.
+    Then, for each timeout, whether every screen of its state ran its type
+    in every configuration, which its removal condition reads; only in a
+    full run, where every configuration in `appearances` logged calls for
+    every tour state (`tour_states`, by default TourRegistry's) and no job
+    stopped short (`unfinished`, the matrix_problems and shard_problems of
+    the run: a shard that stopped mid-state logged only the screens it
+    reached), and nothing in `not_counted` holds it back (a job booted a
+    second time) (DesignDoc.md, section 9)."""
     jobs = jobs or {}
     tour_states = tour_state_order() if tour_states is None else tour_states
     known = known_non_runs() if known is None else known
@@ -527,13 +528,15 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
                 elif (scheme(config), state, row.screen, row.type) not in ran_by_scheme:
                     line += f"; not judged in {scheme(config)} this run"
                 missed.append(line)
-    shrink = []
+    shrink, kept = [], {}
     for config, state, type_name, screen in sorted(known):
         if state not in calls.get(config, {}):
             continue
         rows = [row for row in calls[config][state] if row.screen == screen and row.type == type_name]
         if not any(png.stem == screen for png in table.get(config, {}).get(state, [])):
             shrink.append(f"- {config}: {screen} is not on the page this run")
+        elif {"retried", "ran"} <= {row.result for row in rows}:
+            kept.setdefault((state, type_name), []).append(f"{config} {screen}")
         elif any(row.result == "ran" for row in rows):
             seconds = max(row.seconds for row in rows if row.result == "ran")
             shrink.append(f"- {config}: {screen} [{type_name}] ran in {seconds:.1f} s")
@@ -551,8 +554,12 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
     held = ([f"- Not a full run, so it counts toward none: {'; '.join(not_full)}."] if not_full else []) \
         + ([f"- Counts toward none: {'; '.join(not_counted)}."] if not_counted else [])
     if shrink:
-        lines += ["Known non-runs (AuditPolicy.swift) that ran or are gone this run; after two full runs in a row "
-                  "that show it, the design module maintainer takes the entry out:", "", *shrink, *held, ""]
+        lines += ["Known non-runs (AuditPolicy.swift) whose first call ran, or that are gone, this run; after two "
+                  "full runs in a row that show it, the design module maintainer takes the entry out:", "", *shrink, *held, ""]
+    if kept:
+        lines += ["Known non-runs that stay: the first call ran out of time and only a second one ran. Such an entry "
+                  "goes when the first call runs on its screen in two full runs in a row:", "",
+                  *[f"- {where} [{type_name}]" for (_, type_name), screens in kept.items() for where in screens], ""]
     if not timeouts:
         return lines, problems
     lines += ["Toward removing each timeout (its `removeWhen` in AuditPolicy.swift; the design module maintainer "
@@ -563,8 +570,10 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
         unran = [f"{config} {png.stem}" for config, per_config in table.items() for png in per_config.get(state, [])
                  if not any(row.screen == png.stem and row.type == type_name and row.result == "ran"
                             for row in calls.get(config, {}).get(state, []))]
+        stays = kept.get((state, type_name))
         lines.append(f"- {state} [{type_name}]: " + (f"no call ran for {', '.join(unran)}." if unran else
-                                                      "every screen ran it in every configuration."))
+                                                      "every screen ran it in every configuration.")
+                     + (f" It stays: known non-runs needed a second call ({', '.join(stays)})." if stays else ""))
     return lines + [""], problems
 
 
