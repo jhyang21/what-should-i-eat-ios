@@ -1850,12 +1850,13 @@ These rules are enforced by checks, not by review.
   The lint fails if a gallery page has no tour line. New screen states add
   one line there.
 - **Workflow.** `.github/workflows/screenshots.yml` runs the tour on the
-  largest iPhone (light, dark) and the smallest (default, AX3), one job
-  per configuration, and uploads the PNGs and one contact sheet per state.
-  AX3, the longest tour (44 min 42 s in one job, run 48923844138), runs as
-  shards: the rows `shard: 1-of-2` and `2-of-2` of `UITests/TourMatrix.json`
-  (the full tour's jobs, which the lint holds to one shape) are the one
-  place the count lives.
+  largest iPhone (light, dark) and the smallest (default, AX3), and uploads
+  the PNGs and one contact sheet per state. No configuration fits in one job
+  under the 30-minute rule (below), so each runs as shards, and a full
+  tour is ten tour jobs. The `shard: k-of-n` rows of
+  `UITests/TourMatrix.json` (the full tour's jobs, which the lint holds to
+  one shape) are the one place each configuration's count lives; AX3, the
+  longest tour, has the most.
   - *The build.* One `build` job builds the app and the UI tests for
     every tour job of the run (`docs/app-spec.md`, 7.1). Its build step
     took 136 s in run 52017769074 (2026-12-27), against a median of 11.4
