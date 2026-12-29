@@ -1341,20 +1341,20 @@ asked for both places and found neither.
 The rule (DesignDoc §10, Workflow): no tour step passes 30 minutes; the
 heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
 `TOUR_STEP_BUDGET` (1,800 s), so each shard holds at most 1,380 s of
-states. The table sums `TourWeights.json` for the 78 registered states (18
-gallery, 60 from 4.2) and splits them over the shards of
+states. The table sums `TourWeights.json` for the 79 registered states (18
+gallery, 61 from 4.2) and splits them over the shards of
 `TourMatrix.json`. Those two files are in force and the lint checks one
 against the other; a change to either updates this table.
 
 | Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
 |---|---|---|---|---|---|
-| small-ax3 | 2,156 s | 1,644 s | 3,800 s | 4 | 958 s |
-| small-default | 921 s | 1,294 s | 2,215 s | 2 | 1,116 s |
-| large-light | 732 s | 1,301 s | 2,033 s | 2 | 1,017 s |
-| large-dark | 880 s | 1,395 s | 2,275 s | 2 | 1,146 s |
+| small-ax3 | 2,156 s | 1,666 s | 3,822 s | 4 | 960 s |
+| small-default | 921 s | 1,320 s | 2,241 s | 2 | 1,121 s |
+| large-light | 732 s | 1,323 s | 2,055 s | 2 | 1,035 s |
+| large-dark | 880 s | 1,417 s | 2,297 s | 2 | 1,150 s |
 
-The heaviest shard is 234 s under the limit. 21 states per configuration
-are still estimates (stamped `"estimate"`): 829 s of the small-ax3
+The heaviest shard is 230 s under the limit. 22 states per configuration
+are still estimates (stamped `"estimate"`): 851 s of the small-ax3
 total, 350 s of it `meals-saved-long`.
 
 A full tour is 10 macOS jobs, one per matrix row. `TourWeights.json` holds
