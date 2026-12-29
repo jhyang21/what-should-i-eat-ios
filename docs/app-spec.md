@@ -1620,6 +1620,62 @@ the row says otherwise.
   loss, and no tour job can start before it passes.
   Nothing else in this repo asked for a machine while the tour's two lost
   jobs waited: turns do not prevent this loss.
+- *The runner-wait rule* (**new**): a macOS job that has asked for a runner
+  longer than `MACOS_RUNNER_WAIT` (10 minutes, `.github/macos.env`) counts
+  as lost, and must not hold the group until GitHub gives up.
+  - *Evidence.* 82 macOS jobs took turns between 2026-12-26 21:53 UTC and
+    2026-12-28. GitHub cancelled 23, each 15, 30, 45 or 60 minutes after the
+    Mac was free for it, 24 on average. Of the 59 that ran, 33 had a runner
+    within seconds, 16 at about 5 minutes, 7 at about 10, and 3 later (15,
+    20 and 65). The 7 sit on the limit itself, so 10 minutes may stop more
+    than those 3; the first phase must count them.
+  - *How.* `ci.yml` and `screenshots.yml` each have a job `runner-wait`,
+    which calls `.github/workflows/runner-wait.yml` (**new**). It runs
+    `scripts/ci/runner_wait.py` on Linux, outside the group. It starts under
+    the same `needs` and `if:` as the workflow's first Mac job, so not when a
+    record or the scope skips that job. No job needs it, and
+    `continue-on-error` keeps its result out of the run's. It asks the API
+    for the run's jobs once a minute and ends when a job that needs the Mac
+    jobs has started or ended, at the latest after 345 minutes. The wait is
+    the time since a poll first saw the job ask, not a time from the API: a
+    job lost in the queue has the same `created_at` and `started_at`.
+  - *Phase 1, observe only (now; `MACOS_RUNNER_WAIT_ACT=0`).* Each poll logs
+    every unfinished Mac job's `status`, `created_at`, `started_at` and
+    `runner_name`. The job summary gives each job's longest wait and when the
+    watcher would have acted. It can only read, and it exits 0 whatever
+    happens.
+  - *Phase 2, act (`MACOS_RUNNER_WAIT_ACT=1`).* The watcher cancels the run
+    and `macos-retry.yml` reruns it (next item). It reads the job once more
+    just before it cancels, and leaves the run if the job has a runner by
+    then. The condition for the switch is beside it in `macos.env`. The
+    commit that sets it also gives the watcher `actions: write` in the three
+    workflow files; a test fails if one changes without the other.
+  - *Another Mac job of the run on a runner.* A cancel would end it too, so
+    no job counts as late while one is. This cannot happen while
+    `MACOS_PARALLEL` is 1 and all Mac jobs share one group; it could if that
+    number is raised.
+  - *The watcher in a rerun.* A rerun of the failed jobs leaves out a job
+    that passed. After its cancel the watcher therefore waits to be cancelled
+    with the run, so the next attempt has one. In phase 1 it passes, so an
+    attempt that `macos-retry.yml` starts has no watcher and gives no log. A
+    person who cancels the run cancels the watcher too; a rerun starts it
+    again, and it counts from zero.
+  - *What a cancel costs.* When GitHub cancels one tour job, the others go
+    on. The watcher's cancel ends them all, with any Linux job still running,
+    and the rerun joins the end of the group's line.
+  - *Not shown yet.* Owner: the CI maintainer, who replaces each with the
+    runs that show it.
+    - What the API gives for a job the group holds and for one that asks for
+      a runner. `is_asking()` in `runner_wait.py` guesses: `queued` with no
+      runner means asking, and a held job shows another status. If both show
+      `queued`, the wait includes the turn in the group and phase 2 must not
+      start.
+    - What `started_at` means before a job has a runner.
+    - That a run can be cancelled while its job asks for a runner, that it
+      ends as `cancelled`, and that the group's next job then starts.
+    - That asking again gets a runner sooner than waiting on.
+    - That one lost job says nothing of the next, which the number of reruns
+      assumes.
 - *A run the watcher cancelled* (the acting half of the runner-wait rule;
   nothing here happens while `MACOS_RUNNER_WAIT_ACT` in `.github/macos.env`
   is 0). GitHub can cancel a run, not a job, and it ends as `cancelled`, as
@@ -1638,10 +1694,8 @@ the row says otherwise.
     watcher may stop, and those do not count against `MACOS_ATTEMPTS`. When
     GitHub cancels a tour job, the rest of the run goes on, so one attempt
     can lose several jobs. A cancel ends the attempt at its first lost job.
-    At the measured rate (23 lost of 82) a full tour's 11 Mac jobs lose 4.3
-    on average before all have passed, if each is lost apart from the
-    others; eight reruns are enough 94% of the time, five 72%. No run gets
-    more than the two numbers added up from this workflow (3 + 8).
+    The arithmetic behind the 8 is beside the number. No run gets more than
+    the two numbers added up from this workflow (3 + 8).
   - *A forged marker.* A pull request from this repo can edit its own
     workflow and upload any artifact. It gains a rerun of its own run, at
     most the 8, which its author can start by hand anyway. The name gives two
@@ -1656,7 +1710,7 @@ the row says otherwise.
     it.
   - *A newer push.* It cancels the run, or finds it cancelled. The branch has
     then moved on, so nothing is rerun, with a marker or without. The gap
-    between that check and the rerun is the first of the three above.
+    between that check and the rerun is one of the three gaps named above.
 - Not shown yet of the group: that a job it holds for another run's job is
   outside the runner's queue too. The first two runs in the group that
   overlap must show a job held over 50 minutes that then ran. Owner: the

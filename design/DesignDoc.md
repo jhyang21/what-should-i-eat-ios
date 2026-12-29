@@ -1657,7 +1657,8 @@ These rules are enforced by checks, not by review.
   - *The queue.* Tour jobs run one at a time, in turn with every other
     macOS job (`MACOS_PARALLEL` in `.github/macos.env`; `docs/app-spec.md`,
     7.1). A `build` or tour job GitHub cancels in the runner queue is rerun by
-    `macos-retry.yml` (`MACOS_ATTEMPTS`, same file). A new shard row
+    `macos-retry.yml` (`MACOS_ATTEMPTS`, same file); a watcher logs how long
+    each waits for a runner (`MACOS_RUNNER_WAIT`, same file). A new shard row
     splits the same states further, so it adds one more set-up and
     simulator quieting to a full tour's time.
   - *The rule.* No tour step should pass 30 minutes

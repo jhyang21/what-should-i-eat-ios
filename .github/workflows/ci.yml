@@ -543,6 +543,14 @@ jobs:
             build/logs
           if-no-files-found: warn
 
+  runner-wait:
+    needs: [target, changes]
+    if: ${{ !cancelled() && needs.target.result == 'success' && needs.changes.outputs.skip_macos != 'true' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/runner-wait.yml
+
   # Records that macos passed on this tree, so a later run with the same
   # Apple build inputs can skip it (see `changes`). A job of its own that
   # starts after macos ends: code that macos ran cannot write the record,

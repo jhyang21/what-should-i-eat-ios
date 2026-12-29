@@ -24,6 +24,8 @@ import ci_workflow  # noqa: E402
 import contact_sheet  # noqa: E402
 import pick_simulator  # noqa: E402
 import quiet_sim  # noqa: E402
+import retry_macos  # noqa: E402
+import runner_wait  # noqa: E402
 import stall_capture  # noqa: E402
 import tour_plan  # noqa: E402
 import tour_record  # noqa: E402
@@ -2603,6 +2605,60 @@ class MacQueue(unittest.TestCase):
         number = ci_workflow.env_file(self.GITHUB / "macos.env").get("MACOS_PARALLEL")
         self.assertEqual(number, "1", "the group macos-runner runs one job; to raise MACOS_PARALLEL, follow the "
                                       "rule beside it in .github/macos.env and change the groups and this test")
+
+    def watchers(self):
+        """{file: (job, workflow)} for each job that calls runner-wait.yml."""
+        return {file: (job, workflow) for file, workflow in self.workflows.items()
+                for job in workflow["jobs"].values() if job.get("uses") == "./.github/workflows/runner-wait.yml"}
+
+    @staticmethod
+    def needs(job):
+        value = job.get("needs") or []
+        return [value] if isinstance(value, str) else value
+
+    def test_every_workflow_the_retry_covers_has_one_watcher_that_starts_with_its_first_mac_job(self):
+        self.assertEqual(set(self.watchers()), set(retry_macos.WORKFLOWS))
+        for file, (job, workflow) in self.watchers().items():
+            first = workflow["jobs"][retry_macos.WORKFLOWS[file]["mac"][0]]
+            with self.subTest(file):
+                self.assertEqual((self.needs(job), job["if"]), (self.needs(first), first["if"]))
+                self.assertEqual("runner-wait / watch", retry_macos.WATCHER)
+                self.assertIs(workflow["jobs"]["runner-wait"], job)
+
+    def test_no_job_needs_the_watcher(self):
+        for file, (_, workflow) in self.watchers().items():
+            for name, job in workflow["jobs"].items():
+                self.assertNotIn("runner-wait", self.needs(job), f"{file}: {name}")
+
+    def test_the_watcher_takes_no_turn_cannot_fail_the_run_and_ends_by_itself(self):
+        workflow = self.workflows["runner-wait.yml"]
+        self.assertEqual(list(workflow["on"]), ["workflow_call"])
+        self.assertEqual(list(workflow["jobs"]), ["watch"])
+        job = workflow["jobs"]["watch"]
+        self.assertEqual(job["runs-on"], "ubuntu-latest")
+        self.assertEqual(job["continue-on-error"], "true")
+        for each in (workflow, job, *(caller for caller, _ in self.watchers().values())):
+            self.assertNotIn("concurrency", each)
+        self.assertLess(runner_wait.WATCH.total_seconds() / 60 + 5, int(job["timeout-minutes"]))
+        self.assertLess(int(job["timeout-minutes"]), 360, "GitHub ends a job after 6 hours")
+
+    def test_the_watcher_may_write_only_when_the_switch_is_on(self):
+        act = ci_workflow.env_file(self.GITHUB / "macos.env")["MACOS_RUNNER_WAIT_ACT"]
+        self.assertIn(act, ("0", "1"))
+        allowed = {"actions": "write" if act == "1" else "read", "contents": "read"}
+        self.assertEqual(self.workflows["runner-wait.yml"]["permissions"], allowed)
+        self.assertNotIn("permissions", self.workflows["runner-wait.yml"]["jobs"]["watch"])
+        for file, (job, _) in self.watchers().items():
+            self.assertEqual(job["permissions"], allowed, file)
+
+    def test_the_marker_goes_up_before_the_cancel_and_both_need_one(self):
+        steps = {step["name"]: step for step in self.workflows["runner-wait.yml"]["jobs"]["watch"]["steps"]}
+        self.assertEqual(list(steps), ["Checkout", "Watch the Mac jobs", "Upload the marker", "Cancel the run"])
+        for name in ("Upload the marker", "Cancel the run"):
+            self.assertEqual(steps[name]["if"], "${{ steps.watch.outputs.marker != '' }}")
+        self.assertEqual(steps["Upload the marker"]["with"]["name"], steps["Cancel the run"]["env"]["MARKER"])
+        for path in steps["Checkout"]["with"]["sparse-checkout"].split():
+            self.assertTrue((SCRIPTS.parent / path).is_file(), path)
 
 
 class FullTour(unittest.TestCase):
