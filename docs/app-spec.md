@@ -1113,10 +1113,10 @@ shell PR and the branch merges `main`.
   `ShellFixtures.all + DecideFixtures.all + NearbyFixtures.all + MealsFixtures.all + SettingsFixtures.all`,
   written once. Adding a fixture edits only the area's file.
 - **Tour states.** The shell registers every planned state (section 4) in
-  phase 8. `TourRegistry.states` stays one array, one line per state (the
-  lint's `tour_state_order` and `tour_state_names` read it so; the shard
-  split breaks ties by its order), grouped by area under a comment; a new
-  state goes at the end of its group, so groups merge without conflict.
+  phase 8. `TourRegistry.states` stays one array, one line per state
+  (`tour_state_order` and `tour_state_names` in `tour_plan.py` read it so;
+  the shard split breaks ties by its order), grouped by area under a
+  comment; a new state goes at the end of its group, so groups merge without conflict.
 - **Ids.** Each area's ids live in its `UITests/Areas/*Tour.swift` as
   `extension TourID { enum Decide { … } }`, mirroring
   `WSIEFeatures/<Area>/<Area>IDs.swift`. The lint check that ties `TourID`
@@ -1360,8 +1360,8 @@ total, 350 s of it `meals-saved-long`.
 A full tour is 10 macOS jobs, one per matrix row. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
 configuration by its own (D3); `runs` there names the run that measured
-each. Draft pushes run
-a scoped tour (D2).
+each. A draft push that changes an area runs a scoped tour when its states
+fit in one job (D2, 7.1).
 
 ---
 
@@ -1624,27 +1624,120 @@ the row says otherwise.
 
 ### 7.1 D2: the check that makes it true
 
-- `scripts/screenshots/tour_scope.py` (**new**) maps the head branch to an
-  area (`decide` → `decide-`, `reveal-`; `shell`, `nearby`, `meals`,
-  `settings` → their own prefix; `TOUR_AREAS` in `lint_design.py`). The branch is the
-  area's name, or the name, a slash and anything. On a draft PR only, it
-  prints that area's registered states plus `gallery-index` as `ONLY`,
-  one job per configuration with no shard. A manual run with states tours
-  those the same way, and fails at once on a name the registry lacks. Any
-  other branch, a ready PR, or a manual run with an empty `only` gets the
-  full tour.
+- `scripts/screenshots/tour_scope.py` (**new**) picks the states and jobs
+  of a run. A ready PR, or a manual run with an empty `only`, gets the full
+  tour. A manual run with states tours those, one job per configuration
+  with no shard, and fails at once on a name the registry lacks.
+- A draft PR tours what it changes, one job per configuration with no
+  shard:
+  - *Areas* (`decide` → `decide-`, `reveal-`; `shell`, `nearby`, `meals`,
+    `settings` → their own prefix; `TOUR_AREAS` in
+    `scripts/screenshots/tour_plan.py`): the area the branch is named for
+    (the area's name, or the name, a slash and anything), and each area
+    with a changed file under `WSIEFeatures/<Area>/` or at
+    `UITests/Areas/<Area>Tour.swift`. `gallery-index` joins them.
+  - *Shared files*: a changed file on the workflow's own `paths` list that
+    no area holds, `UITests/TourRegistry.swift` and `TourWeights.json`
+    included. It adds no state, since the gallery does not fit in one job:
+    on 2026-12-27 its states needed 43 minutes at small-ax3 (2,156 s and
+    `TOUR_OVERHEAD`). The scope line then names the gallery, with the
+    reason, among what was not toured. A path on that list that the
+    rule cannot place is shared, never dropped; a file off the list counts
+    for nothing.
+  - *Full tour instead*: when git cannot give the changed files
+    (`HEAD^1..HEAD` of GitHub's merge commit), when the draft picks no area
+    (a design or CI draft), when a picked area has no state in
+    `TourRegistry.swift` (the scope line names it; a part tour would count
+    it as toured), or when one job for the picked states would pass
+    `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`.
+  - *The cost*: a draft from a feature branch can break a gallery page or
+    another area's screen and not see it until it is marked ready. A
+    change to code in `WSIEFeatures/Shell/` that other areas use is one
+    way. The scope line on the run page names what was toured and what was
+    not, and says that only the ready PR's full tour counts for the
+    Definition of done.
+- What the tour reads is defined once, in
+  `scripts/screenshots/tour_plan.py`: the areas, the matrix, the registry's
+  names and order, the weights, the pending list, the time rule and the
+  retry ceiling. The design lint imports it to check those files; no tour
+  script imports the lint. Most design commits change the lint, so it must
+  not be one of the tour's inputs. The import test of the tour's key (below)
+  holds this.
 - The full tour's rows move from the workflow to `UITests/TourMatrix.json`
   (`{"include": rows}`), so the script can hand a part of them on; the
   lint reads the configurations and shards from it and holds its rows to
   one shape (`check_tour_matrix`).
 - `screenshots.yml`: `pull_request` gains `types: [opened, synchronize,
   reopened, ready_for_review]`, so marking a PR ready starts a full run;
-  a `scope` job runs the script and feeds `ONLY` and the matrix to `tour`.
+  a `scope` job runs the script (with full history, to rebuild the tree an
+  earlier tour's record names, below) and feeds `ONLY` and the matrix to
+  `tour`.
+- The app is built once per run. The `build` job builds it and the UI
+  tests for the generic simulator and uploads `Build/Products` as a tar
+  (`build-products`; an artifact drops file modes and symlinks). Each
+  `tour` job unpacks it and builds nothing. The generic destination is
+  there because the tour runs on two iPhones, and a build for one can
+  leave out resources for the other. A failed or cancelled `build` skips
+  every tour job, so `tour-complete` fails. A rerun of failed tour jobs
+  uses the first attempt's products for the 7 days they are kept (a full
+  tour takes hours, so its rerun can come the next day or later); after
+  that, rerun all jobs. A rerun of `build` replaces them (`overwrite`).
+  `BuildOnce` (`scripts/tests/test_screenshots.py`) holds the workflow to
+  this.
+  - *Job limits* (owner: design module). `build` has 26 minutes: 17 for
+    set-up and the build, 8 for its two uploads, 1 spare. The 17 comes from
+    the slowest build inside a tour job, 12.7 minutes. Lower it once five
+    runs have timed this job; raise it when a build that then passed came
+    near it. `tour` has 84 minutes: 8 for set-up (the products' download 4
+    at most, the rest 4), 11 for quieting the simulator, 55 for the tour
+    step, 9 for the steps after it, 1 spare. Change the 8 when a run's
+    set-up moves past it, and the total when a step's own limit moves.
+    The first of the five is run 52017769074 (2026-12-27, a manual run of
+    `gallery-index` in the four configurations): `build` took 2 min 46 s,
+    136 s of it the build step. The products were 24.8 MB; their upload
+    took 6 s and each download 5 s. In the tour jobs the boot took 51 to
+    119 s, the quieting 143 to 322 s and the tour step 96 to 201 s.
+    `TourUploads` (`scripts/tests/test_screenshots.py`) holds these figures
+    to the workflow's.
+- *Quieting right after the boot.* The build inside each tour job also
+  gave the simulator time to settle. Without it, `quiet_sim.py` starts
+  sooner, takes longer and, in the four jobs so far, stopped less in its
+  one pass (its records, read on 2026-12-27):
+
+  | | After an 11-minute build: runs 51918649241 and 52016461323, 20 jobs | Right after the boot: run 52017769074, 4 jobs |
+  |---|---|---|
+  | Wait for launchd | 0 to 2 s in 17 jobs; 110, 148 and 169 s in three | 38, 46, 50 and 120 s |
+  | The script, from the wait to its end | 31 to 69 s in those 17; 212 to 235 s in the three | 101, 112, 123 and 212 s |
+  | Stopped and disabled, of 20 | 20 in 13 jobs, 16 to 19 in six, 12 in one | 20, 16, 16 and 16 |
+
+  The whole step took 143 to 322 s in the new run, against 45 to 257 s
+  (median 71 s) in the ten jobs that gave the builds' 11 minutes. Every one
+  of the 37 misses in the 24 records is a `launchctl` call that ran out at
+  `CALL_LIMIT`, often several neighbours in the list at once, and launchd
+  answered every read back after them. 27 of the 37 are among the last six
+  services in the list. Why the calls run out is not known. All 13 services
+  whose `bootout` ran out were still running when the tour began; the 24
+  whose `disable` ran out were not, but launchd was free to start them.
+
+  So `quiet_sim.py` gives the services it missed a second pass, then reads
+  every service back again. A job with no miss pays nothing. A miss of four
+  costs `SETTLE` (10 s) and a few calls, 90 s at most, and the pass runs
+  only when that fits in the time the step already allows (`worst`). That
+  leaves out the step's own start, up to about 110 s in run 52017769074, so
+  the step's limit could still cut a second pass after a wait for launchd
+  near `READY_CAP`; the longest wait so far is 169 s. Not chosen: a wait
+  before the first pass, which costs every job time; a longer `CALL_LIMIT`,
+  which holds the calls while nothing answers; and fewer `WORKERS`, since no
+  record shows that calls finish when fewer run at once. No Mac run has
+  shown the second pass yet. Owner: design module; after the first full
+  tour, read each `quiet-sim.txt`. If more than 3 of its 10 jobs still miss
+  a service, make the script wait before the first pass. Remove the second
+  pass if it finishes less than half of what the first missed.
 - macOS jobs take turns. The runner label gives one to four machines at a
   time, and GitHub cancels a job that waits 15 to 50 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
   `.github/macos.env` (with its owner and the condition that raises it) is
-  the tour's `max-parallel`, and every macOS job (`tour`, `macos` in
+  the tour's `max-parallel`, and every macOS job (`build`, `tour`, `macos` in
   `ci.yml`, `beta` in `testflight.yml`) is in the concurrency group
   `macos-runner` with `queue: max`: one runs, the rest wait in the group,
   before they ask for a runner, and none replaces another. A run has one
@@ -1652,11 +1745,16 @@ the row says otherwise.
   `macos` job waits for one tour job of each run, not a whole tour. This
   trades speed for a tour that finishes: it uses one machine even when the
   label would give four. At 15 to 35 minutes a job, a full tour of ten
-  runs for 2.5 to 6 hours, plus the wait for a machine before each job
-  (none to 50 minutes), and about twice that beside another. A push to the
-  branch still cancels its tour, so push only when the tour may start
-  again. `MacQueue` (`scripts/tests/test_screenshots.py`) holds every
-  macOS job to the group and the tour to the number.
+  ran for 2.5 to 6 hours when each job built the app, plus the wait for a
+  machine before each job (none to 50 minutes), and about twice that beside
+  another. Ten builds of about 11 minutes, each beside a booted simulator,
+  are now one of about 2 with none booted (run 52017769074). The quieting
+  takes back about 2 minutes a job (above), so a full tour should take
+  about 90 minutes less. No full tour has shown it yet. Owner: design
+  module; put the new times here after the first full tour with the `build`
+  job. A push to the branch still cancels its tour, so push only when
+  the tour may start again. `MacQueue` (`scripts/tests/test_screenshots.py`)
+  holds every macOS job to the group and the tour to the number.
   GitHub's docs do not give the limit, and it is not one number. Jobs
   were cancelled after 44 minutes in run 51734894298, 40 to 50 in the
   `macos-26` trial (PR #55), and 32 to 37 and then exactly 15 in attempts
@@ -1670,20 +1768,24 @@ the row says otherwise.
   A rerun of the failed jobs, once the run has ended, takes in the
   cancelled jobs, and the gate reads the earlier attempts' artifacts too
   (run 51790453496 passed on its third attempt).
-- `macos-retry.yml` makes that rerun, for a tour job and for the `macos` job
-  of `ci.yml`, on a pull request and on `main`. It starts when a Screenshots
-  or CI run ends, and reruns the failed jobs only when every job that did not
-  pass is a Mac job lost to the queue: cancelled, with no runner and no step,
-  and with GitHub's annotation "The job was not acquired by Runner of type
-  hosted". The annotation is the proof, since a job that a person or a newer
-  push cancels in the queue looks the same without it. The jobs that need the
-  Mac job (`contact-sheet` and `tour-complete`; `vouch` in CI) do not count:
-  they fail or are skipped because it did not pass.
-  A job skipped by its own `if:` does not count either: it neither stops a
-  rerun nor starts one.
+- `macos-retry.yml` makes that rerun, for the `build` and `tour` jobs and for
+  the `macos` job of `ci.yml`, on a pull request and on `main`. It starts
+  when a Screenshots or CI run ends, and reruns the failed jobs only when
+  every job that did not pass is a Mac job lost to the queue: cancelled, with
+  no runner and no step, and with GitHub's annotation "The job was not
+  acquired by Runner of type hosted". The annotation is the proof, since a
+  job that a person or a newer push cancels in the queue looks the same
+  without it. The other jobs that need a Mac job (`contact-sheet` and
+  `tour-complete`; `vouch` in CI) do not count: they fail or are skipped
+  because it did not pass. When `build` is lost, the workflow's conditions
+  skip `tour` and `contact-sheet`, and `tour-complete` fails on a ready
+  pull request, is skipped on a draft and passes on a manual run (no run
+  has lost `build` yet; see below).
+  Any other skipped job does not count either, `tour` after a lost `build`
+  included: it neither stops a rerun nor starts one.
   It does not rerun a run with a real failure or a job cancelled after it
   started, a run that a person or a newer push cancelled (such a run ends
-  as `cancelled`, and the jobs that need the Mac job are cancelled too), a run
+  as `cancelled`, and the jobs that need a Mac job are cancelled too), a run
   whose branch has moved on or has a newer
   run (a higher run number for the same event and branch; on a pull request
   both workflows cancel the older run, so rerunning it would cancel the new
@@ -1710,7 +1812,7 @@ the row says otherwise.
   and fails the job. The token gets `actions: write` for the rerun,
   `checks: read` for the annotations and `contents: read` for the checkout
   and the branch's commit.
-  If a job that needs the Mac job also has a fault of its own, the
+  If `contact-sheet` or `tour-complete` also has a fault of its own, the
   rerun does not see it, because the job fails or is skipped anyway. The
   fault costs at most the attempts left, and it still shows once the Mac jobs
   pass; that run is not rerun.
@@ -1740,41 +1842,33 @@ the row says otherwise.
   cancelled 1 job(s) before they had a runner, and no other job failed.",
   and the Actions bot started attempt 2. If the list call fails one day, the
   summary gives the count and the HTTP status, and nothing is rerun.
-- Open: whether the end of an attempt that this workflow started starts it
-  again. The third attempt needs that; if it does not happen, a run stops at
-  two. GitHub's docs leave it open: "events triggered by the `GITHUB_TOKEN`
-  will not create a new workflow run" ("Triggering a workflow") and "You
-  can't use `workflow_run` to chain together more than three levels of
-  workflows" ("Events that trigger workflows"; both read 2026-12-26) do not
-  mention the end of a rerun. A public run says it does: in `PDAL/python`
-  run 51177230044, whose `workflow_run` retry uses only that token, the
-  Actions bot started attempts 2, 3 and 4. Then the limit is what ends a run
-  that always loses jobs; a test drives the script through one: two reruns,
-  then none. Owner: the CI maintainer, who replaces this item with the run's
-  id. Closed by the first run that has lost jobs in attempts 1 and 2:
-  a summary for attempt 2 that says GitHub accepted the rerun, and an
-  attempt 3 started by the Actions bot, show that it works; an attempt 2
-  that lost jobs and ended as `failure`, with no `macos-retry.yml` run for
-  it, shows that it does not.
-- Designed, not built, for the case that it does not work: GitHub's docs
-  except `workflow_dispatch` from the rule on `GITHUB_TOKEN`. A last job in
-  `ci.yml` and in `screenshots.yml`, on ubuntu, needs every other job, runs
-  with `!cancelled()` when `github.run_attempt` is above 1 and the run is
-  not from a fork or Dependabot (their token cannot write), checks nothing
-  out, and sends `workflow_dispatch` to `macos-retry.yml` on `main` with the
-  run id and the attempt; it has `continue-on-error`, as `vouch` has, so a
-  failed call does not turn the run red. It runs in each attempt, since a
-  rerun of failed jobs reruns the jobs that need them. `macos-retry.yml`
-  takes the two inputs in place of the event's, through `env`; its group is
-  keyed by the run id from either, and its `if:` lets a dispatch through.
-  The script then waits, before it lists the jobs, until the API calls the
-  run `completed`, because the sender is part of that run. The rule and the
-  limit stay as they are, and the new job joins the jobs that need the Mac
-  job. The price is one more job with `actions: write`, in two workflows
-  that run a pull request's code, so it is not built before a run shows the
-  need.
+- Shown on 2026-12-27: the end of an attempt that this workflow started
+  starts it again. Run 52016461323 lost the same tour job in attempt 2, which
+  the Actions bot had started, retry run 52101660386 reran it, and attempt 3
+  passed. So the limit is what ends a run that always loses jobs; a test
+  drives the script through one: two reruns, then none. A run can need more
+  than the limit: run 52099843704 lost one tour job in each of attempts 1 to
+  4 and passed on attempt 5, and a person started the last two.
+- Shown on 2026-12-27, by one run: a run whose only bad job was lost to the
+  queue ends as `failure`, which is what the script needs to rerun it. In
+  attempt 1 of CI run 52152291617 GitHub cancelled `macos`, `vouch` was
+  skipped, no job failed, and the run's conclusion was `failure`. It passed
+  when a person reran it.
+- Not shown yet, for a lost `build`. Owner: the CI maintainer, who replaces
+  this item with the id of the first run that loses one.
+  - That a rerun of the failed jobs also starts the `tour` jobs that were
+    skipped. If it does not, no job is lost in the new attempt, so the
+    script stops: `tour-complete` fails again on a ready pull request (a
+    draft's or a manual run passes with no tour), and a person reruns all
+    jobs.
+  - That GitHub puts its annotation on `build`, and how many times. Each lost
+    job in the recorded runs has it once. The script needs one; with none it
+    counts `build` as failed and reruns nothing.
+  - That a lost `build` on a draft or manual run ends the run as `failure`.
+    No other job fails there, as in the CI run above, but no recorded run
+    lost `build` itself. If the run ends as `cancelled`, nothing is rerun.
 - The number of attempts is to be set from data. Each run of
-  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 10" with the
+  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 11" with the
   workflow, run and attempt to its job summary and its log, for a run that
   passed too but not for a cancelled one; the second number is the Mac
   jobs that asked for a machine in that attempt. Read them with
@@ -1784,10 +1878,12 @@ the row says otherwise.
   tours. A first estimate: on the day of the first tour in the group (run
   51979696435), GitHub lost four of nine Mac jobs, two of them among that
   tour's first five. If each job were lost at that rate, apart from the
-  others, all ten would pass within three attempts about 40% of the time
-  ((1 - (4/9)^3)^10), and within five about 84%. Nine jobs of one afternoon
-  are too few to set a number by, and the losses may come together, since
-  they follow how many machines GitHub has free that hour.
+  others, all ten tour jobs would pass within three attempts about 40% of the
+  time ((1 - (4/9)^3)^10), and within five about 84%. Nine jobs of one
+  afternoon are too few to set a number by, and the losses may come together,
+  since they follow how many machines GitHub has free that hour. The estimate
+  leaves out `build`: one more Mac job in each run is one more chance of
+  loss, and no tour job can start before it passes.
   Nothing else in this repo asked for a machine while the tour's two lost
   jobs waited: turns do not prevent this loss.
 - Not shown yet of the group: that a job it holds for another run's job is
@@ -1800,7 +1896,8 @@ the row says otherwise.
   failed or skipped, and
   runs `scripts/screenshots/check_full_tour.py` (**new**) over the tour
   output. On a `pull_request` event it fails unless the tour jobs
-  succeeded (a skipped, failed or cancelled tour fails it), every state
+  succeeded (a failed or cancelled tour fails it, and so does a skipped one
+  unless an earlier run stands for it, below), every state
   in `TourRegistry.states`
   (read with `tour_state_names`) has a first screen and an audit log in
   every configuration, `TourWeights.json` stamps no weight "estimate", and
@@ -1809,10 +1906,60 @@ the row says otherwise.
   A scoped run, a tour split by guessed seconds, or one that skips a
   planned state can never pass it. A manual run (`workflow_dispatch`) is
   not gated: the script prints the same problems as notices and exits 0.
-- CLAUDE.md DoD item 4 gains: "…with the screenshot workflow's
-  `tour-complete` job passed on the ready PR's final head commit; a
-  skipped `tour-complete` is not a pass." A merge without it breaks DoD
-  item 4.
+- A full tour that passed counts for a later run on the same inputs
+  (`scripts/ci/tour_record.py`), as a `macos` pass does in `ci.yml`. The
+  two share their record rules (`scripts/ci/engine_only.py`).
+  - *The key* is a hash of every Apple build input (every tracked path not
+    on `.github/not-apple-inputs.txt`; `.github/` and `scripts/ci/`
+    always) and every path on `.github/tour-inputs.txt`: the tour's
+    scripts and what they import. A test follows the imports of every
+    script the tour runs and fails on one outside the key. So a change to
+    docs or to the lint alone does not tour again, and any doubt means a
+    tour.
+  - *Looking*: on a pull request, a draft included, the `scope` job runs
+    the base commit's copy of the script and lists, so a change to these
+    rules does not judge itself by accident. That is all the copies do:
+    someone who can push to this repo can still edit the workflow. The
+    script looks only when the pull request's base is the repo's default
+    branch, as GitHub's event file names both; on another base, whoever
+    writes that branch writes the rules, so the tour runs and the run page
+    says why. A record counts only if its run was a
+    `screenshots.yml` run of this repo on a pull request, not from a fork;
+    its one `build` job succeeded; every row of the matrix toured and
+    succeeded; `contact-sheet` passed (it fails on audit findings that
+    `tour-complete` does not read); `tour-complete` passed, and ended
+    before the record was made; `build`, every `tour` job and
+    `tour-complete` ended in the last 7 days (`MAX_AGE`);
+    and the tree rebuilt from the record's commits has the same key. The
+    record's own age does not count, here or for `macos`: a rerun of
+    `vouch` alone makes a new record of an old pass. A rerun of some jobs
+    does not renew the others: on 2026-12-26 the jobs list
+    (`filter=latest`) of run 51918649241, after six attempts, still gave
+    each job that had not run again its first `completed_at`. A base
+    without the script, an error or no such record means the tour runs. A
+    manual run always tours.
+  - *Passing*: `build`, every `tour` job and `contact-sheet` are skipped.
+    `tour-complete` runs and passes, and its summary names the earlier run,
+    its head commit and its pull request. The pass carries over. The
+    screenshot inspection (Definition of done, item 5) carries over only
+    when that run was on the same pull request; otherwise open that run's
+    contact sheets and inspect them. GitHub keeps them longer than the
+    record. `scope` hands on when the oldest of that run's `build` and
+    `tour` jobs ended, and `tour-complete` fails when that is over 7 days
+    ago (the same `MAX_AGE`): a rerun of `tour-complete` alone
+    reads what `scope` found in an earlier attempt. Its error says to rerun
+    all jobs, which looks again.
+  - *Writing*: the `vouch` job stores the record after `tour-complete`
+    passed on a ready pull request's full tour. A manual run, a draft (even
+    one that ran the full tour) and a run that passed by a record write
+    none, so no pass can renew itself past the 7 days.
+  - *The cost*: the key leaves out the runner image and the simulator
+    runtime, which GitHub changes about weekly; the 7 days bound that.
+- CLAUDE.md DoD item 4 asks that the screenshot workflow's `tour-complete`
+  job passed on the ready PR's final head commit, by a full tour in that
+  run or by naming the earlier full tour that passed on the same tour
+  inputs; a draft's tour does not count, and a skipped `tour-complete` is
+  not a pass. A merge without it breaks DoD item 4.
 
 ### 7.2 D4: one test per dropped-act case
 

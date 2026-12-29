@@ -18,8 +18,8 @@ import Testing
     }
 }
 
-/// The cases scripts/lint_design.py's `split_tour` also runs, so the split
-/// the lint predicts is the split the tour takes.
+/// The cases `split_tour` in scripts/screenshots/tour_plan.py also runs, so
+/// the split the lint predicts is the split the tour takes.
 @Test func splitMatchesTheSharedCases() throws {
     struct Case: Decodable {
         let name: String

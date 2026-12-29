@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the screenshot tour once, for one configuration, on a freshly
 # booted simulator (one configuration per job). Called by
-# .github/workflows/screenshots.yml after build-for-testing.
+# .github/workflows/screenshots.yml, which unpacks the products its `build`
+# job built.
 #
 #   UDID        simulator to run on
 #   CONFIG      output subfolder, e.g. large-dark
@@ -11,8 +12,8 @@
 #   SHARD       k-of-n to run shard k of n (TourAudit/TourShard.swift),
 #               empty for the whole tour
 #   TOUR_OUT    host folder the tour writes into
-#   DERIVED_DATA  the build-for-testing derived data; the tour runs from
-#                 the one .xctestrun file it holds
+#   DERIVED_DATA  holds the unpacked Build/Products; the tour runs from the
+#                 one .xctestrun file there
 #   SIM_LOG_ONLY_ON_STALL  "on": the check before the tour skips the
 #                 simulator's log, so only a stall reads it (DesignDoc.md,
 #                 section 9); anything else reads it as before
@@ -36,7 +37,7 @@ set -euo pipefail
 # Names carry the shard, as the tour's own files do.
 NAME="$CONFIG${SHARD:+-$SHARD}"
 
-# A simulator that shut down after the build (run 49211831478, small-ax3
+# A simulator that shut down before the tour (run 49211831478, small-ax3
 # 2-of-2; run 49420479748, large-light and large-dark 2-of-2) gets a
 # capture of the host's CoreSimulator log back to the boot, then a second
 # boot; the tour goes on if that leaves it Booted, and the note tells the

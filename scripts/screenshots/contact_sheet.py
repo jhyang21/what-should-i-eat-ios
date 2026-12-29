@@ -3,7 +3,7 @@
     python3 scripts/screenshots/contact_sheet.py SHOTS OUT [PLAN]
 
 PLAN is the tour job's matrix as JSON (`{"include": rows}`), the rows the
-workflow's scope job chose (tour_scope.py): a draft runs each
+workflow's scope job chose (tour_scope.py): a part tour runs each
 configuration as one job, so it is judged against those rows, not
 UITests/TourMatrix.json. Without PLAN the sheet reads TourMatrix.json.
 
@@ -101,9 +101,9 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lint_design import (  # noqa: E402
+from tour_plan import (  # noqa: E402
     AUDIT_RETRY_CEILING, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
     audit_timeouts, estimated_states, known_non_runs, live_map, minutes, split_tour,
     check_tour_matrix, tour_appearances, tour_configs, tour_shards, tour_state_order,
@@ -291,8 +291,8 @@ def matrix_problems(shots, configs, shard_counts):
     """Every configuration in `configs` (the tour job's rows) must
     arrive as a folder, with the baselines its rows run: `baseline.json`, or
     one per shard of the `shard_counts[config]` the matrix gives. A job
-    whose build failed uploads nothing, and the other checks here only read
-    folders that arrived. A shard missing within the right count is
+    that stopped before its tour uploads nothing, and the other checks here
+    only read folders that arrived. A shard missing within the right count is
     `shard_problems`'s to report."""
     problems = []
     for config in sorted(configs, key=config_rank):
@@ -639,7 +639,7 @@ def component_hits(shots):
 def component_lines(hits):
     """(summary lines, warnings) for `hits` (component_hits). A rule that
     accepted no finding in a configuration warns rather than fails: a
-    draft tours one area, which may not show the component. On a full tour
+    part tour may not show the component. On a full tour
     it means the finding is gone there or the rule no longer sees the
     element; either way that configuration, or the rule, is due for removal
     (DesignDoc.md, section 9)."""
@@ -694,7 +694,7 @@ def tour_time(timings, weights, order):
                             "says whether to add a shard")
         if outside > TOUR_OVERHEAD:
             warnings.append(f"{job}: {outside:.0f} s outside the tour states, over the {TOUR_OVERHEAD} s "
-                            "allowance (TOUR_OVERHEAD in scripts/lint_design.py); raise it if this repeats")
+                            "allowance (TOUR_OVERHEAD in scripts/screenshots/tour_plan.py); raise it if this repeats")
         if config not in weights["configs"]:
             continue
         seconds = weights["configs"][config]["seconds"]
@@ -709,7 +709,7 @@ def tour_time(timings, weights, order):
             given = {order[p] for p in split_tour([seconds[state] for state in order], count)[index - 1]}
             stray = sorted(set(timing["states"]) - given)
             if stray:
-                problems.append(f"{job} visited {', '.join(stray)}, which split_tour in scripts/lint_design.py "
+                problems.append(f"{job} visited {', '.join(stray)}, which split_tour in scripts/screenshots/tour_plan.py "
                                 "gives another shard; make it and TourShard.split agree")
     if not timings:
         lines.append("| (no timing files) | | | |")

@@ -1410,8 +1410,8 @@ words under these rules and removes this sentence.
     reruns the contact sheet; "Re-run failed jobs" reruns only the sheet,
     since the tour jobs passed. A screen that fails again at a low load
     suggests the page. The floor reads the timeouts from `AuditPolicy.swift`
-    with the lint's parser (`audit_timeouts`), so an entry the lint
-    cannot read fails the lint, not the floor. The run summary lists
+    with the parser the lint uses (`audit_timeouts` in `tour_plan.py`), so
+    an entry the lint cannot read fails the lint, not the floor. The run summary lists
     every call that did not run, in any state, with the host's one-minute
     load when it ended. Then, for each timeout, it says whether every
     screen of the timeout's state ran the timeout's type in every
@@ -1453,8 +1453,8 @@ words under these rules and removes this sentence.
     have the same median time as later screens' (elementDetection 0.7 s
     against 0.6 s). The contact sheet lists the retried lines and fails a
     run that retried more than `AUDIT_RETRY_CEILING` (1, in
-    `scripts/lint_design.py`) calls in one configuration, so a slow host
-    cannot hide a screen that now needs a timeout. Owner: design module.
+    `scripts/screenshots/tour_plan.py`) calls in one configuration, so a
+    slow host cannot hide a screen that now needs a timeout. Owner: design module.
     Remove the retry in place, the ceiling and this rule when 10 screenshots
     runs in a row retry nothing in place (the next rule's move has its own
     condition): one sighting in the three runs with call logs puts
@@ -1499,7 +1499,7 @@ words under these rules and removes this sentence.
     (run 49165853518) waited 222 s there while xcodebuild resolved the
     package graph again, and its runner started 20 s before the stop; the
     other jobs of that run resolved it in 11 to 22 s. So `run_tour.sh` runs
-    the tour from the `.xctestrun` file build-for-testing wrote, not the
+    the tour from the `.xctestrun` file the `build` job wrote, not the
     project and scheme, and xcodebuild no longer opens the project there. What
     xcodebuild prints while it stops, such as the result bundle's path,
     reaches the job log and the log file before that message
@@ -1563,13 +1563,16 @@ words under these rules and removes this sentence.
     processes held most of the memory. Two fixes, each behind its own
     switch in the tour job's `env` (`QUIET_SIM`, `SIM_LOG_ONLY_ON_STALL`;
     "on" turns one on), so one can be turned off when a result is unclear.
-    First, `scripts/screenshots/quiet_sim.py` runs between the build and
+    First, `scripts/screenshots/quiet_sim.py` runs between the boot and
     the tour: it waits for the simulator's launchd to answer
     (`READY_CAP`, with a summary line when the wait runs out), then
     disables and boots out each service in
     `scripts/screenshots/quiet_services.txt`. Disable alone stops only the
     next start and bootout alone lets launchd start it again, so it does
-    both, then reads the job list and the disabled list back. The file
+    both, then reads the job list and the disabled list back. A service
+    that is not stopped and disabled gets one more pass, if the step has the
+    time; `docs/app-spec.md`, 7.1, has the figures and says when to
+    change this. The file
     keeps each service with the reason the app never uses it, and a keep
     list of what the tour needs (SpringBoard, backboardd, runningboardd,
     testmanagerd, the accessibility services, locationd and the map
@@ -1582,11 +1585,11 @@ words under these rules and removes this sentence.
     no longer reads the simulator's log; a stall still does. Every
     capture also reads the host's log of CoreSimulatorService and
     simdiskimaged over its own window. A stall's capture also reads it
-    back to the boot step (`SIM_BOOTED_AT`), past the build, in a record
+    back to the boot step (`SIM_BOOTED_AT`) in a record
     of its own: `log show` prints the oldest line first, so a long read
     that runs out of time would lose the stall's minutes. `run_tour.sh`
     first checks that the simulator is Booted: in run 49211831478 the
-    simulator had shut down after the build and the tour's first simctl
+    simulator had shut down before the tour, and the tour's first simctl
     call failed with no record of why. Now a simulator in any other state
     gets a capture, quoting the host log lines that say why a simulator
     stopped, then a second boot (`simctl bootstatus -b`, as in the boot
@@ -1598,7 +1601,7 @@ words under these rules and removes this sentence.
     or a known non-run, for the same reason (`rebooted_jobs`), though a
     call that times out in it still breaks a row; if not, the job fails
     with the state and the reason. Run 49420479748 lost two
-    shards this way with only the build between the boot and the tour
+    shards this way with only a build between the boot and the tour
     (the quiet step was not in that run, and it never shuts the simulator
     down); the workflow calls `simctl shutdown` only after the tour. Another project on the same
     runner image saw its simulator shut down "because a path is on an
@@ -1853,6 +1856,10 @@ These rules are enforced by checks, not by review.
   shards: the rows `shard: 1-of-2` and `2-of-2` of `UITests/TourMatrix.json`
   (the full tour's jobs, which the lint holds to one shape) are the one
   place the count lives.
+  - *The build.* One `build` job builds the app and the UI tests for
+    every tour job of the run (`docs/app-spec.md`, 7.1). Its build step
+    took 136 s in run 52017769074 (2026-12-27), against a median of 11.4
+    minutes inside each tour job before, beside a booted simulator.
   - *Uploads.* After the tour step the simulator shuts down, and each
     upload has its own 4-minute limit and `continue-on-error`, so a slow
     upload fails its own step and the job keeps the tour's verdict instead
@@ -1866,27 +1873,27 @@ These rules are enforced by checks, not by review.
     set-up, simulator quieting, tour step and later steps to the job
     limit, with the job's comment giving the same figures.
   - *Scope.* A `scope` job (`scripts/screenshots/tour_scope.py`) picks the
-    run's states and jobs. A draft pull request from an area's branch
-    (`shell`, `decide`, `nearby`, `meals`, `settings`, or one of them and
-    a slash)
-    tours that area's states and gallery-index, one job per configuration;
-    a manual run with states tours those the same way; anything else,
-    marking a pull request ready included, runs every row on every state.
+    run's states and jobs. A draft pull request tours the areas it changes,
+    and gallery-index, one job per configuration, or the full tour in the
+    cases `docs/app-spec.md`, 7.1, lists; a manual run with states tours
+    those, one job per configuration; anything else, marking a pull request
+    ready included, runs every row on every state.
     The `tour-complete` job, skipped on drafts, passes only when every
     registered state has screens and an audit log in every configuration,
     no weight is an estimate and `UITests/TourPending.json` (planned states
-    that wait on a gap) is empty (`scripts/screenshots/check_full_tour.py`;
+    that wait on a gap) is empty, or when an earlier run's full tour
+    passed on the same inputs (`scripts/screenshots/check_full_tour.py`;
     `docs/app-spec.md`, 7.1). A pull request merges only after it passed on
     its final head commit (CLAUDE.md, Definition of done).
   - *The queue.* Tour jobs run one at a time, in turn with every other
     macOS job (`MACOS_PARALLEL` in `.github/macos.env`; `docs/app-spec.md`,
-    7.1). A tour job GitHub cancels in the runner queue is rerun by
+    7.1). A `build` or tour job GitHub cancels in the runner queue is rerun by
     `macos-retry.yml` (`MACOS_ATTEMPTS`, same file). A new shard row
-    splits the same states further, so it adds one more set-up, build and
+    splits the same states further, so it adds one more set-up and
     simulator quieting to a full tour's time.
   - *The rule.* No tour step should pass 30 minutes
-    (`TOUR_STEP_BUDGET` in `scripts/lint_design.py`, which the lint and
-    the contact sheet both read). The fix is another shard row; never
+    (`TOUR_STEP_BUDGET` in `scripts/screenshots/tour_plan.py`, which the
+    lint and the contact sheet both read). The fix is another shard row; never
     raise the 55-minute step limit instead.
   - *The split.* `UITests/TourWeights.json` gives each tour state its
     seconds in each configuration, each stamped with the run that measured
@@ -1903,8 +1910,8 @@ These rules are enforced by checks, not by review.
     gallery-longPlaces (1151 s) and its share of the others come to
     1400 s, against 1195 s for the heaviest of two weighted shards (the
     weights of run 49080437047). A state with no weight fails the tour
-    rather than getting a guess. `split_tour` in the lint predicts the
-    same split, and both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
+    rather than getting a guess. `split_tour` in `tour_plan.py` predicts
+    the same split, and both test against `Packages/WSIEKit/Tests/TourAuditTests/tour-shard-cases.json`.
   - *Estimates.* A new state has no measure until a tour runs it, so it
     enters with an estimate, stamped `"estimate"` in `runs`; while any
     state is, `estimates` names an owner (a role) and the condition that
@@ -1949,10 +1956,10 @@ These rules are enforced by checks, not by review.
     not change; lower it if a real change hides under it.
   A shard tags its whole-configuration files (`baseline.1-of-2.json`), and
   the contact sheet fails when a configuration of the rows the `scope`
-  job chose sent no folder or lacks one of its n baselines (a draft's
-  one job per configuration is whole, not sharded), so a lost job is an error, not
-  a short proposed baseline. The sheet judges what reached the files:
-  audit findings, retried calls, shards and timing. The tour
+  job chose sent no folder or lacks one of its n baselines (a part
+  tour's one job per configuration is whole, not sharded), so a lost job is
+  an error, not a short proposed baseline. The sheet judges what reached
+  the files: audit findings, retried calls, shards and timing. The tour
   jobs are the gate for every failure the tour reports only to XCTest; the
   `contact_sheet.py` docstring lists them all, each XCTest assertion site
   carries a `// tour-failure:` tag naming its item (or `logged`, when the

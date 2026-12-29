@@ -5,8 +5,8 @@ them if nothing else went wrong (.github/workflows/macos-retry.yml; docs/app-spe
   RUN_ID=1 RUN_ATTEMPT=1 GITHUB_REPOSITORY=o/r GH_TOKEN=... python3 -I -B scripts/ci/retry_macos.py
 
 decide() holds the rule, and every doubt means no rerun. WORKFLOWS names, for each
-workflow it covers, the job that runs on a Mac and the jobs that need it, each with the
-ways it ends when the run was not cancelled. Those fail or are skipped because the Mac
+workflow it covers, the jobs that run on a Mac and the others that need one, which end in
+one of REPORT_ENDS when the run was not cancelled. Those fail or are skipped because a Mac
 job did not pass, so they do not count as failures.
 """
 
@@ -24,10 +24,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ci_workflow  # noqa: E402
 
 WORKFLOWS = {
-    "screenshots.yml": {"mac": "tour", "reports": {"contact-sheet": {"success", "failure"},
-                                                   "tour-complete": {"success", "failure", "skipped"}}},
-    "ci.yml": {"mac": "macos", "reports": {"vouch": {"success", "failure", "skipped"}}},
+    "screenshots.yml": {"mac": ("build", "tour"), "reports": ("contact-sheet", "tour-complete")},
+    "ci.yml": {"mac": ("macos",), "reports": ("vouch",)},
 }
+REPORT_ENDS = ("success", "failure", "skipped")
 NO_RUNNER = "The job was not acquired by Runner of type hosted"
 
 
@@ -46,7 +46,7 @@ def workflow_of(run):
 
 def mac_jobs(workflow, jobs):
     """A matrix job's name is its key and then its values in brackets."""
-    return [job for job in jobs if job["name"].split(" (")[0] == WORKFLOWS[workflow]["mac"]]
+    return [job for job in jobs if job["name"].split(" (")[0] in WORKFLOWS[workflow]["mac"]]
 
 
 def lost_jobs(workflow, jobs, messages):
@@ -81,8 +81,8 @@ def decide(attempt, limit, run, jobs, lost, pulls, head, latest):
     if attempt >= limit:
         return False, f"attempt {attempt} of at most {limit} (MACOS_ATTEMPTS in .github/macos.env)"
     ended = {job["name"]: job["conclusion"] for job in jobs if job["name"] in reports}
-    if any(ended.get(name) not in ways for name, ways in reports.items()):
-        return False, "the whole run was cancelled: a job that needs the Mac job did not end as it would have"
+    if any(ended.get(name) not in REPORT_ENDS for name in reports):
+        return False, "the whole run was cancelled: a job that needs a Mac job did not end as it would have"
     if pulls and "open" not in pulls:
         return False, "its pull request is closed"
     if not pulls and run["event"] == "pull_request":
