@@ -143,7 +143,7 @@ this"; "Closer", "Cheaper", "Open now", "Another place").
 
 | State | Look |
 |---|---|
-| Rest | `surface` fill, 1.5 pt `control` outline, `callout` label in `textPrimary`, height `chipHeight`, radius `chip`. |
+| Rest | `surface` fill, 1.5 pt `control` outline, `callout` label in `textPrimary`, height at least `chipHeight`, radius `chip`. A label that wraps gets `s2` above and below it; one line gets none, so its chip keeps its height. |
 | Pressed | Sinks 2 pt. |
 | Selected (toggle chips like "Open now") | `selected` fill, `onSelected` label, a leading checkmark. Never color alone. |
 | Working | After a one-shot chip is tapped, its label stays and the result area shows the change; the chip does not spin. |
@@ -158,7 +158,7 @@ a button, except a toggle chip, which is a toggle: it carries the
 `.isToggle` trait and says "On" or "Off" as its value (`WSIEChipState`),
 so VoiceOver reads its state and that a tap changes it. XCUI reports the
 trait as a switch (iOS 27.2, screenshots run 49464321026) or a toggle;
-the tour checks the role and the value on gallery-chips
+the tour checks the role, the value and a one-line chip's height on gallery-chips
 (`TourChecks.toggleChips`).
 
 **Tag.** `WSIETag(_:notApplied:)`: a short label on a place or a dish,
@@ -1749,8 +1749,9 @@ These rules are enforced by checks, not by review.
   - an announcement posted outside `Announce.swift` (section 9,
     Announcements), and an `.accessibilityIdentifier` chained onto a Yelp
     part (section 2, Rating line);
+  - a chip whose label is not in `WSIEChipLabelLayout` (section 2, Chip);
   - a tour copy of a gallery id or value that differs from WSIEDesign's:
-    the chip ids and their "On" and "Off", the one-line text button's id,
+    the chip ids, their "On" and "Off" and `chipHeight`, the one-line text button's id,
     the top bar ids, each checked by `TourChecks.topBarLabelsStayOnOneLine`,
     the segmented control ids and the joins of a segment's id and value,
     the icon menu's id and label, the `WSIEYelpID` ids, and the field id

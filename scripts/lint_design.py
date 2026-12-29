@@ -136,6 +136,7 @@ GALLERY_PAGES = GALLERY_DIR / "GalleryPages.swift"
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
+TOKENS_FILE = DESIGN_DIR / "Tokens.generated.swift"
 SEGMENTED_FILE = DESIGN_DIR / "Components" / "Segmented.swift"
 ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
 YELP_FILE = DESIGN_DIR / "Components" / "Yelp.swift"
@@ -1177,6 +1178,10 @@ def check_tour():
                 f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
                 f"{app_file} {app_name} ({app_value!r})"
             )
+    chip_heights = [re.search(r"static let chipHeight: CGFloat = ([\d.]+)", text)
+                    for text in (TOKENS_FILE.read_text(encoding="utf-8"), registry)]
+    if not all(chip_heights) or chip_heights[0].group(1) != chip_heights[1].group(1):
+        problems.append("TourRegistry.swift: TourID.chipHeight must equal Tokens.generated.swift chipHeight")
     yelp = re.search(r"enum WSIEYelpID\b[^{]*\{(.*?)\n\}", YELP_FILE.read_text(encoding="utf-8"), re.S)
     yelp_ids = dict(re.findall(r"^\s*case\s+(\w+)\s*=\s*\"([^\"]*)\"", yelp.group(1), re.M)) if yelp else {}
     if not yelp_ids:
@@ -1213,6 +1218,16 @@ def check_tour():
     if not page_id or not tour_page_id or page_id.group(1) != tour_page_id.group(1):
         problems.append("TourRegistry.swift: gallery readyIdentifier prefix must match WSIEGalleryID.page")
     return problems
+
+
+def check_chip_label():
+    """WSIEChip lays its label out in WSIEChipLabelLayout, which alone gives a
+    wrapped label space above and below it. The tour cannot see that space:
+    the label's element has the chip's own frame."""
+    if re.search(r"struct WSIEChip: View\b(?:(?!\n\}).)*?\n\s*WSIEChipLabelLayout\(\)",
+                 CHIPS_FILE.read_text(encoding="utf-8"), re.S):
+        return []
+    return ["Chips.swift: WSIEChip must put its label in WSIEChipLabelLayout, or a label that wraps touches the chip's edges"]
 
 
 def feature_fixtures(features_dir=None):
@@ -3001,7 +3016,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_long_names(), *check_baseline(), *check_audit_policy(), *check_live_map(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_chip_label(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_long_names(), *check_baseline(), *check_audit_policy(), *check_live_map(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

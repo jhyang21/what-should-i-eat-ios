@@ -50,9 +50,9 @@ struct TourState {
     }
 }
 
-/// Strings shared with the app. The UI test target cannot import
-/// WSIEDesign; these mirror `WSIEGalleryRoute`, `WSIEGalleryID` and
-/// `WSIETourID`, and `scripts/lint_design.py` checks they match.
+/// Values shared with the app. The UI test target cannot import
+/// WSIEDesign; these mirror `WSIEGalleryRoute`, `WSIEGalleryID`,
+/// `WSIETourID` and `WSIESize.chipHeight`, and `scripts/lint_design.py` checks they match.
 enum TourID {
     static let fixtureArgument = "-uitest-fixture"
     static let galleryFixture = "gallery"
@@ -63,6 +63,7 @@ enum TourID {
     static let chipAction = "gallery.chip.action"
     static let chipOff = "gallery.chip.off"
     static let chipOn = "gallery.chip.on"
+    static let chipHeight: CGFloat = 44
     static let chipStateOn = "On"
     static let chipStateOff = "Off"
     static let segmentedTwo = "gallery.segmented.two"
@@ -357,13 +358,19 @@ enum TourChecks {
 
     /// A toggle chip carries the toggle trait, which XCUI reports as a
     /// switch or a toggle, and says its state; a one-shot chip is a plain
-    /// button with no state (DesignDoc.md, section 2, Chip).
+    /// button with no state. These labels fit on one line at every toured
+    /// size, so each chip is `chipHeight` tall (DesignDoc.md, section 2,
+    /// Chip). At default size that minimum hides a wrapped label's space
+    /// given to one line, so only the AX3 run can fail the height check.
     static func toggleChips(_ app: XCUIApplication) {
         guard let elements = screenElements(after: TourID.chipOn, app, missing: "no toggle chip on the page",
                                             check: "the toggle chip check") else { return }
         func chip(_ id: String) -> (any XCUIElementSnapshot)? {
             let found = elements.filter { $0.identifier == id }
             XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")  // tour-failure: state
+            if let height = found.first?.frame.height {
+                XCTAssertEqual(height, TourID.chipHeight, accuracy: frameRounding, "\(id): a one-line chip is not chipHeight tall")  // tour-failure: state
+            }
             return found.first
         }
         for (id, state) in [(TourID.chipOn, TourID.chipStateOn), (TourID.chipOff, TourID.chipStateOff)] {

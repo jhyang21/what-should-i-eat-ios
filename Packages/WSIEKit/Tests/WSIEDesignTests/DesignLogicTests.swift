@@ -280,6 +280,18 @@ import Testing
     }
 }
 
+/// The heights are examples near a chip label's at the default size, AX3 and
+/// AX5.
+@Suite struct ChipLabelInsetTests {
+    @Test(arguments: [20, 40.7, 58] as [CGFloat]) func oneLineKeepsItsHeight(line: CGFloat) {
+        #expect(WSIEChipLabelInset.vertical(height: line, oneLine: line) == 0)
+    }
+
+    @Test func aWrappedLabelStandsClearOfTheEdges() {
+        #expect(WSIEChipLabelInset.vertical(height: 81.3, oneLine: 40.7) == WSIESpace.s2)
+    }
+}
+
 /// The AX3 and AX5 widths are examples near the real labels' widths, not
 /// measured ones.
 @Suite struct TopBarSolverTests {

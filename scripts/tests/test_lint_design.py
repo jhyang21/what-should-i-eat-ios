@@ -519,13 +519,26 @@ class Repository(unittest.TestCase):
         problems = self.edited_registry('chipStateOn = "On"', 'chipStateOn = "Selected"')
         self.assertTrue(any("TourID.chipStateOn" in p for p in problems), problems)
 
+    def test_drifted_chip_height_is_caught(self):
+        problems = self.edited_registry("chipHeight: CGFloat = 44", "chipHeight: CGFloat = 48")
+        self.assertTrue(any("TourID.chipHeight" in p for p in problems), problems)
+
+    def test_a_chip_without_its_label_layout_is_caught(self):
+        self.assertEqual(lint_design.check_chip_label(), [])
+        source = lint_design.CHIPS_FILE.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Chips.swift"
+            path.write_text(source.replace("WSIEChipLabelLayout() {", "Group {"), encoding="utf-8")
+            with mock.patch.object(lint_design, "CHIPS_FILE", path):
+                self.assertEqual(len(lint_design.check_chip_label()), 1)
+
     def test_drifted_pinned_bar_identifier_is_caught(self):
         problems = self.edited_registry('"pinned.action.bar"', '"pinned.bar"')
         self.assertTrue(any("TourID.pinnedActionBar" in p for p in problems), problems)
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_waivers", "check_long_names", "check_baseline", "check_audit_policy", "check_live_map",
+    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_chip_label", "check_waivers", "check_long_names", "check_baseline", "check_audit_policy", "check_live_map",
               "check_long_list", "check_color_pairs", "check_tour_time",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_ui_test_ids", "check_feature_rules",
               "check_unbound_marks", "check_seams",

@@ -30,12 +30,14 @@ public struct WSIEChip: View {
     public var body: some View {
         let selected = item.isSelected == true
         Button(action: action) {
-            HStack(spacing: WSIESpace.s1) {
-                if selected {
-                    WSIESymbol(WSIEIcon.check, style: WSIEType.callout, color: WSIEColor.onSelected)
+            WSIEChipLabelLayout() {
+                HStack(spacing: WSIESpace.s1) {
+                    if selected {
+                        WSIESymbol(WSIEIcon.check, style: WSIEType.callout, color: WSIEColor.onSelected)
+                    }
+                    Text(item.title)
+                        .wsieText(WSIEType.callout, color: selected ? WSIEColor.onSelected : WSIEColor.textPrimary)
                 }
-                Text(item.title)
-                    .wsieText(WSIEType.callout, color: selected ? WSIEColor.onSelected : WSIEColor.textPrimary)
             }
             .padding(.horizontal, WSIESpace.s4)
             .frame(minHeight: WSIESize.chipHeight)
@@ -43,6 +45,32 @@ public struct WSIEChip: View {
         .buttonStyle(WSIEPressStyle(.chip(isSelected: selected)))
         .accessibilityAddTraits(WSIEChipState.traits(isOn: item.isSelected))
         .wsieAccessibilityValue(WSIEChipState.value(isOn: item.isSelected))
+    }
+}
+
+/// The space above and below a chip's label. Pure, for tests.
+nonisolated enum WSIEChipLabelInset {
+    /// None on one line, so `chipHeight`, or the line where it is taller,
+    /// sets the chip's height; `s2` once the label wraps, so its lines stay
+    /// clear of the chip's edges.
+    static func vertical(height: CGFloat, oneLine: CGFloat) -> CGFloat {
+        height > oneLine ? WSIESpace.s2 : 0
+    }
+}
+
+/// A chip's label with `WSIEChipLabelInset` above and below it. Takes one
+/// subview.
+nonisolated struct WSIEChipLabelLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let label = subviews.first else { return .zero }
+        let size = label.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        let inset = WSIEChipLabelInset.vertical(height: size.height, oneLine: label.sizeThatFits(.unspecified).height)
+        return CGSize(width: size.width, height: size.height + inset + inset)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                              proposal: ProposedViewSize(width: bounds.width, height: nil))
     }
 }
 

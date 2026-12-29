@@ -501,6 +501,15 @@ Written on branch `shell/top-bar-fit`, from memory:
    CI run 51852070942 compiled these calls. The draft tour does not visit
    gallery-buttons; the full tour of the ready pull request does.
 
+Written on branch `features/combined`, from memory:
+
+12. `Chips.swift`, `WSIEChipLabelLayout` — the calls are
+   `WSIESegmentLayout`'s and `WSIEFlowLayout`'s, but `place(at:anchor:proposal:)`
+   takes `.center` here. From memory: that a label given
+   `ProposedViewSize.unspecified` answers with its one-line height, so only
+   a wrapped chip gets the inset. At small-ax3 `TourChecks.toggleChips` fails if a
+   one-line chip gets it; the picture of gallery-chips shows the long chip's.
+
 Not compile risks, but unproven until a run shows them (PR 40):
 
 - `scripts/gen_tokens.py`, `edge_pairs` — an edge whose colours already
