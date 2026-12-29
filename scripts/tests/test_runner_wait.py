@@ -145,7 +145,8 @@ class Script(unittest.TestCase):
                                    "started_at='2026-12-28T12:00:00Z' runner_name=None")
         self.assertEqual(self.out.count("past the limit"), 1)
         self.assertIn("observing only", self.summary)
-        self.assertIn("| macos | 14 | 2026-12-28T12:13:00Z | no | cancelled |", self.summary)
+        self.assertIn("| macos | 14 | 2026-12-28T12:17:00Z | no | cancelled |", self.summary)
+        self.assertIn("the true one is up to 4 minutes longer", self.summary)
 
     def test_a_turn_in_the_group_does_not_count(self):
         self.run_main([*[[held()]] * 60, *[[asking()]] * 6, [running()], [passed(), VOUCH]])
@@ -159,7 +160,7 @@ class Script(unittest.TestCase):
         self.run_main([[], [passed("build")], [passed("build"), asking("tour (a|b)", 2)],
                        [passed("build"), passed("tour (a|b)", 2), job("contact-sheet", "in_progress", "x", 3)]],
                       run={"path": ".github/workflows/screenshots.yml"})
-        self.assertEqual(self.slept, [60.0] * 3)
+        self.assertEqual(self.slept, [180.0, 180.0, 60.0])
         self.assertIn("| tour (a\\|b) | 0 | never | yes | success |", self.summary)
         self.assertNotIn("| build |", self.summary)
 
@@ -172,7 +173,22 @@ class Script(unittest.TestCase):
     def test_a_failed_poll_costs_one_poll(self):
         self.assertEqual(self.run_main([SystemExit("error: the API call failed"), [passed(), VOUCH]]), 0)
         self.assertIn("the next poll asks again", self.out)
-        self.assertEqual(len(self.slept), 1)
+        self.assertEqual(self.slept, [180.0])
+
+    def test_it_asks_every_minute_only_while_a_mac_job_asks_for_a_runner(self):
+        failed = SystemExit("error: the API call failed (HTTP 403)")
+        self.run_main([[held()], [asking("linux", 2), held()], [asking()], failed, [asking()], [running()],
+                       [passed(), VOUCH]])
+        self.assertEqual(self.slept, [180.0, 180.0, 60.0, 180.0, 60.0, 180.0])
+
+    def test_ten_waiting_runs_leave_room_in_the_repositorys_allowance(self):
+        def calls(jobs):
+            self.run_main([jobs])
+            hours = (self.clock - START) / timedelta(hours=1)
+            return len(self.calls) / hours
+        waiting, asks = calls([held()]), calls([asking()])
+        self.assertLess(asks + 9 * waiting, 250)
+        self.assertLess(10 * asks, 610, "if is_asking() is wrong, a held job is polled as often")
 
     def test_observing_it_exits_0_whatever_happens(self):
         for error in (KeyError("status"), OSError("gone")):

@@ -1634,11 +1634,27 @@ the row says otherwise.
     `scripts/ci/runner_wait.py` on Linux, outside the group. It starts under
     the same `needs` and `if:` as the workflow's first Mac job, so not when a
     record or the scope skips that job. No job needs it, and
-    `continue-on-error` keeps its result out of the run's. It asks the API
-    for the run's jobs once a minute and ends when a job that needs the Mac
-    jobs has started or ended, at the latest after 345 minutes. The wait is
-    the time since a poll first saw the job ask, not a time from the API: a
-    job lost in the queue has the same `created_at` and `started_at`.
+    `continue-on-error` keeps its result out of the run's. It ends when a job
+    that needs the Mac jobs has started or ended, at the latest after 345
+    minutes.
+  - *How often it asks.* Once a minute while a Mac job of the run asks for a
+    runner; every 3 minutes otherwise, and after a failed call. All jobs of
+    the repository share 1,000 API calls an hour, and each watcher holds a
+    Linux runner. The docstring of `runner_wait.py` gives the arithmetic for
+    the ten waiting runs this supports. A run, and so its retry, ends up to 3
+    minutes later than without a watcher.
+  - *What it measures.* The time since a poll first saw the job ask, not a
+    time from the API: a job lost in the queue has the same `created_at` and
+    `started_at`. So a wait starts up to 3 minutes late and ends up to a
+    minute early: the true wait is up to 4 minutes longer than the one shown,
+    and more if a call failed. The watcher needs a Linux runner first: a job
+    that already asks in the log's first poll may have asked for longer, by
+    up to the time the watcher itself waited. For the seven jobs on the
+    limit: one that waited 10 minutes can show as 6 to 10, so read every job
+    that ran and shows 6 or more, not only those past the limit, and leave
+    out a job that already asked in the first poll of a watcher that started
+    late. The summary's "would have acted" is still what the acting watcher
+    would do, since it measures the same way.
   - *Phase 1, observe only (now; `MACOS_RUNNER_WAIT_ACT=0`).* Each poll logs
     every unfinished Mac job's `status`, `created_at`, `started_at` and
     `runner_name`. The job summary gives each job's longest wait and when the

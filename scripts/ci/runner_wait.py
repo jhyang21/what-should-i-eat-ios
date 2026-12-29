@@ -15,6 +15,17 @@ WATCH stays under the job's timeout, which stays under the 6 hours GitHub gives 
 the summary is written before either ends the job. A run whose Mac jobs take longer is not
 watched to its end. Owner: the CI maintainer; change it with that timeout.
 CANCEL_GRACE is how long GitHub lets a cancelled job stop by itself.
+
+`watch` asks every POLL while a Mac job of the run asks for a runner, and every IDLE_POLL
+otherwise and after a failed call. The two support ten runs that wait at once:
+- Calls. GitHub gives `github.token` 1,000 an hour for the whole repository. One Mac serves
+  one job at a time, so one run asks (60 calls an hour) and nine wait their turn (20 each):
+  240. If is_asking() is wrong and a held job looks the same, ten runs make 600.
+- Linux runners. Each watcher holds one, and GitHub's free plan runs 20 jobs at a time, so
+  ten leave ten for everything else.
+Owner: the CI maintainer, who sets the two again if more than ten runs wait at once. The
+price is precision: a wait starts up to IDLE_POLL late and ends up to POLL early. A job that
+asked before the watcher itself had a runner loses that time too.
 """
 
 import json
@@ -32,6 +43,7 @@ import ci_workflow  # noqa: E402
 import retry_macos  # noqa: E402
 
 POLL = timedelta(minutes=1)
+IDLE_POLL = timedelta(minutes=3)
 WATCH = timedelta(minutes=345)
 CANCEL_GRACE = timedelta(minutes=5)
 
@@ -120,7 +132,10 @@ class Record:
             acted = stamp(self.acted[key]) if key in self.acted else "never"
             lines.append(f"| {name} | {wait} | {acted} | {'yes' if job['runner_name'] else 'no'} | "
                          f"{job['conclusion'] or job['status']} |")
-        return "\n".join([*lines, ""])
+        return "\n".join([
+            *lines, "", "A wait starts at the first poll that saw the job ask, so the true one is up to "
+            f"{minutes(IDLE_POLL + POLL)} minutes longer, and more if a call failed or the job asked before "
+            "this log starts.", ""])
 
 
 def append(variable, text):
@@ -143,6 +158,7 @@ def watch(api, now, sleep, limit, acting):
     record, run, end = Record(), None, now() + WATCH
     try:
         while now() < end:
+            wait = IDLE_POLL
             try:
                 run = run or api("read the run", f"actions/runs/{run_id}")
                 jobs = retry_macos.list_jobs(api, run_id, attempt)
@@ -156,7 +172,9 @@ def watch(api, now, sleep, limit, acting):
                     return
                 if finished(workflow, jobs):
                     return
-            sleep(POLL.total_seconds())
+                if any(is_asking(job) for job in unfinished(workflow, jobs)):
+                    wait = POLL
+            sleep(wait.total_seconds())
         print(f"Stopped after {minutes(WATCH)} minutes with the run still going.")
     finally:
         append("GITHUB_STEP_SUMMARY", record.summary(limit, acting))
