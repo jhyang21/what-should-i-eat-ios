@@ -1505,8 +1505,8 @@ the row says otherwise.
   `tour-complete`; `vouch` in CI) do not count: they fail or are skipped
   because it did not pass. When `build` is lost, the workflow's conditions
   skip `tour` and `contact-sheet`, and `tour-complete` fails on a ready
-  pull request, is skipped on a draft and passes on a manual run (no run
-  has lost `build` yet; see below).
+  pull request, is skipped on a draft and passes on a manual run (run
+  52348602978 showed the ready pull request; see below).
   Any other skipped job does not count either, `tour` after a lost `build`
   included: it neither stops a rerun nor starts one.
   It does not rerun a run with a real failure or a job cancelled after it
@@ -1580,19 +1580,24 @@ the row says otherwise.
   attempt 1 of CI run 52152291617 GitHub cancelled `macos`, `vouch` was
   skipped, no job failed, and the run's conclusion was `failure`. It passed
   when a person reran it.
-- Not shown yet, for a lost `build`. Owner: the CI maintainer, who replaces
-  this item with the id of the first run that loses one.
-  - That a rerun of the failed jobs also starts the `tour` jobs that were
-    skipped. If it does not, no job is lost in the new attempt, so the
-    script stops: `tour-complete` fails again on a ready pull request (a
-    draft's or a manual run passes with no tour), and a person reruns all
-    jobs.
-  - That GitHub puts its annotation on `build`, and how many times. Each lost
-    job in the recorded runs has it once. The script needs one; with none it
-    counts `build` as failed and reruns nothing.
-  - That a lost `build` on a draft or manual run ends the run as `failure`.
-    No other job fails there, as in the CI run above, but no recorded run
-    lost `build` itself. If the run ends as `cancelled`, nothing is rerun.
+- Shown by Screenshots run 52348602978 (PR #71, a ready pull request), for a
+  lost `build`. In attempt 1 GitHub cancelled `build` in the queue and put
+  its annotation on it once, `tour` and `contact-sheet` were skipped,
+  `tour-complete` failed, and the run ended as `failure`. The rerun of the
+  failed jobs (attempt 2) built again and started the tour jobs that had
+  been skipped. Once `build` had passed, `macos-retry.yml` on `main` started
+  attempt 3.
+- Not shown yet: that a lost `build` on a draft or manual run ends the run as
+  `failure`. No other job fails there, as in the CI run above. If the run
+  ends as `cancelled`, nothing is rerun. Owner: the CI maintainer, who
+  replaces this item with the id of the first such run.
+- Seen once, in attempt 4 of the same run: the large-light 1-of-2 job failed
+  because the app crashed at `gallery-diet-01` in Apple's accessibility code
+  (`EXC_BAD_ACCESS`, `SIGBUS`, on `AXBinaryMonitorQueue`, in
+  `-[AXBinaryMonitor _loadedImagePathsMatchingName:]`, with no frame of the
+  app; the audit gave error -51, "Invalid XCUIApplication"). The same state
+  passed on large-dark with the same products, and on large-light in
+  attempt 7. A second sighting needs an owner and a rule, not a rerun.
 - The number of attempts is to be set from data. Each run of
   `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 11" with the
   workflow, run and attempt to its job summary and its log, for a run that
