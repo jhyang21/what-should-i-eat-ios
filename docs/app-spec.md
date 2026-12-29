@@ -1663,24 +1663,49 @@ the row says otherwise.
   - *Phase 2, act (`MACOS_RUNNER_WAIT_ACT=1`).* The watcher cancels the run
     and `macos-retry.yml` reruns it (next item). It reads the job once more
     just before it cancels, and leaves the run if the job has a runner by
-    then. The condition for the switch is beside it in `macos.env`. Two parts
-    of it are work, not evidence. First, after a cancel it declined or that
-    failed, the watcher must go on watching the attempt's later Mac jobs;
-    today it ends there. Second, the commit that sets the switch to 1 changes
-    the test that pins it to 0 (`Settings` in
-    `scripts/tests/test_runner_wait.py`) and gives the watcher
-    `actions: write` in the three workflow files; a test fails if the switch
-    changes without them.
+    then.
+  - *Before the switch is 1.* The evidence it needs is beside it in
+    `macos.env`. The code needs these too; none is built. Owner: the repo
+    owner, who sets the switch only when each is closed, with a test.
+    1. *No cancel that the retry will refuse.* The watcher reads only the
+       wait. In attempt 9, after eight stopped ones, it would cancel again
+       and the retry would refuse, so the run is dead. In CI, `linux` fails
+       at minute 3 and `macos` still asks at minute 11: the watcher cancels,
+       the retry refuses because a job failed, and nobody gets the `macos`
+       result. One function, shared by both scripts, must say whether a
+       rerun can follow, before the marker goes up.
+    2. *A cancel call that fails here and works at GitHub.* The answer is a
+       502, the script exits at once, and the watcher can end as a failure
+       before the cancel reaches it. The run ends as `cancelled` with a
+       watcher that was not, so nothing reruns it. After a failed call the
+       watcher must still wait `CANCEL_GRACE`.
+    3. *Watching on.* After a cancel it declined, or one that failed and did
+       not take effect, the watcher must go on watching the attempt's later
+       Mac jobs. Today it ends there.
+    4. *A rerun without a watcher.* All tour jobs of attempt 1 get a runner
+       and one fails; the watcher passes. A rerun of the failed jobs leaves
+       it out, so in attempt 2 a job can hold the group for up to an hour
+       again. The same follows a job GitHub itself cancelled.
+    5. *A marker that undoes someone else's cancel.* See "A forged marker"
+       below. The repo owner closes it or accepts it here.
+    6. The commit that sets the switch changes the test that pins it to 0
+       (`Settings` in `scripts/tests/test_runner_wait.py`) and gives the
+       watcher `actions: write` in the three workflow files. A test fails if
+       the switch changes without them.
+  - *Changing the numbers.* `.github/macos.env` is among the inputs of the
+    `macos` record and of the full tour's, as all of `.github/` is. So each
+    change to these numbers, or to a comment beside them, makes `macos` and
+    the tour run again.
   - *Another Mac job of the run on a runner.* A cancel would end it too, so
     no job counts as late while one is. This cannot happen while
     `MACOS_PARALLEL` is 1 and all Mac jobs share one group; it could if that
     number is raised.
   - *The watcher in a rerun.* A rerun of the failed jobs leaves out a job
     that passed. After its cancel the watcher therefore waits to be cancelled
-    with the run, so the next attempt has one. In phase 1 it passes, so an
-    attempt that `macos-retry.yml` starts has no watcher and gives no log. A
-    person who cancels the run cancels the watcher too; a rerun starts it
-    again, and it counts from zero.
+    with the run, so the next attempt has one. After a watcher that passed,
+    in either phase, such a rerun, by `macos-retry.yml` or by hand, has no
+    watcher and gives no log. A person who cancels the run cancels the
+    watcher too; a rerun starts it again, and it counts from zero.
   - *What a cancel costs.* When GitHub cancels one tour job, the others go
     on. The watcher's cancel ends them all, with any Linux job still running,
     and the rerun joins the end of the group's line.
