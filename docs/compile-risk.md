@@ -770,9 +770,10 @@ Run time (open until the named check passes):
 ## 7. Decide (branch `feature-decide`)
 
 A Mac run compiled an earlier head of this branch and ran its feature tests
-(`docs/app-spec.md`, 5). No one has checked the entries below against that
-run, and no Mac has built Decide together with the other three areas, so
-every entry stays open. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
+(`docs/app-spec.md`, 5). Screenshots run 52423597773 compiled Decide
+together with the other three areas on fe0287d and toured every state; no
+full tour of the combined tree has passed yet. No one has checked the entries below against
+either run, so every entry stays open. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
 Owner: branch A. Delete each entry once the `macos` job builds it, or, for
 run-time entries, once the named check passes.
 
@@ -951,21 +952,17 @@ Run time (open until the named check passes):
    throws at once, so the tour shows only the end state. Check on a
    device with a hook that waits that the chip shows on, then goes back
    to off. Removed after that pass.
-5. `settings-acknowledgements` now holds GRDB's full MIT notice, about
-   three times the text it had when its tour weights were measured. Check
-   that the first tour run reaches its end line at small-ax3, and
-   measure its weight again. Removed after that run.
-6. `SettingsSheetView` scrolls to the line of a failed action
+5. `SettingsSheetView` scrolls to the line of a failed action
    (`page.scrollTo`), which appears in the same update. The fixtures fail
    before the sheet opens and never scroll. Check on a device at AX3,
    with a store that fails, that "Reset failed." and "Delete failed."
    come into view. Removed after that pass.
-7. `SettingsSheetView` keeps the home page under a confirmation and
+6. `SettingsSheetView` keeps the home page under a confirmation and
    "What's shared", hidden by `behindPresentation`. The one ready id and
    end line in the tour's `settings-reset-confirm`,
    `settings-delete-confirm` and `settings-whats-shared` prove it hides;
    `NavigationTests` proves it comes back. Removed after both pass.
-8. The same pages on a device. With VoiceOver: focus goes to the new
+7. The same pages on a device. With VoiceOver: focus goes to the new
    page's title, not its pinned button, and back to the home page on
    Cancel and Back. At AX3: a tap on the status bar still scrolls "What's
    shared" to its top with the home page's scroll view under it. Removed
