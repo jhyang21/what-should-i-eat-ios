@@ -6,8 +6,10 @@
 
 Config/name.json holds the App Store name and subtitle, the Home Screen label
 and the retired names. To rename the app, edit that file (add the old name to
-`retired`), then run this script. It works out every new text first and writes
-only if the result has no problem, so a failed run changes nothing.
+`retired`, unless only its capitals or its question mark change), then run this
+script. It works out every new text first and writes only if the result has no
+problem, and it puts the old files back if a write fails, so a failed run
+changes nothing.
 
 What fails:
 - a field of the source that is malformed, too long, or against Apple's rules;
@@ -20,8 +22,10 @@ What fails:
 
 A name matches in any capitals, anywhere, through Markdown marks and over a
 line break. A retired name that is also an ordinary phrase carries `copy`, the
-one exact form that is plain copy; every other form is the name. Parts of an
-identifier, address or path (FooBar, foo_bar, foo.app) never match.
+one exact form that is plain copy; every other form is the name. A one-word
+name does not match inside an identifier, address or path (foo_bar, foo.app),
+and it must be a made-up word: every use of an ordinary one would count as the
+name. Marks inside a word (**P**late) hide a name.
 
 Tests: scripts/tests/test_app_name.py.
 """
@@ -47,7 +51,7 @@ LABEL = re.compile(r"(<key>CFBundleDisplayName</key>\s*<string>)([^<]*)(</string
 LIMITS = {"storeName": 30, "subtitle": 30, "homeScreenLabel": 12}
 FILLER = re.compile(r"\bapp\b|(?<!-)\bfree\b|[$€£¥]", re.IGNORECASE)
 # Characters that would need escaping in Swift, JSON or Markdown.
-UNSAFE = re.compile(r'["\\`*_]')
+UNSAFE = re.compile(r'["\\`*_\[\]]')
 
 # Lines that carry the name, each found exactly once in its file.
 LINES = {
@@ -71,31 +75,52 @@ INTERNAL = {
 SWIFT_SOURCES = re.compile(r"(?:App|Packages/[^/]+/Sources)/.*\.swift")
 MARKUP = {".html", ".plist", ".svg", ".xcprivacy", ".xml"}
 
-# Marks that dress words without being part of them, and the space between two
-# words of a name: marks and at most one line break.
-MARKS = r"""[*_`~#>/"“”]"""
-GAP = rf"(?={MARKS}*\s)(?:{MARKS}|[^\S\n])*\n?(?:{MARKS}|[^\S\n])*"
-# A name's edges: no letter or digit, nor one across the joint of an
-# identifier, address or path.
-BEFORE = r"(?<![^\W_])(?<![^\W_][_./])(?<!@)"
-AFTER = r"(?![^\W_])(?![_./@][^\W_])"
-SPELLINGS = {"&": "&(?:amp;)?", "<": "(?:<|&lt;)", ">": "(?:>|&gt;)", "'": "(?:['’]|&#39;|&apos;)"}
+# Marks that dress words without being part of them: those that open a line, and
+# those that come in pairs. An apostrophe inside a word is no mark.
+LEAD = r"[#>/]"
+PAIR = (r"""(?:[*_`~"“”\[]|(?<![^\W_])['‘’]|['’](?![^\W_])|\\(?![nrt])|\](?:\([^()\n]*\))?"""
+        r"""|</?(?:a|b|code|em|i|mark|small|span|strong|u)\b[^<>\n]*>)""")
+MARK = rf"(?:{LEAD}|{PAIR})"
+# Space on one line, as text, HTML or an escape in a string literal writes it.
+BLANK = r"(?:[^\S\n]|&nbsp;|\\[nrt]|<br\s*/?>)"
+# Between two words of a name: space and marks, over at most one line break.
+GAP = rf"(?={MARK}*(?:{BLANK}|\n))(?:{MARK}|{BLANK})*(?:\n(?:{MARK}|{BLANK})*)?"
+# A name's edges: no letter or digit. A one-word name also may not be joined to
+# one, since it is then part of an identifier, address or path.
+BEFORE = r"(?:(?<=\\[nrt])|(?<![^\W_]))"
+AFTER = r"(?![^\W_])"
+BEFORE_WORD = r"(?:(?<=\\[nrt])|(?<![^\W_])(?<![^\W_][_./])(?<!@))"
+AFTER_WORD = r"(?![^\W_])(?![_./@][^\W_])"
+SPELLINGS = {
+    "&": "&(?:amp;|#38;|#x26;)?",
+    "<": "(?:<|&lt;)",
+    ">": "(?:>|&gt;)",
+    "'": "(?:['’]|&#0?39;|&#x27;|&apos;|&rsquo;|&#8217;|&#x2019;)",
+}
 
 
 def plain(text):
     """`text` without marks, entities, curly apostrophes or extra space."""
-    return " ".join(re.sub(MARKS, "", html.unescape(text)).replace("’", "'").split())
+    text = re.sub(MARK, "", re.sub(BLANK, " ", text))
+    return " ".join(html.unescape(text).replace("’", "'").split())
+
+
+def same_name(one, other):
+    """Whether the matcher would take one name for the other."""
+    return plain(one).casefold().rstrip("?") == plain(other).casefold().rstrip("?")
 
 
 def words(text):
-    return set(re.findall(r"\w+(?:'\w+)*", plain(text).lower()))
+    text = html.unescape(text).replace("’", "'").lower()
+    return set(re.findall(r"[^\W_]+(?:'[^\W_]+)*", text))
 
 
 def pattern(name):
     """A regex for `name` in any dress; a final question mark is optional."""
-    body = GAP.join("".join(SPELLINGS.get(c, re.escape(c)) for c in word)
-                    for word in name.replace("’", "'").rstrip("?").split())
-    return BEFORE + body + AFTER + (rf"(?:{MARKS}*\?)?" if name.endswith("?") else "")
+    parts = ["".join(SPELLINGS.get(c, re.escape(c)) for c in word)
+             for word in name.replace("’", "'").rstrip("?").split()]
+    before, after = (BEFORE, AFTER) if len(parts) > 1 else (BEFORE_WORD, AFTER_WORD)
+    return before + GAP.join(parts) + after + (rf"(?:{MARK}*\?)?" if name.endswith("?") else "")
 
 
 def retired_problems(retired):
@@ -104,7 +129,7 @@ def retired_problems(retired):
     problems = []
     for entry in retired:
         if not isinstance(entry, dict) or not {"name"} <= set(entry) <= {"name", "copy"} or not all(
-                isinstance(value, str) and words(value) for value in entry.values()):
+                isinstance(value, str) and value.isprintable() and words(value) for value in entry.values()):
             problems.append(f"{SOURCE}: retired entry {entry!r} needs a name, and may have copy, each with words")
         elif "copy" in entry and (entry["copy"] == entry["name"] or not re.fullmatch(
                 pattern(entry["name"]), entry["copy"], re.IGNORECASE)):
@@ -119,12 +144,13 @@ def source_problems(source):
     problems = retired_problems(source["retired"])
     for key, limit in LIMITS.items():
         value = source[key]
-        if not isinstance(value, str) or not words(value) or value != " ".join(value.split()):
-            problems.append(f"{SOURCE}: {key} is no text, has no words or has stray spaces")
+        if not isinstance(value, str) or not words(value) or not value.isprintable() or (
+                value != " ".join(value.split())):
+            problems.append(f"{SOURCE}: {key} is no text, has no words, or has stray spaces or unprintable characters")
         elif len(value) > limit:
             problems.append(f"{SOURCE}: {key} has {len(value)} characters; the limit is {limit}")
         elif UNSAFE.search(value):
-            problems.append(f"{SOURCE}: {key} holds one of \" \\ ` * _")
+            problems.append(f"{SOURCE}: {key} holds one of \" \\ ` * _ [ ]")
     if problems:
         return problems
     for key in ("storeName", "subtitle"):
@@ -132,9 +158,9 @@ def source_problems(source):
             problems.append(f"{SOURCE}: {key} holds a price or a filler word")
     if shared := words(source["storeName"]) & words(source["subtitle"]):
         problems.append(f"{SOURCE}: the subtitle repeats the name's {', '.join(sorted(shared))}")
-    current = {source[key].casefold() for key in ("storeName", "homeScreenLabel")}
     problems += [f"{SOURCE}: {entry['name']!r} is both current and retired"
-                 for entry in source["retired"] if entry["name"].casefold() in current]
+                 for entry in source["retired"]
+                 if any(same_name(entry["name"], source[key]) for key in ("storeName", "homeScreenLabel"))]
     return problems
 
 
@@ -142,19 +168,17 @@ class Names:
     """Finds the current and the retired names in a text."""
 
     def __init__(self, source):
-        copy = {source["storeName"]: None, source["homeScreenLabel"]: None}
-        copy |= {entry["name"]: entry.get("copy") for entry in source["retired"]}
-        self.retired = {entry["name"] for entry in source["retired"]}
-        self.copy = copy
-        self.names = sorted(copy, key=len, reverse=True)
-        self.regex = re.compile("|".join(f"({pattern(name)})" for name in self.names), re.IGNORECASE)
+        entries = {source["storeName"]: None, source["homeScreenLabel"]: None}
+        entries |= {entry["name"]: entry for entry in source["retired"]}
+        self.entries = sorted(entries.items(), key=lambda item: len(item[0]), reverse=True)
+        self.regex = re.compile("|".join(f"({pattern(name)})" for name, _ in self.entries), re.IGNORECASE)
 
     def uses(self, text):
         """(match, whether the name is retired) for each use; the longest name wins at a place."""
         for match in self.regex.finditer(text):
-            name = self.names[match.lastindex - 1]
-            if self.copy[name] is None or plain(match[0]) != plain(self.copy[name]):
-                yield match, name in self.retired
+            entry = self.entries[match.lastindex - 1][1]
+            if not entry or "copy" not in entry or plain(match[0]) != plain(entry["copy"]):
+                yield match, entry is not None
 
 
 def spelled(name, path):
@@ -167,7 +191,7 @@ def spelled(name, path):
 
 def marked_inside(match):
     """Whether marks split the name, so that replacing it could leave half a pair."""
-    return re.search(r'[*_`~"“”]', match[0]) is not None
+    return re.search(PAIR, match[0]) is not None
 
 
 def internal_entry(path):
@@ -200,15 +224,22 @@ def label_of(tree):
 def renamed(tree, source):
     """The tree with every surface written from the source."""
     names = Names(source)
+    name = source["storeName"]
+    old = tree.get(LISTING + "name.txt", "").strip()
+    restyled = old != name and same_name(old, name)
     new = dict(tree)
     for path, text in tree.items():
         if internal_entry(path):
             continue
+        for template in LINES.get(path, ()):
+            before, after = (template.format(name=spelled(value, path)) for value in (old, name))
+            text = re.sub(rf"^{re.escape(before)}$", lambda _: after, text, flags=re.MULTILINE)
         for match, retired in reversed(list(names.uses(text))):
-            if retired and not marked_inside(match):
-                text = text[:match.start()] + spelled(source["storeName"], path) + text[match.end():]
+            stale = retired or restyled and plain(match[0]) == plain(old)
+            if stale and not marked_inside(match):
+                text = text[:match.start()] + spelled(name, path) + text[match.end():]
         new[path] = text
-    new[LISTING + "name.txt"] = source["storeName"] + "\n"
+    new[LISTING + "name.txt"] = name + "\n"
     new[LISTING + "subtitle.txt"] = source["subtitle"] + "\n"
     if PLIST in new:
         new[PLIST] = LABEL.sub(lambda m: m[1] + escape(source["homeScreenLabel"]) + m[3], new[PLIST])
@@ -216,10 +247,11 @@ def renamed(tree, source):
 
 
 def forgotten(tree, source):
-    """The public names a rename would replace that the source does not retire."""
-    known = {source["storeName"], source["homeScreenLabel"], *(entry["name"] for entry in source["retired"])}
-    old = {tree.get(LISTING + "name.txt", "").strip(), label_of(tree) or ""}
-    return [f"{SOURCE}: the name was {name!r}; add it to retired" for name in sorted(old - known - {""})]
+    """The public names a rename would replace that the source does not know."""
+    known = [source["storeName"], source["homeScreenLabel"], *(entry["name"] for entry in source["retired"])]
+    old = {tree.get(LISTING + "name.txt", "").strip(), label_of(tree) or ""} - {""}
+    return [f"{SOURCE}: the name was {name!r}; add it to retired, or restore the file if that was a mistake"
+            for name in sorted(old) if not any(same_name(name, other) for other in known)]
 
 
 def tree_problems(tree, source):
@@ -262,6 +294,22 @@ def tree_problems(tree, source):
     return problems
 
 
+def write_all(root, texts):
+    """Write every text, or put back what was there and raise."""
+    files = {root / path: text.encode("utf-8") for path, text in texts.items()}
+    before = {file: file.read_bytes() if file.exists() else None for file in files}
+    try:
+        for file, data in files.items():
+            file.write_bytes(data)
+    except OSError:
+        for file, data in before.items():
+            if data is None:
+                file.unlink(missing_ok=True)
+            elif file.read_bytes() != data:
+                file.write_bytes(data)
+        raise
+
+
 def main(argv=None, root=ROOT, paths=None):
     parser = argparse.ArgumentParser(description="Write or check every place that carries the app's name.")
     parser.add_argument("--check", action="store_true", help="write nothing; exit 1 on any problem")
@@ -278,11 +326,11 @@ def main(argv=None, root=ROOT, paths=None):
         if not args.check:
             print("app_name: wrote nothing", file=sys.stderr)
         return 1
-    for path, text in new.items():
-        if text != tree.get(path):
-            (root / path).write_text(text, encoding="utf-8", newline="\n")
-            print(f"wrote {path}")
-    print(f"app_name: every surface says {source['storeName']!r}")
+    changed = {path: text for path, text in new.items() if text != tree.get(path)}
+    write_all(root, changed)
+    for path in changed:
+        print(f"wrote {path}")
+    print(f"app_name: every surface says {source['storeName']!a}")
     return 0
 
 

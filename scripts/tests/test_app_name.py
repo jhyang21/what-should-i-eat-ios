@@ -62,13 +62,17 @@ class SourceTests(unittest.TestCase):
         self.assertIn("filler", self.problems(subtitle="Free dinner picks"))
         self.assertEqual(self.problems(subtitle="Nut-free happy dinners"), "")
         self.assertIn("repeats the name's oracle", self.problems(subtitle="Your dinner oracle"))
+        self.assertIn("repeats the name's fork", self.problems(storeName="Forkly Fork", subtitle="Lunch/fork sorted"))
         self.assertEqual(self.problems(storeName="Pat's Fork", subtitle="What’s for dinner"), "")
 
     def test_malformed_fields_fail(self):
         for changes, message in [
             ({"subtitle": ""}, "no words"), ({"storeName": "Fork  Oracle"}, "stray spaces"),
             ({"storeName": 7}, "no text"), ({"storeName": 'Fork "O"'}, "holds one of"), ({"extra": 1}, "exactly these keys"),
+            ({"subtitle": "Dinner \ud83c solved"}, "unprintable"), ({"retired": retired("Pal\x01")}, "needs a name"),
             ({"retired": retired("FORK ORACLE")}, "both current and retired"),
+            ({"retired": retired("Fork Oracle?")}, "both current and retired"),
+            ({"storeName": "Pat’s", "retired": retired("Pat's")}, "both current and retired"),
             ({"retired": "Plate Pal"}, "must be a list"), ({"retired": ["Plate Pal"]}, "needs a name"),
             ({"retired": retired("")}, "needs a name"), ({"retired": retired("?")}, "needs a name"),
             ({"retired": [{"copy": "plate pal"}]}, "needs a name"),
@@ -95,8 +99,15 @@ class MatchTests(unittest.TestCase):
         for form, count in [("Which way is dinner?", 0), ("Which Way Is Dinner?", 1)]:
             split = form.replace(" is ", " **is** ").replace(" Is ", " **Is** ")
             for text in [f"Welcome to {form}", f"Welcome to **{form}**", f"_{form}_", f"`{form}`", f"## {form}",
-                         f"> {form}", f'"{form}"', f"“{form}”", f"<b>{form}</b>", split, f"**{form[:-1]}**?"]:
+                         f"> {form}", f'"{form}"', f"“{form}”", f"<b>{form}</b>", split, f"**{form[:-1]}**?",
+                         f"[{form[:-1]}](https://a.example/b)?", f"'{form[:-1]}'?", f"<b>{form[:-1]}</b>?"]:
                 self.assertEqual(len(used(text)), count, text)
+
+    def test_links_tags_and_escapes_do_not_hide_a_name(self):
+        for text in ["[Plate](u) Pal", "Plate [Pal](u)", "Plate <b>Pal</b>", "Plate&nbsp;Pal", "Plate<br>Pal",
+                     "Plate\\\nPal", r"Hi\nPlate Pal", r"Plate\nPal", "iOS/Plate Pal", "Plate Pal.Then"]:
+            self.assertEqual(used(text), ["Plate Pal"], text)
+        self.assertEqual(len(used(r"Hi\nForkly", retired=retired("Forkly"))), 1)
 
     def test_a_name_is_found_over_one_line_break_only(self):
         for text in ["the Plate\nPal page", "/// the Plate\n/// Pal page", "> the Plate\n> Pal page"]:
@@ -116,7 +127,8 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(used("Plate Pal\nPlus and Plate Pal", storeName="Plate Pal Plus"), ["Plate Pal"])
 
     def test_apostrophes_and_entities_match_in_each_spelling(self):
-        for text in ["Pat's Fork & Co", "Pat’s Fork &amp; Co", "Pat&#39;s Fork &amp; Co"]:
+        for text in ["Pat's Fork & Co", "Pat’s Fork &amp; Co", "Pat&#39;s Fork &amp; Co", "Pat&#x27;s Fork &#38; Co",
+                     r"Pat&rsquo;s Fork \& Co"]:
             self.assertEqual(len(used(text, retired=retired("Pat's Fork & Co"))), 1, text)
 
 
@@ -212,6 +224,41 @@ class SmallTreeTests(TreeCase):
         self.put_source(homeScreenLabel="Forky")
         self.assert_fails("the name was 'Oracle'")
 
+    def test_a_longer_store_name_may_keep_the_label(self):
+        self.put("about.md", "FORK ORACLE and Fork Oracle\n")
+        self.assert_writes()
+        self.put_source(storeName="Fork Oracle: Lunch Picks")
+        self.assert_fails("keywords.txt: repeats lunch")
+        self.put("fastlane/metadata/en-US/keywords.txt", "noodles\n")
+        self.assert_writes()
+        self.assertIn("# Fork Oracle: Lunch Picks\n", self.tree()["README.md"])
+        self.assertIn("<string>Fork Oracle</string>", self.tree()["App/Info.plist"])
+
+    def test_new_capitals_need_no_retired_entry(self):
+        self.put("about.md", "Fork Oracle picks.\n")
+        self.assert_writes()
+        self.put_source(storeName="FORK Oracle", homeScreenLabel="FORK Oracle")
+        self.assert_writes()
+        self.assertIn("# FORK Oracle\n", self.tree()["README.md"])
+        self.assertEqual(self.tree()["about.md"], "FORK Oracle picks.\n")
+
+    def test_a_write_that_fails_puts_the_old_files_back(self):
+        before = self.tree()
+        write = Path.write_bytes
+        calls = []
+
+        def fail_second(file, data):
+            calls.append(file)
+            if len(calls) == 2:
+                write(file, b"")
+                raise PermissionError(file)
+            return write(file, data)
+
+        with mock.patch.object(Path, "write_bytes", fail_second), self.assertRaises(PermissionError):
+            self.run_main()
+        self.assertGreater(len(calls), 2)
+        self.assertEqual(self.tree(), before)
+
     def test_a_problem_in_any_file_writes_nothing(self):
         self.put("z.md", "The **Plate** Pal page\n")
         self.assert_fails("z.md:1: retired name 'Plate Pal'; marks split it")
@@ -245,9 +292,9 @@ class SmallTreeTests(TreeCase):
 
     def test_a_keyword_that_repeats_the_name_or_subtitle_fails(self):
         self.assert_writes()
-        for word in ["oracle", "Dinner"]:
+        for word in ["oracle", "Dinner", "snack/oracle"]:
             self.put("fastlane/metadata/en-US/keywords.txt", f"lunch,{word}\n")
-            self.assert_fails(f"keywords.txt: repeats {word.lower()}", "--check")
+            self.assert_fails(f"keywords.txt: repeats {word.lower().split('/')[-1]}", "--check")
 
     def test_an_internal_entry_with_nothing_to_cover_fails(self):
         self.assert_writes()
