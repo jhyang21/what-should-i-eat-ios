@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import plistlib
 import sys
 import tempfile
 import unittest
@@ -13,11 +14,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import app_name  # noqa: E402
 
+QUESTION = {"name": "Which Way Is Dinner?", "copy": "Which way is dinner?"}
 SOURCE = {
     "storeName": "Fork Oracle",
     "subtitle": "Which way is dinner? Solved.",
     "homeScreenLabel": "Fork Oracle",
-    "retired": ["Which Way Is Dinner?", "Plate Pal"],
+    "retired": [QUESTION, {"name": "Plate Pal"}],
 }
 PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
@@ -31,13 +33,19 @@ PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
+def retired(*names):
+    return [name if isinstance(name, dict) else {"name": name} for name in names]
+
+
 def used(text, **changes):
-    return [text[a:b] for a, b in app_name.retired_uses(text, {**SOURCE, **changes})]
+    """The retired names `text` uses, without their marks."""
+    names = app_name.Names({**SOURCE, **changes})
+    return [app_name.plain(match[0]) for match, is_retired in names.uses(text) if is_retired]
 
 
 class SourceTests(unittest.TestCase):
     def problems(self, **changes):
-        return " ".join(app_name.field_problems({**SOURCE, **changes}))
+        return " ".join(app_name.source_problems({**SOURCE, **changes}))
 
     def test_a_sound_source_passes(self):
         self.assertEqual(self.problems(), "")
@@ -54,157 +62,215 @@ class SourceTests(unittest.TestCase):
         self.assertIn("filler", self.problems(subtitle="Free dinner picks"))
         self.assertEqual(self.problems(subtitle="Nut-free happy dinners"), "")
         self.assertIn("repeats the name's oracle", self.problems(subtitle="Your dinner oracle"))
+        self.assertEqual(self.problems(storeName="Pat's Fork", subtitle="What’s for dinner"), "")
 
-    def test_blank_stray_missing_and_reused_values_fail(self):
-        self.assertIn("empty", self.problems(subtitle=""))
-        self.assertIn("stray spaces", self.problems(storeName="Fork  Oracle"))
-        self.assertIn("both current and retired", self.problems(retired=["Fork Oracle"]))
-        self.assertIn("exactly these keys", self.problems(extra=1))
+    def test_malformed_fields_fail(self):
+        for changes, message in [
+            ({"subtitle": ""}, "no words"), ({"storeName": "Fork  Oracle"}, "stray spaces"),
+            ({"storeName": 7}, "no text"), ({"storeName": 'Fork "O"'}, "holds one of"), ({"extra": 1}, "exactly these keys"),
+            ({"retired": retired("FORK ORACLE")}, "both current and retired"),
+            ({"retired": "Plate Pal"}, "must be a list"), ({"retired": ["Plate Pal"]}, "needs a name"),
+            ({"retired": retired("")}, "needs a name"), ({"retired": retired("?")}, "needs a name"),
+            ({"retired": [{"copy": "plate pal"}]}, "needs a name"),
+            ({"retired": [{"name": "Plate Pal", "copy": "a pal"}]}, "in other capitals"),
+            ({"retired": [{"name": "Plate Pal", "copy": "Plate Pal"}]}, "in other capitals"),
+        ]:
+            self.assertIn(message, self.problems(**changes), changes)
 
 
-class NameOrCopyTests(unittest.TestCase):
-    """The one rule that tells a retired name from the same words as copy."""
+class MatchTests(unittest.TestCase):
+    def test_a_name_matches_in_any_capitals_and_place(self):
+        for text in ["Plate Pal", "# plate pal", "PLATE PAL picks", "Plate pal: ramen.", "your plate pal", "Plate Pal-style"]:
+            self.assertEqual(len(used(text)), 1, text)
+        for text in ["# Forkly", "Forkly picks.", "**Forkly**", "_forkly_", "Try forkly."]:
+            self.assertEqual(len(used(text, retired=retired("Forkly"))), 1, text)
 
-    def test_title_case_is_the_name(self):
-        for text in ["Which Way Is Dinner? Privacy", "the Which Way Is Dinner app", "WHICH WAY IS DINNER?",
-                     "Which way Is dinner?", "Welcome to Which Way Is Dinner!", "Try Plate Pal", "PLATE PAL"]:
+    def test_only_the_exact_copy_form_is_copy(self):
+        for text in ["Which way is dinner?", "Which way is dinner? Solved.", "ask: Which way\nis dinner?"]:
+            self.assertEqual(used(text), [], text)
+        for text in ["Which Way Is Dinner?", "WHICH WAY IS DINNER?", "which way is dinner?", "Which way is dinner"]:
             self.assertEqual(len(used(text)), 1, text)
 
-    def test_a_whole_question_in_sentence_case_is_copy(self):
-        for text in ["Which way is dinner?", "Which way is dinner? Solved.", '"Which way is dinner?" is the question.',
-                     "Ask which way is dinner?", "Hungry. Which way is dinner?", "It asks: Which way is dinner?",
-                     "# A heading\n\nWhich way is dinner?\n\nnext", "<string>Which way is dinner?</string>"]:
+    def test_marks_do_not_change_the_verdict(self):
+        for form, count in [("Which way is dinner?", 0), ("Which Way Is Dinner?", 1)]:
+            split = form.replace(" is ", " **is** ").replace(" Is ", " **Is** ")
+            for text in [f"Welcome to {form}", f"Welcome to **{form}**", f"_{form}_", f"`{form}`", f"## {form}",
+                         f"> {form}", f'"{form}"', f"“{form}”", f"<b>{form}</b>", split, f"**{form[:-1]}**?"]:
+                self.assertEqual(len(used(text)), count, text)
+
+    def test_a_name_is_found_over_one_line_break_only(self):
+        for text in ["the Plate\nPal page", "/// the Plate\n/// Pal page", "> the Plate\n> Pal page"]:
+            self.assertEqual(used(text), ["Plate Pal"], text)
+        self.assertEqual(used("One plate\n\nPal two"), [])
+
+    def test_identifiers_addresses_and_paths_are_not_the_name(self):
+        for text in ["PlatePal", "plate-pal", "plate_pal", "com.example.platepal"]:
             self.assertEqual(used(text), [], text)
+        for text in ["https://forkly.app/privacy", "com.example.forkly", "docs/forkly.md", "my_forkly", "forkly_id",
+                     "hi@forkly.app", "Forklyish"]:
+            self.assertEqual(used(text, retired=retired("Forkly")), [], text)
 
-    def test_a_question_used_as_a_name_is_caught_in_sentence_case_too(self):
-        for text in ["Which way is dinner? is an iPhone app", "Which way is dinner?\niPhone app",
-                     "Welcome to Which way is dinner?", "Open Which way is dinner? Then tap.",
-                     "Which way is dinner helps you"]:
-            self.assertEqual(len(used(text)), 1, text)
+    def test_the_longest_name_wins_at_a_place(self):
+        both = retired("Plate Pal", "Plate Pal Plus")
+        self.assertEqual(used("Try Plate Pal Plus now, Plate Pal", retired=both), ["Plate Pal Plus", "Plate Pal"])
+        self.assertEqual(used("Plate Pal\nPlus and Plate Pal", storeName="Plate Pal Plus"), ["Plate Pal"])
 
-    def test_ordinary_words_of_a_name_that_is_no_question_are_copy(self):
-        for text in ["your plate pal", "Plate pal: ramen."]:
-            self.assertEqual(used(text), [], text)
-
-    def test_the_word_i_keeps_its_capital_in_copy(self):
-        retired = ["Where Do I Go?"]
-        self.assertEqual(used("Where do I go?", retired=retired), [])
-        self.assertEqual(len(used("where do i go?", retired=retired)), 1)
-
-    def test_a_name_split_over_lines_is_found(self):
-        for text in ["the Which Way\nIs Dinner? page", "/// the Which\n/// Way Is Dinner? page"]:
-            self.assertEqual(len(used(text)), 1, text)
-
-    def test_identifiers_are_not_the_name(self):
-        for text in ["WhichWayIsDinner", "which-way-is-dinner", "com.example.whichwayisdinner", "plate_pal"]:
-            self.assertEqual(used(text), [], text)
-
-    def test_a_retired_name_inside_the_current_one_is_not_a_use(self):
-        self.assertEqual(used("Plate Pal Plus and Plate Pal", storeName="Plate Pal Plus"), ["Plate Pal"])
+    def test_apostrophes_and_entities_match_in_each_spelling(self):
+        for text in ["Pat's Fork & Co", "Pat’s Fork &amp; Co", "Pat&#39;s Fork &amp; Co"]:
+            self.assertEqual(len(used(text, retired=retired("Pat's Fork & Co"))), 1, text)
 
 
-class TreeTests(unittest.TestCase):
-    """A small repo, checked and written through main()."""
+class TreeCase(unittest.TestCase):
+    """A small repo in a temporary folder, checked and written through main()."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.files = {
-            "Config/name.json": json.dumps(SOURCE),
-            "App/Info.plist": PLIST,
-            "App/View.swift": 'Text("Hungry?")\n',
-            "fastlane/metadata/en-US/name.txt": "Which Way Is Dinner?\n",
-            "fastlane/metadata/en-US/subtitle.txt": "Old\n",
-            "README.md": "# Which Way Is Dinner?\n\nWhich way is dinner?\n",
-            "logs/run.log": 'affecting "Which Way Is Dinner?" Application\n',
-        }
-        for path, text in self.files.items():
-            self.put(path, text)
-        for attribute, value in [("LINES", {"README.md": ("# {name}",)}), ("INTERNAL", {"logs/": "recorded"})]:
-            patch = mock.patch.object(app_name, attribute, value)
-            patch.start()
-            self.addCleanup(patch.stop)
+        self.paths = set()
+
+    def patch(self, attribute, value):
+        patch = mock.patch.object(app_name, attribute, value)
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def put(self, path, text):
         file = self.root / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text, encoding="utf-8")
-        self.files[path] = text
+        self.paths.add(path)
 
-    def read(self, path):
-        return (self.root / path).read_text(encoding="utf-8")
+    def put_source(self, **changes):
+        self.put(app_name.SOURCE, json.dumps({**SOURCE, **changes}))
+
+    def tree(self):
+        return {path: (self.root / path).read_text(encoding="utf-8") for path in self.paths}
 
     def run_main(self, *args):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-            status = app_name.main(list(args), root=self.root, paths=sorted(self.files))
+            status = app_name.main(list(args), root=self.root, paths=sorted(self.paths))
         return status, out.getvalue()
 
-    def assert_check_fails(self, words):
+    def assert_writes(self):
+        status, out = self.run_main()
+        self.assertEqual(status, 0, out)
         status, out = self.run_main("--check")
+        self.assertEqual(status, 0, out)
+
+    def assert_fails(self, message, *args):
+        """The run fails with the message and changes no file."""
+        before = self.tree()
+        status, out = self.run_main(*args)
         self.assertEqual(status, 1)
-        self.assertIn(words, out)
+        self.assertIn(message, out)
+        self.assertEqual(self.tree(), before)
 
-    def test_one_edit_to_the_source_renames_every_surface(self):
-        self.assertEqual(self.run_main("--check")[0], 1)
-        self.assertEqual(self.read("README.md"), self.files["README.md"], "--check writes nothing")
-        self.assertEqual(self.run_main()[0], 0)
-        self.assertEqual(self.run_main("--check")[0], 0)
-        self.assertEqual(self.read("README.md"), "# Fork Oracle\n\nWhich way is dinner?\n")
-        self.assertEqual(self.read("App/Info.plist"), PLIST.replace("Which Way Is Dinner?", "Fork Oracle"))
-        self.assertEqual(self.read("logs/run.log"), self.files["logs/run.log"])
 
-        again = {**SOURCE, "storeName": "Spoon & Co", "homeScreenLabel": "Spoon & Co",
-                 "retired": [*SOURCE["retired"], "Fork Oracle"]}
-        self.put("Config/name.json", json.dumps(again))
-        self.assertEqual(self.run_main()[0], 0)
-        self.assertEqual(self.run_main("--check")[0], 0)
-        self.assertEqual(self.read("README.md"), "# Spoon & Co\n\nWhich way is dinner?\n")
-        self.assertIn("<string>Spoon &amp; Co</string>", self.read("App/Info.plist"))
+class SmallTreeTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.patch("LINES", {"README.md": ("# {name}",)})
+        self.patch("INTERNAL", {"logs/": "recorded"})
+        self.put_source()
+        self.put("App/Info.plist", PLIST)
+        self.put("App/View.swift", 'Text("Hungry?")\n')
+        self.put("fastlane/metadata/en-US/name.txt", "Which Way Is Dinner?\n")
+        self.put("fastlane/metadata/en-US/subtitle.txt", "Old\n")
+        self.put("fastlane/metadata/en-US/keywords.txt", "lunch,noodles\n")
+        self.put("README.md", "# Which Way Is Dinner?\n\nWhich way is dinner?\n")
+        self.put("logs/run.log", 'affecting "Which Way Is Dinner?" Application\n')
 
-    def test_a_rename_that_forgets_the_old_name_stops(self):
-        self.run_main()
-        self.put("Config/name.json", json.dumps({**SOURCE, "storeName": "Spoon Sage"}))
-        with self.assertRaisesRegex(SystemExit, "Fork Oracle.*add it to `retired`"):
-            self.run_main()
+    def test_a_run_writes_every_surface_and_nothing_else(self):
+        before = self.tree()
+        self.assert_fails("differs from", "--check")
+        self.assert_writes()
+        after = self.tree()
+        self.assertEqual(after["README.md"], "# Fork Oracle\n\nWhich way is dinner?\n")
+        self.assertEqual(after["App/Info.plist"], PLIST.replace("Which Way Is Dinner?", "Fork Oracle"))
+        self.assertEqual(after["logs/run.log"], before["logs/run.log"])
+
+    def test_markup_characters_are_escaped_by_file_type(self):
+        self.put("page.html", "<title>Plate Pal</title>\n")
+        self.put_source(storeName="Fork & <Co>", homeScreenLabel="F & <Co>")
+        self.assert_writes()
+        tree = self.tree()
+        self.assertEqual(plistlib.loads(tree["App/Info.plist"].encode())["CFBundleDisplayName"], "F & <Co>")
+        self.assertEqual(tree["page.html"], "<title>Fork &amp; &lt;Co&gt;</title>\n")
+        self.assertIn("# Fork & &lt;Co>\n", tree["README.md"])
+        self.assertEqual(tree["fastlane/metadata/en-US/name.txt"], "Fork & <Co>\n")
+        self.put_source(retired=[*SOURCE["retired"], *retired("Fork & <Co>", "F & <Co>")])
+        self.assert_writes()
+        self.assertEqual(self.tree()["page.html"], "<title>Fork Oracle</title>\n")
+
+    def test_a_rename_that_forgets_an_old_name_writes_nothing(self):
+        self.assert_writes()
+        self.put_source(storeName="Spoon Sage", homeScreenLabel="Spoon Sage")
+        self.assert_fails("the name was 'Fork Oracle'")
+        self.put_source(homeScreenLabel="Oracle")
+        self.assert_writes()
+        self.put_source(homeScreenLabel="Forky")
+        self.assert_fails("the name was 'Oracle'")
+
+    def test_a_problem_in_any_file_writes_nothing(self):
+        self.put("z.md", "The **Plate** Pal page\n")
+        self.assert_fails("z.md:1: retired name 'Plate Pal'; marks split it")
+        self.put("z.md", "")
+        self.put("App/Info.plist", "<plist>")
+        self.assert_fails("App/Info.plist: display name is 'unreadable")
+        self.put("App/Info.plist", PLIST)
+        self.put_source(homeScreenLabel="Fork Oracle Pro")
+        self.assert_fails("the limit is 12")
 
     def test_each_surface_that_drifts_fails(self):
-        self.run_main()
+        self.assert_writes()
         for path in ["App/Info.plist", "fastlane/metadata/en-US/name.txt", "fastlane/metadata/en-US/subtitle.txt",
                      "README.md"]:
-            right = self.read(path)
+            right = self.tree()[path]
             self.put(path, right.replace("Fork Oracle", "Fork Orakel").replace("Solved", "Done"))
-            self.assert_check_fails(path)
+            self.assert_fails(path, "--check")
             self.put(path, right)
-        self.assertEqual(self.run_main("--check")[0], 0)
 
-    def test_the_old_name_in_a_new_file_fails(self):
-        self.run_main()
-        self.put("docs/new.md", "One\nWhich Way Is Dinner? helps.\n")
-        self.assert_check_fails("docs/new.md:2: retired name")
+    def test_a_retired_name_in_a_new_file_fails(self):
+        self.assert_writes()
+        self.put("docs/new.md", "One\nplate pal helps.\n")
+        self.assert_fails("docs/new.md:2: retired name", "--check")
 
-    def test_the_name_written_out_in_swift_fails(self):
-        self.run_main()
-        self.put("Packages/Kit/Sources/Kit/About.swift", 'Text("Fork Oracle")\n')
-        self.assert_check_fails("About.swift: writes out the app's name")
+    def test_the_name_or_label_written_out_in_swift_fails(self):
+        self.put_source(homeScreenLabel="Forky")
+        self.assert_writes()
+        for literal in ["Fork Oracle", "Forky"]:
+            self.put("Packages/Kit/Sources/Kit/About.swift", f'Text("{literal}")\n')
+            self.assert_fails("About.swift:1: writes out the app's name", "--check")
+
+    def test_a_keyword_that_repeats_the_name_or_subtitle_fails(self):
+        self.assert_writes()
+        for word in ["oracle", "Dinner"]:
+            self.put("fastlane/metadata/en-US/keywords.txt", f"lunch,{word}\n")
+            self.assert_fails(f"keywords.txt: repeats {word.lower()}", "--check")
 
     def test_an_internal_entry_with_nothing_to_cover_fails(self):
-        self.run_main()
+        self.assert_writes()
         self.put("logs/run.log", "clean\n")
-        self.assert_check_fails("INTERNAL lists logs/")
-
-    def test_a_source_over_a_limit_writes_nothing(self):
-        self.put("Config/name.json", json.dumps({**SOURCE, "homeScreenLabel": "Fork Oracle Pro"}))
-        self.assertEqual(self.run_main()[0], 1)
-        self.assertEqual(self.read("README.md"), self.files["README.md"])
+        self.assert_fails("INTERNAL lists logs/", "--check")
 
 
-class RepoTests(unittest.TestCase):
-    def test_this_repo_passes(self):
-        source = app_name.load()
-        self.assertEqual(app_name.field_problems(source), [])
-        self.assertEqual(app_name.surface_problems(app_name.ROOT, source, app_name.tracked()), [])
+class RenameChainTests(TreeCase):
+    def test_two_more_renames_cost_one_edit_each(self):
+        """On a copy of this repo's own surfaces: to a one-word name, then to a two-word one."""
+        self.patch("INTERNAL", {})
+        listing = [app_name.LISTING + name for name in ("name.txt", "subtitle.txt", "keywords.txt")]
+        for path in [app_name.SOURCE, app_name.PLIST, *listing, *app_name.LINES, "design/DesignDoc.md"]:
+            self.put(path, (app_name.ROOT / path).read_text(encoding="utf-8"))
+        source = json.loads(self.tree()[app_name.SOURCE])
+        for name in ["Zorbly", "Spoon Sage"]:
+            old = source["storeName"]
+            source |= {"storeName": name, "homeScreenLabel": name, "retired": [*source["retired"], {"name": old}]}
+            self.put(app_name.SOURCE, json.dumps(source))
+            self.assert_writes()
+            for path, text in self.tree().items():
+                if path != app_name.SOURCE:
+                    self.assertNotIn(old.casefold(), text.casefold(), path)
 
 
 if __name__ == "__main__":

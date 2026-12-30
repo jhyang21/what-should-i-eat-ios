@@ -211,10 +211,10 @@ needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
 `LSRequiresIPhoneOS = true`. No iPad screenshots are needed.
 
 **L6. Metadata lengths.** Checked with a script against Apple's limits:
-name 11/30, subtitle 26/30 (`scripts/app_name.py --check` holds both),
 promotional text 95/170, description about 1,130/4,000, keywords 95/100
-bytes (no repeats, none of the name's or subtitle's words, no other app or
-company names), review notes about 1,900/4,000 bytes.
+bytes (no repeats, no other app or company names), review notes about
+1,900/4,000 bytes. `scripts/app_name.py --check` holds the name and subtitle
+to their limits, and the keywords to none of their words.
 
 **L7. Placeholders.** `fastlane/metadata/copyright.txt`,
 `en-US/support_url.txt`, `marketing_url.txt` and `privacy_url.txt`, and the

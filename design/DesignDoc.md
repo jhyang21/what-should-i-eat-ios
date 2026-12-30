@@ -900,7 +900,7 @@ digits.
 
 The app's name has one source, `Config/name.json`. A view that shows it reads
 `CFBundleDisplayName` from the bundle, never a literal. "What should I eat?"
-in sentence case is copy: the question the app answers, not its name.
+in exactly this form is copy: the question the app answers, not its name.
 
 | Do | Don't |
 |---|---|
