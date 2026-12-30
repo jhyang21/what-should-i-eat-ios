@@ -101,6 +101,9 @@ public enum JSONValue: Sendable, Hashable {
         public var description: String { "JSON error at byte \(offset): \(reason)" }
     }
 
+    /// Throws on a repeated key. Keys repeat when `String ==` says so, unlike
+    /// `==` on two values: a `String`-keyed dictionary, which `plain` and
+    /// `JSONDecoder` give, holds canonically equivalent keys as one.
     public static func parse(_ data: Data) throws -> JSONValue {
         var p = Parser(bytes: Array(data))
         p.skipSpace()
@@ -153,7 +156,7 @@ public enum JSONValue: Sendable, Hashable {
                     guard i < bytes.count, bytes[i] == UInt8(ascii: ":") else { throw fail("expected ':'") }
                     i += 1
                     let v = try value(depth: depth + 1)
-                    if pairs.contains(where: { $0.0.unicodeScalars.elementsEqual(k.unicodeScalars) }) { throw fail("duplicate key \"\(k)\"") }
+                    if pairs.contains(where: { $0.0 == k }) { throw fail("duplicate key \"\(k)\"") }
                     pairs.append((k, v))
                     skipSpace()
                     guard i < bytes.count else { throw fail("unexpected end") }

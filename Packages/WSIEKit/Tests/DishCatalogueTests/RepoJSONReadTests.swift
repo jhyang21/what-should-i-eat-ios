@@ -27,7 +27,7 @@ import Testing
         ("Sources/WSIESim/Options.swift", 1, "a config that JSONValue merged"),
         ("Sources/WSIESim/SimUser.swift", 1, "a dish that it encoded"),
         ("Tests/DishCatalogueTests/JSONTextTests.swift", 2, "text that it encoded"),
-        ("Tests/DishCatalogueTests/LintTests.swift", 5, "values that JSONValue parsed, and text in the test"),
+        ("Tests/DishCatalogueTests/LintTests.swift", 5, "values that JSONValue parsed, an ingredient that it encoded, and text in the test"),
         ("Tests/DishCatalogueTests/RecordShapeTests.swift", 7, "values that JSONValue parsed"),
         ("Tests/DishCatalogueTests/VocabularyReferenceTests.swift", 2, "a vocabulary that it encoded"),
         ("Tests/DishEngineTests/BannedTextCallTests.swift", 6, "nothing: the names are text in its lists"),
@@ -37,7 +37,7 @@ import Testing
         ("Tests/DishEngineTests/HeldBackTests.swift", 2, "a vocabulary that it encoded"),
         ("Tests/DishEngineTests/SkeletonTests.swift", 1, "a generator that it encoded"),
         ("Tests/DishEngineTests/Support.swift", 3, "a dish that it encoded"),
-        ("Tests/WSIEDataTests/MigrationTests.swift", 2, "text in the test"),
+        ("Tests/WSIEDataTests/MigrationTests.swift", 2, "a place that it encoded, and text in the test"),
         ("Tests/WSIEDesignTests/DesignLogicTests.swift", 1, "the bundle that catalogue-lint wrote"),
         ("Tests/WSIEFeaturesTests/Decide/DecideCopyTests.swift", 1, "a restriction that it encoded"),
         ("Tests/WSIEFeaturesTests/Decide/DecideFailedWriteTests.swift", 5, "saved state that the app encoded"),
@@ -60,21 +60,36 @@ import Testing
         ("Sources", 60), ("Tests", 40), ("../../App", 1), ("../../AppTests", 1), ("../../UITests", 5),
     ]
 
-    static func matches(_ pattern: String, in text: String) -> Int {
-        let code = text.split(whereSeparator: \.isNewline)
-            .filter { !$0.drop(while: \.isWhitespace).starts(with: "//") }
-            .joined(separator: "\n")
+    static func ranges(_ pattern: String, in code: String) -> [Range<String.Index>] {
         let regex = try! NSRegularExpression(pattern: pattern)
-        return regex.numberOfMatches(in: code, range: NSRange(code.startIndex..., in: code))
+        return regex.matches(in: code, range: NSRange(code.startIndex..., in: code)).map { Range($0.range, in: code)! }
+    }
+
+    /// Whether the call whose arguments start `rest` has a `from:` of its own,
+    /// not one in a nested call. A call that never closes counts, so text the
+    /// scan cannot read is reported.
+    static func hasFromArgument(_ rest: Substring) -> Bool {
+        var depth = 1
+        var own = ""
+        for c in rest {
+            if c == ")" { depth -= 1 }
+            if depth == 0 { return !ranges(#"\bfrom\s*:"#, in: own).isEmpty }
+            if depth == 1 { own.append(c) }
+            if c == "(" { depth += 1 }
+        }
+        return true
     }
 
     /// The plain reads in `text`: each `decode(_:from:)` call not made on
     /// `JSONValue`, each decoder that is held to be called later, and each
     /// `jsonObject` call.
     static func plainReads(_ text: String) -> Int {
-        matches(#"(?<!\bJSONValue)\.decode\(\s*[^,()]*,\s*from:"#, in: text)
-            + matches(#"\bJSONDecoder\b(?!\(\)\s*\.decode\()"#, in: text)
-            + matches(#"\bJSONSerialization\s*\.\s*jsonObject\b"#, in: text)
+        let code = text.split(whereSeparator: \.isNewline)
+            .filter { !$0.drop(while: \.isWhitespace).starts(with: "//") }
+            .joined(separator: "\n")
+        return ranges(#"(?<!\bJSONValue)\.decode\("#, in: code).count { hasFromArgument(code[$0.upperBound...]) }
+            + ranges(#"\bJSONDecoder\b(?!\(\)\s*\.decode\()"#, in: code).count
+            + ranges(#"\bJSONSerialization\s*\.\s*jsonObject\b"#, in: code).count
     }
 
     @Test func everyPlainReadIsKnown() throws {
@@ -106,9 +121,15 @@ import Testing
         ("let d = JSONDecoder()\nlet o = try JSONSerialization.jsonObject(with: data)", 2),
         ("let d = JSONDecoder()\ntry d.decode(T.self, from: a)\ntry d.decode([T].self, from: Data(contentsOf: b))", 3),
         ("try JSONDecoder().decode(T.self, from: Fixture.data(name))", 1),
+        ("try JSONDecoder().decode(Dictionary<String, Int>.self, from: d)", 1),
+        ("try JSONDecoder().decode(type(of: x), from: d)", 1),
+        ("try JSONDecoder().decode(Pair<A, B>.self, from: Data(contentsOf: u))", 1),
+        ("try JSONDecoder().decode((A, B).self, from: d", 1),
         ("  /// JSONDecoder keeps one\n// JSONDecoder()", 0),
         ("try JSONValue.decode(T.self, from: Data(contentsOf: url))", 0),
+        ("try JSONValue.decode(Pair<A, B>.self, from: Data(contentsOf: url))", 0),
         ("try container.decode(T.self, forKey: .a)", 0),
+        ("try container.decode(T.self, forKey: key(from: name))\ntry f(from: d)", 0),
     ])
     func theScanFindsAPlainRead(text: String, count: Int) {
         #expect(Self.plainReads(text) == count)
@@ -118,6 +139,7 @@ import Testing
         #"{"a": 1, "a": 1}"#,
         #"{"a": 1, "b": {"c": 1, "c": 2}}"#,
         #"{"a": 1, "b": [{"c": 1, "\u0063": 2}]}"#,
+        #"{"a": 1, "caf\u00e9": 1, "cafe\u0301": 2}"#,
     ])
     func decodeRefusesARepeatedKey(_ json: String) throws {
         struct Holder: Decodable { let a: Int }
