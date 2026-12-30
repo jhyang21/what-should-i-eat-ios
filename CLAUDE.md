@@ -43,9 +43,9 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   (`docs/app-spec.md`, 7.4), which proves nothing about an Apple call;
   everything else is checked by GitHub Actions. One push
   per layer or feature; fix every error from a run in one commit.
-- **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation
-  only, never read the system clock or system RNG, and sort dictionary
-  keys before iterating. Same seed → same trace.
+- **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation and
+  `StrictJSON` only, never read the system clock or system RNG, and sort
+  dictionary keys before iterating. Same seed → same trace.
 - **Diet safety.** Diet and allergen facts are derived from ingredients,
   never hand-set. No API returns a "safe" boolean. Copy always says
   "typical recipe; confirm with the restaurant".
