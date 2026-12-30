@@ -2306,7 +2306,7 @@ class ScreenshotTrigger(unittest.TestCase):
         used = re.findall(r'"(\w+)"', declared.group(1))
         self.assertTrue(used)
         for target in ["TourAudit", *used]:
-            self.assertTrue(self.covered(kit / "Sources" / target / "Probe.swift", self.triggers()), target)
+            self.assertTrue(self.covered(kit / "Sources" / target / "Probe.swift", tour_scope.trigger_paths()), target)
 
     def test_the_script_xcodegen_runs_starts_the_tour(self):
         project = (self.ROOT / "project.yml").read_text(encoding="utf-8")
