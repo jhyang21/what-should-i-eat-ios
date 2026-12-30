@@ -34,8 +34,9 @@ runs the filter, and compares:
   is not shown.
 - `notices`: `null` when the dish fails and is not adaptable; otherwise (it
   passes, or it is shown with its ask) the full list, in order.
-  A `crossContact` item gives the class; its text is `crossContactNotice`
-  with `{class}` filled by that class's `sentenceLabel`.
+  A `crossContact` item gives its `classes`, in `allergenClasses` order;
+  its text is `crossContactNotice` with `{class}` filled by their
+  `sentenceLabel`s, joined "a, b and c".
 - `disclosures`: keys into `texts`, plus `customDisclosure` (from
   `enums.json`), in the order shown.
 - `customRejected` (when present): entries rejected at input: every result

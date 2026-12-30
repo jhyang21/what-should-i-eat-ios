@@ -23,6 +23,12 @@ Fails (exit 1) when a view file:
     vertical containerRelativeFrame, on a view that may hold text (anything
     but a shape, image, symbol, color, divider or spacer whose overlays and
     backgrounds hold no text; use minHeight),
+  - applies `.wsieShadow` to anything but a filled shape, right after its
+    `.fill` (on a view with content, each text and image casts its own
+    shadow; DesignDoc.md, section 1), or calls `.shadow` outside
+    Elevation.swift,
+  - sets a sheet's detents: every sheet opens at full height, the system's
+    default (DesignDoc.md, section 2, Sheet),
   - reads Reduce Motion outside Motion.swift (CLAUDE.md, Design),
   - has copy (a string literal) that makes a diet claim: "safe", "free
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), that
@@ -35,6 +41,9 @@ Fails (exit 1) when a view file:
     which puts a solid backdrop over the status bar (DesignDoc.md, section 2,
     Scrolling); a scroll view that never reaches the status bar gives its
     reason on the line,
+  - names `LazyVStack` or `LazyHStack`: text rows in a lazy stack fail the
+    dynamicType audit (DesignDoc.md, section 6); a stack that holds no text
+    gives its reason on the line,
   - is a gallery file with a line of code outside a `#if DEBUG` block, or
     names a gallery symbol outside a `#if DEBUG` block, so no gallery code
     reaches Release,
@@ -52,32 +61,38 @@ policy does not ratchet, no element type, a label not in lower case with
 single spaces or a configuration the tour matrix lacks, or repeats; when the
 audit policy (Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift)
 records a probe on an Xcode that .github/macos.env no longer names, its
-copy of the line-limited identifiers drifts from WSIELineLimitID, or a
-timeout names a state, type or configuration the tour lacks; when the
-gallery's longest place list differs from PlaceFilters.maximumLimit; and
-when UITests/TourWeights.json misses a tour state or weighs an unknown one,
+copy of the line-limited identifiers drifts from WSIELineLimitID or its
+primary-button prefix from WSIEPrimaryID, or a timeout names a state, type or
+configuration the tour lacks; when the gallery's longest place list differs
+from PlaceFilters.maximumLimit; and when UITests/TourWeights.json misses a tour state or weighs an unknown one,
 or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time);
 when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
 when an entry of UITests/TourPending.json is malformed or names a registered
 state (check_tour_pending); when a feature fixture and the tour's
 .fixture lines or the areas' copied ids disagree (check_feature_tour);
+when a UI test finds an element by its words, or by an area's id that
+is not declared, when no view carries an area's id, and when the tour's
+copy of a primary button's id is built without its prefix, or another id
+with it (check_ui_test_ids);
 when feature code breaks a rule of docs/app-spec.md, section 5, or
 builds a second telemetry queue store (check_feature_rules); when an
 area's seam and the seam table of docs/app-spec.md, 3.2 disagree on a name
 or a label (check_seams); when RootScene stops hosting the shell's haptics
 player once, or other code hosts or makes one (check_haptics_host);
-when an HStack holds two text buttons
-(check_text_button_rows);
+when an HStack holds two text buttons (check_text_button_rows);
 when an Identifiable type in WSIEFeatures is not nonisolated
-(check_nonisolated_identifiable); when shipped
+(check_nonisolated_identifiable); when a function there saves or removes a
+saved meal and does not raise mealsChanged (check_saved_meal_writes); when shipped
 code outside WSIEData and a *Fixtures.swift file calls HistoryMark's
 .unbound( (check_unbound_marks); when a rule of UITests/AuditComponents.json
 is malformed, states a token pair that misses its bar or its computed ratio,
-or shares its identifier with other code (check_accepted_components); and when a
+shares its identifier with other code, or accepts clipped text that an
+accessibility size does not judge (check_accepted_components); when a
 catalogue dish's art breaks one of the seven checks of
 scripts/gen_dish_art.py (food the dish lacks, a class its claims exclude, no
 food at all and so on), or WSIEDesign's DishArt.json is stale
-(check_dish_art).
+(check_dish_art); and when a UI test forms a key path to a screen element's
+property (check_ui_test_key_paths).
 
 Scanned: Swift files in App/ and in WSIEDesign and every Package.swift
 target that depends on it (not *.generated.swift); a file elsewhere that
@@ -103,8 +118,8 @@ import gen_tokens  # noqa: E402
 from tour_plan import (  # noqa: E402
     AREA_FOLDERS, AUDIT_POLICY, ESTIMATE, FIXTURE_LINE, TOUR_AREAS, TOUR_MATRIX,
     TOUR_OVERHEAD, TOUR_PENDING, TOUR_REGISTRY, TOUR_STEP_BUDGET, TOUR_WEIGHTS, audit_timeouts,
-    check_tour_matrix, estimated_states, known_non_runs, minutes, split_tour, tour_appearances, tour_configs,
-    tour_pending, tour_shards, tour_state_names, tour_state_order, toured_pages,
+    check_tour_matrix, estimated_states, known_non_runs, live_map, minutes, split_tour, tour_appearances,
+    tour_configs, tour_pending, tour_shards, tour_state_names, tour_state_order, toured_pages,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -120,12 +135,15 @@ PRESS_FILE = DESIGN_DIR / "Components" / "PressStyle.swift"
 DIET_FILE = DESIGN_DIR / "Components" / "Diet.swift"
 MOTION_FILES = {MOTION_FILE, PRESS_FILE, DESIGN_DIR / "RevealTimeline.swift"}
 TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
+ELEVATION_FILE = DESIGN_DIR / "Elevation.swift"
 SCROLL_PAGE_FILE = DESIGN_DIR / "Components" / "ScrollPage.swift"
 GALLERY_DIR = DESIGN_DIR / "Gallery"
 GALLERY_ROUTE = GALLERY_DIR / "GalleryRoute.swift"
 GALLERY_PAGES = GALLERY_DIR / "GalleryPages.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
+BUTTONS_FILE = DESIGN_DIR / "Components" / "Buttons.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
+TOKENS_FILE = DESIGN_DIR / "Tokens.generated.swift"
 SEGMENTED_FILE = DESIGN_DIR / "Components" / "Segmented.swift"
 ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
 YELP_FILE = DESIGN_DIR / "Components" / "Yelp.swift"
@@ -138,7 +156,8 @@ MACOS_ENV = ROOT / ".github" / "macos.env"
 TOKENS = ROOT / "design" / "tokens.json"
 PENDING_FIELDS = ("name", "area", "gap")
 FEATURES_DIR = SOURCES / "WSIEFeatures"
-TOUR_AREAS_DIR = ROOT / "UITests" / "Areas"
+UI_TESTS_DIR = ROOT / "UITests"
+TOUR_AREAS_DIR = UI_TESTS_DIR / "Areas"
 # `FeatureTourID` sits beside the shell's ids.
 FEATURE_TOUR_ID_FILE = Path("Shell/ShellIDs.swift")
 # A feature fixture in a *Fixtures.swift: `FeatureFixture(` or an area's
@@ -154,6 +173,9 @@ BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs",
 # The design owner reviews the list once it passes this many entries
 # (DesignDoc.md, section 9). Raise it only with that review on record.
 MAX_WAIVERS = 10
+
+# A fixture's list of places with names past two lines.
+LONG_PLACES = re.compile(r"\blong\w*Places\b")
 
 ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
 
@@ -193,9 +215,17 @@ LINES_OUTSIDE_TYPOGRAPHY = "line limit set outside Typography.swift; use .wsieLi
 CLAMP_OUTSIDE_TYPOGRAPHY = ("Dynamic Type clamped outside Typography.swift; text grows with the reader's setting "
                             "(DesignDoc.md, section 6)")
 TYPOGRAPHY_ONLY = {FONT_OUTSIDE_TYPOGRAPHY, LINES_OUTSIDE_TYPOGRAPHY, CLAMP_OUTSIDE_TYPOGRAPHY}
+LAZY_STACK = ("lazy stack; text rows in one fail the dynamicType audit, so use a plain stack and build a long list "
+              "a window at a time (DesignDoc.md, section 6)")
+
+SHEET_DETENTS = ("sheet height set by detents; leave them out, so the sheet opens at full height: iOS draws a lower one "
+                 "scaled down, which takes its tap targets under the 44 pt minimum")
+
+RAW_SHADOW = "shadow built outside Elevation.swift; use .wsieShadow with a WSIEShadow, on a filled shape"
 
 # (pattern, message). Run on text with strings and comments blanked.
 FORBIDDEN = [
+    (re.compile(r"\bshadow\s*\("), RAW_SHADOW),
     (re.compile(rf"\b(?:{COLOR_TYPES})\s*(?:\.\s*init\s*)?\("), COLOR_MESSAGE),
     (re.compile(rf"\b(?:{COLOR_TYPES})\s*\.\s*(?!clear\b)\w+"), COLOR_MESSAGE),
     (re.compile(r"#colorLiteral"), "color literal; use a WSIEColor role"),
@@ -213,6 +243,8 @@ FORBIDDEN = [
     (re.compile(r"(?<!\w)\.(?:dynamicTypeSize|minimumScaleFactor)\s*\("), CLAMP_OUTSIDE_TYPOGRAPHY),
     (re.compile(r"\.(?:environment|transformEnvironment)\s*\(\s*\\\s*\.\s*(?:dynamicTypeSize|sizeCategory)\b"),
      CLAMP_OUTSIDE_TYPOGRAPHY),
+    (re.compile(r"\bLazy[VH]Stack\b"), LAZY_STACK),
+    (re.compile(r"\bpresentationDetents\s*\("), SHEET_DETENTS),
 ]
 
 # A fixed or capped height on a view with text clips the text when it grows
@@ -221,11 +253,11 @@ FRAME_CALL = re.compile(r"\.frame\s*\(")
 FIXED_HEIGHT = re.compile(r"(?<!\w)(?:height|maxHeight)\s*:\s*([^,]+)")
 # A frame sized from its container's height is a fixed height too.
 CONTAINER_FRAME = re.compile(r"\.containerRelativeFrame\s*\(")
+SHAPE_TYPES = ("Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse")
 # Chain heads that cannot hold text. Anything else (Text, a stack, a scroll
 # view, a custom view) may.
 TEXT_FREE_HEADS = {
-    "Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse",
-    "Image", "WSIESymbol", "Color", "WSIEColor", "Divider", "Spacer",
+    *SHAPE_TYPES, "Image", "WSIESymbol", "Color", "WSIEColor", "Divider", "Spacer",
 }
 # Names that may appear in a text-free overlay or background besides the
 # heads above: token enums and shape strokes.
@@ -235,8 +267,14 @@ TEXT_FREE_NAMES = TEXT_FREE_HEADS | {
 # Content a text-free chain may still hold: `Capsule().overlay(Text(x))`.
 CONTENT_CALL = re.compile(r"\.(?:overlay|background)\b")
 FIRST_WORD = re.compile(r"\s*(\w*)")
-MODIFIER_LINE = re.compile(r"[ \t]*\.")
+MODIFIER_LINE = re.compile(r"\s*\.")
 FIXED_HEIGHT_MESSAGE = "fixed height on a view that may hold text; use minHeight so the text can grow"
+
+SHADOW_CALL = re.compile(r"(?<!func )\bwsieShadow\s*\(")
+SHAPE_PROPERTY = re.compile(rf"\b(?:var|let)\s+(\w+)\s*(?::\s*(?:some\s+)?|=\s*)(?:{'|'.join(SHAPE_TYPES)}|InsettableShape|Shape)\b")
+SHADOW_MESSAGE = ("shadow on a view that is not a filled shape; put .wsieShadow right after the .fill of the shape "
+                  "in its background, or its content casts shadows too")
+SHAPE_PREFIX = re.compile(r"\s*(?:return\s+|(?:\w+\s+)*(?:let|var)\s+\w+\s*(?::[^=]*)?=\s*)?(?:self\s*\.\s*)?")
 
 # Run on string literal contents only. A figure and its unit joined by a
 # plain space can break apart at the end of a line (DesignDoc.md, section 6).
@@ -256,7 +294,7 @@ ASK_COPY = re.compile(r"\b(?:usually|sometimes)\s+made\s+with\b"
 
 # The same names the ci.yml step "Release build has no gallery or fixtures"
 # searches for.
-GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*|\bFeatureFixtures\b")
+GALLERY_SYMBOL = re.compile(r"\bWSIE(?:Component)?Gallery\w*|\bFeatureFixtures\b|\bPlainMap\w*")
 
 # Only Motion.swift may do these.
 MOTION_ONLY = [
@@ -278,14 +316,14 @@ ANNOUNCEMENT_MESSAGE = "VoiceOver announcement outside Announce.swift; use WSIEA
 # Views that set their own identifier, which one chained onto them would
 # replace. Yelp's attribution views set their WSIEYelpID (Yelp.swift); a
 # wrapper that hides the view from this pattern is caught by the tour's Yelp
-# check instead. WSIEPrimaryButton sets WSIEPrimaryID's prefix, which
-# UITests/AuditComponents.json names; it takes `identifier:` instead.
+# check instead. WSIEPrimaryButton sets WSIEPrimaryID's prefix, by which
+# the UI tests find it; it takes `identifier:` instead.
 YELP_ID_VIEWS = {"WSIEYelpAttribution", "WSIEYelpLogo", "WSIEYelpStars", "WSIEProviderAttribution"}
 IDENTIFIER_CALL = re.compile(r"\.\s*(?:accessibilityIdentifier|wsieIdentifier)\s*\(")
 YELP_ID_MESSAGE = ("accessibilityIdentifier on a Yelp attribution view; it sets its own WSIEYelpID, "
                    "which the tour looks for")
 PRIMARY_ID_MESSAGE = ("accessibilityIdentifier on WSIEPrimaryButton; pass identifier: instead, so the button "
-                      "keeps WSIEPrimaryID's prefix, which the audit policy reads")
+                      "keeps WSIEPrimaryID's prefix, by which the UI tests find it")
 OWN_ID_VIEWS = {**{view: YELP_ID_MESSAGE for view in YELP_ID_VIEWS}, "WSIEPrimaryButton": PRIMARY_ID_MESSAGE}
 
 # Vertical scrolling: only WSIEScrollPage builds it.
@@ -466,6 +504,20 @@ def may_hold_text(code, index):
     return False
 
 
+def on_filled_shape(code, index):
+    """Whether the modifier at `index` comes right after the `.fill` of a
+    shape: a SwiftUI shape, or a constant or property of this file that is
+    one. Some correct code still fails and needs a `design-lint: allow`: a
+    shape on one line after `case x:` or a closure's `size in`, as a labelled
+    argument or a ternary's branch, `Self.shape`, `.rect`, a custom or
+    generic shape, and `.inset(by:)` before the `.fill`. Some wrong code
+    passes: a property name counts as a shape in the whole file, so another
+    type's view of the same name does too."""
+    shapes = {*SHAPE_TYPES, *SHAPE_PROPERTY.findall(code)}
+    chain = SHAPE_PREFIX.sub("", top_level(code[chain_start(code, index):index]), count=1)
+    return FIRST_WORD.match(chain).group(1) in shapes and re.findall(r"\.\s*(\w+)", chain) == ["fill"]
+
+
 def context_at(code, index):
     """(opener, call, label) for the innermost bracket around `index`: the
     bracket character or '', the name before a `(`, and the label of the
@@ -626,6 +678,8 @@ def lint_file(path, others=()):
     for pattern, message in FORBIDDEN:
         if message in TYPOGRAPHY_ONLY and path == TYPOGRAPHY_FILE:
             continue
+        if message == RAW_SHADOW and path == ELEVATION_FILE:
+            continue
         for match in pattern.finditer(code):
             report(match.start(), message)
 
@@ -683,6 +737,10 @@ def lint_file(path, others=()):
         argument = argument_after(code, match.end(), whole_call=False)
         if "vertical" in argument and may_hold_text(code, match.start()):
             report(match.start(), FIXED_HEIGHT_MESSAGE)
+
+    for match in SHADOW_CALL.finditer(code):
+        if not on_filled_shape(code, match.start()):
+            report(match.start(), SHADOW_MESSAGE)
 
     constants = {}
     for match in NUMBER.finditer(code):
@@ -823,9 +881,15 @@ CGRECT_ADDITIONS = (
 # `width`): found only on a name declared as a CGRect where that
 # declaration is in force (cgrect_scopes). A CGRect reached another way (an
 # array element, a property chain, a loop variable, a typealias) is not
-# found, and neither is `==` (docs/compile-risk.md). A name followed by `(`
-# or `.` is an argument label (`f(frame: CGRect(...))`), not a declaration.
-CGRECT_NAME = re.compile(r"\b(\w+)\s*:\s*CGRect\b(?!\s*[(.])|\b(?:let|var)\s+(\w+)\s*=\s*CGRect\s*\(")
+# found (docs/compile-risk.md). A name followed by `(` or `.` is an
+# argument label (`f(frame: CGRect(...))`), not a declaration.
+def geometry_name(types):
+    return re.compile(rf"\b(\w+)\s*:\s*{types}\b(?!\s*[(.])|\b(?:let|var)\s+(\w+)\s*=\s*{types}\s*\(")
+
+
+GEOMETRY_TYPES = r"CG(?:Rect|Point|Size)"
+CGRECT_NAME = geometry_name("CGRect")
+GEOMETRY_NAME = geometry_name(GEOMETRY_TYPES)
 TYPE_BODY = re.compile(r"\b(?:struct|class|enum|extension|actor|protocol)\b[^{};]*$")
 # Between a parameter list and the next `{`: a declaration or an
 # assignment there means the list had no body (a protocol requirement, a
@@ -848,15 +912,15 @@ def bracket_pairs(code, opener, closer):
     return pairs
 
 
-def cgrect_scopes(code):
-    """{name: [(start, end)]}: where each name declared as a CGRect is in
-    force. A property (a declaration directly in a type body, or at the top
-    level) holds in the whole file; a local in the rest of its block; a
-    closure's parameter in the closure; a function's parameter in the body
-    that follows its parameter list."""
+def cgrect_scopes(code, declaration=CGRECT_NAME):
+    """{name: [(start, end)]}: where each name declared as a CGRect, or as
+    what `declaration` finds, is in force. A property (a declaration
+    directly in a type body, or at the top level) holds in the whole file; a
+    local in the rest of its block; a closure's parameter in the closure; a
+    function's parameter in the body that follows its parameter list."""
     braces, parens = bracket_pairs(code, "{", "}"), bracket_pairs(code, "(", ")")
     scopes = {}
-    for match in CGRECT_NAME.finditer(code):
+    for match in declaration.finditer(code):
         at = match.start()
         block = max((o for o, c in braces.items() if o < at < c), default=None)
         paren = max((o for o, c in parens.items() if o < at < c and (block is None or o > block)), default=None)
@@ -875,6 +939,78 @@ def cgrect_scopes(code):
             scope = (at, end)
         scopes.setdefault(match.group(1) or match.group(2), []).append(scope)
     return scopes
+
+
+# A geometry value written out, up to two brackets deep, and not a member
+# read on it (`CGRect(...).size.width` is a number).
+GEOMETRY_VALUE = (rf"\b{GEOMETRY_TYPES}\s*(?:\.\s*(?:zero|null|infinite)\b"
+                  r"|(?:\.\s*init\s*)?\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))(?!\s*\.)")
+
+
+def geometry_comparisons(code):
+    """The index of each `==` or `!=` with a geometry value on one side:
+    one written out, a name declared as one, where it is in force, or its
+    `origin` or `size`. A comparison with nil needs no `==`. A name the file
+    also writes with another type, value or label, or binds with `in`, and an
+    enum case are left to the compiler (docs/compile-risk.md).
+
+    Still flagged though valid: a name declared as geometry here and read as
+    something else that the file never says, such as another file's `size: Int`
+    (`font.size == 12`), a closure's first of two parameters
+    (`{ size, n in size == n }`) or a pattern's (`case .big(let size)`)."""
+    scopes = {name: spans for name, spans in cgrect_scopes(code, GEOMETRY_NAME).items()
+              if not re.search(rf"\b{name}(?:\s*:\s*[\[(]*(?!{GEOMETRY_TYPES}\b)(?:any\s|some\s|[A-Z])|\s+in\b)"
+                               rf"|\b(?:let|var)\s+{name}\s*=\s*(?!{GEOMETRY_TYPES}\b)", code)}
+    names = "|".join(sorted(scopes)) or "(?!)"
+    value = rf"(?:{GEOMETRY_VALUE}|\b(?P<name>{names})\b\s*[?!]?(?:\s*\.\s*(?:origin|size)\b)?)"
+    found = set()
+    for pattern in (rf"{value}\s*(?P<operator>[=!]=)(?!\s*nil\b)",
+                    rf"(?P<operator>[=!]=)\s*(?:[\w$]+(?:\[[^\]\n]*\])?[?!]?\s*\.\s*)*{value}(?!\s*[?!]?\s*[.(\[])"):
+        found |= {hit.start("operator") for hit in re.finditer(pattern, code)
+                  if not re.search(r"\bnil\s*$", code[:hit.start("operator")])
+                  and (hit["name"] is None or not re.search(r"\b[A-Z]\w*\s*\.\s*$", code[:hit.start("name")])
+                       and any(start < hit.start("name") < end for start, end in scopes[hit["name"]]))}
+    return found
+
+
+# A type or extension: group 1 the keyword, group 2 the name, group 3 the
+# inheritance clause, if any.
+TYPE_HEADER = re.compile(r"\b(struct|enum|class|actor|extension)\s+([\w.]+)\s*(?:<[^>{]*>)?\s*"
+                         r"(?::([^{]*?))?(?:\bwhere\b[^{]*)?\{")
+MEMBER_START = re.compile(r"(?=\b(?:case|let|var|func|init|subscript|typealias|struct|enum|class)\b)")
+STORED_GEOMETRY = re.compile(
+    rf"case\b[^{{]*\b{GEOMETRY_TYPES}\b"
+    rf"|(?:let|var)\b[^={{]*:[^={{]*\b{GEOMETRY_TYPES}\b[^={{]*(?:=|$|\{{\s*(?:didSet|willSet)\b)"
+    rf"|(?:let|var)\s+\w+\s*=\s*{GEOMETRY_VALUE}")
+
+
+def synthesized_geometry_equality(code):
+    """(index, type name) of each struct or enum whose `==` or `hash(into:)`
+    the compiler must write over a stored geometry value. The conformance
+    may stand on an extension: Swift writes it only in the type's file."""
+    braces = bracket_pairs(code, "{", "}")
+    bodies = [(header, header.end() - 1, braces[header.end() - 1]) for header in TYPE_HEADER.finditer(code)]
+    types = {}
+    for header, start, end in bodies:
+        outer = [h.group(2) for h, s, e in bodies if s < header.start() < e]
+        name = ".".join([*outer, header.group(2)])
+        own = list(code[start + 1:end])
+        for o, c in braces.items():
+            if start < o and c < end and not re.match(r"\{\s*(?:didSet|willSet)\b", code[o:]):
+                own[o - start:c - start - 1] = " " * (c - o - 1)
+        types.setdefault(name, []).append((header, "".join(own)))
+    found = []
+    for name, parts in types.items():
+        clauses = " ".join(header.group(3) or "" for header, _ in parts)
+        bodies_text = "\n".join(own for _, own in parts)
+        writes = ((r"\b(?:Equatable|Hashable|Comparable)\b", r"\bfunc\s*==\s*\("),
+                  (r"\bHashable\b", r"\bfunc\s+hash\s*\(\s*into\b"))
+        if not any(re.search(asks, clauses) and not re.search(hand, bodies_text) for asks, hand in writes):
+            continue
+        found += [(header.start(), name) for header, own in parts if header.group(1) in ("struct", "enum")
+                  and any(STORED_GEOMETRY.match(member)
+                          for member in MEMBER_START.split(re.sub(r"\bstatic\b[^\n={]*?\b(?:let|var)\b", "func", own)))]
+    return found
 
 
 def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
@@ -896,9 +1032,41 @@ def check_foundation_geometry(roots=(SOURCES, KIT / "Tests")):
                 found += [(hit.start(), "CGRect's contains, width and the like", "origin and size")
                           for hit in shared.finditer(code)
                           if any(start < hit.start() < end for start, end in scopes[hit.group(1)])]
+            found += [(at, "`==` on CGRect, CGPoint and CGSize", "their fields: compare each one")
+                      for at in geometry_comparisons(code)]
+            found += [(at, f"the Equatable that {name}'s synthesized conformance needs of its stored geometry",
+                       "no conformance, or write `==` over the fields")
+                      for at, name in synthesized_geometry_equality(code)]
             for at, name, instead in sorted(found):
                 problems.append(f"{shown(path)}:{line_of(code, at)}: {name} comes from CoreGraphics, "
                                 f"which this file does not import, so macOS fails to build it; use {instead}")
+    return problems
+
+
+XCUI_ELEMENT_KEY_PATH = re.compile(
+    r"\\(?:\(any [\w.]+\))?[\w.?!<>\[\]]*\.(label|identifier|value|elementType|frame|title|placeholderValue|children"
+    r"|isEnabled|isSelected|hasFocus|exists|isHittable|horizontalSizeClass|verticalSizeClass)\b")
+
+
+def check_ui_test_key_paths(ui_tests=UI_TESTS_DIR):
+    """A UI test reads a screen element's property in a closure, never by key
+    path. XCTest isolates those properties to the main actor, and Swift 6
+    refuses the key path in code that is not, such as a function nested in a
+    closure. The closure itself must be on the main actor, which only the Mac
+    build can tell (scripts/ci/check_ui_test_isolation.py).
+    The check reads names, not types, so a plain struct's `label` needs the
+    closure too. It reads all of a string for interpolated code, so plain
+    text such as `\\n.value` is flagged too."""
+    problems = []
+    for path in sorted(ui_tests.rglob("*.swift")):
+        strings = []
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+        for start, part in [(0, code), *strings]:
+            for hit in XCUI_ELEMENT_KEY_PATH.finditer(part):
+                name = hit.group(1)
+                problems.append(f"{shown(path)}:{line_of(code, start + hit.start())}: a key path to a screen element's "
+                                f"{name} fails to build off the main actor; use a closure, {{ $0.{name} }}, in code on "
+                                "the main actor")
     return problems
 
 
@@ -964,6 +1132,10 @@ def check_tour():
                 f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
                 f"{app_file} {app_name} ({app_value!r})"
             )
+    chip_heights = [re.search(r"static let chipHeight: CGFloat = ([\d.]+)", text)
+                    for text in (TOKENS_FILE.read_text(encoding="utf-8"), registry)]
+    if not all(chip_heights) or chip_heights[0].group(1) != chip_heights[1].group(1):
+        problems.append("TourRegistry.swift: TourID.chipHeight must equal Tokens.generated.swift chipHeight")
     yelp = re.search(r"enum WSIEYelpID\b[^{]*\{(.*?)\n\}", YELP_FILE.read_text(encoding="utf-8"), re.S)
     yelp_ids = dict(re.findall(r"^\s*case\s+(\w+)\s*=\s*\"([^\"]*)\"", yelp.group(1), re.M)) if yelp else {}
     if not yelp_ids:
@@ -1002,6 +1174,16 @@ def check_tour():
     return problems
 
 
+def check_chip_label():
+    """WSIEChip lays its label out in WSIEChipLabelLayout, which alone gives a
+    wrapped label space above and below it. The tour cannot see that space:
+    the label's element has the chip's own frame."""
+    if re.search(r"struct WSIEChip: View\b(?:(?!\n\}).)*?\n\s*WSIEChipLabelLayout\(\)",
+                 CHIPS_FILE.read_text(encoding="utf-8"), re.S):
+        return []
+    return ["Chips.swift: WSIEChip must put its label in WSIEChipLabelLayout, or a label that wraps touches the chip's edges"]
+
+
 def feature_fixtures(features_dir=None):
     """{fixture name: [files naming it]} from every *Fixtures.swift in
     WSIEFeatures (each area owns its list, app-spec 3.3)."""
@@ -1023,6 +1205,11 @@ def enum_constants(text, enum):
         return None
     return dict(re.findall(r"static\s+let\s+(\w+)\s*=\s*(?:AuditPolicy\.primaryID\(\s*)?\"([^\"]*)\"",
                            match.group(1)))
+
+
+def file_constants(path, enum):
+    """enum_constants of a file, or None when there is no file."""
+    return enum_constants(path.read_text(encoding="utf-8"), enum) if path.exists() else None
 
 
 def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=None, areas_dir=None):
@@ -1051,10 +1238,7 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
             problems.append(f"TourPending.json: {name} has a fixture; register it and take it off the list")
     for name in sorted({name for name in toured if toured.count(name) > 1}):
         problems.append(f"TourRegistry.swift: .fixture(\"{name}\") is listed twice")
-    def constants(path, enum):
-        return enum_constants(path.read_text(encoding="utf-8"), enum) if path.exists() else None
-
-    tour_ids = {folder: constants(areas_dir / f"{folder}Tour.swift", folder) for folder in AREA_FOLDERS}
+    tour_ids = {folder: file_constants(areas_dir / f"{folder}Tour.swift", folder) for folder in AREA_FOLDERS}
     for name, folder, ident in lines:
         if name not in fixtures:
             problems.append(f"TourRegistry.swift: .fixture(\"{name}\") names no fixture in a *Fixtures.swift")
@@ -1070,7 +1254,7 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
             problems.append(f"TourRegistry.swift: {name} waits for TourID.{folder}.{ident}, which "
                             f"UITests/Areas/{folder}Tour.swift does not declare")
     for folder in AREA_FOLDERS:
-        app_ids = constants(features_dir / folder / f"{folder}IDs.swift", f"{folder}ID")
+        app_ids = file_constants(features_dir / folder / f"{folder}IDs.swift", f"{folder}ID")
         if app_ids is None:
             problems.append(f"WSIEFeatures/{folder}/{folder}IDs.swift: enum {folder}ID not found")
         elif tour_ids[folder] is None:
@@ -1078,19 +1262,105 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
         elif app_ids != tour_ids[folder]:
             problems.append(f"UITests/Areas/{folder}Tour.swift: TourID.{folder} {sorted(tour_ids[folder].items())} "
                             f"must equal {folder}ID {sorted(app_ids.items())}")
-    feature_end = constants(features_dir / FEATURE_TOUR_ID_FILE, "FeatureTourID")
+    feature_end = file_constants(features_dir / FEATURE_TOUR_ID_FILE, "FeatureTourID")
     tour_end = string_constant(registry, "end")
     if not feature_end or feature_end.get("end") != tour_end:
         problems.append(f"{FEATURE_TOUR_ID_FILE.name}: FeatureTourID.end must equal TourID.end ({tour_end!r})")
     return problems
 
 
+UI_TEST_LITERAL = re.compile(r'\b(?:tap|expect)\(\s*"|\bidentifier:\s*"|(?P<owner>\w+|[)\]])[?!]?\[\s*"')
+ENVIRONMENT_NAMES = ("env", "environment", "launchEnvironment")
+UI_TEST_AREA_ID = re.compile(rf"\bTourID\.({'|'.join(AREA_FOLDERS)})\.(\w+)")
+PRIMARY_BUTTON = re.compile(r"\bWSIEPrimaryButton(?:\.init)?\(")
+PRIMARY_ACTION = re.compile(r"(?<!\.)(?<!let )(?<!var )\bprimary:")
+STATE_ACTION = re.compile(r"\bWSIEStateAction(?:\.init)?\(|(?<!\w)\.init\(")
+TOUR_PRIMARY = re.compile(r"\bstatic\s+let\s+(\w+)\s*=\s*AuditPolicy\.primaryID\(")
+
+
+def primary_button_ids(code, enum):
+    """The names of `enum` that `code` passes as `identifier:` in the own
+    arguments of a WSIEPrimaryButton, or of the action given to a state
+    view's `primary:`."""
+    calls = [argument_after(code, match.end(), whole_call=True) for match in PRIMARY_BUTTON.finditer(code)]
+    for label in PRIMARY_ACTION.finditer(code):
+        value = argument_after(code, label.end(), whole_call=False)
+        calls += [argument_after(value, match.end(), whole_call=True) for match in STATE_ACTION.finditer(value)]
+    return {ident for call in calls for argument in split_arguments(call)
+            if argument.strip().startswith("identifier:")
+            for ident in re.findall(rf"\b{enum}\.(\w+)", argument)}
+
+
+def check_ui_test_ids(ui_tests_dir=UI_TESTS_DIR, features_dir=FEATURES_DIR):
+    """The UI tests run only on a Mac, so what they look for is checked here
+    (docs/app-spec.md, 3.3, "Ids"). A UI test names an element by an id, not
+    by a string literal, since a feature may reword a button. An area's own
+    UITests/Areas file may check words, not ids, that a string in the area's
+    sources spells in full. Each `TourID.<Area>.<id>` is declared. The area's
+    code outside its fixtures reads each id of `<Area>ID`, so a feature that
+    drops a button drops its id, and the test that taps it is caught. The
+    tour's copy of an id is built with `AuditPolicy.primaryID` when a view
+    passes the id to a primary button, and only then, since that button
+    prefixes it. Any subscript with a literal key counts, except on
+    ENVIRONMENT_NAMES. Not seen: a literal in a variable, a raw string, a
+    predicate or another helper, or not first in its brackets; an id that
+    reaches a primary button through a variable, or is shared with another
+    element; an id that moved to another screen; and one element of several
+    that lost a shared id."""
+    problems = []
+    declared, words = {}, {}
+    for folder in AREA_FOLDERS:
+        declared[folder] = file_constants(ui_tests_dir / "Areas" / f"{folder}Tour.swift", folder) or {}
+        ids = file_constants(features_dir / folder / f"{folder}IDs.swift", f"{folder}ID") or {}
+        strings, views = [], []
+        for path in sorted((features_dir / folder).rglob("*.swift")):
+            code = blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+            if path.name != f"{folder}Fixtures.swift":
+                views.append(code)
+        words[f"{folder}Tour.swift"] = {contents for _, contents in strings} - set(ids.values())
+        for ident in ids:
+            if not re.search(rf"\b{folder}ID\.{ident}\b", "\n".join(views)):
+                problems.append(f"{folder}IDs.swift: no view of the area carries {folder}ID.{ident}; put it on the "
+                                f"element, or delete it here, in UITests/Areas/{folder}Tour.swift and in the UI tests")
+        tour = ui_tests_dir / "Areas" / f"{folder}Tour.swift"
+        built = set(TOUR_PRIMARY.findall(blank_strings_and_comments(tour.read_text(encoding="utf-8")))
+                    ) if tour.exists() else set()
+        named = primary_button_ids("\n".join(views), f"{folder}ID")
+        for ident in sorted(named - built):
+            problems.append(f"{tour.name}: {folder}ID.{ident} is on a primary button, which prefixes it; build "
+                            f"TourID.{folder}.{ident} with AuditPolicy.primaryID(_:)")
+        for ident in sorted(built - named):
+            problems.append(f"{tour.name}: TourID.{folder}.{ident} is built with AuditPolicy.primaryID(_:), but no "
+                            f"primary button gets {folder}ID.{ident} in its own arguments")
+    for path in sorted(ui_tests_dir.rglob("*.swift")):
+        strings = []
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"), strings)
+        contents = dict(strings)
+        for match in UI_TEST_LITERAL.finditer(code):
+            if match["owner"] in ENVIRONMENT_NAMES:
+                continue
+            where, literal = f"{shown(path)}:{line_of(code, match.start())}", contents[match.end()]
+            if path.name not in words:
+                problems.append(f"{where}: a UI test finds an element by its TourID, not by \"{literal}\"")
+            elif literal not in words[path.name]:
+                problems.append(f"{where}: \"{literal}\" is an id, or no string in the area's sources reads it")
+        if path.name == TOUR_REGISTRY.name:
+            continue
+        for match in UI_TEST_AREA_ID.finditer(code):
+            folder, ident = match.groups()
+            if ident not in declared[folder]:
+                problems.append(f"{shown(path)}:{line_of(code, match.start())}: TourID.{folder}.{ident} is not "
+                                f"declared in UITests/Areas/{folder}Tour.swift")
+    return problems
+
+
 DIET_LIST = re.compile(r"\.(notices|disclosures)\b")
-DIET_VIEWS = ("WSIEDietNoticeRow", "WSIEDietNote")
+DIET_VIEWS = ("WSIEDietNotices", "WSIEDietNote")
 DIET_PASS = re.compile(r"\bWSIEDietNote\(\s*(?:WSIEDietNote\.Status)?\.pass\b")
 GEO_POINT = re.compile(r"\bGeoPoint\(")
 # A modifier, not a member call such as `MealsArea.sheet(`.
 PRESENTATION = re.compile(r"(?<!\w)\.(sheet|fullScreenCover)\(")
+SYSTEM_DIALOG = re.compile(r"(?<!\w)\.(confirmationDialog|alert)\(")
 QUEUE_STORE = re.compile(r"\bDataTelemetryQueueStore\(")
 # Group 1 is set on the shell's hook, as Settings holds it (`env`) or the
 # shell names it (`hooks`).
@@ -1109,8 +1379,7 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
     """The shell's rules from docs/app-spec.md, section 5, over WSIEFeatures
     and App, outside `#if DEBUG`:
     - an engine pick's `.notices` and `.disclosures` reach the screen only
-      through WSIEDietNoticeRow or WSIEDietNote: as their argument, or as
-      the list of a ForEach whose body builds one;
+      as an argument of WSIEDietNotices or WSIEDietNote;
     - `WSIEDietNote(.pass` only under WSIEFeatures/Decide/ (places are
       suggestions, never a diet pass);
     - no `GeoPoint(` (no default location);
@@ -1130,7 +1399,8 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
       in the client before a later "off" (app-spec 2.1).
     And everywhere: a view that presents a sheet or cover applies
     `.behindPresentation(` earlier in the same chain, so the screen under it
-    leaves the accessibility tree (app-spec 4.1)."""
+    leaves the accessibility tree (app-spec 4.1). No view asks with the
+    system's `.confirmationDialog(` or `.alert(` (DesignDoc.md, Copy, rule 7)."""
     problems = []
     queue_stores = []
     for root in roots:
@@ -1148,12 +1418,8 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                 _, call, _ = context_at(code, match.start())
                 if call in DIET_VIEWS:
                     continue
-                if call == "ForEach":
-                    content, _ = groups_after(code, code.rfind("ForEach", 0, match.start()) + len("ForEach"))
-                    if any(f"{view}(" in content for view in DIET_VIEWS):
-                        continue
                 problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} reaches the screen only "
-                                f"through {' or '.join(DIET_VIEWS)}, which add the framing (docs/app-spec.md, 5)")
+                                f"as an argument of {' or '.join(DIET_VIEWS)} (docs/app-spec.md, 5)")
             if FEATURES_DIR / "Decide" not in path.parents:
                 for match in DIET_PASS.finditer(code):
                     if shipped(match.start()):
@@ -1191,6 +1457,10 @@ def check_feature_rules(roots=(FEATURES_DIR, APP_DIR)):
                     problems.append(f"{where}:{line_of(code, match.start())}: telemetry.record( is synchronous: call "
                                     "it where the event happens, with no await and no Task around it, or an event "
                                     "from before an off can land after the next on (docs/app-spec.md, 2.1)")
+            for match in SYSTEM_DIALOG.finditer(code):
+                problems.append(f"{where}:{line_of(code, match.start())}: ask on a screen of our own, not "
+                                f".{match.group(1)}(: the app cannot fix a system dialog's text when it fails "
+                                "the audit (DesignDoc.md, Copy, rule 7)")
             for match in PRESENTATION.finditer(code):
                 if ".behindPresentation(" not in code[chain_start(code, match.start()):match.start()]:
                     problems.append(f"{where}:{line_of(code, match.start())}: .{match.group(1)} needs "
@@ -1316,6 +1586,41 @@ def check_nonisolated_identifiable(features_dir=None):
                 problems.append(f"{shown(path)}:{line_of(code, match.start(2))}: {match.group(2)} {match.group(3)} "
                                 "conforms to Identifiable, so mark it nonisolated; under the target's main-actor "
                                 "default the conformance is isolated and Swift 6 rejects it (docs/app-spec.md, 1.2)")
+    return problems
+
+
+SAVED_MEAL_WRITE = re.compile(r"\bsavedMeals\s*\.\s*(?:save|remove)\s*\(")
+MEALS_CHANGED = re.compile(r"\bmealsChanged\s*\+=\s*1\b")
+FUNCTION = re.compile(r"\bfunc\s")
+
+
+def check_saved_meal_writes(features_dir=None):
+    """Each function of shipped code in WSIEFeatures that saves or removes a
+    saved meal also raises `mealsChanged`, so every area that shows the
+    state hears of it (docs/app-spec.md, 1.4).
+
+    Not seen: where a function ends, since the check cuts at each `func`; a
+    second write with no raise of its own, since one raise clears the
+    function (`NearbyModel.toggleSave` has two:
+    `NearbyModelTests.aSaveOrUnsaveTellsMealsOnceItIsWritten`); a raise that
+    runs when the write throws; a write through an alias or in App/."""
+    features_dir = FEATURES_DIR if features_dir is None else features_dir
+    problems = []
+    for path in sorted(features_dir.rglob("*.swift")) if features_dir.exists() else []:
+        code = blank_strings_and_comments(path.read_text(encoding="utf-8"))
+        in_debug = debug_flags(code)
+        starts = [0, *(match.start() for match in FUNCTION.finditer(code)), len(code)]
+
+        def shipped(pattern, start, end):
+            lines = (line_of(code, match.start()) for match in pattern.finditer(code, start, end))
+            return [line for line in lines if not in_debug[line - 1]]
+
+        for start, end in zip(starts, starts[1:]):
+            writes = shipped(SAVED_MEAL_WRITE, start, end)
+            if not writes or shipped(MEALS_CHANGED, start, end):
+                continue
+            problems.append(f"{shown(path)}:{writes[0]}: saves or removes a saved meal and does "
+                            "not raise mealsChanged; another area then shows the old state (docs/app-spec.md, 1.4)")
     return problems
 
 
@@ -1645,6 +1950,36 @@ def xcode_version(macos_env=None):
     return match.group(1) if match else None
 
 
+def check_long_names(sources=None, waivers=None, configs=None):
+    """Every toured feature fixture that shows long place names has a
+    clipped-text waiver for the place name in every configuration at default
+    text sizes: a name stops at two lines there, and the tour fails on it
+    only on a Mac. The check goes by name: it sees a fixture whose own call,
+    trailing closures included, uses a list named `long...Places`."""
+    if sources is None:
+        sources = [path.read_text(encoding="utf-8") for path in sorted(FEATURES_DIR.rglob("*Fixtures.swift"))]
+    if waivers is None:
+        waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
+    configs = tour_configs() if configs is None else configs
+    waived = {(waiver["state"], config) for waiver in waivers
+              if (waiver["type"], waiver["identifier"]) == ("textClipped", "place.row.name")
+              for config in waiver["configs"]}
+    toured = tour_state_names()
+    problems = []
+    for source in sources:
+        code = blank_strings_and_comments(source)
+        for match in FIXTURE_NAME.finditer(source):
+            call, _ = groups_after(code, source.index("(", match.start()))
+            if match.group(1) not in toured or not LONG_PLACES.search(call):
+                continue
+            missing = [config for config, accessibility in configs.items()
+                       if not accessibility and (match.group(1), config) not in waived]
+            if missing:
+                problems.append(f"AuditWaivers.json: {match.group(1)} shows long place names and needs a textClipped "
+                                f"waiver for place.row.name in {', '.join(missing)}")
+    return problems
+
+
 def policy_types(policy=None):
     """{type name: rule case} from the AuditPolicy.types table."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
@@ -1652,8 +1987,10 @@ def policy_types(policy=None):
 
 
 COMPONENT_FIELDS = {"name": str, "type": str, "element": str, "identifier": str, "identifierMatch": str,
-                    "component": str, "configs": list, "pairs": list, "drawnIn": dict, "reason": str, "owner": str,
-                    "removeWhen": str}
+                    "component": str, "configs": list, "reason": str, "owner": str, "removeWhen": str}
+PAIR_EVIDENCE = {"pairs": list, "drawnIn": dict}
+CLIP_TYPE = "textClipped"
+CLIP_EVIDENCE = {"gate": str, "probedOnXcode": str}
 PAIR_FIELDS = {"foreground": str, "background": str, "bar": str, "computed": dict}
 PAIR_BARS = {bar: gen_tokens.MIN_RATIO[bar] for bar in ("text", "ui")}
 NOT_DRAWN = "not drawn"
@@ -1692,12 +2029,16 @@ def field_problems(entry, fields):
 
 def component_shape_problems(rule):
     """Problems with the shape of one AuditComponents.json rule and of the
-    pairs in it; the checks that follow read a rule only when it has none."""
-    problems = field_problems(rule, COMPONENT_FIELDS)
+    pairs in it; the checks that follow read a rule only when it has none.
+    A textClipped rule gives CLIP_EVIDENCE, any other PAIR_EVIDENCE."""
+    clip = isinstance(rule, dict) and rule.get("type") == CLIP_TYPE
+    problems = field_problems(rule, {**COMPONENT_FIELDS, **(CLIP_EVIDENCE if clip else PAIR_EVIDENCE)})
     if problems:
         return problems
     if not all(isinstance(config, str) for config in rule["configs"]):
         problems.append("lists a configuration that is not text")
+    if clip:
+        return problems
     if not all(isinstance(file, str) for file in rule["drawnIn"].values()):
         problems.append("names a drawnIn file that is not text")
     for number, pair in enumerate(rule["pairs"], 1):
@@ -1819,9 +2160,8 @@ def check_identifier_owner(rule, sources):
     """Problems with who sets a rule's identifier. The rule's component file
     declares it once, as an enum's `static let prefix`, and applies that enum
     once, to the view that draws the rule's element type. No other code
-    spells the identifier or names the enum, since any view that carries it
-    is accepted at any contrast. The one copy allowed is
-    AuditPolicy.primaryPrefix, which gives the UI tests the primary's id."""
+    spells the identifier or names the enum, since the tour accepts the
+    rule's finding on any view that carries it."""
     owner = design_path(rule["component"])
     if owner not in sources:
         return [f"names component file '{rule['component']}', which WSIEDesign lacks"]
@@ -1834,8 +2174,6 @@ def check_identifier_owner(rule, sources):
                 "static let prefix"]
     enum = held[0].group(1)
     allowed = {(owner, held[0].start(2)), (owner, held[0].start(1))}
-    policy = AUDIT_POLICY.relative_to(ROOT).as_posix()
-    allowed |= {(policy, match.start(1)) for match in PRIMARY_COPY.finditer(sources.get(policy, ""))}
     applied = re.compile(rf"\.accessibilityIdentifier\(\s*({enum})\.{IDENTIFIER_CALLS[rule['identifierMatch']]}")
     views = []
     for match in applied.finditer(code):
@@ -1847,8 +2185,7 @@ def check_identifier_owner(rule, sources):
                         f"set on {', '.join(views) or 'nothing'}")
     spelled = rf"(?<![\w.]){re.escape(rule['identifier'])}(?!\w)|\b{enum}\b"
     for path, source in sources.items():
-        problems += [f"owns '{rule['identifier']}' ({enum}), but {path}:{line_of(source, start)} uses it too; a "
-                     "UI test builds a primary button's id with AuditPolicy.primaryID(_:)"
+        problems += [f"owns '{rule['identifier']}' ({enum}), but {path}:{line_of(source, start)} uses it too"
                      for start in live_matches(source, spelled) if (path, start) not in allowed]
     return problems
 
@@ -1871,23 +2208,61 @@ def check_drawn_in(rule, sources):
     return problems
 
 
+def component_names(rule, identifier):
+    """True when `identifier` is accepted component `rule`'s by its
+    identifierMatch, as AcceptedComponentFinding.names says."""
+    return identifier == rule["identifier"] or (
+        rule["identifierMatch"] == "exactOrDotted" and identifier.startswith(rule["identifier"] + "."))
+
+
 def component_covers(rule, entry):
     """The configurations of baseline `entry` in which accepted component
     `rule` accepts its finding, as AcceptedComponentFinding.accepts does. The
     ledger never matches an entry there, so the tour would call it stale."""
-    dotted = rule["identifierMatch"] == "exactOrDotted" and entry["identifier"].startswith(rule["identifier"] + ".")
     if (entry["type"] != rule["type"] or entry["element"] != rule["element"]
-            or not (entry["identifier"] == rule["identifier"] or dotted)):
+            or not component_names(rule, entry["identifier"])):
         return []
     return [config for config in entry["configs"] if config in rule["configs"]]
 
 
-def check_accepted_components(rules=None, sources=None, appearances=None, ratcheted=None, tokens=None):
+def check_clip_rule(rule, sizes, baseline, timeouts, xcode):
+    """Problems with a rule that accepts clipped text: the accessibility
+    configurations in `sizes` (tour_configs) must judge the same words with
+    nothing in the way (DesignDoc.md, section 9). check_waivers refuses a
+    waiver there. An entry that leaves the identifier out is the ledger's to
+    refuse (AuditLedger.sizeGate), since only a tour knows a line's words."""
+    largest = {config for config, accessibility in sizes.items() if accessibility}
+    problems = []
+    if not largest:
+        problems.append("accepts clipped text, but TourMatrix.json runs no accessibility text size to judge it")
+    named = sorted(largest & set(rule["configs"]))
+    if named:
+        problems.append(f"accepts clipped text in {', '.join(named)}; an accessibility text size must judge it")
+    for entry in baseline:
+        same = entry["type"] == rule["type"] and component_names(rule, entry["identifier"])
+        excused = sorted(largest & set(entry["configs"])) if same else []
+        if excused:
+            problems.append(f"needs {', '.join(excused)} to judge its text, but AuditBaseline.json accepts "
+                            f"'{entry['label']}' on {entry['state']} there")
+    for state, type_name, configs in timeouts:
+        excused = sorted(largest & set(configs)) if type_name == rule["type"] else []
+        if excused:
+            problems.append(f"needs {', '.join(excused)} to judge its text, but an AuditTimeout lets the "
+                            f"{type_name} call on {state} not run there")
+    if rule["probedOnXcode"] != xcode:
+        problems.append(f"was probed on Xcode {rule['probedOnXcode']}, but .github/macos.env names "
+                        f"{xcode or 'no XCODE_VERSION'}; rerun "
+                        "the probe there and update reason and probedOnXcode")
+    return problems
+
+
+def check_accepted_components(rules=None, sources=None, appearances=None, ratcheted=None, tokens=None, sizes=None,
+                              baseline=None, timeouts=None, xcode=None):
     """Every rule of UITests/AuditComponents.json has exactly the known
     fields, names a ratcheted type, an element type and tour configurations
     the lint knows, has a name and an identifier of its own, and passes
-    check_token_pairs, check_identifier_owner and check_drawn_in
-    (DesignDoc.md, section 9)."""
+    check_identifier_owner and, by its type, check_clip_rule or
+    check_token_pairs and check_drawn_in (DesignDoc.md, section 9)."""
     where = "AuditComponents.json"
     if rules is None:
         try:
@@ -1899,6 +2274,13 @@ def check_accepted_components(rules=None, sources=None, appearances=None, ratche
     if ratcheted is None:
         ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
     tokens = json.loads(TOKENS.read_text(encoding="utf-8")) if tokens is None else tokens
+    sizes = tour_configs() if sizes is None else sizes
+    if baseline is None:
+        baseline = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
+    baseline = [entry for entry in baseline if set(BASELINE_FIELDS) <= set(entry) and isinstance(entry["configs"], list)
+                and all(isinstance(text, str) for text in (entry["identifier"], *entry["configs"]))]
+    timeouts = audit_timeouts() if timeouts is None else timeouts
+    xcode = xcode_version() if xcode is None else xcode
     problems, sound = [], []
     for number, rule in enumerate(rules, 1):
         shape = component_shape_problems(rule)
@@ -1923,9 +2305,12 @@ def check_accepted_components(rules=None, sources=None, appearances=None, ratche
         found += [f"names configuration '{config}', which TourMatrix.json lacks" for config in unknown]
         if len(set(rule["configs"])) != len(rule["configs"]):
             found.append("lists a configuration twice")
-        if not unknown:
-            found += check_token_pairs(rule, {appearances[config] for config in rule["configs"]}, tokens)
-        found += check_drawn_in(rule, sources)
+        if rule["type"] == CLIP_TYPE:
+            found += check_clip_rule(rule, sizes, baseline, timeouts, xcode)
+        else:
+            if not unknown:
+                found += check_token_pairs(rule, {appearances[config] for config in rule["configs"]}, tokens)
+            found += check_drawn_in(rule, sources)
         problems += [f"{where}: '{rule['name']}' {problem}" for problem in found]
     return problems
 
@@ -1996,13 +2381,14 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None, comp
     return problems
 
 
-def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None):
+def check_audit_policy(policy=None, macos_env=None, typography=None, states=None, configs=None, buttons=None):
     """Every audit exemption and timeout was probed on the Xcode that
     .github/macos.env names, the policy's copy of the line-limited
-    identifiers matches WSIELineLimitID, every timeout names a toured
-    state, a policy type and tour configurations, and every known non-run
-    sits in its timeout with one of its configurations, a screen of its
-    state, a run and ratios that pass."""
+    identifiers matches WSIELineLimitID and its primaryPrefix matches
+    WSIEPrimaryID's, every timeout names a toured state, a policy type and
+    tour configurations, and every known non-run sits in its timeout with
+    one of its configurations, a screen of its state, a run and ratios that
+    pass."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     states = tour_state_names() if states is None else states
     configs = tour_configs() if configs is None else configs
@@ -2025,6 +2411,14 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
         problems.append("Typography.swift: WSIELineLimitID not found or empty")
     if capped != copied:
         problems.append(f"{where}: lineLimited {sorted(copied)} must equal WSIELineLimitID's values {sorted(capped)}")
+
+    buttons = BUTTONS_FILE.read_text(encoding="utf-8") if buttons is None else buttons
+    prefix = dict(ID_PREFIX.findall(buttons)).get("WSIEPrimaryID")
+    copy = PRIMARY_COPY.search(policy)
+    if prefix is None:
+        problems.append("Buttons.swift: WSIEPrimaryID's prefix not found")
+    elif not copy or copy.group(1) != prefix:
+        problems.append(f"{where}: primaryPrefix {copy and copy.group(1)!r} must equal WSIEPrimaryID's prefix '{prefix}'")
 
     types = policy_types(policy)
     timeouts = audit_timeouts(policy)
@@ -2066,6 +2460,62 @@ def check_audit_policy(policy=None, macos_env=None, typography=None, states=None
             if config not in configs:
                 problems.append(f"{where}: the {type_name} timeout on {state} names configuration '{config}', "
                                 "which TourMatrix.json lacks")
+    return problems
+
+
+APPLE_MAP = re.compile(r"\.mapKit\b")
+MAP_VIEW = re.compile(r"\b(?:NearbyMap|MKMapView)\b|\bMap\s*(?:<[^>]*>\s*)?[({]|\bMap\.init\b")
+
+# The files that build Apple's map: NearbyMap's own body, and `.mapKit`.
+MAP_VIEW_FILES = {"NearbyResults.swift", "MapSurface.swift"}
+
+
+def check_live_map(policy=None, sources=None, states=None):
+    """At most one state may report text on Apple's map: it and its twin are
+    toured, its type is element detection, and it is the one feature fixture
+    that names `.mapKit`, so the audit reads street names nowhere else
+    (DesignDoc.md, section 9). No file but MAP_VIEW_FILES builds the map."""
+    policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
+    if sources is None:
+        sources = {path.name: path.read_text(encoding="utf-8") for path in sorted(FEATURES_DIR.rglob("*.swift"))}
+    states = tour_state_names() if states is None else states
+    where = "AuditPolicy.swift"
+    problems = []
+    written = len(re.findall(r"\bAcceptedMapText\(", policy))
+    found = live_map(policy)
+    if written > 1:
+        problems.append(f"{where}: {written} AcceptedMapText entries; one state shows Apple's map")
+    if written and not found:
+        problems.append(f"{where}: AcceptedMapText must give state, twin and type in that order, each a literal")
+    state, twin, type_name = found or (None, None, None)
+    if found:
+        for name in (state, twin):
+            if name not in states:
+                problems.append(f"{where}: AcceptedMapText names state '{name}', which TourRegistry.swift lacks")
+        if state == twin:
+            problems.append(f"{where}: AcceptedMapText names '{state}' as its own twin")
+        if type_name != "elementDetection":
+            problems.append(f"{where}: AcceptedMapText names type '{type_name}'; only elementDetection reads map text")
+    named = []
+    for name, source in sources.items():
+        code = blank_strings_and_comments(source)
+        in_fixtures = 0
+        for match in FIXTURE_NAME.finditer(source):
+            uses = len(APPLE_MAP.findall(groups_after(code, source.index("(", match.start()))[0]))
+            in_fixtures += uses
+            if uses:
+                named.append(match.group(1))
+        if MAP_VIEW.search(code) and name not in MAP_VIEW_FILES:
+            problems.append(f"{name}: builds Apple's map itself; name MapSurface.mapKit, so this lint sees who shows it")
+        if len(APPLE_MAP.findall(code)) > in_fixtures:
+            problems.append(f"{name}: .mapKit outside a fixture's own call; the app names it in AppEnvironment.swift, "
+                            "and a fixture names it where this lint can see which state it is")
+    for name in named:
+        if name != state:
+            problems.append(f"fixture {name} shows Apple's map; only AuditPolicy.liveMap's state may, since the audit "
+                            "reads the street names on it")
+    if found and state not in named:
+        problems.append(f"{where}: no fixture call for {state} names .mapKit, so AcceptedMapText accepts nothing; delete it")
     return problems
 
 
@@ -2348,7 +2798,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_tour(), *check_feature_tour(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_waivers(), *check_baseline(), *check_audit_policy(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_chip_label(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_long_names(), *check_baseline(), *check_audit_policy(), *check_live_map(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

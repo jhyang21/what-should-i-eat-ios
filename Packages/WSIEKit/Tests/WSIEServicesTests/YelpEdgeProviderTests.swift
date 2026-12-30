@@ -204,7 +204,7 @@ struct YelpEdgeProviderTests {
         #expect(first.rating?.reviewCount == 812)
         #expect(first.rating?.source == .yelp)
         #expect(first.priceLevel == 2)
-        #expect(first.priceText == "$$")
+        #expect(first.priceText == "$\u{2060}$")
         #expect(first.distanceMeters == 413)
         #expect(first.coordinate == GeoPoint(latitude: 37.78412, longitude: -122.41893))
         #expect(first.address == "100 Example St, San Francisco, CA 94102")

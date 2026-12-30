@@ -21,6 +21,13 @@
       "identifier": "place.row.name",
       "configs": ["large-light", "large-dark", "small-default"],
       "reason": "A place name stops at two lines with an ellipsis at default text sizes, so every row in the list keeps one height (DesignDoc.md, Place row); VoiceOver reads it whole, and at accessibility sizes it wraps in full."
+    },
+    {
+      "state": "nearby-long-names",
+      "type": "textClipped",
+      "identifier": "place.row.name",
+      "configs": ["large-light", "large-dark", "small-default"],
+      "reason": "A place name stops at two lines with an ellipsis at default text sizes, so every row in the list keeps one height (DesignDoc.md, Place row); VoiceOver reads it whole, and at accessibility sizes it wraps in full."
     }
   ]
 }

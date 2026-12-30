@@ -17,6 +17,11 @@ public struct NearbyRequest: Sendable, Hashable {
     public func refined(_ refinement: PlaceRefinement, current: Place? = nil) -> NearbyRequest {
         NearbyRequest(search: search, origin: origin, filters: filters.refined(refinement, current: current))
     }
+
+    /// The same search with one refinement taken off.
+    public func without(_ refinement: PlaceRefinement) -> NearbyRequest {
+        NearbyRequest(search: search, origin: origin, filters: filters.without(refinement))
+    }
 }
 
 /// Finds places for a dish: resolves where to search from, then asks each

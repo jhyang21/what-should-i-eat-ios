@@ -86,12 +86,10 @@ import Testing
         #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: true) == nil)
     }
 
-    @Test func aChipSaysItsStateThenWhatWasNotApplied() {
-        #expect(WSIEChipState.value(isOn: nil, notApplied: nil) == nil)
-        #expect(WSIEChipState.value(isOn: true, notApplied: nil) == "On")
-        #expect(WSIEChipState.value(isOn: false, notApplied: nil) == "Off")
-        #expect(WSIEChipState.value(isOn: nil, notApplied: "not applied") == "not applied")
-        #expect(WSIEChipState.value(isOn: true, notApplied: "not applied") == "On, not applied")
+    @Test func onlyAToggleChipSaysAState() {
+        #expect(WSIEChipState.value(isOn: nil) == nil)
+        #expect(WSIEChipState.value(isOn: true) == "On")
+        #expect(WSIEChipState.value(isOn: false) == "Off")
     }
 
     // The trait side of TourChecks.toggleChips, which sees only the element
@@ -282,6 +280,18 @@ import Testing
     }
 }
 
+/// The heights are examples near a chip label's at the default size, AX3 and
+/// AX5.
+@Suite struct ChipLabelInsetTests {
+    @Test(arguments: [20, 40.7, 58] as [CGFloat]) func oneLineKeepsItsHeight(line: CGFloat) {
+        #expect(WSIEChipLabelInset.vertical(height: line, oneLine: line) == 0)
+    }
+
+    @Test func aWrappedLabelStandsClearOfTheEdges() {
+        #expect(WSIEChipLabelInset.vertical(height: 81.3, oneLine: 40.7) == WSIESpace.s2)
+    }
+}
+
 /// The AX3 and AX5 widths are examples near the real labels' widths, not
 /// measured ones.
 @Suite struct TopBarSolverTests {
@@ -329,8 +339,9 @@ import Testing
 }
 
 @Suite struct DietCopyTests {
-    @Test func noticeKeepsItsTextAndAddsTheFraming() {
-        #expect(WSIEDietCopy.framed(notice: "Notice.") == "Notice. Typical recipe; confirm with the restaurant.")
+    @MainActor @Test func theNoticesShowEachLineAsGivenAndAddNone() {
+        let notices = WSIEDietNotices(asks: ["Ask."], notices: ["Notice."], disclosures: ["Disclosure."])
+        #expect(notices.lines == ["Ask.", "Notice.", "Disclosure."])
     }
 
     @Test func sentenceReadsWhole() {
@@ -384,6 +395,7 @@ import Testing
     @Test func phraseMatchesTheRule() {
         // CLAUDE.md, Diet safety.
         #expect(WSIEDietCopy.phrase == "typical recipe; confirm with the restaurant")
+        #expect(WSIEDietCopy.standalone == "Typical recipe; confirm with the restaurant.")
     }
 }
 

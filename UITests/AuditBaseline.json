@@ -202,52 +202,6 @@
     },
     {
       "state": "gallery-map",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name on the map card at AX3, inside the clear part: measured in the PNGs (gallery-map-02 and -03) at 16.5:1, textPrimary on the card's plain surface, as design/contrast.md gives it; nothing lies behind the card's text, so the audit is wrong here."
-    },
-    {
-      "state": "gallery-map",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "tour.end",
-      "label": "end of page",
-      "configs": [
-        "large-dark"
-      ],
-      "reason": "The gallery's end line, textSecondary on the map card's surface, 7.83:1 dark. Measured where the audit's frame says it measured, in the large-dark PNG of screenshots run 49211831478 (gallery-map-01): 7.9:1, the plain card behind the whole frame."
-    },
-    {
-      "state": "gallery-map",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "yelp.reviewCount",
-      "label": "42 reviews",
-      "configs": [
-        "large-dark"
-      ],
-      "reason": "Place row text on the map card's surface: textPrimary 16.53:1 and 13.75:1, textSecondary 6.71:1 and 7.83:1, caution 6.89:1 and 7.87:1 (light, dark); the PNGs show it whole on the plain card."
-    },
-    {
-      "state": "gallery-map",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "yelp.reviewCount",
-      "label": "9 reviews",
-      "configs": [
-        "large-light",
-        "large-dark",
-        "small-default"
-      ],
-      "reason": "Review count on the map card's surface, textSecondary 6.71:1 light and 7.83:1 dark. Measured where the audit's frame says it measured, in the PNGs of screenshots run 49211831478 (gallery-map-01): 6.5:1 large light, 7.9:1 large dark, 6.6:1 small default, the plain card behind the whole frame."
-    },
-    {
-      "state": "gallery-map",
       "type": "textClipped",
       "element": "staticText",
       "identifier": "place.row.name",
@@ -256,28 +210,6 @@
         "small-ax3"
       ],
       "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-places",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "map.pin",
-      "label": "1",
-      "configs": [
-        "large-dark"
-      ],
-      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
-    },
-    {
-      "state": "gallery-places",
-      "type": "contrast",
-      "element": "staticText",
-      "identifier": "map.pin",
-      "label": "2",
-      "configs": [
-        "large-dark"
-      ],
-      "reason": "Map pin number: onMapPin on mapPin, 16.53:1 light and 15.57:1 dark. Measured in the large-dark PNGs (gallery-places-03 pins 1 and 2, gallery-map-01 pin 2): the digit is 13.9:1 to 14.3:1 on the pin's solid fill. The audit's frame is the 30 pt square around the round pin, and its corners lie on the map, 1.04:1 against the digit; that, not the pin, is what fails."
     },
     {
       "state": "gallery-places",
@@ -415,6 +347,17 @@
         "small-ax3"
       ],
       "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
+    },
+    {
+      "state": "nearby-long-names",
+      "type": "textClipped",
+      "element": "staticText",
+      "identifier": "place.row.name",
+      "label": "the grand northeastern vietnamese noodle kitchen and late night bar",
+      "configs": [
+        "small-ax3"
+      ],
+      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); nearby-long-names-02.png shows all six lines, so the flag is not a clip. It fired on one of three six-line names in the same list: the flag follows the string."
     }
   ]
 }

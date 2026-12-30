@@ -5,7 +5,8 @@ import Foundation
 /// type's name; `UITests/ScreenshotTour.swift` maps each name to its
 /// `XCUIAccessibilityAuditType` (DesignDoc.md, section 9).
 public enum AuditRule: Sendable, Equatable {
-    /// Every finding fails the tour.
+    /// Every finding fails the tour, except the ones
+    /// `AuditPolicy.mapLegalLink` and `AuditPolicy.liveMap` accept.
     case failing
     /// A finding fails unless `UITests/AuditBaseline.json` lists it for the
     /// state and configuration. A listed finding the state no longer shows
@@ -64,6 +65,46 @@ public struct AuditTypePolicy: Sendable {
     }
 }
 
+/// A link of Apple's own that the tour accepts one type of finding on, on
+/// every state: the finding must be on a link with this label, and the
+/// audit's text must name this class. Any other finding of the type fails,
+/// a link of ours with the same label included (DesignDoc.md, section 9).
+struct AcceptedSystemLink: Sendable {
+    /// An `AuditPolicy.types` name.
+    let type: String
+    /// `AuditElementKey.label`, so in lower case.
+    let label: String
+    let className: String
+    let exemption: AuditExemption
+
+    func accepts(_ finding: AuditFinding) -> Bool {
+        guard finding.type == type, let element = finding.element else { return false }
+        return element.element == "link" && element.label == label
+            && finding.auditText.split { !$0.isLetter && !$0.isNumber && $0 != "_" }.contains { $0 == className }
+    }
+}
+
+/// The one state that shows Apple's own map, where the audit may read a
+/// street name off the tiles and report it with no element. A finding of
+/// `type` that names no element is reported there; one that names an element
+/// fails, and so does every finding with no element on any other state
+/// (DesignDoc.md, section 9). The design lint checks the names and that no
+/// other fixture shows Apple's map.
+public struct AcceptedMapText: Sendable {
+    /// A `TourState` name.
+    let state: String
+    /// The state with the same card and pins on a flat colour, where every
+    /// finding fails.
+    let twin: String
+    /// An `AuditPolicy.types` name.
+    let type: String
+    let exemption: AuditExemption
+
+    public func accepts(_ finding: AuditFinding, state: String) -> Bool {
+        state == self.state && finding.type == type && finding.element == nil
+    }
+}
+
 /// The domain and code of the error an audit call ended with, read from the
 /// `NSError` the call throws.
 public struct AuditCallError: Equatable, Sendable {
@@ -109,20 +150,22 @@ public struct AuditTimeout: Sendable {
 
 /// A screen of an `AuditTimeout`'s state, in one configuration, whose call
 /// kept running out of time when it was listed, at any load. The floor in
-/// `contact_sheet.py` lets the screen off only when its call ran out of
-/// time in every configuration that has it, each listed here; the run
-/// summary lists it every run as not judged by the audit, with the text
-/// contrast measured by hand from its PNG, and reports a run where its call
+/// `contact_sheet.py` lets the screen off only when its call ran out of time
+/// in every configuration that has it, each listed here; the run summary
+/// lists it every run as not judged by the audit, with the text contrast
+/// measured by hand from its PNG, and reports a run where its first call
 /// runs, so the list can shrink. A non-run on any other screen of the state
 /// still falls under the floor. Owner: design module maintainer. Removal: a
-/// probe finds the cause and the page or the tour changes, or two full
-/// screenshot runs in a row either run the call on the screen or no longer
-/// have the screen. In a row means consecutive full runs of the page as it
-/// now stands, on any branch; a run with a job whose simulator booted a
-/// second time does not count as full; a later run of that same page, full
-/// or not, where the call times out on the screen breaks the row. Each
-/// entry goes by this rule on its own, whatever its timeout's `removeWhen`
-/// says (DesignDoc.md, section 9).
+/// probe finds the cause and the page or the tour changes so the first call
+/// runs, or two full screenshot runs in a row either run the first call on
+/// the screen or no longer have the screen. A call that ran only as a second
+/// one (`AuditLedger.retry`) keeps the entry, and with it the timeout. In a
+/// row means consecutive full runs of the page as it now stands, on any
+/// branch; a run with a job whose simulator booted a second time does not
+/// count as full; a later run of that same page, full or not, where the first
+/// call times out on the screen breaks the row. Each entry goes by this rule
+/// on its own, whatever its timeout's `removeWhen` says (DesignDoc.md,
+/// section 9).
 public struct KnownNonRun: Sendable {
     public let config: String
     /// The PNG stem, `<state>-<nn>`.
@@ -185,6 +228,50 @@ public enum AuditPolicy {
         ))),
         AuditTypePolicy(name: "trait", rule: .failing),
     ]
+
+    /// The "Legal" link MapKit draws on every map.
+    static let mapLegalLink = AcceptedSystemLink(
+        type: "hitRegion",
+        label: "legal",
+        className: "MKAttributionLabel",
+        exemption: AuditExemption(
+            reason: """
+                Apple requires this link on a map and draws it, 28.6 x 10.7 pt; it is not ours to resize \
+                (screenshots run 52202490380, six findings on four Nearby states).
+                """,
+            gate: "every other hit region finding fails",
+            owner: "design module",
+            removeWhen: "a tour on a newer Xcode shows a map and no finding on the link",
+            probedOnXcode: "27.2"
+        )
+    )
+
+    /// Street names on Apple's map tiles.
+    public static let liveMap = AcceptedMapText(
+        state: "nearby-apple-map",
+        twin: "nearby-apple",
+        type: "elementDetection",
+        exemption: AuditExemption(
+            reason: """
+                The audit reads text in the pixels and reports "SUTTER ST", a label Apple's tiles draw, as \
+                inaccessible text with no element (probe, run 52255801288, large-light: 25 of 63 passes over \
+                the card on Apple's map, 0 of 42 over the same card on a flat colour). It reads the label in \
+                some passes and not in others with the label in the same place; the cause is not known. The \
+                tiles are Apple's, so the label is not ours to describe.
+                """,
+            gate: """
+                nearby-apple, the same card and pins on a flat colour, fails on every finding; so does a \
+                finding here that names an element or is of another type
+                """,
+            owner: "tour maintainer",
+            removeWhen: """
+                Apple's audit stops reporting map labels, shown by three full tours in a row with none in \
+                any configuration (KnownNonRun says what in a row means): both walks down the shipped \
+                card in the probe reported one, so three tours with none are not chance
+                """,
+            probedOnXcode: "27.2"
+        )
+    )
 
     /// Identifiers of the elements `.wsieLineLimit` caps at default text
     /// sizes: a copy of `WSIELineLimitID` in WSIEDesign, which this target
@@ -258,8 +345,9 @@ public enum AuditPolicy {
             owner: "design module maintainer",
             removeWhen: """
                 a probe finds what on those screens keeps the contrast call past its limit and the page \
-                or the tour changes so the call runs there, or two full screenshot runs in a row run \
-                every contrast call on the page; a single known non-run goes by its own rule (KnownNonRun)
+                or the tour changes so the first call runs there, or two full screenshot runs in a row run \
+                every contrast call on the page, and on the known non-runs at the first call; a single \
+                known non-run goes by its own rule (KnownNonRun)
                 """,
             probedOnXcode: "27.2"
         ),
@@ -267,35 +355,33 @@ public enum AuditPolicy {
 
     /// The identifier WSIEPrimaryButton gives a button its caller names
     /// `id` (`WSIEPrimaryID.identifier`, in WSIEDesign, which the UI tests
-    /// cannot import). UI tests build a primary button's id here: the design
-    /// lint refuses the literal anywhere but in `WSIEPrimaryID` and
-    /// `primaryPrefix`.
+    /// cannot import). UI tests build a primary button's id here.
     public static func primaryID(_ id: String) -> String {
         "\(primaryPrefix).\(id)"
     }
 
-    /// A copy of the primary button's identifier in
-    /// `UITests/AuditComponents.json`; TourAuditTests checks the two match.
+    /// A copy of `WSIEPrimaryID.prefix`; the design lint checks the two match.
     static let primaryPrefix = "wsie.primary"
 
     /// Every audit type name, in call order.
     public static var typeNames: [String] { types.map(\.name) }
 
-    /// One line per exemption or timeout probed on another Xcode than
-    /// `running`, the Xcode the tour runs on (`xcodebuild -version`).
+    /// One line per exemption, accepted system link or map text, or timeout,
+    /// probed on another Xcode than `running`, the Xcode the tour runs on
+    /// (`xcodebuild -version`).
     public static func xcodeProblems(
         running: String,
         types: [AuditTypePolicy] = types,
         timeouts: [AuditTimeout] = timeouts
     ) -> [String] {
         var problems: [String] = []
-        for type in types {
-            if let exemption = type.rule.exemption, exemption.probedOnXcode != running {
-                problems.append("""
-                    AuditPolicy: the \(type.name) exemption was probed on Xcode \(exemption.probedOnXcode), \
-                    but the tour runs on \(running); rerun its probe there and update reason and probedOnXcode
-                    """)
-            }
+        let exemptions = types.compactMap { type in type.rule.exemption.map { (type.name, $0) } }
+            + [("\(mapLegalLink.className) link", mapLegalLink.exemption), ("\(liveMap.state) map text", liveMap.exemption)]
+        for (name, exemption) in exemptions where exemption.probedOnXcode != running {
+            problems.append("""
+                AuditPolicy: the \(name) exemption was probed on Xcode \(exemption.probedOnXcode), \
+                but the tour runs on \(running); rerun its probe there and update reason and probedOnXcode
+                """)
         }
         for timeout in timeouts where timeout.probedOnXcode != running {
             problems.append("""

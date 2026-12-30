@@ -97,7 +97,7 @@ final class AppEnvironment {
         let deps = FeatureDependencies(
             catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
             places: senders.places, placeLookup: senders.placeLookup, location: location, directions: SystemURLOpener(),
-            telemetry: senders.telemetry, clock: .system, timeZone: .current,
+            map: .mapKit, telemetry: senders.telemetry, clock: .system, timeZone: .current,
             seed: { UInt64.random(in: .min ... .max) })
         return AppEnvironment(
             deps: deps, store: store, config: config, asksYelp: asksYelp, transport: transport,

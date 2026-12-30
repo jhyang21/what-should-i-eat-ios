@@ -1,20 +1,19 @@
 import SwiftUI
 
-/// The fixed framing of every diet line (DesignDoc.md, Diet note; CLAUDE.md,
+/// The fixed framing of a diet note (DesignDoc.md, Diet note; CLAUDE.md,
 /// Diet safety), and the two "Ask without" lines (docs/engine-spec.md, "Ask
-/// without"). Diet facts and class-specific notices come from catalogue data
-/// through the engine as finished strings; this type never states one.
-/// Components add the framing, so no diet line can ship without "typical
-/// recipe; confirm with the restaurant". The design lint fails on the ask
-/// lines' words in any other file's string literals.
+/// without"). Diet facts, class-specific notices and the disclosures come
+/// from catalogue data through the engine as finished strings; this type
+/// never states one. The design lint fails on the ask lines' words in any
+/// other file's string literals.
 public nonisolated enum WSIEDietCopy {
-    /// The phrase every diet line carries.
+    /// The phrase every diet note carries.
     public static let phrase = "typical recipe; confirm with the restaurant"
 
     /// What follows the stressed subject in a diet note.
     public static let sentenceTail = "in the \(phrase)."
 
-    /// The phrase as its own sentence, after a finished notice.
+    /// The phrase as its own sentence, for a page that says it once.
     public static let standalone = String(phrase.prefix(1)).uppercased() + String(phrase.dropFirst()) + "."
 
     /// A diet note's subject and the framing as one sentence.
@@ -22,15 +21,10 @@ public nonisolated enum WSIEDietCopy {
         "\(subject) \(sentenceTail)"
     }
 
-    /// A finished notice from the catalogue, then the framing.
-    public static func framed(notice: String) -> String {
-        "\(notice) \(standalone)"
-    }
-
     /// The ask line for a `leave_off` entry: "Usually made with bacon. Ask
     /// for it without." `sometimes` when the item is one of the dish's
     /// `sometimes` ids, so the recipe may not have it at all. Show it
-    /// through `WSIEDietNoticeRow`, which adds the framing.
+    /// through `WSIEDietNotices`.
     /// - Parameter item: the ingredient's catalogue name, unchanged
     ///   ("Bacon", "Sichuan peppercorn"); see `midSentence(_:)`.
     public static func askWithout(item: String, sometimes: Bool) -> String {
@@ -38,7 +32,7 @@ public nonisolated enum WSIEDietCopy {
     }
 
     /// The ask line for a `kitchen_version` entry: "Ask for the vegan version."
-    /// Show it through `WSIEDietNoticeRow`, which adds the framing.
+    /// Show it through `WSIEDietNotices`.
     /// - Parameter restriction: the restriction's catalogue label, unchanged
     ///   ("Vegan"); see `midSentence(_:)`.
     public static func askVersion(restriction: String) -> String {
@@ -107,25 +101,47 @@ public struct WSIEDietNote: View {
     }
 }
 
-/// A diet notice row (a cross-contact notice, for one): info icon and
-/// `footnote` words, ending with the framing.
-public struct WSIEDietNoticeRow: View {
-    private let notice: String
+/// A screen's diet lines, one row each: the ask lines, the notices, then the
+/// disclosures. The disclosures alone say "typical recipe; confirm with the
+/// restaurant", so the component adds no words and asks for them always
+/// (DesignDoc.md, Diet note). Show it once per screen.
+public struct WSIEDietNotices: View {
+    let lines: [String]
 
-    /// - Parameter notice: a finished sentence from the engine, built from
-    ///   catalogue data (e.g. `crossContactNotice` with its `{class}` slot
-    ///   filled). The component adds "Typical recipe; confirm with the
-    ///   restaurant."
-    public init(notice: String) {
-        self.notice = notice
+    /// - Parameters:
+    ///   - asks: `WSIEDietCopy`'s ask lines.
+    ///   - notices: the engine's notices for the dish, finished sentences.
+    ///   - disclosures: the engine's disclosures for the active restrictions.
+    public init(asks: [String] = [], notices: [String], disclosures: [String]) {
+        lines = asks + notices + disclosures
     }
 
     public var body: some View {
+        VStack(alignment: .leading, spacing: WSIESpace.s2) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { WSIEDietNoticeRow(line: $0.element) }
+        }
+    }
+}
+
+/// The accessibility identifier of a diet notice line's words. The screenshot
+/// tour accepts the audit's clipped-text finding on them at default text
+/// sizes on any screen by this identifier (`UITests/AuditComponents.json`).
+/// The design lint lets this file alone set it, once.
+nonisolated enum WSIEDietNoticeID {
+    static let prefix = "wsie.dietNotice"
+}
+
+/// One diet line: info icon and `footnote` words.
+private struct WSIEDietNoticeRow: View {
+    let line: String
+
+    var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s2) {
             WSIESymbol(WSIEIcon.info, style: WSIEType.footnote, color: WSIEColor.textSecondary)
-            Text(WSIEDietCopy.framed(notice: notice))
+            Text(line)
                 .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(WSIEDietNoticeID.prefix)
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)

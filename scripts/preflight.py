@@ -138,6 +138,8 @@ STEPS = (
          needs=("unicode",)),
     Step("design lint", ".", ("python3 -I -B scripts/lint_design.py",)),
     Step("swift test waits: no yield or sleep loops, one Wait.swift", ".", ("python3 -I -B scripts/lint_test_waits.py",)),
+    Step("swift feature tests: main-actor tests run one at a time", ".",
+         ("python3 -I -B scripts/lint_main_actor_tests.py",)),
     Step("dish files lint and coverage", CATALOGUE, ("python3 -B -I tools/dish_check.py --coverage dishes",),
          env=CATALOGUE_ENV),
     Step("obvious facts", CATALOGUE, ("python3 -B -I tools/obvious_check.py dishes",), env=CATALOGUE_ENV),
