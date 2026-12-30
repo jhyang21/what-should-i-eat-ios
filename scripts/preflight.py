@@ -107,6 +107,7 @@ STEPS = (
 
     # Python tests (hygiene, design and catalogue jobs)
     Step("macOS gate tests", ".", ("python3 -I -B scripts/ci/test_engine_only.py",)),
+    Step("tour record tests", ".", ("python3 -I -B scripts/ci/test_tour_record.py",)),
     Step("shipped-migrations check tests", ".", ("python3 -I -B scripts/ci/test_check_shipped_migrations.py",)),
     Step("shipped migrations are frozen", ".", ("python3 -I -B scripts/ci/check_shipped_migrations.py --frozen-only",),
          needs=("merge-base",)),
@@ -137,6 +138,8 @@ STEPS = (
          needs=("unicode",)),
     Step("design lint", ".", ("python3 -I -B scripts/lint_design.py",)),
     Step("swift test waits: no yield or sleep loops, one Wait.swift", ".", ("python3 -I -B scripts/lint_test_waits.py",)),
+    Step("swift feature tests: main-actor tests run one at a time", ".",
+         ("python3 -I -B scripts/lint_main_actor_tests.py",)),
     Step("dish files lint and coverage", CATALOGUE, ("python3 -B -I tools/dish_check.py --coverage dishes",),
          env=CATALOGUE_ENV),
     Step("obvious facts", CATALOGUE, ("python3 -B -I tools/obvious_check.py dishes",), env=CATALOGUE_ENV),
@@ -263,6 +266,7 @@ WHY_CHANGES = "changes job: picks whether macos runs; a manual run skips it and 
 WHY_VOUCH = "vouch job: records a macos pass after it; it checks nothing, so it may fail without failing the run"
 CI_CONDITIONS = (
     ("hygiene", "macOS gate tests", "if", ALWAYS, WHY_ALWAYS),
+    ("hygiene", "Tour record tests", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Shipped-migrations check tests", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Shipped migrations are frozen", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Python for the Unicode tables", "if", ALWAYS, WHY_ALWAYS),

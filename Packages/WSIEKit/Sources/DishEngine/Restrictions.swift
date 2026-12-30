@@ -316,9 +316,9 @@ public struct HardFilter: Sendable {
     public let qualifiers: [String]
     /// Notices of the active presets, in preset order.
     let noticeRules: [(mask: UInt32, text: String)]
-    /// Classes an active preset names, each with its filled-in
-    /// cross-contact notice, in `allergenClasses` order.
-    let crossNotices: [(bit: UInt32, text: String)]
+    /// Classes an active preset names, each with its `sentenceLabel`, in
+    /// `allergenClasses` order: what a cross-contact notice may list.
+    let crossClasses: [(bit: UInt32, label: String)]
     /// One custom miss notice per distinct shown text, in entry order.
     public let missNotices: [String]
     /// Stored entries with no active result: refused at input.
@@ -378,18 +378,14 @@ public struct HardFilter: Sendable {
             return true
         }
         if custom { disclosures.append(core.vocabulary.customDisclosure) }
-        var cross: [(UInt32, String)] = []
-        let template = core.vocabulary.crossContactNotice
-        for c in core.vocabulary.allergenClasses {
-            let bit = diet.mask([c.id])
-            if bit & named != 0 { cross.append((bit, UnicodeText.filling(template, "{class}", with: c.sentenceLabel))) }
-        }
         self.items = items
         unknownPresets = unknown
         self.disclosures = UnicodeText.distinct(disclosures)
         self.qualifiers = UnicodeText.distinct(qualifiers)
         noticeRules = notices
-        crossNotices = cross
+        crossClasses = core.vocabulary.allergenClasses
+            .map { (diet.mask([$0.id]), $0.sentenceLabel) }
+            .filter { $0.0 & named != 0 }
         self.missNotices = missNotices
         customRejected = rejected
     }
@@ -406,8 +402,9 @@ public struct HardFilter: Sendable {
         }
     }
 
-    /// The active items dish `i` fails, by index. A dish not approved fails
-    /// every one.
+    /// The active items dish `i` fails, by index. A dish whose review is not
+    /// approved, or that names an unknown ingredient, fails every one
+    /// (`DietProfile.approved` is false for both).
     func failing(_ i: Int, _ core: CatalogueIndex) -> [Int] {
         if !core.profiles[i].approved { return Array(items.indices) }
         return items.indices.filter { !Self.passes(items[$0].kind, i, core) }
@@ -426,9 +423,11 @@ public struct HardFilter: Sendable {
         return DietModel.ask(rules, profile: p, asks: core.askProfiles[i])
     }
 
-    /// Whether dish `i` shows: it passes every active item, or it is
-    /// adaptable and shows with its ask.
+    /// Whether dish `i` shows: it is approved, even with nothing active,
+    /// and it passes every active item or is adaptable and shows with its
+    /// ask.
     func allows(_ i: Int, _ core: CatalogueIndex) -> Bool {
+        if !core.dishes[i].isApproved { return false }
         if !unknownPresets.isEmpty { return false }
         let f = failing(i, core)
         return f.isEmpty || askIndex(i, failing: f, core) != nil
@@ -441,7 +440,8 @@ public struct HardFilter: Sendable {
     }
 
     /// The labels dish `i` fails: presets in preset order, then custom
-    /// labels in the order they first fail; and the ask, if any.
+    /// labels in the order they first fail; and the ask, if any. An empty
+    /// `failedBy` does not mean the dish shows; `allows` decides.
     func verdict(_ i: Int, _ core: CatalogueIndex) -> (failedBy: [String], ask: Int?) {
         if !unknownPresets.isEmpty { return (unknownPresets, nil) }
         let f = failing(i, core)
@@ -452,12 +452,21 @@ public struct HardFilter: Sendable {
     }
 
     /// The notices of shown dish `i`: preset notices for each class that
-    /// is not absent, cross-contact notices for each class an active preset
-    /// names that the dish lists in `crossContact`, then the custom miss
-    /// notices.
+    /// is not absent, one cross-contact notice that lists every class an
+    /// active preset names and the dish has in `crossContact`, then the
+    /// custom miss notices.
     func notices(_ i: Int, _ core: CatalogueIndex) -> [String] {
         let p = core.profiles[i]
         let preset = UnicodeText.distinct(noticeRules.filter { $0.0 & p.notAbsent != 0 }.map(\.1))
-        return preset + crossNotices.filter { $0.0 & p.cross != 0 }.map(\.1) + missNotices
+        let shared = crossClasses.filter { $0.bit & p.cross != 0 }.map(\.label)
+        let cross = shared.isEmpty
+            ? [] : [UnicodeText.filling(core.vocabulary.crossContactNotice, "{class}", with: Self.sentenceList(shared))]
+        return preset + cross + missNotices
+    }
+
+    /// "fish", "fish and pork", "fish, beef and pork".
+    static func sentenceList(_ labels: [String]) -> String {
+        guard let last = labels.last, labels.count > 1 else { return labels.first ?? "" }
+        return labels.dropLast().joined(separator: ", ") + " and " + last
     }
 }

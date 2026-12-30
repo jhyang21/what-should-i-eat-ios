@@ -28,8 +28,10 @@ import Testing
 
     static let trials = 300
 
-    @Test func noRestrictionsAllowsEveryDish() {
-        #expect(Self.allowed(.init()).count == Self.idx.dishes.count)
+    static let drafts = Set(idx.dishes.indices.filter { !idx.dishes[$0].isApproved })
+
+    @Test func noRestrictionsAllowsEveryApprovedDish() {
+        #expect(Self.allowed(.init()) == Set(Self.idx.dishes.indices).subtracting(Self.drafts))
     }
 
     /// allowed(A ∪ B) ⊆ allowed(A) ∩ allowed(B): rules never create one
@@ -103,13 +105,12 @@ import Testing
         }
     }
 
-    /// A dish no allergen reviewer approved passes no preset that names a
-    /// class: its classes are unknown.
-    @Test func draftsPassNoPreset() {
-        let drafts = Set(Self.idx.dishes.indices.filter { Self.idx.dishes[$0].review.status != "approved" })
-        #expect(!drafts.isEmpty)
-        for r in Fixture.catalogue.vocabulary.restrictions where !r.excludes.isEmpty || !r.excludesTogether.isEmpty {
-            #expect(Self.allowed(.init(presets: [r.id])).isDisjoint(with: drafts), "\(r.id)")
+    /// A dish no allergen reviewer approved never passes: not with nothing
+    /// active, with a rejected entry, or under any preset.
+    @Test func draftsNeverPass() {
+        #expect(!Self.drafts.isEmpty)
+        for r in [.init(), .init(custom: ["a"])] + Self.presets.map({ RestrictionSettings(presets: [$0]) }) {
+            #expect(Self.allowed(r).isDisjoint(with: Self.drafts), "\(r)")
         }
     }
 

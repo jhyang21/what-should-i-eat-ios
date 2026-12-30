@@ -39,8 +39,8 @@ public struct TourShard: Sendable, Equatable {
     /// For each of `count` shards, the positions in `weights` it gets, in
     /// ascending order. Heaviest first, ties in position order, each goes to
     /// the shard with the least weight so far, ties to the lower shard.
-    /// scripts/lint_design.py predicts the same split (`split_tour`); both
-    /// test against Tests/TourAuditTests/tour-shard-cases.json.
+    /// scripts/screenshots/tour_plan.py predicts the same split (`split_tour`);
+    /// both test against Tests/TourAuditTests/tour-shard-cases.json.
     static func split(_ weights: [Int], count: Int) -> [[Int]] {
         let order = weights.indices.sorted { weights[$0] != weights[$1] ? weights[$0] > weights[$1] : $0 < $1 }
         var loads = Array(repeating: 0, count: count)

@@ -10,6 +10,7 @@ sources of every layer, less what scripts/typecheck/cuts.json lists, with the st
 in scripts/typecheck/stand-ins/ in place of Apple's modules, under the kit's own
 Package.swift, changed only where it cannot build here. `swift build --build-tests` then
 compiles it, and a release build compiles WSIEFeatures again, for its `#else` of `#if DEBUG`.
+TourAudit and its tests are built too, on a CGRect with no CoreGraphics additions.
 
 A pass proves that the feature code and its tests agree with the declarations in
 WSIEData, WSIEServices and WSIEDesign (names, types, isolation, missing imports). It
@@ -54,9 +55,12 @@ GRDB_URL = "https://github.com/groue/GRDB.swift.git"
 GRDB_PINS = {"7.11.1": ("b83108d10f42680d78f23fe4d4d80fc88dab3212", "a311c1900c713eeeba79cf886d69f6f5f6cb0cbb964554fe9b68e633d137a7e1")}
 
 LAYERS = ("StrictJSON", "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures")
-# These import Foundation only (CLAUDE.md), so they get no stand-in.
-FOUNDATION_ONLY = ("StrictJSON", "DishCatalogue", "DishEngine")
-TESTS = "WSIEFeaturesTests"
+# Outside the layers; built, with its tests, on the narrow CGRect in its stand-ins.
+AUDIT = "TourAudit"
+TESTS = ("WSIEFeaturesTests", "TourAuditTests")
+TARGETS = (*LAYERS, AUDIT, *TESTS)
+# These import Foundation only (CLAUDE.md), so they get no stand-in for an Apple module.
+FOUNDATION_ONLY = ("StrictJSON", "DishCatalogue", "DishEngine", AUDIT, "TourAuditTests")
 # The time budget of one test run, without the build. Measured 2026-12-25 with 39 tests: 3 s
 # for the whole step in CI's Linux job, 1.6 s of it in the tests; 3 s in the tests on the
 # build PC. A run over it is a hang: it is stopped and fails, and nothing runs it again. If
@@ -88,6 +92,9 @@ typecheck: the build failed. Stand-in or real? For each error above:
     documentation. If the call is right, add the symbol to scripts/typecheck/stand-ins/, no
     wider than the call needs. If the call is wrong, it is real. Never bend a correct call to
     suit a stand-in.
+  - It names CGRect, CGPoint or CGSize in TourAudit or its tests: real. Apple's Foundation alone
+    lacks CoreGraphics' additions (docs/compile-risk.md). Read or compare the fields; never
+    widen that stand-in.
   - It says a Foundation symbol is missing: this platform's Foundation may lack it. Check
     Apple's documentation, then add it to stand-ins/SwiftUI/, or add a cut with its reason.
   - No error is listed at all: the compiler died (low memory, or another build running; on
@@ -292,11 +299,15 @@ def read_cuts(path=CUTS):
     return entries
 
 
+def folder_of(name):
+    return f"Tests/{name}" if name in TESTS else f"Sources/{name}"
+
+
 def sources(kit=KIT, cuts=None):
     """{path in the generated package: bytes} for the kit's files after the cuts."""
     files, problems = {}, []
-    for folder in [f"Sources/{n}" for n in LAYERS] + [f"Tests/{TESTS}"]:
-        for path in sorted((kit / folder).rglob("*")):
+    for target in TARGETS:
+        for path in sorted((kit / folder_of(target)).rglob("*")):
             if path.is_file() and not any(p.endswith(SKIPPED_SUFFIX) for p in path.parts):
                 files[path.relative_to(kit).as_posix()] = path.read_bytes()
     for entry in read_cuts() if cuts is None else cuts:
@@ -334,16 +345,15 @@ def at_real_paths(files, kit=KIT):
 
 
 def stand_ins():
-    """A folder named like a layer adds its files to that layer; any other is a module."""
-    return {f"Sources/{p.relative_to(STAND_INS).as_posix()}": p.read_bytes()
-            for p in sorted(STAND_INS.rglob("*.swift"))}
+    """A folder named like one of TARGETS adds its files to that target; any other is a module."""
+    return {f"{folder_of(folder.name)}/{p.relative_to(folder).as_posix()}": p.read_bytes()
+            for folder in sorted(STAND_INS.iterdir()) for p in sorted(folder.rglob("*.swift"))}
 
 
 def manifest(text=None):
     """The kit's own Package.swift, read as on macOS, so each layer's dependencies and
     settings are the real ones. Only what cannot build here is changed: GRDB comes from the
-    checkout, asset catalogs go, Apple's modules are the stand-ins, and only the layers and
-    the feature tests stay."""
+    checkout, asset catalogs go, Apple's modules are the stand-ins, and only TARGETS stay."""
     if text is None:
         text = (KIT / "Package.swift").read_text(encoding="utf-8")
     if text.count("#if ") != 1 or "\n#if os(macOS)\n" not in text:
@@ -355,7 +365,7 @@ def manifest(text=None):
     # A package on disk goes by its folder's name.
     text = text.replace('package: "GRDB.swift"', 'package: "GRDB"')
     text = re.sub(r'\.process\("[^"]*' + re.escape(SKIPPED_SUFFIX) + r'"\),?', "", text)
-    modules = sorted(p.name for p in STAND_INS.iterdir() if p.is_dir() and p.name not in LAYERS)
+    modules = sorted(p.name for p in STAND_INS.iterdir() if p.is_dir() and p.name not in TARGETS)
     # The stand-ins that import another stand-in.
     needs = {"SwiftUI": ["UIKit"], "MapKit": ["SwiftUI"]}
     targets = "\n".join(f"  .target(name: {json.dumps(m)}, dependencies: {json.dumps(needs.get(m, []))})," for m in modules)
@@ -363,7 +373,7 @@ def manifest(text=None):
 // Added by scripts/typecheck_features.py.
 package.name = "TC"
 package.products = []
-package.targets.removeAll {{ !{json.dumps([*LAYERS, TESTS])}.contains($0.name) }}
+package.targets.removeAll {{ !{json.dumps(TARGETS)}.contains($0.name) }}
 for target in package.targets where !{json.dumps(FOUNDATION_ONLY)}.contains(target.name) {{
   target.dependencies += {json.dumps(modules)}
 }}
@@ -614,7 +624,7 @@ def build(test):
             print("typecheck: the tests did not run, since the build before them failed.")
         print(GUIDANCE)
         return 1
-    if test and (why := run_tests([*swift, "test", "--skip-build"], PACKAGE, TEST_SECONDS)):
+    if test and (why := run_tests([*swift, "test", "--skip-build", "--filter", TESTS[0]], PACKAGE, TEST_SECONDS)):
         print(f"typecheck: {why}\n{TEST_GUIDANCE}")
         return 1
     return 0

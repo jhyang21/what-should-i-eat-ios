@@ -40,6 +40,9 @@ final class ScreenshotTour: XCTestCase {
     /// One scroll step: drag from this share of the screen height to the next.
     private static let dragFrom = CGVector(dx: 0.5, dy: 0.72)
     private static let dragTo = CGVector(dx: 0.5, dy: 0.28)
+    /// One sideways step in a row (`TourRow`): the same, by the row's width.
+    private static let rowDragFrom = CGVector(dx: 0.75, dy: 0.5)
+    private static let rowDragTo = CGVector(dx: 0.25, dy: 0.5)
     /// Holding at the end of a drag stops momentum, so screens overlap
     /// instead of skipping content.
     private static let dragHold: TimeInterval = 0.4
@@ -60,8 +63,11 @@ final class ScreenshotTour: XCTestCase {
     /// 0.2 s); `maxRestReads` is a guard. Owner: design module. Go when
     /// XCUITest can wait for a scroll view to stop. The scroll log gives
     /// each step's wait.
-    private static let restInterval: TimeInterval = 0.2
+    static let restInterval: TimeInterval = 0.2
     private static let maxRestReads = 25
+    /// What a state's check has to say of its reads. `visit` empties it
+    /// before the check and starts the state's scroll log with it.
+    @MainActor static var checkLog: [String] = []
 
     @MainActor
     func testTour() throws {
@@ -169,10 +175,10 @@ final class ScreenshotTour: XCTestCase {
         guard heading.waitForExistence(timeout: Self.readyTimeout) else { return nil }
         let frame = heading.frame
         let top = frame.minY
-        let windowTop = app.windows.firstMatch.frame.minY
+        let window = app.windows.firstMatch.frame
         do {
             for problem in Self.coverTop(Self.elements(in: try app.snapshot()), top: top, heading: frame,  // tour-failure: caught
-                                         headingID: TourID.galleryIndex, windowTop: windowTop) {
+                                         headingID: TourID.galleryIndex, window: window) {
                 XCTFail("launch: \(problem)")  // tour-failure: clear-top
             }
         } catch {
@@ -186,10 +192,10 @@ final class ScreenshotTour: XCTestCase {
     /// covers the top of the page, so the clear top is wrong there.
     @MainActor
     private static func coverTop(_ all: [any XCUIElementSnapshot], top: CGFloat, heading: CGRect, headingID: String,
-                                 windowTop: CGFloat) -> [String] {
+                                 window: CGRect) -> [String] {
         all.filter {
             $0.identifier != headingID
-                && ClearTop.sitsAbove($0.frame, top: top, heading: heading, windowTop: windowTop,
+                && ClearTop.sitsAbove($0.frame, top: top, heading: heading, window: window,
                                       isOther: $0.elementType == .other, label: $0.label, identifier: $0.identifier)
         }.map {
             "\($0.elementType) '\($0.label)' (id '\($0.identifier)', \($0.frame.size.width) wide) at y \($0.frame.minY) starts above the clear top (y \(top)) without holding \(headingID), so something other than the status bar covers the top of the page; a screen with a bar above its first heading needs its own probe (DesignDoc.md, section 9)"
@@ -200,6 +206,19 @@ final class ScreenshotTour: XCTestCase {
     @MainActor
     static func elements(in node: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
         [node] + node.children.flatMap { elements(in: $0) }
+    }
+
+    /// Every element's place in a snapshot tree by key, with the scroll
+    /// views above it, outermost first. `scrollViews` are those above `node`.
+    @MainActor
+    private static func places(in node: any XCUIElementSnapshot,
+                               scrollViews: [CGRect] = []) -> [AuditElementKey: [AuditPlace]] {
+        let inside = node.elementType == .scrollView ? scrollViews + [node.frame] : scrollViews
+        var found = [key(node): [AuditPlace(frame: node.frame, scrollViews: scrollViews)]]
+        for child in node.children {
+            found.merge(places(in: child, scrollViews: inside)) { $0 + $1 }
+        }
+        return found
     }
 
     @MainActor
@@ -216,6 +235,7 @@ final class ScreenshotTour: XCTestCase {
             save(app.debugDescription, to: folder.appendingPathComponent("\(state.name).tree.txt"))
             return
         }
+        Self.checkLog = []
         state.check?(app)
 
         let end = app.descendants(matching: .any)[TourID.end]
@@ -227,29 +247,59 @@ final class ScreenshotTour: XCTestCase {
         // <state>.audit.txt, but they fail no test.
         var retried: [String] = []
         var calls: [String] = []
-        var scrollLog: [String] = []
+        var scrollLog = Self.checkLog
         var reachedBottom = false
-        screens: for screen in 1...Self.maxScreensPerState {
+        var screen = 0
+        var swept: Set<String> = []
+        var rowsSeen: [TourRow] = []
+        var moveLog: [String] = []
+        func shoot(_ stem: String) {
             let shot = XCUIScreen.main.screenshot()
-            let png = shot.pngRepresentation
-            let stem = "\(state.name)-\(String(format: "%02d", screen))"
-            save(png, to: folder.appendingPathComponent("\(stem).png"))
+            save(shot.pngRepresentation, to: folder.appendingPathComponent("\(stem).png"))
             let attachment = XCTAttachment(screenshot: shot)
             attachment.name = "\(config)/\(stem)"
             attachment.lifetime = .keepAlways
             add(attachment)
-
+        }
+        func show() -> ShownScreen {
+            screen += 1
+            let stem = "\(state.name)-\(String(format: "%02d", screen))"
+            shoot(stem)
             let shownY = end.exists ? end.frame.minY : nil
-            let maxStep = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
+            let audited = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
+                                pass: .shown(canMove: shownY != nil),
                                 failed: &failed, reported: &reported, retried: &retried, calls: &calls)
+            if let shownY, !audited.toMove.isEmpty {
+                let ended = moveForRetry(app, end: end, from: shownY)
+                moveLog.append("\(stem): moved for a second audit call, end line from y \(shownY); it ended \(ended)")
+                if case .moving = ended {
+                    XCTFail("\(stem): the end line still moved \(Self.maxRestReads) reads after the move for a second audit call")  // tour-failure: state
+                }
+                shoot(AuditLedger.movedStem(stem))
+                _ = audit(app, state: state, screen: screen, stem: stem, ledger: ledger, clearTop: clearTop,
+                          pass: .moved(audited.toMove),
+                          failed: &failed, reported: &reported, retried: &retried, calls: &calls)
+            }
+            rowsSeen += audited.rows
+            return ShownScreen(stem: stem, endY: shownY, page: audited.page, rows: audited.rows.filter(\.isInView))
+        }
+        screens: while screen < Self.maxScreensPerState {
+            let shown = show()
+            let stem = shown.stem
+            let maxStep = shown.page.size.height
             // No end line: one screen is enough to show the page; the
             // failure is reported below.
-            guard let shownY else { break }
+            guard let shownY = shown.endY else { break }
             // The audit can scroll the page and leave it moved (screenshots
             // run 48702113627: 21 of 46 AX3 screens, each page back to one
             // fixed point), so the step is measured from where this screen
             // was shown, not from where the audit left the page.
             let auditedY = end.frame.minY
+            for row in shown.rows where row.isCut && swept.insert(row.label).inserted {
+                if let problem = sweep(app, row: row, end: end, log: &scrollLog, show: show) {
+                    XCTFail("\(stem): row '\(row.label)' \(problem)")  // tour-failure: state
+                }
+            }
             var waited: TimeInterval = 0
             let step = stepDown(app, end: end, from: shownY, maxStep: maxStep, waited: &waited)
             scrollLog.append("\(stem): end line y \(shownY) when shown, \(auditedY) after the audit; "
@@ -267,7 +317,7 @@ final class ScreenshotTour: XCTestCase {
                 break screens
             case .pastOverlap(let y, let drags):
                 let by = drags == 0 ? "the audit" : "drag \(drags) of the step"
-                XCTFail("\(stem): \(by) left the end line at y \(y), \(shownY - y) pt past y \(shownY) where this screen showed it (y \(auditedY) after the audit), and the clear part is \(maxStep) pt high, so the next screen would not overlap this one and a strip of the page would be neither shot nor judged")  // tour-failure: state
+                XCTFail("\(stem): \(by) left the end line at y \(y), \(shownY - y) pt past y \(shownY) where this screen showed it (y \(auditedY) after the audit), and the part that shows the page is \(maxStep) pt high, so the next screen would not overlap this one and a strip of the page would be neither shot nor judged")  // tour-failure: state
                 break screens
             }
             if TourStep.isBottom(restY: nextY, shownY: shownY) {
@@ -289,6 +339,9 @@ final class ScreenshotTour: XCTestCase {
         } else {
             XCTFail("\(state.name): the page did not reach its bottom in \(Self.maxScreensPerState) screens")  // tour-failure: state
         }
+        for label in TourRow.neverDragged(rowsSeen, dragged: swept) {
+            XCTFail("\(state.name): row '\(label)' is cut at its right edge and no screen the tour drags rows on showed it whole, so its cut items were never judged")  // tour-failure: state
+        }
         // Here, not in testTour: only a state whose screens were all
         // audited can settle what it owes and call its baseline entries
         // stale.
@@ -304,7 +357,14 @@ final class ScreenshotTour: XCTestCase {
              to: folder.appendingPathComponent("\(state.name).reported.txt"))
         save((["screen\ttype\tseconds\tresult\tload"] + calls).joined(separator: "\n") + "\n",
              to: folder.appendingPathComponent("\(state.name).calls.tsv"))
-        save(scrollLog.joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
+        save((scrollLog + moveLog).joined(separator: "\n") + "\n", to: folder.appendingPathComponent("\(state.name).scroll.txt"))
+    }
+
+    /// Where the top edge of `element` comes to rest; nil when it still
+    /// moves after `maxRestReads` reads.
+    @MainActor
+    static func restingY(_ element: XCUIElement) -> CGFloat? {
+        rest { element.frame.minY }
     }
 
     /// One step down (`TourStep.down`), each wait timed into `waited`.
@@ -316,15 +376,113 @@ final class ScreenshotTour: XCTestCase {
         func rested() -> CGFloat? {
             let began = Date()
             defer { waited += Date().timeIntervalSince(began) }
-            return TourStep.rest(maxReads: Self.maxRestReads, read: { end.frame.minY },
-                                 pause: { Thread.sleep(forTimeInterval: Self.restInterval) })
+            return Self.restingY(end)
         }
         return TourStep.down(from: shownY, maxStep: maxStep, maxDrags: Self.maxDragsPerStep,
-                             rested: { rested() }, drag: {
-            let start = app.coordinate(withNormalizedOffset: Self.dragFrom)
-            let stop = app.coordinate(withNormalizedOffset: Self.dragTo)
-            start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
+                             rested: { rested() }, drag: { drag(app, from: Self.dragFrom, to: Self.dragTo) })
+    }
+
+    /// Moves the page for a second audit call (`TourStep.moveForRetry`).
+    @MainActor
+    private func moveForRetry(_ app: XCUIApplication, end: XCUIElement, from shownY: CGFloat) -> TourStep.End {
+        let height = app.frame.height
+        return TourStep.moveForRetry(from: shownY, maxDrag: (Self.dragFrom.dy - Self.dragTo.dy) * height,
+                                     maxDrags: Self.maxDragsPerStep, rested: { Self.restingY(end) }, drag: { points in
+            let start = points > 0 ? Self.dragTo : Self.dragFrom
+            drag(app, from: start, to: CGVector(dx: start.dx, dy: start.dy + points / height))
         })
+    }
+
+    @MainActor
+    private static func rest(_ read: () -> CGFloat) -> CGFloat? {
+        TourStep.rest(maxReads: maxRestReads, read: read,
+                      pause: { Thread.sleep(forTimeInterval: restInterval) })
+    }
+
+    @MainActor
+    private func drag(_ element: XCUIElement, from: CGVector, to: CGVector) {
+        let start = element.coordinate(withNormalizedOffset: from)
+        let stop = element.coordinate(withNormalizedOffset: to)
+        start.press(forDuration: Self.dragPress, thenDragTo: stop, withVelocity: .slow, thenHoldForDuration: Self.dragHold)
+    }
+
+    /// One screen as shot, read before its audit.
+    private struct ShownScreen {
+        let stem: String
+        /// The end line's y, nil when the page has none.
+        let endY: CGFloat?
+        /// The part that shows the page: the clear part above the pinned
+        /// bar, inside the scroll view that holds the end line.
+        let page: CGRect
+        /// The rows that show whole.
+        let rows: [TourRow]
+    }
+
+    /// Steps a cut row sideways to its end, one shot and audit a step, so
+    /// the audit judges each item where it shows whole (DesignDoc.md,
+    /// section 9). Returns what went wrong, nil when every item showed
+    /// whole on some screen.
+    @MainActor
+    private func sweep(_ app: XCUIApplication, row first: TourRow, end: XCUIElement, log: inout [String],
+                       show: @MainActor () -> ShownScreen) -> String? {
+        var row = first
+        var unseen = Set(row.items.map { $0.label }).subtracting(row.whole)
+        let sameLabel = app.scrollViews.matching(identifier: row.label)
+        let count = sameLabel.count
+        guard count == 1 else { return "cannot be found by its label: \(count) scroll views carry it" }
+        let element = sameLabel.element
+        for _ in 1...Self.maxScreensPerState {
+            guard row.isCut, let last = row.last else { break }
+            guard bringBack(app, element: element, end: end, visible: row.visible) else {
+                return "did not come back to the part of the screen that shows it after the audit"
+            }
+            let lastItem = element.descendants(matching: .any)[last.label].firstMatch
+            let step = TourStep.down(from: row.trailing, maxStep: row.frame.size.width, maxDrags: Self.maxDragsPerStep,
+                                     rested: { Self.rest { lastItem.frame.maxX } },
+                                     drag: { drag(element, from: Self.rowDragFrom, to: Self.rowDragTo) })
+            guard case .rests(let trailing) = step else { return "did not step sideways: \(step)" }
+            if TourStep.isBottom(restY: trailing, shownY: row.trailing) { break }
+            let shown = show()
+            log.append("\(shown.stem): row '\(row.label)' sideways, last item's edge from x \(row.trailing) to \(trailing)")
+            guard let next = shown.rows.first(where: { $0.label == row.label }) else {
+                return "left the part of the screen that shows it on \(shown.stem)"
+            }
+            row = next
+            unseen.subtract(row.whole)
+        }
+        return unseen.isEmpty ? nil : "never showed \(unseen.sorted()) whole"
+    }
+
+    /// Drags the page down until `element` rests whole in `visible`: the audit
+    /// can leave the page scrolled up.
+    @MainActor
+    private func bringBack(_ app: XCUIApplication, element: XCUIElement, end: XCUIElement, visible: CGRect) -> Bool {
+        for _ in 0..<Self.maxDragsPerStep {
+            guard Self.restingY(end) != nil else { return false }
+            if AuditScreen.holds(visible, element.frame) { return true }
+            drag(app, from: Self.dragFrom, to: Self.dragTo)
+        }
+        return false
+    }
+
+    /// The scroll views under `node` on the screen `parts` describes, as
+    /// rows. `scrollViews` are those above `node`.
+    @MainActor
+    private static func rows(in node: any XCUIElementSnapshot, parts: AuditScreen,
+                             scrollViews: [CGRect] = []) -> [TourRow] {
+        let inside = node.elementType == .scrollView ? scrollViews + [node.frame] : scrollViews
+        let inner = node.children.flatMap { rows(in: $0, parts: parts, scrollViews: inside) }
+        guard node.elementType == .scrollView else { return inner }
+        let items = rowItems(in: node).map { TourRow.Item(label: $0.label, frame: $0.frame) }
+        return [TourRow(label: node.label, frame: node.frame, items: items, visible: parts.visible(in: scrollViews))] + inner
+    }
+
+    /// The labelled elements under `node` that no scroll view inside it holds.
+    @MainActor
+    private static func rowItems(in node: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+        node.children.filter { $0.elementType != .scrollView }.flatMap { child in
+            (child.label.isEmpty ? [] : [child]) + rowItems(in: child)
+        }
     }
 
     enum EndLineProblem: String {
@@ -346,50 +504,67 @@ final class ScreenshotTour: XCTestCase {
         return nil
     }
 
-    /// Audits what is on screen, one call per type in `AuditPolicy.types`.
+    /// Which calls `audit` makes.
+    private enum AuditPass {
+        /// Every type, on a screen as shown; `canMove` is false on a page
+        /// with no end line to move it by.
+        case shown(canMove: Bool)
+        /// These types' second calls, on the screen after `moveForRetry`.
+        case moved([AuditTypePolicy])
+    }
+
+    /// Audits what is on screen, one call per type `pass` names.
     /// First it tells the ledger which elements the screen shows whole,
     /// read from the tree before any call: the audit scrolls the page, so a
     /// frame read in its handler is not what the screenshot shows (blind
-    /// review of PR 3, H1). Whole is `AuditScreen.showsWhole`; the same test
-    /// on the frame read in the handler says whether the audit measured the
-    /// element whole (`AuditFinding.measuredWhole`). Each finding's line
-    /// gives both frames, the handler's and the one read before the audit,
-    /// so a run shows whether the handler's frame is where the audit
-    /// measured (DesignDoc.md, section 9). On a state's first screen it also
+    /// review of PR 3, H1). Whole is `AuditScreen.showsWhole`;
+    /// `AuditScreen.measuredWhole` asks it of the frame read in the handler.
+    /// Each finding's line gives the handler's frame, the one read before the
+    /// audit and the outermost scroll view, so a run shows whether the
+    /// handler's frame is where the audit measured (DesignDoc.md, section 9). On a state's first screen it also
     /// checks that nothing but the status bar sits above the clear top
     /// (`coverTop`), from the same tree read.
     /// A finding the ledger fails goes to `failed` and fails the test (the
-    /// handler returns false); the others go to `reported`. A call the
+    /// handler returns false); the others go to `reported`, and text on
+    /// Apple's map (`AuditPolicy.liveMap`) to the job log too. A call the
     /// ledger gives a second call (`AuditLedger.retry`) adds its line to
-    /// `retried` and prints it to the job log. Each call's time and whether
-    /// it ran, did not run or was retried go to `calls`, one tab-separated
-    /// line each. Returns the
-    /// height of the screen's clear part above the pinned bar, which the
-    /// next screen must overlap (`TourStep.down`).
+    /// `retried` and prints it to the job log. That call comes at once, or,
+    /// when a text rests wholly above the clear top (`AuditScreen.hidesText`),
+    /// in a `moved` pass once this one ends: its type is in `toMove`. Each
+    /// call's time and whether it ran, did not run or was retried go to
+    /// `calls`, one tab-separated line each, a moved pass's under the name of
+    /// the screen it moved. Returns the part that shows the page, which the
+    /// next screen must overlap (`TourStep.down`), and the screen's rows.
     @MainActor
     private func audit(_ app: XCUIApplication, state tourState: TourState, screen: Int, stem: String,
-                       ledger: AuditLedger, clearTop: CGFloat,
+                       ledger: AuditLedger, clearTop: CGFloat, pass: AuditPass,
                        failed: inout [String], reported: inout [String], retried: inout [String],
-                       calls: inout [String]) -> CGFloat {
+                       calls: inout [String]) -> (page: CGRect, rows: [TourRow], toMove: [AuditTypePolicy]) {
         let state = tourState.name
+        let (types, moved, canMove) = switch pass {
+        case .shown(let canMove): (AuditPolicy.types, false, canMove)
+        case .moved(let types): (types, true, false)
+        }
+        let shot = moved ? AuditLedger.movedStem(stem) : stem
+        var toMove: [AuditTypePolicy] = []
         let window = app.windows.firstMatch.frame
         let clear = CGRect(x: window.minX, y: clearTop, width: window.width, height: window.maxY - clearTop)
         var parts = AuditScreen(clear: clear, bar: nil, barElements: [])
-        var before: [AuditElementKey: [CGRect]] = [:]
+        var before: [AuditElementKey: [AuditPlace]] = [:]
+        var rows: [TourRow] = []
         do {
             let tree = try app.snapshot()  // tour-failure: caught
             let all = Self.elements(in: tree)
             let bar = all.first { $0.identifier == TourID.pinnedActionBar }
             let barElements = bar.map { Self.elements(in: $0).map { Self.key($0) } } ?? []
             parts = AuditScreen(clear: clear, bar: bar?.frame, barElements: Set(barElements))
-            for element in all {
-                before[Self.key(element), default: []].append(element.frame)
-            }
-            ledger.showScreen(screen, elements: before, parts: parts)
-            if screen == 1 {
+            before = Self.places(in: tree)
+            ledger.showScreen(screen, elements: before, parts: parts, moved: moved)
+            rows = Self.rows(in: tree, parts: parts)
+            if screen == 1, !moved {
                 let id = tourState.readyIdentifier
                 let problems = all.first { $0.identifier == id }.map {
-                    Self.coverTop(all, top: clearTop, heading: $0.frame, headingID: id, windowTop: window.minY)
+                    Self.coverTop(all, top: clearTop, heading: $0.frame, headingID: id, window: window)
                 } ?? ["\(id) is not in the tree, so the clear top cannot be checked here"]
                 for problem in problems {
                     failed.append("\(stem): \(problem)")
@@ -397,12 +572,13 @@ final class ScreenshotTour: XCTestCase {
                 }
             }
         } catch {
-            ledger.showScreen(screen, elements: [:], parts: parts)
-            let line = "\(stem): could not read the accessibility tree, so every finding here is owed: \(error)"
+            ledger.showScreen(screen, elements: [:], parts: parts, moved: moved)
+            let line = "\(shot): could not read the accessibility tree, so every finding here is owed: \(error)"
             failed.append(line)
             XCTFail(line)  // tour-failure: logged
         }
-        for policy in AuditPolicy.types {
+        let moves = canMove && parts.hidesText(before)
+        for policy in types {
             let name = policy.name
             guard let type = AuditTypes.byName[name] else { continue }
             var fails: [String] = []
@@ -417,10 +593,11 @@ final class ScreenshotTour: XCTestCase {
                         var element = "no element"
                         if let found = issue.element {
                             let key = Self.key(found.elementType, identifier: found.identifier, label: found.label)
+                            let places = before[key] ?? []
                             finding = AuditFinding(type: name, element: key,
-                                                   measuredWhole: parts.showsWhole(found.frame, key: key))
-                            let earlier = before[key].map { "\($0)" } ?? "none"
-                            element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) before=\(earlier)"
+                                                   measuredWhole: parts.measuredWhole(found.frame, key: key, before: places),
+                                                   auditText: issue.detailedDescription)
+                            element = "\(found.elementType) '\(found.label)' id=\(found.identifier) frame=\(found.frame) \(AuditPlace.log(places))"
                             // contact_sheet.py counts the "outside" tags per type
                             // and configuration (DesignDoc.md, section 9).
                             if policy.judgedWhereMeasured {
@@ -429,13 +606,16 @@ final class ScreenshotTour: XCTestCase {
                         } else {
                             finding = AuditFinding(type: name)
                         }
-                        let line = "\(stem): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
+                        let line = "\(shot): [\(name)] \(issue.compactDescription) | \(element) | \(issue.detailedDescription)"
                         switch ledger.judge(finding, state: state) {
                         case .fails(let why):
                             fails.append("\(line) | \(why)")
                             return false
                         case .reported(let why):
                             reports.append("\(line) | \(why)")
+                            if AuditPolicy.liveMap.accepts(finding, state: state) {
+                                print("\(line) | \(why)")
+                            }
                             return true
                         }
                     }
@@ -445,13 +625,15 @@ final class ScreenshotTour: XCTestCase {
                     let thrown = error as NSError
                     let callError = AuditCallError(domain: thrown.domain, code: thrown.code)
                     if let line = ledger.retry(type: name, state: state, error: callError,
-                                               judged: fails.count + reports.count, seconds: seconds) {
+                                               judged: fails.count + reports.count, seconds: seconds, moves: moves,
+                                               endLine: TourID.end) {
                         retried.append(line)
                         print(line)
+                        if moves { toMove.append(policy) }
                         result = "retried"
                     } else {
                         result = "did not run"
-                        let line = "\(stem): [\(name)] audit did not run: \(error)"
+                        let line = "\(shot): [\(name)] audit did not run: \(error)"
                         switch ledger.didNotRun(type: name, state: state, error: callError) {
                         case .fails(let why):
                             fails.append("\(line) | \(why)")
@@ -463,12 +645,13 @@ final class ScreenshotTour: XCTestCase {
                 }
                 calls.append("\(stem)\t\(name)\t\(String(format: "%.1f", Date().timeIntervalSince(started)))\t\(result)"
                              + "\t\(Self.hostLoad())")
-                if result != "retried" { break }
+                if result != "retried" || moves { break }
             }
             failed += fails
             reported += reports
         }
-        return parts.open.size.height
+        let endLine = before.first { $0.key.identifier == TourID.end }?.value.first
+        return (parts.visible(in: endLine?.scrollViews ?? []), rows, toMove)
     }
 
     /// The host's one-minute load average as a whole number, "?" when it
@@ -483,6 +666,7 @@ final class ScreenshotTour: XCTestCase {
     /// How the audit baseline names an element. The type's name, since
     /// `ElementType` prints as "XCUIElementType(rawValue: 48)"; a type the
     /// tour has not met keeps its number.
+    @MainActor
     private static func key(_ element: any XCUIElementSnapshot) -> AuditElementKey {
         key(element.elementType, identifier: element.identifier, label: element.label)
     }

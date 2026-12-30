@@ -174,4 +174,12 @@ struct YelpTermsTests {
         #expect(Place.priceLevel(fromDollars: "$$$$$") == nil)
         #expect(Place.priceLevel(fromDollars: "€€") == nil)
     }
+
+    @Test func aPriceNeverBreaksBetweenItsSigns() throws {
+        let shown = try (1...4).map { level in
+            try Place(ref: PlaceRef(source: .yelp, id: "x"), name: "X", priceLevel: level).priceText
+        }
+        #expect(shown == ["$", "$\u{2060}$", "$\u{2060}$\u{2060}$", "$\u{2060}$\u{2060}$\u{2060}$"])
+        #expect(try Place(ref: PlaceRef(source: .yelp, id: "x"), name: "X").priceText == nil)
+    }
 }

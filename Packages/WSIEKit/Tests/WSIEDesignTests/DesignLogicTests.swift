@@ -86,12 +86,10 @@ import Testing
         #expect(WSIEPinnedBar.top(measured: 680, actionScrolls: true) == nil)
     }
 
-    @Test func aChipSaysItsStateThenWhatWasNotApplied() {
-        #expect(WSIEChipState.value(isOn: nil, notApplied: nil) == nil)
-        #expect(WSIEChipState.value(isOn: true, notApplied: nil) == "On")
-        #expect(WSIEChipState.value(isOn: false, notApplied: nil) == "Off")
-        #expect(WSIEChipState.value(isOn: nil, notApplied: "not applied") == "not applied")
-        #expect(WSIEChipState.value(isOn: true, notApplied: "not applied") == "On, not applied")
+    @Test func onlyAToggleChipSaysAState() {
+        #expect(WSIEChipState.value(isOn: nil) == nil)
+        #expect(WSIEChipState.value(isOn: true) == "On")
+        #expect(WSIEChipState.value(isOn: false) == "Off")
     }
 
     // The trait side of TourChecks.toggleChips, which sees only the element
@@ -282,9 +280,68 @@ import Testing
     }
 }
 
+/// The heights are examples near a chip label's at the default size, AX3 and
+/// AX5.
+@Suite struct ChipLabelInsetTests {
+    @Test(arguments: [20, 40.7, 58] as [CGFloat]) func oneLineKeepsItsHeight(line: CGFloat) {
+        #expect(WSIEChipLabelInset.vertical(height: line, oneLine: line) == 0)
+    }
+
+    @Test func aWrappedLabelStandsClearOfTheEdges() {
+        #expect(WSIEChipLabelInset.vertical(height: 81.3, oneLine: 40.7) == WSIESpace.s2)
+    }
+}
+
+/// The AX3 and AX5 widths are examples near the real labels' widths, not
+/// measured ones.
+@Suite struct TopBarSolverTests {
+    private static let smallestRow: CGFloat = 327
+    private static let ax3 = [CGSize(width: 173, height: 44), CGSize(width: 110, height: 44), CGSize(width: 147, height: 44)]
+    private static let ax5 = [CGSize(width: 220, height: 58), CGSize(width: 138, height: 58), CGSize(width: 186, height: 58)]
+
+    @Test func buttonsThatFitShareARowFromEdgeToEdge() {
+        let sizes = [CGSize(width: 80, height: 44), CGSize(width: 60, height: 50), CGSize(width: 70, height: 44)]
+        let result = WSIETopBarSolver.row(oneLine: sizes, width: 300, spacing: 8)
+        #expect(result?.origins == [CGPoint(x: 0, y: 3), CGPoint(x: 162, y: 0), CGPoint(x: 230, y: 3)])
+        #expect(result?.size == CGSize(width: 300, height: 50))
+    }
+
+    @Test func theRowGivesWayOnePointPastTheWidth() {
+        let sizes = [CGSize(width: 100, height: 44), CGSize(width: 92, height: 44)]
+        #expect(WSIETopBarSolver.row(oneLine: sizes, width: 200, spacing: 8) != nil)
+        #expect(WSIETopBarSolver.row(oneLine: sizes, width: 199, spacing: 8) == nil)
+    }
+
+    @Test func anUnboundedRowIsAsWideAsItsButtons() {
+        let result = WSIETopBarSolver.row(oneLine: [CGSize(width: 100, height: 44), CGSize(width: 92, height: 44)],
+                                          width: .infinity, spacing: 8)
+        #expect(result?.size == CGSize(width: 200, height: 44))
+    }
+
+    @Test func threeButtonsAtAX3PutTheFirstAboveThePair() {
+        #expect(WSIETopBarSolver.row(oneLine: Self.ax3, width: Self.smallestRow, spacing: 8) == nil)
+        let result = WSIETopBarSolver.stacked(sizes: Self.ax3, width: Self.smallestRow, spacing: 8)
+        #expect(result.origins == [.zero, CGPoint(x: 0, y: 52), CGPoint(x: 118, y: 52)])
+        #expect(result.size == CGSize(width: Self.smallestRow, height: 96))
+    }
+
+    @Test func threeButtonsAtAX5TakeALineEach() {
+        let result = WSIETopBarSolver.stacked(sizes: Self.ax5, width: Self.smallestRow, spacing: 8)
+        #expect(result.origins == [.zero, CGPoint(x: 0, y: 66), CGPoint(x: 0, y: 132)])
+        #expect(result.size == CGSize(width: Self.smallestRow, height: 190))
+    }
+
+    @Test func aBarOfOneOrNoneTakesNoExtraHeight() {
+        let one = [CGSize(width: 80, height: 64)]
+        #expect(WSIETopBarSolver.stacked(sizes: one, width: 80, spacing: 8).size == one[0])
+        #expect(WSIETopBarSolver.stacked(sizes: [], width: 80, spacing: 8).size == .zero)
+    }
+}
+
 @Suite struct DietCopyTests {
-    @Test func noticeKeepsItsTextAndAddsTheFraming() {
-        #expect(WSIEDietCopy.framed(notice: "Notice.") == "Notice. Typical recipe; confirm with the restaurant.")
+    @MainActor @Test func theNoticesShowEachLineAsGivenAndAddNone() {
+        let notices = WSIEDietNotices(asks: ["Ask."], notices: ["Notice."], disclosures: ["Disclosure."])
+        #expect(notices.lines == ["Ask.", "Notice.", "Disclosure."])
     }
 
     @Test func sentenceReadsWhole() {
@@ -338,6 +395,7 @@ import Testing
     @Test func phraseMatchesTheRule() {
         // CLAUDE.md, Diet safety.
         #expect(WSIEDietCopy.phrase == "typical recipe; confirm with the restaurant")
+        #expect(WSIEDietCopy.standalone == "Typical recipe; confirm with the restaurant.")
     }
 }
 

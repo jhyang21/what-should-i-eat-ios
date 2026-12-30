@@ -89,8 +89,9 @@ import Testing
                 let key = n["key"] as! String
                 switch key {
                 case "crossContact":
-                    let c = n["class"] as! String
-                    return v.crossContactNotice.replacingOccurrences(of: "{class}", with: classLabel[c] ?? "?\(c)")
+                    let labels = (n["classes"] as! [String]).map { classLabel[$0] ?? "?\($0)" }
+                    let list = labels.count == 1 ? labels[0] : labels.dropLast().joined(separator: ", ") + " and " + labels.last!
+                    return v.crossContactNotice.replacingOccurrences(of: "{class}", with: list)
                 case "customMiss":
                     return n["text"] as! String
                 default:
@@ -120,14 +121,14 @@ import Testing
             if st == .absent || st == .unknown { others.insert(st.rawValue) } else { statuses[c.id] = st.rawValue }
         }
         var got: Object = [
-            "passes": verdict.failedBy.isEmpty,
+            "passes": f.allows(0, idx) && verdict.failedBy.isEmpty,
             "failedBy": verdict.failedBy,
             "statuses": statuses,
             "otherClasses": others.count == 1 ? others.first! : Array(others).sorted(),
             "notices": f.allows(0, idx) ? f.notices(0, idx) : NSNull(),
             "disclosures": f.disclosures,
         ]
-        if f.allows(0, idx) != (verdict.failedBy.isEmpty || verdict.ask != nil) {
+        if f.allows(0, idx) != (d.isApproved && (verdict.failedBy.isEmpty || verdict.ask != nil)) {
             got["allowsDisagreesWithVerdict"] = true
         }
         if !f.customRejected.isEmpty { got["customRejected"] = f.customRejected }

@@ -24,8 +24,9 @@ import WSIEData
 ///   then, and drops its expired answers then.
 public protocol PlaceLookup: Sendable {
     /// Throws `ProviderFailure`, or `CancellationError` when the task was
-    /// cancelled. On nil or a throw the caller shows a dish-only row, with
-    /// no error state and no link made from the ref's id.
+    /// cancelled. On nil and on any throw the caller shows a dish-only
+    /// row: no place, no Yelp line, no error state and no link made from
+    /// the ref's id (app spec 6.3, D9).
     func place(_ ref: PlaceRef) async throws -> Place?
 
     /// Lets lookups ask again after a failure paused them. A 429's pause

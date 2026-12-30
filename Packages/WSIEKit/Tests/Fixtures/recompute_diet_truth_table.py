@@ -373,7 +373,7 @@ def evaluate(v, texts, words, dish, session):
 
     preset_labels = [p for p in v.preset_order if p in failed]
     failed_by = preset_labels + [f for f in failed if f.startswith("custom:")]
-    passes = not failed_by
+    passes = not draft and not failed_by
 
     active_presets = {i["preset"] for i in active if i["kind"] == "preset"}
     asked = ask(v, dish, failing)
@@ -398,7 +398,9 @@ def evaluate(v, texts, words, dish, session):
                 for a, b in item["rule"]["pairs"]:
                     named |= {a, b}
         cross = set(dish["crossContact"])  # the list, whatever status ranks first (an adaptable class keeps it)
-        notices += [{"key": "crossContact", "class": c} for c in v.classes if c in named and c in cross]
+        shared = [c for c in v.classes if c in named and c in cross]
+        if shared:
+            notices.append({"key": "crossContact", "classes": shared})
         quoted = []
         for item in active:
             if item["kind"] == "miss" and item["shown"] not in quoted:

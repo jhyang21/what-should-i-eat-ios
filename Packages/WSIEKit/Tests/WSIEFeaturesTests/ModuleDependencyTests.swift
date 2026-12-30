@@ -8,45 +8,47 @@ import WSIEDesign
 import WSIEFeatures
 import WSIEServices
 
-/// Each layer's `dependsOn` against its target's `dependencies:` in
-/// Package.swift, so one cannot change without the other; each layer uses
-/// only layers to its left in the manifest's layer line; and every
-/// `.target` in the manifest is a layer in the table below or stands
-/// apart, so a new layer cannot be left out.
-///
-/// The manifest is read as text. It fails loudly, never silently, on a `(`
-/// in a comment inside a target, a conditional `.target(name:condition:)`
-/// dependency, or a comment that names a target before the target itself.
-@MainActor
-@Test func dependsOnMatchesThePackageManifest() throws {
-    let modules: [(name: String, dependsOn: [String])] = [
-        (StrictJSONModule.name, []),
-        (DishCatalogueModule.name, DishCatalogueModule.dependsOn),
-        (DishEngineModule.name, DishEngineModule.dependsOn),
-        (WSIEDataModule.name, WSIEDataModule.dependsOn),
-        (WSIEServicesModule.name, WSIEServicesModule.dependsOn),
-        (WSIEDesignModule.name, []),
-        (WSIEFeaturesModule.name, WSIEFeaturesModule.dependsOn),
-    ]
-    let manifest = try packageManifest()
-    // Targets outside the layer line: the tour's audit policy and the
-    // offline evaluation, which the app never links.
-    let standApart: [String: Set<String>] = [
-        "TourAudit": ["StrictJSON"],
-        "WSIESim": ["StrictJSON", "DishCatalogue", "DishEngine"],
-    ]
-    let layers = try layerLine(in: manifest)
-    #expect(modules.map(\.name) == layers, "the table lists Package.swift's layer line, in order")
-    let targets = Set(manifest.matches(of: /\.target\(\s*name: "(\w+)"/).map { String($0.output.1) })
-    #expect(targets == Set(layers).union(standApart.keys), "every .target is a layer or stands apart")
-    for (name, dependsOn) in standApart {
-        #expect(try targetDependencies(name, in: manifest) == dependsOn, "\(name)")
-    }
-    for (index, module) in modules.enumerated() {
-        #expect(try targetDependencies(module.name, in: manifest) == Set(module.dependsOn), "\(module.name)")
-        for used in module.dependsOn {
-            let usedIndex = layers.firstIndex(of: used)
-            #expect(usedIndex.map { $0 < index } == true, "\(module.name) uses \(used), not a layer to its left")
+extension MainActorTests {
+    /// Each layer's `dependsOn` against its target's `dependencies:` in
+    /// Package.swift, so one cannot change without the other; each layer uses
+    /// only layers to its left in the manifest's layer line; and every
+    /// `.target` in the manifest is a layer in the table below or stands
+    /// apart, so a new layer cannot be left out.
+    ///
+    /// The manifest is read as text. It fails loudly, never silently, on a `(`
+    /// in a comment inside a target, a conditional `.target(name:condition:)`
+    /// dependency, or a comment that names a target before the target itself.
+    @MainActor
+    @Test func dependsOnMatchesThePackageManifest() throws {
+        let modules: [(name: String, dependsOn: [String])] = [
+            (StrictJSONModule.name, []),
+            (DishCatalogueModule.name, DishCatalogueModule.dependsOn),
+            (DishEngineModule.name, DishEngineModule.dependsOn),
+            (WSIEDataModule.name, WSIEDataModule.dependsOn),
+            (WSIEServicesModule.name, WSIEServicesModule.dependsOn),
+            (WSIEDesignModule.name, []),
+            (WSIEFeaturesModule.name, WSIEFeaturesModule.dependsOn),
+        ]
+        let manifest = try packageManifest()
+        // Targets outside the layer line: the tour's audit policy and the
+        // offline evaluation, which the app never links.
+        let standApart: [String: Set<String>] = [
+            "TourAudit": ["StrictJSON"],
+            "WSIESim": ["StrictJSON", "DishCatalogue", "DishEngine"],
+        ]
+        let layers = try layerLine(in: manifest)
+        #expect(modules.map(\.name) == layers, "the table lists Package.swift's layer line, in order")
+        let targets = Set(manifest.matches(of: /\.target\(\s*name: "(\w+)"/).map { String($0.output.1) })
+        #expect(targets == Set(layers).union(standApart.keys), "every .target is a layer or stands apart")
+        for (name, dependsOn) in standApart {
+            #expect(try targetDependencies(name, in: manifest) == dependsOn, "\(name)")
+        }
+        for (index, module) in modules.enumerated() {
+            #expect(try targetDependencies(module.name, in: manifest) == Set(module.dependsOn), "\(module.name)")
+            for used in module.dependsOn {
+                let usedIndex = layers.firstIndex(of: used)
+                #expect(usedIndex.map { $0 < index } == true, "\(module.name) uses \(used), not a layer to its left")
+            }
         }
     }
 }
@@ -55,7 +57,7 @@ import WSIEServices
 /// import Foundation and the targets they declare, so `TourAudit`, which
 /// declares only `StrictJSON`, never imports `DishCatalogue`.
 @Test(arguments: ["StrictJSON", "DishCatalogue", "DishEngine", "TourAudit", "WSIESim"])
-func aFoundationOnlyTargetImportsOnlyWhatItDeclares(target: String) throws {
+nonisolated func aFoundationOnlyTargetImportsOnlyWhatItDeclares(target: String) throws {
     let allowed = try targetDependencies(target, in: packageManifest()).union(["Foundation"])
     let folder = packageRoot.appendingPathComponent("Sources/" + target)
     let names = FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String } ?? []
@@ -67,7 +69,7 @@ func aFoundationOnlyTargetImportsOnlyWhatItDeclares(target: String) throws {
     }
 }
 
-@Test func everyFormOfImportIsRead() {
+@Test nonisolated func everyFormOfImportIsRead() {
     let source = """
         import A
         @testable import B

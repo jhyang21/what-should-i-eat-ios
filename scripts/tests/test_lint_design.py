@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import gen_tokens  # noqa: E402
 import lint_design  # noqa: E402
+import tour_plan  # noqa: E402
 
 
 def lint(source):
@@ -69,6 +70,7 @@ class Flags(unittest.TestCase):
         "let v = WSIEComponentGallery(route: r)",
         "#if DEBUG\n#else\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
         "let fixture = FeatureFixtures.named(name)",
+        "let surface = PlainMap(pins: pins)",
         "x.lineLimit(2)",
         "x.truncationMode(.middle)",
         'Text("0.3 mi · 6 min walk")',
@@ -139,12 +141,78 @@ class Flags(unittest.TestCase):
         "List { Text(x) }",
         "List(items) { Text($0.name) }",
         "Form { Toggle(isOn: $on) { Text(x) } }",
+        "LazyVStack { rows }",
+        "LazyHStack { chips }",
+        "SwiftUI.LazyVStack\n{\n    rows\n}",
+        "let stack = LazyVStack<Rows>.self",
+        "// design-lint: allow holds images only\nLazyVStack { images }",
     ]
 
     def test_each_case_is_flagged(self):
         for line in self.CASES:
             with self.subTest(line=line):
                 self.assertNotEqual(lint(line + "\n"), [], f"not flagged: {line}")
+
+
+class SheetHeight(unittest.TestCase):
+    """Every sheet opens at full height (DesignDoc.md, section 2, Sheet)."""
+
+    def test_no_sheet_sets_its_detents(self):
+        for source in ("NearbyTypePlace(model: model)\n    .presentationDetents([.medium, .large])",
+                       "content.presentationDetents([.medium])",
+                       "self.presentationDetents([.medium, .large])",
+                       "extension View {\n    func half() -> some View { presentationDetents([.medium]) }\n}"):
+            with self.subTest(source=source):
+                self.assertEqual([message for _, message in lint(source)], [lint_design.SHEET_DETENTS])
+
+
+class Shadows(unittest.TestCase):
+    """`.wsieShadow` goes on a filled shape alone (DesignDoc.md, section 1)."""
+
+    PASS = [
+        "x.background { Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card) }",
+        "UnevenRoundedRectangle(\n    topLeadingRadius: WSIERadius.sheet,\n    style: .continuous\n)\n"
+        ".fill(WSIEColor.surface)\n.wsieShadow(WSIEShadow.float)\n.ignoresSafeArea(edges: .bottom)",
+        "private var shape: RoundedRectangle {\n    made\n}\nvar body: some View {\n    shape\n"
+        "        .fill(on ? WSIEColor.accentFill : WSIEColor.surface)\n        .wsieShadow(WSIEShadow.card)\n"
+        "        .overlay { Text(name) }\n}",
+        "let shape = Capsule()\nvar body: some View {\n    self.shape.fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)\n}",
+        "return Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)",
+        "let raised = Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)",
+        "private static let raised: some View = Capsule().fill(WSIEColor.surface).wsieShadow(WSIEShadow.card)",
+        "Capsule()\n    .fill(WSIEColor.surface)\n    // The edge comes after.\n\n    .wsieShadow(WSIEShadow.card)",
+    ]
+    FAIL = [
+        "ScrollView(.horizontal) { rows }\n    .background { Capsule().fill(WSIEColor.surface) }\n"
+        "    .wsieShadow(WSIEShadow.float)",
+        "Text(name).wsieShadow(WSIEShadow.card)",
+        "return Text(name).wsieShadow(WSIEShadow.card)",
+        "extension View {\n    func raised() -> some View { wsieShadow(WSIEShadow.card) }\n}",
+        "badge\n    .overlay { Capsule().strokeBorder(WSIEColor.surface) }\n    .wsieShadow(WSIEShadow.card)",
+        "Capsule()\n    .fill(WSIEColor.surface)\n    .overlay { Text(name) }\n    .wsieShadow(WSIEShadow.card)",
+        "let shape = Capsule()\nvar body: some View {\n    shape\n        .strokeBorder(WSIEColor.control)\n"
+        "        .wsieShadow(WSIEShadow.card)\n}",
+        "shape\n    .fill(WSIEColor.surface)\n    .wsieShadow(WSIEShadow.card)",
+        "WSIEColor.surface\n    .wsieShadow(WSIEShadow.card)",
+    ]
+
+    def test_a_filled_shape_may_cast_one(self):
+        for source in self.PASS:
+            with self.subTest(source=source):
+                self.assertEqual(lint(source), [])
+
+    def test_only_elevation_builds_a_shadow(self):
+        call = "shadow(color: style.color, radius: style.radius, x: style.x, y: style.y)"
+        for source in (f"content.{call}", f"Capsule()\n    .fill(WSIEColor.surface)\n    .{call}",
+                       f"extension View {{\n    func raised() -> some View {{ {call} }}\n}}"):
+            with self.subTest(source=source):
+                self.assertEqual([message for _, message in lint(source)], [lint_design.RAW_SHADOW])
+        self.assertEqual(lint_design.lint_file(lint_design.ELEVATION_FILE), [])
+
+    def test_anything_else_may_not(self):
+        for source in self.FAIL:
+            with self.subTest(source=source):
+                self.assertEqual([message for _, message in lint(source)], [lint_design.SHADOW_MESSAGE])
 
 
 class Passes(unittest.TestCase):
@@ -190,11 +258,12 @@ class Passes(unittest.TestCase):
         "// safe in a comment is not copy",
         "#if DEBUG\nlet v = WSIEGalleryRoute(arguments: a)\n#endif",
         "#if DEBUG\nlet fixture = FeatureFixtures.named(name)\n#endif",
+        "#if DEBUG\nlet surface = PlainMap(pins: pins)\n#endif",
         ".transition(.wsieChipChange)",
         "Text(count, format: .number).wsieContentTransition(.number)",
         "store.transition(to: .next)",
         "machine\n    .transition(to: .next)",
-        ".shadow(color: WSIEColor.shadow, radius: WSIEShadow.radius, x: .zero, y: WSIEShadow.y)",
+        "let presentationDetents = kinds",
         ".background(status == .pass ? WSIEColor.positiveFill : WSIEColor.cautionFill, in: Capsule())",
         ".overlay(alignment: .topTrailing) { check }",
         ".fill(.clear)",
@@ -210,6 +279,9 @@ class Passes(unittest.TestCase):
         "Capsule().frame(height: WSIESize.chip).overlay { Capsule().strokeBorder(WSIEColor.edge, lineWidth: WSIESize.hairlineWidth) }",
         "@Environment(\\.dynamicTypeSize) private var dynamicTypeSize",
         "Text(x).containerRelativeFrame(.horizontal)",
+        "LazyVStack { images } // design-lint: allow holds images only",
+        "/// Not a `LazyVStack`: its rows fail the audit.",
+        'let name = "LazyVStack"',
     ]
 
     def test_each_case_passes(self):
@@ -220,6 +292,9 @@ class Passes(unittest.TestCase):
     def test_allow_without_reason_is_flagged(self):
         problems = lint("x.padding(13) // design-lint: allow\n")
         self.assertTrue(any("needs a reason" in message for _, message in problems), problems)
+
+    def test_lazy_stack_names_the_way_out_once(self):
+        self.assertEqual(lint("\nLazyVStack(spacing: WSIESpace.s4) { rows }\n"), [(2, lint_design.LAZY_STACK)])
 
     def test_line_numbers_point_at_the_problem(self):
         problems = lint("let a = 1\n\nx.padding(16)\n")
@@ -398,7 +473,7 @@ class Repository(unittest.TestCase):
         self.assertTrue(any("TourID.end" in p for p in problems), problems)
 
     def edited_registry(self, old, new):
-        registry = lint_design.TOUR_REGISTRY.read_text(encoding="utf-8")
+        registry = tour_plan.TOUR_REGISTRY.read_text(encoding="utf-8")
         self.assertIn(old, registry)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "TourRegistry.swift"
@@ -430,9 +505,33 @@ class Repository(unittest.TestCase):
         problems = self.edited_registry('fieldPrefix = "gallery.field."', 'fieldPrefix = "gallery.fields."')
         self.assertTrue(any("TourID.fieldPrefix" in p for p in problems), problems)
 
+    def test_the_top_bar_check_names_every_button_the_gallery_shows(self):
+        for old, new, expected in (
+                ('"home.meals", "home.settings",', '"home.meals",', "over topBarButtons"),
+                ('.gallery("buttons", check: TourChecks.topBarLabelsStayOnOneLine)', '.gallery("buttons")', "over topBarButtons"),
+                ("for name in topBarButtons", 'for name in ["home.meals"]', "over topBarButtons"),
+                ('topBarPrefix = "gallery.topBar."', 'topBarPrefix = "gallery.bar."', "TourID.topBarPrefix"),
+                ('"gallery.textButton.oneLine"', '"gallery.textButton"', "TourID.oneLineTextButton")):
+            with self.subTest(new=new):
+                problems = self.edited_registry(old, new)
+                self.assertTrue(any(expected in problem for problem in problems), problems)
+
     def test_drifted_chip_state_is_caught(self):
         problems = self.edited_registry('chipStateOn = "On"', 'chipStateOn = "Selected"')
         self.assertTrue(any("TourID.chipStateOn" in p for p in problems), problems)
+
+    def test_drifted_chip_height_is_caught(self):
+        problems = self.edited_registry("chipHeight: CGFloat = 44", "chipHeight: CGFloat = 48")
+        self.assertTrue(any("TourID.chipHeight" in p for p in problems), problems)
+
+    def test_a_chip_without_its_label_layout_is_caught(self):
+        self.assertEqual(lint_design.check_chip_label(), [])
+        source = lint_design.CHIPS_FILE.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Chips.swift"
+            path.write_text(source.replace("WSIEChipLabelLayout() {", "Group {"), encoding="utf-8")
+            with mock.patch.object(lint_design, "CHIPS_FILE", path):
+                self.assertEqual(len(lint_design.check_chip_label()), 1)
 
     def test_drifted_pinned_bar_identifier_is_caught(self):
         problems = self.edited_registry('"pinned.action.bar"', '"pinned.bar"')
@@ -440,11 +539,11 @@ class Repository(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_tour", "check_waivers", "check_baseline", "check_audit_policy",
+    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_chip_label", "check_waivers", "check_long_names", "check_baseline", "check_audit_policy", "check_live_map",
               "check_long_list", "check_color_pairs", "check_tour_time",
-              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_feature_rules",
+              "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_ui_test_ids", "check_feature_rules",
               "check_unbound_marks", "check_seams",
-              "check_haptics_host", "check_nonisolated_identifiable", "check_dish_art")
+              "check_haptics_host", "check_text_button_rows", "check_nonisolated_identifiable", "check_saved_meal_writes", "check_dish_art")
 
     def test_each_check_fails_the_run(self):
         for name in self.CHECKS:
@@ -581,6 +680,214 @@ class FoundationGeometry(unittest.TestCase):
         self.assertEqual(self.geometry(files), ["Closure.swift:2", "Init.swift:4", "Local.swift:4", "Param.swift:3",
                                                 "Property.swift:6", "Returns.swift:3", "Returns.swift:6",
                                                 "Top.swift:3"])
+
+    def test_a_synthesized_conformance_over_stored_geometry_is_caught(self):
+        """Row.swift is the shape that failed CI run 52196109871."""
+        files = {
+            "Row.swift": "public struct Row: Equatable, Sendable {\n    public struct Item: Equatable, Sendable {\n"
+                         "        public let label: String\n        public let frame: CGRect\n    }\n"
+                         "    public let frame: CGRect\n    public let items: [Item]\n}\n",
+            "Forms.swift": "struct A: Hashable { let p: CGPoint? }\nstruct B: Equatable { var all: [String: CGSize] = [:] }\n"
+                           "struct C: Comparable {\n    var r = CGRect(origin: a, size: b)\n"
+                           "    static func < (a: C, b: C) -> Bool { true }\n}\n"
+                           "struct D: Equatable { var r: CGRect { didSet { count += 1 } } }\n",
+            "Values.swift": "struct A: Equatable { var r = CGRect.zero }\nstruct B<T>: Equatable where T: Equatable {\n"
+                            "    var r = CGRect(origin: CGPoint(x: f(1), y: 2), size: s)\n}\n"
+                            "enum E: Equatable { case a(Int = 1, r: CGRect) }\n",
+            "Case.swift": "enum E: Equatable {\n    case none\n    case shown(\n        frame: CGRect\n    )\n}\n",
+            "Extension.swift": "struct F {\n    struct G {\n        let p: CGPoint\n    }\n}\nextension F.G: Equatable {}\n",
+            "HalfWritten.swift": "struct H: Hashable {\n    let p: CGPoint\n"
+                                 "    static func == (a: H, b: H) -> Bool { a.p.x == b.p.x }\n}\n",
+        }
+        self.assertEqual(self.geometry(files), ["Case.swift:2", "Extension.swift:3", "Forms.swift:2", "Forms.swift:3",
+                                                "Forms.swift:4", "Forms.swift:8", "HalfWritten.swift:2",
+                                                "Row.swift:2", "Row.swift:3", "Values.swift:2", "Values.swift:3",
+                                                "Values.swift:6"])
+
+    def test_a_type_that_needs_no_equality_of_its_geometry_passes(self):
+        files = {
+            "None.swift": "struct A: Sendable {\n    let frame: CGRect\n}\nclass B: Equatable {\n    var r: CGRect\n}\n",
+            "Written.swift": "struct A: Equatable {\n    let frame: CGRect\n"
+                             "    static func == (a: A, b: A) -> Bool { a.frame.origin.x == b.frame.origin.x }\n}\n"
+                             "struct B {\n    let frame: CGRect\n}\nextension B: Hashable {\n"
+                             "    static func == (a: B, b: B) -> Bool { true }\n    func hash(into h: inout Hasher) {}\n}\n",
+            "Unstored.swift": "struct A: Equatable {\n    let x: CGFloat\n    static let start: CGPoint = p\n"
+                              "    var frame: CGRect { make() }\n    init(r: CGRect) { let q: CGRect = r; x = q.origin.x }\n"
+                              "    func f(r: CGRect) -> CGSize { r.size }\n    struct Inner { let r: CGRect }\n"
+                              "    let wide = CGSize(width: 1, height: 2).width\n"
+                              "    let far = CGPoint(x: 1, y: 2)\n        .x\n"
+                              "    static private let end: CGPoint = p\n}\n"
+                              "enum E: Equatable {\n    case one, two(Int)\n    func f(r: CGRect) {}\n}\n",
+            "Named.swift": "struct A { struct Item { let r: CGRect } }\nstruct B { struct Item { let n: Int } }\n"
+                           "extension B.Item: Equatable {}\n",
+        }
+        self.assertEqual(self.geometry(files), [])
+
+    def test_comparing_geometry_values_is_caught(self):
+        files = {
+            "Names.swift": "func f(a: CGRect, b: CGRect?, p: CGPoint) -> Bool {\n    a == b\n        || x != p\n"
+                           "        || a.size == s\n        || t == a.origin\n        || b!.size != t\n        || a == .zero\n}\n",
+            "Chain.swift": "struct A { let frame: CGRect }\nlet same = x.frame == y.frame\nlet zero = v == CGPoint.zero\n"
+                           "let last = v == rows[0].item.frame\n",
+            "Left.swift": "let a = CGPoint.zero == v\nlet b = CGPoint(x: 1, y: 2) != v\n",
+        }
+        self.assertEqual(self.geometry(files), ["Chain.swift:3", "Chain.swift:4", "Chain.swift:5", "Left.swift:2",
+                                                "Left.swift:3", "Names.swift:3",
+                                                "Names.swift:4", "Names.swift:5", "Names.swift:6", "Names.swift:7",
+                                                "Names.swift:8"])
+
+    def test_comparing_fields_or_with_nil_passes(self):
+        files = {
+            "Fields.swift": "func f(a: CGRect, b: CGRect?) -> Bool {\n    a.origin.x == b!.origin.x && b == nil && nil != b\n"
+                            "        && 1 == a.size.width && a.size.height != 2\n}\nfunc g(a: Int) -> Bool { a == 1 }\n",
+            "Where.swift": "extension Array where Element == CGRect {}\n",
+            "Nil.swift": "func f(b: CGRect?) -> Bool {\n    nil  == b || nil\n        == b\n}\n",
+            "Number.swift": "let a = n == CGPoint(x: 1, y: 2).x\nlet b = n == CGRect(origin: o, size: s).size.width\n",
+            "Shared.swift": "struct A { let size: CGSize }\nstruct Font { let size: Int }\nlet a = font.size == 12\n"
+                            "struct B { let frame: CGRect }\nfunc f(frame: Int) -> Bool { frame == 3 }\n",
+            "Value.swift": "struct A { let size: CGSize }\nfunc f() -> Bool {\n    let size = 3\n    return size == 3\n}\n",
+            "Bound.swift": "struct A { let size: CGSize }\nlet a = numbers.filter { size in size == 3 }\n",
+            "Case.swift": "struct A { let frame: CGRect }\nlet a = kind == Kind.frame || Kind.frame != kind\n",
+        }
+        self.assertEqual(self.geometry(files), [])
+
+
+class UITestKeyPaths(unittest.TestCase):
+    def check(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "Areas").mkdir()
+            (Path(tmp) / "Areas" / "Tour.swift").write_text(code, encoding="utf-8")
+            return lint_design.check_ui_test_key_paths(Path(tmp))
+
+    def test_repository_is_clean(self):
+        self.assertEqual(lint_design.check_ui_test_key_paths(), [])
+
+    def test_a_key_path_to_an_element_property_is_caught(self):
+        for code in (r"let a = tags.map(\.label)", r"let a = tags.map(\XCUIElement.identifier)",
+                     r"let a = tags.sorted(using: KeyPathComparator(\.frame.minY))",
+                     r"let a = rows.map(\.element.label)", r"let a = pairs.map(\.[0].label)",
+                     r"let a = tags.map(\(any XCUIElementSnapshot).label)",
+                     r'let a = "\(tags.map(\.label))"'):
+            with self.subTest(code=code):
+                problems = self.check("import XCTest\n" + code)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("Tour.swift:2: a key path to a screen element's ", problems[0])
+
+    def test_closures_and_other_key_paths_pass(self):
+        for code in ("let a = tags.map { $0.label }", r"let a = states.map(\.name)", r"let a = rows.map(\.labels)",
+                     r'let a = "\(tag.label)"', r"/// tags.map(\.label)"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
+
+
+class LongNames(unittest.TestCase):
+    """Each fixture with long place names has a waiver."""
+
+    SOURCE = """
+        nearby("nearby-long-names", wanted: "long names", parts: {
+            $0.yelp = .yelp(.places(longNamePlaces, rung: 0))
+        }, reached: { _ in true }),
+        nearby("nearby-yelp", wanted: "results", parts: { _ in }, reached: { _ in true }),
+    ]
+    static let longNamePlaces: [Place] = []
+    """
+    CONFIGS = {"large-light": False, "small-default": False, "small-ax3": True}
+    WAIVER = {"state": "nearby-long-names", "type": "textClipped", "identifier": "place.row.name",
+              "configs": ["large-light", "small-default"], "reason": "r"}
+
+    def check(self, *waivers):
+        return lint_design.check_long_names([self.SOURCE], waivers, self.CONFIGS)
+
+    def test_a_waived_fixture_passes(self):
+        self.assertEqual(self.check(self.WAIVER), [])
+
+    def test_a_missing_waiver_is_caught(self):
+        for waivers in ([], [dict(self.WAIVER, state="nearby-yelp")], [dict(self.WAIVER, identifier="place.row.meta")]):
+            with self.subTest(waivers=waivers):
+                problems = self.check(*waivers)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("nearby-long-names", problems[0])
+
+    def test_a_missing_configuration_is_caught(self):
+        problems = self.check(dict(self.WAIVER, configs=["large-light"]))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].endswith("in small-default"), problems)
+
+    def test_a_list_in_a_trailing_closure_is_caught(self):
+        source = 'FeatureFixture("nearby-loading") {\n    parts.yelp = .yelp(.places(longNamePlaces, rung: 0))\n}'
+        problems = lint_design.check_long_names([source], [], self.CONFIGS)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("nearby-loading", problems[0])
+
+    def test_a_comment_a_short_list_or_an_untoured_fixture_needs_none(self):
+        for source in ('// nearby("nearby-loading", places: longNamePlaces)',
+                       'nearby("nearby-loading", wanted: "longNamePlaces")',
+                       'nearby("nearby-untoured", places: longNamePlaces)',
+                       'nearby("nearby-loading", places: nearbyPlaces)'):
+            with self.subTest(source=source):
+                self.assertEqual(lint_design.check_long_names([source], [], self.CONFIGS), [])
+
+    def test_the_shipped_fixture_is_read(self):
+        problems = lint_design.check_long_names(waivers=[])
+        self.assertTrue(any("nearby-long-names" in p for p in problems), problems)
+
+
+class LiveMap(unittest.TestCase):
+    """One state shows Apple's map, and only it may report map text."""
+
+    POLICY = ('static let liveMap = AcceptedMapText(\n    state: "nearby-apple-map",\n    twin: "nearby-apple",\n'
+              '    type: "elementDetection",\n    exemption: e)\n')
+    SOURCE = 'apple("nearby-apple", on: .plain),\napple("nearby-apple-map", on: .mapKit),\n'
+    STATES = {"nearby-apple", "nearby-apple-map", "nearby-yelp"}
+
+    def check(self, policy=POLICY, source=SOURCE):
+        return lint_design.check_live_map(policy, {"NearbyFixtures.swift": source}, self.STATES)
+
+    def assert_one(self, problems, words):
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(words, problems[0])
+
+    def test_the_named_state_passes(self):
+        self.assertEqual(self.check(), [])
+        self.assertEqual(lint_design.check_live_map(), [])
+
+    def test_the_names_are_checked(self):
+        for old, new, words in (('twin: "nearby-apple"', 'twin: "nearby-nowhere"', "TourRegistry.swift lacks"),
+                                ('twin: "nearby-apple"', 'twin: "nearby-apple-map"', "its own twin"),
+                                ('"elementDetection"', '"trait"', "only elementDetection")):
+            with self.subTest(new=new):
+                self.assert_one(self.check(self.POLICY.replace(old, new)), words)
+
+    def test_a_second_entry_is_caught(self):
+        self.assert_one(self.check(self.POLICY * 2), "2 AcceptedMapText entries")
+
+    def test_another_shape_is_caught(self):
+        problems = self.check(self.POLICY.replace('state: "nearby-apple-map"', "state: name"))
+        self.assertTrue(any("in that order" in p for p in problems), problems)
+
+    def test_another_fixture_on_apples_map_is_caught(self):
+        for call in ('nearby("nearby-yelp", parts: { $0.map = .mapKit })',
+                     'FeatureFixture("nearby-yelp") {\n    parts.map = .mapKit\n}'):
+            with self.subTest(call=call):
+                self.assert_one(self.check(source=self.SOURCE + call), "fixture nearby-yelp shows Apple's map")
+
+    def test_apples_map_as_a_default_is_caught(self):
+        self.assert_one(self.check(source=self.SOURCE + "var map = MapSurface.mapKit\n"), "outside a fixture's own call")
+
+    def test_a_map_built_past_the_surface_is_caught(self):
+        for view in ("NearbyMap(pins: $0)", "Map(position: $position) { }", "Map { }", "MKMapView()"):
+            with self.subTest(view=view):
+                source = self.SOURCE + 'nearby("nearby-yelp", parts: { $0.map = MapSurface { ' + view + " } })\n"
+                self.assert_one(self.check(source=source), "builds Apple's map itself")
+
+    def test_a_comment_or_the_declaration_is_no_use(self):
+        self.assertEqual(self.check(source=self.SOURCE + "/// `.mapKit`\nstatic let mapKit = MapSurface { }\n"), [])
+
+    def test_an_entry_with_no_fixture_is_caught(self):
+        self.assert_one(self.check(source='apple("nearby-apple", on: .plain)'), "accepts nothing")
+
+    def test_a_fixture_with_no_entry_is_caught(self):
+        self.assert_one(self.check(policy=""), "fixture nearby-apple-map shows Apple's map")
 
 
 class Waivers(unittest.TestCase):
@@ -725,7 +1032,7 @@ class Baseline(unittest.TestCase):
             self.assertIn(word, problems[0])
 
     def test_entry_an_accepted_component_covers_is_caught(self):
-        component = {"name": "primary button outline", "type": "contrast", "element": "button",
+        component = {"name": "go button edge", "type": "contrast", "element": "button",
                      "identifier": "wsie.primary", "identifierMatch": "exactOrDotted",
                      "configs": ["large-light", "small-ax3"]}
         primary = dict(self.GOOD, element="button", identifier="wsie.primary.retry", label="try again")
@@ -742,7 +1049,7 @@ class Baseline(unittest.TestCase):
                                  ({"configs": ["large-light", "small-ax3"]}, "large-light, small-ax3")):
             problems = check(dict(primary, **changes))
             self.assertEqual(len(problems), 1, (changes, problems))
-            self.assertIn(f"'primary button outline' accepts it in {covered},", problems[0])
+            self.assertIn(f"'go button edge' accepts it in {covered},", problems[0])
         # Not covered: another identifier, element or type, or only configs
         # the rule does not name.
         for changes in ({"identifier": "wsie.primaryx"}, {"identifier": ""}, {"element": "staticText"},
@@ -774,7 +1081,7 @@ class Baseline(unittest.TestCase):
 
     def test_state_names_are_read_from_the_registry(self):
         registry = 'TourState(\n    name: "gallery-index",\n)\n.gallery("dish"),\n.gallery("coveredEnd", endLineIsCovered: true),\n'
-        self.assertEqual(lint_design.tour_state_names(registry), {"gallery-index", "gallery-dish", "gallery-coveredEnd"})
+        self.assertEqual(tour_plan.tour_state_names(registry), {"gallery-index", "gallery-dish", "gallery-coveredEnd"})
 
 
 class LongList(unittest.TestCase):
@@ -797,7 +1104,6 @@ class AcceptedComponents(unittest.TestCase):
     BUTTONS = DESIGN + "Components/Buttons.swift"
     STYLE = DESIGN + "Components/Style.swift"
     FEATURE = "Packages/WSIEKit/Sources/WSIEFeatures/Home.swift"
-    POLICY = "Packages/WSIEKit/Sources/TourAudit/AuditPolicy.swift"
     APPLIED = "        .accessibilityIdentifier(WSIEGoID.identifier(id))\n"
     RULE = {
         "name": "go button edge", "type": "contrast", "element": "button", "identifier": "wsie.go",
@@ -825,7 +1131,6 @@ class AcceptedComponents(unittest.TestCase):
                   "        Button(action: action) { label(WSIEColor.ink) }\n" + APPLIED),
         STYLE: "shape.fill(WSIEColor.fill).stroke(WSIEColor.edge).background(WSIEColor.page)\n",
         FEATURE: "Text(title)\n",
-        POLICY: 'static let primaryPrefix = "wsie.go"\n',
     }
     APPEARANCES = {"large-light": "light", "small-default": "light", "large-dark": "dark"}
 
@@ -1031,9 +1336,50 @@ class AcceptedComponents(unittest.TestCase):
         self.assertIn("it is set on nothing", self.check(exact)[0])
         self.assertEqual(self.check(exact, sources=self.with_source(self.BUTTONS, "identifier(id))", "prefix)")), [])
 
-    def test_the_policy_may_hold_one_copy_and_nothing_else(self):
-        for text in ('static let other = "wsie.go"\n', 'let id = "wsie.go.retry"\n'):
-            self.one(f"but {self.POLICY}:2", sources=self.with_source(self.POLICY, add=text))
+    NOTICE = DESIGN + "Components/Notice.swift"
+    CLIP_RULE = {
+        "name": "notice line", "type": "textClipped", "element": "staticText", "identifier": "wsie.notice",
+        "identifierMatch": "exact", "component": "Components/Notice.swift", "configs": ["large-light", "large-dark"],
+        "gate": "what still fails", "probedOnXcode": "27.2", "reason": "why", "owner": "who", "removeWhen": "when",
+    }
+    CLIP_SOURCES = {NOTICE: ('enum WSIENoticeID {\n    static let prefix = "wsie.notice"\n}\n'
+                             "        Text(line)\n            .accessibilityIdentifier(WSIENoticeID.prefix)\n")}
+    CLIP_ENTRY = {"state": "home", "type": "textClipped", "element": "staticText", "identifier": "wsie.notice",
+                  "label": "ask", "configs": ["small-ax3"], "reason": "why"}
+
+    def check_clip(self, sizes=None, baseline=(), timeouts=(), sources=None, **changes):
+        sizes = {"large-light": False, "large-dark": False, "small-ax3": True} if sizes is None else sizes
+        return lint_design.check_accepted_components(
+            [{**self.CLIP_RULE, **changes}], sources or self.CLIP_SOURCES, {**self.APPEARANCES, "small-ax3": "light"},
+            {"textClipped"}, self.TOKENS, sizes, list(baseline), list(timeouts), "27.2")
+
+    def one_clip(self, word, **inputs):
+        problems = self.check_clip(**inputs)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(word, problems[0])
+
+    def test_a_clip_rule_gives_its_gate_and_xcode_instead_of_pairs(self):
+        self.assertEqual(self.check_clip(), [])
+        self.one_clip("rule 1 has an empty gate", gate=" ")
+        self.one_clip("rule 1 has unknown field pairs", pairs=self.RULE["pairs"])
+        self.one("rule 1 has unknown field gate", self.rule(gate="what still fails"))
+        self.one_clip("was probed on Xcode 27.1", probedOnXcode="27.1")
+
+    def test_a_clip_rule_leaves_every_accessibility_size_to_judge_its_text(self):
+        self.one_clip("accepts clipped text in small-ax3", configs=["large-light", "small-ax3"])
+        self.one_clip("runs no accessibility text size", sizes={"large-light": False, "large-dark": False})
+        self.one_clip("AuditBaseline.json accepts 'ask' on home", baseline=[self.CLIP_ENTRY])
+        self.one_clip("lets the textClipped call on home not run", timeouts=[("home", "textClipped", ["small-ax3"])])
+        self.one_clip("AuditBaseline.json accepts 'ask'", baseline=[{**self.CLIP_ENTRY, "element": "other"}])
+        for other in ({"identifier": "wsie.notices"}, {"type": "contrast"}, {"configs": ["small-default"]},
+                      {"configs": None}, {"configs": [["small-ax3"]]}):
+            self.assertEqual(self.check_clip(baseline=[{**self.CLIP_ENTRY, **other}]), [], other)
+        self.assertEqual(self.check_clip(timeouts=[("home", "contrast", ["small-ax3"]),
+                                                   ("home", "textClipped", ["large-light"])]), [])
+
+    def test_a_clip_rules_identifier_has_one_owner(self):
+        self.one_clip(f"but {self.FEATURE}:1",
+                      sources={**self.CLIP_SOURCES, self.FEATURE: "let id = WSIENoticeID.prefix\n"})
 
     def test_every_token_is_referred_to_in_the_file_named_for_it(self):
         for path, swap in ((self.BUTTONS, ("WSIEColor.ink", "WSIEColor.inkSoft")), (self.BUTTONS, ("WSIEColor.ink", "ink")),
@@ -1050,21 +1396,14 @@ class AcceptedComponents(unittest.TestCase):
 
     def test_shipped_pairs_are_the_ones_the_components_can_show(self):
         pairs = {rule["name"]: [(pair["foreground"], pair["background"], pair["bar"])
-                                for pair in rule["pairs"]] for rule in lint_design.accepted_components()}
+                                for pair in rule["pairs"]] for rule in lint_design.accepted_components()
+                 if "pairs" in rule}
         self.assertEqual(pairs, {
-            "primary button outline": [("onAccent", "accentFill", "text"),
-                                       ("onAccent", "accentFillPressed", "text"),
-                                       ("accentEdge", "accentFill", "ui"),
-                                       ("accentEdge", "accentFillPressed", "ui"),
-                                       ("accentEdge", "background", "ui"),
-                                       ("accentEdge", "surface", "ui")],
             "plate button title": [("textPrimary", "background", "text")]})
 
     def test_a_shipped_token_that_fades_fails_its_rule(self):
         for foreground, background, mode, name in (("textPrimary", "background", "light", "plate button title"),
-                                                   ("textPrimary", "background", "dark", "plate button title"),
-                                                   ("onAccent", "accentFill", "light", "primary button outline"),
-                                                   ("accentEdge", "accentFillPressed", "light", "primary button outline")):
+                                                   ("textPrimary", "background", "dark", "plate button title")):
             with self.subTest(token=foreground, mode=mode):
                 tokens = json.loads(lint_design.TOKENS.read_text(encoding="utf-8"))
                 tokens["color"][mode][foreground] = tokens["color"][mode][background]
@@ -1080,7 +1419,7 @@ class AcceptedComponents(unittest.TestCase):
                  (questions, subtitle, subtitle + "    .accessibilityIdentifier(WSIEPlateID.prefix)\n", "Text, Text"),
                  (self.DESIGN + "Components/Chips.swift", "import SwiftUI\n",
                   'import SwiftUI\nlet borrowed = "wsie.plate"\n', "uses it too"),
-                 ("App/RootView.swift", "import SwiftUI\n", 'import SwiftUI\nlet borrowed = "wsie.primary.go"\n',
+                 ("App/RootView.swift", "import SwiftUI\n", 'import SwiftUI\nlet borrowed = "wsie.plate"\n',
                   "uses it too"))
         for path, old, new, word in cases:
             sources = lint_design.audited_sources()
@@ -1092,16 +1431,18 @@ class AcceptedComponents(unittest.TestCase):
 
 
 class AuditPolicy(unittest.TestCase):
-    POLICY = 'probedOnXcode: "27.2"\nprobedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = ["a.b", "c.d"]\n'
+    POLICY = 'probedOnXcode: "27.2"\nprobedOnXcode: "27.2"\nstatic let lineLimited: Set<String> = ["a.b", "c.d"]\n' \
+             'static let primaryPrefix = "a.go"\n'
     ENV = "MACOS_RUNNER=xcode-27\nXCODE_VERSION=27.2\n"
     TYPOGRAPHY = 'enum WSIELineLimitID: String {\n    case one = "a.b"\n    case two = "c.d"\n}\n'
+    BUTTONS = 'enum WSIEPrimaryID {\n    static let prefix = "a.go"\n}\n'
 
     TIMEOUT = 'AuditTimeout(\n    state: "gallery-places",\n    type: "contrast",\n    configs: ["large-light"],\n'
     TYPES = 'AuditTypePolicy(name: "contrast", rule: .ratcheted(\n'
 
-    def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY):
+    def check(self, policy=POLICY, env=ENV, typography=TYPOGRAPHY, buttons=BUTTONS):
         return lint_design.check_audit_policy(policy, env, typography, states={"gallery-places"},
-                                              configs={"large-light": False})
+                                              configs={"large-light": False}, buttons=buttons)
 
     def test_shipped_policy_is_well_formed(self):
         self.assertEqual(lint_design.check_audit_policy(), [])
@@ -1147,17 +1488,17 @@ class AuditPolicy(unittest.TestCase):
             self.assertTrue(any("in that order" in p for p in problems), (new, problems))
 
     def test_audit_timeouts_reads_state_type_and_configs(self):
-        self.assertEqual(lint_design.audit_timeouts(self.TIMEOUT), [("gallery-places", "contrast", ["large-light"])])
-        shipped = {(state, type_name) for state, type_name, _ in lint_design.audit_timeouts()}
+        self.assertEqual(tour_plan.audit_timeouts(self.TIMEOUT), [("gallery-places", "contrast", ["large-light"])])
+        shipped = {(state, type_name) for state, type_name, _ in tour_plan.audit_timeouts()}
         self.assertEqual(shipped, {("gallery-places", "contrast"), ("gallery-longPlaces", "contrast")})
 
     KNOWN = ('    knownNonRuns: [\n        KnownNonRun(config: "large-light", screen: "gallery-places-02", '
              'measuredInRun: "49211831478",\n                    measured: "lowest 6.12:1"),\n    ],\n')
 
     def test_known_non_runs_are_read_per_timeout(self):
-        self.assertEqual(lint_design.known_non_runs(self.TIMEOUT + self.KNOWN), {
+        self.assertEqual(tour_plan.known_non_runs(self.TIMEOUT + self.KNOWN), {
             ("large-light", "gallery-places", "contrast", "gallery-places-02"): ("49211831478", "lowest 6.12:1")})
-        shipped = lint_design.known_non_runs()
+        shipped = tour_plan.known_non_runs()
         self.assertEqual({(state, type_name) for _, state, type_name, _ in shipped},
                          {("gallery-longPlaces", "contrast")})
 
@@ -1187,6 +1528,15 @@ class AuditPolicy(unittest.TestCase):
     def test_drifted_line_limited_copy_is_caught(self):
         problems = self.check(typography=self.TYPOGRAPHY.replace('"c.d"', '"e.f"'))
         self.assertTrue(any("lineLimited" in p for p in problems), problems)
+
+    def test_drifted_primary_prefix_is_caught(self):
+        for changes, word in (({"buttons": self.BUTTONS.replace("a.go", "b.go")}, "primaryPrefix 'a.go' must equal"),
+                              ({"policy": self.POLICY.replace("primaryPrefix", "other")}, "primaryPrefix None must equal"),
+                              ({"buttons": ""}, "WSIEPrimaryID's prefix not found")):
+            with self.subTest(word=word):
+                problems = self.check(**changes)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(word, problems[0])
 
 
 class ColorPairs(unittest.TestCase):
@@ -1417,7 +1767,7 @@ class TourTime(unittest.TestCase):
         self.assertTrue(cases)
         for case in cases:
             with self.subTest(case["name"]):
-                self.assertEqual(lint_design.split_tour(case["weights"], case["count"]), case["shards"])
+                self.assertEqual(tour_plan.split_tour(case["weights"], case["count"]), case["shards"])
 
     def test_registry_order_is_read_from_the_states_array(self):
         registry = ("struct TourState {\n    let name: String\n}\n"
@@ -1425,21 +1775,21 @@ class TourTime(unittest.TestCase):
                     "        TourState(\n            name: \"gallery-index\",\n            launchArguments: [x],\n"
                     "        ),\n        .gallery(\"type\", check: y),\n        .gallery(\"colors\"),\n    ]\n}\n"
                     ".gallery(\"stray\")\n")
-        self.assertEqual(lint_design.tour_state_order(registry), ["gallery-index", "gallery-type", "gallery-colors"])
+        self.assertEqual(tour_plan.tour_state_order(registry), ["gallery-index", "gallery-type", "gallery-colors"])
 
     def test_matrix_shards_are_read_per_row(self):
         rows = [{"config": "large-light", "text_size": ""},
                 {"config": "small-ax3", "text_size": "X", "shard": "1-of-2"},
                 {"config": "small-ax3", "text_size": "X", "shard": "2-of-2"}]
-        self.assertEqual(lint_design.tour_shards(rows), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
+        self.assertEqual(tour_plan.tour_shards(rows), ({"small-ax3": [1, 2]}, {"small-ax3": {2}}))
 
     def test_appearances_are_read_per_configuration(self):
         # check_tour_matrix keeps one appearance, light or dark, per configuration.
         rows = [{"config": "large-dark", "appearance": "dark"},
                 {"config": "small-ax3", "appearance": "light", "shard": "1-of-2"},
                 {"config": "small-ax3", "appearance": "light", "shard": "2-of-2"}]
-        self.assertEqual(lint_design.tour_appearances(rows), {"large-dark": "dark", "small-ax3": "light"})
-        self.assertEqual(set(lint_design.tour_appearances().values()), {"light", "dark"})
+        self.assertEqual(tour_plan.tour_appearances(rows), {"large-dark": "dark", "small-ax3": "light"})
+        self.assertEqual(set(tour_plan.tour_appearances().values()), {"light", "dark"})
 
     def test_weights_must_cover_the_registry_exactly(self):
         problems = self.check({"gallery-a": 100, "gallery-b": 50, "gallery-z": 40})
@@ -1488,7 +1838,7 @@ class TourTime(unittest.TestCase):
         self.assertEqual(self.check(shards=shards), [])
 
     def test_each_configuration_is_split_by_its_own_seconds(self):
-        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
         # small-ax3 fits in two shards; large-light runs whole and its own
         # seconds pass the rule, though small-ax3's would not.
         heavy = {"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}
@@ -1516,7 +1866,7 @@ class TourTime(unittest.TestCase):
 
     def test_estimated_states_lists_each_configuration_s_stamps(self):
         weights = {"configs": {"a": {"runs": {"x": "estimate", "y": 1, "w": "estimate"}}, "b": {"runs": {"x": 1}}}}
-        self.assertEqual(lint_design.estimated_states(weights), {"a": ["w", "x"]})
+        self.assertEqual(tour_plan.estimated_states(weights), {"a": ["w", "x"]})
 
     def test_shard_rows_are_one_to_n(self):
         for shards in (({"small-ax3": [1, 3]}, {"small-ax3": {3}}), ({"small-ax3": [1, 2]}, {"small-ax3": {2, 3}}),
@@ -1526,7 +1876,7 @@ class TourTime(unittest.TestCase):
                     "TourMatrix.json: the small-ax3 rows must be shards 1-of-n to n-of-n of one n"])
 
     def test_the_heaviest_shard_must_fit_the_rule(self):
-        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
         # Two shards: a alone, b and c together.
         self.assertEqual(self.check({"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}), [])
         problems = self.check({"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 481})
@@ -1535,14 +1885,14 @@ class TourTime(unittest.TestCase):
                                       r"\d+ s overhead allowance, over the 30-minute rule .*; add a shard row")
 
     def test_a_state_too_long_for_any_shard_is_named(self):
-        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
         problems = self.check({"gallery-a": budget + 1, "gallery-b": 50, "gallery-c": 40})
         self.assertEqual(len(problems), 1)
         self.assertRegex(problems[0], r"^TourWeights.json: small-ax3 gallery-a alone is predicted .* no shard count "
                                       r"fixes that, so split the state$")
 
     def test_a_configuration_that_runs_whole_is_held_to_the_rule_whole(self):
-        budget = lint_design.TOUR_STEP_BUDGET - lint_design.TOUR_OVERHEAD
+        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
         self.assertEqual(self.check({"gallery-a": budget - 90, "gallery-b": 50, "gallery-c": 40}, shards=({}, {})), [])
         self.assertRegex(self.check({"gallery-a": budget - 89, "gallery-b": 50, "gallery-c": 40}, shards=({}, {}))[0],
                          r"small-ax3 the whole tour is predicted")
@@ -1563,16 +1913,16 @@ class TourMatrix(unittest.TestCase):
            "text_size": "UICTContentSizeCategoryAccessibilityXL"}
 
     def check(self, *rows):
-        return lint_design.check_tour_matrix({"include": list(rows)})
+        return tour_plan.check_tour_matrix({"include": list(rows)})
 
     def test_shipped_matrix_is_well_formed(self):
-        shipped = json.loads(lint_design.TOUR_MATRIX.read_text(encoding="utf-8"))
-        self.assertEqual(lint_design.check_tour_matrix(shipped), [])
+        shipped = json.loads(tour_plan.TOUR_MATRIX.read_text(encoding="utf-8"))
+        self.assertEqual(tour_plan.check_tour_matrix(shipped), [])
         # Only a matrix object passes; nothing stands in for the file.
         for bad in (None, [], "rows"):
-            self.assertEqual(lint_design.check_tour_matrix(bad, where="PLAN"),
+            self.assertEqual(tour_plan.check_tour_matrix(bad, where="PLAN"),
                              ['PLAN: must be {"include": [rows]} with at least one row'])
-        self.assertEqual(lint_design.tour_configs(),
+        self.assertEqual(tour_plan.tour_configs(),
                          {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True})
 
     def test_whole_and_sharded_rows_pass(self):
@@ -1581,7 +1931,7 @@ class TourMatrix(unittest.TestCase):
     def test_the_file_is_one_list_of_rows(self):
         for matrix in ([], {"include": []}, {"include": [self.LIGHT], "exclude": []}, {"rows": [self.LIGHT]}):
             with self.subTest(matrix=matrix):
-                self.assertEqual(lint_design.check_tour_matrix(matrix),
+                self.assertEqual(tour_plan.check_tour_matrix(matrix),
                                  ['TourMatrix.json: must be {"include": [rows]} with at least one row'])
 
     def test_rows_name_each_field_once_and_no_other(self):
@@ -1618,7 +1968,7 @@ class FeatureTour(unittest.TestCase):
     def tree(self, tmp, decide_ids='static let home = "decide.home"', tour_ids=None, end="tour.end"):
         """A WSIEFeatures and a UITests/Areas folder with one id per area."""
         features, areas = Path(tmp) / "features", Path(tmp) / "areas"
-        for folder, area in lint_design.AREA_FOLDERS.items():
+        for folder, area in tour_plan.AREA_FOLDERS.items():
             ids = decide_ids if area == "decide" else f'static let one = "{area}.one"'
             (features / folder).mkdir(parents=True, exist_ok=True)
             (features / folder / f"{folder}IDs.swift").write_text(f"enum {folder}ID {{\n    {ids}\n}}\n",
@@ -1710,6 +2060,108 @@ class FeatureTour(unittest.TestCase):
                          ["ShellIDs.swift: FeatureTourID.end must equal TourID.end ('tour.end')"])
 
 
+class UITestIds(unittest.TestCase):
+    """What the UI tests look for, against the features (check_ui_test_ids)."""
+
+    def check(self, test, view="Text(title).accessibilityIdentifier(DecideID.home)", file="DecideArea.swift", area="",
+              tour_id='"decide.home"'):
+        with tempfile.TemporaryDirectory() as tmp:
+            ui_tests, features = Path(tmp) / "UITests", Path(tmp) / "features"
+            (ui_tests / "Areas").mkdir(parents=True)
+            for folder in ("Decide", "Meals"):
+                (features / folder).mkdir(parents=True)
+            ids = 'static let home = "decide.home"'
+            (ui_tests / "Areas" / "DecideTour.swift").write_text(
+                f"extension TourID {{\n    enum Decide {{\n        static let home = {tour_id}\n    }}\n}}\n{area}",
+                encoding="utf-8")
+            (ui_tests / "NavigationTests.swift").write_text(test, encoding="utf-8")
+            (features / "Decide" / "DecideIDs.swift").write_text(f"enum DecideID {{\n    {ids}\n}}\n", encoding="utf-8")
+            (features / "Decide" / file).write_text(view, encoding="utf-8")
+            return lint_design.check_ui_test_ids(ui_tests, features)
+
+    UNCARRIED = ("DecideIDs.swift: no view of the area carries DecideID.home; put it on the element, or delete it "
+                 "here, in UITests/Areas/DecideTour.swift and in the UI tests")
+
+    def test_shipped_tree_is_clean(self):
+        self.assertEqual(lint_design.check_ui_test_ids(), [])
+
+    def test_an_element_named_by_its_words_is_caught(self):
+        for query in ('tap("Close", in: app, then: TourID.Decide.home)', 'expect("Close", in: app)',
+                      'app.buttons["Close"].tap()', 'app.descendants(matching: .any)["Close"]',
+                      'apps[0]["Close"]', 'app?["Close"]', 'app.buttons.matching(identifier: "Close")',
+                      'app.buttons[\n    "Close"\n]'):
+            with self.subTest(query=query):
+                self.assertEqual(self.check(query), [
+                    'NavigationTests.swift:1: a UI test finds an element by its TourID, not by "Close"'])
+
+    def test_an_areas_own_checks_may_read_the_words_its_sources_hold(self):
+        check = 'app.staticTexts["Offline"]'
+        self.assertEqual(self.check("", view='Text("Offline").accessibilityIdentifier(DecideID.home)', area=check), [])
+        for view in ('Text("Offline now").accessibilityIdentifier(DecideID.home)',
+                     'Text(DecideID.home) /// "Offline"'):
+            with self.subTest(view=view):
+                self.assertEqual(self.check("", view=view, area=check), [
+                    'DecideTour.swift:6: "Offline" is an id, or no string in the area\'s sources reads it'])
+        self.assertEqual(self.check("", area='app.buttons["decide.home"]'), [
+            'DecideTour.swift:6: "decide.home" is an id, or no string in the area\'s sources reads it'])
+
+    def test_ids_arguments_and_the_environment_pass(self):
+        for line in ('tap(TourID.Decide.home, in: app)', 'app.buttons[TourID.Decide.home].tap()',
+                     'app.launchArguments = [TourID.fixtureArgument, "decide-home"]', 'env["WSIE_TOUR_OUT"]',
+                     'app.launchEnvironment["X"] = "1"', 'ProcessInfo.processInfo.environment["X"]',
+                     '/// app.buttons["Close"]', 'target.tap()'):
+            with self.subTest(line=line):
+                self.assertEqual(self.check(line), [])
+
+    PRIMARY_ID = 'AuditPolicy.primaryID("decide.home")'
+
+    def test_a_primary_buttons_id_is_built_with_its_prefix(self):
+        for view in ('WSIEPrimaryButton("Go", identifier: DecideID.home) { go() }',
+                     'WSIEPrimaryButton(title(for: kind(of: x)), identifier: DecideID.home, action: go)',
+                     'WSIEPrimaryButton(names.map { $0 } ?? "x", identifier: DecideID.home) {}',
+                     'WSIEPrimaryButton.init("Go", identifier: ok ? DecideID.home : nil) {}',
+                     'WSIEStateView(title: "Offline", primary: .init("Go", identifier: DecideID.home) {})',
+                     'WSIEStateView(primary: ok ? WSIEStateAction("Go", identifier: DecideID.home) {} : nil)',
+                     'WSIEStateView(title: "Offline", primary: WSIEStateAction("Go", identifier: DecideID.home) {})'):
+            with self.subTest(view=view):
+                self.assertEqual(self.check("", view=view, tour_id=self.PRIMARY_ID), [])
+                self.assertEqual(self.check("", view=view), [
+                    "DecideTour.swift: DecideID.home is on a primary button, which prefixes it; build "
+                    "TourID.Decide.home with AuditPolicy.primaryID(_:)"])
+
+    def test_no_other_id_is_built_with_the_primary_prefix(self):
+        for view in ('Text(title).accessibilityIdentifier(DecideID.home)',
+                     'WSIEPrimaryButton("Go", action: go)\nWSIEOther(identifier: DecideID.home)',
+                     'WSIEPrimaryButton("Go", identifier: MealsID.home) {}\nWSIEOther(identifier: DecideID.home)',
+                     'WSIEStateView(primary: retry, secondary: .init("Go", identifier: DecideID.home) {})',
+                     'WSIEPrimaryButton("Go", identifier: nil, action: { show(DecideID.home) })',
+                     'WSIEPrimaryButton("Go", action: { open(identifier: DecideID.home) })',
+                     'WSIEStateView(primary: WSIEStateAction("Go") { open(identifier: DecideID.home) })',
+                     'let primary: WSIEStateAction?\nvar body: some View { Row(identifier: DecideID.home) }',
+                     'case .primary: go()\ncase .other: Row(identifier: DecideID.home)',
+                     'var primary: some View { Text(title) }\nvar row: some View { Row(identifier: DecideID.home) }',
+                     'Swatch(primary: Row(identifier: DecideID.home))',
+                     'WSIEPrimaryButton(title(identifier: DecideID.home), action: go)',
+                     'WSIEStateView(title: "Offline", secondary: WSIEStateAction("Go", identifier: DecideID.home) {})'):
+            with self.subTest(view=view):
+                self.assertEqual(self.check("", view=view), [])
+                self.assertEqual(self.check("", view=view, tour_id=self.PRIMARY_ID), [
+                    "DecideTour.swift: TourID.Decide.home is built with AuditPolicy.primaryID(_:), but no primary "
+                    "button gets DecideID.home in its own arguments"])
+
+    def test_an_undeclared_id_is_caught(self):
+        self.assertEqual(self.check("tap(TourID.Decide.away, in: app)"), [
+            "NavigationTests.swift:1: TourID.Decide.away is not declared in UITests/Areas/DecideTour.swift"])
+
+    def test_an_id_no_view_carries_is_caught(self):
+        for view in ("Text(title)", "/// DecideID.home", "DecideID.homeCard"):
+            with self.subTest(view=view):
+                self.assertEqual(self.check("", view=view), [self.UNCARRIED])
+        for file in ("DecideFixtures.swift", "../Meals/MealsArea.swift"):
+            with self.subTest(file=file):
+                self.assertEqual(self.check("", view="DecideID.home", file=file), [self.UNCARRIED])
+
+
 class FieldAnnouncement(unittest.TestCase):
     """VoiceOver does not read a field's label again while focus stays on
     it, so WSIETextField posts a new problem itself (DesignDoc.md, section
@@ -1786,16 +2238,13 @@ class FeatureRules(unittest.TestCase):
         self.assertEqual([problem.split(": ", 1)[0] for problem in self.check(code)], ["View.swift:4", "View.swift:7"])
 
     def test_diet_lists_reach_the_screen_through_the_diet_views(self):
-        for code in ("WSIEDietNoticeRow(notice: pick.notices[0])",
-                     "ForEach(pick.notices, id: \\.self) { notice in\n    WSIEDietNoticeRow(notice: notice)\n}",
-                     "ForEach (pick.notices, id: \\.self) { WSIEDietNoticeRow(notice: $0) }",
-                     "ForEach(pick.notices, id: \\.self, content: { WSIEDietNoticeRow(notice: $0) })",
+        for code in ("WSIEDietNotices(asks: asks, notices: pick.notices, disclosures: result.disclosures)",
                      "#if DEBUG\nlet seen = pick.disclosures.isEmpty\n#endif"):
             with self.subTest(code=code):
                 self.assertEqual(self.check(code), [])
         problems = self.check("Text(pick.notices.joined())\nForEach(pick.disclosures, id: \\.self) { Text($0) }")
         self.assertEqual([problem.split(": ", 1)[0] for problem in problems], ["View.swift:1", "View.swift:2"])
-        self.assertIn(".notices reaches the screen only through WSIEDietNoticeRow or WSIEDietNote", problems[0])
+        self.assertIn(".notices reaches the screen only as an argument of WSIEDietNotices or WSIEDietNote", problems[0])
 
     def test_a_diet_pass_only_under_decide(self):
         code = "WSIEDietNote(.pass, subject: subject)"
@@ -1897,6 +2346,14 @@ class FeatureRules(unittest.TestCase):
         problems = self.check("Screen()\n    .padding()\n    .fullScreenCover(item: $route) { _ in Text(\"\") }")
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("View.swift:3: .fullScreenCover needs .behindPresentation("), problems)
+
+    def test_no_view_asks_with_a_system_dialog(self):
+        for dialog in ("confirmationDialog", "alert"):
+            with self.subTest(dialog=dialog):
+                problems = self.check(f"Screen()\n    .{dialog}(title, isPresented: $asking) {{ }}")
+                self.assertEqual(len(problems), 1, problems)
+                self.assertTrue(problems[0].startswith(
+                    f"View.swift:2: ask on a screen of our own, not .{dialog}("), problems)
 
 
 class Seams(unittest.TestCase):
@@ -2010,6 +2467,95 @@ class NonisolatedIdentifiable(unittest.TestCase):
             "main-actor default the conformance is isolated and Swift 6 rejects it (docs/app-spec.md, 1.2)"])
 
 
+class SavedMealWrites(unittest.TestCase):
+    """A function that saves or removes a saved meal raises `mealsChanged`
+    (check_saved_meal_writes)."""
+
+    REMOVE = "func remove() {\n    try store.savedMeals.remove(dishId: id, place: nil)\n%s}\n"
+    RAISE = "    events.mealsChanged += 1\n"
+
+    def check(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "Model.swift").write_text(code, encoding="utf-8")
+            return lint_design.check_saved_meal_writes(Path(tmp))
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_saved_meal_writes(), [])
+
+    def test_a_write_that_raises_nothing_fails(self):
+        silent = self.REMOVE % ""
+        for code in (silent, silent.replace("remove(dishId", "save(dishId"),
+                     self.REMOVE % "    // events.mealsChanged += 1\n",
+                     self.REMOVE % ("#if DEBUG\n" + self.RAISE + "#endif\n"),
+                     silent + "func other() {\n" + self.RAISE + "}\n"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [
+                    "Model.swift:2: saves or removes a saved meal and does not raise mealsChanged; another area "
+                    "then shows the old state (docs/app-spec.md, 1.4)"])
+
+    def test_a_debug_write_does_not_hide_a_shipped_one(self):
+        write = "    try store.savedMeals.save(dishId: id)\n"
+        problems = self.check("func save() {\n#if DEBUG\n" + write + "#endif\n" + write + "}\n")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("Model.swift:5: "), problems)
+
+    def test_a_raise_a_read_and_debug_code_pass(self):
+        for code in (self.REMOVE % self.RAISE, "func load() { try store.savedMeals.all() }",
+                     "func remove() { try store.history.remove(id) }",
+                     "#if DEBUG\n" + self.REMOVE % "" + "#endif\n"):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
+
+
+class TextButtonRows(unittest.TestCase):
+    """No plain row of text buttons (check_text_button_rows)."""
+
+    def check(self, code):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "View.swift").write_text(code, encoding="utf-8")
+            return lint_design.check_text_button_rows((Path(tmp),))
+
+    def test_shipped_sources_are_clean(self):
+        self.assertEqual(lint_design.check_text_button_rows(), [])
+
+    def test_two_text_buttons_in_a_plain_row_fail(self):
+        for row in ("HStack {", "HStack(spacing: WSIESpace.s2) {"):
+            with self.subTest(row=row):
+                problems = self.check(row + "\n    if on { WSIETextButton(\"Start over\") {} }\n    Spacer()\n"
+                                      "    WSIETextButton(Copy.meals, action: open)\n}")
+                self.assertEqual([problem.split(": ", 1)[0] for problem in problems], ["View.swift:1"])
+
+    def test_one_button_or_a_layout_that_changes_shape_passes(self):
+        pair = "{\n    WSIETextButton(\"Yes\") {}\n    WSIETextButton(\"No\") {}\n}"
+        for code in ("HStack {\n    Text(title)\n    WSIETextButton(\"Close\") {}\n}\nWSIETextButton(\"Undo\") {}",
+                     "WSIEAdaptiveStack " + pair,
+                     "WSIETopBar() " + pair,
+                     "HStack {\n    Text(title)\n    WSIEAdaptiveStack " + pair + "\n}",
+                     "HStack { // design-lint: allow only one of the two ever shows\n    " + pair[1:]):
+            with self.subTest(code=code):
+                self.assertEqual(self.check(code), [])
+
+    def test_a_nested_layout_beside_a_text_button_fails_once(self):
+        yes, no = "WSIETextButton(\"Yes\") {}", "WSIETextButton(\"No\") {}"
+        for body in (f"{yes}\n    HStack {{ {no} }}",
+                     f"HStack {{ {yes}\n    {no} }}",
+                     f"VStack {{ {yes} }}\n    VStack {{ {no} }}",
+                     f"{yes}\n    WSIEFlowLayout() {{ {no} }}",
+                     f"VStack {{ Text(title) }}\n    {yes}\n    {no}"):
+            with self.subTest(body=body):
+                self.assertEqual([problem.split(": ", 1)[0] for problem in self.check("HStack {\n    " + body + "\n}")],
+                                 ["View.swift:1"])
+
+    def test_an_allow_marker_covers_its_own_row_only(self):
+        code = ("HStack { // design-lint: allow one shows\n    WSIETextButton(\"Undo\") {}\n"
+                "    HStack {\n        WSIETextButton(\"Yes\") {}\n        WSIETextButton(\"No\") {}\n    }\n}")
+        self.assertEqual([problem.split(": ", 1)[0] for problem in self.check(code)], ["View.swift:3"])
+
+    def test_an_allow_marker_needs_a_reason(self):
+        code = "HStack { // design-lint: allow\n    WSIETextButton(\"Yes\") {}\n    WSIETextButton(\"No\") {}\n}"
+        self.assertEqual(len(self.check(code)), 1)
+
+
 class HapticsHost(unittest.TestCase):
     """One haptics player, hosted once at the root (check_haptics_host)."""
 
@@ -2088,7 +2634,7 @@ class TourPending(unittest.TestCase):
 
     def test_a_good_entry_passes(self):
         self.assertEqual(self.check(self.ENTRY, {"name": "reveal-x", "area": "decide", "gap": "G12"}), [])
-        self.assertEqual(lint_design.tour_pending({"states": [self.ENTRY]}), [self.ENTRY])
+        self.assertEqual(tour_plan.tour_pending({"states": [self.ENTRY]}), [self.ENTRY])
 
     def test_the_file_is_one_list(self):
         for data in ([], {"states": {}}, {"states": [], "note": ""}):

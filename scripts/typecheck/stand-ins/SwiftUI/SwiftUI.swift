@@ -62,9 +62,12 @@ public struct Image: _Leaf, Sendable { nonisolated public init(systemName: Strin
 public struct Spacer: _Leaf { public init(minLength: CGFloat? = nil) {} }
 public struct VStack<C: View>: _Leaf { public init(alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> C) {} }
 public struct LazyVStack<C: View>: _Leaf { public init(alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> C) {} }
+public struct ZStack<C: View>: _Leaf { public init(alignment: Alignment = .center, @ViewBuilder content: () -> C) {} }
 public struct HStack<C: View>: _Leaf { public init(alignment: VerticalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> C) {} }
 public struct Group<C: View>: _Leaf { public init(@ViewBuilder content: () -> C) {} }
 public struct ScrollView<C: View>: _Leaf { public init(@ViewBuilder content: () -> C) {} }
+public struct ScrollViewProxy { public func scrollTo<ID: Hashable>(_ id: ID, anchor: UnitPoint? = nil) {} }
+public struct ScrollViewReader<C: View>: _Leaf { public init(@ViewBuilder content: @escaping (ScrollViewProxy) -> C) {} }
 public struct ForEach<D: RandomAccessCollection, ID: Hashable, C> { public init(stand: Void) {} }
 extension ForEach: View, _Leaf where C: View {
     public init(_ d: D, id: KeyPath<D.Element, ID>, @ViewBuilder content: @escaping (D.Element) -> C) {}
@@ -162,6 +165,8 @@ extension View {
     public func frame(width: CGFloat? = nil, height: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }
     public func frame(minWidth: CGFloat? = nil, idealWidth: CGFloat? = nil, maxWidth: CGFloat? = nil, minHeight: CGFloat? = nil, idealHeight: CGFloat? = nil, maxHeight: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }
     public func fixedSize(horizontal: Bool, vertical: Bool) -> some View { self }
+    public func ignoresSafeArea() -> some View { self }
+    public func position(_ p: CGPoint) -> some View { self }
     public func accessibilityIdentifier(_ s: String) -> some View { self }
     public func accessibilityLabel(_ s: Text) -> some View { self }
     public func accessibilityLabel(_ s: LocalizedStringKey) -> some View { self }
@@ -176,7 +181,6 @@ extension View {
     public func onChange<V: Equatable>(of v: V, initial: Bool = false, _ a: @escaping (V, V) -> Void) -> some View { self }
     public func task(priority: TaskPriority = .userInitiated, @_inheritActorContext _ a: sending @escaping @isolated(any) () async -> Void) -> some View { self }
     public func task<T: Equatable>(id: T, priority: TaskPriority = .userInitiated, @_inheritActorContext _ a: sending @escaping @isolated(any) () async -> Void) -> some View { self }
-    public func confirmationDialog<S: StringProtocol, A: View, M: View, T>(_ title: S, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, presenting: T?, @ViewBuilder actions: (T) -> A, @ViewBuilder message: (T) -> M) -> some View { self }
     public func sheet<I: Identifiable, C: View>(item: Binding<I?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (I) -> C) -> some View { self }
     public func fullScreenCover<I: Identifiable, C: View>(item: Binding<I?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (I) -> C) -> some View { self }
     public func opacity(_ o: Double) -> some View { self }
@@ -219,6 +223,7 @@ public struct ButtonStyleConfiguration { public struct Label: _Leaf {}; public l
 @MainActor @preconcurrency public protocol ButtonStyle { associatedtype Body: View; typealias Configuration = ButtonStyleConfiguration; @ViewBuilder @MainActor @preconcurrency func makeBody(configuration: Configuration) -> Body }
 extension View { public func buttonStyle<S: ButtonStyle>(_ s: S) -> some View { self } }
 public protocol Shape: View, Sendable {}
+extension Shape { public func fill<S: ShapeStyle>(_ s: S) -> some View { self } }
 public enum RoundedCornerStyle: Sendable { case circular, continuous }
 public struct RoundedRectangle: Shape, _Leaf { nonisolated public init(cornerRadius: CGFloat, style: RoundedCornerStyle = .continuous) {} }
 public struct SubmitLabel: Sendable { public static let done = Self(), search = Self(), next = Self(), `return` = Self(), `continue` = Self(), send = Self(), join = Self(), route = Self() }
@@ -230,7 +235,7 @@ extension CoordinateSpaceProtocol where Self == GlobalCoordinateSpace { public s
 extension CoordinateSpaceProtocol where Self == LocalCoordinateSpace { public static var local: Self { Self() } }
 public struct GeometryProxy { public var size: CGSize { .zero }; public func frame(in s: some CoordinateSpaceProtocol) -> CGRect { .zero } }
 extension View {
-    public func id<ID: Hashable>(_ i: ID) -> some View { self }
+    public func id<ID: Hashable>(_ idKeptInType: ID) -> some View { ModifiedContent(c: self, m: idKeptInType) }
     public func background<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
     public func background<S: ShapeStyle>(_ s: S) -> some View { self }
     public func allowsHitTesting(_ e: Bool) -> some View { self }
@@ -241,9 +246,7 @@ extension View {
     @_disfavoredOverload public func accessibilityHint<S: StringProtocol>(_ s: S) -> some View { self }
 }
 extension View { public func background<S: ShapeStyle, T: Shape>(_ s: S, in t: T) -> some View { self } }
-public struct PresentationDetent: Hashable, Sendable { public static let medium = Self(), large = Self() }
 extension View {
-    public func presentationDetents(_ d: Set<PresentationDetent>) -> some View { self }
     public func onDisappear(perform a: (() -> Void)? = nil) -> some View { self }
     public func disabled(_ d: Bool) -> some View { self }
 }

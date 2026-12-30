@@ -1,0 +1,16 @@
+# Inputs of the screenshot tour (screenshots.yml) that are not Apple build
+# inputs. The tour's key hashes every Apple build input (every tracked path
+# not on .github/not-apple-inputs.txt; .github/ and scripts/ci/ always) and
+# every path here. When a full tour already passed on a tree with the same
+# key, a pull request does not tour again (scripts/ci/tour_record.py).
+#
+# Fail closed: a path that a tour job reads and not-apple-inputs.txt lists
+# belongs here. scripts/ci/test_tour_record.py fails when a script the tour
+# runs, or a repo module one of them imports, is outside the key. On a pull
+# request the base commit's copy of this list decides. The syntax is
+# not-apple-inputs.txt's.
+
+# The tour's own scripts and their data.
+scripts/screenshots/**
+# tour_scope.py reads the workflow's trigger paths with it.
+scripts/ci_workflow.py

@@ -71,9 +71,9 @@ private struct WSIEPressBody<Label: View>: View {
         case .primary:
             shape
                 .fill(pressed ? WSIEColor.accentFillPressed : WSIEColor.accentFill)
+                .wsieShadow(pressed ? WSIEShadow.pressed : WSIEShadow.button)
                 // Light mode shows the edge; in dark mode accentEdge is transparent.
                 .overlay { shape.strokeBorder(WSIEColor.accentEdge, lineWidth: WSIESize.accentEdgeWidth) }
-                .wsieShadow(pressed ? WSIEShadow.pressed : WSIEShadow.button)
         case .secondary:
             shape
                 .fill(restingFill)
@@ -91,12 +91,12 @@ private struct WSIEPressBody<Label: View>: View {
         case .card(_, let isSelected):
             shape
                 .fill(restingFill)
+                .wsieShadow(pressed ? WSIEShadow.pressed : WSIEShadow.card)
                 .overlay {
                     if isSelected {
                         shape.strokeBorder(WSIEColor.selected, lineWidth: WSIESize.selectedEdgeWidth)
                     }
                 }
-                .wsieShadow(pressed ? WSIEShadow.pressed : WSIEShadow.card)
         case .chip(let isSelected):
             if isSelected {
                 shape.fill(WSIEColor.selected)

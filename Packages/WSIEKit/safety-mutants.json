@@ -16,9 +16,9 @@
     "ask-leaves-all-entries-out": "Dropping every other entry from an ask profile instead of only the one left out: an ask profile only feeds passes(), and a class the other entries bring fails as adaptable or as contains alike."
   },
   "nightly": {
-    "shards": 8,
+    "shards": 9,
     "timeoutMinutes": 60,
-    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. Rule: shards is the smallest count whose slowest shard, replayed from the last hosted run's per-mutant seconds with the script's round-robin split plus the largest shard start-up seen, stays under three quarters of half the limit (1,350 s of 1,800 s), counting each mutant added since at 150 s. Set from hosted run 51115945492 (main, 77 mutants, every one caught, 7 shards of 1,076 to 1,270 s, largest start-up 131 s): replayed with the seven mutants added since at 150 s each (three choose mutants, four on the closest dish; held-satisfies-refinement is that run's closest-held-back renamed and keeps its seconds), 7 shards gives 1,442 s and 8 gives 1,296 s. The limit stays at 60 minutes, so a slow runner has room before a shard stops. Owner: the engine maintainer (a role). Replaced when a report job fails its check that no shard passed half its limit: apply the rule again to that run's per-mutant seconds (each shard's result file)."
+    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. Rule: shards is the smallest count whose slowest shard, replayed from the last hosted run's per-mutant seconds with the script's round-robin split plus the largest shard start-up seen, stays under three quarters of half the limit (1,350 s of 1,800 s), counting each mutant added since at 150 s. Set from hosted run 51115945492 (main, 77 mutants, every one caught, 7 shards of 1,076 to 1,270 s, largest start-up 131 s): replayed with the eleven mutants added since at 150 s each (three choose mutants, four on the closest dish, one on the cross-contact notice, two on the approval check, one on a dish named in a reason; held-satisfies-refinement is that run's closest-held-back renamed and keeps its seconds), 8 shards gives 1,431 s and 9 gives 1,324 s. The limit stays at 60 minutes, so a slow runner has room before a shard stops. Owner: the engine maintainer (a role). Replaced when a report job fails its check that no shard passed half its limit: apply the rule again to that run's per-mutant seconds (each shard's result file)."
   },
   "mutants": [
     {"id": "okmask-unknown-as-absent", "file": "Sources/DishCatalogue/DietModel.swift",
@@ -124,8 +124,11 @@
      "find": "return !core.searchText[i].contains { EntryLookup.contains($0, needle) }",
      "replace": "return !core.searchText[i].contains { $0 == needle }"},
     {"id": "cross-notice-missing", "file": "Sources/DishEngine/Restrictions.swift",
-     "find": "crossNotices.filter { $0.0 & p.cross != 0 }",
-     "replace": "crossNotices.filter { $0.0 & p.cross & 1 != 0 }"},
+     "find": "crossClasses.filter { $0.bit & p.cross != 0 }",
+     "replace": "crossClasses.filter { $0.bit & p.cross & 1 != 0 }"},
+    {"id": "cross-notice-drops-middle", "file": "Sources/DishEngine/Restrictions.swift",
+     "find": "return labels.dropLast().joined(separator: \", \") + \" and \" + last",
+     "replace": "return labels[0] + \" and \" + last"},
     {"id": "notice-skips-adapt-cross", "file": "Sources/DishEngine/Restrictions.swift",
      "find": "noticeRules.filter { $0.0 & p.notAbsent != 0 }",
      "replace": "noticeRules.filter { $0.0 & (p.contains | p.may) != 0 }"},
@@ -272,6 +275,15 @@
      "replace": "$0 != star && "},
     {"id": "closest-may-be-refined", "file": "Sources/DishEngine/Session.swift",
      "find": "shown.filter { $0 != star && ",
-     "replace": "shown.filter { "}
+     "replace": "shown.filter { "},
+    {"id": "unapproved-dish-allowed", "file": "Sources/DishEngine/Restrictions.swift",
+     "find": "if !core.dishes[i].isApproved { return false }",
+     "replace": "_ = core.dishes[i].isApproved"},
+    {"id": "unapproved-dish-refined", "file": "Sources/DishEngine/Session.swift",
+     "find": ", base.core.dishes[i].isApproved else { return nil }",
+     "replace": " else { return nil }"},
+    {"id": "reason-names-failing-dish", "file": "Sources/DishEngine/Recommend.swift",
+     "find": "guard base.allowed[i] else { return nil }",
+     "replace": "guard base.core.dishes[i].isApproved else { return nil }"}
   ]
 }

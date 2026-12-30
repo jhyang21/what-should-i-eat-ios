@@ -97,6 +97,20 @@ enum SimFixture {
         #expect(Simulator.chosenLead(s) == nil)
     }
 
+    /// The filter and the oracle both refuse a dish not approved, with no
+    /// restriction active, and pass its approved twin.
+    @Test func draftIsRefusedByFilterAndOracle() throws {
+        let c = SimFixture.catalogue
+        var o = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(c.dishes[0])) as? [String: Any])
+        for (status, shows) in [("approved", true), ("draft", false)] {
+            o["review"] = ["status": status]
+            let dish = try JSONDecoder().decode(Dish.self, from: JSONSerialization.data(withJSONObject: o))
+            let idx = CatalogueIndex(Catalogue(vocabulary: c.vocabulary, dishes: [dish]), config: .default)
+            #expect(HardFilter(.init(), core: idx).allows(0, idx) == shows)
+            #expect(Oracle(c.vocabulary, dishes: [dish]).allows(dish.id, .init()) == shows)
+        }
+    }
+
     /// A custom miss matches scalar by scalar (spec section 1, custom
     /// entries step 6), in the oracle as in the engine. U+0903 is a
     /// spacing mark the fold keeps; it joins the "n" before it into one

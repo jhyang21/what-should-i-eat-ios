@@ -99,7 +99,7 @@ supabase/**
 """
 TREE = [("100644", "1" * 40, "App/Info.plist"), ("100644", "2" * 40, "docs/PLAN.md"),
         ("100644", "3" * 40, "supabase/contract.json"), ("100644", "4" * 40, "supabase/f.ts")]
-VOUCHER = eo.Voucher("https://github.com/o/r/actions/runs/7", "2026-12-12T00:00:00Z")
+VOUCHER = eo.Voucher("https://github.com/o/r/actions/runs/7", "2026-12-12T00:00:00Z", 7, SHA)
 
 
 class FakeIO:
@@ -309,8 +309,7 @@ def macos_job(conclusion="success", done="2026-12-12T10:59:00Z"):
 class VoucherTests(unittest.TestCase):
     """find_voucher() with the API, the record and git injected."""
 
-    def find(self, artifacts=None, runs=None, jobs=None, record=None, tree=T, entries=TREE,
-             now=NOW):
+    def find(self, artifacts=None, runs=None, jobs=None, record=None, tree=T, entries=TREE):
         artifacts = [artifact()] if artifacts is None else artifacts
         runs = runs or {101: run()}
         jobs = jobs or {101: [{"name": "linux", "conclusion": "success",
@@ -325,12 +324,12 @@ class VoucherTests(unittest.TestCase):
             return {"jobs": jobs[number]} if "/jobs" in path else runs[number]
 
         return eo.find_voucher(KEY, eo.parse_list(GATE), REPO_NAME, api, lambda a: record,
-                               lambda r: tree, lambda t: entries if t == T else [], now)
+                               lambda r: tree, lambda t: entries if t == T else [], NOW)
 
     def test_a_good_record_vouches(self):
         found = self.find()
         self.assertEqual(found, eo.Voucher("https://github.com/o/r/actions/runs/101",
-                                           "2026-12-12T11:00:00Z"))
+                                           "2026-12-12T10:59:00Z", 101, HEAD))
 
     def test_push_and_manual_records(self):
         for event in ["push", "workflow_dispatch"]:
@@ -341,7 +340,8 @@ class VoucherTests(unittest.TestCase):
         cases = {
             "none": dict(artifacts=[]),
             "expired": dict(artifacts=[artifact(expired=True)]),
-            "too old": dict(now=NOW + eo.MAX_AGE + eo.timedelta(hours=2)),
+            "macos passed over a week ago, recorded again": dict(
+                jobs={101: [macos_job(done="2026-12-05T11:59:59Z")]}),
             "other workflow": dict(runs={101: run(path=".github/workflows/x.yml")}),
             "fork": dict(runs={101: run(head_repository={"full_name": "x/r"})}),
             "no head repo": dict(runs={101: run(head_repository=None)}),
@@ -361,6 +361,7 @@ class VoucherTests(unittest.TestCase):
             # The record's tree, rebuilt here, hashes to another key.
             "other key": dict(entries=TREE[1:]),
         }
+        self.assertIsNotNone(self.find(jobs={101: [macos_job(done="2026-12-05T12:00:00Z")]}))
         for why, kw in cases.items():
             self.assertIsNone(self.find(**kw), why)
 
@@ -647,10 +648,10 @@ class GateTests(unittest.TestCase):
     def faults(self, gate=GATE, dirs=("App", "docs", "supabase", ".github", "scripts/ci",
                                       eo.PACKAGE_DIR, f"{eo.PACKAGE_DIR}/Catalogue",
                                       f"{eo.PACKAGE_DIR}/Sources", "fastlane/metadata"),
-               **changed):
+               single_files=(), **changed):
         files = {**GATE_FILES, **changed}
         return eo.gate_faults(eo.parse_list(gate), files, GATE_TARGETS,
-                              lambda d: d in dirs, lambda f: False)
+                              lambda d: d in dirs, lambda f: f in single_files)
 
     def test_clean(self):
         # The linux job and a YAML comment may name listed paths.
@@ -679,6 +680,14 @@ class GateTests(unittest.TestCase):
         self.assertEqual(self.faults(GATE + "fastlane/metadata/**\n", **text), [])
         # Unlisted, it is an input, and what it names counts as read.
         self.assertTrue(any("reads docs/page.md" in f for f in self.faults(**text)))
+
+    def test_a_single_file_the_app_ships_must_be_an_input(self):
+        shipped = "fastlane/metadata/url.txt"
+        project = {"project.yml": GATE_FILES["project.yml"] + f"      - path: {shipped}\n"}
+        listed = GATE + "fastlane/metadata/**\n"
+        self.assertTrue(any(f"project.yml reads {shipped}" in f for f in
+                            self.faults(listed, single_files=[shipped], **project)))
+        self.assertEqual(self.faults(listed + f"!{shipped}\n", single_files=[shipped], **project), [])
 
     def test_xcconfig_includes(self):
         clean = '#include? "Secrets.xcconfig"\n'
@@ -754,7 +763,9 @@ class RepoTests(unittest.TestCase):
                              ("App/Info.plist", False), ("project.yml", False),
                              ("Gemfile.lock", False), ("Config/Debug.xcconfig", False),
                              ("fastlane/Fastfile", False), ("Packages/WSIEKit/Package.swift", False),
-                             ("fastlane/metadata/en-US/privacy_url.txt", True),
+                             ("fastlane/metadata/en-US/name.txt", True),
+                             ("fastlane/metadata/en-US/privacy_url.txt", False),
+                             ("fastlane/metadata/en-US/support_url.txt", False),
                              ("Packages/WSIEKit/Package.resolved", False)]:
             self.assertEqual(eo.on_list(path, patterns), listed, path)
 

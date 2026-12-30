@@ -21,6 +21,59 @@ func randomRestrictions(_ rng: inout SplitMix64, presets: [String]) -> Restricti
     let engine = Engine(catalogue: Fixture.catalogue)
     var idx: CatalogueIndex { engine.core }
 
+    static let planted = Fixture.dish("mushroom-risotto").with(id: "planted")
+
+    static func engine(planted status: String) -> Engine {
+        Engine(catalogue: Fixture.catalogue(Fixture.catalogue.dishes + [planted.with(status: status)]))
+    }
+
+    /// A planted dish that is not approved, with no restriction active:
+    /// alone it gives no dish, and beside the others it is no candidate and
+    /// cannot be chosen. Its approved twin is and can.
+    @Test func unapprovedDishIsNeverRecommended() {
+        for (status, shows) in [("approved", true), ("draft", false)] {
+            let dish = Self.planted.with(status: status)
+            let alone = Engine(catalogue: Fixture.catalogue([dish])).startSession(context: context())
+            #expect((recommendation(alone.recommendNow())?.primary.dish.id == dish.id) == shows)
+            if case .noDishes = alone.nextStep { #expect(!shows) } else { #expect(shows) }
+
+            let among = Self.engine(planted: status)
+            let started = among.startSession(context: context())
+            let candidates = started.state.candidates(started.base).map { among.core.dishes[$0].id }
+            #expect(candidates.contains(dish.id) == shows)
+            #expect((started.recommendNow().choosing(dish.id) != nil) == shows)
+        }
+    }
+
+    /// No refinement can name an unapproved dish, so its name reaches no
+    /// reason. The approved twin can be named.
+    @Test func unapprovedDishCannotBeRefined() {
+        for (status, answers) in [("approved", true), ("draft", false)] {
+            let s = Self.engine(planted: status).startSession(context: context()).recommendNow()
+            for kind in Refinement.Kind.allCases {
+                switch s.refining(Refinement(kind, dishId: Self.planted.id)) {
+                case .noStrictImprovement(closest: nil): #expect(!answers, "\(kind)")
+                default: #expect(answers, "\(kind)")
+                }
+            }
+        }
+    }
+
+    /// A session saved while a dish was approved does not restore with it
+    /// once it is not: the act that chose or named it no longer applies.
+    @Test func restoreRefusesADishNoLongerApproved() throws {
+        let before = Self.engine(planted: "approved")
+        let after = Self.engine(planted: "draft")
+        let revealed = before.startSession(context: context()).recommendNow()
+        let chosen = try #require(revealed.choosing(Self.planted.id))
+        let named = try #require(refined(revealed.refining(Refinement(.moreLike, dishId: Self.planted.id))))
+        for s in [chosen, named] {
+            let data = try JSONEncoder().encode(s)
+            #expect(try before.restoreSession(from: data).nextStep == s.nextStep)
+            #expect(throws: SessionError.actionDoesNotApply(index: 1)) { try after.restoreSession(from: data) }
+        }
+    }
+
     @Test func alternativesAreDiverseAndPassTheFilter() {
         var rng = SplitMix64(seed: 11)
         let presets = idx.vocabulary.restrictions.map(\.id)

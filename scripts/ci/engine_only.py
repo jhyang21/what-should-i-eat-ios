@@ -8,11 +8,11 @@ anything else, and any error or doubt, runs it.
    path is an input of the Apple build or its tests unless
    .github/not-apple-inputs.txt lists it (its header gives the proof for
    each entry). The input key is a hash of the input paths and their
-   contents. When `macos` passed on a tree with the same key in the last
-   MAX_AGE, this run skips it, and the job summary links the run that
-   vouched. So a docs-only or supabase-only change, a progress commit, and
-   the push of a merged up-to-date pull request skip macOS, as long as the
-   inputs passed once. The key compares content, not a diff, so a force push
+   contents. When `macos` passed on a tree with the same key, and ended in
+   the last MAX_AGE, this run skips it, and the job summary links the run
+   that vouched. So a docs-only or supabase-only change, a progress commit,
+   and the push of a merged up-to-date pull request skip macOS, as long as
+   the inputs passed once. The key compares content, not a diff, so a force push
    or a first push needs no special case.
 
    The `vouch` job writes the record: an artifact named RECORD_PREFIX + key,
@@ -22,6 +22,8 @@ anything else, and any error or doubt, runs it.
      SHA (set by GitHub, not by the run) is the record's head;
    - that run's `macos` job succeeded, and finished before the record was
      made, so code the job ran cannot have written it;
+   - that job finished no longer than MAX_AGE ago. The record's own age does
+     not count: a rerun of `vouch` alone makes a new record of an old pass;
    - the tree rebuilt here from the record's commits is the tree the record
      names, and has the same input key under this run's list.
    ALWAYS_FULL (.github/, scripts/ci/) is always in the key, whatever the
@@ -51,10 +53,12 @@ anything else, and any error or doubt, runs it.
    fast path also needs the pull request, read live through `gh api`, to
    still be a draft with the head SHA the event named.
 
-A pull request must not judge itself, so on a pull request ci.yml runs the
-base commit's copy of this script, which reads the base's lists. On a push to
-main it runs the pushed commit's copy. A base without them fails the step,
-and the full path runs. Manual runs always run everything.
+On a pull request ci.yml runs the base commit's copy of this script, which
+reads the base's lists, so a change to these rules does not judge itself by
+accident. This is no wall: someone who can push to this repository can edit
+the workflow. On a push to main it runs the pushed commit's copy. A base
+without them fails the step, and the full path runs. Manual runs always run
+everything.
 
   python3 -I -B "$RUNNER_TEMP/engine_only.py" decide   # the `changes` job
   python3 -I -B scripts/ci/engine_only.py vouch        # the `vouch` job
@@ -65,6 +69,9 @@ GITHUB_WORKSPACE (full history), writes `skip_macos=true|false` to
 $GITHUB_OUTPUT and a note to $GITHUB_STEP_SUMMARY, and always exits 0. On a
 pull request, actions/checkout puts HEAD on GitHub's merge commit, so HEAD^1
 is the base and HEAD^1..HEAD is exactly what the pull request changes.
+
+scripts/ci/tour_record.py holds the screenshot tour to the same record rules,
+through a Gate of its own; MACOS below is this script's.
 
 check_list() and gate_faults() check the two lists against Package.swift,
 project.yml, the macos job, the .xcconfig files and the Swift files that read
@@ -264,20 +271,41 @@ def case_clashes(changed: list[str], tracked: list[str]) -> list[str]:
 
 # --- The input key ----------------------------------------------------------
 
-def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern]) -> str:
-    """A hash of the tree's Apple build inputs: every path that the list
-    does not name, and, whatever the list says, ALWAYS_FULL paths, odd paths
-    (odd_path) and paths that differ only by case from another (the macOS
-    checkout folds case)."""
+@dataclass(frozen=True)
+class Gate:
+    """A job whose pass one run can carry to a later run, and what its key
+    and its records need."""
+    workflow: str
+    job: str
+    events: tuple[str, ...]        # the events whose runs may vouch
+    prefix: str                    # of the record artifact's name
+    key_version: str
+    also: tuple[Pattern, ...] = ()  # inputs, even when the not-an-input list names them
+
+
+MACOS = Gate(WORKFLOW, "macos", ("pull_request", "push", "workflow_dispatch"), RECORD_PREFIX,
+             KEY_VERSION)
+
+
+def is_input(path: str, patterns: list[Pattern], gate: Gate = MACOS) -> bool:
+    return (path.startswith(ALWAYS_FULL) or odd_path(path) or not on_list(path, patterns)
+            or on_list(path, gate.also))
+
+
+def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern],
+              gate: Gate = MACOS) -> str:
+    """A hash of the tree's inputs: every path that the list does not name,
+    and, whatever the list says, ALWAYS_FULL paths, odd paths (odd_path),
+    the gate's own (`also`) and paths that differ only by case from another
+    (the macOS checkout folds case)."""
     if any(mode == "120000" for mode, _, _ in entries):
         # A link could point an input at a listed file. None are tracked.
         raise ValueError("the tree holds a symbolic link")
     paths = [path for _, _, path in entries]
     clashes = set(case_clashes(paths, paths))
-    digest = hashlib.sha256(f"{KEY_VERSION}\n".encode())
+    digest = hashlib.sha256(f"{gate.key_version}\n".encode())
     for mode, sha, path in entries:
-        if (path.startswith(ALWAYS_FULL) or odd_path(path) or path in clashes
-                or not on_list(path, patterns)):
+        if path in clashes or is_input(path, patterns, gate):
             digest.update(f"{mode} {sha} {path}\0".encode())
     return digest.hexdigest()
 
@@ -287,40 +315,47 @@ def input_key(entries: list[tuple[str, str, str]], patterns: list[Pattern]) -> s
 @dataclass(frozen=True)
 class Voucher:
     url: str
-    made: str  # when the record was made (ISO 8601)
+    ended: str  # when the oldest job of the pass ended (ISO 8601)
+    run: int
+    head: str
+    pull_request: int | None = None  # only a gate whose records name one
 
 
 def parse_time(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def trusted_run(run: dict, repo: str) -> bool:
-    return (run.get("path") == WORKFLOW
-            and run.get("event") in ("pull_request", "push", "workflow_dispatch")
+def trusted_run(run: dict, repo: str, gate: Gate = MACOS) -> bool:
+    return (run.get("path") == gate.workflow
+            and run.get("event") in gate.events
             and (run.get("repository") or {}).get("full_name") == repo
             and (run.get("head_repository") or {}).get("full_name") == repo)
 
 
 def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
-                 tested_tree, entries_of, now: datetime) -> Voucher | None:
-    """The newest run that passed `macos` on a tree with this input key in
-    the last MAX_AGE, or None. Raises on any lookup error."""
-    name = RECORD_PREFIX + key
+                 tested_tree, entries_of, now: datetime, gate: Gate = MACOS,
+                 accepts=None) -> Voucher | None:
+    """The newest run that passed the gate's job on a tree with this input
+    key in the last MAX_AGE, or None. The age is the job's, from the time it
+    ended, not the record's. `accepts(run, jobs, record)` is the gate's own
+    rule, on top of these: it gives the end of the oldest job the pass
+    rests on, or None to refuse. Raises on any lookup error."""
+    name = gate.prefix + key
     listing = api(f"actions/artifacts?name={name}&per_page=100")
     artifacts = sorted((a for a in listing["artifacts"]
                         if a["name"] == name and not a["expired"]),
                        key=lambda a: a["created_at"], reverse=True)
     for artifact in artifacts[:CANDIDATES]:
         made = parse_time(artifact["created_at"])
-        if now - made > MAX_AGE:
-            break
         run = api(f"actions/runs/{int(artifact['workflow_run']['id'])}")
-        if not trusted_run(run, repo):
+        if not trusted_run(run, repo, gate):
             continue
         jobs = api(f"actions/runs/{int(run['id'])}/jobs?filter=latest&per_page=100")["jobs"]
-        macos = [j for j in jobs if j["name"] == "macos"]
-        if (len(macos) != 1 or macos[0]["conclusion"] != "success"
-                or parse_time(macos[0]["completed_at"]) > made):
+        passed = [j for j in jobs if j["name"] == gate.job]
+        if len(passed) != 1 or passed[0]["conclusion"] != "success":
+            continue
+        ended = parse_time(passed[0]["completed_at"])
+        if ended > made or now - ended > MAX_AGE:
             continue
         record = read_record(artifact)
         if record.get("head") != run["head_sha"] or record.get("event") != run["event"]:
@@ -328,9 +363,13 @@ def find_voucher(key: str, patterns: list[Pattern], repo: str, api, read_record,
         tree = tested_tree(record)
         if tree is None or tree != record.get("tree"):
             continue
-        if input_key(entries_of(tree), patterns) != key:
+        if input_key(entries_of(tree), patterns, gate) != key:
             continue
-        return Voucher(run["html_url"], artifact["created_at"])
+        oldest = accepts(run, jobs, record) if accepts else passed[0]["completed_at"]
+        if oldest is None:
+            continue
+        return Voucher(run["html_url"], oldest, run["id"], run["head_sha"],
+                       record.get("pull_request"))
     return None
 
 
@@ -448,7 +487,7 @@ def same_inputs(io) -> tuple[bool, str]:
         return False, (f"Full run: no run in the last {MAX_AGE.days} days passed `macos` "
                        f"on these Apple build inputs (key `{key[:12]}`).")
     return True, (f"**macOS skipped: {voucher.url} passed `macos` on the same Apple "
-                  f"build inputs.**\n\nThat run's record was made {voucher.made}. Every "
+                  f"build inputs.**\n\nThat job ended {voucher.ended}. Every "
                   f"file that differs from the tree it tested is on `{NOT_INPUT_FILE}` "
                   f"(input key `{key[:12]}`). GitHub counts a job skipped by its `if` "
                   "as passed.\n")
@@ -500,22 +539,23 @@ def run_decide() -> int:
     return 0
 
 
-def run_vouch() -> int:
-    """Write the record for this run's tree; `vouch` uploads it."""
+def run_vouch(gate: Gate = MACOS, **more) -> int:
+    """Write the record for this run's tree, with the gate's own fields;
+    `vouch` uploads it."""
     event = os.environ["GITHUB_EVENT_NAME"]
     rev = lambda ref: git("rev-parse", "--verify", ref).strip()  # noqa: E731
-    record = {"event": event, "tree": rev("HEAD^{tree}")}
+    record = {"event": event, "tree": rev("HEAD^{tree}"), **more}
     if event == "pull_request":
         record.update(base=rev("HEAD^1"), head=rev("HEAD^2"))
     else:
         record.update(base=None, head=rev("HEAD"))
     patterns = parse_list((REPO / NOT_INPUT_FILE).read_text(encoding="utf-8"))
-    record["key"] = input_key(tree_entries("HEAD"), patterns)
-    out = Path(os.environ["RUNNER_TEMP"]) / "macos-pass"
+    record["key"] = input_key(tree_entries("HEAD"), patterns, gate)
+    out = Path(os.environ["RUNNER_TEMP"]) / gate.prefix.rstrip("-")
     out.mkdir(parents=True, exist_ok=True)
     (out / RECORD_FILE).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    write("GITHUB_OUTPUT", f"name={RECORD_PREFIX}{record['key']}\npath={out / RECORD_FILE}\n")
-    print(f"Recorded {RECORD_PREFIX}{record['key']} for tree {record['tree']}.")
+    write("GITHUB_OUTPUT", f"name={gate.prefix}{record['key']}\npath={out / RECORD_FILE}\n")
+    print(f"Recorded {gate.prefix}{record['key']} for tree {record['tree']}.")
     return 0
 
 
@@ -755,7 +795,9 @@ def gate_faults(patterns: list[Pattern], files: dict[str, str], targets: list[Ta
     readers[package_swift] = ((PACKAGE_DIR,), " ".join(
         re.findall(r'"([^"]*)"', strip_comments(files[package_swift]))))
     sources = {f"{PACKAGE_DIR}/{t.folder}" for t in targets}
-    sources |= set(re.findall(r"^\s*-\s*path:\s*(\S+)", files["project.yml"], re.M))
+    # A single file under `- path:` holds no others; the readers' loop checks it.
+    sources |= {path for path in re.findall(r"^\s*-\s*path:\s*(\S+)", files["project.yml"], re.M)
+                if not is_file(path)}
     folders = set(sources)
     for reader, (bases, text) in sorted(readers.items()):
         for path in sorted(referenced_paths(text, bases)):

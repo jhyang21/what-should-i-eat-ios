@@ -68,7 +68,7 @@ public struct BaselineFinding: Codable, Sendable, Equatable {
 /// every state, keyed on the component that draws it rather than on a state:
 /// one audit type, on one element type and identifier, in the configurations
 /// listed. Any other finding on the same screen is judged as before. The
-/// file also gives each rule's token pairs, reason, owner and removal
+/// file also gives each rule's evidence, reason, owner and removal
 /// condition, which only the design lint reads (DesignDoc.md, section 9).
 /// The tour writes how many findings each rule accepted to `components.txt`.
 public struct AcceptedComponentFinding: Decodable, Sendable {
@@ -93,10 +93,14 @@ public struct AcceptedComponentFinding: Decodable, Sendable {
     /// True when the rule accepts a finding of `type` on `element`; the
     /// ledger keeps only the rules for its configuration.
     public func accepts(_ element: AuditElementKey, type: String) -> Bool {
-        guard type == self.type, element.element == self.element else { return false }
+        type == self.type && element.element == self.element && names(element.identifier)
+    }
+
+    /// True when `other` is the rule's identifier by its `identifierMatch`.
+    func names(_ other: String) -> Bool {
         switch identifierMatch {
-        case .exact: return element.identifier == identifier
-        case .exactOrDotted: return element.identifier == identifier || element.identifier.hasPrefix(identifier + ".")
+        case .exact: other == identifier
+        case .exactOrDotted: other == identifier || other.hasPrefix(identifier + ".")
         }
     }
 }

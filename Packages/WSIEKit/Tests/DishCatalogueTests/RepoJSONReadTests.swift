@@ -17,6 +17,7 @@ import Testing
         ("Sources/StrictJSON/JSONValue.swift", 1, "bytes that `parse` accepted"),
         ("Sources/DishEngine/Session.swift", 2, "a saved session"),
         ("Sources/WSIEDesign/DishArtMap.swift", 1, "the art map that gen_dish_art.py wrote"),
+        ("Sources/WSIEFeatures/Decide/DecideModel.swift", 1, "saved state"),
         ("Sources/WSIEFeatures/Shell/NearbySlot.swift", 1, "saved state"),
         ("Sources/WSIEServices/Attest/AppAttestClient.swift", 1, "saved state"),
         ("Sources/WSIEServices/Network/EdgeConfig.swift", 2, "a server's answer"),
@@ -38,11 +39,17 @@ import Testing
         ("Tests/DishEngineTests/Support.swift", 3, "a dish that it encoded"),
         ("Tests/WSIEDataTests/MigrationTests.swift", 2, "text in the test"),
         ("Tests/WSIEDesignTests/DesignLogicTests.swift", 1, "the bundle that catalogue-lint wrote"),
+        ("Tests/WSIEFeaturesTests/Decide/DecideCopyTests.swift", 1, "a restriction that it encoded"),
+        ("Tests/WSIEFeaturesTests/Decide/DecideFailedWriteTests.swift", 5, "saved state that the app encoded"),
+        ("Tests/WSIEFeaturesTests/Decide/DecideModelTests.swift", 1, "saved state that the app encoded"),
+        ("Tests/WSIEFeaturesTests/Decide/DecideRebuildTests.swift", 3, "a dish that it encoded, and saved state that the app encoded"),
+        ("Tests/WSIEFeaturesTests/Nearby/NearbySavedTests.swift", 3, "saved state that it encoded, and text in the test"),
+        ("Tests/WSIEFeaturesTests/Settings/UsageDataCopyTests.swift", 1, "a batch that it encoded"),
         ("Tests/WSIEFeaturesTests/Shell/NearbySlotTests.swift", 2, "saved state that it encoded"),
         ("Tests/WSIEServicesTests/AppAttestClientTests.swift", 1, "text in the test"),
         ("Tests/WSIEServicesTests/TestSupport.swift", 1, "a request that the app encoded"),
         ("Tests/WSIEServicesTests/YelpTermsTests.swift", 1, "a place that it encoded"),
-        ("Tests/WSIESimTests/SafetyTests.swift", 4, "dishes that it encoded"),
+        ("Tests/WSIESimTests/SafetyTests.swift", 6, "dishes that it encoded"),
     ]
 
     static let thisFile = "Tests/DishCatalogueTests/RepoJSONReadTests.swift"

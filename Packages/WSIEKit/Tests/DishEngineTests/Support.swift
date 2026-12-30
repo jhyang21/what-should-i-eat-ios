@@ -14,6 +14,9 @@ enum Fixture {
 
     static let index = CatalogueIndex(catalogue, config: .default)
 
+    /// The catalogue the app ships.
+    static let shipped = CatalogueIndex(try! Catalogue.bundled(), config: .default)
+
     static func dish(_ id: String) -> Dish {
         catalogue.dishes.first { $0.id == id }!
     }

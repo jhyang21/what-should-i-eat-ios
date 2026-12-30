@@ -97,7 +97,8 @@ nonisolated enum WSIEGallerySample {
     // WSIEDesign states no diet fact of its own.
     static let dietPassSubject = "Sample pass subject"
     static let dietCautionSubject = "Sample caution subject"
-    static let dietNotice = "Sample notice from the catalogue, with its class filled in by the engine."
+    static let dietNotice = "Sample notice from the catalogue, with its classes filled in by the engine."
+    static let dietDisclosure = "Sample disclosure from the catalogue."
 
     static let pangram = "Hungry? Let's settle it."
 
@@ -153,6 +154,13 @@ nonisolated enum WSIEGallerySample {
         WSIEChipItem(id: "noMeat", title: "No meat"),
         WSIEChipItem(id: "openNow", title: "Open now", isSelected: true),
         WSIEChipItem(id: "cheaper", title: "Cheaper", isSelected: false),
+    ]
+
+    /// The row without Undo. No other chip on the page has these words: the
+    /// tour's audit cannot tell apart two elements with one label.
+    static let placeChips = [
+        WSIEChipItem(id: "quieter", title: "Quieter"),
+        WSIEChipItem(id: "outdoors", title: "Outdoors"),
     ]
 
     /// A label longer than the small phone's row at AX3, beside a short one.

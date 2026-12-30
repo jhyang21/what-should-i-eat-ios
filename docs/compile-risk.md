@@ -4,10 +4,11 @@ This repo is authored on Windows with no Xcode. Every SDK call, manifest
 API or build setting written from memory gets an entry here: the file and
 the symbol, which do not go stale as lines move. Do not cite line numbers;
 older entries that do lose them when next edited.
-Delete an entry once CI's macOS build proves it compiles or runs. The
-features typecheck proves nothing here: its Apple modules are stand-ins
-written from memory (`docs/app-spec.md`, 7.4). Work top to bottom when
-a run fails; fix every error from one run in one commit.
+Delete an entry once CI's macOS build compiles or runs the code it names;
+the same call compiling elsewhere does not remove it. The features
+typecheck proves nothing here: its Apple modules are stand-ins written
+from memory (`docs/app-spec.md`, 7.4). Work top to bottom when a run
+fails; fix every error from one run in one commit.
 
 ## 0. Get it building
 
@@ -37,8 +38,9 @@ ran green in run 48609165407 (Xcode 26.6). A queued `xcode-27` job that gets
 no runner is cancelled by GitHub after 15 to 50 minutes ("not acquired by
 Runner of type hosted"; the times seen are in `docs/app-spec.md`, 7.1), so
 macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`), and
-`tour-retry.yml` reruns the tour jobs lost that way (`TOUR_ATTEMPTS`, same
-file); rerun any other macOS job once by hand before switching.
+`macos-retry.yml` reruns a `build`, `tour` or `macos` job lost that way
+(`MACOS_ATTEMPTS`, same file); rerun a `beta` job once by hand before
+switching.
 
 ## Proven by CI
 
@@ -279,7 +281,7 @@ still at the clear top); git history names the run that proved each part.
 
 On Apple platforms Foundation gives `CGRect` without CoreGraphics'
 additions; Windows and Linux Foundation have them, so code that uses one
-builds locally and fails on macOS. Three have bitten. The design lint
+builds locally and fails on macOS. Four have bitten. The design lint
 (`check_foundation_geometry`) checks every WSIEKit file that imports none
 of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
 
@@ -301,21 +303,43 @@ of CoreGraphics, UIKit, SwiftUI, XCTest or MapKit:
   Also linted: `$0.width` and `$1.height` in a closure (a CGSize element
   is flagged too; name the parameter), `r!.width`, and a shared member on
   `CGRect.zero`, `.null` or `.infinite`. Read `origin` and `size`.
-- `==` on `CGRect` (CI run 49000989862). Not linted: compare fields, as
-  `AuditLedgerTests.same` does.
+- `==` on `CGRect` (CI run 49000989862). Linted for CGRect, CGPoint and
+  CGSize on a name declared as one, on its `origin` or `size`, and on a
+  value written out (`CGRect.zero`, `CGPoint(…)`). Not linted: a name the
+  file also writes with another type or value, or binds with `in`. An
+  argument label before any other capitalized type
+  (`make(frame: Self.start)`) counts as another type, so it turns this
+  check off for that name in the whole file; outside `TourAudit` only the
+  Mac build covers that. A comparison with nil passes. Compare
+  fields, as `AuditLedgerTests.same` does.
+- A synthesized `Equatable`, `Hashable` or `Comparable` on a struct or
+  enum that stores one of the three (CI run 52196109871, `TourRow` and
+  `TourRow.Item`). Linted, with a declared optional or array type, an
+  associated value and a conformance on an extension in the same file.
+  Drop the conformance when nothing compares the type, as `TourRow` does,
+  or write `==` (and `hash(into:)`) over the fields.
+
+The features typecheck (`docs/app-spec.md`, 7.4) also builds `TourAudit`
+and its tests, the only Foundation-only code that uses these types, on
+stand-ins that have none of CoreGraphics' additions. There the compiler
+finds each fault above, and what the lint misses below, except an `init`
+that takes `Double` values. It also refuses `CGRect()` and `CGRect.zero`,
+which no macOS run has settled.
 
 Not covered: a typealias of CGRect, an array element (`rects[0].width`),
 a property chain (`screen.frame.width`), `.init(x:` where the type comes
 from context (`rects.append(.init(x:`), a loop variable
 (`for f in frames where f.isEmpty`), a closure parameter with no type
-(`{ r in r.width }`), a member on a call's result
-(`CGRect(origin:size:).width`), and CoreGraphics' `CGPoint` and `CGSize`
+(`{ r in r.width }`), an array or a call's result compared with `==`,
+`contains` on an array of rects, `[CGRect]()` as a stored property's
+value, a conformance through a protocol of ours, a member on a call's
+result (`CGRect(origin:size:).width`), and CoreGraphics' `CGPoint` and `CGSize`
 `init(x: Double, …)` and `init(x: Int, …)`: text cannot tell their
 arguments from CGFloat ones, so only the CGFloat form is known to build.
 Whether `CGRect.zero` or `.null` alone build without CoreGraphics is not
-known; only a member read on them is flagged. `NSSet.intersects(_:)` is
-flagged though it is not geometry. A miss fails on macOS CI, not on a
-phone.
+known; only a member read on them, or an `==`, is flagged. `NSSet.intersects(_:)` is
+flagged though it is not geometry. A miss outside `TourAudit` fails on
+macOS CI, not on a phone.
 
 ### Compiled on Apple, with behavior still open
 
@@ -420,15 +444,9 @@ Written on branch `design-meals-parts` for the Meals parts, from memory:
    `isSelected` on an `XCUIElementSnapshot`, and a `for` loop that takes
    labeled tuples apart by position. That a `Menu` reads as a
    `.button` element with its label is from memory; the tour shows it.
-5. `Places.swift`, `WSIEPlaceRow.body` — the `@MainActor` action of
-   `WSIEDirectionsAction` called from a closure passed to
-   `WSIEIconButton`'s `() -> Void` action. That the closure takes the
-   view's main-actor isolation, so the call needs no `await`, is from
-   memory.
-6. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
+5. `PressStyle.swift`, `WSIEForcedPressHint` — `.accessibilityHint` set
    on a button style's label reaching the button's element is from
-   memory; gallery pressed copies show it. `Segmented.swift`,
-   `WSIESegmentedControl` — `@Environment(\.displayScale)`.
+   memory; gallery pressed copies show it.
 
 Written on branch `audit-primary-rule` for the accepted-component audit rules, from
 memory:
@@ -438,12 +456,12 @@ memory:
    lands on the XCUI button element the audit names, and that the outer
    `WSIEGalleryID.pressed` that `wsieGalleryPressed()` sets on the pressed
    copy (`GalleryPages.swift`, `WSIEGalleryButtonsPage`) replaces it or is
-   replaced, either way a key apart from the plain copy's. Proven when the
-   first tour's `components.txt` counts the outline findings and no
-   primary button fails as new. Also from memory: that
+   replaced, either way a key apart from the plain copy's. Proven when
+   the tour's element trees show the identifier on the button. Also from
+   memory: that
    `NavigationTests.testEverySheetAndTheCoverOpenAndClose`, whose `tap`
-   finds "I'm having this" and "Type a place" through `app.buttons[_:]`,
-   still finds the buttons by label now that they carry an identifier.
+   taps `TourID.Decide.havingThis` through `app.buttons[_:]`, finds the
+   button by its prefixed identifier (`AuditPolicy.primaryID`).
    `ScreenshotTour.testTour`, writing `componentHits` to `components.txt`,
    is new code in the UI test target.
 2. `Questions.swift`, `WSIEPlateButton.body` — `.accessibilityIdentifier`
@@ -451,7 +469,7 @@ memory:
    trees show that `Text` as a `staticText` child of the button, with the
    button's whole frame and no identifier, and an identifier on the button
    does not reach it. From memory: that one set on the `Text` does reach
-   that child, and stays off the button. Proven when the first tour's
+   that child; later trees show it on the button too. Proven when the first tour's
    `components.txt` counts plate title findings in all four
    configurations. If the id does not arrive, 'just tell me' fails
    gallery-buttons as a new contrast finding, since its baseline entry is
@@ -462,6 +480,43 @@ memory:
    Apple call, but the UI test target compiles only on a Mac. Proven when a
    tour gets past its setup; a file that is not there fails every
    configuration at once.
+4. `Diet.swift`, `WSIEDietNoticeRow.body` — `.accessibilityIdentifier` on
+   the `Text` of a row with `.accessibilityElement(children: .combine)`.
+   The probe's trees (run 52348402679) show the words as a `staticText`
+   inside the row's own, both with the same label, and its findings name
+   the inner one by its frame. From memory: that the identifier reaches the
+   inner one, as it does in `WSIEPlateButton`, where the tree shows it on
+   the outer button too; on both elements of a row it is still one key,
+   since one frame holds the other. Proven when `components.txt`
+   counts diet notice findings; if not, the finding fails as new and its
+   line says what carries the identifier.
+
+Written on branch `shell/top-bar-fit`, from memory:
+
+11. `TopBar.swift`, `WSIETopBar` — the calls are `WSIEFlowLayout`'s,
+   which compiles on Apple. From memory: that a `Button` given
+   `ProposedViewSize(width: nil, height: nil)` answers with its label on one
+   line, so the row gives way before a label wraps. gallery-buttons at
+   small-ax3 shows it: `TourChecks.topBarLabelsStayOnOneLine` fails if not.
+   CI run 51852070942 compiled these calls. The draft tour does not visit
+   gallery-buttons; the full tour of the ready pull request does.
+
+Written on branch `features/combined`, from memory:
+
+12. `Chips.swift`, `WSIEChipLabelLayout` — the calls are
+   `WSIESegmentLayout`'s and `WSIEFlowLayout`'s, but `place(at:anchor:proposal:)`
+   takes `.center` here. From memory: that a label given
+   `ProposedViewSize.unspecified` answers with its one-line height, so only
+   a wrapped chip gets the inset. At small-ax3 `TourChecks.toggleChips` fails if a
+   one-line chip gets it; the picture of gallery-chips shows the long chip's.
+
+Compiles on Windows; what iOS draws is from memory:
+
+- `Place.swift`, `priceText` — that a line never breaks at a word joiner
+  (U+2060), and that it draws nothing and leaves the line's height alone,
+  though the bundled font has no glyph for it. Proven when the second row
+  of nearby-long-names at small-ax3 shows "$$" whole on one line, with no
+  gap or box, and the third row's one-line meta ("$$$") is still 35 pt high.
 
 Not compile risks, but unproven until a run shows them (PR 40):
 
@@ -490,7 +545,7 @@ processes in every tour log). Screenshots run 49211831478 compiled
 `getloadavg` in the UI test target, and all 995 `calls.tsv` rows in its
 four tour artifacts have a load (23 to 729).
 
-### Screenshot load fixes: not yet run on a runner
+### Screenshot load fixes: not yet shown by a run's records
 
 Every command here is from other projects' pull requests and scripts, not
 Apple's documentation. Delete each line once a screenshots run's records
@@ -503,6 +558,11 @@ show it worked.
 - `quiet_sim.py`: bootout's exit status 3 for a service that is not
   loaded, and `launchctl print-disabled system` printing
   `"<label>" => disabled` (or `=> true`).
+- `quiet_sim.py`, the second pass: `disable` and `bootout` finish for a
+  service whose first call ran out of time. Only a Mac run shows this. The
+  first line of `quiet-sim.txt`'s summary then ends "with a second pass for
+  <n>" and counts 20 of 20, or names what is still missed; the "first pass:"
+  lines above it name what the second pass was given.
 - `stall_capture.py`: `/usr/bin/log show --last <n>s --style compact
   --info --predicate 'process IN {"CoreSimulatorService", "simdiskimaged"}'`
   on the host (another project used `--start` and `==` with `OR`), and the
@@ -513,10 +573,45 @@ show it worked.
   letting the tour run after the step fails or reaches its
   `timeout-minutes`. GitHub's documentation does not say so for a step
   timeout; quiet_sim.worst() keeps the script under the limit either way.
-- `screenshots.yml`: the step-level `if: ${{ env.QUIET_SIM == 'on' }}`
-  reading the job's `env`, and `SIM_BOOTED_AT` written to `GITHUB_ENV` in
-  the boot step reaching `run_tour.sh` and `watch_tour.py`. The quiet
-  step's record and a since-boot host log in a stall's records show both.
+- `screenshots.yml`: `SIM_BOOTED_AT` written to `GITHUB_ENV` in the boot
+  step reaching `run_tour.sh` and `watch_tour.py`. A since-boot host log in
+  a stall's records shows it. The quiet step's `if:` on the job's `env`
+  works: the step ran in all four jobs of run 52017769074.
+
+### One build for every tour job (`screenshots.yml`)
+
+Run 52017769074 (2026-12-27, `gallery-index` in the four configurations)
+closed the entries for the one `.xctestrun` file of the generic build and
+for the unsigned products run on another runner from the tar, on both
+iPhones. Delete each line below once a run shows it.
+
+- "Build app and UI tests": the generic build holds the resources of every
+  page for both iPhones. That run opened `gallery-index` alone; the first
+  full tour's sheets show the rest.
+- "Upload the products": `overwrite: true` replaces the artifact when
+  `build` is rerun, and a rerun of only the failed tour jobs finds the
+  `build-products` of the earlier attempt.
+- `tour-complete` runs, and fails, when GitHub cancels the `build` job
+  because no machine came. GitHub's documentation says `cancelled()` is
+  true when the workflow was cancelled, and does not name this case.
+
+### A record of a passed tour (`screenshots.yml`)
+
+Delete each line once two runs on the same inputs show it. If one is wrong,
+the tour runs when it could have been skipped, or `tour-complete` fails.
+
+- `scripts/ci/tour_record.py`, `LEG`: GitHub names a matrix job that was
+  skipped before it expands `tour`. The name of one that ran,
+  `tour (<values>)`, is as `LEG` has it (`scripts/tests/fixtures/macos-runs.json`).
+- "Look for an earlier tour": the base commit's two scripts run side by side
+  from `RUNNER_TEMP`, and `HEAD^1` is the base with full history.
+- `scripts/ci/tour_record.py`, `decide`: the file at `GITHUB_EVENT_PATH`
+  has `pull_request.base.ref` and `repository.default_branch`. If not, no
+  record is used.
+- `build` skipped by its own `if:` skips every `tour` job, which has none,
+  and `tour-complete` then reads `skipped` and the `vouched` output.
+- `vouch`: `needs.tour-complete.result`, a name with a hyphen, reads as a
+  property. If not, no run writes a record.
 
 ### Runtime checks the compiler will not make
 
@@ -671,3 +766,315 @@ Run time (open until the named check passes):
    `scripts/ci/check_archive_switch.py` — written from memory of fastlane
    (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
    Removed once the first `beta` run passes it.
+
+## 7. Decide (branch `feature-decide`)
+
+A Mac run compiled an earlier head of this branch and ran its feature tests
+(`docs/app-spec.md`, 5). Screenshots run 52423597773 compiled Decide
+together with the other three areas on fe0287d and toured every state; no
+full tour of the combined tree has passed yet. No one has checked the entries below against
+either run, so every entry stays open. Paths are under `Packages/WSIEKit/Sources/WSIEFeatures/Decide/`.
+Owner: branch A. Delete each entry once the `macos` job builds it, or, for
+run-time entries, once the named check passes.
+
+Compile:
+
+1. Every call into `DishEngine` (`Session.choosing`, `Refinement(_:dishId:)`,
+   `RefineResult`, `AskedQuestion.number`, `DishPick`, `NoDishes`), into
+   `WSIEDesign` (`WSIEDishCard`, `WSIEAlternativeTile`, `WSIEChipRow`,
+   `WSIEStateView`, `WSIEPinnedActionLayout`, `WSIEEitherOrQuestion`,
+   `WSIEStackedQuestion`, `WSIEMultiChoiceQuestion`, `WSIESoFarRow`,
+   `WSIEPlateButton`, `WSIERevealTimeline`, `wsieRevealSettled`,
+   `WSIEDietCopy`) and into the data layer (`DataStore.startSession(timeZone:seed:)`
+   returning `SessionInput` in `DecideModel.beginSession`,
+   `DataStore.sessionInput(asOf:timeZone:seed:temperatureC:)` and
+   `input.context.previousOpener = …` on a `var` in `DecideModel.replay`,
+   `SessionSnapshot.mark` in `DecideModel.restore`,
+   `SessionSnapshotRepository.save(_:epoch:mark:)` and
+   `SaveError.endedSession` in `DecideModel.saveSnapshot`,
+   `NearbyRoute(…historyMark:)` in `DecideModel.havingThis` and
+   `restoredRoute(for:)`, `HistoryMark.RebuildError.readRuleChanged` in
+   `DecideModel.replay`, the internal
+   `HistoryMark(startedAt:lastEventId:startSeq:readRule:)` and
+   `HistoryMark`'s internal fields in
+   `aRelaunchUnderAChangedReadRuleStartsAtHome`, and
+   `DataStore.contextNow` in the Decide tests)
+   was read from the source on main, not compiled against it; so were
+   `Engine.checkEntry(_:)` and `EntryCheck.recognised(term:)`
+   (`DecideDiet.strictestAsking`).
+2. `DecideRevealView.swift`, `TileSight` —
+   `onScrollVisibilityChange(_:)` with its default threshold (iOS 18) inside
+   `WSIEPinnedActionLayout`'s scroll view; `onGeometryChange(for:of:action:)`
+   reading `frame(in: .global)`; the `wsiePinnedBarTop` environment value
+   and `WSIEPinnedBar.isSeen(_:barTop:)`.
+3. `DecideArea.swift`, `DecideRootView` — `onChange(of:)` with a
+   closure that takes no arguments (iOS 17), four times; the last
+   watches `model.isCovered`, a `Bool` the model computes from two
+   `@Observable` router properties.
+4. `DecideQuestionView.swift`, the multi-choice answer —
+   `Binding(get:set:)` over a `@State` set.
+5. `DecideModel.swift`, `LiveSession` — a file-private struct as the type
+   of `DecideModel.live`, a `private` stored property of an `@Observable`
+   class (the macro makes its storage and accessors at that access); its
+   `private init(id:mark:session:)` called from its own methods and from
+   its file-private `init(id:input:engine:)`; `Refined`, an enum nested in
+   it, switched on in `DecideModel.refine`; `DecideModel.apply(_:to:)`
+   called from it. `millisecondsSinceStart()` —
+   `Measurement<UnitDuration>.converted(to: .milliseconds)`.
+6. `DecideRevealView.swift`, `DecideRevealView.body` — `onChange(of:)`
+   with a closure that takes no arguments, watching `model.isCovered`;
+   `controls` — `wsieAnimation(_:value:)` with a
+   `Set<Refinement.Kind>` as the value.
+7. `DecideHomeView.swift`, `DecideFirstLaunchCard` —
+   `accessibilityLabel(_:)` with a string literal on a `WSIETextButton`;
+   `DecideQuestionView.swift`, `body` — `accessibilityLabel(_:)` with an
+   interpolated string on the prompt's `Text`.
+8. `Tests/WSIEFeaturesTests/Decide/DecideFailedWriteTests.swift`, every
+   test — the data layer's fault hook (`StoreFaults.swift`, `package`
+   access), read from its source:
+   `DataStore.faults` (a `StoreFaults?`, set on in-memory stores),
+   `arm(_:code:skip:repeats:)` with `.write` or `.read` and `code:
+   .diskFull` or `.ioError`, `disarm()`, and `thrown` read as an `Int`. `aFailedStartStaysHomeAndSaysSo` —
+   `@Test(arguments: [SessionMode.guided, .instant])` and a local
+   closure over the `@MainActor` model.
+9. `DecideRevealView.swift` — `WSIEHaptics.confirm(_:_:)`, an extension
+   in WSIEFeatures on WSIEDesign's `@Observable` class.
+   `DecideHomeView.swift` — `DecideFirstLaunchCard` reads
+   `@Environment(WSIEHaptics.self)` as an optional, as `DecideHomeView`
+   does.
+10. `DecideRevealView.swift`, `TakesActsOnceSettled` — a
+    `ViewModifier` applying `allowsHitTesting(_:)` and, on a `.contain`
+    element, `accessibilityHidden(_:)`, each with a `Bool` the `@Observable`
+    model computes (`takesActs`, `isSettled`), used through
+    `.modifier(_:)` after `wsieRevealStep(_:)`, and on the top bar's
+    Start over.
+11. `DecideArea.swift`, `DecideRootView` — `@Environment(WSIEHaptics.self)`
+    read as an optional; `model.rebuild()`'s discardable `Bool` dropped in the `restrictionsChanged` closure.
+    `DecideArea.root(model:)` — `id(_:)` with an `ObjectIdentifier`;
+    `DecideModelTests.theRootIsKeyedByItsModel` reads the view's type
+    name with `type(of:)`, which shows it only if SwiftUI's `id(_:)`
+    keeps the id's type in the view's.
+    `DecideModel.init` — the static method `WSIEAnnounce.post` as the
+    default for a `@MainActor (String) -> Void` parameter.
+    `MealHistoryRepository.recordOnce` — a labelled tuple returned from
+    the `database.write` closure.
+    `DecideFixtures.decide` — the `nonisolated` functions `longestNames`
+    and `withLeaveOffs` passed as an optional `(Catalogue) -> Catalogue`.
+    `DecideModelTests.aRefineWithNoClosestDishAddsNoTile` — the pattern
+    `.noStrictImprovement(closest: nil)` on a non-`Equatable`
+    `DishPick?`.
+12. `Tests/WSIEFeaturesTests/Decide/DecideHarness.swift`, `passes(_:_:_:)` —
+    `@testable import DishEngine` for the internal `Engine.core`,
+    `CatalogueIndex.indexById`, `HardFilter.init(_:core:)` and
+    `HardFilter.allows(_:_:)`, read from the engine source on this branch;
+    `findOneDish(_:)` also reads the internal `CatalogueIndex.isHeld`, and
+    `restrictionsLeaving(_:_:)` the internal `CatalogueIndex.dishes`.
+    `DecideRebuildTests.swift`, `dishesNoBetter(_:than:_:)` — the internal
+    `StrictBetter.init(attribute:reference:lower:)`,
+    `StrictBetter.passes(_:)`, `CatalogueIndex.attr(_:_:)` and
+    `CatalogueIndex.config`.
+13. `Sources/WSIEServices/Telemetry/TelemetryClient.swift`,
+    `TelemetryClient.inbox` — a `private let` `Mutex` of a private struct
+    in an actor, set in its `init`; `record(_:)`, a `nonisolated` witness
+    of `TelemetryRecording` that starts `Task { await takeRecorded() }`.
+
+Run time:
+
+1. `DecideRevealView.swift`, `TileSight` — the tile's `.global` frame
+   and the bar's `.global` top must be in one space, or a tile under the
+   bar counts as seen. `TileSight.report()` logs both at debug level each
+   time a tile's seen state flips (DEBUG builds only). Watch: in the
+   screenshot run on this branch's ready PR, one logged frame and bar
+   top agree with the screenshot, and the tour's reveal states log one
+   impression per tile in view. That run removes it: delete the debug
+   line and this entry in the PR's next commit.
+2. `DecideModel.swift`, `dishDidAppear(revision:)` — the announcement
+   posts once the reveal has settled, or as a sheet over it closes, and
+   VoiceOver may drop it if focus moves at the same time (`.id(revision)`
+   replaces the view after a chip or a tile tap). Watch: a VoiceOver
+   pass on a device hears "<name>. <reason>" once per new dish, with "Updated for your
+   restrictions." first after a rebuild that dropped an act, and "Nothing
+   fits that better." after a chip that found nothing better.
+   `DecideModel.swift`, `rebuild()` — "Something went wrong." after a
+   rebuild that could not read posts while the Restrictions sheet closes,
+   and VoiceOver may drop it as focus moves. Watch: the same device pass
+   hears it once (forced with the data layer's fault hook in a debug
+   build).
+3. `DecideRevealView.swift`, `DecideRevealView.body` — a reveal under a
+   sheet starts once the sheet has gone. Watch: on a device, saving new
+   restrictions that drop an answer plays the reveal after the sheet
+   closes, and an impression is logged once.
+
+### The tour's sideways steps
+
+Written on branch `feature-decide` for PR 58, from memory:
+
+1. `UITests/ScreenshotTour.swift`, `sweep` — `XCUIElementQuery.matching(identifier:)`
+   finds a SwiftUI `ScrollView` by its accessibility label (the tree gives
+   it the label "Refine" and no identifier); `count`, `element`, and
+   `descendants(matching:)[label]` on it. If the count reads 0, every cut
+   row fails with "0 scroll views carry it", and the query needs a predicate on
+   `label`.
+2. The same file, `show` — a nested function that changes `visit`'s local
+   variables, passed as `@MainActor () -> ShownScreen`.
+3. Not known until a tour runs: that a drag starting on a chip scrolls the
+   row and does not tap the chip.
+
+## 8. Settings (area D, branch `feature-settings`)
+
+Paths are in `Packages/WSIEKit/Sources/WSIEFeatures/Settings/` and
+`Packages/WSIEKit/Tests/WSIEFeaturesTests/Settings/`. Owner: branch D.
+Delete each entry once the `macos` job builds it (or, for run-time
+entries, once the named check passes).
+
+The area's sources and tests compiled and passed on Apple in CI run
+51857142884, and `NavigationTests` opened Restrictions from Settings and came back.
+
+Compile (open until the `macos` job builds it):
+
+- `SettingsArea.swift`, `SettingsSheetView`: `ScrollViewReader` and
+  `ScrollViewProxy.scrollTo(_:anchor:)` with a nil anchor.
+
+Run time (open until the named check passes):
+
+1. The custom entry field with the keyboard up over the pinned Save bar.
+   No tour state focuses the field. Watch on a device that the field and
+   the part lines stay visible above the keyboard. Removed after that
+   pass.
+2. The data switch chip's VoiceOver output, from `WSIEChip`'s toggle
+   semantics. Check on a device with VoiceOver that it
+   reads the switch's on or off state. Removed after that pass.
+3. `WSIEAnnounce.post` fired from `.onChange` while the sheet updates.
+   Check on a device with VoiceOver that each failure is heard, a repeat
+   included. Removed after that pass.
+4. The data switch chip springing back after a failed "on"
+   (`switchShowsOn`, `.wsieAnimation(.tap, value:)`). The fixture's store
+   throws at once, so the tour shows only the end state. Check on a
+   device with a hook that waits that the chip shows on, then goes back
+   to off. Removed after that pass.
+5. `SettingsSheetView` scrolls to the line of a failed action
+   (`page.scrollTo`), which appears in the same update. The fixtures fail
+   before the sheet opens and never scroll. Check on a device at AX3,
+   with a store that fails, that "Reset failed." and "Delete failed."
+   come into view. Removed after that pass.
+6. `SettingsSheetView` keeps the home page under a confirmation and
+   "What's shared", hidden by `behindPresentation`. The one ready id and
+   end line in the tour's `settings-reset-confirm`,
+   `settings-delete-confirm` and `settings-whats-shared` prove it hides;
+   `NavigationTests` proves it comes back. Removed after both pass.
+7. The same pages on a device. With VoiceOver: focus goes to the new
+   page's title, not its pinned button, and back to the home page on
+   Cancel and Back. At AX3: a tap on the status bar still scrolls "What's
+   shared" to its top with the home page's scroll view under it. Removed
+   after that pass.
+
+## 9. Nearby (branch `feature-nearby`)
+
+The `macos` job of PR 64 (3d3b3dc) built and ran everything Nearby had
+listed here to compile. Those entries are gone. Paths are under
+`Packages/WSIEKit/Sources/WSIEFeatures/Nearby/` unless named. Owner:
+branch B (Nearby). Delete each entry once its named check passes.
+
+Compile:
+
+1. `scripts/ci/check_ui_test_isolation.py`, `WARNING` and `COMPILED` —
+   the `macos` job fails when its build log warns of the main actor in
+   `UITests/`. The patterns match the Xcode 27.2 logs saved up to
+   2026-12-25. Only a Mac run proves that the text of a later log matches:
+   if Swift words the warning another way, the check passes what it should
+   fail, so look at the log again when the Xcode version changes.
+   `ScreenshotTour.swift`, `key(_:)`, is on the main actor for the three
+   warnings that every one of those logs holds. Delete that last point
+   when the `macos` job passes the check.
+2. `PlainMap` (`PlainMap.swift`) — `.position(_: CGPoint)`.
+
+Run time (open until the named check passes):
+
+1. `NearbyMap` — the map's own elements in the accessibility audit and
+   the clear-top check. Screenshots run 52202490380 flagged the "Legal"
+   link as too small, which `AuditPolicy.mapLegalLink` accepts now, and
+   the map's `AnnotationContainer` as above the heading, which
+   `ClearTop.sitsAbove` allows now. Only `nearby-apple-map` shows this map.
+   The map stays inside the safe area (`WSIEMapCardShell` adds no
+   `ignoresSafeArea`). Removed when the screenshot tour passes
+   `nearby-apple-map` in all four configurations, its pins and "Legal"
+   link whole above the card (`TourChecks.nearbyResults`,
+   `nearbyMapLegalLink`).
+2. `NearbyYelpLine` — the `openURL` override on the whole attribution
+   sends `place_opened` and still opens the page (`.systemAction`). Watch on a device: tap the
+   Yelp logo, Yelp opens. Removed after that pass.
+3. `TourChecks.nearbyYelpLine` (`UITests/Areas/NearbyTour.swift`) —
+   expects one element each with `TourID.yelpStars`, `yelpReviewCount` and
+   `yelpLogo` per place row, and the logo to read as `.link`. Removed when `nearby-yelp`
+   and `nearby-long-names` pass it.
+4. `WSIERemovableTag` (`Chips.swift`) — a `Button` with both an
+   `accessibilityLabel` and an `accessibilityValue`, expected to read as one
+   `.button` with that label and value, and to pass the hit region audit on
+   gallery-chips and `nearby-refined`. Removed when both pass, the second
+   with `TourChecks.nearbyRefinementTags`. The same check expects a plain
+   removable tag to read an empty value (`nearby-apple-refined`,
+   `nearby-empty-refined`).
+5. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
+   again when the pins change. Check on a device or simulator that a
+   refinement or Another place frames the new pins; if it stays on the
+   old ones, set a region built from the pins. Removed after that pass.
+6. `NearbyResultsCard` — the ready id now sits on the card container
+   (`nearby.results`, or `nearby.searching` while a refinement runs), and
+   `nearby.searching` on the loading screen's skeleton. Check the tour
+   finds them on `nearby-yelp`, `nearby-refined` and `nearby-loading`, and
+   that the clear-top check accepts a card with no title line. Removed
+   when the tour passes every Nearby state.
+
+## 10. Meals (branch `feature-meals`)
+
+The `macos` job of PR 60 built the Meals sources and ran
+`MealsModelTests`. The compile entries are gone.
+
+Run time (open until the named check passes):
+
+1. `MealsSheet`: `.task(id: scenePhase)` runs `resume()` on open and on
+   each return to `.active`, and `.onChange(of: model.events.mealsChanged)`
+   reads again unless the model already read that change. `DecideRootView`
+   watches the same counter under the sheet and rereads its bookmark. No
+   test reaches either view; `MealsModelTests` covers what each calls.
+   Removed when a device pass shows the reveal's bookmark off after Remove
+   in Meals, and a lookup again after the app returns from the background.
+2. `MealsSavedRow`: `.task(id: MealsLookupKey?)`, nil while
+   `onScrollVisibilityChange` says the row is off screen, so only rows on
+   screen ask, once per load. Removed when a device run with
+   more saved Yelp meals than fit on screen shows asks only for the rows
+   shown (6.3).
+3. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
+   question as a `.staticText` and for Yes and No as `.button`, each by its
+   spoken label. Removed when the screenshot run passes it in all four
+   configurations.
+4. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
+   line returns `.systemAction`, so a tap on the logo or the link must
+   record `place_opened` and still open Yelp. `MealsModelTests` covers the
+   record alone. Removed when a device pass opens Yelp from both.
+5. `MealsListRow`: `onScrollVisibilityChange` must fire for a row already
+   on screen when it appears (Apple's page says it does), and for a row
+   that layout moves on or off screen with no scroll, such as after Remove
+   or when a place fills the row above (the page does not say). If it does
+   not, that row asks for its place only after the next scroll. No local
+   test shows it: fixtures look places up themselves. Removed when a device
+   run shows places on the first screen of Saved before any scroll, and on
+   a row that a Remove brought up.
+6. `MealsListRow`: the action fires at half of the row visible, so a row
+   more than twice the screen's height would never count as on screen: it
+   would not ask, and as the last built row it would end the list early.
+   Removed when the screenshot run passes `meals-saved-long`, and the
+   small-ax3 trees of `meals-saved` and `meals-history` show no row taller
+   than one screen.
+7. `TourChecks.mealsLongListGrows`: the last swipe down starts just below
+   the page's top and may carry on into the sheet and move or close it. The
+   check then fails; it cannot pass by mistake. Removed when the screenshot
+   run passes `meals-saved-long` in all four configurations.
+
+Known limit, `LivePlaceLookup.leave`: when a Meals row leaves the screen, the
+sheet closes or the list reloads, and no other lookup waits on the place,
+the ask is cancelled even if it was already sent. An ask cancelled before its
+answer arrives files nothing, so the next lookup may send it again and cost
+one more of the day's Yelp lookups. Yelp is off in the first public build. Removed
+when a sent request finishes and fills the cache, and only queued ones
+cancel.

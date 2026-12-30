@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the screenshot tour once, for one configuration, on a freshly
 # booted simulator (one configuration per job). Called by
-# .github/workflows/screenshots.yml after build-for-testing.
+# .github/workflows/screenshots.yml, which unpacks the products its `build`
+# job built.
 #
 #   UDID        simulator to run on
 #   CONFIG      output subfolder, e.g. large-dark
@@ -11,13 +12,18 @@
 #   SHARD       k-of-n to run shard k of n (TourAudit/TourShard.swift),
 #               empty for the whole tour
 #   TOUR_OUT    host folder the tour writes into
-#   DERIVED_DATA  the build-for-testing derived data; the tour runs from
-#                 the one .xctestrun file it holds
+#   DERIVED_DATA  holds the unpacked Build/Products; the tour runs from the
+#                 one .xctestrun file there
 #   SIM_LOG_ONLY_ON_STALL  "on": the check before the tour skips the
 #                 simulator's log, so only a stall reads it (DesignDoc.md,
 #                 section 9); anything else reads it as before
 #   SIM_BOOTED_AT  Unix seconds when the boot step began; a capture's host
 #                 log reaches back to it
+#   AUDIT_TEXT_LOG  "on": while the tour runs, the audit's own log lines
+#                 that quote text it reports as inaccessible go to
+#                 build/logs/audit-text-<name>.log (docs/app-spec.md, 7.5);
+#                 anything else keeps no such file. A failure there warns and
+#                 never fails the job
 #
 # The tour also gets the Xcode version this runner selected, so it can fail
 # when an audit exemption was probed on another (AuditPolicy.xcodeProblems).
@@ -31,7 +37,7 @@ set -euo pipefail
 # Names carry the shard, as the tour's own files do.
 NAME="$CONFIG${SHARD:+-$SHARD}"
 
-# A simulator that shut down after the build (run 49211831478, small-ax3
+# A simulator that shut down before the tour (run 49211831478, small-ax3
 # 2-of-2; run 49420479748, large-light and large-dark 2-of-2) gets a
 # capture of the host's CoreSimulator log back to the boot, then a second
 # boot; the tour goes on if that leaves it Booted, and the note tells the
@@ -89,6 +95,19 @@ SIM_LOG_FLAG=""
 if [ "${SIM_LOG_ONLY_ON_STALL:-off}" = on ]; then SIM_LOG_FLAG="--no-sim-log"; fi
 python3 -I -B scripts/screenshots/stall_capture.py --udid "$UDID" \
   --out "build/logs/stall-check-$NAME" --last 360 --check $SIM_LOG_FLAG
+
+if [ "${AUDIT_TEXT_LOG:-off}" = on ]; then
+  AUDIT_LOG="build/logs/audit-text-$NAME.log"
+  xcrun simctl spawn "$UDID" log stream --level debug --style compact \
+    --predicate 'eventMessage CONTAINS "Reporting the following feature as inaccessible"' \
+    > "$AUDIT_LOG" 2>&1 &
+  AUDIT_LOG_PID=$!
+  stop_audit_log() {
+    kill "$AUDIT_LOG_PID" 2>/dev/null \
+      || echo "::warning::$NAME: the audit log stream ended before the tour, so $AUDIT_LOG may be short"
+  }
+  trap stop_audit_log EXIT
+fi
 
 # watch_tour.py copies the output to the log, stops the run when no test
 # step comes in time (DesignDoc.md, section 9), and writes the run's
