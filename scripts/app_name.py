@@ -51,7 +51,7 @@ LABEL = re.compile(r"(<key>CFBundleDisplayName</key>\s*<string>)([^<]*)(</string
 LIMITS = {"storeName": 30, "subtitle": 30, "homeScreenLabel": 12}
 FILLER = re.compile(r"\bapp\b|(?<!-)\bfree\b|[$€£¥]", re.IGNORECASE)
 # Characters that would need escaping in Swift, JSON or Markdown.
-UNSAFE = re.compile(r'["\\`*_\[\]]')
+UNSAFE = re.compile(r'["“”\\`*_~\[\]]')
 
 # Lines that carry the name, each found exactly once in its file.
 LINES = {
@@ -81,8 +81,8 @@ LEAD = r"[#>/]"
 PAIR = (r"""(?:[*_`~"“”\[]|(?<![^\W_])['‘’]|['’](?![^\W_])|\\(?![nrt])|\](?:\([^()\n]*\))?"""
         r"""|</?(?:a|b|code|em|i|mark|small|span|strong|u)\b[^<>\n]*>)""")
 MARK = rf"(?:{LEAD}|{PAIR})"
-# Space on one line, as text, HTML or an escape in a string literal writes it.
-BLANK = r"(?:[^\S\n]|&nbsp;|\\[nrt]|<br\s*/?>)"
+# Space on one line, as text, HTML, an address or an escape in a string literal writes it.
+BLANK = r"(?:[^\S\n]|&nbsp;|&#160;|%20|\\[nrt]|<br\s*/?>)"
 # Between two words of a name: space and marks, over at most one line break.
 GAP = rf"(?={MARK}*(?:{BLANK}|\n))(?:{MARK}|{BLANK})*(?:\n(?:{MARK}|{BLANK})*)?"
 # A name's edges: no letter or digit. A one-word name also may not be joined to
@@ -105,11 +105,6 @@ def plain(text):
     return " ".join(html.unescape(text).replace("’", "'").split())
 
 
-def same_name(one, other):
-    """Whether the matcher would take one name for the other."""
-    return plain(one).casefold().rstrip("?") == plain(other).casefold().rstrip("?")
-
-
 def words(text):
     text = html.unescape(text).replace("’", "'").lower()
     return set(re.findall(r"[^\W_]+(?:'[^\W_]+)*", text))
@@ -121,6 +116,12 @@ def pattern(name):
              for word in name.replace("’", "'").rstrip("?").split()]
     before, after = (BEFORE, AFTER) if len(parts) > 1 else (BEFORE_WORD, AFTER_WORD)
     return before + GAP.join(parts) + after + (rf"(?:{MARK}*\?)?" if name.endswith("?") else "")
+
+
+def same_name(one, other):
+    """Whether the matcher takes either name for the other; a final question mark does not count."""
+    one, other = one.rstrip("?"), other.rstrip("?")
+    return any(re.fullmatch(pattern(a), b, re.IGNORECASE) for a, b in ((one, other), (other, one)))
 
 
 def retired_problems(retired):
@@ -150,7 +151,7 @@ def source_problems(source):
         elif len(value) > limit:
             problems.append(f"{SOURCE}: {key} has {len(value)} characters; the limit is {limit}")
         elif UNSAFE.search(value):
-            problems.append(f"{SOURCE}: {key} holds one of \" \\ ` * _ [ ]")
+            problems.append(f"{SOURCE}: {key} holds one of \" “ ” \\ ` * _ ~ [ ]")
     if problems:
         return problems
     for key in ("storeName", "subtitle"):
@@ -174,11 +175,11 @@ class Names:
         self.regex = re.compile("|".join(f"({pattern(name)})" for name, _ in self.entries), re.IGNORECASE)
 
     def uses(self, text):
-        """(match, whether the name is retired) for each use; the longest name wins at a place."""
+        """(match, name, whether it is retired) for each use; the longest name wins at a place."""
         for match in self.regex.finditer(text):
-            entry = self.entries[match.lastindex - 1][1]
+            name, entry = self.entries[match.lastindex - 1]
             if not entry or "copy" not in entry or plain(match[0]) != plain(entry["copy"]):
-                yield match, entry is not None
+                yield match, name, entry is not None
 
 
 def spelled(name, path):
@@ -189,9 +190,9 @@ def spelled(name, path):
     return name.replace("<", "&lt;") if suffix == ".md" else name
 
 
-def marked_inside(match):
+def marked_inside(match, name):
     """Whether marks split the name, so that replacing it could leave half a pair."""
-    return re.search(PAIR, match[0]) is not None
+    return len(re.findall(PAIR, match[0])) > len(re.findall(PAIR, name))
 
 
 def internal_entry(path):
@@ -222,11 +223,21 @@ def label_of(tree):
 
 
 def renamed(tree, source):
-    """The tree with every surface written from the source."""
-    names = Names(source)
-    name = source["storeName"]
+    """The tree with every surface written from the source.
+
+    A new name that differs from the old only in dress replaces it as if the
+    old one were retired; then the check cannot see a use left behind, so one
+    that marks split is an error here.
+    """
+    name, label = source["storeName"], source["homeScreenLabel"]
     old = tree.get(LISTING + "name.txt", "").strip()
     restyled = old != name and same_name(old, name)
+    if restyled:
+        mark = "?" if "?" in (old[-1:], name[-1:]) else ""
+        styles = {old.rstrip("?") + mark, name.rstrip("?") + mark}
+        source = {**source, "homeScreenLabel": name if same_name(label, name) else label,
+                  "retired": [*source["retired"], *({"name": style} for style in styles)]}
+    names = Names(source)
     new = dict(tree)
     for path, text in tree.items():
         if internal_entry(path):
@@ -234,15 +245,18 @@ def renamed(tree, source):
         for template in LINES.get(path, ()):
             before, after = (template.format(name=spelled(value, path)) for value in (old, name))
             text = re.sub(rf"^{re.escape(before)}$", lambda _: after, text, flags=re.MULTILINE)
-        for match, retired in reversed(list(names.uses(text))):
-            stale = retired or restyled and plain(match[0]) == plain(old)
-            if stale and not marked_inside(match):
+        for match, used, retired in reversed(list(names.uses(text))):
+            if not retired:
+                continue
+            if not marked_inside(match, used):
                 text = text[:match.start()] + spelled(name, path) + text[match.end():]
+            elif restyled:
+                raise SystemExit(f"app_name: {path}: marks split {plain(match[0])!r}, so edit it by hand; wrote nothing")
         new[path] = text
     new[LISTING + "name.txt"] = name + "\n"
     new[LISTING + "subtitle.txt"] = source["subtitle"] + "\n"
     if PLIST in new:
-        new[PLIST] = LABEL.sub(lambda m: m[1] + escape(source["homeScreenLabel"]) + m[3], new[PLIST])
+        new[PLIST] = LABEL.sub(lambda m: m[1] + escape(label) + m[3], new[PLIST])
     return new
 
 
@@ -280,12 +294,12 @@ def tree_problems(tree, source):
     for path, text in tree.items():
         entry = internal_entry(path)
         swift = SWIFT_SOURCES.fullmatch(path)
-        for match, retired in names.uses(text):
+        for match, used, retired in names.uses(text):
             where = f"{path}:{text.count(chr(10), 0, match.start()) + 1}"
             if retired and entry:
                 stale.discard(entry)
             elif retired:
-                hint = "; marks split it, so edit it by hand" if marked_inside(match) else ""
+                hint = "; marks split it, so edit it by hand" if marked_inside(match, used) else ""
                 problems.append(f"{where}: retired name {plain(match[0])!r}{hint}")
             elif swift:
                 problems.append(f"{where}: writes out the app's name; read CFBundleDisplayName from the bundle")
@@ -301,7 +315,7 @@ def write_all(root, texts):
     try:
         for file, data in files.items():
             file.write_bytes(data)
-    except OSError:
+    except BaseException:
         for file, data in before.items():
             if data is None:
                 file.unlink(missing_ok=True)

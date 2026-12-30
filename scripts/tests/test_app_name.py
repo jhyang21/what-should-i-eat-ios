@@ -40,7 +40,7 @@ def retired(*names):
 def used(text, **changes):
     """The retired names `text` uses, without their marks."""
     names = app_name.Names({**SOURCE, **changes})
-    return [app_name.plain(match[0]) for match, is_retired in names.uses(text) if is_retired]
+    return [app_name.plain(match[0]) for match, _, is_retired in names.uses(text) if is_retired]
 
 
 class SourceTests(unittest.TestCase):
@@ -104,7 +104,7 @@ class MatchTests(unittest.TestCase):
                 self.assertEqual(len(used(text)), count, text)
 
     def test_links_tags_and_escapes_do_not_hide_a_name(self):
-        for text in ["[Plate](u) Pal", "Plate [Pal](u)", "Plate <b>Pal</b>", "Plate&nbsp;Pal", "Plate<br>Pal",
+        for text in ["[Plate](u) Pal", "Plate [Pal](u)", "Plate <b>Pal</b>", "Plate&nbsp;Pal", "Plate%20Pal", "Plate<br>Pal",
                      "Plate\\\nPal", r"Hi\nPlate Pal", r"Plate\nPal", "iOS/Plate Pal", "Plate Pal.Then"]:
             self.assertEqual(used(text), ["Plate Pal"], text)
         self.assertEqual(len(used(r"Hi\nForkly", retired=retired("Forkly"))), 1)
@@ -241,6 +241,34 @@ class SmallTreeTests(TreeCase):
         self.assert_writes()
         self.assertIn("# FORK Oracle\n", self.tree()["README.md"])
         self.assertEqual(self.tree()["about.md"], "FORK Oracle picks.\n")
+
+    def test_a_change_of_dress_reaches_every_use(self):
+        self.put("about.md", "Open Fork Oracle now.\n")
+        self.assert_writes()
+        for name in ["Fork Oracle?", "Fork Oracle", "FORK Oracle", "Forks' Oracle", "Forks Oracle"]:
+            old = json.loads((self.root / app_name.SOURCE).read_text(encoding="utf-8"))
+            extra = [] if app_name.same_name(old["storeName"], name) else retired(old["storeName"])
+            self.put_source(storeName=name, homeScreenLabel="Forky", retired=[*old["retired"], *extra])
+            self.assert_writes()
+            self.assertEqual(self.tree()["about.md"], f"Open {name} now.\n")
+
+    def test_a_change_of_dress_stops_at_a_marked_use(self):
+        self.assert_writes()
+        self.put("about.md", "**Fork** Oracle picks.\n")
+        self.put_source(storeName="FORK Oracle", homeScreenLabel="FORK Oracle")
+        before = self.tree()
+        with self.assertRaisesRegex(SystemExit, "about.md: marks split 'Fork Oracle'"):
+            self.run_main()
+        self.assertEqual(self.tree(), before)
+
+    def test_a_name_with_edge_apostrophes_renames_in_and_out(self):
+        self.put("about.md", "Open Fork Oracle now.\n")
+        self.assert_writes()
+        names = ["Fork Oracle", "Dinin' Out", "Rock 'n' Roll", "Spoon Sage"]
+        for count, name in enumerate(names[1:], 1):
+            self.put_source(storeName=name, homeScreenLabel="Spoon", retired=[*SOURCE["retired"], *retired(*names[:count])])
+            self.assert_writes()
+            self.assertEqual(self.tree()["about.md"], f"Open {name} now.\n")
 
     def test_a_write_that_fails_puts_the_old_files_back(self):
         before = self.tree()
