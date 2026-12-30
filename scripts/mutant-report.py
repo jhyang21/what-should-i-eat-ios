@@ -19,7 +19,11 @@ so the run is never "every mutant caught".
 A shard that took more than half the mutant step's limit (the nightly
 entry's timeoutMinutes) is named in the summary, and --outputs (the step's
 $GITHUB_OUTPUT) gets `slow=true`, so the workflow can fail a check of its
-own without changing the verdict. --outputs also gets `caughtAll` and
+own without changing the verdict. The summary also gives the night's
+measured seconds and the shard count they need (scripts/mutant_shards.py).
+When that count is above the nightly entry's, or a shard passed three
+quarters of the half, the script warns with the count, in the summary and
+as a workflow warning. --outputs also gets `caughtAll` and
 `title`, the issue title. The title and the body's first line count the
 mutants that ran apart from those that did not: a night whose shards all
 died says "did not finish (0 of N ran)", never that N mutants were missed.
@@ -36,6 +40,8 @@ import sys
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import mutant_shards  # noqa: E402
 SPEC = os.path.join(HERE, "..", "Packages", "WSIEKit", "safety-mutants.json")
 RESULTS = ("caught", "MISSED", "crash", "does not compile", "test run failed without a named test")
 KEYS = {"id", "result", "failedTests", "crash", "seconds", "outputTail"}
@@ -62,7 +68,7 @@ def readable(e, ids):
 
 def collect(results_dir, ids):
     """(results by id, ids reported more than once, unreadable file names,
-    {file name: (finished, seconds)} for each readable file)."""
+    {file name: (finished, seconds, {id: seconds})} for each readable file)."""
     by_id, twice, unreadable, files = {}, set(), [], {}
     for name in sorted(os.listdir(results_dir)):
         if not name.endswith(".json"):
@@ -77,7 +83,8 @@ def collect(results_dir, ids):
                 and seconds(data["seconds"]) and isinstance(data["results"], list)):
             unreadable.append(shown)
             continue
-        files[shown] = (data["finished"], data["seconds"])
+        took = {}
+        files[shown] = (data["finished"], data["seconds"], took)
         for e in data["results"]:
             if not readable(e, ids):
                 unreadable.append(shown)
@@ -85,6 +92,7 @@ def collect(results_dir, ids):
             if e["id"] in by_id:
                 twice.add(e["id"])
             by_id[e["id"]] = e
+            took[e["id"]] = e["seconds"]
     return by_id, twice, sorted(set(unreadable)), files
 
 
@@ -120,15 +128,32 @@ def title(n, ran, caught, did_not_run, twice, ok):
     return "Nightly mutant run: " + ", ".join([f"{k} {w}" for k, w in rest] + [f"{c} of {n} {what}"])
 
 
+def timing(spec, files):
+    """(the night's measured seconds and the shard count they need, a warning
+    or None)."""
+    nightly = spec["nightly"]
+    measured = mutant_shards.measure([(s, took) for _, s, took in files.values()])
+    if measured is None:
+        return "No mutant ran, so the night measured no seconds.", None
+    need = mutant_shards.needed_shards([m["id"] for m in spec["mutants"]], dict(nightly, **measured))
+    count = "no shard count is enough: one mutant alone is too slow" if need is None else f"the rule needs {need} shards"
+    line = f"Measured: {json.dumps(measured)}. At these seconds {count}; the nightly entry has {nightly['shards']}."
+    near = sorted(n for n, (_, s, _) in files.items() if s > mutant_shards.warn_seconds(nightly))
+    faults = [f"{', '.join(near)} passed {mutant_shards.warn_seconds(nightly)} s"] if near else []
+    if need is None or need > nightly["shards"]:
+        faults.append("the nightly entry has too few shards")
+    warning = f"{'; '.join(faults)}: {count}, the nightly entry has {nightly['shards']}." if faults else None
+    return line, warning
+
+
 def report(spec, results_dir, sha, run_url):
     """(issue text, summary text, every mutant caught, a shard passed half its
-    limit, issue title)."""
+    limit, issue title, timing warning or None)."""
     ids = [m["id"] for m in spec["mutants"]]
     by_id, twice, unreadable, files = collect(results_dir, set(ids))
     expected = [f"mutants-{k}.json" for k in range(1, spec["nightly"]["shards"] + 1)]
-    unfinished = [n for n in expected if not files.get(n, (False, 0))[0]]
-    limit = spec["nightly"]["timeoutMinutes"] * 60
-    slow = sorted(n for n, (_, s) in files.items() if 2 * s > limit)
+    unfinished = [n for n in expected if not files.get(n, (False,))[0]]
+    slow = sorted(n for n, (_, s, _) in files.items() if s > mutant_shards.fail_seconds(spec["nightly"]))
     rows = []
     for i in ids:
         if i in twice:
@@ -155,13 +180,17 @@ def report(spec, results_dir, sha, run_url):
     lines.append("Every mutant caught." if ok else
                  "Reproduce one locally with `python -I scripts/safety-mutants.py --only <id>`.")
     summary = ["| Result file | Seconds | Finished |", "|---|---|---|"]
-    summary += [f"| {n} | {s} | {'yes' if done else 'no'} |" for n, (done, s) in sorted(files.items())]
+    summary += [f"| {n} | {s} | {'yes' if done else 'no'} |" for n, (done, s, _) in sorted(files.items())]
+    line, warning = timing(spec, files)
+    summary += ["", line]
+    if warning:
+        summary += ["", f"Warning: {warning}"]
     if slow:
         summary += ["", f"Warning: {', '.join(slow)} took more than half the mutant step's limit "
-                    f"({limit // 60} min). Raise the nightly entry's shards or timeoutMinutes in "
-                    "Packages/WSIEKit/safety-mutants.json."]
+                    f"({spec['nightly']['timeoutMinutes']} min). Refresh the nightly entry in "
+                    "Packages/WSIEKit/safety-mutants.json from the measured seconds above."]
     return ("\n".join(lines) + "\n", "\n".join(summary) + "\n", ok, bool(slow),
-            title(len(ids), len(ran_results), caught, did_not_run, len(twice), ok))
+            title(len(ids), len(ran_results), caught, did_not_run, len(twice), ok), warning)
 
 
 def main(argv):
@@ -178,7 +207,7 @@ def main(argv):
         return BAD_USAGE
     with open(SPEC, encoding="utf-8") as f:
         spec = json.load(f)
-    body, summary, ok, slow, name = report(spec, args.results, args.sha, args.run_url)
+    body, summary, ok, slow, name, warning = report(spec, args.results, args.sha, args.run_url)
     with open(args.body, "w", encoding="utf-8") as f:
         f.write(body)
     if args.summary:
@@ -188,6 +217,8 @@ def main(argv):
         with open(args.outputs, "a", encoding="utf-8") as f:
             f.write(f"caughtAll={str(ok).lower()}\nslow={str(slow).lower()}\ntitle={name}\n")
     print(body)
+    if warning:
+        print(f"::warning::{warning}")
     return CAUGHT_ALL if ok else NOT_CAUGHT
 
 

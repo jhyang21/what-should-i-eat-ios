@@ -22,8 +22,9 @@ no full local run is needed before a pull request. The nightly workflow
 splits the set into the shard count in the spec's "nightly" entry, which
 also holds the mutant step's time limit:
 --nightly-plan prints both for the workflow, and --shard K keeps the K-th
-shard (every count-th mutant from the K-th, counted from 1). --shard K/N
-uses N shards instead of the spec's count. The shard is taken from the
+shard, counted from 1 (scripts/mutant_shards.py splits the set by the
+mutants' recorded seconds). --shard K/N uses N shards instead of the spec's
+count. The shard is taken from the
 selected set, so --touching with --shard splits a change's mutants the same
 way. With --event, --head and --last, --nightly-plan also prints whether
 the night runs (see nightly_runs).
@@ -61,6 +62,8 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import mutant_shards  # noqa: E402
 PKG = os.path.join(ROOT, "Packages", "WSIEKit")
 FAILED_TEST = re.compile(r"[×✘] Test (\S+?)\(.*?\) (?:recorded an issue|failed)")
 # A crash ends the test process before it names a failing test.
@@ -181,12 +184,13 @@ def check_spec(spec):
 
 def nightly_problems(spec):
     """The nightly entry's problems: a shard count that leaves no shard
-    empty, a time limit a hosted job can hold, and the reason for both."""
+    empty and is enough for the recorded seconds, a time limit a hosted job
+    can hold, and the reasons."""
     nightly = spec.get("nightly")
     if nightly is None:
-        return ["no nightly entry (shards, timeoutMinutes, why)"]
+        return ["no nightly entry"]
     if not isinstance(nightly, dict):
-        return ["nightly must be an object (shards, timeoutMinutes, why)"]
+        return ["nightly must be an object"]
 
     def whole(v, top):
         return isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= top
@@ -195,9 +199,30 @@ def nightly_problems(spec):
         problems.append(f"nightly shards must be a whole number from 1 to {len(spec['mutants'])}, the mutant count")
     if not whole(nightly.get("timeoutMinutes"), MAX_STEP_MINUTES):
         problems.append(f"nightly timeoutMinutes must be a whole number from 1 to {MAX_STEP_MINUTES}")
-    if not nightly.get("why"):
-        problems.append("nightly has no why")
-    return problems
+    for name in ("secondsPerMutant", "startupSeconds"):
+        if not whole(nightly.get(name), MAX_STEP_MINUTES * 60):
+            problems.append(f"nightly {name} must be a whole number of seconds, 1 or more")
+    ids = [m["id"] for m in spec["mutants"]]
+    slow = nightly.get("slowMutants")
+    if not isinstance(slow, dict) or not all(whole(s, MAX_STEP_MINUTES * 60) for s in slow.values()):
+        problems.append("nightly slowMutants must give each slow mutant's id its seconds")
+    elif not set(slow) <= set(ids):
+        problems.append(f"nightly slowMutants names no mutant: {sorted(set(slow) - set(ids))}")
+    margin = nightly.get("runnerMargin")
+    if isinstance(margin, bool) or not isinstance(margin, (int, float)) or not 0 < margin < 1:
+        problems.append("nightly runnerMargin must be a share between 0 and 1")
+    for name in ("why", "runnerMarginWhy", "refresh"):
+        if not nightly.get(name):
+            problems.append(f"nightly has no {name}")
+    if problems:
+        return problems
+    need = mutant_shards.needed_shards(ids, nightly)
+    if need is None:
+        return ["nightly: no shard count is enough; one mutant alone is planned past "
+                f"{mutant_shards.warn_seconds(nightly)} s"]
+    if nightly["shards"] < need:
+        return [f"nightly shards is {nightly['shards']}, but {len(ids)} mutants at the recorded seconds need {need}"]
+    return []
 
 
 def parse_shard(text, default_n):
@@ -209,12 +234,13 @@ def parse_shard(text, default_n):
         raise ValueError(f"--shard takes K or K/N, not {text!r}") from None
 
 
-def shard(mutants, k, n):
-    """Shard k of n, counted from 1: every n-th mutant from the k-th, so
-    each mutant is in exactly one shard."""
+def shard(mutants, k, n, nightly):
+    """Shard k of n, counted from 1, in the spec's order; each mutant is in
+    exactly one shard."""
     if not 1 <= k <= n:
         raise ValueError(f"shard {k} is not one of 1 to {n}")
-    return mutants[k - 1::n]
+    chosen = set(mutant_shards.split([m["id"] for m in mutants], n, nightly)[k - 1])
+    return [m for m in mutants if m["id"] in chosen]
 
 
 def nightly_runs(event, head, last):
@@ -321,7 +347,7 @@ def main():
         selected = select(spec, args.only, args.touching)
         mutants = selected
         if args.shard is not None:
-            mutants = shard(selected, *parse_shard(args.shard, spec["nightly"]["shards"]))
+            mutants = shard(selected, *parse_shard(args.shard, spec["nightly"]["shards"]), spec["nightly"])
     except ValueError as e:
         sys.exit(str(e))
     if not mutants:
