@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import json
+import math
 import tempfile
 import time
 import unittest
@@ -2774,6 +2775,24 @@ class MacQueue(unittest.TestCase):
             with self.subTest(file):
                 self.assertEqual((self.needs(job), job["if"]), (self.needs(first), first["if"]))
                 self.assertIs(workflow["jobs"]["runner-wait"], job)
+
+    def test_the_watchers_rerun_limit_is_argued_for_the_full_tour_of_today(self):
+        text = (self.GITHUB / "macos.env").read_text(encoding="utf-8")
+        note = " ".join(line.lstrip("# ") for line in text.splitlines())
+        jobs, lost, asked = map(int, re.search(
+            r"each of a full tour's (\d+) macOS jobs is lost at the rate above \((\d+) in (\d+)\)", note).groups())
+        rows = json.loads((SCRIPTS.parent / "UITests/TourMatrix.json").read_text(encoding="utf-8"))["include"]
+        others = [name for file, name in self.mac_jobs() if file == "screenshots.yml" and name != "tour"]
+        self.assertEqual(jobs, len(rows) + len(others))
+
+        def finishes(reruns):
+            """The chance that `jobs` jobs all pass before more than `reruns` are lost, one at a time."""
+            rate = lost / asked
+            return sum(math.comb(jobs - 1 + n, n) * (1 - rate) ** jobs * rate ** n for n in range(reruns + 1))
+        said = re.search(r"within (\d+) reruns (\d+)% of the time, within (\d+) (\d+)%", note)
+        limit, share, fewer, less = map(int, said.groups())
+        self.assertEqual(str(limit), ci_workflow.env_file(self.GITHUB / "macos.env")["MACOS_RUNNER_WAIT_RERUNS"])
+        self.assertEqual((share, less), (round(100 * finishes(limit)), round(100 * finishes(fewer))))
 
     def test_the_retry_knows_the_watcher_by_the_name_github_shows(self):
         """The API gives a job's `name:`, or its key if it has none."""

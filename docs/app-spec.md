@@ -1987,7 +1987,8 @@ the row says otherwise.
     on. The watcher's cancel ends them all, with any Linux job still running,
     and the rerun joins the end of the group's line.
   - *What the first runs showed* (pull request 72 at `3eb26f9`, 2026-12-29,
-    times in UTC; attempt 1 of each run).
+    times in UTC; attempt 1 of each run). In both, the API named the
+    watcher's job `runner-wait / watch`, as `retry_macos.py` expects.
     - A job GitHub lost, `build` in screenshots run 52620985856. The watcher
       started in the same second as `build`. It logged `build` as `queued`
       with no runner on 15 polls a minute apart, 21:48:51 to 22:02:57, each

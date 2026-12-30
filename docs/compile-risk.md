@@ -52,24 +52,22 @@ still unproven:
    workflow keeps the calling run's result unchanged when the job fails or
    times out. In observe mode the script exits 0, so only a failed checkout
    or a lost Linux runner would test it. Both first watchers passed.
-2. `retry_macos.py` `WATCHER`: that the API names the job
-   `runner-wait / watch`, as it names `target / read`.
-3. `runner_wait.py` `finished()`: that `vouch`, `contact-sheet` and
+2. `runner_wait.py` `finished()`: that `vouch`, `contact-sheet` and
    `tour-complete` are not listed as ended while a Mac job can still follow.
    If they are, the watcher stops early. It did not in the two runs above,
    while `macos` waited and ran and while `build` waited. No watcher has
    seen the tour's legs yet.
-4. With the switch on: that the marker outlives the cancel, that a job which
+3. With the switch on: that the marker outlives the cancel, that a job which
    waits after the cancel ends as `cancelled`, and that a rerun of the
    failed jobs starts it again.
-5. `retry_macos.py` `read_marks()`: that the artifacts of earlier attempts
+4. `retry_macos.py` `read_marks()`: that the artifacts of earlier attempts
    stay listed after a rerun. If not, the limit of 8 never applies, only the
    total of 11 attempts does, and stopped attempts count against
    `MACOS_ATTEMPTS`: after two of them, a job lost in attempt 3 is not rerun.
-6. `retry_macos.py` `stoppable_jobs()`: how the API reports a cancelled
+5. `retry_macos.py` `stoppable_jobs()`: how the API reports a cancelled
    `continue-on-error` job of a called workflow, and whether the run then
    ends as `cancelled`. The rerun needs both to say `cancelled`.
-7. A pull request from a fork with the switch on: its token is normally
+6. A pull request from a fork with the switch on: its token is normally
    read-only, so the cancel should fail and the run go on.
 
 ## Proven by CI
