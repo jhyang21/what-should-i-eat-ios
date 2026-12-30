@@ -208,6 +208,8 @@ def nightly_problems(spec):
         problems.append("nightly slowMutants must give each slow mutant's id its seconds")
     elif not set(slow) <= set(ids):
         problems.append(f"nightly slowMutants names no mutant: {sorted(set(slow) - set(ids))}")
+    elif set(slow) == set(ids):
+        problems.append("nightly slowMutants leaves no ordinary mutant to measure")
     margin = nightly.get("runnerMargin")
     if isinstance(margin, bool) or not isinstance(margin, (int, float)) or not 0 < margin < 1:
         problems.append("nightly runnerMargin must be a share between 0 and 1")

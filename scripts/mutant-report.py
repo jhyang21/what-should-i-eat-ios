@@ -19,12 +19,13 @@ so the run is never "every mutant caught".
 A shard that took more than half the mutant step's limit (the nightly
 entry's timeoutMinutes) is named in the summary, and --outputs (the step's
 $GITHUB_OUTPUT) gets `slow=true`, so the workflow can fail a check of its
-own without changing the verdict. The summary also gives the night's
-measured seconds and the shard count they need (scripts/mutant_shards.py).
-When that count is above the nightly entry's, or a shard passed three
-quarters of the half, the script warns with the count, in the summary and
-as a workflow warning. --outputs also gets `caughtAll` and
-`title`, the issue title. The title and the body's first line count the
+own without changing the verdict. A night that ran every mutant is also
+measured. The summary gives its seconds and the shard count needed for the
+larger of these and the nightly entry's (scripts/mutant_shards.py). When
+that count is above the entry's, or a shard passed three quarters of the
+half, the script warns with the count, in the summary and as a workflow
+warning. --outputs also gets `caughtAll` and `title`, the issue title. The
+title and the body's first line count the
 mutants that ran apart from those that did not: a night whose shards all
 died says "did not finish (0 of N ran)", never that N mutants were missed.
 
@@ -50,11 +51,12 @@ TEST_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,99}")
 SHA = re.compile(r"[0-9a-f]{40}")
 RUN_URL = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[0-9]+")
 FILE_NAME = re.compile(r"mutants-[0-9]{1,3}\.json")
+MAX_JOB_SECONDS = 360 * 60
 CAUGHT_ALL, NOT_CAUGHT, BAD_USAGE, OWN_FAILURE = 0, 1, 2, 3
 
 
 def seconds(v):
-    return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+    return isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= MAX_JOB_SECONDS
 
 
 def readable(e, ids):
@@ -77,7 +79,7 @@ def collect(results_dir, ids):
         try:
             with open(os.path.join(results_dir, name), encoding="utf-8") as f:
                 data = json.load(f)
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):
             data = None
         if not (isinstance(data, dict) and set(data) == FILE_KEYS and isinstance(data["finished"], bool)
                 and seconds(data["seconds"]) and isinstance(data["results"], list)):
@@ -128,22 +130,31 @@ def title(n, ran, caught, did_not_run, twice, ok):
     return "Nightly mutant run: " + ", ".join([f"{k} {w}" for k, w in rest] + [f"{c} of {n} {what}"])
 
 
-def timing(spec, files):
+def timing(spec, files, slow):
     """(the night's measured seconds and the shard count they need, a warning
-    or None)."""
-    nightly = spec["nightly"]
-    measured = mutant_shards.measure([(s, took) for _, s, took in files.values()])
-    if measured is None:
-        return "No mutant ran, so the night measured no seconds.", None
-    need = mutant_shards.needed_shards([m["id"] for m in spec["mutants"]], dict(nightly, **measured))
-    count = "no shard count is enough: one mutant alone is too slow" if need is None else f"the rule needs {need} shards"
-    line = f"Measured: {json.dumps(measured)}. At these seconds {count}; the nightly entry has {nightly['shards']}."
-    near = sorted(n for n, (_, s, _) in files.items() if s > mutant_shards.warn_seconds(nightly))
-    faults = [f"{', '.join(near)} passed {mutant_shards.warn_seconds(nightly)} s"] if near else []
+    or None). The count is from the larger of these and the entry's seconds."""
+    nightly, ids = spec["nightly"], [m["id"] for m in spec["mutants"]]
+    shards = [(s, took) for _, s, took in files.values()]
+    if {i for _, took in shards for i in took} == set(ids):
+        measured = mutant_shards.measure(shards, nightly["slowMutants"])
+        line = f"Measured: {json.dumps(measured)}. With the larger of these and the recorded seconds"
+        nightly = mutant_shards.larger(nightly, measured)
+    else:
+        line = "Not measured: the night did not run every mutant. With the recorded seconds"
+    need = mutant_shards.needed_shards(ids, nightly)
+    count = (f"the rule needs {need} shards, the nightly entry has {nightly['shards']}" if need else
+             "no shard count is enough, since one mutant alone is too slow")
+    near = sorted(n for n, (_, s, _) in files.items() if s > mutant_shards.warn_seconds(nightly) and n not in slow)
+    faults = []
+    if slow:
+        faults.append(f"{', '.join(slow)} took more than half the mutant step's limit ({nightly['timeoutMinutes']} min)")
+    if near:
+        faults.append(f"{', '.join(near)} passed {mutant_shards.warn_seconds(nightly)} s")
     if need is None or need > nightly["shards"]:
         faults.append("the nightly entry has too few shards")
-    warning = f"{'; '.join(faults)}: {count}, the nightly entry has {nightly['shards']}." if faults else None
-    return line, warning
+    warning = (f"{'; '.join(faults)}: {count}. See refresh in the nightly entry of "
+               "Packages/WSIEKit/safety-mutants.json.") if faults else None
+    return f"{line}, {count}.", warning
 
 
 def report(spec, results_dir, sha, run_url):
@@ -181,14 +192,10 @@ def report(spec, results_dir, sha, run_url):
                  "Reproduce one locally with `python -I scripts/safety-mutants.py --only <id>`.")
     summary = ["| Result file | Seconds | Finished |", "|---|---|---|"]
     summary += [f"| {n} | {s} | {'yes' if done else 'no'} |" for n, (done, s, _) in sorted(files.items())]
-    line, warning = timing(spec, files)
+    line, warning = timing(spec, files, slow)
     summary += ["", line]
     if warning:
         summary += ["", f"Warning: {warning}"]
-    if slow:
-        summary += ["", f"Warning: {', '.join(slow)} took more than half the mutant step's limit "
-                    f"({spec['nightly']['timeoutMinutes']} min). Refresh the nightly entry in "
-                    "Packages/WSIEKit/safety-mutants.json from the measured seconds above."]
     return ("\n".join(lines) + "\n", "\n".join(summary) + "\n", ok, bool(slow),
             title(len(ids), len(ran_results), caught, did_not_run, len(twice), ok), warning)
 

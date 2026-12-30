@@ -231,7 +231,8 @@ class ShardTests(unittest.TestCase):
     def test_a_bad_nightly_entry_is_a_spec_problem(self):
         for bad in ({"shards": 0}, {"shards": 4}, {"shards": True}, {"shards": None}, {"timeoutMinutes": 0},
                     {"secondsPerMutant": 0}, {"startupSeconds": 1.5}, {"slowMutants": None}, {"slowMutants": {"m1": 0}},
-                    {"slowMutants": {"renamed": 300}}, {"runnerMargin": 0}, {"runnerMargin": 1}, {"runnerMargin": True},
+                    {"slowMutants": {"renamed": 300}}, {"slowMutants": {"m1": 9, "m2": 9, "m3": 9}},
+                    {"runnerMargin": 0}, {"runnerMargin": 1}, {"runnerMargin": True},
                     {"runnerMarginWhy": ""}, {"why": ""}, {"refresh": ""}):
             problems = sm.check_spec(with_nightly(**bad))
             self.assertTrue(any("nightly" in p and next(iter(bad)) in p for p in problems), (bad, problems))
@@ -273,15 +274,38 @@ class ShardCountTests(unittest.TestCase):
         nightly = with_nightly(slowMutants={"x0": 400})["nightly"]
         self.assertEqual([len(s) for s in ms.split([m["id"] for m in mutants(8)], 2, nightly)], [3, 5])
 
+    def test_a_shard_keeps_the_specs_order(self):
+        nightly = with_nightly(slowMutants={"x3": 200})["nightly"]
+        got = ids(sm.shard(mutants(8), 1, 2, nightly))
+        self.assertIn("x3", got[1:-1])
+        self.assertEqual(got, sorted(got))
+
+    def test_a_mutant_is_slow_from_twice_an_ordinary_one(self):
+        night = (100, {"a": 10, "b": 10, "c": 10, "under": 19, "twice": 20})
+        self.assertEqual(ms.measure([night], {})["slowMutants"], {"twice": 20})
+
     def test_a_night_is_measured_without_its_runners_speed(self):
         """Two runners, one twice as fast: the slow mutant is six times an
         ordinary one on its own runner, and is recorded at the average speed."""
         fast = (50 + 60 + 50 + 50 + 300, {"a": 60, "b": 50, "c": 50, "slow": 300})
         slow = (90 + 200, {"d": 100, "e": 100})
-        self.assertEqual(ms.measure([fast, slow, (70, {})]),
+        self.assertEqual(ms.measure([fast, slow, (70, {})], {}),
                          {"secondsPerMutant": 75, "startupSeconds": 70, "slowMutants": {"slow": 450}})
-        self.assertIsNone(ms.measure([(70, {})]))
-        self.assertIsNone(ms.measure([]))
+
+    def test_a_slow_mutant_alone_in_its_shard_is_not_ordinary(self):
+        night = [(700, {"slow": 600}), (300, {"a": 100, "b": 100})]
+        self.assertEqual(ms.measure(night, {"slow": 500}),
+                         {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {}})
+
+    def test_a_shard_with_no_seconds_is_measured(self):
+        self.assertEqual(ms.measure([(0, {"a": 0, "b": 5})], {}),
+                         {"secondsPerMutant": 1, "startupSeconds": 0, "slowMutants": {"b": 5}})
+
+    def test_the_larger_seconds_of_entry_and_night_count(self):
+        nightly = with_nightly(slowMutants={"kept": 400, "raised": 300})["nightly"]
+        night = {"secondsPerMutant": 90, "startupSeconds": 120, "slowMutants": {"raised": 350, "new": 250}}
+        self.assertEqual(ms.larger(nightly, night), dict(
+            nightly, secondsPerMutant=100, startupSeconds=120, slowMutants={"kept": 400, "raised": 350, "new": 250}))
 
 
 def entry(i, result="caught", tests=("t",), **kw):
@@ -380,6 +404,8 @@ class ReportTests(unittest.TestCase):
             self.assertTrue(ok)
             self.assertEqual(slow, want, s)
             self.assertEqual("Warning: mutants-1.json took more than half" in summary, want, s)
+            self.assertEqual(summary.count("Warning:"), 1, s)
+            self.assertNotIn("mutants-1.json passed 900 s", summary if want else "", s)
 
     def test_a_warning_names_the_count_the_night_needs(self):
         """SPEC's warning is at 900 s, below the failure at 1200 s."""
@@ -395,8 +421,35 @@ class ReportTests(unittest.TestCase):
             self.assertEqual("mutants-1.json passed 900 s" in warning, passed, total)
 
     def test_a_mutant_too_slow_for_any_count_is_a_warning(self):
-        *_, warning = self.run_report({"mutants-1.json": shard_file(entry("m1", seconds=700), seconds=800)})
+        *_, warning = self.run_report({"mutants-1.json": shard_file(entry("m1", seconds=700), entry("m3", seconds=700)),
+                                       "mutants-2.json": shard_file(entry("m2", seconds=700))})
         self.assertIn("no shard count is enough", warning)
+
+    def test_a_fast_night_never_names_a_smaller_count(self):
+        """The entry's seconds need 3 shards for 10 mutants, this night's need
+        2, and its slow runner's shard still passed 900 s."""
+        spec = with_nightly(mutants(10), shards=3, secondsPerMutant=130)
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, {
+                "mutants-1.json": shard_file(*(entry(f"x{i}", seconds=170) for i in range(5)), seconds=901),
+                "mutants-2.json": shard_file(*(entry(f"x{i}", seconds=10) for i in range(5, 10)), seconds=100)})
+            _, summary, _, _, _, warning = mr.report(spec, d, self.SHA, self.URL)
+        self.assertIn('"secondsPerMutant": 90', summary)
+        self.assertIn("mutants-1.json passed 900 s: the rule needs 3 shards, the nightly entry has 3", warning)
+
+    def test_a_partial_night_is_not_measured(self):
+        """Its only mutant ran 900 s, which would read as an ordinary one."""
+        _, summary, _, _, _, warning = self.run_report({"mutants-1.json": shard_file(entry("m1", seconds=900))})
+        self.assertIn("Not measured", summary)
+        self.assertIsNone(warning)
+
+    def test_a_number_or_nesting_no_job_can_write_is_unreadable(self):
+        huge = 10 ** 400
+        body, _, ok, _, _, _ = self.run_report({
+            "mutants-1.json": shard_file(entry("m1", seconds=huge), entry("m3")),
+            "mutants-2.json": shard_file(entry("m2"), seconds=huge), "mutants-3.json": "[" * 200000})
+        self.assertFalse(ok)
+        self.assertIn("Unreadable result entries in: mutants-1.json, mutants-2.json, mutants-3.json", body)
 
     def test_no_log_text_reaches_the_issue(self):
         leak = "Fatal error: secret at /home/runner"
@@ -429,6 +482,9 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(mr.run([d, "--sha", "abc", "--run-url", self.URL, "--body", body]), mr.BAD_USAGE)
             self.assertEqual(mr.run([d, "--sha", self.SHA, "--run-url", "https://evil.example/x", "--body", body]),
                              mr.BAD_USAGE)
+            self.write(args[0], {"mutants-1.json": shard_file(entry("not-an-id"), seconds=1351)})
+            self.assertEqual(mr.run(args), mr.NOT_CAUGHT)
+            self.assertIn("::warning::mutants-1.json passed 1350 s: the rule needs", quiet.getvalue())
             # The body cannot be written (its folder is missing): the script's own failure, not a verdict.
             self.assertEqual(mr.run(args[:-3] + [os.path.join(d, "no", "body")]), mr.OWN_FAILURE)
         # mutants.yml reads 0 and 1 as verdicts and anything else as no verdict.
@@ -526,6 +582,11 @@ class WorkflowTests(unittest.TestCase):
                   if re.fullmatch(r"\s*(- )?run: *[|>][-+]?\d*\s*", line)]
         self.assertGreaterEqual(len(blocks), 6)
         self.assertEqual(set(blocks), {"set -euo pipefail"})
+
+    def test_a_slow_shard_fails_the_report_job(self):
+        step = self.yml.split("- name: Fail when a shard passed half its time limit\n")[1].split("- name:")[0]
+        self.assertIn("if: ${{ !cancelled() && steps.report.outputs.slow == 'true' }}", step)
+        self.assertRegex(step, r"\n +exit 1\s*\Z")
 
     def test_pipefail_never_runs_under_sh(self):
         """In a container a step's default shell is sh (dash), which stops at

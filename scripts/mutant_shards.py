@@ -61,14 +61,25 @@ def needed_shards(ids, nightly):
                  if planned_seconds(ids, n, nightly) <= warn_seconds(nightly)), None)
 
 
-def measure(shards):
-    """The three measured numbers of a night, or None when no mutant ran.
-    `shards` holds (seconds, {mutant id: seconds}) for each shard. A shard's
-    ordinary mutant is its lower median, which also gives its runner's speed
-    against the night's average."""
-    ran = [(total, by_id, max(1, statistics.median_low(by_id.values()))) for total, by_id in shards if by_id]
-    if not ran:
-        return None
+def larger(nightly, measured):
+    """The entry with the larger of its own and the measured seconds, so one
+    fast night never argues for fewer shards."""
+    slow = {i: max(cost(i, nightly), cost(i, measured)) for i in {**nightly["slowMutants"], **measured["slowMutants"]}}
+    return dict(nightly, slowMutants=slow, **{k: max(nightly[k], measured[k])
+                                              for k in ("secondsPerMutant", "startupSeconds")})
+
+
+def measure(shards, recorded_slow):
+    """The three measured numbers of a night that ran every mutant. `shards`
+    holds (seconds, {mutant id: seconds}) for each shard. A shard's ordinary
+    mutant is the lower median of those not in `recorded_slow`, which also
+    gives its runner's speed against the night's average; a shard with only
+    slow mutants shows neither and is left out."""
+    ran = []
+    for total, by_id in shards:
+        ordinary = [s for i, s in by_id.items() if i not in recorded_slow]
+        if ordinary:
+            ran.append((total, by_id, max(1, statistics.median_low(ordinary))))
     usual = statistics.mean(m for _, _, m in ran)
     return {
         "secondsPerMutant": math.ceil(usual),
