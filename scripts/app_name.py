@@ -17,6 +17,8 @@ What fails:
   subtitle.txt) or a line in LINES that differs from the source;
 - a listing keyword that repeats a word of the name or subtitle;
 - a retired name in any tracked file outside INTERNAL;
+- a current or retired name in address encoding (Plate%20Pal) outside INTERNAL,
+  which a rename does not rewrite;
 - the current name or label written out in the app's Swift sources, which must
   read it from the bundle.
 
@@ -25,8 +27,7 @@ line break. A retired name that is also an ordinary phrase carries `copy`, the
 one exact form that is plain copy; every other form is the name. A one-word
 name does not match inside an identifier, address or path (foo_bar, foo.app),
 and it must be a made-up word: every use of an ordinary one would count as the
-name. Marks inside a word (**P**late) and address encoding (Plate%20Pal) hide a
-name.
+name. Marks inside a word (**P**late) hide a name.
 
 Tests: scripts/tests/test_app_name.py.
 """
@@ -39,6 +40,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -298,6 +300,9 @@ def tree_problems(tree, source):
                 problems.append(f"{where}: retired name {plain(match[0])!r}{hint}")
             elif swift:
                 problems.append(f"{where}: writes out the app's name; read CFBundleDisplayName from the bundle")
+        for number, line in enumerate(text.splitlines() if "%" in text and not entry else (), 1):
+            if len(list(names.uses(unquote(line)))) > len(list(names.uses(line))):
+                problems.append(f"{path}:{number}: a name in address encoding, which a rename cannot reach; remove it")
     problems += [f"scripts/app_name.py: INTERNAL lists {entry}, which holds no retired name; remove it"
                  for entry in sorted(stale)]
     return problems

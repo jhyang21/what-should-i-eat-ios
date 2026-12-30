@@ -331,6 +331,14 @@ class SmallTreeTests(TreeCase):
         self.put("docs/new.md", "One\nplate pal helps.\n")
         self.assert_fails("docs/new.md:2: retired name", "--check")
 
+    def test_a_name_in_address_encoding_fails(self):
+        self.assert_writes()
+        for address in ["?s=Plate%20Pal", "?s=About%20fork%20oracle"]:
+            self.put("docs/new.md", f"One\n[m](mailto:a@b.example{address})\n")
+            self.assert_fails("docs/new.md:2: a name in address encoding", "--check")
+        self.put("docs/new.md", "?s=Which%20way%20is%20dinner%3F and 100% Fork Oracle\n")
+        self.assertEqual(self.run_main("--check")[0], 0)
+
     def test_the_name_or_label_written_out_in_swift_fails(self):
         self.put_source(homeScreenLabel="Forky")
         self.assert_writes()
