@@ -988,37 +988,20 @@ Compile:
    when the `macos` job passes the check.
 2. `PlainMap` (`PlainMap.swift`) — `.position(_: CGPoint)`.
 
+Screenshots run 52621189549 passed all four configurations and retired the
+run-time entries for the map's own elements in the audit, the Yelp line's
+parts and the removable tags.
+
 Run time (open until the named check passes):
 
-1. `NearbyMap` — the map's own elements in the accessibility audit and
-   the clear-top check. Screenshots run 52202490380 flagged the "Legal"
-   link as too small, which `AuditPolicy.mapLegalLink` accepts now, and
-   the map's `AnnotationContainer` as above the heading, which
-   `ClearTop.sitsAbove` allows now. Only `nearby-apple-map` shows this map.
-   The map stays inside the safe area (`WSIEMapCardShell` adds no
-   `ignoresSafeArea`). Removed when the screenshot tour passes
-   `nearby-apple-map` in all four configurations, its pins and "Legal"
-   link whole above the card (`TourChecks.nearbyResults`,
-   `nearbyMapLegalLink`).
-2. `NearbyYelpLine` — the `openURL` override on the whole attribution
+1. `NearbyYelpLine` — the `openURL` override on the whole attribution
    sends `place_opened` and still opens the page (`.systemAction`). Watch on a device: tap the
    Yelp logo, Yelp opens. Removed after that pass.
-3. `TourChecks.nearbyYelpLine` (`UITests/Areas/NearbyTour.swift`) —
-   expects one element each with `TourID.yelpStars`, `yelpReviewCount` and
-   `yelpLogo` per place row, and the logo to read as `.link`. Removed when `nearby-yelp`
-   and `nearby-long-names` pass it.
-4. `WSIERemovableTag` (`Chips.swift`) — a `Button` with both an
-   `accessibilityLabel` and an `accessibilityValue`, expected to read as one
-   `.button` with that label and value, and to pass the hit region audit on
-   gallery-chips and `nearby-refined`. Removed when both pass, the second
-   with `TourChecks.nearbyRefinementTags`. The same check expects a plain
-   removable tag to read an empty value (`nearby-apple-refined`,
-   `nearby-empty-refined`).
-5. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
+2. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
    again when the pins change. Check on a device or simulator that a
    refinement or Another place frames the new pins; if it stays on the
    old ones, set a region built from the pins. Removed after that pass.
-6. `NearbyResultsCard` — the ready id now sits on the card container
+3. `NearbyResultsCard` — the ready id now sits on the card container
    (`nearby.results`, or `nearby.searching` while a refinement runs), and
    `nearby.searching` on the loading screen's skeleton. Check the tour
    finds them on `nearby-yelp`, `nearby-refined` and `nearby-loading`, and
@@ -1029,6 +1012,9 @@ Run time (open until the named check passes):
 
 The `macos` job of PR 60 built the Meals sources and ran
 `MealsModelTests`. The compile entries are gone.
+
+Screenshots run 52621189549 passed all four configurations and retired the
+run-time entries for "Did you eat it?" and for the long list's last swipe.
 
 Run time (open until the named check passes):
 
@@ -1044,15 +1030,11 @@ Run time (open until the named check passes):
    screen ask, once per load. Removed when a device run with
    more saved Yelp meals than fit on screen shows asks only for the rows
    shown (6.3).
-3. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
-   question as a `.staticText` and for Yes and No as `.button`, each by its
-   spoken label. Removed when the screenshot run passes it in all four
-   configurations.
-4. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
+3. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
    line returns `.systemAction`, so a tap on the logo or the link must
    record `place_opened` and still open Yelp. `MealsModelTests` covers the
    record alone. Removed when a device pass opens Yelp from both.
-5. `MealsListRow`: `onScrollVisibilityChange` must fire for a row already
+4. `MealsListRow`: `onScrollVisibilityChange` must fire for a row already
    on screen when it appears (Apple's page says it does), and for a row
    that layout moves on or off screen with no scroll, such as after Remove
    or when a place fills the row above (the page does not say). If it does
@@ -1060,16 +1042,12 @@ Run time (open until the named check passes):
    test shows it: fixtures look places up themselves. Removed when a device
    run shows places on the first screen of Saved before any scroll, and on
    a row that a Remove brought up.
-6. `MealsListRow`: the action fires at half of the row visible, so a row
+5. `MealsListRow`: the action fires at half of the row visible, so a row
    more than twice the screen's height would never count as on screen: it
    would not ask, and as the last built row it would end the list early.
    Removed when the screenshot run passes `meals-saved-long`, and the
    small-ax3 trees of `meals-saved` and `meals-history` show no row taller
    than one screen.
-7. `TourChecks.mealsLongListGrows`: the last swipe down starts just below
-   the page's top and may carry on into the sheet and move or close it. The
-   check then fails; it cannot pass by mistake. Removed when the screenshot
-   run passes `meals-saved-long` in all four configurations.
 
 Known limit, `LivePlaceLookup.leave`: when a Meals row leaves the screen, the
 sheet closes or the list reloads, and no other lookup waits on the place,
