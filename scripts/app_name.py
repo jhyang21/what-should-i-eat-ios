@@ -25,7 +25,8 @@ line break. A retired name that is also an ordinary phrase carries `copy`, the
 one exact form that is plain copy; every other form is the name. A one-word
 name does not match inside an identifier, address or path (foo_bar, foo.app),
 and it must be a made-up word: every use of an ordinary one would count as the
-name. Marks inside a word (**P**late) hide a name.
+name. Marks inside a word (**P**late) and address encoding (Plate%20Pal) hide a
+name.
 
 Tests: scripts/tests/test_app_name.py.
 """
@@ -38,7 +39,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import quote
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -79,19 +79,19 @@ MARKUP = {".html", ".plist", ".svg", ".xcprivacy", ".xml"}
 # Marks that dress words without being part of them: those that open a line, and
 # those that come in pairs. An apostrophe inside a word is no mark.
 LEAD = r"[#>/]"
-PAIR = (r"""(?:[*_`~"“”\[]|(?<![^\W_])['‘’]|['’](?![^\W_])|\\(?![nrt])|\](?:\([^()\n]*\))?"""
+PAIR = (r"""(?:[*_`~"“”\[]|(?<![^\W_])['‘’]|(?<=[^\W_])['’](?![^\W_])|\\(?![nrt])|\](?:\([^()\n]*\))?"""
         r"""|</?(?:a|b|code|em|i|mark|small|span|strong|u)\b[^<>\n]*>)""")
 MARK = rf"(?:{LEAD}|{PAIR})"
-# Space on one line, as text, HTML, an address or an escape in a string literal writes it.
-BLANK = r"(?:[^\S\n]|&nbsp;|&#160;|%20|\\[nrt]|<br\s*/?>)"
+# Space on one line, as text, HTML or an escape in a string literal writes it.
+BLANK = r"(?:[^\S\n]|&nbsp;|&#160;|\\[nrt]|<br\s*/?>)"
 # Between two words of a name: space and marks, over at most one line break.
 GAP = rf"(?={MARK}*(?:{BLANK}|\n))(?:{MARK}|{BLANK})*(?:\n(?:{MARK}|{BLANK})*)?"
 # A name's edges: no letter or digit. A one-word name also may not be joined to
 # one, since it is then part of an identifier, address or path.
 BEFORE = r"(?:(?<=\\[nrt])|(?<![^\W_]))"
 AFTER = r"(?![^\W_])"
-BEFORE_WORD = r"(?:(?<=\\[nrt])|(?<![^\W_])(?<![^\W_][_./])(?<!@))"
-AFTER_WORD = r"(?![^\W_])(?![_./@][^\W_])"
+WORD_BEFORE = r"(?<![^\W_][_./])(?<!@)"
+WORD_AFTER = r"(?![_./@][^\W_])"
 SPELLINGS = {
     "&": "&(?:amp;|#38;|#x26;)?",
     "<": "(?:<|&lt;)",
@@ -107,15 +107,14 @@ def plain(text):
 
 
 def words(text):
-    text = html.unescape(text).replace("’", "'").lower()
-    return set(re.findall(r"[^\W_]+(?:'[^\W_]+)*", text))
+    return set(re.findall(r"[^\W_]+(?:'[^\W_]+)*", text.replace("’", "'").lower()))
 
 
 def pattern(name):
     """A regex for `name` in any dress; a final question mark is optional."""
     parts = ["".join(SPELLINGS.get(c, re.escape(c)) for c in word)
              for word in name.replace("’", "'").rstrip("?").split()]
-    before, after = (BEFORE, AFTER) if len(parts) > 1 else (BEFORE_WORD, AFTER_WORD)
+    before, after = (BEFORE, AFTER) if len(parts) > 1 else (BEFORE + WORD_BEFORE, AFTER + WORD_AFTER)
     return before + GAP.join(parts) + after + (rf"(?:{MARK}*\?)?" if name.endswith("?") else "")
 
 
@@ -169,8 +168,8 @@ def source_problems(source):
 class Names:
     """Finds the current and the retired names in a text."""
 
-    def __init__(self, source):
-        entries = {source["storeName"]: None, source["homeScreenLabel"]: None}
+    def __init__(self, source, former=()):
+        entries = dict.fromkeys([source["storeName"], source["homeScreenLabel"], *former])
         entries |= {entry["name"]: entry for entry in source["retired"]}
         self.entries = sorted(entries.items(), key=lambda item: len(item[0]), reverse=True)
         self.regex = re.compile("|".join(f"({pattern(name)})" for name, _ in self.entries), re.IGNORECASE)
@@ -226,19 +225,15 @@ def label_of(tree):
 def renamed(tree, source):
     """The tree with every surface written from the source.
 
-    A new name that differs from the old only in dress replaces the old one's
+    A new name or label that differs from the old only in dress replaces the old one's
     exact form; the same words in other capitals stay, as ordinary prose. The
     check cannot see a use left behind, so one that marks split is an error here.
     """
     name, label = source["storeName"], source["homeScreenLabel"]
-    old = tree.get(LISTING + "name.txt", "").strip()
-    restyled = old != name and same_name(old, name)
-    if restyled:
-        mark = "?" if "?" in (old[-1:], name[-1:]) else ""
-        styles = {old.rstrip("?") + mark, name.rstrip("?") + mark}
-        source = {**source, "homeScreenLabel": name if same_name(label, name) else label,
-                  "retired": [*source["retired"], *({"name": style} for style in styles)]}
-    names = Names(source)
+    old, shown = tree.get(LISTING + "name.txt", "").strip(), label_of(tree) or ""
+    restyled = {was: now for was, now in ((shown, label), (old, name)) if was != now and same_name(was, now)}
+    names = Names(source, restyled)
+    restyled = {plain(was).rstrip("?"): now for was, now in restyled.items()}
     new = dict(tree)
     for path, text in tree.items():
         if internal_entry(path):
@@ -247,13 +242,10 @@ def renamed(tree, source):
             before, after = (template.format(name=spelled(value, path)) for value in (old, name))
             text = re.sub(rf"^{re.escape(before)}$", lambda _: after, text, flags=re.MULTILINE)
         for match, used, retired in reversed(list(names.uses(text))):
-            found = plain(match[0]).rstrip("?")
-            if not retired or restyled and same_name(found, old) and found != plain(old).rstrip("?"):
-                continue
-            if not marked_inside(match, used):
-                written = quote(name) if "%20" in match[0] else spelled(name, path)
-                text = text[:match.start()] + written + text[match.end():]
-            elif restyled:
+            value = name if retired else restyled.get(plain(match[0]).rstrip("?"))
+            if value and not marked_inside(match, used):
+                text = text[:match.start()] + spelled(value, path) + text[match.end():]
+            elif value and not retired:
                 raise SystemExit(f"app_name: {path}: marks split {plain(match[0])!r}, so edit it by hand; wrote nothing")
         new[path] = text
     new[LISTING + "name.txt"] = name + "\n"
@@ -314,15 +306,13 @@ def tree_problems(tree, source):
 def write_all(root, texts):
     """Write every text, or put back what was there and raise."""
     files = {root / path: text.encode("utf-8") for path, text in texts.items()}
-    before = {file: file.read_bytes() if file.exists() else None for file in files}
+    before = {file: file.read_bytes() for file in files}
     try:
         for file, data in files.items():
             file.write_bytes(data)
     except BaseException:
         for file, data in before.items():
-            if data is None:
-                file.unlink(missing_ok=True)
-            elif file.read_bytes() != data:
+            if file.read_bytes() != data:
                 file.write_bytes(data)
         raise
 

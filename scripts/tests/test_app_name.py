@@ -104,7 +104,7 @@ class MatchTests(unittest.TestCase):
                 self.assertEqual(len(used(text)), count, text)
 
     def test_links_tags_and_escapes_do_not_hide_a_name(self):
-        for text in ["[Plate](u) Pal", "Plate [Pal](u)", "Plate <b>Pal</b>", "Plate&nbsp;Pal", "Plate%20Pal", "Plate<br>Pal",
+        for text in ["[Plate](u) Pal", "Plate [Pal](u)", "Plate <b>Pal</b>", "Plate&nbsp;Pal", "Plate<br>Pal",
                      "Plate\\\nPal", r"Hi\nPlate Pal", r"Plate\nPal", "iOS/Plate Pal", "Plate Pal.Then"]:
             self.assertEqual(used(text), ["Plate Pal"], text)
         self.assertEqual(len(used(r"Hi\nForkly", retired=retired("Forkly"))), 1)
@@ -120,6 +120,10 @@ class MatchTests(unittest.TestCase):
         for text in ["https://forkly.app/privacy", "com.example.forkly", "docs/forkly.md", "my_forkly", "forkly_id",
                      "hi@forkly.app", "Forklyish"]:
             self.assertEqual(used(text, retired=retired("Forkly")), [], text)
+
+    def test_a_long_run_of_apostrophes_is_quick(self):
+        """Fails by never ending if two marks can match one apostrophe."""
+        self.assertEqual(used("Plate " + "'" * 200 + "x"), [])
 
     def test_the_longest_name_wins_at_a_place(self):
         both = retired("Plate Pal", "Plate Pal Plus")
@@ -259,11 +263,14 @@ class SmallTreeTests(TreeCase):
         self.assert_writes()
         self.assertEqual(self.tree()["about.md"], "FORK Oracle: a fork oracle, **FORK** Oracle.\n")
 
-    def test_a_name_in_an_address_stays_encoded(self):
-        self.put("about.md", "[m](mailto:a@b.example?subject=Plate%20Pal)\n")
-        self.put_source(storeName="Fork & Oracle")
+    def test_a_label_that_changes_only_in_capitals_is_carried_too(self):
+        self.put("about.md", "Open Fork Oracle now.\n")
         self.assert_writes()
-        self.assertEqual(self.tree()["about.md"], "[m](mailto:a@b.example?subject=Fork%20%26%20Oracle)\n")
+        self.put_source(storeName="Fork Oracle: Picks")
+        self.assert_writes()
+        self.put_source(storeName="FORK Oracle: Picks", homeScreenLabel="FORK Oracle")
+        self.assert_writes()
+        self.assertEqual(self.tree()["about.md"], "Open FORK Oracle now.\n")
 
     def test_a_change_of_dress_stops_at_a_marked_use(self):
         self.assert_writes()
