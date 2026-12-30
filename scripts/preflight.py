@@ -134,6 +134,7 @@ STEPS = (
     Step("tokens and contrast are current", ".", ("python3 -I -B scripts/gen_tokens.py --check",)),
     Step("glyph SVGs are current", ".", ("node design/glyphs/build.mjs --check",), needs=("node",)),
     Step("glyph catalog is current", ".", ("python3 -I -B scripts/gen_glyph_assets.py --check",)),
+    Step("app name is current", ".", ("python3 -I -B scripts/app_name.py --check",)),
     Step("Unicode tables match their generator", ".", ("python -I -B scripts/gen-unicode-tables.py --check",),
          needs=("unicode",)),
     Step("design lint", ".", ("python3 -I -B scripts/lint_design.py",)),

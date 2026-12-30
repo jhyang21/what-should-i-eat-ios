@@ -145,7 +145,7 @@ jobs:
         run: python -I -B scripts/gen-unicode-tables.py --check
 
   # Design rules on every pull request, UI change or not: generated tokens,
-  # contrast, glyph SVGs and glyph catalog are current; the design lint
+  # contrast, glyph SVGs, glyph catalog and the app's name are current; the design lint
   # (tokens only in views, diet claims, gallery Debug-only, every gallery
   # page on the tour, every catalogue dish drawn from its own food); no yield
   # or sleep loops in the Swift tests, and every Wait.swift the same; the
@@ -165,6 +165,9 @@ jobs:
 
       - name: Glyph catalog is current
         run: python3 -I -B scripts/gen_glyph_assets.py --check
+
+      - name: App name is current
+        run: python3 -I -B scripts/app_name.py --check
 
       - name: Design lint
         run: python3 -I -B scripts/lint_design.py
