@@ -38,6 +38,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -225,9 +226,9 @@ def label_of(tree):
 def renamed(tree, source):
     """The tree with every surface written from the source.
 
-    A new name that differs from the old only in dress replaces it as if the
-    old one were retired; then the check cannot see a use left behind, so one
-    that marks split is an error here.
+    A new name that differs from the old only in dress replaces the old one's
+    exact form; the same words in other capitals stay, as ordinary prose. The
+    check cannot see a use left behind, so one that marks split is an error here.
     """
     name, label = source["storeName"], source["homeScreenLabel"]
     old = tree.get(LISTING + "name.txt", "").strip()
@@ -246,10 +247,12 @@ def renamed(tree, source):
             before, after = (template.format(name=spelled(value, path)) for value in (old, name))
             text = re.sub(rf"^{re.escape(before)}$", lambda _: after, text, flags=re.MULTILINE)
         for match, used, retired in reversed(list(names.uses(text))):
-            if not retired:
+            found = plain(match[0]).rstrip("?")
+            if not retired or restyled and same_name(found, old) and found != plain(old).rstrip("?"):
                 continue
             if not marked_inside(match, used):
-                text = text[:match.start()] + spelled(name, path) + text[match.end():]
+                written = quote(name) if "%20" in match[0] else spelled(name, path)
+                text = text[:match.start()] + written + text[match.end():]
             elif restyled:
                 raise SystemExit(f"app_name: {path}: marks split {plain(match[0])!r}, so edit it by hand; wrote nothing")
         new[path] = text

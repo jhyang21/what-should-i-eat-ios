@@ -252,6 +252,19 @@ class SmallTreeTests(TreeCase):
             self.assert_writes()
             self.assertEqual(self.tree()["about.md"], f"Open {name} now.\n")
 
+    def test_a_change_of_capitals_leaves_the_words_in_prose(self):
+        self.assert_writes()
+        self.put("about.md", "Fork Oracle: a fork oracle, **FORK** Oracle.\n")
+        self.put_source(storeName="FORK Oracle", homeScreenLabel="FORK Oracle")
+        self.assert_writes()
+        self.assertEqual(self.tree()["about.md"], "FORK Oracle: a fork oracle, **FORK** Oracle.\n")
+
+    def test_a_name_in_an_address_stays_encoded(self):
+        self.put("about.md", "[m](mailto:a@b.example?subject=Plate%20Pal)\n")
+        self.put_source(storeName="Fork & Oracle")
+        self.assert_writes()
+        self.assertEqual(self.tree()["about.md"], "[m](mailto:a@b.example?subject=Fork%20%26%20Oracle)\n")
+
     def test_a_change_of_dress_stops_at_a_marked_use(self):
         self.assert_writes()
         self.put("about.md", "**Fork** Oracle picks.\n")
