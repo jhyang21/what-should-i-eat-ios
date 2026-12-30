@@ -50,6 +50,9 @@ struct FixtureParts {
     var reachability = FixedReachability(online: true)
     let directions = RecordingURLOpener()
     let telemetry = RecordingTelemetry()
+    /// Apple's map only where the fixture's row in docs/app-spec.md, 4.2
+    /// says so.
+    var map = MapSurface.plain
     var placeLookup = FixturePlaceLookup()
     /// The first-launch card answered (D11), so Decide behind every sheet
     /// and cover shows its plain home; `decide-first-launch` turns it off.
@@ -84,6 +87,7 @@ extension FeatureDependencies {
             placeLookup: parts.asksYelp ? parts.placeLookup : parts.placeLookup.asking([.apple]),
             location: parts.location,
             directions: parts.directions,
+            map: parts.map,
             telemetry: parts.telemetry,
             clock: clock,
             timeZone: FixtureParts.timeZone,

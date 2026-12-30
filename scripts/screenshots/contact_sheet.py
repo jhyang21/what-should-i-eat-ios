@@ -8,7 +8,8 @@ configuration as one job, so it is judged against those rows, not
 UITests/TourMatrix.json. Without PLAN the sheet reads TourMatrix.json.
 
 SHOTS holds one folder per configuration (large-light, large-dark,
-small-default, small-ax3), each with the tour's `<state>-NN.png`,
+small-default, small-ax3), each with the tour's `<state>-NN.png` (and
+`<state>-NN-moved.png` where it moved a page for a second audit call),
 `<state>.tree.txt`, `<state>.audit.txt`, `<state>.reported.txt`,
 `<state>.calls.tsv` and `baseline.json`. OUT gets one `contact-<state>.png`
 per state (rows are screens, columns are configurations, so the same screen
@@ -77,7 +78,8 @@ carries in the Swift (`// tour-failure: <tag>`):
   text field or does not read its message; or a feature state with no
   enabled button, the way
   forward of docs/app-spec.md section 5), a step stuck, still moving or
-  past the overlap, no end line, an end line off screen or under the pinned bar, the covered
+  past the overlap, a row that scrolls sideways and did not step to its
+  end or was never dragged, no end line, an end line off screen or under the pinned bar, the covered
   fixture's check not reporting its covered end line, and a page that
   never reached its bottom;
 - file: a file the tour could not write, or the observed baseline could
@@ -103,7 +105,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from tour_plan import (  # noqa: E402
     AUDIT_RETRY_CEILING, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
-    audit_timeouts, estimated_states, known_non_runs, minutes, split_tour,
+    audit_timeouts, estimated_states, known_non_runs, live_map, minutes, split_tour,
     check_tour_matrix, tour_appearances, tour_configs, tour_shards, tour_state_order,
 )
 
@@ -115,7 +117,9 @@ SHOT = re.compile(r"^(?P<state>.+)-(?P<screen>\d{2})\.png$")
 BASELINE_FILE = re.compile(r"^baseline(?:\.(?P<index>\d+)-of-(?P<count>\d+))?\.json$")
 # The line AuditLedger.retry writes to `<state>.audit.txt`. A line that drifts
 # from it counts as an issue, so a change to either side fails the run.
-RETRIED = re.compile(r"^\S+: \[\w+\] retried after the audit's time limit; first call \d+\.\d s$")
+RETRIED = re.compile(r"^(?P<screen>(?P<state>\S+)-\d{2}): \[(?P<type>\w+)\] retried after the audit's time limit; "
+                     r"first call \d+\.\d s"
+                     r"(; second call on \S+-moved\.png)?$")
 TIMING_FILE = re.compile(r"^timing(?:\.(?P<tag>\d+-of-\d+))?\.json$")
 COMPONENTS_FILE = re.compile(r"^components(?:\.\d+-of-\d+)?\.txt$")
 # The line ScreenshotTour writes per AuditLedger.componentHits entry.
@@ -211,22 +215,51 @@ def retried_calls(audits):
     return found
 
 
-def retry_problems(retried):
+def retry_problems(retried, known):
     """A problem for each configuration that retried more calls than
-    AUDIT_RETRY_CEILING (DesignDoc.md, section 9)."""
+    AUDIT_RETRY_CEILING (DesignDoc.md, section 9). A retry on a known
+    non-run (`known`, as summarize takes them) does not count: the ceiling
+    keeps a slow host from hiding a screen that needs a timeout, and an
+    AuditPolicy timeout names that screen."""
+    counted = {config: [line for line in lines
+                        if (config, *RETRIED.match(line).group("state", "type", "screen")) not in known]
+               for config, lines in retried.items()}
     return [f"{config}: {len(lines)} audit calls retried after the audit's time limit, over the ceiling of "
             f"{AUDIT_RETRY_CEILING} per configuration; a slow host, or a screen that now needs an AuditPolicy timeout"
-            for config, lines in retried.items() if len(lines) > AUDIT_RETRY_CEILING]
+            for config, lines in counted.items() if len(lines) > AUDIT_RETRY_CEILING]
 
 
 def retry_section(retried):
     """The summary's list of retried calls."""
     lines = ["### Audit calls retried", "",
-             f"Calls that hit the audit's time limit where no AuditPolicy timeout allows it and ran again "
-             f"(ceiling {AUDIT_RETRY_CEILING} per configuration; removal rule: DesignDoc.md, section 9).", ""]
+             "Calls that hit the audit's time limit and got a second call, in place or, where the line names a "
+             "`-moved.png`, after the tour moved the page "
+             f"(ceiling {AUDIT_RETRY_CEILING} per configuration, known non-runs aside; "
+             "removal rule: DesignDoc.md, section 9). Look at each PNG a line names: the contact sheet does not show it.", ""]
     if not retried:
         return lines + ["None in any configuration.", ""]
     return lines + [f"- {config}: {line}" for config, found in retried.items() for line in found] + [""]
+
+
+LIVE_MAP_TAG = "(AuditPolicy.liveMap)"
+
+
+def live_map_section(reported, state):
+    """The summary's list of text the audit reported on Apple's map, the
+    screens per configuration that toured `state`, the one state that shows
+    it (AuditPolicy.liveMap). The count fails nothing; a configuration with
+    none reads 0, since full tours with none remove the rule."""
+    if state is None:
+        return []
+    lines = ["### Text on Apple's map", "",
+             f"Findings with no element on {state}, reported and not failed (AuditPolicy.liveMap; removal rule: "
+             "DesignDoc.md, section 9).", ""]
+    counts = []
+    for config, per_state in reported.items():
+        if state in per_state:
+            found = [line.split(":", 1)[0] for line in per_state[state].splitlines() if line.endswith(LIVE_MAP_TAG)]
+            counts.append(f"- {config}: {len(found)}" + (f" ({', '.join(found)})" if found else ""))
+    return lines + (counts or [f"No configuration toured {state}."]) + [""]
 
 
 def shard_problems(shots):
@@ -294,6 +327,7 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
     counts toward no verdict without being a problem (reboot_reasons)."""
     timeouts = audit_timeouts() if timeouts is None else timeouts
     appearances = tour_appearances() if appearances is None else appearances
+    known = known_non_runs() if known is None else known
     configs = list(table)
     states = sorted({state for per_config in table.values() for state in per_config})
     problems = list(problems)
@@ -326,8 +360,10 @@ def summarize(table, audits, reported, calls, outside, problems=(), timing=(), t
     lines.append("")
     lines += measured_outside_table(outside, configs)
     retried = retried_calls(audits)
-    problems += retry_problems(retried)
+    problems += retry_problems(retried, known)
     lines += retry_section(retried)
+    named = live_map()
+    lines += live_map_section(reported, named and named[0])
     lines += call_table(states, calls)
     floor_lines, floor_problems = timeout_floor(table, calls, timeouts, appearances, jobs, tour_states, known,
                                                 unfinished, not_counted)
@@ -436,16 +472,17 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
     is its own scheme. A known non-run (`known`, by default
     AuditPolicy.swift's) is listed as measured by hand, and the floor does
     not count a screen whose call did not run in every configuration that
-    has it, each naming it as one; one whose call ran, or that is not on
-    the page, is listed so the entry can shrink. Then, for each timeout, whether every screen of its
-    state ran its type in every configuration, which its removal condition
-    reads; only in a full run, where every configuration in `appearances`
-    logged calls for every tour state (`tour_states`, by default
-    TourRegistry's) and no job stopped short (`unfinished`, the
-    matrix_problems and shard_problems of the run: a shard that stopped
-    mid-state logged only the screens it reached), and nothing in
-    `not_counted` holds it back (a job booted a second time)
-    (DesignDoc.md, section 9)."""
+    has it, each naming it as one; one whose first call ran, or that is not
+    on the page, is listed so the entry can shrink, and one whose call ran
+    only after a retry is listed as staying, which keeps its timeout too.
+    Then, for each timeout, whether every screen of its state ran its type
+    in every configuration, which its removal condition reads; only in a
+    full run, where every configuration in `appearances` logged calls for
+    every tour state (`tour_states`, by default TourRegistry's) and no job
+    stopped short (`unfinished`, the matrix_problems and shard_problems of
+    the run: a shard that stopped mid-state logged only the screens it
+    reached), and nothing in `not_counted` holds it back (a job booted a
+    second time) (DesignDoc.md, section 9)."""
     jobs = jobs or {}
     tour_states = tour_state_order() if tour_states is None else tour_states
     known = known_non_runs() if known is None else known
@@ -491,13 +528,15 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
                 elif (scheme(config), state, row.screen, row.type) not in ran_by_scheme:
                     line += f"; not judged in {scheme(config)} this run"
                 missed.append(line)
-    shrink = []
+    shrink, kept = [], {}
     for config, state, type_name, screen in sorted(known):
         if state not in calls.get(config, {}):
             continue
         rows = [row for row in calls[config][state] if row.screen == screen and row.type == type_name]
         if not any(png.stem == screen for png in table.get(config, {}).get(state, [])):
             shrink.append(f"- {config}: {screen} is not on the page this run")
+        elif {"retried", "ran"} <= {row.result for row in rows}:
+            kept.setdefault((state, type_name), []).append(f"{config} {screen}")
         elif any(row.result == "ran" for row in rows):
             seconds = max(row.seconds for row in rows if row.result == "ran")
             shrink.append(f"- {config}: {screen} [{type_name}] ran in {seconds:.1f} s")
@@ -515,8 +554,12 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
     held = ([f"- Not a full run, so it counts toward none: {'; '.join(not_full)}."] if not_full else []) \
         + ([f"- Counts toward none: {'; '.join(not_counted)}."] if not_counted else [])
     if shrink:
-        lines += ["Known non-runs (AuditPolicy.swift) that ran or are gone this run; after two full runs in a row "
-                  "that show it, the design module maintainer takes the entry out:", "", *shrink, *held, ""]
+        lines += ["Known non-runs (AuditPolicy.swift) whose first call ran, or that are gone, this run; after two "
+                  "full runs in a row that show it, the design module maintainer takes the entry out:", "", *shrink, *held, ""]
+    if kept:
+        lines += ["Known non-runs that stay: the first call ran out of time and only a second one ran. Such an entry "
+                  "goes when the first call runs on its screen in two full runs in a row:", "",
+                  *[f"- {where} [{type_name}]" for (_, type_name), screens in kept.items() for where in screens], ""]
     if not timeouts:
         return lines, problems
     lines += ["Toward removing each timeout (its `removeWhen` in AuditPolicy.swift; the design module maintainer "
@@ -527,8 +570,10 @@ def timeout_floor(table, calls, timeouts, appearances, jobs=None, tour_states=No
         unran = [f"{config} {png.stem}" for config, per_config in table.items() for png in per_config.get(state, [])
                  if not any(row.screen == png.stem and row.type == type_name and row.result == "ran"
                             for row in calls.get(config, {}).get(state, []))]
+        stays = kept.get((state, type_name))
         lines.append(f"- {state} [{type_name}]: " + (f"no call ran for {', '.join(unran)}." if unran else
-                                                      "every screen ran it in every configuration."))
+                                                      "every screen ran it in every configuration.")
+                     + (f" It stays: known non-runs needed a second call ({', '.join(stays)})." if stays else ""))
     return lines + [""], problems
 
 

@@ -148,3 +148,80 @@ private let pixel: CGFloat = 1.0 / 3
     #expect(none.drags == 0)
     #expect(step(from: 700, maxDrags: 0, rests: [400]).end == .rests(400))
 }
+
+/// The reveal's chip row on the small phone (screenshots run on PR 58),
+/// scrolled `offset` pt; `hidden` when a scroll view around it cuts it.
+private func chipRow(offset: CGFloat = 0, label: String = "Refine", hidden: Bool = false) -> TourRow {
+    let chips: [(String, CGFloat, CGFloat)] = [
+        ("Not this", 24, 88.7), ("Lighter", 120.7, 82), ("Cheaper", 210.7, 92.3), ("Less spicy", 311, 106.7),
+        ("More like this", 425.7, 128),
+    ]
+    func frame(_ x: CGFloat, _ width: CGFloat) -> CGRect {
+        CGRect(origin: CGPoint(x: x, y: 430), size: CGSize(width: width, height: 44))
+    }
+    return TourRow(label: label, frame: frame(0, 390),
+                   items: chips.map { .init(label: $0.0, frame: frame($0.1 - offset, $0.2)) }, visible: frame(hidden ? 200 : 0, 390))
+}
+
+@Test func aRowIsCutUntilItsLastItemShowsWhole() {
+    let start = chipRow()
+    #expect(start.isCut)
+    #expect(start.last?.label == "More like this")
+    #expect(start.whole == ["Not this", "Lighter", "Cheaper"])
+    let end = chipRow(offset: 187.7)
+    #expect(!end.isCut)
+    #expect(end.whole == ["Cheaper", "Less spicy", "More like this"])
+    #expect(start.whole.union(end.whole) == Set(start.items.map(\.label)))
+}
+
+/// Only a drag settles a cut row. The page's own scroll view has no label
+/// either, so one that shows whole must not clear a cut row with none.
+@Test func aCutRowTheTourNeverDraggedIsNamed() {
+    #expect(chipRow().isInView)
+    #expect(!chipRow(hidden: true).isInView)
+    let rows = [chipRow(label: "Sort", hidden: true), chipRow(hidden: true), chipRow()]
+    #expect(TourRow.neverDragged(rows, dragged: []) == ["Refine", "Sort"])
+    #expect(TourRow.neverDragged(rows, dragged: ["Refine"]) == ["Sort"])
+    #expect(TourRow.neverDragged([chipRow(offset: 187.7, hidden: true)], dragged: []).isEmpty)
+    #expect(TourRow.neverDragged([chipRow(offset: 187.7, label: ""), chipRow(label: "", hidden: true)], dragged: []) == [""])
+}
+
+@Test func aRowWithNoItemsIsNotCut() {
+    let row = TourRow(label: "Empty", frame: chipRow().frame, items: [], visible: chipRow().visible)
+    #expect(!row.isCut)
+    #expect(row.last == nil)
+    let left = CGRect(origin: CGPoint(x: -500, y: 430), size: chipRow().frame.size)
+    #expect(!TourRow(label: "", frame: left, items: [], visible: chipRow().visible).isCut)
+}
+
+/// `TourStep.moveForRetry` from 700 with 371-pt drags, 5 unless given.
+private func move(maxDrags: Int = 5, rests: [CGFloat?]) -> (end: TourStep.End, drags: [CGFloat]) {
+    var waits = rests[...]
+    var drags: [CGFloat] = []
+    let end = TourStep.moveForRetry(from: 700, maxDrag: 371, maxDrags: maxDrags,
+                                    rested: { waits.popFirst() ?? nil }, drag: { drags.append($0) })
+    return (end, drags)
+}
+
+@Test func aRetryMoveTakesThePageDownFromWhereItWasShown() {
+    let there = 700 + TourStep.retryMove
+    let one = move(rests: [700, there + 1])
+    #expect(one.end == .rests(there + 1))
+    #expect(one.drags == [TourStep.retryMove + TourStep.dragSlop])
+    // The audit left the page further down, then too far down for one drag.
+    #expect(move(rests: [there + 73, there]).drags == [-83])
+    #expect(move(rests: [there + 500, there + 139, there]).drags == [-371, -149])
+    // The audit left it where the move would.
+    #expect(move(rests: [there - TourStep.moveTolerance]).drags.isEmpty)
+    // The last drag allowed can be the one that arrives.
+    #expect(move(maxDrags: 1, rests: [700, there]).end == .rests(there))
+}
+
+@Test func aRetryMoveEndsAtThePagesTopOrWhenItCannotRest() {
+    let top = move(rests: [700, 720, 720])
+    #expect(top.end == .rests(720))
+    #expect(top.drags.count == 2)
+    #expect(move(rests: [nil]).end == .moving(drags: 0))
+    #expect(move(rests: [700, nil]).end == .moving(drags: 1))
+    #expect(move(maxDrags: 2, rests: [700, 710, 720]).end == .stuck)
+}

@@ -287,10 +287,11 @@ struct Oracle {
         }
     }
 
-    /// nil when the dish is not shown; else the `adaptable` entry index it
-    /// shows with, nil inside when it passes as served.
+    /// nil when the dish is not shown, as a draft never is; else the
+    /// `adaptable` entry index it shows with, nil inside when it passes as
+    /// served.
     func verdict(_ id: String, _ r: RestrictionSettings) -> Int?? {
-        guard let d = dishes[id], let st = statuses[id] else { return nil }
+        guard let d = dishes[id], d.review.status == "approved", let st = statuses[id] else { return nil }
         var active = r.presets
         var custom: [Result] = []
         for typed in r.custom {
@@ -308,8 +309,6 @@ struct Oracle {
             guard let p = presets[pid] else { return nil }
             rules.append(p)
         }
-        // A draft fails every active item.
-        if d.review.status != "approved" { return rules.isEmpty && custom.isEmpty ? .some(nil) : nil }
         // Custom class, ingredient and miss results never ask.
         guard custom.allSatisfy({ passesCustom(d, st, $0) }) else { return nil }
         let failing = rules.filter { !passes($0.excludes, $0.excludesTogether, allergy: $0.allergy, st) }
@@ -324,7 +323,7 @@ struct Oracle {
 
     /// The notices a shown dish carries (spec section 1, "Notices and
     /// disclosures"): restriction notices for every class not absent, then
-    /// cross-contact notices for the classes an active preset names that
+    /// one cross-contact notice for the classes an active preset names that
     /// the dish lists in `crossContact`, then one miss notice per distinct
     /// shown text, compared scalar by scalar.
     func notices(_ id: String, _ r: RestrictionSettings) -> [String] {
@@ -350,9 +349,13 @@ struct Oracle {
         }
         let named = Set(on.flatMap { $0.excludes + $0.excludesTogether.flatMap { $0 } })
         let cross = Set(d.crossContact)
-        for c in allergenClasses where named.contains(c.id) && cross.contains(c.id) {
-            out.append(UnicodeText.filling(crossContactNotice, "{class}", with: c.sentenceLabel))
+        let shared = allergenClasses.filter { named.contains($0.id) && cross.contains($0.id) }
+        var list = ""
+        for (n, c) in shared.enumerated() {
+            if n > 0 { list += n == shared.count - 1 ? " and " : ", " }
+            list += c.sentenceLabel
         }
+        if !shared.isEmpty { out.append(UnicodeText.filling(crossContactNotice, "{class}", with: list)) }
         var quoted: Set<ScalarText> = []
         for m in misses where quoted.insert(ScalarText(m)).inserted {
             out.append("We can't check '\(m)'. Confirm with the restaurant.")

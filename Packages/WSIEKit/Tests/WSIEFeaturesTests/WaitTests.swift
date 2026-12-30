@@ -4,10 +4,10 @@ import Testing
 /// `Wait.until`'s deadline. One copy of the tests: `lint_test_waits.py`
 /// keeps every `Wait.swift` the same.
 @Suite(.timeLimit(.minutes(1)))
-struct WaitTests {
-    /// A parallel run queues every main-actor test at once, so a step that
-    /// needs a few turns on the main actor can come long after the
-    /// deadline's length and still not be late.
+nonisolated struct WaitTests {
+    /// This suite runs beside the main-actor tests, not in `MainActorTests`,
+    /// so a step that needs a few turns on the main actor can come long
+    /// after the deadline's length and still not be late.
     @Test func timeTheMainActorWasBusyDoesNotCount() async throws {
         let step = Step()
         let deadline: Duration = .milliseconds(100)

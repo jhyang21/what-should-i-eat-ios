@@ -102,8 +102,12 @@ public struct Place: Sendable, Hashable, Identifiable {
         return copy
     }
 
-    /// "$" to "$$$$", or nil.
-    public var priceText: String? { priceLevel.map { String(repeating: "$", count: $0) } }
+    /// "$" to "$$$$" as shown, or nil. A word joiner (U+2060) sits between
+    /// the signs: a line may break between two "$", and "$" alone at a
+    /// line's end reads as a lower price (DesignDoc.md, section 6).
+    public var priceText: String? {
+        priceLevel.map { Array(repeating: "$", count: $0).joined(separator: "\u{2060}") }
+    }
 
     /// 1–4 from "$"–"$$$$", nil for anything else.
     public static func priceLevel(fromDollars text: String?) -> Int? {

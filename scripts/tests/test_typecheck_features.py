@@ -156,12 +156,12 @@ class Files(unittest.TestCase):
     def test_a_stand_in_never_replaces_a_real_file(self):
         self.assertEqual(set(tc.stand_ins()) & set(tc.sources()), set())
 
-    def test_every_layer_stand_in_is_used(self):
+    def test_every_stand_in_added_to_a_target_is_used(self):
         """One for code that is not here yet, or that has gone, is not kept."""
         code = b"\n".join(data for name, data in tc.sources().items() if name.endswith(".swift")).decode("utf-8")
         code = re.sub(r"//.*", "", code)
         for name, data in tc.stand_ins().items():
-            if name.split("/")[1] in tc.LAYERS:
+            if name.split("/")[1] in tc.TARGETS:
                 for declared in DECLARED.findall(data.decode("utf-8")):
                     with self.subTest(declared):
                         self.assertRegex(code, rf"\b{declared}\b")
@@ -169,8 +169,20 @@ class Files(unittest.TestCase):
     def test_the_layers_are_package_swifts(self):
         text = (tc.KIT / "Package.swift").read_text(encoding="utf-8")
         targets = set(re.findall(r'\.target\(\s*name: "(\w+)"', text))
-        # Outside the layers, and no feature uses them.
-        self.assertEqual(targets - {"TourAudit", "WSIESim"}, set(tc.LAYERS))
+        # Outside the layers. WSIESim uses no geometry and no feature uses it.
+        self.assertEqual(targets - {tc.AUDIT, "WSIESim"}, set(tc.LAYERS))
+
+    def test_the_audits_geometry_gives_nothing_coregraphics_adds(self):
+        """A conformance or a member more would let code pass here that a Mac refuses."""
+        made = b"\n".join(data for name, data in tc.stand_ins().items() if name.startswith("Sources/TourAudit/")).decode("utf-8")
+        declaration = r"\b(?:struct|enum|class|protocol|extension|typealias|func|init|subscript|let|var|static)\b"
+        lines = [line.strip().removeprefix("public ") for line in made.split("\n") if not line.startswith("//")]
+        self.assertEqual([line for line in lines if re.search(declaration, line)], [
+            "struct CGPoint: Sendable {", "var x: CGFloat", "var y: CGFloat", "init(x: CGFloat, y: CGFloat) {",
+            "struct CGSize: Sendable {", "var width: CGFloat", "var height: CGFloat", "init(width: CGFloat, height: CGFloat) {",
+            "struct CGRect: Sendable {", "var origin: CGPoint", "var size: CGSize", "init(origin: CGPoint, size: CGSize) {"])
+        chosen = tc.stand_ins()["Tests/TourAuditTests/Geometry.swift"].decode("utf-8")
+        self.assertNotRegex(chosen, r"(?m)^(?!//|import |typealias ).")
 
     def test_a_grdb_version_that_is_not_exact_fails(self):
         with self.assertRaisesRegex(tc.CutError, "one exact GRDB version"):
@@ -203,12 +215,12 @@ class Manifest(unittest.TestCase):
         self.assertNotIn("swiftSettings", added)
         self.assertNotIn("swiftLanguageModes", added)
 
-    def test_only_the_layers_and_the_feature_tests_stay_and_the_pure_ones_get_no_stand_in(self):
+    def test_only_the_typechecked_targets_stay_and_the_pure_ones_get_no_stand_in(self):
         added = tc.manifest(self.TEXT).split("// Added by")[1]
         self.assertIn("package.products = []\n", added)
         self.assertIn('package.targets.removeAll { !["DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", '
-                      '"WSIEFeatures", "WSIEFeaturesTests"].contains($0.name) }\n', added)
-        loop = 'for target in package.targets where !["DishCatalogue", "DishEngine"].contains(target.name) {\n'
+                      '"WSIEFeatures", "TourAudit", "WSIEFeaturesTests", "TourAuditTests"].contains($0.name) }\n', added)
+        loop = 'for target in package.targets where !["DishCatalogue", "DishEngine", "TourAudit", "TourAuditTests"].contains(target.name) {\n'
         modules = json.loads(added.split(loop)[1].split("target.dependencies += ")[1].split("\n")[0])
         self.assertIn("SwiftUI", modules)
         self.assertEqual(modules, re.findall(r'^  \.target\(name: "(\w+)"', added, re.M))
@@ -409,7 +421,7 @@ class Run(unittest.TestCase):
                 code, out = self.run_build(0, "--test")
                 self.assertEqual(code, expected)
                 self.assertEqual("a test failed" in out, expected == 1)
-                run_tests.assert_called_once_with([*self.SWIFT, "test", "--skip-build"], tc.PACKAGE, tc.TEST_SECONDS)
+                run_tests.assert_called_once_with([*self.SWIFT, "test", "--skip-build", "--filter", "WSIEFeaturesTests"], tc.PACKAGE, tc.TEST_SECONDS)
 
     @staticmethod
     def known(test, name, kind="function", **keys):

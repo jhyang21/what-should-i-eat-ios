@@ -5,6 +5,7 @@ import fnmatch
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import json
@@ -182,26 +183,26 @@ class ContactSheet(unittest.TestCase):
             shots = Path(tmp)
             for config in ("small-default", "large-light", "large-dark"):
                 (shots / config).mkdir()
-            (shots / "small-default" / "components.1-of-2.txt").write_text("primary button outline: 3\n"
+            (shots / "small-default" / "components.1-of-2.txt").write_text("go button edge: 3\n"
                                                                           "unused rule: 0\n", encoding="utf-8")
-            (shots / "small-default" / "components.2-of-2.txt").write_text("primary button outline: 4\n",
+            (shots / "small-default" / "components.2-of-2.txt").write_text("go button edge: 4\n",
                                                                           encoding="utf-8")
-            (shots / "large-light" / "components.txt").write_text("primary button outline: 0\n", encoding="utf-8")
+            (shots / "large-light" / "components.txt").write_text("go button edge: 0\n", encoding="utf-8")
             (shots / "large-dark" / "components.txt").write_text("", encoding="utf-8")
             (shots / "large-light" / "components-notes.txt").write_text("not a count", encoding="utf-8")
             hits = contact_sheet.component_hits(shots)
-            (shots / "large-dark" / "components.txt").write_text("primary button outline 3\n", encoding="utf-8")
+            (shots / "large-dark" / "components.txt").write_text("go button edge 3\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "large-dark/components.txt: unreadable line"):
                 contact_sheet.component_hits(shots)
-        self.assertEqual(hits, {"primary button outline": {"large-light": 0, "small-default": 7},
+        self.assertEqual(hits, {"go button edge": {"large-light": 0, "small-default": 7},
                                 "unused rule": {"small-default": 0}})
         lines, warnings = contact_sheet.component_lines(hits)
         self.assertEqual(lines, ["### Findings accepted on every state", "",
                                  "UITests/AuditComponents.json; no baseline entry lists them:", "",
-                                 "- primary button outline: 7 (large-light 0, small-default 7)",
+                                 "- go button edge: 7 (large-light 0, small-default 7)",
                                  "- unused rule: 0 (small-default 0)", ""])
         self.assertEqual(len(warnings), 2)
-        self.assertIn("'primary button outline' accepted no finding in large-light;", warnings[0])
+        self.assertIn("'go button edge' accepted no finding in large-light;", warnings[0])
         self.assertIn("'unused rule' accepted no finding in small-default;", warnings[1])
         self.assertEqual(contact_sheet.component_lines({}), ([], []))
 
@@ -307,12 +308,43 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(len(problems), 2, problems)
         self.assertIn("large-light: 2 audit calls retried after the audit's time limit, over the ceiling of 1",
                       problems[0])
-        self.assertEqual(contact_sheet.retry_problems({"large-light": [self.RETRIED]}), [])
+        self.assertEqual(contact_sheet.retry_problems({"large-light": [self.RETRIED]}, {}), [])
         with tempfile.TemporaryDirectory() as tmp:
             self.make_shots(Path(tmp))
             summary, _ = self.summarize(Path(tmp))
         self.assertIn("### Audit calls retried", summary)
         self.assertIn("None in any configuration.", summary)
+
+    def test_a_moved_retry_is_a_retry(self):
+        moved = self.RETRIED + "; second call on gallery-chips-01-moved.png"
+        self.assertEqual(contact_sheet.audit_result(moved), "ok")
+        self.assertEqual(contact_sheet.audit_result(moved + " | late"), "1")
+
+    def test_a_moved_second_call_counts_for_the_screen_it_moved(self):
+        # The tour logs both calls under the screen's own name.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp))
+            for config in ("large-light", "small-ax3"):
+                folder = Path(tmp) / config
+                (folder / "gallery-chips-02-moved.png").write_bytes((folder / "gallery-chips-02.png").read_bytes())
+                log = folder / "gallery-chips.calls.tsv"
+                rows = log.read_text(encoding="utf-8").replace("\tdid not run\t", "\tretried\t")
+                log.write_text(rows + "gallery-chips-02\tcontrast\t0.6\tran\t300\n", encoding="utf-8")
+            table, _, _, calls = contact_sheet.scan(Path(tmp))
+            _, problems = contact_sheet.timeout_floor(table, calls, self.CHIPS, self.LIGHT, known={})
+        self.assertEqual(problems, [])
+        self.assertEqual([png.stem for png in table["large-light"]["gallery-chips"]],
+                         ["gallery-chips-01", "gallery-chips-02"])
+
+    def test_the_ceiling_does_not_count_a_retry_on_a_known_non_run(self):
+        other = self.RETRIED.replace("chips-01", "chips-02")
+        retried = {"large-light": [self.RETRIED, other]}
+        named = ("large-light", "gallery-chips", "elementDetection", "gallery-chips-01")
+        self.assertEqual(contact_sheet.retry_problems(retried, {named}), [])
+        self.assertIn(self.RETRIED, "\n".join(contact_sheet.retry_section(retried)))
+        for miss in (("small-ax3", *named[1:]), (named[0], "gallery", *named[2:]), (*named[:2], "contrast", named[3]),
+                     (*named[:3], "gallery-chips-03")):
+            self.assertEqual(len(contact_sheet.retry_problems(retried, {miss})), 1, miss)
 
     def test_a_retried_line_that_drifted_or_sits_beside_an_issue_is_counted(self):
         drifted = self.RETRIED.replace("18.9 s", "18.94 s")
@@ -482,7 +514,7 @@ class ContactSheet(unittest.TestCase):
         self.assertIn("- large-light: gallery-chips-02 [contrast] did not run after 1.0 s, load 455; a known non-run, "
                       "not judged by the audit; measured by hand in run 1: lowest 6.12:1\n", summary)
         self.assertNotIn("not judged in light", summary)
-        self.assertNotIn("Known non-runs (AuditPolicy.swift) that ran", summary)
+        self.assertNotIn("Known non-runs (AuditPolicy.swift) whose first call ran", summary)
         for floor in (one, other, unlogged):
             self.assertEqual(len(floor), 1, floor)
             self.assertTrue(floor[0].startswith("gallery-chips-02: the [contrast] audit call ran in no configuration "
@@ -492,6 +524,42 @@ class ContactSheet(unittest.TestCase):
                       "not on the page this run\n\n", gone)
         self.assertIn("- small-ax3: gallery-index-03 is not on the page this run\n- Not a full run, so it counts "
                       "toward none: no calls were logged for large-light gallery-map, small-ax3 gallery-map.\n", only)
+
+    def test_a_known_non_run_that_needed_a_second_call_stays(self):
+        # Only the first call running lets the entry go. A second call that
+        # also ran out of time is listed with the calls that did not run; a
+        # retry on another screen holds neither the entry nor the timeout.
+        named = {("large-light", "gallery-chips", "contrast", "gallery-chips-02"): ("1", "lowest 6.12:1")}
+        full = dict(timeouts=self.CHIPS, appearances=self.LIGHT, tour_states=self.STATES, known=named)
+        summaries = {}
+        for case, screen, second in (("ran", None, None), ("retried", "gallery-chips-02", "ran"),
+                                     ("twice", "gallery-chips-02", "did not run"),
+                                     ("other", "gallery-chips-01", "ran")):
+            with tempfile.TemporaryDirectory() as tmp:
+                self.make_shots(Path(tmp))
+                for config in self.LIGHT:
+                    log = Path(tmp) / config / "gallery-chips.calls.tsv"
+                    rows = log.read_text(encoding="utf-8").replace("\tdid not run\t", "\tran\t")
+                    if screen and config == "large-light":
+                        rows = "".join(line.replace("\tran\t", "\tretried\t") + line.replace("\tran\t", f"\t{second}\t")
+                                       if line.startswith(f"{screen}\tcontrast") else line
+                                       for line in rows.splitlines(keepends=True))
+                    log.write_text(rows, encoding="utf-8")
+                summaries[case], problems = self.summarize(Path(tmp), **full)
+                self.assertEqual(problems, [])
+        goes, stays = "takes the entry out:", "Known non-runs that stay:"
+        for case in ("ran", "other"):
+            self.assertIn(goes, summaries[case])
+            self.assertNotIn(stays, summaries[case])
+            self.assertIn("- gallery-chips [contrast]: every screen ran it in every configuration.\n", summaries[case])
+        self.assertNotIn(goes, summaries["twice"])
+        self.assertNotIn(stays, summaries["twice"])
+        self.assertIn("- gallery-chips [contrast]: no call ran for large-light gallery-chips-02.\n", summaries["twice"])
+        self.assertNotIn(goes, summaries["retried"])
+        self.assertIn(stays, summaries["retried"])
+        self.assertIn("\n- large-light gallery-chips-02 [contrast]\n", summaries["retried"])
+        self.assertIn("- gallery-chips [contrast]: every screen ran it in every configuration. It stays: known "
+                      "non-runs needed a second call (large-light gallery-chips-02).\n", summaries["retried"])
 
     def test_each_timeout_gets_its_own_verdict(self):
         # gallery-chips-02's contrast call did not run anywhere; every
@@ -586,6 +654,22 @@ class ContactSheet(unittest.TestCase):
             summary, _ = self.summarize(Path(tmp))
         self.assertIn("### Measured outside the clear part", summary)
         self.assertIn("None in any configuration.", summary)
+
+    def test_text_on_apples_map_is_listed_per_config_and_fails_nothing(self):
+        ledger = (SCRIPTS.parent / "Packages/WSIEKit/Sources/TourAudit/AuditLedger.swift").read_text(encoding="utf-8")
+        self.assertIn(contact_sheet.LIVE_MAP_TAG + '")', ledger)
+        line = "gallery-index-0{}: [elementDetection] Potentially inaccessible text | no element | x | text {}"
+        text = "\n".join([line.format(1, contact_sheet.LIVE_MAP_TAG), line.format(2, contact_sheet.LIVE_MAP_TAG),
+                          line.format(2, "(AuditPolicy.mapLegalLink)")])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_shots(Path(tmp), reported_text=text)
+            (Path(tmp) / "small-ax3" / "gallery-index.reported.txt").write_text("none\n", encoding="utf-8")
+            with mock.patch.object(contact_sheet, "live_map", return_value=("gallery-index", "t", "elementDetection")):
+                summary, problems = self.summarize(Path(tmp))
+            self.assertEqual(problems, [])
+            self.assertIn("- large-light: 2 (gallery-index-01, gallery-index-02)\n- small-ax3: 0\n", summary)
+            summary, _ = self.summarize(Path(tmp))
+        self.assertIn("No configuration toured nearby-apple-map.", summary)
 
     def shard(self, root, tags):
         """small-ax3 as shards, one baseline per tag ("1-of-2")."""
@@ -1346,6 +1430,73 @@ class RunTour(unittest.TestCase):
         self.assertIn('--note "$TOUR_OUT/$CONFIG/rebooted${SHARD:+.$SHARD}.txt"', call)
         self.assertTrue(contact_sheet.REBOOT_FILE.match("rebooted.2-of-2.txt"))
         self.assertLess(text.index('NAME="$CONFIG'), check)
+
+    @staticmethod
+    def bash():
+        """The bash that runs a script here, or None. On Windows, Git's own:
+        the one PATH finds first may be WSL's, which expands the script's
+        variables before it runs."""
+        if os.name != "nt":
+            return shutil.which("bash")
+        try:
+            core = subprocess.run(["git", "--exec-path"], capture_output=True, text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+        found = Path(core).parents[2] / "bin" / "bash.exe"
+        return str(found) if found.is_file() else None
+
+    def audit_text_log(self, setting, xcrun, then="", until=""):
+        """Runs the script's audit-log block with `setting` before it, a
+        stand-in `xcrun` and `then` in the tour's place. Returns the exit
+        code, the output and the log's text, or None for no log; the log is
+        read once it holds `until`."""
+        bash = self.bash()
+        if not bash:
+            self.skipTest("no bash")
+        text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")
+        start = text.index('if [ "${AUDIT_TEXT_LOG:-off}" = on ]')
+        self.assertLess(start, text.index("xcodebuild test-without-building"))
+        block = text[start:text.index("\nfi\n", start) + 4]
+        script = f"set -euo pipefail\nunset AUDIT_TEXT_LOG\nNAME=n UDID=u\n{setting}\nxcrun() {{ {xcrun}; }}\n{block}{then}\n"
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            logs = Path(folder) / "build" / "logs"
+            logs.mkdir(parents=True)
+            done = subprocess.run([bash, "-c", script], cwd=folder, capture_output=True, text=True, timeout=30)
+            files = list(logs.iterdir())
+            self.assertIn([f.name for f in files], ([], ["audit-text-n.log"]))
+            log = files[0].read_text(encoding="utf-8") if files else None
+            deadline = time.monotonic() + 5
+            while files and until not in log and time.monotonic() < deadline:
+                time.sleep(0.05)
+                log = files[0].read_text(encoding="utf-8")
+        return done.returncode, done.stdout + done.stderr, log
+
+    def test_the_audits_text_log_is_off_unless_asked_for(self):
+        for setting in ("", "AUDIT_TEXT_LOG=off", "AUDIT_TEXT_LOG="):
+            with self.subTest(setting=setting):
+                self.assertEqual(self.audit_text_log(setting, "echo called >&2"), (0, "", None))
+
+    def test_the_audits_text_log_runs_beside_the_tour_when_asked_for_and_stops_with_it(self):
+        stream = 'trap "echo stopped; exit" TERM; echo "$*"; for i in {1..100}; do sleep 0.1; done'
+        started = "for i in {1..100}; do [ -s build/logs/audit-text-n.log ] && break; sleep 0.1; done"
+        code, output, log = self.audit_text_log("AUDIT_TEXT_LOG=on", stream, started, until="stopped")
+        self.assertEqual((code, output), (0, ""))
+        self.assertTrue(log.startswith("simctl spawn u log stream "), log)
+        self.assertIn('eventMessage CONTAINS "Reporting the following feature as inaccessible"', log)
+        self.assertTrue(log.endswith("\nstopped\n"), log)
+
+    def test_an_audit_text_log_that_stops_early_warns_and_keeps_the_tours_result(self):
+        for result in (0, 65):
+            with self.subTest(result=result):
+                code, output, _ = self.audit_text_log("AUDIT_TEXT_LOG=on", "exit 1", f"wait; exit {result}")
+                self.assertEqual(code, result)
+                self.assertIn("::warning::n: the audit log stream ended before the tour", output)
+
+    def test_only_a_manual_run_can_ask_for_the_audits_text_log(self):
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "screenshots.yml").read_text(encoding="utf-8")
+        asked = workflow.split("\n      audit_text_log:\n", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("        type: boolean\n        default: false", asked)
+        self.assertEqual(re.findall(r"AUDIT_TEXT_LOG: (.*)", workflow), ["${{ inputs.audit_text_log && 'on' || 'off' }}"])
 
     def test_the_tour_checks_the_stall_capture_and_hands_it_the_simulator(self):
         text = (SCRIPTS / "screenshots" / "run_tour.sh").read_text(encoding="utf-8")

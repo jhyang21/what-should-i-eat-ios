@@ -95,6 +95,7 @@ struct ContractTests {
 
         let body = try TestValues.jsonObject(transport.requests.first?.httpBody)
         #expect(Set(body.keys) == Set(search.fields))
+        #expect(body["installId"] as? String == TestValues.installID.value)
         #expect(body["radiusM"] as? Int == search.maxRadiusM)
         #expect(body["priceMax"] as? Int == search.maxPrice)
         #expect(body["limit"] as? Int == search.maxLimit)
@@ -155,6 +156,7 @@ struct ContractTests {
         let body = AttestRegistrationBody(installId: TestValues.installID.value, keyId: "key", attestation: "AAAA", timestamp: 1)
         let sent = try TestValues.jsonObject(EdgeJSON.encode(body))
         #expect(Set(sent.keys) == Set(attest.fields))
+        #expect(sent["installId"] as? String == TestValues.installID.value)
         #expect(AttestHeaders.keyID == attest.keyIdHeader)
         #expect(AttestHeaders.assertion == attest.assertionHeader)
     }

@@ -58,20 +58,20 @@ Branch letters: **A** decide + reveal, **B** nearby + map, **C** meals,
 | Screen | Owner | Entry points | Exits |
 |---|---|---|---|
 | Decide home | A | launch; "Start over" | "Just tell me" → reveal (instant); "Help me choose" → question; corner buttons → Meals sheet, Settings sheet |
-| First-launch card (inline on Decide home, D11) | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set restrictions" → Restrictions sheet, whose save from the `.firstLaunch` entry also calls `setIntroDone()` (D; cancel keeps the card); "Nothing to avoid" → card goes until Delete everything (G5) |
-| Question | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
+| First-launch card (inline on Decide home, D11; one quiet row, "Anything you avoid?") | A (card), D (sheet it opens) | Decide home while `settings.introDone()` is false (G5) | "Set" → Restrictions sheet, whose save from the `.firstLaunch` entry writes the restrictions, calls `setIntroDone()`, then bumps `restrictionsChanged` whether or not that call threw (D; a failed intro write is not a failed save, so the card may show once more; cancel keeps the card); the dismiss control ("Nothing to avoid" to VoiceOver) → card goes until Delete everything (G5) |
+| Question (no step indicator: the answers so far show progress; VoiceOver hears "Question 2" before the prompt, with no total) | A | "Help me choose"; restore | answer → next question or reveal; Undo; "Just tell me" (`recommendNow()`); "Start over" → home |
 | Reveal | A | engine step `.recommend`; restore | refine chips (stay); alternative tile → `session.choosing(dishId)` (G1, stay); bookmark (save, stay); "I'm having this" → Nearby cover (the only way in, D12); "Start over" → home |
-| No dish fits | A | engine step `.noDishes` | Undo last answer; "Edit restrictions" → Restrictions sheet (D10); "Start over" |
+| No dish fits | A | engine step `.noDishes` | "Undo" the last act, when the session has one (a refine ran out of dishes); "Edit restrictions" ("Edit" when restrictions alone empty the list) → Restrictions sheet (D10); "Start over" |
 | Nearby (map + place rows + place chips) | B | `router.openNearby` from "I'm having this" | Directions → Apple Maps (app backgrounds); place link → provider page; bookmark; close → reveal |
 | Nearby: location ask (explain first) | B | `LocationNeed.notDetermined` | "Use my location" → system prompt; "Type a place" |
-| Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | "Type a place"; "Open Settings" (denied only); "Try again" (unavailable) |
-| Nearby: type a place (sheet) | B | any location state; "Change" on the "near …" line | submit → search with `OriginRequest.typed`; cancel |
+| Nearby: location denied / restricted / unavailable | B | `LocationNeed.denied`, `.restricted`, `.unavailable` | denied: the place field itself and "Open Settings"; restricted: "Type a place"; unavailable: "Try again", "Type a place" |
+| Nearby: type a place (sheet) | B | "Type a place" on a state; "Change" on the "near …" line | submit → search with `OriginRequest.typed`; cancel |
 | Nearby: place not found / lookup failed | B | `.placeNotFound(text)`, `.placeLookupFailed(text)` | edit text; "Try again" (lookup failed only); "Use my location" |
 | Nearby: offline | B | `NearbyState.offline` | "Try again" |
-| Nearby: no places | B | `NearbyState.empty` | "Type another place"; "Another dish" → close cover, reveal (D8) |
-| Nearby: places service down | B | `NearbyState.providerDown` | "Try again"; "Another dish" |
-| Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; swipe: remove, "Forget this dish"; a saved place shows its looked-up name, or a dish-only row (D9); close |
-| Settings | D | Decide corner button | Restrictions; Reset taste (confirm); data switch; Delete everything (confirm, D6); Acknowledgements; close |
+| Nearby: no places | B | `NearbyState.empty` | "Type a place"; Undo chip after a refinement; "Close" → reveal (D8) |
+| Nearby: no places service answered | B | `NearbyState.providerDown` | "Try again" |
+| Meals (Saved / History segmented) | C | Decide corner button | "Did you eat it?" Yes/No; each row's "More" menu: Remove, "Forget this dish" (asks once, in a sheet over the rows; no swipe in v1); a saved place shows its looked-up place row with Directions, or a dish-only row (D9); close |
+| Settings | D | Decide corner button | Restrictions; data switch with "What's shared"; Reset taste (confirm); Delete everything (confirm, D6); Privacy policy and Support (web pages, `SettingsLinks`; section 5); Acknowledgements; close |
 | Restrictions (sheet) | D | Settings; first-launch card; No dish fits | save → `restrictions.save`, then `StoreEvents.restrictionsChanged` (1.4); cancel |
 | Acknowledgements | D | Settings | close |
 
@@ -85,6 +85,16 @@ has a way forward (DesignDoc §2, Empty and error states).
 writer bumps and the readers watch: `restrictionsChanged`, `tasteErased`
 (Reset taste, Forget dish, Delete everything), `mealsChanged`. This is the
 only way one area learns another area wrote to the store.
+
+A write that adds or removes a saved meal raises `mealsChanged` once it
+succeeds, never when it throws, whichever area makes it: Decide's
+bookmark, Nearby's, Remove on a Meals saved row and Delete everything.
+Remove on a Meals history row and an answer to "Did you eat it?" raise
+it too. Decide reads it for its bookmark and Meals for its rows. A Meals
+act reads the store itself, so Meals does not read again for the rise it
+made. `check_saved_meal_writes` (`scripts/lint_design.py`) fails a
+function in WSIEFeatures that saves or removes a saved meal and does not
+raise it.
 
 - On `restrictionsChanged`, A calls `DecideModel.rebuild()` (2.5), the same
   path a relaunch uses. A revealed dish then never breaks a restriction the
@@ -117,6 +127,7 @@ struct FeatureDependencies {
     let placeLookup: any PlaceLookup            // WSIEServices/Places/PlaceLookup.swift; install-bound (G3)
     let location: any LocationProviding         // for authorization() / requestAuthorization()
     let directions: any DirectionsOpening
+    let map: MapSurface                         // what Nearby draws its pins on; live: .mapKit, Apple's map
     let telemetry: any TelemetryRecording
     let clock: WallClock                        // the store's clock; features never call Date()
     let timeZone: TimeZone
@@ -164,8 +175,9 @@ and the privacy manifest do, and so does copy that names or credits Yelp: it
 reads `FeatureDependencies.asksYelp`, which is the search's own source list
 (design/DesignDoc.md, "With Yelp off in the build"). The `beta` lane
 uploads no archive whose value differs from the file's
-(`scripts/ci/check_archive_switch.py`). Fixtures build their own provider
-lists, so the tour shows both sources whatever the switch says. Checks:
+(`scripts/ci/check_archive_switch.py`). Nearby's fixtures build
+their own provider lists, so the tour shows both sources whatever the switch
+says; Settings' fixture has the shipped value. Checks:
 section 5.
 
 After the first frame, detached tasks run, each after the one before:
@@ -350,7 +362,7 @@ fails on a field the table misses and on a root sender the shell's
 |---|---|---|
 | Telemetry (`TelemetryClient`) | root: `setEnabled(false)`, awaited. It drops the queue, stored events too, and every request checks its batch's consent epoch as it goes out, so a flush under way sends nothing from before | `TelemetryTests.turningItOffStopsAFlushUnderWay`, `TelemetryTests.turningItOffWhileTheFlushChecksTheNetworkSendsNothing` |
 | Attest registration (`AppAttestClient.prepare`, run by `AttestRegistration`; with the Yelp switch off, `NoAppAttest.prepare`, which sends nothing) | root: cancels the task. A cancelled `prepare` starts no request, even once Apple has attested the key | `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `AttestRegistrationTests` |
-| Place search (`places`; it holds the id only through `YelpEdgeProvider`, with the Yelp switch on) | `.nearbyModel` (branch B): `NearbyModel` cancels its search when the cover closes | owed by branch B (5) |
+| Place search (`places`; it holds the id only through `YelpEdgeProvider`, with the Yelp switch on) | `.nearbyModel` (branch B): `NearbyModel` cancels its search when the cover closes | `NearbyModelTests.closingTheCoverCancelsTheSearchAndAsksNoMore` |
 | Place lookup (`placeLookup`, `LivePlaceLookup`) | root: `stop()`, awaited (6.3; section 5). The Meals model also cancels its lookups when the sheet closes | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`; `MealsModelTests.aCancelledLookupAsksForNoFurtherRef` |
 
 Every sheet closes Nearby (`AppRouter.present`;
@@ -459,14 +471,26 @@ struct RevealState {
 Engine calls are synchronous on the main actor (2.3), so there is no
 working, pending or refining state. `RefineResult.noStrictImprovement(closest:)`
 becomes `notice`; the closest pick (if any) shows as a tile whose tap
-calls `session.choosing(closest.dish.id)` (G1).
+calls `session.choosing(closest.dish.id)` (G1). That tile is tagged
+"Closest match" in place of its cuisine; a dish already in "Or maybe"
+leaves that row, so it shows once. The chip tapped leaves the row
+with the `errorShown` haptic, and VoiceOver hears "Nothing fits that
+better."; no sentence shows. The dish stays and does not replay, and the
+chip returns with the next dish (it could change nothing more for this
+one).
+
+No dish fits never follows an answer: answers only rank, and only
+restrictions and the refine chips remove dishes (engine-spec). So the state
+offers "Nothing fits." with "Undo" (the refine that ran out of dishes) and
+"Edit restrictions" when `canUndo`, else "Nothing fits your restrictions."
+with "Edit" (DesignDoc, Empty and error states).
 
 **`NearbyModel`** (B), one per `NearbyRoute`:
 
 ```swift
 enum NearbyPhase {
-    case asking(LocationNeed)               // explain screen before any prompt
-    case searching(previous: NearbyState?)  // skeleton rows, or old rows dimmed
+    case asking(LocationNeed)               // ask screen before any prompt
+    case searching(previous: NearbyState?)  // after results: their card, skeleton rows for the places; else the loading screen (skeleton rows only)
     case shown(NearbyState)
 }
 ```
@@ -474,29 +498,105 @@ enum NearbyPhase {
 | `NearbyState` (Services) | Screen |
 |---|---|
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
-| `.results(r)`, `r.source == .apple` | same, with the tag "Apple Maps" (`WSIETag`); no rating line |
-| `.results(r)`, `r.rung > 0` | title "No {dish} nearby." then "Places for {r.matchedTerm}" (D8) |
+| `.results(r)`, `r.source == .apple` | same, under the tag "Apple Maps"; no rating line |
+| `.results(r)` | title "Places for {r.matchedTerm}", the one title; on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
 | `.results(r)`, refine chips | Closer, Cheaper and Open now only when in `r.supportedRefinements`, what the provider that answered can apply: Yelp all three, Apple Closer alone |
-| `.results(r)`, `r.unappliedRefinements` or `r.unappliedQualifiers` not empty | one line: "{words} not applied to this search" |
+| any `.shown` state, a refinement in force | a tag per refinement (`NearbyModel.tags`): over the rows, or under a state's title. A button, "Remove Closer", that takes it off (`NearbyModel.remove(_:)`); plain when applied or when no provider answered, struck with VoiceOver value "not applied to this search" when in `r.unappliedRefinements` |
+| `.results(r)`, `r.unappliedQualifiers` not empty | a struck tag per diet word over the rows, under its label in the restrictions list ("Halal"), with the same value; not a button |
+| any other `.shown` state, a step to undo | an "Undo" chip |
 | `.empty` | "No places" state (D8) |
-| `.offline` | Offline state, "Try again" |
-| `.locationNeeded(.notDetermined)` | explain screen, then `location.requestAuthorization()` |
-| `.locationNeeded(.denied / .restricted / .unavailable)` | Location state; "Type a place" always offered |
+| `.offline` | offline symbol, "Offline", "Try again" |
+| `.locationNeeded(.notDetermined)` | ask screen, then `location.requestAuthorization()` |
+| `.locationNeeded(.denied / .restricted / .unavailable)` | Location state; a way to type a place always offered (denied: the field itself) |
 | `.locationNeeded(.placeNotFound(t) / .placeLookupFailed(t))` | type-a-place sheet with `t` kept |
-| `.providerDown` | Places service down state |
+| `.providerDown` | No places service answered state |
 
 The model keeps an undo stack of `(NearbyRequest, focus: Place.ID?)`.
 Closer, Cheaper and Open now call `NearbyRequest.refined(_:current:)`;
-"Another place" moves `focus` with `PlaceResults.place(after:)` and does
-not search. The rows show 3 places starting at `focus`, in wrap order
-(PROGRESS: up to 3 places and 3 pins in v1). Searches are async; a result
-for a request the user has since replaced is dropped.
+Open now is a toggle, and a tap while it is on turns it off. A refine
+chip that would not change the search, or that the provider cannot apply,
+is hidden. Closer and Cheaper chips only go further; the tag takes any
+refinement off. The filters outlive a relaunch and the undo steps do not, so every refinement
+in force has its tag wherever a search's outcome shows: a tap takes it off
+and searches again, with an undo step
+(`NearbyModelTests.everyRefinementHasATagThatTakesItOff`).
+"Another place" moves `focus` with
+`PlaceResults.place(after:)` and does not search; it shows only when
+there are more places than rows. The rows show 3 places starting at
+`focus`, in wrap order (PROGRESS: up to 3 places and 3 pins in v1).
+Results pin the search to their resolved origin, so a refinement or Undo
+asks neither the location nor the geocoder again. Typing a place or "Use
+my location" starts a new search with no refinements and clears Undo.
+Searches are async, each in a task the model owns: a result for a request
+the user has since replaced is dropped, and closing the cover cancels the
+search in flight (`NearbyModelTests`). A save or unsave bumps
+`events.mealsChanged` once the write succeeds, never when it throws. The
+model starts from `restored` (2.5, "Nearby's slot"); a typed origin needs
+no location, so it skips the ask screen. Each time the filters or the
+chosen origin change, it hands the new `NearbySaved` to `save` once; a
+pinned origin, Another place, a retry or an Undo that lands on the same
+value saves nothing. The type-a-place sheet stays up while its search
+runs, "Search" busy; the answer closes it unless the place was not found
+or the lookup failed. A typed place not found, or a failed lookup, opens
+the sheet with the text kept, also after a relaunch from `restored`; any
+other search (a refinement, Undo) leaves the sheet as it was. When the app comes back to the front on location denied or
+restricted and location is now allowed, the search runs again
+(`becameActive`); otherwise nothing changes. That includes the ask
+screen: the system prompt sends the app inactive and back, and "Use my
+location" already runs the one search. `errorShown` plays when the
+problem shown changes: a search keeps the problem it started from
+(`errorKey(of:)`). A search started while another runs keeps the screen
+the first one started from behind the spinner. "Try again" (`retry`)
+runs the same search and shows only on location unavailable, offline
+and service down. The search cache (`PlaceCache`) never
+holds those: offline and location end the search before any provider,
+and a provider failure is not stored. So "Try again" always asks again;
+a retry of a search that did answer is served from the cache, which is
+meant.
 
 **`MealsModel`** (C): `segment: .saved | .history`, `saved: [SavedMeal]`,
 `history: [MealHistoryEntry]` (`MealHistoryRepository.defaultLimit`),
-`places: [PlaceRef: PlaceDisplay]` filled by `placeLookup` (G3, D9); a
-ref with no entry is a dish-only row. The phase 8 placeholder keeps the
-lookup's `Place` there and asks once per ref after each load.
+`places: [PlaceRef: Place]` filled by `placeLookup` (G3, D9), in memory
+only; a ref with no entry is a dish-only row. Each saved row on screen
+asks for its ref once per load (`lookUp`): a ref counts as asked only once
+a lookup for it finished un-cancelled, and calls that overlap all reach
+the lookup, which joins them into one ask per ref (R4). An answer from an
+earlier load is dropped, and each load drops places older than
+`PlaceCache.defaultLifetime`, so a row off screen keeps no old Yelp
+content, and lets rows ask again, even if its read fails; a cancelled
+ask stores nothing and asks no further ref, and the row asks again when it shows. `resume()`, on open
+and each time the scene becomes active: until a read went through it
+reads the store first, so the rows show at once; then it resumes the
+lookup, and only then may rows ask (`lookupsOpen`, then a new read on
+each later call). A later call drops aged places before it waits for the
+lookup, so none shows after a long suspension. One read per call, so a
+failing store shows its error once. One rule (`MealsPlaceLine.of`)
+decides a place's line: a Yelp place shows only with a Yelp business
+link, stars and a review count (5); missing any one, with the Yelp
+switch off (2.1), or for a source with no rule, the row is dish-only. An
+Apple place shows the "Apple Maps" tag. Directions shows only when
+`DirectionsLink` has a URL, and its haptic plays once Apple Maps opened;
+a second tap for the same place while Apple Maps is opening does
+nothing. A place with no price, category or address (blank counts as
+none) has no line under its name.
+A failed read after the first keeps the rows and offers "Try again" on
+the error line. The model holds a failed read (`loadFailed`) apart from a
+failed act (`actFailure`): only a read that goes through clears the first,
+the next act clears the second, and both lines show if both hold. Remove
+has no undo: saving again makes a new meal and a new `saved` event.
+
+*Rows built.* Each list is a plain `VStack` over a window of its rows
+(`MealsList`, `MealsWindow`), not a lazy stack: rows in a `LazyVStack` failed the
+Dynamic Type audit, and the same rows in a plain one passed (DesignDoc §6).
+A plain stack builds every row it is given, and History alone may hold 500,
+so the window opens at one page of 20 and grows by a page when the last
+built row comes on screen. Why 20: the shortest row is the 44 pt "More"
+button and the 24 pt gap, 68 pt, so the tallest phone toured (956 pt)
+shows at most 14. Each segment has its own count. A reload keeps it, held
+to the rows left and never under a page, because every Remove and answer
+reloads; only opening the sheet goes back to one page. A row is on screen
+when `onScrollVisibilityChange` says half of it shows; only then does it
+have a key to ask for its place under (`lookupKey(for:onScreen:)`).
 
 **`SettingsModel`** and **`RestrictionsModel`** (D): restrictions as
 `RestrictionSettings`, preset rows from `catalogue.vocabulary.restrictions`
@@ -542,7 +642,10 @@ the runner bound (engine-spec section 7, "Timing").
 
 ### 2.4 When each learning event is logged
 
-`sessionId`: a lowercase UUID per engine session. `mode`: `Session.mode`.
+`sessionId`: a lowercase UUID per engine session. `mode`: the act that
+began the session, kept in `SessionStart.mode`: guided for "Help me
+choose", instant for "Just tell me". Not `Session.mode`, which stays
+guided when "Just tell me" changes nothing (one dish passes, or none).
 `slot`: always nil, since no engine code reads `HistoryEvent.slot`; owner
 engine, changes when learning reads it.
 
@@ -550,31 +653,91 @@ engine, changes when learning reads it.
 |---|---|---|---|
 | Session starts asking | `settings.setPreviousOpener(question.id)`, after `SessionStart` has read the old value (2.5) | — | `session_started` |
 | Question answered | — | — | `question_answered` (`questions`) |
-| Primary dish card on screen (end of the reveal timeline, `WSIERevealTimeline`), once per dish per session | `events.record(.impression, dishId:sessionId:mode:)` | impression | `dish_shown` (`mode`, `first`, `milliseconds` since session start) |
-| Alternative tile at least half visible (`onScrollVisibilityChange`, compile risk), once per dish per session | `events.record(.impression, …)` | impression | — |
+| Primary dish card on screen (the reveal has settled, `.wsieRevealSettled`, which shortens under Reduce Motion; at once for a still reveal), once per dish per session | `events.record(.impression, dishId:sessionId:mode:)` | impression | `dish_shown` (`mode`, `first`, `milliseconds` since session start) |
+| Alternative tile seen (`DecideTileSight`: half of it in the scroll view's visible region and half above the pinned bar), once per dish per session | `events.record(.impression, …)` | impression | — |
 | Alternative tile tapped | — (`session.choosing`, G1) | — | — |
 | "Not this" chip | `events.record(.rejected, dishId: <the dish>)` | rejected | `dish_rejected` |
 | Any other dish chip | — | — | `dish_refined` |
-| "I'm having this" | `history.record(dishId:sessionId:mode:)` (writes `accepted` in the same transaction) | accepted | `dish_accepted`; `guided_completed` when guided |
+| "I'm having this", once per session and dish: a later tap opens Nearby over the same entry and writes and sends nothing | `history.recordOnce(dishId:sessionId:mode:)` (writes `accepted` in the same transaction) | accepted, only when `isNew` | `dish_accepted`, only when `isNew`; with it, `guided_completed` once per guided session, however many dishes it accepts |
 | Bookmark on reveal | `savedMeals.save(dishId:place: nil, sessionId:mode:)`; `saved` only when `isNew` | saved | `meal_saved` |
 | Bookmark on a place row | `savedMeals.save(dishId:place: place.savableRef, …)`; hidden when `savableRef` is nil | saved | `meal_saved` |
 | Unsave | `savedMeals.remove(dishId:place:)` | — (the event stays) | — |
 | Places shown | — | — | `places_shown` (`source`, `rung`, `milliseconds`) |
-| Directions | `events.record(.directions, …)`, then `history.attachPlace(ref, to: route.historyEntryId)` | directions | `directions_opened` (`source`) |
+| Directions | `events.record(.directions, …)`, then `history.attachPlace(ref, to: route.historyEntryId)` | directions | `directions_opened` (`source`), only when Apple Maps opened |
 | Provider link opened | — | — | `place_opened` (`source`) |
 | "Did you eat it?" Yes | `history.confirm(id, ate: true)` (logs `confirmedEaten` only if `mayLearn`) | confirmedEaten | `meal_confirmed` |
 | "Did you eat it?" No | `history.confirm(id, ate: false)` | — | — |
+| Remove (Meals history row) | `history.remove(id)` | — (the events stay) | — |
+| Directions (Meals saved row) | — (not a session choice: no event, no `attachPlace`) | — | `directions_opened` (`source`) |
 | Leaves a guided session with no reveal (Start over, or the snapshot expires) | — | — | `guided_abandoned` |
 | Reset taste | `store.resetTaste()`; snapshot cleared | — | — |
-| Forget this dish (Meals row) | `events.forgetDish(dishId)`; snapshot cleared | — | — |
+| Forget this dish (Meals row, after one confirmation) | `events.forgetDish(dishId)`; snapshot cleared; `tasteErased += 1` | — | — |
 
 Impressions come only from the view's `model.dishDidAppear(_:)`, never
 from model code that runs before the dish shows (the old prototype's bug,
-PLAN); the model keeps a `Set` of ids logged this session. A write error
-is logged and never blocks the screen; a failed save or confirm leaves
-the toggle unchanged and plays `WSIEHaptics` error feedback. A nil
+PLAN); the model keeps a `Set` of ids logged this session. A reveal that
+ends under a sheet or the Nearby cover (a rebuild under a closing
+Restrictions sheet) is not on screen: it logs when the router clears
+both, through `model.coverDidClose()`, never on a timer. A write error
+is logged. When the write is the act (a session start, "I'm having
+this", the bookmark, the intro flag, a confirm), a failure changes
+nothing on screen and plays `WSIEHaptics` error feedback; a write beside
+an act (an event, the snapshot) never blocks it
+(`DecideFailedWriteTests`, through the data layer's fault hook). A nil
 `TelemetryEvent.init?` is a bug: `assertionFailure` in Debug, dropped in
 Release. Dish ids go through `knownDishIDs.id(_:)` only.
+
+No act on the reveal (a chip, a tile, Undo, the bookmark, "I'm having
+this", Start over) runs before the reveal has settled uncovered, or while
+a sheet or the Nearby cover is over it, so none logs an impression,
+`dish_shown` or `dish_accepted` for a dish not yet seen, and a second tap
+as Nearby opens does nothing: it cannot change or end the session Nearby
+was opened for. One rule holds every act of every Decide screen to this
+and to the revision below (`DecideModel.takesAct(on:)`), and a new act
+starts with it. On the reveal the view also takes no tap
+while an act may not run, and VoiceOver skips those controls until the
+reveal has settled
+(`DecideModelTests.noRevealActRunsBeforeTheRevealHasSettled`,
+`noRevealActRunsUnderASheet`).
+
+"I'm having this" is one decision per dish and session. The rule sits in
+the store, not in the model: `MealHistoryRepository.recordOnce` looks for
+the session's entry for the dish in the transaction that would add one,
+so it holds for every caller and across a relaunch, which keeps the
+session's id. An answered entry is reused; one removed in Meals no longer
+counts, so the next tap adds one (`MealHistoryRepositoryTests`,
+`DecideModelTests.havingThisAgainReopensNearbyOverTheSameEntry`).
+
+`guided_completed` belongs to the session, not to the dish: the model
+sends it with the session's first accepted dish and keeps that in the
+snapshot, as it does the dishes sent as `dish_shown`
+(`DecideModelTests.aGuidedSessionCompletesOnce`).
+
+Every `DecideModel` act a view sends names the screen it was drawn on.
+`DecideModel.revision` counts
+the screens shown, home too; the root hands each screen its revision as a
+value, each act passes it back (`on:`), and the model refuses an act whose
+screen has been replaced (`isShowing(_:)`). So a late second tap never
+answers the next question, starts a second session or acts on a dish not
+yet seen. A tap on a screen already drawn is that screen's own. A refine
+that found nothing better keeps its screen, so the model also refuses a
+second tap on its chip (`refusedRefinements`). A refused act is silent; only one that ran and failed plays the
+error haptic (`DecideActResult`). A new act takes `on:` and joins
+`DecideModelTests.LateAct`, which every rule here is tested over, or has
+its own test if a reveal cannot take it (`anActOnAReplacedScreenDoesNothing`,
+`aDoubleTapStartsOneSession`,
+`aLateSecondTapLeavesTheNextQuestionUnanswered`).
+
+A tile counts as seen by the part of it above the pinned bar.
+`WSIEPinnedActionLayout` gives its content the bar's top
+(`wsiePinnedBarTop`, nil at accessibility text sizes, where the action
+scrolls with the page and covers nothing, and minus infinity until the
+bar is first measured, so no tile counts as seen before then), and
+`DecideTileSight` needs
+half the tile in the scroll view's visible region and
+`WSIEPinnedBar.isSeen(frame, barTop:)`, which asks for half above the
+bar. Test:
+`DecideTileSightTests` (a tile under the bar is never reported).
 
 ### 2.5 Rebuild: one path for relaunch and restriction changes (D4, D15)
 
@@ -585,6 +748,7 @@ last), and the session's start:
 
 ```swift
 struct SessionStart: Codable, Hashable {    // WSIEFeatures/Decide, A
+    let mode: SessionMode           // the act that began it (2.4)
     let seed: UInt64
     let previousOpener: String?     // read before this session stored its own opener
     let timeZoneId: String
@@ -597,12 +761,15 @@ store.startSession(timeZone:seed:temperatureC:)`. `SessionInput`
 (WSIEData) holds the context and the mark as one value; only the store
 makes one (its initializer is internal), so no caller holds a context
 without its mark. The model takes it apart at once: `input.context`
-starts the engine session, which keeps it, and `input.mark` goes with
-that session in one value for the session's life (`LiveSession`), so
-"Start over" drops both. `show` refuses a session whose context is not
-the live one's (it returns false and stores nothing), so no session that
-read a different history is stored against the live mark
-(`DecideModelTests.showRefusesASessionThatIsNotTheLiveOne`).
+starts the engine session, which keeps it, and that session, its id and
+`input.mark` become one value for the session's life (`LiveSession`,
+private to `DecideModel.swift`), so "Start over" drops all three. Only
+two things make one: a `SessionInput` (a live start, a rebuild or a
+restore) and a step of the live one, which keeps its id and mark. `show`
+takes only that value, so no session that read a different history can
+show, save or log against the live mark, and no check at run time is
+needed (`DecideModelTests.everyRebuildKeepsTheStartsMark`,
+`twoModelsOneStoreOnlyTheNewerStartSaves`).
 Nothing stores `input`, so no second copy of the context can drift from
 the session's own. Each save passes the mark to the store, which keeps
 it in the snapshot row.
@@ -633,15 +800,36 @@ mark writes nothing.
    the same session, so `actions.count` does not grow; `refining` gives
    `.noStrictImprovement`; `choosing` gives nil) is dropped from the
    session but kept in the model's list, so loosening a restriction later
-   brings it back. Any drop sets `notice = .updatedForRestrictions`
-   ("Updated for your restrictions"). After a restriction change most
-   answers drop and the user answers again; expected, not a bug (D17).
+   brings it back. A drop is an act that changed the session when made
+   and changes nothing now; any drop sets `notice =
+   .updatedForRestrictions`, on a rebuild, a restore or an Undo. No
+   sentence shows: a rebuild or an Undo with a drop plays the reveal (a
+   rebuild's waits until the Restrictions sheet has gone), and VoiceOver
+   hears "Updated for your restrictions." before the dish. A restore
+   shows its dish still. The opening "Just tell me" is kept even
+   when it changed nothing live (one dish passes, or none), so it is no
+   drop then. After a restriction change most answers drop and the user
+   answers again; expected, not a bug (D17).
 
 Why the mark and step 2: else the session's own opener is
 `previousOpener`, which the planner skips as a first question
 (`Planner.swift:170`), and its own impressions are in history. Measured
 (same harness): a plain fresh context reached the same step in 0 of 60
 sessions; one set back to the start in 60 of 60.
+
+**A rebuild that cannot read** fails closed: the hard filter runs before
+anything shows, so no session built under the old restrictions may stay
+on screen or take another act. When `sessionInput(asOf:)` throws after a
+restriction change, the model leaves the session as Start over does
+(snapshot cleared, `guided_abandoned` if a guided session showed no
+dish), home shows, the model announces "Something went wrong." to
+VoiceOver (D7's line; no copy names this case), and the root plays the
+error haptic when `DecideModel.failedRebuilds` changes; no sentence
+shows. `DecideArea.root` is keyed by its model, so the new model that
+Delete everything brings is a new view, and no counter is compared across
+two models. An Undo that cannot read changes nothing and returns false
+(`DecideFailedWriteTests.aRebuildThatCannotReadLeavesTheSession`,
+`anUndoThatCannotReadKeepsTheScreen`).
 
 **History as of the start** (data layer). The event log shrinks only at
 a live start and on the three erases (Reset taste, Forget dish, Delete
@@ -711,43 +899,61 @@ the old shape, is kept out by the compiler, not a test:
 
 | Field | Why |
 |---|---|
-| `version` | any other version is dropped, as the telemetry queue does |
-| `SessionStart`, the acts | input to `rebuild()` |
+| `version` | any other version is dropped, as the telemetry queue does. Still 1: it moves only once a build has shipped a snapshot, and none has, so a changed field makes only a developer's own snapshot unreadable, and that one is dropped too |
+| `SessionStart`, the acts, and for each act whether it changed the session when made | input to `rebuild()`; only an act that applied live counts as a drop |
 | `sessionId`, dish ids already logged as impressions | a relaunch does not log twice |
+| dish ids already sent as `dish_shown`, in order | a relaunch does not send `dish_shown` twice, keeps `first` right, and knows a guided session showed a dish (no `guided_abandoned`) |
+| whether `guided_completed` was sent | a relaunch does not send it twice |
 | none: the age is G4's `saved_at` column (store clock); the bytes keep no second copy | the restore window (D5) |
 | none: the mark is G4's four mark columns (`SessionSnapshot.mark`) | rebuild and save (2.5) |
 
-No encoded `Session`, mark, context, history or restriction text is kept. Saved
-on each user act (debounced) and on `.background`; restored when younger
-than D5's window; cleared by Start over, by the next live start
-(`startSession`), and inside the Reset taste, Forget dish and Delete
-everything transactions (G4).
+No encoded `Session`, mark, context, history or restriction text is
+kept. Saved on each user act (acts are taps, so no debounce), after the
+act has shown, so a failed save never blocks or undoes it, and on
+`.background`; restored when younger than D5's window; cleared by Start
+over, by the next live start (`startSession`), and inside the Reset
+taste, Forget dish and Delete everything transactions (G4). A restore
+clears it and shows home, as for another `version`, when
+`sessionInput(asOf:)` throws `HistoryMark.RebuildError.readRuleChanged` (an update changed how
+history is read since the start); any other failed read keeps it. If
+Start over's `clear()` fails, the screen still goes home with no error
+haptic (leaving, the act asked for, is done on screen, and the person can
+do nothing about the fault), the snapshot of the session they had stays
+for a relaunch inside D5's window to restore, and the next live start
+clears it (`DecideFailedWriteTests.aFailedClearStillGoesHomeAndTheNextStartClears`).
 
 Epoch: the shell hands each area model a reader,
 `readEpoch: SnapshotEpochReader` (`@MainActor () throws ->
 SessionSnapshotRepository.Epoch`, in `Shell/AppShell.swift`), through
 `DecideArea.makeModel(deps:router:events:readEpoch:)`; the Nearby
 cover's saves go through the shell, which takes a reader for each cover.
-The model calls it before each `save` and passes the result (not in the
-bytes) with the session's mark (`LiveSession.mark`), from every session
-it starts, Start over and rebuilds included; it never calls
+The model calls `readEpoch()` before every write and keeps no copy: it
+passes the result to `save` (not in the bytes) with the live session's
+mark (`LiveSession.mark`), and every other write (events, history,
+bookmarks, the opener, the intro flag, Start over's `clear()`, and the
+live start, since `startSession` trims the log and clears the snapshot)
+goes ahead only when the call returns; it never calls
 `sessionSnapshot.epoch()` itself. The readers of one
 install share one cached epoch, read from the shell's store. The shell
 reads it when it hands out a reader and none is cached, so the epoch is
 pinned at launch (or at the rebuild after a wipe), before any later
 save. A read that throws leaves it empty, so the next call reads again
-and one failed read costs at most one save, not the rest of the run.
+and one failed read costs at most one write, not the rest of the run.
 Only Delete everything moves the epoch, and only through the shell, so a
 read that comes late still gets the launch's epoch. Once the wipe of Delete
 everything has gone through, before the rebuild, the shell ends the
 generation: every reader handed out before throws `SaveError.staleEpoch`
 for ever, even one that never read, so a replaced model can never take
-the new install's epoch. This covers the rebuild a wipe sets off:
+the new install's epoch and writes nothing. This covers the rebuild a wipe sets off:
 Delete everything clears the restrictions, so `restrictionsChanged`
-rebuilds the pre-wipe session, and its reader refuses. The new models
+rebuilds the pre-wipe session, and its reader refuses; so does the
+reader of a model the shell keeps behind the restart screen because its
+rebuild failed. The new models
 get new readers. A save after Delete everything throws `staleEpoch` and
 writes nothing; A drops the error, and the live session stays on screen
-unsaved. Reset taste and Forget dish do not move the epoch, and nor does
+unsaved. Once a newer live start has run, the store refuses a save under
+an older mark (`endedSession`), and A drops that error the same way.
+Reset taste and Forget dish do not move the epoch, and nor does
 a live start. A relaunch that restores a
 `SessionSnapshot` saves under the reader's epoch too: the store holds
 only the current install's snapshot (Delete everything clears it), so
@@ -854,9 +1060,9 @@ these. The shell writes all four with placeholder bodies in phase 8.
 
 | Area | Seam the shell calls | What the area may call |
 |---|---|---|
-| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:readEpoch:)`, with `readEpoch: @escaping SnapshotEpochReader` (2.5, "Epoch"); on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `events.restrictionsChanged` (read) |
+| A | `DecideArea.root(model:)`; `DecideArea.makeModel(deps:router:events:readEpoch:)`, with `readEpoch: @escaping SnapshotEpochReader` (2.5, "Epoch"); on the model, `restoredRoute(for:) -> NearbyRoute?` at launch (2.5, "Nearby's slot") | `router.openNearby`, `router.present(.meals / .settings / .restrictions)`, `router.sheet` and `router.nearby` (read), `events.restrictionsChanged` (read), `events.mealsChanged` (read, and `+= 1` after a bookmark) |
 | B | `NearbyArea.cover(route:deps:router:events:restored:save:)`, with `restored: NearbySaved?` and `save: @MainActor (NearbySaved) -> Void` (2.5, "Nearby's slot") | `router.closeNearby()`, `events.mealsChanged += 1`, `save` |
-| C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read) |
+| C | `MealsArea.sheet(deps:router:events:)` | `events.tasteErased += 1`, `events.mealsChanged` (read, and `+= 1` after Remove on either list and after an answer) |
 | D | `SettingsArea.sheet(deps:router:events:env:)`, `SettingsArea.restrictions(entry:deps:router:events:)` | `events.restrictionsChanged += 1`, `events.tasteErased += 1`, `await env.deleteEverything() -> WipeOutcome`, `try await env.setTelemetryEnabled(_:)` and `env.telemetryEnabled() -> Bool` (2.1, "The data-sharing switch"), each through a closure |
 
 `check_seams` (`scripts/lint_design.py`) holds this table to the code: each
@@ -873,6 +1079,10 @@ cover read it from the environment too. An area reads it as
 calls `play`; it never makes or hosts a player. Only the app's shell
 (the public init) plays; a shell from the internal init, which fixtures
 and most tests use, gets a silent player that still records `lastEvent`.
+A haptic confirms an act after it has run: Decide's acts return whether
+they took (`Bool`, or `DecideActResult` where a failure has the error
+haptic), and the view plays the act's haptic only then. An act refused
+because its screen has gone plays nothing (2.4).
 
 **Delete everything** belongs to the shell (`AppShell.deleteEverything()`,
 reached through `env`, async): the root's `stopSending` (awaited; 2.1),
@@ -884,7 +1094,7 @@ told the delete failed once the wipe has gone through:
 | Outcome | When | What the person sees |
 |---|---|---|
 | `.deleted` | wipe and rebuild both went through | every sheet and the cover close (their models hold the old dependencies); Decide on a new model, the first-launch card back (D11) |
-| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed. Nothing was removed." (placeholder heading: "delete failed, nothing was removed") until the next confirmation starts; sending resumes (`resumeSending`, 2.1) and the app goes on as before |
+| `.nothingRemoved` | the wipe threw; it runs in one transaction, so nothing went | Settings says "Delete failed." until the next confirmation starts; sending resumes (`resumeSending`, 2.1) and the app goes on as before |
 | `.deletedRestartNeeded` | the wipe went through, the rebuild threw (the store could not give the new install id) | every sheet and the cover close, `RootScene` shows only the restart screen and the background hook saves no session: "Everything was deleted." / "The app could not restart itself. Try again, or close and reopen it."; "Try again" runs the rebuild again. The old models are never shown again, since their data is gone, and telemetry stays off (the old client went off before the wipe, and no new one was built; 2.1) |
 
 `AppShellTests` covers the three outcomes and the order of the steps; the `shell-restart-needed` tour
@@ -911,6 +1121,22 @@ shell PR and the branch merges `main`.
   `extension TourID { enum Decide { … } }`, mirroring
   `WSIEFeatures/<Area>/<Area>IDs.swift`. The lint check that ties `TourID`
   to the design ids is extended to these pairs (phase 8).
+  The UI tests run only on a Mac, so `check_ui_test_ids`
+  (`scripts/lint_design.py`) holds them to the features on every machine: a
+  UI test finds an element by its id, not by its words; an area's own
+  `*Tour.swift` may check words, if the area's sources hold the same
+  string; every area id a test reads is declared; and the area's code uses
+  every id of its `<Area>ID`. An id passed to a primary button
+  is built in the tour file with `AuditPolicy.primaryID`, and no other id
+  is, since the button prefixes it; pass it as `identifier:` in the
+  button's own arguments, not through a variable. So a feature may reword a
+  button without a change to the UI tests, and one that removes a button
+  must remove its id and the step that taps it. The button that closes a
+  sheet or the cover without saving is its area's `close`, whatever its
+  word. Only the Mac run sees an id that moved to another screen, or one
+  screen of several that lost its `close`. An `AuditBaseline.json` entry
+  names its element's id and label, so a new id or a new word changes its
+  entries too.
 - **Weights and baseline.** `TourWeights.json` and `AuditBaseline.json`
   stay single files. State names start with the area (`shell-`,
   `decide-`, `reveal-`, `nearby-`, `meals-`, `settings-`); with sorted
@@ -966,6 +1192,7 @@ starts from these and each fixture changes only what its row says:
 | engine | `Engine(catalogue: .bundled())`, seed fixed per fixture |
 | places | `RestaurantSearchCoordinator` over `FixtureProvider.yelp()`, `FixtureProvider.apple()`, `FixedLocationService(authorization: .authorized)`, `FixedGeocoder()`, `FixedReachability(online: true)`, `PlaceCache()`, `SearchActivity()`. Each fixture provider supports the refinements its real provider does and leaves the same diet words unapplied, by the same rule (`supportedRefinements`, `unappliedQualifiers`; `FixtureProviderTests`). With `parts.asksYelp` false, search and the place lookup ask Apple alone, as with the Yelp switch off (2.1). |
 | directions | `RecordingURLOpener()` |
+| map | `MapSurface.plain`: the pins spread over `surfaceSunken`, north up and east right, no text, no network (`Nearby/PlainMap.swift`). Every element of a fixture's screen is then ours, and the audit reads the same screen each run. A fixture whose row below says so draws Apple's map |
 | telemetry | `RecordingTelemetry()` |
 | attest | none (`NoAppAttest`, never reached: no `YelpEdgeProvider`) |
 | place lookup | `FixturePlaceLookup()` over `PlaceFixtures` (`.recorded`) |
@@ -1010,7 +1237,9 @@ fixture `AppShell` (`shell.present(_:fixture:)` or
 sheet height, safe areas and large text are those of the real
 presentation. Every view that presents a sheet or cover applies
 `.behindPresentation(_:)` before it (the lint checks this), which takes
-the screen underneath out of the accessibility tree: the tour then sees
+the screen underneath out of the accessibility tree. Settings applies it
+too to its home page while a confirmation or "What's shared" covers it in
+the same sheet. The tour then sees
 one `tour.end` and the clear-top check reads the sheet alone. It sets the
 flag on one container (`accessibilityElement(children: .contain)`), since
 `accessibilityHidden(false)` on its own reaches every element inside and
@@ -1030,41 +1259,63 @@ measured seconds: see the end of this section.
 | shell-restart-needed | S | Delete everything, then a rebuild that throws (3.2) | restart screen with "Try again" | 40 |
 | decide-first-launch | A | intro not done | `.home(firstLaunch: true)` | 60 |
 | decide-home | A | — | `.home(firstLaunch: false)` | 50 |
-| decide-questions-1 | A | guided, no answers | `.asking`, first question (with "I stop asking as soon as I know.") | 50 |
-| decide-questions-2 | A | guided, one answer (first option) | `.asking`, second question, So far row | 50 |
+| decide-questions-1 | A | guided, no answers | `.asking`, first question | 50 |
+| decide-questions-2 | A | guided, one answer (first option) | `.asking`, second question, one answer sticker | 50 |
 | decide-questions-3 | A | guided, two answers (first option each) | `.asking`, third question | 50 |
 | reveal-guided | A | three answers | `.revealed`, reason cites answers | 90 |
 | reveal-instant | A | `recommendNow()` | `.revealed`, mode instant | 90 |
-| reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, "Ask without", disclosures, miss notice | 100 |
+| reveal-restricted | A | presets + one custom miss | `.revealed` with diet note, disclosures, miss notice | 100 |
 | reveal-refined | A | then `.lighter` | `.revealed`, contrast reason, Undo | 90 |
-| reveal-no-improvement | A | a refine that has none | `.revealed` with `notice` | 70 |
+| reveal-no-improvement | A | "Lighter" until no lighter dish is left | `.revealed` with a "Closest match" tile | 70 |
+| reveal-updated | A | a tile swap, then a custom entry the swapped dish breaks | `.revealed`, `notice` updated for restrictions | 90 |
+| reveal-ask-without | A | vegan, engine over the dishes with an item to leave off | `.revealed` with an "Ask without" line | 90 |
 | reveal-long-names | A | engine over `Catalogue(vocabulary:dishes:)` holding the 12 longest names | `.revealed` | 150 |
 | decide-no-dishes | A | every preset, then "Not this" until no dish is left | `.noDishes(canUndo: true)` | 60 |
-| decide-no-dishes-restrictions | A | every preset, then each pick's first ingredient as a custom entry until no dish passes | `.noDishes(canUndo: false)` | 60 |
+| decide-no-dishes-restrictions | A | every preset, then each pick's commonest ingredient in the catalogue as a custom entry until no dish passes | `.noDishes(canUndo: false)` | 60 |
 | nearby-yelp | B | defaults | `.shown(.results)`, source yelp | 90 |
 | nearby-yelp-down | B | Yelp `.failure(.unavailable)` | `.results`, source apple, `isFallback` | 90 |
 | nearby-fallback-rung | B | Yelp places on rung 2 | `.results`, `rung > 0` | 70 |
 | nearby-location-ask | B | `authorization: .notDetermined` | `.asking(.notDetermined)` | 50 |
 | nearby-location-denied | B | `.denied` | `.shown(.locationNeeded(.denied))`, no provider query | 50 |
-| nearby-type-place | B | denied, sheet open | type-a-place sheet | 70 |
+| nearby-type-place | B | results, sheet open ("Change") | type-a-place sheet | 70 |
 | nearby-place-not-found | B | `FixedGeocoder([:])`, typed "Nowhereville" | `.placeNotFound` | 60 |
 | nearby-place-lookup-failed | B | `FixedGeocoder(failure: .unavailable)` | `.placeLookupFailed` | 60 |
 | nearby-offline | B | `FixedReachability(online: false)` | `.offline` | 50 |
 | nearby-empty | B | both `.empty` | `.empty` | 60 |
+| nearby-empty-refined | B | restored with Closer asked for, `asksYelp` false, Apple `.empty` | `.empty` with a plain "Closer" tag, no Undo | 60 |
 | nearby-provider-down | B | both `.failure(.unavailable)` | `.providerDown` | 50 |
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
-| nearby-refined | B | Yelp down after Cheaper was asked: Apple results | unapplied "Cheaper" line, Undo, no Cheaper or Open now chip | 90 |
+| nearby-refined | B | restored with Cheaper asked for, Yelp down, then Closer | Apple results: plain "Closer" and struck "Cheaper" tags, each a button (`TourChecks.nearbyRefinementTags`), Undo, no Cheaper or Open now chip | 90 |
+| nearby-apple | B | `asksYelp` false, as in the first release | `.results`, source apple, not `isFallback`; Closer the one chip, no word of Yelp | 90 |
+| nearby-apple-map | B | as nearby-apple, `map` `.mapKit`: the one fixture on Apple's map (`AuditPolicy.liveMap`) | the same, with Apple's "Legal" link whole above the card (`TourChecks.nearbyMapLegalLink`) | 90 |
+| nearby-apple-refined | B | `asksYelp` false, then Closer | as nearby-apple, with Undo and a plain "Closer" tag (`TourChecks.nearbyRefinementTags`) | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
+| meals-saved-long | C | 21 saved meals, no places: one more than a page (2.2) | `.saved` list; the tour scrolls until row 21 is built, then back to the top | 350 |
+| meals-apple | C | 3 saved meals, 2 with Apple places | `.saved` list, each place tagged "Apple Maps" | 80 |
 | meals-saved-empty | C | empty store | empty state | 40 |
-| meals-history | C | 4 entries: 2 pending, 1 eaten, 1 not | `.history` list | 90 |
+| meals-history | C | 4 entries: the 2 newest pending, then 1 eaten, 1 not | `.history` list, asking "Did you eat it?" | 90 |
 | meals-history-empty | C | empty store | empty state | 40 |
 | meals-offline | C | saved meals with places, lookup fails | dish-only rows (D9) | 60 |
-| settings-home | D | 2 presets, telemetry on | Settings | 70 |
-| settings-restrictions | D | presets on | Restrictions | 90 |
-| settings-restrictions-not-recognised | D | custom "durian, PB&J" typed | entry parts: recognised + not recognised | 80 |
+| meals-forget-confirm | C | as meals-saved; Forget asked for the first row | the Forget sheet: "Forget this dish?", the dish, "Only its picks and passes are forgotten.", its two buttons | 80 |
+| meals-load-failed | C | saved meals; the store's fault hook fails Meals' first read | error and "Try again", no rows | 40 |
+| meals-reload-failed | C | as meals-saved; the fault hook fails the next read; reload | rows unchanged, "Can't load meals." and "Try again" above them | 80 |
+| meals-act-failed | C | as meals-saved; the fault hook fails the next write; Remove | rows unchanged, "Couldn't remove." | 80 |
+| settings-home | D | 2 presets, telemetry on, example addresses for the two links | Settings | 70 |
+| settings-restrictions | D | 2 presets, custom "allergic to peanuts and tree nuts" stored | Restrictions, both parts of the entry recognised | 90 |
+| settings-restrictions-not-recognised | D | custom "peanuts, durian" typed | entry parts: recognised + not recognised | 80 |
 | settings-reset-confirm | D | Reset tapped | confirmation | 50 |
 | settings-acknowledgements | D | — | Acknowledgements | 60 |
+| settings-delete-confirm | D | Delete everything tapped | confirmation | 50 |
+| settings-delete-failed | D | the store throws on the wipe (`faults.arm(.write)`), Delete everything confirmed | `.nothingRemoved`: "Delete failed." | 70 |
+| settings-load-failed | D | the store throws on the model's read (`faults.arm(.read)`), once | "Can't load settings." with "Try again" | 40 |
+| settings-restrictions-first-launch | D | intro not done, nothing stored, `.firstLaunch` entry | Restrictions titled "Anything to avoid?" | 90 |
+| settings-restrictions-rejected | D | "ox" typed | typed entry rejected, no Add | 90 |
+| settings-restrictions-load-failed | D | the store throws on the model's read, once | "Can't load restrictions." with "Try again", no Save | 40 |
+| settings-data-switch-on-failed | D | sharing off; the store throws on the write; switch turned on | switch on while the shell works, then back to off, "Couldn't save." | 40 |
+| settings-restrictions-retired | D | 2 presets, one id the catalogue does not offer (`paleo`) and the custom entry stored | the retired id with "No longer offered." and Remove; it stays in force until removed | 90 |
+| settings-whats-shared | D | "What's shared" tapped | the list of what sharing sends, the line of what it never sends; with Yelp on, also the line of what goes out either way (the fixture has the shipped value) | 50 |
+| settings-sharing-off | D | 2 presets, telemetry off (the default on a new install) | Settings, "Share usage data" off | 70 |
 
 Answers alone never reach `.noDishes`: only restrictions take a dish out
 for good, and "Not this" takes out the rest. Both recipes follow the
@@ -1072,13 +1323,13 @@ bundled catalogue, and `FixtureTests` runs every fixture and names any
 that misses, so a catalogue change that breaks one fails there, not as a
 wrong screenshot.
 
-39 states, about 2,850 s at small-ax3 before measuring. One state per
+61 states, about 4,700 s at small-ax3 before measuring. One state per
 question screen keeps each screenshot addressable and rerunnable on its
-own. All 39 are registered; `UITests/TourPending.json` lists none, since
-the gaps three waited on (G3, G5, G6) have merged. The first full tour
-(screenshots run 49243723279) measured all 39 in every configuration, and
-`TourWeights.json` stamps each weight with that run; no weight is stamped
-`"estimate"`. `tour-complete` fails if one comes back.
+own. All 61 are registered; `UITests/TourPending.json` lists none, since
+the gaps three waited on (G3, G5, G6) have merged. `TourWeights.json`
+stamps each weight with the run that measured it, or `"estimate"` for a
+state no full tour has reached; its `estimates` entry says what removes
+them. `tour-complete` fails while one is left.
 
 `nearby-loading` starts its search, waits until Yelp is asked, and checks
 the model still searches; the cover then starts its own search, which
@@ -1090,21 +1341,29 @@ asked for both places and found neither.
 The rule (DesignDoc §10, Workflow): no tour step passes 30 minutes; the
 heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
 `TOUR_STEP_BUDGET` (1,800 s), so each shard holds at most 1,380 s of
-states.
+states. The table sums `TourWeights.json` for the 79 registered states (18
+gallery, 61 from 4.2) and splits them over the shards of
+`TourMatrix.json`. Those two files are in force and the lint checks one
+against the other; a change to either updates this table.
 
-| Configuration | Gallery now | Feature states (est.) | Total | Shards needed |
-|---|---|---|---|---|
-| small-ax3 | 2,383 s | 2,850 s | 5,233 s | 4 (1,308 s each if even; `gallery-longPlaces` alone is 1,151 s), likely 5 for headroom |
-| small default | 759–874 s | ~1,710 s (0.6 of AX3) | ~2,580 s | 2 |
-| large light | ~870 s | ~1,710 s | ~2,580 s | 2 |
-| large dark | ~870 s | ~1,710 s | ~2,580 s | 2 |
+| Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
+|---|---|---|---|---|---|
+| small-ax3 | 2,145 s | 3,162 s | 5,307 s | 4 | 1,336 s |
+| small-default | 1,008 s | 1,870 s | 2,878 s | 3 | 965 s |
+| large-light | 891 s | 1,686 s | 2,577 s | 2 | 1,295 s |
+| large-dark | 822 s | 1,573 s | 2,395 s | 2 | 1,202 s |
 
-Full-tour jobs per run go from 5 to about 11. `TourWeights.json` holds
+Run 52423597773 measured every weight. The heaviest shard, small-ax3
+1-of-4, is 44 s under the limit: 1,756 s with `TOUR_OVERHEAD`. That run's
+jobs spent 54 to 112 s outside their states, so the step should take about
+24 minutes. In two shards small-default's heaviest would hold 1,440 s, over
+the limit.
+
+A full tour is 11 macOS tour jobs, one per matrix row. `TourWeights.json` holds
 seconds per configuration, and the lint and `TourShard` split each
-configuration by its own (D3; the gallery seconds of large-light,
-large-dark and small-default come from run 49160420573). A draft push
-that changes an area runs a scoped tour when its states fit in one job (D2,
-7.1).
+configuration by its own (D3); `runs` there names the run that measured
+each. A draft push that changes an area runs a scoped tour when its states
+fit in one job (D2, 7.1).
 
 ---
 
@@ -1117,17 +1376,20 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 
 | Rule | Check that fails today | Check to add (owner) |
 |---|---|---|
+| Settings' "What's shared" list (`UsageDataCopy.items(asksYelp:)`) names everything sharing sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to an item (a new type does not compile until mapped); every key of an encoded batch holding one event with every stored property set maps to an item (a new field fails until mapped, and a sample that leaves one nil fails); and every item is one of those or a request item listed by hand with its reason (`transportItems`: the IP address, which the server's code keeps only as an HMAC in rate counters but the host's logs may hold, and URLSession's default User-Agent), so the list names nothing that is not sent; the line that place lookups and app checks send the install id either way (`always`) shows only with Yelp on, and holds while the bodies those requests send carry `installId`: `ContractTests.aSearchSendsOnlyContractFieldsWithinItsLimits`, `.aLookupSendsOnlyContractFieldsAndOp` and `.aRegistrationSendsOnlyContractFieldsAndHeaders` pin each body's keys to `supabase/contract.json` and its install id to the one given; no test sets sharing off and watches a request | the request items have no check: whoever changes the request's headers or what the server keeps of the caller updates `transportItems` and the list in the same commit (owner: services) |
+| The policy and support addresses have one source each, `fastlane/metadata/en-US/privacy_url.txt` and `support_url.txt`: the listing uses them, `project.yml` copies them into the app, `SettingsLinks` reads them. A file with no https address gives no link | `scripts/ci/check_store_links.py` fails the TestFlight workflow before it builds, while either holds a placeholder or an example address, or its page's text (`docs/store/privacy-policy.md`, `support.md`) holds a placeholder; `scripts/tests/test_store_links.py`: the app bundles and reads the files the check reads, and the workflow runs it; `AppEnvironmentTests.theAddressFilesReachTheApp`; `SettingsLinksTests` | — |
+| The app carries the notice of every Swift package it links | `scripts/tests/test_notices.py`: every `.package(url:)` in `Package.swift` and every remote package in `project.yml` has an entry in `Acknowledgements.shown` (`WSIEFeatures/Settings/Acknowledgements.swift`), every package entry names a linked package, and each pin is exact and equals the entry's `version`, so a bump fails until the licence is read again | a dependency's own dependencies: GRDB 7.11.1 ships none, and the repo keeps no `Package.resolved` to read them from; whoever adds a package with dependencies adds their notices too (owner: settings) |
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
-| Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | tour check on `nearby-yelp`: ids `yelp.logo`, `yelp.stars`, `yelp.reviewCount`, `yelp.link` present on every row screen (B); assets are G7 |
-| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey` | "What's shared" and Acknowledgements name Yelp only while `asksYelp` (D) |
+| Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | `TourChecks.nearbyYelpLine` on `nearby-yelp` and `nearby-long-names`: as many `yelp.stars`, `yelp.reviewCount` and `yelp.logo` as place rows, each logo a link to the business. `WSIEYelpAttribution` sets these ids itself (`WSIEYelpID`); B tags nothing (B); `NearbyCopyTests` checks the services and the logo accept the same Yelp hosts; assets are G7 |
+| The Yelp switch (2.1) is set in one place, read in one place, and decides both provider lists; the store texts and the privacy manifest say what the shipped value does | `AppEnvironmentTests.theYelpSwitchDecidesTheSourcesAndAppAttest`, `.aSavedYelpPlaceIsNotAskedForWithYelpOff`, `.theYelpSwitchReachesTheBundle`; `scripts/tests/test_yelp_switch.py`: a second setter, reader or use of `YelpEdgeProvider` in shipped code, or a store text or Settings' fixture that does not match the value; `FeatureDependenciesTests.asksYelpFollowsTheSearchsSources`; `AppAttestClientTests.noAppAttestClearsAnEarlierBuildsKey`; `UsageDataCopyTests.settingsNamesYelpOnlyWhileTheAppAsksIt` | that the Settings views pass `asksYelp` on: the tour's `settings-whats-shared` and `settings-acknowledgements` show the off state (D); `TourChecks.nearbyNamesNoYelp` on `nearby-apple`, `nearby-apple-map` and `nearby-apple-refined` (B); `MealsModelTests.noYelpPlaceShowsWithYelpOff` (C) |
 | Never mix Yelp with other ratings | `PlaceResults` drops places of another source (`NearbyState.swift`) | `NearbyModel` holds one `PlaceResults` at a time (by type, B) |
-| Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above) |
+| Yelp content kept ≤ 24 h, ids only | `PlaceCache.maximumLifetime` 24 h; data guard (`YelpColumnGuardTests`); lookups by ref (R1): `LivePlaceLookupTests.anAnswerIsAskedAgainPastADay`, `.resumeThroughThePlaceLookupProtocolIsTheLiveOne` | `SnapshotPrivacyTests` (above); `MealsModelTests.aLoadDropsAPlacePastTheCachesLifetime` (C) |
 | Lookups by ref (G3) stop after a failure (R2): a 429 until its `Retry-After`; a failure that says nothing about the ref (a timeout, MapKit's throttle and a lookup's `upstream` that names a reason included) until `resume()`, not remembered; any other failure stops only its ref for a day, and a second ref's such failure since `resume()` pauses until `resume()`, so such failures cost at most two asks per visit; an ask that ends cancelled records nothing, and an already cancelled lookup asks nothing | `LivePlaceLookupTests.aServiceFailurePausesLookupsUntilResume`, `.aFailureOfOneRefStopsOnlyThatRef`, `.aSecondRefFailingPausesTheSource`, `.resumeStartsTheCountOfFailedRefsAgain`, `.aFailedRefIsAskedAgainAfterADay`, `.aRepeatingTimeoutCostsOneAskPerVisitAndIsNotRemembered`, `.theOldestFailedRefIsForgottenFirst`, `.aFaultThatLooksLikeARefFaultCostsTwoAsksPerVisit`, `.aRememberedRefThrowsItsOwnFailureWhilePaused`, `.aFailureIsNotFiledAsGone`, `.a429PausesUntilItsRetryAfter`, `.aPauseIsOnlyLengthened`, `.lookupsQueuedBehindA429SendNothing`, `.anAskThatEndsCancelledRecordsNothing`, `.aStoppedAskRecordsNothing`, `.cancellationIsNoFailureAndPausesNothing`, `.anAlreadyCancelledLookupStartsNoAsk`; `YelpPlaceLookupTests.aFunctionWithoutTheLookupPausesLookups`, `.a429FromTheFunctionPausesUntilItsRetryAfter`, `.theAskedBusinessThatCannotBeShownIsGone`, `.anUpstreamReasonMapsToItsServiceFailure`, `.anUpstreamReasonPausesLookupsAndRemembersNoRef`; `ContractTests.theReasonsALookupsUpstreamMayCarryAreTheContract`; edge (`index_test.ts`): a 3xx on a lookup is `place: null`, `lookup: moved`; `a lookup that meets … is 502 upstream` (each Yelp failure with its reason or none; a search never carries one); `contract_test.ts` pins the reasons | Meals calls `resume()` on open and on return to the foreground (`MealsModelTests`, C) |
 | "Delete everything" stops lookups (6.3): `stop()` cancels every running ask, shared or not, and returns once each has ended; until `restart()` no lookup starts an ask, though cached answers still answer; `restart()` waits for the asks a `stop()` cancelled, and a later `stop()` wins | `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt`, `.stopWaitsForAnAskNoLookupWaitsOn`, `.aStoppedLookupAsksNothingUntilRestart`, `.aStoppedLookupStillAnswersFromTheCache`, `.restartWaitsForARunningStop`, `.aStopCalledDuringARestartWins`; root: `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (`stopSending()` awaits `stop()`, `resumeSending` awaits `restart()`; 2.1) | — |
 | A search goes ahead of lookups (R3) | `LivePlaceLookupTests.aLookupWaitsForARunningSearch`, `.waitersWakeOnlyWhenEverySearchHasEnded`, `.theCoordinatorMarksEverySearch`, `.aSearchThatEndsNormallyEndsItsMark`, `.aMarkEndsWhetherTheSearchReturnsOrThrows`; a search is marked only through `SearchActivity.marking`, which ends the mark on every path; the coordinator's `activity` and `cache` have no default, so every caller chooses them; root: `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark` (one `SearchActivity`) | — |
 | No repeat lookup for a ref within the cache life, "gone" included (R4) | `LivePlaceLookupTests.aRefIsAskedOnceWithinTheLifetime`, `.aGoneRefPausesNothing`, `.aPlaceASearchShowedNeedsNoLookup`, `.anAskReadsTheCacheAgainInItsTurn`, `.lookupsOfOneRefShareOneAsk`, `.aCancelledLookupLeavesTheSharedAskToTheOthers`; edge `place: null` reasons (supabase/README.md); root: `AppEnvironmentTests.theSearchAndTheLookupShareTheCacheAndTheSearchMark` (one `PlaceCache`) | — |
-| Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNoticeRow` or `WSIEDietNote` (S); "Ask without" lines only through G8 |
-| Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit test that `unappliedQualifiers` always shows its line (B) |
+| Diet copy says "typical recipe; confirm with the restaurant", never certification | claim-word lint over WSIEFeatures string literals (`lint_design.py`) | lint: `.notices` and `.disclosures` of `DishPick`/`NoDishes`/`Recommendation` appear only as arguments to `WSIEDietNotices` or `WSIEDietNote` (S); the disclosures alone say it, so each screen says it once (engine-spec, Notices and disclosures); "Ask without" lines only through G8 |
+| Places are suggestions, not verified menus or allergen safety | none | lint: `WSIEDietNote(.pass` only under `WSIEFeatures/Decide/` (S); Nearby copy "Places for {term}", never "places with"; unit tests that every `unappliedQualifiers` word and every refinement in force gets a tag, struck when unapplied (B); the diet line `WSIEDietCopy.standalone` once under the rows, checked by reading `NearbyResultsCard`, a stopgap: owner the design owner, removed when the copy lint (DesignDoc.md, Copy) lands in the follow-up PR after #40 |
 | No silent default location | coordinator never makes one up (`RestaurantSearchCoordinator.swift`, rule 2) | `NearbyModelTests`: denied fixture → no `FixtureProvider.queries`; lint: no `GeoPoint(` in WSIEFeatures or App outside `#if DEBUG` (S) |
 | Restrictions reach every pick | engine hard filter; `startSession` and `sessionInput(asOf:)` read the store | `DecideRebuildTests` (2.5, D4) (A) |
 | A rebuild reads the history its live start read | `EngineInputTests` (data, 2.5) | — |
@@ -1136,26 +1398,29 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 | Telemetry queue fits its store | `DataTelemetryQueueStoreTests` (shell) and the repository bound (data), G2 | — |
 | Impression only after the dish is on screen | none | `DecideModelTests`: zero impression rows until `dishDidAppear` (A) |
 | Every dish has true art | none | the seven dish-art checks in the design lint (design, G10) |
-| VoiceOver labels | tour audit (element description) | tour check per reveal state: one announcement, focus on the dish name (DesignDoc §2) (A) |
+| VoiceOver labels | tour audit (element description) | `DecideModelTests`: each new dish is announced once, when its reveal has settled uncovered (DesignDoc, The reveal); the app moves no focus (D16), so the owner's phone pass (8) hears what focus does (A) |
+| Every sheet opens at full height (DesignDoc §2, Sheet) | lint: no `.presentationDetents` in a view (`lint_design.py`) | — |
 | Every state has a way forward | none | tour check `TourChecks.wayForward` on every fixture state, error and empty states among them: the screen holds at least one enabled button (S) |
 | Every state toured before merge | none | `tour-complete` job (S, D2) |
-| The session is saved when the app goes to the background (2.1, 2.5) | none (`DecideModel.saveSnapshot()` is a placeholder) | `DecideModelTests` starts a session, calls `shell.didEnterBackground()` and expects `sessionSnapshot.load() != nil` (A) |
+| The session is saved when the app goes to the background (2.1, 2.5) | `DecideModelTests.aBackgroundSaveKeepsTheSnapshot` (Decide): with the stored snapshot cleared, `shell.didEnterBackground()` saves the live session again | — |
 | The first-launch card shows while the intro flag is unset and again after Delete everything (D11); Delete everything's three outcomes keep their own words, and after the wipe the old models never show (3.2) | `AppShellTests` (shell) | — |
 | Events of one install id are never sent under another | `DataTelemetryQueueStoreTests.aSuccessorShutsOutTheOldStore` (shell) for the handover; `check_feature_rules`' one-store rule (shell) for the root; the install tag (2.1, "Install-bound state"): `TelemetryTests.aQueueAnotherInstallStoredIsDropped` (services) and `DataTelemetryQueueStoreTests.aRowTheWipeLeftIsNeverSentUnderTheNewID` (shell) for a row the wipe failed to clear | — |
 | One install's attest key never signs for another (2.1, "Install-bound state") | `AppAttestClientTests.anotherInstallNeverUsesTheOldKey`, `stateWithNoInstallTagIsNotUsed`, `theBackoffBelongsToItsInstall`, `aLateRefusalOfTheOldInstallKeepsTheNewKey`, `aLateFailedAssertionOfTheOldInstallKeepsTheNewKey`, `aLateWriteOfTheOldInstallKeepsTheNewState` (each write in `prepare`), `theSlotWritesOnlyOverTheTagTheCallerSaw`, `forgetClearsTheStoredState` (services); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration`, `eachWipeClearsBeforeItsRegistration` (shell, the root's wiring); `check-hygiene.py`'s storage-protocol rule for the next store (shell), a name check only: it misses a store protocol named otherwise, a concrete store type, a store outside WSIEServices and a listed store that stops tagging (2.1) | — |
 | Delete everything runs once at a time | `AppShellTests.aSecondDeleteJoinsTheOneUnderWay`, `aCallAfterTheDeleteEndedStartsItsOwn` (shell) | — |
 | The app-hosted tests never open the host app's store, defaults or Keychain | `AppEnvironmentTests.theDefaultStoreRefusesToOpenUnderTests` (shell) | no test covers the host app's own launch: it rests on the guard reading the process environment, which is set before launch. Nor a device run (2.1, known limit). Owner: app shell |
-| No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe) | owed by branch B: a `NearbyModel` test starts a search over a held transport, closes the cover, and expects the search cancelled and no request after. It does not touch `App/`: the `InstallBound.stopOnDelete` row already names the area model. The place lookup needs no area test: the root stops it |
+| No request starts under the old install id once Delete everything has begun (2.1) | `AppEnvironmentTests.stopSendingReachesEverySenderOfTheInstallID` (root: every sender has a stop, wired through the shell); `AttestRegistrationTests` (root: a stop cancels the run, a new run waits for the old); `AppShellTests.aSheetClosesNearby` (shell); `TelemetryTests.turningItOffStopsAFlushUnderWay` and `turningItOffWhileTheFlushChecksTheNetworkSendsNothing`, `AppAttestClientTests.aCancelledRegistrationSendsNothing`, `LivePlaceLookupTests.stopCancelsARunningAskAndWaitsForIt` (services); `AppShellTests.aWipeWaitsForTelemetryToStopAndNoSendStartsAfter` (shell: stop, awaited, before the wipe); `NearbyModelTests.closingTheCoverCancelsTheSearchAndAsksNoMore` (Nearby: a search held at its provider ends when the cover closes, and no provider is asked after). The place lookup needs no area test: the root stops it | — |
 | One install id, the data layer's; user state only in the data layer, apart from the App Attest key id in the Keychain, tagged with its install, and the data-sharing marker in defaults (D13; 2.1, "The data-sharing switch") | `check-hygiene.py` (services PR 2a): no defaults, scene-storage or iCloud key-value store in kit sources or `App/` (defaults only in `SharingOffMarker.swift`), and the Keychain only in `AppAttestClient.swift`; one shape check, `TextShape.isLowerHexUUID` (`TextShapeTests`), and WSIEData refuses or replaces an id of another shape (`SettingsRepositoryTests`); `InstallIDTests.theDataLayersIdIsOneTheServerTakes` | files written outside the data layer: a source rule on file-writing calls in kit sources and `App/` (app shell); `InstallID` has no maker: a rule that fails on one (services) |
-| Answering the first-launch card through Restrictions clears it (D11) | none (the placeholder Restrictions sheet has no save) | owed by branch D: a `RestrictionsModel` test saves from `.firstLaunch` and expects `settings.introDone()`, and one that cancels expects it still false |
+| Answering the first-launch card through Restrictions clears it (D11) | `RestrictionsModelTests.savingFromTheFirstLaunchCardSetsTheIntroFlag`, `cancellingFromTheFirstLaunchCardLeavesTheIntroFlag` (D) | — |
 | A test waits for another task's step through its target's `Wait.until`, which sleeps between checks and fails at a deadline with an issue that names the step; only the sleeps count towards it, so time queued for a busy main actor does not | `WaitTests`; `scripts/lint_test_waits.py` (`design` job and preflight; its tests in `scripts/tests/`), over `AppTests/` and the kit tests: no `for`, `while` or `repeat` loop whose body awaits `Task.yield()`; no such loop that calls a `.sleep(` (`Task.sleep`, a clock's `sleep`) outside a `Wait.swift`; and every `Wait.swift` holds the same bytes, so one interval and one default deadline hold for all; only `WaitTests` passes its own (no test-support target is shared by the kit's test targets and the app tests). It does not see a poll by other means, such as a timer or a recursive function. Outside the rule: the loops of `await Task.detached {}.value` (`poolTurns` in `AppTests/AppEnvironmentTests.swift`, `settleTurns` in `AppShellTests`), which show that a step does not happen. The step logs' `reached(_:)` (`HeldAttestor`, `AppShellTests.StepLog`) wait through `Wait.until`. A wait does not raise the priority of the task it waits for, and a busy runner can start a `.utility` task seconds late, so the hosted tests start the root's attest work at `.userInitiated` (`AppEnvironment.live(backgroundPriority:)`); `AppEnvironmentTests.aRetriedRebuildClearsOnceBeforeTheNewRegistration` checks it | — |
+| A feature test that runs on the main actor starts once the one before it has ended, so its time limit counts its own work and not its wait for the main actor. Started in parallel, 142 of the Decide branch's 151 feature tests reported over 30 s in a 38 s Mac run, against a limit of one minute; on Windows the longest reported 26 s in parallel and 5.7 s under the parent. The run as a whole gets no shorter | every such suite and free test sits in `MainActorTests` (`Tests/WSIEFeaturesTests/MainActorTests.swift`), which is `.serialized`; its nested suites inherit that. It sets no time limit, since the shortest that applies wins. `scripts/lint_main_actor_tests.py` (`design` job and preflight; its tests in `scripts/tests/`) fails on a test outside it unless the test or its nearest type is declared `nonisolated` or that type is an actor, and on a parent that is not serialized or sets a limit. It does not cover `AppTests`, whose tests also run on the main actor in parallel: there are 14, in a 9 s run. Bring them under a parent of their own once that run passes 30 s. It does not see a `nonisolated` test that waits for the main actor in its body, which `WaitTests` does on purpose. Owner: app shell | — |
 | The data-sharing setting changes only with the live client, and "off" holds when the store cannot keep it (2.1, "The data-sharing switch") | `check_feature_rules`: `.setTelemetryEnabled(` only in `Shell/AppShell.swift` or on the shell's hook, and `.telemetryEnabled(` and `.telemetryEnabledOrOff(` only in `Shell/SharingOffMarker.swift` or through the hook, the shell or the marker; `AppShellTests` for the order, each failure and the marker; `AppEnvironmentTests.theDataSharingSwitchTurnsTheCurrentClient` and `theMarkerKeepsEveryClientOffUntilTheStoreHoldsOff` for the root's closures; `check-hygiene.py` for the manifest's UserDefaults reason (shell) | — |
-| Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data) | owed by branch B: a `NearbySaved` test that its encoded keys hold no `Place` field, coordinate or Yelp text |
+| Nearby's slot holds no place content and dies with the cover, the session and the install (2.5, "Nearby's slot") | `NearbySlotTests` (shell); `SessionSnapshotRepositoryTests`, `ResetTests`, `YelpColumnGuardTests` (data); `NearbySavedTests.itHoldsOnlyFiltersAndTheTypedPlace` (Nearby: the encoded keys are the filters and the typed place, nothing else) | — |
 | The seams in 3.2 match the code | `check_seams` (`lint_design.py`, shell): names and labels | — |
 | Every area's haptics reach the phone, once (3.2, "Haptics") | `check_haptics_host` (`lint_design.py`, shell): `RootScene` hosts `.wsieHaptics(shell.haptics)` exactly once, no other shipped code in WSIEFeatures or `App/` hosts one, and only `AppShell` makes a `WSIEHaptics`; `AppShellTests.onlyTheLiveShellPlaysHaptics` | a device check that a haptic played from inside the Nearby cover is felt (the host sits under the cover's presenter); owner: the phone pass (section 8) |
+| A write that adds or removes a saved meal raises `mealsChanged` (1.4) | `check_saved_meal_writes` (`lint_design.py`, shell); `MealsModelTests.anActRaisesMealsChangedOnceAndLoadsOnce` and `.unsaveTurnsDecidesBookmarkOffAndTheNextTapSaves` | a device check that the reveal's bookmark goes off after Remove in Meals (`docs/compile-risk.md`, 10); owner: the phone pass (section 8) |
 | An `Identifiable` type in WSIEFeatures is `nonisolated` (1.2) | `check_nonisolated_identifiable` (`lint_design.py`, shell) | — |
-| One failed epoch read costs at most one save; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell) | — |
-| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side) | owed by branch A: `DecideModelTests` starts a session, runs Delete everything and the rebuild its restriction change sets off, acts, and expects `sessionSnapshot.load() == nil` |
+| One failed epoch read costs at most one write: a save, or a start, which then stays on home; a model never saves under a later install's epoch (2.5, "Epoch") | `AppShellTests.aFailedEpochReadIsTriedAgainAndThenKept`, `aReaderFromBeforeAWipeNeverYieldsTheNewEpoch` (shell); `DecideModelTests.oneFailedEpochReadCostsOneWrite`, `oneFailedEpochReadCostsOneStart`, `aModelKeptAfterAWipeWritesNothingEvenAfterAFailedRead` (Decide) | — |
+| A session live during Delete everything never saves again (2.5) | `SessionSnapshotRepositoryTests.deleteEverythingFencesTheLiveSession` (data side), `DecideModelTests.noWritesAfterDeleteEverything` (Decide) | — |
 
 ---
 
@@ -1177,7 +1442,10 @@ Phase 8 is done when all of these hold on `main`:
    split meets the 30-minute rule in every configuration (lint).
 4. The changes in 3.4 pass, and `tour-complete` passed on the shell PR.
 5. One UI test opens and closes every sheet and the Nearby cover
-   (`UITests/NavigationTests.swift`).
+   (`UITests/NavigationTests.swift`), by the ids of 3.3. Restrictions,
+   the Reset taste confirmation and "What's shared", opened from
+   Settings, close back to Settings. It also checks the order of
+   Settings' data group (DesignDoc §3).
 6. The launch work runs: attest `prepare`, telemetry
    flush, the G2 adapter with its bound test, `KnownDishIDs` from the
    catalogue, one shared `YelpEdgeProvider`, the data layer's install id.
@@ -1192,7 +1460,7 @@ Phase 8 is done when all of these hold on `main`:
 | A `decide` | Decide home, first-launch card, questions, reveal, refine, swap, No dish fits, snapshot and rebuild | shell, engine PR (G1), design PR (G8, G10) | opens D's restrictions sheet and B's cover only through the router |
 | B `nearby` | Nearby cover, map, rows, place chips, location states, type a place, directions | shell, design PR (G7, G10) | needs `NearbyRoute` (shell) |
 | C `meals` | Meals sheet, Saved, History, Did you eat it, Forget dish | shell, PR 2b (live G3 lookups), design PR (G10) | reuses `WSIEPlaceRow`; no code from B |
-| D `settings` | Settings, Restrictions, Reset taste, data switch, Delete everything, acknowledgements | shell, design PR (G7 for the Yelp line in acknowledgements) | — |
+| D `settings` | Settings, Restrictions, Reset taste, data switch, Delete everything, acknowledgements | shell (the `setTelemetryEnabled` hook, through which alone the data switch changes), design PR (G7 for the Yelp line in acknowledgements; `WSIETextField` for custom entries) | — |
 
 At most 3 branches on macOS CI at once (PLAN): start A, B and D when the
 shell, engine and design PRs have merged, and C when the first of them
@@ -1270,8 +1538,8 @@ class doc and supabase/README.md point to it:
     5xx, a 403 or another Yelp 4xx, a body that is not a business, our
     own database) counts here.
   - Cost bound: such failures spend at most two lookups per source per
-    Meals visit, however many rows ask, and those two rows show saved
-    data for a day; a ref that always fails costs one lookup a day. A
+    Meals visit, however many rows ask, and those two rows stay
+    dish-only for a day; a ref that always fails costs one lookup a day. A
     definite answer about one business is different: it is kept like
     "gone" (the last item).
   - Cancellation is no failure. An ask that ends cancelled, by `stop()`
@@ -1295,7 +1563,9 @@ class doc and supabase/README.md point to it:
 - R4: a ref is asked at most once per cache lifetime, found or gone, and
   lookups of a ref while its ask runs share that ask. A lookup cancelled
   while others wait leaves the ask to them; the ask is cancelled when
-  every lookup waiting on it was. A search answer also files each place
+  every lookup waiting on it was. An ask cancelled before its answer
+  arrives files nothing, so the next lookup may send it again (known
+  limit, `docs/compile-risk.md`, section 10). A search answer also files each place
   with a stable id by ref, without distance, so a place a search just
   showed needs no lookup.
 
@@ -1303,12 +1573,18 @@ The caller's rules (Meals, the app shell; `PlaceLookup.swift` says the
 same). The first keeps cost down; R1's drop of expired answers and the end
 of R2's pauses depend on the second:
 
-- Look up only rows on screen: each Yelp lookup spends the install's
-  daily Yelp share.
+- Look up only rows on screen (Meals: `onScrollVisibilityChange`, 2.2):
+  each Yelp lookup spends the install's daily Yelp share.
 - Call `resume()` when Meals opens and when the app returns to the
   foreground.
-- On nil or a throw, a dish-only row, with no error state. No link is ever
-  made from an id: a Yelp link comes only with a place Yelp has just given.
+- On nil or on any throw, a dish-only row: no place line, no Yelp line
+  and no error state. A Yelp place that lacks its business link, stars or
+  review count is dish-only too: its name never shows without Yelp's
+  full attribution (5). With the Yelp switch off (2.1), so is every Yelp
+  place. A ref is all Meals stores, so there is no saved
+  place data to show, and a Yelp line needs Yelp's own content. No link
+  is ever made from an id: a Yelp link comes only with a place Yelp has
+  just given.
 
 Open item for the owner (product): each Yelp lookup spends one unit of
 the install's daily Yelp share (a tenth of the daily cap, 15 at the
@@ -1330,14 +1606,14 @@ the row says otherwise.
 | # | Decision | Reason | Doc change |
 |---|---|---|---|
 | D1 | Sheets (Meals, Settings, Restrictions) and a full-screen cover (Nearby), each with its own top row; no tab bar, no pushed screens | one job; DesignDoc §3 already puts Meals and Settings in Decide's corners; a tab bar takes height the AX3 reveal lacks; a system bar fails `ClearTop` (DesignDoc §9) | — |
-| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is about 11 macOS jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
+| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 11 macOS tour jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
-| D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts show "Updated for your restrictions"; one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
+| D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts replay the reveal (2.5); one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
-| D6 | "Delete everything" in Settings, under the data switch, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
+| D6 | "Delete everything" in Settings, last in the data switch's group, with a confirmation | `DataStore.deleteEverything()` exists; otherwise the only wipe is deleting the app | DesignDoc §3 |
 | D7 | Launch failure: one retry screen ("Something went wrong. Try again."); never delete the database | a delete loses saved meals and history for a fault that may pass | — |
-| D8 | Rung > 0 results get "No {dish} nearby." with the cuisine places below; `.empty` offers "Type another place" and "Another dish" | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
-| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil or a failure a dish-only row, with no link made from the id and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
+| D8 | Rung > 0 results are titled "Places for {term}" with that rung's term (another name for the dish, or its cuisine), its places below; the changed term shows the dish's own name found nothing (no second line since the 2026-12-14 copy cut); `.empty` offers "Type a place", and "Close" goes back to the dish | the coordinator already walks down to the cuisine, so "Show Thai places" could find no more | DesignDoc §2, Empty and error states |
+| D9 | Saved places are looked up again (G3): Yelp through an id mode on `wsie_nearby` with the same allow-list, limits and attest; Apple by place id; on nil, on any failure, or for a Yelp place missing its link, stars or review count or met with the Yelp switch off, a dish-only row, with no Yelp line, no link made from the id and no error state (6.3) | PLAN: saved meals keep only the place id and "refetch details when online"; nothing is deployed, so the id mode costs no migration | — |
 | D10 | No session-only restriction drop: "Edit restrictions" opens the sheet, and a save rebuilds (D4) | a chip that ignores a diet rule for one session is easy to tap by mistake | DesignDoc §2 |
 | D11 | First launch: an inline card on Decide, not a modal, shown until answered; Delete everything shows it again | a vegetarian must not get a steak first; a modal blocks the one job | — |
 | D12 | "I'm having this" is the only way to Nearby in v1 | the North Star is that tap, and Directions attaches to its history entry | — |
@@ -1456,7 +1732,7 @@ the row says otherwise.
   which holds the calls while nothing answers; and fewer `WORKERS`, since no
   record shows that calls finish when fewer run at once. No Mac run has
   shown the second pass yet. Owner: design module; after the first full
-  tour, read each `quiet-sim.txt`. If more than 3 of its 10 jobs still miss
+  tour with the `build` job, read each `quiet-sim.txt`. If more than 3 of its 11 jobs still miss
   a service, make the script wait before the first pass. Remove the second
   pass if it finishes less than half of what the first missed.
 - macOS jobs take turns. The runner label gives one to four machines at a
@@ -1475,8 +1751,9 @@ the row says otherwise.
   machine before each job (none to 50 minutes), and about twice that beside
   another. Ten builds of about 11 minutes, each beside a booted simulator,
   are now one of about 2 with none booted (run 52017769074). The quieting
-  takes back about 2 minutes a job (above), so a full tour should take
-  about 90 minutes less. No full tour has shown it yet. Owner: design
+  takes back about 2 minutes a job (above), so a full tour of ten
+  should take about 90 minutes less; an eleventh job (4.3) adds its own
+  set-up. No full tour has shown it yet. Owner: design
   module; put the new times here after the first full tour with the `build`
   job. A push to the branch still cancels its tour, so push only when
   the tour may start again. `MacQueue` (`scripts/tests/test_screenshots.py`)
@@ -1594,7 +1871,7 @@ the row says otherwise.
     No other job fails there, as in the CI run above, but no recorded run
     lost `build` itself. If the run ends as `cancelled`, nothing is rerun.
 - The number of attempts is to be set from data. Each run of
-  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 11" with the
+  `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 12" with the
   workflow, run and attempt to its job summary and its log, for a run that
   passed too but not for a cancelled one; the second number is the Mac
   jobs that asked for a machine in that attempt. Read them with
@@ -1604,8 +1881,8 @@ the row says otherwise.
   tours. A first estimate: on the day of the first tour in the group (run
   51979696435), GitHub lost four of nine Mac jobs, two of them among that
   tour's first five. If each job were lost at that rate, apart from the
-  others, all ten tour jobs would pass within three attempts about 40% of the
-  time ((1 - (4/9)^3)^10), and within five about 84%. Nine jobs of one
+  others, all 11 tour jobs would pass within three attempts about 36% of the
+  time ((1 - (4/9)^3)^11), and within five about 82%. Nine jobs of one
   afternoon are too few to set a number by, and the losses may come together,
   since they follow how many machines GitHub has free that hour. The estimate
   leaves out `build`: one more Mac job in each run is one more chance of
@@ -1693,7 +1970,8 @@ In `DecideRebuildTests` (A):
 
 1. an answer to a question the new context no longer asks is dropped;
    later answers still apply where the new session asks them;
-2. a refine with no strict improvement under the new filter is dropped;
+2. a refine with no strict improvement under the new filter is dropped,
+   and so is one that names a dish no longer approved;
 3. `recommendNow` when the new context has no dish is dropped, and the
    state is `.noDishes(canUndo: false)`;
 4. `choose(dishId)` is dropped when the session may no longer show the
@@ -1704,7 +1982,9 @@ In `DecideRebuildTests` (A):
 5. restrictions that pass no dish give `.noDishes(canUndo: false)`; the
    acts stay in the model, and removing the restriction brings the
    session back;
-6. any drop sets the notice; no drop sets none.
+6. any drop sets the notice; no drop sets none;
+7. a refine that names a dish the new filter fails is kept unless case 2
+   drops it, and no reason or contrast names that dish.
 
 ### 7.3 Where the code changed a first ruling (approved)
 
@@ -1727,6 +2007,9 @@ language mode. GRDB is held to the commit in the script (`GRDB_PINS`) when
 it is fetched, and on every use to the hash beside it, taken over the very
 bytes that are built; no later use runs git in the clone. A second, release
 build compiles `WSIEFeatures` for what `#if DEBUG` leaves to its `#else`.
+The first, debug build also compiles `TourAudit` and its tests, which the script
+does not run, on a `CGRect` with none of CoreGraphics' additions
+(`docs/compile-risk.md`, "Foundation-only targets on Apple").
 One run at a time works in a worktree; a second fails at once and says so.
 Preflight runs the script with `--swift`; CI runs it in the
 `features-typecheck` job. With `--test`, a step of its own in both, it then
@@ -1761,6 +2044,38 @@ names the tests that had not finished. Nothing runs it again.
 - When a correct Apple call fails for want of a stand-in, add the stand-in,
   no wider than the call. Never change a correct call to suit one.
 
+### 7.5 The audit's text log
+
+A finding with no element does not say which text it means. The audit's
+own debug log does, so `run_tour.sh` can stream the lines that say "Reporting
+the following feature as inaccessible" from the simulator to
+`build/logs/audit-text-<name>.log` (the configuration and shard), in the
+diagnostics artifact. In the probe (screenshots run 52255801288) each of the
+25 lines gave the text, its frame and a confidence.
+
+It is off by default, on every pull request too: no gate reads it, and
+what it costs is not known. In screenshots run 52282386284, which carried
+it, large-light 1-of-2 took 152 to 244 s longer than each of three earlier
+legs without it, over the 31 states they share that show no results map, but
+large-light 2-of-2 took 1,017 s against 1,014 s over 33 shared states. The
+slow leg's runner also started busier. What slowed it is unproved.
+
+To turn it on, start the workflow by hand, with few states to keep it short:
+`gh workflow run screenshots.yml --ref <branch> -f audit_text_log=true
+-f only=<states>`. The script reads it as `AUDIT_TEXT_LOG`.
+
+The log is evidence for a person, never a gate. The stream starts just
+before the tour and stops when the script exits; if it ends early, the job
+warns and goes on. A file with no such line proves nothing (`log stream`
+writes a header of its own): the lines are Apple's, not an interface, and
+an Xcode that words them another way, a stream that stopped and a tour with
+no finding all leave no line. Read the
+tour's own findings first. The probe also turned on debug logging for the
+`com.apple.AccessibilityAudit` subsystem; the lines carry no subsystem, so
+the tour does not, and the first run with the log on and a finding shows
+whether that is right. Owner: tour maintainer (a role). It goes with
+`AuditPolicy.liveMap`, unless another finding needs it by then.
+
 ---
 
 ## 8. Owner's phone pass
@@ -1771,6 +2086,42 @@ people who only want to look? Telemetry that sizes it: `dish_accepted` →
 `session_started`, read per install in time order (events carry no
 session id; a cover closed at the location ask leaves no `places_shown`,
 and closing the cover logs nothing; D18).
+
+VoiceOver on: after a refine chip or a tile tap, the phone reads the new
+dish's name and reason once. The app moves no focus (D16), and the new
+dish is a new view, so check too that focus does not land somewhere
+unhelpful, such as the top bar.
+
+Save a dish on the reveal, open Meals, remove it there and close Meals:
+the reveal's bookmark is off, and a tap turns it on again (1.4).
+
+Haptics, which no test or screenshot shows: the error tap when a rebuild
+fails, and none after Delete everything.
+
+Taps at the edge of a screen change. Start over, like every control on
+the reveal, takes no tap until the reveal settles: does it feel stuck?
+Tap "I'm having this", then Meals or Settings at once, as Nearby opens:
+which screen shows, and does closing it lead somewhere sensible? Start
+over sits where Meals sits on the home screen: does a double tap on Start
+over open Meals?
+
+Meals with VoiceOver on: after Remove, and after Yes or No on "Did you eat
+it?", the control that had focus is gone. Does focus land on the next row
+or the answer, and not back at the top of the sheet? No code moves it
+today; if it jumps, branch C adds the focus move.
+
+Meals with VoiceOver on, when "Forget this dish" fails: does it speak
+"Couldn't forget."? The confirmation sheet closes in the same update that
+posts the words, so the closing sheet may cut them off. Not confirmed; a
+debug build needs the store's write fault armed to reach it. If the words
+are lost, branch C posts them once the sheet has gone.
+
+Meals with VoiceOver on, with more than 20 meals in History: swipe right
+from the first row to the last. Does focus pass from row 20 to row 21 with
+no stop, no repeat and no jump to the top, and does it reach the oldest
+meal? The list builds 20 rows at a time and adds the next page when the
+last built row comes on screen. If focus stops at row 20, branch C starts
+the next page earlier.
 
 ---
 

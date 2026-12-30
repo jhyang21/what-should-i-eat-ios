@@ -50,7 +50,8 @@ public struct TelemetryEvent: Sendable, Hashable, Encodable {
 
     /// `source` values the server stores.
     public static let allowedSources: Set<PlaceSource> = [.yelp, .apple]
-    static let maxMilliseconds = 86_400_000
+    /// The server's bound on `milliseconds`; callers clamp to it.
+    public static let maxMilliseconds = 86_400_000
     static let maxQuestions = 50
     /// The server's rung bound; both follow the four-term ladder.
     static let maxRung = DishSearch.maxRungs - 1

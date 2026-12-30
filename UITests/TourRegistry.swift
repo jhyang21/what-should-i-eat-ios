@@ -50,9 +50,9 @@ struct TourState {
     }
 }
 
-/// Strings shared with the app. The UI test target cannot import
-/// WSIEDesign; these mirror `WSIEGalleryRoute`, `WSIEGalleryID` and
-/// `WSIETourID`, and `scripts/lint_design.py` checks they match.
+/// Values shared with the app. The UI test target cannot import
+/// WSIEDesign; these mirror `WSIEGalleryRoute`, `WSIEGalleryID`,
+/// `WSIETourID` and `WSIESize.chipHeight`, and `scripts/lint_design.py` checks they match.
 enum TourID {
     static let fixtureArgument = "-uitest-fixture"
     static let galleryFixture = "gallery"
@@ -63,6 +63,7 @@ enum TourID {
     static let chipAction = "gallery.chip.action"
     static let chipOff = "gallery.chip.off"
     static let chipOn = "gallery.chip.on"
+    static let chipHeight: CGFloat = 44
     static let chipStateOn = "On"
     static let chipStateOff = "Off"
     static let segmentedTwo = "gallery.segmented.two"
@@ -127,41 +128,72 @@ enum TourRegistry {
         .fixture("decide-questions-2", ready: TourID.Decide.question),
         .fixture("decide-questions-3", ready: TourID.Decide.question),
         .fixture("reveal-guided", ready: TourID.Decide.reveal),
-        .fixture("reveal-instant", ready: TourID.Decide.reveal),
+        .fixture("reveal-instant", ready: TourID.Decide.reveal, check: TourChecks.revealControls(refused: 0)),
         .fixture("reveal-restricted", ready: TourID.Decide.reveal),
         .fixture("reveal-refined", ready: TourID.Decide.reveal),
-        .fixture("reveal-no-improvement", ready: TourID.Decide.reveal),
+        .fixture("reveal-no-improvement", ready: TourID.Decide.reveal, check: TourChecks.revealControls(refused: 1)),
+        .fixture("reveal-updated", ready: TourID.Decide.reveal),
+        .fixture("reveal-ask-without", ready: TourID.Decide.reveal, check: TourChecks.asksWithout),
         .fixture("reveal-long-names", ready: TourID.Decide.reveal),
         .fixture("decide-no-dishes", ready: TourID.Decide.noDishes),
         .fixture("decide-no-dishes-restrictions", ready: TourID.Decide.noDishes),
         .fixture("decide-first-launch", ready: TourID.Decide.firstLaunch),
         // Nearby (branch B)
-        .fixture("nearby-yelp", ready: TourID.Nearby.results),
-        .fixture("nearby-yelp-down", ready: TourID.Nearby.results),
-        .fixture("nearby-fallback-rung", ready: TourID.Nearby.results),
+        .fixture("nearby-yelp", ready: TourID.Nearby.results,
+                 check: TourChecks.nearbyResults(TourChecks.nearbyYelpLine)),
+        .fixture("nearby-yelp-down", ready: TourID.Nearby.results, check: TourChecks.nearbyResults()),
+        .fixture("nearby-fallback-rung", ready: TourID.Nearby.results, check: TourChecks.nearbyResults()),
         .fixture("nearby-location-ask", ready: TourID.Nearby.asking),
         .fixture("nearby-location-denied", ready: TourID.Nearby.locationNeeded),
         .fixture("nearby-type-place", ready: TourID.Nearby.typePlace),
-        .fixture("nearby-place-not-found", ready: TourID.Nearby.locationNeeded),
-        .fixture("nearby-place-lookup-failed", ready: TourID.Nearby.locationNeeded),
+        .fixture("nearby-place-not-found", ready: TourID.Nearby.typePlace),
+        .fixture("nearby-place-lookup-failed", ready: TourID.Nearby.typePlace),
         .fixture("nearby-offline", ready: TourID.Nearby.offline),
         .fixture("nearby-empty", ready: TourID.Nearby.empty),
+        .fixture("nearby-empty-refined", ready: TourID.Nearby.empty,
+                 check: TourChecks.nearbyRefinementTags(applied: ["Closer"])),
         .fixture("nearby-provider-down", ready: TourID.Nearby.providerDown),
-        .fixture("nearby-refined", ready: TourID.Nearby.results),
-        .fixture("nearby-long-names", ready: TourID.Nearby.results),
+        .fixture("nearby-refined", ready: TourID.Nearby.results,
+                 check: TourChecks.nearbyResults(
+                     TourChecks.nearbyRefinementTags(applied: ["Closer"], dropped: ["Cheaper"]))),
+        .fixture("nearby-apple", ready: TourID.Nearby.results,
+                 check: TourChecks.nearbyResults(TourChecks.nearbyNamesNoYelp)),
+        .fixture("nearby-apple-map", ready: TourID.Nearby.results,
+                 check: TourChecks.nearbyResults(TourChecks.nearbyNamesNoYelp, TourChecks.nearbyMapLegalLink)),
+        .fixture("nearby-apple-refined", ready: TourID.Nearby.results,
+                 check: TourChecks.nearbyResults(
+                     TourChecks.nearbyNamesNoYelp, TourChecks.nearbyRefinementTags(applied: ["Closer"]))),
+        .fixture("nearby-long-names", ready: TourID.Nearby.results,
+                 check: TourChecks.nearbyResults(TourChecks.nearbyYelpLine)),
         .fixture("nearby-loading", ready: TourID.Nearby.searching),
         // Meals (branch C)
         .fixture("meals-saved", ready: TourID.Meals.saved),
+        .fixture("meals-saved-long", ready: TourID.Meals.saved, check: TourChecks.mealsLongListGrows),
+        .fixture("meals-apple", ready: TourID.Meals.saved, check: TourChecks.mealsShowsAppleTag),
         .fixture("meals-saved-empty", ready: TourID.Meals.saved),
-        .fixture("meals-history", ready: TourID.Meals.history),
+        .fixture("meals-history", ready: TourID.Meals.history, check: TourChecks.mealsAsksDidYouEatIt),
         .fixture("meals-history-empty", ready: TourID.Meals.history),
         .fixture("meals-offline", ready: TourID.Meals.saved),
+        .fixture("meals-forget-confirm", ready: TourID.Meals.forget, check: TourChecks.mealsForgetAsked),
+        .fixture("meals-load-failed", ready: TourID.Meals.saved, check: TourChecks.mealsLoadFailed),
+        .fixture("meals-reload-failed", ready: TourID.Meals.saved, check: TourChecks.mealsReloadFailed),
+        .fixture("meals-act-failed", ready: TourID.Meals.saved, check: TourChecks.mealsActFailed),
         // Settings (branch D)
         .fixture("settings-home", ready: TourID.Settings.home),
         .fixture("settings-restrictions", ready: TourID.Settings.restrictions),
         .fixture("settings-restrictions-not-recognised", ready: TourID.Settings.restrictions),
         .fixture("settings-reset-confirm", ready: TourID.Settings.confirm),
         .fixture("settings-acknowledgements", ready: TourID.Settings.acknowledgements),
+        .fixture("settings-delete-confirm", ready: TourID.Settings.confirm),
+        .fixture("settings-delete-failed", ready: TourID.Settings.home),
+        .fixture("settings-load-failed", ready: TourID.Settings.home),
+        .fixture("settings-restrictions-first-launch", ready: TourID.Settings.restrictions),
+        .fixture("settings-restrictions-rejected", ready: TourID.Settings.restrictions),
+        .fixture("settings-restrictions-load-failed", ready: TourID.Settings.restrictions),
+        .fixture("settings-data-switch-on-failed", ready: TourID.Settings.home),
+        .fixture("settings-restrictions-retired", ready: TourID.Settings.restrictions),
+        .fixture("settings-whats-shared", ready: TourID.Settings.shared),
+        .fixture("settings-sharing-off", ready: TourID.Settings.home),
     ]
 }
 
@@ -224,6 +256,36 @@ enum TourChecks {
         }
     }
 
+    /// The refine chips' titles (DesignDoc.md, section 2, Chip).
+    static let refineTitles = ["Not this", "Lighter", "Cheaper", "Less spicy", "More like this"]
+
+    /// Every control that stays out of VoiceOver until the reveal settles
+    /// (`TakesActsOnceSettled`) is back once it has: "I'm having this",
+    /// which it waits for, Start over, and each refine chip once, less the
+    /// `refused` ones: a refine that found nothing better hides its chip
+    /// (docs/app-spec.md, 2.4). The audit runs after it, on that screen.
+    static func revealControls(refused: Int) -> @MainActor (XCUIApplication) -> Void {
+        { app in
+            guard let elements = screenElements(after: TourID.Decide.havingThis, app,
+                                                missing: "\"I'm having this\" never showed", check: "the reveal controls check")
+            else { return }
+            let startsOver = elements.filter { $0.elementType == .button && $0.label == "Start over" }
+            XCTAssertEqual(startsOver.count, 1, "Start over buttons on screen: \(startsOver.count)")  // tour-failure: state
+            let chips = elements.filter { $0.elementType == .button && refineTitles.contains($0.label) }
+                .map { $0.label }
+            XCTAssertEqual(chips.count, refineTitles.count - refused, "refine chips on screen: \(chips)")  // tour-failure: state
+        }
+    }
+
+    /// The reveal shows an "Ask without" line (docs/app-spec.md, 5).
+    static func asksWithout(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.Decide.havingThis, app,
+                                            missing: "\"I'm having this\" never showed", check: "the ask line check")
+        else { return }
+        let asks = elements.filter { $0.label.contains("Ask for it without.") }
+        XCTAssertFalse(asks.isEmpty, "no \"Ask for it without.\" line on the reveal")  // tour-failure: state
+    }
+
     /// What each field on the fields page reads as its name: the label,
     /// then any message (GalleryPages.swift, the fields page). Whole
     /// strings, so a label that holds ". " cannot pass by chance.
@@ -255,6 +317,9 @@ enum TourChecks {
         "session.startOver", "session.meals", "session.settings", "home.meals", "home.settings",
     ]
 
+    private static let homeMeals = "home.meals"
+    private static let homeSettings = "home.settings"
+
     /// The most two frames of equal height may differ once rounded to pixels.
     static let frameRounding: CGFloat = 1
 
@@ -283,20 +348,29 @@ enum TourChecks {
                            "top bar button \"\(button.label)\" lies over another")
             placed[name] = button.frame
         }
-        guard let meals = placed["home.meals"], let settings = placed["home.settings"] else { return }
+        guard let meals = placed[homeMeals], let settings = placed[homeSettings] else {
+            XCTFail("the two-button top bar was not placed, so nothing checked that it is one row")  // tour-failure: state
+            return
+        }
         XCTAssertEqual(meals.midY, settings.midY, accuracy: frameRounding, "the two-button top bar is not one row")  // tour-failure: state
         XCTAssertLessThan(meals.maxX, settings.minX, "Settings is not to the right of Meals in the two-button top bar")  // tour-failure: state
     }
 
     /// A toggle chip carries the toggle trait, which XCUI reports as a
     /// switch or a toggle, and says its state; a one-shot chip is a plain
-    /// button with no state (DesignDoc.md, section 2, Chip).
+    /// button with no state. These labels fit on one line at every toured
+    /// size, so each chip is `chipHeight` tall (DesignDoc.md, section 2,
+    /// Chip). At default size that minimum hides a wrapped label's space
+    /// given to one line, so only the AX3 run can fail the height check.
     static func toggleChips(_ app: XCUIApplication) {
         guard let elements = screenElements(after: TourID.chipOn, app, missing: "no toggle chip on the page",
                                             check: "the toggle chip check") else { return }
         func chip(_ id: String) -> (any XCUIElementSnapshot)? {
             let found = elements.filter { $0.identifier == id }
             XCTAssertEqual(found.count, 1, "\(id): \(found.count) elements")  // tour-failure: state
+            if let height = found.first?.frame.height {
+                XCTAssertEqual(height, TourID.chipHeight, accuracy: frameRounding, "\(id): a one-line chip is not chipHeight tall")  // tour-failure: state
+            }
             return found.first
         }
         for (id, state) in [(TourID.chipOn, TourID.chipStateOn), (TourID.chipOff, TourID.chipStateOff)] {
@@ -359,12 +433,18 @@ enum TourChecks {
     /// Every element on screen, read in one snapshot once the element `id`
     /// has appeared (the first, where rows repeat it); nil, with a test
     /// failure, if it never appears or the screen cannot be read.
-    private static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
-                                       check: String) -> [any XCUIElementSnapshot]? {
+    static func screenElements(after id: String, _ app: XCUIApplication, missing: String,
+                               check: String) -> [any XCUIElementSnapshot]? {
         guard app.descendants(matching: .any)[id].firstMatch.waitForExistence(timeout: statusTimeout) else {
             XCTFail(missing)  // tour-failure: state
             return nil
         }
+        return screenElements(app, check: check)
+    }
+
+    /// Every element on screen now, read in one snapshot; nil, with a test
+    /// failure, if it cannot be read.
+    static func screenElements(_ app: XCUIApplication, check: String) -> [any XCUIElementSnapshot]? {
         guard let screen = try? app.snapshot() else {
             XCTFail("could not read the screen for \(check)")  // tour-failure: state
             return nil

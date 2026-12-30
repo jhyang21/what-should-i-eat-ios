@@ -213,16 +213,16 @@ struct WSIEGalleryChipsPage: View {
                         .accessibilityIdentifier(WSIEGalleryID.chipOff)
                     WSIEChip(WSIEChipItem(id: "on", title: "Open now", isSelected: true)) {}
                         .accessibilityIdentifier(WSIEGalleryID.chipOn)
-                    WSIEChip(WSIEChipItem(id: "struck", title: "Cheaper", notApplied: "not applied to this search")) {}
-                    WSIEChip(WSIEChipItem(id: "struckOn", title: "Open now", isSelected: true,
-                                          notApplied: "not applied to this search")) {}
                 }
             }
             WSIEGallerySection(title: "Tags") {
-                WSIEFlowLayout() {
+                WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s2, alignment: .center) {
                     WSIETag("Apple Maps")
                     WSIETag("Vegetarian")
-                    WSIETag("Cheaper", notApplied: "not applied to this search")
+                    WSIETag("Halal", notApplied: "not applied to this search")
+                    WSIERemovableTag("Closer", accessibilityLabel: "Remove Closer") {}
+                    WSIERemovableTag("Cheaper", notApplied: "not applied to this search",
+                                     accessibilityLabel: "Remove Cheaper") {}
                 }
             }
             WSIEGallerySection(title: "Refine row with Undo") {
@@ -235,7 +235,7 @@ struct WSIEGalleryChipsPage: View {
                 .padding(.horizontal, -WSIESize.screenMargin)
             }
             WSIEGallerySection(title: "Refine row without Undo") {
-                WSIEChipRow(label: "Places", items: Array(WSIEGallerySample.refineChips.prefix(2))) { _ in }
+                WSIEChipRow(label: "Places", items: WSIEGallerySample.placeChips) { _ in }
                     .padding(.horizontal, -WSIESize.screenMargin)
             }
             // At AX3 the long chip takes its own line and wraps between words.
@@ -455,8 +455,9 @@ struct WSIEGalleryDietPage: View {
             WSIEGallerySection(title: "Could not rule out") {
                 WSIEDietNote(.caution, subject: WSIEGallerySample.dietCautionSubject)
             }
-            WSIEGallerySection(title: "Notice row") {
-                WSIEDietNoticeRow(notice: WSIEGallerySample.dietNotice)
+            WSIEGallerySection(title: "Notices") {
+                WSIEDietNotices(notices: [WSIEGallerySample.dietNotice],
+                                disclosures: [WSIEGallerySample.dietDisclosure])
             }
         }
     }
@@ -624,6 +625,12 @@ struct WSIEGalleryMealsPage: View {
                     number: nil, name: "Golden Dumpling House", meta: "0.4\u{00A0}mi · 8\u{00A0}min walk · $",
                     metaAccessibilityLabel: "0.4 miles, 8 minute walk, inexpensive",
                     isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Golden Dumpling House") {}
+                ) { EmptyView() }
+            }
+            WSIEGallerySection(title: "Place row, no line under the name") {
+                WSIEPlaceRow(
+                    number: nil, name: "Little Lantern Cafe", meta: nil,
+                    isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Little Lantern Cafe") {}
                 ) { EmptyView() }
             }
             WSIEGallerySection(title: "Place row, no Directions") {

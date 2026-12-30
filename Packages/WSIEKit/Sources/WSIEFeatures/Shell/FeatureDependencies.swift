@@ -26,6 +26,9 @@ public struct FeatureDependencies {
     /// reads the fix itself.
     let location: any LocationProviding
     let directions: any DirectionsOpening
+    /// What Nearby draws its pins on. No default: the app names Apple's map,
+    /// a fixture the plain one.
+    let map: MapSurface
     let telemetry: any TelemetryRecording
     /// The store's clock. Features never call `Date()`.
     let clock: WallClock
@@ -42,6 +45,7 @@ public struct FeatureDependencies {
         placeLookup: any PlaceLookup,
         location: any LocationProviding,
         directions: any DirectionsOpening,
+        map: MapSurface,
         telemetry: any TelemetryRecording,
         clock: WallClock,
         timeZone: TimeZone,
@@ -55,6 +59,7 @@ public struct FeatureDependencies {
         self.placeLookup = placeLookup
         self.location = location
         self.directions = directions
+        self.map = map
         self.telemetry = telemetry
         self.clock = clock
         self.timeZone = timeZone
@@ -73,8 +78,8 @@ public struct FeatureDependencies {
     ) -> FeatureDependencies {
         FeatureDependencies(
             catalogue: catalogue, engine: engine, store: store, knownDishIDs: knownDishIDs,
-            places: places, placeLookup: placeLookup, location: location, directions: directions, telemetry: telemetry,
-            clock: clock, timeZone: timeZone, seed: seed)
+            places: places, placeLookup: placeLookup, location: location, directions: directions, map: map,
+            telemetry: telemetry, clock: clock, timeZone: timeZone, seed: seed)
     }
 }
 
