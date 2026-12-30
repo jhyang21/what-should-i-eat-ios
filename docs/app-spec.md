@@ -1709,14 +1709,39 @@ the row says otherwise.
   - *What a cancel costs.* When GitHub cancels one tour job, the others go
     on. The watcher's cancel ends them all, with any Linux job still running,
     and the rerun joins the end of the group's line.
+  - *What the first runs showed* (pull request 72 at `3eb26f9`, 2026-12-29,
+    times in UTC; attempt 1 of each run).
+    - A job GitHub lost, `build` in screenshots run 52620985856. The watcher
+      started in the same second as `build`. It logged `build` as `queued`
+      with no runner on 15 polls a minute apart, 21:48:51 to 22:02:57, each
+      with a `started_at` equal to its `created_at` (21:48:38). GitHub
+      cancelled the job 15 minutes after it asked. The watcher ended by
+      itself at 22:03:59 as a success, its marker and cancel steps skipped.
+      The run ended as `failure`, and `macos-retry.yml` reran it.
+    - A job that ran, `macos` in CI run 52620985871. It was `pending` on 5
+      polls 3 minutes apart, 21:49:01 to about 22:01, while that `build` held
+      the group. It was then `queued` on 10 polls a minute apart from
+      22:04:05, and `in_progress` from 22:14:10, with a `started_at` of
+      22:13:43. The watcher ended at 22:44:20 with the run, as a success, and
+      the run passed.
+    - So both support `is_asking()` in `runner_wait.py`: `pending` means that
+      the group holds the job, and `queued` with no runner that it asks. That
+      is one lost job and one that ran, of the five and five the switch needs.
+      If a later log shows a held job as `queued`, the wait includes the turn
+      in the group and phase 2 must not start.
+    - The job that ran waited 9 to 10 minutes, on the limit itself. After the
+      seven above, this is a second sign that 10 may be too low. The number
+      stays until the summaries settle it. Owner: the repo owner.
+    - Attempts 2 to 4 of the tour had no watcher, as "The watcher in a rerun"
+      says. Attempts 2 and 3 lost three legs to the queue, after 53, 30 and
+      about 30 minutes with no runner, and no log shows those waits. Attempt
+      4 passed; a person started it, since `MACOS_ATTEMPTS` was spent.
   - *Not shown yet.* Owner: the CI maintainer, who replaces each with the
     runs that show it.
-    - What the API gives for a job the group holds and for one that asks for
-      a runner. `is_asking()` in `runner_wait.py` guesses: `queued` with no
-      runner means asking, and a held job shows another status. If both show
-      `queued`, the wait includes the turn in the group and phase 2 must not
-      start.
-    - What `started_at` means before a job has a runner.
+    - The text of the job summary. We could not read it through the API, so it
+      must be read on the run's page.
+    - More than a few watchers at once.
+    - Every part of phase 2, the next three included.
     - That a run can be cancelled while its job asks for a runner, that it
       ends as `cancelled`, and that the group's next job then starts.
     - That asking again gets a runner sooner than waiting on.
