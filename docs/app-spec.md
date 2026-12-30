@@ -161,7 +161,8 @@ YES or NO, says whether the build may ask Yelp. It reaches the app as
 a rebuild after a wipe keeps that read. Only `YES` is on; anything else,
 a missing value too, is off. The first public release ships `NO`, since
 Yelp's terms forbid one on the free trial; `docs/store/yelp-on.patch` turns
-it on, with every text that must change. Off: there is no `YelpEdgeProvider`, so
+it on, with every text that must change, after
+`docs/store/review-notes.md`, check 7. Off: there is no `YelpEdgeProvider`, so
 no search point, dish word or saved-place id goes to `wsie_nearby`, and
 Apple Maps is the one source, not a fallback (`isFallback` is false).
 A Yelp place saved by an earlier build is not looked up: the lookup throws

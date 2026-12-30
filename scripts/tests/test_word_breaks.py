@@ -188,6 +188,18 @@ def shipped():
     ]
 
 
+# Yelp's star image at `providerArtHeight`, as the tour's element trees give it.
+YELP_STARS = 108
+
+
+class RatingLineTests(unittest.TestCase):
+    def test_the_widest_count_fits_beside_the_stars_at_every_standard_size(self):
+        count = int(re.search(r"static let widestReviewCount = ([\d_]+)", read(DESIGN / "Gallery/GallerySamples.swift"))[1])
+        for size in STANDARD:
+            with self.subTest(size=size):
+                self.assertLessEqual(YELP_STARS + S2 + width(f"{count:,}\u00a0reviews", "footnote", size), PAGE)
+
+
 class WordBreakTests(unittest.TestCase):
     maxDiff = None
 

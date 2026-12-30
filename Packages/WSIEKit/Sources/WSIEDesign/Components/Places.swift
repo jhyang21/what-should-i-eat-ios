@@ -2,11 +2,12 @@ import SwiftUI
 
 /// One place on the nearby sheet or a Meals list: number badge (matching its
 /// map pin; none where no map shows), name, meta line, "Closed now" when
-/// closed, the provider's rating line, then the bookmark and an icon-only
-/// Directions button (primary on the nearest place only; none when there is
-/// no route to give). At default sizes the buttons sit at the trailing edge; at
-/// accessibility sizes the row stacks, badge above and buttons below, so the
-/// name has the row's full width (DesignDoc.md, Place row).
+/// closed, then the bookmark and an icon-only Directions button (primary on
+/// the nearest place only; none when there is no route to give). At default
+/// sizes the buttons sit at the trailing edge; at accessibility sizes the row
+/// stacks, badge above and buttons below, so the name has the row's full
+/// width. The provider's rating line comes last at every size, across the
+/// whole row (DesignDoc.md, Place row).
 public struct WSIEPlaceRow<Rating: View>: View {
     /// At default text sizes the meta line wraps to at most this many lines
     /// (DesignDoc.md, Place row). The name has no cap at any size: it is
@@ -60,47 +61,49 @@ public struct WSIEPlaceRow<Rating: View>: View {
     }
 
     public var body: some View {
-        WSIEAdaptiveStack(verticalAlignment: .top) {
-            if let number {
-                WSIENumberBadge(number: number, id: WSIEPlaceID.rowNumber)
-            }
-            VStack(alignment: .leading, spacing: WSIESpace.s1) {
-                Text(name)
-                    .wsieText(WSIEType.headline)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier(WSIEPlaceID.name)
-                if !meta.isEmpty {
-                    Text(WSIEMetaLine.text(meta, stacked: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)))
-                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                        .wsieLineLimit(Self.maxMetaLines, id: .placeMeta)
-                        .accessibilityLabel(metaAccessibilityLabel ?? meta.joined(separator: ", "))
+        VStack(alignment: .leading, spacing: WSIESpace.s2) {
+            WSIEAdaptiveStack(verticalAlignment: .top) {
+                if let number {
+                    WSIENumberBadge(number: number, id: WSIEPlaceID.rowNumber)
                 }
-                if let closedLabel {
-                    HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
-                        WSIESymbol(WSIEIcon.closed, style: WSIEType.footnote, color: WSIEColor.caution)
-                        Text(closedLabel)
-                            .wsieText(WSIEType.footnote, color: WSIEColor.caution)
+                VStack(alignment: .leading, spacing: WSIESpace.s1) {
+                    Text(name)
+                        .wsieText(WSIEType.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier(WSIEPlaceID.name)
+                    if !meta.isEmpty {
+                        Text(WSIEMetaLine.text(meta, stacked: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)))
+                            .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                            .wsieLineLimit(Self.maxMetaLines, id: .placeMeta)
+                            .accessibilityLabel(metaAccessibilityLabel ?? meta.joined(separator: ", "))
                     }
-                    .accessibilityElement(children: .combine)
-                }
-                rating
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if save != nil || directions != nil {
-                HStack(alignment: .top, spacing: WSIESpace.s2) {
-                    if let save {
-                        WSIESaveToggle(save)
-                    }
-                    if let directions {
-                        WSIEIconButton(
-                            systemImage: WSIEIcon.directions,
-                            accessibilityLabel: directions.label,
-                            isPrimary: isNearest
-                        ) { directions.action() }
+                    if let closedLabel {
+                        HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
+                            WSIESymbol(WSIEIcon.closed, style: WSIEType.footnote, color: WSIEColor.caution)
+                            Text(closedLabel)
+                                .wsieText(WSIEType.footnote, color: WSIEColor.caution)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if save != nil || directions != nil {
+                    HStack(alignment: .top, spacing: WSIESpace.s2) {
+                        if let save {
+                            WSIESaveToggle(save)
+                        }
+                        if let directions {
+                            WSIEIconButton(
+                                systemImage: WSIEIcon.directions,
+                                accessibilityLabel: directions.label,
+                                isPrimary: isNearest
+                            ) { directions.action() }
+                        }
+                    }
+                }
             }
+            rating
         }
         .padding(.vertical, WSIESpace.s3)
         .accessibilityElement(children: .contain)
@@ -285,12 +288,14 @@ nonisolated enum WSIEReviewCopy {
     }
 }
 
-/// The required attribution of a ratings provider, laid out as one line:
-/// its rating art, its review count, its logo, and a link to the business
-/// on the provider. A container only: the provider's own artwork comes in
-/// as views, and WSIEDesign never draws stars of its own. Show no other
-/// rating near it. Yelp's line is `WSIEYelpAttribution`, which builds this
-/// with Yelp's ids; a line built here directly carries none.
+/// The required attribution of a ratings provider: its rating art with its
+/// review count beside it, then on the line below its logo and, where given,
+/// a link to the business on the provider. The same two lines in every row
+/// at every size (DesignDoc.md, section 2, Rating line). A container only:
+/// the provider's own artwork comes in as views, and WSIEDesign never draws
+/// stars of its own. Show no other rating near it. Yelp's line is
+/// `WSIEYelpAttribution`, which builds this with Yelp's ids; a line built
+/// here directly carries none.
 public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
     private let reviewCount: Int?
     private let link: URL?
@@ -301,7 +306,8 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
 
     /// - Parameters:
     ///   - reviewCount: the number alone; the line writes the words
-    ///     (`WSIEReviewCopy`).
+    ///     (`WSIEReviewCopy`). Nil leaves the rating art out too: art
+    ///     never shows without the count it rests on.
     ///   - link, linkTitle: the business on the provider's site and the
     ///     words of the link to it.
     public init(
@@ -334,26 +340,37 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
         self.logo = logo()
     }
 
+    /// The count keeps its ideal width, so it never wraps, shrinks or loses
+    /// a digit. Where it and the art are together wider than the row, the
+    /// flow puts it whole on the next line (DesignDoc.md, Rating line).
     public var body: some View {
-        // Centred: the logo's tap area is taller than the stars and the
-        // count, and its art must sit on their line (screenshots run
-        // 49195459523 showed it below them).
-        WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s1, alignment: .center) {
-            ratingArt
+        VStack(alignment: .leading, spacing: WSIESpace.s1) {
             if let reviewCount {
-                Text(WSIEReviewCopy.phrase(reviewCount))
-                    .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                    .wsieIdentifier(yelpIDs ? WSIEYelpID.reviewCount.rawValue : nil)
-            }
-            logo
-            if let link, let linkTitle {
-                Link(destination: link) {
-                    Text(linkTitle)
-                        .wsieText(WSIEType.footnote, color: WSIEColor.accentText)
-                        .frame(minHeight: WSIESize.minTapTarget)
+                line {
+                    ratingArt
+                    Text(WSIEReviewCopy.phrase(reviewCount))
+                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                        .fixedSize()
+                        .wsieIdentifier(yelpIDs ? WSIEYelpID.reviewCount.rawValue : nil)
                 }
-                .wsieIdentifier(yelpIDs ? WSIEYelpID.link.rawValue : nil)
+            }
+            line {
+                logo
+                if let link, let linkTitle {
+                    Link(destination: link) {
+                        Text(linkTitle)
+                            .wsieText(WSIEType.footnote, color: WSIEColor.accentText)
+                            .frame(minHeight: WSIESize.minTapTarget)
+                    }
+                    .wsieIdentifier(yelpIDs ? WSIEYelpID.link.rawValue : nil)
+                }
             }
         }
+    }
+
+    /// Centred: the parts differ in height, and each must sit level with the
+    /// one beside it.
+    private func line<Parts: View>(@ViewBuilder _ parts: () -> Parts) -> some View {
+        WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s1, alignment: .center) { parts() }
     }
 }

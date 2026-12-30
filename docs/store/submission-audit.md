@@ -58,10 +58,9 @@ Checked by
 parsing the file with Python's `plistlib`; the `macos` CI job checks the
 file reaches the bundle.
 
-**H4. The feature screens are placeholders on `main`.** Resolved on branch
-`features/combined`: Decide, Nearby, Meals and Settings are built there and
-`PlaceholderScreen` is gone. It stands for `main` until that branch merges.
-The finding as written:
+**H4. The feature screens are placeholders on `main`.** Resolved on `main`
+(PR #70, merged 2026-12-30): Decide, Nearby, Meals and Settings are built
+and `PlaceholderScreen` is gone. The finding as written:
 `WSIEFeatures/*Area.swift` render `PlaceholderScreen`; Decide, Nearby,
 Meals and Settings live on feature branches (Phase 9 not merged).
 Guidelines 2.1 (complete apps) and 4.2 (minimum functionality). No build

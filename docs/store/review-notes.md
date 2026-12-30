@@ -54,6 +54,13 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
 6. Review contact fields (name, phone, email) are filled by the owner in
    App Store Connect. They are personal and stay out of this public repo;
    do not add `first_name.txt` and the like under `review_information/`.
+7. Before Yelp is turned on: the rating line's order (stars and count side
+   by side, logo below; `design/DesignDoc.md`, section 2, Rating line) is
+   checked against Yelp's Display Requirements
+   (https://terms.yelp.com/developers/display_requirements), the example
+   pictures on that page and Yelp's brand guidelines. Neither the pictures
+   nor the guidelines have been read yet. Settle there, too, the known limit
+   for a wide count at the largest text sizes.
 
 ## If the reviewer asks
 

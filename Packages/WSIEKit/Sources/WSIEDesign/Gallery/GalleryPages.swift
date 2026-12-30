@@ -566,7 +566,7 @@ struct WSIEGalleryLongPlacesPage: View {
                             isNearest: number == 1, directions: WSIEDirectionsAction(label: "Directions to \(name)") {}
                         ) {
                             WSIEGalleryRating(number: number, rating: WSIEGallerySample.longListRating(number),
-                                              reviewCount: number)
+                                              reviewCount: WSIEGallerySample.longListReviewCount(number))
                         }
                     }
                 }

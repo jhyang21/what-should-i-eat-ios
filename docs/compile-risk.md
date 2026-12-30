@@ -1094,3 +1094,9 @@ half of each entry.
    (`alternative.tile`) and on text (`place.row.name`), and the frame of a
    `Text` with several lines must be its whole height. Removed when the
    checks named here and `longNamesShowWhole` pass.
+8. `WSIEProviderAttribution` (`Components/Places.swift`): a count with
+   `fixedSize()` inside `WSIEFlowLayout` must keep its one line and its
+   ideal width, and a row whose rating is empty must get no extra space from
+   the stack around it. Removed when `yelpAttribution` passes on
+   `gallery-places` and `gallery-longPlaces`, and the Apple Maps row on
+   `gallery-places` shows equal space above and below.

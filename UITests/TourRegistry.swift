@@ -293,7 +293,10 @@ enum TourChecks {
         guard let elements = screenElements(app, check: "the alternative tiles check") else { return }
         let tiles = elements.filter { $0.identifier == TourID.alternativeTile }
         for (index, tile) in tiles.enumerated() {
-            for other in tiles[(index + 1)...] where abs(tile.frame.minY - other.frame.minY) <= frameRounding {
+            for other in tiles[(index + 1)...]
+            where min(tile.frame.maxY, other.frame.maxY) - max(tile.frame.minY, other.frame.minY) > frameRounding {
+                XCTAssertEqual(tile.frame.minY, other.frame.minY, accuracy: frameRounding,  // tour-failure: state
+                               "\"\(tile.label)\" and \"\(other.label)\" are side by side and start at two heights")
                 XCTAssertEqual(tile.frame.height, other.frame.height, accuracy: frameRounding,  // tour-failure: state
                                "\"\(tile.label)\" and \"\(other.label)\" are side by side at two heights")
             }
@@ -340,6 +343,29 @@ enum TourChecks {
                                    + "expected \(part.type.rawValue)")
                 }
             }
+            yelpLinesInOrder(elements, linkOnlyRows: withLink ? 1 : 0)
+        }
+    }
+
+    /// In every row the review count is level with its stars and to their
+    /// right, and the logo is on a line below both (DesignDoc.md, section 2,
+    /// Rating line). A count that wrapped under its stars, or a logo that is
+    /// missing or moved up beside them, fails here. The link-only rows have
+    /// a logo alone, and come last on their page.
+    private static func yelpLinesInOrder(_ elements: [any XCUIElementSnapshot], linkOnlyRows: Int) {
+        func column(_ id: String) -> [any XCUIElementSnapshot] {
+            elements.filter { $0.identifier == id }.sorted { $0.frame.minY < $1.frame.minY }
+        }
+        let stars = column(TourID.yelpStars), counts = column(TourID.yelpReviewCount), logos = column(TourID.yelpLogo)
+        XCTAssertEqual(stars.count, counts.count, "rows with stars and rows with a review count differ")  // tour-failure: state
+        XCTAssertEqual(logos.count, stars.count + linkOnlyRows, "rows with a Yelp logo and rows on the page differ")  // tour-failure: state
+        for ((star, count), logo) in zip(zip(stars, counts), logos) {
+            XCTAssertEqual(count.frame.midY, star.frame.midY, accuracy: frameRounding,  // tour-failure: state
+                           "\"\(count.label)\" is not level with its stars")
+            XCTAssertGreaterThanOrEqual(count.frame.minX, star.frame.maxX - frameRounding,  // tour-failure: state
+                                        "\"\(count.label)\" is not to the right of its stars")
+            XCTAssertGreaterThanOrEqual(logo.frame.minY, max(star.frame.maxY, count.frame.maxY) - frameRounding,  // tour-failure: state
+                                        "the Yelp logo is not on the line below \"\(count.label)\"")
         }
     }
 

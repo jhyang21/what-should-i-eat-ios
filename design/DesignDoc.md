@@ -358,27 +358,27 @@ Two tiles may show one cuisine, so each cuisine line's identifier is
 
 Map on top, places in a sheet below; up to 3 rows, numbered to match their
 map pins. Each row: number badge, place name (`headline`), one meta line
-(`footnote`: distance · walk or drive time · price), the rating line, and
-at the trailing edge the bookmark (when the place can be saved) and an
-icon-only Directions button (the standard directions symbol, 44 pt
-minimum, labelled "Directions to <place name>"). The nearest row's
-Directions is primary; others are secondary. The number is the place's
-map pin number; where no map shows (Meals) there is no pin, so the row
-has no number (`number: nil`) and the name takes the badge's width; a
-row with no route to give has no Directions (`directions: nil`), and a
-place with no figure to show has no meta line (`meta: []`).
+(`footnote`: distance · walk or drive time · price), and at the trailing
+edge the bookmark (when the place can be saved) and an icon-only Directions
+button (the standard directions symbol, 44 pt minimum, labelled "Directions
+to <place name>"); then, below all of these and across the whole row, the
+rating line. The nearest row's Directions is primary; others are secondary.
+The number is the place's map pin number; where no map shows (Meals) there
+is no pin, so the row has no number (`number: nil`) and the name takes the
+badge's width; a row with no route to give has no Directions (`directions:
+nil`), and a place with no figure to show has no meta line (`meta: []`).
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the
 name and meta at the row's full width, then the bookmark and Directions
-side by side (a trailing button column left the name a third of the row at
-AX3 and broke it inside words; blind review of PR 3, M3). The name has no
-line limit at any text size: it is what a person looks for on the street,
-so it wraps to as many lines as it needs and never truncates or scales
-down. The design lint refuses a line limit on it, and the tour measures a
-long one (`TourChecks.longNamesShowWhole`). A place name is data we do not
-control, so it has no syllables to break at (section 6): a word wider than
-the full row may break after any letter.
+side by side, then the rating line (a trailing button column left the name
+a third of the row at AX3 and broke it inside words; blind review of PR 3,
+M3). The name has no line limit at any text size: it is what a person looks
+for on the street, so it wraps to as many lines as it needs and never
+truncates or scales down. The design lint refuses a line limit on it, and
+the tour measures a long one (`TourChecks.longNamesShowWhole`). A place
+name is data we do not control, so it has no syllables to break at (section
+6): a word wider than the full row may break after any letter.
 
 The meta line joins its facts in one place, `WSIEMetaLine`. At default
 sizes a dot stands between two facts and stays with the second, so no line
@@ -427,8 +427,8 @@ attribution.
   itself: "Rated 4.3 of 5 on Yelp".
 - Review count as text: "128 reviews", "1 review"; the figure never splits
   from its noun (section 6).
-- The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) beside them. Stars and
-  logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
+- The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) on the line below. Stars
+  and logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
   stars, and do not scale with Dynamic Type; the review count does.
 - The Yelp logo is itself the link to the business's Yelp page, as the
   Display Requirements ask. `WSIEYelpLogo(business:)` cannot be built
@@ -449,10 +449,32 @@ attribution.
   stars an image, the count text); the places page shows both forms. The ids are the same on every
   row, and so are the logo's and the link's labels, so an audit finding on
   either cannot be baselined (section 9, shared keys): it must be fixed.
-- The line wraps (`WSIEFlowLayout`) and centres each part on its line, so
-  the logo's art sits level with the stars and the count though its tap
-  area is taller. Top alignment put it 12 pt below them (screenshots run
-  49195459523, gallery-map).
+- Order: stars and count side by side on the first line, the logo on the
+  line below, in every row at every size but for the known limit below.
+  Yelp's Display Requirements ask for it: "Display aggregate star ratings
+  side-by-side with the number of reviews on which they're based." They
+  give the logo no place, only "prominently visible". With all three in one
+  wrapping line, a long count or a narrow name column put the count under
+  the stars in some rows and not in others. So the line spans the whole
+  row, not the name column, and the logo never competes for its width. Each
+  part is centred on its line. The tour checks every row of both places
+  pages (`TourChecks.yelpAttribution`): count level with its stars and to
+  their right, logo below both. The last row of the long places page has
+  the widest count we build for, "99,999 reviews".
+- The count never wraps, shrinks or loses a digit. The widest count fits
+  beside the stars at every standard text size on the narrowest iPhone
+  (`scripts/tests/test_word_breaks.py`), and at AX3 on the tour's 390 pt
+  phone with about 14 pt to spare.
+- **Known limit.** Where the count and stars together are wider than the
+  row, the count goes whole to the line under the stars, and the logo stays
+  below both. Nothing is cut, but the pair is no longer side by side as
+  Yelp asks. Estimated from the widths the tour measured at AX3, on a 375
+  pt phone it starts with five digits at AX3, four at AX4 and three at AX5;
+  on a 390 pt phone, with five digits at AX4 and four at AX5, and with Bold
+  Text one digit sooner. A cap on the text size is no way out: the
+  `dynamicType` audit fails a clamp (section 6). No row shows it while Yelp
+  is off. Owner: whoever turns Yelp on, who settles it with Yelp's rules in
+  the check before that release (`docs/store/review-notes.md`, check 7).
 - Show no other rating anywhere near it, and never sort or rank by a blend
   of Yelp and anything else.
 
@@ -858,13 +880,15 @@ Haptics setting turns them all off; there is no in-app switch.
   At default sizes the meta line of a place row wraps to two lines, then
   ends in an ellipsis at a word break where the system allows (section 2,
   Place row); the full text stays the accessibility label.
-- A word breaks only where it is wider than its whole column, and then at a
-  syllable with a hyphen. SwiftUI alone breaks such a word after any letter
-  and draws no hyphen, so titles and dish names go through `WSIEWords`,
-  which draws the text plain while its longest word fits and with soft
-  hyphens (U+00AD) where it does not. The syllables are data:
-  `WSIEWordBreaks.table`. Nothing scales down. Catalogue text, copied text,
-  shared text and VoiceOver keep the plain word.
+- A word wider than its whole column breaks at a syllable with a hyphen.
+  Every other word stays whole, except beside such a word: that text has
+  soft hyphens in each of its table words, so one that would fit a line of
+  its own may break too, still at a syllable. SwiftUI alone breaks such a
+  word after any letter and draws no hyphen, so titles and dish names go
+  through `WSIEWords`, which draws the text plain while its longest word
+  fits and with soft hyphens (U+00AD) where it does not. The syllables are
+  data: `WSIEWordBreaks.table`. Nothing scales down. Catalogue text, copied
+  text, shared text and VoiceOver keep the plain word.
   - `scripts/tests/test_word_breaks.py` measures, in the shipped fonts,
     every dish name, fixed title and licence word against its narrowest
     column at each text size, and fails for one that overflows with no
