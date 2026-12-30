@@ -965,9 +965,13 @@ the rest (Copy, below). The app never speaks as itself. Plain words.
 Sentence case everywhere except eyebrows. No exclamation marks. Numbers as
 digits.
 
+The app's name has one source, `Config/name.json`. A view that shows it reads
+`CFBundleDisplayName` from the bundle, never a literal. "What should I eat?"
+in exactly this form is copy: the question the app answers, not its name.
+
 | Do | Don't |
 |---|---|
-| Hungry? | Welcome to What Should I Eat! Let's get started on your food journey. |
+| Hungry? | Welcome to Cookie Says! Let's get started on your food journey. |
 | Noodles or rice? | Which carbohydrate base do you prefer today? |
 | The row of answers grows | I stop asking as soon as I know. |
 | No peanuts in the typical recipe; confirm with the restaurant. | Peanut-free and safe for you. |

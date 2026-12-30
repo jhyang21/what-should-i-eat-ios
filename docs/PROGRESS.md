@@ -20,7 +20,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 ## Waiting on the owner
 
 - [ ] Developer portal: App ID `com.immform.whatshouldieat` with App Attest
-- [ ] App Store Connect: app record + internal TestFlight group
+- [ ] App Store Connect: app record + internal TestFlight group. The name
+      and subtitle are in `Config/name.json`; if the name is refused, change
+      it there and run `python scripts/app_name.py`
 - [ ] Repo secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`,
       `MATCH_PASSWORD`, `MATCH_GIT_TOKEN`, `IOS_SUPABASE_URL`,
       `IOS_SUPABASE_ANON_KEY`
@@ -487,3 +489,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   Owed to the stand-in compile of `App/`: a call that missed a new
   argument of `AppEnvironment.init` passed every local check, since nothing
   on Windows type-checks `App/`; make that call its first mutant.
+- 2026-12-30: the app has a new name and subtitle, since another app holds
+  the first name on the App Store. `Config/name.json` is the one source and
+  lists the retired names; `scripts/app_name.py` writes every
+  public place from it, and CI fails on a place that differs or a retired
+  name that comes back. The bundle ID, repo, targets, modules and `wsie_`
+  prefix keep their names. The Swift sources show the name nowhere today.

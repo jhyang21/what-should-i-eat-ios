@@ -1,8 +1,8 @@
-# What Should I Eat? Privacy Policy
+# Cookie Says Privacy Policy
 
 Effective: PLACEHOLDER-OWNER (the date this page goes live)
 
-This policy covers the What Should I Eat? iPhone app ("the app") and the
+This policy covers the Cookie Says iPhone app ("the app") and the
 server it talks to. "We" means PLACEHOLDER-OWNER (the developer's legal
 name, as on the App Store).
 

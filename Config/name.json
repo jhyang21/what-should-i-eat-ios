@@ -1,0 +1,8 @@
+{
+  "storeName": "Cookie Says",
+  "subtitle": "What should I eat? Solved.",
+  "homeScreenLabel": "Cookie Says",
+  "retired": [
+    { "name": "What Should I Eat?", "copy": "What should I eat?" }
+  ]
+}
