@@ -499,7 +499,7 @@ enum NearbyPhase {
 |---|---|
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
 | `.results(r)`, `r.source == .apple` | same, under the tag "Apple Maps"; no rating line |
-| `.results(r)` | title "Places for {r.matchedTerm}", the one title; on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
+| `.results(r)` | title "Places for {r.matchedTerm}", the one title, the term written with its capitals by `TermSpelling` ("Thai basil chicken"; the search itself gets the lower-case term); on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
 | `.results(r)`, refine chips | Closer, Cheaper and Open now only when in `r.supportedRefinements`, what the provider that answered can apply: Yelp all three, Apple Closer alone |
 | any `.shown` state, a refinement in force | a tag per refinement (`NearbyModel.tags`): over the rows, or under a state's title. A button, "Remove Closer", that takes it off (`NearbyModel.remove(_:)`); plain when applied or when no provider answered, struck with VoiceOver value "not applied to this search" when in `r.unappliedRefinements` |
 | `.results(r)`, `r.unappliedQualifiers` not empty | a struck tag per diet word over the rows, under its label in the restrictions list ("Halal"), with the same value; not a button |

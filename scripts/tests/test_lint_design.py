@@ -73,9 +73,19 @@ class Flags(unittest.TestCase):
         "let surface = PlainMap(pins: pins)",
         "x.lineLimit(2)",
         "x.truncationMode(.middle)",
+        'Text("Thai · $$")',
+        'Text("Thai\\u{00A0}· $$")',
+        'Text("restric\\u{00AD}tions")',
+        'Text("restric\u00adtions")',
+        "Text(WSIEWordBreaks.drawn(name))",
+        "WSIEWords(name, style: WSIEType.title).textSelection(.enabled)",
+        "Text(name).wsieText(WSIEType.title)",
+        "Text(name).wsieText(WSIEType.display, color: ink)",
         'Text("0.3 mi · 6 min walk")',
         'Text("Done after \\(total) s")',
         "Text(x).frame(height: WSIESize.row)",
+        "Text(x).frame(maxHeight: fills ? .infinity : WSIESize.row)",
+        "Text(x).frame(maxHeight: fills ? WSIESize.row : nil)",
         "Text(x)\n    .padding(WSIESpace.s2)\n    .frame(maxHeight: h)",
         "VStack {\n    Text(x)\n}\n.frame(width: w, height: h)",
         "ScrollView {\n    card\n}\n.frame(maxHeight: h)",
@@ -237,14 +247,18 @@ class Passes(unittest.TestCase):
         'Text("Ready in 30 minutes, serves 2")',
         "// .padding(16) in a comment",
         "ForEach(1...3) { n in WSIEMapPin(number: n) }",
-        "x.wsieLineLimit(2, id: .placeName)",
+        "x.wsieLineLimit(2, id: .placeMeta)",
         "Text(x).frame(minHeight: WSIESize.minTapTarget)",
         "x.frame(maxWidth: .infinity, maxHeight: .infinity)",
         "Rectangle()\n    .fill(WSIEColor.hairline)\n    .frame(height: WSIESize.hairlineWidth)",
         "HStack {\n    Circle()\n        .frame(width: s, height: s)\n    Text(x)\n}",
         "x.overlay { Image(n).frame(width: s, height: s) }",
         "x.frame(height: h) // design-lint: allow a glyph; no text",
-        'Text("0.3\\u{00A0}mi · 6\\u{00A0}min walk")',
+        'Text("0.3\\u{00A0}mi")',
+        "x.frame(maxHeight: fills ? .infinity : nil)",
+        "WSIEWords(name, style: WSIEType.title)",
+        "Text(x).wsieText(WSIEType.headline)",
+        'let mark = "\\u{00A0}"',
         'Text("Rated 5 stars by 2 most recent")',
         "x.padding(13) // design-lint: allow matches the system list inset",
         "Text(x).wsieStressed(WSIEType.footnote)",
@@ -270,7 +284,7 @@ class Passes(unittest.TestCase):
         "x.foregroundStyle(color)",
         ".background(WSIEPlacemat.color(for: .thai))",
         "let columnCount = big ? 1 : 2\nlet cols = Array(repeating: g, count: columnCount)\nLazyVGrid(columns: cols) {}",
-        "private static var maxTextLines: Int { 2 }\nx.wsieLineLimit(Self.maxTextLines, id: .placeName)",
+        "private static var maxTextLines: Int { 2 }\nx.wsieLineLimit(Self.maxTextLines, id: .placeMeta)",
         "ForEach(0..<3) { _ in }",
         "let maxRefines = 3",
         "pair.0 + pair.1",
@@ -465,8 +479,8 @@ class Repository(unittest.TestCase):
         self.assertEqual(lint_design.check_tour(), [])
 
     def test_missing_tour_line_is_caught(self):
-        problems = self.edited_registry('        .gallery("map"),\n', "")
-        self.assertTrue(any("'map'" in p for p in problems), problems)
+        problems = self.edited_registry('        .gallery("colors"),\n', "")
+        self.assertTrue(any("'colors'" in p for p in problems), problems)
 
     def test_drifted_identifier_is_caught(self):
         problems = self.edited_registry('"tour.end"', '"tour.finish"')
@@ -520,6 +534,15 @@ class Repository(unittest.TestCase):
         problems = self.edited_registry('chipStateOn = "On"', 'chipStateOn = "Selected"')
         self.assertTrue(any("TourID.chipStateOn" in p for p in problems), problems)
 
+    def test_drifted_word_place_and_tile_ids_are_caught(self):
+        for name, value in (("wordWhole", "gallery.word.whole"), ("wordBroken", "gallery.word.broken"),
+                            ("wordBrokenText", "ACKNOWLEDGEMENTS"), ("placeName", "place.row.name"),
+                            ("placeRowNumber", "place.row.number"), ("mapPin", "map.pin"),
+                            ("alternativeTile", "alternative.tile"), ("alternativeRow", "alternative.row")):
+            with self.subTest(name=name):
+                problems = self.edited_registry(f'let {name} = "{value}"', f'let {name} = "other"')
+                self.assertTrue(any(f"TourID.{name} " in p for p in problems), problems)
+
     def test_drifted_chip_height_is_caught(self):
         problems = self.edited_registry("chipHeight: CGFloat = 44", "chipHeight: CGFloat = 48")
         self.assertTrue(any("TourID.chipHeight" in p for p in problems), problems)
@@ -539,7 +562,7 @@ class Repository(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_chip_label", "check_waivers", "check_long_names", "check_baseline", "check_audit_policy", "check_live_map",
+    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_chip_label", "check_waivers", "check_place_name", "check_baseline", "check_audit_policy", "check_live_map",
               "check_long_list", "check_color_pairs", "check_tour_time",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_ui_test_ids", "check_feature_rules",
               "check_unbound_marks", "check_seams",
@@ -780,56 +803,40 @@ class UITestKeyPaths(unittest.TestCase):
                 self.assertEqual(self.check(code), [])
 
 
-class LongNames(unittest.TestCase):
-    """Each fixture with long place names has a waiver."""
+class PlaceName(unittest.TestCase):
+    """No line limit reaches the place name."""
 
-    SOURCE = """
-        nearby("nearby-long-names", wanted: "long names", parts: {
-            $0.yelp = .yelp(.places(longNamePlaces, rung: 0))
-        }, reached: { _ in true }),
-        nearby("nearby-yelp", wanted: "results", parts: { _ in }, reached: { _ in true }),
-    ]
-    static let longNamePlaces: [Place] = []
-    """
-    CONFIGS = {"large-light": False, "small-default": False, "small-ax3": True}
-    WAIVER = {"state": "nearby-long-names", "type": "textClipped", "identifier": "place.row.name",
-              "configs": ["large-light", "small-default"], "reason": "r"}
+    ROW = "Text(name)\n    .wsieText(WSIEType.headline)\n    .accessibilityIdentifier(WSIEPlaceID.name)\n"
 
-    def check(self, *waivers):
-        return lint_design.check_long_names([self.SOURCE], waivers, self.CONFIGS)
+    def check(self, source, capped=()):
+        return lint_design.check_place_name([("Places.swift", source)], capped)
 
-    def test_a_waived_fixture_passes(self):
-        self.assertEqual(self.check(self.WAIVER), [])
+    def test_an_uncapped_name_passes(self):
+        self.assertEqual(self.check(self.ROW), [])
+        self.assertEqual(self.check(self.ROW + "Text(meta).wsieLineLimit(2, id: .placeMeta)\n"), [])
 
-    def test_a_missing_waiver_is_caught(self):
-        for waivers in ([], [dict(self.WAIVER, state="nearby-yelp")], [dict(self.WAIVER, identifier="place.row.meta")]):
-            with self.subTest(waivers=waivers):
-                problems = self.check(*waivers)
+    def test_a_limit_before_or_after_the_id_is_caught(self):
+        for limit in (".wsieLineLimit(2, id: .placeMeta)", ".lineLimit(2)"):
+            for source in (self.ROW + "    " + limit + "\n", self.ROW.replace("Text(name)", "Text(name)" + limit)):
+                with self.subTest(source=source):
+                    problems = self.check(source)
+                    self.assertEqual(len(problems), 1, problems)
+                    self.assertIn("a line limit on the place name", problems[0])
+
+    def test_a_limit_id_with_its_value_is_caught(self):
+        problems = self.check(self.ROW, {"place.row.name": "placeName"})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("never cut", problems[0])
+
+    def test_one_view_carries_the_id(self):
+        for source, count in (("Text(name)\n", "0"), (self.ROW * 2, "2")):
+            with self.subTest(count=count):
+                problems = self.check(source)
                 self.assertEqual(len(problems), 1, problems)
-                self.assertIn("nearby-long-names", problems[0])
+                self.assertIn(f"{count} views carry", problems[0])
 
-    def test_a_missing_configuration_is_caught(self):
-        problems = self.check(dict(self.WAIVER, configs=["large-light"]))
-        self.assertEqual(len(problems), 1, problems)
-        self.assertTrue(problems[0].endswith("in small-default"), problems)
-
-    def test_a_list_in_a_trailing_closure_is_caught(self):
-        source = 'FeatureFixture("nearby-loading") {\n    parts.yelp = .yelp(.places(longNamePlaces, rung: 0))\n}'
-        problems = lint_design.check_long_names([source], [], self.CONFIGS)
-        self.assertEqual(len(problems), 1, problems)
-        self.assertIn("nearby-loading", problems[0])
-
-    def test_a_comment_a_short_list_or_an_untoured_fixture_needs_none(self):
-        for source in ('// nearby("nearby-loading", places: longNamePlaces)',
-                       'nearby("nearby-loading", wanted: "longNamePlaces")',
-                       'nearby("nearby-untoured", places: longNamePlaces)',
-                       'nearby("nearby-loading", places: nearbyPlaces)'):
-            with self.subTest(source=source):
-                self.assertEqual(lint_design.check_long_names([source], [], self.CONFIGS), [])
-
-    def test_the_shipped_fixture_is_read(self):
-        problems = lint_design.check_long_names(waivers=[])
-        self.assertTrue(any("nearby-long-names" in p for p in problems), problems)
+    def test_the_shipped_row_passes(self):
+        self.assertEqual(lint_design.check_place_name(), [])
 
 
 class LiveMap(unittest.TestCase):
@@ -891,14 +898,14 @@ class LiveMap(unittest.TestCase):
 
 
 class Waivers(unittest.TestCase):
-    GOOD = {"state": "gallery-places", "type": "textClipped", "identifier": "place.row.name",
+    GOOD = {"state": "gallery-places", "type": "textClipped", "identifier": "place.row.meta",
             "configs": ["large-dark"], "reason": "r"}
 
     CONFIGS = {"large-light": False, "large-dark": False, "small-default": False, "small-ax3": True}
 
     def check(self, waivers):
-        return lint_design.check_waivers(waivers, identifiers={"place.row.name": "placeName"}, configs=self.CONFIGS,
-                                         called={"placeName"}, states={"gallery-places", "gallery-map"},
+        return lint_design.check_waivers(waivers, identifiers={"place.row.meta": "placeMeta"}, configs=self.CONFIGS,
+                                         called={"placeMeta"}, states={"gallery-places", "gallery-map"},
                                          capped_types={"textClipped"})
 
     def test_shipped_waivers_are_well_formed(self):
@@ -932,22 +939,22 @@ class Waivers(unittest.TestCase):
     def test_identifier_without_a_caller_is_caught(self):
         # The case exists, but no view caps text with it, so the waiver
         # could never apply.
-        problems = lint_design.check_waivers([dict(self.GOOD)], identifiers={"place.row.name": "placeName"},
-                                             configs=self.CONFIGS, called={"placeMeta"}, states={"gallery-places"},
+        problems = lint_design.check_waivers([dict(self.GOOD)], identifiers={"place.row.meta": "placeMeta"},
+                                             configs=self.CONFIGS, called={"chip"}, states={"gallery-places"},
                                              capped_types={"textClipped"})
         self.assertEqual(len(problems), 1, problems)
-        self.assertIn("id: .placeName", problems[0])
+        self.assertIn("id: .placeMeta", problems[0])
 
     def test_line_limit_callers_are_read_from_code(self):
         code = lint_design.blank_strings_and_comments(
-            'Text(name)\n    .wsieLineLimit(Self.maxTextLines, id: .placeName)\n'
-            '// .wsieLineLimit(1, id: .placeMeta)\n'
+            'Text(name)\n    .wsieLineLimit(Self.maxTextLines, id: .placeMeta)\n'
+            '// .wsieLineLimit(1, id: .chip)\n'
         )
-        self.assertEqual(lint_design.line_limit_callers([code]), {"placeName"})
+        self.assertEqual(lint_design.line_limit_callers([code]), {"placeMeta"})
 
     def test_line_limit_ids_map_raw_value_to_case(self):
-        typography = 'public nonisolated enum WSIELineLimitID: String, Sendable {\n    case placeName = "place.row.name"\n}\n'
-        self.assertEqual(lint_design.line_limit_ids(typography), {"place.row.name": "placeName"})
+        typography = 'public nonisolated enum WSIELineLimitID: String, Sendable {\n    case placeMeta = "place.row.meta"\n}\n'
+        self.assertEqual(lint_design.line_limit_ids(typography), {"place.row.meta": "placeMeta"})
 
     def test_unknown_field_is_caught(self):
         problems = self.check([dict(self.GOOD, audit="contrast")])
@@ -1065,7 +1072,7 @@ class Baseline(unittest.TestCase):
         problems = self.check([dict(self.GOOD), dict(self.GOOD, configs=["small-ax3"])])
         self.assertTrue(any("repeats" in p for p in problems), problems)
         # Another element type, identifier or label is another entry.
-        for field, value in (("element", "button"), ("identifier", "place.row.name"), ("label", "lotus thai")):
+        for field, value in (("element", "button"), ("identifier", "place.row.meta"), ("label", "lotus thai")):
             self.assertEqual(self.check([dict(self.GOOD), dict(self.GOOD, **{field: value})]), [], field)
 
     def test_ratcheted_types_are_read_from_the_policy(self):
@@ -1638,6 +1645,11 @@ class ColorPairs(unittest.TestCase):
         source = ("struct Pin: View { var body: some View {\n"
                   "WSIESymbol(n, style: s, color: WSIEColor.onPin).background(WSIEColor.pin, in: Circle()) } }\n")
         self.assertEqual(self.check(source, extra=[claim]), [])
+
+    def test_words_are_text(self):
+        source = "struct A: View { var body: some View { WSIEWords(x, style: s, color: WSIEColor.onPin) } }\n"
+        tokens_pairs = [{"fg": "onPin", "bg": g, "kind": "ui"} for g in ("background", "surface")]
+        self.assertTrue(self.check(source, extra=tokens_pairs))
 
     def test_text_needs_a_text_pair_on_the_page(self):
         tokens_pairs = [{"fg": "onPin", "bg": g, "kind": "ui"} for g in ("background", "surface")]

@@ -164,6 +164,7 @@ Score how US diners eat the dish, not its home country: congee is breakfast in G
 - `term`: what a person would type into Yelp to find this dish, 1–4 words, specific to the dish: `"pho"`, `"breakfast burrito"`, `"xiao long bao"`, `"chicken tikka masala"`. Not the cuisine (`"thai"` is wrong for pad thai). Prefer the name on US menus; drop words like "authentic" or "the best". Where the counter asks which protein (pad thai, curries, lo mein, burritos; `counterChoice` in `hidden-ingredients.json`), the dish `name` says the protein the record holds ("Chicken pad thai"), and a vegetable or tofu record says it in `term` as well (`"vegetable lo mein"`), so the place Yelp finds makes that version.
 - `alt`: 0–3 other terms people type (`"vietnamese noodle soup"`, a plural, a common spelling).
 - `fallback`: a lower-case cuisine or category to search when the dish finds nothing nearby: `"vietnamese"`, `"breakfast"`, `"bakery"`, `"bubble tea"`, `"dim sum"`.
+- Write all three in lower case. A title on the places screen shows the term with its capitals ("Places for Thai basil chicken"): cuisine words come from the cuisine labels, other proper nouns from `termSpellings` in `enums.json`. A dish name is held to the same spelling (`name-spelling`), so a proper noun inside a name fails until the list has it. A proper noun that only starts a name, or stands only in a search term, cannot fail: add it by hand.
 
 ## Ingredients and allergens
 

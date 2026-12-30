@@ -144,15 +144,10 @@ struct NearbyTypePlace: View {
     var body: some View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s4) {
-                HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s2) {
-                    Text(NearbyCopy.typePlaceTitle)
-                        .wsieText(WSIEType.title)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier(NearbyID.typePlace)
-                    Spacer(minLength: 0)
-                    WSIETextButton(NearbyCopy.cancel) { model.sheet = nil }
-                        .accessibilityIdentifier(NearbyID.close)
-                }
+                WSIESheetTopRow(
+                    title: NearbyCopy.typePlaceTitle, readyID: NearbyID.typePlace, closeTitle: NearbyCopy.cancel,
+                    closeID: NearbyID.close
+                ) { model.sheet = nil }
                 NearbyPlaceForm(model: model)
                 TourEndLine()
             }

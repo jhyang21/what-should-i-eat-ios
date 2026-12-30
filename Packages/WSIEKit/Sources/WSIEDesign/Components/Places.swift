@@ -8,27 +8,29 @@ import SwiftUI
 /// accessibility sizes the row stacks, badge above and buttons below, so the
 /// name has the row's full width (DesignDoc.md, Place row).
 public struct WSIEPlaceRow<Rating: View>: View {
-    /// At default text sizes name and meta wrap to at most this many lines
-    /// (DesignDoc.md, Place row): the name then ends in an ellipsis, and
-    /// VoiceOver still reads it whole. At accessibility sizes they wrap in full.
-    private static var maxTextLines: Int { 2 }
+    /// At default text sizes the meta line wraps to at most this many lines
+    /// (DesignDoc.md, Place row). The name has no cap at any size: it is
+    /// what the reader looks for on the street.
+    private static var maxMetaLines: Int { 2 }
 
     private let number: Int?
     private let name: String
-    private let meta: String?
+    private let meta: [String]
     private let metaAccessibilityLabel: String?
     private let closedLabel: String?
     private let isNearest: Bool
     private let directions: WSIEDirectionsAction?
     private let save: WSIESaveAction?
     private let rating: Rating
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
     ///   - number: the map pin's number; nil where no map shows (Meals),
     ///     which hides the badge and gives its width to the name.
-    ///   - meta: "0.3 mi · 6 min walk · $$". Wraps to a second line rather
-    ///     than cut a figure; pass the full words in `metaAccessibilityLabel`.
-    ///     nil where nothing is known, which leaves the line out.
+    ///   - meta: "0.3 mi", "6 min walk", "$$": the line joins them
+    ///     (`WSIEMetaLine`), and wraps to a second line rather than cut a
+    ///     figure; pass the full words in `metaAccessibilityLabel`. Empty
+    ///     where nothing is known, which leaves the line out.
     ///   - closedLabel: "Closed now", or nil when open.
     ///   - directions: nil where there is no route to give, which hides
     ///     the Directions button.
@@ -38,7 +40,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
     public init(
         number: Int?,
         name: String,
-        meta: String?,
+        meta: [String],
         metaAccessibilityLabel: String? = nil,
         closedLabel: String? = nil,
         isNearest: Bool,
@@ -65,13 +67,14 @@ public struct WSIEPlaceRow<Rating: View>: View {
             VStack(alignment: .leading, spacing: WSIESpace.s1) {
                 Text(name)
                     .wsieText(WSIEType.headline)
-                    .wsieLineLimit(Self.maxTextLines, id: .placeName)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                if let meta {
-                    Text(meta)
+                    .accessibilityIdentifier(WSIEPlaceID.name)
+                if !meta.isEmpty {
+                    Text(WSIEMetaLine.text(meta, stacked: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)))
                         .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                        .wsieLineLimit(Self.maxTextLines, id: .placeMeta)
-                        .accessibilityLabel(metaAccessibilityLabel ?? meta)
+                        .wsieLineLimit(Self.maxMetaLines, id: .placeMeta)
+                        .accessibilityLabel(metaAccessibilityLabel ?? meta.joined(separator: ", "))
                 }
                 if let closedLabel {
                     HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
@@ -104,10 +107,29 @@ public struct WSIEPlaceRow<Rating: View>: View {
     }
 }
 
-/// Accessibility identifiers of the numbers that tie a place to its pin.
-/// The tour's audit baseline names an element by type, identifier and
-/// label, and a pin and a row badge both read "1" (DesignDoc.md, section 9).
+/// Short facts on one line, "0.3 mi · 6 min walk · $$": the one place they
+/// are joined, so no dot ends a line or stands alone on one. The design lint
+/// refuses a spaced dot anywhere else.
+public nonisolated enum WSIEMetaLine {
+    /// The dot holds on to the fact after it with a no-break space, so a
+    /// line that wraps breaks before the dot.
+    public static func joined(_ facts: [String]) -> String {
+        facts.joined(separator: " ·\u{00A0}")
+    }
+
+    /// `stacked` at accessibility sizes: each fact on a line of its own, and
+    /// no dot.
+    static func text(_ facts: [String], stacked: Bool) -> String {
+        stacked ? facts.joined(separator: "\n") : joined(facts)
+    }
+}
+
+/// Accessibility identifiers of a place's name, which the tour measures,
+/// and of the numbers that tie a place to its pin. The tour's audit baseline
+/// names an element by type, identifier and label, and a pin and a row badge
+/// both read "1" (DesignDoc.md, section 9).
 public nonisolated enum WSIEPlaceID {
+    public static let name = "place.row.name"
     public static let rowNumber = "place.row.number"
     public static let mapPin = "map.pin"
 }
@@ -161,20 +183,39 @@ public struct WSIESaveToggle: View {
 /// The number that ties a place row to its map pin. VoiceOver reads it
 /// before the name. Hidden, it failed the element-detection audit as text
 /// with no element once a list reached two digits (screenshots run
-/// 48873441880, gallery-longPlaces). A circle at one digit; past that the
-/// capsule grows with its padded text, so two digits at AX3 stay inside the
-/// fill (they ran to its edge in screenshots run 48909941868).
+/// 48873441880, gallery-longPlaces). A circle at one digit, at every text
+/// size (`WSIEAtLeastSquare`); past that the capsule grows with its padded
+/// text, so two digits at AX3 stay inside the fill (they ran to its edge in
+/// screenshots run 48909941868).
 struct WSIENumberBadge: View {
     let number: Int
     let id: String
 
     var body: some View {
-        Text(number, format: .number)
-            .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
-            .padding(.horizontal, WSIESpace.s2)
-            .frame(minWidth: WSIESize.numberBadge, minHeight: WSIESize.numberBadge)
-            .background(WSIEColor.mapPin, in: Capsule())
-            .accessibilityIdentifier(id)
+        WSIEAtLeastSquare {
+            Text(number, format: .number)
+                .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
+                .padding(.horizontal, WSIESpace.s2)
+                .frame(minWidth: WSIESize.numberBadge, maxWidth: .infinity, minHeight: WSIESize.numberBadge)
+                .background(WSIEColor.mapPin, in: Capsule())
+                .accessibilityIdentifier(id)
+        }
+    }
+}
+
+/// Gives its one view its ideal size, widened to the height where it is
+/// narrower. The view fills the width it is given.
+nonisolated struct WSIEAtLeastSquare: Layout {
+    static func size(ideal: CGSize) -> CGSize {
+        CGSize(width: max(ideal.width, ideal.height), height: ideal.height)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        Self.size(ideal: subviews[0].sizeThatFits(ProposedViewSize(width: nil, height: nil)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
     }
 }
 
@@ -214,7 +255,7 @@ public struct WSIEPlaceRowSkeleton: View {
                     block(WSIEType.callout, words: "00")
                     VStack(alignment: .leading, spacing: WSIESpace.s1) {
                         block(WSIEType.headline, words: "A place to eat")
-                        block(WSIEType.footnote, words: "0.0\u{00A0}mi · 0\u{00A0}min walk · $$")
+                        block(WSIEType.footnote, words: WSIEMetaLine.joined(["0.0\u{00A0}mi", "0\u{00A0}min walk", "$$"]))
                     }
                     Spacer(minLength: 0)
                 }

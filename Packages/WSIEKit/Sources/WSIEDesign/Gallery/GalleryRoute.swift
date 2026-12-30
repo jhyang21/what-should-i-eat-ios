@@ -69,6 +69,12 @@ public nonisolated enum WSIEGalleryID {
     public static let end = "tour.end"
     /// The font check on the type page.
     public static let fonts = "gallery.fonts"
+    /// The type page's short word and its word too wide for one line at any
+    /// toured size, which must break at a syllable with a hyphen and still
+    /// read plain (`TourChecks.longWordBreaks`).
+    public static let wordWhole = "gallery.word.whole"
+    public static let wordBroken = "gallery.word.broken"
+    public static let wordBrokenText = "ACKNOWLEDGEMENTS"
     /// A component shown held down, beside its resting copy. The tour's
     /// audit tells elements apart by type, identifier and label, so a copy
     /// with the same label needs an identifier of its own (DesignDoc.md,

@@ -23,12 +23,18 @@ extension MainActorTests {
                 origin: ResolvedOrigin(point: PlaceFixtures.origin, kind: .device, label: nil), filters: filters)
         }
 
+        static func title(_ results: PlaceResults) throws -> String? {
+            NearbyCopy.resultsTitle(results, try Catalogue.bundled().vocabulary)
+        }
+
         /// The title is the matched term, so a lower rung shows the dish was
-        /// not found without a line saying so (D8).
-        @Test func theTitleIsTheTermThePlacesMatched() {
-            #expect(NearbyCopy.resultsTitle(Self.results(.yelp)) == "Places for pho")
-            #expect(NearbyCopy.resultsTitle(Self.results(.yelp, term: "Vietnamese", rung: 2)) == "Places for Vietnamese")
-            #expect(NearbyCopy.resultsTitle(Self.results(.yelp, term: nil)) == nil)
+        /// not found without a line saying so (D8). The term is searched in
+        /// lower case and shown with its capitals.
+        @Test func theTitleIsTheTermThePlacesMatched() throws {
+            #expect(try Self.title(Self.results(.yelp)) == "Places for pho")
+            #expect(try Self.title(Self.results(.yelp, term: "vietnamese", rung: 2)) == "Places for Vietnamese")
+            #expect(try Self.title(Self.results(.yelp, term: "thai basil chicken")) == "Places for Thai basil chicken")
+            #expect(try Self.title(Self.results(.yelp, term: nil)) == nil)
         }
 
         /// Every diet word the provider dropped gets a struck tag under its
@@ -91,13 +97,13 @@ extension MainActorTests {
         /// dish name. Controls may speak as the user ("Use my location").
         /// A stopgap. Owner: the design owner. Delete it when the copy lint
         /// lands, in the follow-up PR after #40.
-        @Test func everyStateIsOneShortLineInNoVoiceOfItsOwn() {
+        @Test func everyStateIsOneShortLineInNoVoiceOfItsOwn() throws {
             let typed = "Nowhereville"
             let needs: [LocationNeed] = [
                 .notDetermined, .denied, .restricted, .unavailable, .placeNotFound(typed), .placeLookupFailed(typed),
             ]
             let titles = needs.map(NearbyCopy.locationTitle) + [NearbyCopy.offline, NearbyCopy.empty, NearbyCopy.cantSearch]
-                + [NearbyCopy.resultsTitle(Self.results(.yelp, term: typed)) ?? ""]
+                + [try Self.title(Self.results(.yelp, term: typed)) ?? ""]
             for title in titles {
                 let words = title.replacingOccurrences(of: typed, with: "").split(separator: " ")
                 #expect(words.count <= 4, "\(title)")
@@ -116,9 +122,9 @@ extension MainActorTests {
         @Test func aFigureNeverPartsFromItsUnit() throws {
             let near = try #require(PlaceFixtures.yelp.first)
             let meta = NearbyCopy.meta(near, locale: Locale(identifier: "en_US"))
-            #expect(meta.text.contains("\u{00A0}min\u{00A0}walk"))
-            #expect(meta.text.contains("$\u{2060}$"))
-            #expect(meta.text.range(of: #"\d [A-Za-z]"#, options: .regularExpression) == nil, "\(meta.text)")
+            #expect(meta.facts.contains { $0.contains("\u{00A0}min\u{00A0}walk") })
+            #expect(meta.facts.contains("$\u{2060}$"))
+            #expect(!meta.facts.contains { $0.contains(" ") }, "\(meta.facts)")
             #expect(meta.spoken.contains("minute walk"))
             #expect(meta.spoken.contains("price 2 of 4"))
         }
@@ -131,10 +137,10 @@ extension MainActorTests {
             #expect(NearbyCopy.minutes(distanceMeters: 413, mode: .walking) == 6)
         }
 
-        @Test func noLineClaimsADishOrADiet() {
+        @Test func noLineClaimsADishOrADiet() throws {
             let lines = [NearbyCopy.offline, NearbyCopy.empty, NearbyCopy.cantSearch]
                 + [LocationNeed.notDetermined, .denied, .restricted, .unavailable].map(NearbyCopy.locationTitle)
-                + [NearbyCopy.resultsTitle(Self.results(.yelp)) ?? ""]
+                + [try Self.title(Self.results(.yelp)) ?? ""]
             for line in lines {
                 #expect(line.range(of: #"\bsafe\b|\bserves\b|\bon the menu\b|-free\b|\bwith\b"#, options: [.regularExpression, .caseInsensitive]) == nil, "\(line)")
             }

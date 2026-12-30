@@ -30,10 +30,7 @@ public struct WSIEComponentGallery: View {
 struct WSIEGalleryIndex: View {
     var body: some View {
         WSIEGalleryScroll {
-            Text("Component gallery")
-                .wsieText(WSIEType.title)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(WSIEGalleryID.index)
+            WSIEWords("Component gallery", style: WSIEType.title, isHeader: true, id: WSIEGalleryID.index)
             ForEach(WSIEGalleryPage.allCases) { page in
                 NavigationLink(value: page) {
                     HStack {
@@ -104,10 +101,7 @@ struct WSIEGalleryHeading: View {
     let page: WSIEGalleryPage
 
     var body: some View {
-        Text(page.title)
-            .wsieText(WSIEType.title)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier(WSIEGalleryID.page(page))
+        WSIEWords(page.title, style: WSIEType.title, isHeader: true, id: WSIEGalleryID.page(page))
     }
 }
 

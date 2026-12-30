@@ -108,8 +108,9 @@ public struct WSIEIconButton: View {
 }
 
 /// A secondary icon button that opens a system menu: "More" on a saved
-/// meal. 44 pt, and `accessibilityLabel` names the whole target ("More for
-/// Thai Basil Kitchen"). `items` are plain system `Button`s; one that
+/// meal. At least 44 pt, growing round its padded symbol, and
+/// `accessibilityLabel` names the whole target ("More for Thai Basil
+/// Kitchen"). `items` are plain system `Button`s; one that
 /// deletes takes `role: .destructive`.
 public struct WSIEIconMenu<Items: View>: View {
     private let systemImage: String
@@ -127,6 +128,7 @@ public struct WSIEIconMenu<Items: View>: View {
             items
         } label: {
             WSIESymbol(systemImage, style: WSIEType.button, color: WSIEColor.textPrimary)
+                .padding(WSIESpace.s2)
                 .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
         }
         .menuStyle(.button)
@@ -182,8 +184,7 @@ private struct WSIETextButtonLabel: View {
             if let systemImage {
                 WSIESymbol(systemImage, style: WSIEType.callout, color: WSIEColor.accentText)
             }
-            Text(title)
-                .wsieText(WSIEType.callout, color: WSIEColor.accentText)
+            WSIEWords(title, style: WSIEType.callout, color: WSIEColor.accentText, ideal: .line)
         }
         .padding(.horizontal, WSIESpace.s2)
         .frame(minWidth: WSIESize.minTapTarget, minHeight: WSIESize.minTapTarget)
@@ -199,8 +200,7 @@ struct WSIEButtonLabel: View {
 
     var body: some View {
         HStack(spacing: WSIESpace.s2) {
-            Text(title)
-                .wsieText(WSIEType.button, color: color)
+            WSIEWords(title, style: WSIEType.button, color: color, ideal: .line)
                 .multilineTextAlignment(.center)
             if isLoading {
                 ProgressView()

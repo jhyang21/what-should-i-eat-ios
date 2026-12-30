@@ -73,8 +73,7 @@ public struct WSIEAnswerCard: View {
     }
 
     private func words(_ alignment: TextAlignment) -> some View {
-        Text(option.title)
-            .wsieText(WSIEType.headline)
+        WSIEWords(option.title, style: WSIEType.headline)
             .multilineTextAlignment(alignment)
     }
 

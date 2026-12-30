@@ -79,6 +79,7 @@ VOCAB_SHAPES = {
         "cuisines": [{"id": str, "label": str, "tier": str, "family": str}, ...],
         "cuisineFamilies": [{"id": str, "label": str}, ...], "cuisineMayContain": {str: [str]},
         "crossContactNotice": str, "customDisclosure": str, "classImplies": {str: [str, ...]},
+        "termSpellings": [{"text": str}, ...],
         "attributes": [{"id": str, "min": int, "max": int, "scale": str}, ...],
         "allergenClasses": [{"id": str, "label": str, "sentenceLabel": str, "covers": str}, ...],
         "asks": [{"id": str, "means": str, "allowsBase": bool, "minSources": int, "manyItems": bool, "atPlating": bool}, ...],
@@ -281,6 +282,33 @@ for _i, _x in sorted(INGS.items()):
 SENTINELS = VOCAB["sentinels.json"]["sentinels"]
 OTHER_DISH_LIST = VOCAB["sentinels.json"]["otherDishNames"]
 OTHER_DISH_NAMES = {x["name"]: x["means"] for x in OTHER_DISH_LIST}
+
+
+def cuisine_words(e):
+    """The phrases the cuisine labels spell: "Cajun & Creole" gives both."""
+    return [part for c in e["cuisines"] for part in c["label"].split(" & ")]
+
+
+SPELLED = {text.lower(): text for text in cuisine_words(E) + [x["text"] for x in E["termSpellings"]]}
+SPELLED_LONGEST = max(len(text.split(" ")) for text in SPELLED)
+
+
+def spell_term(term):
+    """A search term as a title writes it: the port of TermSpelling.swift, which states the rule."""
+    words, out, at = term.split(" "), [], 0
+    while at < len(words):
+        for n in range(min(SPELLED_LONGEST, len(words) - at), 0, -1):
+            text = " ".join(words[at:at + n])
+            body = text.lstrip("(")
+            core = body.rstrip("),")
+            if core.lower() in SPELLED:
+                out.append(text[:len(text) - len(body)] + SPELLED[core.lower()] + body[len(core):])
+                break
+        else:
+            n = 1
+            out.append(words[at])
+        at += n
+    return " ".join(out)
 QUESTIONS = VOCAB["questions.json"]["questions"]
 
 CLASSES = [c["id"] for c in E["allergenClasses"]]
@@ -992,6 +1020,9 @@ def check_dish(d, cuisine, ship, err, ledger):
         err("blurb", "blurb must be 1 to 80 characters")
         blurb = blurb if isinstance(blurb, str) else ""
     texts.append(("blurb", blurb))
+    if isinstance(name, str) and (shown := spell_term(name.lower()))[1:] != name[1:]:
+        err("name-spelling", f"name is {name!r} but a title would write the same words as {shown!r}; use that "
+            "spelling, or add the word to termSpellings in enums.json")
     srch = d.get("search")
     stexts = []
     if not isinstance(srch, dict) or set(srch) != SEARCH_KEYS:
@@ -2382,6 +2413,9 @@ BAD = [
     ("hidden:chinese_cold_dish_powder", _many(_set(["cuisines"], ["chinese"]), _set(["format"], "salad"))),
     ("hidden:peanut_oil_fryer", _set(["aliases"], ["beignets"])),
     ("hidden:griddle_spray", _set(["aliases"], ["home fries"])),
+    ("name-spelling", _set(["name"], "Veggie Test bowl")),
+    ("name-spelling", _set(["name"], "Veggie bowl (nashville style)")),
+    ("name-spelling", _set(["name"], "Grilled Pad Thai bowl")),
     ("other-dish-name", _set(["aliases"], ["Spanish Omelet"])),
     ("other-dish-name", _set(["search", "alt"], ["callaloo"])),
     ("other-dish-name", _set(["aliases"], ["blistered peppers"])),
@@ -2992,10 +3026,27 @@ def art_word_errors(e):
     return out
 
 
+def term_spelling_errors(e):
+    """termSpellings: each phrase once, written as the match reads it, and each one changes something."""
+    out, seen = [], {text.lower(): text for text in cuisine_words(e)}
+    cuisine = set(seen)
+    for x in e["termSpellings"]:
+        text = x["text"]
+        at = f"termSpellings {text!r}"
+        if text != " ".join(text.split()) or text != text.strip("(),") or not text:
+            out.append(f"{at}: single spaces, no bracket or comma at either end")
+        if text.lower() in seen:
+            out.append(f"{at}: {seen[text.lower()]!r} is spelled already")
+        seen[text.lower()] = text
+        if text == text.lower() and not cuisine & set(text.split()):
+            out.append(f"{at}: a lower-case phrase is here only to keep a cuisine word in lower case")
+    return out
+
+
 def enum_errors(e, syn_file):
     """Checks on enums.json and synonyms.json. Every table the checker indexes by class must name known classes, so a
     bad vocabulary reports here instead of crashing a dish check."""
-    out = art_word_errors(e)
+    out = art_word_errors(e) + term_spelling_errors(e)
     ids = {c["id"] for c in e["allergenClasses"]}
     if "{class}" not in e["crossContactNotice"]:
         out.append("crossContactNotice must hold {class}")
@@ -4262,6 +4313,10 @@ def self_test():
                      ("listed twice", [{"name": "callaloo", "means": "m"}] * 2)):
         if not any(want in g for g in other_dish_name_errors(xs)):
             failures.append(f"otherDishNames fixture {want!r}: got {other_dish_name_errors(xs)}")
+    for want, xs in (("spelled already", ["Thai"]), ("spelled already", ["Hue", "hue"]), ("single spaces", ["New  York"]),
+                     ("single spaces", ["Hue,"]), ("only to keep a cuisine word", ["tom yum"])):
+        if not any(want in g for g in term_spelling_errors({**E, "termSpellings": [{"text": x} for x in xs]})):
+            failures.append(f"termSpellings fixture {want!r} {xs}: not reported")
     # a vegetable record under a counter-choice name says so in the search term too
     d = copy.deepcopy(GOOD)
     d["name"] = "Vegetable nachos test bowl"

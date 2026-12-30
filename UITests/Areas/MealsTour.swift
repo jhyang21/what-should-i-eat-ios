@@ -31,6 +31,33 @@ extension TourChecks {
         }
     }
 
+    /// Each entry's "More" menu comes after the whole entry at accessibility
+    /// sizes, and heads it at the others (DesignDoc.md, section 2, Icon
+    /// menu). The first meal of this state has a place, so whichever of its
+    /// menu and its place's name is higher says which way round they are;
+    /// either way no menu is level with a part of a place.
+    static func mealsMenusFollowTheirEntry(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.placeName, app, missing: "meals-saved: no place",
+                                            check: "the More menu check") else { return }
+        let menus = elements.filter { $0.elementType == .button && $0.label.hasPrefix("More for ") }
+        let places = elements.filter { placeParts.contains($0.identifier) }
+        let names = places.filter { $0.identifier == TourID.placeName }
+        XCTAssertFalse(menus.isEmpty, "meals-saved: no More menu")  // tour-failure: state
+        let first = (menus + names).min { $0.frame.minY < $1.frame.minY }
+        XCTAssertEqual(first?.identifier == TourID.placeName, ScreenshotTour.usesAccessibilityText,  // tour-failure: state
+                       "meals-saved: \"\(first?.label ?? "")\" comes first")
+        for menu in menus {
+            for part in places {
+                XCTAssertFalse(part.frame.minY < menu.frame.maxY && part.frame.maxY > menu.frame.minY,  // tour-failure: state
+                               "\"\(menu.label)\" at \(menu.frame) is level with \"\(part.label)\" at \(part.frame)")
+            }
+        }
+    }
+
+    private static let placeParts = [
+        TourID.placeName, TourID.yelpStars, TourID.yelpReviewCount, TourID.yelpLogo,
+    ]
+
     /// The Forget confirmation names the dish, and its button's label names
     /// it too.
     static func mealsForgetAsked(_ app: XCUIApplication) {

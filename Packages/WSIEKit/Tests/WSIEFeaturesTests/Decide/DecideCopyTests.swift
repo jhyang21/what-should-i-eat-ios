@@ -68,7 +68,7 @@ extension MainActorTests {
         @Test func theEyebrowIsCuisineThenFormat() throws {
             let dish = try #require(catalogue.dishes.first { !$0.cuisines.isEmpty })
             let cuisine = try #require(DecideRevealCopy.cuisine(dish, vocabulary))
-            #expect(DecideRevealCopy.eyebrow(dish, vocabulary) == "\(cuisine) · \(DecideRevealCopy.words(dish.format))")
+            #expect(DecideRevealCopy.eyebrow(dish, vocabulary) == "\(cuisine) ·\u{00A0}\(DecideRevealCopy.words(dish.format))")
             #expect(vocabulary.cuisines.contains { $0.label == cuisine })
         }
 

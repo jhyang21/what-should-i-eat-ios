@@ -52,7 +52,8 @@ struct TourState {
 
 /// Values shared with the app. The UI test target cannot import
 /// WSIEDesign; these mirror `WSIEGalleryRoute`, `WSIEGalleryID`,
-/// `WSIETourID` and `WSIESize.chipHeight`, and `scripts/lint_design.py` checks they match.
+/// `WSIETourID`, `WSIEPlaceID`, `WSIEAlternative`'s ids and
+/// `WSIESize.chipHeight`, and `scripts/lint_design.py` checks they match.
 enum TourID {
     static let fixtureArgument = "-uitest-fixture"
     static let galleryFixture = "gallery"
@@ -82,6 +83,14 @@ enum TourID {
     static let yelpReviewCount = "yelp.reviewCount"
     static let yelpLink = "yelp.link"
     static let pinnedActionBar = "pinned.action.bar"
+    static let wordWhole = "gallery.word.whole"
+    static let wordBroken = "gallery.word.broken"
+    static let wordBrokenText = "ACKNOWLEDGEMENTS"
+    static let placeName = "place.row.name"
+    static let placeRowNumber = "place.row.number"
+    static let mapPin = "map.pin"
+    static let alternativeTile = "alternative.tile"
+    static let alternativeRow = "alternative.row"
 }
 
 /// Every state the tour visits, one line each. A new screen state is one
@@ -102,7 +111,7 @@ enum TourRegistry {
             readyIdentifier: TourID.galleryIndex,
             check: nil
         ),
-        .gallery("type", check: TourChecks.fontsLoaded),
+        .gallery("type", check: TourChecks.all(TourChecks.fontsLoaded, TourChecks.longWordBreaks)),
         .gallery("colors"),
         .gallery("glyphs"),
         .gallery("buttons", check: TourChecks.topBarLabelsStayOnOneLine),
@@ -110,13 +119,14 @@ enum TourRegistry {
         .gallery("questions"),
         .gallery("answers"),
         .gallery("fields", check: TourChecks.fieldsReadTheirMessage),
-        .gallery("dish"),
+        .gallery("dish", check: TourChecks.alternativesLineUp),
         .gallery("reveal"),
         .gallery("diet"),
-        .gallery("places", check: TourChecks.yelpAttribution(withLink: true)),
-        .gallery("longPlaces", check: TourChecks.yelpAttribution(withLink: false)),
+        .gallery("places", check: TourChecks.all(TourChecks.yelpAttribution(withLink: true), TourChecks.numbersAreRound)),
+        .gallery("longPlaces", check: TourChecks.all(
+            TourChecks.yelpAttribution(withLink: false), TourChecks.numbersAreRound, TourChecks.longNamesShowWhole)),
         .gallery("states"),
-        .gallery("map"),
+        .gallery("map", check: TourChecks.numbersAreRound),
         .gallery("meals", check: TourChecks.mealsParts),
         .gallery("coveredEnd", endLineIsCovered: true),
         // Shell
@@ -127,14 +137,14 @@ enum TourRegistry {
         .fixture("decide-questions-1", ready: TourID.Decide.question),
         .fixture("decide-questions-2", ready: TourID.Decide.question),
         .fixture("decide-questions-3", ready: TourID.Decide.question),
-        .fixture("reveal-guided", ready: TourID.Decide.reveal),
+        .fixture("reveal-guided", ready: TourID.Decide.reveal, check: TourChecks.alternativesLineUp),
         .fixture("reveal-instant", ready: TourID.Decide.reveal, check: TourChecks.revealControls(refused: 0)),
         .fixture("reveal-restricted", ready: TourID.Decide.reveal),
         .fixture("reveal-refined", ready: TourID.Decide.reveal),
         .fixture("reveal-no-improvement", ready: TourID.Decide.reveal, check: TourChecks.revealControls(refused: 1)),
         .fixture("reveal-updated", ready: TourID.Decide.reveal),
         .fixture("reveal-ask-without", ready: TourID.Decide.reveal, check: TourChecks.asksWithout),
-        .fixture("reveal-long-names", ready: TourID.Decide.reveal),
+        .fixture("reveal-long-names", ready: TourID.Decide.reveal, check: TourChecks.alternativesLineUp),
         .fixture("decide-no-dishes", ready: TourID.Decide.noDishes),
         .fixture("decide-no-dishes-restrictions", ready: TourID.Decide.noDishes),
         .fixture("decide-first-launch", ready: TourID.Decide.firstLaunch),
@@ -167,7 +177,7 @@ enum TourRegistry {
                  check: TourChecks.nearbyResults(TourChecks.nearbyYelpLine)),
         .fixture("nearby-loading", ready: TourID.Nearby.searching),
         // Meals (branch C)
-        .fixture("meals-saved", ready: TourID.Meals.saved),
+        .fixture("meals-saved", ready: TourID.Meals.saved, check: TourChecks.mealsMenusFollowTheirEntry),
         .fixture("meals-saved-long", ready: TourID.Meals.saved, check: TourChecks.mealsLongListGrows),
         .fixture("meals-apple", ready: TourID.Meals.saved, check: TourChecks.mealsShowsAppleTag),
         .fixture("meals-saved-empty", ready: TourID.Meals.saved),
@@ -211,6 +221,83 @@ enum TourChecks {
     static func wayForward(_ app: XCUIApplication, state: String) {
         let enabled = app.buttons.allElementsBoundByIndex.contains { $0.isEnabled }
         XCTAssertTrue(enabled, "\(state): no enabled button, so the screen has no way forward")  // tour-failure: state
+    }
+
+    /// Runs `checks` in turn.
+    static func all(
+        _ checks: @MainActor (XCUIApplication) -> Void...
+    ) -> @MainActor (XCUIApplication) -> Void {
+        { app in
+            for check in checks { check(app) }
+        }
+    }
+
+    /// The type page's word, too wide for its card at every toured size, is
+    /// drawn on more than one line, inside the card, and VoiceOver still
+    /// reads it plain (DesignDoc.md, section 6). The picture shows the
+    /// hyphens. A line's height is that of the short word beside it.
+    static func longWordBreaks(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.wordBroken, app, missing: "no long word on the type page",
+                                            check: "the word break check"),
+              let screen = elements.first else { return }
+        let whole = elements.filter { $0.identifier == TourID.wordWhole }
+        let broken = elements.filter { $0.identifier == TourID.wordBroken }
+        XCTAssertEqual([whole.count, broken.count], [1, 1], "short and long words on the page")  // tour-failure: state
+        guard let line = whole.first?.frame.height, let word = broken.first else { return }
+        XCTAssertEqual(word.label, TourID.wordBrokenText, "the long word reads \(word.label)")  // tour-failure: state
+        XCTAssertGreaterThan(word.frame.height, line * moreThanOneLine, "the long word is on one line")  // tour-failure: state
+        XCTAssertTrue(word.frame.minX >= screen.frame.minX && word.frame.maxX <= screen.frame.maxX,  // tour-failure: state
+                      "the long word passes the screen's edge: \(word.frame)")
+    }
+
+    /// A height this many times one line's is two lines or more, whatever
+    /// the space between them.
+    private static let moreThanOneLine: CGFloat = 1.5
+    /// And three lines or more.
+    private static let moreThanTwoLines: CGFloat = 2.5
+
+    /// A place name has no line cap: the longest on the page stands more
+    /// than two lines tall, a line being at most the shortest name's height
+    /// (DesignDoc.md, section 2, Place row).
+    static func longNamesShowWhole(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.placeName, app, missing: "no place name on the screen",
+                                            check: "the place name check") else { return }
+        let names = elements.filter { $0.identifier == TourID.placeName }
+        guard let line = names.map({ $0.frame.height }).min(),
+              let longest = names.max(by: { $0.label.count < $1.label.count }) else {
+            XCTFail("no place name in the screen's snapshot")  // tour-failure: state
+            return
+        }
+        XCTAssertGreaterThan(longest.frame.height, line * moreThanTwoLines,  // tour-failure: state
+                             "\"\(longest.label)\" is \(longest.frame.height) pt tall where a short name is \(line)")
+    }
+
+    /// Each number, a row's badge or a map pin, is at least as wide as it
+    /// is tall, so one digit is a circle (DesignDoc.md, section 2, Place
+    /// row).
+    static func numbersAreRound(_ app: XCUIApplication) {
+        guard let elements = screenElements(after: TourID.placeRowNumber, app, missing: "no numbered place on the screen",
+                                            check: "the number badge check") else { return }
+        for number in elements where [TourID.placeRowNumber, TourID.mapPin].contains(number.identifier) {
+            XCTAssertGreaterThanOrEqual(number.frame.width, number.frame.height - frameRounding,  // tour-failure: state
+                                        "\(number.identifier) \(number.label) is taller than wide: \(number.frame)")
+        }
+    }
+
+    /// "Or maybe" tiles side by side are one height; stacked, they are rows
+    /// (DesignDoc.md, section 2, Alternative tile).
+    static func alternativesLineUp(_ app: XCUIApplication) {
+        let shown = NSPredicate(format: "identifier IN %@", [TourID.alternativeTile, TourID.alternativeRow])
+        let first = app.descendants(matching: .any).matching(shown).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: statusTimeout), "no alternative on the screen")  // tour-failure: state
+        guard let elements = screenElements(app, check: "the alternative tiles check") else { return }
+        let tiles = elements.filter { $0.identifier == TourID.alternativeTile }
+        for (index, tile) in tiles.enumerated() {
+            for other in tiles[(index + 1)...] where abs(tile.frame.minY - other.frame.minY) <= frameRounding {
+                XCTAssertEqual(tile.frame.height, other.frame.height, accuracy: frameRounding,  // tour-failure: state
+                               "\"\(tile.label)\" and \"\(other.label)\" are side by side at two heights")
+            }
+        }
     }
 
     /// The type page prints "All 4 fonts loaded" only when UIKit can load

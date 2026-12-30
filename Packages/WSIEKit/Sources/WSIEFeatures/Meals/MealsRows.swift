@@ -54,16 +54,14 @@ struct MealsSavedRow: View {
     var body: some View {
         let name = model.dishName(meal.dishId)
         let lookup = model.lookupKey(for: meal, onScreen: onScreen)
-        VStack(alignment: .leading, spacing: WSIESpace.s2) {
-            MealsRowHeading(title: name, detail: nil, menuLabel: MealsCopy.moreLabel(name)) {
-                Button(MealsCopy.remove) { model.remove(meal) }
-                Button(MealsCopy.forget, role: .destructive) { model.askToForget(meal.dishId) }
-            }
+        WSIEMenuEntry(title: name, menuLabel: MealsCopy.moreLabel(name)) {
             if let place = meal.place.flatMap({ model.places[$0] }) {
                 MealsPlaceRow(model: model, place: place, dishId: meal.dishId)
             }
+        } items: {
+            Button(MealsCopy.remove) { model.remove(meal) }
+            Button(MealsCopy.forget, role: .destructive) { model.askToForget(meal.dishId) }
         }
-        .accessibilityElement(children: .contain)
         .task(id: lookup) {
             guard let lookup else { return }
             await model.lookUp(lookup.ref)
@@ -80,15 +78,11 @@ struct MealsHistoryRow: View {
 
     var body: some View {
         let name = model.dishName(entry.dishId)
-        VStack(alignment: .leading, spacing: WSIESpace.s2) {
-            MealsRowHeading(
-                title: name,
-                detail: MealsCopy.day(entry.chosenAt, timeZone: model.deps.timeZone),
-                menuLabel: MealsCopy.moreLabel(name)
-            ) {
-                Button(MealsCopy.remove) { model.remove(entry) }
-                Button(MealsCopy.forget, role: .destructive) { model.askToForget(entry.dishId) }
-            }
+        WSIEMenuEntry(
+            title: name,
+            detail: MealsCopy.day(entry.chosenAt, timeZone: model.deps.timeZone),
+            menuLabel: MealsCopy.moreLabel(name)
+        ) {
             switch entry.confirmation {
             case .pending:
                 VStack(alignment: .leading, spacing: WSIESpace.s1) {
@@ -110,37 +104,9 @@ struct MealsHistoryRow: View {
                     .wsieText(WSIEType.callout, color: WSIEColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }
-        .accessibilityElement(children: .contain)
-    }
-}
-
-/// A row's top line: the dish (and the day, for history) and the "More"
-/// menu. At accessibility sizes the menu goes under the name, so the name
-/// keeps the row's full width.
-struct MealsRowHeading<Items: View>: View {
-    let title: String
-    let detail: String?
-    let menuLabel: String
-    @ViewBuilder let items: Items
-
-    var body: some View {
-        WSIEAdaptiveStack(verticalAlignment: .top) {
-            VStack(alignment: .leading, spacing: WSIESpace.s1) {
-                Text(title)
-                    .wsieText(WSIEType.headline)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if let detail {
-                    Text(detail)
-                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 0)
-            WSIEIconMenu(systemImage: WSIEIcon.more, accessibilityLabel: menuLabel) {
-                items
-            }
+        } items: {
+            Button(MealsCopy.remove) { model.remove(entry) }
+            Button(MealsCopy.forget, role: .destructive) { model.askToForget(entry.dishId) }
         }
     }
 }
@@ -250,22 +216,23 @@ enum MealsCopy {
         return date.formatted(style)
     }
 
-    /// "$$ · Thai": the price and the first category. A lookup by id has no
+    /// "$$", "Thai": the price and the first category. A lookup by id has no
     /// distance (`PlaceLookup`), so there is none to show. With neither,
-    /// the address, else nil, which leaves the line out. Blank text counts
-    /// as none.
-    static func meta(_ place: Place) -> String? {
-        metaLine(place, price: place.priceText, separator: " · ")
+    /// the address, else nothing, which leaves the line out. Blank text
+    /// counts as none.
+    static func meta(_ place: Place) -> [String] {
+        facts(place, price: place.priceText)
     }
 
     /// The meta line in words: "Price 2 of 4, Thai".
     static func spokenMeta(_ place: Place) -> String? {
-        metaLine(place, price: place.priceLevel.map { "Price \($0) of 4" }, separator: ", ")
+        let said = facts(place, price: place.priceLevel.map { "Price \($0) of 4" })
+        return said.isEmpty ? nil : said.joined(separator: ", ")
     }
 
-    private static func metaLine(_ place: Place, price: String?, separator: String) -> String? {
-        let parts = [price, filled(place.categories.first)].compactMap { $0 }
-        return parts.isEmpty ? filled(place.address) : parts.joined(separator: separator)
+    private static func facts(_ place: Place, price: String?) -> [String] {
+        let known = [price, filled(place.categories.first)].compactMap { $0 }
+        return known.isEmpty ? [filled(place.address)].compactMap { $0 } : known
     }
 
     /// `text` without the space around it; nil when nothing is left.

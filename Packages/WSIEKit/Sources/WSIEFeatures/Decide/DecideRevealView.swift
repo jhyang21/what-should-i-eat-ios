@@ -127,20 +127,18 @@ struct DecideRevealView: View {
         .wsieAnimation(.fade, value: model.refusedRefinements)
     }
 
-    /// Tiles in a row, or a list at accessibility sizes. Each reports when
-    /// it is seen (`DecideTileSight`), for its impression (2.4). `closest`
-    /// tags the tile "Closest match": a refine found nothing better.
+    /// The tiles (`WSIEAlternativeTiles`). Each reports when it is seen
+    /// (`DecideTileSight`), for its impression (2.4). `closest` tags the tile "Closest match": a refine found nothing better.
     private func tiles(_ picks: [DishPick], closest: Bool = false) -> some View {
-        WSIEAdaptiveStack(verticalAlignment: .top) {
-            ForEach(picks, id: \.dish.id) { tile in
-                WSIEAlternativeTile(
-                    closest ? DecideRevealCopy.closest(tile, vocabulary) : DecideRevealCopy.alternative(tile, vocabulary),
-                    actionLabel: "Swap"
-                ) {
-                    model.choose(tile.dish.id, on: revision)
-                }
-                .modifier(TileSight(dishId: tile.dish.id, model: model, revision: revision))
-            }
+        WSIEAlternativeTiles(
+            picks.map {
+                closest ? DecideRevealCopy.closest($0, vocabulary) : DecideRevealCopy.alternative($0, vocabulary)
+            },
+            actionLabel: "Swap"
+        ) { tile in
+            model.choose(tile.id, on: revision)
+        } decorate: { alternative, tile in
+            tile.modifier(TileSight(dishId: alternative.id, model: model, revision: revision))
         }
     }
 
@@ -338,7 +336,7 @@ enum DecideRevealCopy {
 
     /// `CUISINE · FORMAT` (the eyebrow style sets the case).
     static func eyebrow(_ dish: Dish, _ vocabulary: Vocabulary) -> String {
-        [cuisine(dish, vocabulary), words(dish.format)].compactMap { $0 }.joined(separator: " · ")
+        WSIEMetaLine.joined([cuisine(dish, vocabulary), words(dish.format)].compactMap { $0 })
     }
 
     /// A tile: the cuisine under the name, or "Wildcard" on the wildcard.

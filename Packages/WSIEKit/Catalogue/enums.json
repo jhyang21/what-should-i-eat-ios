@@ -224,6 +224,18 @@
   "sourceKinds": [
     {"id": "us_menu", "means": "A US restaurant's own menu or site (or the menu host it runs: Toast, SinglePlatform, Square), opened and read by the editor: the place, its city and state, the address read and the menu line. A listing or review site (Yelp, MenuPages, OpenTable, delivery apps), an article, a recipe or a search snippet is not one.", "provesSide": true}
   ],
+  "termSpellings": [
+    {"text": "Alfredo"}, {"text": "Aperol"}, {"text": "Arabic"}, {"text": "Armenian"}, {"text": "Baja"},
+    {"text": "Beijing"}, {"text": "Benedict"}, {"text": "Buddha's"}, {"text": "Buddhas"}, {"text": "Buffalo"},
+    {"text": "Caesar"}, {"text": "California"}, {"text": "Cuba"}, {"text": "Dominican"}, {"text": "Foster"},
+    {"text": "General Tso"}, {"text": "General Tso's"}, {"text": "Hong Kong"}, {"text": "Hue"}, {"text": "Ital"}, {"text": "Jamaican"},
+    {"text": "Lebanese"}, {"text": "Lorraine"}, {"text": "Maine"}, {"text": "Mediterranean"}, {"text": "Moroccan"},
+    {"text": "Nashville"}, {"text": "Neapolitan"}, {"text": "New England"}, {"text": "New Orleans"},
+    {"text": "New York"}, {"text": "Nutella"}, {"text": "Peking"}, {"text": "Penang"}, {"text": "Philly"},
+    {"text": "Portuguese"}, {"text": "Santorini"}, {"text": "Sichuan"}, {"text": "Sicilian"}, {"text": "Spam"},
+    {"text": "Texas"}, {"text": "Trini"}, {"text": "Trinidadian"}, {"text": "Turkish"}, {"text": "XLB"},
+    {"text": "pad thai"}, {"text": "phad thai"}
+  ],
   "restrictions": [
     {
       "id": "vegetarian",

@@ -82,6 +82,21 @@
       "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
     },
     {
+      "file": "Sources/WSIEDesign/Components/Words.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/SheetTopRow.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
+      "file": "Sources/WSIEDesign/Components/MenuEntry.swift",
+      "cut": "view-bodies",
+      "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"
+    },
+    {
       "file": "Sources/WSIEDesign/Components/Dish.swift",
       "cut": "view-bodies",
       "reason": "draws with SwiftUI calls the stand-ins do not give; features need its declarations only"

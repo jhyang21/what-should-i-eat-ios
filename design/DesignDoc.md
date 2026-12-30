@@ -126,6 +126,10 @@ for each item: place rows.
 menu, labelled the same way ("More for Pho Saigon Noodle"). Its items are
 plain system buttons; one that deletes takes the destructive role. The
 tour checks it is a button that reads its label (`TourChecks.mealsParts`).
+An entry with this menu, a saved meal or a history entry, is a
+`WSIEMenuEntry`: the menu sits at the trailing edge of the heading, and at
+accessibility sizes it comes last, after everything the entry holds, so it
+never stands between a dish and its place (`TourChecks.mealsMenusFollowTheirEntry`).
 
 **Text button.** `accentText` label, no fill. "Undo", "Not now".
 
@@ -342,6 +346,11 @@ Three tiles under "Or maybe": glyph at `glyphTile`, dish name (`callout`,
 wildcard and says "Wildcard" in its eyebrow instead of the cuisine. `surface`,
 radius `tile`, card shadow. Tap swaps it with the main dish (replays the
 reveal, haptic `dishRevealed`). VoiceOver: "Beef pho, Vietnamese. Swap."
+Tiles side by side are one width and as tall as the tallest, their words at
+the top (`WSIEEqualColumns`). They become rows across the page at
+accessibility sizes, and at any size where one syllable is wider than its
+tile. `WSIEAlternativeTiles` is the one place that lays them out; the tour
+measures the heights (`TourChecks.alternativesLineUp`).
 Two tiles may show one cuisine, so each cuisine line's identifier is
 `alternative.detail.<dish id>` (section 9, shared keys).
 
@@ -357,28 +366,35 @@ Directions is primary; others are secondary. The number is the place's
 map pin number; where no map shows (Meals) there is no pin, so the row
 has no number (`number: nil`) and the name takes the badge's width; a
 row with no route to give has no Directions (`directions: nil`), and a
-place with no figure to show has no meta line (`meta: nil`).
+place with no figure to show has no meta line (`meta: []`).
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the
 name and meta at the row's full width, then the bookmark and Directions
 side by side (a trailing button column left the name a third of the row at
-AX3 and broke it inside words; blind review of PR 3, M3). At default sizes
-the name wraps to two lines at most, never breaking inside a word, then
-ends in an ellipsis; VoiceOver reads it whole. At accessibility sizes it
-wraps to as many lines as it needs. A place name is data we do not control,
-so a long one wraps, never truncates or scales down, and at accessibility
-sizes may break inside a word only when the word is wider than the full
-row ("Northeas/tern" on gallery-longPlaces at AX3 was not, and is fixed by
-the stacked row). The meta line follows the same rule, and a figure never
-splits from its unit (section 6).
+AX3 and broke it inside words; blind review of PR 3, M3). The name has no
+line limit at any text size: it is what a person looks for on the street,
+so it wraps to as many lines as it needs and never truncates or scales
+down. The design lint refuses a line limit on it, and the tour measures a
+long one (`TourChecks.longNamesShowWhole`). A place name is data we do not
+control, so it has no syllables to break at (section 6): a word wider than
+the full row may break after any letter.
+
+The meta line joins its facts in one place, `WSIEMetaLine`. At default
+sizes a dot stands between two facts and stays with the second, so no line
+ends in a dot; the line wraps to two at most, then ends in an ellipsis,
+and VoiceOver reads it whole. At accessibility sizes each fact has its own
+line, with no dot and no limit. A figure never splits from its unit
+(section 6).
 
 VoiceOver reads the number badge, then the name, so a listener can match a
 row to its pin. The badge is not hidden: a hidden number is text with no
 element, and the element-detection audit fails it once a list reaches two
-digits (screenshots run 48873441880). The badge is a circle at one digit
-and a capsule past that, padded by `s2` on each side, so a two-digit number
-at AX3 stays inside its fill. The map pin is the same badge with a ring.
+digits (screenshots run 48873441880). The badge is never narrower than it is
+tall (`WSIEAtLeastSquare`; the tour measures it), so it is a circle at one
+digit at every text size. Past that it is a capsule, padded by `s2` on each
+side, so a two-digit number at AX3 stays inside its fill. The map pin is
+the same badge with a ring.
 
 | State | Look |
 |---|---|
@@ -587,6 +603,12 @@ Every sheet opens at full height, the system's default; none sets
 half-height sheet inset from the screen's edges by scaling its content: 0.964
 on the large phone, so a 44 pt target is 42.4 pt, under the minimum of
 section 6 (screenshots run 52202490380, nearby-type-place).
+
+**Sheet top row.** `WSIESheetTopRow`: the sheet's title, then "Close" at the
+trailing edge on the same first line. When the title's longest word does not
+fit beside the button, the button takes its own line under the title. As in
+the top bar, it measures the words instead of testing the text size, so the
+row gives way only where it must ("Acknowledgements" at AX3).
 
 ### Text field
 
@@ -832,10 +854,30 @@ Haptics setting turns them all off; there is no in-app switch.
   `.containerRelativeFrame`, unless the view it sizes is a shape, image,
   symbol, color, divider or spacer with no `.overlay` or `.background` that
   may hold text in its chain.
-- Never truncate a dish name or diet note. Let them wrap. At default sizes
-  a place name and the meta line of a place row wrap to two lines, then end
-  in an ellipsis at a word break where the system allows (section 2, Place
-  row); the full text stays the accessibility label.
+- Never truncate a dish name, a place name or a diet note. Let them wrap.
+  At default sizes the meta line of a place row wraps to two lines, then
+  ends in an ellipsis at a word break where the system allows (section 2,
+  Place row); the full text stays the accessibility label.
+- A word breaks only where it is wider than its whole column, and then at a
+  syllable with a hyphen. SwiftUI alone breaks such a word after any letter
+  and draws no hyphen, so titles and dish names go through `WSIEWords`,
+  which draws the text plain while its longest word fits and with soft
+  hyphens (U+00AD) where it does not. The syllables are data:
+  `WSIEWordBreaks.table`. Nothing scales down. Catalogue text, copied text,
+  shared text and VoiceOver keep the plain word.
+  - `scripts/tests/test_word_breaks.py` measures, in the shipped fonts,
+    every dish name, fixed title and licence word against its narrowest
+    column at each text size, and fails for one that overflows with no
+    entry, whose longest piece still does not fit, or with a piece under two
+    letters. A new dish cannot skip it. Its narrowest screen is 375 pt; on a
+    320 pt screen (Display Zoom on the smallest iPhone) a long syllable at
+    AX3 and above may still break after any letter.
+  - The lint refuses `title` or `display` text set with `.wsieText`, a soft
+    hyphen in any other file, `WSIEWordBreaks` outside `WSIEWords`, and
+    `.textSelection`, which would copy the soft hyphens.
+  - The type page shows a word too wide for every toured screen, and the
+    tour checks that it breaks and reads plain (`TourChecks.longWordBreaks`).
+  - Not covered: place names, which are not ours, and body copy.
 - At accessibility sizes nothing truncates: every text wraps to as many
   lines as it needs. Limit lines only with `.wsieLineLimit(n)`, which caps
   at default sizes and lifts the cap at accessibility sizes; the design
@@ -858,8 +900,9 @@ Haptics setting turns them all off; there is no in-app switch.
   - The reveal glyph drops from `glyphHero` to `glyphTile`, so the name
     and reason come first.
   - Alternative tiles become a vertical list of rows.
-  - Place rows stack: badge, then the name at full width, then the
-    bookmark and Directions in a row.
+  - Place rows stack: badge, then the name at full width, then each meta
+    fact on its own line, then the bookmark and Directions in a row.
+  - An entry's "More" menu follows the whole entry.
   - The pinned primary button scrolls with the content instead of pinning.
   Put this switch in WSIEDesign (one `AnyLayout` helper) so each screen does
   not invent its own.
@@ -1308,18 +1351,18 @@ words under these rules and removes this sentence.
     page's sample and in the components that draw them.
   - **Clipped-text waivers** live in one data file,
     `UITests/AuditWaivers.json`, never in code comments, and only for an
-    element that truncates by design at default sizes (a place name at two
-    lines). Each entry gives the state and the type, as a baseline entry
+    element that truncates by design at default sizes (a place's meta line at
+    two lines). Each entry gives the state and the type, as a baseline entry
     does, the element's accessibility identifier, the tour configurations
     (default text sizes only; nothing truncates at accessibility sizes)
-    and the reason, so a waiver for a name on one page does not cover the
-    same name on another. Its `type` must be one the policy ratchets
+    and the reason, so a waiver for a line on one page does not cover the
+    same line on another. Its `type` must be one the policy ratchets
     unless capped (`textClipped`), and its `identifier` a
     `WSIELineLimitID` value. The tour fails on a clipped-text finding on
-    capped text that no entry names (the lint asks for one for each
-    fixture whose call uses a list named `long...Places`), and, at the
-    end of each state it ran, on an entry for that state that matched nothing in a listed
-    configuration. The lint checks the fields, the state and the type,
+    capped text that no entry names, and, at the end of each state it ran,
+    on an entry for that state that matched nothing in a listed
+    configuration.
+    The lint checks the fields, the state and the type,
     that some view passes the id's case to `.wsieLineLimit(…, id:)`, and
     fails past 10 entries; a longer list goes to the design owner first.
   - **An audit call that does not finish** (the audit gives up on its own
@@ -1690,6 +1733,9 @@ These rules are enforced by checks, not by review.
     `count:` and `number:` labels, `ForEach`, `prefix`, `suffix`,
     `dropFirst`, `dropLast`, `isMultiple`, `fractionLength` and
     `wsieLineLimit`;
+  - large text, soft hyphens and selectable text outside the rules of
+    section 6; a line limit on a place name, and a spaced dot in copy
+    outside `WSIEMetaLine` (section 2, Place row);
   - motion API outside the three motion files unless its argument is a
     `.wsie` name; `withAnimation`, curves, `Animation`, `Transaction` and
     any Reduce Motion read outside `Motion.swift` (section 4);

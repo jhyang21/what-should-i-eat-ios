@@ -66,7 +66,7 @@ nonisolated enum WSIEGallerySample {
     static func eyebrow(for example: WSIEGlyphExample) -> String {
         let cuisine = example.cuisine.replacingOccurrences(of: "_", with: " ").capitalized
         let format = WSIEGlyphCatalog.vessels[example.art.vessel]?.name ?? example.art.vessel
-        return "\(cuisine) · \(format)"
+        return WSIEMetaLine.joined([cuisine, format])
     }
 
     /// The three "Or maybe" tiles; the last is the wildcard.

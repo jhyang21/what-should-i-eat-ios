@@ -236,6 +236,11 @@ public struct CounterChoice: Codable, Sendable, Hashable {
     public let rules: [Rule]
 }
 
+/// One word or phrase as the app writes it (`enums.json` → `termSpellings`).
+public struct SpelledPhrase: Codable, Sendable, Hashable {
+    public let text: String
+}
+
 /// A name that means another dish; no name, alias, blurb or search text
 /// may be one. Lint only.
 public struct OtherDishName: Codable, Sendable, Hashable {
@@ -347,6 +352,9 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     public var customDisclosure: String
     /// Direct edges: a class maps to the classes it implies (`pork` → `meat`).
     public var classImplies: [String: [String]]
+    /// How a title writes a search term's proper nouns, past the cuisine
+    /// labels (`TermSpelling`).
+    public var termSpellings: [SpelledPhrase]
 }
 
 /// Lint-only vocabulary: the engine never reads `sentinels.json`,
@@ -387,6 +395,7 @@ extension Vocabulary {
         let crossContactNotice: String
         let customDisclosure: String
         let classImplies: [String: [String]]
+        let termSpellings: [SpelledPhrase]
     }
 
     struct IngredientsFile: Decodable, Equatable { let ingredients: [Ingredient] }
@@ -492,7 +501,8 @@ extension Vocabulary {
             heldBack: q.heldBack,
             crossContactNotice: e.crossContactNotice,
             customDisclosure: e.customDisclosure,
-            classImplies: e.classImplies
+            classImplies: e.classImplies,
+            termSpellings: e.termSpellings
         )
         try v.checkReferences()
         return v

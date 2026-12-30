@@ -15,10 +15,7 @@ struct DecideHomeView: View {
             model: model, revision: revision, readyID: firstLaunch ? DecideID.firstLaunch : DecideID.home,
             startsOver: false
         ) {
-            Text("Hungry?")
-                .wsieText(WSIEType.display)
-                .accessibilityAddTraits(.isHeader)
-                .fixedSize(horizontal: false, vertical: true)
+            WSIEWords("Hungry?", style: WSIEType.display, isHeader: true)
             if firstLaunch {
                 DecideFirstLaunchCard(model: model, revision: revision)
             }
