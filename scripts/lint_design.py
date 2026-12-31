@@ -153,6 +153,8 @@ GALLERY_PAGES = GALLERY_DIR / "GalleryPages.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 BUTTONS_FILE = DESIGN_DIR / "Components" / "Buttons.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
+ENGINE_CONFIG_FILE = SOURCES / "DishEngine" / "EngineConfig.swift"
+MEALS_FIXTURES_FILE = SOURCES / "WSIEFeatures" / "Meals" / "MealsFixtures.swift"
 TOKENS_FILE = DESIGN_DIR / "Tokens.generated.swift"
 SEGMENTED_FILE = DESIGN_DIR / "Components" / "Segmented.swift"
 ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
@@ -1115,6 +1117,11 @@ def string_constant(text, name):
     return match.group(1) if match else None
 
 
+def number_constant(text, name):
+    match = re.search(rf"\b(?:let|var) {name}(?:: \w+)? = ([\d.]+)", text)
+    return match.group(1) if match else None
+
+
 def check_tour():
     """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
     registry, and the identifiers the tour copies match the app's. Feature
@@ -1167,6 +1174,7 @@ def check_tour():
         ("pinnedActionBar", "pinnedActionBar", states_file),
         ("wordWhole", "wordWhole", route_file),
         ("wordBroken", "wordBroken", route_file),
+        ("countLine", "countLine", route_file),
         ("wordBrokenText", "wordBrokenText", route_file),
         ("name", "placeName", places_file),
         ("rowNumber", "placeRowNumber", places_file),
@@ -1182,10 +1190,13 @@ def check_tour():
                 f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
                 f"{app_file} {app_name} ({app_value!r})"
             )
-    chip_heights = [re.search(r"static let chipHeight: CGFloat = ([\d.]+)", text)
-                    for text in (TOKENS_FILE.read_text(encoding="utf-8"), registry)]
-    if not all(chip_heights) or chip_heights[0].group(1) != chip_heights[1].group(1):
-        problems.append("TourRegistry.swift: TourID.chipHeight must equal Tokens.generated.swift chipHeight")
+    for name, app_file in (("chipHeight", TOKENS_FILE), ("alternatives", ENGINE_CONFIG_FILE),
+                           ("savedRows", MEALS_FIXTURES_FILE)):
+        app_value = number_constant(app_file.read_text(encoding="utf-8"), name)
+        tour_value = number_constant(registry, name)
+        if app_value is None or app_value != tour_value:
+            problems.append(f"TourRegistry.swift: TourID.{name} ({tour_value}) must equal "
+                            f"{app_file.name} {name} ({app_value})")
     yelp = re.search(r"enum WSIEYelpID\b[^{]*\{(.*?)\n\}", YELP_FILE.read_text(encoding="utf-8"), re.S)
     yelp_ids = dict(re.findall(r"^\s*case\s+(\w+)\s*=\s*\"([^\"]*)\"", yelp.group(1), re.M)) if yelp else {}
     if not yelp_ids:

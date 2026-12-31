@@ -52,8 +52,10 @@ struct TourState {
 
 /// Values shared with the app. The UI test target cannot import
 /// WSIEDesign; these mirror `WSIEGalleryRoute`, `WSIEGalleryID`,
-/// `WSIETourID`, `WSIEPlaceID`, `WSIEAlternative`'s ids and
-/// `WSIESize.chipHeight`, and `scripts/lint_design.py` checks they match.
+/// `WSIETourID`, `WSIEPlaceID`, `WSIEAlternative`'s ids,
+/// `WSIESize.chipHeight`, `EngineConfig.alternatives` and `MealsFixtures`'
+/// `savedRows`, and `scripts/lint_design.py` checks they match.
+/// `test_word_breaks.py` checks `widestReviewCount`.
 enum TourID {
     static let fixtureArgument = "-uitest-fixture"
     static let galleryFixture = "gallery"
@@ -65,6 +67,8 @@ enum TourID {
     static let chipOff = "gallery.chip.off"
     static let chipOn = "gallery.chip.on"
     static let chipHeight: CGFloat = 44
+    static let alternatives = 3
+    static let savedRows = 3
     static let chipStateOn = "On"
     static let chipStateOff = "Off"
     static let segmentedTwo = "gallery.segmented.two"
@@ -86,6 +90,7 @@ enum TourID {
     static let pinnedActionBar = "pinned.action.bar"
     static let wordWhole = "gallery.word.whole"
     static let wordBroken = "gallery.word.broken"
+    static let countLine = "gallery.countLine"
     static let wordBrokenText = "ACKNOWLEDGEMENTS"
     static let placeName = "place.row.name"
     static let placeRowNumber = "place.row.number"
@@ -287,12 +292,14 @@ enum TourChecks {
         }
     }
 
-    /// "Or maybe" alternatives are rows at an accessibility text size. At
-    /// any other they are tiles, and the first line of them holds two or
-    /// more, side by side at one height (DesignDoc.md, section 2,
-    /// Alternative tile). The gallery's pressed tile stands alone lower down
-    /// and is not compared. `test_word_breaks.py` proves that every dish's
-    /// syllables fit a tile at the default size, so a row there is a fault.
+    /// The "Or maybe" alternatives are three (DesignDoc.md, section 2,
+    /// Alternative tile): rows, one below another, at an accessibility text
+    /// size, and tiles, side by side at one height, at the default size.
+    /// Between the two a long syllable may rightly turn tiles into rows; the
+    /// tour runs no such size. The gallery's pressed one has an id of
+    /// its own and is not compared. `test_word_breaks.py` proves that every
+    /// dish's syllables fit a tile at the default size, so a row there is a
+    /// fault.
     static func alternativesLineUp(_ app: XCUIApplication) {
         let shown = NSPredicate(format: "identifier IN %@", [TourID.alternativeTile, TourID.alternativeRow])
         let first = app.descendants(matching: .any).matching(shown).firstMatch
@@ -302,10 +309,18 @@ enum TourChecks {
         let rows = elements.filter { $0.identifier == TourID.alternativeRow }
         let wrongForm = ScreenshotTour.usesAccessibilityText ? tiles : rows
         XCTAssertEqual(wrongForm.map { $0.label }, [], "alternatives in the other text sizes' form")  // tour-failure: state
-        guard !ScreenshotTour.usesAccessibilityText else { return }
+        if ScreenshotTour.usesAccessibilityText {
+            let down = rows.sorted { $0.frame.minY < $1.frame.minY }
+            XCTAssertEqual(down.count, TourID.alternatives, "alternatives one below another")  // tour-failure: state
+            for (upper, lower) in zip(down, down.dropFirst()) {
+                XCTAssertGreaterThanOrEqual(lower.frame.minY, upper.frame.maxY - frameRounding,  // tour-failure: state
+                                            "\"\(lower.label)\" is not below \"\(upper.label)\"")
+            }
+            return
+        }
         let top = tiles.map({ $0.frame }).min { $0.minY < $1.minY } ?? .zero
         let across = tiles.filter { $0.frame.minY < top.maxY - frameRounding }.sorted { $0.frame.minX < $1.frame.minX }
-        XCTAssertGreaterThan(across.count, 1, "no two alternatives are side by side")  // tour-failure: state
+        XCTAssertEqual(across.count, TourID.alternatives, "alternatives side by side")  // tour-failure: state
         for (left, right) in zip(across, across.dropFirst()) {
             let pair = "\"\(left.label)\" and \"\(right.label)\""
             XCTAssertGreaterThanOrEqual(right.frame.minX, left.frame.maxX - frameRounding, "\(pair) are not side by side")  // tour-failure: state
@@ -360,11 +375,14 @@ enum TourChecks {
     }
 
     /// In every rated row the review count is level with its stars and to
-    /// their right, on one line and inside the screen, and the logo is on a
-    /// line below both (DesignDoc.md, section 2, Rating line). A row that
-    /// lost its rating line, a count that wrapped, or a logo that is missing
-    /// or moved up beside the stars, fails here. The link-only lines have a
-    /// logo alone, and come last on their page.
+    /// their right, on one line and inside the row's content edge, and the
+    /// logo is on a line below both (DesignDoc.md, section 2, Rating line).
+    /// Both measures come from the page's one word in the count's style,
+    /// which cannot wrap: its height is one line's, and its leading margin
+    /// is the trailing one too. A row that lost its rating line, a count that
+    /// wrapped, or a logo that is missing or moved up beside the stars, fails
+    /// here. The link-only lines have a logo alone, and come last on their
+    /// page.
     private static func yelpLinesInOrder(_ elements: [any XCUIElementSnapshot], linkOnlyRows: Int, unratedRows: Int) {
         func column(_ id: String) -> [any XCUIElementSnapshot] {
             elements.filter { $0.identifier == id }.sorted { $0.frame.minY < $1.frame.minY }
@@ -373,10 +391,15 @@ enum TourChecks {
         XCTAssertEqual(stars.count, column(TourID.placeName).count - unratedRows, "a place row lost its rating line")  // tour-failure: state
         XCTAssertEqual(stars.count, counts.count, "rows with stars and rows with a review count differ")  // tour-failure: state
         XCTAssertEqual(logos.count, stars.count + linkOnlyRows, "rows with a Yelp logo and rows on the page differ")  // tour-failure: state
-        guard let screen = elements.first?.frame, let line = counts.map({ $0.frame.height }).min() else { return }
+        let words = column(TourID.countLine)
+        XCTAssertEqual(words.count, 1, "words in the review count's style on the page")  // tour-failure: state
+        guard let screen = elements.first?.frame, let word = words.first?.frame else { return }
+        let contentEdge = screen.maxX - (word.minX - screen.minX)
         for ((star, count), logo) in zip(zip(stars, counts), logos) {
-            XCTAssertLessThan(count.frame.height, line * moreThanOneLine, "\"\(count.label)\" wraps")  // tour-failure: state
-            XCTAssertLessThanOrEqual(count.frame.maxX, screen.maxX, "\"\(count.label)\" passes the screen's edge")  // tour-failure: state
+            XCTAssertEqual(count.frame.height, word.height, accuracy: frameRounding,  // tour-failure: state
+                           "\"\(count.label)\" is not one line tall")
+            XCTAssertLessThanOrEqual(count.frame.maxX, contentEdge + frameRounding,  // tour-failure: state
+                                     "\"\(count.label)\" passes the row's content edge")
             XCTAssertEqual(count.frame.midY, star.frame.midY, accuracy: frameRounding,  // tour-failure: state
                            "\"\(count.label)\" is not level with its stars")
             XCTAssertGreaterThanOrEqual(count.frame.minX, star.frame.maxX - frameRounding,  // tour-failure: state

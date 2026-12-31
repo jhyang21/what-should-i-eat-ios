@@ -3,7 +3,7 @@ import StrictJSON
 
 /// One entry of `UITests/AuditWaivers.json`: a textClipped finding the tour
 /// accepts on one state's element that truncates by design at default text
-/// sizes (a place name past two lines). No other audit type can be waived, and no
+/// sizes (a place's meta line past its cap). No other audit type can be waived, and no
 /// accessibility text size: there nothing truncates. `scripts/lint_design.py`
 /// checks every entry.
 public struct ClippedTextWaiver: Decodable, Sendable, Equatable {

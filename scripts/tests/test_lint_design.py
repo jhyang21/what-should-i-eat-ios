@@ -537,15 +537,20 @@ class Repository(unittest.TestCase):
     def test_drifted_word_place_and_tile_ids_are_caught(self):
         for name, value in (("wordWhole", "gallery.word.whole"), ("wordBroken", "gallery.word.broken"),
                             ("wordBrokenText", "ACKNOWLEDGEMENTS"), ("placeName", "place.row.name"),
+                            ("countLine", "gallery.countLine"),
                             ("placeRowNumber", "place.row.number"), ("mapPin", "map.pin"),
                             ("alternativeTile", "alternative.tile"), ("alternativeRow", "alternative.row")):
             with self.subTest(name=name):
                 problems = self.edited_registry(f'let {name} = "{value}"', f'let {name} = "other"')
                 self.assertTrue(any(f"TourID.{name} " in p for p in problems), problems)
 
-    def test_drifted_chip_height_is_caught(self):
-        problems = self.edited_registry("chipHeight: CGFloat = 44", "chipHeight: CGFloat = 48")
-        self.assertTrue(any("TourID.chipHeight" in p for p in problems), problems)
+    def test_drifted_numbers_are_caught(self):
+        for name, old, new in (("chipHeight", "chipHeight: CGFloat = 44", "chipHeight: CGFloat = 48"),
+                               ("alternatives", "let alternatives = 3", "let alternatives = 2"),
+                               ("savedRows", "let savedRows = 3", "let savedRows = 2")):
+            with self.subTest(name=name):
+                problems = self.edited_registry(old, new)
+                self.assertTrue(any(f"TourID.{name} " in p for p in problems), problems)
 
     def test_a_chip_without_its_label_layout_is_caught(self):
         self.assertEqual(lint_design.check_chip_label(), [])

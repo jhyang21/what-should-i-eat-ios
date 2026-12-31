@@ -32,6 +32,11 @@ Standard library only (the PyYAML step uses PyYAML where it is installed, and is
 SKIPPED where it is not). To run a CI line here, its first word is swapped for this Python
 (python3, python, .venv/bin/python), the Swift launcher (scripts\\swiftw.cmd on Windows,
 swift elsewhere), deno, or this script's cmp.
+
+Its Python packages must be CI's versions too. Keep them in the worktree's own `.venv`
+(gitignored) and run preflight with that Python (Scripts\\python on Windows, bin/python
+elsewhere): `python -m venv .venv`, then its `-m pip install` with the pillow pin of
+ci.yml, pyyaml, and -r Packages/WSIEKit/Catalogue/tools/requirements.txt.
 """
 
 import argparse

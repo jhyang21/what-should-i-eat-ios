@@ -473,6 +473,7 @@ struct WSIEGalleryPlacesPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .places) {
             WSIEGallerySection(title: "Provider source") {
+                WSIEGalleryCountLine()
                 WSIEGalleryPlaceRows(saved: $saved)
             }
             // Only here, not on the map page, so the link's key stays one
@@ -536,6 +537,16 @@ struct WSIEGalleryPlaceRows: View {
     }
 }
 
+/// One word in the review count's style (`WSIEProviderAttribution`): the
+/// height of one line of it, at the page's leading margin.
+struct WSIEGalleryCountLine: View {
+    var body: some View {
+        Text("Reviews")
+            .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+            .accessibilityIdentifier(WSIEGalleryID.countLine)
+    }
+}
+
 /// A sample row's full Yelp rating line.
 struct WSIEGalleryRating: View {
     let number: Int
@@ -554,6 +565,7 @@ struct WSIEGalleryLongPlacesPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .longPlaces) {
             WSIEGallerySection(title: "Longest list") {
+                WSIEGalleryCountLine()
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(1...WSIEGallerySample.longestPlaceList, id: \.self) { number in
                         if number > 1 {

@@ -490,13 +490,30 @@ class Run(unittest.TestCase):
             self.assertFalse(alive.exists())
 
     def test_a_process_that_will_not_die_is_named_and_does_not_hold_the_script(self):
+        """Every process still alive is named, the sleeper among them, and all are gone once it wakes.
+        One process or more: on Windows a virtual environment's python starts the real one as its child."""
         started = tc.Job if os.name == "nt" else tc.Descendants
-        run = "import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3)'])"
-        with mock.patch.object(started, "kill") as kill, mock.patch.object(tc, "STOP_SECONDS", 0.5), \
-                contextlib.redirect_stdout(io.StringIO()) as out:
-            tc.run_tests([sys.executable, "-I", "-c", run], ".", 60)
-        kill.assert_called()
-        self.assertRegex(out.getvalue(), r"did not end: \d+\n")
+        with tempfile.TemporaryDirectory() as folder:
+            sleeper = Path(folder) / "sleeper"
+            child = f"import os, time; open({str(sleeper)!r}, 'w').write(str(os.getpid())); time.sleep(5)"
+            run = (f"import pathlib, subprocess, sys, time; subprocess.Popen([sys.executable, '-c', {child!r}])\n"
+                   f"while not (p := pathlib.Path({str(sleeper)!r})).exists() or not p.read_text(): time.sleep(0.05)")
+            with mock.patch.object(started, "kill") as kill, mock.patch.object(tc, "STOP_SECONDS", 0.5), \
+                    mock.patch.object(started, "close", autospec=True) as close, \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                tc.run_tests([sys.executable, "-I", "-c", run], ".", 60)
+            held = close.call_args.args[0]
+            self.addCleanup(held.close)
+            kill.assert_called()
+            named = re.search(r"did not end: (\d+(?:, \d+)*)\n", out.getvalue())
+            self.assertIsNotNone(named, out.getvalue())
+            named = set(map(int, named[1].split(", ")))
+            self.assertIn(int(sleeper.read_text()), named)
+            self.assertLessEqual(set(held.alive()), named)
+            limit = time.monotonic() + 30
+            while held.alive() and time.monotonic() < limit:
+                time.sleep(0.05)
+            self.assertEqual([], held.alive())
 
     def test_a_stopped_run_says_what_had_not_finished(self):
         # Two suites with a test of one name, and a display name.

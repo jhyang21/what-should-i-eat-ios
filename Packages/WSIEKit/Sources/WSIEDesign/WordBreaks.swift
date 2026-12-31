@@ -21,7 +21,7 @@ nonisolated enum WSIEWordBreaks {
         cheese-steak chi-cha-rron chi-cha-rrón chi-la-qui-les choco-late com-bi-na-tion con-di-tions
         con-nec-tion con-tract copy-right corn-bread cro-que-tas cro-quettes cu-cum-ber docu-men-ta-tion
         dol-ma-des dum-pling dum-plings eda-ma-me en-chi-la-das es-co-vitch ethi-opian euro-pean every-thing
-        fa-so-la-kia fet-tuc-ci-ne gaz-pa-cho gha-noush gi-na-ta-ang grape-fruit gua-ca-mo-le ham-burg-er
+        fet-tuc-ci-ne gaz-pa-cho gha-noush gi-na-ta-ang grape-fruit gua-ca-mo-le ham-burg-er
         hash-browns ho-bak-juk huan-caí-na hush-pup-pies im-pres-sion im-prove-ment in-clud-ing jam-ba-la-ya
         japa-nese kef-te-da-kia kong-guk-su lah-ma-joun leba-nese lem-on-ade lem-on-grass lou-kou-ma-des
         maca-ro-ni maca-rons ma-la-sa-das ma-na-keesh ma-na-kish mar-ga-ri-ta mar-ga-ri-tas mar-ghe-ri-ta

@@ -895,7 +895,17 @@ Haptics setting turns them all off; there is no in-app switch.
     entry, whose longest piece still does not fit, or with a piece under two
     letters. A new dish cannot skip it. Its narrowest screen is 375 pt; on a
     320 pt screen (Display Zoom on the smallest iPhone) a long syllable at
-    AX3 and above may still break after any letter.
+    AX3 and above may still break after any letter. The test reads the
+    widths from the font files themselves (`scripts/tests/font_metrics.py`)
+    and counts the fonts' kerning, as the phone's text engine does. Do not
+    measure with Pillow instead: without libraqm, which its Windows build
+    lacked here (11.3.0 and 12.3.0), it leaves kerning out. "Fasolakia" at
+    AX5 was then 328.3 pt of 327 on one machine and, with kerning, 326.2 on
+    another, so the table was right on one and wrong on the other (CI run
+    52877812409). On 2026-12-30 the reader gave HarfBuzz's width
+    (uharfbuzz 0.57.0) in all 58,936 comparisons: every shipped word and
+    piece and every pair of printable ASCII characters, in the four bundled
+    faces. `test_font_metrics.py` keeps some of those widths for each face.
   - The lint refuses `title` or `display` text set with `.wsieText`, a soft
     hyphen in any other file, `WSIEWordBreaks` outside `WSIEWords`, and
     `.textSelection`, which would copy the soft hyphens.

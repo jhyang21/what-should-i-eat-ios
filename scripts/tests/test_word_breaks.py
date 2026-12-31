@@ -17,14 +17,13 @@ import pathlib
 import re
 import unittest
 
-from PIL import ImageFont
+import font_metrics
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 KIT = REPO / "Packages/WSIEKit"
 DESIGN = KIT / "Sources/WSIEDesign"
 FEATURES = KIT / "Sources/WSIEFeatures"
 BREAKS = DESIGN / "WordBreaks.swift"
-FONT_UNITS = 1000
 
 # The narrowest iPhone iOS 26 runs on, at its standard zoom. Display Zoom
 # (320 pt) is a known limit, written in DesignDoc.md, section 6.
@@ -89,7 +88,7 @@ def style(name):
 
 @functools.cache
 def font(face):
-    return ImageFont.truetype(str(REPO / f"design/fonts/{face}.ttf"), FONT_UNITS)
+    return font_metrics.Font(REPO / f"design/fonts/{face}.ttf")
 
 
 @functools.cache
@@ -99,7 +98,7 @@ def width(text, style_name, size):
     now, base = rows[SIZES.index(size)], rows[0]
     scale = 1 if size == SIZES[0] else max(now[0] / base[0], now[1] / base[1]) * SCALE_MARGIN
     drawn = text.upper() if upper else text
-    return max(font(f).getlength(drawn) for f in {face, BOLD_TEXT.get(face, face)}) / FONT_UNITS * points * scale \
+    return max(font(f).width(drawn) / font(f).units for f in {face, BOLD_TEXT.get(face, face)}) * points * scale \
         + tracking * len(drawn)
 
 

@@ -19,7 +19,7 @@ enum DecideFixtures {
         question("decide-questions-2", count: 1),
         question("decide-questions-3", count: 2),
         decide("reveal-guided", wanted: "revealed, guided", drive: { guided($0) }, reached: {
-            revealed($0, mode: .guided) && showsSeveralTiles($0)
+            revealed($0, mode: .guided) && showsEveryTile($0)
         }),
         decide("reveal-instant", wanted: "revealed, instant", drive: { $0.justTellMe(on: $0.revision) }, reached: {
             revealed($0, mode: .instant)
@@ -77,7 +77,7 @@ enum DecideFixtures {
         ),
         decide("reveal-long-names", wanted: "revealed over the longest names", catalogue: longestNames, drive: {
             $0.justTellMe(on: $0.revision)
-        }, reached: { revealed($0, mode: .instant) && showsSeveralTiles($0) }),
+        }, reached: { revealed($0, mode: .instant) && showsEveryTile($0) }),
         decide("decide-no-dishes", wanted: "noDishes(canUndo)", restrictions: allPresets, drive: { model in
             // Answers never empty the filter (only restrictions take a dish
             // out for good), so "Not this" runs out the dishes the presets
@@ -201,12 +201,12 @@ enum DecideFixtures {
         return model.mode == mode
     }
 
-    /// Two "Or maybe" tiles or more: the tour compares the tiles of
-    /// `reveal-guided` and `reveal-long-names`
+    /// As many "Or maybe" tiles as the engine offers: the tour counts and
+    /// compares the tiles of `reveal-guided` and `reveal-long-names`
     /// (`TourChecks.alternativesLineUp`).
-    private static func showsSeveralTiles(_ model: DecideModel) -> Bool {
+    private static func showsEveryTile(_ model: DecideModel) -> Bool {
         guard case let .revealed(reveal) = model.state else { return false }
-        return reveal.alternatives.count > 1
+        return reveal.alternatives.count == EngineConfig().alternatives
     }
 
     /// A Decide fixture: fixture dependencies (the intro flag as

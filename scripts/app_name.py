@@ -70,7 +70,6 @@ LINES = {
 # Tracked paths where a retired name may stay, with the reason. An entry that
 # no longer covers one fails, so the list only shrinks.
 INTERNAL = {
-    "CLAUDE.md": "the owner edits it; remove this entry once it has the current name",
     "design/directions/": "the frozen mockups the owner chose from",
     "scripts/tests/fixtures/": "logs recorded from real runs",
     "supabase/": "comments in server code; no user or reviewer sees them",

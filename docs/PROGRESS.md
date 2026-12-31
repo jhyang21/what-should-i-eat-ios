@@ -50,6 +50,32 @@ entry when its check lands.
   environment and passes. The tour's `longNamesShowWhole` catches a cap of
   one or two lines, on `gallery-longPlaces` alone. Closed when the lint also refuses a limit on any
   view around the name.
+- **The audit moves a long page back up** (tour maintainer). A cost, not a
+  missed fault. After its calls on a screen far down a page, the audit
+  leaves the page higher up, and the tour drags down again to reach the
+  next screen, so the time grows with the square of the page's length.
+  `gallery-longPlaces` in run 52423597773:
+
+  | Configuration | Time | Screens | New page dragged | Dragged again |
+  |---|---|---|---|---|
+  | small-ax3 | 752 s | 21 | 6,881 pt | 38,161 pt |
+  | small-default | 163 s | 7 | 2,002 pt | 62 pt |
+  | large-light | 125 s | 6 | 1,881 pt | 97 pt |
+  | large-dark | 122 s | 6 | 1,881 pt | 97 pt |
+
+  At small-ax3 the audit calls took 230 s and the waits for the page to
+  rest 102 s; nothing times the other 420 s, drags among them. From screen
+  7 on, every audit there left the page at one place, 1,882 pt down. That is
+  about how far the whole page scrolls at the default size, so the likely
+  cause is that the audit draws the page at a smaller text size, the page
+  gets shorter, and its scroll position is cut to fit. No run has proved
+  that, or shown which call does it. Open question: can the tour put the
+  scroll position back after an audit, make the calls that move the page
+  last, or reach a row by its id instead of by drags? If none works, split
+  the page into two states of ten rows; that should about halve the
+  distance dragged again, and the lint's check of the row count must then
+  add up both. Closed when the small-ax3 `scroll.txt` shows less dragged
+  again than new page.
 
 ## Decisions log
 
