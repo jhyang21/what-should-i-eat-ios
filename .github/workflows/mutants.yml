@@ -203,12 +203,12 @@ jobs:
         if: steps.report.outputs.caughtAll != 'true'
         run: exit 1
 
-      # The shard count and limit come from the first nights' times; a shard
-      # past half its limit means they need raising. This fails the report
-      # job, not the mutants, and the summary names the shard.
+      # A shard past half its limit means the nightly entry's recorded seconds
+      # are out of date. This fails the report job, not the mutants; the
+      # summary names the shard, the night's seconds and the count they need.
       - name: Fail when a shard passed half its time limit
         if: ${{ !cancelled() && steps.report.outputs.slow == 'true' }}
         run: |
           set -euo pipefail
-          echo "::error::A shard passed half its time limit; see the job summary and raise the nightly entry in safety-mutants.json."
+          echo "::error::A shard passed half its time limit; refresh the nightly entry in safety-mutants.json from the job summary."
           exit 1
