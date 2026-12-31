@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("safety_mutants", os.path.join(HERE, "safety-mutants.py"))
@@ -296,6 +297,39 @@ class ShardCountTests(unittest.TestCase):
         night = [(700, {"slow": 600}), (300, {"a": 100, "b": 100})]
         self.assertEqual(ms.measure(night, {"slow": 500}),
                          {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {"slow": 600}})
+
+    def test_the_entry_holds_what_the_stored_nights_give(self):
+        nightly, nights = shipped()["nightly"], json.loads(ms.NIGHTS.read_text(encoding="utf-8"))
+        self.assertEqual({k: nightly[k] for k in ("secondsPerMutant", "startupSeconds", "slowMutants")},
+                         ms.recorded(nights, nightly["slowMutants"]), "see refresh in the nightly entry")
+        for fact in ms.margin_facts(nights, nightly):
+            self.assertIn(fact, nightly["runnerMarginWhy"])
+        self.assertEqual(set(re.findall(r"\b[0-9]{9,}\b", nightly["why"])), set(nights))
+
+    def test_the_largest_seconds_of_any_night_are_recorded(self):
+        nights = {"1": [(300, {"a": 100, "b": 100})], "2": [(270, {"a": 90, "b": 90}), (500, {"c": 90, "slow": 360})]}
+        self.assertEqual(ms.recorded(nights, {}),
+                         {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {"slow": 360}})
+
+    def test_a_known_slow_mutant_always_alone_is_recorded(self):
+        nights = {"1": [(700, {"slow": 600}), (300, {"a": 100, "b": 100})]}
+        self.assertEqual(ms.recorded(nights, {"slow": 500}),
+                         {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {"slow": 600}})
+
+    def test_only_a_whole_finished_night_is_read(self):
+        def store(folder, k, finished=True):
+            Path(folder, f"mutants-{k}").mkdir(exist_ok=True)
+            Path(folder, f"mutants-{k}", f"mutants-{k}.json").write_text(json.dumps(
+                {"finished": finished, "seconds": 9, "results": [{"id": f"m{k}", "seconds": 5}]}), encoding="utf-8")
+        with tempfile.TemporaryDirectory() as folder:
+            store(folder, 1)
+            with self.assertRaisesRegex(ValueError, "missing"):
+                ms.read_night(folder, ["m1", "m2"])
+            store(folder, 2, finished=False)
+            with self.assertRaisesRegex(ValueError, "did not finish"):
+                ms.read_night(folder, ["m1", "m2"])
+            store(folder, 2)
+            self.assertEqual(ms.read_night(folder, ["m1", "m2"]), [[9, {"m1": 5}], [9, {"m2": 5}]])
 
     def test_a_shard_with_no_seconds_is_measured(self):
         self.assertEqual(ms.measure([(0, {"a": 0, "b": 5})], {}),
