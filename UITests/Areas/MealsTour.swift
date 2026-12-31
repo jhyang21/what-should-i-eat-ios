@@ -32,37 +32,44 @@ extension TourChecks {
     }
 
     /// Each saved meal has a "More" menu, and each placed one draws one of
-    /// each of `placeParts` and a Directions button. The menu comes after
-    /// those parts at accessibility sizes, and before them at the others
-    /// (DesignDoc.md, section 2, Icon menu). A menu's label names its dish,
-    /// and a part of a place belongs to the nearest dish above it; a meal
-    /// with no place has no part to compare. Either way no menu is level with
-    /// one of those parts. "Closed now" is not compared: it has no id, and
-    /// only a closed place shows it.
+    /// each of `placeParts` and a Directions button that names its place. The
+    /// menu comes after those parts at accessibility sizes, and before them at
+    /// the others (DesignDoc.md, section 2, Icon menu). A menu's label names
+    /// its dish, and a part of a place belongs to the nearest dish above it; a
+    /// meal with no place has no part to compare. Either way no menu is level
+    /// with one of those parts. "Closed now" is not compared: it has no id,
+    /// and only a closed place shows it.
     static func mealsMenusFollowTheirEntry(_ app: XCUIApplication) {
         guard let elements = screenElements(after: TourID.placeName, app, missing: "meals-saved: no place",
                                             check: "the More menu check") else { return }
         let menus = elements.filter { $0.elementType == .button && $0.label.hasPrefix(menuPrefix) }
-        let directions = elements.filter { $0.elementType == .button && $0.label.hasPrefix(directionsPrefix) }
-        let places = elements.filter { placeParts.contains($0.identifier) } + directions
-        XCTAssertEqual(menus.count, TourID.savedRows, "meals-saved: not one More menu a meal")  // tour-failure: state
-        for part in placeParts {
-            let shown = places.filter { $0.identifier == part }.count
-            XCTAssertEqual(shown, TourID.placedRows, "meals-saved: not one \(part) a place")  // tour-failure: state
+        let places = elements.filter {
+            placeParts.contains($0.identifier) || ($0.elementType == .button && $0.label.hasPrefix(directionsPrefix))
         }
-        XCTAssertEqual(directions.count, TourID.placedRows, "meals-saved: not one Directions button a place")  // tour-failure: state
+        XCTAssertEqual(menus.count, TourID.savedRows, "meals-saved: not one More menu a meal")  // tour-failure: state
         let entries = menus.compactMap { menu in
             elements.first { $0.elementType == .staticText && menuPrefix + $0.label == menu.label }
                 .map { (dishY: $0.frame.minY, menu: menu) }
         }
         XCTAssertEqual(entries.count, menus.count, "meals-saved: a More menu names no dish on the screen")  // tour-failure: state
+        var placed: [String: [any XCUIElementSnapshot]] = [:]
         for part in places {
             guard let entry = entries.filter({ $0.dishY < part.frame.minY }).max(by: { $0.dishY < $1.dishY }) else {
                 XCTFail("meals-saved: \"\(part.label)\" is under no dish")  // tour-failure: state
                 continue
             }
+            placed[entry.menu.label, default: []].append(part)
             XCTAssertEqual(entry.menu.frame.minY > part.frame.minY, ScreenshotTour.usesAccessibilityText,  // tour-failure: state
                            "\"\(entry.menu.label)\" at \(entry.menu.frame), \"\(part.label)\" at \(part.frame)")
+        }
+        XCTAssertEqual(placed.count, TourID.placedRows, "meals-saved: the meals with a place")  // tour-failure: state
+        for (menu, parts) in placed.sorted(by: { $0.key < $1.key }) {
+            for id in placeParts {
+                XCTAssertEqual(parts.filter { $0.identifier == id }.count, 1, "\"\(menu)\": not one \(id)")  // tour-failure: state
+            }
+            let name = parts.first { $0.identifier == TourID.placeName }?.label ?? ""
+            let directions = parts.filter { !placeParts.contains($0.identifier) }.map { $0.label }
+            XCTAssertEqual(directions, [directionsPrefix + name], "\"\(menu)\": not one Directions button for its place")  // tour-failure: state
         }
         for menu in menus {
             for part in places {

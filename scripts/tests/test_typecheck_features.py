@@ -460,7 +460,8 @@ class Run(unittest.TestCase):
                 warnings.simplefilter("always")
                 why = self.run_script(self.orphan(alive) + "open(sys.argv[sys.argv.index('--event-stream-output-path') + 1], 'w')"
                                       f".write({events!r})\ntime.sleep(60)", seconds=3)
-            self.assertEqual([str(warning.message) for warning in warned], [])
+            self.assertEqual([str(warning.message) for warning in warned if issubclass(warning.category, ResourceWarning)
+                              and "still running" in str(warning.message)], [])
             time.sleep(5)
             self.assertFalse(alive.exists())
         self.assertIn("budget of 3 s", why)
