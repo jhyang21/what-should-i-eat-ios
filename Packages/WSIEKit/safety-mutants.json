@@ -16,9 +16,19 @@
     "ask-leaves-all-entries-out": "Dropping every other entry from an ask profile instead of only the one left out: an ask profile only feeds passes(), and a class the other entries bring fails as adaptable or as contains alike."
   },
   "nightly": {
-    "shards": 9,
+    "shards": 13,
     "timeoutMinutes": 60,
-    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. Rule: shards is the smallest count whose slowest shard, replayed from the last hosted run's per-mutant seconds with the script's round-robin split plus the largest shard start-up seen, stays under three quarters of half the limit (1,350 s of 1,800 s), counting each mutant added since at 150 s. Set from hosted run 51115945492 (main, 77 mutants, every one caught, 7 shards of 1,076 to 1,270 s, largest start-up 131 s): replayed with the eleven mutants added since at 150 s each (three choose mutants, four on the closest dish, one on the cross-contact notice, two on the approval check, one on a dish named in a reason; held-satisfies-refinement is that run's closest-held-back renamed and keeps its seconds), 8 shards gives 1,431 s and 9 gives 1,324 s. The limit stays at 60 minutes, so a slow runner has room before a shard stops. Owner: the engine maintainer (a role). Replaced when a report job fails its check that no shard passed half its limit: apply the rule again to that run's per-mutant seconds (each shard's result file)."
+    "secondsPerMutant": 101,
+    "startupSeconds": 136,
+    "slowMutants": {
+      "session-ignores-filter": 602,
+      "candidates-include-blocked": 445,
+      "choose-skips-candidates": 449
+    },
+    "runnerMargin": 0.3,
+    "runnerMarginWhy": "Hosted runners differ. Over the three nights, a shard's ordinary mutant took from 0.67 to 1.32 times its night's average, and the longest start-up was 175 s against a recorded 136 s. With 0.3, the seconds here cover every start-up and 246 of the 252 mutant times; the other six passed by at most 6 percent.",
+    "why": "The nightly workflow (.github/workflows/mutants.yml) runs the full set in this many shards, each mutant step stopped at this limit. scripts/mutant_shards.py holds the rule for the count, and check_spec fails a smaller one. The seconds are the largest that mutant_shards.measure gives for hosted runs 52375689484, 52574060821 and 52798814721 (84 mutants each, every one caught). A mutant added since counts as an ordinary one. The three slow mutants let a session show dishes the filter refuses. The limit stays at 60 minutes, so a slow runner has room before a shard stops. No night has run at this count yet: those three ran 8 shards. The first night at this count must confirm it with no shard past 1,350 s; then the engine maintainer replaces these last sentences with that run.",
+    "refresh": "Owner: the engine maintainer (a role). The seconds are out of date when the report job warns. If the night was not measured, run the workflow again first. Then record each measured second in that run's job summary that is larger than the one here, set shards to the count the warning names and name the run in why. If none is larger, a runner was slower than the margin: raise the margin and give the new range. Lower a number only from three nights in a row."
   },
   "mutants": [
     {"id": "okmask-unknown-as-absent", "file": "Sources/DishCatalogue/DietModel.swift",
