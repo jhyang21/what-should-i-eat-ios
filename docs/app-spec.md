@@ -1345,8 +1345,8 @@ heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
 must also leave 5% of that room free (`TOUR_MARGIN_PERCENT`), so a shard
 holds at most 1,311 s of states (`TOUR_SHARD_LIMIT`), or the lint fails.
 The reason: no split should be planned at the edge of its room. The 5% does
-not cover the drift seen: on good hosts, states measured before took 10.6%
-and 14.8% longer than their weights (run 52958507875). The part of
+not cover the drift seen: on good hosts, states measured before took 12.4%
+and 13.9% longer than their weights (run 52958507875). The part of
 `TOUR_OVERHEAD` a job does not use covers that. Owner: tour maintainer;
 DesignDoc §10 says when to raise the margin. It holds a full tour's splits
 only. A draft's one job per configuration keeps the plain 30-minute rule
@@ -1365,13 +1365,14 @@ to either updates this table.
 | large-dark | 893 s | 1,573 s | 2,466 s | 2 | 1,234 s |
 
 Run 52423597773 measured every weight but twenty; runs 52958507875 and
-53002199983 measured those, whose screens had changed since. One of the
-twenty, `gallery-type` in large-light, is an over-estimate (DesignDoc §10).
-The heaviest shard, large-dark 1-of-2, is 77 s under the limit: 1,654 s
-with `TOUR_OVERHEAD`. The jobs of run 52423597773 spent 54 to 112 s outside
-their states, so that step should take about 22 minutes. With one shard
-fewer, small-ax3's heaviest would hold 1,380 s, large-light's 1,335 s and
-small-default's 1,462 s, all over the limit.
+53002199983 measured those, whose screens had changed since. Two of the
+twenty come from hosts off by more than 15%: `gallery-type` in large-light
+is an over-estimate and in large-dark probably about 6 s low (DesignDoc
+§10). The heaviest shard, large-dark 1-of-2, is 77 s under the limit: 1,654
+s with `TOUR_OVERHEAD`. The jobs of run 52423597773 spent 54 to 112 s
+outside their states, so that step should take about 22 minutes. With one
+shard fewer, small-ax3's heaviest would hold 1,380 s, large-light's 1,335 s
+and small-default's 1,462 s, all over the limit.
 
 A full tour is 13 macOS tour jobs, one per matrix row. `TourWeights.json`
 holds seconds per configuration, and the lint and `TourShard` split each

@@ -61,7 +61,8 @@ public struct TourShard: Sendable, Equatable {
 /// by configuration, so one configuration's numbers would split another
 /// wrong. The contact sheet writes a refreshed copy from each run, and the
 /// design lint checks every configuration weighs every state and its
-/// heaviest shard fits the 30-minute rule (DesignDoc.md, section 10).
+/// heaviest shard is within `TOUR_SHARD_LIMIT`, the 30-minute rule less the
+/// overhead allowance and a margin (DesignDoc.md, section 10).
 public struct TourWeights: Decodable, Sendable {
     /// One configuration. Its `runs` stamps (the run that measured each
     /// state, or "estimate") are for the lint and the contact sheet only.

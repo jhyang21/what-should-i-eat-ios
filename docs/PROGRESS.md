@@ -98,10 +98,11 @@ entry when its check lands.
 - **Licence text hyphenates ordinary words** (design). At small-ax3 the
   acknowledgements break "docu-mentation" and "con-ditions" across lines.
   Closed when only a word wider than its line is hyphenated.
-- **One tour weight comes from a slow host** (tour maintainer).
-  `gallery-type` in large-light holds an over-estimate; never use it as a
-  control. DesignDoc section 10, *When a run may stamp*, has the run, the
-  numbers and the condition that closes this.
+- **Two tour weights come from hosts off by more than 15%** (tour
+  maintainer). `gallery-type` is an over-estimate in large-light and
+  probably low in large-dark; never use either as a control. DesignDoc
+  section 10, *When a run may stamp*, has the run, the numbers and the
+  condition that closes each.
 - **Two shards stand on a thin margin** (tour maintainer). small-ax3 has a
   fifth shard and large-light a third because one fewer would hold 1,380 s
   and 1,335 s, over the 1,311 s a shard may hold (`TOUR_SHARD_LIMIT`). Each

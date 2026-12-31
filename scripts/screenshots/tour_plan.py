@@ -180,8 +180,9 @@ def split_tour(weights, count):
 
 # The stamp of seconds no run has measured yet.
 ESTIMATE = "estimate"
-# How the messages that say to copy a run's seconds name the condition: a slow
-# host's seconds must not become weights (DesignDoc.md, section 10, Workflow).
+# How the messages that say to copy a run's seconds name the condition: seconds
+# from a host too slow or too fast must not become weights (DesignDoc.md,
+# section 10, Workflow).
 MAY_STAMP = "may stamp (DesignDoc.md, section 10, When a run may stamp)"
 
 

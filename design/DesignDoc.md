@@ -2008,17 +2008,28 @@ These rules are enforced by checks, not by review.
     by a guess.
   - *When a run may stamp.* Before copying seconds from a run, add up, for
     each configuration, the states whose weights another run measured (the
-    controls) and compare the sum with those weights. More than 15% over
-    means a slow host: stamp nothing from that configuration. Owner: tour
-    maintainer, who makes the comparison by hand.
-    One exception, by name: `gallery-type` in large-light holds 55 s from
-    run 53002199983, whose large-light controls took 28.0% longer than
-    their weights. It is an over-estimate, so the split it gives errs
-    towards a lighter shard. Never use it as a control: the state will
-    look fast against it. Owner: tour maintainer. Remove the exception when
-    a full tour whose large-light controls are within 15% gives a value,
-    and restamp in a later pull request, since a new stamp changes the
-    tour's inputs.
+    controls) and compare the sum with those weights. More than 15% off,
+    over or under, means a host too slow or too fast to measure by: stamp
+    nothing from that configuration. Owner: tour maintainer, who makes the
+    comparison by hand. The two runs that gave the latest stamps, with the
+    number of controls:
+
+    | Configuration | Run 52958507875 | Run 53002199983 |
+    |---|---|---|
+    | large-light | +12.4% (4) | +32.9% (11) |
+    | large-dark | +13.9% (4) | -15.9% (11) |
+    | small-default | 0.0% (4) | -1.2% (10) |
+    | small-ax3 | +5.8% (3) | +0.2% (4) |
+
+    Two exceptions, by name, both `gallery-type` from run 53002199983. In
+    large-light it holds 55 s, an over-estimate, so the split errs towards
+    a lighter shard. In large-dark it holds 34 s, probably about 6 s low,
+    which is harmless while the heaviest large-dark shard is 77 s under its
+    limit. Never use either as a control: the state will look fast against
+    the first and slow against the second. Owner: tour maintainer. Remove
+    each when a full tour whose controls in that configuration are within
+    15% gives a value, and restamp in a later pull request, since a new
+    stamp changes the tour's inputs.
   - *The lint (every pull request).* In every configuration the matrix
     runs, every registry state has a whole number of seconds; each
     sharded configuration's rows are shards 1 to n of one n; every weight
@@ -2054,8 +2065,8 @@ These rules are enforced by checks, not by review.
     rule less `TOUR_OVERHEAD`) that the heaviest predicted shard of every
     configuration must leave free; `TOUR_SHARD_LIMIT` in `tour_plan.py`
     derives the limit from it. A weight is one run's time, and hosts vary:
-    in run 52958507875 three states measured before took 10.6% longer than
-    their weights in large-light and 14.8% longer in large-dark, on hosts
+    in run 52958507875 four states measured before took 12.4% longer than
+    their weights in large-light and 13.9% longer in large-dark, on hosts
     judged good. The 5% does not cover drift of that size. The overhead a
     job does not use covers it: the step may run 1,800 s against 1,380 s of
     room, and run 52423597773's jobs spent 54 to 112 s of the 420 s outside
