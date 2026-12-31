@@ -25,6 +25,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dish_check as dc  # noqa: E402
+import strict_json  # noqa: E402
 
 PANEL = os.path.join(dc.REVIEWS, "panel")
 SAMPLES = os.path.join(dc.REVIEWS, "samples")
@@ -93,7 +94,7 @@ def cmd_batches(run, judges, size, note):
     if not re.match(r"^[a-z0-9][a-z0-9-]*$", run):
         sys.exit("panel: a run id is lower-case letters, digits and hyphens")
     panel_path = os.path.join(dc.REVIEWS, "panel.json")
-    panel = dc.read_json(panel_path)
+    panel = strict_json.read(panel_path)
     if any(r["id"] == run for r in panel["runs"]) or os.path.exists(run_dir(run)):
         sys.exit(f"panel: run {run!r} exists; start a new run id")
     js = [dict(zip(("model", "vendor"), j.split(":", 1))) for j in judges.split(",")]
@@ -217,12 +218,12 @@ def check_judge(files, batches, emit):
 
 
 def load_run(run):
-    panel = dc.read_json(os.path.join(dc.REVIEWS, "panel.json"))
+    panel = strict_json.read(os.path.join(dc.REVIEWS, "panel.json"))
     rec = next((r for r in panel["runs"] if r["id"] == run), None)
     if rec is None:
         sys.exit(f"panel: no run {run!r} in panel.json")
     bdir = os.path.join(run_dir(run), "batches")
-    batches = {n[:-5]: dc.read_json(os.path.join(bdir, n)) for n in sorted(os.listdir(bdir)) if n.endswith(".json")}
+    batches = {n[:-5]: strict_json.read(os.path.join(bdir, n)) for n in sorted(os.listdir(bdir)) if n.endswith(".json")}
     return panel, rec, batches
 
 
@@ -236,7 +237,7 @@ def read_answers(run, model, batches):
             faults.append(f"{name}: missing")
             continue
         try:
-            files.append((name, dc.read_json(p)))
+            files.append((name, strict_json.read(p)))
         except ValueError as ex:
             faults.append(f"{name}: cannot read: {ex}")
     return files, faults
@@ -329,7 +330,7 @@ def cmd_score(run, rescore=False):
         files, _ = read_answers(run, j["model"], batches)
         answers[j["model"]] = {a["dish"]: a["classes"] for _, ans in files for a in ans["answers"]}
     fpath = os.path.join(dc.REVIEWS, "findings.json")
-    ledger = dc.read_json(fpath)
+    ledger = strict_json.read(fpath)
     summary, results = score(run, rec, batches, answers, catalogue(), ledger)
     panel["results"] = [r for r in panel["results"] if not (r["run"] == run and r["dish"] in results)]
     panel["results"] += [r for _, r in sorted(results.items()) if r]

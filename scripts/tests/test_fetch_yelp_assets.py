@@ -17,6 +17,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import fetch_yelp_assets as fetch  # noqa: E402
+import strict_json  # noqa: E402
 
 REPO = fetch.ROOT  # Fetch patches fetch.ROOT
 
@@ -99,7 +100,7 @@ class Fetch(unittest.TestCase):
         self.assertEqual(len(set(fetch.STAR_STEPS)), len(fetch.STAR_STEPS))
 
     def test_the_star_images_are_drawn_at_their_own_height(self):
-        tokens = json.loads((REPO / "design" / "tokens.json").read_text(encoding="utf-8"))
+        tokens = strict_json.read(REPO / "design" / "tokens.json")
         self.assertEqual(fetch.STAR_SIZE, f"medium_{tokens['size']['providerArtHeight']}")
 
     def test_a_changed_zip_fails_and_names_the_url_and_the_terms(self):

@@ -81,8 +81,7 @@ class CheckSpecTests(unittest.TestCase):
         self.assertEqual(sm.check_spec(SPEC), [])
 
     def test_the_shipped_spec_is_sound(self):
-        with open(os.path.join(sm.PKG, "safety-mutants.json"), encoding="utf-8") as f:
-            self.assertEqual(sm.check_spec(json.load(f)), [])
+        self.assertEqual(sm.check_spec(shipped()), [])
 
     def test_equivalent_needs_a_reason_and_no_live_mutant(self):
         bad = dict(SPEC, equivalent={"m1": "", "x": ""})
@@ -110,8 +109,7 @@ class CheckSpecTests(unittest.TestCase):
         self.assertEqual(sm.stale(spec, {"f": "x\r\na\r\nb"}.__getitem__), [])
 
     def test_shipped_mutants_are_not_stale(self):
-        with open(os.path.join(sm.PKG, "safety-mutants.json"), encoding="utf-8") as f:
-            spec = json.load(f)
+        spec = shipped()
 
         def read(file):
             with open(os.path.join(sm.PKG, file), encoding="utf-8", newline="") as f:
@@ -170,8 +168,7 @@ ms = mr.mutant_shards
 
 
 def shipped():
-    with open(os.path.join(sm.PKG, "safety-mutants.json"), encoding="utf-8") as f:
-        return json.load(f)
+    return sm.strict_json.read(os.path.join(sm.PKG, "safety-mutants.json"))
 
 
 class ShardTests(unittest.TestCase):

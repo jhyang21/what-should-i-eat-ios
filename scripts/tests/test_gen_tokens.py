@@ -10,10 +10,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import gen_tokens  # noqa: E402
+import strict_json  # noqa: E402
 
 
 def load_tokens():
-    return json.loads(gen_tokens.TOKENS.read_text(encoding="utf-8"))
+    return strict_json.read(gen_tokens.TOKENS)
 
 
 def mats(tokens):

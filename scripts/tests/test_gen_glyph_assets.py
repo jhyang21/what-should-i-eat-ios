@@ -9,11 +9,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import gen_glyph_assets as glyphs  # noqa: E402
+import strict_json  # noqa: E402
 
 
 def load():
-    index = json.loads(glyphs.INDEX.read_text(encoding="utf-8"))
-    examples = json.loads(glyphs.EXAMPLES.read_text(encoding="utf-8"))
+    index = strict_json.read(glyphs.INDEX)
+    examples = strict_json.read(glyphs.EXAMPLES)
     return index, examples
 
 

@@ -19,6 +19,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strict_json  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 GLYPHS = ROOT / "design" / "glyphs"
 INDEX = GLYPHS / "glyphs.json"
@@ -241,8 +244,8 @@ def main():
     parser.add_argument("--check", action="store_true", help="fail if outputs are stale; write nothing")
     args = parser.parse_args()
     try:
-        index = json.loads(INDEX.read_text(encoding="utf-8"))
-        examples = json.loads(EXAMPLES.read_text(encoding="utf-8"))
+        index = strict_json.read(INDEX)
+        examples = strict_json.read(EXAMPLES)
         check_examples(index, examples)
         files = plan(index)
         swift = generate_swift(index, examples)

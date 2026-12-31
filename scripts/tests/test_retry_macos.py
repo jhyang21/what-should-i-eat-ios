@@ -26,9 +26,10 @@ sys.path.insert(0, str(SCRIPTS))
 
 import ci_workflow  # noqa: E402
 import retry_macos  # noqa: E402
+import strict_json  # noqa: E402
 
 GITHUB = SCRIPTS.parent / ".github"
-RECORDED = json.loads((Path(__file__).parent / "fixtures" / "macos-runs.json").read_text(encoding="utf-8"))
+RECORDED = strict_json.read(Path(__file__).parent / "fixtures" / "macos-runs.json")
 ATTEMPT_1, ATTEMPT_2 = "queue-attempt-1", "queue-attempt-2"
 CI_MAIN, CI_PULL = "ci-queue-on-main", "ci-queue-on-a-pull-request"
 LOST = (ATTEMPT_1, ATTEMPT_2, CI_MAIN, CI_PULL)

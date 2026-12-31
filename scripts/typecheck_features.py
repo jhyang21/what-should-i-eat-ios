@@ -39,6 +39,9 @@ import tempfile
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strict_json  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "Packages" / "WSIEKit"
 STAND_INS = ROOT / "scripts" / "typecheck" / "stand-ins"
@@ -292,7 +295,7 @@ def apply_cut(entry, text):
 
 
 def read_cuts(path=CUTS):
-    entries = json.loads(path.read_text(encoding="utf-8"))["cuts"]
+    entries = strict_json.read(path)["cuts"]
     for entry in entries:
         if not entry.get("reason", "").strip():
             raise CutError(f"{entry.get('file')}: no reason given")

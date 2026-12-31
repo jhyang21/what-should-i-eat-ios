@@ -101,8 +101,10 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+SCRIPTS = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(SCRIPTS / "screenshots"), str(SCRIPTS)]
 
+import strict_json  # noqa: E402
 from tour_plan import (  # noqa: E402
     AUDIT_RETRY_CEILING, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
     audit_timeouts, estimated_states, known_non_runs, live_map, minutes, split_tour,
@@ -840,7 +842,7 @@ def main():
     if not table:
         print(f"error: no configuration folders in {shots}", file=sys.stderr)
         return 1
-    weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
+    weights = strict_json.read(TOUR_WEIGHTS)
     timings = read_timings(shots)
     timing, warnings, split_problems = tour_time(timings, weights, tour_state_order())
     shard_counts = matrix_shard_counts(rows)
@@ -853,7 +855,7 @@ def main():
                                   [*unfinished, *split_problems], timing + reboots + components,
                                   appearances=appearances, jobs=shard_jobs(timings, shard_counts),
                                   unfinished=unfinished, not_counted=reboot_reasons(rebooted))
-    committed = json.loads(COMMITTED_BASELINE.read_text(encoding="utf-8"))["findings"]
+    committed = strict_json.read(COMMITTED_BASELINE)["findings"]
     baseline = json.dumps(proposed_baseline(shots, committed), indent=2, ensure_ascii=False) + "\n"
     (out / "AuditBaseline.json").write_text(baseline, encoding="utf-8")
     run = int(os.environ["GITHUB_RUN_ID"]) if os.environ.get("GITHUB_RUN_ID") else None

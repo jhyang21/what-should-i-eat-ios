@@ -64,6 +64,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import mutant_shards  # noqa: E402
+import strict_json  # noqa: E402
 PKG = os.path.join(ROOT, "Packages", "WSIEKit")
 FAILED_TEST = re.compile(r"[×✘] Test (\S+?)\(.*?\) (?:recorded an issue|failed)")
 # A crash ends the test process before it names a failing test.
@@ -335,7 +336,7 @@ def main():
             sys.exit(str(e))
         print(f"restored {held}" if held else "no mutant is applied")
         return
-    spec = json.load(open(os.path.join(PKG, "safety-mutants.json"), encoding="utf-8"))
+    spec = strict_json.read(os.path.join(PKG, "safety-mutants.json"))
     problems = check_spec(spec)
     if problems:
         sys.exit("; ".join(problems))

@@ -709,6 +709,54 @@ class GateTests(unittest.TestCase):
                              **{reader: "let here = #filePath"})
         self.assertTrue(any("supabase/contract.json" in f for f in faults), faults)
 
+    HELPER = """enum Paths {
+    static let root: URL = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+    static let data = root.appendingPathComponent("Data")
+    static let loaded = try! Store(at: data)
+    static func file(_ name: String) -> URL { data.appendingPathComponent(name) }
+    static func count(_ name: String) -> Int { name.count }
+    private static let hidden = root.appendingPathComponent("Hidden")
+}
+let top = Paths.root.deletingLastPathComponent()
+"""
+    TESTS = f"{eo.PACKAGE_DIR}/Tests/"
+
+    def unlisted(self, **swift):
+        """The readers the gate asks for, with HELPER in target ATests."""
+        files = {self.TESTS + "ATests/Paths.swift": self.HELPER,
+                 **{self.TESTS + name.replace("__", "/") + ".swift": text for name, text in swift.items()}}
+        return [f.split(" ")[0].removeprefix(self.TESTS) for f in self.faults(**files)]
+
+    def test_swift_that_reads_through_a_path_from_another_file(self):
+        for use in ["Paths.root", "Paths.data.path", "Paths.file(name)", "let x = [top]"]:
+            self.assertEqual(self.unlisted(ATests__B=use), ["ATests/B.swift", "ATests/Paths.swift"], use)
+        self.assertEqual(self.unlisted(ATests__Sub__B="Paths.data"), ["ATests/Paths.swift", "ATests/Sub/B.swift"])
+
+    def test_every_form_of_a_path_helper_is_found(self):
+        root = "static let root = URL(fileURLWithPath: #filePath)\n"
+        for form in ["static let x = Self.root.appendingPathComponent(n)", "static let x = P.root.path",
+                     "static let x = [root]", "static let x = URL(fileURLWithPath: root.path + n)",
+                     "static let x: URL = {\n        root.appendingPathComponent(n)\n    }()",
+                     "static var x: URL { root }", "static var x: String { #filePath }",
+                     "static func x() -> [URL] { [root] }", "static func x(_ n: String) throws -> URL? { root }",
+                     "static func x(\n        _ n: String\n    ) -> URL {\n        root\n    }",
+                     "static func x(_ n: String) throws -> String { try String(contentsOf: root) }"]:
+            for opening in ["enum P {", "@Suite(.serialized) struct P {"]:
+                helper = f"enum Q {{\n}}\n{opening}\n    {root}    {form}\n}}\n"
+                self.assertEqual(self.unlisted(ATests__B="P.x", ATests__P=helper),
+                                 ["ATests/B.swift", "ATests/P.swift", "ATests/Paths.swift"], (opening, form))
+
+    def test_a_path_made_from_a_path_of_another_file_counts(self):
+        middle = "struct Middle {\n    static let sources = Paths.root.appendingPathComponent(name)\n}\n"
+        self.assertEqual(self.unlisted(ATests__B="Middle.sources", ATests__Middle=middle),
+                         ["ATests/B.swift", "ATests/Middle.swift", "ATests/Paths.swift"])
+
+    def test_swift_that_uses_no_path_of_the_helper_is_not_a_reader(self):
+        for use in ["Paths.loaded", "Paths.count(name)", "Paths.hidden", "Other.Paths.root", "x.top", "Paths.rooted"]:
+            self.assertEqual(self.unlisted(ATests__B=use), ["ATests/Paths.swift"], use)
+        self.assertEqual(self.unlisted(BTests__B="Paths.root"), ["ATests/Paths.swift"])
+
     def test_listed_folders_must_exist(self):
         faults = self.faults(GATE + "gone/**\n")
         self.assertTrue(any("gone, which does not exist" in f for f in faults))
@@ -750,6 +798,8 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(eo.gate_faults(patterns, files, targets,
                                         lambda d: (eo.REPO / d).is_dir(),
                                         lambda f: (eo.REPO / f).is_file()), [])
+        self.assertEqual(set(eo.SOURCE_TREE_READERS) - eo.source_tree_readers(files), set(),
+                         "entries for files that read no source tree")
         for path, listed in [("docs/PLAN.md", True), ("README.md", True),
                              ("supabase/functions/wsie_nearby/index.ts", True),
                              ("supabase/contract.json", False), ("deno.lock", True),

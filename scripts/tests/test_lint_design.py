@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import gen_tokens  # noqa: E402
 import lint_design  # noqa: E402
+import strict_json  # noqa: E402
 import tour_plan  # noqa: E402
 
 
@@ -1405,7 +1406,7 @@ class AcceptedComponents(unittest.TestCase):
         for foreground, background, mode, name in (("textPrimary", "background", "light", "plate button title"),
                                                    ("textPrimary", "background", "dark", "plate button title")):
             with self.subTest(token=foreground, mode=mode):
-                tokens = json.loads(lint_design.TOKENS.read_text(encoding="utf-8"))
+                tokens = strict_json.read(lint_design.TOKENS)
                 tokens["color"][mode][foreground] = tokens["color"][mode][background]
                 problems = lint_design.check_accepted_components(tokens=tokens)
                 self.assertTrue(any(f"'{name}' covers {foreground} on {background} in {mode} mode, which tokens.json "
@@ -1763,7 +1764,7 @@ class TourTime(unittest.TestCase):
     def test_the_split_matches_the_shared_cases(self):
         # TourShard.split runs the same file (TourAuditTests).
         path = lint_design.ROOT / "Packages" / "WSIEKit" / "Tests" / "TourAuditTests" / "tour-shard-cases.json"
-        cases = json.loads(path.read_text(encoding="utf-8"))["cases"]
+        cases = strict_json.read(path)["cases"]
         self.assertTrue(cases)
         for case in cases:
             with self.subTest(case["name"]):
@@ -1916,7 +1917,7 @@ class TourMatrix(unittest.TestCase):
         return tour_plan.check_tour_matrix({"include": list(rows)})
 
     def test_shipped_matrix_is_well_formed(self):
-        shipped = json.loads(tour_plan.TOUR_MATRIX.read_text(encoding="utf-8"))
+        shipped = strict_json.read(tour_plan.TOUR_MATRIX)
         self.assertEqual(tour_plan.check_tour_matrix(shipped), [])
         # Only a matrix object passes; nothing stands in for the file.
         for bad in (None, [], "rows"):

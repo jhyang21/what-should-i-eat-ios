@@ -23,11 +23,13 @@ Standard library only.
 """
 
 import argparse
-import json
 import re
 import struct
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strict_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS = ROOT / "design" / "tokens.json"
@@ -534,7 +536,7 @@ def check_cuisines(tokens, enums_path):
     if not enums_path.exists():
         print(f"note: {enums_path.relative_to(ROOT) if enums_path.is_relative_to(ROOT) else enums_path} not found; cuisine list not cross-checked")
         return mats
-    catalogue = [c["id"] for c in json.loads(enums_path.read_text(encoding="utf-8"))["cuisines"]]
+    catalogue = [c["id"] for c in strict_json.read(enums_path)["cuisines"]]
     if catalogue != mats:
         missing, extra = set(catalogue) - set(mats), set(mats) - set(catalogue)
         raise TokenError(
@@ -556,7 +558,7 @@ def main():
     args = parser.parse_args()
 
     try:
-        tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
+        tokens = strict_json.read(TOKENS)
         cuisine_ids = check_cuisines(tokens, args.enums)
         swift = generate_swift(tokens, cuisine_ids)
         audit = generate_audit_swift(tokens)
