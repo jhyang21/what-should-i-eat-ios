@@ -292,10 +292,10 @@ class ShardCountTests(unittest.TestCase):
         self.assertEqual(ms.measure([fast, slow, (70, {})], {}),
                          {"secondsPerMutant": 75, "startupSeconds": 70, "slowMutants": {"slow": 450}})
 
-    def test_a_slow_mutant_alone_in_its_shard_is_not_ordinary(self):
+    def test_a_slow_mutant_alone_in_its_shard_keeps_its_own_seconds(self):
         night = [(700, {"slow": 600}), (300, {"a": 100, "b": 100})]
         self.assertEqual(ms.measure(night, {"slow": 500}),
-                         {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {}})
+                         {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {"slow": 600}})
 
     def test_a_shard_with_no_seconds_is_measured(self):
         self.assertEqual(ms.measure([(0, {"a": 0, "b": 5})], {}),
