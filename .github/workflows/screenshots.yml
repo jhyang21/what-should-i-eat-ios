@@ -217,6 +217,14 @@ jobs:
             build/results
           if-no-files-found: warn
 
+  runner-wait:
+    needs: [target, scope]
+    if: ${{ needs.scope.outputs.vouched == '' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/runner-wait.yml
+
   tour:
     needs: [target, scope, build]
     runs-on: ${{ needs.target.outputs.runner }}

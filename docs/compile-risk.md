@@ -42,6 +42,34 @@ macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`), and
 (`MACOS_ATTEMPTS`, same file); rerun a `beta` job once by hand before
 switching.
 
+The runner-wait rule (`docs/app-spec.md`, 7.1) first ran on GitHub in runs
+52620985856 (screenshots) and 52620985871 (CI), in observe mode: the workflow
+starts, reads the jobs with a read-only token and ends by itself. What the
+two showed of the jobs API, and what is still open, is listed there. Also
+still unproven:
+
+1. `runner-wait.yml` `watch`: that `continue-on-error` inside a called
+   workflow keeps the calling run's result unchanged when the job fails or
+   times out. In observe mode the script exits 0, so only a failed checkout
+   or a lost Linux runner would test it. Both first watchers passed.
+2. `runner_wait.py` `finished()`: that `vouch`, `contact-sheet` and
+   `tour-complete` are not listed as ended while a Mac job can still follow.
+   If they are, the watcher stops early. It did not in the two runs above,
+   while `macos` waited and ran and while `build` waited. No watcher has
+   seen the tour's legs yet.
+3. With the switch on: that the marker outlives the cancel, that a job which
+   waits after the cancel ends as `cancelled`, and that a rerun of the
+   failed jobs starts it again.
+4. `retry_macos.py` `read_marks()`: that the artifacts of earlier attempts
+   stay listed after a rerun. If not, the limit of 8 never applies, only the
+   total of 11 attempts does, and stopped attempts count against
+   `MACOS_ATTEMPTS`: after two of them, a job lost in attempt 3 is not rerun.
+5. `retry_macos.py` `stoppable_jobs()`: how the API reports a cancelled
+   `continue-on-error` job of a called workflow, and whether the run then
+   ends as `cancelled`. The rerun needs both to say `cancelled`.
+6. A pull request from a fork with the switch on: its token is normally
+   read-only, so the cancel should fail and the run go on.
+
 ## Proven by CI
 
 The scaffold's manifest (`.iOS(.v26)`, `.defaultIsolation(MainActor.self)`,
