@@ -300,7 +300,7 @@ class ShardCountTests(unittest.TestCase):
 
     def test_the_entry_holds_what_the_stored_nights_give(self):
         nightly, nights = shipped()["nightly"], json.loads(ms.NIGHTS.read_text(encoding="utf-8"))
-        how = "see refresh in the nightly entry"
+        how = "run scripts/mutant_shards.py and copy what it prints; see refresh in the nightly entry"
         self.assertEqual({k: nightly[k] for k in ("secondsPerMutant", "startupSeconds", "slowMutants")},
                          ms.recorded(nights, nightly["slowMutants"]), how)
         self.assertEqual(nightly["runnerMarginWhy"], ms.margin_why(nights, nightly), how)

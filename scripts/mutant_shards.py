@@ -16,10 +16,11 @@ A shard's planned seconds are its start-up and its mutants, with the margin.
 The count is enough when no shard is planned past warn_seconds.
 
 The recorded seconds are what `recorded` gives for the nights stored in
-scripts/mutant-nights.json (test_safety_mutants.py). To store a night from
-its downloaded result files and print the entry's numbers and its runnerMarginWhy:
+scripts/mutant-nights.json (test_safety_mutants.py). To print the entry's
+numbers and its runnerMarginWhy, after storing a night from its downloaded
+result files when one is given:
 
-    python -I -B scripts/mutant_shards.py RUN_ID RESULTS_DIR
+    python -I -B scripts/mutant_shards.py [--store RUN_ID RESULTS_DIR]
 """
 
 import argparse
@@ -151,16 +152,17 @@ def read_night(folder, ids):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Store a night's seconds and print the numbers for the nightly entry.")
-    ap.add_argument("run", help="the hosted run's id")
-    ap.add_argument("folder", help="the folder with that run's result files")
+    ap = argparse.ArgumentParser(description="Print what the nightly entry must say of the stored nights.")
+    ap.add_argument("--store", nargs=2, metavar=("RUN_ID", "RESULTS_DIR"), help="store this night first")
     args = ap.parse_args()
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
     nights = json.loads(NIGHTS.read_text(encoding="utf-8"))
-    nights[args.run] = read_night(args.folder, [m["id"] for m in spec["mutants"]])
-    shards = ",\n".join(f' "{r}": [\n' + ",\n".join(f"  {json.dumps(s)}" for s in night) + "\n ]"
-                        for r, night in sorted(nights.items()))
-    NIGHTS.write_text(f"{{\n{shards}\n}}\n", encoding="utf-8", newline="\n")
+    if args.store:
+        run, folder = args.store
+        nights[run] = read_night(folder, [m["id"] for m in spec["mutants"]])
+        shards = ",\n".join(f' "{r}": [\n' + ",\n".join(f"  {json.dumps(s)}" for s in night) + "\n ]"
+                            for r, night in sorted(nights.items()))
+        NIGHTS.write_text(f"{{\n{shards}\n}}\n", encoding="utf-8", newline="\n")
     seconds = recorded(nights, spec["nightly"]["slowMutants"])
     print(json.dumps(seconds, indent=2), margin_why(nights, {**spec["nightly"], **seconds}), sep="\n")
 
