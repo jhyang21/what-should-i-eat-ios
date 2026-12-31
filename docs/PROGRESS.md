@@ -48,7 +48,10 @@ entry when its check lands.
   (`check_place_name`) reads the modifiers on the name itself. A
   `wsieLineLimit` on a stack that holds the name reaches it through the
   environment and passes. The tour's `longNamesShowWhole` catches a cap of
-  one or two lines, on `gallery-longPlaces` alone. Closed when the lint also refuses a limit on any
+  one or two lines, on `gallery-longPlaces` alone. The audit's clipped-text
+  flag on place names in small-ax3 went away when `fixedSize` replaced the
+  name's line cap (run 52877809556); which of the two changes silenced it is
+  not separated. Closed when the lint also refuses a limit on any
   view around the name.
 - **The audit moves a long page back up** (tour maintainer). A cost, not a
   missed fault. After its calls on a screen far down a page, the audit
