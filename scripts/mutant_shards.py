@@ -74,16 +74,18 @@ def measure(shards, recorded_slow):
     holds (seconds, {mutant id: seconds}) for each shard. A shard's ordinary
     mutant is the lower median of those not in `recorded_slow`, which also
     gives its runner's speed against the night's average; a shard with only
-    slow mutants shows neither and is left out."""
-    ran = []
+    slow mutants shows neither, so its mutants keep their own seconds."""
+    ran, slow = [], {}
     for total, by_id in shards:
         ordinary = [s for i, s in by_id.items() if i not in recorded_slow]
         if ordinary:
             ran.append((total, by_id, max(1, statistics.median_low(ordinary))))
+        else:
+            slow.update(by_id)
     usual = statistics.mean(m for _, _, m in ran)
     return {
         "secondsPerMutant": math.ceil(usual),
         "startupSeconds": math.ceil(statistics.mean(max(0, total - sum(by_id.values())) for total, by_id, _ in ran)),
-        "slowMutants": {i: math.ceil(s / m * usual) for _, by_id, m in ran for i, s in sorted(by_id.items())
-                        if s >= SLOW_RATIO * m},
+        "slowMutants": {**slow, **{i: math.ceil(s / m * usual) for _, by_id, m in ran
+                                   for i, s in sorted(by_id.items()) if s >= SLOW_RATIO * m}},
     }
