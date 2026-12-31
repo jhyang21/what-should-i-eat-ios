@@ -2125,6 +2125,11 @@ meal? The list builds 20 rows at a time and adds the next page when the
 last built row comes on screen. If focus stops at row 20, branch C starts
 the next page earlier.
 
+A place row with VoiceOver on, at AX4 and AX5, which the tour does not
+run: swipe right through one row. Is the order number, name, facts,
+bookmark, Directions, then the rating line (DesignDoc, section 2, Place
+row)? The rating needs a build with Yelp on; without one, check the rest.
+
 ---
 
 ## Gaps in lower layers

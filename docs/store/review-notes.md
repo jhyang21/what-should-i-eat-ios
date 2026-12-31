@@ -59,8 +59,13 @@ limit, https://developer.apple.com/help/app-store-connect/reference/app-informat
    checked against Yelp's Display Requirements
    (https://terms.yelp.com/developers/display_requirements), the example
    pictures on that page and Yelp's brand guidelines. Neither the pictures
-   nor the guidelines have been read yet. Settle there, too, the known limit
-   for a wide count at the largest text sizes.
+   nor the guidelines have been read yet. Settle there, too, the known
+   limit: where the stars and the count are together wider than the row, the
+   count drops whole to the line below the stars, so the two are no longer
+   side by side. By estimate, on a 375 pt phone it starts with five digits at
+   AX3, four at AX4 and three at AX5; on a 390 pt phone, with five at AX4 and
+   four at AX5; with Bold Text, one digit sooner. Accepted only while Yelp is
+   off. Owner: whoever turns Yelp on.
 
 ## If the reviewer asks
 
