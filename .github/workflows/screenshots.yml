@@ -35,6 +35,7 @@ on:
       - "Packages/WSIEKit/Sources/WSIEFeatures/**"
       - "Packages/WSIEKit/Package.swift"
       - "Packages/WSIEKit/Sources/TourAudit/**"
+      - "Packages/WSIEKit/Sources/StrictJSON/**"
       # The app bundles the fonts. design/tokens.json and design/glyphs/
       # reach the app only through generated files in the folders above,
       # and ci.yml's design job fails when those are stale

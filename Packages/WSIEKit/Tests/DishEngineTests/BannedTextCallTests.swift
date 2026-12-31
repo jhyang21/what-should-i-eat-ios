@@ -1,8 +1,8 @@
 import Foundation
 import Testing
 
-/// DishEngine, DishCatalogue, the sweep (WSIESim, wsie-sim, wsie-safety) and
-/// catalogue-lint read Unicode only through `UnicodeText` and its pinned
+/// DishEngine, DishCatalogue, StrictJSON, the sweep (WSIESim, wsie-sim,
+/// wsie-safety) and catalogue-lint read Unicode only through `UnicodeText` and its pinned
 /// tables (spec section 1, "Custom free-text entries"). The calls below read
 /// the runtime's own Unicode data or compare by grapheme cluster, so their
 /// result can differ between iOS, macOS and Linux and between OS versions:
@@ -92,14 +92,11 @@ import Testing
         (nil, "unicodeScalars.contains(\"", "compares one scalar"),
         ("DishCatalogue/Catalogue.swift", "c = try JSONDecoder().decode(Catalogue.self",
          "the catalogue; JSONTextTests prove the round trip"),
-        ("DishCatalogue/Catalogue.swift", "try JSONDecoder().decode(File.self, from: Data(contentsOf: $0))",
-         "the dish files; JSONTextTests prove the round trip"),
         ("DishCatalogue/Catalogue.swift", "let dec = JSONDecoder()", "the dish files; JSONTextTests prove the round trip"),
-        ("DishCatalogue/Vocabulary.swift", "try JSONDecoder().decode(T.self",
-         "the vocabulary files; JSONTextTests prove the round trip"),
+        ("StrictJSON/JSONValue.swift", "try JSONDecoder().decode(type",
+         "the repo's own files; JSONTextTests prove the round trip"),
         ("DishEngine/Session.swift", "let decoder = JSONDecoder()",
          "a saved session; EngineTests.savedSessionKeepsEntriesScalarForScalar"),
-        ("WSIESim/Gates.swift", "file = try JSONDecoder().decode(File.self", "gate ids and numbers; no text is matched"),
         ("WSIESim/SimUser.swift", "try! JSONDecoder().decode(Dish.self",
          "re-reads a dish it just encoded; JSONTextTests prove the round trip"),
         ("WSIESim/Options.swift", "try JSONDecoder().decode(EngineConfig.self",
@@ -112,7 +109,8 @@ import Testing
     /// files at least, so a moved folder fails instead of scanning nothing.
     static let targets: [(name: String, expecting: String, atLeast: Int)] = [
         ("DishEngine", "Restrictions.swift", 6),
-        ("DishCatalogue", "JSONValue.swift", 6),
+        ("StrictJSON", "JSONValue.swift", 2),
+        ("DishCatalogue", "UnicodeText.swift", 6),
         ("WSIESim", "Oracle.swift", 6),
         ("wsie-sim", "main.swift", 1),
         ("wsie-safety", "main.swift", 1),

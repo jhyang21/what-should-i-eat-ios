@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 import Testing
 @testable import TourAudit
 
@@ -29,7 +30,7 @@ import Testing
     }
     struct Cases: Decodable { let cases: [Case] }
     let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("tour-shard-cases.json")
-    let cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: url)).cases
+    let cases = try JSONValue.decode(Cases.self, from: Data(contentsOf: url)).cases
     #expect(!cases.isEmpty)
     for item in cases {
         #expect(TourShard.split(item.weights, count: item.count) == item.shards, "\(item.name)")

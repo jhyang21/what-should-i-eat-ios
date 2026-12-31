@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 import Testing
 @testable import DishCatalogue
 
@@ -96,7 +97,7 @@ import Testing
     }
 
     static func json(_ name: String) throws -> Any {
-        try JSONSerialization.jsonObject(with: Data(contentsOf: Paths.catalogue.appendingPathComponent(name)))
+        try JSONValue.parse(Data(contentsOf: Paths.catalogue.appendingPathComponent(name))).plain
     }
 
     /// What Swift does with each key of each section.

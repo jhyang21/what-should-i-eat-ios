@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 /// One part of the tour when a configuration runs as several jobs
 /// (`shard: k-of-n` in the screenshots.yml matrix, which the tour gets as
@@ -75,7 +76,7 @@ public struct TourWeights: Decodable, Sendable {
     }
 
     public static func decode(_ data: Data) throws -> TourWeights {
-        try JSONDecoder().decode(TourWeights.self, from: data)
+        try JSONValue.decode(TourWeights.self, from: data)
     }
 
     /// Throws for a configuration or state with no weight: a guess would put

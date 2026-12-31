@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 /// How the app writes a search term. The catalogue holds terms in lower
 /// case, which is what the place search takes; a title that shows one needs

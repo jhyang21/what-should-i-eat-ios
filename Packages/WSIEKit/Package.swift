@@ -3,13 +3,13 @@ import PackageDescription
 
 // Layering (each target may import only the ones to its left;
 // ModuleDependencyTests reads the next line):
-//   DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
+//   StrictJSON ← DishCatalogue ← DishEngine ← WSIEData ← WSIEServices ← WSIEDesign ← WSIEFeatures
 //
 // TourAudit (the screenshot tour's audit policy and bookkeeping, linked by
-// the UI test target) stands apart and imports Foundation only.
+// the UI test target) stands apart and uses only StrictJSON.
 //
-// DishCatalogue, DishEngine, WSIESim, TourAudit, their tests and the three
-// CLIs are Foundation-only and also build on Windows (the native toolchain
+// StrictJSON, DishCatalogue, DishEngine, WSIESim, TourAudit, their tests and
+// the three CLIs are Foundation-only and also build on Windows (the native toolchain
 // via scripts\swiftw.cmd) and Linux (the `linux` CI job). Everything else
 // needs Apple SDKs or GRDB, so it is added only when the manifest is
 // evaluated on macOS, the host xcodebuild uses for iOS builds.
@@ -26,20 +26,21 @@ var products: [Product] = [
 var dependencies: [Package.Dependency] = []
 
 var targets: [Target] = [
-    .target(name: "DishCatalogue", resources: [.copy("Resources/catalogue.json")]),
-    .target(name: "DishEngine", dependencies: ["DishCatalogue"]),
-    .target(name: "TourAudit"),
+    .target(name: "StrictJSON"),
+    .target(name: "DishCatalogue", dependencies: ["StrictJSON"], resources: [.copy("Resources/catalogue.json")]),
+    .target(name: "DishEngine", dependencies: ["StrictJSON", "DishCatalogue"]),
+    .target(name: "TourAudit", dependencies: ["StrictJSON"]),
     .executableTarget(name: "catalogue-lint", dependencies: ["DishCatalogue"]),
     // The offline evaluation: the oracle, the sim user and the sweeps.
     // Never linked into the app.
-    .target(name: "WSIESim", dependencies: ["DishCatalogue", "DishEngine"]),
+    .target(name: "WSIESim", dependencies: ["StrictJSON", "DishCatalogue", "DishEngine"]),
     .executableTarget(name: "wsie-sim", dependencies: ["DishCatalogue", "DishEngine", "WSIESim"]),
     .executableTarget(name: "wsie-safety", dependencies: ["DishCatalogue", "DishEngine", "WSIESim"]),
-    .testTarget(name: "DishCatalogueTests", dependencies: ["DishCatalogue"]),
-    .testTarget(name: "DishEngineTests", dependencies: ["DishEngine", "DishCatalogue"]),
-    .testTarget(name: "WSIESimTests", dependencies: ["WSIESim", "DishEngine", "DishCatalogue"]),
+    .testTarget(name: "DishCatalogueTests", dependencies: ["StrictJSON", "DishCatalogue"]),
+    .testTarget(name: "DishEngineTests", dependencies: ["DishEngine", "DishCatalogue", "StrictJSON"]),
+    .testTarget(name: "WSIESimTests", dependencies: ["WSIESim", "DishEngine", "DishCatalogue", "StrictJSON"]),
     // The split cases are data the design lint's tests read too, not a resource.
-    .testTarget(name: "TourAuditTests", dependencies: ["TourAudit"], exclude: ["tour-shard-cases.json"]),
+    .testTarget(name: "TourAuditTests", dependencies: ["TourAudit", "StrictJSON"], exclude: ["tour-shard-cases.json"]),
 ]
 
 #if os(macOS)
@@ -64,6 +65,7 @@ targets += [
     .target(
         name: "WSIEData",
         dependencies: [
+            "StrictJSON",
             "DishCatalogue",
             "DishEngine",
             .product(name: "GRDB", package: "GRDB.swift"),
@@ -95,12 +97,12 @@ targets += [
     .testTarget(name: "WSIEDataTests", dependencies: [
         "WSIEData", "DishEngine", "DishCatalogue", .product(name: "GRDB", package: "GRDB.swift"),
     ], exclude: ["shipped-migrations"]),
-    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices", "WSIEData"]),
+    .testTarget(name: "WSIEServicesTests", dependencies: ["WSIEServices", "WSIEData", "StrictJSON"]),
     .testTarget(name: "WSIEDesignTests", dependencies: ["WSIEDesign"]),
     // Imports every layer: ModuleDependencyTests compares each `dependsOn`
     // with this file.
     .testTarget(name: "WSIEFeaturesTests", dependencies: [
-        "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures",
+        "StrictJSON", "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", "WSIEFeatures",
     ]),
 ]
 #endif

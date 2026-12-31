@@ -2298,6 +2298,16 @@ class ScreenshotTrigger(unittest.TestCase):
             self.assertTrue(self.covered(path, patterns), path)
         self.assertEqual([p for p in patterns if p.startswith("design/")], ["design/fonts/**"])
 
+    def test_the_audit_policy_and_the_targets_it_uses_start_the_tour(self):
+        kit = self.ROOT / "Packages" / "WSIEKit"
+        manifest = (kit / "Package.swift").read_text(encoding="utf-8")
+        declared = re.search(r'\.target\(name: "TourAudit", dependencies: \[([^\]]*)\]', manifest)
+        self.assertIsNotNone(declared)
+        used = re.findall(r'"(\w+)"', declared.group(1))
+        self.assertTrue(used)
+        for target in ["TourAudit", *used]:
+            self.assertTrue(self.covered(kit / "Sources" / target / "Probe.swift", tour_scope.trigger_paths()), target)
+
     def test_the_script_xcodegen_runs_starts_the_tour(self):
         project = (self.ROOT / "project.yml").read_text(encoding="utf-8")
         commands = re.findall(r"^\s*preGenCommand:\s*(.+)$", project, re.M)

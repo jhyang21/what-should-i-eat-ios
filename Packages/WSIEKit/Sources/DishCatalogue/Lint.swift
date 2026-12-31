@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 /// One lint finding. `line` prints as `path: id: rule: message`, the same
 /// shape as `Catalogue/tools/dish_check.py`, so the two can be diffed.

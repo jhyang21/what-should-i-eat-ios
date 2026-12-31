@@ -18,11 +18,11 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 
 - `App/` — thin shell and composition root (`AppEnvironment.swift`).
 - `Packages/WSIEKit/` (the only package) — all real code, layered:
-  `DishCatalogue` ← `DishEngine` ← `WSIEData` (GRDB) ← `WSIEServices` ←
-  `WSIEDesign` ← `WSIEFeatures`. Outside the layers: `TourAudit` (the
+  `StrictJSON` ← `DishCatalogue` ← `DishEngine` ← `WSIEData` (GRDB) ←
+  `WSIEServices` ← `WSIEDesign` ← `WSIEFeatures`. Outside the layers: `TourAudit` (the
   screenshot tour's audit policy, linked by the UI tests), `WSIESim` (the
   offline evaluation, never linked into the app) and the CLIs
-  `catalogue-lint`, `wsie-sim` and `wsie-safety`. `DishCatalogue`,
+  `catalogue-lint`, `wsie-sim` and `wsie-safety`. `StrictJSON`, `DishCatalogue`,
   `DishEngine`, `TourAudit`, `WSIESim` and the CLIs are Foundation only and
   also build on Windows and Linux. `Catalogue/` holds the dish data and its
   Python tools.
@@ -43,9 +43,9 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   (`docs/app-spec.md`, 7.4), which proves nothing about an Apple call;
   everything else is checked by GitHub Actions. One push
   per layer or feature; fix every error from a run in one commit.
-- **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation
-  only, never read the system clock or system RNG, and sort dictionary
-  keys before iterating. Same seed → same trace.
+- **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation and
+  `StrictJSON` only, never read the system clock or system RNG, and sort
+  dictionary keys before iterating. Same seed → same trace.
 - **Diet safety.** Diet and allergen facts are derived from ingredients,
   never hand-set. No API returns a "safe" boolean. Copy always says
   "typical recipe; confirm with the restaurant".

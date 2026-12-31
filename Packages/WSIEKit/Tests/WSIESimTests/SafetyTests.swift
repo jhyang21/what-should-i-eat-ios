@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 import Testing
 @testable import DishCatalogue
 @testable import DishEngine
@@ -164,11 +165,20 @@ enum SimFixture {
         #expect(Gates.check(ok, metrics: ["x": 0]) == [])
     }
 
+    /// The second bound would replace the first without a word.
+    @Test func repeatedKeyFailsTheRead() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("gates-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"gates": [{"metric": "x", "min": 1, "min": 0}]}"#.utf8).write(to: url)
+        let out = Gates.check(url, metrics: ["x": 0])
+        #expect(out.count == 1 && out[0].hasPrefix("cannot read") && out[0].contains("duplicate key \"min\""), "\(out)")
+    }
+
     /// Both gate files read, hold gates, and carry no provisional gate
     /// without an owner and an end.
     @Test func gateFilesAreWellFormed() throws {
         for url in [SimFixture.safetyGates, SimFixture.qualityGates] {
-            let file = try JSONDecoder().decode(Gates.File.self, from: Data(contentsOf: url))
+            let file = try JSONValue.decode(Gates.File.self, from: Data(contentsOf: url))
             let all = Dictionary(uniqueKeysWithValues: file.gates.map { ($0.metric, $0.min ?? $0.max!) })
             #expect(Gates.check(file.gates, metrics: all) == [], "\(url.lastPathComponent)")
         }

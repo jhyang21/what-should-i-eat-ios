@@ -1,6 +1,7 @@
 import DishCatalogue
 import DishEngine
 import Foundation
+import StrictJSON
 
 /// A simulated person with a dish in mind. Their answer noise differs from
 /// the engine's model on purpose (spec section 7): a flat error rate ε_sim,

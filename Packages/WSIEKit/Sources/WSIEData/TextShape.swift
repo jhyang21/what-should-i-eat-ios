@@ -1,4 +1,5 @@
 import DishCatalogue
+import StrictJSON
 
 /// Checks on stored text (user text, place ids, catalogue ids), by scalar
 /// and by the engine's pinned tables, never the runtime's Unicode data.
