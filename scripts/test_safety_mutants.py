@@ -300,11 +300,11 @@ class ShardCountTests(unittest.TestCase):
 
     def test_the_entry_holds_what_the_stored_nights_give(self):
         nightly, nights = shipped()["nightly"], json.loads(ms.NIGHTS.read_text(encoding="utf-8"))
+        how = "see refresh in the nightly entry"
         self.assertEqual({k: nightly[k] for k in ("secondsPerMutant", "startupSeconds", "slowMutants")},
-                         ms.recorded(nights, nightly["slowMutants"]), "see refresh in the nightly entry")
-        for fact in ms.margin_facts(nights, nightly):
-            self.assertIn(fact, nightly["runnerMarginWhy"])
-        self.assertEqual(set(re.findall(r"\b[0-9]{9,}\b", nightly["why"])), set(nights))
+                         ms.recorded(nights, nightly["slowMutants"]), how)
+        self.assertEqual(nightly["runnerMarginWhy"], ms.margin_why(nights, nightly), how)
+        self.assertEqual(set(re.findall(r"\b[0-9]{9,}\b", nightly["why"])), set(nights), how)
 
     def test_the_largest_seconds_of_any_night_are_recorded(self):
         nights = {"1": [(300, {"a": 100, "b": 100})], "2": [(270, {"a": 90, "b": 90}), (500, {"c": 90, "slow": 360})]}
@@ -317,16 +317,19 @@ class ShardCountTests(unittest.TestCase):
                          {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {"slow": 600}})
 
     def test_only_a_whole_finished_night_is_read(self):
-        def store(folder, k, finished=True):
+        def store(folder, k, finished=True, result="caught"):
             Path(folder, f"mutants-{k}").mkdir(exist_ok=True)
             Path(folder, f"mutants-{k}", f"mutants-{k}.json").write_text(json.dumps(
-                {"finished": finished, "seconds": 9, "results": [{"id": f"m{k}", "seconds": 5}]}), encoding="utf-8")
+                {"finished": finished, "seconds": 9, "results": [{"id": f"m{k}", "result": result, "seconds": 5}]}), encoding="utf-8")
         with tempfile.TemporaryDirectory() as folder:
             store(folder, 1)
             with self.assertRaisesRegex(ValueError, "missing"):
                 ms.read_night(folder, ["m1", "m2"])
             store(folder, 2, finished=False)
             with self.assertRaisesRegex(ValueError, "did not finish"):
+                ms.read_night(folder, ["m1", "m2"])
+            store(folder, 2, result="MISSED")
+            with self.assertRaisesRegex(ValueError, "not caught"):
                 ms.read_night(folder, ["m1", "m2"])
             store(folder, 2)
             self.assertEqual(ms.read_night(folder, ["m1", "m2"]), [[9, {"m1": 5}], [9, {"m2": 5}]])
