@@ -14,12 +14,24 @@ night's average speed:
 
 A shard's planned seconds are its start-up and its mutants, with the margin.
 The count is enough when no shard is planned past warn_seconds.
+
+The recorded seconds are what `recorded` gives for the nights stored in
+scripts/mutant-nights.json (test_safety_mutants.py). To print the entry's
+numbers and its runnerMarginWhy, after storing a night from its downloaded
+result files when one is given:
+
+    python -I -B scripts/mutant_shards.py [--store RUN_ID RESULTS_DIR]
 """
 
+import argparse
+import json
 import math
 import statistics
+from pathlib import Path
 
 SLOW_RATIO = 2
+NIGHTS = Path(__file__).resolve().parent / "mutant-nights.json"
+SPEC = NIGHTS.parent.parent / "Packages" / "WSIEKit" / "safety-mutants.json"
 
 
 def fail_seconds(nightly):
@@ -89,3 +101,71 @@ def measure(shards, recorded_slow):
         "slowMutants": {**slow, **{i: math.ceil(s / m * usual) for _, by_id, m in ran
                                    for i, s in sorted(by_id.items()) if s >= SLOW_RATIO * m}},
     }
+
+
+def recorded(nights, known_slow):
+    """The seconds to record: the largest that `measure` gives for any of the
+    nights. A mutant slow on one night, or in `known_slow`, is not an ordinary
+    one on any."""
+    slow = set(known_slow)
+    while True:
+        out = {"secondsPerMutant": 1, "startupSeconds": 0, "slowMutants": {}}
+        for shards in nights.values():
+            out = larger(out, measure(shards, slow))
+        if set(out["slowMutants"]) <= slow:
+            return out
+        slow |= set(out["slowMutants"])
+
+
+def margin_why(nights, nightly):
+    """The entry's runnerMarginWhy: how far the nights' runners were from
+    their night's average, and what the recorded seconds with the margin cover."""
+    margin, startup = nightly["runnerMargin"], nightly["startupSeconds"]
+    speeds, startups, times = [], [], []
+    for shards in nights.values():
+        ordinary = [statistics.median_low(own) for _, by_id in shards
+                    if (own := [s for i, s in by_id.items() if i not in nightly["slowMutants"]])]
+        speeds += [m / statistics.mean(ordinary) for m in ordinary]
+        startups += [total - sum(by_id.values()) for total, by_id in shards]
+        times += [s / cost(i, nightly) for _, by_id in shards for i, s in by_id.items()]
+    over = [t / (1 + margin) - 1 for t in times if t > 1 + margin]
+    covered = sum(s <= startup * (1 + margin) for s in startups)
+    return (f"Hosted runners differ. Over the {len(nights)} stored nights, a shard's ordinary mutant took from "
+            f"{min(speeds):.2f} to {max(speeds):.2f} times its night's average, and the longest start-up was "
+            f"{max(startups)} s against a recorded {startup} s. With {margin}, the seconds here cover {covered} of the "
+            f"{len(startups)} start-ups and {len(times) - len(over)} of the {len(times)} mutant times; the largest "
+            f"excess was {math.ceil(max(over, default=0) * 100)} percent.")
+
+
+def read_night(folder, ids):
+    """One night from its shards' result files, in `folder` or in a folder
+    each; ValueError unless every shard finished and caught each of `ids` once."""
+    files = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(Path(folder).rglob("mutants-*.json"))]
+    if not all(f["finished"] for f in files):
+        raise ValueError(f"{folder} holds a shard that did not finish")
+    if not all(r["result"] == "caught" for f in files for r in f["results"]):
+        raise ValueError(f"{folder} holds a mutant that was not caught, so its seconds may not be a full run's")
+    if sorted(r["id"] for f in files for r in f["results"]) != sorted(ids):
+        raise ValueError(f"{folder} does not hold each mutant of the spec once: a shard's file is missing, "
+                         "or the spec has changed since that run")
+    return [[f["seconds"], {r["id"]: r["seconds"] for r in f["results"]}] for f in files]
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Print what the nightly entry must say of the stored nights.")
+    ap.add_argument("--store", nargs=2, metavar=("RUN_ID", "RESULTS_DIR"), help="store this night first")
+    args = ap.parse_args()
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
+    nights = json.loads(NIGHTS.read_text(encoding="utf-8"))
+    if args.store:
+        run, folder = args.store
+        nights[run] = read_night(folder, [m["id"] for m in spec["mutants"]])
+        shards = ",\n".join(f' "{r}": [\n' + ",\n".join(f"  {json.dumps(s)}" for s in night) + "\n ]"
+                            for r, night in sorted(nights.items()))
+        NIGHTS.write_text(f"{{\n{shards}\n}}\n", encoding="utf-8", newline="\n")
+    seconds = recorded(nights, spec["nightly"]["slowMutants"])
+    print(json.dumps(seconds, indent=2), margin_why(nights, {**spec["nightly"], **seconds}), sep="\n")
+
+
+if __name__ == "__main__":
+    main()
