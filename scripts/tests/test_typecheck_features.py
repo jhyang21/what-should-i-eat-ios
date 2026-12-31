@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+import warnings
 from pathlib import Path
 from unittest import mock
 
@@ -455,8 +456,11 @@ class Run(unittest.TestCase):
             events = "\n".join([self.known("quick", "quick()"), self.known("slow", "slow(_:)"),
                                 self.event("testStarted", "quick"), self.event("testStarted", "slow"),
                                 self.event("testEnded", "quick")])
-            why = self.run_script(self.orphan(alive) + "open(sys.argv[sys.argv.index('--event-stream-output-path') + 1], 'w')"
-                                  f".write({events!r})\ntime.sleep(60)", seconds=3)
+            with warnings.catch_warnings(record=True) as warned:
+                warnings.simplefilter("always")
+                why = self.run_script(self.orphan(alive) + "open(sys.argv[sys.argv.index('--event-stream-output-path') + 1], 'w')"
+                                      f".write({events!r})\ntime.sleep(60)", seconds=3)
+            self.assertEqual([str(warning.message) for warning in warned], [])
             time.sleep(5)
             self.assertFalse(alive.exists())
         self.assertIn("budget of 3 s", why)

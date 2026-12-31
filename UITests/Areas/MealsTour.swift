@@ -31,19 +31,26 @@ extension TourChecks {
         }
     }
 
-    /// Each saved meal has a "More" menu. It comes after every part of the
-    /// meal's place at accessibility sizes, and before them at the others
+    /// Each saved meal has a "More" menu, and each placed one draws one of
+    /// each of `placeParts` and a Directions button. The menu comes after
+    /// those parts at accessibility sizes, and before them at the others
     /// (DesignDoc.md, section 2, Icon menu). A menu's label names its dish,
     /// and a part of a place belongs to the nearest dish above it; a meal
     /// with no place has no part to compare. Either way no menu is level with
-    /// a part of a place.
+    /// one of those parts. "Closed now" is not compared: it has no id, and
+    /// only a closed place shows it.
     static func mealsMenusFollowTheirEntry(_ app: XCUIApplication) {
         guard let elements = screenElements(after: TourID.placeName, app, missing: "meals-saved: no place",
                                             check: "the More menu check") else { return }
         let menus = elements.filter { $0.elementType == .button && $0.label.hasPrefix(menuPrefix) }
-        let places = elements.filter { placeParts.contains($0.identifier) }
+        let directions = elements.filter { $0.elementType == .button && $0.label.hasPrefix(directionsPrefix) }
+        let places = elements.filter { placeParts.contains($0.identifier) } + directions
         XCTAssertEqual(menus.count, TourID.savedRows, "meals-saved: not one More menu a meal")  // tour-failure: state
-        XCTAssertFalse(places.isEmpty, "meals-saved: no place in the screen's reading")  // tour-failure: state
+        for part in placeParts {
+            let shown = places.filter { $0.identifier == part }.count
+            XCTAssertEqual(shown, TourID.placedRows, "meals-saved: not one \(part) a place")  // tour-failure: state
+        }
+        XCTAssertEqual(directions.count, TourID.placedRows, "meals-saved: not one Directions button a place")  // tour-failure: state
         let entries = menus.compactMap { menu in
             elements.first { $0.elementType == .staticText && menuPrefix + $0.label == menu.label }
                 .map { (dishY: $0.frame.minY, menu: menu) }
@@ -66,9 +73,10 @@ extension TourChecks {
     }
 
     private static let menuPrefix = "More for "
+    private static let directionsPrefix = "Directions to "
 
     private static let placeParts = [
-        TourID.placeName, TourID.yelpStars, TourID.yelpReviewCount, TourID.yelpLogo,
+        TourID.placeName, TourID.placeMeta, TourID.yelpStars, TourID.yelpReviewCount, TourID.yelpLogo,
     ]
 
     /// The Forget confirmation names the dish, and its button's label names

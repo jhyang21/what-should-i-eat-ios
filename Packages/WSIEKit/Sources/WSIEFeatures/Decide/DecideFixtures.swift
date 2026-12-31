@@ -169,8 +169,10 @@ enum DecideFixtures {
     }
 
     /// The bundled vocabulary over the 12 dishes with the longest names,
-    /// ties by id. Owner: branch A; 12 is enough for one reveal and its
-    /// two alternatives to all be long. `nonisolated`, as `allPresets` is.
+    /// ties by id. Owner: branch A; 12 is enough for one reveal and every
+    /// alternative the engine offers (`showsEveryTile`, which fails the
+    /// fixture test if they fall short), all of them long. `nonisolated`, as
+    /// `allPresets` is.
     nonisolated private static func longestNames(_ bundled: Catalogue) -> Catalogue {
         let dishes = bundled.dishes
             .sorted { ($0.name.count, $1.id) > ($1.name.count, $0.id) }

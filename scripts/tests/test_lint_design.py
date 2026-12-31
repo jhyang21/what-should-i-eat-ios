@@ -537,6 +537,7 @@ class Repository(unittest.TestCase):
     def test_drifted_word_place_and_tile_ids_are_caught(self):
         for name, value in (("wordWhole", "gallery.word.whole"), ("wordBroken", "gallery.word.broken"),
                             ("wordBrokenText", "ACKNOWLEDGEMENTS"), ("placeName", "place.row.name"),
+                            ("placeMeta", "place.row.meta"),
                             ("countLine", "gallery.countLine"),
                             ("placeRowNumber", "place.row.number"), ("mapPin", "map.pin"),
                             ("alternativeTile", "alternative.tile"), ("alternativeRow", "alternative.row")):
@@ -545,12 +546,19 @@ class Repository(unittest.TestCase):
                 self.assertTrue(any(f"TourID.{name} " in p for p in problems), problems)
 
     def test_drifted_numbers_are_caught(self):
-        for name, old, new in (("chipHeight", "chipHeight: CGFloat = 44", "chipHeight: CGFloat = 48"),
-                               ("alternatives", "let alternatives = 3", "let alternatives = 2"),
-                               ("savedRows", "let savedRows = 3", "let savedRows = 2")):
-            with self.subTest(name=name):
-                problems = self.edited_registry(old, new)
-                self.assertTrue(any(f"TourID.{name} " in p for p in problems), problems)
+        for name, app_file in (("chipHeight", "TOKENS_FILE"), ("alternatives", "ENGINE_CONFIG_FILE"),
+                               ("savedRows", "MEALS_FIXTURES_FILE"), ("placedRows", "MEALS_FIXTURES_FILE")):
+            for side in ("TOUR_REGISTRY", app_file):
+                with self.subTest(name=name, side=side), tempfile.TemporaryDirectory() as tmp:
+                    source = getattr(lint_design, side)
+                    text, changed = re.subn(rf"(\b(?:let|var) {name}(?:: \w+)? = )\d+", r"\g<1>99",
+                                            source.read_text(encoding="utf-8"))
+                    self.assertEqual(changed, 1)
+                    path = Path(tmp) / source.name
+                    path.write_text(text, encoding="utf-8")
+                    with mock.patch.object(lint_design, side, path):
+                        problems = lint_design.check_tour()
+                    self.assertTrue(any(f"TourID.{name} " in p for p in problems), problems)
 
     def test_a_chip_without_its_label_layout_is_caught(self):
         self.assertEqual(lint_design.check_chip_label(), [])

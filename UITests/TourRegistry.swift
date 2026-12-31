@@ -52,9 +52,10 @@ struct TourState {
 
 /// Values shared with the app. The UI test target cannot import
 /// WSIEDesign; these mirror `WSIEGalleryRoute`, `WSIEGalleryID`,
-/// `WSIETourID`, `WSIEPlaceID`, `WSIEAlternative`'s ids,
+/// `WSIETourID`, `WSIEPlaceID`, `WSIELineLimitID`, `WSIEAlternative`'s ids,
 /// `WSIESize.chipHeight`, `EngineConfig.alternatives` and `MealsFixtures`'
-/// `savedRows`, and `scripts/lint_design.py` checks they match.
+/// `savedRows` and `placedRows`, and `scripts/lint_design.py` checks they
+/// match.
 /// `test_word_breaks.py` checks `widestReviewCount`.
 enum TourID {
     static let fixtureArgument = "-uitest-fixture"
@@ -69,6 +70,7 @@ enum TourID {
     static let chipHeight: CGFloat = 44
     static let alternatives = 3
     static let savedRows = 3
+    static let placedRows = 2
     static let chipStateOn = "On"
     static let chipStateOff = "Off"
     static let segmentedTwo = "gallery.segmented.two"
@@ -93,6 +95,7 @@ enum TourID {
     static let countLine = "gallery.countLine"
     static let wordBrokenText = "ACKNOWLEDGEMENTS"
     static let placeName = "place.row.name"
+    static let placeMeta = "place.row.meta"
     static let placeRowNumber = "place.row.number"
     static let mapPin = "map.pin"
     static let alternativeTile = "alternative.tile"
@@ -320,6 +323,7 @@ enum TourChecks {
         }
         let top = tiles.map({ $0.frame }).min { $0.minY < $1.minY } ?? .zero
         let across = tiles.filter { $0.frame.minY < top.maxY - frameRounding }.sorted { $0.frame.minX < $1.frame.minX }
+        XCTAssertEqual(tiles.count, TourID.alternatives, "alternatives on the screen")  // tour-failure: state
         XCTAssertEqual(across.count, TourID.alternatives, "alternatives side by side")  // tour-failure: state
         for (left, right) in zip(across, across.dropFirst()) {
             let pair = "\"\(left.label)\" and \"\(right.label)\""

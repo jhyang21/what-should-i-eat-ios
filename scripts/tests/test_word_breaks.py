@@ -15,9 +15,14 @@ import functools
 import json
 import pathlib
 import re
+import sys
 import unittest
 
 import font_metrics
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+import lint_design  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 KIT = REPO / "Packages/WSIEKit"
@@ -67,7 +72,7 @@ def size_token(name):
 MARGIN, GLYPH = size_token("screenMargin"), size_token("glyphInline")
 S2, S3, S4 = size_token("s2"), size_token("s3"), size_token("s4")
 PAGE = SCREEN - 2 * MARGIN
-TILES = 3
+TILES = int(lint_design.number_constant(read(lint_design.ENGINE_CONFIG_FILE), "alternatives"))
 TILE = (PAGE - (TILES - 1) * S3) / TILES - 2 * S2
 TILE_ROW = PAGE - 2 * S2 - GLYPH - S3
 MENU = size_token("minTapTarget") + S3

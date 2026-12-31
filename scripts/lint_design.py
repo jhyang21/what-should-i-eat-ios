@@ -1150,6 +1150,7 @@ def check_tour():
     segmented_file = (SEGMENTED_FILE.name, SEGMENTED_FILE.read_text(encoding="utf-8"))
     places_file = (PLACES_FILE.name, PLACES_FILE.read_text(encoding="utf-8"))
     dish_file = (DISH_FILE.name, DISH_FILE.read_text(encoding="utf-8"))
+    typography_file = (TYPOGRAPHY_FILE.name, TYPOGRAPHY_FILE.read_text(encoding="utf-8"))
     pairs = [
         ("fixtureArgument", "fixtureArgument", route_file),
         ("fixtureName", "galleryFixture", route_file),
@@ -1177,6 +1178,7 @@ def check_tour():
         ("countLine", "countLine", route_file),
         ("wordBrokenText", "wordBrokenText", route_file),
         ("name", "placeName", places_file),
+        ("placeMeta", "placeMeta", typography_file),
         ("rowNumber", "placeRowNumber", places_file),
         ("mapPin", "mapPin", places_file),
         ("tileID", "alternativeTile", dish_file),
@@ -1191,7 +1193,7 @@ def check_tour():
                 f"{app_file} {app_name} ({app_value!r})"
             )
     for name, app_file in (("chipHeight", TOKENS_FILE), ("alternatives", ENGINE_CONFIG_FILE),
-                           ("savedRows", MEALS_FIXTURES_FILE)):
+                           ("savedRows", MEALS_FIXTURES_FILE), ("placedRows", MEALS_FIXTURES_FILE)):
         app_value = number_constant(app_file.read_text(encoding="utf-8"), name)
         tour_value = number_constant(registry, name)
         if app_value is None or app_value != tour_value:

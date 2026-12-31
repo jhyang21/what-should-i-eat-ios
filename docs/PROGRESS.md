@@ -53,6 +53,11 @@ entry when its check lands.
   name's line cap (run 52877809556); which of the two changes silenced it is
   not separated. Closed when the lint also refuses a limit on any
   view around the name.
+- **Two label starts the lint does not tie** (tour maintainer).
+  `MealsTour.swift` finds the More menus and the Directions buttons by
+  "More for " and "Directions to ", copied by hand from `MealsCopy`. If the
+  app's words change, the tour fails and the lint says nothing. Closed when
+  the lint compares both with `MealsCopy`.
 - **The audit moves a long page back up** (tour maintainer). A cost, not a
   missed fault. After its calls on a screen far down a page, the audit
   leaves the page higher up, and the tour drags down again to reach the
