@@ -33,6 +33,24 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 - [ ] Supabase: CLI login; function secrets `YELP_API_KEY`,
       `WSIE_IP_HASH_KEY`, `WSIE_ATTEST_MODE=grace`; run `wsie_` table SQL
 
+## Known gaps
+
+Faults no check catches yet, each with the role that owns it. Delete an
+entry when its check lands.
+
+- **A long word in body text** (UI engineer). At AX3 to AX5 a word wider
+  than its column breaks after any letter, with no hyphen, in text that does
+  not go through `WSIEWords`: reasons, notes, meta lines and state messages.
+  `test_word_breaks.py` measures only the text that goes through
+  `WSIEWords`. Closed when body text breaks at syllables too and that test
+  measures it (`design/DesignDoc.md`, section 6).
+- **A line limit around a place name** (UI engineer). The lint
+  (`check_place_name`) reads the modifiers on the name itself. A
+  `wsieLineLimit` on a stack that holds the name reaches it through the
+  environment and passes. The tour's `longNamesShowWhole` catches a cap of
+  one or two lines, on `gallery-longPlaces` alone. Closed when the lint also refuses a limit on any
+  view around the name.
+
 ## Decisions log
 
 - 2026-12-10: plan approved. Engine rebuilt from scratch; scope = all P0;

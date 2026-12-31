@@ -291,7 +291,8 @@ nonisolated enum WSIEReviewCopy {
 /// The required attribution of a ratings provider: its rating art with its
 /// review count beside it, then on the line below its logo and, where given,
 /// a link to the business on the provider. The same two lines in every row
-/// at every size (DesignDoc.md, section 2, Rating line). A container only:
+/// at every size, but for a count too wide to stand beside the art
+/// (DesignDoc.md, section 2, Rating line, Known limit). A container only:
 /// the provider's own artwork comes in as views, and WSIEDesign never draws
 /// stars of its own. Show no other rating near it. Yelp's line is
 /// `WSIEYelpAttribution`, which builds this with Yelp's ids; a line built

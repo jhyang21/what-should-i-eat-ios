@@ -901,7 +901,8 @@ Haptics setting turns them all off; there is no in-app switch.
     `.textSelection`, which would copy the soft hyphens.
   - The type page shows a word too wide for every toured screen, and the
     tour checks that it breaks and reads plain (`TourChecks.longWordBreaks`).
-  - Not covered: place names, which are not ours, and body copy.
+  - Not covered: place names, which are not ours, and body copy
+    (`docs/PROGRESS.md`, Known gaps).
 - At accessibility sizes nothing truncates: every text wraps to as many
   lines as it needs. Limit lines only with `.wsieLineLimit(n)`, which caps
   at default sizes and lifts the cap at accessibility sizes; the design
@@ -925,7 +926,8 @@ Haptics setting turns them all off; there is no in-app switch.
     and reason come first.
   - Alternative tiles become a vertical list of rows.
   - Place rows stack: badge, then the name at full width, then each meta
-    fact on its own line, then the bookmark and Directions in a row.
+    fact on its own line, then the bookmark and Directions in a row, then
+    the rating line.
   - An entry's "More" menu follows the whole entry.
   - The pinned primary button scrolls with the content instead of pinning.
   Put this switch in WSIEDesign (one `AnyLayout` helper) so each screen does

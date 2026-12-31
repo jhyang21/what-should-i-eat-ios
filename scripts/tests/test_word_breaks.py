@@ -192,9 +192,17 @@ def shipped():
 YELP_STARS = 108
 
 
+def widest_count():
+    return int(re.search(r"static let widestReviewCount = ([\d_]+)", read(DESIGN / "Gallery/GallerySamples.swift"))[1])
+
+
 class RatingLineTests(unittest.TestCase):
+    def test_the_tour_looks_for_the_widest_count_the_page_shows(self):
+        self.assertIn(f'static let widestReviewCount = "{widest_count():,}\\u{{00A0}}reviews"',
+                      read(REPO / "UITests/TourRegistry.swift"))
+
     def test_the_widest_count_fits_beside_the_stars_at_every_standard_size(self):
-        count = int(re.search(r"static let widestReviewCount = ([\d_]+)", read(DESIGN / "Gallery/GallerySamples.swift"))[1])
+        count = widest_count()
         for size in STANDARD:
             with self.subTest(size=size):
                 self.assertLessEqual(YELP_STARS + S2 + width(f"{count:,}\u00a0reviews", "footnote", size), PAGE)

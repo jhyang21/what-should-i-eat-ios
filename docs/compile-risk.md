@@ -1098,5 +1098,14 @@ half of each entry.
    `fixedSize()` inside `WSIEFlowLayout` must keep its one line and its
    ideal width, and a row whose rating is empty must get no extra space from
    the stack around it. Removed when `yelpAttribution` passes on
-   `gallery-places` and `gallery-longPlaces`, and the Apple Maps row on
-   `gallery-places` shows equal space above and below.
+   `gallery-places` and `gallery-longPlaces`, `widestCountShowsWhole` on the
+   second, the picture of its last row at small-ax3 shows "99,999 reviews"
+   whole beside the stars, and the Apple Maps row on `gallery-places` shows
+   equal space above and below.
+9. `WSIEAlternativeTiles` and `WSIEWords`: the audit changes the text size
+   while it looks, and each of these may then swap a view for another: a
+   tile's button for a row's, plain text for hyphenated. A swapped view can
+   lose its element (`WSIETitleRow`), and a finding with no element fails
+   the tour. If one does on these states, draw both forms from one layout,
+   as `WSIETitleRow` does. Removed when a full tour, every state in every
+   configuration, has no such finding.
