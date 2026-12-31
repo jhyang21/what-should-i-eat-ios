@@ -3289,7 +3289,7 @@ def vocab_file_bad():
     (f"questions.json: questions[{Q0}].options[{OPT0}].match.table: missing",
      lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "temp"})),
     ("questions.json: (file): cannot read", lambda v: v.update({"questions.json": "{not json"})),
-    ("enums.json: (file): cannot read: repeated key 'version'",
+    ("enums.json: (file): cannot read",
      lambda v: v.update({"enums.json": '{"version": 1,' + json.dumps(v["enums.json"])[1:]})),
     ("sentinels.json: (file): cannot read", lambda v: v.pop("sentinels.json")),
     ("coverage.json: (file): cannot read", lambda v: v.pop("coverage.json")),
@@ -3934,14 +3934,14 @@ def tool_sources():
 
 
 def unreadable(folder):
-    """(path, fault) of each JSON file under folder, at any depth, that strict_json refuses."""
+    """The fault, with its path, of each JSON file under folder, at any depth, that strict_json refuses."""
     out = []
     for at, _, names in os.walk(folder):
         for name in sorted(n for n in names if n.endswith(".json")):
             try:
                 strict_json.read(os.path.join(at, name))
             except ValueError as ex:
-                out.append((os.path.relpath(os.path.join(at, name), folder).replace(os.sep, "/"), str(ex)))
+                out.append(str(ex))
     return out
 
 
@@ -3949,14 +3949,14 @@ def json_test():
     """No catalogue file repeats a key: every JSON file under Catalogue reads through strict_json. A planted fault is
     found too. scripts/tests/test_strict_json.py tests the reader and holds the tools to it."""
     import tempfile
-    out = [f"json: {path}: {fault}" for path, fault in unreadable(CAT)]
+    out = [f"json: {fault}" for fault in unreadable(CAT)]
     with tempfile.TemporaryDirectory() as tmp:
         os.mkdir(os.path.join(tmp, "dishes"))
         for name, text in (("good.json", '{"a": 1}'), ("dishes/bad.json", '{"a": 1, "a": 2}')):
             with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
                 f.write(text)
         got = unreadable(tmp)
-        if got != [("dishes/bad.json", "repeated key 'a'")]:
+        if got != [f"{os.path.join(tmp, 'dishes', 'bad.json')}: repeated key 'a'"]:
             out.append(f"json: a planted file with a repeated key gives {got}")
     return out
 

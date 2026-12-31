@@ -39,6 +39,7 @@ OTHER_PARSERS = {
         "RecordTests.test_decide_writes_the_run_or_nothing": OUTPUT,
     },
     "scripts/mutant-report.py": {"collect": MUTANT_RUN},
+    "scripts/mutant_shards.py": {"read_night": MUTANT_RUN},
     "scripts/safety-mutants.py": {"restore": MUTANT_RUN},
     "scripts/screenshots/check_full_tour.py": {"main": "tour_record.py wrote it"},
     "scripts/screenshots/contact_sheet.py": {
@@ -118,15 +119,18 @@ class ReaderTests(unittest.TestCase):
     def test_a_key_keeps_the_scalars_the_file_has(self):
         self.assertEqual(list(strict_json.loads('{"cafe\\u0301": 1}')), ["cafe\u0301"])
 
-    def test_a_file_reads_as_utf_8_and_a_repeat_in_it_is_refused(self):
+    def test_a_file_reads_as_utf_8_and_a_fault_names_it(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "x.json")
             path.write_text('{"name": "Phở"}', encoding="utf-8")
             self.assertEqual(strict_json.read(path), {"name": "Phở"})
-            path.write_text('{"a": 1, "a": 2}', encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "repeated key 'a'") as caught:
-                strict_json.read(path)
-            self.assertEqual(caught.exception.__notes__, [f"in {path}"])
+            for content, fault in ((b'{"a": 1, "a": 2}', "repeated key 'a'"), (b'{"a": ', "Expecting value"),
+                                   (b'{"a": "\xff"}', "can't decode byte 0xff")):
+                path.write_bytes(content)
+                with self.assertRaises(ValueError) as caught:
+                    strict_json.read(path)
+                self.assertTrue(str(caught.exception).startswith(f"{path}: "), caught.exception)
+                self.assertIn(fault, str(caught.exception))
 
 
 class EveryReadTests(unittest.TestCase):

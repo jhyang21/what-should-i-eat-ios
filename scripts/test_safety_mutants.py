@@ -296,7 +296,7 @@ class ShardCountTests(unittest.TestCase):
                          {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {"slow": 600}})
 
     def test_the_entry_holds_what_the_stored_nights_give(self):
-        nightly, nights = shipped()["nightly"], json.loads(ms.NIGHTS.read_text(encoding="utf-8"))
+        nightly, nights = shipped()["nightly"], sm.strict_json.read(ms.NIGHTS)
         how = "run scripts/mutant_shards.py and copy what it prints; see refresh in the nightly entry"
         self.assertEqual({k: nightly[k] for k in ("secondsPerMutant", "startupSeconds", "slowMutants")},
                          ms.recorded(nights, nightly["slowMutants"]), how)
@@ -312,6 +312,49 @@ class ShardCountTests(unittest.TestCase):
         nights = {"1": [(700, {"slow": 600}), (300, {"a": 100, "b": 100})]}
         self.assertEqual(ms.recorded(nights, {"slow": 500}),
                          {"secondsPerMutant": 100, "startupSeconds": 100, "slowMutants": {"slow": 600}})
+
+    def test_a_recorded_mutant_that_no_night_ran_keeps_its_seconds(self):
+        nights = {"1": [(300, {"a": 100, "b": 100})]}
+        self.assertEqual(ms.recorded(nights, {"new": 300})["slowMutants"], {"new": 300})
+        nights["2"] = [(1000, {"a": 100, "b": 100, "new": 700})]
+        self.assertEqual(ms.recorded(nights, {"new": 300})["slowMutants"], {"new": 700})
+
+    def slow_report(self, slow=None, measured=(), **seconds):
+        nightly = dict(with_nightly(slowMutants=slow or {})["nightly"], secondsPerMutant=100)
+        return sm.slow_report([{"id": i, "result": "caught", "seconds": s} for i, s in seconds.items()], nightly, measured)
+
+    def assert_records(self, report, **seconds):
+        ok, lines = report
+        self.assertFalse(ok)
+        self.assertEqual([re.search(r'record ("\w+": \d+) in nightly.slowMutants', line)[1] for line in lines],
+                         [f'"{i}": {s}' for i, s in seconds.items()])
+
+    def test_a_touching_run_fails_on_a_new_slow_mutant_that_is_not_recorded(self):
+        self.assertEqual(self.slow_report(a=20, b=20, new=39), (True, []))
+        self.assert_records(self.slow_report(a=20, b=20, new=40), new=200)
+        self.assert_records(self.slow_report(a=20, new=40), new=200)
+        self.assertEqual(self.slow_report(slow={"new": 200}, a=20, b=20, new=40), (True, []))
+
+    def test_new_slow_mutants_are_found_when_most_of_the_run_is_slow(self):
+        self.assert_records(self.slow_report(a=20, x=100, y=100), x=500, y=500)
+        self.assert_records(self.slow_report(a=20, b=45, c=100), b=225, c=500)
+        self.assertEqual(self.slow_report(slow={"b": 225, "c": 500}, a=20, b=45, c=100)[0], True)
+
+    def test_a_mutant_that_a_stored_night_ran_is_left_to_the_nights(self):
+        self.assertEqual(self.slow_report(measured=("a", "old"), a=20, old=90), (True, []))
+        self.assertEqual(self.slow_report(measured=("old",), old=90), (True, []))
+        self.assert_records(self.slow_report(measured=("a", "old"), a=20, old=90, new=60), new=300)
+
+    def test_a_new_mutant_with_no_ordinary_one_beside_it_is_said_to_be_unjudged(self):
+        for seconds in ({"new": 40}, {"new": 40, "old": 90}):
+            ok, lines = self.slow_report(slow={"old": 90}, **seconds)
+            self.assertTrue(ok)
+            self.assertIn("time not judged", lines[0])
+
+    def test_a_mutant_not_caught_has_no_time_to_judge(self):
+        results = [{"id": i, "result": r, "seconds": s} for i, r, s in
+                   (("a", "caught", 20), ("b", "caught", 20), ("c", "MISSED", 90))]
+        self.assertEqual(sm.slow_report(results, with_nightly()["nightly"], ()), (True, []))
 
     def test_only_a_whole_finished_night_is_read(self):
         def store(folder, k, finished=True, result="caught"):

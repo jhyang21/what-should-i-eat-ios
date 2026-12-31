@@ -563,7 +563,7 @@ def main():
         swift = generate_swift(tokens, cuisine_ids)
         audit = generate_audit_swift(tokens)
         report, failures = contrast_report(tokens)
-    except (TokenError, KeyError) as err:
+    except (TokenError, KeyError, ValueError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
 

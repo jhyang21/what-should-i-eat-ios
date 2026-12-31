@@ -17,6 +17,11 @@ form with no flags. While working, run the mutants on the files you changed:
 
     python -I scripts/safety-mutants.py --touching $(git diff --name-only main)
 
+A --touching run also fails when a mutant that no stored night has run
+(scripts/mutant-nights.json) took twice the time of the run's fastest ordinary
+one or more and slowMutants in the "nightly" entry does not hold its seconds,
+and prints the seconds to record; the nightly split needs them.
+
 The full set runs each night on main (.github/workflows/mutants.yml), so
 no full local run is needed before a pull request. The nightly workflow
 splits the set into the shard count in the spec's "nightly" entry, which
@@ -317,6 +322,17 @@ def select(spec, only=None, touching=None):
             if (only is None or m["id"] in only) and (touching is None or touched(m["file"]))]
 
 
+def slow_report(results, nightly, measured):
+    """(whether each new slow mutant of a --touching run is recorded, the lines to print)."""
+    times = {r["id"]: r["seconds"] for r in results if r["result"] == "caught"}
+    slow = mutant_shards.unrecorded_slow(times, nightly, measured)
+    if slow is None:
+        return True, ["new mutant's time not judged: no other ordinary mutant was caught; run it with --touching a file "
+                      "that has one"]
+    return not slow, [f"{i} took {mutant_shards.SLOW_RATIO} times an ordinary mutant's time or more: record "
+                      f"\"{i}\": {s} in nightly.slowMutants of safety-mutants.json" for i, s in slow.items()]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
@@ -337,6 +353,7 @@ def main():
         print(f"restored {held}" if held else "no mutant is applied")
         return
     spec = strict_json.read(os.path.join(PKG, "safety-mutants.json"))
+    measured = mutant_shards.measured_ids(strict_json.read(mutant_shards.NIGHTS))
     problems = check_spec(spec)
     if problems:
         sys.exit("; ".join(problems))
@@ -417,7 +434,12 @@ def main():
 
     caught = sum(r["result"] == "caught" for r in results)
     print(f"{caught}/{len(results)} caught")
-    sys.exit(0 if caught == len(results) else 1)
+    times_ok = True
+    if args.touching:
+        times_ok, lines = slow_report(results, spec["nightly"], measured)
+        for line in lines:
+            print(line)
+    sys.exit(0 if caught == len(results) and times_ok else 1)
 
 
 if __name__ == "__main__":

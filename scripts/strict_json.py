@@ -26,10 +26,9 @@ def loads(text):
 
 
 def read(path):
-    with open(path, encoding="utf-8") as f:
-        text = f.read()
+    """The JSON in the file; ValueError, with the path, for bad UTF-8, bad JSON or a repeated key."""
     try:
-        return loads(text)
+        with open(path, encoding="utf-8") as f:
+            return loads(f.read())
     except ValueError as fault:
-        fault.add_note(f"in {path}")
-        raise
+        raise ValueError(f"{path}: {fault}") from fault

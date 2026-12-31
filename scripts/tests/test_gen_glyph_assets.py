@@ -1,10 +1,14 @@
 """Tests for scripts/gen_glyph_assets.py. Run: python -m unittest discover -s scripts/tests"""
 
+import contextlib
 import copy
+import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -81,6 +85,17 @@ class Generation(unittest.TestCase):
     def test_swift_string_rejects_quotes(self):
         with self.assertRaises(glyphs.GlyphError):
             glyphs.swift_string('a"b')
+
+    def test_a_repeated_key_is_an_error_that_names_the_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "x.json"
+            path.write_text('{"a": 1, "a": 2}', encoding="utf-8")
+            said = io.StringIO()
+            with (mock.patch.object(glyphs, "INDEX", path), mock.patch.object(sys, "argv", ["x", "--check"]),
+                  contextlib.redirect_stderr(said)):
+                self.assertEqual(glyphs.main(), 1)
+            self.assertIn("repeated key 'a'", said.getvalue())
+            self.assertIn(str(path), said.getvalue())
 
 
 if __name__ == "__main__":

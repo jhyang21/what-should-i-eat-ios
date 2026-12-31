@@ -249,7 +249,7 @@ def main():
         check_examples(index, examples)
         files = plan(index)
         swift = generate_swift(index, examples)
-    except (GlyphError, KeyError) as err:
+    except (GlyphError, KeyError, ValueError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
     return check_or_write(files, swift, args.check)

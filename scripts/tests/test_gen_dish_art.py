@@ -414,6 +414,16 @@ class Command(unittest.TestCase):
         self.assertEqual(self.run_main(fixture(), "--check"), (1, False))
 
 
+class Load(unittest.TestCase):
+    def test_a_repeated_key_names_which_input_holds_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rules.json"
+            path.write_text('{"a": 1, "a": 2}', encoding="utf-8")
+            with mock.patch.dict(gen.INPUTS, {"rules": path}), self.assertRaises(ValueError) as caught:
+                gen.load()
+        self.assertIn(str(path), str(caught.exception))
+
+
 class Repo(unittest.TestCase):
     def test_the_repo_map_is_current_and_whole(self):
         data = gen.load()

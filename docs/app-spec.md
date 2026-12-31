@@ -1958,6 +1958,19 @@ the row says otherwise.
     none, so no pass can renew itself past the 7 days.
   - *The cost*: the key leaves out the runner image and the simulator
     runtime, which GitHub changes about weekly; the 7 days bound that.
+- A Swift test that reads the source tree must be in `SOURCE_TREE_READERS`
+  (`scripts/ci/engine_only.py`) with the paths it reads, so that none of
+  them is left off the build inputs. The gate finds a reader by `#filePath`,
+  or by a name another file of its target makes from it: a path, or a helper
+  that returns a file's text or `Data`. It reads patterns, not Swift syntax,
+  so it misses less plain forms: for example a name in a nested type, an
+  instance member, a static of an extension of a system type
+  (`extension URL`), an untyped `var`, or a helper that returns decoded
+  values or takes a closure. A test fails on an entry whose file never names
+  the last part of the path, and on a plain string that holds a path with a
+  slash, from the repo or package root, when the entry holds nothing in or
+  above it. It sees no other missing path. Owner of these limits: the engine
+  maintainer (a role), until the finder reads Swift syntax.
 - CLAUDE.md DoD item 4 asks that the screenshot workflow's `tour-complete`
   job passed on the ready PR's final head commit, by a full tour in that
   run or by naming the earlier full tour that passed on the same tour

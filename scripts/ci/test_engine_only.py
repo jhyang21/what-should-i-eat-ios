@@ -716,6 +716,7 @@ class GateTests(unittest.TestCase):
     static let loaded = try! Store(at: data)
     static func file(_ name: String) -> URL { data.appendingPathComponent(name) }
     static func count(_ name: String) -> Int { name.count }
+    static let bytes: Data = try! Data(contentsOf: data)
     private static let hidden = root.appendingPathComponent("Hidden")
 }
 let top = Paths.root.deletingLastPathComponent()
@@ -741,11 +742,21 @@ let top = Paths.root.deletingLastPathComponent()
                      "static var x: URL { root }", "static var x: String { #filePath }",
                      "static func x() -> [URL] { [root] }", "static func x(_ n: String) throws -> URL? { root }",
                      "static func x(\n        _ n: String\n    ) -> URL {\n        root\n    }",
-                     "static func x(_ n: String) throws -> String { try String(contentsOf: root) }"]:
+                     "static func x(_ n: String) throws -> String { try String(contentsOf: root) }",
+                     "static func x(_ n: String) throws -> Data { try Data(contentsOf: root) }",
+                     "static func x(_ n: String) -> URL {\n        let y = n\n\n        return root\n    }"]:
             for opening in ["enum P {", "@Suite(.serialized) struct P {"]:
                 helper = f"enum Q {{\n}}\n{opening}\n    {root}    {form}\n}}\n"
                 self.assertEqual(self.unlisted(ATests__B="P.x", ATests__P=helper),
                                  ["ATests/B.swift", "ATests/P.swift", "ATests/Paths.swift"], (opening, form))
+
+    def test_an_extension_of_the_helper_is_a_reader_when_it_uses_a_path(self):
+        for use, found in (("root.path", True), ("Self.data", True), ("name", False)):
+            for text in (f"extension Paths {{\n    func x() {{ print({use}) }}\n}}\n",
+                         f"struct B {{\n}}\n@MainActor extension Paths {{\n    func x() {{ print({use}) }}\n}}\n"):
+                self.assertEqual(self.unlisted(ATests__B=text), ["ATests/B.swift"] * found + ["ATests/Paths.swift"], text)
+        elsewhere = "extension Paths {\n    func x() {}\n}\nstruct B {\n    let y = root\n}\n"
+        self.assertEqual(self.unlisted(ATests__B=elsewhere), ["ATests/Paths.swift"])
 
     def test_a_path_made_from_a_path_of_another_file_counts(self):
         middle = "struct Middle {\n    static let sources = Paths.root.appendingPathComponent(name)\n}\n"
@@ -753,13 +764,44 @@ let top = Paths.root.deletingLastPathComponent()
                          ["ATests/B.swift", "ATests/Middle.swift", "ATests/Paths.swift"])
 
     def test_swift_that_uses_no_path_of_the_helper_is_not_a_reader(self):
-        for use in ["Paths.loaded", "Paths.count(name)", "Paths.hidden", "Other.Paths.root", "x.top", "Paths.rooted"]:
+        for use in ["Paths.loaded", "Paths.bytes", "Paths.count(name)", "Paths.hidden", "Other.Paths.root", "x.top", "Paths.rooted"]:
             self.assertEqual(self.unlisted(ATests__B=use), ["ATests/Paths.swift"], use)
         self.assertEqual(self.unlisted(BTests__B="Paths.root"), ["ATests/Paths.swift"])
 
     def test_listed_folders_must_exist(self):
         faults = self.faults(GATE + "gone/**\n")
         self.assertTrue(any("gone, which does not exist" in f for f in faults))
+
+
+def untrue_reads(text, reads, tracked):
+    """Faults in one SOURCE_TREE_READERS entry, against the Swift text of its
+    file: a path the text does not name, and a path the text writes out that
+    the entry leaves out. A file is named by a string with its name, a folder
+    by its last part as a word. A read built from single names is not seen to
+    be missing."""
+    code = re.sub(r"^(@testable )?import .*", "", eo.strip_comments(text), flags=re.M)
+    strings = re.findall(r'"([^"\n\\]*)"', code)
+    parts = {part for string in strings for part in string.split("/")}
+    faults, folders, exact = [], [], []
+    for path in reads:
+        folder, name = posixpath.split(path)
+        if name.startswith("Probe."):
+            folders.append(folder)
+            named = re.search(rf"\b{re.escape(posixpath.basename(folder))}\b", code, re.I)
+        else:
+            exact.append(path)
+            named = {name, posixpath.splitext(name)[0]} & parts
+        if not named:
+            faults.append(f"does not name {path}")
+    held = {folder.as_posix() for path in tracked for folder in Path(path).parents}
+    for string in strings:
+        for base in ("", eo.PACKAGE_DIR):
+            path = posixpath.normpath(posixpath.join(base, string))
+            if "/" in string and (path in tracked or path in held) and not (
+                    any(eo.inside(path, folder) or eo.inside(folder, path) for folder in folders)
+                    or any(eo.inside(entered, path) for entered in exact)):
+                faults.append(f"reads {path}, which its entry leaves out")
+    return faults
 
 
 class RepoTests(unittest.TestCase):
@@ -829,6 +871,37 @@ class RepoTests(unittest.TestCase):
                 path = posixpath.join(folder, name)
                 added = entries + [("100644", "7" * 40, path)]
                 self.assertNotEqual(eo.input_key(added, patterns), base, path)
+
+    def test_each_entry_holds_the_paths_its_file_names(self):
+        tracked = set(eo.tracked_files())
+        for reader, reads in eo.SOURCE_TREE_READERS.items():
+            self.assertEqual(untrue_reads(self.read(reader), reads, tracked), [], reader)
+
+    def test_an_untrue_entry_is_found(self):
+        fixtures, ci = f"{eo.PACKAGE_DIR}/Tests/Fixtures", eo.WORKFLOW
+        tracked = {f"{fixtures}/dishes/a.json", f"{fixtures}/cases.json", ci, "project.yml"}
+        text = 'let d = root.appendingPathComponent("Tests/Fixtures/dishes") // "project.yml"\nlet c = file("cases")'
+        true = [f"{fixtures}/dishes/Probe.json", f"{fixtures}/cases.json"]
+        self.assertEqual(untrue_reads(text, true, tracked), [])
+        self.assertEqual(untrue_reads(text, [*true, ci, "project.yml"], tracked),
+                         [f"does not name {ci}", "does not name project.yml"])
+        self.assertEqual(untrue_reads(text, true[1:], tracked), [f"reads {fixtures}/dishes, which its entry leaves out"])
+
+    def test_no_file_of_a_source_folder_is_listed_at_any_depth(self):
+        patterns, tracked = eo.parse_list(self.read(eo.NOT_INPUT_FILE)), eo.tracked_files()
+        for folder in ("App", "AppTests", "UITests", f"{eo.PACKAGE_DIR}/Sources"):
+            held = [file for file in tracked if eo.inside(file, folder)]
+            self.assertTrue(held, folder)
+            self.assertEqual([file for file in held if eo.on_list(file, patterns)], [], folder)
+
+    def test_no_file_in_a_folder_read_whole_is_listed(self):
+        patterns, tracked = eo.parse_list(self.read(eo.NOT_INPUT_FILE)), eo.tracked_files()
+        for path in {path for reads in eo.SOURCE_TREE_READERS.values() for path in reads if "/Probe." in path}:
+            folder, suffix = posixpath.dirname(path), posixpath.splitext(path)[1]
+            read = [file for file in tracked if file.endswith(suffix) and (
+                eo.inside(file, folder) if suffix == ".swift" else posixpath.dirname(file) == folder)]
+            self.assertTrue(read, path)
+            self.assertEqual([file for file in read if eo.on_list(file, patterns)], [], path)
 
     def test_contract_test_reads_what_the_table_says(self):
         reader, reads = next(iter(eo.SOURCE_TREE_READERS.items()))
