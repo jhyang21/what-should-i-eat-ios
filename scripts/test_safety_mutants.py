@@ -16,6 +16,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("safety_mutants", os.path.join(HERE, "safety-mutants.py"))
@@ -191,6 +192,15 @@ class ShardTests(unittest.TestCase):
         for bad in ("x", "2/", "/3", "2/x"):
             with self.assertRaises(ValueError, msg=bad):
                 sm.parse_shard(bad, 4)
+
+    def test_stored_nights_that_do_not_read_stop_the_run_before_any_test(self):
+        with tempfile.TemporaryDirectory() as d:
+            nights = Path(d, "nights.json")
+            nights.write_text('{"1": [], "1": []}', encoding="utf-8")
+            with (mock.patch.object(ms, "NIGHTS", nights), mock.patch.object(sys, "argv", ["x", "--touching", "Sources"]),
+                  mock.patch.object(sm, "run_tests") as run, self.assertRaisesRegex(ValueError, "repeated key '1'")):
+                sm.main()
+            run.assert_not_called()
 
     def test_an_empty_shard_still_writes_a_finished_file(self):
         """Fewer touched mutants than shards: a shard with nothing to run

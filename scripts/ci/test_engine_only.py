@@ -888,11 +888,16 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(untrue_reads(text, true[1:], tracked), [f"reads {fixtures}/dishes, which its entry leaves out"])
 
     def test_no_file_of_a_source_folder_is_listed_at_any_depth(self):
-        patterns, tracked = eo.parse_list(self.read(eo.NOT_INPUT_FILE)), eo.tracked_files()
-        for folder in ("App", "AppTests", "UITests", f"{eo.PACKAGE_DIR}/Sources"):
+        text, tracked = self.read(eo.NOT_INPUT_FILE), eo.tracked_files()
+
+        def listed(folder, text):
             held = [file for file in tracked if eo.inside(file, folder)]
             self.assertTrue(held, folder)
-            self.assertEqual([file for file in held if eo.on_list(file, patterns)], [], folder)
+            return [file for file in held if eo.on_list(file, eo.parse_list(text))]
+        sources = f"{eo.PACKAGE_DIR}/Sources"
+        for folder in ("App", "AppTests", "UITests", sources):
+            self.assertEqual(listed(folder, text), [], folder)
+        self.assertTrue(listed(sources, f"{text}\n{sources}/WSIEDesign/Resources/**\n"))
 
     def test_no_file_in_a_folder_read_whole_is_listed(self):
         patterns, tracked = eo.parse_list(self.read(eo.NOT_INPUT_FILE)), eo.tracked_files()

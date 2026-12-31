@@ -117,7 +117,7 @@ def load(path):
     try:
         return strict_json.read(path), None
     except (OSError, ValueError) as e:
-        return None, f"cannot read {path}: {e}"
+        return None, f"cannot read {e}"
 
 
 # A run of Unicode White_Space (PropList.txt); not Python's str.split(), which

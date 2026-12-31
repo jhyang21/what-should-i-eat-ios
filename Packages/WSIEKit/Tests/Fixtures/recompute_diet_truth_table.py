@@ -46,7 +46,7 @@ def load(path):
     try:
         return strict_json.read(path), None
     except (OSError, ValueError) as e:
-        return None, f"cannot read {path}: {e}"
+        return None, f"cannot read {e}"
 
 
 # Unicode White_Space (PropList.txt). Python's str.split() also splits on

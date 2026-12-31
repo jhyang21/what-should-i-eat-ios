@@ -13,9 +13,10 @@
 # decides how the files below it land on disk, which is why git's files are
 # always inputs. Each entry says why. scripts/ci/test_engine_only.py fails
 # when project.yml, Package.swift, the macos job, an unlisted fastlane/
-# file, an .xcconfig #include or a Swift file that reads the source tree
-# (itself, or through a path another file of its target makes) names a
-# listed path, or a source folder holds one.
+# file or an .xcconfig #include names a listed path; when a path entered in
+# SOURCE_TREE_READERS is listed; and when a tracked file at any depth in App/,
+# AppTests/, UITests/ or the package's Sources/ is. docs/app-spec.md gives the
+# limits of finding Swift files that read the source tree.
 #
 # One pattern per line, from the repo root. `**` crosses folders, `*` and `?`
 # do not. A pattern with no slash matches a file name at any depth. A leading
