@@ -1863,12 +1863,12 @@ class TourTime(unittest.TestCase):
         self.assertEqual(self.check(shards=shards), [])
 
     def test_each_configuration_is_split_by_its_own_seconds(self):
-        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
+        limit = tour_plan.TOUR_SHARD_LIMIT
         # small-ax3 fits in two shards; large-light runs whole and its own
         # seconds pass the rule, though small-ax3's would not.
-        heavy = {"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}
+        heavy = {"gallery-a": limit - 300, "gallery-b": limit - 480, "gallery-c": 480}
         self.assertEqual(self.check(heavy), [])
-        problems = self.check(light={"seconds": {"gallery-a": budget, "gallery-b": 1, "gallery-c": 1}}, shards=(
+        problems = self.check(light={"seconds": {"gallery-a": limit, "gallery-b": 1, "gallery-c": 1}}, shards=(
             {"small-ax3": [1, 2]}, {"small-ax3": {2}}))
         self.assertEqual(len(problems), 1)
         self.assertRegex(problems[0], r"^TourWeights.json: large-light the whole tour is predicted")
@@ -1901,25 +1901,30 @@ class TourTime(unittest.TestCase):
                     "TourMatrix.json: the small-ax3 rows must be shards 1-of-n to n-of-n of one n"])
 
     def test_the_heaviest_shard_must_fit_the_rule(self):
-        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
+        limit = tour_plan.TOUR_SHARD_LIMIT
         # Two shards: a alone, b and c together.
-        self.assertEqual(self.check({"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 480}), [])
-        problems = self.check({"gallery-a": budget - 300, "gallery-b": budget - 480, "gallery-c": 481})
+        self.assertEqual(self.check({"gallery-a": limit - 300, "gallery-b": limit - 480, "gallery-c": 480}), [])
+        problems = self.check({"gallery-a": limit - 300, "gallery-b": limit - 480, "gallery-c": 481})
         self.assertEqual(len(problems), 1)
-        self.assertRegex(problems[0], r"^TourWeights.json: small-ax3 2-of-2 is predicted at [\d.]+ min with the "
-                                      r"\d+ s overhead allowance, over the 30-minute rule .*; add a shard row")
+        self.assertRegex(problems[0], r"^TourWeights.json: small-ax3 2-of-2 is predicted at \d+ s, over the "
+                                      r"\d+ s limit: the 30-minute rule .* margin .*; add a shard row")
+
+    def test_the_shard_limit_leaves_the_margin_free(self):
+        room = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
+        self.assertGreater(tour_plan.TOUR_MARGIN_PERCENT, 0)
+        self.assertGreaterEqual((room - tour_plan.TOUR_SHARD_LIMIT) * 100, room * tour_plan.TOUR_MARGIN_PERCENT)
 
     def test_a_state_too_long_for_any_shard_is_named(self):
-        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
-        problems = self.check({"gallery-a": budget + 1, "gallery-b": 50, "gallery-c": 40})
+        limit = tour_plan.TOUR_SHARD_LIMIT
+        problems = self.check({"gallery-a": limit + 1, "gallery-b": 50, "gallery-c": 40})
         self.assertEqual(len(problems), 1)
         self.assertRegex(problems[0], r"^TourWeights.json: small-ax3 gallery-a alone is predicted .* no shard count "
                                       r"fixes that, so split the state$")
 
     def test_a_configuration_that_runs_whole_is_held_to_the_rule_whole(self):
-        budget = tour_plan.TOUR_STEP_BUDGET - tour_plan.TOUR_OVERHEAD
-        self.assertEqual(self.check({"gallery-a": budget - 90, "gallery-b": 50, "gallery-c": 40}, shards=({}, {})), [])
-        self.assertRegex(self.check({"gallery-a": budget - 89, "gallery-b": 50, "gallery-c": 40}, shards=({}, {}))[0],
+        limit = tour_plan.TOUR_SHARD_LIMIT
+        self.assertEqual(self.check({"gallery-a": limit - 90, "gallery-b": 50, "gallery-c": 40}, shards=({}, {})), [])
+        self.assertRegex(self.check({"gallery-a": limit - 89, "gallery-b": 50, "gallery-c": 40}, shards=({}, {}))[0],
                          r"small-ax3 the whole tour is predicted")
 
     def test_an_unreadable_registry_is_reported(self):

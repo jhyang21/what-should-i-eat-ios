@@ -45,14 +45,20 @@ AREA_FOLDERS = {area.capitalize(): area for area in TOUR_AREAS}
 FIXTURE_LINE = r"\.fixture\(\s*\"([\w-]+)\""
 # The longest a tour step may run before its configuration needs another
 # shard: the 30-minute rule (DesignDoc.md, section 10, Workflow), well
-# inside the step's 55-minute limit in screenshots.yml. check_tour_time
-# holds the predicted split to it, and contact_sheet.py warns when a run
-# passes it.
+# inside the step's 55-minute limit in screenshots.yml. contact_sheet.py
+# warns when a run passes it.
 TOUR_STEP_BUDGET = 30 * 60
 # Seconds a tour step spends outside its states: starting xcodebuild and the
 # app, the second clear-top read and writing the result bundle. The evidence,
 # owner and change condition are in DesignDoc.md, section 10, Workflow.
 TOUR_OVERHEAD = 420
+# The share of a step's room for states (the budget less the overhead) that
+# every configuration's heaviest predicted shard must leave free, in percent,
+# since a run's seconds stray from the weights. check_tour_time holds each
+# split to TOUR_SHARD_LIMIT. The evidence, owner and change condition are in
+# DesignDoc.md, section 10, Workflow.
+TOUR_MARGIN_PERCENT = 5
+TOUR_SHARD_LIMIT = (TOUR_STEP_BUDGET - TOUR_OVERHEAD) * (100 - TOUR_MARGIN_PERCENT) // 100
 # The most audit calls, per configuration in one screenshots run, that
 # AuditLedger.retry may give a second call after the audit's time limit,
 # known non-runs aside; contact_sheet.py fails a run over it. The evidence,
@@ -174,6 +180,9 @@ def split_tour(weights, count):
 
 # The stamp of seconds no run has measured yet.
 ESTIMATE = "estimate"
+# How the messages that say to copy a run's seconds name the condition: a slow
+# host's seconds must not become weights (DesignDoc.md, section 10, Workflow).
+MAY_STAMP = "may stamp (DesignDoc.md, section 10, When a run may stamp)"
 
 
 def estimated_states(weights):

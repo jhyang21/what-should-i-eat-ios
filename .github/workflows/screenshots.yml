@@ -250,7 +250,7 @@ jobs:
       # seconds gives shard k (UITests/TourWeights.json,
       # TourAudit/TourShard.swift); to add a shard, add a row and change
       # every row's n. The design lint fails when the heaviest predicted
-      # shard breaks the 30-minute rule (DesignDoc.md, section 10,
+      # shard is over TOUR_SHARD_LIMIT (DesignDoc.md, section 10,
       # Workflow). AX3 is text_size UICTContentSizeCategoryAccessibilityXL:
       # the raw values run AccessibilityM (AX1), L (AX2), XL (AX3), XXL
       # (AX4), XXXL (AX5).

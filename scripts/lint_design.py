@@ -71,7 +71,7 @@ copy of the line-limited identifiers drifts from WSIELineLimitID or its
 primary-button prefix from WSIEPrimaryID, or a timeout names a state, type or
 configuration the tour lacks; when the gallery's longest place list differs
 from PlaceFilters.maximumLimit; and when UITests/TourWeights.json misses a tour state or weighs an unknown one,
-or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time);
+or the heaviest shard it predicts is over TOUR_SHARD_LIMIT (check_tour_time);
 when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
 when an entry of UITests/TourPending.json is malformed or names a registered
 state (check_tour_pending); when a feature fixture and the tour's
@@ -123,9 +123,9 @@ import gen_dish_art  # noqa: E402
 import gen_tokens  # noqa: E402
 from tour_plan import (  # noqa: E402
     AREA_FOLDERS, AUDIT_POLICY, ESTIMATE, FIXTURE_LINE, TOUR_AREAS, TOUR_MATRIX,
-    TOUR_OVERHEAD, TOUR_PENDING, TOUR_REGISTRY, TOUR_STEP_BUDGET, TOUR_WEIGHTS, audit_timeouts,
-    check_tour_matrix, estimated_states, known_non_runs, live_map, minutes, split_tour, tour_appearances,
-    tour_configs, tour_pending, tour_shards, tour_state_names, tour_state_order, toured_pages,
+    TOUR_MARGIN_PERCENT, TOUR_OVERHEAD, TOUR_PENDING, TOUR_REGISTRY, TOUR_SHARD_LIMIT, TOUR_STEP_BUDGET,
+    TOUR_WEIGHTS, audit_timeouts, check_tour_matrix, estimated_states, known_non_runs, live_map, split_tour,
+    tour_appearances, tour_configs, tour_pending, tour_shards, tour_state_names, tour_state_order, toured_pages,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1814,12 +1814,11 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
     seconds in every configuration UITests/TourMatrix.json runs, each
     stamped with the run that measured that state there, or "estimate"
     (seconds no run has measured yet), which needs an owner and a removal
-    condition; each sharded
-    configuration's matrix rows are shards 1 to n of one n; and in every
-    configuration the heaviest shard its own weights predict, plus
-    TOUR_OVERHEAD, stays under TOUR_STEP_BUDGET. Deterministic, so a slow
-    runner cannot fail it; contact_sheet.py compares the weights with each
-    run and warns."""
+    condition; each sharded configuration's matrix rows are shards 1 to n of
+    one n; and in every configuration the heaviest shard its own weights
+    predict holds at most TOUR_SHARD_LIMIT, the 30-minute rule less
+    TOUR_OVERHEAD and the margin. Deterministic, so a slow runner cannot
+    fail it; contact_sheet.py compares the weights with each run and warns."""
     if weights is None:
         weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
     order = tour_state_order() if order is None else order
@@ -1914,22 +1913,22 @@ def estimate_problems(estimates, weighed):
 
 def shard_time_problems(config, seconds, order, count):
     """The heaviest of `count` shards split by this configuration's seconds,
-    plus TOUR_OVERHEAD, against TOUR_STEP_BUDGET."""
+    against TOUR_SHARD_LIMIT."""
     where = "TourWeights.json"
     values = [seconds[state] for state in order]
     loads = [sum(values[p] for p in shard) for shard in split_tour(values, count)]
     heaviest = max(range(count), key=lambda k: loads[k])
-    if loads[heaviest] + TOUR_OVERHEAD <= TOUR_STEP_BUDGET:
+    if loads[heaviest] <= TOUR_SHARD_LIMIT:
         return []
-    alone = [state for state in order if seconds[state] + TOUR_OVERHEAD > TOUR_STEP_BUDGET]
-    budget = f"over the {TOUR_STEP_BUDGET // 60}-minute rule (DesignDoc.md, section 10, Workflow)"
+    alone = [state for state in order if seconds[state] > TOUR_SHARD_LIMIT]
+    limit = (f"over the {TOUR_SHARD_LIMIT} s limit: the {TOUR_STEP_BUDGET // 60}-minute rule less the {TOUR_OVERHEAD} s "
+             f"overhead allowance and the {TOUR_MARGIN_PERCENT}% margin (DesignDoc.md, section 10, Workflow)")
     if alone:
-        return [f"{where}: {config} {state} alone is predicted at {minutes(seconds[state] + TOUR_OVERHEAD)} min with "
-                f"the {TOUR_OVERHEAD} s overhead allowance, {budget}; no shard count fixes that, so split "
-                "the state" for state in alone]
+        return [f"{where}: {config} {state} alone is predicted at {seconds[state]} s, {limit}; no shard count fixes "
+                "that, so split the state" for state in alone]
     tag = f"{heaviest + 1}-of-{count}" if count > 1 else "the whole tour"
-    return [f"{where}: {config} {tag} is predicted at {minutes(loads[heaviest] + TOUR_OVERHEAD)} min "
-            f"with the {TOUR_OVERHEAD} s overhead allowance, {budget}; add a shard row to TourMatrix.json"]
+    return [f"{where}: {config} {tag} is predicted at {loads[heaviest]} s, {limit}; add a shard row to "
+            "TourMatrix.json"]
 
 
 LINE_LIMIT_CALL = re.compile(r"\.wsieLineLimit\s*\([^()]*\bid\s*:\s*\.(\w+)")

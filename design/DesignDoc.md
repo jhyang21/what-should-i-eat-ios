@@ -1939,7 +1939,7 @@ These rules are enforced by checks, not by review.
   largest iPhone (light, dark) and the smallest (default, AX3), and uploads
   the PNGs and one contact sheet per state. No configuration fits in one job
   under the 30-minute rule (below), so each runs as shards, and a full
-  tour is eleven tour jobs. The `shard: k-of-n` rows of
+  tour is thirteen tour jobs. The `shard: k-of-n` rows of
   `UITests/TourMatrix.json` (the full tour's jobs, which the lint holds to
   one shape) are the one place each configuration's count lives; AX3, the
   longest tour, has the most.
@@ -2006,16 +2006,29 @@ These rules are enforced by checks, not by review.
     id (`TourWeights.proposed.json`), and `check_full_tour.py` fails a
     ready pull request while any stamp is `"estimate"`, so no merge splits
     by a guess.
+  - *When a run may stamp.* Before copying seconds from a run, add up, for
+    each configuration, the states whose weights another run measured (the
+    controls) and compare the sum with those weights. More than 15% over
+    means a slow host: stamp nothing from that configuration. Owner: tour
+    maintainer, who makes the comparison by hand.
+    One exception, by name: `gallery-type` in large-light holds 55 s from
+    run 53002199983, whose large-light controls took 28.0% longer than
+    their weights. It is an over-estimate, so the split it gives errs
+    towards a lighter shard. Never use it as a control: the state will
+    look fast against it. Owner: tour maintainer. Remove the exception when
+    a full tour whose large-light controls are within 15% gives a value,
+    and restamp in a later pull request, since a new stamp changes the
+    tour's inputs.
   - *The lint (every pull request).* In every configuration the matrix
     runs, every registry state has a whole number of seconds; each
     sharded configuration's rows are shards 1 to n of one n; every weight
     carries a run id or `"estimate"`, and estimates have an owner and a
-    removal condition; and in each
-    configuration the heaviest shard its own seconds predict plus
-    `TOUR_OVERHEAD` stays under the rule. When it does not, the lint names
-    the shard, or the one state that breaks the rule alone, since no shard
-    count fixes that; split the state. The check is deterministic, so a
-    slow runner cannot fail it.
+    removal condition; and in each configuration the heaviest shard its own
+    seconds predict, plus `TOUR_OVERHEAD`, stays under the rule with the
+    margin (below) to spare. When it does not, the lint names the shard, or
+    the one state that breaks the rule alone, since no shard count fixes
+    that; split the state. The check is deterministic, so a slow runner
+    cannot fail it.
   - *The run.* `watch_tour.py` writes each job's seconds, in all and per
     state (`timing.json`, shard-tagged). The contact sheet lists them,
     writes `TourWeights.proposed.json` (the committed file with this
@@ -2026,7 +2039,8 @@ These rules are enforced by checks, not by review.
     when a job passes the rule, when a job spends more than
     `TOUR_OVERHEAD` outside its states, and when a state's seconds and its
     weight differ more than `STALE_WEIGHT_FACTOR` either way. To refresh
-    the weights, copy the proposed file over the committed one; the lint
+    the weights, copy the seconds and run ids of the configurations that
+    may stamp (above) from the proposed file; the lint
     then says whether a shard is needed. It fails when a shard visited a
     state the lint's split gives another shard, since the lint would then
     check a split the tour does not take.
@@ -2036,6 +2050,20 @@ These rules are enforced by checks, not by review.
     measured 74 to 373 s; the allowance is the largest, rounded up to the
     minute. Owner: design module. Raise it when the contact sheet warns
     about it on two runs.
+  - *`TOUR_MARGIN_PERCENT` = 5.* The share of a step's room for states (the
+    rule less `TOUR_OVERHEAD`) that the heaviest predicted shard of every
+    configuration must leave free; `TOUR_SHARD_LIMIT` in `tour_plan.py`
+    derives the limit from it. A weight is one run's time, and hosts vary:
+    in run 52958507875 three states measured before took 10.6% longer than
+    their weights in large-light and 14.8% longer in large-dark, on hosts
+    judged good. The 5% does not cover drift of that size. The overhead a
+    job does not use covers it: the step may run 1,800 s against 1,380 s of
+    room, and run 52423597773's jobs spent 54 to 112 s of the 420 s outside
+    their states. The margin is there so that no split is planned at the
+    edge of its room. `docs/app-spec.md`, 4.3, lists each configuration's
+    heaviest shard. The margin holds a full tour's splits; a draft's one
+    job keeps the plain rule (same section). Owner: tour maintainer. Raise
+    it if a job passes the rule while the lint passes its split.
   - *`STALE_WEIGHT_FACTOR` = 2.* Between two small-default runs
     (49068666906 and 49080437047) no state's seconds differed more than
     1.44 times, so a factor of 2 is past runner noise. Owner: design

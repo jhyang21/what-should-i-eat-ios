@@ -85,6 +85,29 @@ entry when its check lands.
   add up both. Closed when the small-ax3 `scroll.txt` shows less dragged
   again than new page.
 
+  The page also uses up the audit's retry. In run 52958507875 the contrast
+  call hit its 15 s limit there in three of four configurations, on screen
+  06 (large-light, large-dark) and 07 (small-default), and passed on the
+  second call. The ceiling is one retry per configuration
+  (`AUDIT_RETRY_CEILING`), so a second timeout in the same configuration
+  fails the tour. The cause is unknown; neither the ceiling nor the limit
+  changes until a run measures it.
+- **The reveal eyebrow can start a line with its dot** (design). At
+  small-ax3 "VIETNAMESE · NOODLE SOUP" wraps with "·" at the start of line
+  two. Closed when the dot stays at the end of line one or goes at a wrap.
+- **Licence text hyphenates ordinary words** (design). At small-ax3 the
+  acknowledgements break "docu-mentation" and "con-ditions" across lines.
+  Closed when only a word wider than its line is hyphenated.
+- **One tour weight comes from a slow host** (tour maintainer).
+  `gallery-type` in large-light holds an over-estimate; never use it as a
+  control. DesignDoc section 10, *When a run may stamp*, has the run, the
+  numbers and the condition that closes this.
+- **Two shards stand on a thin margin** (tour maintainer). small-ax3 has a
+  fifth shard and large-light a third because one fewer would hold 1,380 s
+  and 1,335 s, over the 1,311 s a shard may hold (`TOUR_SHARD_LIMIT`). Each
+  costs a full tour one more job. Remove small-ax3's when the lint passes
+  it with four, and large-light's when the lint passes it with two.
+
 ## Decisions log
 
 - 2026-12-10: plan approved. Engine rebuilt from scratch; scope = all P0;
