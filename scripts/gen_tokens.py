@@ -26,6 +26,7 @@ Standard library only.
 """
 
 import argparse
+import json
 import re
 import struct
 import sys

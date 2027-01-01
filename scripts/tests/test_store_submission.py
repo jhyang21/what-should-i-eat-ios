@@ -151,7 +151,8 @@ class SubmissionTests(unittest.TestCase):
         for version in ["", "1.0", 1, "1.0.1"]:
             self.release(version)
             self.assert_one_problem(submission.FIRST_RELEASE)
-        for text in ["{}", "[]", "{"]:
+        repeated = '{"firstReleasedVersion": null, "firstReleasedVersion": null}'
+        for text in ["{}", "[]", "{", repeated]:
             self.write(submission.FIRST_RELEASE, text)
             self.assert_one_problem(submission.FIRST_RELEASE)
         (self.root / submission.FIRST_RELEASE).unlink()

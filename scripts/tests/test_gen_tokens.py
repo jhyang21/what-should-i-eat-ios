@@ -154,7 +154,7 @@ class Generation(unittest.TestCase):
         tokens = load_tokens()
         tokens["color"]["light"]["background"] = "#FF0033"
         tokens["color"]["dark"]["background"] = "#00CC00"
-        light, dark = json.loads(gen_tokens.generate_launch_color(tokens))["colors"]
+        light, dark = strict_json.loads(gen_tokens.generate_launch_color(tokens))["colors"]
         self.assertEqual(light["color"]["components"], {"red": 1, "green": 0, "blue": 0.2, "alpha": 1})
         self.assertNotIn("appearances", light)
         self.assertEqual(dark["color"]["components"], {"red": 0, "green": 0.8, "blue": 0, "alpha": 1})

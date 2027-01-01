@@ -22,14 +22,14 @@ Tests: scripts/tests/test_store_submission.py.
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "scripts" / "ci"))
+sys.path[:0] = [str(REPO / "scripts"), str(REPO / "scripts" / "ci")]
 import check_store_links  # noqa: E402
+import strict_json  # noqa: E402
 
 METADATA = "fastlane/metadata"
 SETUP_PAGE = "docs/store/app-store-connect.md"
@@ -112,7 +112,7 @@ def limit_problems(root: Path) -> list[str]:
 def first_release(root: Path) -> str | None:
     """The first version in the store, or None; ValueError if unreadable."""
     try:
-        first = json.loads(check_store_links.read(root / FIRST_RELEASE))["firstReleasedVersion"]
+        first = strict_json.loads(check_store_links.read(root / FIRST_RELEASE))["firstReleasedVersion"]
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise ValueError(f"{FIRST_RELEASE} does not say which version was first ({error!r})") from error
     if first is not None and not (isinstance(first, str) and VERSION.fullmatch(first)):

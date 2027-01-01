@@ -25,13 +25,15 @@ Needs Pillow. Tests: scripts/tests/test_app_icon.py.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageStat
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts"))
+import strict_json  # noqa: E402
+
 ICON_SET = "App/Assets.xcassets/AppIcon.appiconset"
 SIDE = 1024
 MIN_SPREAD = 10
@@ -57,7 +59,7 @@ def spread(image: Image.Image) -> float:
 
 def check(root: Path = REPO) -> tuple[list[str], bool]:
     """The icon's faults, and whether it is a placeholder."""
-    entries = json.loads((root / ICON_SET / "Contents.json").read_text(encoding="utf-8"))["images"]
+    entries = strict_json.read(root / ICON_SET / "Contents.json")["images"]
     names = [entry.get("filename") for entry in entries if "appearances" not in entry]
     if len(names) != 1 or not names[0]:
         return [f"{ICON_SET}/Contents.json must name one default icon; it names {names}"], False
