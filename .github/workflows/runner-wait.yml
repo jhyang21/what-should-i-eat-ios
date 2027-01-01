@@ -1,0 +1,47 @@
+name: Runner wait
+
+on:
+  workflow_call:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/macos.env
+            scripts/ci/retry_macos.py
+            scripts/ci/runner_wait.py
+            scripts/ci_workflow.py
+          sparse-checkout-cone-mode: false
+
+      - name: Watch the Mac jobs
+        id: watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B -u scripts/ci/runner_wait.py watch
+
+      - name: Upload the marker
+        if: ${{ steps.watch.outputs.marker != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.watch.outputs.marker }}
+          path: ${{ steps.watch.outputs.path }}
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Cancel the run
+        if: ${{ steps.watch.outputs.marker != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKER: ${{ steps.watch.outputs.marker }}
+        run: python3 -I -B -u scripts/ci/runner_wait.py cancel
