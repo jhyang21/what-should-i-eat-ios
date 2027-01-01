@@ -17,8 +17,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts" / "ci"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts" / "ci")]
 import check_app_icon as icon  # noqa: E402
+import ci_workflow  # noqa: E402
 
 COMMAND = ".venv/bin/python -I -B scripts/ci/check_app_icon.py"
 PIN = re.compile(r'pip install --quiet "(pillow==[^"]+)"')
@@ -36,8 +37,8 @@ def art(mode="RGB", side=icon.SIDE):
 
 
 class IconTests(unittest.TestCase):
-    def run_on(self, image, *arguments, images=None, kind="PNG"):
-        """(exit code, output) for a repo that holds `image` as its icon."""
+    def run_on(self, image, *arguments, images=None, kind="PNG", others=None):
+        """(exit code, output) for a repo that holds `image` as its icon, and `others` by file name."""
         with tempfile.TemporaryDirectory() as folder:
             icon_set = Path(folder, icon.ICON_SET)
             icon_set.mkdir(parents=True)
@@ -45,6 +46,8 @@ class IconTests(unittest.TestCase):
             (icon_set / "Contents.json").write_text(json.dumps({"images": entries}), encoding="utf-8")
             if image:
                 image.save(icon_set / "Icon.png", kind)
+            for name, other in (others or {}).items():
+                other.save(icon_set / name)
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 return icon.main(list(arguments), Path(folder)), output.getvalue()
 
@@ -76,12 +79,37 @@ class IconTests(unittest.TestCase):
             self.assertEqual(code, 1, "a placeholder with alpha")
             self.assertIn("alpha channel", output)
 
-    def test_the_default_icon_is_the_one_checked(self):
-        dark = {"filename": "Dark.png", "appearances": [{"appearance": "luminosity", "value": "dark"}]}
-        self.assertEqual(self.run_on(art(), images=[dark, {"filename": "Icon.png"}])[0], 0)
-        for images in ([], [dark], [{"idiom": "universal"}]):
+    def test_one_default_icon_is_named(self):
+        self.assertEqual(self.run_on(art(), images=[{"filename": "Icon.png"}, {"appearances": [{"value": "dark"}]}])[0], 0)
+        for images in ([], [{"filename": "Icon.png", "appearances": [{"value": "dark"}]}], [{"idiom": "universal"}],
+                       [{"filename": "Icon.png"}] * 2):
             with self.subTest(images):
-                self.assertEqual(self.run_on(art(), images=images)[0], 1)
+                code, output = self.run_on(art(), images=images)
+                self.assertEqual(code, 1)
+                self.assertIn("one default icon", output)
+
+    def test_every_appearance_is_checked(self):
+        mark = Image.new("RGBA", (icon.SIDE, icon.SIDE), (255, 255, 255, 0))
+        ImageDraw.Draw(mark).ellipse([300, 300, 700, 700], fill=(255, 255, 255, 255))
+        cases = [("dark", art(), None), ("tinted", art(), None), ("dark", mark, None), ("tinted", mark, "alpha channel"),
+                 ("dark", flat(), icon.GAP), ("tinted", flat(), icon.GAP), ("dark", art(side=512), "512 x 512"),
+                 ("dark", None, "missing")]
+        for value, image, words in cases:
+            with self.subTest(value, words=words):
+                code, output = self.run_on(
+                    art(), others={"Other.png": image} if image else {},
+                    images=[{"filename": "Icon.png"}, {"filename": "Other.png", "appearances": [{"value": value}]}])
+                self.assertEqual(code, 1 if words else 0, output)
+                if words:
+                    self.assertIn(words, output)
+                    self.assertIn("Other.png", output)
+
+    def test_the_gap_stays_open_while_one_appearance_is_a_placeholder(self):
+        code, output = self.run_on(
+            art(), "--known-gap", others={"Dark.png": flat()},
+            images=[{"filename": "Icon.png"}, {"filename": "Dark.png", "appearances": [{"value": "dark"}]}])
+        self.assertEqual(code, 0)
+        self.assertIn("Dark.png", output)
 
     def test_the_gap_closes_when_real_art_lands(self):
         code, output = self.run_on(art(), "--known-gap")
@@ -94,8 +122,12 @@ class WiringTests(unittest.TestCase):
         self.ci, self.testflight = (
             (ROOT / ".github/workflows" / name).read_text(encoding="utf-8") for name in ("ci.yml", "testflight.yml"))
 
-    def test_the_testflight_job_checks_the_icon_before_it_builds(self):
-        self.assertLess(self.testflight.index(COMMAND), self.testflight.index("run: xcodegen generate"))
+    def test_testflight_checks_the_icon_first_in_a_job_with_no_secrets(self):
+        jobs = ci_workflow.load(self.testflight, "testflight.yml")["jobs"]
+        self.assertIn(COMMAND, str(jobs["icon"]))
+        self.assertTrue(jobs["icon"]["runs-on"].startswith("ubuntu"))
+        self.assertNotIn("secrets", str(jobs["icon"]))
+        self.assertIn("icon", jobs["beta"]["needs"])
 
     def test_both_workflows_install_the_same_pillow(self):
         pins = PIN.findall(self.ci) + PIN.findall(self.testflight)

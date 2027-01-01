@@ -49,6 +49,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = "Config/name.json"
 PLIST = "App/Info.plist"
 LISTING = "fastlane/metadata/en-US/"
+LISTED = {"storeName": LISTING + "name.txt", "subtitle": LISTING + "subtitle.txt"}
 LABEL = re.compile(r"(<key>CFBundleDisplayName</key>\s*<string>)([^<]*)(</string>)")
 
 # App Store Connect takes 30 characters for each of the first two. iOS sets no
@@ -266,12 +267,15 @@ def forgotten(tree, source):
             for name in sorted(old) if not any(same_name(name, other) for other in known)]
 
 
+def listing_problems(tree, source):
+    """The listing's name and subtitle files that differ from a sound source."""
+    return [f"{path}: differs from {SOURCE}; run python scripts/app_name.py"
+            for key, path in LISTED.items() if tree.get(path) != source[key] + "\n"]
+
+
 def tree_problems(tree, source):
     """What is wrong with the files, given a sound source."""
-    problems = []
-    for key, name in (("storeName", "name.txt"), ("subtitle", "subtitle.txt")):
-        if tree.get(LISTING + name) != source[key] + "\n":
-            problems.append(f"{LISTING}{name}: differs from {SOURCE}; run python scripts/app_name.py")
+    problems = listing_problems(tree, source)
     try:
         shown = plistlib.loads(tree.get(PLIST, "").encode("utf-8")).get("CFBundleDisplayName")
     except Exception as error:

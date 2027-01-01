@@ -13,6 +13,13 @@ could ship with no way to reach the policy (App Review Guideline 5.1.1(i)).
 The text of both pages is in docs/store/. A page that is missing,
 empty or holds a placeholder is not ready to link to, so that fails too.
 
+unready() knows these marks only, in any capitals: "placeholder", "place
+holder", "TODO", "TBD", "FIXME" and "lorem ipsum". A text with no letter or
+digit is empty. "Todo" is a common word in Spanish and
+Portuguese, so a listing in either needs this rule changed. Unfinished text in
+other words passes, so a person still reads
+every text before it goes out.
+
 Only the TestFlight workflow runs it: until the pages are hosted, the
 placeholders are right everywhere else.
 Tests: scripts/tests/test_store_links.py.
@@ -29,7 +36,7 @@ LINKS = {
     "fastlane/metadata/en-US/privacy_url.txt": "docs/store/privacy-policy.md",
     "fastlane/metadata/en-US/support_url.txt": "docs/store/support.md",
 }
-PLACEHOLDER = re.compile("placeholder", re.IGNORECASE)
+PLACEHOLDER = re.compile(r"placeholder|\bplace\s+holder\b|\b(?:todo|tbd|fixme)\b|\blorem\s+ipsum\b", re.IGNORECASE)
 # One https address whose host is a public name, with no spaces. Stricter
 # than SettingsLinks.page, which takes any https URL with a host.
 ADDRESS = re.compile(r"https://(?P<host>[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z][A-Za-z0-9-]+)(?::\d+)?(?:[/?#]\S*)?")
@@ -58,7 +65,7 @@ def unready(file: Path) -> str | None:
     if not file.is_file():
         return "is missing"
     text = read(file)
-    if not text.strip():
+    if not re.search(r"[^\W_]", text):
         return "is empty"
     if left := len(PLACEHOLDER.findall(text)):
         return f"still holds {left} placeholder(s)"

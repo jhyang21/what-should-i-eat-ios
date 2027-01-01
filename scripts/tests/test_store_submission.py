@@ -5,6 +5,7 @@ Run: python -m unittest discover -s scripts/tests   (needs Pillow)
 """
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -16,10 +17,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_store_submission as submission  # noqa: E402
 
+app_name = submission.app_name
 icon = submission.check_app_icon
 LINKS = submission.check_store_links.LINKS
-COPYRIGHT = "fastlane/metadata/copyright.txt"
+COPYRIGHT = submission.COPYRIGHT
 DESCRIPTION = "fastlane/metadata/en-US/description.txt"
+NAMES = {"storeName": "Supper Pick", "subtitle": "One dish tonight", "homeScreenLabel": "Supper", "retired": []}
 FACT_ROWS = {fact: f"| {fact} | {allowed[0]} |\n" for fact, allowed in submission.FACTS.items()}
 
 
@@ -42,6 +45,8 @@ class SubmissionTests(unittest.TestCase):
         self.texts = {
             **{path: "A text.\n" for path in submission.TEXTS},
             **{path: "https://whatshouldieat.app/page\n" for path in LINKS},
+            **{path: NAMES[key] + "\n" for key, path in app_name.LISTED.items()},
+            COPYRIGHT: "2027 A Company\n",
         }
         self.good = {
             **self.texts,
@@ -52,6 +57,7 @@ class SubmissionTests(unittest.TestCase):
             self.write(path, text)
         self.write("project.yml", project("1.0.0"))
         self.release(None)
+        self.write(app_name.SOURCE, json.dumps(NAMES))
         self.write(f"{icon.ICON_SET}/Contents.json", json.dumps({"images": [{"filename": "Icon.png"}]}))
         self.draw(self.ART)
 
@@ -71,6 +77,12 @@ class SubmissionTests(unittest.TestCase):
         for part in parts:
             self.assertIn(part, found[0])
 
+    def assert_only(self, path, part):
+        """Every problem names the path, and one says the part."""
+        found = submission.check(self.root)
+        self.assertTrue(all(path in line for line in found), (path, found))
+        self.assertTrue(any(part in line for line in found), (path, part, found))
+
     def test_ready_texts_pass(self):
         self.assertEqual(submission.check(self.root), [])
 
@@ -87,13 +99,13 @@ class SubmissionTests(unittest.TestCase):
                 if path == submission.SETUP_PAGE:
                     bad = text.replace("| ready |", f"| {word} |", 1)
                 self.write(path, bad)
-                self.assert_one_problem(path)
+                self.assert_only(path, "")
             self.write(path, text)
 
     def test_a_deleted_text_fails(self):
         for path, text in self.good.items():
             (self.root / path).unlink()
-            self.assert_one_problem(path, "missing")
+            self.assert_only(path, "missing")
             self.write(path, text)
 
     def test_a_text_of_only_a_byte_order_mark_fails(self):
@@ -106,8 +118,8 @@ class SubmissionTests(unittest.TestCase):
         for path in submission.TEXTS:
             (self.root / path).unlink()
             self.write(submission.SETUP_PAGE, setup_page(other for other in self.texts if other != path))
-            found = submission.check(self.root)
-            self.assertEqual(len(found), 2, (path, found))
+            self.assert_only(path, "missing")
+            self.assert_only(path, "no row")
             self.write(path, self.good[path])
 
     def test_a_setup_page_with_no_texts_fails(self):
@@ -126,13 +138,50 @@ class SubmissionTests(unittest.TestCase):
                 self.assertIn(f"does not answer {fact!r}", line)
                 self.assertNotIn("Main Street", line)
 
-    def test_a_trader_needs_a_phone_number_and_an_email(self):
-        for fact in [submission.PHONE, submission.EMAIL]:
-            page = setup_page(self.texts).replace(FACT_ROWS[fact], f"| {fact} | not needed |\n")
-            self.write(submission.SETUP_PAGE, page)
-            self.assert_one_problem(repr(fact), "every trader")
-            self.write(submission.SETUP_PAGE, page.replace("| trader |", "| not a trader |"))
-            self.assertEqual(submission.check(self.root), [])
+    def test_what_a_trader_needs_depends_on_the_seller(self):
+        always = {submission.PHONE, submission.EMAIL, submission.DOCUMENTS}
+        for seller, status, needs in [
+            ("person", "trader", always | {submission.ADDRESS}),
+            ("organization", "trader", always),
+            ("person", "not a trader", set()),
+            ("organization", "not a trader", set()),
+        ]:
+            page = setup_page(self.texts).replace("| person |", f"| {seller} |").replace("| trader |", f"| {status} |")
+            for fact in always | {submission.ADDRESS}:
+                self.write(submission.SETUP_PAGE, page.replace(FACT_ROWS[fact], f"| {fact} | not needed |\n"))
+                with self.subTest(seller=seller, status=status, fact=fact):
+                    if fact in needs:
+                        self.assert_one_problem(repr(fact), "this trader")
+                    else:
+                        self.assertEqual(submission.check(self.root), [])
+
+    def test_a_comment_hides_its_rows_and_spaces_after_a_row_do_not_count(self):
+        page = setup_page(self.texts)
+        price = FACT_ROWS["Price"]
+        self.write(submission.SETUP_PAGE, page.replace(" |\n", " | \t\n") + f"<!-- {price}\n{price} -->\n")
+        self.assertEqual(submission.check(self.root), [])
+        for hidden in [f"<!--\n{price}-->\n", f"<!--\n{price}"]:
+            self.write(submission.SETUP_PAGE, page.replace(price, "") + hidden)
+            self.assert_one_problem("0 rows for 'Price'")
+
+    def test_a_copyright_line_is_a_year_and_a_name(self):
+        for text in ["A Company", "2027", "2027A Company", "27 A Company", "\u00a9 2027 A Company", "2027 \u00a9 A Company", "2027  A Company",
+                     "2027 2028", "2027 A Company\nAnd more", "2027 Name"]:
+            self.write(COPYRIGHT, text + "\n")
+            self.assert_one_problem(COPYRIGHT)
+
+    def test_the_name_and_subtitle_follow_their_source(self):
+        for key, path in app_name.LISTED.items():
+            self.write(path, "Another text\n")
+            self.assert_one_problem(path, "differs")
+            long = {**NAMES, key: "x" * (app_name.LIMITS[key] + 1)}
+            self.write(path, long[key] + "\n")
+            self.write(app_name.SOURCE, json.dumps(long))
+            self.assertEqual(len(submission.check(self.root)), 2, "the source and the file are too long")
+            self.write(path, self.good[path])
+            self.write(app_name.SOURCE, json.dumps(NAMES))
+        self.write(app_name.SOURCE, "{")
+        self.assert_one_problem(app_name.SOURCE)
 
     def test_a_fact_wants_one_row(self):
         for fact, row in FACT_ROWS.items():
@@ -141,16 +190,19 @@ class SubmissionTests(unittest.TestCase):
                 self.assert_one_problem(f"{count} rows for {fact!r}")
 
     def test_each_limit_holds_at_its_edge_in_its_unit(self):
-        self.write("project.yml", project("1.0.1"))
-        self.release("1.0.0")
-        self.write(submission.WHATS_NEW, "New.\n")
-        for path, (limit, unit) in submission.LIMITS.items():
-            accented = "\u00e9" * (limit // 2 if unit == "bytes" else limit)
-            self.write(path, accented + "\n")
-            self.assertEqual(submission.check(self.root), [], path)
-            self.write(path, accented + "a\n")
-            self.assert_one_problem(path, f"{limit + 1} {unit}")
-            self.write(path, "Fits.\n")
+        for name, (limit, unit) in submission.LIMITS.items():
+            for folder in ["en-US", "de-DE", "review_information"]:
+                path = f"{submission.METADATA}/{folder}/{name}"
+                accented = "\u00e9" * (limit // 2 if unit == "bytes" else limit)
+                self.write(path, accented + "\n")
+                self.assertEqual(submission.limit_problems(self.root), [], path)
+                self.write(path, accented + "a\n")
+                self.assertEqual(submission.limit_problems(self.root), [f"{path} has {limit + 1} {unit}; Apple takes {limit}"])
+                self.write(path, "Fits.\n")
+
+    def test_the_check_reports_a_text_over_its_limit(self):
+        self.write(DESCRIPTION, "a" * 4001)
+        self.assert_one_problem(DESCRIPTION, "4001 characters")
 
     def test_whats_new_waits_for_the_release_after_the_first(self):
         for version, first, without, with_text in [
@@ -184,6 +236,14 @@ class SubmissionTests(unittest.TestCase):
 
 
 class RepositoryTests(unittest.TestCase):
+    def test_every_sample_copyright_line_is_refused(self):
+        for path in [submission.SETUP_PAGE, COPYRIGHT]:
+            samples = re.findall(r'"([0-9]{4} [^"]+)"', (ROOT / path).read_text(encoding="utf-8"))
+            if path == submission.SETUP_PAGE:
+                self.assertTrue(samples)
+            for sample in samples:
+                self.assertIn("sample", submission.copyright_problem(sample) or "", sample)
+
     def test_the_icon_stops_a_submission_exactly_while_its_to_do_is_open(self):
         progress = (ROOT / "docs/PROGRESS.md").read_text(encoding="utf-8")
         stopped = any(line.startswith(icon.GAP) for line in submission.check(ROOT))
@@ -196,7 +256,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(submission.limit_problems(ROOT), [])
 
     def test_the_setup_page_names_every_text(self):
-        page = submission.check_store_links.read(ROOT / submission.SETUP_PAGE)
+        page = submission.read_setup(ROOT)
         self.assertEqual(submission.table_problems(page), [])
         metadata = ROOT / submission.METADATA
         self.assertEqual(
@@ -204,7 +264,7 @@ class RepositoryTests(unittest.TestCase):
             sorted(file.relative_to(metadata).as_posix() for file in metadata.rglob("*.txt")))
 
     def test_each_fact_is_answered_or_still_a_placeholder(self):
-        page = submission.check_store_links.read(ROOT / submission.SETUP_PAGE)
+        page = submission.read_setup(ROOT)
         for fact, allowed in submission.FACTS.items():
             found = submission.answers(page, fact)
             self.assertEqual(len(found), 1, fact)

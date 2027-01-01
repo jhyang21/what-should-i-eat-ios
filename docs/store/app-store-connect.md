@@ -6,7 +6,9 @@ Other answers have their own pages: `app-privacy-answers.md`,
 
 Before you start, run `python -I -B scripts/check_store_submission.py`. It
 fails while a text or an answer on this page is missing or not filled in, a
-text is over Apple's limit, or the app icon is a placeholder. It needs Pillow
+text is over Apple's limit, the name or subtitle differs from
+`Config/name.json`, or the app icon is a placeholder. It finds unfinished text
+by a few marks such as "TODO", so read every text yourself too. It needs Pillow
 (`pip install pillow`). Run it on the commit you submit, and choose the build
 that the TestFlight workflow made from that commit: an older build may still
 carry the placeholder icon.
@@ -75,6 +77,10 @@ Someone who makes an app as a hobby, with no plan to earn from it, may not be
 a trader. This app is free (see Price) and has no ads. The owner weighs the
 other facts.
 
+Apple gives no time for its check. Many developers report on its forums that it
+took weeks, with the app not on sale in the EU until then, so start it early:
+https://developer.apple.com/forums/thread/860906
+
 If you are a **trader**, Apple checks these and shows the address, phone
 number and email on the app's page in the EU. An individual may give a P.O.
 Box. An organization's address comes from its D-U-N-S record. Apple checks the
@@ -91,7 +97,9 @@ between you and the buyer.
 Facts the owner must supply. This repo is public: for the last four write
 `ready` or `not needed`, never the detail itself. For the first two write
 `person` or `organization`, and `trader` or `not a trader`. A trader writes
-`ready` for the phone number and the email: Apple checks both.
+`ready` for the phone number, the email and the documents, and a trader who is
+a person for the address too. An organization may write `not needed` for the
+address, since it comes from the D-U-N-S record.
 
 | Fact | Answer |
 |---|---|
