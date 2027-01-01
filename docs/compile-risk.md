@@ -1159,22 +1159,16 @@ once and a person has looked at both sets.
    the capture fails with "`<fixture>`: the screen still changed after 30
    shots" and writes no file, so the check also reports that shot as
    missing. It never saves a moving frame.
-3. `UITests/StoreShotCapture.swift`, `take` — `XCUIApplication.snapshot()`
-   must return the elements of Apple's map on `store-nearby-apple-map`
-   without an error.
-4. `UITests/StoreShots.json` must be a resource of the UI test bundle
-   (`AuditTypes.bundled`), as the other JSON files in that folder are.
-5. `scripts/screenshots/run_store_shots.sh` — one `xcodebuild
+3. `scripts/screenshots/run_store_shots.sh` — one `xcodebuild
    test-without-building` after another in one job, each on its own
    simulator. The tour once failed to start its second test runner on the same
    boot (run 48669187392); here each size boots another phone.
-6. `xcrun simctl status_bar override` — the call is `run_tour.sh`'s, which
-   works on Xcode 27.2. We found no Apple page that lists its
-   options; the run keeps
-   `simctl help status_bar` in `build/logs/status-bar-help.txt`.
-7. `XCUIScreen.main.screenshot().pngRepresentation` may hold 16 bits a
+4. `xcrun simctl status_bar override` — the call is `run_tour.sh`'s, which
+   works on Xcode 27.2. We found no Apple page that lists its options; the
+   run keeps `simctl help status_bar` in `build/logs/status-bar-help.txt`.
+5. `XCUIScreen.main.screenshot().pngRepresentation` may hold 16 bits a
    channel. `store_shots.py flatten` then writes 8 when it drops an alpha
    channel, so colors lose their finer steps; it leaves a picture without
    one as it is. Read the depth of the first run's pictures.
-8. `pick_simulator.py --pixels` — the runner image must hold an iPhone of
+6. `pick_simulator.py --pixels` — the runner image must hold an iPhone of
    1206 x 2622 and one of 1320 x 2868.

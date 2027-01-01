@@ -26,9 +26,13 @@ A test holds each rule on every shot, alternatives, saved meals and history
 included (`StoreShotTests` in `WSIEFeaturesTests/Shell`).
 
 - **No alcohol.** Guideline 2.3.8 holds screenshots to a 4+ audience whatever
-  the app's rating, and ours is 13+. No dish in a shot may be `alcoholic` in
-  the catalogue. A new dish or an engine change can move a pick, so the test
-  reads the picks, not a list of names.
+  the app's rating, and ours is 13+. No dish in a shot, pick or alternative,
+  may be `alcoholic` in the catalogue, or have a word for alcohol in its name
+  or blurb, so a vodka sauce is out too. `StoreShotTests` lists the words;
+  mirin is not one, as it is a seasoning. A new dish or an engine change can
+  move a pick, so the test reads the picks, not a list of dishes. It reads
+  words only: alcohol in a picture, or under a word not listed, is for the
+  person who looks at the shots.
 - **Nothing from Yelp.** Yelp is off in 1.0. Shot 6 is `meals-apple` because
   `meals-saved` shows Yelp marks on made-up ratings. The capture also fails
   on a screen that names Yelp.
@@ -110,12 +114,11 @@ One macOS job builds the app, takes both sets (`StoreShotCapture` in
 alpha channel if it is opaque throughout, and checks the result: exact pixels,
 no alpha, every planned shot in both sets and no other file
 (`scripts/screenshots/store_shots.py`). `store-shots-medium` and
-`store-shots-large` appear only when both sets pass. A failed or
-cancelled run's pictures are in `diagnostics-store-shots-pictures`. The
-simulator is chosen by its exact pixels (`pick_simulator.py --pixels`), so a
-new phone with the same screen needs no change, and a missing one fails the
-run. Light mode, the default text size, US
-English and a 9:41 status bar are set by the run.
+`store-shots-large` appear only when both sets pass. A failed or cancelled
+run's pictures are in `diagnostics-store-shots-pictures`. The simulator is
+chosen by its exact pixels (`pick_simulator.py --pixels`), so a new phone with
+the same screen needs no change, and a missing one fails the run. The run sets
+light mode, the default text size, US English and a 9:41 status bar.
 
 ## Before upload
 

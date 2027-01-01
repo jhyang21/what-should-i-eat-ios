@@ -278,13 +278,13 @@ class RecordTests(unittest.TestCase):
 class RealRepoTests(unittest.TestCase):
     """The tour's key on this repo's files."""
 
+    STORE_SHOTS = {"scripts/screenshots/run_store_shots.sh", "scripts/screenshots/store_shots.py"}
+
     @classmethod
     def setUpClass(cls):
         cls.patterns = eo.parse_list((eo.REPO / eo.NOT_INPUT_FILE).read_text(encoding="utf-8"))
         cls.gate = tr.tour_gate((eo.REPO / tr.TOUR_INPUT_FILE).read_text(encoding="utf-8"))
         cls.tracked = eo.git("ls-files", "--cached", "--others", "--exclude-standard").splitlines()
-
-    STORE_SHOTS = {"scripts/screenshots/run_store_shots.sh", "scripts/screenshots/store_shots.py"}
 
     def in_key(self, path):
         return eo.is_input(path, self.patterns, self.gate)

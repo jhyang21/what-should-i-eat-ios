@@ -20,20 +20,26 @@ echo "$PICKED"
 UDID=$(printf '%s\n' "$PICKED" | sed -n 's/^udid=//p')
 echo "$SET: $PIXELS on $(printf '%s\n' "$PICKED" | sed -n 's/^name=//p')" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
-XCTESTRUN=$(find "$DERIVED_DATA/Build/Products" -maxdepth 1 -name '*.xctestrun')
+XCTESTRUN=$(find "$DERIVED_DATA/Build/Products" -maxdepth 1 -name '*.xctestrun' 2>/dev/null || true)
 if [ "$(printf '%s' "$XCTESTRUN" | grep -c . || true)" -ne 1 ]; then
   echo "::error::$SET: expected one .xctestrun in $DERIVED_DATA/Build/Products."
   exit 1
 fi
 
-xcrun simctl bootstatus "$UDID" -b
 trap 'xcrun simctl shutdown "$UDID" || true' EXIT
+xcrun simctl bootstatus "$UDID" -b
+mkdir -p "$SHOTS_OUT/$SET" build/logs build/results
+
+# As screenshots.yml's "Quiet the simulator": a fault here never costs the
+# shots. quiet_sim.worst() bounds it.
+python3 -I -B scripts/screenshots/quiet_sim.py --udid "$UDID" --out "build/logs/quiet-sim-store-$SET.txt" \
+  || echo "::warning::$SET: the simulator was not quieted."
+
 xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi \
   --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 \
   --batteryState charged --batteryLevel 100
 xcrun simctl ui "$UDID" appearance light
 
-mkdir -p "$SHOTS_OUT/$SET" build/logs build/results
 TEST_RUNNER_WSIE_SHOTS_OUT="$SHOTS_OUT/$SET" \
 xcodebuild test-without-building \
   -xctestrun "$XCTESTRUN" \

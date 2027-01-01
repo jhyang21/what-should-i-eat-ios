@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "scripts" / "screenshots"))
 import ci_workflow  # noqa: E402
+import quiet_sim  # noqa: E402
 import store_shots  # noqa: E402
 
 PLAN = {"sets": [{"name": "medium", "width": 1206, "height": 2622}, {"name": "large", "width": 1320, "height": 2868}],
@@ -117,6 +118,16 @@ class ASet(unittest.TestCase):
         self.write("medium", "01-reveal-guided.png", (1206, 2622), format="JPEG")
         self.assert_one("is not a PNG")
 
+    def test_a_png_cut_off_anywhere(self):
+        path = self.folder / "medium" / "01-reveal-guided.png"
+        Image.effect_noise((1206, 2622), 50).convert("RGB").save(path)
+        whole = path.read_bytes()
+        for part in (0.0, 0.00001, 0.1, 0.5, 0.99):
+            path.write_bytes(whole[:int(len(whole) * part)])
+            with self.subTest(part=part):
+                self.assertEqual(store_shots.flatten(self.folder, PLAN), [])
+                self.assert_one("is not a PNG")
+
     def test_no_folder(self):
         for path in (self.folder / "large").iterdir():
             path.unlink()
@@ -183,6 +194,18 @@ class TheWorkflow(unittest.TestCase):
     def test_the_job_limit_holds_its_steps(self):
         limits = sum(int(step.get("timeout-minutes", 0)) for step in self.steps)
         self.assertGreaterEqual(int(self.workflow["jobs"]["shots"]["timeout-minutes"]), 17 + limits)
+
+    def test_each_shoot_has_time_to_quiet_the_simulator(self):
+        stop, _ = quiet_sim.read_services()
+        for step in self.steps:
+            if "run_store_shots.sh" in step.get("run", ""):
+                self.assertGreater(int(step["timeout-minutes"]) * 60, quiet_sim.worst(len(stop)) + 20 * 60)
+
+    def test_the_runner_shuts_down_what_it_boots_and_quiets_it_as_the_tour_does(self):
+        runner = (ROOT / "scripts/screenshots/run_store_shots.sh").read_text(encoding="utf-8")
+        order = [runner.index(words) for words in (
+            "trap 'xcrun simctl shutdown", "simctl bootstatus", "quiet_sim.py --udid", "xcodebuild test-without-building")]
+        self.assertEqual(order, sorted(order))
 
     def test_the_test_it_runs_exists(self):
         runner = (ROOT / "scripts/screenshots/run_store_shots.sh").read_text(encoding="utf-8")

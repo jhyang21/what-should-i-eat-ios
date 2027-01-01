@@ -42,12 +42,34 @@ extension MainActorTests {
             return ids
         }
 
+        /// Words for alcohol in a dish's name or blurb. Mirin is left out: it
+        /// is a seasoning.
+        private static let alcoholWords: Set<String> = [
+            "beer", "bourbon", "brandy", "drunken", "liqueur", "rum", "sake", "tequila", "vodka", "whiskey", "whisky",
+            "wine",
+        ]
+
+        private static func namesAlcohol(_ text: String) -> Bool {
+            !alcoholWords.isDisjoint(with: text.lowercased().split { !$0.isLetter }.map(String.init))
+        }
+
+        @Test(arguments: [
+            ("Penne in a creamy pink tomato and vodka sauce", true), ("Beer-battered fried fish", true),
+            ("Chicken drunken noodles (pad kee mao)", true), ("Rum, mint and lime", true),
+            ("Crumbed cutlet with a drumstick", false), ("Salmon glazed with mirin", false),
+        ])
+        func alcoholIsReadByWholeWords(text: String, named: Bool) {
+            #expect(Self.namesAlcohol(text) == named)
+        }
+
         /// App Review guideline 2.3.8 and the 13+ rating.
         @Test func noShotShowsAlcohol() async throws {
             var seen = 0
             for (shot, shell) in try await Self.shells() {
-                let alcoholic = Set(shell.deps.catalogue.dishes.filter { $0.alcoholic == true }.map(\.id))
-                #expect(!alcoholic.isEmpty, "the catalogue marks no drink alcoholic, so this test proves nothing")
+                let marked = shell.deps.catalogue.dishes.filter { $0.alcoholic == true }
+                #expect(!marked.isEmpty, "the catalogue marks no drink alcoholic, so this test proves nothing")
+                let named = shell.deps.catalogue.dishes.filter { Self.namesAlcohol("\($0.name) \($0.blurb)") }
+                let alcoholic = Set((marked + named).map(\.id))
                 let shown = try Self.dishes(shell)
                 seen += shown.count
                 #expect(shown.isDisjoint(with: alcoholic), "\(shot) shows \(shown.intersection(alcoholic).sorted())")
@@ -59,6 +81,7 @@ extension MainActorTests {
         /// the tour's own, whose names read as test data.
         @Test func everyPlaceInAShotIsAStorePlace() async throws {
             let allowed = Set(PlaceFixtures.storeApple.map(\.ref))
+            var seen = 0
             for (shot, shell) in try await Self.shells() {
                 var shown = try shell.deps.store.savedMeals.all().compactMap(\.place)
                     + shell.deps.store.history.all().compactMap(\.place)
@@ -71,8 +94,10 @@ extension MainActorTests {
                     }
                     shown += results.places.map(\.ref)
                 }
+                seen += shown.count
                 #expect(shown.allSatisfy(allowed.contains), "\(shot) shows a place not in PlaceFixtures.storeApple")
             }
+            #expect(seen > 0)
         }
 
         @Test func noPlaceReadsAsTestData() {

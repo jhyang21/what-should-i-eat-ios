@@ -11,8 +11,9 @@ docs/store/screenshot-plan.md gives the reasons. `pixels` prints a set's size
 as `pick_simulator.py --pixels` reads it. `flatten` rewrites each planned PNG
 that has an alpha channel without it, and refuses one with a pixel that is
 not opaque. `check` reads <folder>/<set>/ for every set and exits 1 unless
-each holds exactly the planned PNGs, each of the set's exact size and with no
-alpha channel, as App Store Connect asks. Both need Pillow. Tests: scripts/tests/test_store_shots.py.
+each holds exactly the planned PNGs, each whole, of the set's exact size and
+with no alpha channel, as App Store Connect asks. Both need Pillow.
+Tests: scripts/tests/test_store_shots.py.
 """
 
 import sys
@@ -36,6 +37,7 @@ MOST_SHOTS = 10
 MOST_CAPTION_WORDS = 4
 
 STORE_PREFIX = "store-"
+
 
 def load(path=PLAN):
     return strict_json.read(path)
@@ -83,15 +85,17 @@ def file_names(plan):
 
 
 def png(path):
-    """(size, has transparency, RGBA pixels, color profile) of a PNG, or None.
-    Pillow loads here, not above: the design lint reads the list without it."""
-    from PIL import Image, UnidentifiedImageError
+    """(size, has transparency) of a PNG, or None for a file that is not one
+    or is cut off: `load` reads every pixel. Pillow is imported here, not
+    above, as the design lint reads the list without it."""
+    from PIL import Image
     try:
         with Image.open(path) as image:
             if image.format != "PNG":
                 return None
-            return image.size, image.has_transparency_data, image.convert("RGBA"), image.info.get("icc_profile")
-    except UnidentifiedImageError:
+            image.load()
+            return image.size, image.has_transparency_data
+    except OSError:
         return None
 
 
@@ -110,7 +114,7 @@ def set_problems(folder, size, names):
         if image is None:
             problems.append(f"{label}: {name} is not a PNG")
             continue
-        (width, height), clear, _, _ = image
+        (width, height), clear = image
         if (width, height) != size:
             problems.append(f"{label}: {name} is {width}x{height}, not {size[0]}x{size[1]}")
         if clear:
@@ -122,12 +126,14 @@ def flatten(folder, plan):
     """A simulator screenshot can carry an alpha channel that is opaque
     throughout. Dropping it keeps the color profile, and writes 8 bits a
     channel: a 16-bit picture loses its finer steps of color."""
+    from PIL import Image
     problems = []
     for path in (Path(folder) / entry["name"] / name for entry in plan["sets"] for name in file_names(plan)):
         image = png(path) if path.is_file() else None
         if image is None or not image[1]:
             continue
-        _, _, rgba, profile = image
+        with Image.open(path) as opened:
+            rgba, profile = opened.convert("RGBA"), opened.info.get("icc_profile")
         if rgba.getchannel("A").getextrema() != (255, 255):
             problems.append(f"{path.parent.name}: {path.name} has pixels that are not opaque")
             continue

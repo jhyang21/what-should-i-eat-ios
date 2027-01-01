@@ -29,11 +29,12 @@ jobs:
       group: macos-runner
       queue: max
     # The sum of: set-up and build 17, the tour's measured figure
-    # (screenshots.yml, build); two sizes at their limit of 20; four uploads
-    # at their limit of 4. The 20 and the 4 are guesses, as no run has
-    # measured a size (about 6 minutes expected) or an upload. Owner: release
-    # engineer; set both limits and this sum again from the first run.
-    timeout-minutes: 73
+    # (screenshots.yml, build); two sizes at their limit of 31; four uploads
+    # at their limit of 4. The 31 is 11 to quiet the simulator, the tour's
+    # limit for it, and 20 to shoot. The 20 and the 4 are guesses, as no run
+    # has measured a size (about 6 minutes expected) or an upload. Owner:
+    # release engineer; set both limits and this sum again from the first run.
+    timeout-minutes: 95
     env:
       DERIVED_DATA: build/DerivedData
       SHOTS_OUT: ${{ github.workspace }}/build/store-shots
@@ -89,7 +90,7 @@ jobs:
         run: xcrun simctl help status_bar | tee build/logs/status-bar-help.txt
 
       - name: Shoot the medium set
-        timeout-minutes: 20
+        timeout-minutes: 31
         env:
           SET: medium
         run: bash scripts/screenshots/run_store_shots.sh
@@ -97,7 +98,7 @@ jobs:
       # Runs after a failed medium set too, so one run shows every fault.
       - name: Shoot the large set
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 20
+        timeout-minutes: 31
         env:
           SET: large
         run: bash scripts/screenshots/run_store_shots.sh
