@@ -2,9 +2,9 @@
 
 Written for `main` at 625cda7 (2026-12-23), plus the feature branches where
 noted. Read again on 2027-01-01 against `main` at a60a78f and Apple's pages:
-that changed M1 to M4, M8, M10, L4 and L7, and added H8 and M12. Each finding
-has a rank, the file and symbol, the rule, and what fixes it. "Fixed here"
-means this branch (`store-listing`) changed it.
+that changed M1 to M4, M8, M10, L4, L6 and L7, and added H8 and M12. Each
+finding has a rank, the file and symbol, the rule, and what fixes it. "Fixed
+here" means this branch (`store-listing`) changed it.
 
 Rules quoted from:
 - Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
@@ -181,10 +181,10 @@ the repo owner. Guideline 5.1.3(ii): apps "may not store personal health
 information in iCloud". Kept as it is for 1.0. A typed restriction can name an
 allergy, and the app's database, which holds it, is in the phone's iCloud or
 computer backup (`docs/PROGRESS.md`, decision of 2026-12-10; the privacy
-policy names both). The app itself writes nothing to iCloud. Whether a food
-restriction is health information, and whether a backup of the phone counts as
-storing it, Apple's text does not say. If the owner or Apple says it counts,
-leave the database out of the backup and change the policy in step.
+policy names both backups). The app itself writes nothing to iCloud. Whether a
+food restriction is health information, and whether a backup of the phone
+counts as storing it, Apple's text does not say. If the owner or Apple says it
+counts, leave the database out of the backup and change the policy in step.
 
 ## LOW
 
@@ -228,10 +228,8 @@ empty dictionary (the system draws a plain launch screen; no storyboard
 needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
 `LSRequiresIPhoneOS = true`. No iPad screenshots are needed.
 
-**L6. Metadata lengths.** `scripts/check_store_submission.py` holds the texts
-to Apple's limits, and CI's script tests run that part: promotional text and
-description (170 and 4,000 characters), keywords and review notes (100 and
-4,000 bytes), and "What's New" (4,000 characters) once there is one.
+**L6. Metadata lengths.** `scripts/check_store_submission.py` (`LIMITS`) holds
+the texts to Apple's limits, and CI's script tests run that part.
 `scripts/app_name.py --check` holds the name and subtitle to their limits, and
 the keywords to none of their words. By reading, not by a check: the keywords
 have no repeats and name no other app or company.

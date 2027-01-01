@@ -33,11 +33,11 @@ under `fastlane/metadata/`.
   no marketing page.
 - **What's New** is not there for the first version. Apple: "This property
   isn't available for the first version of the app but required for all
-  subsequent versions." `docs/store/first-release.json` records that version.
-  The repo owner sets it, once, when the app first goes live in the App Store,
-  for example `"firstReleasedVersion": "1.0.0"`; until then it holds `null`.
-  While it is `null` or the current version, the repo may hold no
-  `en-US/release_notes.txt`. After that every version needs one
+  subsequent versions." `docs/store/first-release.json` records the first
+  version. The repo owner sets it, once, when the app first goes live in the
+  App Store, for example `"firstReleasedVersion": "1.0.0"`; until then it
+  holds `null`. While it is `null` or the current version, the repo must not
+  hold `en-US/release_notes.txt`. After that every version needs one
   (`scripts/tests/test_store_submission.py` fails without it). Add its row
   above when you add the file.
 - **Version** is `MARKETING_VERSION` in `project.yml`.
@@ -48,8 +48,12 @@ https://developer.apple.com/help/app-store-connect/reference/app-information/pla
 
 ## Price
 
-Pricing and Availability > Price: **Free**. The app has no purchases. This is
-the team's default; the repo owner has not confirmed it.
+Pricing and Availability > Price: **Free**, with no purchases. This is the
+team's default until the repo owner confirms it by writing `free` here.
+
+| Fact | Answer |
+|---|---|
+| Price | PLACEHOLDER-OWNER: confirm free |
 
 ## EU trader status
 
@@ -65,8 +69,8 @@ It lists these signs, among others:
 - you make the app in connection with your trade or profession.
 
 Someone who makes an app as a hobby, with no plan to earn from it, may not be
-a trader. This app is free (see Price), with no purchases and no ads. The other
-facts are the owner's to weigh.
+a trader. This app is free (see Price) and has no ads. The owner weighs the
+other facts.
 
 If you are a **trader**, Apple checks these and shows the address, phone
 number and email on the app's page in the EU. An individual may give a P.O.
@@ -81,8 +85,9 @@ If you are **not a trader**, you give no contact details, and the app's page
 in the EU says that consumer protection rights do not apply to contracts
 between you and the buyer.
 
-Facts the owner must supply. This repo is public: write `ready` or `not
-needed` for the last four, never the detail itself.
+Facts the owner must supply. This repo is public: for the last four write
+`ready` or `not needed`, never the detail itself. For the first two write
+`person` or `organization`, and `trader` or `not a trader`.
 
 | Fact | Answer |
 |---|---|
@@ -91,7 +96,7 @@ needed` for the last four, never the detail itself.
 | Address to show in the EU | PLACEHOLDER-OWNER: trader address |
 | Phone number to show in the EU | PLACEHOLDER-OWNER: trader phone |
 | Email to show in the EU | PLACEHOLDER-OWNER: trader email |
-| Documents that prove the name and address | PLACEHOLDER-OWNER: trader documents, with one that links you to a P.O. Box or other address if you show one |
+| Documents that prove the name and address | PLACEHOLDER-OWNER: trader documents |
 
 Where: Business > Agreements > Compliance > Digital Services Act > Complete
 Compliance Requirements (Account Holder or Admin). To change it for this app:

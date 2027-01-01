@@ -48,11 +48,16 @@ def problem(text: str) -> str | None:
     return None
 
 
+def read(file: Path) -> str:
+    """A text without the byte order mark some editors add."""
+    return file.read_text(encoding="utf-8-sig")
+
+
 def unready(file: Path) -> str | None:
     """Why a text is not ready to publish, or None."""
     if not file.is_file():
         return "is missing"
-    text = file.read_text(encoding="utf-8-sig")
+    text = read(file)
     if not text.strip():
         return "is empty"
     if left := len(PLACEHOLDER.findall(text)):

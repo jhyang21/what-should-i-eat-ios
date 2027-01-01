@@ -5,9 +5,9 @@
 
 Run it by hand before each submission (docs/store/app-store-connect.md). It
 wants what the TestFlight build wants (scripts/ci/check_store_links.py), and:
-- every file the setup page's table names, none of them empty, and no
-  placeholder on that page or under fastlane/metadata/;
-- an answer to each of the owner's facts on that page (FACTS);
+- every listing text (TEXTS), none of them empty or holding a placeholder, and
+  a row for each in the setup page's table;
+- one of the allowed answers to each of the owner's facts on that page (FACTS);
 - each text within Apple's limit (LIMITS); scripts/app_name.py holds the name
   and subtitle to theirs;
 - no "What's New" text for the first version, where App Store Connect has no
@@ -15,7 +15,8 @@ wants what the TestFlight build wants (scripts/ci/check_store_links.py), and:
   says which version was first; it holds null until the app is in the store.
 
 No workflow runs the whole check, since a TestFlight build does not need every
-text. CI's script tests hold the "What's New" rule and the limits.
+text. CI's script tests hold the "What's New" rule, the limits and the setup
+page's tables.
 Tests: scripts/tests/test_store_submission.py.
 """
 
@@ -36,15 +37,32 @@ FIRST_RELEASE = "docs/store/first-release.json"
 WHATS_NEW = f"{METADATA}/en-US/release_notes.txt"
 TEXT_ROW = re.compile(r"^\| `([^`]+\.txt)` \|", re.MULTILINE)
 VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
-# The rows of the setup page's fact table.
-FACTS = (
-    "Seller: a person or an organization",
-    "Trader or not a trader",
-    "Address to show in the EU",
-    "Phone number to show in the EU",
-    "Email to show in the EU",
-    "Documents that prove the name and address",
+# The texts every submission needs; "What's New" has its own rule.
+TEXTS = (
+    f"{METADATA}/copyright.txt",
+    f"{METADATA}/primary_category.txt",
+    f"{METADATA}/secondary_category.txt",
+    f"{METADATA}/en-US/description.txt",
+    f"{METADATA}/en-US/keywords.txt",
+    f"{METADATA}/en-US/name.txt",
+    f"{METADATA}/en-US/privacy_url.txt",
+    f"{METADATA}/en-US/promotional_text.txt",
+    f"{METADATA}/en-US/subtitle.txt",
+    f"{METADATA}/en-US/support_url.txt",
+    f"{METADATA}/review_information/notes.txt",
 )
+# The owner's facts on the setup page, and the answers each may have. The
+# repo is public, so a contact detail itself is never an answer.
+DETAIL = ("ready", "not needed")
+FACTS = {
+    "Price": ("free",),
+    "Seller: a person or an organization": ("person", "organization"),
+    "Trader or not a trader": ("trader", "not a trader"),
+    "Address to show in the EU": DETAIL,
+    "Phone number to show in the EU": DETAIL,
+    "Email to show in the EU": DETAIL,
+    "Documents that prove the name and address": DETAIL,
+}
 # Apple's limits, read 2027-01-01, by file: (how many, of what).
 # https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information
 LIMITS = {
@@ -56,19 +74,26 @@ LIMITS = {
 }
 
 
-def read(file: Path) -> str:
-    return file.read_text(encoding="utf-8-sig")
+def answers(page: str, fact: str) -> list[str]:
+    """The answers in the rows for one fact; one row is right."""
+    return [answer.strip() for answer in re.findall(rf"^\| {re.escape(fact)} \|(.*)\|$", page, re.MULTILINE)]
 
 
-def page_problems(page: str) -> list[str]:
-    """What the setup page's two tables lack."""
-    problems = [] if TEXT_ROW.search(page) else [f"{SETUP_PAGE} names no text to paste"]
-    for fact in FACTS:
-        row = re.search(rf"^\| {re.escape(fact)} \|([^|\n]*)\|", page, re.MULTILINE)
-        if not row:
-            problems.append(f"{SETUP_PAGE} has no row for the fact {fact!r}")
-        elif not row[1].strip():
-            problems.append(f"{SETUP_PAGE} has no answer to {fact!r}")
+def table_problems(page: str) -> list[str]:
+    """The listing texts the setup page's table leaves out."""
+    rows = {f"{METADATA}/{name}" for name in TEXT_ROW.findall(page)}
+    return [f"{SETUP_PAGE} has no row for {path}" for path in TEXTS if path not in rows]
+
+
+def fact_problems(page: str) -> list[str]:
+    """The facts with no allowed answer. It never prints the answer."""
+    problems = []
+    for fact, allowed in FACTS.items():
+        found = answers(page, fact)
+        if len(found) != 1:
+            problems.append(f"{SETUP_PAGE} has {len(found)} rows for {fact!r}, not one")
+        elif found[0] not in allowed:
+            problems.append(f"{SETUP_PAGE} does not answer {fact!r} with {' or '.join(map(repr, allowed))}")
     return problems
 
 
@@ -77,35 +102,52 @@ def limit_problems(root: Path) -> list[str]:
     problems = []
     for path, (limit, unit) in LIMITS.items():
         if (root / path).is_file():
-            text = read(root / path).strip()
+            text = check_store_links.read(root / path).strip()
             size = len(text.encode()) if unit == "bytes" else len(text)
             if size > limit:
                 problems.append(f"{path} has {size} {unit}; Apple takes {limit}")
     return problems
 
 
+def first_release(root: Path) -> str | None:
+    """The first version in the store, or None; ValueError if unreadable."""
+    try:
+        first = json.loads(check_store_links.read(root / FIRST_RELEASE))["firstReleasedVersion"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ValueError(f"{FIRST_RELEASE} does not say which version was first ({error!r})") from error
+    if first is not None and not (isinstance(first, str) and VERSION.fullmatch(first)):
+        raise ValueError(f'{FIRST_RELEASE} holds {first!r}, not null or a version "x.y.z"')
+    return first
+
+
 def whats_new_problem(root: Path) -> str | None:
     """Why the "What's New" file does not fit the version, or None."""
-    versions = re.findall(r'^\s*MARKETING_VERSION: "([^"]*)"\s*$', read(root / "project.yml"), re.MULTILINE)
+    project = check_store_links.read(root / "project.yml")
+    versions = re.findall(r'^\s*MARKETING_VERSION: "([^"]*)"\s*$', project, re.MULTILINE)
     if len(versions) != 1 or not VERSION.fullmatch(versions[0]):
-        return f"project.yml must set MARKETING_VERSION once, as \"x.y.z\"; found {versions}"
-    first = json.loads(read(root / FIRST_RELEASE))["firstReleasedVersion"]
-    if first is not None and not (isinstance(first, str) and VERSION.fullmatch(first)):
-        return f"{FIRST_RELEASE} holds {first!r}, not null or a version \"x.y.z\""
+        return f'project.yml must set MARKETING_VERSION once, as "x.y.z"; found {versions}'
+    try:
+        first = first_release(root)
+    except ValueError as error:
+        return str(error)
     exists = (root / WHATS_NEW).exists()
     if first is None or first == versions[0]:
         return f"{WHATS_NEW} exists, but the first version has no \"What's New\" field" if exists else None
+    if tuple(map(int, versions[0].split("."))) < tuple(map(int, first.split("."))):
+        return f"project.yml is at {versions[0]}, before the first release, {first} ({FIRST_RELEASE})"
     return None if exists else f"{WHATS_NEW} is missing; every version after the first needs it"
 
 
 def check(root: Path = REPO) -> list[str]:
     problems = check_store_links.check(root)
     setup = root / SETUP_PAGE
-    page = read(setup) if setup.is_file() else ""
-    problems += page_problems(page)
-    texts = {f"{METADATA}/{name}" for name in TEXT_ROW.findall(page)}
-    texts |= {file.relative_to(root).as_posix() for file in (root / METADATA).rglob("*.txt")}
-    for path in [SETUP_PAGE, *sorted(texts - set(check_store_links.LINKS))]:
+    if setup.is_file():
+        page = check_store_links.read(setup)
+        problems += table_problems(page) + fact_problems(page)
+    else:
+        problems.append(f"{SETUP_PAGE} is missing")
+    texts = {*TEXTS, *(file.relative_to(root).as_posix() for file in (root / METADATA).rglob("*.txt"))}
+    for path in sorted(texts - set(check_store_links.LINKS)):
         if why := check_store_links.unready(root / path):
             problems.append(f"{path} {why}")
     problems += limit_problems(root)
@@ -120,6 +162,8 @@ def main() -> int:
         print(line)
     if not problems:
         print("The store texts are ready to paste.")
+        if first_release(REPO) is None:
+            print(f"No version is recorded as released. If one is in the store, set {FIRST_RELEASE} and run this again.")
     return 1 if problems else 0
 
 

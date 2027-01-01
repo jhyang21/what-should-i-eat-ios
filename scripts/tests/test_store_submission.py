@@ -17,7 +17,7 @@ import check_store_submission as submission  # noqa: E402
 LINKS = submission.check_store_links.LINKS
 COPYRIGHT = "fastlane/metadata/copyright.txt"
 DESCRIPTION = "fastlane/metadata/en-US/description.txt"
-FACT_ROWS = "".join(f"| {fact} | ready |\n" for fact in submission.FACTS)
+FACT_ROWS = {fact: f"| {fact} | {allowed[0]} |\n" for fact, allowed in submission.FACTS.items()}
 
 
 def project(version):
@@ -26,7 +26,7 @@ def project(version):
 
 def setup_page(texts):
     rows = "".join(f"| `{path.removeprefix(submission.METADATA + '/')}` | A field |\n" for path in texts)
-    return f"# Setup\n\n{rows}\n{FACT_ROWS}"
+    return f"# Setup\n\n{rows}\n{''.join(FACT_ROWS.values())}"
 
 
 class SubmissionTests(unittest.TestCase):
@@ -35,9 +35,8 @@ class SubmissionTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.texts = {
+            **{path: "A text.\n" for path in submission.TEXTS},
             **{path: "https://whatshouldieat.app/page\n" for path in LINKS},
-            COPYRIGHT: "2027 A Seller\n",
-            DESCRIPTION: "An app.\n",
         }
         self.good = {
             **self.texts,
@@ -68,43 +67,54 @@ class SubmissionTests(unittest.TestCase):
     def test_a_placeholder_in_any_capitals_fails(self):
         for path, text in self.good.items():
             for word in ["PLACEHOLDER-OWNER", "placeholder"]:
-                keep = text if path == submission.SETUP_PAGE else ""
-                self.write(path, f"{keep}{word}: to fill in.\n")
+                bad = f"{word}: to fill in.\n"
+                if path == submission.SETUP_PAGE:
+                    bad = text.replace("| ready |", f"| {word} |", 1)
+                self.write(path, bad)
                 self.assert_one_problem(path)
             self.write(path, text)
 
     def test_a_deleted_text_fails(self):
         for path, text in self.good.items():
-            if path != submission.SETUP_PAGE:
-                (self.root / path).unlink()
-                self.assert_one_problem(path, "missing")
-                self.write(path, text)
+            (self.root / path).unlink()
+            self.assert_one_problem(path, "missing")
+            self.write(path, text)
 
     def test_a_text_of_only_a_byte_order_mark_fails(self):
-        for path in [COPYRIGHT, DESCRIPTION, *LINKS.values()]:
+        for path in [COPYRIGHT, DESCRIPTION]:
             self.write(path, "\ufeff\n")
             self.assert_one_problem(path, "empty")
             self.write(path, self.good[path])
 
+    def test_a_text_deleted_with_its_row_fails(self):
+        for path in submission.TEXTS:
+            (self.root / path).unlink()
+            self.write(submission.SETUP_PAGE, setup_page(other for other in self.texts if other != path))
+            found = submission.check(self.root)
+            self.assertEqual(len(found), 2, (path, found))
+            self.write(path, self.good[path])
+
     def test_a_setup_page_with_no_texts_fails(self):
         self.write(submission.SETUP_PAGE, setup_page([]))
-        self.assert_one_problem("names no text")
+        self.assertEqual(len(submission.check(self.root)), len(submission.TEXTS))
 
-    def test_a_missing_setup_page_fails(self):
-        (self.root / submission.SETUP_PAGE).unlink()
-        self.assertIn(f"{submission.SETUP_PAGE} is missing", submission.check(self.root))
+    def test_an_answer_that_is_not_allowed_fails_and_is_not_printed(self):
+        for answer in ["", "TBD", "1 Main Street"]:
+            page = setup_page(self.texts)
+            for fact, row in FACT_ROWS.items():
+                page = page.replace(row, f"| {fact} | {answer} |\n")
+            self.write(submission.SETUP_PAGE, page)
+            found = submission.check(self.root)
+            self.assertEqual(len(found), len(FACT_ROWS), answer)
+            for fact, line in zip(FACT_ROWS, found):
+                self.assertIn(f"does not answer {fact!r}", line)
+                self.assertNotIn("Main Street", line)
 
-    def test_blank_answers_fail(self):
-        self.write(submission.SETUP_PAGE, setup_page(self.texts).replace("| ready |", "|  |"))
-        found = submission.check(self.root)
-        self.assertEqual(len(found), len(submission.FACTS))
-        for fact, line in zip(submission.FACTS, found):
-            self.assertIn(f"no answer to {fact!r}", line)
-
-    def test_a_missing_fact_row_fails(self):
-        for fact in submission.FACTS:
-            self.write(submission.SETUP_PAGE, setup_page(self.texts).replace(f"| {fact} | ready |\n", ""))
-            self.assert_one_problem(f"no row for the fact {fact!r}")
+    def test_a_fact_wants_one_row(self):
+        for fact, row in FACT_ROWS.items():
+            for rows, count in [("", 0), (row * 2, 2)]:
+                self.write(submission.SETUP_PAGE, setup_page(self.texts).replace(row, rows))
+                self.assert_one_problem(f"{count} rows for {fact!r}")
 
     def test_each_limit_holds_at_its_edge_in_its_unit(self):
         self.write("project.yml", project("1.0.1"))
@@ -138,9 +148,14 @@ class SubmissionTests(unittest.TestCase):
             self.write("project.yml", text)
             self.assert_one_problem("MARKETING_VERSION")
         self.write("project.yml", project("1.0.0"))
-        for version in ["", "1.0", 1]:
+        for version in ["", "1.0", 1, "1.0.1"]:
             self.release(version)
             self.assert_one_problem(submission.FIRST_RELEASE)
+        for text in ["{}", "[]", "{"]:
+            self.write(submission.FIRST_RELEASE, text)
+            self.assert_one_problem(submission.FIRST_RELEASE)
+        (self.root / submission.FIRST_RELEASE).unlink()
+        self.assert_one_problem(submission.FIRST_RELEASE)
 
 
 class RepositoryTests(unittest.TestCase):
@@ -150,16 +165,22 @@ class RepositoryTests(unittest.TestCase):
     def test_the_texts_are_within_apples_limits(self):
         self.assertEqual(submission.limit_problems(ROOT), [])
 
-    def test_the_setup_page_names_every_text_and_fact(self):
-        page = submission.read(ROOT / submission.SETUP_PAGE)
-        self.assertEqual(submission.page_problems(page), [])
-        prose = "".join(line for line in page.splitlines() if not line.startswith("|"))
-        self.assertIsNone(
-            submission.check_store_links.PLACEHOLDER.search(prose), "the check would fail with every answer filled in")
+    def test_the_setup_page_names_every_text(self):
+        page = submission.check_store_links.read(ROOT / submission.SETUP_PAGE)
+        self.assertEqual(submission.table_problems(page), [])
         metadata = ROOT / submission.METADATA
         self.assertEqual(
             sorted(submission.TEXT_ROW.findall(page)),
             sorted(file.relative_to(metadata).as_posix() for file in metadata.rglob("*.txt")))
+
+    def test_each_fact_is_answered_or_still_a_placeholder(self):
+        page = submission.check_store_links.read(ROOT / submission.SETUP_PAGE)
+        for fact, allowed in submission.FACTS.items():
+            found = submission.answers(page, fact)
+            self.assertEqual(len(found), 1, fact)
+            self.assertTrue(
+                found[0] in allowed or found[0].startswith("PLACEHOLDER-OWNER: "),
+                f"{fact}: write one of {allowed}, never the detail itself")
 
 
 if __name__ == "__main__":

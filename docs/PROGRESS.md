@@ -30,9 +30,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
       and put each https address in
       `fastlane/metadata/en-US/privacy_url.txt` and `support_url.txt`. Every TestFlight run fails until both are set
       (`scripts/ci/check_store_links.py`)
-- [ ] Before submission: the copyright line and the EU trader answers
+- [ ] Before submission: the copyright line, the price and the EU trader answers
       (`docs/store/app-store-connect.md`); `scripts/check_store_submission.py`
       fails until they are filled in
+- [ ] When the app first goes live, write its version in
+      `docs/store/first-release.json` (same page, "What's New")
 - [ ] Turn off Mac and Vision Pro in App Store Connect (same page; no check
       can see it)
 - [ ] Say whether a typed restriction in the phone's backup counts as health
