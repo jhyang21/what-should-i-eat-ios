@@ -7,6 +7,9 @@
 
 `large` and `small` are the screenshot tour's two phones. `newest` is the
 last phone in simctl's list, for ci.yml, whose tests do not mind the size.
+When the newest iOS runtime holds no phone it can use (a runner image with a
+half-installed runtime), `newest` takes the next one down; every other mode
+fails, as the pictures must come from the newest iOS.
 `--pixels` is a phone whose screen is exactly that many pixels, for the
 store shots (docs/store/screenshot-plan.md): it takes no near size, and
 fails with every phone it saw.
@@ -16,8 +19,8 @@ two shapes, so it is neither the largest nor the smallest phone, and the
 app's pictures and baselines are of phones with one.
 
 Prints `udid=`, `name=` and `runtime=` lines (for $GITHUB_OUTPUT). Uses the
-newest iOS runtime at or above the deployment target, so both legs of the
-tour run the same iOS. Screen size comes from each device type's
+newest iOS runtime, never one below the deployment target, so both legs of
+the tour run the same iOS. Screen size comes from each device type's
 profile.plist or capabilities.plist (points = pixels / scale), not from
 names, so a new iPhone or a new Xcode needs no edit here. Fails, listing what
 it saw, if no device or no screen size can be read.
@@ -106,9 +109,10 @@ def key_outline(value, prefix="", depth=0):
     return paths
 
 
-def phones_on_newest(listing, profiles):
-    """(version, phones): every available iPhone that does not
-    fold, in simctl's order, on the newest iOS runtime."""
+def phones_on_newest(listing, profiles, fall_back=False):
+    """(version, phones): every available iPhone that does not fold, in
+    simctl's order, on the newest iOS runtime; with `fall_back`, on the
+    newest one that holds such a phone."""
     runtimes = sorted(
         (version, runtime_id)
         for runtime_id in listing.get("devices", {})
@@ -116,22 +120,23 @@ def phones_on_newest(listing, profiles):
     )
     if not runtimes:
         raise PickError(f"no iOS runtime at or above {MIN_IOS[0]}.{MIN_IOS[1]}: {sorted(listing.get('devices', {}))}")
-    version, runtime_id = runtimes[-1]
-    phones = [
-        device for device in listing["devices"][runtime_id]
-        if device.get("isAvailable") and device.get("name", "").startswith("iPhone")
-        and not folds(device["name"], profiles.get(device.get("deviceTypeIdentifier", ""), {}))
-    ]
-    if not phones:
-        raise PickError(f"no available iPhone on {runtime_id} that does not fold")
-    return version, phones
+    tried = runtimes[::-1] if fall_back else runtimes[-1:]
+    for version, runtime_id in tried:
+        phones = [
+            device for device in listing["devices"][runtime_id]
+            if device.get("isAvailable") and device.get("name", "").startswith("iPhone")
+            and not folds(device["name"], profiles.get(device.get("deviceTypeIdentifier", ""), {}))
+        ]
+        if phones:
+            return version, phones
+    raise PickError(f"no available iPhone that does not fold on {', '.join(runtime_id for _, runtime_id in tried)}")
 
 
 def choose(listing, profiles, mode):
     """The device to use and its iOS version. `listing` is `simctl list -j`
     output; `profiles` maps a device type identifier to its profile dict;
     `mode` is one of MODES or a (width, height) in pixels."""
-    version, phones = phones_on_newest(listing, profiles)
+    version, phones = phones_on_newest(listing, profiles, fall_back=mode == "newest")
     major, minor, patch = version
     version = f"{major}.{minor}" + (f".{patch}" if patch else "")
     if mode == "newest":

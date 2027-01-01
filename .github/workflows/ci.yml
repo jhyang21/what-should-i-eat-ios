@@ -421,7 +421,7 @@ jobs:
       - name: Placeholder secrets
         run: cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
 
-      # Picks by the tour's rule: the newest iOS runtime, never below the
+      # The newest iOS runtime that holds a phone it can use, never below the
       # deployment target, and no phone that folds.
       - name: Discover an iPhone simulator
         id: sim

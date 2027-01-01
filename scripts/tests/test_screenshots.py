@@ -89,6 +89,23 @@ class PickSimulator(unittest.TestCase):
         with self.assertRaises(pick_simulator.PickError):
             pick_simulator.choose(listing, PROFILES, "large")
 
+    def test_newest_passes_over_a_runtime_with_no_phone_it_can_use(self):
+        """A half-installed runtime on a new runner image must not stop CI.
+        The pictures still come from the newest iOS or not at all."""
+        for left in ([], [device("iPhone Gone", "small", available=False)], [device("iPhone Duo", "duo")],
+                     [device("iPad Pro", "pad")]):
+            listing = self.listing()
+            listing["devices"][RT27] = left
+            with self.subTest(left=left):
+                picked, version = pick_simulator.choose(listing, PROFILES, "newest")
+                self.assertEqual((picked["name"], version), ("iPhone A", "26.2"))
+                for mode in ("large", "small", (1206, 2622)):
+                    with self.assertRaises(pick_simulator.PickError):
+                        pick_simulator.choose(listing, PROFILES, mode)
+        del listing["devices"][RT26]
+        with self.assertRaises(pick_simulator.PickError):
+            pick_simulator.choose(listing, PROFILES, "newest")
+
     def test_no_mode_picks_a_phone_that_folds(self):
         """By name even when its plists give no size, and by shape under
         another name, whichever display its plist gives."""

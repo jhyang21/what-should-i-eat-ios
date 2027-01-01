@@ -2128,7 +2128,8 @@ the row says otherwise.
   - *The key* is a hash of every Apple build input (every tracked path not
     on `.github/not-apple-inputs.txt`; `.github/` and `scripts/ci/`
     always) and every path on `.github/tour-inputs.txt`: the tour's
-    scripts and what they import. A test follows the imports of every
+    scripts and what they import, without the two store-shot scripts
+    that share their folder. A test follows the imports of every
     script the tour runs and fails on one outside the key. So a change to
     docs or to the lint alone does not tour again, and any doubt means a
     tour.

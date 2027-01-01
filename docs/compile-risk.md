@@ -1154,8 +1154,11 @@ once and a person has looked at both sets.
    app's language, region and text size.
 2. `UITests/StoreShotCapture.swift`, `atRest` — `XCUIScreen.main.screenshot()`
    must give equal `pngRepresentation` bytes for an unchanged screen. If it
-   does not, no shot is ever taken; compare pixels instead. Apple's map must
-   also come to rest within `maxShots`.
+   does not, no shot is ever taken; compare pixels instead.
+   Apple's map may never give three equal shots in a row. After `maxShots`
+   the capture fails with "`<fixture>`: the screen still changed after 30
+   shots" and writes no file, so the check also reports that shot as
+   missing. It never saves a moving frame.
 3. `UITests/StoreShotCapture.swift`, `take` — `XCUIApplication.snapshot()`
    must return the elements of Apple's map on `store-nearby-apple-map`
    without an error.
@@ -1169,5 +1172,9 @@ once and a person has looked at both sets.
    works on Xcode 27.2. We found no Apple page that lists its
    options; the run keeps
    `simctl help status_bar` in `build/logs/status-bar-help.txt`.
-7. `pick_simulator.py --pixels` — the runner image must hold an iPhone of
+7. `XCUIScreen.main.screenshot().pngRepresentation` may hold 16 bits a
+   channel. `store_shots.py flatten` then writes 8 when it drops an alpha
+   channel, so colors lose their finer steps; it leaves a picture without
+   one as it is. Read the depth of the first run's pictures.
+8. `pick_simulator.py --pixels` — the runner image must hold an iPhone of
    1206 x 2622 and one of 1320 x 2868.

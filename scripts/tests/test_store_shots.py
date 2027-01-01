@@ -123,7 +123,7 @@ class ASet(unittest.TestCase):
         (self.folder / "large").rmdir()
         self.assert_one("large: no such folder")
 
-    def test_flatten_drops_an_opaque_alpha_channel_and_changes_no_color(self):
+    def test_flatten_drops_an_opaque_alpha_channel_and_keeps_8_bit_colors(self):
         self.write("medium", "01-reveal-guided.png", (1206, 2622), "RGBA", (10, 20, 30, 255), icc_profile=b"profile")
         self.assertEqual(store_shots.flatten(self.folder, PLAN), [])
         self.assertEqual(self.check(), [])

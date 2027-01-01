@@ -12,6 +12,10 @@
 
 # The tour's own scripts and their data.
 scripts/screenshots/**
+# The store shots' scripts (store-shots.yml). No tour job runs or imports
+# either, and test_tour_record.py fails if one does.
+!scripts/screenshots/run_store_shots.sh
+!scripts/screenshots/store_shots.py
 # tour_scope.py reads the workflow's trigger paths with it.
 scripts/ci_workflow.py
 # tour_plan.py and the scripts that import it read the committed JSON files with it.

@@ -121,7 +121,7 @@ def set_problems(folder, size, names):
 def flatten(folder, plan):
     """A simulator screenshot can carry an alpha channel that is opaque
     throughout. Dropping it keeps the color profile, and writes 8 bits a
-    channel."""
+    channel: a 16-bit picture loses its finer steps of color."""
     problems = []
     for path in (Path(folder) / entry["name"] / name for entry in plan["sets"] for name in file_names(plan)):
         image = png(path) if path.is_file() else None
