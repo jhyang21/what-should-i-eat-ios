@@ -294,14 +294,14 @@ SPLIT_UNIT = re.compile(r"(?:\d|\))[ ](?:mi|km|m|ft|min|mins|h|hr|hrs|s|ms)\b")
 # A spaced dot in a literal can start a line or end up alone on one; WSIEDesign
 # joins short facts in one place (DesignDoc.md, section 2, Place row).
 SPACED_DOT = re.compile(r"[ \u00a0]·|·[ \u00a0]|·\\u\{00A0\}|\\u\{00A0\}·")
-SPACED_DOT_MESSAGE = "a spaced dot in copy; join the facts with WSIEMetaLine.joined, which keeps each dot on its fact"
+SPACED_DOT_MESSAGE = "a spaced dot in copy; join the facts with WSIEMetaLine, the one place that decides where a line may break beside the dot"
 
 # A soft hyphen belongs only in drawn text, so one file writes it, one view
 # draws it, and text a person can copy never holds it (DesignDoc.md, section 6).
 SOFT_HYPHEN = re.compile(r"\u00ad|\\u\{0*AD\}|&shy;", re.I)
 SOFT_HYPHEN_MESSAGE = "a soft hyphen outside WordBreaks.swift; add the word to WSIEWordBreaks.table"
 WORD_BREAKS_USE = re.compile(r"\bWSIEWordBreaks\b")
-WORD_BREAKS_MESSAGE = "WSIEWordBreaks used outside WSIEWords, whose VoiceOver label is the plain text; draw the text with WSIEWords"
+WORD_BREAKS_MESSAGE = "WSIEWordBreaks used outside WSIEWords, which keeps the soft hyphens out of what VoiceOver reads; draw the text with WSIEWords"
 TEXT_SELECTION = re.compile(r"\.textSelection\s*\(")
 TEXT_SELECTION_MESSAGE = "selectable text can be copied with soft hyphens in it; WSIEWords draws titles and names with them"
 BIG_TEXT = re.compile(r"\.wsieText\s*\(\s*WSIEType\s*\.\s*(title|display)\b")

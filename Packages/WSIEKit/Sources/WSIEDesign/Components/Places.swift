@@ -111,13 +111,19 @@ public struct WSIEPlaceRow<Rating: View>: View {
 }
 
 /// Short facts on one line, "0.3 mi · 6 min walk · $$": the one place they
-/// are joined, so no dot ends a line or stands alone on one. The design lint
-/// refuses a spaced dot anywhere else.
+/// are joined. The design lint refuses a spaced dot anywhere else.
 public nonisolated enum WSIEMetaLine {
     /// The dot holds on to the fact after it with a no-break space, so a
-    /// line that wraps breaks before the dot.
+    /// line that wraps breaks before the dot, and no dot ends a line.
     public static func joined(_ facts: [String]) -> String {
         facts.joined(separator: " ·\u{00A0}")
+    }
+
+    /// The answer card's eyebrow, with plain spaces: the tour's audit called
+    /// one with a no-break space after the dot clipped (DesignDoc.md,
+    /// section 6).
+    public static func eyebrow(_ facts: [String]) -> String {
+        facts.joined(separator: " · ")
     }
 
     /// `stacked` at accessibility sizes: each fact on a line of its own, and

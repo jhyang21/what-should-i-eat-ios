@@ -1087,42 +1087,27 @@ cancel.
 
 ## 11. Words and row layouts (branch `fix/text-breaks`)
 
-Written from memory; none of it has met Apple's SDK. The first `macos` job
-that builds WSIEDesign and runs `WordsAndLayoutTests` retires the compile
-half of each entry.
+Screenshots run 53096473945 built `Words.swift` and retired its entries. Its
+pictures answered what Apple's page does not say: `onGeometryChange` runs
+its action for the first value too. `settings-acknowledgements` at small-ax3
+opens with "Acknowledge-ments" broken at a syllable, with its hyphen.
 
-1. `WordBreaks.swift`, `WSIEWords`: SwiftUI's `Text` must break a line at a
-   soft hyphen (U+00AD) and draw a hyphen there, and draw nothing at one it
-   does not break at. No Apple page found says so. If it does not, `Text`
-   needs an attributed string with a hyphenation factor, or the hyphens
-   placed by our own measure. Removed when the first tour's `gallery-type`
-   pictures show "ACKNOWLEDGEMENTS" broken at syllables with a hyphen in
-   every configuration.
-2. `WSIEWords`: `ViewThatFits(in: .horizontal)` must compare the ideal width
-   that `WSIEWidestWordLayout.sizeThatFits` returns for a nil width, and
-   take the last view when none fits. Removed by the same pictures, with
-   "Soup" and the dish names on that page whole.
-3. `WSIEWidestWordLayout.explicitAlignment(of:in:proposal:subviews:cache:)`:
-   the signature for `VerticalAlignment`, and `ViewThatFits` passing its
-   child's guide on, so a heading beside a button lines up on its first
-   line. Removed when a sheet's top row at default size shows the title and
-   "Close" on one baseline.
-4. `WSIETitleRow` (`Components/SheetTopRow.swift`): the layout asks its
+1. `WSIETitleRow` (`Components/SheetTopRow.swift`): the layout asks its
    title for its ideal width and gets the longest word. Removed when
    `settings-acknowledgements` at small-ax3 shows "Close" under the title
    and the other sheets at default size show it beside theirs.
-5. `WSIEEqualColumns` inside `ViewThatFits`, `WSIEAlternativeTiles`: tiles
+2. `WSIEEqualColumns` inside `ViewThatFits`, `WSIEAlternativeTiles`: tiles
    placed with a full height proposal must fill it through
    `frame(maxHeight: .infinity)`. Removed when `alternativesLineUp` passes
    on `gallery-dish`, `reveal-guided` and `reveal-long-names`.
-6. `WSIEAtLeastSquare` (`Components/Places.swift`): the badge must fill the
+3. `WSIEAtLeastSquare` (`Components/Places.swift`): the badge must fill the
    width it is placed with. Removed when `numbersAreRound` passes on
    `gallery-places`, `gallery-map` and `nearby-yelp`.
-7. `UITests`: `screenElements` must return the new ids on containers
+4. `UITests`: `screenElements` must return the new ids on containers
    (`alternative.tile`) and on text (`place.row.name`), and the frame of a
    `Text` with several lines must be its whole height. Removed when the
    checks named here and `longNamesShowWhole` pass.
-8. `WSIEProviderAttribution` (`Components/Places.swift`): a count with
+5. `WSIEProviderAttribution` (`Components/Places.swift`): a count with
    `fixedSize()` inside `WSIEFlowLayout` must keep its one line and its
    ideal width, and a row whose rating is empty must get no extra space from
    the stack around it. Removed when `yelpAttribution` passes on
@@ -1130,9 +1115,8 @@ half of each entry.
    second, the picture of its last row at small-ax3 shows "99,999 reviews"
    whole beside the stars, and the Apple Maps row on `gallery-places` shows
    equal space above and below.
-9. `WSIEAlternativeTiles` and `WSIEWords`: the audit changes the text size
-   while it looks, and each of these may then swap a view for another: a
-   tile's button for a row's, plain text for hyphenated. A swapped view can
+6. `WSIEAlternativeTiles`: the audit changes the text size while it looks,
+   and this may then swap a tile's button for a row's. A swapped view can
    lose its element (`WSIETitleRow`), and a finding with no element fails
    the tour. If one does on these states, draw both forms from one layout,
    as `WSIETitleRow` does. Removed when a full tour, every state in every

@@ -45,9 +45,24 @@ import Testing
         #expect(WSIEMetaLine.joined([]) == "")
     }
 
+    @Test func theEyebrowHasPlainSpaces() {
+        #expect(WSIEMetaLine.eyebrow(["Thai", "Rice plate"]) == "Thai · Rice plate")
+    }
+
     @Test func stackedFactsHaveNoDot() {
         #expect(WSIEMetaLine.text(["0.3 mi", "$$"], stacked: true) == "0.3 mi\n$$")
         #expect(WSIEMetaLine.text(["0.3 mi", "$$"], stacked: false) == "0.3 mi ·\u{00A0}$$")
+    }
+}
+
+@Suite struct WordsSolverTests {
+    @Test func aWordStaysWholeInAColumnAsWideAsItself() {
+        #expect(!WSIEWordsSolver.breaks(longestWord: 200, width: 200))
+        #expect(!WSIEWordsSolver.breaks(longestWord: 272.1 - 60 - 12, width: 200.1))
+    }
+
+    @Test func aWordWiderThanItsColumnBreaks() {
+        #expect(WSIEWordsSolver.breaks(longestWord: 200.34, width: 200))
     }
 }
 

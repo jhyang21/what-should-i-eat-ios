@@ -889,6 +889,17 @@ Haptics setting turns them all off; there is no in-app switch.
   fits and with soft hyphens (U+00AD) where it does not. The syllables are
   data: `WSIEWordBreaks.table`. Nothing scales down. Catalogue text, copied
   text, shared text and VoiceOver keep the plain word.
+  - It is one `Text` at every size; only its string changes. A word too
+    wide may be drawn plain for a frame, until the layout has measured it.
+  - Do not swap two texts, plain and hyphenated, with `ViewThatFits`. The
+    audit then says the text cannot change size (`dynamicType`), as it did
+    of "Acknowledgements" and a licence notice (screenshots run
+    53090292508). Run 53096473945 drew "Acknowledgements" six ways on
+    `gallery-type`. The audit flagged both rows that swapped two texts,
+    with a VoiceOver label and without. It flagged no row with one text:
+    one that never changed, and three whose string changed, with no label
+    or with a label that came on at the change, set on the view (as
+    `WSIEWords` does) or on the `Text` itself.
   - `scripts/tests/test_word_breaks.py` measures, in the shipped fonts,
     every dish name, fixed title and licence word against its narrowest
     column at each text size, and fails for one that overflows with no
@@ -908,10 +919,18 @@ Haptics setting turns them all off; there is no in-app switch.
     faces. `test_font_metrics.py` keeps some of those widths for each face.
   - The answer card's eyebrow is plain text. On a 375 pt screen each of its
     words fits whole at every size, and the same test fails when a new
-    cuisine or format does not. On a 320 pt screen a few break after any
-    letter at AX4 and AX5. Through `WSIEWords` the audit reported
-    "VIETNAMESE · NOODLE SOUP" as clipped in all four configurations, with
-    every letter drawn whole (screenshots run 53054772008).
+    cuisine or format does not. By the same measure, on a 320 pt screen
+    (Display Zoom) "Salvadoran" at AX4 and AX5, and "Vietnamese",
+    "Caribbean", "Taiwanese" and "Shareable" at AX5, may break after any
+    letter.
+  - The eyebrow's dot has a plain space on each side
+    (`WSIEMetaLine.eyebrow`). With a no-break space after it the audit
+    reported "VIETNAMESE · NOODLE SOUP" as clipped, with every letter drawn
+    whole, through `WSIEWords` (screenshots run
+    53054772008) and as plain text (run 53090292508). Run 53096473945 drew
+    that text three ways on `gallery-type`: the audit flagged the one with
+    the no-break space after the dot, and neither the one with plain spaces
+    nor the one with the no-break space before it.
   - The lint refuses `title` or `display` text set with `.wsieText`, a soft
     hyphen in any other file, `WSIEWordBreaks` outside `WSIEWords`, and
     `.textSelection`, which would copy the soft hyphens.

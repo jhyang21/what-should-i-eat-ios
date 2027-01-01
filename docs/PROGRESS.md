@@ -41,8 +41,15 @@ entry when its check lands.
 - **A long word in body text** (UI engineer). At AX3 to AX5 a word wider
   than its column breaks after any letter, with no hyphen, in text that does
   not go through `WSIEWords`: reasons, notes, meta lines and state messages.
-  `test_word_breaks.py` measures none of these. Closed when body text breaks at syllables too and that test
-  measures it (`design/DesignDoc.md`, section 6).
+  `test_word_breaks.py` measures none of these. Closed when body text breaks
+  at syllables too and that test measures it (`design/DesignDoc.md`,
+  section 6).
+- **Long eyebrow words on a 320 pt screen** (design). With Display Zoom on
+  the smallest iPhone, five words of the answer card's eyebrow may break
+  after any letter at AX4 or AX5 (`design/DesignDoc.md`, section 6, names
+  them), because the eyebrow is plain text. It can go through `WSIEWords`
+  again now that its dot has plain spaces. Closed by a follow-up change that
+  does so and passes the full tour.
 - **Contrast of a text with its own VoiceOver label** (tour maintainer). The
   audit does not report on a text whose label is set, and `WSIEWords` still
   sets one on text drawn with break marks and on the question prompt. Closed
@@ -97,9 +104,10 @@ entry when its check lands.
   (`AUDIT_RETRY_CEILING`), so a second timeout in the same configuration
   fails the tour. The cause is unknown; neither the ceiling nor the limit
   changes until a run measures it.
-- **The reveal eyebrow can start a line with its dot** (design). At
-  small-ax3 "VIETNAMESE · NOODLE SOUP" wraps with "·" at the start of line
-  two. Closed when the dot stays at the end of line one or goes at a wrap.
+- **The reveal eyebrow can start a line with its dot** (design). By the
+  measure of `test_word_breaks.py`, a cuisine that fills its line sends the
+  dot to line two: on a 375 pt screen "Southern & BBQ" at AX3, and
+  "Vietnamese" and "Salvadoran" at AX5. Closed when the dot goes at a wrap.
 - **Licence text hyphenates ordinary words** (design). At small-ax3 the
   acknowledgements break "docu-mentation" and "con-ditions" across lines.
   Closed when only a word wider than its line is hyphenated.

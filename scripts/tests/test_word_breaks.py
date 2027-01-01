@@ -107,9 +107,10 @@ def width(text, style_name, size):
         + tracking * len(drawn)
 
 
-# The rows of `shipped()` a plain `Text` draws: each word must fit whole. Add a
-# row here when its view stops using `WSIEWords`; nothing checks that.
-PLAIN = {"the answer card's eyebrow"}
+# The rows of `shipped()` a plain `Text` draws: each word must fit whole.
+# Only the eyebrow's row is checked against its view.
+EYEBROW = "the answer card's eyebrow"
+PLAIN = {EYEBROW}
 
 
 def table_entries():
@@ -176,8 +177,7 @@ def shipped():
     formats = [readable(f) for f in vocabulary["formats"]]
     questions = vocabulary["questions"]
     options = [o["label"] for q in questions for o in q["options"]]
-    joined = [f"·\u00a0{f}" for f in formats]
-    detail = [*cuisines, *formats, *joined, "Closest match"]
+    detail = [*cuisines, *formats, "Closest match"]
     full = columns(PAGE, PAGE)
     row = columns(TILE_ROW, TILE_ROW)
     return [
@@ -189,7 +189,7 @@ def shipped():
         ("a tile's dish name, in a row", "callout", row, names),
         ("a tile's detail, in a row", "footnote", row, detail),
         ("a tile's Wildcard tag, in a row", "eyebrow", row, ["Wildcard"]),
-        ("the answer card's eyebrow", "eyebrow", full, cuisines + formats + joined),
+        (EYEBROW, "eyebrow", full, cuisines + formats),
         ("the places title", "title", full, terms + cuisines),
         ("a question", "title", full, [q["prompt"] for q in questions]),
         ("an answer", "headline", columns(OPTION, OPTION_ROW), options),
@@ -240,6 +240,11 @@ class WordBreakTests(unittest.TestCase):
                               + ("draw it with WSIEWords and take it out of PLAIN" if what in PLAIN
                                  else f"add or move a break in {BREAKS.name}")
                               for (what, piece), over in sorted(problems.items())])
+
+    def test_the_eyebrow_is_measured_as_it_is_drawn(self):
+        card = read(DESIGN / "Components/Dish.swift")
+        drawn = re.findall(r"\b(Text|WSIEWords)\(eyebrow\b", card)
+        self.assertEqual(["Text" if EYEBROW in PLAIN else "WSIEWords"], drawn)
 
     def test_the_table_holds_only_words_that_need_it(self):
         needed = {re.sub(r"^\W+|\W+$", "", word).lower() for _, style_name, by_size, texts in self.shipped

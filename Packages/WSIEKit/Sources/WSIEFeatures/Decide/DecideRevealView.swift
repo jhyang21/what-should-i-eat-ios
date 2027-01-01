@@ -336,7 +336,7 @@ enum DecideRevealCopy {
 
     /// `CUISINE · FORMAT` (the eyebrow style sets the case).
     static func eyebrow(_ dish: Dish, _ vocabulary: Vocabulary) -> String {
-        WSIEMetaLine.joined([cuisine(dish, vocabulary), words(dish.format)].compactMap { $0 })
+        WSIEMetaLine.eyebrow([cuisine(dish, vocabulary), words(dish.format)].compactMap { $0 })
     }
 
     /// A tile: the cuisine under the name, or "Wildcard" on the wildcard.

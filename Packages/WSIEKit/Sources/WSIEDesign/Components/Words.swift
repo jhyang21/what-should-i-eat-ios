@@ -6,6 +6,13 @@ import SwiftUI
 /// (`WSIEWordBreaks`). VoiceOver reads the plain text. Every title and dish
 /// name goes through it; the design lint refuses `title` and `display` text
 /// set another way.
+///
+/// It is one `Text` at every size, and only its string changes. The tour's
+/// audit changes the text size while it looks, and says of a text swapped
+/// for another that it cannot change size. The view learns the answer only after the layout has placed the
+/// text, so a word too wide may be drawn plain for a frame first. Its label
+/// is on only where VoiceOver must read something other than the text drawn:
+/// a label on every text hid it from the tour's contrast audit.
 public struct WSIEWords: View {
     /// The width it asks for where its parent offers any.
     public nonisolated enum Ideal: Sendable {
@@ -24,6 +31,7 @@ public struct WSIEWords: View {
     private let isHeader: Bool
     private let spoken: String?
     private let id: String?
+    @State private var breaks = false
 
     /// - Parameters:
     ///   - spoken: what VoiceOver reads where it needs more than `text`
@@ -48,43 +56,23 @@ public struct WSIEWords: View {
     }
 
     public var body: some View {
-        switch ideal {
-        case .word:
-            fitted
-        case .piece, .line:
-            WSIEWidestWordLayout {
-                fitted
-                measure(ideal == .piece ? WSIEWordBreaks.pieces(text) : [text])
-            }
-        }
-    }
-
-    @ViewBuilder private var fitted: some View {
-        let drawn = WSIEWordBreaks.drawn(text)
-        if drawn == text {
-            whole
-        } else {
-            ViewThatFits(in: .horizontal) {
-                whole
-                label(drawn)
-            }
-        }
-    }
-
-    private var whole: some View {
-        WSIEWidestWordLayout {
-            label(text)
+        let shown = breaks ? WSIEWordBreaks.drawn(text) : text
+        WSIEWordsLayout {
+            Text(shown)
+                .wsieText(style, color: color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text(verbatim: spoken ?? text), isEnabled: (spoken ?? text) != shown)
+                .accessibilityAddTraits(isHeader ? .isHeader : [])
+                .wsieIdentifier(id)
             measure(WSIEWordBreaks.words(text))
+            switch ideal {
+            case .word: EmptyView()
+            case .piece: measure(WSIEWordBreaks.pieces(text))
+            case .line: measure([text])
+            }
+            Color.clear
+                .onGeometryChange(for: Bool.self) { $0.size.width > 0 } action: { breaks = $0 }
         }
-    }
-
-    private func label(_ shown: String) -> some View {
-        Text(shown)
-            .wsieText(style, color: color)
-            .fixedSize(horizontal: false, vertical: true)
-            .wsieSpoken(spoken ?? text, over: shown)
-            .accessibilityAddTraits(isHeader ? .isHeader : [])
-            .wsieIdentifier(id)
     }
 
     /// Hidden text as wide as the widest of `parts`.
@@ -95,38 +83,49 @@ public struct WSIEWords: View {
     }
 }
 
-private extension View {
-    /// `accessibilityLabel` where VoiceOver must read something other than
-    /// `shown`; otherwise the text keeps its own label. A label set on every
-    /// text hid it from the tour's contrast audit.
-    @ViewBuilder func wsieSpoken(_ spoken: String, over shown: String) -> some View {
-        if spoken == shown {
-            self
-        } else {
-            accessibilityLabel(spoken)
-        }
+/// Whether a text must break a word. Pure, for tests.
+nonisolated enum WSIEWordsSolver {
+    /// Less than a pixel: a column as wide as the word, less what the
+    /// arithmetic of a row loses, still holds it.
+    private static let roundingError: CGFloat = 0.1
+
+    static func breaks(longestWord: CGFloat, width: CGFloat) -> Bool {
+        longestWord > width + roundingError
     }
 }
 
-/// Lays out its first view, and asks for the ideal width of its second, a
-/// hidden measure, where the parent offers any width. A width that is offered
-/// goes to the first view as it is.
-nonisolated struct WSIEWidestWordLayout: Layout {
+/// Lays out `WSIEWords`: the text first, then hidden text it measures, then a
+/// flag.
+/// - The first hidden text is as wide as the longest whole word. The last is
+///   as wide as the view asks to be when its parent offers any width; it may
+///   be the same one.
+/// - The flag is a point wide where the longest word is wider than the offered
+///   width, and has no width where it fits. The string drawn does not change
+///   the word's width, and no parent here offers a width that depends on it,
+///   so the answer cannot flip back.
+///
+/// A width that is offered goes to the text as it is.
+nonisolated struct WSIEWordsLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard proposal.width == nil else { return subviews[0].sizeThatFits(proposal) }
-        let width = subviews[1].sizeThatFits(ProposedViewSize(width: nil, height: nil)).width
+        let width = subviews[subviews.count - 2].sizeThatFits(.unspecified).width // design-lint: allow an index, not a size
         return CGSize(width: width, height: subviews[0].sizeThatFits(ProposedViewSize(width: width, height: nil)).height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let offered = ProposedViewSize(width: proposal.width ?? bounds.width, height: nil)
-        subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: offered)
-        subviews[1].place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: nil, height: nil))
+        let width = proposal.width ?? bounds.width
+        let breaks = WSIEWordsSolver.breaks(longestWord: subviews[1].sizeThatFits(.unspecified).width, width: width)
+        for measure in subviews.dropFirst().dropLast() {
+            measure.place(at: bounds.origin, anchor: .topLeading, proposal: .unspecified)
+        }
+        subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: width, height: nil))
+        subviews[subviews.count - 1].place(
+            at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: breaks ? 1 : 0, height: 1))
     }
 
-    /// The first view's own baselines, so a row can align on them. Any other
-    /// guide stays implicit: a value here would make a stack or frame around
-    /// the text line up on the text's own top or centre.
+    /// The text's own baselines, so a row can align on them. Any other guide
+    /// stays implicit: a value here would make a stack or frame around the
+    /// text line up on the text's own top or centre.
     func explicitAlignment(
         of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
     ) -> CGFloat? {
