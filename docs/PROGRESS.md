@@ -39,6 +39,12 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
       can see it)
 - [ ] Say whether a typed restriction in the phone's backup counts as health
       information in iCloud (`docs/store/submission-audit.md`, M12)
+- [ ] App icon: commit the real art as
+      `App/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, 1024 x 1024, no
+      alpha; today's is a placeholder (owner: the repo owner). Every
+      TestFlight run fails until then (`scripts/ci/check_app_icon.py`); CI
+      only warns (`--known-gap`). Closed when the real art is committed; the
+      check then runs as a hard rule in CI too
 - [ ] Supabase: CLI login; function secrets `YELP_API_KEY`,
       `WSIE_IP_HASH_KEY`, `WSIE_ATTEST_MODE=grace`; run `wsie_` table SQL
 

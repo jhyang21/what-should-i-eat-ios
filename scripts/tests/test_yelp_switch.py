@@ -1,5 +1,5 @@
 """The Yelp switch (docs/app-spec.md, 2.1): one place sets it, one place reads it, and the
-store texts and the privacy manifest say what the shipped value does.
+store texts, the privacy manifest and the location prompt say what the shipped value does.
 
 It reads names, not meaning. Known limits:
 - A conditional line in the generated Secrets.xcconfig, or a script that builds the setting's
@@ -26,6 +26,7 @@ import check_archive_switch  # noqa: E402
 
 SETTING = "YELP_PROVIDER_ENABLED"
 INFO_KEY = "YelpProviderEnabled"
+PURPOSE_KEY = "NSLocationWhenInUseUsageDescription"
 CONFIG = "Config/App.xcconfig"
 INFO = "App/Info.plist"
 COMPOSITION_ROOT = "App/AppEnvironment.swift"
@@ -119,7 +120,8 @@ def problems(files):
     for name in ("Config/Debug.xcconfig", "Config/Release.xcconfig"):
         if code_lines(files[name])[-1:] != ['#include "App.xcconfig"']:
             found.append(f"{name}: must include App.xcconfig last, so nothing overrides it")
-    if plistlib.loads(files[INFO].encode()).get(INFO_KEY) != f"$({SETTING})":
+    info = plistlib.loads(files[INFO].encode())
+    if info.get(INFO_KEY) != f"$({SETTING})":
         found.append(f"{INFO}: {INFO_KEY} must be $({SETTING})")
 
     # One place reads it and builds the provider.
@@ -145,6 +147,9 @@ def problems(files):
             found.append(f"{MANIFEST}: {data_type} does not match Yelp {state}")
         if (f"\n| {row} | Yes |" in files[ANSWERS]) != asks_yelp:
             found.append(f"{ANSWERS}: the row for {row} does not match Yelp {state}")
+    purpose = info.get(PURPOSE_KEY, "")
+    if "Apple Maps" not in purpose or ("Yelp" in purpose) != asks_yelp:
+        found.append(f"{INFO}: {PURPOSE_KEY} must name Apple Maps, and Yelp only when it is on; Yelp is {state}")
     for name in PUBLIC_TEXTS:
         if ("yelp" in files[name].lower()) != asks_yelp:
             found.append(f"{name}: {'does not name' if asks_yelp else 'names'} Yelp, but Yelp is {state}")
@@ -185,7 +190,7 @@ class YelpSwitch(unittest.TestCase):
         value = re.search(rf"^{SETTING} = (YES|NO)$", self.files[CONFIG], re.MULTILINE)[1]
         flipped = "NO" if value == "YES" else "YES"
         found = self.after(CONFIG, f"{SETTING} = {value}", f"{SETTING} = {flipped}")
-        for name in (MANIFEST, ANSWERS, DESCRIPTION, SETTINGS_FIXTURE, *PUBLIC_TEXTS):
+        for name in (INFO, MANIFEST, ANSWERS, DESCRIPTION, SETTINGS_FIXTURE, *PUBLIC_TEXTS):
             self.assert_names(name, found)
 
     def test_the_patch_turns_the_switch_and_every_text(self):
@@ -225,6 +230,9 @@ class YelpSwitch(unittest.TestCase):
 
     def test_an_info_plist_with_a_value_of_its_own(self):
         self.assert_names(INFO, self.after(INFO, f"$({SETTING})", "YES"))
+
+    def test_a_location_prompt_that_does_not_say_who_gets_it(self):
+        self.assert_names(PURPOSE_KEY, self.after(INFO, "Apple Maps", "a search service"))
 
     def test_a_second_decider(self):
         for line in (f'let on = info["{INFO_KEY}"]', "let yelp = YelpEdgeProvider(config: nil)",

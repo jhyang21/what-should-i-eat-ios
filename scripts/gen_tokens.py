@@ -6,11 +6,14 @@
 Outputs:
     Packages/WSIEKit/Sources/WSIEDesign/Tokens.generated.swift
     Packages/WSIEKit/Sources/TourAudit/AuditTokens.generated.swift
+    App/Assets.xcassets/LaunchBackground.colorset/Contents.json
     design/contrast.md
 
 TourAudit cannot import WSIEDesign (it builds without UIKit, on Windows and
 Linux too), so the tokens the screenshot tour's audit reads are copied into it
-(AUDIT_SIZES).
+(AUDIT_SIZES). The system draws the launch screen before any Swift runs, so the
+background color is copied into the app's asset catalog too, where
+App/Info.plist names it (UILaunchScreen, UIColorName).
 
 Also fails when the cuisines in Packages/WSIEKit/Catalogue/enums.json (if that file
 exists) do not match the placemat list one for one. Pass --enums PATH to check
@@ -36,6 +39,7 @@ TOKENS = ROOT / "design" / "tokens.json"
 FONTS = ROOT / "design" / "fonts"
 SWIFT_OUT = ROOT / "Packages" / "WSIEKit" / "Sources" / "WSIEDesign" / "Tokens.generated.swift"
 AUDIT_OUT = ROOT / "Packages" / "WSIEKit" / "Sources" / "TourAudit" / "AuditTokens.generated.swift"
+LAUNCH_OUT = ROOT / "App" / "Assets.xcassets" / "LaunchBackground.colorset" / "Contents.json"
 CONTRAST_OUT = ROOT / "design" / "contrast.md"
 ENUMS = ROOT / "Packages" / "WSIEKit" / "Catalogue" / "enums.json"
 
@@ -529,6 +533,19 @@ def generate_audit_swift(tokens):
     return AUDIT_HEADER + "\n" + "\n".join(out) + "\n"
 
 
+def generate_launch_color(tokens):
+    """The launch screen's color set: the background role, light and dark."""
+    def slot(scheme, **appearance):
+        value = rgba(tokens["color"][scheme]["background"], f"color.{scheme}.background")
+        red, green, blue, alpha = (round(byte / 255, 4) for byte in value.to_bytes(4, "big"))
+        components = {"red": red, "green": green, "blue": blue, "alpha": alpha}
+        return {"idiom": "universal", **appearance, "color": {"color-space": "srgb", "components": components}}
+
+    dark = [{"appearance": "luminosity", "value": "dark"}]
+    colors = [slot("light"), slot("dark", appearances=dark)]
+    return json.dumps({"colors": colors, "info": {"author": "xcode", "version": 1}}, indent=2) + "\n"
+
+
 # ---------------------------------------------------------------- checks
 
 def check_cuisines(tokens, enums_path):
@@ -562,6 +579,7 @@ def main():
         cuisine_ids = check_cuisines(tokens, args.enums)
         swift = generate_swift(tokens, cuisine_ids)
         audit = generate_audit_swift(tokens)
+        launch = generate_launch_color(tokens)
         report, failures = contrast_report(tokens)
     except (TokenError, KeyError, ValueError) as err:
         print(f"error: {err}", file=sys.stderr)
@@ -575,7 +593,7 @@ def main():
         count = len(tokens["contrastPairs"]) + len(edge_pairs(tokens))
         print(f"contrast: all {count} pairs pass in light and dark")
 
-    for path, text in ((SWIFT_OUT, swift), (AUDIT_OUT, audit), (CONTRAST_OUT, report)):
+    for path, text in ((SWIFT_OUT, swift), (AUDIT_OUT, audit), (LAUNCH_OUT, launch), (CONTRAST_OUT, report)):
         rel = path.relative_to(ROOT).as_posix()
         if args.check:
             current = normalized(path.read_text(encoding="utf-8")) if path.exists() else None

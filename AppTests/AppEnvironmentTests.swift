@@ -1,7 +1,10 @@
 import Foundation
 import Synchronization
+import SwiftUI
 import Testing
+import UIKit
 import WSIEData
+import WSIEDesign
 import WSIEFeatures
 import WSIEServices
 @testable import WhatShouldIEat
@@ -73,6 +76,24 @@ struct AppEnvironmentTests {
     func theAddressFilesReachTheApp(file: String) throws {
         let source = try #require(Bundle.main.url(forResource: file, withExtension: "txt"))
         #expect(try !String(contentsOf: source, encoding: .utf8).isEmpty)
+    }
+
+    /// The launch screen has the app's own background in light and in dark,
+    /// so the first frame does not change color.
+    @Test(arguments: [UIUserInterfaceStyle.light, .dark])
+    func theLaunchScreenHasTheAppsBackground(style: UIUserInterfaceStyle) throws {
+        let launch = try #require(Bundle.main.object(forInfoDictionaryKey: "UILaunchScreen") as? [String: Any])
+        let name = try #require(launch["UIColorName"] as? String)
+        let traits = UITraitCollection(userInterfaceStyle: style)
+        let color = try #require(UIColor(named: name, in: .main, compatibleWith: traits))
+        #expect(Self.bytes(color, traits) == Self.bytes(UIColor(WSIEColor.background), traits))
+    }
+
+    /// A color's red, green, blue and alpha under `traits`, each 0 to 255.
+    static func bytes(_ color: UIColor, _ traits: UITraitCollection) -> [Int] {
+        var (red, green, blue, alpha) = (CGFloat.zero, CGFloat.zero, CGFloat.zero, CGFloat.zero)
+        color.resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return [red, green, blue, alpha].map { Int(($0 * 255).rounded()) }
     }
 
     /// The live build order (docs/app-spec.md, 2.1) runs to the end in the
