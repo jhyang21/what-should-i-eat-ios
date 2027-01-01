@@ -756,6 +756,8 @@ SOURCE_TREE_READERS = {
     f"{PACKAGE_DIR}/Tests/DishCatalogueTests/ShippingTests.swift":
         [f"{PACKAGE_DIR}/Package.swift", f"{PACKAGE_DIR}/Sources/Probe.swift", ".gitignore",
          "project.yml", ".github/workflows/ci.yml"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/TermSpellingTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json"],
     f"{PACKAGE_DIR}/Tests/DishCatalogueTests/UnicodeTextTests.swift":
         [f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json", f"{PACKAGE_DIR}/Catalogue/synonyms.json"],
     f"{PACKAGE_DIR}/Tests/DishCatalogueTests/VocabularyReferenceTests.swift":
