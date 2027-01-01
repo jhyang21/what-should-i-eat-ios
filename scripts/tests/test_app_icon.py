@@ -1,5 +1,6 @@
-"""The app icon: no TestFlight build with a placeholder or a file the App
-Store refuses, and a named gap in CI until the real art lands.
+"""The app icon: no build with a file the App Store refuses, and a placeholder
+is a named gap in CI and TestFlight until the real art lands.
+scripts/tests/test_store_submission.py holds the submission check to every rule.
 
 Run: python -m unittest discover -s scripts/tests   (needs Pillow)
 """
@@ -50,7 +51,7 @@ class IconTests(unittest.TestCase):
     def test_real_art_passes(self):
         self.assertEqual(self.run_on(art()), (0, "The app icon is ready to ship.\n"))
 
-    def test_a_placeholder_fails_a_release_and_is_a_named_gap_in_ci(self):
+    def test_a_placeholder_fails_every_rule_and_is_a_named_gap_with_the_flag(self):
         near_flat = flat()
         near_flat.paste((240, 114, 68), (0, 0, icon.SIDE, icon.SIDE // 2))
         for name, image in (("flat", flat()), ("near flat", near_flat)):
@@ -93,20 +94,21 @@ class WiringTests(unittest.TestCase):
         self.ci, self.testflight = (
             (ROOT / ".github/workflows" / name).read_text(encoding="utf-8") for name in ("ci.yml", "testflight.yml"))
 
-    def test_the_testflight_job_checks_every_rule_before_it_builds(self):
-        self.assertEqual(self.testflight.count("check_app_icon.py"), 1)
-        self.assertLess(self.testflight.index(f"{COMMAND}\n"), self.testflight.index("run: xcodegen generate"))
+    def test_the_testflight_job_checks_the_icon_before_it_builds(self):
+        self.assertLess(self.testflight.index(COMMAND), self.testflight.index("run: xcodegen generate"))
 
     def test_both_workflows_install_the_same_pillow(self):
         pins = PIN.findall(self.ci) + PIN.findall(self.testflight)
         self.assertEqual(len(pins), 2)
         self.assertEqual(len(set(pins)), 1, pins)
 
-    def test_ci_has_the_flag_exactly_while_the_gap_is_listed(self):
-        lines = re.findall(rf"{re.escape(COMMAND)}(.*)\n", self.ci)
-        self.assertEqual(len(lines), 1)
+    def test_both_workflows_have_the_flag_exactly_while_the_gap_is_listed(self):
         progress = (ROOT / "docs/PROGRESS.md").read_text(encoding="utf-8")
-        self.assertEqual(lines[0] == " --known-gap", "- [ ] App icon:" in progress)
+        flag = " --known-gap" if "- [ ] App icon:" in progress else ""
+        for name, workflow in (("ci.yml", self.ci), ("testflight.yml", self.testflight)):
+            with self.subTest(name):
+                self.assertEqual(re.findall(rf"{re.escape(COMMAND)}(.*)\n", workflow), [flag])
+                self.assertEqual(workflow.count("check_app_icon.py"), 1)
 
 
 if __name__ == "__main__":

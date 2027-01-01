@@ -53,11 +53,13 @@ jobs:
       - name: Check store links
         run: python3 -I -B scripts/ci/check_store_links.py
 
+      # A placeholder only warns: it may go to the internal group, and
+      # scripts/check_store_submission.py stops it before the App Store.
       - name: Check the app icon
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --quiet "pillow==12.3.0"
-          .venv/bin/python -I -B scripts/ci/check_app_icon.py
+          .venv/bin/python -I -B scripts/ci/check_app_icon.py --known-gap
 
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh

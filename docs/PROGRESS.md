@@ -41,10 +41,11 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
       information in iCloud (`docs/store/submission-audit.md`, M12)
 - [ ] App icon: commit the real art as
       `App/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, 1024 x 1024, no
-      alpha; today's is a placeholder (owner: the repo owner). Every
-      TestFlight run fails until then (`scripts/ci/check_app_icon.py`); CI
-      only warns (`--known-gap`). Closed when the real art is committed; the
-      check then runs as a hard rule in CI too
+      alpha; today's is a placeholder (owner: the repo owner).
+      `scripts/check_store_submission.py` fails until then; CI and the
+      TestFlight workflow only warn (`--known-gap`), so the internal group can
+      have a build. Closed when the real art is committed; the flag then goes
+      from `ci.yml`, `testflight.yml` and `scripts/preflight.py`
 - [ ] Supabase: CLI login; function secrets `YELP_API_KEY`,
       `WSIE_IP_HASH_KEY`, `WSIE_ATTEST_MODE=grace`; run `wsie_` table SQL
 

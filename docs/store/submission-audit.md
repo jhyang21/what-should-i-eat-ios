@@ -92,8 +92,9 @@ upload, so no submission, until then.
 **H8. The app icon is a placeholder.** Open; owner: the repo owner
 (`docs/PROGRESS.md`, Waiting on the owner). `AppIcon.png` is one flat color,
 and Guideline 2.1(a) wants placeholder content gone before submission.
-`scripts/ci/check_app_icon.py` fails the TestFlight workflow until real art
-is in, and warns in CI. Its docstring says what counts as a placeholder.
+`scripts/check_store_submission.py` fails until real art is in. CI and the
+TestFlight workflow only warn: a build for the internal group may carry a
+placeholder. `scripts/ci/check_app_icon.py` says what counts as one.
 
 ## MEDIUM
 

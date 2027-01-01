@@ -1,7 +1,7 @@
-"""The store texts are ready to paste before a submission, and the page that
-says how to paste them names every one.
+"""The store texts and the app icon are ready before a submission, and the page
+that says how to paste the texts names every one.
 
-Run: python -m unittest discover -s scripts/tests
+Run: python -m unittest discover -s scripts/tests   (needs Pillow)
 """
 
 import json
@@ -10,10 +10,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_store_submission as submission  # noqa: E402
 
+icon = submission.check_app_icon
 LINKS = submission.check_store_links.LINKS
 COPYRIGHT = "fastlane/metadata/copyright.txt"
 DESCRIPTION = "fastlane/metadata/en-US/description.txt"
@@ -30,6 +33,8 @@ def setup_page(texts):
 
 
 class SubmissionTests(unittest.TestCase):
+    ART = Image.linear_gradient("L").resize((icon.SIDE, icon.SIDE)).convert("RGB")
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -47,10 +52,15 @@ class SubmissionTests(unittest.TestCase):
             self.write(path, text)
         self.write("project.yml", project("1.0.0"))
         self.release(None)
+        self.write(f"{icon.ICON_SET}/Contents.json", json.dumps({"images": [{"filename": "Icon.png"}]}))
+        self.draw(self.ART)
 
     def write(self, path, text):
         (self.root / path).parent.mkdir(parents=True, exist_ok=True)
         (self.root / path).write_text(text, encoding="utf-8")
+
+    def draw(self, image):
+        image.save(self.root / icon.ICON_SET / "Icon.png")
 
     def release(self, version):
         self.write(submission.FIRST_RELEASE, json.dumps({"firstReleasedVersion": version}))
@@ -63,6 +73,12 @@ class SubmissionTests(unittest.TestCase):
 
     def test_ready_texts_pass(self):
         self.assertEqual(submission.check(self.root), [])
+
+    def test_an_icon_the_store_would_refuse_fails(self):
+        self.draw(Image.new("RGB", self.ART.size, (232, 106, 60)))
+        self.assert_one_problem(icon.GAP)
+        self.draw(self.ART.convert("RGBA"))
+        self.assert_one_problem("alpha channel")
 
     def test_a_placeholder_in_any_capitals_fails(self):
         for path, text in self.good.items():
@@ -160,6 +176,11 @@ class SubmissionTests(unittest.TestCase):
 
 
 class RepositoryTests(unittest.TestCase):
+    def test_the_icon_stops_a_submission_exactly_while_its_to_do_is_open(self):
+        progress = (ROOT / "docs/PROGRESS.md").read_text(encoding="utf-8")
+        stopped = any(line.startswith(icon.GAP) for line in submission.check(ROOT))
+        self.assertEqual(stopped, "- [ ] App icon:" in progress)
+
     def test_whats_new_fits_the_version(self):
         self.assertIsNone(submission.whats_new_problem(ROOT))
 

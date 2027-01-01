@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail while a store text is not ready to paste into App Store Connect.
+"""Fail while a store text or the app icon is not ready for App Store Connect.
 
   python -I -B scripts/check_store_submission.py
 
@@ -12,12 +12,14 @@ wants what the TestFlight build wants (scripts/ci/check_store_links.py), and:
   and subtitle to theirs;
 - no "What's New" text for the first version, where App Store Connect has no
   such field, and one for each version after it. docs/store/first-release.json
-  says which version was first; it holds null until the app is in the store.
+  says which version was first; it holds null until the app is in the store;
+- an app icon that passes every rule of scripts/ci/check_app_icon.py. The
+  workflows let a placeholder through with a warning; this check does not.
 
 No workflow runs the whole check, since a TestFlight build does not need every
 text. CI's script tests hold the "What's New" rule, the limits and the setup
 page's tables.
-Tests: scripts/tests/test_store_submission.py.
+Needs Pillow. Tests: scripts/tests/test_store_submission.py.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO / "scripts"), str(REPO / "scripts" / "ci")]
+import check_app_icon  # noqa: E402
 import check_store_links  # noqa: E402
 import strict_json  # noqa: E402
 
@@ -153,7 +156,7 @@ def check(root: Path = REPO) -> list[str]:
     problems += limit_problems(root)
     if why := whats_new_problem(root):
         problems.append(why)
-    return problems
+    return problems + check_app_icon.release_problems(root)
 
 
 def main() -> int:
@@ -161,7 +164,7 @@ def main() -> int:
     for line in problems:
         print(line)
     if not problems:
-        print("The store texts are ready to paste.")
+        print("The store texts are ready to paste, and the icon is ready to ship.")
         if first_release(REPO) is None:
             print(f"No version is recorded as released. If one is in the store, set {FIRST_RELEASE} and run this again.")
     return 1 if problems else 0
