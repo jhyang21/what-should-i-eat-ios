@@ -57,6 +57,8 @@ PROFILES = {
     "mid": profile(1206, 2622, 3),    # 402 x 874 pt
     "small": profile(750, 1334, 2),   # 375 x 667 pt
     "pad": profile(2048, 2732, 2),
+    "duo": profile(2007, 2853, 3),    # the inner display
+    "duo-outer": profile(1398, 2034, 3),
 }
 
 
@@ -86,6 +88,57 @@ class PickSimulator(unittest.TestCase):
         listing["devices"][RT27] = [device("iPad Pro", "pad"), device("iPhone Gone", "small", available=False)]
         with self.assertRaises(pick_simulator.PickError):
             pick_simulator.choose(listing, PROFILES, "large")
+
+    def test_no_mode_picks_a_phone_that_folds(self):
+        """By name even when its plists give no size, and by shape under
+        another name, whichever display its plist gives."""
+        for name, kind in (("iPhone Duo", "duo"), ("iPhone Duo", "no plist"), ("iPhone Other", "duo"),
+                           ("iPhone Other", "duo-outer")):
+            listing = self.listing()
+            listing["devices"][RT27].append(device(name, kind))
+            with self.subTest(name=name, kind=kind):
+                picked = {mode: pick_simulator.choose(listing, PROFILES, mode)[0]["name"]
+                          for mode in pick_simulator.MODES}
+                self.assertEqual(picked, {"large": "iPhone Big", "small": "iPhone Small", "newest": "iPhone Small"})
+                with self.assertRaises(pick_simulator.PickError):
+                    pick_simulator.choose(listing, PROFILES, (2007, 2853))
+
+    def test_every_other_shape_is_a_phone(self):
+        for kind in ("big", "mid", "small"):
+            self.assertFalse(pick_simulator.folds("iPhone", PROFILES[kind]))
+
+    def test_a_list_with_only_a_folding_phone_fails(self):
+        listing = {"devices": {RT27: [device("iPhone Duo", "duo")]}}
+        for mode in pick_simulator.MODES:
+            with self.assertRaises(pick_simulator.PickError):
+                pick_simulator.choose(listing, PROFILES, mode)
+
+    def test_newest_is_the_last_phone_listed_and_needs_no_size(self):
+        picked, version = pick_simulator.choose(self.listing(), {}, "newest")
+        self.assertEqual((picked["name"], version), ("iPhone Small", "27.1"))
+
+    def test_pixels_takes_the_exact_size_only(self):
+        picked, _ = pick_simulator.choose(self.listing(), PROFILES, (1206, 2622))
+        self.assertEqual(picked["name"], "iPhone Mid")
+        with self.assertRaises(pick_simulator.PickError) as caught:
+            pick_simulator.choose(self.listing(), PROFILES, (1170, 2532))
+        for words in ("1170x2532", "iPhone Big 1320x2868", "iPhone Mid 1206x2622", "iPhone Small 750x1334"):
+            self.assertIn(words, str(caught.exception))
+
+    def test_the_command_line(self):
+        self.assertEqual(pick_simulator.read_mode(["--pixels", "1206x2622"]), (1206, 2622))
+        self.assertEqual(pick_simulator.read_mode(["newest"]), "newest")
+        for wrong in ([], ["medium"], ["--pixels"], ["--pixels", "1206"], ["large", "small"]):
+            self.assertIsNone(pick_simulator.read_mode(wrong), wrong)
+
+    def test_every_workflow_picks_its_phone_here(self):
+        """No workflow sorts simctl's list itself, so the folding rule holds
+        in each."""
+        workflows = SCRIPTS.parent / ".github" / "workflows"
+        for path in sorted(workflows.glob("*.yml")):
+            with self.subTest(workflow=path.name):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"simctl list devices|startswith\(.iPhone")
+        self.assertIn("pick_simulator.py newest", (workflows / "ci.yml").read_text(encoding="utf-8"))
 
     def test_runtimes_below_the_target_are_ignored(self):
         listing = {"devices": {RT18: [device("iPhone Old", "small")]}}
