@@ -5,7 +5,7 @@ import Testing
 
 /// The tour's files, each with its reader and the smallest content it takes.
 enum TourFile: CaseIterable {
-    case waivers, components, baseline, weights
+    case waivers, components, baseline, weights, storeShots
 
     var pair: String {
         switch self {
@@ -13,6 +13,7 @@ enum TourFile: CaseIterable {
         case .components: #""components": []"#
         case .baseline: #""findings": []"#
         case .weights: #""configs": {}"#
+        case .storeShots: #""shots": []"#
         }
     }
 
@@ -23,6 +24,7 @@ enum TourFile: CaseIterable {
         case .components: _ = try AuditFiles.components(from: data)
         case .baseline: _ = try AuditFiles.baseline(from: data)
         case .weights: _ = try TourWeights.decode(data)
+        case .storeShots: _ = try StoreShots.decode(data)
         }
     }
 }

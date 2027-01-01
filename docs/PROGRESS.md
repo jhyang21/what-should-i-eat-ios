@@ -35,6 +35,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
       fails until they are filled in
 - [ ] When the app first goes live, write its version in
       `docs/store/first-release.json` (same page, "What's New")
+- [ ] Run `store-shots.yml`, look at each picture, and upload both sets
+      (`docs/store/screenshot-plan.md`). Any submission from April 2027 also
+      needs iPhone Duo sets (same page)
 - [ ] Turn off Mac and Vision Pro in App Store Connect (same page; no check
       can see it)
 - [ ] Say whether a typed restriction in the phone's backup counts as health
@@ -54,6 +57,12 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 Faults no check catches yet, each with the role that owns it. Delete an
 entry when its check lands.
 
+- **Nobody has looked at the app on an iPhone Duo** (tour maintainer). An app
+  built on the iOS 27.1 SDK or later extends to the full inner display, and
+  ours is portrait only and laid out for one narrow column. The tour never
+  picks a phone that folds (`scripts/screenshots/pick_simulator.py`). Closed
+  when someone has viewed a tour, or a one-off run, on an iPhone Duo
+  simulator, both displays.
 - **A long word in body text** (UI engineer). At AX3 to AX5 a word wider
   than its column breaks after any letter, with no hyphen, in text that does
   not go through `WSIEWords`: reasons, notes, meta lines and state messages.

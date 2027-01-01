@@ -207,7 +207,7 @@ class ContactSheet(unittest.TestCase):
         # Every Swift file in UITests is the tour's, so a new file is
         # scanned without a list to keep, except these test cases, which run
         # outside the tour and have no testTour.
-        not_tour = {"LaunchTests.swift", "NavigationTests.swift"}
+        not_tour = {"LaunchTests.swift", "NavigationTests.swift", "StoreShotCapture.swift"}
         files = sorted(ui.rglob("*.swift"))
         for name in not_tour:
             self.assertNotIn("func testTour", (ui / name).read_text(encoding="utf-8"))
@@ -2804,7 +2804,7 @@ class MacQueue(unittest.TestCase):
     def test_every_macos_job_waits_in_the_one_group_and_replaces_none(self):
         jobs = self.mac_jobs()
         self.assertLessEqual({("ci.yml", "macos"), ("screenshots.yml", "build"), ("screenshots.yml", "tour"),
-                              ("testflight.yml", "beta")}, set(jobs))
+                              ("store-shots.yml", "shots"), ("testflight.yml", "beta")}, set(jobs))
         for where, job in jobs.items():
             with self.subTest(where):
                 self.assertEqual(job.get("concurrency"), {"group": "macos-runner", "queue": "max"})

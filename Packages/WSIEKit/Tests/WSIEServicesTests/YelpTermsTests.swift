@@ -153,10 +153,11 @@ struct YelpTermsTests {
     @Test func fixturesKeepEveryEntry() {
         #expect(PlaceFixtures.yelpEntries.allSatisfy { $0 != nil })
         #expect(PlaceFixtures.apple.map { $0.savableRef != nil } == [true, true, false])
+        #expect(PlaceFixtures.storeApple.allSatisfy { $0.savableRef != nil })
     }
 
     @Test func appleFixturesCarryNoRatings() {
-        #expect(PlaceFixtures.apple.allSatisfy { $0.rating == nil && $0.source == .apple })
+        #expect((PlaceFixtures.apple + PlaceFixtures.storeApple).allSatisfy { $0.rating == nil && $0.source == .apple })
         #expect(PlaceFixtures.yelp.allSatisfy { $0.rating?.source == .yelp })
     }
 

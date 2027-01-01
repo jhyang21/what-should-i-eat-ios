@@ -200,7 +200,7 @@ class Workflows(unittest.TestCase):
     def test_each_xcodegen_workflow_caches_the_zips_first(self):
         workflows = [p for p in sorted((REPO / ".github" / "workflows").glob("*.yml"))
                      if "xcodegen generate" in p.read_text(encoding="utf-8")]
-        self.assertEqual({p.name for p in workflows}, {"ci.yml", "screenshots.yml", "testflight.yml"})
+        self.assertEqual({p.name for p in workflows}, {"ci.yml", "screenshots.yml", "store-shots.yml", "testflight.yml"})
         for path in workflows:
             text = path.read_text(encoding="utf-8")
             with self.subTest(workflow=path.name):

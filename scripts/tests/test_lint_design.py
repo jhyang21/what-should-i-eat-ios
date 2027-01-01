@@ -576,7 +576,7 @@ class Repository(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_chip_label", "check_waivers", "check_place_name", "check_baseline", "check_audit_policy", "check_live_map",
+    CHECKS = ("check_ui_imports", "check_foundation_geometry", "check_ui_test_key_paths", "check_tour", "check_chip_label", "check_waivers", "check_place_name", "check_baseline", "check_audit_policy", "check_live_map", "check_store_shots",
               "check_long_list", "check_color_pairs", "check_tour_time",
               "check_tour_pending", "check_tour_matrix", "check_feature_tour", "check_ui_test_ids", "check_feature_rules",
               "check_unbound_marks", "check_seams",
@@ -892,6 +892,12 @@ class LiveMap(unittest.TestCase):
             with self.subTest(call=call):
                 self.assert_one(self.check(source=self.SOURCE + call), "fixture nearby-yelp shows Apple's map")
 
+    def test_only_the_named_states_store_twin_may_show_it_too(self):
+        twin = 'apple("store-nearby-apple-map", on: .mapKit),\n'
+        self.assertEqual(self.check(source=self.SOURCE + twin), [])
+        self.assert_one(self.check(source=self.SOURCE + twin.replace("apple-map", "yelp")),
+                        "fixture store-nearby-yelp shows Apple's map")
+
     def test_apples_map_as_a_default_is_caught(self):
         self.assert_one(self.check(source=self.SOURCE + "var map = MapSurface.mapKit\n"), "outside a fixture's own call")
 
@@ -909,6 +915,34 @@ class LiveMap(unittest.TestCase):
 
     def test_a_fixture_with_no_entry_is_caught(self):
         self.assert_one(self.check(policy=""), "fixture nearby-apple-map shows Apple's map")
+
+
+class StoreShots(unittest.TestCase):
+    SETS = [{"name": "medium", "width": 1206, "height": 2622}, {"name": "large", "width": 1320, "height": 2868}]
+    SHOTS = [{"state": "reveal-guided", "fixture": "reveal-guided", "caption": "One dish."},
+             {"state": "meals-apple", "fixture": "store-meals-apple", "caption": "Keep it"}]
+    FIXTURES = {"store-meals-apple": ["MealsFixtures.swift"]}
+
+    def check(self, shots=SHOTS, fixtures=FIXTURES, states=("reveal-guided", "meals-apple")):
+        return lint_design.check_store_shots({"sets": self.SETS, "shots": shots}, fixtures, set(states))
+
+    def test_the_shipped_shots_pass(self):
+        self.assertEqual(self.check(), [])
+        self.assertEqual(lint_design.check_store_shots(), [])
+        self.assertTrue(lint_design.feature_fixtures(pattern=lint_design.STORE_FIXTURE_NAME))
+
+    def test_each_fault_is_caught(self):
+        for words, change in (("has no state 'meals-apple'", {"states": ("reveal-guided",)}),
+                              ("no *Fixtures.swift names the fixture 'store-meals-apple'", {"fixtures": {}}),
+                              ("shoots no 'store-nearby-apple'",
+                               {"fixtures": {**self.FIXTURES, "store-nearby-apple": ["NearbyFixtures.swift"]}}),
+                              ("is named 2 times", {"fixtures": {"store-meals-apple": ["A.swift", "B.swift"]}}),
+                              ("is shot from 'meals-saved'",
+                               {"shots": [{**self.SHOTS[0], "fixture": "meals-saved"}, self.SHOTS[1]]})):
+            with self.subTest(words):
+                problems = self.check(**change)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(words, problems[0])
 
 
 class Waivers(unittest.TestCase):

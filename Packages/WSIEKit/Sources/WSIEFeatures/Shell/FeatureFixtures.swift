@@ -11,10 +11,25 @@ struct FeatureFixture {
     /// On the main actor, like the shell and models it builds, wherever the
     /// closure is written.
     let make: @MainActor () async throws -> AnyView
+    /// The shell alone, for a fixture that shows the root scene over one.
+    /// `StoreShotTests` reads which dishes and places it holds.
+    let shell: (@MainActor () async throws -> AppShell)?
 
     init(_ name: String, make: @escaping @MainActor () async throws -> AnyView) {
         self.name = name
         self.make = make
+        shell = nil
+    }
+
+    private init(_ name: String, shell: @escaping @MainActor () async throws -> AppShell) {
+        self.name = name
+        self.shell = shell
+        make = { AnyView(RootScene(shell: try await shell())) }
+    }
+
+    /// The root scene over the shell that `shell` brings to its state.
+    static func overRoot(_ name: String, shell: @escaping @MainActor () async throws -> AppShell) -> FeatureFixture {
+        FeatureFixture(name, shell: shell)
     }
 }
 
@@ -33,8 +48,14 @@ enum FeatureFixtures {
     static let all: [FeatureFixture] =
         ShellFixtures.all + DecideFixtures.all + NearbyFixtures.all + MealsFixtures.all + SettingsFixtures.all
 
+    /// The App Store shots' own fixtures (`UITests/StoreShots.json`): a tour
+    /// state with names fit for the store page. Each is named `store-` and
+    /// its state's name. The tour does not visit them, so they have no
+    /// baseline and no weight.
+    static let store: [FeatureFixture] = NearbyFixtures.store + MealsFixtures.store
+
     static func named(_ name: String) -> FeatureFixture? {
-        all.first { $0.name == name }
+        (all + store).first { $0.name == name }
     }
 }
 

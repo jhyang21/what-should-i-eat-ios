@@ -127,6 +127,21 @@ public enum PlaceFixtures {
                    address: "30 Test Blvd"),
     ]
 
+    /// What the App Store shots show (`docs/store/screenshot-plan.md`,
+    /// Names): made-up names and streets, each searched for online and
+    /// matching no real place.
+    public static let storeApple: [Place] = [
+        applePlace(id: "I0000000000000B01", name: "Lanternfield Noodles", distance: 380, lat: 37.78440, lng: -122.41580,
+                   address: "214 Marrowbell St"),
+        applePlace(id: "I0000000000000B02", name: "Ninth Kettle Noodle Bar", distance: 720, lat: 37.78100, lng: -122.41200,
+                   address: "88 Quillfern St"),
+        applePlace(id: "I0000000000000B03", name: "Tin Magpie Kitchen", distance: 990, lat: 37.79050, lng: -122.41900,
+                   address: "1460 Osierway St"),
+    ]
+
+    /// Every place a fixture lookup can find.
+    static let all: [Place] = yelp + apple + storeApple
+
     /// Nil for an entry `PlaceRef` refuses; `fixturesKeepEveryEntry` fails
     /// if any is.
     static let yelpEntries: [Place?] = [

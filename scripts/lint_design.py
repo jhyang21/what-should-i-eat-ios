@@ -120,6 +120,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "screenshots"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_dish_art  # noqa: E402
 import gen_tokens  # noqa: E402
+import store_shots  # noqa: E402
 import strict_json  # noqa: E402
 from tour_plan import (  # noqa: E402
     AREA_FOLDERS, AUDIT_POLICY, ESTIMATE, FIXTURE_LINE, TOUR_AREAS, TOUR_MATRIX,
@@ -179,6 +180,10 @@ FEATURE_TOUR_ID_FILE = Path("Shell/ShellIDs.swift")
 # is not one.
 FIXTURE_NAME = re.compile(
     r"(?<![\w.])(?:FeatureFixture|[a-z]\w*)\(\s*\"((?:" + "|".join(re.escape(p) for ps in TOUR_AREAS.values() for p in ps) + r")[a-z0-9-]+)\"")
+# The App Store shots' own fixture, a tour state's twin (`store-meals-apple`),
+# written as FIXTURE_NAME reads the others.
+STORE_FIXTURE_NAME = re.compile(
+    r"(?<![\w.])(?:FeatureFixture|[a-z]\w*)\(\s*\"(" + re.escape(store_shots.STORE_PREFIX) + r"[a-z0-9-]+)\"")
 TOUR_FIXTURE = re.compile(r"^\s*" + FIXTURE_LINE + r"\s*,\s*ready:\s*TourID\.(\w+)\.(\w+)", re.M)
 WAIVER_FIELDS = ("state", "type", "identifier", "configs", "reason")
 BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs", "reason")
@@ -1247,13 +1252,13 @@ def check_chip_label():
     return ["Chips.swift: WSIEChip must put its label in WSIEChipLabelLayout, or a label that wraps touches the chip's edges"]
 
 
-def feature_fixtures(features_dir=None):
+def feature_fixtures(features_dir=None, pattern=FIXTURE_NAME):
     """{fixture name: [files naming it]} from every *Fixtures.swift in
     WSIEFeatures (each area owns its list, app-spec 3.3)."""
     features_dir = FEATURES_DIR if features_dir is None else features_dir
     found = {}
     for path in sorted(features_dir.rglob("*Fixtures.swift")):
-        for name in FIXTURE_NAME.findall(path.read_text(encoding="utf-8")):
+        for name in pattern.findall(path.read_text(encoding="utf-8")):
             found.setdefault(name, []).append(path.name)
     return found
 
@@ -1329,6 +1334,31 @@ def check_feature_tour(registry=None, fixtures=None, pending=None, features_dir=
     tour_end = string_constant(registry, "end")
     if not feature_end or feature_end.get("end") != tour_end:
         problems.append(f"{FEATURE_TOUR_ID_FILE.name}: FeatureTourID.end must equal TourID.end ({tour_end!r})")
+    return problems
+
+
+def check_store_shots(plan=None, fixtures=None, states=None):
+    """The App Store shots (docs/store/screenshot-plan.md): StoreShots.json is
+    well formed (`store_shots.plan_problems`), each shot is a tour state, so
+    the audit judges what the store shows, and the `store-` fixtures are
+    exactly those the shots launch."""
+    plan = store_shots.load() if plan is None else plan
+    fixtures = feature_fixtures(pattern=STORE_FIXTURE_NAME) if fixtures is None else fixtures
+    states = tour_state_names() if states is None else states
+    problems = store_shots.plan_problems(plan)
+    if problems:
+        return problems
+    for shot in plan["shots"]:
+        if shot["state"] not in states:
+            problems.append(f"StoreShots.json: TourRegistry.swift has no state '{shot['state']}'")
+    shot_from = {shot["fixture"] for shot in plan["shots"] if shot["fixture"] != shot["state"]}
+    for name in sorted(shot_from - set(fixtures)):
+        problems.append(f"StoreShots.json: no *Fixtures.swift names the fixture '{name}'")
+    for name, files in sorted(fixtures.items()):
+        if name not in shot_from:
+            problems.append(f"{files[0]}: StoreShots.json shoots no '{name}', and nothing else launches it; delete it")
+        if len(files) > 1:
+            problems.append(f"{', '.join(files)}: fixture {name} is named {len(files)} times")
     return problems
 
 
@@ -2527,7 +2557,8 @@ def check_live_map(policy=None, sources=None, states=None):
     """At most one state may report text on Apple's map: it and its twin are
     toured, its type is element detection, and it is the one feature fixture
     that names `.mapKit`, so the audit reads street names nowhere else
-    (DesignDoc.md, section 9). No file but MAP_VIEW_FILES builds the map."""
+    (DesignDoc.md, section 9). Its `store-` twin may name it too: the tour
+    never visits that one. No file but MAP_VIEW_FILES builds the map."""
     policy = AUDIT_POLICY.read_text(encoding="utf-8") if policy is None else policy
     if sources is None:
         sources = {path.name: path.read_text(encoding="utf-8") for path in sorted(FEATURES_DIR.rglob("*.swift"))}
@@ -2553,7 +2584,7 @@ def check_live_map(policy=None, sources=None, states=None):
     for name, source in sources.items():
         code = blank_strings_and_comments(source)
         in_fixtures = 0
-        for match in FIXTURE_NAME.finditer(source):
+        for match in [*FIXTURE_NAME.finditer(source), *STORE_FIXTURE_NAME.finditer(source)]:
             uses = len(APPLE_MAP.findall(groups_after(code, source.index("(", match.start()))[0]))
             in_fixtures += uses
             if uses:
@@ -2564,7 +2595,7 @@ def check_live_map(policy=None, sources=None, states=None):
             problems.append(f"{name}: .mapKit outside a fixture's own call; the app names it in AppEnvironment.swift, "
                             "and a fixture names it where this lint can see which state it is")
     for name in named:
-        if name != state:
+        if name not in (state, f"{store_shots.STORE_PREFIX}{state}"):
             problems.append(f"fixture {name} shows Apple's map; only AuditPolicy.liveMap's state may, since the audit "
                             "reads the street names on it")
     if found and state not in named:
@@ -2851,7 +2882,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_chip_label(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_place_name(), *check_baseline(), *check_audit_policy(), *check_live_map(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_chip_label(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_place_name(), *check_baseline(), *check_audit_policy(), *check_live_map(), *check_store_shots(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

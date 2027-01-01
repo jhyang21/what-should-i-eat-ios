@@ -4,7 +4,7 @@ import WSIEData
 @testable import WSIEServices
 
 struct PlaceLookupTests {
-    private static let stableFixtures = (PlaceFixtures.yelp + PlaceFixtures.apple).filter(\.hasStableID)
+    private static let stableFixtures = PlaceFixtures.all.filter(\.hasStableID)
 
     @Test func noLookupNeverFindsAPlace() async throws {
         let ref = try #require(Self.stableFixtures.first).ref

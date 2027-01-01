@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Selects the Xcode that ci.yml and testflight.yml build with, from the
+# Selects the Xcode that every workflow builds with, from the
 # values in .github/macos.env (the one place that picks the runner and
 # Xcode). Two modes:
 #

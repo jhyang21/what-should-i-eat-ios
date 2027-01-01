@@ -88,7 +88,7 @@ public final class FixturePlaceLookup: PlaceLookup {
         self.outcome = outcome
         self.sources = sources
         self.log = log
-        places = Dictionary(uniqueKeysWithValues: (PlaceFixtures.yelp + PlaceFixtures.apple).map {
+        places = Dictionary(uniqueKeysWithValues: PlaceFixtures.all.map {
             ($0.ref, $0.withoutDistance())
         })
     }

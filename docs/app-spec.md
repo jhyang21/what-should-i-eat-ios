@@ -1113,6 +1113,10 @@ shell PR and the branch merges `main`.
   `*Fixtures.swift`. `FeatureFixtures.all` (shell) is
   `ShellFixtures.all + DecideFixtures.all + NearbyFixtures.all + MealsFixtures.all + SettingsFixtures.all`,
   written once. Adding a fixture edits only the area's file.
+  `FeatureFixtures.store` lists the App Store shots' own fixtures, each the
+  `store-` twin of a tour state. The tour never visits them, and the lint
+  (`check_store_shots`) ties them to `UITests/StoreShots.json`
+  (`docs/store/screenshot-plan.md`).
 - **Tour states.** The shell registers every planned state (section 4) in
   phase 8. `TourRegistry.states` stays one array, one line per state
   (`tour_state_order` and `tour_state_names` in `tour_plan.py` read it so;
@@ -1288,7 +1292,7 @@ measured seconds: see the end of this section.
 | nearby-loading | B | Yelp never answers (G6) | `.searching(previous: nil)` | 50 |
 | nearby-refined | B | restored with Cheaper asked for, Yelp down, then Closer | Apple results: plain "Closer" and struck "Cheaper" tags, each a button (`TourChecks.nearbyRefinementTags`), Undo, no Cheaper or Open now chip | 90 |
 | nearby-apple | B | `asksYelp` false, as in the first release | `.results`, source apple, not `isFallback`; Closer the one chip, no word of Yelp | 90 |
-| nearby-apple-map | B | as nearby-apple, `map` `.mapKit`: the one fixture on Apple's map (`AuditPolicy.liveMap`) | the same, with Apple's "Legal" link whole above the card (`TourChecks.nearbyMapLegalLink`) | 90 |
+| nearby-apple-map | B | as nearby-apple, `map` `.mapKit`: the one tour fixture on Apple's map (`AuditPolicy.liveMap`) | the same, with Apple's "Legal" link whole above the card (`TourChecks.nearbyMapLegalLink`) | 90 |
 | nearby-apple-refined | B | `asksYelp` false, then Closer | as nearby-apple, with Undo and a plain "Closer" tag (`TourChecks.nearbyRefinementTags`) | 90 |
 | nearby-long-names | B | long-name places | `.results` | 300 |
 | meals-saved | C | 3 saved meals, 2 with places | `.saved` list | 80 |
@@ -1761,7 +1765,8 @@ the row says otherwise.
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
   `.github/macos.env` (with its owner and the condition that raises it) is
   the tour's `max-parallel`, and every macOS job (`build`, `tour`, `macos` in
-  `ci.yml`, `beta` in `testflight.yml`) is in the concurrency group
+  `ci.yml`, `beta` in `testflight.yml`, `shots` in `store-shots.yml`) is in
+  the concurrency group
   `macos-runner` with `queue: max`: one runs, the rest wait in the group,
   before they ask for a runner, and none replaces another. A run has one
   tour job in line at a time, so two pull requests' tours alternate and a

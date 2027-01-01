@@ -27,8 +27,8 @@ plus the raw xcodebuild logs.
 
 `.github/macos.env` is the one place that picks the macOS runner and Xcode
 for every workflow: `MACOS_RUNNER=xcode-27`, `XCODE_VERSION=27.2` (exact).
-`macos-target.yml` reads the runner label for `ci.yml`, `screenshots.yml`
-and `testflight.yml`;
+`macos-target.yml` reads the runner label for `ci.yml`, `screenshots.yml`,
+`store-shots.yml` and `testflight.yml`;
 `scripts/ci/select-xcode.sh` reads the Xcode values on the runner. The
 deployment target stays iOS 26.0.
 
@@ -39,7 +39,7 @@ no runner is cancelled by GitHub after 15 to 50 minutes ("not acquired by
 Runner of type hosted"; the times seen are in `docs/app-spec.md`, 7.1), so
 macOS jobs take turns (`MACOS_PARALLEL` in `.github/macos.env`), and
 `macos-retry.yml` reruns a `build`, `tour` or `macos` job lost that way
-(`MACOS_ATTEMPTS`, same file); rerun a `beta` job once by hand before
+(`MACOS_ATTEMPTS`, same file); rerun a `beta` or `shots` job once by hand before
 switching.
 
 The runner-wait rule (`docs/app-spec.md`, 7.1) first ran on GitHub in runs
@@ -82,16 +82,17 @@ on iOS 27.2, no Swift warnings). No open entries there.
 
 ## 1. TestFlight path (not run yet; signing secrets are not set)
 
-1. `project.yml:58` — `PROVISIONING_PROFILE_SPECIFIER: match AppStore
+1. `project.yml`, target `WhatShouldIEat` — `PROVISIONING_PROFILE_SPECIFIER: match AppStore
    com.immform.whatshouldieat` (Release only) must match the profile name
    match mints.
-2. `Fastfile:42` — `build_app` export mapping via
+2. `fastlane/Fastfile`, lane `beta` — `build_app` export mapping via
    `ENV["sigh_<bundle id>_appstore_profile-name"]`.
-3. `Fastfile:24` — match is read-only unless `MATCH_CREATE_PROFILE` is
-   `"true"` (`testflight.yml:82`, from the `create_profile` input). The
+3. `fastlane/Fastfile`, lane `beta` — match is read-only unless `MATCH_CREATE_PROFILE` is
+   `"true"` (`testflight.yml`, step "Build and upload to TestFlight", from
+   the `create_profile` input). The
    first run needs `create_profile=true`.
-4. `testflight.yml:60` — the `://` → `:/$()/` escape; confirm the value
-   that lands in `Bundle.main` under `SupabaseURL` (`Info.plist:36`).
+4. `testflight.yml`, step "Write Secrets.xcconfig" — the `://` → `:/$()/` escape; confirm the value
+   that lands in `Bundle.main` under `SupabaseURL` (`App/Info.plist`).
    `Config/App.xcconfig`, `YELP_PROVIDER_ENABLED` → `YelpProviderEnabled`:
    `AppEnvironmentTests.theYelpSwitchReachesTheBundle` checks it for Debug;
    the `beta` lane checks the archive before it uploads (section 6, `check_archive_switch.py`).
@@ -672,8 +673,8 @@ the tour runs when it could have been skipped, or `tour-complete` fails.
    XcodeGen runs it. Not yet seen: that a failing command (exit 1) stops
    `xcodegen generate`. If it goes on after a failure,
    `yelpImageIsInTheBundle` still fails the run; if a run shows that,
-   move the call into a workflow step in each of ci.yml, screenshots.yml
-   and testflight.yml before `xcodegen generate`.
+   move the call into a workflow step in each of ci.yml, screenshots.yml,
+   store-shots.yml and testflight.yml before `xcodegen generate`.
 
 The same runs (49211831555 and screenshots 49211831478) settled the
 rest: the asset catalog's JSON (no actool warning; the dark logo on the
@@ -1141,3 +1142,30 @@ the last one here. `WSIEWordsLayout.explicitAlignment` went on the picture of
    check fails. Removed when the hosted test named in `docs/PROGRESS.md`,
    Known gaps ("No check proves a long word breaks at a syllable"), runs in
    CI.
+
+## 12. Store shots (branch `release/store-shots`)
+
+Nothing here has run on a Mac. All entries go when `store-shots.yml` passes
+once and a person has looked at both sets.
+
+1. `UITests/StoreShotCapture.swift`, `listingArguments` — the launch arguments
+   `-AppleLanguages (en-US)`, `-AppleLocale en_US` and
+   `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryL` must set the
+   app's language, region and text size.
+2. `UITests/StoreShotCapture.swift`, `atRest` — `XCUIScreen.main.screenshot()`
+   must give equal `pngRepresentation` bytes for an unchanged screen. If it
+   does not, no shot is ever taken; compare pixels instead.
+3. `UITests/StoreShotCapture.swift`, `take` — `XCUIApplication.snapshot()`
+   must return the elements of Apple's map on `store-nearby-apple-map`
+   without an error.
+4. `UITests/StoreShots.json` must be a resource of the UI test bundle
+   (`AuditTypes.bundled`), as the other JSON files in that folder are.
+5. `scripts/screenshots/run_store_shots.sh` — one `xcodebuild
+   test-without-building` after another in one job, each on its own
+   simulator. The tour once failed to start its second test runner on the same
+   boot (run 48669187392); here each size boots another phone.
+6. `xcrun simctl status_bar override` — the call is `run_tour.sh`'s, which
+   works on Xcode 27.2. No Apple page read lists its options; the run keeps
+   `simctl help status_bar` in `build/logs/status-bar-help.txt`.
+7. `pick_simulator.py --pixels` — the runner image must hold an iPhone of
+   1206 x 2622 and one of 1320 x 2868.
