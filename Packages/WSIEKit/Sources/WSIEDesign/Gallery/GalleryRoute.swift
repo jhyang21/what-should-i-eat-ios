@@ -70,8 +70,9 @@ public nonisolated enum WSIEGalleryID {
     /// The font check on the type page.
     public static let fonts = "gallery.fonts"
     /// The type page's short word and its word too wide for one line at any
-    /// toured size, which must break at a syllable with a hyphen and still
-    /// read plain (`TourChecks.longWordBreaks`).
+    /// toured size, which must break at a syllable with a hyphen. The tour
+    /// checks only that it takes more than one line, stays on the screen and
+    /// reads plain (`TourChecks.longWordBreaks`).
     public static let wordWhole = "gallery.word.whole"
     public static let wordBroken = "gallery.word.broken"
     public static let wordBrokenText = "ACKNOWLEDGEMENTS"

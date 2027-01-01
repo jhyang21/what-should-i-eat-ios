@@ -1087,10 +1087,10 @@ cancel.
 
 ## 11. Words and row layouts (branch `fix/text-breaks`)
 
-Screenshots run 53096473945 built `Words.swift` and retired its entries. Its
-pictures answered what Apple's page does not say: `onGeometryChange` runs
-its action for the first value too. `settings-acknowledgements` at small-ax3
-opens with "Acknowledge-ments" broken at a syllable, with its hyphen.
+Screenshots run 53096473945 built `Words.swift` and retired its entries but
+the last one here. `WSIEWordsLayout.explicitAlignment` went on the picture of
+`settings-acknowledgements` in large-light (default text size): the title
+"Acknowledgements" and "Close" stand on one baseline.
 
 1. `WSIETitleRow` (`Components/SheetTopRow.swift`): the layout asks its
    title for its ideal width and gets the longest word. Removed when
@@ -1121,3 +1121,11 @@ opens with "Acknowledge-ments" broken at a syllable, with its hyphen.
    the tour. If one does on these states, draw both forms from one layout,
    as `WSIETitleRow` does. Removed when a full tour, every state in every
    configuration, has no such finding.
+7. `WSIEWords`: `onGeometryChange(for: Bool.self)` must run its action for
+   the first value too. Apple's page does not say that it does. It does
+   today: in run 53096473945 `settings-acknowledgements` at small-ax3 opens
+   with "Acknowledge-ments" broken at a syllable, with its hyphen. If an SDK
+   changes it, a word too wide from the start is drawn with no hyphen and no
+   check fails. Removed when the hosted test named in `docs/PROGRESS.md`,
+   Known gaps ("No check proves a long word breaks at a syllable"), runs in
+   CI.

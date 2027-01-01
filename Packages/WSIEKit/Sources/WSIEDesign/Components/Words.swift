@@ -9,10 +9,11 @@ import SwiftUI
 ///
 /// It is one `Text` at every size, and only its string changes. The tour's
 /// audit changes the text size while it looks, and says of a text swapped
-/// for another that it cannot change size. The view learns the answer only after the layout has placed the
-/// text, so a word too wide may be drawn plain for a frame first. Its label
-/// is on only where VoiceOver must read something other than the text drawn:
-/// a label on every text hid it from the tour's contrast audit.
+/// for another that it cannot change size. The view learns the answer only
+/// after the layout has placed the text, so a word too wide may be drawn
+/// plain for a frame first. Its label is on only where VoiceOver must read
+/// something other than the text drawn: a label on every text hid it from
+/// the tour's contrast audit.
 public struct WSIEWords: View {
     /// The width it asks for where its parent offers any.
     public nonisolated enum Ideal: Sendable {
@@ -108,7 +109,7 @@ nonisolated enum WSIEWordsSolver {
 nonisolated struct WSIEWordsLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard proposal.width == nil else { return subviews[0].sizeThatFits(proposal) }
-        let width = subviews[subviews.count - 2].sizeThatFits(.unspecified).width // design-lint: allow an index, not a size
+        let width = subviews[subviews.count - 2].sizeThatFits(.unspecified).width // design-lint: allow an index, not a size; owner design, until each child carries a LayoutValueKey role
         return CGSize(width: width, height: subviews[0].sizeThatFits(ProposedViewSize(width: width, height: nil)).height)
     }
 

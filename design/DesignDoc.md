@@ -895,10 +895,11 @@ Haptics setting turns them all off; there is no in-app switch.
     audit then says the text cannot change size (`dynamicType`), as it did
     of "Acknowledgements" and a licence notice (screenshots run
     53090292508). Run 53096473945 drew "Acknowledgements" six ways on
-    `gallery-type`. The audit flagged both rows that swapped two texts,
-    with a VoiceOver label and without. It flagged no row with one text:
-    one that never changed, and three whose string changed, with no label
-    or with a label that came on at the change, set on the view (as
+    `gallery-type`. In three of the four configurations the audit flagged
+    both rows that swapped two texts, with a VoiceOver label and without; at
+    small-ax3 it flagged none. In no configuration did it flag a row with
+    one text: one that never changed, and three whose string changed, with
+    no label or with a label that came on at the change, set on the view (as
     `WSIEWords` does) or on the `Text` itself.
   - `scripts/tests/test_word_breaks.py` measures, in the shipped fonts,
     every dish name, fixed title and licence word against its narrowest
@@ -926,16 +927,20 @@ Haptics setting turns them all off; there is no in-app switch.
   - The eyebrow's dot has a plain space on each side
     (`WSIEMetaLine.eyebrow`). With a no-break space after it the audit
     reported "VIETNAMESE · NOODLE SOUP" as clipped, with every letter drawn
-    whole, through `WSIEWords` (screenshots run
-    53054772008) and as plain text (run 53090292508). Run 53096473945 drew
-    that text three ways on `gallery-type`: the audit flagged the one with
-    the no-break space after the dot, and neither the one with plain spaces
-    nor the one with the no-break space before it.
+    whole, through `WSIEWords` (screenshots run 53054772008) and as plain
+    text (run 53090292508). Run 53096473945 drew that text three ways on
+    `gallery-type`. In the same three configurations the audit flagged the
+    one with the no-break space after the dot; at small-ax3 it flagged none.
+    In no configuration did it flag the one with plain spaces or the one
+    with the no-break space before the dot.
   - The lint refuses `title` or `display` text set with `.wsieText`, a soft
     hyphen in any other file, `WSIEWordBreaks` outside `WSIEWords`, and
     `.textSelection`, which would copy the soft hyphens.
-  - The type page shows a word too wide for every toured screen, and the
-    tour checks that it breaks and reads plain (`TourChecks.longWordBreaks`).
+  - The type page shows a word too wide for every toured screen. The tour
+    checks that it takes more than one line, stays inside the screen and has
+    the plain word as its label (`TourChecks.longWordBreaks`). It does not
+    check where the word breaks or that a hyphen shows; only the picture
+    does (`docs/PROGRESS.md`, Known gaps).
   - Not covered: place names, which are not ours, and body copy
     (`docs/PROGRESS.md`, Known gaps).
 - At accessibility sizes nothing truncates: every text wraps to as many

@@ -47,9 +47,21 @@ entry when its check lands.
 - **Long eyebrow words on a 320 pt screen** (design). With Display Zoom on
   the smallest iPhone, five words of the answer card's eyebrow may break
   after any letter at AX4 or AX5 (`design/DesignDoc.md`, section 6, names
-  them), because the eyebrow is plain text. It can go through `WSIEWords`
-  again now that its dot has plain spaces. Closed by a follow-up change that
-  does so and passes the full tour.
+  them), because the eyebrow is plain text. Now that its dot has plain
+  spaces it may be able to go through `WSIEWords` again; the tour has tested
+  it only as plain `Text`. Closed by a follow-up change that does so and
+  passes the full tour.
+- **No check proves a long word breaks at a syllable** (tour maintainer).
+  `TourChecks.longWordBreaks` passes on a word that breaks after any letter
+  with no hyphen, as it would if `WSIEWords` never learned that the word is
+  too wide (`docs/compile-risk.md`, section 11). Closed when a hosted test
+  of `WSIEWords` makes it narrow, wide and narrow again, and asserts the
+  string drawn and the label each time.
+- **`WSIEWordsLayout` finds its children by position** (design). A child
+  added or moved in `WSIEWords` makes the layout measure the wrong one, and
+  nothing fails. Closed when each child carries a `LayoutValueKey` role and
+  the `design-lint: allow` on the index goes, in the same change that moves
+  the eyebrow back to `WSIEWords`.
 - **Contrast of a text with its own VoiceOver label** (tour maintainer). The
   audit does not report on a text whose label is set, and `WSIEWords` still
   sets one on text drawn with break marks and on the question prompt. Closed
