@@ -36,7 +36,8 @@ included (`StoreShotTests` in `WSIEFeaturesTests/Shell`).
   for real ("Fixture Pho Bar", "10 Example St"). Shots 5 and 6 launch
   `store-nearby-apple-map` and `store-meals-apple`, the same states at the
   places of `PlaceFixtures.storeApple`. The tour never visits them, so its
-  baselines do not move.
+  baselines do not move. Shot 6 has a meal saved with its place on the top
+  row, since that is what the shot is for; the fixture fails otherwise.
 
 ### Names
 

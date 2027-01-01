@@ -84,13 +84,16 @@ enum MealsFixtures {
     /// `FeatureFixtures.store`'s part: `meals-apple` at invented places, with
     /// Yelp off as in the first release, and dishes a noodle shop serves.
     static let store: [FeatureFixture] = [
-        meals("store-meals-apple", wanted: "saved meals, the first ones with Apple places found", segment: .saved,
-              parts: { $0.asksYelp = false },
-              write: { try saveMeals($0, dishes: storeDishes, at: PlaceFixtures.storeApple) },
-              reached: { showsApplePlaces($0) }),
+        meals("store-meals-apple", wanted: "saved meals, Apple places found, one of them on the top row",
+              segment: .saved, parts: { $0.asksYelp = false },
+              write: { try saveMeals($0, dishes: storeDishes, at: storePlaces) },
+              reached: { showsApplePlaces($0) && $0.saved.first?.place != nil }),
     ]
 
-    private static let storeDishes = ["pho-ga", "tonkotsu-ramen", "pad-thai"]
+    /// Oldest first, as they are saved. The list shows the newest first, so
+    /// the meal with no place comes last on the screen.
+    private static let storeDishes = ["pad-thai", "pho-ga", "tonkotsu-ramen"]
+    private static let storePlaces: [PlaceRef?] = [nil] + PlaceFixtures.storeApple.prefix(placedRows).map { $0.ref }
 
     private static func showsApplePlaces(_ model: MealsModel) -> Bool {
         model.loaded && model.saved.count == savedRows && model.places.count == placedRows
@@ -110,13 +113,12 @@ enum MealsFixtures {
     private static func saveMeals(
         _ deps: FeatureDependencies, count: Int = savedRows, at fixtures: [Place] = PlaceFixtures.yelp
     ) throws {
-        try saveMeals(deps, dishes: try firstDishes(deps, count: count), at: fixtures)
+        try saveMeals(deps, dishes: try firstDishes(deps, count: count), at: fixtures.prefix(placedRows).map { $0.ref })
     }
 
-    /// A meal for each of `dishes`, the first `placedRows` at the first of
-    /// `fixtures`.
-    private static func saveMeals(_ deps: FeatureDependencies, dishes: [String], at fixtures: [Place]) throws {
-        let places = fixtures.prefix(placedRows).map(\.ref)
+    /// A meal for each of `dishes`, in turn, at the place of the same index;
+    /// a dish past the last place has none.
+    private static func saveMeals(_ deps: FeatureDependencies, dishes: [String], at places: [PlaceRef?]) throws {
         for (index, dish) in dishes.enumerated() {
             try deps.store.savedMeals.save(
                 dishId: dish, place: places.indices.contains(index) ? places[index] : nil,
