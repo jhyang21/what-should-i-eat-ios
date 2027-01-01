@@ -797,10 +797,10 @@ Run time (open until the named check passes):
 6. `scripts/gen_tokens.py`, `generate_launch_color` — the dark entry of
    `LaunchBackground.colorset`, `appearances` with `luminosity` and `dark`.
    Apple's asset catalog reference, which the rest of the file follows,
-   does not show it. `AppTests/AppEnvironmentTests.swift`,
-   `theLaunchScreenHasTheAppsBackground`, which reads the color with
-   `UIColor(named:in:compatibleWith:)`, is from memory too. Removed once that
-   test passes in the `macos` job.
+   does not show it. Removed once `AppTests/AppEnvironmentTests.swift`,
+   `theLaunchScreenHasTheAppsBackground`, passes in the `macos` job. That
+   test was written without a compiler; its
+   `UIColor(named:in:compatibleWith:)` matches Apple's page.
 7. `App/Info.plist`, `UILaunchScreen` with `UIColorName` — Apple documents
    the key, but no test sees the launch screen itself, and iOS may keep an
    old one after an update. Watch: on a device, delete the app, install it, and

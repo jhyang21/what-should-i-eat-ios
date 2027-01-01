@@ -10,12 +10,14 @@ before submission.
 
 A placeholder is an image whose colors barely vary: the standard deviation
 of each of its red, green and blue channels (0 to 255) is under MIN_SPREAD.
-docs/store/submission-audit.md, H8, says why that value. A placeholder with a
-gradient or a drawing on it gets past this.
+A flat color measures 0. The icons of the US App Store's top 100 free and top
+100 paid apps (199 apps, measured 2027-01-01) start at 34.6, so 10 is far
+from both. A count of colors would not do: one of those icons has three. A
+placeholder with a gradient or a drawing on it gets past this.
 
 With --known-gap a placeholder is a warning, and every other fault still
-fails. So does a real icon: the gap in docs/PROGRESS.md is then closed, and
-the flag must go.
+fails. So does a real icon: the "App icon" to-do in docs/PROGRESS.md is then
+done, and the flag must go.
 
 Needs Pillow. Tests: scripts/tests/test_app_icon.py.
 """
@@ -72,13 +74,13 @@ def main(arguments: list[str] | None = None, root: Path = REPO) -> int:
     known_gap = parser.parse_args(arguments).known_gap
     problems, placeholder = check(root)
     if placeholder and known_gap:
-        print(f"::warning title=Known gap::{GAP} (docs/PROGRESS.md, Known gaps; owner: repo owner). "
+        print(f"::warning title=Known gap::{GAP} (docs/PROGRESS.md, Waiting on the owner; owner: repo owner). "
               f"The TestFlight workflow fails until real art is committed.")
     elif placeholder:
         problems.append(f"{GAP}: no channel varies by {MIN_SPREAD} or more. Commit the real art in {ICON_SET}")
     elif known_gap and not problems:
         problems.append("The app icon is real now. Drop --known-gap in .github/workflows/ci.yml and "
-                        "scripts/preflight.py, and delete the gap in docs/PROGRESS.md")
+                        "scripts/preflight.py, and tick the App icon to-do in docs/PROGRESS.md")
     for line in problems:
         print(f"::error::{line}")
     if not problems and not placeholder:

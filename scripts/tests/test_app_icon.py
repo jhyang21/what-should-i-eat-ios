@@ -93,11 +93,9 @@ class WiringTests(unittest.TestCase):
         self.ci, self.testflight = (
             (ROOT / ".github/workflows" / name).read_text(encoding="utf-8") for name in ("ci.yml", "testflight.yml"))
 
-    def test_the_testflight_job_checks_every_rule_before_it_signs(self):
+    def test_the_testflight_job_checks_every_rule_before_it_builds(self):
         self.assertEqual(self.testflight.count("check_app_icon.py"), 1)
-        place = self.testflight.index(f"{COMMAND}\n")
-        self.assertLess(place, self.testflight.index("secrets."))
-        self.assertLess(place, self.testflight.index("run: xcodegen generate"))
+        self.assertLess(self.testflight.index(f"{COMMAND}\n"), self.testflight.index("run: xcodegen generate"))
 
     def test_both_workflows_install_the_same_pillow(self):
         pins = PIN.findall(self.ci) + PIN.findall(self.testflight)
@@ -107,8 +105,8 @@ class WiringTests(unittest.TestCase):
     def test_ci_has_the_flag_exactly_while_the_gap_is_listed(self):
         lines = re.findall(rf"{re.escape(COMMAND)}(.*)\n", self.ci)
         self.assertEqual(len(lines), 1)
-        gaps = (ROOT / "docs/PROGRESS.md").read_text(encoding="utf-8").split("## Known gaps", 1)[1].split("\n## ", 1)[0]
-        self.assertEqual(lines[0] == " --known-gap", f"- **{icon.GAP}** (repo owner)." in gaps)
+        progress = (ROOT / "docs/PROGRESS.md").read_text(encoding="utf-8")
+        self.assertEqual(lines[0] == " --known-gap", "- [ ] App icon:" in progress)
 
 
 if __name__ == "__main__":

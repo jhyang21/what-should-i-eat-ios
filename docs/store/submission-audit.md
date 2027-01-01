@@ -88,16 +88,10 @@ written:
 upload, so no submission, until then.
 
 **H8. The app icon is a placeholder.** Open; owner: the repo owner
-(`docs/PROGRESS.md`, Known gaps). `AppIcon.png` is one flat color, and
-Guideline 2.1(a) wants placeholder content gone before submission.
+(`docs/PROGRESS.md`, Waiting on the owner). `AppIcon.png` is one flat color,
+and Guideline 2.1(a) wants placeholder content gone before submission.
 `scripts/ci/check_app_icon.py` fails the TestFlight workflow until real art
-is in, and warns in CI.
-
-The check calls an icon a placeholder when no color channel's standard
-deviation reaches 10 (`MIN_SPREAD`, on a 0 to 255 scale). The flat file
-measures 0. The icons of the US App Store's top 100 free and top 100 paid
-apps (199 apps, measured 2027-01-01) start at 34.6, so 10 is far from both.
-A count of colors would not work: one of those icons has three.
+is in, and warns in CI. Its docstring says what counts as a placeholder.
 
 ## MEDIUM
 

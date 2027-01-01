@@ -32,21 +32,18 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
       (`scripts/ci/check_store_links.py`)
 - [ ] App icon: commit the real art as
       `App/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, 1024 x 1024, no
-      alpha. Every TestFlight run fails until then
-      (`scripts/ci/check_app_icon.py`)
+      alpha; today's is a placeholder (owner: the repo owner). Every
+      TestFlight run fails until then (`scripts/ci/check_app_icon.py`); CI
+      only warns (`--known-gap`). Closed when the real art is committed; the
+      check then runs as a hard rule in CI too
 - [ ] Supabase: CLI login; function secrets `YELP_API_KEY`,
       `WSIE_IP_HASH_KEY`, `WSIE_ATTEST_MODE=grace`; run `wsie_` table SQL
 
 ## Known gaps
 
-Faults no check catches yet, or that CI lets through for now, each with the
-role that owns it. Delete an entry when its check lands or its gap closes.
+Faults no check catches yet, each with the role that owns it. Delete an
+entry when its check lands.
 
-- **The app icon is a placeholder** (repo owner). `AppIcon.png` is one flat
-  color. `scripts/ci/check_app_icon.py` fails every TestFlight run before
-  it signs; in CI it only warns (`--known-gap`). Closed when real icon art
-  is committed; the check then runs as a hard rule in CI too, since with
-  real art the flag itself fails.
 - **A long word in body text** (UI engineer). At AX3 to AX5 a word wider
   than its column breaks after any letter, with no hyphen, in text that does
   not go through `WSIEWords`: reasons, notes, meta lines and state messages.

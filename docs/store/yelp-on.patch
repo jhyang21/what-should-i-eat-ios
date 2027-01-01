@@ -230,7 +230,7 @@ index 799f2ef..d6ea4f2 100644
  
  ## Hosting provider logs
 diff --git a/docs/store/privacy-policy.md b/docs/store/privacy-policy.md
-index 8a01570..02caf8d 100644
+index 0cfc1c3..31872b7 100644
 --- a/docs/store/privacy-policy.md
 +++ b/docs/store/privacy-policy.md
 @@ -12,27 +12,28 @@ name, as on the App Store).
@@ -411,7 +411,7 @@ index 8a01570..02caf8d 100644
    your records by name or email. After Delete everything, nothing new links
    to your old records, and they are deleted on the schedule above. If you
 diff --git a/docs/store/support.md b/docs/store/support.md
-index 399627d..3e390c1 100644
+index b9cfaa2..b4fe4d8 100644
 --- a/docs/store/support.md
 +++ b/docs/store/support.md
 @@ -22,8 +22,9 @@ no, type a city, ZIP code or address instead.
