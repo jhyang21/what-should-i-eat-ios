@@ -36,7 +36,7 @@ final class ScreenshotTour: XCTestCase {
     /// not a budget: the longest page at AX3 is well under it.
     private static let maxScreensPerState = 40
     /// How long a state may take to appear after launch.
-    private static let readyTimeout: TimeInterval = 20
+    static let readyTimeout: TimeInterval = 20
     /// One scroll step: drag from this share of the screen height to the next.
     private static let dragFrom = CGVector(dx: 0.5, dy: 0.72)
     private static let dragTo = CGVector(dx: 0.5, dy: 0.28)

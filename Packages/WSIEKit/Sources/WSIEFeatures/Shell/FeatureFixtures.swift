@@ -21,15 +21,11 @@ struct FeatureFixture {
         shell = nil
     }
 
-    private init(_ name: String, shell: @escaping @MainActor () async throws -> AppShell) {
+    /// The root scene over the shell that `shell` brings to its state.
+    init(_ name: String, shell: @escaping @MainActor () async throws -> AppShell) {
         self.name = name
         self.shell = shell
         make = { AnyView(RootScene(shell: try await shell())) }
-    }
-
-    /// The root scene over the shell that `shell` brings to its state.
-    static func overRoot(_ name: String, shell: @escaping @MainActor () async throws -> AppShell) -> FeatureFixture {
-        FeatureFixture(name, shell: shell)
     }
 }
 

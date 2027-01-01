@@ -60,10 +60,18 @@ extension MainActorTests {
         @Test func everyPlaceInAShotIsAStorePlace() async throws {
             let allowed = Set(PlaceFixtures.storeApple.map(\.ref))
             for (shot, shell) in try await Self.shells() {
-                let kept = try shell.deps.store.savedMeals.all().compactMap(\.place)
+                var shown = try shell.deps.store.savedMeals.all().compactMap(\.place)
                     + shell.deps.store.history.all().compactMap(\.place)
-                #expect(kept.allSatisfy(allowed.contains), "\(shot) keeps a place not in PlaceFixtures.storeApple")
-                #expect(shell.router.nearby == nil || shot.hasPrefix("store-"), "\(shot) shows the tour's places")
+                if let nearby = shell.router.nearby {
+                    let request = NearbyRequest(search: nearby.search, origin: .currentLocation)
+                    let found = try await shell.deps.places.search(request)
+                    guard case let .results(results) = found else {
+                        Issue.record("\(shot) finds no places: \(found)")
+                        continue
+                    }
+                    shown += results.places.map(\.ref)
+                }
+                #expect(shown.allSatisfy(allowed.contains), "\(shot) shows a place not in PlaceFixtures.storeApple")
             }
         }
 

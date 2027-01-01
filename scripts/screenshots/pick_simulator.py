@@ -19,8 +19,8 @@ Prints `udid=`, `name=` and `runtime=` lines (for $GITHUB_OUTPUT). Uses the
 newest iOS runtime at or above the deployment target, so both legs of the
 tour run the same iOS. Screen size comes from each device type's
 profile.plist or capabilities.plist (points = pixels / scale), not from
-names, so a new iPhone or a new Xcode needs no edit here. Fails, listing what it saw, if no
-device or no screen size can be read.
+names, so a new iPhone or a new Xcode needs no edit here. Fails, listing what
+it saw, if no device or no screen size can be read.
 
 Standard library only; runs on the macOS runner.
 """

@@ -32,7 +32,7 @@ jobs:
     # of 20, and the uploads theirs of 4. A size should take about 6 minutes;
     # no run has measured it. Owner: release engineer; set both limits again
     # from the first run.
-    timeout-minutes: 72
+    timeout-minutes: 69
     env:
       DERIVED_DATA: build/DerivedData
       SHOTS_OUT: ${{ github.workspace }}/build/store-shots
@@ -134,5 +134,5 @@ jobs:
           path: |
             build/logs
             build/results
-            ${{ failure() && 'build/store-shots' || '' }}
+            ${{ job.status != 'success' && 'build/store-shots' || '' }}
           if-no-files-found: warn

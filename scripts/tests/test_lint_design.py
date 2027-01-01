@@ -932,6 +932,7 @@ class StoreShots(unittest.TestCase):
         self.assertTrue(lint_design.feature_fixtures(pattern=lint_design.STORE_FIXTURE_NAME))
 
     def test_each_fault_is_caught(self):
+        """The last case shows that `plan_problems` is asked."""
         for words, change in (("has no state 'meals-apple'", {"states": ("reveal-guided",)}),
                               ("no *Fixtures.swift names the fixture 'store-meals-apple'", {"fixtures": {}}),
                               ("shoots no 'store-nearby-apple'",

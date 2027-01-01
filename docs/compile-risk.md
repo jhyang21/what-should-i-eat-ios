@@ -1154,7 +1154,8 @@ once and a person has looked at both sets.
    app's language, region and text size.
 2. `UITests/StoreShotCapture.swift`, `atRest` — `XCUIScreen.main.screenshot()`
    must give equal `pngRepresentation` bytes for an unchanged screen. If it
-   does not, no shot is ever taken; compare pixels instead.
+   does not, no shot is ever taken; compare pixels instead. Apple's map must
+   also come to rest within `maxShots`.
 3. `UITests/StoreShotCapture.swift`, `take` — `XCUIApplication.snapshot()`
    must return the elements of Apple's map on `store-nearby-apple-map`
    without an error.
@@ -1165,7 +1166,8 @@ once and a person has looked at both sets.
    simulator. The tour once failed to start its second test runner on the same
    boot (run 48669187392); here each size boots another phone.
 6. `xcrun simctl status_bar override` — the call is `run_tour.sh`'s, which
-   works on Xcode 27.2. No Apple page read lists its options; the run keeps
+   works on Xcode 27.2. We found no Apple page that lists its
+   options; the run keeps
    `simctl help status_bar` in `build/logs/status-bar-help.txt`.
 7. `pick_simulator.py --pixels` — the runner image must hold an iPhone of
    1206 x 2622 and one of 1320 x 2868.

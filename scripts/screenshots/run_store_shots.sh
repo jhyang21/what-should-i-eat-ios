@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Takes one size of the App Store screenshots on a fresh simulator. Called
-# once for each size by .github/workflows/store-shots.yml.
+# Takes one size of the App Store screenshots on a simulator it boots and
+# shuts down. .github/workflows/store-shots.yml calls it once for each size.
 #
 #   SET           a set name of UITests/StoreShots.json
 #   SHOTS_OUT     host folder; the PNGs go to $SHOTS_OUT/$SET

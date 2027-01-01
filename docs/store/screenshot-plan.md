@@ -90,8 +90,11 @@ We build on a later SDK (`.github/macos.env`). The sizes are 1398 x 2034
 (outer display) and 2007 x 2853 (inner display), or either turned on its
 side. Apple gives no day in April, and does not say whether both displays are
 needed. Owner: the repo owner. Condition: any submission from April 2027 needs
-the Duo sets first; add them to `StoreShots.json` and to `APPLE_SIZES` in
-`store_shots.py`, which refuses these sizes today.
+the Duo sets first. That takes three changes: the sets in `StoreShots.json`
+and in `APPLE_SIZES` (`store_shots.py`), which refuses these sizes today; a
+way for `pick_simulator.py --pixels` to pick a phone that folds, which it
+never does today; and a step in `store-shots.yml` to take and upload each new
+set.
 
 ## Taking the shots
 

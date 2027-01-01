@@ -11,7 +11,6 @@ import XCTest
 /// test run skips it. The appearance and the status bar are set on the
 /// simulator before the run.
 final class StoreShotCapture: XCTestCase {
-    private static let readyTimeout: TimeInterval = 20
     /// Set here, whatever the simulator holds: the shots are for the US
     /// English listing. "L" is the default text size.
     private static let listingArguments = [
@@ -54,7 +53,8 @@ final class StoreShotCapture: XCTestCase {
         app.launchArguments = [TourID.fixtureArgument, shot.fixture] + Self.listingArguments
         app.launch()
         defer { app.terminate() }
-        guard app.descendants(matching: .any)[state.readyIdentifier].waitForExistence(timeout: Self.readyTimeout) else {
+        let ready = app.descendants(matching: .any)[state.readyIdentifier]
+        guard ready.waitForExistence(timeout: ScreenshotTour.readyTimeout) else {
             XCTFail("\(shot.fixture): \(state.readyIdentifier) never appeared")
             return
         }

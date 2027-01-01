@@ -97,8 +97,8 @@ enum NearbyFixtures {
         }),
         // Yelp off in the build, as in the first release: Apple is the one
         // source, so its answer is no fallback.
-        appleAnswer("nearby-apple", on: .plain),
-        appleAnswer("nearby-apple-map", on: .mapKit),
+        appleAnswer("nearby-apple", on: .plain, places: PlaceFixtures.apple),
+        appleAnswer("nearby-apple-map", on: .mapKit, places: PlaceFixtures.apple),
         nearby("nearby-apple-refined", wanted: "results from apple, no fallback, Undo", parts: {
             $0.asksYelp = false
         }, refine: .closer, reached: { isApplesOwnAnswer($0) && !$0.undoStack.isEmpty }),
@@ -120,9 +120,7 @@ enum NearbyFixtures {
     /// Only `nearby-apple-map` (`AuditPolicy.liveMap`) and its store twin,
     /// which the tour never audits, name `.mapKit`; the design lint holds
     /// the fixtures to it.
-    private static func appleAnswer(
-        _ name: String, on map: MapSurface, places: [Place] = PlaceFixtures.apple
-    ) -> FeatureFixture {
+    private static func appleAnswer(_ name: String, on map: MapSurface, places: [Place]) -> FeatureFixture {
         nearby(name, wanted: "results from apple, no fallback", parts: {
             $0.asksYelp = false
             $0.map = map
@@ -187,7 +185,7 @@ enum NearbyFixtures {
         then: @escaping (NearbyModel) -> Void = { _ in },
         reached: @escaping (NearbyModel) -> Bool
     ) -> FeatureFixture {
-        FeatureFixture.overRoot(name) {
+        FeatureFixture(name, shell: {
             var parts = FixtureParts()
             change(&parts)
             let shell = AppShell(fixture: try FeatureDependencies.fixture(parts))
@@ -202,7 +200,7 @@ enum NearbyFixtures {
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
             shell.openNearby(route, fixture: NearbyCover(model: model, starts: false))
             return shell
-        }
+        })
     }
 
     /// Five Yelp places with long names and addresses, for wrapping at

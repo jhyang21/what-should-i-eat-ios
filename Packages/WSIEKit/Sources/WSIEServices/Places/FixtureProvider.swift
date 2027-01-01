@@ -127,9 +127,8 @@ public enum PlaceFixtures {
                    address: "30 Test Blvd"),
     ]
 
-    /// What the App Store shots show (`docs/store/screenshot-plan.md`,
-    /// Names): made-up names and streets, each searched for online and
-    /// matching no real place.
+    /// What the App Store shots show: made-up names and streets. Search for a
+    /// new one first, as `docs/store/screenshot-plan.md` says under Names.
     public static let storeApple: [Place] = [
         applePlace(id: "I0000000000000B01", name: "Lanternfield Noodles", distance: 380, lat: 37.78440, lng: -122.41580,
                    address: "214 Marrowbell St"),

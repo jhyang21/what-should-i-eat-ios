@@ -289,7 +289,8 @@ class RealRepoTests(unittest.TestCase):
 
     def test_the_key_is_the_apple_inputs_and_the_tours_own(self):
         added = {path for path in self.tracked if self.in_key(path) and not eo.is_input(path, self.patterns)}
-        scripts = {path for path in self.tracked if path.startswith("scripts/screenshots/")}
+        scripts = {path for path in self.tracked
+                   if path.startswith("scripts/screenshots/") and not eo.is_input(path, self.patterns)}
         self.assertEqual(added, scripts | {"scripts/ci_workflow.py", "scripts/strict_json.py"})
         self.assertTrue(all(self.in_key(path) for path in self.tracked if eo.is_input(path, self.patterns)))
 

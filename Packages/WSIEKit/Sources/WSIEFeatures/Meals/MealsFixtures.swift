@@ -156,7 +156,7 @@ enum MealsFixtures {
         act: @escaping (FeatureDependencies, MealsModel) throws -> Void = { _, _ in },
         reached: @escaping (MealsModel) -> Bool
     ) -> FeatureFixture {
-        FeatureFixture.overRoot(name) {
+        FeatureFixture(name, shell: {
             var parts = FixtureParts()
             change(&parts)
             let deps = try FeatureDependencies.fixture(parts)
@@ -171,7 +171,7 @@ enum MealsFixtures {
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
             shell.present(.meals, fixture: MealsSheet(model: model, loads: false))
             return shell
-        }
+        })
     }
 }
 #endif

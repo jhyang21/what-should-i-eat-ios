@@ -10,14 +10,11 @@ shots in store order (tour state, fixture, caption).
 docs/store/screenshot-plan.md gives the reasons. `pixels` prints a set's size
 as `pick_simulator.py --pixels` reads it. `flatten` rewrites each planned PNG
 that has an alpha channel without it, and refuses one with a pixel that is
-not opaque. `check` reads <folder>/<set>/ for
-every set and exits 1 unless each holds exactly the planned PNGs, each of the
-set's exact size and with no alpha channel, as App Store Connect asks.
-`flatten` needs Pillow. Tests: scripts/tests/test_store_shots.py.
+not opaque. `check` reads <folder>/<set>/ for every set and exits 1 unless
+each holds exactly the planned PNGs, each of the set's exact size and with no
+alpha channel, as App Store Connect asks. Both need Pillow. Tests: scripts/tests/test_store_shots.py.
 """
 
-import re
-import struct
 import sys
 from pathlib import Path
 
@@ -39,10 +36,6 @@ MOST_SHOTS = 10
 MOST_CAPTION_WORDS = 4
 
 STORE_PREFIX = "store-"
-
-PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
-ALPHA_COLOR_TYPES = (4, 6)
-
 
 def load(path=PLAN):
     return strict_json.read(path)
@@ -84,26 +77,22 @@ def plan_problems(plan):
 
 
 def file_names(plan):
-    """The PNG of each shot, in store order. `StoreShot.fileName(_:)`
+    """The PNG of each shot, in store order. `StoreShot.fileName(at:)`
     (TourAudit) writes the same names."""
     return [f"{index:02d}-{shot['state']}.png" for index, shot in enumerate(plan["shots"], start=1)]
 
 
-def png_header(data):
-    """(width, height, has alpha) of a PNG, or None. A `tRNS` chunk is alpha
-    too; it must come before the image data."""
-    if len(data) < 33 or data[:8] != PNG_MAGIC or data[12:16] != b"IHDR":
+def png(path):
+    """(size, has transparency, RGBA pixels, color profile) of a PNG, or None.
+    Pillow loads here, not above: the design lint reads the list without it."""
+    from PIL import Image, UnidentifiedImageError
+    try:
+        with Image.open(path) as image:
+            if image.format != "PNG":
+                return None
+            return image.size, image.has_transparency_data, image.convert("RGBA"), image.info.get("icc_profile")
+    except UnidentifiedImageError:
         return None
-    width, height, _, color = struct.unpack(">IIBB", data[16:26])
-    alpha = color in ALPHA_COLOR_TYPES
-    at = 8
-    while at + 8 <= len(data):
-        length, kind = struct.unpack(">I4s", data[at:at + 8])
-        if kind == b"IDAT":
-            break
-        alpha = alpha or kind == b"tRNS"
-        at += 12 + length
-    return width, height, alpha
 
 
 def set_problems(folder, size, names):
@@ -117,29 +106,28 @@ def set_problems(folder, size, names):
     for name in names:
         if name not in found:
             continue
-        header = png_header((Path(folder) / name).read_bytes())
-        if header is None:
+        image = png(Path(folder) / name)
+        if image is None:
             problems.append(f"{label}: {name} is not a PNG")
             continue
-        if header[:2] != size:
-            problems.append(f"{label}: {name} is {header[0]}x{header[1]}, not {size[0]}x{size[1]}")
-        if header[2]:
+        (width, height), clear, _, _ = image
+        if (width, height) != size:
+            problems.append(f"{label}: {name} is {width}x{height}, not {size[0]}x{size[1]}")
+        if clear:
             problems.append(f"{label}: {name} has an alpha channel")
     return problems
 
 
 def flatten(folder, plan):
     """A simulator screenshot can carry an alpha channel that is opaque
-    throughout. Dropping it changes no color; the color profile stays."""
-    from PIL import Image
+    throughout. Dropping it keeps the color profile, and writes 8 bits a
+    channel."""
     problems = []
     for path in (Path(folder) / entry["name"] / name for entry in plan["sets"] for name in file_names(plan)):
-        header = png_header(path.read_bytes()) if path.is_file() else None
-        if header is None or not header[2]:
+        image = png(path) if path.is_file() else None
+        if image is None or not image[1]:
             continue
-        with Image.open(path) as image:
-            rgba = image.convert("RGBA")
-            profile = image.info.get("icc_profile")
+        _, _, rgba, profile = image
         if rgba.getchannel("A").getextrema() != (255, 255):
             problems.append(f"{path.parent.name}: {path.name} has pixels that are not opaque")
             continue
@@ -152,11 +140,6 @@ def check(folder, plan):
     for entry in plan["sets"]:
         problems += set_problems(Path(folder) / entry["name"], (entry["width"], entry["height"]), file_names(plan))
     return problems
-
-
-def table(text):
-    """[(number, state, caption)] of the plan document's shot table."""
-    return re.findall(r"^\| (\d+) \| `([a-z0-9-]+)` \| ([^|]+?) \|", text, re.M)
 
 
 def main(arguments):
