@@ -2163,6 +2163,29 @@ the row says otherwise.
     none, so no pass can renew itself past the 7 days.
   - *The cost*: the key leaves out the runner image and the simulator
     runtime, which GitHub changes about weekly; the 7 days bound that.
+- A Swift test that reads the source tree must be in `SOURCE_TREE_READERS`
+  (`scripts/ci/engine_only.py`) with the paths it reads, so that none of
+  them is left off the build inputs. The gate finds a reader by `#filePath`,
+  or by a name another file of its target makes from it: a path, or a helper
+  that returns a file's text or `Data`. A test fails on an entry whose file
+  never names the last part of the path, and on a plain string that holds a
+  path with a slash, from the repo or package root, when the entry holds
+  nothing in or above it. It sees no other missing path. The finder reads
+  patterns, not Swift syntax. These limits are the engine maintainer's (a
+  role) until it reads Swift syntax. The forms known to be missed include:
+  - declared as: a name in a nested type or in a type indented inside `#if`,
+    an instance member, a subscript, an untyped `var`, an untyped `let` made
+    with `try`, a tuple, the second name of one `let`;
+  - a helper that returns anything but `URL`, `String` or `Data` (decoded
+    values, `[UInt8]`), that hands the path or text to a closure, that has a
+    closure parameter on its own line before the return type, or whose body
+    has text at the start of a line (`#if`, a multi-line string) before it
+    uses the path;
+  - used through a typealias, a subclass, a protocol extension, a generic type
+    (`Paths<Int>.root`) or the module's name (`ATests.Paths.root`), in the
+    short form (`.root`), or with `Paths` and `.root` on two lines;
+  - used in an extension written `extension Module.Paths` or indented inside
+    `#if`.
 - CLAUDE.md DoD item 4 asks that the screenshot workflow's `tour-complete`
   job passed on the ready PR's final head commit, by a full tour in that
   run or by naming the earlier full tour that passed on the same tour

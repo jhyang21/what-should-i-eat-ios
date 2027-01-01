@@ -20,6 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import panel as pn  # noqa: E402
+import strict_json  # noqa: E402
 
 dc = pn.dc
 PROMPT = os.path.join(dc.REVIEWS, "allergen-prompt.md")
@@ -73,7 +74,7 @@ def cmd_packets(rnd, stale):
         sys.exit("allergen: a round id is lower-case letters, digits and hyphens")
     if os.path.exists(round_dir(rnd)):
         sys.exit(f"allergen: round {rnd!r} exists; start a new round id")
-    ledger = dc.read_json(FINDINGS)
+    ledger = strict_json.read(FINDINGS)
     cuisines = by_cuisine()
     taken = sorted({r["id"] for r in ledger["reviews"]} & {review_id(rnd, c) for c in cuisines})
     if taken:
@@ -164,12 +165,12 @@ def return_faults(ret, packet):
 
 def load_pair(rnd, cu):
     """(packet, return or None, faults)."""
-    packet = dc.read_json(os.path.join(round_dir(rnd), "packets", cu + ".json"))
+    packet = strict_json.read(os.path.join(round_dir(rnd), "packets", cu + ".json"))
     path = os.path.join(round_dir(rnd), "returns", cu + ".json")
     if not os.path.exists(path):
         return packet, None, ["missing"]
     try:
-        ret = dc.read_json(path)
+        ret = strict_json.read(path)
     except ValueError as ex:
         return packet, None, [f"cannot read: {ex}"]
     return packet, ret, return_faults(ret, packet)
@@ -229,7 +230,7 @@ def cmd_record(rnd, cu):
     packet, ret, faults = load_pair(rnd, cu)
     if faults:
         sys.exit(f"allergen: refused; {cu} has {len(faults)} faults; run check")
-    ledger = dc.read_json(FINDINGS)
+    ledger = strict_json.read(FINDINGS)
     if any(r["id"] == review_id(rnd, cu) for r in ledger["reviews"]):
         sys.exit(f"allergen: review {review_id(rnd, cu)!r} is already recorded")
     before = len(ledger["findings"])

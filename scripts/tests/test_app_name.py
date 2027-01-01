@@ -13,6 +13,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import app_name  # noqa: E402
+import strict_json  # noqa: E402
 
 QUESTION = {"name": "Which Way Is Dinner?", "copy": "Which way is dinner?"}
 SOURCE = {
@@ -250,7 +251,7 @@ class SmallTreeTests(TreeCase):
         self.put("about.md", "Open Fork Oracle now.\n")
         self.assert_writes()
         for name in ["Fork Oracle?", "Fork Oracle", "FORK Oracle", "Forks' Oracle", "Forks Oracle"]:
-            old = json.loads((self.root / app_name.SOURCE).read_text(encoding="utf-8"))
+            old = strict_json.read(self.root / app_name.SOURCE)
             extra = [] if app_name.same_name(old["storeName"], name) else retired(old["storeName"])
             self.put_source(storeName=name, homeScreenLabel="Forky", retired=[*old["retired"], *extra])
             self.assert_writes()
@@ -365,7 +366,7 @@ class RenameChainTests(TreeCase):
         listing = [app_name.LISTING + name for name in ("name.txt", "subtitle.txt", "keywords.txt")]
         for path in [app_name.SOURCE, app_name.PLIST, *listing, *app_name.LINES, "design/DesignDoc.md"]:
             self.put(path, (app_name.ROOT / path).read_text(encoding="utf-8"))
-        source = json.loads(self.tree()[app_name.SOURCE])
+        source = strict_json.loads(self.tree()[app_name.SOURCE])
         for name in ["Zorbly", "Spoon Sage"]:
             old = source["storeName"]
             source |= {"storeName": name, "homeScreenLabel": name, "retired": [*source["retired"], {"name": old}]}

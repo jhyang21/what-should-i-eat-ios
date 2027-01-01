@@ -707,9 +707,15 @@ def check_list(patterns: list[Pattern], targets: list[Target], folder_exists) ->
 
 # --- The not-an-input list ---------------------------------------------------
 
-# Swift files that read the source tree at test time (through #filePath),
-# and what each reads. Owner: whoever adds such a test; gate_faults() fails
-# until it is entered here, and fails if a path it reads is on the list.
+# The targets DishArtTests and BannedTextCallTests read the source of.
+GUARDED_SOURCES = [f"{PACKAGE_DIR}/Sources/{target}/Probe.swift" for target in (
+    "StrictJSON", "DishCatalogue", "DishEngine", "WSIESim", "wsie-safety", "wsie-sim", "catalogue-lint")]
+# Swift files that read the source tree at test time (through #filePath, or
+# through a path another file of the same target makes from it), and what
+# each reads. Owner: whoever adds such a test; gate_faults() fails until it is
+# entered here, and fails if a path it reads is on the list. A folder read
+# whole is entered as a file named Probe in it. docs/app-spec.md says what the
+# finder and the test of these entries do not see.
 SOURCE_TREE_READERS = {
     f"{PACKAGE_DIR}/Tests/WSIEServicesTests/ContractTests.swift":
         ["supabase/contract.json", f"{PACKAGE_DIR}/Sources/WSIEServices/Probe.swift"],
@@ -718,16 +724,13 @@ SOURCE_TREE_READERS = {
     f"{PACKAGE_DIR}/Tests/TourAuditTests/TourShardTests.swift":
         ["UITests/TourWeights.json", f"{PACKAGE_DIR}/Tests/TourAuditTests/tour-shard-cases.json"],
     f"{PACKAGE_DIR}/Tests/DishCatalogueTests/LintTests.swift":
-        [f"{PACKAGE_DIR}/Catalogue/enums.json", f"{PACKAGE_DIR}/Catalogue/README.md",
-         f"{PACKAGE_DIR}/Catalogue/dishes/american.json", f"{PACKAGE_DIR}/Tests/Fixtures/lint-cases.json",
-         f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json", f"{PACKAGE_DIR}/Package.swift",
-         "project.yml", ".github/workflows/ci.yml"],
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json", f"{PACKAGE_DIR}/Catalogue/dishes/Probe.json",
+         f"{PACKAGE_DIR}/Tests/Fixtures/lint-cases.json", f"{PACKAGE_DIR}/Tests/Fixtures/dishes/Probe.json"],
     f"{PACKAGE_DIR}/Tests/DishCatalogueTests/RepoJSONReadTests.swift":
-        [f"{PACKAGE_DIR}/Sources/DishCatalogue/Probe.swift", f"{PACKAGE_DIR}/Tests/DishCatalogueTests/Probe.swift",
-         "App/Probe.swift", "AppTests/Probe.swift", "UITests/Probe.swift"],
+        [f"{PACKAGE_DIR}/Sources/Probe.swift", f"{PACKAGE_DIR}/Tests/Probe.swift", "App/Probe.swift",
+         "AppTests/Probe.swift", "UITests/Probe.swift"],
     f"{PACKAGE_DIR}/Tests/DishEngineTests/Support.swift":
-        [f"{PACKAGE_DIR}/Catalogue/synonyms.json", f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json",
-         f"{PACKAGE_DIR}/Sources/DishEngine/Restrictions.swift"],
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json", f"{PACKAGE_DIR}/Tests/Fixtures/dishes/Probe.json"],
     f"{PACKAGE_DIR}/Tests/WSIEDesignTests/DesignLogicTests.swift":
         [f"{PACKAGE_DIR}/Sources/DishCatalogue/Resources/catalogue.json"],
     f"{PACKAGE_DIR}/Tests/WSIEDataTests/MigrationTests.swift":
@@ -738,7 +741,40 @@ SOURCE_TREE_READERS = {
          f"{PACKAGE_DIR}/Sources/TourAudit/Probe.swift", f"{PACKAGE_DIR}/Sources/WSIESim/Probe.swift"],
     f"{PACKAGE_DIR}/Tests/WSIESimTests/SafetyTests.swift":
         [f"{PACKAGE_DIR}/safety-gates.json", f"{PACKAGE_DIR}/quality-gates.json",
-         f"{PACKAGE_DIR}/Catalogue/enums.json"],
+         f"{PACKAGE_DIR}/Catalogue/Probe.json", f"{PACKAGE_DIR}/Tests/Fixtures/dishes/Probe.json"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/DietTruthTableLintTests.swift":
+        [f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/DishArtTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json", f"{PACKAGE_DIR}/Catalogue/dishes/Probe.json", *GUARDED_SOURCES],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/JSONTextTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json", f"{PACKAGE_DIR}/Catalogue/dishes/Probe.json"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/RecordShapeTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json", f"{PACKAGE_DIR}/Catalogue/README.md",
+         f"{PACKAGE_DIR}/Catalogue/dishes/Probe.json"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/RepeatedKeyTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json", f"{PACKAGE_DIR}/Tests/Fixtures/dishes/Probe.json"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/ShippingTests.swift":
+        [f"{PACKAGE_DIR}/Package.swift", f"{PACKAGE_DIR}/Sources/Probe.swift", ".gitignore",
+         "project.yml", ".github/workflows/ci.yml"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/TermSpellingTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/UnicodeTextTests.swift":
+        [f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json", f"{PACKAGE_DIR}/Catalogue/synonyms.json"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/VocabularyReferenceTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json"],
+    f"{PACKAGE_DIR}/Tests/DishEngineTests/BannedTextCallTests.swift":
+        GUARDED_SOURCES,
+    f"{PACKAGE_DIR}/Tests/DishEngineTests/DietTruthTableTests.swift":
+        [f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json"],
+    f"{PACKAGE_DIR}/Tests/DishEngineTests/EntryFoldTests.swift":
+        [f"{PACKAGE_DIR}/Tests/Fixtures/entry-fold-cases.json"],
+    f"{PACKAGE_DIR}/Tests/DishEngineTests/ReasonNameTests.swift":
+        [f"{PACKAGE_DIR}/Sources/DishEngine/Probe.swift"],
+    f"{PACKAGE_DIR}/Tests/DishEngineTests/ShownPickTests.swift":
+        [f"{PACKAGE_DIR}/Sources/DishEngine/Probe.swift"],
+    f"{PACKAGE_DIR}/Tests/WSIESimTests/InvariantTests.swift":
+        [f"{PACKAGE_DIR}/Catalogue/Probe.json", f"{PACKAGE_DIR}/Catalogue/dishes/Probe.json",
+         f"{PACKAGE_DIR}/Tests/Fixtures/dishes/Probe.json"],
 }
 SWIFT_ROOTS = ("App/", "AppTests/", "UITests/", f"{PACKAGE_DIR}/")
 # Names tried inside every source folder (a project.yml `- path:` source or
@@ -747,6 +783,16 @@ SWIFT_ROOTS = ("App/", "AppTests/", "UITests/", f"{PACKAGE_DIR}/")
 PROBE_NAMES = ("Probe.swift", "README.md", "probe.py", "probe.json", "probe.png")
 ALWAYS_FULL_PROBES = ("Probe.txt", "Probe.env", "Probe.sh", "Probe.py", "Probe.md",
                       "workflows/Probe.yml")
+FILE_PATH = re.compile(r"#file(Path|ID)?\b")
+SWIFT_WORDS = r"(?:[\w@]+(?:\(.*?\))? )*"
+SWIFT_TYPE = re.compile(rf"^{SWIFT_WORDS}(?:enum|struct|class|actor|extension) (\w+)", re.M)
+# A constant or function other files can use, with its first line and the
+# lines under it that are further in or that close its parameters. Blank
+# lines between them do not end it.
+SHARED_DECLARATION = re.compile(
+    rf"^(?P<indent> *)(?P<words>{SWIFT_WORDS})(?P<kind>let|var|func) (?P<name>\w+)"
+    r"(?P<rest>.*(?:\n(?: *\n)*(?P=indent)(?: +\S|\) ).*)*)", re.M)
+SWIFT_EXTENSION = re.compile(rf"^{SWIFT_WORDS}extension (\w+)(.*?)^}}", re.M | re.S)
 PATH_TOKEN = re.compile(r"[A-Za-z0-9_.\-/]+")
 
 
@@ -773,6 +819,65 @@ def referenced_paths(text: str, bases: tuple[str, ...]) -> set[str]:
             if not path.startswith(".."):
                 found.add(path)
     return found
+
+
+def swift_target(path: str) -> str:
+    """The folder whose Swift files share their names: a package target or a root folder."""
+    return "/".join(path.split("/")[:4 if path.startswith(f"{PACKAGE_DIR}/") else 1])
+
+
+def makes_a_path(kind: str, rest: str) -> bool:
+    """Whether a Swift declaration that uses a path gives a path or text, or
+    is a function that gives bytes: its caller picks the file."""
+    stated = re.search(r"->\s*([^{\n]+)" if kind == "func" else r"^:\s*([^={\n]+)", rest)
+    if stated:
+        return re.search(r"\b(URL|String|Data)\b" if kind == "func" else r"\b(URL|String)\b", stated[1]) is not None
+    return kind == "let" and not re.match(r"\s*=\s*try\b", rest)
+
+
+def shared_paths(text: str, known: set[str]) -> set[str]:
+    """The names, as Type.name in a type, that text gives to paths made from
+    #filePath or from a known name, for the other files of its target. A
+    helper that returns a file's text or Data is one too. docs/app-spec.md
+    has the limits and their owner."""
+    found = set()
+    types = [(m.start(), m.group(1)) for m in SWIFT_TYPE.finditer(text)]
+    for m in SHARED_DECLARATION.finditer(text):
+        words = set(m["words"].split())
+        inside = bool(m["indent"])
+        if words & {"private", "fileprivate"} or inside and not words & {"static", "class"}:
+            continue
+        owner = next((name for at, name in reversed(types) if at < m.start()), "") if inside else ""
+        if makes_a_path(m["kind"], m["rest"]) and (
+                FILE_PATH.search(m["rest"]) or uses(m["rest"], known | names_inside(owner, known))):
+            found.add(f"{owner}.{m['name']}" if owner else m["name"])
+    return found
+
+
+def names_inside(owner: str, known: set[str]) -> set[str]:
+    """What code inside the type calls its own known names: `root` and `Self.root` for Paths.root."""
+    own = {name.removeprefix(f"{owner}.") for name in known if owner and name.startswith(f"{owner}.")}
+    return own | {f"Self.{name}" for name in own}
+
+
+def uses(text: str, names: set[str]) -> bool:
+    return bool(names) and re.search(rf"(?<![\w.])(?:{'|'.join(map(re.escape, sorted(names)))})\b", text) is not None
+
+
+def source_tree_readers(files: dict[str, str]) -> set[str]:
+    """The Swift files that read the source tree: each that names #filePath,
+    or a path that a file of its target makes from it."""
+    swift = {path: text for path, text in files.items()
+             if path.endswith(".swift") and path.startswith(SWIFT_ROOTS)}
+    readers = {path for path, text in swift.items() if FILE_PATH.search(text)}
+    for target in {swift_target(path) for path in readers}:
+        members = {path: text for path, text in swift.items() if swift_target(path) == target}
+        known: set[str] = set()
+        while new := set().union(*(shared_paths(text, known) for text in members.values())) - known:
+            known |= new
+        readers |= {path for path, text in members.items() if uses(text, known) or any(
+            uses(body, names_inside(owner, known)) for owner, body in SWIFT_EXTENSION.findall(text))}
+    return readers
 
 
 def gate_faults(patterns: list[Pattern], files: dict[str, str], targets: list[Target],
@@ -813,12 +918,9 @@ def gate_faults(patterns: list[Pattern], files: dict[str, str], targets: list[Ta
             if on_list(f"{folder}/{name}", patterns):
                 faults.append(f"the Apple build reads {folder}/, but {NOT_INPUT_FILE} "
                               f"lists {folder}/{name}")
-    for path, text in sorted(files.items()):
-        if not (path.endswith(".swift") and path.startswith(SWIFT_ROOTS)):
-            continue
-        if re.search(r"#file(Path|ID)?\b", text) and path not in SOURCE_TREE_READERS:
-            faults.append(f"{path} reads the source tree (#filePath): enter it and what it "
-                          "reads in SOURCE_TREE_READERS")
+    for path in sorted(source_tree_readers(files) - set(SOURCE_TREE_READERS)):
+        faults.append(f"{path} reads the source tree (#filePath, or a path made from it): enter "
+                      "it and what it reads in SOURCE_TREE_READERS")
     for reader, reads in SOURCE_TREE_READERS.items():
         for path in reads:
             if on_list(path, patterns):

@@ -1,19 +1,23 @@
 """Tests for scripts/gen_tokens.py. Run: python -m unittest discover -s scripts/tests"""
 
+import contextlib
 import copy
+import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import gen_tokens  # noqa: E402
+import strict_json  # noqa: E402
 
 
 def load_tokens():
-    return json.loads(gen_tokens.TOKENS.read_text(encoding="utf-8"))
+    return strict_json.read(gen_tokens.TOKENS)
 
 
 def mats(tokens):
@@ -191,6 +195,17 @@ class Cuisines(unittest.TestCase):
                 gen_tokens.check_cuisines(tokens, path)
             path.write_text(json.dumps({"cuisines": [{"id": i} for i in ids]}), encoding="utf-8")
             self.assertEqual(gen_tokens.check_cuisines(tokens, path), ids)
+
+    def test_a_repeated_key_is_an_error_that_names_the_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "x.json"
+            path.write_text('{"a": 1, "a": 2}', encoding="utf-8")
+            said = io.StringIO()
+            with (mock.patch.object(gen_tokens, "TOKENS", path), mock.patch.object(sys, "argv", ["x", "--check"]),
+                  contextlib.redirect_stderr(said)):
+                self.assertEqual(gen_tokens.main(), 1)
+            self.assertIn("repeated key 'a'", said.getvalue())
+            self.assertIn(str(path), said.getvalue())
 
 
 if __name__ == "__main__":

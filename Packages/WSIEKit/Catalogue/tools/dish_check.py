@@ -34,29 +34,12 @@ from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAT = os.path.dirname(HERE)
-
-
-def without_repeats(pairs):
-    """One JSON object. A repeated key raises ValueError; json alone keeps the last value and drops the others."""
-    out = dict(pairs)
-    if len(out) != len(pairs):
-        repeated = sorted(k for k, n in Counter(k for k, _ in pairs).items() if n > 1)
-        raise ValueError(f"repeated key {', '.join(map(repr, repeated))}")
-    return out
-
-
-def parse_json(text):
-    """The one JSON parser of the catalogue tools (json_test holds them to it)."""
-    return json.loads(text, object_pairs_hook=without_repeats)
-
-
-def read_json(path):
-    with open(path, encoding="utf-8") as f:
-        return parse_json(f.read())
+sys.path.insert(0, os.path.join(CAT, "..", "..", "..", "scripts"))
+import strict_json  # noqa: E402
 
 
 def load(name):
-    return read_json(os.path.join(CAT, name))
+    return strict_json.read(os.path.join(CAT, name))
 
 
 # ---------------------------------------------------------------- vocabulary shape (README "Vocabulary shape")
@@ -1481,7 +1464,7 @@ def load_ledger(folder, emit):
     for name, shape in LEDGER_SHAPES.items():
         path = os.path.join(folder, name)
         try:
-            data = read_json(path)
+            data = strict_json.read(path)
         except (OSError, ValueError) as ex:
             emit(f"{path}: -: review-ledger: cannot read: {ex}")
             continue
@@ -1640,7 +1623,7 @@ ALLOCATION = os.path.join(CAT, "dishes", "_allocation.json")
 def load_allocation(a):
     """The allocation if it reads and has the right shape; check_allocation reports it otherwise."""
     try:
-        al = read_json(a)
+        al = strict_json.read(a)
     except (OSError, ValueError):
         return None
     cu = al.get("cuisines") if isinstance(al, dict) else None
@@ -1652,7 +1635,7 @@ def load_allocation(a):
 def check_allocation(path, emit):
     """_allocation.json: {"cuisines": {cuisine: [{id, name}]}}; each id in one cuisine only."""
     try:
-        a = read_json(path)
+        a = strict_json.read(path)
     except (OSError, ValueError) as e:
         return emit(f"{path}: -: allocation: cannot read: {e}")
     cu = a.get("cuisines") if isinstance(a, dict) else None
@@ -1679,7 +1662,7 @@ def check_missing_file(path, alloc, emit):
     def err(rule, msg, did="-"):
         emit(f"{path}: {did}: {rule}: {msg}")
     try:
-        m = read_json(path)
+        m = strict_json.read(path)
     except (OSError, ValueError) as e:
         return err("file", f"cannot read: {e}")
     cuisine = os.path.basename(path).split(".")[0]
@@ -1722,7 +1705,7 @@ def run(paths, ship=False, emit=print, allocation=ALLOCATION, reviews=REVIEWS):
             check_missing_file(path, alloc, out)
             continue
         try:
-            doc = read_json(path)
+            doc = strict_json.read(path)
         except (OSError, ValueError) as e:
             out(f"{path}: -: file: cannot read: {e}")
             continue
@@ -1793,7 +1776,7 @@ def lint_main(text, emit=print):
     Prints <label>: <rule id>: <message> per error (label: the row's "row", else its list index); exit 1 on any error,
     2 when the input is not JSON of that shape."""
     try:
-        rows = parse_json(text)
+        rows = strict_json.loads(text)
     except ValueError as e:
         emit(f"-: file: cannot read: {e}")
         return 2
@@ -1986,7 +1969,7 @@ def set_reviews(path, reviews):
     """Write review records (dish id -> record) into a dish file, keeping its layout: indent 1, UTF-8, LF."""
     with open(path, encoding="utf-8", newline="") as f:
         raw = f.read()
-    doc = parse_json(raw)
+    doc = strict_json.loads(raw)
     for d in doc["dishes"]:
         if d.get("id") in reviews:
             d["review"] = reviews[d["id"]]
@@ -2012,7 +1995,7 @@ def uncommitted(path, d):
 
     def at_head(rel):
         try:
-            return parse_json(git("show", f"HEAD:./{rel}") or "null")
+            return strict_json.loads(git("show", f"HEAD:./{rel}") or "null")
         except ValueError:
             return None
     out = [f"{name} differs from HEAD; commit it first" for name in VOCAB_SHAPES if at_head(name) != VOCAB[name]]
@@ -3258,16 +3241,25 @@ VOCAB_BAD = [
 ]
 
 
+def checker_copy(root):
+    """The Catalogue folder of a new tree under root that holds this script, in tools/, and the module it imports."""
+    import shutil
+    cat = os.path.join(root, "Packages", "WSIEKit", "Catalogue")
+    os.makedirs(os.path.join(cat, "tools"))
+    os.mkdir(os.path.join(root, "scripts"))
+    shutil.copy(os.path.abspath(__file__), os.path.join(cat, "tools", "dish_check.py"))
+    shutil.copy(strict_json.__file__, os.path.join(root, "scripts"))
+    return cat
+
+
 def run_with_vocab(edit):
     """Run this script on the GOOD dish against a copy of the vocabulary that edit(files) has changed. files maps each
     vocabulary file name to its data; a string is written as the file's raw text, and a dropped name leaves no file."""
-    import shutil
     import subprocess
     import tempfile
-    with tempfile.TemporaryDirectory() as tmp:
-        os.mkdir(os.path.join(tmp, "tools"))
+    with tempfile.TemporaryDirectory() as root:
+        tmp = checker_copy(root)
         os.mkdir(os.path.join(tmp, "dishes"))
-        shutil.copy(os.path.abspath(__file__), os.path.join(tmp, "tools", "dish_check.py"))
         files = copy.deepcopy(VOCAB)
         edit(files)
         for name, data in files.items():
@@ -3348,7 +3340,7 @@ def vocab_file_bad():
     (f"questions.json: questions[{Q0}].options[{OPT0}].match.table: missing",
      lambda v: _first(v, "questions.json", "questions")["options"][0].update(match={"attr": "temp"})),
     ("questions.json: (file): cannot read", lambda v: v.update({"questions.json": "{not json"})),
-    ("enums.json: (file): cannot read: repeated key 'version'",
+    ("enums.json: (file): cannot read",
      lambda v: v.update({"enums.json": '{"version": 1,' + json.dumps(v["enums.json"])[1:]})),
     ("sentinels.json: (file): cannot read", lambda v: v.pop("sentinels.json")),
     ("coverage.json: (file): cannot read", lambda v: v.pop("coverage.json")),
@@ -3735,12 +3727,12 @@ def review_test():
     # the commands end to end, in a scratch git checkout of the vocabulary and one dish
     if not shutil.which("git"):
         return failures + ["approval commands: git not found"]
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as root:
+        tmp = checker_copy(root)
         for name in VOCAB_SHAPES:
             shutil.copy(os.path.join(CAT, name), tmp)
-        for sub in ("tools", "dishes", "reviews"):
+        for sub in ("dishes", "reviews"):
             os.mkdir(os.path.join(tmp, sub))
-        shutil.copy(os.path.abspath(__file__), os.path.join(tmp, "tools"))
         shutil.copy(JUDGE_PROMPT, os.path.join(tmp, "reviews"))
         dish_file = os.path.join(tmp, "dishes", "american.json")
         with open(dish_file, "w", encoding="utf-8") as f:
@@ -3766,7 +3758,7 @@ def review_test():
                            capture_output=True, check=True)
 
         def review_of():
-            return read_json(dish_file)["dishes"][0]["review"]
+            return strict_json.read(dish_file)["dishes"][0]["review"]
         ledger(*ledger_files(fp, findings=[finding("open")]))
         git_in("init", "-q")
         git_in("add", "-A")
@@ -3802,7 +3794,7 @@ def review_test():
             failures.append(f"a judge prompt edit that prompts.json does not list passes: exit {rc}: {out[-300:]}")
         with open(tmp_prompt, "w", encoding="utf-8", newline="") as f:
             f.write(prompt_text)
-        ings = read_json(os.path.join(tmp, "ingredients.json"))
+        ings = strict_json.read(os.path.join(tmp, "ingredients.json"))
         next(i for i in ings["ingredients"] if i["id"] == "cheddar")["notes"] = "changed"
         with open(os.path.join(tmp, "ingredients.json"), "w", encoding="utf-8") as f:
             json.dump(ings, f)
@@ -3975,12 +3967,12 @@ def named_art(node):
     return isinstance(node, ast.Constant) and node.value == "art"
 
 
-def places(source, wanted):
-    """The top-level names (or line numbers) of a tool whose code holds a node that wanted accepts."""
+def places(source):
+    """The top-level names (or line numbers) of a tool whose code names a dish's art."""
     found = set()
     for node in ast.parse(source).body:
         targets = [t.id for t in getattr(node, "targets", []) if isinstance(t, ast.Name)]
-        if any(wanted(n) for n in ast.walk(node)):
+        if any(named_art(n) for n in ast.walk(node)):
             found.add(getattr(node, "name", None) or (targets or [f"line {node.lineno}"])[0])
     return found
 
@@ -3992,61 +3984,31 @@ def tool_sources():
             yield name, f.read()
 
 
-def parses_json(node):
-    return (isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "json"
-            or isinstance(node, ast.Import) and any(a.name.split(".")[0] == "json" and (a.asname or a.name != "json")
-                                                    for a in node.names)
-            or isinstance(node, ast.Attribute) and node.attr in ("load", "loads", "JSONDecoder")
-            and isinstance(node.value, ast.Name) and node.value.id == "json")
-
-
-JSON_PARSERS = {"dish_check.py": {"parse_json"}, "obvious_check.py": {"run", "self_test"}}
-
-
 def unreadable(folder):
-    """(path, fault) of each JSON file under folder, at any depth, that parse_json refuses."""
+    """The fault, with its path, of each JSON file under folder, at any depth, that strict_json refuses."""
     out = []
     for at, _, names in os.walk(folder):
         for name in sorted(n for n in names if n.endswith(".json")):
             try:
-                read_json(os.path.join(at, name))
+                strict_json.read(os.path.join(at, name))
             except ValueError as ex:
-                out.append((os.path.relpath(os.path.join(at, name), folder).replace(os.sep, "/"), str(ex)))
+                out.append(str(ex))
     return out
 
 
 def json_test():
-    """No catalogue file repeats a key: every JSON file under Catalogue reads through parse_json, and no tool parses
-    JSON another way (JSON_PARSERS: obvious_check.py shares no code with this file on purpose, and this test reads the
-    dish files it reads). Each half also finds a planted fault."""
+    """No catalogue file repeats a key: every JSON file under Catalogue reads through strict_json. A planted fault is
+    found too. scripts/tests/test_strict_json.py tests the reader and holds the tools to it."""
     import tempfile
-    out = [f"json: {path}: {fault}" for path, fault in unreadable(CAT)]
+    out = [f"json: {fault}" for fault in unreadable(CAT)]
     with tempfile.TemporaryDirectory() as tmp:
         os.mkdir(os.path.join(tmp, "dishes"))
         for name, text in (("good.json", '{"a": 1}'), ("dishes/bad.json", '{"a": 1, "a": 2}')):
             with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
                 f.write(text)
         got = unreadable(tmp)
-        if got != [("dishes/bad.json", "repeated key 'a'")]:
+        if got != [f"{os.path.join(tmp, 'dishes', 'bad.json')}: repeated key 'a'"]:
             out.append(f"json: a planted file with a repeated key gives {got}")
-    for text, want in (('{"a": 1, "b": 2}', None), ('[{"a": 1}, {"a": 1}]', None),
-                       ('{"a": 1, "b": 2, "a": 1}', "repeated key 'a'"),
-                       ('{"x": [{"b": 1, "a": 1, "b": 2, "a": 2}]}', "repeated key 'a', 'b'")):
-        try:
-            parse_json(text)
-            got = None
-        except ValueError as ex:
-            got = str(ex)
-        if got != want:
-            out.append(f"json: {text} gives {got}, want {want}")
-    for name, source in tool_sources():
-        found = places(source, parses_json)
-        if found != JSON_PARSERS.get(name, set()):
-            out.append(f"json: {name} parses JSON in {sorted(found)}; use parse_json or read_json")
-    for source in ("def f(p):\n    return json.load(p)", "def f(p):\n    from json.decoder import JSONDecoder",
-                   "def f(p):\n    import json as j\n    return j.load(p)"):
-        if places(source, parses_json) != {"f"}:
-            out.append(f"json: planted {source!r} is not found")
     return out
 
 
@@ -4055,7 +4017,7 @@ def art_test():
     and only the names in ART_READERS mention it in the tools. Each half also finds a planted fault."""
     out, drawn = [], []
     for path in dish_files([DISHES]):
-        drawn += [d for d in read_json(path)["dishes"] if "art" in d]
+        drawn += [d for d in strict_json.read(path)["dishes"] if "art" in d]
     if not drawn:
         out.append("art: no dish holds art, so the check proves nothing")
     moved = moved_by_art(drawn, decided)
@@ -4073,12 +4035,12 @@ def art_test():
         if got != want:
             out.append(f"art: a dish with {held} lacks {got}, want {want}")
     for name, source in tool_sources():
-        extra = places(source, named_art) - (ART_READERS if name == os.path.basename(__file__) else set())
+        extra = places(source) - (ART_READERS if name == os.path.basename(__file__) else set())
         if extra:
             out.append(f"art: {name} reads it in {sorted(extra)}")
     for source, want in (("def statuses(d):\n    return d.get('art')", {"statuses"}), ("X = {'art'}", {"X"}),
                          ("print(D['art'])", {"line 1"}), ("def part(d):\n    return d['cart']", set())):
-        got = places(source, named_art)
+        got = places(source)
         if got != want:
             out.append(f"art: planted {source!r} gives {got}")
     return out
@@ -4195,7 +4157,7 @@ def self_test():
         enum_case(f"synonym {term!r}: {want}", fs=lambda syn, t=term: syn.append(dict(syn[0], term=t)))
     # The (typed, folded) cases every implementation of the custom-entry fold tests against.
     fold_file = os.path.join(CAT, "..", "Tests", "Fixtures", "entry-fold-cases.json")
-    fold_cases = [(c["typed"], c["folded"]) for c in read_json(fold_file)["cases"]]
+    fold_cases = [(c["typed"], c["folded"]) for c in strict_json.read(fold_file)["cases"]]
     if len(fold_cases) <= 20:  # the floor EntryFoldTests holds, so a cut file fails
         failures.append(f"entry-fold-cases.json: {len(fold_cases)} cases, want more than 20")
     for raw, want in fold_cases:

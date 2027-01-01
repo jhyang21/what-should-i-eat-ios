@@ -9,11 +9,14 @@ so a design rule can change without changing what the tour reads
 Standard library only.
 """
 
-import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import strict_json  # noqa: E402
+
 TOUR_REGISTRY = ROOT / "UITests" / "TourRegistry.swift"
 AUDIT_POLICY = ROOT / "Packages" / "WSIEKit" / "Sources" / "TourAudit" / "AuditPolicy.swift"
 TOUR_WEIGHTS = ROOT / "UITests" / "TourWeights.json"
@@ -79,7 +82,7 @@ def toured_pages(registry):
 
 def tour_matrix():
     """The rows of UITests/TourMatrix.json, one per full-tour job."""
-    return json.loads(TOUR_MATRIX.read_text(encoding="utf-8"))["include"]
+    return strict_json.read(TOUR_MATRIX)["include"]
 
 
 def tour_configs(rows=None):
@@ -149,7 +152,7 @@ def check_tour_matrix(matrix, where="TourMatrix.json"):
 
 def tour_pending(data=None):
     """The planned states of UITests/TourPending.json."""
-    data = json.loads(TOUR_PENDING.read_text(encoding="utf-8")) if data is None else data
+    data = strict_json.read(TOUR_PENDING) if data is None else data
     return data["states"]
 
 

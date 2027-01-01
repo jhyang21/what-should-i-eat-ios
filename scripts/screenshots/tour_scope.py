@@ -47,6 +47,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SCRIPTS / "screenshots"), str(SCRIPTS), str(SCRIPTS / "ci")]
 
 import ci_workflow  # noqa: E402
+import strict_json  # noqa: E402
 from engine_only import changed_files  # noqa: E402
 from tour_plan import (  # noqa: E402
     AREA_FOLDERS, ROOT, TOUR_AREAS, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS, minutes, tour_matrix,
@@ -176,7 +177,7 @@ def draft_inputs():
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"::warning::tour_scope.py: cannot read the changed files: {error}", file=sys.stderr)
         files = None
-    return files, trigger_paths(), json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
+    return files, trigger_paths(), strict_json.read(TOUR_WEIGHTS)
 
 
 def matrix_problems(states, rows, file_rows):

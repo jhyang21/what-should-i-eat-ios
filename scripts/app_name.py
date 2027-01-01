@@ -34,7 +34,6 @@ Tests: scripts/tests/test_app_name.py.
 
 import argparse
 import html
-import json
 import plistlib
 import re
 import subprocess
@@ -42,6 +41,9 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 from xml.sax.saxutils import escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strict_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = "Config/name.json"
@@ -325,7 +327,7 @@ def main(argv=None, root=ROOT, paths=None):
     parser = argparse.ArgumentParser(description="Write or check every place that carries the app's name.")
     parser.add_argument("--check", action="store_true", help="write nothing; exit 1 on any problem")
     args = parser.parse_args(argv)
-    source = json.loads((root / SOURCE).read_text(encoding="utf-8"))
+    source = strict_json.read(root / SOURCE)
     problems = source_problems(source)
     if not problems:
         tree = read_tree(root, tracked(root) if paths is None else paths)

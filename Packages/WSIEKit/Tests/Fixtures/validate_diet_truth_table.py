@@ -29,6 +29,9 @@ import unicodedata
 from collections import Counter
 from itertools import groupby
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "scripts"))
+import strict_json  # noqa: E402
+
 # This script imports nothing from recompute_diet_truth_table.py, and that
 # script imports nothing from this one: each carries its own reading of the
 # custom-entry steps, so one misreading cannot agree with itself in both.
@@ -112,10 +115,9 @@ def err(where, msg):
 def load(path):
     """Return (data, error); never raises."""
     try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f), None
+        return strict_json.read(path), None
     except (OSError, ValueError) as e:
-        return None, f"cannot read {path}: {e}"
+        return None, f"cannot read {e}"
 
 
 # A run of Unicode White_Space (PropList.txt); not Python's str.split(), which

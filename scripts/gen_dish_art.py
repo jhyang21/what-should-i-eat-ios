@@ -24,6 +24,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strict_json  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 GLYPHS = ROOT / "design" / "glyphs"
 KIT_SOURCES = ROOT / "Packages" / "WSIEKit" / "Sources"
@@ -42,7 +45,7 @@ CONDITIONS = {"courses", "firstProtein", "formats", "holds", "lacks", "maxTemp",
 
 
 def load():
-    return {name: json.loads(path.read_text(encoding="utf-8")) for name, path in INPUTS.items()}
+    return {name: strict_json.read(path) for name, path in INPUTS.items()}
 
 
 def shown(path):
