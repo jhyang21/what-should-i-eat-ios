@@ -102,6 +102,8 @@ set.
 gh workflow run store-shots.yml --ref <branch>
 ```
 
+GitHub starts a manual workflow only once its file is on the default branch.
+
 One macOS job builds the app, takes both sets (`StoreShotCapture` in
 `UITests/`, through `scripts/screenshots/run_store_shots.sh`), drops the
 alpha channel if it is opaque throughout, and checks the result: exact pixels,
