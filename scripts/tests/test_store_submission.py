@@ -126,6 +126,14 @@ class SubmissionTests(unittest.TestCase):
                 self.assertIn(f"does not answer {fact!r}", line)
                 self.assertNotIn("Main Street", line)
 
+    def test_a_trader_needs_a_phone_number_and_an_email(self):
+        for fact in [submission.PHONE, submission.EMAIL]:
+            page = setup_page(self.texts).replace(FACT_ROWS[fact], f"| {fact} | not needed |\n")
+            self.write(submission.SETUP_PAGE, page)
+            self.assert_one_problem(repr(fact), "every trader")
+            self.write(submission.SETUP_PAGE, page.replace("| trader |", "| not a trader |"))
+            self.assertEqual(submission.check(self.root), [])
+
     def test_a_fact_wants_one_row(self):
         for fact, row in FACT_ROWS.items():
             for rows, count in [("", 0), (row * 2, 2)]:

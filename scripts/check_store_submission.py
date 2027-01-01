@@ -7,7 +7,8 @@ Run it by hand before each submission (docs/store/app-store-connect.md). It
 wants what the TestFlight build wants (scripts/ci/check_store_links.py), and:
 - every listing text (TEXTS), none of them empty or holding a placeholder, and
   a row for each in the setup page's table;
-- one of the allowed answers to each of the owner's facts on that page (FACTS);
+- one of the allowed answers to each of the owner's facts on that page (FACTS),
+  and `ready` for each fact that Apple checks for every trader (TRADER_NEEDS);
 - each text within Apple's limit (LIMITS); scripts/app_name.py holds the name
   and subtitle to theirs;
 - no "What's New" text for the first version, where App Store Connect has no
@@ -57,13 +58,17 @@ TEXTS = (
 # The owner's facts on the setup page, and the answers each may have. The
 # repo is public, so a contact detail itself is never an answer.
 DETAIL = ("ready", "not needed")
+TRADER = "Trader or not a trader"
+PHONE = "Phone number to show in the EU"
+EMAIL = "Email to show in the EU"
+TRADER_NEEDS = (PHONE, EMAIL)
 FACTS = {
     "Price": ("free",),
     "Seller: a person or an organization": ("person", "organization"),
-    "Trader or not a trader": ("trader", "not a trader"),
+    TRADER: ("trader", "not a trader"),
     "Address to show in the EU": DETAIL,
-    "Phone number to show in the EU": DETAIL,
-    "Email to show in the EU": DETAIL,
+    PHONE: DETAIL,
+    EMAIL: DETAIL,
     "Documents that prove the name and address": DETAIL,
 }
 # Apple's limits, read 2027-01-01, by file: (how many, of what).
@@ -97,6 +102,9 @@ def fact_problems(page: str) -> list[str]:
             problems.append(f"{SETUP_PAGE} has {len(found)} rows for {fact!r}, not one")
         elif found[0] not in allowed:
             problems.append(f"{SETUP_PAGE} does not answer {fact!r} with {' or '.join(map(repr, allowed))}")
+    if answers(page, TRADER) == ["trader"]:
+        problems += [f"{SETUP_PAGE} says {fact!r} is not needed, but Apple checks it for every trader"
+                     for fact in TRADER_NEEDS if answers(page, fact) == ["not needed"]]
     return problems
 
 

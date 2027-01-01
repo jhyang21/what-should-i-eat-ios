@@ -90,7 +90,8 @@ between you and the buyer.
 
 Facts the owner must supply. This repo is public: for the last four write
 `ready` or `not needed`, never the detail itself. For the first two write
-`person` or `organization`, and `trader` or `not a trader`.
+`person` or `organization`, and `trader` or `not a trader`. A trader writes
+`ready` for the phone number and the email: Apple checks both.
 
 | Fact | Answer |
 |---|---|
