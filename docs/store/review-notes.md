@@ -2,8 +2,8 @@
 
 The text to paste into **App Review Information > Notes** is
 `fastlane/metadata/review_information/notes.txt` (the field holds 4,000
-bytes). `deliver` uploads it from there. This page explains it and lists
-what must be true before it is sent.
+bytes); paste it by hand (`app-store-connect.md`). This page explains it and
+lists what must be true before it is sent.
 
 Sources: Guidelines 2.1, 2.3.1, 5.1.1 and 5.1.5,
 https://developer.apple.com/app-store/review/guidelines/ ; Review Notes

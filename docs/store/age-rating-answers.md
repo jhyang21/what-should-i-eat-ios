@@ -5,8 +5,8 @@ https://developer.apple.com/help/app-store-connect/reference/app-information/age
 How to fill it in:
 https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating
 
-Recommended result: **13+**, set by one row (alcohol references). See the
-note at the end for the 4+ choice.
+Result: **13+**, set by one row (alcohol references). The note at the end
+says why it is not 4+.
 
 ## In-App Controls
 
@@ -22,6 +22,7 @@ note at the end for the 4+ choice.
 | Unrestricted Web Access | No | No web view. Links open Apple Maps (and, with Yelp on in the build, Yelp pages) outside the app. |
 | User-Generated Content | No | Typed restriction words and places stay on the phone; no one else sees them. |
 | Social Media | No | None. |
+| Social Media Disabled for Users Under 13 | No | The app has no social media to turn off. |
 | Messaging and Chat | No | None. |
 | Shared Location | No | The app shares no one's location with other people. (Location sent to find places is an App Privacy matter, not this row.) |
 | Advertising | No | No ads. |
@@ -70,9 +71,9 @@ or bought.
 - **Override to higher rating:** not needed.
 - **Age Suitability URL:** leave empty.
 
-## The 4+ choice (owner decision)
+## Why not 4+
 
 Removing the 12 alcoholic drinks from the catalogue (or from what the
 engine may show) and rewording the two fining notices would make every row
-"None" and the rating 4+. That is a catalogue change, outside this
-branch. Until then, answer as above.
+"None" and the rating 4+. Decided 2027-01-01: the drinks stay, and the
+rating is 13+.
