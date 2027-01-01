@@ -10,8 +10,8 @@ Settings links to them (WSIEFeatures/Settings/SettingsLinks.swift). Settings
 leaves out a link whose file holds no address, so without this check a build
 could ship with no way to reach the policy (App Review Guideline 5.1.1(i)).
 
-The text of both pages is in docs/store/. A page with a placeholder left in
-it is not ready to link to, so that fails too.
+The text of both pages is in docs/store/. A page that is missing,
+empty or holds a placeholder is not ready to link to, so that fails too.
 
 Only the TestFlight workflow runs it: until the pages are hosted, the
 placeholders are right everywhere else.
@@ -29,7 +29,7 @@ LINKS = {
     "fastlane/metadata/en-US/privacy_url.txt": "docs/store/privacy-policy.md",
     "fastlane/metadata/en-US/support_url.txt": "docs/store/support.md",
 }
-PLACEHOLDER = "PLACEHOLDER"
+PLACEHOLDER = re.compile("placeholder", re.IGNORECASE)
 # One https address whose host is a public name, with no spaces. Stricter
 # than SettingsLinks.page, which takes any https URL with a host.
 ADDRESS = re.compile(r"https://(?P<host>[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z][A-Za-z0-9-]+)(?::\d+)?(?:[/?#]\S*)?")
@@ -41,10 +41,22 @@ def problem(text: str) -> str | None:
     """Why a metadata file's text is no address to ship, or None."""
     address = text.strip()
     match = ADDRESS.fullmatch(address)
-    if not match or PLACEHOLDER in address.upper():
+    if not match or PLACEHOLDER.search(address):
         return f"holds {address[:60]!r}, not one https address"
     if EXAMPLE_HOST.search(match["host"]):
         return f"holds an example address, {address}"
+    return None
+
+
+def unready(file: Path) -> str | None:
+    """Why a text is not ready to publish, or None."""
+    if not file.is_file():
+        return "is missing"
+    text = file.read_text(encoding="utf-8-sig")
+    if not text.strip():
+        return "is empty"
+    if left := len(PLACEHOLDER.findall(text)):
+        return f"still holds {left} placeholder(s)"
     return None
 
 
@@ -56,11 +68,8 @@ def check(root: Path = REPO) -> list[str]:
             problems.append(f"{path} is missing")
         elif why := problem(file.read_text(encoding="utf-8")):
             problems.append(f"{path} {why}. Host {page} and put its address there")
-        text = root / page
-        if not text.is_file():
-            problems.append(f"{page} is missing")
-        elif left := text.read_text(encoding="utf-8").count(PLACEHOLDER):
-            problems.append(f"{page} still holds {left} placeholder(s). Fill them in and host the page again")
+        if why := unready(root / page):
+            problems.append(f"{page} {why}. Fix it and host the page again")
     return problems
 
 

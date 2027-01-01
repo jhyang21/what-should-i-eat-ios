@@ -117,6 +117,13 @@ the largest and smallest iPhone, and the tour's pictures are 1320 x 2868 and
 `release/store-shots`: a store run on an iPhone 17 or 17 Pro simulator. See
 `docs/store/screenshot-plan.md`.
 
+iPhone Duo is next. Apple: "Starting in April 2027, screenshots will be
+required for any app using the iOS 27.1 SDK or later." The sizes are 1398 x
+2034 (outer display) and 2007 x 2853 (inner display), or either turned on its
+side. We build on Xcode 27.2 (`.github/macos.env`), whose SDK is later than
+27.1, so the rule covers us from April. Apple gives no day, and does not say
+whether both displays are needed.
+
 **M4. Mac and Apple Vision Pro availability is on by default.** Nobody has
 run the app there. Turn both off for 1.0: reasons and steps are in
 `docs/store/app-store-connect.md`.
@@ -174,7 +181,7 @@ the repo owner. Guideline 5.1.3(ii): apps "may not store personal health
 information in iCloud". Kept as it is for 1.0. A typed restriction can name an
 allergy, and the app's database, which holds it, is in the phone's iCloud or
 computer backup (`docs/PROGRESS.md`, decision of 2026-12-10; the privacy
-policy says so). The app itself writes nothing to iCloud. Whether a food
+policy names both). The app itself writes nothing to iCloud. Whether a food
 restriction is health information, and whether a backup of the phone counts as
 storing it, Apple's text does not say. If the owner or Apple says it counts,
 leave the database out of the backup and change the policy in step.
@@ -221,11 +228,13 @@ empty dictionary (the system draws a plain launch screen; no storyboard
 needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
 `LSRequiresIPhoneOS = true`. No iPad screenshots are needed.
 
-**L6. Metadata lengths.** Checked with a script against Apple's limits:
-promotional text 95/170, description about 1,130/4,000, keywords 95/100
-bytes (no repeats, no other app or company names), review notes about
-1,900/4,000 bytes. `scripts/app_name.py --check` holds the name and subtitle
-to their limits, and the keywords to none of their words.
+**L6. Metadata lengths.** `scripts/check_store_submission.py` holds the texts
+to Apple's limits, and CI's script tests run that part: promotional text and
+description (170 and 4,000 characters), keywords and review notes (100 and
+4,000 bytes), and "What's New" (4,000 characters) once there is one.
+`scripts/app_name.py --check` holds the name and subtitle to their limits, and
+the keywords to none of their words. By reading, not by a check: the keywords
+have no repeats and name no other app or company.
 
 **L7. Placeholders.** `fastlane/metadata/copyright.txt`,
 `en-US/support_url.txt` and `privacy_url.txt`, the contact lines in

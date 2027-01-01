@@ -1,11 +1,12 @@
 # App Store Connect setup for 1.0
 
-The listing texts, the EU trader status, and Mac and Vision Pro. Other answers
-have their own pages: `app-privacy-answers.md`, `age-rating-answers.md`,
-`review-notes.md` and `screenshot-plan.md`.
+The listing texts, the price, the EU trader status, and Mac and Vision Pro.
+Other answers have their own pages: `app-privacy-answers.md`,
+`age-rating-answers.md`, `review-notes.md` and `screenshot-plan.md`.
 
 Before you start, run `python -I -B scripts/check_store_submission.py`. It
-fails while a text, or an answer on this page, is a placeholder.
+fails while a text or an answer on this page is missing or not filled in, or a
+text is over Apple's limit.
 
 ## Paste the texts
 
@@ -26,20 +27,29 @@ under `fastlane/metadata/`.
 | `copyright.txt` | Version page > Copyright |
 | `review_information/notes.txt` | Version page > App Review Information > Notes |
 
-- **Copyright** is the year and the rights owner's name, such as "2027
-  Name". Apple adds the sign.
+- **Copyright** is the rights owner's name after the year the rights were
+  obtained, such as "2027 Name". Apple adds the sign.
 - **Marketing URL** stays empty. Apple does not mark it required, and there is
   no marketing page.
-- **What's New** is not there for 1.0. Apple: "This property isn't available
-  for the first version of the app but required for all subsequent versions."
-  So the repo holds no `en-US/release_notes.txt` until the version passes
-  1.0.0; from then on `scripts/tests/test_store_submission.py` fails without
-  one. Add its row above when you add the file.
+- **What's New** is not there for the first version. Apple: "This property
+  isn't available for the first version of the app but required for all
+  subsequent versions." `docs/store/first-release.json` records that version.
+  The repo owner sets it, once, when the app first goes live in the App Store,
+  for example `"firstReleasedVersion": "1.0.0"`; until then it holds `null`.
+  While it is `null` or the current version, the repo may hold no
+  `en-US/release_notes.txt`. After that every version needs one
+  (`scripts/tests/test_store_submission.py` fails without it). Add its row
+  above when you add the file.
 - **Version** is `MARKETING_VERSION` in `project.yml`.
 - **Review contact** (name, phone, email) goes in App Store Connect only.
 
 Source:
 https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information
+
+## Price
+
+Pricing and Availability > Price: **Free**. The app has no purchases. This is
+the team's default; the repo owner has not confirmed it.
 
 ## EU trader status
 
@@ -55,14 +65,17 @@ It lists these signs, among others:
 - you make the app in connection with your trade or profession.
 
 Someone who makes an app as a hobby, with no plan to earn from it, may not be
-a trader. This app has no purchases and no ads. Its price and the other facts
-are the owner's to weigh.
+a trader. This app is free (see Price), with no purchases and no ads. The other
+facts are the owner's to weigh.
 
 If you are a **trader**, Apple checks these and shows the address, phone
 number and email on the app's page in the EU. An individual may give a P.O.
 Box. An organization's address comes from its D-U-N-S record. Apple checks the
 phone and email with a code, asks for a current document that proves the name
-and address, and asks for payment account details if it has none.
+and address, and asks for payment account details if it has none. To show
+another address, such as a P.O. Box, you also need a document that links you to
+it, such as a receipt or bill. Every trader must certify that they "only offer
+products or services that comply with the applicable rules of EU law".
 
 If you are **not a trader**, you give no contact details, and the app's page
 in the EU says that consumer protection rights do not apply to contracts
@@ -78,7 +91,7 @@ needed` for the last four, never the detail itself.
 | Address to show in the EU | PLACEHOLDER-OWNER: trader address |
 | Phone number to show in the EU | PLACEHOLDER-OWNER: trader phone |
 | Email to show in the EU | PLACEHOLDER-OWNER: trader email |
-| Document that proves the name and address | PLACEHOLDER-OWNER: trader document |
+| Documents that prove the name and address | PLACEHOLDER-OWNER: trader documents, with one that links you to a P.O. Box or other address if you show one |
 
 Where: Business > Agreements > Compliance > Digital Services Act > Complete
 Compliance Requirements (Account Holder or Admin). To change it for this app:
