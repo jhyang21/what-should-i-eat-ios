@@ -7,7 +7,9 @@ Other answers have their own pages: `app-privacy-answers.md`,
 Before you start, run `python -I -B scripts/check_store_submission.py`. It
 fails while a text or an answer on this page is missing or not filled in, a
 text is over Apple's limit, or the app icon is a placeholder. It needs Pillow
-(`pip install pillow`).
+(`pip install pillow`). Run it on the commit you submit, and choose the build
+that the TestFlight workflow made from that commit: an older build may still
+carry the placeholder icon.
 
 ## Paste the texts
 
