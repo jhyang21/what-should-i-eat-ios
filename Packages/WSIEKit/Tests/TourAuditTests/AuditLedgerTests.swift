@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TourAudit
 
-private let waiver = ClippedTextWaiver(state: "gallery-places", type: "textClipped", identifier: "place.row.name",
+private let waiver = ClippedTextWaiver(state: "gallery-places", type: "textClipped", identifier: "place.row.meta",
                                        configs: ["large-light"], reason: "r")
 
 private func ledger(
@@ -183,9 +183,9 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
 
 @Test func cappedTextNeedsAWaiver() {
     let capped = finding("textClipped", "0.3 miles", identifier: "place.row.meta")
-    #expect(failed(judgeWhole(ledger(waivers: [waiver]), capped)))
+    #expect(failed(judgeWhole(ledger(), capped)))
     // A baseline entry does not stand in for a waiver on capped text.
-    let audit = ledger(waivers: [waiver], baseline: [entry(type: "textClipped", "0.3 miles", identifier: "place.row.meta")])
+    let audit = ledger(baseline: [entry(type: "textClipped", "0.3 miles", identifier: "place.row.meta")])
     #expect(failed(judgeWhole(audit, capped)))
     // Nor does a screen that cuts the element.
     show(audit)
@@ -197,30 +197,30 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     #expect(unused.count == 1)
     #expect(unused.first?.contains("AuditWaivers.json") == true)
     let used = ledger(waivers: [waiver])
-    #expect(judgeWhole(used, finding("textClipped", "Lotus Thai", identifier: "place.row.name")) == .reported("waived"))
+    #expect(judgeWhole(used, finding("textClipped", "Lotus Thai", identifier: "place.row.meta")) == .reported("waived"))
     #expect(used.finish(state: "gallery-places").isEmpty)
     // Another state's waiver is not judged on this one.
     #expect(ledger(waivers: [waiver]).finish(state: "gallery-map").isEmpty)
 }
 
 @Test func waiverAppliesOnlyToItsStateConfigsAndType() {
-    let name = finding("textClipped", "Lotus Thai", identifier: "place.row.name")
+    let name = finding("textClipped", "Lotus Thai", identifier: "place.row.meta")
     #expect(failed(judgeWhole(ledger(config: "large-dark", waivers: [waiver]), name)))
     #expect(ledger(config: "large-dark", waivers: [waiver]).finish(state: "gallery-places").isEmpty)
     // The same id on another page is not waived (blind review of PR 3,
     // third round, L3).
     #expect(failed(judgeWhole(ledger(waivers: [waiver]), name, state: "gallery-map")))
     let audit = ledger(waivers: [waiver])
-    #expect(failed(judgeWhole(audit, finding("contrast", "Lotus Thai", identifier: "place.row.name"))))
+    #expect(failed(judgeWhole(audit, finding("contrast", "Lotus Thai", identifier: "place.row.meta"))))
     #expect(audit.finish(state: "gallery-places").contains { $0.contains("AuditWaivers.json") })
 }
 
 @Test func capsLiftAtAccessibilitySizes() {
     // At AX sizes capped text wraps in full, so its findings are ratcheted
     // like any other text, and waivers do not apply.
-    let name = finding("textClipped", "Lotus Thai", identifier: "place.row.name")
+    let name = finding("textClipped", "Lotus Thai", identifier: "place.row.meta")
     let audit = ledger(config: "small-ax3", accessibilitySize: true,
-                       baseline: [entry(type: "textClipped", "lotus thai", identifier: "place.row.name", configs: ["small-ax3"])])
+                       baseline: [entry(type: "textClipped", "lotus thai", identifier: "place.row.meta", configs: ["small-ax3"])])
     #expect(judgeWhole(audit, name) == .reported("in the baseline"))
     #expect(failed(judgeWhole(ledger(config: "small-ax3", accessibilitySize: true), name)))
 }
@@ -241,8 +241,8 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
     #expect(failed(judgeWhole(audit, finding("contrast", "1"))))
     #expect(failed(judgeWhole(audit, finding("contrast", "1", element: "button", identifier: "map.pin"))))
     // An identifier does not stand for every label it carries.
-    let names = ledger(baseline: [entry("lotus thai", identifier: "place.row.name")])
-    #expect(failed(judgeWhole(names, finding("contrast", "Siam Street", identifier: "place.row.name"))))
+    let names = ledger(baseline: [entry("lotus thai", identifier: "place.row.meta")])
+    #expect(failed(judgeWhole(names, finding("contrast", "Siam Street", identifier: "place.row.meta"))))
 }
 
 @Test func baselineIsKeyedByStateTypeAndConfig() {
@@ -282,8 +282,8 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
 @Test func findingNeverShownWholeGoesThroughTheBaseline() {
     // gallery-longPlaces at AX3: the same name flagged under the status bar
     // on screens 05 to 23 (blind review of PR 3, H1).
-    let name = finding("textClipped", "Siam Street", identifier: "place.row.name")
-    let ax3 = entry(type: "textClipped", "siam street", identifier: "place.row.name", configs: ["small-ax3"])
+    let name = finding("textClipped", "Siam Street", identifier: "place.row.meta")
+    let ax3 = entry(type: "textClipped", "siam street", identifier: "place.row.meta", configs: ["small-ax3"])
     for baseline in [[], [ax3]] {
         let audit = ledger(config: "small-ax3", accessibilitySize: true, baseline: baseline)
         for number in 1...3 {
@@ -299,7 +299,7 @@ private func failed(_ verdict: AuditVerdict) -> Bool {
         } else {
             // Listed: accepted, and the entry is not stale.
             #expect(problems.isEmpty)
-            #expect(audit.observed == [entry(type: "textClipped", "siam street", identifier: "place.row.name",
+            #expect(audit.observed == [entry(type: "textClipped", "siam street", identifier: "place.row.meta",
                                              configs: ["small-ax3"], reason: "")])
         }
     }
@@ -910,10 +910,10 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     // Judged, so its baseline entry is not also called stale.
     #expect(audit.finish(state: "gallery-places").filter { $0.contains("AuditBaseline") }.isEmpty)
     // A waiver cannot cover a shared key either.
-    let name = key("Lotus Thai", identifier: "place.row.name")
+    let name = key("Lotus Thai", identifier: "place.row.meta")
     let waived = ledger(waivers: [waiver])
     waived.showScreen(1, elements: [name: [place(24, 100, 342, 40), place(24, 300, 342, 40)]], parts: parts)
-    #expect(failed(waived.judge(finding("textClipped", "Lotus Thai", identifier: "place.row.name"), state: "gallery-places")))
+    #expect(failed(waived.judge(finding("textClipped", "Lotus Thai", identifier: "place.row.meta"), state: "gallery-places")))
     // Another key on the same screen, carried once, goes through the
     // baseline as usual.
     let mexican = ledger(baseline: [entry("mexican")])
@@ -974,7 +974,7 @@ private func retry(_ audit: AuditLedger, _ type: String = "trait", error: AuditC
     for label in ["Lotus Thai", "lotus thai", "Apple Maps"] {
         _ = judgeWhole(audit, finding("contrast", label))
     }
-    _ = judgeWhole(audit, finding("textClipped", "x", identifier: "place.row.name"))
+    _ = judgeWhole(audit, finding("textClipped", "x", identifier: "place.row.meta"))
     _ = judgeWhole(audit, finding("trait", "y"))
     #expect(audit.observed == [entry("apple maps", reason: ""), entry("lotus thai", reason: "")])
 }
@@ -1207,7 +1207,7 @@ private func why(_ verdict: AuditVerdict) -> String {
 }
 
 @Test func baselineRoundTrips() throws {
-    let findings = [entry("lotus thai", identifier: "place.row.name")]
+    let findings = [entry("lotus thai", identifier: "place.row.meta")]
     #expect(try AuditFiles.baseline(from: AuditFiles.encode(findings)) == findings)
 }
 
@@ -1218,7 +1218,6 @@ let root = URL(fileURLWithPath: #filePath)
 
 @Test func shippedFilesDecode() throws {
     let uiTests = root.appendingPathComponent("UITests")
-    let waivers = try AuditFiles.waivers(from: Data(contentsOf: uiTests.appendingPathComponent("AuditWaivers.json")))
-    #expect(!waivers.isEmpty)
+    _ = try AuditFiles.waivers(from: Data(contentsOf: uiTests.appendingPathComponent("AuditWaivers.json")))
     _ = try AuditFiles.baseline(from: Data(contentsOf: uiTests.appendingPathComponent("AuditBaseline.json")))
 }

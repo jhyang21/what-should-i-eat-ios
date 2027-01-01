@@ -1,4 +1,4 @@
-# What Should I Eat?
+# Cookie Says
 
 A native iPhone app that picks a dish for you and finds somewhere nearby to eat it. The dish pick runs on the phone and works offline.
 

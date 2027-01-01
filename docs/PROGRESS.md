@@ -13,14 +13,16 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
 | 6 | Design module + tour | Merged (PR #3, e69a3c7, 2026-12-13) | Four blind reviews; the fourth said merge. CI and all five tours green on 4f6f897; sheets inspected. Tour: weighted two-shard split at AX3, log-silence watchdog, wait-until-still before each shot, audit ledger with baseline (35 entries, each with a reason), scoped waivers and timeouts, measured-outside ceilings. Follow-up PR (`design-followups`) owed: the fourth review's eight Lows, one logged retry for an unlisted audit timeout (seen once, run 49149211578 attempt 1), scroll checks at frame noise, narrowed glyph resource. |
 | 7 | Services | Merged (PR #2, 72b1950) | `PlaceRef` swap to the data layer's type (PR #34, merged dde3d22); PR 2a (#41; `PlaceLookup`, G6, G9), merged 36139cc. PR 2b (live lookups by ref, `wsie_nearby` `op: "place"`, and the root swap to `LivePlaceLookup`) is draft PR #42 on branch `services-place-lookup-live`. Phase 8 owes: launch-time attest `prepare(installID:)`, `KnownDishIDs` from the catalogue, one shared `YelpEdgeProvider`, location purpose string, App Attest entitlement, telemetry queue persistence (all on branch `app-shell`, PR #39). Edge-function owner owes: `dish_ids.json` (empty), final attest back-off at enforce. |
 | 8 | App shell | Merged (PR #39, 4c04396, 2026-12-14) | `docs/app-spec.md` (2026-12-13): screens, state, shell and feature contract, 39 tour states, all registered, decisions D1 to D18, gaps G1 to G10 with owners. Built locally: the composition root and launch work, the router, the four area seams with placeholders, 39 fixtures shown through `RootScene` (the restart screen after a wipe whose rebuild throws, the first-launch card from the G5 intro flag, the loading state held by G6, Meals rows looked up through `placeLookup`, G3), per-configuration weights stamped per state with the run that measured them (screenshots run 49243723279, the first full tour: every state in all four configurations), the scoped tour and the `tour-complete` gate (runs on every ready pull request unless the whole run was cancelled; manual runs report only), the lint checks of 3.4 and section 5, the App Attest entitlement, the telemetry queue kept in the data store (G2 adapter and its bound test), the background hook that calls `DecideModel.saveSnapshot()` (G4; branch A writes the body), and install-bound state (app-spec 2.1: the attest state and the stored telemetry queue carry the install's tag and are dropped on a mismatch, so neither crosses "Delete everything" or a reinstall; follow-up branch `install-bound-followup`: every attest write is checked against the tag it read, one attest clear per wipe across "Try again", and the default store refuses to open under the app-hosted tests). The full tour passes in CI; the compile entries for the install tag and the two run-time entries (the App Attest entitlement, proved by a TestFlight run, and the cover-then-sheet watch item) are in `docs/compile-risk.md`, section 6. Before the shell, all merged: the data PR (#35; G2, G4, G5), the `PlaceRef` swap (#34) and services PR 2a (#41; `PlaceLookup` protocol, G6, G9). Before branches: engine PR (G1, timing gate), design PR (G7, G8, G10), services PR 2b (lookups, blocks Meals only). |
-| 9 | Features | In progress | All four areas (Decide, Nearby, Meals, Settings) are built and combined on branch `features/combined`, not merged; 79 tour states, 18 of them the gallery's. A Mac compiled the combined tree, its `UITests` included, and toured all 79 states in all four configurations on fe0287d (screenshots run 52423597773); three of its ten tour jobs failed, one on a clipped text and two on baseline entries that no longer matched. No full tour of the combined tree has passed yet. Open entries: `docs/compile-risk.md`, sections 7 to 10. |
+| 9 | Features | Merged (PR #70, 6092aa6, 2026-12-30) | All four areas (Decide, Nearby, Meals, Settings); 79 tour states, 18 of them the gallery's. The full tour passed in all four configurations on 8832366, the same tree as the merge (screenshots run 52621189549). Follow-up branch `fix/text-breaks`: text and layout faults found on that run's pictures. Open entries: `docs/compile-risk.md`, sections 7 to 11. |
 | 10 | Hardening | Not started | |
 | 11 | TestFlight | Not started | Checkpoint 2 |
 
 ## Waiting on the owner
 
 - [ ] Developer portal: App ID `com.immform.whatshouldieat` with App Attest
-- [ ] App Store Connect: app record + internal TestFlight group
+- [ ] App Store Connect: app record + internal TestFlight group. The name
+      and subtitle are in `Config/name.json`; if the name is refused, change
+      it there and run `python scripts/app_name.py`
 - [ ] Repo secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`,
       `MATCH_PASSWORD`, `MATCH_GIT_TOKEN`, `IOS_SUPABASE_URL`,
       `IOS_SUPABASE_ANON_KEY`
@@ -30,6 +32,107 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
       (`scripts/ci/check_store_links.py`)
 - [ ] Supabase: CLI login; function secrets `YELP_API_KEY`,
       `WSIE_IP_HASH_KEY`, `WSIE_ATTEST_MODE=grace`; run `wsie_` table SQL
+
+## Known gaps
+
+Faults no check catches yet, each with the role that owns it. Delete an
+entry when its check lands.
+
+- **A long word in body text** (UI engineer). At AX3 to AX5 a word wider
+  than its column breaks after any letter, with no hyphen, in text that does
+  not go through `WSIEWords`: reasons, notes, meta lines and state messages.
+  `test_word_breaks.py` measures none of these. Closed when body text breaks
+  at syllables too and that test measures it (`design/DesignDoc.md`,
+  section 6).
+- **Long eyebrow words on a 320 pt screen** (design). With Display Zoom on
+  the smallest iPhone, five words of the answer card's eyebrow may break
+  after any letter at AX4 or AX5 (`design/DesignDoc.md`, section 6, names
+  them), because the eyebrow is plain text. Now that its dot has plain
+  spaces it may be able to go through `WSIEWords` again; the tour has tested
+  it only as plain `Text`. Closed by a follow-up change that does so and
+  passes the full tour.
+- **No check proves a long word breaks at a syllable** (tour maintainer).
+  `TourChecks.longWordBreaks` passes on a word that breaks after any letter
+  with no hyphen, as it would if `WSIEWords` never learned that the word is
+  too wide (`docs/compile-risk.md`, section 11). Closed when a hosted test
+  of `WSIEWords` makes it narrow, wide and narrow again, and asserts the
+  string drawn and the label each time.
+- **`WSIEWordsLayout` finds its children by position** (design). A child
+  added or moved in `WSIEWords` makes the layout measure the wrong one, and
+  nothing fails. Closed when each child carries a `LayoutValueKey` role and
+  the `design-lint: allow` on the index goes, in the same change that moves
+  the eyebrow back to `WSIEWords`.
+- **Contrast of a text with its own VoiceOver label** (tour maintainer). The
+  audit does not report on a text whose label is set, and `WSIEWords` still
+  sets one on text drawn with break marks and on the question prompt. Closed
+  when the lint requires each style and color pair drawn that way to appear
+  on a gallery page as text with no label of its own, where the audit sees
+  it. That check will not see a wrong background on the real screen.
+- **A line limit around a place name** (UI engineer). The lint
+  (`check_place_name`) reads the modifiers on the name itself. A
+  `wsieLineLimit` on a stack that holds the name reaches it through the
+  environment and passes. The tour's `longNamesShowWhole` catches a cap of
+  one or two lines, on `gallery-longPlaces` alone. The audit's clipped-text
+  flag on place names in small-ax3 went away when `fixedSize` replaced the
+  name's line cap (run 52877809556); which of the two changes silenced it is
+  not separated. Closed when the lint also refuses a limit on any
+  view around the name.
+- **Two label starts the lint does not tie** (tour maintainer).
+  `MealsTour.swift` finds the More menus and the Directions buttons by
+  "More for " and "Directions to ", copied by hand from `MealsCopy`. If the
+  app's words change, the tour fails and the lint says nothing. Closed when
+  the lint compares both with `MealsCopy`.
+- **The audit moves a long page back up** (tour maintainer). A cost, not a
+  missed fault. After its calls on a screen far down a page, the audit
+  leaves the page higher up, and the tour drags down again to reach the
+  next screen, so the time grows with the square of the page's length.
+  `gallery-longPlaces` in run 52423597773:
+
+  | Configuration | Time | Screens | New page dragged | Dragged again |
+  |---|---|---|---|---|
+  | small-ax3 | 752 s | 21 | 6,881 pt | 38,161 pt |
+  | small-default | 163 s | 7 | 2,002 pt | 62 pt |
+  | large-light | 125 s | 6 | 1,881 pt | 97 pt |
+  | large-dark | 122 s | 6 | 1,881 pt | 97 pt |
+
+  At small-ax3 the audit calls took 230 s and the waits for the page to
+  rest 102 s; nothing times the other 420 s, drags among them. From screen
+  7 on, every audit there left the page at one place, 1,882 pt down. That is
+  about how far the whole page scrolls at the default size, so the likely
+  cause is that the audit draws the page at a smaller text size, the page
+  gets shorter, and its scroll position is cut to fit. No run has proved
+  that, or shown which call does it. Open question: can the tour put the
+  scroll position back after an audit, make the calls that move the page
+  last, or reach a row by its id instead of by drags? If none works, split
+  the page into two states of ten rows; that should about halve the
+  distance dragged again, and the lint's check of the row count must then
+  add up both. Closed when the small-ax3 `scroll.txt` shows less dragged
+  again than new page.
+
+  The page also uses up the audit's retry. In run 52958507875 the contrast
+  call hit its 15 s limit there in three of four configurations, on screen
+  06 (large-light, large-dark) and 07 (small-default), and passed on the
+  second call. The ceiling is one retry per configuration
+  (`AUDIT_RETRY_CEILING`), so a second timeout in the same configuration
+  fails the tour. The cause is unknown; neither the ceiling nor the limit
+  changes until a run measures it.
+- **The reveal eyebrow can start a line with its dot** (design). By the
+  measure of `test_word_breaks.py`, a cuisine that fills its line sends the
+  dot to line two: on a 375 pt screen "Southern & BBQ" at AX3, and
+  "Vietnamese" and "Salvadoran" at AX5. Closed when the dot goes at a wrap.
+- **Licence text hyphenates ordinary words** (design). At small-ax3 the
+  acknowledgements break "docu-mentation" and "con-ditions" across lines.
+  Closed when only a word wider than its line is hyphenated.
+- **Two tour weights come from hosts off by more than 15%** (tour
+  maintainer). `gallery-type` is an over-estimate in large-light and
+  probably low in large-dark; never use either as a control. DesignDoc
+  section 10, *When a run may stamp*, has the run, the numbers and the
+  condition that closes each.
+- **Two shards stand on a thin margin** (tour maintainer). small-ax3 has a
+  fifth shard and large-light a third because one fewer would hold 1,380 s
+  and 1,335 s, over the 1,311 s a shard may hold (`TOUR_SHARD_LIMIT`). Each
+  costs a full tour one more job. Remove small-ax3's when the lint passes
+  it with four, and large-light's when the lint passes it with two.
 
 ## Decisions log
 
@@ -487,3 +590,9 @@ Phase table is in `docs/PLAN.md`. Update this file when a phase moves.
   Owed to the stand-in compile of `App/`: a call that missed a new
   argument of `AppEnvironment.init` passed every local check, since nothing
   on Windows type-checks `App/`; make that call its first mutant.
+- 2026-12-30: the app has a new name and subtitle, since another app holds
+  the first name on the App Store. `Config/name.json` is the one source and
+  lists the retired names; `scripts/app_name.py` writes every
+  public place from it, and CI fails on a place that differs or a retired
+  name that comes back. The bundle ID, repo, targets, modules and `wsie_`
+  prefix keep their names. The Swift sources show the name nowhere today.

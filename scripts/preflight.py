@@ -32,6 +32,11 @@ Standard library only (the PyYAML step uses PyYAML where it is installed, and is
 SKIPPED where it is not). To run a CI line here, its first word is swapped for this Python
 (python3, python, .venv/bin/python), the Swift launcher (scripts\\swiftw.cmd on Windows,
 swift elsewhere), deno, or this script's cmp.
+
+Its Python packages must be CI's versions too. Keep them in the worktree's own `.venv`
+(gitignored) and run preflight with that Python (Scripts\\python on Windows, bin/python
+elsewhere): `python -m venv .venv`, then its `-m pip install` with the pillow pin of
+ci.yml, pyyaml, and -r Packages/WSIEKit/Catalogue/tools/requirements.txt.
 """
 
 import argparse
@@ -134,6 +139,7 @@ STEPS = (
     Step("tokens and contrast are current", ".", ("python3 -I -B scripts/gen_tokens.py --check",)),
     Step("glyph SVGs are current", ".", ("node design/glyphs/build.mjs --check",), needs=("node",)),
     Step("glyph catalog is current", ".", ("python3 -I -B scripts/gen_glyph_assets.py --check",)),
+    Step("app name is current", ".", ("python3 -I -B scripts/app_name.py --check",)),
     Step("Unicode tables match their generator", ".", ("python -I -B scripts/gen-unicode-tables.py --check",),
          needs=("unicode",)),
     Step("design lint", ".", ("python3 -I -B scripts/lint_design.py",)),
@@ -210,6 +216,9 @@ CI_ONLY = (
     (".", """grep -E '^[A-Z_]+=' .github/macos.env | tee -a "$GITHUB_OUTPUT\"""",
      "target job: hands macos.env's values to the macos job; its one failure (no KEY= line) is the "
      "MACOS_RUNNER check's too"),
+    (".", "python3 -I -B -u scripts/ci/runner_wait.py watch",
+     "runner-wait job: watches the run's own Mac jobs through GitHub's API; test_runner_wait.py tests it"),
+    (".", "python3 -I -B -u scripts/ci/runner_wait.py cancel", "runner-wait job, as above"),
 )
 
 # Every `uses:` in a Linux job (an action, or a workflow that cannot be read here), with
@@ -250,6 +259,14 @@ CI_ACTION_INPUTS = (
     ("catalogue", "actions/setup-python", (("python-version", "3.13"),)),
     ("target/read", "actions/checkout", (("sparse-checkout", ".github/macos.env"),
                                          ("sparse-checkout-cone-mode", "false"))),
+    ("runner-wait/watch", "actions/checkout", (
+        ("persist-credentials", "false"),
+        ("sparse-checkout", ".github/macos.env\nscripts/ci/retry_macos.py\nscripts/ci/runner_wait.py\n"
+                            "scripts/ci_workflow.py"),
+        ("sparse-checkout-cone-mode", "false"))),
+    ("runner-wait/watch", "actions/upload-artifact", (
+        ("if-no-files-found", "error"), ("name", "${{ steps.watch.outputs.marker }}"),
+        ("path", "${{ steps.watch.outputs.path }}"), ("retention-days", "7"))),
     ("vouch", "actions/checkout", (("fetch-depth", "2"),)),
     ("vouch", "actions/upload-artifact", (
         ("if-no-files-found", "error"), ("name", "${{ steps.record.outputs.name }}"), ("overwrite", "true"),
@@ -264,6 +281,7 @@ WHY_ALWAYS = "runs even when an earlier check failed, so one failure does not hi
 WHY_PACKAGES = "as above, but not when the Python packages step failed; that step fails the job then"
 WHY_CHANGES = "changes job: picks whether macos runs; a manual run skips it and a failure here means macos runs"
 WHY_VOUCH = "vouch job: records a macos pass after it; it checks nothing, so it may fail without failing the run"
+WHY_WATCH = "runner-wait job: watches the Mac job's wait for a runner; it checks nothing"
 CI_CONDITIONS = (
     ("hygiene", "macOS gate tests", "if", ALWAYS, WHY_ALWAYS),
     ("hygiene", "Tour record tests", "if", ALWAYS, WHY_ALWAYS),
@@ -280,6 +298,11 @@ CI_CONDITIONS = (
     ("catalogue", "Mutant runner", "if", ALWAYS, WHY_ALWAYS),
     ("catalogue", "Python for the lint cases", "if", ALWAYS, WHY_ALWAYS),
     ("catalogue", "Lint cases match the oracle", "if", ALWAYS, WHY_ALWAYS),
+    ("runner-wait", "", "if", "${{ !cancelled() && needs.target.result == 'success' && "
+                              "needs.changes.outputs.skip_macos != 'true' }}", WHY_WATCH),
+    ("runner-wait/watch", "", "continue-on-error", "true", WHY_WATCH),
+    ("runner-wait/watch", "Upload the marker", "if", "${{ steps.watch.outputs.marker != '' }}", WHY_WATCH),
+    ("runner-wait/watch", "Cancel the run", "if", "${{ steps.watch.outputs.marker != '' }}", WHY_WATCH),
     ("vouch", "", "if", "${{ needs.macos.result == 'success' }}", WHY_VOUCH),
     ("vouch", "", "continue-on-error", "true", WHY_VOUCH),
 )

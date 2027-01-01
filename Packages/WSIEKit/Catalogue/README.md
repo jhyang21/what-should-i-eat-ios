@@ -123,7 +123,7 @@ Rule ids. Each error the checker prints names one of these. The self-test fails 
 
 <!-- rule-ids -->
 - `absent-checked`, `adaptable`, `adaptable-ask`, `adaptable-base`, `adaptable-diet-only`, `adaptable-missing`, `adaptable-no-effect`, `adaptable-pass`
-- `art`, `attr`, `availability`, `blurb`, `copy`, `cuisines`, `diet-word`, `drink`, `enum`, `id-slug`, `image-key`, `other-dish-name`, `popularity`, `proteins`, `schema`, `search`, `seasons`, `slots`, `textures`
+- `art`, `attr`, `availability`, `blurb`, `copy`, `cuisines`, `diet-word`, `drink`, `enum`, `id-slug`, `image-key`, `name-spelling`, `other-dish-name`, `popularity`, `proteins`, `schema`, `search`, `seasons`, `slots`, `textures`
 - `claims`, `claims-unclaimed`, `composite`, `cross-contact`, `cross-contact-checked`, `cuisine-id`, `equipment`, `implied-class`, `ingredient-unknown`, `ingredients`, `may-contain`, `may-contain-named`, `name-term`, `name-term-exception`, `obvious-flesh`, `side-source`, `sometimes`, `twin`
 - `counter-choice:<…>`, `equipment:<…>`, `hidden:<…>`, `hidden-exception`, `sentinel:<…>`, `frozen-temp`, `soup-temp`, `review`
 - Full run only: `file`, `text`, `missing`, `allocation`, `id-unique`, `review-approved`, `review-stale`, `review-findings`, `review-panel`, `review-ledger`, `review-held`, `review-rejected`
@@ -175,6 +175,7 @@ The single statement of the shape the app reads: the runtime files above, field 
 - `cuisineMayContain` {Cuisine: [Class]}: added to every food dish of the cuisine as mayContain; drinks take none.
 - `crossContactNotice` String holding `{class}`, the place for the list of classes ("fish, beef and pork"). `customDisclosure` String.
 - `classImplies` {Class: [Class]}.
+- `termSpellings` [{`text` String}]: how a title writes a proper noun of a search term or dish name ("New York", "Tso's"), past the words of the cuisine labels, which count already. A lower-case phrase keeps a cuisine word in lower case ("pad thai"). `name-spelling` reports a dish name that spells a word another way.
 - `attributes` [{`id`, `min` Int, `max` Int, `scale` String}].
 - `allergenClasses` [{`id`, `label`, `sentenceLabel`, `covers`}]: the class list.
 - `asks` [{`id`, `means`, `allowsBase` Bool, `minSources` Int, `manyItems` Bool, `atPlating` Bool}].

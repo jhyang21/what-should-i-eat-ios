@@ -2,33 +2,36 @@ import SwiftUI
 
 /// One place on the nearby sheet or a Meals list: number badge (matching its
 /// map pin; none where no map shows), name, meta line, "Closed now" when
-/// closed, the provider's rating line, then the bookmark and an icon-only
-/// Directions button (primary on the nearest place only; none when there is
-/// no route to give). At default sizes the buttons sit at the trailing edge; at
-/// accessibility sizes the row stacks, badge above and buttons below, so the
-/// name has the row's full width (DesignDoc.md, Place row).
+/// closed, then the bookmark and an icon-only Directions button (primary on
+/// the nearest place only; none when there is no route to give). At default
+/// sizes the buttons sit at the trailing edge; at accessibility sizes the row
+/// stacks, badge above and buttons below, so the name has the row's full
+/// width. The provider's rating line comes last at every size, across the
+/// whole row (DesignDoc.md, Place row).
 public struct WSIEPlaceRow<Rating: View>: View {
-    /// At default text sizes name and meta wrap to at most this many lines
-    /// (DesignDoc.md, Place row): the name then ends in an ellipsis, and
-    /// VoiceOver still reads it whole. At accessibility sizes they wrap in full.
-    private static var maxTextLines: Int { 2 }
+    /// At default text sizes the meta line wraps to at most this many lines
+    /// (DesignDoc.md, Place row). The name has no cap at any size: it is
+    /// what the reader looks for on the street.
+    private static var maxMetaLines: Int { 2 }
 
     private let number: Int?
     private let name: String
-    private let meta: String?
+    private let meta: [String]
     private let metaAccessibilityLabel: String?
     private let closedLabel: String?
     private let isNearest: Bool
     private let directions: WSIEDirectionsAction?
     private let save: WSIESaveAction?
     private let rating: Rating
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
     ///   - number: the map pin's number; nil where no map shows (Meals),
     ///     which hides the badge and gives its width to the name.
-    ///   - meta: "0.3 mi · 6 min walk · $$". Wraps to a second line rather
-    ///     than cut a figure; pass the full words in `metaAccessibilityLabel`.
-    ///     nil where nothing is known, which leaves the line out.
+    ///   - meta: "0.3 mi", "6 min walk", "$$": the line joins them
+    ///     (`WSIEMetaLine`), and wraps to a second line rather than cut a
+    ///     figure; pass the full words in `metaAccessibilityLabel`. Empty
+    ///     where nothing is known, which leaves the line out.
     ///   - closedLabel: "Closed now", or nil when open.
     ///   - directions: nil where there is no route to give, which hides
     ///     the Directions button.
@@ -38,7 +41,7 @@ public struct WSIEPlaceRow<Rating: View>: View {
     public init(
         number: Int?,
         name: String,
-        meta: String?,
+        meta: [String],
         metaAccessibilityLabel: String? = nil,
         closedLabel: String? = nil,
         isNearest: Bool,
@@ -58,56 +61,84 @@ public struct WSIEPlaceRow<Rating: View>: View {
     }
 
     public var body: some View {
-        WSIEAdaptiveStack(verticalAlignment: .top) {
-            if let number {
-                WSIENumberBadge(number: number, id: WSIEPlaceID.rowNumber)
-            }
-            VStack(alignment: .leading, spacing: WSIESpace.s1) {
-                Text(name)
-                    .wsieText(WSIEType.headline)
-                    .wsieLineLimit(Self.maxTextLines, id: .placeName)
-                    .accessibilityAddTraits(.isHeader)
-                if let meta {
-                    Text(meta)
-                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                        .wsieLineLimit(Self.maxTextLines, id: .placeMeta)
-                        .accessibilityLabel(metaAccessibilityLabel ?? meta)
+        VStack(alignment: .leading, spacing: WSIESpace.s2) {
+            WSIEAdaptiveStack(verticalAlignment: .top) {
+                if let number {
+                    WSIENumberBadge(number: number, id: WSIEPlaceID.rowNumber)
                 }
-                if let closedLabel {
-                    HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
-                        WSIESymbol(WSIEIcon.closed, style: WSIEType.footnote, color: WSIEColor.caution)
-                        Text(closedLabel)
-                            .wsieText(WSIEType.footnote, color: WSIEColor.caution)
+                VStack(alignment: .leading, spacing: WSIESpace.s1) {
+                    Text(name)
+                        .wsieText(WSIEType.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier(WSIEPlaceID.name)
+                    if !meta.isEmpty {
+                        Text(WSIEMetaLine.text(meta, stacked: WSIEAdaptive.usesAccessibilityLayout(dynamicTypeSize)))
+                            .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                            .wsieLineLimit(Self.maxMetaLines, id: .placeMeta)
+                            .accessibilityLabel(metaAccessibilityLabel ?? meta.joined(separator: ", "))
                     }
-                    .accessibilityElement(children: .combine)
-                }
-                rating
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if save != nil || directions != nil {
-                HStack(alignment: .top, spacing: WSIESpace.s2) {
-                    if let save {
-                        WSIESaveToggle(save)
-                    }
-                    if let directions {
-                        WSIEIconButton(
-                            systemImage: WSIEIcon.directions,
-                            accessibilityLabel: directions.label,
-                            isPrimary: isNearest
-                        ) { directions.action() }
+                    if let closedLabel {
+                        HStack(alignment: .firstTextBaseline, spacing: WSIESpace.s1) {
+                            WSIESymbol(WSIEIcon.closed, style: WSIEType.footnote, color: WSIEColor.caution)
+                            Text(closedLabel)
+                                .wsieText(WSIEType.footnote, color: WSIEColor.caution)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if save != nil || directions != nil {
+                    HStack(alignment: .top, spacing: WSIESpace.s2) {
+                        if let save {
+                            WSIESaveToggle(save)
+                        }
+                        if let directions {
+                            WSIEIconButton(
+                                systemImage: WSIEIcon.directions,
+                                accessibilityLabel: directions.label,
+                                isPrimary: isNearest
+                            ) { directions.action() }
+                        }
+                    }
+                }
             }
+            rating
         }
         .padding(.vertical, WSIESpace.s3)
         .accessibilityElement(children: .contain)
     }
 }
 
-/// Accessibility identifiers of the numbers that tie a place to its pin.
-/// The tour's audit baseline names an element by type, identifier and
-/// label, and a pin and a row badge both read "1" (DesignDoc.md, section 9).
+/// Short facts on one line, "0.3 mi · 6 min walk · $$": the one place they
+/// are joined. The design lint refuses a spaced dot anywhere else.
+public nonisolated enum WSIEMetaLine {
+    /// The dot holds on to the fact after it with a no-break space, so a
+    /// line that wraps breaks before the dot, and no dot ends a line.
+    public static func joined(_ facts: [String]) -> String {
+        facts.joined(separator: " ·\u{00A0}")
+    }
+
+    /// The answer card's eyebrow, with plain spaces: the tour's audit called
+    /// one with a no-break space after the dot clipped (DesignDoc.md,
+    /// section 6).
+    public static func eyebrow(_ facts: [String]) -> String {
+        facts.joined(separator: " · ")
+    }
+
+    /// `stacked` at accessibility sizes: each fact on a line of its own, and
+    /// no dot.
+    static func text(_ facts: [String], stacked: Bool) -> String {
+        stacked ? facts.joined(separator: "\n") : joined(facts)
+    }
+}
+
+/// Accessibility identifiers of a place's name, which the tour measures,
+/// and of the numbers that tie a place to its pin. The tour's audit baseline
+/// names an element by type, identifier and label, and a pin and a row badge
+/// both read "1" (DesignDoc.md, section 9).
 public nonisolated enum WSIEPlaceID {
+    public static let name = "place.row.name"
     public static let rowNumber = "place.row.number"
     public static let mapPin = "map.pin"
 }
@@ -161,20 +192,39 @@ public struct WSIESaveToggle: View {
 /// The number that ties a place row to its map pin. VoiceOver reads it
 /// before the name. Hidden, it failed the element-detection audit as text
 /// with no element once a list reached two digits (screenshots run
-/// 48873441880, gallery-longPlaces). A circle at one digit; past that the
-/// capsule grows with its padded text, so two digits at AX3 stay inside the
-/// fill (they ran to its edge in screenshots run 48909941868).
+/// 48873441880, gallery-longPlaces). A circle at one digit, at every text
+/// size (`WSIEAtLeastSquare`); past that the capsule grows with its padded
+/// text, so two digits at AX3 stay inside the fill (they ran to its edge in
+/// screenshots run 48909941868).
 struct WSIENumberBadge: View {
     let number: Int
     let id: String
 
     var body: some View {
-        Text(number, format: .number)
-            .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
-            .padding(.horizontal, WSIESpace.s2)
-            .frame(minWidth: WSIESize.numberBadge, minHeight: WSIESize.numberBadge)
-            .background(WSIEColor.mapPin, in: Capsule())
-            .accessibilityIdentifier(id)
+        WSIEAtLeastSquare {
+            Text(number, format: .number)
+                .wsieText(WSIEType.callout, color: WSIEColor.onMapPin)
+                .padding(.horizontal, WSIESpace.s2)
+                .frame(minWidth: WSIESize.numberBadge, maxWidth: .infinity, minHeight: WSIESize.numberBadge)
+                .background(WSIEColor.mapPin, in: Capsule())
+                .accessibilityIdentifier(id)
+        }
+    }
+}
+
+/// Gives its one view its ideal size, widened to the height where it is
+/// narrower. The view fills the width it is given.
+nonisolated struct WSIEAtLeastSquare: Layout {
+    static func size(ideal: CGSize) -> CGSize {
+        CGSize(width: max(ideal.width, ideal.height), height: ideal.height)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        Self.size(ideal: subviews[0].sizeThatFits(ProposedViewSize(width: nil, height: nil)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
     }
 }
 
@@ -214,7 +264,7 @@ public struct WSIEPlaceRowSkeleton: View {
                     block(WSIEType.callout, words: "00")
                     VStack(alignment: .leading, spacing: WSIESpace.s1) {
                         block(WSIEType.headline, words: "A place to eat")
-                        block(WSIEType.footnote, words: "0.0\u{00A0}mi · 0\u{00A0}min walk · $$")
+                        block(WSIEType.footnote, words: WSIEMetaLine.joined(["0.0\u{00A0}mi", "0\u{00A0}min walk", "$$"]))
                     }
                     Spacer(minLength: 0)
                 }
@@ -244,12 +294,15 @@ nonisolated enum WSIEReviewCopy {
     }
 }
 
-/// The required attribution of a ratings provider, laid out as one line:
-/// its rating art, its review count, its logo, and a link to the business
-/// on the provider. A container only: the provider's own artwork comes in
-/// as views, and WSIEDesign never draws stars of its own. Show no other
-/// rating near it. Yelp's line is `WSIEYelpAttribution`, which builds this
-/// with Yelp's ids; a line built here directly carries none.
+/// The required attribution of a ratings provider: its rating art with its
+/// review count beside it, then on the line below its logo and, where given,
+/// a link to the business on the provider. The same two lines in every row
+/// at every size, but for a count too wide to stand beside the art
+/// (DesignDoc.md, section 2, Rating line, Known limit). A container only:
+/// the provider's own artwork comes in as views, and WSIEDesign never draws
+/// stars of its own. Show no other rating near it. Yelp's line is
+/// `WSIEYelpAttribution`, which builds this with Yelp's ids; a line built
+/// here directly carries none.
 public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
     private let reviewCount: Int?
     private let link: URL?
@@ -260,7 +313,8 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
 
     /// - Parameters:
     ///   - reviewCount: the number alone; the line writes the words
-    ///     (`WSIEReviewCopy`).
+    ///     (`WSIEReviewCopy`). Nil leaves the rating art out too: art
+    ///     never shows without the count it rests on.
     ///   - link, linkTitle: the business on the provider's site and the
     ///     words of the link to it.
     public init(
@@ -293,26 +347,37 @@ public struct WSIEProviderAttribution<RatingArt: View, Logo: View>: View {
         self.logo = logo()
     }
 
+    /// The count keeps its ideal width, so it never wraps, shrinks or loses
+    /// a digit. Where it and the art are together wider than the row, the
+    /// flow puts it whole on the next line (DesignDoc.md, Rating line).
     public var body: some View {
-        // Centred: the logo's tap area is taller than the stars and the
-        // count, and its art must sit on their line (screenshots run
-        // 49195459523 showed it below them).
-        WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s1, alignment: .center) {
-            ratingArt
+        VStack(alignment: .leading, spacing: WSIESpace.s1) {
             if let reviewCount {
-                Text(WSIEReviewCopy.phrase(reviewCount))
-                    .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
-                    .wsieIdentifier(yelpIDs ? WSIEYelpID.reviewCount.rawValue : nil)
-            }
-            logo
-            if let link, let linkTitle {
-                Link(destination: link) {
-                    Text(linkTitle)
-                        .wsieText(WSIEType.footnote, color: WSIEColor.accentText)
-                        .frame(minHeight: WSIESize.minTapTarget)
+                line {
+                    ratingArt
+                    Text(WSIEReviewCopy.phrase(reviewCount))
+                        .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+                        .fixedSize()
+                        .wsieIdentifier(yelpIDs ? WSIEYelpID.reviewCount.rawValue : nil)
                 }
-                .wsieIdentifier(yelpIDs ? WSIEYelpID.link.rawValue : nil)
+            }
+            line {
+                logo
+                if let link, let linkTitle {
+                    Link(destination: link) {
+                        Text(linkTitle)
+                            .wsieText(WSIEType.footnote, color: WSIEColor.accentText)
+                            .frame(minHeight: WSIESize.minTapTarget)
+                    }
+                    .wsieIdentifier(yelpIDs ? WSIEYelpID.link.rawValue : nil)
+                }
             }
         }
+    }
+
+    /// Centred: the parts differ in height, and each must sit level with the
+    /// one beside it.
+    private func line<Parts: View>(@ViewBuilder _ parts: () -> Parts) -> some View {
+        WSIEFlowLayout(spacing: WSIESpace.s2, lineSpacing: WSIESpace.s1, alignment: .center) { parts() }
     }
 }

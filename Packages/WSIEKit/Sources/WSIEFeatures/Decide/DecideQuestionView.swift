@@ -19,11 +19,9 @@ struct DecideQuestionView: View {
             // No step indicator: the row of answers that grows is the
             // progress. VoiceOver hears the question's number, with no
             // total, since the questions stop once the dish is clear.
-            Text(asked.question.prompt)
-                .wsieText(WSIEType.title)
-                .accessibilityLabel("Question \(asked.number). \(asked.question.prompt)")
-                .accessibilityAddTraits(.isHeader)
-                .fixedSize(horizontal: false, vertical: true)
+            WSIEWords(
+                asked.question.prompt, style: WSIEType.title, isHeader: true,
+                spoken: "Question \(asked.number). \(asked.question.prompt)")
             answers
             WSIESoFarRow(
                 label: "So far",

@@ -69,6 +69,18 @@ public nonisolated enum WSIEGalleryID {
     public static let end = "tour.end"
     /// The font check on the type page.
     public static let fonts = "gallery.fonts"
+    /// The type page's short word and its word too wide for one line at any
+    /// toured size, which must break at a syllable with a hyphen. The tour
+    /// checks only that it takes more than one line, stays on the screen and
+    /// reads plain (`TourChecks.longWordBreaks`).
+    public static let wordWhole = "gallery.word.whole"
+    public static let wordBroken = "gallery.word.broken"
+    public static let wordBrokenText = "ACKNOWLEDGEMENTS"
+    /// A places page's one word in the review count's style. It cannot wrap
+    /// and starts at the page's margin, so the tour measures each count's
+    /// height and trailing edge from it (`TourChecks.yelpAttribution`).
+    /// Gallery only: no screen of the app shows it.
+    public static let countLine = "gallery.countLine"
     /// A component shown held down, beside its resting copy. The tour's
     /// audit tells elements apart by type, identifier and label, so a copy
     /// with the same label needs an identifier of its own (DesignDoc.md,

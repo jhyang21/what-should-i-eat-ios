@@ -276,7 +276,7 @@ public enum AuditPolicy {
     /// Identifiers of the elements `.wsieLineLimit` caps at default text
     /// sizes: a copy of `WSIELineLimitID` in WSIEDesign, which this target
     /// does not import. The design lint checks that the two match.
-    public static let lineLimited: Set<String> = ["place.row.meta", "place.row.name"]
+    public static let lineLimited: Set<String> = ["place.row.meta"]
 
     /// Calls the tour reports, rather than fails, when they do not run.
     /// An entry covers every screen of its state; its reason gives the

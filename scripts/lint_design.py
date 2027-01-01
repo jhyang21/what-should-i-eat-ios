@@ -34,8 +34,13 @@ Fails (exit 1) when a view file:
     from", "allergy-friendly" or "<x>-free" (CLAUDE.md, Diet safety), that
     builds an "Ask without" line ("Usually made with", "Ask for it
     without", "Ask for the ... version") outside
-    Components/Diet.swift (use WSIEDietCopy), or joins a figure to its unit
-    with a plain space ("6 min"; use U+00A0),
+    Components/Diet.swift (use WSIEDietCopy), joins a figure to its unit
+    with a plain space ("6 min"; use U+00A0), joins facts with a spaced dot
+    outside Components/Places.swift (use WSIEMetaLine), or holds a soft
+    hyphen outside WordBreaks.swift,
+  - sets title or display text with .wsieText, names WSIEWordBreaks outside
+    WSIEWords, or makes text selectable (use WSIEWords, which breaks a long
+    word at a syllable; DesignDoc.md, section 6),
   - scrolls vertically (a `ScrollView` that is not horizontal only, a
     `List` or a `Form`) outside WSIEScrollPage (Components/ScrollPage.swift),
     which puts a solid backdrop over the status bar (DesignDoc.md, section 2,
@@ -55,6 +60,7 @@ copied identifiers drift from the app's, or when a clipped-text waiver
 (UITests/AuditWaivers.json) lacks a field or has an unknown one, names an
 identifier no view passes to .wsieLineLimit, names an unknown configuration or one at an
 accessibility text size, repeats, or the list grows past MAX_WAIVERS; when
+the place name has a line limit (check_place_name); when
 an audit baseline entry (UITests/AuditBaseline.json) lacks a field or has
 an unknown one, gives no reason, names a state the tour lacks, a type the
 policy does not ratchet, no element type, a label not in lower case with
@@ -65,7 +71,7 @@ copy of the line-limited identifiers drifts from WSIELineLimitID or its
 primary-button prefix from WSIEPrimaryID, or a timeout names a state, type or
 configuration the tour lacks; when the gallery's longest place list differs
 from PlaceFilters.maximumLimit; and when UITests/TourWeights.json misses a tour state or weighs an unknown one,
-or the heaviest shard it predicts breaks the 30-minute rule (check_tour_time);
+or the heaviest shard it predicts is over TOUR_SHARD_LIMIT (check_tour_time);
 when a row of UITests/TourMatrix.json is malformed (check_tour_matrix); and
 when an entry of UITests/TourPending.json is malformed or names a registered
 state (check_tour_pending); when a feature fixture and the tour's
@@ -117,9 +123,9 @@ import gen_tokens  # noqa: E402
 import strict_json  # noqa: E402
 from tour_plan import (  # noqa: E402
     AREA_FOLDERS, AUDIT_POLICY, ESTIMATE, FIXTURE_LINE, TOUR_AREAS, TOUR_MATRIX,
-    TOUR_OVERHEAD, TOUR_PENDING, TOUR_REGISTRY, TOUR_STEP_BUDGET, TOUR_WEIGHTS, audit_timeouts,
-    check_tour_matrix, estimated_states, known_non_runs, live_map, minutes, split_tour, tour_appearances,
-    tour_configs, tour_pending, tour_shards, tour_state_names, tour_state_order, toured_pages,
+    TOUR_MARGIN_PERCENT, TOUR_OVERHEAD, TOUR_PENDING, TOUR_REGISTRY, TOUR_SHARD_LIMIT, TOUR_STEP_BUDGET,
+    TOUR_WEIGHTS, audit_timeouts, check_tour_matrix, estimated_states, known_non_runs, live_map, split_tour,
+    tour_appearances, tour_configs, tour_pending, tour_shards, tour_state_names, tour_state_order, toured_pages,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -133,6 +139,10 @@ MOTION_FILE = DESIGN_DIR / "Motion.swift"
 # press sink, and the reveal's staged timeline (DesignDoc.md, section 4).
 PRESS_FILE = DESIGN_DIR / "Components" / "PressStyle.swift"
 DIET_FILE = DESIGN_DIR / "Components" / "Diet.swift"
+DISH_FILE = DESIGN_DIR / "Components" / "Dish.swift"
+PLACES_FILE = DESIGN_DIR / "Components" / "Places.swift"
+WORDS_FILE = DESIGN_DIR / "Components" / "Words.swift"
+WORD_BREAKS_FILE = DESIGN_DIR / "WordBreaks.swift"
 MOTION_FILES = {MOTION_FILE, PRESS_FILE, DESIGN_DIR / "RevealTimeline.swift"}
 TYPOGRAPHY_FILE = DESIGN_DIR / "Typography.swift"
 ELEVATION_FILE = DESIGN_DIR / "Elevation.swift"
@@ -143,6 +153,8 @@ GALLERY_PAGES = GALLERY_DIR / "GalleryPages.swift"
 STATES_FILE = DESIGN_DIR / "Components" / "States.swift"
 BUTTONS_FILE = DESIGN_DIR / "Components" / "Buttons.swift"
 CHIPS_FILE = DESIGN_DIR / "Components" / "Chips.swift"
+ENGINE_CONFIG_FILE = SOURCES / "DishEngine" / "EngineConfig.swift"
+MEALS_FIXTURES_FILE = SOURCES / "WSIEFeatures" / "Meals" / "MealsFixtures.swift"
 TOKENS_FILE = DESIGN_DIR / "Tokens.generated.swift"
 SEGMENTED_FILE = DESIGN_DIR / "Components" / "Segmented.swift"
 ANNOUNCE_FILE = DESIGN_DIR / "Announce.swift"
@@ -173,9 +185,6 @@ BASELINE_FIELDS = ("state", "type", "element", "identifier", "label", "configs",
 # The design owner reviews the list once it passes this many entries
 # (DesignDoc.md, section 9). Raise it only with that review on record.
 MAX_WAIVERS = 10
-
-# A fixture's list of places with names past two lines.
-LONG_PLACES = re.compile(r"\blong\w*Places\b")
 
 ALLOW = re.compile(r"//\s*design-lint:\s*allow\b(.*)$")
 
@@ -248,9 +257,11 @@ FORBIDDEN = [
 ]
 
 # A fixed or capped height on a view with text clips the text when it grows
-# (DesignDoc.md, section 6). `.infinity` is a fill, not a cap.
+# (DesignDoc.md, section 6). `.infinity` is a fill and nil is no height, so
+# neither is a cap, nor is a choice between them.
 FRAME_CALL = re.compile(r"\.frame\s*\(")
 FIXED_HEIGHT = re.compile(r"(?<!\w)(?:height|maxHeight)\s*:\s*([^,]+)")
+UNCAPPED = re.compile(r"(?:[^?]*\?\s*)?(?:\.infinity|nil)(?:\s*:\s*(?:\.infinity|nil))?")
 # A frame sized from its container's height is a fixed height too.
 CONTAINER_FRAME = re.compile(r"\.containerRelativeFrame\s*\(")
 SHAPE_TYPES = ("Circle", "Rectangle", "RoundedRectangle", "UnevenRoundedRectangle", "Capsule", "Ellipse")
@@ -279,6 +290,22 @@ SHAPE_PREFIX = re.compile(r"\s*(?:return\s+|(?:\w+\s+)*(?:let|var)\s+\w+\s*(?::[
 # Run on string literal contents only. A figure and its unit joined by a
 # plain space can break apart at the end of a line (DesignDoc.md, section 6).
 SPLIT_UNIT = re.compile(r"(?:\d|\))[ ](?:mi|km|m|ft|min|mins|h|hr|hrs|s|ms)\b")
+
+# A spaced dot in a literal can start a line or end up alone on one; WSIEDesign
+# joins short facts in one place (DesignDoc.md, section 2, Place row).
+SPACED_DOT = re.compile(r"[ \u00a0]·|·[ \u00a0]|·\\u\{00A0\}|\\u\{00A0\}·")
+SPACED_DOT_MESSAGE = "a spaced dot in copy; join the facts with WSIEMetaLine, the one place that decides where a line may break beside the dot"
+
+# A soft hyphen belongs only in drawn text, so one file writes it, one view
+# draws it, and text a person can copy never holds it (DesignDoc.md, section 6).
+SOFT_HYPHEN = re.compile(r"\u00ad|\\u\{0*AD\}|&shy;", re.I)
+SOFT_HYPHEN_MESSAGE = "a soft hyphen outside WordBreaks.swift; add the word to WSIEWordBreaks.table"
+WORD_BREAKS_USE = re.compile(r"\bWSIEWordBreaks\b")
+WORD_BREAKS_MESSAGE = "WSIEWordBreaks used outside WSIEWords, which keeps the soft hyphens out of what VoiceOver reads; draw the text with WSIEWords"
+TEXT_SELECTION = re.compile(r"\.textSelection\s*\(")
+TEXT_SELECTION_MESSAGE = "selectable text can be copied with soft hyphens in it; WSIEWords draws titles and names with them"
+BIG_TEXT = re.compile(r"\.wsieText\s*\(\s*WSIEType\s*\.\s*(title|display)\b")
+BIG_TEXT_MESSAGE = "large text set with .wsieText breaks a long word after any letter; use WSIEWords"
 
 # Run on string literal contents only. Diet lines come from catalogue data
 # and always say "typical recipe; confirm with the restaurant".
@@ -713,6 +740,15 @@ def lint_file(path, others=()):
         for match in ANNOUNCEMENT.finditer(code):
             report(match.start(), ANNOUNCEMENT_MESSAGE)
 
+    if path not in {WORDS_FILE, WORD_BREAKS_FILE}:
+        for match in WORD_BREAKS_USE.finditer(code):
+            report(match.start(), WORD_BREAKS_MESSAGE)
+    if path != WORDS_FILE:
+        for match in BIG_TEXT.finditer(code):
+            report(match.start(), BIG_TEXT_MESSAGE)
+    for match in TEXT_SELECTION.finditer(code):
+        report(match.start(), TEXT_SELECTION_MESSAGE)
+
     for match in IDENTIFIER_CALL.finditer(code):
         message = OWN_ID_VIEWS.get(chain_head(code, match.start()))
         if message:
@@ -730,7 +766,7 @@ def lint_file(path, others=()):
 
     for match in FRAME_CALL.finditer(code):
         argument = argument_after(code, match.end(), whole_call=True)
-        capped = any(value.strip() != ".infinity" for value in FIXED_HEIGHT.findall(argument))
+        capped = any(not UNCAPPED.fullmatch(value.strip()) for value in FIXED_HEIGHT.findall(argument))
         if capped and may_hold_text(code, match.start()):
             report(match.start(), FIXED_HEIGHT_MESSAGE)
     for match in CONTAINER_FRAME.finditer(code):
@@ -773,6 +809,12 @@ def lint_file(path, others=()):
         for split in SPLIT_UNIT.finditer(text):
             report(start + split.start(), f"figure and unit \"{split.group(0)}\" joined by a plain space; "
                                           "use a non-breaking space (\\u{00A0}) so they stay on one line")
+        if path != PLACES_FILE:
+            for dot in SPACED_DOT.finditer(text):
+                report(start + dot.start(), SPACED_DOT_MESSAGE)
+        if path != WORD_BREAKS_FILE:
+            for hyphen in SOFT_HYPHEN.finditer(text):
+                report(start + hyphen.start(), SOFT_HYPHEN_MESSAGE)
 
     if GALLERY_DIR in path.parents:
         problems.extend(check_debug_wrap(code))
@@ -1075,6 +1117,11 @@ def string_constant(text, name):
     return match.group(1) if match else None
 
 
+def number_constant(text, name):
+    match = re.search(rf"\b(?:let|var) {name}(?:: \w+)? = ([\d.]+)", text)
+    return match.group(1) if match else None
+
+
 def check_tour():
     """Every WSIEGalleryPage case has a `.gallery("<case>")` line in the tour
     registry, and the identifiers the tour copies match the app's. Feature
@@ -1101,6 +1148,9 @@ def check_tour():
     states_file = (STATES_FILE.name, STATES_FILE.read_text(encoding="utf-8"))
     chips_file = (CHIPS_FILE.name, CHIPS_FILE.read_text(encoding="utf-8"))
     segmented_file = (SEGMENTED_FILE.name, SEGMENTED_FILE.read_text(encoding="utf-8"))
+    places_file = (PLACES_FILE.name, PLACES_FILE.read_text(encoding="utf-8"))
+    dish_file = (DISH_FILE.name, DISH_FILE.read_text(encoding="utf-8"))
+    typography_file = (TYPOGRAPHY_FILE.name, TYPOGRAPHY_FILE.read_text(encoding="utf-8"))
     pairs = [
         ("fixtureArgument", "fixtureArgument", route_file),
         ("fixtureName", "galleryFixture", route_file),
@@ -1123,6 +1173,16 @@ def check_tour():
         ("positionJoin", "segmentPositionJoin", segmented_file),
         ("identifierJoin", "segmentIdentifierJoin", segmented_file),
         ("pinnedActionBar", "pinnedActionBar", states_file),
+        ("wordWhole", "wordWhole", route_file),
+        ("wordBroken", "wordBroken", route_file),
+        ("countLine", "countLine", route_file),
+        ("wordBrokenText", "wordBrokenText", route_file),
+        ("name", "placeName", places_file),
+        ("placeMeta", "placeMeta", typography_file),
+        ("rowNumber", "placeRowNumber", places_file),
+        ("mapPin", "mapPin", places_file),
+        ("tileID", "alternativeTile", dish_file),
+        ("rowID", "alternativeRow", dish_file),
     ]
     for app_name, tour_name, (app_file, app_text) in pairs:
         app_value = string_constant(app_text, app_name)
@@ -1132,10 +1192,13 @@ def check_tour():
                 f"TourRegistry.swift: TourID.{tour_name} ({tour_value!r}) must equal "
                 f"{app_file} {app_name} ({app_value!r})"
             )
-    chip_heights = [re.search(r"static let chipHeight: CGFloat = ([\d.]+)", text)
-                    for text in (TOKENS_FILE.read_text(encoding="utf-8"), registry)]
-    if not all(chip_heights) or chip_heights[0].group(1) != chip_heights[1].group(1):
-        problems.append("TourRegistry.swift: TourID.chipHeight must equal Tokens.generated.swift chipHeight")
+    for name, app_file in (("chipHeight", TOKENS_FILE), ("alternatives", ENGINE_CONFIG_FILE),
+                           ("savedRows", MEALS_FIXTURES_FILE), ("placedRows", MEALS_FIXTURES_FILE)):
+        app_value = number_constant(app_file.read_text(encoding="utf-8"), name)
+        tour_value = number_constant(registry, name)
+        if app_value is None or app_value != tour_value:
+            problems.append(f"TourRegistry.swift: TourID.{name} ({tour_value}) must equal "
+                            f"{app_file.name} {name} ({app_value})")
     yelp = re.search(r"enum WSIEYelpID\b[^{]*\{(.*?)\n\}", YELP_FILE.read_text(encoding="utf-8"), re.S)
     yelp_ids = dict(re.findall(r"^\s*case\s+(\w+)\s*=\s*\"([^\"]*)\"", yelp.group(1), re.M)) if yelp else {}
     if not yelp_ids:
@@ -1751,12 +1814,11 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
     seconds in every configuration UITests/TourMatrix.json runs, each
     stamped with the run that measured that state there, or "estimate"
     (seconds no run has measured yet), which needs an owner and a removal
-    condition; each sharded
-    configuration's matrix rows are shards 1 to n of one n; and in every
-    configuration the heaviest shard its own weights predict, plus
-    TOUR_OVERHEAD, stays under TOUR_STEP_BUDGET. Deterministic, so a slow
-    runner cannot fail it; contact_sheet.py compares the weights with each
-    run and warns."""
+    condition; each sharded configuration's matrix rows are shards 1 to n of
+    one n; and in every configuration the heaviest shard its own weights
+    predict holds at most TOUR_SHARD_LIMIT, the 30-minute rule less
+    TOUR_OVERHEAD and the margin. Deterministic, so a slow runner cannot
+    fail it; contact_sheet.py compares the weights with each run and warns."""
     if weights is None:
         weights = strict_json.read(TOUR_WEIGHTS)
     order = tour_state_order() if order is None else order
@@ -1851,22 +1913,22 @@ def estimate_problems(estimates, weighed):
 
 def shard_time_problems(config, seconds, order, count):
     """The heaviest of `count` shards split by this configuration's seconds,
-    plus TOUR_OVERHEAD, against TOUR_STEP_BUDGET."""
+    against TOUR_SHARD_LIMIT."""
     where = "TourWeights.json"
     values = [seconds[state] for state in order]
     loads = [sum(values[p] for p in shard) for shard in split_tour(values, count)]
     heaviest = max(range(count), key=lambda k: loads[k])
-    if loads[heaviest] + TOUR_OVERHEAD <= TOUR_STEP_BUDGET:
+    if loads[heaviest] <= TOUR_SHARD_LIMIT:
         return []
-    alone = [state for state in order if seconds[state] + TOUR_OVERHEAD > TOUR_STEP_BUDGET]
-    budget = f"over the {TOUR_STEP_BUDGET // 60}-minute rule (DesignDoc.md, section 10, Workflow)"
+    alone = [state for state in order if seconds[state] > TOUR_SHARD_LIMIT]
+    limit = (f"over the {TOUR_SHARD_LIMIT} s limit: the {TOUR_STEP_BUDGET // 60}-minute rule less the {TOUR_OVERHEAD} s "
+             f"overhead allowance and the {TOUR_MARGIN_PERCENT}% margin (DesignDoc.md, section 10, Workflow)")
     if alone:
-        return [f"{where}: {config} {state} alone is predicted at {minutes(seconds[state] + TOUR_OVERHEAD)} min with "
-                f"the {TOUR_OVERHEAD} s overhead allowance, {budget}; no shard count fixes that, so split "
-                "the state" for state in alone]
+        return [f"{where}: {config} {state} alone is predicted at {seconds[state]} s, {limit}; no shard count fixes "
+                "that, so split the state" for state in alone]
     tag = f"{heaviest + 1}-of-{count}" if count > 1 else "the whole tour"
-    return [f"{where}: {config} {tag} is predicted at {minutes(loads[heaviest] + TOUR_OVERHEAD)} min "
-            f"with the {TOUR_OVERHEAD} s overhead allowance, {budget}; add a shard row to TourMatrix.json"]
+    return [f"{where}: {config} {tag} is predicted at {loads[heaviest]} s, {limit}; add a shard row to "
+            "TourMatrix.json"]
 
 
 LINE_LIMIT_CALL = re.compile(r"\.wsieLineLimit\s*\([^()]*\bid\s*:\s*\.(\w+)")
@@ -1950,33 +2012,34 @@ def xcode_version(macos_env=None):
     return match.group(1) if match else None
 
 
-def check_long_names(sources=None, waivers=None, configs=None):
-    """Every toured feature fixture that shows long place names has a
-    clipped-text waiver for the place name in every configuration at default
-    text sizes: a name stops at two lines there, and the tour fails on it
-    only on a Mac. The check goes by name: it sees a fixture whose own call,
-    trailing closures included, uses a list named `long...Places`."""
+PLACE_NAME_ID = "WSIEPlaceID.name"
+PLACE_NAME_CARRIER = re.compile(r"\.accessibilityIdentifier\s*\(\s*WSIEPlaceID\s*\.\s*name\b")
+LINE_LIMIT = re.compile(r"\b(?:l|wsieL)ineLimit\s*\(")
+
+
+def check_place_name(sources=None, capped=None):
+    """The view that carries the place name's id has no line limit, at any
+    text size: a place name is read in full (DesignDoc.md, section 2, Place
+    row). So one view carries it, no limit sits in that view's chain of
+    modifiers, and no WSIELineLimitID has its value."""
     if sources is None:
-        sources = [path.read_text(encoding="utf-8") for path in sorted(FEATURES_DIR.rglob("*Fixtures.swift"))]
-    if waivers is None:
-        waivers = strict_json.read(AUDIT_WAIVERS)["waivers"]
-    configs = tour_configs() if configs is None else configs
-    waived = {(waiver["state"], config) for waiver in waivers
-              if (waiver["type"], waiver["identifier"]) == ("textClipped", "place.row.name")
-              for config in waiver["configs"]}
-    toured = tour_state_names()
+        sources = [(shown(path), blank_strings_and_comments(path.read_text(encoding="utf-8"))) for path in swift_files()]
+    capped = line_limit_ids() if capped is None else capped
+    places = PLACES_FILE.read_text(encoding="utf-8")
+    ids = re.search(r"enum WSIEPlaceID\b[^{]*\{(.*?)\n\}", places, re.S)
     problems = []
-    for source in sources:
-        code = blank_strings_and_comments(source)
-        for match in FIXTURE_NAME.finditer(source):
-            call, _ = groups_after(code, source.index("(", match.start()))
-            if match.group(1) not in toured or not LONG_PLACES.search(call):
-                continue
-            missing = [config for config, accessibility in configs.items()
-                       if not accessibility and (match.group(1), config) not in waived]
-            if missing:
-                problems.append(f"AuditWaivers.json: {match.group(1)} shows long place names and needs a textClipped "
-                                f"waiver for place.row.name in {', '.join(missing)}")
+    if string_constant(ids.group(1) if ids else "", "name") in {None, *capped}:
+        problems.append(f"Typography.swift: {PLACE_NAME_ID} is missing or a WSIELineLimitID value; a place name is "
+                        "never cut")
+    carriers = 0
+    for where, code in sources:
+        for match in re.finditer(PLACE_NAME_CARRIER, code):
+            carriers += 1
+            if LINE_LIMIT.search(code, chain_start(code, match.start()), chain_end(code, match.start())):
+                problems.append(f"{where}:{line_of(code, match.start())}: a line limit on the place name; it is read in "
+                                "full at every text size")
+    if carriers != 1:
+        problems.append(f"Places.swift: {carriers} views carry {PLACE_NAME_ID}; the place row's name alone does")
     return problems
 
 
@@ -2537,7 +2600,7 @@ STRUCT = re.compile(r"\bstruct\s+(\w+)[^{]*\{")
 FILL_CALLS = {"background", "fill", "presentationBackground"}
 EDGE_CALLS = {"strokeBorder", "stroke", "overlay"}
 MARK_CALLS = {"WSIESymbol", "tint"}
-TEXT_CALL = re.compile(r"\.wsieText\s*\(")
+TEXT_CALL = re.compile(r"(?:\.wsieText|\bWSIEWords)\s*\(")
 PRESS_STYLE = re.compile(r"\bWSIEPressStyle\s*\(")
 # Draws the pressable surfaces; their fills count where WSIEPressStyle is used.
 PRESS_BODY = "WSIEPressBody"
@@ -2788,7 +2851,7 @@ def main():
         for line_no, message in lint_file(path, others):
             print(f"{path.relative_to(ROOT).as_posix()}:{line_no}: {message}")
             failures += 1
-    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_chip_label(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_long_names(), *check_baseline(), *check_audit_policy(), *check_live_map(), *check_accepted_components(),
+    for message in [*check_ui_imports(), *check_foundation_geometry(), *check_ui_test_key_paths(), *check_tour(), *check_chip_label(), *check_feature_tour(), *check_ui_test_ids(), *check_feature_rules(), *check_unbound_marks(), *check_seams(), *check_haptics_host(), *check_text_button_rows(), *check_nonisolated_identifiable(), *check_saved_meal_writes(), *check_waivers(), *check_place_name(), *check_baseline(), *check_audit_policy(), *check_live_map(), *check_accepted_components(),
                     *check_long_list(), *check_color_pairs(files=files), *check_tour_time(),
                     *check_dish_art(), *check_tour_pending()]:
         print(message)

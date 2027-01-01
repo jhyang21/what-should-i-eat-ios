@@ -287,14 +287,14 @@ extension MainActorTests {
         @Test func aPlaceWithNothingKnownHasNoMetaLine() throws {
             let ref = try PlaceRef(source: .apple, id: "I0000000000000A01")
             let bare = Place(ref: ref, name: "Pho Synthetic One")
-            #expect(MealsCopy.meta(bare) == nil)
+            #expect(MealsCopy.meta(bare).isEmpty)
             #expect(MealsCopy.spokenMeta(bare) == nil)
             let addressed = Place(ref: ref, name: "Pho Synthetic One", address: "100 Example St")
-            #expect(MealsCopy.meta(addressed) == "100 Example St")
+            #expect(MealsCopy.meta(addressed) == ["100 Example St"])
             #expect(MealsCopy.spokenMeta(addressed) == "100 Example St")
             let full = Place(ref: ref, name: "Pho Synthetic One", address: "100 Example St", priceLevel: 2,
                              categories: ["Thai"])
-            #expect(MealsCopy.meta(full) == "$\u{2060}$ · Thai")
+            #expect(MealsCopy.meta(full) == ["$\u{2060}$", "Thai"])
             #expect(MealsCopy.spokenMeta(full) == "Price 2 of 4, Thai")
         }
 
@@ -304,13 +304,13 @@ extension MainActorTests {
         func blankTextNeverMakesAMetaLine(_ blank: String) throws {
             let ref = try PlaceRef(source: .apple, id: "I0000000000000A01")
             let bare = Place(ref: ref, name: "Pho Synthetic One", address: blank, categories: [blank])
-            #expect(MealsCopy.meta(bare) == nil)
+            #expect(MealsCopy.meta(bare).isEmpty)
             #expect(MealsCopy.spokenMeta(bare) == nil)
             let addressed = Place(ref: ref, name: "Pho Synthetic One", address: "100 Example St", categories: [blank])
-            #expect(MealsCopy.meta(addressed) == "100 Example St")
+            #expect(MealsCopy.meta(addressed) == ["100 Example St"])
             #expect(MealsCopy.spokenMeta(addressed) == "100 Example St")
             let priced = Place(ref: ref, name: "Pho Synthetic One", priceLevel: 2, categories: [blank])
-            #expect(MealsCopy.meta(priced) == "$\u{2060}$")
+            #expect(MealsCopy.meta(priced) == ["$\u{2060}$"])
             #expect(MealsCopy.spokenMeta(priced) == "Price 2 of 4")
         }
 

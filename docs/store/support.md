@@ -1,4 +1,4 @@
-# What Should I Eat? Support
+# Cookie Says Support
 
 Contact: PLACEHOLDER-OWNER (contact email address). We read every message.
 

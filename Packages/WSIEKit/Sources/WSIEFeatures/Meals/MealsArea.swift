@@ -22,7 +22,9 @@ struct MealsSheet: View {
     var body: some View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                MealsTopRow(title: MealsCopy.title, readyID: readyID, closeTitle: MealsCopy.close) { model.close() }
+                WSIESheetTopRow(
+                    title: MealsCopy.title, readyID: readyID, closeTitle: MealsCopy.close, closeID: MealsID.close
+                ) { model.close() }
                 WSIESegmentedControl(
                     selection: $model.segment,
                     options: [(value: MealsSegment.saved, label: MealsCopy.saved),
@@ -86,12 +88,12 @@ struct MealsConfirmationView: View {
     var body: some View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                MealsTopRow(title: MealsCopy.forgetTitle, readyID: MealsID.forget, closeTitle: MealsCopy.cancel) {
+                WSIESheetTopRow(
+                    title: MealsCopy.forgetTitle, readyID: MealsID.forget, closeTitle: MealsCopy.cancel, closeID: MealsID.close
+                ) {
                     model.forgetting = nil
                 }
-                Text(forgetting.name)
-                    .wsieText(WSIEType.headline)
-                    .fixedSize(horizontal: false, vertical: true)
+                WSIEWords(forgetting.name, style: WSIEType.headline)
                 Text(MealsCopy.forgetConsequence)
                     .wsieText(WSIEType.body)
                     .fixedSize(horizontal: false, vertical: true)
@@ -102,28 +104,6 @@ struct MealsConfirmationView: View {
             .padding(.horizontal, WSIESize.screenMargin)
             .padding(.vertical, WSIESpace.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
-
-/// A sheet's top row: the title, carrying the ready id, and the way out. At
-/// accessibility sizes the way out goes under the title.
-struct MealsTopRow: View {
-    let title: String
-    let readyID: String
-    let closeTitle: String
-    let close: () -> Void
-
-    var body: some View {
-        WSIEAdaptiveStack(verticalAlignment: .firstTextBaseline) {
-            Text(title)
-                .wsieText(WSIEType.title)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(readyID)
-            Spacer(minLength: 0)
-            WSIETextButton(closeTitle, action: close)
-                .accessibilityIdentifier(MealsID.close)
         }
     }
 }

@@ -12,9 +12,10 @@ nonisolated enum NearbyCopy {
     /// never "places with" (docs/app-spec.md, 5); a place is a suggestion,
     /// not a menu. On a lower rung the term is a broader one, another name
     /// for the dish or its cuisine ("Places for Thai"), so the title alone
-    /// shows the dish's own name found nothing (D8).
-    static func resultsTitle(_ results: PlaceResults) -> String? {
-        results.matchedTerm.map { "Places for \($0)" }
+    /// shows the dish's own name found nothing (D8). Search terms are kept in
+    /// lower case; `TermSpelling` gives "thai" its capital.
+    static func resultsTitle(_ results: PlaceResults, _ vocabulary: Vocabulary) -> String? {
+        results.matchedTerm.map { "Places for \(TermSpelling(vocabulary).display($0))" }
     }
 
     /// The provider's name in copy.
@@ -116,10 +117,10 @@ nonisolated enum NearbyCopy {
         return max(1, Int(raw.rounded(.up)))
     }
 
-    /// "0.3 mi · 6 min walk · $$" and its spoken form. A figure never
+    /// "0.3 mi", "6 min walk", "$$" and their spoken form. A figure never
     /// parts from its unit (a no-break space). With no distance and no
     /// price, the address.
-    static func meta(_ place: Place, locale: Locale = .autoupdatingCurrent) -> (text: String, spoken: String) {
+    static func meta(_ place: Place, locale: Locale = .autoupdatingCurrent) -> (facts: [String], spoken: String) {
         var shown: [String] = []
         var spoken: [String] = []
         if let meters = place.distanceMeters {
@@ -138,9 +139,9 @@ nonisolated enum NearbyCopy {
         }
         guard !shown.isEmpty else {
             let address = place.address ?? ""
-            return (address, address)
+            return (address.isEmpty ? [] : [address], address)
         }
-        return (shown.joined(separator: " · "), spoken.joined(separator: ", "))
+        return (shown, spoken.joined(separator: ", "))
     }
 
     /// Spaces inside a formatted figure become no-break spaces.

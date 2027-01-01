@@ -161,7 +161,8 @@ YES or NO, says whether the build may ask Yelp. It reaches the app as
 a rebuild after a wipe keeps that read. Only `YES` is on; anything else,
 a missing value too, is off. The first public release ships `NO`, since
 Yelp's terms forbid one on the free trial; `docs/store/yelp-on.patch` turns
-it on, with every text that must change. Off: there is no `YelpEdgeProvider`, so
+it on, with every text that must change, after
+`docs/store/review-notes.md`, check 7. Off: there is no `YelpEdgeProvider`, so
 no search point, dish word or saved-place id goes to `wsie_nearby`, and
 Apple Maps is the one source, not a fallback (`isFallback` is false).
 A Yelp place saved by an earlier build is not looked up: the lookup throws
@@ -499,7 +500,7 @@ enum NearbyPhase {
 |---|---|
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
 | `.results(r)`, `r.source == .apple` | same, under the tag "Apple Maps"; no rating line |
-| `.results(r)` | title "Places for {r.matchedTerm}", the one title; on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
+| `.results(r)` | title "Places for {r.matchedTerm}", the one title, the term written with its capitals by `TermSpelling` ("Thai basil chicken"; the search itself gets the lower-case term); on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
 | `.results(r)`, refine chips | Closer, Cheaper and Open now only when in `r.supportedRefinements`, what the provider that answered can apply: Yelp all three, Apple Closer alone |
 | any `.shown` state, a refinement in force | a tag per refinement (`NearbyModel.tags`): over the rows, or under a state's title. A button, "Remove Closer", that takes it off (`NearbyModel.remove(_:)`); plain when applied or when no provider answered, struck with VoiceOver value "not applied to this search" when in `r.unappliedRefinements` |
 | `.results(r)`, `r.unappliedQualifiers` not empty | a struck tag per diet word over the rows, under its label in the restrictions list ("Halal"), with the same value; not a button |
@@ -1340,27 +1341,41 @@ asked for both places and found neither.
 
 The rule (DesignDoc §10, Workflow): no tour step passes 30 minutes; the
 heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
-`TOUR_STEP_BUDGET` (1,800 s), so each shard holds at most 1,380 s of
-states. The table sums `TourWeights.json` for the 79 registered states (18
-gallery, 61 from 4.2) and splits them over the shards of
-`TourMatrix.json`. Those two files are in force and the lint checks one
-against the other; a change to either updates this table.
+`TOUR_STEP_BUDGET` (1,800 s), which leaves 1,380 s for states. A split
+must also leave 5% of that room free (`TOUR_MARGIN_PERCENT`), so a shard
+holds at most 1,311 s of states (`TOUR_SHARD_LIMIT`), or the lint fails.
+The reason: no split should be planned at the edge of its room. The 5% does
+not cover the drift seen: on good hosts, states measured before took 12.4%
+and 13.9% longer than their weights (run 52958507875). The part of
+`TOUR_OVERHEAD` a job does not use covers that. Owner: tour maintainer;
+DesignDoc §10 says when to raise the margin. It holds a full tour's splits
+only. A draft's one job per configuration keeps the plain 30-minute rule
+(7.1).
+
+The table sums `TourWeights.json` for the 79 registered states (18 gallery,
+61 from 4.2) and splits them over the shards of `TourMatrix.json`. Those
+two files are in force and the lint checks one against the other; a change
+to either updates this table.
 
 | Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
 |---|---|---|---|---|---|
-| small-ax3 | 2,145 s | 3,162 s | 5,307 s | 4 | 1,336 s |
-| small-default | 1,008 s | 1,870 s | 2,878 s | 3 | 965 s |
-| large-light | 891 s | 1,686 s | 2,577 s | 2 | 1,295 s |
-| large-dark | 822 s | 1,573 s | 2,395 s | 2 | 1,202 s |
+| small-ax3 | 2,349 s | 3,138 s | 5,487 s | 5 | 1,100 s |
+| small-default | 1,053 s | 1,869 s | 2,922 s | 3 | 979 s |
+| large-light | 984 s | 1,686 s | 2,670 s | 3 | 892 s |
+| large-dark | 893 s | 1,573 s | 2,466 s | 2 | 1,234 s |
 
-Run 52423597773 measured every weight. The heaviest shard, small-ax3
-1-of-4, is 44 s under the limit: 1,756 s with `TOUR_OVERHEAD`. That run's
-jobs spent 54 to 112 s outside their states, so the step should take about
-24 minutes. In two shards small-default's heaviest would hold 1,440 s, over
-the limit.
+Run 52423597773 measured every weight but twenty; runs 52958507875 and
+53002199983 measured those, whose screens had changed since. Two of the
+twenty come from hosts off by more than 15%: `gallery-type` in large-light
+is an over-estimate and in large-dark probably about 6 s low (DesignDoc
+§10). The heaviest shard, large-dark 1-of-2, is 77 s under the limit: 1,654
+s with `TOUR_OVERHEAD`. The jobs of run 52423597773 spent 54 to 112 s
+outside their states, so that step should take about 22 minutes. With one
+shard fewer, small-ax3's heaviest would hold 1,380 s, large-light's 1,335 s
+and small-default's 1,462 s, all over the limit.
 
-A full tour is 11 macOS tour jobs, one per matrix row. `TourWeights.json` holds
-seconds per configuration, and the lint and `TourShard` split each
+A full tour is 13 macOS tour jobs, one per matrix row. `TourWeights.json`
+holds seconds per configuration, and the lint and `TourShard` split each
 configuration by its own (D3); `runs` there names the run that measured
 each. A draft push that changes an area runs a scoped tour when its states
 fit in one job (D2, 7.1).
@@ -1378,6 +1393,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 |---|---|---|
 | Settings' "What's shared" list (`UsageDataCopy.items(asksYelp:)`) names everything sharing sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to an item (a new type does not compile until mapped); every key of an encoded batch holding one event with every stored property set maps to an item (a new field fails until mapped, and a sample that leaves one nil fails); and every item is one of those or a request item listed by hand with its reason (`transportItems`: the IP address, which the server's code keeps only as an HMAC in rate counters but the host's logs may hold, and URLSession's default User-Agent), so the list names nothing that is not sent; the line that place lookups and app checks send the install id either way (`always`) shows only with Yelp on, and holds while the bodies those requests send carry `installId`: `ContractTests.aSearchSendsOnlyContractFieldsWithinItsLimits`, `.aLookupSendsOnlyContractFieldsAndOp` and `.aRegistrationSendsOnlyContractFieldsAndHeaders` pin each body's keys to `supabase/contract.json` and its install id to the one given; no test sets sharing off and watches a request | the request items have no check: whoever changes the request's headers or what the server keeps of the caller updates `transportItems` and the list in the same commit (owner: services) |
 | The policy and support addresses have one source each, `fastlane/metadata/en-US/privacy_url.txt` and `support_url.txt`: the listing uses them, `project.yml` copies them into the app, `SettingsLinks` reads them. A file with no https address gives no link | `scripts/ci/check_store_links.py` fails the TestFlight workflow before it builds, while either holds a placeholder or an example address, or its page's text (`docs/store/privacy-policy.md`, `support.md`) holds a placeholder; `scripts/tests/test_store_links.py`: the app bundles and reads the files the check reads, and the workflow runs it; `AppEnvironmentTests.theAddressFilesReachTheApp`; `SettingsLinksTests` | — |
+| The app's public name, subtitle and Home Screen label have one source, `Config/name.json`; `scripts/app_name.py` writes every place that carries them | `scripts/app_name.py --check` (CI's `design` job): a surface that differs from the source, a retired name, or any name in address encoding, in any tracked file its `INTERNAL` table does not list (a retired entry's `copy` is the one form that passes), a value over its limit, a keyword that repeats the name or subtitle, the name written out in Swift sources; `scripts/tests/test_app_name.py` | — |
 | The app carries the notice of every Swift package it links | `scripts/tests/test_notices.py`: every `.package(url:)` in `Package.swift` and every remote package in `project.yml` has an entry in `Acknowledgements.shown` (`WSIEFeatures/Settings/Acknowledgements.swift`), every package entry names a linked package, and each pin is exact and equals the entry's `version`, so a bump fails until the licence is read again | a dependency's own dependencies: GRDB 7.11.1 ships none, and the repo keeps no `Package.resolved` to read them from; whoever adds a package with dependencies adds their notices too (owner: settings) |
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | `TourChecks.nearbyYelpLine` on `nearby-yelp` and `nearby-long-names`: as many `yelp.stars`, `yelp.reviewCount` and `yelp.logo` as place rows, each logo a link to the business. `WSIEYelpAttribution` sets these ids itself (`WSIEYelpID`); B tags nothing (B); `NearbyCopyTests` checks the services and the logo accept the same Yelp hosts; assets are G7 |
@@ -1606,7 +1622,7 @@ the row says otherwise.
 | # | Decision | Reason | Doc change |
 |---|---|---|---|
 | D1 | Sheets (Meals, Settings, Restrictions) and a full-screen cover (Nearby), each with its own top row; no tab bar, no pushed screens | one job; DesignDoc §3 already puts Meals and Settings in Decide's corners; a tab bar takes height the AX3 reveal lacks; a system bar fails `ClearTop` (DesignDoc §9) | — |
-| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 11 macOS tour jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
+| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 13 macOS tour jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
 | D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts replay the reveal (2.5); one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
@@ -1651,7 +1667,8 @@ the row says otherwise.
     (a design or CI draft), when a picked area has no state in
     `TourRegistry.swift` (the scope line names it; a part tour would count
     it as toured), or when one job for the picked states would pass
-    `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`.
+    `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`. This
+    check has no margin; the 5% of 4.3 holds a full tour's splits.
   - *The cost*: a draft from a feature branch can break a gallery page or
     another area's screen and not see it until it is marked ready. A
     change to code in `WSIEFeatures/Shell/` that other areas use is one
@@ -1732,9 +1749,10 @@ the row says otherwise.
   which holds the calls while nothing answers; and fewer `WORKERS`, since no
   record shows that calls finish when fewer run at once. No Mac run has
   shown the second pass yet. Owner: design module; after the first full
-  tour with the `build` job, read each `quiet-sim.txt`. If more than 3 of its 11 jobs still miss
-  a service, make the script wait before the first pass. Remove the second
-  pass if it finishes less than half of what the first missed.
+  tour with the `build` job, read each `quiet-sim.txt`. If more than 3 of
+  its 13 jobs still miss a service, make the script wait before the first
+  pass. Remove the second pass if it finishes less than half of what the
+  first missed.
 - macOS jobs take turns. The runner label gives one to four machines at a
   time, and GitHub cancels a job that waits 15 to 50 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
@@ -1752,8 +1770,8 @@ the row says otherwise.
   another. Ten builds of about 11 minutes, each beside a booted simulator,
   are now one of about 2 with none booted (run 52017769074). The quieting
   takes back about 2 minutes a job (above), so a full tour of ten
-  should take about 90 minutes less; an eleventh job (4.3) adds its own
-  set-up. No full tour has shown it yet. Owner: design
+  should take about 90 minutes less; each job past ten (4.3 has
+  thirteen) adds its own set-up. No full tour has shown it yet. Owner: design
   module; put the new times here after the first full tour with the `build`
   job. A push to the branch still cancels its tour, so push only when
   the tour may start again. `MacQueue` (`scripts/tests/test_screenshots.py`)
@@ -1782,13 +1800,14 @@ the row says otherwise.
   `tour-complete`; `vouch` in CI) do not count: they fail or are skipped
   because it did not pass. When `build` is lost, the workflow's conditions
   skip `tour` and `contact-sheet`, and `tour-complete` fails on a ready
-  pull request, is skipped on a draft and passes on a manual run (no run
-  has lost `build` yet; see below).
+  pull request, is skipped on a draft and passes on a manual run (run
+  52348602978 showed the ready pull request; see below).
   Any other skipped job does not count either, `tour` after a lost `build`
   included: it neither stops a rerun nor starts one.
   It does not rerun a run with a real failure or a job cancelled after it
   started, a run that a person or a newer push cancelled (such a run ends
-  as `cancelled`, and the jobs that need a Mac job are cancelled too), a run
+  as `cancelled`, and the jobs that need a Mac job are cancelled too; the
+  one cancelled run it does rerun is the watcher's, below), a run
   whose branch has moved on or has a newer
   run (a higher run number for the same event and branch; on a pull request
   both workflows cancel the older run, so rerunning it would cancel the new
@@ -1808,7 +1827,8 @@ the row says otherwise.
   ask again, and a person reruns it.
   The workflow holds a token that can write, after a run whose code and job
   names a pull request chose. So it checks out main's own commit
-  (`workflow_run` runs main's copy) and downloads no artifact; only the run
+  (`workflow_run` runs main's copy) and downloads no artifact (of the
+  watcher's marker, below, it reads the name alone); only the run
   id and the attempt leave the event, through `env`; the script reads the
   rest from the API and prints no branch, title, job name or annotation, and
   a failed call prints a fixed label, with the HTTP status if there is one,
@@ -1857,38 +1877,223 @@ the row says otherwise.
   attempt 1 of CI run 52152291617 GitHub cancelled `macos`, `vouch` was
   skipped, no job failed, and the run's conclusion was `failure`. It passed
   when a person reran it.
-- Not shown yet, for a lost `build`. Owner: the CI maintainer, who replaces
-  this item with the id of the first run that loses one.
-  - That a rerun of the failed jobs also starts the `tour` jobs that were
-    skipped. If it does not, no job is lost in the new attempt, so the
-    script stops: `tour-complete` fails again on a ready pull request (a
-    draft's or a manual run passes with no tour), and a person reruns all
-    jobs.
-  - That GitHub puts its annotation on `build`, and how many times. Each lost
-    job in the recorded runs has it once. The script needs one; with none it
-    counts `build` as failed and reruns nothing.
-  - That a lost `build` on a draft or manual run ends the run as `failure`.
-    No other job fails there, as in the CI run above, but no recorded run
-    lost `build` itself. If the run ends as `cancelled`, nothing is rerun.
+- Shown by Screenshots run 52348602978 (PR #71, a ready pull request), for a
+  lost `build`. In attempt 1 GitHub cancelled `build` in the queue and put
+  its annotation on it once, `tour` and `contact-sheet` were skipped,
+  `tour-complete` failed, and the run ended as `failure`. The rerun of the
+  failed jobs (attempt 2) built again and started the tour jobs that had
+  been skipped. Once `build` had passed, `macos-retry.yml` on `main` started
+  attempt 3.
+- Not shown yet: that a lost `build` on a draft or manual run ends the run as
+  `failure`. No other job fails there, as in the CI run above. If the run
+  ends as `cancelled`, nothing is rerun. Owner: the CI maintainer, who
+  replaces this item with the id of the first such run.
+- Seen once, in attempt 4 of the same run: the large-light 1-of-2 job failed
+  because the app crashed at `gallery-diet-01` in Apple's accessibility code
+  (`EXC_BAD_ACCESS`, `SIGBUS`, on `AXBinaryMonitorQueue`, in
+  `-[AXBinaryMonitor _loadedImagePathsMatchingName:]`, with no frame of the
+  app; the audit gave error -51, "Invalid XCUIApplication"). The same state
+  passed on large-dark with the same products, and on large-light in
+  attempt 7. A second sighting needs an owner and a rule, not a rerun.
 - The number of attempts is to be set from data. Each run of
   `macos-retry.yml` writes "Mac jobs lost to the queue: 2 of 12" with the
   workflow, run and attempt to its job summary and its log, for a run that
-  passed too but not for a cancelled one; the second number is the Mac
-  jobs that asked for a machine in that attempt. Read them with
+  passed or was cancelled too (cancelled runs since the runner-wait rule,
+  below); the second number is the Mac jobs that asked for a machine in that
+  attempt and got one or were lost. Read them with
   `gh run list --workflow macos-retry.yml --limit 1000`, leaving out the
   skipped runs, and `gh run view <id> --log`, within the days GitHub keeps
   logs. Owner: the repo owner, who reviews `MACOS_ATTEMPTS` after ten full
   tours. A first estimate: on the day of the first tour in the group (run
   51979696435), GitHub lost four of nine Mac jobs, two of them among that
   tour's first five. If each job were lost at that rate, apart from the
-  others, all 11 tour jobs would pass within three attempts about 36% of the
-  time ((1 - (4/9)^3)^11), and within five about 82%. Nine jobs of one
+  others, all 13 tour jobs would pass within three attempts about 30% of the
+  time ((1 - (4/9)^3)^13), and within five about 80%. Nine jobs of one
   afternoon are too few to set a number by, and the losses may come together,
   since they follow how many machines GitHub has free that hour. The estimate
   leaves out `build`: one more Mac job in each run is one more chance of
   loss, and no tour job can start before it passes.
   Nothing else in this repo asked for a machine while the tour's two lost
   jobs waited: turns do not prevent this loss.
+- *The runner-wait rule* (**new**): a macOS job that has asked for a runner
+  longer than `MACOS_RUNNER_WAIT` (10 minutes, `.github/macos.env`) counts
+  as lost, and must not hold the group until GitHub gives up.
+  - *Evidence.* 82 macOS jobs took turns between 2026-12-26 21:53 UTC and
+    2026-12-28. GitHub cancelled 23, each 15, 30, 45 or 60 minutes after the
+    Mac was free for it, 24 on average. Of the 59 that ran, 33 had a runner
+    within seconds, 16 at about 5 minutes, 7 at about 10, and 3 later (15,
+    20 and 65). The 7 sit on the limit itself, so 10 minutes may stop more
+    than those 3; the first phase must count them.
+  - *How.* `ci.yml` and `screenshots.yml` each have a job `runner-wait`,
+    which calls `.github/workflows/runner-wait.yml` (**new**). It runs
+    `scripts/ci/runner_wait.py` on Linux, outside the group. It starts under
+    the same `needs` and `if:` as the workflow's first Mac job, so not when a
+    record or the scope skips that job. No job needs it, and
+    `continue-on-error` keeps its result out of the run's. It ends when a job
+    that needs the Mac jobs has started or ended, at the latest after 345
+    minutes.
+  - *How often it asks.* Once a minute while a Mac job of the run asks for a
+    runner; every 3 minutes otherwise, and after a failed call. All jobs of
+    the repository share 1,000 API calls an hour, and each watcher holds a
+    Linux runner. The docstring of `runner_wait.py` gives the arithmetic for
+    the ten waiting runs this supports. A run, and so its retry, ends up to 3
+    minutes later than without a watcher.
+  - *What it measures.* The time since a poll first saw the job ask, not a
+    time from the API: a job lost in the queue has the same `created_at` and
+    `started_at`. So a wait starts up to 3 minutes late and ends up to a
+    minute early: the true wait is up to 4 minutes longer than the one shown,
+    and more if a call failed. The watcher needs a Linux runner first: a job
+    that already asks in the log's first poll may have asked for longer, by
+    up to the time the watcher itself waited. For the seven jobs on the
+    limit: one that waited 10 minutes can show as 6 to 10, so read every job
+    that ran and shows 6 or more, not only those past the limit, and leave
+    out a job that already asked in the first poll of a watcher that started
+    late. The summary's "would have acted" is still what the acting watcher
+    would do, since it measures the same way.
+  - *Phase 1, observe only (now; `MACOS_RUNNER_WAIT_ACT=0`).* Each poll logs
+    every unfinished Mac job's `status`, `created_at`, `started_at` and
+    `runner_name`. The job summary gives each job's longest wait and when the
+    watcher would have acted. It can only read, and it exits 0 whatever
+    happens.
+  - *Phase 2, act (`MACOS_RUNNER_WAIT_ACT=1`).* The watcher cancels the run
+    and `macos-retry.yml` reruns it (next item). It reads the job once more
+    just before it cancels, and leaves the run if the job has a runner by
+    then.
+  - *Before the switch is 1.* The evidence it needs is beside it in
+    `macos.env`. The code needs these too; none is built. Owner: the repo
+    owner, who sets the switch only when each is closed, with a test.
+    1. *No cancel that the retry will refuse.* The watcher reads only the
+       wait. In attempt 9, after eight stopped ones, it would cancel again
+       and the retry would refuse, so the run is dead. In CI, `linux` fails
+       at minute 3 and `macos` still asks at minute 11: the watcher cancels,
+       the retry refuses because a job failed, and nobody gets the `macos`
+       result. One function, shared by both scripts, must say whether a
+       rerun can follow, before the marker goes up.
+    2. *A cancel call that fails here and works at GitHub.* The answer is a
+       502, the script exits at once, and the watcher can end as a failure
+       before the cancel reaches it. The run ends as `cancelled` with a
+       watcher that was not, so nothing reruns it. After a failed call the
+       watcher must still wait `CANCEL_GRACE`.
+    3. *Watching on.* After a cancel it declined, or one that failed and did
+       not take effect, the watcher must go on watching the attempt's later
+       Mac jobs. Today it ends there.
+    4. *A rerun without a watcher.* All tour jobs of attempt 1 get a runner
+       and one fails; the watcher passes. A rerun of the failed jobs leaves
+       it out, so in attempt 2 a job can hold the group for up to an hour
+       again. The same follows a job GitHub itself cancelled.
+    5. *A marker that undoes someone else's cancel.* See "A forged marker"
+       below. The repo owner closes it or accepts it here.
+    6. The commit that sets the switch changes the test that pins it to 0
+       (`Settings` in `scripts/tests/test_runner_wait.py`) and gives the
+       watcher `actions: write` in the three workflow files. A test fails if
+       the switch changes without them.
+  - *Changing the numbers.* `.github/macos.env` is among the inputs of the
+    `macos` record and of the full tour's, as all of `.github/` is. So each
+    change to these numbers, or to a comment beside them, makes `macos` and
+    the tour run again.
+  - *Another Mac job of the run on a runner.* A cancel would end it too, so
+    no job counts as late while one is. This cannot happen while
+    `MACOS_PARALLEL` is 1 and all Mac jobs share one group; it could if that
+    number is raised.
+  - *The watcher in a rerun.* A rerun of the failed jobs leaves out a job
+    that passed. After its cancel the watcher therefore waits to be cancelled
+    with the run, so the next attempt has one. After a watcher that passed,
+    in either phase, such a rerun, by `macos-retry.yml` or by hand, has no
+    watcher and gives no log. A person who cancels the run cancels the
+    watcher too; a rerun starts it again, and it counts from zero.
+  - *What a cancel costs.* When GitHub cancels one tour job, the others go
+    on. The watcher's cancel ends them all, with any Linux job still running,
+    and the rerun joins the end of the group's line.
+  - *What the first runs showed* (pull request 72 at `3eb26f9`, 2026-12-29,
+    times in UTC; attempt 1 of each run). In both, the API named the
+    watcher's job `runner-wait / watch`, as `retry_macos.py` expects.
+    - A job GitHub lost, `build` in screenshots run 52620985856. The watcher
+      started in the same second as `build`. It logged `build` as `queued`
+      with no runner on 15 polls a minute apart, 21:48:51 to 22:02:57, each
+      with a `started_at` equal to its `created_at` (21:48:38). GitHub
+      cancelled the job 15 minutes after it asked. The watcher ended by
+      itself at 22:03:59 as a success, its marker and cancel steps skipped.
+      The run ended as `failure`, and `macos-retry.yml` reran it.
+    - A job that ran, `macos` in CI run 52620985871. It was `pending` on 5
+      polls 3 minutes apart, 21:49:01 to about 22:01, while that `build` held
+      the group. It was then `queued` on 10 polls a minute apart from
+      22:04:05, and `in_progress` from 22:14:10, with a `started_at` of
+      22:13:43. The watcher ended at 22:44:20 with the run, as a success, and
+      the run passed.
+    - So both support `is_asking()` in `runner_wait.py`: `pending` means that
+      the group holds the job, and `queued` with no runner that it asks. That
+      is one lost job and one that ran, of the five and five the switch needs.
+      If a later log shows a held job as `queued`, the wait includes the turn
+      in the group and phase 2 must not start.
+    - The job that ran waited 9 to 10 minutes, on the limit itself. After the
+      seven above, this is a second sign that 10 may be too low. The number
+      stays until the summaries settle it. Owner: the repo owner.
+    - Attempts 2 to 4 of the tour had no watcher, as "The watcher in a rerun"
+      says. Attempts 2 and 3 lost three legs to the queue, after 53, 30 and
+      about 30 minutes with no runner, and no log shows those waits. Attempt
+      4 passed; a person started it, since `MACOS_ATTEMPTS` was spent.
+  - *Not shown yet.* Owner: the CI maintainer, who replaces each with the
+    runs that show it.
+    - The text of the job summary. We could not read it through the API, so it
+      must be read on the run's page.
+    - More than a few watchers at once.
+    - Every part of phase 2, the next three included.
+    - That a run can be cancelled while its job asks for a runner, that it
+      ends as `cancelled`, and that the group's next job then starts.
+    - That asking again gets a runner sooner than waiting on.
+    - That one lost job says nothing of the next, which the number of reruns
+      assumes.
+- *A run the watcher cancelled* (the acting half of the runner-wait rule;
+  nothing here happens while `MACOS_RUNNER_WAIT_ACT` in `.github/macos.env`
+  is 0). GitHub can cancel a run, not a job, and it ends as `cancelled`, as
+  when a person cancels it. So the watcher first uploads a marker, a small
+  artifact named `runner-wait-attempt-<attempt>-job-<job id>`, and then
+  cancels. `macos-retry.yml` starts for cancelled runs too, and
+  `retry_macos.py` reruns the failed jobs of one only when a marker names
+  the attempt that ended and a Mac job of it that never had a runner and that
+  GitHub did not cancel itself, and the watcher was cancelled with the run,
+  as it is after its own cancel. Every other cancelled run stays as it is.
+  The other rules hold too: no newer push or run, an open pull request, no
+  fork, and no job that failed (a job cancelled with the run, a Linux one
+  included, is no failure and runs again). The workflow's `if:` cannot read
+  the switch, so while it is 0 each cancelled run costs one short Linux job
+  that reads no marker and reruns nothing.
+  - *Its own count.* `MACOS_RUNNER_WAIT_RERUNS` (8) limits the attempts the
+    watcher may stop, and those do not count against `MACOS_ATTEMPTS`. When
+    GitHub cancels a tour job, the rest of the run goes on, so one attempt
+    can lose several jobs. A cancel ends the attempt at its first lost job.
+    The arithmetic behind the 8 is beside the number. No attempt from the two
+    numbers added up (3 + 8 = 11) on is rerun, whatever the markers say. The
+    script reads the markers only when they can change the answer, so a
+    failed read costs neither the count of a failed run nor a rerun that
+    needs no marker.
+  - *A cancel that does not happen.* If the job gets a runner while the
+    marker goes up, or the cancel call fails, the watcher ends and the run
+    goes on. Its marker stays, but the watcher was not cancelled with the
+    run, so a person's later cancel stands. Items 2 and 3 above are about
+    the rest of that attempt. That the marker gives the run one attempt more,
+    within the 11, is accepted. Owner: the repo owner, who looks at it again
+    if the watcher's log shows it twice.
+  - *A forged marker.* A pull request from this repo can edit its own
+    workflow, and upload or delete any artifact of its run. Reruns stay
+    within the 11 attempts. But they are more than its author could start by
+    hand: a marker uploaded as soon as the Mac job is listed, by a watcher
+    that then sleeps, makes the retry start again a run that a maintainer
+    cancelled to free the Mac, and nobody has to act for it. One way to close
+    it: act only when the run's copies of the workflow files and scripts
+    match main's. Owner: the repo owner (item 5 above). The name gives two
+    numbers and nothing else, and no text of it is printed. A fork's run is
+    never rerun.
+  - *A person cancels at the same time.* Before the marker is up, the
+    person's cancel ends the watcher, so there is no marker and no rerun.
+    In the seconds between the marker and the watcher's cancel, the two look
+    the same and the run is rerun once; the person cancels it again, and that
+    attempt has no marker. If the job got a runner in those seconds, the
+    script does not rerun: a person may have cancelled it, so a person reruns
+    it.
+  - *A newer push.* It cancels the run, or finds it cancelled. The branch has
+    then moved on, so nothing is rerun, with a marker or without. The gap
+    between that check and the rerun is one of the three gaps named above.
 - Not shown yet of the group: that a job it holds for another run's job is
   outside the runner's queue too. The first two runs in the group that
   overlap must show a job held over 50 minutes that then ran. Owner: the
@@ -2145,6 +2350,11 @@ no stop, no repeat and no jump to the top, and does it reach the oldest
 meal? The list builds 20 rows at a time and adds the next page when the
 last built row comes on screen. If focus stops at row 20, branch C starts
 the next page earlier.
+
+A place row with VoiceOver on, at AX4 and AX5, which the tour does not
+run: swipe right through one row. Is the order number, name, facts,
+bookmark, Directions, then the rating line (DesignDoc, section 2, Place
+row)? The rating needs a build with Yelp on; without one, check the rest.
 
 ---
 

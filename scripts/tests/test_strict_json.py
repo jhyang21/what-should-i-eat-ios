@@ -52,6 +52,7 @@ OTHER_PARSERS = {
     "scripts/test_safety_mutants.py": {"ShardTests.test_an_empty_shard_still_writes_a_finished_file": OUTPUT},
     "scripts/tests/test_fetch_yelp_assets.py": {"Fetch.test_writes_every_star_step_and_the_logo_and_nothing_else": OUTPUT},
     "scripts/tests/test_gen_glyph_assets.py": {"Generation.test_every_image_preserves_vectors": OUTPUT},
+    "scripts/tests/test_runner_wait.py": {"Script.run_main": OUTPUT},
     "scripts/tests/test_screenshots.py": {
         "ContactSheet.test_main_leaves_a_job_booted_again_out_of_the_weights_and_verdicts": OUTPUT,
         "TourScope.rows_of": OUTPUT,

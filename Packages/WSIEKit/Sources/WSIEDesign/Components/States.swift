@@ -70,9 +70,7 @@ public struct WSIEStateView<Tags: View>: View {
                 )
             }
             VStack(spacing: WSIESpace.s2) {
-                Text(title)
-                    .wsieText(WSIEType.title)
-                    .accessibilityAddTraits(.isHeader)
+                WSIEWords(title, style: WSIEType.title, isHeader: true)
                 if let message {
                     Text(message)
                         .wsieText(WSIEType.body, color: WSIEColor.textSecondary)

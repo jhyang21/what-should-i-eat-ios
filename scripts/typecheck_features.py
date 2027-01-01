@@ -575,6 +575,7 @@ def run_tests(command, folder, seconds):
                 if alive := started.stop():
                     print(f"typecheck: the test run left processes that did not end: {', '.join(map(str, alive))}")
         if code is None:
+            process.poll()
             left = unfinished(events.read_text(encoding="utf-8", errors="replace") if events.is_file() else "")
         log.seek(0)
         text = log.read().decode("utf-8", "replace")
