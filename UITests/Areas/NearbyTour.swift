@@ -20,19 +20,17 @@ extension TourID {
 }
 
 extension TourChecks {
-    /// Mirrors `WSIEPlaceID.rowNumber`: the number badge of a place row.
-    private static let placeRowNumber = "place.row.number"
-    /// Mirrors `WSIEPlaceID.mapPin`: a place's pin on the map.
-    private static let mapPin = "map.pin"
     /// The label of the link Apple's map must show.
     private static let mapLegal = "Legal"
 
-    /// A results screen with no sheet over it: its pins, then `checks`.
+    /// A results screen with no sheet over it: its pins and numbers, then
+    /// `checks`.
     static func nearbyResults(
         _ checks: @MainActor (XCUIApplication) -> Void...
     ) -> @MainActor (XCUIApplication) -> Void {
         { app in
             nearbyPins(app)
+            numbersAreRound(app)
             for check in checks { check(app) }
         }
     }
@@ -59,7 +57,7 @@ extension TourChecks {
         while true {
             guard let elements = screenElements(app, check: "the pins check") else { return }
             let faults = pinFaults(elements, window: app.windows.firstMatch.frame)
-            let pins = elements.filter { $0.identifier == mapPin }.map { $0.frame }
+            let pins = elements.filter { $0.identifier == TourID.mapPin }.map { $0.frame }
             ScreenshotTour.checkLog.append(
                 "pins read at \(Date().timeIntervalSince(began)) s: \(pins), faults \(faults)")
             if faults.isEmpty && pins == last { return }
@@ -75,9 +73,9 @@ extension TourChecks {
 
     private static func pinFaults(_ elements: [any XCUIElementSnapshot], window: CGRect) -> [String] {
         guard let top = cardTop(elements) else { return ["no card on the screen"] }
-        let rows = elements.filter { $0.identifier == placeRowNumber }
+        let rows = elements.filter { $0.identifier == TourID.placeRowNumber }
         guard !rows.isEmpty else { return ["no place rows on the results screen"] }
-        let pins = elements.filter { $0.identifier == mapPin }
+        let pins = elements.filter { $0.identifier == TourID.mapPin }
         let count = pins.count == rows.count ? [] : ["\(rows.count) place rows but \(pins.count) pins"]
         return count + pins.filter { !window.contains($0.frame) || $0.frame.maxY > top }.map {
             "'\($0.label)' at \($0.frame) is cut off or under the card, which starts at y \(top)"
@@ -100,7 +98,7 @@ extension TourChecks {
             XCTFail("no \(mapLegal) link on Apple's map")  // tour-failure: state
             return
         }
-        guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on Apple's map",
+        guard let elements = screenElements(after: TourID.placeRowNumber, app, missing: "no place rows on Apple's map",
                                             check: "the \(mapLegal) check")
         else { return }
         guard let top = cardTop(elements) else {
@@ -115,7 +113,7 @@ extension TourChecks {
     /// credits Yelp, by its label, value or id (DesignDoc.md, section 2,
     /// "With Yelp off in the build").
     static func nearbyNamesNoYelp(_ app: XCUIApplication) {
-        guard let elements = screenElements(after: placeRowNumber, app, missing: "no place rows on the Apple screen",
+        guard let elements = screenElements(after: TourID.placeRowNumber, app, missing: "no place rows on the Apple screen",
                                             check: "the no-Yelp check")
         else { return }
         let texts = elements.flatMap { [$0.label, $0.value as? String ?? "", $0.identifier] }
@@ -150,7 +148,7 @@ extension TourChecks {
     /// every place row carries Yelp's stars, the review count and the Yelp
     /// logo, and each logo is a link to the business.
     static func nearbyYelpLine(_ app: XCUIApplication) {
-        let rows = app.descendants(matching: .any).matching(identifier: placeRowNumber)
+        let rows = app.descendants(matching: .any).matching(identifier: TourID.placeRowNumber)
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: statusTimeout), "no place rows on the Yelp screen")  // tour-failure: state
         let count = rows.count
         for id in [TourID.yelpStars, TourID.yelpReviewCount, TourID.yelpLogo] {

@@ -72,29 +72,6 @@ private extension View {
     }
 }
 
-/// A sheet's top row: the screen's title, carrying its ready id as the
-/// first element below the status bar, and the way out. At accessibility
-/// sizes the way out goes under the title.
-struct SettingsTopRow: View {
-    let title: String
-    let readyID: String
-    let closeTitle: String
-    let close: () -> Void
-
-    var body: some View {
-        WSIEAdaptiveStack(verticalAlignment: .firstTextBaseline) {
-            Text(title)
-                .wsieText(WSIEType.title)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(readyID)
-            Spacer(minLength: 0)
-            WSIETextButton(closeTitle, action: close)
-                .accessibilityIdentifier(SettingsID.close)
-        }
-    }
-}
-
 /// The home page: the top row, then the settings once the store has been
 /// read, or the read error.
 struct SettingsHome: View {
@@ -102,7 +79,9 @@ struct SettingsHome: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s6) {
-            SettingsTopRow(title: "Settings", readyID: SettingsID.home, closeTitle: "Close") { model.close() }
+            WSIESheetTopRow(
+                title: "Settings", readyID: SettingsID.home, closeTitle: "Close", closeID: SettingsID.close
+            ) { model.close() }
             if model.loaded {
                 SettingsHomeContent(model: model)
             } else if model.loadFailed {
@@ -164,8 +143,7 @@ struct SettingsRestrictionsCard: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: WSIESpace.s1) {
-                Text("Restrictions")
-                    .wsieText(WSIEType.headline)
+                WSIEWords("Restrictions", style: WSIEType.headline)
                 Text(summary)
                     .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
             }
@@ -224,7 +202,9 @@ struct SettingsSharedList: View {
     var body: some View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                SettingsTopRow(title: "What's shared", readyID: SettingsID.shared, closeTitle: "Back") {
+                WSIESheetTopRow(
+                    title: "What's shared", readyID: SettingsID.shared, closeTitle: "Back", closeID: SettingsID.close
+                ) {
                     model.showingShared = false
                 }
                 VStack(alignment: .leading, spacing: WSIESpace.s2) {
@@ -257,7 +237,9 @@ struct SettingsConfirmationView: View {
     var body: some View {
         WSIEPinnedActionLayout {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                SettingsTopRow(title: title, readyID: SettingsID.confirm, closeTitle: "Cancel") {
+                WSIESheetTopRow(
+                    title: title, readyID: SettingsID.confirm, closeTitle: "Cancel", closeID: SettingsID.close
+                ) {
                     model.confirming = nil
                 }
                 Text(consequence)
@@ -303,18 +285,16 @@ struct AcknowledgementsView: View {
     var body: some View {
         WSIEScrollPage {
             VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                SettingsTopRow(title: "Acknowledgements", readyID: SettingsID.acknowledgements, closeTitle: "Close") {
+                WSIESheetTopRow(
+                    title: "Acknowledgements", readyID: SettingsID.acknowledgements, closeTitle: "Close", closeID: SettingsID.close
+                ) {
                     model.sheet = nil
                 }
                 ForEach(Acknowledgements.shown(asksYelp: model.deps.asksYelp), id: \.title) { item in
                     VStack(alignment: .leading, spacing: WSIESpace.s1) {
-                        Text(item.title)
-                            .wsieText(WSIEType.headline)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(item.notice)
-                            .wsieText(WSIEType.body, color: WSIEColor.textSecondary)
+                        WSIEWords(item.title, style: WSIEType.headline, isHeader: true)
+                        WSIEWords(item.notice, style: WSIEType.body, color: WSIEColor.textSecondary)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
                 TourEndLine()
             }
@@ -352,7 +332,9 @@ struct RestrictionsSheet: View {
             } else {
                 WSIEScrollPage {
                     VStack(alignment: .leading, spacing: WSIESpace.s6) {
-                        SettingsTopRow(title: "Restrictions", readyID: SettingsID.restrictions, closeTitle: "Cancel") {
+                        WSIESheetTopRow(
+                            title: "Restrictions", readyID: SettingsID.restrictions, closeTitle: "Cancel", closeID: SettingsID.close
+                        ) {
                             model.cancel()
                         }
                         if model.loadFailed {
@@ -388,7 +370,9 @@ struct RestrictionsContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: WSIESpace.s6) {
-            SettingsTopRow(title: title, readyID: SettingsID.restrictions, closeTitle: "Cancel") { model.cancel() }
+            WSIESheetTopRow(
+                title: title, readyID: SettingsID.restrictions, closeTitle: "Cancel", closeID: SettingsID.close
+            ) { model.cancel() }
             VStack(alignment: .leading, spacing: WSIESpace.s10) {
                 VStack(alignment: .leading, spacing: WSIESpace.s3) {
                     WSIEFlowLayout() {

@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 import Testing
 @testable import DishCatalogue
 
@@ -59,7 +60,7 @@ import Testing
         let dir = try TempDir()
         try dir.copyJSONFiles(from: Paths.catalogue)
         let syn = dir.url.appendingPathComponent("synonyms.json")
-        var o = try JSONSerialization.jsonObject(with: Data(contentsOf: syn)) as! [String: Any]
+        var o = try JSONValue.parse(Data(contentsOf: syn)).plain as! [String: Any]
         o["synonyms"] = (o["synonyms"] as! [Any]) + [["term": "peanutz", "ingredients": [], "classes": ["peanutt"]]]
         try JSONSerialization.data(withJSONObject: o).write(to: syn)
         #expect(throws: CatalogueError.self) { try Vocabulary.load(directory: dir.url) }

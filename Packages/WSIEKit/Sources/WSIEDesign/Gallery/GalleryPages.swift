@@ -56,6 +56,10 @@ struct WSIEGalleryTypePage: View {
                         .accessibilityIdentifier(WSIEGalleryID.typeSample(sample.name))
                 }
             }
+            WSIEGallerySection(title: "Word wider than its line") {
+                WSIEWords("Soup", style: WSIEType.display, id: WSIEGalleryID.wordWhole)
+                WSIEWords(WSIEGalleryID.wordBrokenText, style: WSIEType.display, id: WSIEGalleryID.wordBroken)
+            }
         }
     }
 }
@@ -255,8 +259,7 @@ struct WSIEGalleryQuestionsPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .questions) {
             WSIEGallerySection(title: "Either or") {
-                Text("Noodles or rice?")
-                    .wsieText(WSIEType.title)
+                WSIEWords("Noodles or rice?", style: WSIEType.title)
                 WSIEEitherOrQuestion(
                     first: WSIEGallerySample.questionOptions[0],
                     second: WSIEGallerySample.questionOptions[1],
@@ -265,8 +268,7 @@ struct WSIEGalleryQuestionsPage: View {
                 )
             }
             WSIEGallerySection(title: "Yes, no, not sure") {
-                Text("Spicy today?")
-                    .wsieText(WSIEType.title)
+                WSIEWords("Spicy today?", style: WSIEType.title)
                 WSIEStackedQuestion(options: WSIEGallerySample.yesNoOptions) { _ in }
             }
             WSIEGallerySection(title: "Multi-choice, none picked") {
@@ -361,7 +363,7 @@ struct WSIEGalleryDishPage: View {
                     WSIEAlternativeTiles(WSIEGallerySample.alternativeTiles, actionLabel: "Swap") { _ in }
                 }
                 WSIEGallerySection(title: "Alternative pressed") {
-                    WSIEAlternativeTile(WSIEGallerySample.pressedTile, actionLabel: "Swap") {}
+                    WSIEAlternativeTiles([WSIEGallerySample.pressedTile], actionLabel: "Swap") { _ in }
                         .wsieGalleryPressed()
                 }
                 WSIEGalleryEnd()
@@ -471,6 +473,7 @@ struct WSIEGalleryPlacesPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .places) {
             WSIEGallerySection(title: "Provider source") {
+                WSIEGalleryCountLine()
                 WSIEGalleryPlaceRows(saved: $saved)
             }
             // Only here, not on the map page, so the link's key stays one
@@ -481,7 +484,7 @@ struct WSIEGalleryPlacesPage: View {
             WSIEGallerySection(title: "Apple Maps source") {
                 WSIETag("Apple Maps")
                 WSIEPlaceRow(
-                    number: 1, name: "Corner Noodle House", meta: "0.5\u{00A0}mi · 10\u{00A0}min walk",
+                    number: 1, name: "Corner Noodle House", meta: ["0.5\u{00A0}mi", "10\u{00A0}min walk"],
                     isNearest: true, directions: WSIEDirectionsAction(label: "Directions to Corner Noodle House") {}
                 ) { EmptyView() }
             }
@@ -511,7 +514,7 @@ struct WSIEGalleryPlaceRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WSIEPlaceRow(
-                number: 1, name: "Thai Basil Kitchen", meta: "0.3\u{00A0}mi · 6\u{00A0}min walk · $$",
+                number: 1, name: "Thai Basil Kitchen", meta: ["0.3\u{00A0}mi", "6\u{00A0}min walk", "$$"],
                 metaAccessibilityLabel: "0.3 miles, 6 minute walk, moderately priced",
                 isNearest: true, directions: WSIEDirectionsAction(label: "Directions to Thai Basil Kitchen") {}
             ) {
@@ -519,18 +522,28 @@ struct WSIEGalleryPlaceRows: View {
             }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
-                number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: "0.8\u{00A0}mi · 4\u{00A0}min drive · $",
+                number: 2, name: "Siam Street Food and Noodle Bar on the Corner", meta: ["0.8\u{00A0}mi", "4\u{00A0}min drive", "$"],
                 metaAccessibilityLabel: "0.8 miles, 4 minute drive, inexpensive",
                 isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Siam Street Food and Noodle Bar on the Corner") {},
                 save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
             ) { WSIEGalleryRating(number: 2, rating: WSIEGallerySample.yelpRating(number: 2), reviewCount: WSIEGallerySample.yelpReviewCount(number: 2)) }
             Divider().overlay(WSIEColor.hairline)
             WSIEPlaceRow(
-                number: 3, name: "Lotus Thai", meta: "1.1\u{00A0}mi · 5\u{00A0}min drive · $$$",
+                number: 3, name: "Lotus Thai", meta: ["1.1\u{00A0}mi", "5\u{00A0}min drive", "$$$"],
                 closedLabel: "Closed now",
                 isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Lotus Thai") {}
             ) { WSIEGalleryRating(number: 3, rating: WSIEGallerySample.yelpRating(number: 3), reviewCount: WSIEGallerySample.yelpReviewCount(number: 3)) }
         }
+    }
+}
+
+/// One word in the review count's style (`WSIEProviderAttribution`): the
+/// height of one line of it, at the page's leading margin.
+struct WSIEGalleryCountLine: View {
+    var body: some View {
+        Text("Reviews")
+            .wsieText(WSIEType.footnote, color: WSIEColor.textSecondary)
+            .accessibilityIdentifier(WSIEGalleryID.countLine)
     }
 }
 
@@ -552,6 +565,7 @@ struct WSIEGalleryLongPlacesPage: View {
     var body: some View {
         WSIEGalleryPageFrame(page: .longPlaces) {
             WSIEGallerySection(title: "Longest list") {
+                WSIEGalleryCountLine()
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(1...WSIEGallerySample.longestPlaceList, id: \.self) { number in
                         if number > 1 {
@@ -559,12 +573,12 @@ struct WSIEGalleryLongPlacesPage: View {
                         }
                         let name = WSIEGallerySample.longListName(number)
                         WSIEPlaceRow(
-                            number: number, name: name, meta: "\(number)\u{00A0}min walk · $$",
+                            number: number, name: name, meta: ["\(number)\u{00A0}min walk", "$$"],
                             metaAccessibilityLabel: "\(number) minute walk, moderately priced",
                             isNearest: number == 1, directions: WSIEDirectionsAction(label: "Directions to \(name)") {}
                         ) {
                             WSIEGalleryRating(number: number, rating: WSIEGallerySample.longListRating(number),
-                                              reviewCount: number)
+                                              reviewCount: WSIEGallerySample.longListReviewCount(number))
                         }
                     }
                 }
@@ -622,20 +636,20 @@ struct WSIEGalleryMealsPage: View {
             }
             WSIEGallerySection(title: "Place row, no number") {
                 WSIEPlaceRow(
-                    number: nil, name: "Golden Dumpling House", meta: "0.4\u{00A0}mi · 8\u{00A0}min walk · $",
+                    number: nil, name: "Golden Dumpling House", meta: ["0.4\u{00A0}mi", "8\u{00A0}min walk", "$"],
                     metaAccessibilityLabel: "0.4 miles, 8 minute walk, inexpensive",
                     isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Golden Dumpling House") {}
                 ) { EmptyView() }
             }
             WSIEGallerySection(title: "Place row, no line under the name") {
                 WSIEPlaceRow(
-                    number: nil, name: "Little Lantern Cafe", meta: nil,
+                    number: nil, name: "Little Lantern Cafe", meta: [],
                     isNearest: false, directions: WSIEDirectionsAction(label: "Directions to Little Lantern Cafe") {}
                 ) { EmptyView() }
             }
             WSIEGallerySection(title: "Place row, no Directions") {
                 WSIEPlaceRow(
-                    number: nil, name: "Pho Saigon Noodle", meta: "Saved Tuesday",
+                    number: nil, name: "Pho Saigon Noodle", meta: ["Saved Tuesday"],
                     isNearest: false, directions: nil,
                     save: WSIESaveAction(isSaved: saved, label: "Save") { saved.toggle() }
                 ) { EmptyView() }

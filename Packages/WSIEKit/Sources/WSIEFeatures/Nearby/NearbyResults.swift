@@ -35,10 +35,8 @@ struct NearbyResultsCard: View {
         let canUndo = !model.undoStack.isEmpty
         VStack(alignment: .leading, spacing: WSIESpace.s4) {
             NearbyCloseButton(model: model)
-            if let title = NearbyCopy.resultsTitle(results) {
-                Text(title)
-                    .wsieText(WSIEType.title)
-                    .accessibilityAddTraits(.isHeader)
+            if let title = NearbyCopy.resultsTitle(results, model.deps.catalogue.vocabulary) {
+                WSIEWords(title, style: WSIEType.title, isHeader: true)
             }
             HStack(spacing: WSIESpace.s2) {
                 Text(NearbyCopy.nearLine(results.origin))
@@ -120,7 +118,7 @@ struct NearbyPlaceRow: View {
         WSIEPlaceRow(
             number: number,
             name: place.name,
-            meta: meta.text,
+            meta: meta.facts,
             metaAccessibilityLabel: meta.spoken,
             closedLabel: place.isClosedNow == true ? NearbyCopy.closedNow : nil,
             isNearest: isNearest,

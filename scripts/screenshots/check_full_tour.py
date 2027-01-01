@@ -47,7 +47,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SCRIPTS / "screenshots"), str(SCRIPTS / "ci")]
 
 from engine_only import MAX_AGE, parse_time  # noqa: E402
-from tour_plan import TOUR_WEIGHTS, estimated_states, tour_configs, tour_pending, tour_state_names  # noqa: E402
+from tour_plan import MAY_STAMP, TOUR_WEIGHTS, estimated_states, tour_configs, tour_pending, tour_state_names  # noqa: E402
 
 SHOT_SUFFIX = "-01.png"
 AUDIT_SUFFIX = ".audit.txt"
@@ -109,8 +109,9 @@ def ledger_problems(weights, pending):
     stamped = estimated_states(weights)
     if stamped:
         listed = ", ".join(f"{config} ({len(names)})" for config, names in sorted(stamped.items()))
-        problems.append(f"TourWeights.json still has estimated weights ({listed}); copy this run's "
-                        "TourWeights.proposed.json from the contact-sheets artifact over it")
+        problems.append(f"TourWeights.json still has estimated weights ({listed}); copy them "
+                        "from this run's TourWeights.proposed.json (contact-sheets artifact) for each configuration "
+                        f"that {MAY_STAMP}")
     if pending:
         problems.append(f"TourPending.json lists {len(pending)} state(s) not yet on the tour: "
                         f"{', '.join(entry['name'] + ' (' + entry['gap'] + ')' for entry in pending)}")

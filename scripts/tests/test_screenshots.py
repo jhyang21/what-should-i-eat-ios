@@ -799,7 +799,8 @@ class ContactSheet(unittest.TestCase):
                 if row["config"] in ("large-light", "small-ax3")]
         with tempfile.TemporaryDirectory() as tmp:
             _, err = self.run_main(tmp)
-        self.assertIn("large-light: baselines from whole, but the matrix runs it 2 shards", err)
+        count = len(tour_plan.tour_shards()[0]["large-light"])
+        self.assertIn(f"large-light: baselines from whole, but the matrix runs it {count} shards", err)
         with tempfile.TemporaryDirectory() as tmp:
             _, err = self.run_main(tmp, json.dumps({"include": rows}))
         self.assertNotIn("but the matrix runs it", err)
@@ -884,7 +885,8 @@ class ContactSheet(unittest.TestCase):
         _, warnings, _ = self.times(**{"large": {"states": {"gallery-a": 100.0, "gallery-b": 400.0}, "seconds": 600.0}})
         self.assertEqual([w for w in warnings if "apart" in w], [
             f"large-light: gallery-a took 100 s against a weight of 10 s, more than {contact_sheet.STALE_WEIGHT_FACTOR}x "
-            "apart; if that holds, copy TourWeights.proposed.json over UITests/TourWeights.json"])
+            "apart; if that holds, copy it from TourWeights.proposed.json where the configuration "
+            f"{tour_plan.MAY_STAMP}"])
         weights = {"configs": {"small-ax3": self.WEIGHTS["configs"]["small-ax3"]}, "estimates": {}}
         timings = {("large-light", None): {"seconds": 500.0, "states": {"gallery-a": 100.0}}}
         self.assertEqual(contact_sheet.tour_time(timings, weights, self.ORDER)[1], [],
@@ -900,7 +902,8 @@ class ContactSheet(unittest.TestCase):
                 self.assertEqual(bool(stale), warned, warnings)
         _, warnings, _ = self.times(**{"small_1-of-2": {"states": {"gallery-a": 1000.0}, "seconds": 10000.0}})
         self.assertIn(f"small-ax3 1-of-2: gallery-a took 1000 s against a weight of 100 s, more than {factor}x apart; "
-                      "if that holds, copy TourWeights.proposed.json over UITests/TourWeights.json", warnings)
+                      "if that holds, copy it from TourWeights.proposed.json where the configuration "
+                      f"{tour_plan.MAY_STAMP}", warnings)
 
     def test_a_shard_off_the_predicted_split_is_a_problem(self):
         _, _, problems = self.times(**{"small_1-of-2": {"states": {"gallery-a": 100.0, "gallery-c": 40.0}}})
@@ -2301,6 +2304,16 @@ class ScreenshotTrigger(unittest.TestCase):
             self.assertTrue(self.covered(path, patterns), path)
         self.assertEqual([p for p in patterns if p.startswith("design/")], ["design/fonts/**"])
 
+    def test_the_audit_policy_and_the_targets_it_uses_start_the_tour(self):
+        kit = self.ROOT / "Packages" / "WSIEKit"
+        manifest = (kit / "Package.swift").read_text(encoding="utf-8")
+        declared = re.search(r'\.target\(name: "TourAudit", dependencies: \[([^\]]*)\]', manifest)
+        self.assertIsNotNone(declared)
+        used = re.findall(r'"(\w+)"', declared.group(1))
+        self.assertTrue(used)
+        for target in ["TourAudit", *used]:
+            self.assertTrue(self.covered(kit / "Sources" / target / "Probe.swift", tour_scope.trigger_paths()), target)
+
     def test_the_script_xcodegen_runs_starts_the_tour(self):
         project = (self.ROOT / "project.yml").read_text(encoding="utf-8")
         commands = re.findall(r"^\s*preGenCommand:\s*(.+)$", project, re.M)
@@ -2871,8 +2884,9 @@ class FullTour(unittest.TestCase):
                                "large-light": {"runs": {"a": "estimate"}}},
                    "estimates": {"owner": "app shell", "removal": "r"}}
         self.assertEqual(check_full_tour.ledger_problems(weights, []), [
-            "TourWeights.json still has estimated weights (large-light (1), small-ax3 (2)); copy this run's "
-            "TourWeights.proposed.json from the contact-sheets artifact over it"])
+            "TourWeights.json still has estimated weights (large-light (1), small-ax3 (2)); copy them from "
+            "this run's TourWeights.proposed.json (contact-sheets artifact) for each configuration that "
+            f"{tour_plan.MAY_STAMP}"])
         pending = [{"name": "nearby-loading", "area": "nearby", "gap": "G6"}]
         self.assertEqual(check_full_tour.ledger_problems({"estimates": {}}, pending), [
             "TourPending.json lists 1 state(s) not yet on the tour: nearby-loading (G6)"])

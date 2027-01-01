@@ -27,7 +27,6 @@ public extension View {
 /// `AuditPolicy.lineLimited` copies these values, and the design lint
 /// checks the copy and that every waiver names one of them.
 public nonisolated enum WSIELineLimitID: String, Sendable {
-    case placeName = "place.row.name"
     case placeMeta = "place.row.meta"
 }
 

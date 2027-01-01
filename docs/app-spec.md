@@ -161,7 +161,8 @@ YES or NO, says whether the build may ask Yelp. It reaches the app as
 a rebuild after a wipe keeps that read. Only `YES` is on; anything else,
 a missing value too, is off. The first public release ships `NO`, since
 Yelp's terms forbid one on the free trial; `docs/store/yelp-on.patch` turns
-it on, with every text that must change. Off: there is no `YelpEdgeProvider`, so
+it on, with every text that must change, after
+`docs/store/review-notes.md`, check 7. Off: there is no `YelpEdgeProvider`, so
 no search point, dish word or saved-place id goes to `wsie_nearby`, and
 Apple Maps is the one source, not a fallback (`isFallback` is false).
 A Yelp place saved by an earlier build is not looked up: the lookup throws
@@ -499,7 +500,7 @@ enum NearbyPhase {
 |---|---|
 | `.results(r)`, `r.source == .yelp` | map + up to 3 rows + Yelp attribution (`WSIEYelpAttribution`: the full line with stars, count and logo, or the link-only form for a place with no rating or count) |
 | `.results(r)`, `r.source == .apple` | same, under the tag "Apple Maps"; no rating line |
-| `.results(r)` | title "Places for {r.matchedTerm}", the one title; on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
+| `.results(r)` | title "Places for {r.matchedTerm}", the one title, the term written with its capitals by `TermSpelling` ("Thai basil chicken"; the search itself gets the lower-case term); on a rung > 0 the term is broader (another name for the dish, or its cuisine), which shows the dish's own name found nothing (D8) |
 | `.results(r)`, refine chips | Closer, Cheaper and Open now only when in `r.supportedRefinements`, what the provider that answered can apply: Yelp all three, Apple Closer alone |
 | any `.shown` state, a refinement in force | a tag per refinement (`NearbyModel.tags`): over the rows, or under a state's title. A button, "Remove Closer", that takes it off (`NearbyModel.remove(_:)`); plain when applied or when no provider answered, struck with VoiceOver value "not applied to this search" when in `r.unappliedRefinements` |
 | `.results(r)`, `r.unappliedQualifiers` not empty | a struck tag per diet word over the rows, under its label in the restrictions list ("Halal"), with the same value; not a button |
@@ -1340,27 +1341,41 @@ asked for both places and found neither.
 
 The rule (DesignDoc §10, Workflow): no tour step passes 30 minutes; the
 heaviest predicted shard plus `TOUR_OVERHEAD` (420 s) stays under
-`TOUR_STEP_BUDGET` (1,800 s), so each shard holds at most 1,380 s of
-states. The table sums `TourWeights.json` for the 79 registered states (18
-gallery, 61 from 4.2) and splits them over the shards of
-`TourMatrix.json`. Those two files are in force and the lint checks one
-against the other; a change to either updates this table.
+`TOUR_STEP_BUDGET` (1,800 s), which leaves 1,380 s for states. A split
+must also leave 5% of that room free (`TOUR_MARGIN_PERCENT`), so a shard
+holds at most 1,311 s of states (`TOUR_SHARD_LIMIT`), or the lint fails.
+The reason: no split should be planned at the edge of its room. The 5% does
+not cover the drift seen: on good hosts, states measured before took 12.4%
+and 13.9% longer than their weights (run 52958507875). The part of
+`TOUR_OVERHEAD` a job does not use covers that. Owner: tour maintainer;
+DesignDoc §10 says when to raise the margin. It holds a full tour's splits
+only. A draft's one job per configuration keeps the plain 30-minute rule
+(7.1).
+
+The table sums `TourWeights.json` for the 79 registered states (18 gallery,
+61 from 4.2) and splits them over the shards of `TourMatrix.json`. Those
+two files are in force and the lint checks one against the other; a change
+to either updates this table.
 
 | Configuration | Gallery | 4.2 states | Total | Shards | Heaviest shard |
 |---|---|---|---|---|---|
-| small-ax3 | 2,145 s | 3,162 s | 5,307 s | 4 | 1,336 s |
-| small-default | 1,008 s | 1,870 s | 2,878 s | 3 | 965 s |
-| large-light | 891 s | 1,686 s | 2,577 s | 2 | 1,295 s |
-| large-dark | 822 s | 1,573 s | 2,395 s | 2 | 1,202 s |
+| small-ax3 | 2,349 s | 3,138 s | 5,487 s | 5 | 1,100 s |
+| small-default | 1,053 s | 1,869 s | 2,922 s | 3 | 979 s |
+| large-light | 984 s | 1,686 s | 2,670 s | 3 | 892 s |
+| large-dark | 893 s | 1,573 s | 2,466 s | 2 | 1,234 s |
 
-Run 52423597773 measured every weight. The heaviest shard, small-ax3
-1-of-4, is 44 s under the limit: 1,756 s with `TOUR_OVERHEAD`. That run's
-jobs spent 54 to 112 s outside their states, so the step should take about
-24 minutes. In two shards small-default's heaviest would hold 1,440 s, over
-the limit.
+Run 52423597773 measured every weight but twenty; runs 52958507875 and
+53002199983 measured those, whose screens had changed since. Two of the
+twenty come from hosts off by more than 15%: `gallery-type` in large-light
+is an over-estimate and in large-dark probably about 6 s low (DesignDoc
+§10). The heaviest shard, large-dark 1-of-2, is 77 s under the limit: 1,654
+s with `TOUR_OVERHEAD`. The jobs of run 52423597773 spent 54 to 112 s
+outside their states, so that step should take about 22 minutes. With one
+shard fewer, small-ax3's heaviest would hold 1,380 s, large-light's 1,335 s
+and small-default's 1,462 s, all over the limit.
 
-A full tour is 11 macOS tour jobs, one per matrix row. `TourWeights.json` holds
-seconds per configuration, and the lint and `TourShard` split each
+A full tour is 13 macOS tour jobs, one per matrix row. `TourWeights.json`
+holds seconds per configuration, and the lint and `TourShard` split each
 configuration by its own (D3); `runs` there names the run that measured
 each. A draft push that changes an area runs a scoped tour when its states
 fit in one job (D2, 7.1).
@@ -1378,6 +1393,7 @@ Dynamic Type (`.wsieText` lint, small-ax3 tour), Reduce Motion (lint),
 |---|---|---|
 | Settings' "What's shared" list (`UsageDataCopy.items(asksYelp:)`) names everything sharing sends | `UsageDataCopyTests`: every `TelemetryEventType` maps to an item (a new type does not compile until mapped); every key of an encoded batch holding one event with every stored property set maps to an item (a new field fails until mapped, and a sample that leaves one nil fails); and every item is one of those or a request item listed by hand with its reason (`transportItems`: the IP address, which the server's code keeps only as an HMAC in rate counters but the host's logs may hold, and URLSession's default User-Agent), so the list names nothing that is not sent; the line that place lookups and app checks send the install id either way (`always`) shows only with Yelp on, and holds while the bodies those requests send carry `installId`: `ContractTests.aSearchSendsOnlyContractFieldsWithinItsLimits`, `.aLookupSendsOnlyContractFieldsAndOp` and `.aRegistrationSendsOnlyContractFieldsAndHeaders` pin each body's keys to `supabase/contract.json` and its install id to the one given; no test sets sharing off and watches a request | the request items have no check: whoever changes the request's headers or what the server keeps of the caller updates `transportItems` and the list in the same commit (owner: services) |
 | The policy and support addresses have one source each, `fastlane/metadata/en-US/privacy_url.txt` and `support_url.txt`: the listing uses them, `project.yml` copies them into the app, `SettingsLinks` reads them. A file with no https address gives no link | `scripts/ci/check_store_links.py` fails the TestFlight workflow before it builds, while either holds a placeholder or an example address, or its page's text (`docs/store/privacy-policy.md`, `support.md`) holds a placeholder; `scripts/tests/test_store_links.py`: the app bundles and reads the files the check reads, and the workflow runs it; `AppEnvironmentTests.theAddressFilesReachTheApp`; `SettingsLinksTests` | — |
+| The app's public name, subtitle and Home Screen label have one source, `Config/name.json`; `scripts/app_name.py` writes every place that carries them | `scripts/app_name.py --check` (CI's `design` job): a surface that differs from the source, a retired name, or any name in address encoding, in any tracked file its `INTERNAL` table does not list (a retired entry's `copy` is the one form that passes), a value over its limit, a keyword that repeats the name or subtitle, the name written out in Swift sources; `scripts/tests/test_app_name.py` | — |
 | The app carries the notice of every Swift package it links | `scripts/tests/test_notices.py`: every `.package(url:)` in `Package.swift` and every remote package in `project.yml` has an entry in `Acknowledgements.shown` (`WSIEFeatures/Settings/Acknowledgements.swift`), every package entry names a linked package, and each pin is exact and equals the entry's `version`, so a bump fails until the licence is read again | a dependency's own dependencies: GRDB 7.11.1 ships none, and the repo keeps no `Package.resolved` to read them from; whoever adds a package with dependencies adds their notices too (owner: settings) |
 | No location or place content on disk | `YelpColumnGuardTests` (data); `Place` not `Codable` (services test) | `SnapshotPrivacyTests` (S): encode a snapshot made during `nearby-yelp`, fail if any fixture place name, coordinate or address appears |
 | Yelp shown with logo, Yelp stars, review count, link | services: a Yelp row without stars, a review count or a yelp.com link is dropped, so no view gets one (`YelpEdgeProviderTests.aRowThatCannotBeShownIsDropped`, `YelpPlaceLookupTests.theAskedBusinessThatCannotBeShownIsGone`); edge: `not_showable` | `TourChecks.nearbyYelpLine` on `nearby-yelp` and `nearby-long-names`: as many `yelp.stars`, `yelp.reviewCount` and `yelp.logo` as place rows, each logo a link to the business. `WSIEYelpAttribution` sets these ids itself (`WSIEYelpID`); B tags nothing (B); `NearbyCopyTests` checks the services and the logo accept the same Yelp hosts; assets are G7 |
@@ -1606,7 +1622,7 @@ the row says otherwise.
 | # | Decision | Reason | Doc change |
 |---|---|---|---|
 | D1 | Sheets (Meals, Settings, Restrictions) and a full-screen cover (Nearby), each with its own top row; no tab bar, no pushed screens | one job; DesignDoc §3 already puts Meals and Settings in Decide's corners; a tab bar takes height the AX3 reveal lacks; a system bar fails `ClearTop` (DesignDoc §9) | — |
-| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 11 macOS tour jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
+| D2 | Scoped tour on draft pushes, full tour on the ready PR, and the `tour-complete` gate (7.1) | a full tour is 13 macOS tour jobs (4.3), and three branches share the runners | CLAUDE.md DoD item 4 |
 | D3 | Seconds per configuration in `TourWeights.json`; the lint and `TourShard` split each configuration by its own | DesignDoc forbids a guessed weight, and one AX3 ratio is a guess | DesignDoc §10 |
 | D4 | Restrictions changed mid-session: `rebuild()` and replay (2.5); dropped acts replay the reveal (2.5); one test per case (7.2) | keeps every answer that still applies; a revealed dish never breaks a restriction just added | — |
 | D5 | Restore window 3 hours. Owner: app shell. Changes only from TestFlight feedback | the rebuilt session keeps its start time, which drives the meal slot and the reasons | — |
@@ -1651,7 +1667,8 @@ the row says otherwise.
     (a design or CI draft), when a picked area has no state in
     `TourRegistry.swift` (the scope line names it; a part tour would count
     it as toured), or when one job for the picked states would pass
-    `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`.
+    `TOUR_STEP_BUDGET` in any configuration by `TourWeights.json`. This
+    check has no margin; the 5% of 4.3 holds a full tour's splits.
   - *The cost*: a draft from a feature branch can break a gallery page or
     another area's screen and not see it until it is marked ready. A
     change to code in `WSIEFeatures/Shell/` that other areas use is one
@@ -1732,9 +1749,10 @@ the row says otherwise.
   which holds the calls while nothing answers; and fewer `WORKERS`, since no
   record shows that calls finish when fewer run at once. No Mac run has
   shown the second pass yet. Owner: design module; after the first full
-  tour with the `build` job, read each `quiet-sim.txt`. If more than 3 of its 11 jobs still miss
-  a service, make the script wait before the first pass. Remove the second
-  pass if it finishes less than half of what the first missed.
+  tour with the `build` job, read each `quiet-sim.txt`. If more than 3 of
+  its 13 jobs still miss a service, make the script wait before the first
+  pass. Remove the second pass if it finishes less than half of what the
+  first missed.
 - macOS jobs take turns. The runner label gives one to four machines at a
   time, and GitHub cancels a job that waits 15 to 50 minutes for one, so
   ten tour jobs at once lost most of them. `MACOS_PARALLEL` in
@@ -1752,8 +1770,8 @@ the row says otherwise.
   another. Ten builds of about 11 minutes, each beside a booted simulator,
   are now one of about 2 with none booted (run 52017769074). The quieting
   takes back about 2 minutes a job (above), so a full tour of ten
-  should take about 90 minutes less; an eleventh job (4.3) adds its own
-  set-up. No full tour has shown it yet. Owner: design
+  should take about 90 minutes less; each job past ten (4.3 has
+  thirteen) adds its own set-up. No full tour has shown it yet. Owner: design
   module; put the new times here after the first full tour with the `build`
   job. A push to the branch still cancels its tour, so push only when
   the tour may start again. `MacQueue` (`scripts/tests/test_screenshots.py`)
@@ -1889,8 +1907,8 @@ the row says otherwise.
   tours. A first estimate: on the day of the first tour in the group (run
   51979696435), GitHub lost four of nine Mac jobs, two of them among that
   tour's first five. If each job were lost at that rate, apart from the
-  others, all 11 tour jobs would pass within three attempts about 36% of the
-  time ((1 - (4/9)^3)^11), and within five about 82%. Nine jobs of one
+  others, all 13 tour jobs would pass within three attempts about 30% of the
+  time ((1 - (4/9)^3)^13), and within five about 80%. Nine jobs of one
   afternoon are too few to set a number by, and the losses may come together,
   since they follow how many machines GitHub has free that hour. The estimate
   leaves out `build`: one more Mac job in each run is one more chance of
@@ -2309,6 +2327,11 @@ no stop, no repeat and no jump to the top, and does it reach the oldest
 meal? The list builds 20 rows at a time and adds the next page when the
 last built row comes on screen. If focus stops at row 20, branch C starts
 the next page earlier.
+
+A place row with VoiceOver on, at AX4 and AX5, which the tour does not
+run: swipe right through one row. Is the order number, name, facts,
+bookmark, Directions, then the rating line (DesignDoc, section 2, Place
+row)? The rating needs a build with Yelp on; without one, check the rest.
 
 ---
 

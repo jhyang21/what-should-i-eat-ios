@@ -1,4 +1,4 @@
-# What Should I Eat? — native iPhone app: autonomous build plan
+# Cookie Says — native iPhone app: autonomous build plan
 
 ## Context
 
@@ -37,6 +37,7 @@ Failure modes: **location denied** → type a place (city, ZIP, address); never 
 
 | Target | Holds | Tested where |
 |---|---|---|
+| `StrictJSON` | Reads JSON and refuses a repeated key; text that compares scalar by scalar. Foundation only. | WSL locally + Linux CI + macOS CI |
 | `DishCatalogue`, `DishEngine` | Models, loader, validator; prior, Bayesian update, question choice, stopping, alternatives, reasons, refinement, learning. Foundation only, seeded RNG, injected clock. Plus CLIs `catalogue-lint`, `wsie-sim`. | WSL locally + Linux CI + macOS CI |
 | `WSIEData` | GRDB/SQLite: restrictions, event log, saved meals, history | macOS CI |
 | `WSIEServices` | `RestaurantProvider` protocol (`YelpEdgeProvider`, `AppleSearchProvider`, `FixtureProvider`), `PlaceLookup` protocol (`NoPlaceLookup`, `FixturePlaceLookup`; live lookups in services PR 2b), `RestaurantSearchCoordinator`, location, telemetry (queue storage is a protocol here; the app shell adapts WSIEData to it), App Attest. No haptics: they live in `WSIEDesign`. | macOS CI |
@@ -87,7 +88,7 @@ Phases 2, 3 and 4 start together right after Phase 1; nothing in 3–5 waits on 
 ## What I need from the owner, once, at the start
 
 1. **Developer portal:** register App ID `com.immform.whatshouldieat` with App Attest.
-2. **App Store Connect:** create the app record and an internal TestFlight group.
+2. **App Store Connect:** create the app record (its name is in `Config/name.json`) and an internal TestFlight group.
 3. **Repo secrets** (via `! gh secret set`): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, `MATCH_PASSWORD`, `MATCH_GIT_TOKEN`, `IOS_SUPABASE_URL`, `IOS_SUPABASE_ANON_KEY`.
 4. **Supabase:** CLI login on this PC; set function secrets `YELP_API_KEY` (the old key), `WSIE_IP_HASH_KEY`, `WSIE_ATTEST_MODE=grace`; run the `wsie_` table SQL I draft.
 

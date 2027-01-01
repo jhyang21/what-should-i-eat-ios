@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 /// One lint finding. `line` prints as `path: id: rule: message`, the same
 /// shape as `Catalogue/tools/dish_check.py`, so the two can be diffed.
@@ -97,6 +98,7 @@ public struct CatalogueLinter: Sendable {
     let baseAsks: String
     /// Normalized name → the dish it means.
     let otherDishNames: [ScalarText: String]
+    let termSpelling: TermSpelling
     /// A `cuisineOnly` product id → the cuisines whose kitchens buy it.
     let cuisineOnly: [String: Set<String>]
     /// Dish id → ingredient id → the accounting exception for that pair.
@@ -150,6 +152,7 @@ public struct CatalogueLinter: Sendable {
         var other: [ScalarText: String] = [:]
         for x in lint.otherDishNames { other[ScalarText(x.name)] = x.means }
         otherDishNames = other
+        termSpelling = TermSpelling(v)
         var only: [String: Set<String>] = [:]
         for x in lint.cuisineIds where x.cuisineOnly == true { only[x.id] = Set(x.cuisines) }
         cuisineOnly = only
@@ -853,6 +856,11 @@ public struct CatalogueLinter: Sendable {
             err("blurb", "blurb must be 1 to 80 characters")
         }
         texts.append(("blurb", blurb))
+        let shown = termSpelling.display(UnicodeText.lowercase(name))
+        if ScalarText(String(shown.dropFirst())) != ScalarText(String(name.dropFirst())) {
+            err("name-spelling", "name is \(Self.q(name)) but a title would write the same words as \(Self.q(shown)); "
+                + "use that spelling, or add the word to termSpellings in enums.json")
+        }
         var stexts: [String] = []
         let srch = d["search"]
         if let sk = srch?.objectKeys, Self.scalarSet(sk) == Self.scalarSet(["term", "alt", "fallback"]) {

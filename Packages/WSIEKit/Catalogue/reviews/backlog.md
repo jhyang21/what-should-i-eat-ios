@@ -29,6 +29,9 @@ by the same direction; the standing line "typical recipe; confirm with the resta
 - salmon-nigiri: sake in `sometimes` rests on one opened source (nikiri with sake). Enough?
 - lentil-soup: `vegetable_stock` carries a dairy may-contain from common commercial bases. Is that the typical US
   soup base, or one brand's? Held (F-0856) at may-contain until a US label read settles it.
+- lumpia-shanghai: the name needs a capital, "Lumpia Shanghai", since Shanghai is a proper noun. A rename makes the
+  dish's safety review stale (`review-stale`), so it needs a new safety review in the same change, which also adds
+  "Shanghai" to `termSpellings` in `enums.json` and changes the name in `dishes/_allocation.json`.
 
 ## Sides taken out for want of a US menu read
 

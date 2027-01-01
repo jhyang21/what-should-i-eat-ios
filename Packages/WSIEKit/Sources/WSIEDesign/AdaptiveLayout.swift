@@ -63,8 +63,8 @@ public nonisolated enum WSIEFlowSolver {
         /// Tiles whose labels may wrap to different heights: the glyphs
         /// stay in a row.
         case top
-        /// One line of mixed parts, such as a provider's rating art, review
-        /// count and a logo with a tall tap area (WSIEYelpAttribution).
+        /// One line of parts of different heights, such as a provider's
+        /// rating art and its review count (WSIEProviderAttribution).
         case center
     }
 

@@ -1,3 +1,4 @@
+import StrictJSON
 import Testing
 import Foundation
 @testable import DishCatalogue

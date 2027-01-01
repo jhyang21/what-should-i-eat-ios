@@ -1,6 +1,7 @@
 import DishCatalogue
 import DishEngine
 import Foundation
+import StrictJSON
 
 /// The two evaluation commands (spec section 7). Safety and quality keep
 /// separate gate files so a quality change can never move a safety gate.
@@ -129,8 +130,8 @@ extension EngineConfig {
     /// every value's scalars. Keys, at every depth, become `[String: Any]`
     /// keys, which compare canonically, so a key could merge with another or
     /// name one it does not spell. The check below refuses any key outside
-    /// ASCII (`firstNonASCIIKey`), and `JSONValue` refuses two keys with the
-    /// same scalars, so no key is lost or changed.
+    /// ASCII (`firstNonASCIIKey`), and `JSONValue` refuses two keys that
+    /// compare equal, so no key is lost or changed.
     package static func merged(withConfig data: Data) throws -> EngineConfig {
         let base = try JSONValue.parse(JSONEncoder().encode(EngineConfig.default)).plain
         let file = try JSONValue.parse(data)

@@ -11,7 +11,7 @@ import Testing
     /// Expected count per file of reads that can name a dish. A new read
     /// fails until it is listed here.
     static let allowedReads = [
-        "CatalogueIndex.swift": 3, "DishEngineModule.swift": 1, "Recommend.swift": 3, "Restrictions.swift": 1,
+        "CatalogueIndex.swift": 3, "DishEngineModule.swift": 2, "Recommend.swift": 3, "Restrictions.swift": 1,
     ]
 
     static func reads(_ source: String, file: String) -> Int {

@@ -2,7 +2,7 @@
 
 ## What this is
 
-"What Should I Eat?": a native SwiftUI iPhone app that picks a dish on the
+"Cookie Says": a native SwiftUI iPhone app that picks a dish on the
 phone (works offline), then finds a nearby place to eat it. It replaces the
 Expo prototype `jhyang21/what-should-i-eat`, which is a functional
 reference only. This repo is **public** so macOS CI minutes are free.
@@ -18,11 +18,11 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
 
 - `App/` — thin shell and composition root (`AppEnvironment.swift`).
 - `Packages/WSIEKit/` (the only package) — all real code, layered:
-  `DishCatalogue` ← `DishEngine` ← `WSIEData` (GRDB) ← `WSIEServices` ←
-  `WSIEDesign` ← `WSIEFeatures`. Outside the layers: `TourAudit` (the
+  `StrictJSON` ← `DishCatalogue` ← `DishEngine` ← `WSIEData` (GRDB) ←
+  `WSIEServices` ← `WSIEDesign` ← `WSIEFeatures`. Outside the layers: `TourAudit` (the
   screenshot tour's audit policy, linked by the UI tests), `WSIESim` (the
   offline evaluation, never linked into the app) and the CLIs
-  `catalogue-lint`, `wsie-sim` and `wsie-safety`. `DishCatalogue`,
+  `catalogue-lint`, `wsie-sim` and `wsie-safety`. `StrictJSON`, `DishCatalogue`,
   `DishEngine`, `TourAudit`, `WSIESim` and the CLIs are Foundation only and
   also build on Windows and Linux. `Catalogue/` holds the dish data and its
   Python tools.
@@ -43,9 +43,9 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   (`docs/app-spec.md`, 7.4), which proves nothing about an Apple call;
   everything else is checked by GitHub Actions. One push
   per layer or feature; fix every error from a run in one commit.
-- **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation
-  only, never read the system clock or system RNG, and sort dictionary
-  keys before iterating. Same seed → same trace.
+- **Engine purity.** `DishCatalogue` and `DishEngine` import Foundation and
+  `StrictJSON` only, never read the system clock or system RNG, and sort
+  dictionary keys before iterating. Same seed → same trace.
 - **Diet safety.** Diet and allergen facts are derived from ingredients,
   never hand-set. No API returns a "safe" boolean. Copy always says
   "typical recipe; confirm with the restaurant".
@@ -74,6 +74,9 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
   user paths or Supabase project refs in tracked files; CI's `hygiene` job
   (`scripts/ci/check-hygiene.py`) fails on them. Pointers to the owner's
   other repos go in the gitignored `docs/local-references.md`.
+- **App name.** The app's public name lives in `Config/name.json`; run
+  `python scripts/app_name.py` after a change. Never write the name in
+  Swift.
 - `docs/compile-risk.md`: add an entry (file and symbol, no line number)
   for every SDK call written from memory; delete it once it compiles in CI.
 
@@ -97,7 +100,9 @@ Read first: `docs/PLAN.md` (approved build plan), `docs/PROGRESS.md`
    Linux jobs run, the Swift package through `scripts\swiftw.cmd`, and
    one check CI cannot make: every workflow loads in PyYAML as
    `scripts/ci_workflow.py` reads it, since a workflow that does not
-   parse runs no job (`--list` shows the steps). Exit 1 means a step
+   parse runs no job (`--list` shows the steps). Run it with the
+   worktree's `.venv` Python (set-up in the script's docstring), so its
+   packages are CI's versions. Exit 1 means a step
    failed; exit 2 means none failed but a step was SKIPPED or ran on a
    tool version that differs from CI's pin. Neither is a pass: install
    the tool, or say in the PR which steps were skipped or ran on another

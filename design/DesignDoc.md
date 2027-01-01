@@ -126,6 +126,10 @@ for each item: place rows.
 menu, labelled the same way ("More for Pho Saigon Noodle"). Its items are
 plain system buttons; one that deletes takes the destructive role. The
 tour checks it is a button that reads its label (`TourChecks.mealsParts`).
+An entry with this menu, a saved meal or a history entry, is a
+`WSIEMenuEntry`: the menu sits at the trailing edge of the heading, and at
+accessibility sizes it comes last, after everything the entry holds, so it
+never stands between a dish and its place (`TourChecks.mealsMenusFollowTheirEntry`).
 
 **Text button.** `accentText` label, no fill. "Undo", "Not now".
 
@@ -342,6 +346,11 @@ Three tiles under "Or maybe": glyph at `glyphTile`, dish name (`callout`,
 wildcard and says "Wildcard" in its eyebrow instead of the cuisine. `surface`,
 radius `tile`, card shadow. Tap swaps it with the main dish (replays the
 reveal, haptic `dishRevealed`). VoiceOver: "Beef pho, Vietnamese. Swap."
+Tiles side by side are one width and as tall as the tallest, their words at
+the top (`WSIEEqualColumns`). They become rows across the page at
+accessibility sizes, and at any size where one syllable is wider than its
+tile. `WSIEAlternativeTiles` is the one place that lays them out; the tour
+measures the heights (`TourChecks.alternativesLineUp`).
 Two tiles may show one cuisine, so each cuisine line's identifier is
 `alternative.detail.<dish id>` (section 9, shared keys).
 
@@ -349,36 +358,43 @@ Two tiles may show one cuisine, so each cuisine line's identifier is
 
 Map on top, places in a sheet below; up to 3 rows, numbered to match their
 map pins. Each row: number badge, place name (`headline`), one meta line
-(`footnote`: distance · walk or drive time · price), the rating line, and
-at the trailing edge the bookmark (when the place can be saved) and an
-icon-only Directions button (the standard directions symbol, 44 pt
-minimum, labelled "Directions to <place name>"). The nearest row's
-Directions is primary; others are secondary. The number is the place's
-map pin number; where no map shows (Meals) there is no pin, so the row
-has no number (`number: nil`) and the name takes the badge's width; a
-row with no route to give has no Directions (`directions: nil`), and a
-place with no figure to show has no meta line (`meta: nil`).
+(`footnote`: distance · walk or drive time · price), and at the trailing
+edge the bookmark (when the place can be saved) and an icon-only Directions
+button (the standard directions symbol, 44 pt minimum, labelled "Directions
+to <place name>"); then, below all of these and across the whole row, the
+rating line. The nearest row's Directions is primary; others are secondary.
+The number is the place's map pin number; where no map shows (Meals) there
+is no pin, so the row has no number (`number: nil`) and the name takes the
+badge's width; a row with no route to give has no Directions (`directions:
+nil`), and a place with no figure to show has no meta line (`meta: []`).
 
 Every row in a list has this one layout at every size, so the name column
 keeps its width. At accessibility sizes the row stacks: the badge, then the
 name and meta at the row's full width, then the bookmark and Directions
-side by side (a trailing button column left the name a third of the row at
-AX3 and broke it inside words; blind review of PR 3, M3). At default sizes
-the name wraps to two lines at most, never breaking inside a word, then
-ends in an ellipsis; VoiceOver reads it whole. At accessibility sizes it
-wraps to as many lines as it needs. A place name is data we do not control,
-so a long one wraps, never truncates or scales down, and at accessibility
-sizes may break inside a word only when the word is wider than the full
-row ("Northeas/tern" on gallery-longPlaces at AX3 was not, and is fixed by
-the stacked row). The meta line follows the same rule, and a figure never
-splits from its unit (section 6).
+side by side, then the rating line (a trailing button column left the name
+a third of the row at AX3 and broke it inside words; blind review of PR 3,
+M3). The name has no line limit at any text size: it is what a person looks
+for on the street, so it wraps to as many lines as it needs and never
+truncates or scales down. The design lint refuses a line limit on it, and
+the tour measures a long one (`TourChecks.longNamesShowWhole`). A place
+name is data we do not control, so it has no syllables to break at (section
+6): a word wider than the full row may break after any letter.
+
+The meta line joins its facts in one place, `WSIEMetaLine`. At default
+sizes a dot stands between two facts and stays with the second, so no line
+ends in a dot; the line wraps to two at most, then ends in an ellipsis,
+and VoiceOver reads it whole. At accessibility sizes each fact has its own
+line, with no dot and no limit. A figure never splits from its unit
+(section 6).
 
 VoiceOver reads the number badge, then the name, so a listener can match a
 row to its pin. The badge is not hidden: a hidden number is text with no
 element, and the element-detection audit fails it once a list reaches two
-digits (screenshots run 48873441880). The badge is a circle at one digit
-and a capsule past that, padded by `s2` on each side, so a two-digit number
-at AX3 stays inside its fill. The map pin is the same badge with a ring.
+digits (screenshots run 48873441880). The badge is never narrower than it is
+tall (`WSIEAtLeastSquare`; the tour measures it), so it is a circle at one
+digit at every text size. Past that it is a capsule, padded by `s2` on each
+side, so a two-digit number at AX3 stays inside its fill. The map pin is
+the same badge with a ring.
 
 | State | Look |
 |---|---|
@@ -411,8 +427,8 @@ attribution.
   itself: "Rated 4.3 of 5 on Yelp".
 - Review count as text: "128 reviews", "1 review"; the figure never splits
   from its noun (section 6).
-- The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) beside them. Stars and
-  logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
+- The Yelp logo (Yelp's artwork, `WSIEYelpLogo`) on the line below. Stars
+  and logo are `providerArtHeight` (20 pt) tall, the height of Yelp's medium
   stars, and do not scale with Dynamic Type; the review count does.
 - The Yelp logo is itself the link to the business's Yelp page, as the
   Display Requirements ask. `WSIEYelpLogo(business:)` cannot be built
@@ -433,10 +449,32 @@ attribution.
   stars an image, the count text); the places page shows both forms. The ids are the same on every
   row, and so are the logo's and the link's labels, so an audit finding on
   either cannot be baselined (section 9, shared keys): it must be fixed.
-- The line wraps (`WSIEFlowLayout`) and centres each part on its line, so
-  the logo's art sits level with the stars and the count though its tap
-  area is taller. Top alignment put it 12 pt below them (screenshots run
-  49195459523, gallery-map).
+- Order: stars and count side by side on the first line, the logo on the
+  line below, in every row at every size but for the known limit below.
+  Yelp's Display Requirements ask for it: "Display aggregate star ratings
+  side-by-side with the number of reviews on which they're based." They
+  give the logo no place, only "prominently visible". With all three in one
+  wrapping line, a long count or a narrow name column put the count under
+  the stars in some rows and not in others. So the line spans the whole
+  row, not the name column, and the logo never competes for its width. Each
+  part is centred on its line. The tour checks every row of both places
+  pages (`TourChecks.yelpAttribution`): count level with its stars and to
+  their right, logo below both. The last row of the long places page has
+  the widest count we build for, "99,999 reviews".
+- The count never wraps, shrinks or loses a digit. The widest count fits
+  beside the stars at every standard text size on the narrowest iPhone
+  (`scripts/tests/test_word_breaks.py`), and at AX3 on the tour's 390 pt
+  phone with about 14 pt to spare.
+- **Known limit.** Where the count and stars together are wider than the
+  row, the count goes whole to the line under the stars, and the logo stays
+  below both. Nothing is cut, but the pair is no longer side by side as
+  Yelp asks. Estimated from the widths the tour measured at AX3, on a 375
+  pt phone it starts with five digits at AX3, four at AX4 and three at AX5;
+  on a 390 pt phone, with five digits at AX4 and four at AX5, and with Bold
+  Text one digit sooner. A cap on the text size is no way out: the
+  `dynamicType` audit fails a clamp (section 6). No row shows it while Yelp
+  is off. Owner: whoever turns Yelp on, who settles it with Yelp's rules in
+  the check before that release (`docs/store/review-notes.md`, check 7).
 - Show no other rating anywhere near it, and never sort or rank by a blend
   of Yelp and anything else.
 
@@ -587,6 +625,12 @@ Every sheet opens at full height, the system's default; none sets
 half-height sheet inset from the screen's edges by scaling its content: 0.964
 on the large phone, so a 44 pt target is 42.4 pt, under the minimum of
 section 6 (screenshots run 52202490380, nearby-type-place).
+
+**Sheet top row.** `WSIESheetTopRow`: the sheet's title, then "Close" at the
+trailing edge on the same first line. When the title's longest word does not
+fit beside the button, the button takes its own line under the title. As in
+the top bar, it measures the words instead of testing the text size, so the
+row gives way only where it must ("Acknowledgements" at AX3).
 
 ### Text field
 
@@ -832,10 +876,73 @@ Haptics setting turns them all off; there is no in-app switch.
   `.containerRelativeFrame`, unless the view it sizes is a shape, image,
   symbol, color, divider or spacer with no `.overlay` or `.background` that
   may hold text in its chain.
-- Never truncate a dish name or diet note. Let them wrap. At default sizes
-  a place name and the meta line of a place row wrap to two lines, then end
-  in an ellipsis at a word break where the system allows (section 2, Place
-  row); the full text stays the accessibility label.
+- Never truncate a dish name, a place name or a diet note. Let them wrap.
+  At default sizes the meta line of a place row wraps to two lines, then
+  ends in an ellipsis at a word break where the system allows (section 2,
+  Place row); the full text stays the accessibility label.
+- A word wider than its whole column breaks at a syllable with a hyphen.
+  Every other word stays whole, except beside such a word: that text has
+  soft hyphens in each of its table words, so one that would fit a line of
+  its own may break too, still at a syllable. SwiftUI alone breaks such a
+  word after any letter and draws no hyphen, so titles and dish names go
+  through `WSIEWords`, which draws the text plain while its longest word
+  fits and with soft hyphens (U+00AD) where it does not. The syllables are
+  data: `WSIEWordBreaks.table`. Nothing scales down. Catalogue text, copied
+  text, shared text and VoiceOver keep the plain word.
+  - It is one `Text` at every size; only its string changes. A word too
+    wide may be drawn plain for a frame, until the layout has measured it.
+  - Do not swap two texts, plain and hyphenated, with `ViewThatFits`. The
+    audit then says the text cannot change size (`dynamicType`), as it did
+    of "Acknowledgements" and a licence notice (screenshots run
+    53090292508). Run 53096473945 drew "Acknowledgements" six ways on
+    `gallery-type`. In three of the four configurations the audit flagged
+    both rows that swapped two texts, with a VoiceOver label and without; at
+    small-ax3 it flagged none. In no configuration did it flag a row with
+    one text: one that never changed, and three whose string changed, with
+    no label or with a label that came on at the change, set on the view (as
+    `WSIEWords` does) or on the `Text` itself.
+  - `scripts/tests/test_word_breaks.py` measures, in the shipped fonts,
+    every dish name, fixed title and licence word against its narrowest
+    column at each text size, and fails for one that overflows with no
+    entry, whose longest piece still does not fit, or with a piece under two
+    letters. A new dish cannot skip it. Its narrowest screen is 375 pt; on a
+    320 pt screen (Display Zoom on the smallest iPhone) a long syllable at
+    AX3 and above may still break after any letter. The test reads the
+    widths from the font files themselves (`scripts/tests/font_metrics.py`)
+    and counts the fonts' kerning, as the phone's text engine does. Do not
+    measure with Pillow instead: without libraqm, which its Windows build
+    lacked here (11.3.0 and 12.3.0), it leaves kerning out. "Fasolakia" at
+    AX5 was then 328.3 pt of 327 on one machine and, with kerning, 326.2 on
+    another, so the table was right on one and wrong on the other (CI run
+    52877812409). On 2026-12-30 the reader gave HarfBuzz's width
+    (uharfbuzz 0.57.0) in all 58,936 comparisons: every shipped word and
+    piece and every pair of printable ASCII characters, in the four bundled
+    faces. `test_font_metrics.py` keeps some of those widths for each face.
+  - The answer card's eyebrow is plain text. On a 375 pt screen each of its
+    words fits whole at every size, and the same test fails when a new
+    cuisine or format does not. By the same measure, on a 320 pt screen
+    (Display Zoom) "Salvadoran" at AX4 and AX5, and "Vietnamese",
+    "Caribbean", "Taiwanese" and "Shareable" at AX5, may break after any
+    letter.
+  - The eyebrow's dot has a plain space on each side
+    (`WSIEMetaLine.eyebrow`). With a no-break space after it the audit
+    reported "VIETNAMESE · NOODLE SOUP" as clipped, with every letter drawn
+    whole, through `WSIEWords` (screenshots run 53054772008) and as plain
+    text (run 53090292508). Run 53096473945 drew that text three ways on
+    `gallery-type`. In the same three configurations the audit flagged the
+    one with the no-break space after the dot; at small-ax3 it flagged none.
+    In no configuration did it flag the one with plain spaces or the one
+    with the no-break space before the dot.
+  - The lint refuses `title` or `display` text set with `.wsieText`, a soft
+    hyphen in any other file, `WSIEWordBreaks` outside `WSIEWords`, and
+    `.textSelection`, which would copy the soft hyphens.
+  - The type page shows a word too wide for every toured screen. The tour
+    checks that it takes more than one line, stays inside the screen and has
+    the plain word as its label (`TourChecks.longWordBreaks`). It does not
+    check where the word breaks or that a hyphen shows; only the picture
+    does (`docs/PROGRESS.md`, Known gaps).
+  - Not covered: place names, which are not ours, and body copy
+    (`docs/PROGRESS.md`, Known gaps).
 - At accessibility sizes nothing truncates: every text wraps to as many
   lines as it needs. Limit lines only with `.wsieLineLimit(n)`, which caps
   at default sizes and lifts the cap at accessibility sizes; the design
@@ -858,8 +965,10 @@ Haptics setting turns them all off; there is no in-app switch.
   - The reveal glyph drops from `glyphHero` to `glyphTile`, so the name
     and reason come first.
   - Alternative tiles become a vertical list of rows.
-  - Place rows stack: badge, then the name at full width, then the
-    bookmark and Directions in a row.
+  - Place rows stack: badge, then the name at full width, then each meta
+    fact on its own line, then the bookmark and Directions in a row, then
+    the rating line.
+  - An entry's "More" menu follows the whole entry.
   - The pinned primary button scrolls with the content instead of pinning.
   Put this switch in WSIEDesign (one `AnyLayout` helper) so each screen does
   not invent its own.
@@ -898,9 +1007,13 @@ the rest (Copy, below). The app never speaks as itself. Plain words.
 Sentence case everywhere except eyebrows. No exclamation marks. Numbers as
 digits.
 
+The app's name has one source, `Config/name.json`. A view that shows it reads
+`CFBundleDisplayName` from the bundle, never a literal. "What should I eat?"
+in exactly this form is copy: the question the app answers, not its name.
+
 | Do | Don't |
 |---|---|
-| Hungry? | Welcome to What Should I Eat! Let's get started on your food journey. |
+| Hungry? | Welcome to Cookie Says! Let's get started on your food journey. |
 | Noodles or rice? | Which carbohydrate base do you prefer today? |
 | The row of answers grows | I stop asking as soon as I know. |
 | No peanuts in the typical recipe; confirm with the restaurant. | Peanut-free and safe for you. |
@@ -1308,18 +1421,18 @@ words under these rules and removes this sentence.
     page's sample and in the components that draw them.
   - **Clipped-text waivers** live in one data file,
     `UITests/AuditWaivers.json`, never in code comments, and only for an
-    element that truncates by design at default sizes (a place name at two
-    lines). Each entry gives the state and the type, as a baseline entry
+    element that truncates by design at default sizes (a place's meta line at
+    two lines). Each entry gives the state and the type, as a baseline entry
     does, the element's accessibility identifier, the tour configurations
     (default text sizes only; nothing truncates at accessibility sizes)
-    and the reason, so a waiver for a name on one page does not cover the
-    same name on another. Its `type` must be one the policy ratchets
+    and the reason, so a waiver for a line on one page does not cover the
+    same line on another. Its `type` must be one the policy ratchets
     unless capped (`textClipped`), and its `identifier` a
     `WSIELineLimitID` value. The tour fails on a clipped-text finding on
-    capped text that no entry names (the lint asks for one for each
-    fixture whose call uses a list named `long...Places`), and, at the
-    end of each state it ran, on an entry for that state that matched nothing in a listed
-    configuration. The lint checks the fields, the state and the type,
+    capped text that no entry names, and, at the end of each state it ran,
+    on an entry for that state that matched nothing in a listed
+    configuration.
+    The lint checks the fields, the state and the type,
     that some view passes the id's case to `.wsieLineLimit(…, id:)`, and
     fails past 10 entries; a longer list goes to the design owner first.
   - **An audit call that does not finish** (the audit gives up on its own
@@ -1690,6 +1803,9 @@ These rules are enforced by checks, not by review.
     `count:` and `number:` labels, `ForEach`, `prefix`, `suffix`,
     `dropFirst`, `dropLast`, `isMultiple`, `fractionLength` and
     `wsieLineLimit`;
+  - large text, soft hyphens and selectable text outside the rules of
+    section 6; a line limit on a place name, and a spaced dot in copy
+    outside `WSIEMetaLine` (section 2, Place row);
   - motion API outside the three motion files unless its argument is a
     `.wsie` name; `withAnimation`, curves, `Animation`, `Transaction` and
     any Reduce Motion read outside `Motion.swift` (section 4);
@@ -1853,7 +1969,7 @@ These rules are enforced by checks, not by review.
   largest iPhone (light, dark) and the smallest (default, AX3), and uploads
   the PNGs and one contact sheet per state. No configuration fits in one job
   under the 30-minute rule (below), so each runs as shards, and a full
-  tour is eleven tour jobs. The `shard: k-of-n` rows of
+  tour is thirteen tour jobs. The `shard: k-of-n` rows of
   `UITests/TourMatrix.json` (the full tour's jobs, which the lint holds to
   one shape) are the one place each configuration's count lives; AX3, the
   longest tour, has the most.
@@ -1921,16 +2037,40 @@ These rules are enforced by checks, not by review.
     id (`TourWeights.proposed.json`), and `check_full_tour.py` fails a
     ready pull request while any stamp is `"estimate"`, so no merge splits
     by a guess.
+  - *When a run may stamp.* Before copying seconds from a run, add up, for
+    each configuration, the states whose weights another run measured (the
+    controls) and compare the sum with those weights. More than 15% off,
+    over or under, means a host too slow or too fast to measure by: stamp
+    nothing from that configuration. Owner: tour maintainer, who makes the
+    comparison by hand. The two runs that gave the latest stamps, with the
+    number of controls:
+
+    | Configuration | Run 52958507875 | Run 53002199983 |
+    |---|---|---|
+    | large-light | +12.4% (4) | +32.9% (11) |
+    | large-dark | +13.9% (4) | -15.9% (11) |
+    | small-default | 0.0% (4) | -1.2% (10) |
+    | small-ax3 | +5.8% (3) | +0.2% (4) |
+
+    Two exceptions, by name, both `gallery-type` from run 53002199983. In
+    large-light it holds 55 s, an over-estimate, so the split errs towards
+    a lighter shard. In large-dark it holds 34 s, probably about 6 s low,
+    which is harmless while the heaviest large-dark shard is 77 s under its
+    limit. Never use either as a control: the state will look fast against
+    the first and slow against the second. Owner: tour maintainer. Remove
+    each when a full tour whose controls in that configuration are within
+    15% gives a value, and restamp in a later pull request, since a new
+    stamp changes the tour's inputs.
   - *The lint (every pull request).* In every configuration the matrix
     runs, every registry state has a whole number of seconds; each
     sharded configuration's rows are shards 1 to n of one n; every weight
     carries a run id or `"estimate"`, and estimates have an owner and a
-    removal condition; and in each
-    configuration the heaviest shard its own seconds predict plus
-    `TOUR_OVERHEAD` stays under the rule. When it does not, the lint names
-    the shard, or the one state that breaks the rule alone, since no shard
-    count fixes that; split the state. The check is deterministic, so a
-    slow runner cannot fail it.
+    removal condition; and in each configuration the heaviest shard its own
+    seconds predict, plus `TOUR_OVERHEAD`, stays under the rule with the
+    margin (below) to spare. When it does not, the lint names the shard, or
+    the one state that breaks the rule alone, since no shard count fixes
+    that; split the state. The check is deterministic, so a slow runner
+    cannot fail it.
   - *The run.* `watch_tour.py` writes each job's seconds, in all and per
     state (`timing.json`, shard-tagged). The contact sheet lists them,
     writes `TourWeights.proposed.json` (the committed file with this
@@ -1941,7 +2081,8 @@ These rules are enforced by checks, not by review.
     when a job passes the rule, when a job spends more than
     `TOUR_OVERHEAD` outside its states, and when a state's seconds and its
     weight differ more than `STALE_WEIGHT_FACTOR` either way. To refresh
-    the weights, copy the proposed file over the committed one; the lint
+    the weights, copy the seconds and run ids of the configurations that
+    may stamp (above) from the proposed file; the lint
     then says whether a shard is needed. It fails when a shard visited a
     state the lint's split gives another shard, since the lint would then
     check a split the tour does not take.
@@ -1951,6 +2092,20 @@ These rules are enforced by checks, not by review.
     measured 74 to 373 s; the allowance is the largest, rounded up to the
     minute. Owner: design module. Raise it when the contact sheet warns
     about it on two runs.
+  - *`TOUR_MARGIN_PERCENT` = 5.* The share of a step's room for states (the
+    rule less `TOUR_OVERHEAD`) that the heaviest predicted shard of every
+    configuration must leave free; `TOUR_SHARD_LIMIT` in `tour_plan.py`
+    derives the limit from it. A weight is one run's time, and hosts vary:
+    in run 52958507875 four states measured before took 12.4% longer than
+    their weights in large-light and 13.9% longer in large-dark, on hosts
+    judged good. The 5% does not cover drift of that size. The overhead a
+    job does not use covers it: the step may run 1,800 s against 1,380 s of
+    room, and run 52423597773's jobs spent 54 to 112 s of the 420 s outside
+    their states. The margin is there so that no split is planned at the
+    edge of its room. `docs/app-spec.md`, 4.3, lists each configuration's
+    heaviest shard. The margin holds a full tour's splits; a draft's one
+    job keeps the plain rule (same section). Owner: tour maintainer. Raise
+    it if a job passes the rule while the lint passes its split.
   - *`STALE_WEIGHT_FACTOR` = 2.* Between two small-default runs
     (49068666906 and 49080437047) no state's seconds differed more than
     1.44 times, so a factor of 2 is past runner noise. Owner: design

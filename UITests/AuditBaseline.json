@@ -168,61 +168,6 @@
       "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
     },
     {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner 2",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-longPlaces",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "the original family kitchen of northern and northeastern thai cooking",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-map",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
-      "state": "gallery-places",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "siam street food and noodle bar on the corner",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); the PNGs show every line, so the flag is not a clip."
-    },
-    {
       "state": "gallery-questions",
       "type": "contrast",
       "element": "staticText",
@@ -347,17 +292,6 @@
         "small-ax3"
       ],
       "reason": "Uncapped text that wraps in full; the PNGs show every line, where the audit flags it."
-    },
-    {
-      "state": "nearby-long-names",
-      "type": "textClipped",
-      "element": "staticText",
-      "identifier": "place.row.name",
-      "label": "the grand northeastern vietnamese noodle kitchen and late night bar",
-      "configs": [
-        "small-ax3"
-      ],
-      "reason": "Place name at AX3: the row stacks and the name takes the full row width, wrapping between words (DesignDoc.md section 2, Place row); nearby-long-names-02.png shows all six lines, so the flag is not a clip. It fired on one of three six-line names in the same list: the flag follows the string."
     }
   ]
 }

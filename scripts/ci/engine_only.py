@@ -722,6 +722,9 @@ SOURCE_TREE_READERS = {
          f"{PACKAGE_DIR}/Catalogue/dishes/american.json", f"{PACKAGE_DIR}/Tests/Fixtures/lint-cases.json",
          f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json", f"{PACKAGE_DIR}/Package.swift",
          "project.yml", ".github/workflows/ci.yml"],
+    f"{PACKAGE_DIR}/Tests/DishCatalogueTests/RepoJSONReadTests.swift":
+        [f"{PACKAGE_DIR}/Sources/DishCatalogue/Probe.swift", f"{PACKAGE_DIR}/Tests/DishCatalogueTests/Probe.swift",
+         "App/Probe.swift", "AppTests/Probe.swift", "UITests/Probe.swift"],
     f"{PACKAGE_DIR}/Tests/DishEngineTests/Support.swift":
         [f"{PACKAGE_DIR}/Catalogue/synonyms.json", f"{PACKAGE_DIR}/Tests/Fixtures/diet-truth-table.json",
          f"{PACKAGE_DIR}/Sources/DishEngine/Restrictions.swift"],
@@ -730,7 +733,9 @@ SOURCE_TREE_READERS = {
     f"{PACKAGE_DIR}/Tests/WSIEDataTests/MigrationTests.swift":
         [f"{PACKAGE_DIR}/Tests/WSIEDataTests/shipped-migrations"],
     f"{PACKAGE_DIR}/Tests/WSIEFeaturesTests/ModuleDependencyTests.swift":
-        [f"{PACKAGE_DIR}/Package.swift"],
+        [f"{PACKAGE_DIR}/Package.swift", f"{PACKAGE_DIR}/Sources/StrictJSON/Probe.swift",
+         f"{PACKAGE_DIR}/Sources/DishCatalogue/Probe.swift", f"{PACKAGE_DIR}/Sources/DishEngine/Probe.swift",
+         f"{PACKAGE_DIR}/Sources/TourAudit/Probe.swift", f"{PACKAGE_DIR}/Sources/WSIESim/Probe.swift"],
     f"{PACKAGE_DIR}/Tests/WSIESimTests/SafetyTests.swift":
         [f"{PACKAGE_DIR}/safety-gates.json", f"{PACKAGE_DIR}/quality-gates.json",
          f"{PACKAGE_DIR}/Catalogue/enums.json"],

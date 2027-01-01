@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 /// One part of the tour when a configuration runs as several jobs
 /// (`shard: k-of-n` in the screenshots.yml matrix, which the tour gets as
@@ -60,7 +61,8 @@ public struct TourShard: Sendable, Equatable {
 /// by configuration, so one configuration's numbers would split another
 /// wrong. The contact sheet writes a refreshed copy from each run, and the
 /// design lint checks every configuration weighs every state and its
-/// heaviest shard fits the 30-minute rule (DesignDoc.md, section 10).
+/// heaviest shard is within `TOUR_SHARD_LIMIT`, the 30-minute rule less the
+/// overhead allowance and a margin (DesignDoc.md, section 10).
 public struct TourWeights: Decodable, Sendable {
     /// One configuration. Its `runs` stamps (the run that measured each
     /// state, or "estimate") are for the lint and the contact sheet only.
@@ -75,7 +77,7 @@ public struct TourWeights: Decodable, Sendable {
     }
 
     public static func decode(_ data: Data) throws -> TourWeights {
-        try JSONDecoder().decode(TourWeights.self, from: data)
+        try JSONValue.decode(TourWeights.self, from: data)
     }
 
     /// Throws for a configuration or state with no weight: a guess would put

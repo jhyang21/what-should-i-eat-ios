@@ -58,10 +58,9 @@ Checked by
 parsing the file with Python's `plistlib`; the `macos` CI job checks the
 file reaches the bundle.
 
-**H4. The feature screens are placeholders on `main`.** Resolved on branch
-`features/combined`: Decide, Nearby, Meals and Settings are built there and
-`PlaceholderScreen` is gone. It stands for `main` until that branch merges.
-The finding as written:
+**H4. The feature screens are placeholders on `main`.** Resolved on `main`
+(PR #70, merged 2026-12-30): Decide, Nearby, Meals and Settings are built
+and `PlaceholderScreen` is gone. The finding as written:
 `WSIEFeatures/*Area.swift` render `PlaceholderScreen`; Decide, Nearby,
 Meals and Settings live on feature branches (Phase 9 not merged).
 Guidelines 2.1 (complete apps) and 4.2 (minimum functionality). No build
@@ -148,10 +147,12 @@ Product Interaction as linked, because Apple counts personal data under
 privacy laws as linked and the events are keyed by a pseudonymous install
 hash. Owner's call; change `App/PrivacyInfo.xcprivacy` in step.
 
-**M9. The app name is not checked for uniqueness.**
-Guideline 2.3.7 asks for a unique name of at most 30 characters. "What
-Should I Eat?" (18 characters) is a common phrase; App Store Connect will
-refuse it at record creation if it is taken.
+**M9. The app name is not checked for uniqueness.** Half resolved
+2026-12-30: another app holds the first name, so the owner chose the one in
+`Config/name.json`. Guideline 2.3.7 asks for a unique name of at most 30
+characters, and only App Store Connect can say that this one is free, when
+the record is created. If it refuses, edit `Config/name.json` and run
+`python scripts/app_name.py`, which writes every place that carries the name.
 
 **M10. MARKETING_VERSION is 0.1.0.**
 `project.yml`, target `WhatShouldIEat`. The store shows this number.
@@ -209,9 +210,10 @@ needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
 `LSRequiresIPhoneOS = true`. No iPad screenshots are needed.
 
 **L6. Metadata lengths.** Checked with a script against Apple's limits:
-name 18/30, subtitle 25/30, promotional text 95/170, description about
-1,130/4,000, keywords 95/100 bytes (no repeats, none of the name's words,
-no other app or company names), review notes about 1,900/4,000 bytes.
+promotional text 95/170, description about 1,130/4,000, keywords 95/100
+bytes (no repeats, no other app or company names), review notes about
+1,900/4,000 bytes. `scripts/app_name.py --check` holds the name and subtitle
+to their limits, and the keywords to none of their words.
 
 **L7. Placeholders.** `fastlane/metadata/copyright.txt`,
 `en-US/support_url.txt`, `marketing_url.txt` and `privacy_url.txt`, and the

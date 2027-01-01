@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 
 // The vocabulary files under `Catalogue/` are the source of truth. These
 // types mirror them field for field; nothing here adds diet knowledge.
@@ -236,6 +237,11 @@ public struct CounterChoice: Codable, Sendable, Hashable {
     public let rules: [Rule]
 }
 
+/// One word or phrase as the app writes it (`enums.json` → `termSpellings`).
+public struct SpelledPhrase: Codable, Sendable, Hashable {
+    public let text: String
+}
+
 /// A name that means another dish; no name, alias, blurb or search text
 /// may be one. Lint only.
 public struct OtherDishName: Codable, Sendable, Hashable {
@@ -347,6 +353,9 @@ public struct Vocabulary: Codable, Sendable, Hashable {
     public var customDisclosure: String
     /// Direct edges: a class maps to the classes it implies (`pork` → `meat`).
     public var classImplies: [String: [String]]
+    /// How a title writes a search term's proper nouns, past the cuisine
+    /// labels (`TermSpelling`).
+    public var termSpellings: [SpelledPhrase]
 }
 
 /// Lint-only vocabulary: the engine never reads `sentinels.json`,
@@ -387,6 +396,7 @@ extension Vocabulary {
         let crossContactNotice: String
         let customDisclosure: String
         let classImplies: [String: [String]]
+        let termSpellings: [SpelledPhrase]
     }
 
     struct IngredientsFile: Decodable, Equatable { let ingredients: [Ingredient] }
@@ -412,14 +422,11 @@ extension Vocabulary {
     }
     struct AsksFile: Decodable, Equatable { let asks: [AskKind] }
 
-    /// `JSONValue.parse` reads the file first, as it does a dish file, so a
-    /// repeated key is a load error: `JSONDecoder` alone keeps one of the two.
+    /// One file of a catalogue folder. A repeated key is a load error.
     static func read<T: Decodable>(_ type: T.Type, _ dir: URL, _ name: String) throws -> T {
         let url = dir.appendingPathComponent(name)
         do {
-            let data = try Data(contentsOf: url)
-            _ = try JSONValue.parse(data)
-            return try JSONDecoder().decode(T.self, from: data)
+            return try JSONValue.decode(T.self, from: Data(contentsOf: url))
         } catch {
             throw CatalogueError.unreadable(path: url.path, reason: "\(error)")
         }
@@ -492,7 +499,8 @@ extension Vocabulary {
             heldBack: q.heldBack,
             crossContactNotice: e.crossContactNotice,
             customDisclosure: e.customDisclosure,
-            classImplies: e.classImplies
+            classImplies: e.classImplies,
+            termSpellings: e.termSpellings
         )
         try v.checkReferences()
         return v

@@ -17,8 +17,8 @@ xcodegen generate
 cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
 ```
 
-Fix errors package-first, in dependency order: DishCatalogue → DishEngine →
-WSIEData → WSIEServices → WSIEDesign → WSIEFeatures → app target → tests.
+Fix errors package-first, in dependency order: StrictJSON → DishCatalogue →
+DishEngine → WSIEData → WSIEServices → WSIEDesign → WSIEFeatures → app target → tests.
 CI uploads a `diagnostics` artifact on every macOS run
 (`gh run download <id> -n diagnostics`): xcresult build and test summaries
 plus the raw xcodebuild logs.
@@ -1016,37 +1016,20 @@ Compile:
    when the `macos` job passes the check.
 2. `PlainMap` (`PlainMap.swift`) — `.position(_: CGPoint)`.
 
+Screenshots run 52621189549 passed all four configurations and retired the
+run-time entries for the map's own elements in the audit, the Yelp line's
+parts and the removable tags.
+
 Run time (open until the named check passes):
 
-1. `NearbyMap` — the map's own elements in the accessibility audit and
-   the clear-top check. Screenshots run 52202490380 flagged the "Legal"
-   link as too small, which `AuditPolicy.mapLegalLink` accepts now, and
-   the map's `AnnotationContainer` as above the heading, which
-   `ClearTop.sitsAbove` allows now. Only `nearby-apple-map` shows this map.
-   The map stays inside the safe area (`WSIEMapCardShell` adds no
-   `ignoresSafeArea`). Removed when the screenshot tour passes
-   `nearby-apple-map` in all four configurations, its pins and "Legal"
-   link whole above the card (`TourChecks.nearbyResults`,
-   `nearbyMapLegalLink`).
-2. `NearbyYelpLine` — the `openURL` override on the whole attribution
+1. `NearbyYelpLine` — the `openURL` override on the whole attribution
    sends `place_opened` and still opens the page (`.systemAction`). Watch on a device: tap the
    Yelp logo, Yelp opens. Removed after that pass.
-3. `TourChecks.nearbyYelpLine` (`UITests/Areas/NearbyTour.swift`) —
-   expects one element each with `TourID.yelpStars`, `yelpReviewCount` and
-   `yelpLogo` per place row, and the logo to read as `.link`. Removed when `nearby-yelp`
-   and `nearby-long-names` pass it.
-4. `WSIERemovableTag` (`Chips.swift`) — a `Button` with both an
-   `accessibilityLabel` and an `accessibilityValue`, expected to read as one
-   `.button` with that label and value, and to pass the hit region audit on
-   gallery-chips and `nearby-refined`. Removed when both pass, the second
-   with `TourChecks.nearbyRefinementTags`. The same check expects a plain
-   removable tag to read an empty value (`nearby-apple-refined`,
-   `nearby-empty-refined`).
-5. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
+2. `NearbyMap` — the camera is `.automatic` and is set to `.automatic`
    again when the pins change. Check on a device or simulator that a
    refinement or Another place frames the new pins; if it stays on the
    old ones, set a region built from the pins. Removed after that pass.
-6. `NearbyResultsCard` — the ready id now sits on the card container
+3. `NearbyResultsCard` — the ready id now sits on the card container
    (`nearby.results`, or `nearby.searching` while a refinement runs), and
    `nearby.searching` on the loading screen's skeleton. Check the tour
    finds them on `nearby-yelp`, `nearby-refined` and `nearby-loading`, and
@@ -1057,6 +1040,9 @@ Run time (open until the named check passes):
 
 The `macos` job of PR 60 built the Meals sources and ran
 `MealsModelTests`. The compile entries are gone.
+
+Screenshots run 52621189549 passed all four configurations and retired the
+run-time entries for "Did you eat it?" and for the long list's last swipe.
 
 Run time (open until the named check passes):
 
@@ -1072,15 +1058,11 @@ Run time (open until the named check passes):
    screen ask, once per load. Removed when a device run with
    more saved Yelp meals than fit on screen shows asks only for the rows
    shown (6.3).
-3. `meals-history`: `TourChecks.mealsAsksDidYouEatIt` looks for the
-   question as a `.staticText` and for Yes and No as `.button`, each by its
-   spoken label. Removed when the screenshot run passes it in all four
-   configurations.
-4. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
+3. `MealsRows.swift`, `MealsPlaceRow`: the `OpenURLAction` around the Yelp
    line returns `.systemAction`, so a tap on the logo or the link must
    record `place_opened` and still open Yelp. `MealsModelTests` covers the
    record alone. Removed when a device pass opens Yelp from both.
-5. `MealsListRow`: `onScrollVisibilityChange` must fire for a row already
+4. `MealsListRow`: `onScrollVisibilityChange` must fire for a row already
    on screen when it appears (Apple's page says it does), and for a row
    that layout moves on or off screen with no scroll, such as after Remove
    or when a place fills the row above (the page does not say). If it does
@@ -1088,16 +1070,12 @@ Run time (open until the named check passes):
    test shows it: fixtures look places up themselves. Removed when a device
    run shows places on the first screen of Saved before any scroll, and on
    a row that a Remove brought up.
-6. `MealsListRow`: the action fires at half of the row visible, so a row
+5. `MealsListRow`: the action fires at half of the row visible, so a row
    more than twice the screen's height would never count as on screen: it
    would not ask, and as the last built row it would end the list early.
    Removed when the screenshot run passes `meals-saved-long`, and the
    small-ax3 trees of `meals-saved` and `meals-history` show no row taller
    than one screen.
-7. `TourChecks.mealsLongListGrows`: the last swipe down starts just below
-   the page's top and may carry on into the sheet and move or close it. The
-   check then fails; it cannot pass by mistake. Removed when the screenshot
-   run passes `meals-saved-long` in all four configurations.
 
 Known limit, `LivePlaceLookup.leave`: when a Meals row leaves the screen, the
 sheet closes or the list reloads, and no other lookup waits on the place,
@@ -1106,3 +1084,48 @@ answer arrives files nothing, so the next lookup may send it again and cost
 one more of the day's Yelp lookups. Yelp is off in the first public build. Removed
 when a sent request finishes and fills the cache, and only queued ones
 cancel.
+
+## 11. Words and row layouts (branch `fix/text-breaks`)
+
+Screenshots run 53096473945 built `Words.swift` and retired its entries but
+the last one here. `WSIEWordsLayout.explicitAlignment` went on the picture of
+`settings-acknowledgements` in large-light (default text size): the title
+"Acknowledgements" and "Close" stand on one baseline.
+
+1. `WSIETitleRow` (`Components/SheetTopRow.swift`): the layout asks its
+   title for its ideal width and gets the longest word. Removed when
+   `settings-acknowledgements` at small-ax3 shows "Close" under the title
+   and the other sheets at default size show it beside theirs.
+2. `WSIEEqualColumns` inside `ViewThatFits`, `WSIEAlternativeTiles`: tiles
+   placed with a full height proposal must fill it through
+   `frame(maxHeight: .infinity)`. Removed when `alternativesLineUp` passes
+   on `gallery-dish`, `reveal-guided` and `reveal-long-names`.
+3. `WSIEAtLeastSquare` (`Components/Places.swift`): the badge must fill the
+   width it is placed with. Removed when `numbersAreRound` passes on
+   `gallery-places`, `gallery-map` and `nearby-yelp`.
+4. `UITests`: `screenElements` must return the new ids on containers
+   (`alternative.tile`) and on text (`place.row.name`), and the frame of a
+   `Text` with several lines must be its whole height. Removed when the
+   checks named here and `longNamesShowWhole` pass.
+5. `WSIEProviderAttribution` (`Components/Places.swift`): a count with
+   `fixedSize()` inside `WSIEFlowLayout` must keep its one line and its
+   ideal width, and a row whose rating is empty must get no extra space from
+   the stack around it. Removed when `yelpAttribution` passes on
+   `gallery-places` and `gallery-longPlaces`, `widestCountShowsWhole` on the
+   second, the picture of its last row at small-ax3 shows "99,999 reviews"
+   whole beside the stars, and the Apple Maps row on `gallery-places` shows
+   equal space above and below.
+6. `WSIEAlternativeTiles`: the audit changes the text size while it looks,
+   and this may then swap a tile's button for a row's. A swapped view can
+   lose its element (`WSIETitleRow`), and a finding with no element fails
+   the tour. If one does on these states, draw both forms from one layout,
+   as `WSIETitleRow` does. Removed when a full tour, every state in every
+   configuration, has no such finding.
+7. `WSIEWords`: `onGeometryChange(for: Bool.self)` must run its action for
+   the first value too. Apple's page does not say that it does. It does
+   today: in run 53096473945 `settings-acknowledgements` at small-ax3 opens
+   with "Acknowledge-ments" broken at a syllable, with its hyphen. If an SDK
+   changes it, a word too wide from the start is drawn with no hyphen and no
+   check fails. Removed when the hosted test named in `docs/PROGRESS.md`,
+   Known gaps ("No check proves a long word breaks at a syllable"), runs in
+   CI.

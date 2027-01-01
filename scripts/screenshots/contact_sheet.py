@@ -34,13 +34,15 @@ and per state. The summary lists them and warns (DesignDoc.md, section 10,
 Workflow) when a job passes the 30-minute rule, spends more than the
 overhead allowance outside its states, or measures a state far from its
 weight in UITests/TourWeights.json. OUT also gets
-`TourWeights.proposed.json`, that file with this run's seconds, to copy
-over it. A job whose simulator had to be booted again before its tour
+`TourWeights.proposed.json`, that file with this run's seconds;
+DesignDoc.md says which configurations to copy from it (*When a run may
+stamp*). A job whose simulator had to be booted again before its tour
 leaves `rebooted.txt` (or `rebooted.<k>-of-<n>.txt`; stall_capture.py
---note); the summary lists those jobs and warns, and their seconds stay
-out of the proposed weights and the run does not count toward removing a
-timeout or a known non-run: the quiet step does not run again after a second
-boot, so that job did not run under the same conditions as the others.
+--note); the summary lists those jobs and warns, and their seconds stay out
+of the proposed weights and the run does not count toward removing a
+timeout or a known non-run: the quiet step does not run again after a
+second boot, so that job did not run under the same conditions as the
+others.
 
 Needs Pillow. Exits 1 when what the jobs uploaded falls short: a
 configuration or shard of the tour's rows (PLAN) sent no folder or no
@@ -104,7 +106,7 @@ from typing import NamedTuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from tour_plan import (  # noqa: E402
-    AUDIT_RETRY_CEILING, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
+    AUDIT_RETRY_CEILING, MAY_STAMP, STALE_WEIGHT_FACTOR, TOUR_OVERHEAD, TOUR_STEP_BUDGET, TOUR_WEIGHTS,
     audit_timeouts, estimated_states, known_non_runs, live_map, minutes, split_tour,
     check_tour_matrix, tour_appearances, tour_configs, tour_shards, tour_state_order,
 )
@@ -689,8 +691,8 @@ def tour_time(timings, weights, order):
         lines.append(f"| {job} | {minutes(timing['seconds'])} min | {minutes(inside)} min | {outside:.0f} s |")
         if timing["seconds"] > TOUR_STEP_BUDGET:
             warnings.append(f"{job}: the tour took {minutes(timing['seconds'])} min, over the "
-                            f"{TOUR_STEP_BUDGET // 60}-minute rule; unless the runner was slow, copy "
-                            "TourWeights.proposed.json over UITests/TourWeights.json, and the design lint then "
+                            f"{TOUR_STEP_BUDGET // 60}-minute rule; copy into UITests/TourWeights.json the "
+                            f"configurations of TourWeights.proposed.json that {MAY_STAMP}, and the design lint then "
                             "says whether to add a shard")
         if outside > TOUR_OVERHEAD:
             warnings.append(f"{job}: {outside:.0f} s outside the tour states, over the {TOUR_OVERHEAD} s "
@@ -702,8 +704,8 @@ def tour_time(timings, weights, order):
             weight = seconds.get(state)
             if weight and not weight / STALE_WEIGHT_FACTOR <= measured <= weight * STALE_WEIGHT_FACTOR:
                 warnings.append(f"{job}: {state} took {measured:.0f} s against a weight of {weight} s, more than "
-                                f"{STALE_WEIGHT_FACTOR}x apart; if that holds, copy TourWeights.proposed.json over "
-                                "UITests/TourWeights.json")
+                                f"{STALE_WEIGHT_FACTOR}x apart; if that holds, copy it from "
+                                f"TourWeights.proposed.json where the configuration {MAY_STAMP}")
         if tag and all(state in seconds for state in order):
             index, count = map(int, tag.split("-of-"))
             given = {order[p] for p in split_tour([seconds[state] for state in order], count)[index - 1]}

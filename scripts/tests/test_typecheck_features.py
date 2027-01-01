@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+import warnings
 from pathlib import Path
 from unittest import mock
 
@@ -218,9 +219,9 @@ class Manifest(unittest.TestCase):
     def test_only_the_typechecked_targets_stay_and_the_pure_ones_get_no_stand_in(self):
         added = tc.manifest(self.TEXT).split("// Added by")[1]
         self.assertIn("package.products = []\n", added)
-        self.assertIn('package.targets.removeAll { !["DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", '
+        self.assertIn('package.targets.removeAll { !["StrictJSON", "DishCatalogue", "DishEngine", "WSIEData", "WSIEServices", "WSIEDesign", '
                       '"WSIEFeatures", "TourAudit", "WSIEFeaturesTests", "TourAuditTests"].contains($0.name) }\n', added)
-        loop = 'for target in package.targets where !["DishCatalogue", "DishEngine", "TourAudit", "TourAuditTests"].contains(target.name) {\n'
+        loop = 'for target in package.targets where !["StrictJSON", "DishCatalogue", "DishEngine", "TourAudit", "TourAuditTests"].contains(target.name) {\n'
         modules = json.loads(added.split(loop)[1].split("target.dependencies += ")[1].split("\n")[0])
         self.assertIn("SwiftUI", modules)
         self.assertEqual(modules, re.findall(r'^  \.target\(name: "(\w+)"', added, re.M))
@@ -455,8 +456,12 @@ class Run(unittest.TestCase):
             events = "\n".join([self.known("quick", "quick()"), self.known("slow", "slow(_:)"),
                                 self.event("testStarted", "quick"), self.event("testStarted", "slow"),
                                 self.event("testEnded", "quick")])
-            why = self.run_script(self.orphan(alive) + "open(sys.argv[sys.argv.index('--event-stream-output-path') + 1], 'w')"
-                                  f".write({events!r})\ntime.sleep(60)", seconds=3)
+            with warnings.catch_warnings(record=True) as warned:
+                warnings.simplefilter("always")
+                why = self.run_script(self.orphan(alive) + "open(sys.argv[sys.argv.index('--event-stream-output-path') + 1], 'w')"
+                                      f".write({events!r})\ntime.sleep(60)", seconds=3)
+            self.assertEqual([str(warning.message) for warning in warned if issubclass(warning.category, ResourceWarning)
+                              and "still running" in str(warning.message)], [])
             time.sleep(5)
             self.assertFalse(alive.exists())
         self.assertIn("budget of 3 s", why)
@@ -490,13 +495,30 @@ class Run(unittest.TestCase):
             self.assertFalse(alive.exists())
 
     def test_a_process_that_will_not_die_is_named_and_does_not_hold_the_script(self):
+        """Every process still alive is named, the sleeper among them, and all are gone once it wakes.
+        One process or more: on Windows a virtual environment's python starts the real one as its child."""
         started = tc.Job if os.name == "nt" else tc.Descendants
-        run = "import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3)'])"
-        with mock.patch.object(started, "kill") as kill, mock.patch.object(tc, "STOP_SECONDS", 0.5), \
-                contextlib.redirect_stdout(io.StringIO()) as out:
-            tc.run_tests([sys.executable, "-I", "-c", run], ".", 60)
-        kill.assert_called()
-        self.assertRegex(out.getvalue(), r"did not end: \d+\n")
+        with tempfile.TemporaryDirectory() as folder:
+            sleeper = Path(folder) / "sleeper"
+            child = f"import os, time; open({str(sleeper)!r}, 'w').write(str(os.getpid())); time.sleep(5)"
+            run = (f"import pathlib, subprocess, sys, time; subprocess.Popen([sys.executable, '-c', {child!r}])\n"
+                   f"while not (p := pathlib.Path({str(sleeper)!r})).exists() or not p.read_text(): time.sleep(0.05)")
+            with mock.patch.object(started, "kill") as kill, mock.patch.object(tc, "STOP_SECONDS", 0.5), \
+                    mock.patch.object(started, "close", autospec=True) as close, \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                tc.run_tests([sys.executable, "-I", "-c", run], ".", 60)
+            held = close.call_args.args[0]
+            self.addCleanup(held.close)
+            kill.assert_called()
+            named = re.search(r"did not end: (\d+(?:, \d+)*)\n", out.getvalue())
+            self.assertIsNotNone(named, out.getvalue())
+            named = set(map(int, named[1].split(", ")))
+            self.assertIn(int(sleeper.read_text()), named)
+            self.assertLessEqual(set(held.alive()), named)
+            limit = time.monotonic() + 30
+            while held.alive() and time.monotonic() < limit:
+                time.sleep(0.05)
+            self.assertEqual([], held.alive())
 
     def test_a_stopped_run_says_what_had_not_finished(self):
         # Two suites with a test of one name, and a display name.

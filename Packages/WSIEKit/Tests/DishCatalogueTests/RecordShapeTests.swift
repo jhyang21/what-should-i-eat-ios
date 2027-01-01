@@ -1,4 +1,5 @@
 import Foundation
+import StrictJSON
 import Testing
 @testable import DishCatalogue
 
@@ -96,7 +97,7 @@ import Testing
     }
 
     static func json(_ name: String) throws -> Any {
-        try JSONSerialization.jsonObject(with: Data(contentsOf: Paths.catalogue.appendingPathComponent(name)))
+        try JSONValue.parse(Data(contentsOf: Paths.catalogue.appendingPathComponent(name))).plain
     }
 
     /// What Swift does with each key of each section.
@@ -115,7 +116,7 @@ import Testing
             let e = try d.decode(Vocabulary.EnumsFile.self, from: data)
             return [AnyHashable(e.cuisines), e.cuisineFamilies, e.cuisineMayContain, e.courses, e.formats, e.slots,
                     e.textures, e.proteins, e.seasons, e.attributes, e.allergenClasses, e.restrictions,
-                    e.crossContactNotice, e.customDisclosure, e.classImplies,
+                    e.crossContactNotice, e.customDisclosure, e.classImplies, e.termSpellings,
                     try d.decode(Vocabulary.AsksFile.self, from: data).asks]
         }
         out["synonyms.json"] = try probe(json("synonyms.json"), keys: sections["synonyms.json"]!.keys) {

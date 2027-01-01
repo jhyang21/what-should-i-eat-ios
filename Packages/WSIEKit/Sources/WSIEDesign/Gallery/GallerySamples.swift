@@ -52,6 +52,14 @@ nonisolated enum WSIEGallerySample {
         Double(number % WSIEYelpArt.halfStepCount) / Double(WSIEYelpArt.stepsPerStar)
     }
 
+    /// Row `number`'s review count on the long places page: `number`, and on
+    /// the last row the widest count the rating line is built for
+    /// (DesignDoc.md, section 2, Rating line).
+    static func longListReviewCount(_ number: Int) -> Int {
+        number == longestPlaceList ? widestReviewCount : number
+    }
+    static let widestReviewCount = 99_999 // design-lint: allow sample data: a review count, not a size
+
     /// Row `number`'s Yelp page, which its Yelp logo links to. A test
     /// checks the sample URL passes WSIEYelpBusinessLink.
     static func yelpBusiness(number: Int) -> WSIEYelpBusinessLink {
@@ -66,7 +74,7 @@ nonisolated enum WSIEGallerySample {
     static func eyebrow(for example: WSIEGlyphExample) -> String {
         let cuisine = example.cuisine.replacingOccurrences(of: "_", with: " ").capitalized
         let format = WSIEGlyphCatalog.vessels[example.art.vessel]?.name ?? example.art.vessel
-        return "\(cuisine) · \(format)"
+        return WSIEMetaLine.eyebrow([cuisine, format])
     }
 
     /// The three "Or maybe" tiles; the last is the wildcard.
