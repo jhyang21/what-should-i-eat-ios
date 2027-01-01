@@ -36,9 +36,10 @@ dish you save, pick or pass (see 2).
 - your taste: which dishes you picked and which you passed;
 - where you left off.
 
-If your phone backs up to iCloud, this database is part of that backup,
-under Apple's terms. **Settings > Delete everything** erases all of it
-from the phone.
+If your phone backs up to iCloud or to a computer, this database is part of
+that backup. Apple's terms cover the iCloud backup; a backup on a computer is
+in your hands. **Settings > Delete everything** erases all of it from the
+phone, but not from a backup made before.
 
 ## What leaves your phone
 

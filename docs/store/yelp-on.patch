@@ -136,7 +136,7 @@ index 799f2ef..d6ea4f2 100644
  | Every other type | No | | | |
  
  ### Identifiers > Device ID
-@@ -53,17 +53,22 @@ switch, or the patch no longer turns it.
+@@ -53,16 +53,21 @@ switch, or the patch no longer turns it.
  - **What:** a random UUID made on first launch
    (`WSIEData/AppDatabase.swift`, `Columns.newUid`; held by
    `SettingsRepository.installId()`), sent as `installId` by
@@ -161,10 +161,9 @@ index 799f2ef..d6ea4f2 100644
 -  includes "prevent fraud, implement security measures").
 +  Functionality (rate limits and App Attest; Apple's App Functionality
 +  definition includes "prevent fraud, implement security measures").
- - **Linked: Yes** (rule above). Answer **No** only if the owner decides the
-   HMAC breaks the link; see the audit, M8.
+ - **Linked: Yes** (rule above; decided 2027-01-01, audit M8).
  - The hashed network address used for rate limits (`guard.ts`, `ipHash`;
-@@ -95,15 +100,46 @@ switch, or the patch no longer turns it.
+@@ -94,15 +99,46 @@ switch, or the patch no longer turns it.
  - **Purposes:** Analytics only. No personalization: taste is learned on the
    phone from the local database, never from these events.
  

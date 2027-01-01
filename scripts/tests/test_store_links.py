@@ -40,8 +40,9 @@ class AddressTests(unittest.TestCase):
                 (root / path).write_text(text, encoding="utf-8")
             self.assertEqual(links.check(root), [])
             for path, text in good.items():
-                (root / path).write_text("PLACEHOLDER-OWNER: to fill in.\n", encoding="utf-8")
-                self.assertEqual(len(links.check(root)), 1, path)
+                for bad in ["PLACEHOLDER-OWNER: to fill in.\n", "Placeholder: to fill in.\n", "\ufeff\n"]:
+                    (root / path).write_text(bad, encoding="utf-8")
+                    self.assertEqual(len(links.check(root)), 1, (path, bad))
                 (root / path).write_text(text, encoding="utf-8")
 
 
