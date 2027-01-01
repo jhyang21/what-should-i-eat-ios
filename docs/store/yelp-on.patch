@@ -11,6 +11,19 @@ while Yelp is off, from a clean tree: git apply --3way, settle the texts,
 write `git diff HEAD` under these lines, then restore the shipped texts.
 Once Yelp is on for good, delete this file and the test method that applies it.
 
+diff --git a/App/Info.plist b/App/Info.plist
+index 72fed7f..fe5ba41 100644
+--- a/App/Info.plist
++++ b/App/Info.plist
+@@ -41,7 +41,7 @@
+ 	<key>ITSAppUsesNonExemptEncryption</key>
+ 	<false/>
+ 	<key>NSLocationWhenInUseUsageDescription</key>
+-	<string>The app sends your location to Apple Maps to find places to eat near you.</string>
++	<string>The app sends your location to Yelp, through our server, or to Apple Maps to find places to eat near you.</string>
+ 	<key>SupabaseURL</key>
+ 	<string>$(SUPABASE_URL)</string>
+ 	<key>SupabaseAnonKey</key>
 diff --git a/App/PrivacyInfo.xcprivacy b/App/PrivacyInfo.xcprivacy
 index 76afcae..6d2f1b9 100644
 --- a/App/PrivacyInfo.xcprivacy

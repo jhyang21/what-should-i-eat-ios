@@ -87,6 +87,18 @@ written:
 `docs/PROGRESS.md`, Phase 11: `shipped-migrations` must list v1. No
 upload, so no submission, until then.
 
+**H8. The app icon is a placeholder.** Open; owner: the repo owner
+(`docs/PROGRESS.md`, Known gaps). `AppIcon.png` is one flat color, and
+Guideline 2.1(a) wants placeholder content gone before submission.
+`scripts/ci/check_app_icon.py` fails the TestFlight workflow until real art
+is in, and warns in CI.
+
+The check calls an icon a placeholder when no color channel's standard
+deviation reaches 10 (`MIN_SPREAD`, on a 0 to 255 scale). The flat file
+measures 0. The icons of the US App Store's top 100 free and top 100 paid
+apps (199 apps, measured 2027-01-01) start at 34.6, so 10 is far from both.
+A count of colors would not work: one of those icons has three.
+
 ## MEDIUM
 
 **M1. Age rating is 13+ because of 12 cocktails.**
@@ -154,11 +166,10 @@ characters, and only App Store Connect can say that this one is free, when
 the record is created. If it refuses, edit `Config/name.json` and run
 `python scripts/app_name.py`, which writes every place that carries the name.
 
-**M10. MARKETING_VERSION is 0.1.0.**
-`project.yml`, target `WhatShouldIEat`. The store shows this number.
-Recommend 1.0.0 in the submission build; `CLAUDE.md` already requires a
-bump before a TestFlight run that ships new work. Not changed here (an
-Apple build input, and the owner's number to pick).
+**M10. MARKETING_VERSION was below 1.0.** Resolved on branch
+`release/app-target`: `project.yml`, target `WhatShouldIEat`, has 1.0.0, the
+owner's number for the first release. The store shows it. `CLAUDE.md`
+requires a bump before a TestFlight run that ships new work.
 
 **M11. Yelp's name and marks in the listing.**
 Yelp API Terms 4 ("You may not use the API, Yelp Content, or Yelp Brand
@@ -176,9 +187,11 @@ for is `CLLocationManager.requestWhenInUseAuthorization()`
 (`WSIEServices/Location/CoreLocationService.swift`). MapKit search and
 geocoding, App Attest, the Keychain, `NWPathMonitor` and `URLSession` need
 no purpose string. No camera, photos, contacts, tracking or Always
-location. The string could also say that the location goes to Apple
-Maps to find places; optional (5.1.1(ii) asks the string to "clearly and
-completely describe" the use).
+location. The string says what the app does with the location and why: it
+sends it to Apple Maps to find places (5.1.1(ii) asks the string to
+"clearly and completely describe" the use). With Yelp on it must name Yelp
+too; `docs/store/yelp-on.patch` changes it, and
+`scripts/tests/test_yelp_switch.py` fails when it names the wrong service.
 
 **L2. Required-reason APIs: one, declared.** A search of `App/` and
 `Packages/WSIEKit/Sources` found no file-timestamp, boot-time, disk-space
@@ -200,13 +213,15 @@ documentation upload requirements". Apple also notes an app using exempt
 encryption "might" owe a year-end self-classification report; the owner
 should check that once.
 
-**L4. Icon is valid.** `App/Assets.xcassets/AppIcon.appiconset/AppIcon.png`
-is 1024 x 1024, 8-bit RGB (PNG colour type 2), no alpha and no `tRNS`
-chunk; one universal 1024 entry in `Contents.json`.
+**L4. The icon file has the right form.**
+`App/Assets.xcassets/AppIcon.appiconset/AppIcon.png` is 1024 x 1024, 8-bit
+RGB, no alpha, one universal entry in `Contents.json`. What it shows is a
+placeholder: H8.
 
-**L5. Launch screen, devices and orientation.** `UILaunchScreen` is an
-empty dictionary (the system draws a plain launch screen; no storyboard
-needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
+**L5. Launch screen, devices and orientation.** `UILaunchScreen` names one
+color, `LaunchBackground`, the app's own background in light and dark, made
+from the design tokens (no storyboard needed).
+`TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
 `LSRequiresIPhoneOS = true`. No iPad screenshots are needed.
 
 **L6. Metadata lengths.** Checked with a script against Apple's limits:

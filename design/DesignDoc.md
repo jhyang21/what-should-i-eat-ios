@@ -10,10 +10,12 @@ button (section 2, Place row).
 Source of truth: `design/tokens.json`. Generated Swift:
 `Packages/WSIEKit/Sources/WSIEDesign/Tokens.generated.swift`, plus
 `Packages/WSIEKit/Sources/TourAudit/AuditTokens.generated.swift` for the
-tokens the screenshot tour's audit reads.
+tokens the screenshot tour's audit reads, and
+`App/Assets.xcassets/LaunchBackground.colorset`, the `background` role the
+launch screen shows before any Swift runs.
 
 ```
-python scripts/gen_tokens.py           # regenerate Swift + design/contrast.md
+python scripts/gen_tokens.py           # regenerate Swift, the launch color and design/contrast.md
 python scripts/gen_tokens.py --check   # CI: fail if any output is stale or a pair fails contrast
 node design/glyphs/build.mjs [--check] # glyph SVGs, glyphs.json, map.schema.json
 ```
@@ -1758,8 +1760,8 @@ words under these rules and removes this sentence.
 These rules are enforced by checks, not by review.
 
 - **Tokens.** `python scripts/gen_tokens.py --check` fails if the generated
-  Swift or `design/contrast.md` is stale, or a text pair is under 4.5:1 (UI
-  parts and edges 3:1, skeleton shapes 1.25:1). An edge whose colors are
+  Swift, the launch color or `design/contrast.md` is stale, or a text pair
+  is under 4.5:1 (UI parts and edges 3:1, skeleton shapes 1.25:1). An edge whose colors are
   already a text pair is held to the text pair's 4.5:1 and gets no second
   row. `node design/glyphs/build.mjs --check` and
   `python scripts/gen_glyph_assets.py --check` do the same for the glyph

@@ -2,6 +2,7 @@
 
 import copy
 import json
+import plistlib
 import sys
 import tempfile
 import unittest
@@ -141,6 +142,23 @@ class Generation(unittest.TestCase):
         self.assertEqual(gen_tokens.normalized(gen_tokens.AUDIT_OUT.read_text(encoding="utf-8")),
                          gen_tokens.generate_audit_swift(tokens),
                          "AuditTokens.generated.swift is stale: run python scripts/gen_tokens.py")
+        self.assertEqual(gen_tokens.normalized(gen_tokens.LAUNCH_OUT.read_text(encoding="utf-8")),
+                         gen_tokens.generate_launch_color(tokens),
+                         "LaunchBackground.colorset is stale: run python scripts/gen_tokens.py")
+
+    def test_the_launch_color_follows_the_background_in_light_and_dark(self):
+        tokens = load_tokens()
+        tokens["color"]["light"]["background"] = "#FF0033"
+        tokens["color"]["dark"]["background"] = "#00CC00"
+        light, dark = json.loads(gen_tokens.generate_launch_color(tokens))["colors"]
+        self.assertEqual(light["color"]["components"], {"red": 1, "green": 0, "blue": 0.2, "alpha": 1})
+        self.assertNotIn("appearances", light)
+        self.assertEqual(dark["color"]["components"], {"red": 0, "green": 0.8, "blue": 0, "alpha": 1})
+        self.assertEqual(dark["appearances"], [{"appearance": "luminosity", "value": "dark"}])
+
+    def test_the_launch_screen_names_the_generated_color(self):
+        info = plistlib.loads((gen_tokens.ROOT / "App" / "Info.plist").read_bytes())
+        self.assertEqual(info["UILaunchScreen"]["UIColorName"], gen_tokens.LAUNCH_OUT.parent.stem)
 
     def test_audit_tokens_follow_the_design_tokens(self):
         # TourAudit's copy must move with design/tokens.json, so the

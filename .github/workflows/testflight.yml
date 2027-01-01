@@ -53,6 +53,12 @@ jobs:
       - name: Check store links
         run: python3 -I -B scripts/ci/check_store_links.py
 
+      - name: Check the app icon
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet "pillow==12.3.0"
+          .venv/bin/python -I -B scripts/ci/check_app_icon.py
+
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 

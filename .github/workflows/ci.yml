@@ -186,6 +186,9 @@ jobs:
           .venv/bin/pip install --quiet "pillow==12.3.0"
           .venv/bin/python -m unittest discover -s scripts/tests -v
 
+      - name: App icon
+        run: .venv/bin/python -I -B scripts/ci/check_app_icon.py --known-gap
+
   # Decides whether macos can tell us anything new. It skips when macos
   # already passed on the same Apple build inputs (.github/not-apple-inputs.txt
   # lists what is not one; .github/ and scripts/ci/ always are; the `vouch`
