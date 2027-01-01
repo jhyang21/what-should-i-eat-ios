@@ -43,7 +43,8 @@ public struct WSIEDishCard: View {
         VStack(spacing: WSIESpace.s3) {
             WSIEDishGlyph(art, size: WSIEAdaptive.revealGlyphSize(dynamicTypeSize), timeline: timeline, isRevealed: isRevealed)
 
-            WSIEWords(eyebrow, style: WSIEType.eyebrow, color: WSIEColor.textSecondary)
+            Text(eyebrow)
+                .wsieText(WSIEType.eyebrow, color: WSIEColor.textSecondary)
                 .wsieRevealStep(.text(.eyebrow), of: timeline, isRevealed: isRevealed)
 
             VStack(spacing: WSIESpace.s1) {

@@ -82,7 +82,7 @@ public struct WSIEWords: View {
         Text(shown)
             .wsieText(style, color: color)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(spoken ?? text)
+            .wsieSpoken(spoken ?? text, over: shown)
             .accessibilityAddTraits(isHeader ? .isHeader : [])
             .wsieIdentifier(id)
     }
@@ -92,6 +92,19 @@ public struct WSIEWords: View {
         Text(verbatim: parts.joined(separator: "\n"))
             .wsieText(style) // design-lint: allow hidden text; it only measures
             .hidden()
+    }
+}
+
+private extension View {
+    /// `accessibilityLabel` where VoiceOver must read something other than
+    /// `shown`; otherwise the text keeps its own label. A label set on every
+    /// text hid it from the tour's contrast audit.
+    @ViewBuilder func wsieSpoken(_ spoken: String, over shown: String) -> some View {
+        if spoken == shown {
+            self
+        } else {
+            accessibilityLabel(spoken)
+        }
     }
 }
 

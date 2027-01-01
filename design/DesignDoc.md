@@ -906,6 +906,12 @@ Haptics setting turns them all off; there is no in-app switch.
     (uharfbuzz 0.57.0) in all 58,936 comparisons: every shipped word and
     piece and every pair of printable ASCII characters, in the four bundled
     faces. `test_font_metrics.py` keeps some of those widths for each face.
+  - The answer card's eyebrow is plain text. On a 375 pt screen each of its
+    words fits whole at every size, and the same test fails when a new
+    cuisine or format does not. On a 320 pt screen a few break after any
+    letter at AX4 and AX5. Through `WSIEWords` the audit reported
+    "VIETNAMESE · NOODLE SOUP" as clipped in all four configurations, with
+    every letter drawn whole (screenshots run 53054772008).
   - The lint refuses `title` or `display` text set with `.wsieText`, a soft
     hyphen in any other file, `WSIEWordBreaks` outside `WSIEWords`, and
     `.textSelection`, which would copy the soft hyphens.

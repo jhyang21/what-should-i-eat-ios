@@ -107,6 +107,11 @@ def width(text, style_name, size):
         + tracking * len(drawn)
 
 
+# The rows of `shipped()` a plain `Text` draws: each word must fit whole. Add a
+# row here when its view stops using `WSIEWords`; nothing checks that.
+PLAIN = {"the answer card's eyebrow"}
+
+
 def table_entries():
     """The entries of the one Swift string, as written: "pump-kin"."""
     return re.search(r'static let table = """\n(.*?)"""', read(BREAKS), re.S).group(1).split()
@@ -221,15 +226,19 @@ class WordBreakTests(unittest.TestCase):
         cls.shipped = shipped()
 
     def test_every_word_fits_whole_or_in_syllables(self):
+        self.assertLessEqual(PLAIN, {what for what, *_ in self.shipped})
         problems = {}
         for what, style_name, by_size, texts in self.shipped:
+            breaks = {} if what in PLAIN else self.breaks
             for text in texts:
-                for piece in pieces(text, self.breaks):
+                for piece in pieces(text, breaks):
                     over = [f"{s} {width(piece, style_name, s):.0f} of {c:.0f} pt" for s, c in by_size.items()
                             if width(piece, style_name, s) > c]
                     if over:
                         problems.setdefault((what, piece), over)
-        self.assertEqual([], [f"{what}: {piece!r} is too wide at {', '.join(over)}; add or move a break in {BREAKS.name}"
+        self.assertEqual([], [f"{what}: {piece!r} is too wide at {', '.join(over)}; "
+                              + ("draw it with WSIEWords and take it out of PLAIN" if what in PLAIN
+                                 else f"add or move a break in {BREAKS.name}")
                               for (what, piece), over in sorted(problems.items())])
 
     def test_the_table_holds_only_words_that_need_it(self):

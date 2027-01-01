@@ -41,9 +41,14 @@ entry when its check lands.
 - **A long word in body text** (UI engineer). At AX3 to AX5 a word wider
   than its column breaks after any letter, with no hyphen, in text that does
   not go through `WSIEWords`: reasons, notes, meta lines and state messages.
-  `test_word_breaks.py` measures only the text that goes through
-  `WSIEWords`. Closed when body text breaks at syllables too and that test
+  `test_word_breaks.py` measures none of these. Closed when body text breaks at syllables too and that test
   measures it (`design/DesignDoc.md`, section 6).
+- **Contrast of a text with its own VoiceOver label** (tour maintainer). The
+  audit does not report on a text whose label is set, and `WSIEWords` still
+  sets one on text drawn with break marks and on the question prompt. Closed
+  when the lint requires each style and color pair drawn that way to appear
+  on a gallery page as text with no label of its own, where the audit sees
+  it. That check will not see a wrong background on the real screen.
 - **A line limit around a place name** (UI engineer). The lint
   (`check_place_name`) reads the modifiers on the name itself. A
   `wsieLineLimit` on a stack that holds the name reaches it through the
