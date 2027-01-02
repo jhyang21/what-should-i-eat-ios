@@ -225,7 +225,7 @@ enum DecideFixtures {
         drive: @escaping (DecideModel) throws -> Void,
         reached: @escaping (DecideModel) -> Bool
     ) -> FeatureFixture {
-        FeatureFixture(name) {
+        FeatureFixture(name, shell: {
             var parts = FixtureParts()
             if let catalogue { parts.catalogue = catalogue(try Catalogue.bundled()) }
             parts.introDone = introDone
@@ -236,8 +236,8 @@ enum DecideFixtures {
             try drive(model)
             model.showStill()
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
-            return AnyView(RootScene(shell: shell))
-        }
+            return shell
+        })
     }
 }
 #endif

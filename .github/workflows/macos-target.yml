@@ -1,8 +1,9 @@
 name: macOS target
 
-# Called by ci.yml, screenshots.yml and testflight.yml. Reads the macOS runner label
-# and how many macOS jobs may run at once from .github/macos.env, the one
-# place that sets them and Xcode (the fallback is written there).
+# Called by ci.yml, screenshots.yml, store-shots.yml and testflight.yml. Reads
+# the macOS runner label and how many macOS jobs may run at once from
+# .github/macos.env, the one place that sets them and Xcode (the fallback is
+# written there).
 on:
   workflow_call:
     outputs:

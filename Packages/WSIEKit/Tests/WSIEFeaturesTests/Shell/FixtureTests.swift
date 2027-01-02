@@ -17,7 +17,8 @@ extension MainActorTests {
     struct FixtureTests {
         @Test func everyFixtureReachesItsState() async {
             #expect(!FeatureFixtures.all.isEmpty)
-            for fixture in FeatureFixtures.all {
+            #expect(!FeatureFixtures.store.isEmpty)
+            for fixture in FeatureFixtures.all + FeatureFixtures.store {
                 do {
                     _ = try await fixture.make()
                 } catch {
@@ -27,7 +28,7 @@ extension MainActorTests {
         }
 
         @Test func namesAreUnique() {
-            let names = FeatureFixtures.all.map { $0.name }
+            let names = (FeatureFixtures.all + FeatureFixtures.store).map { $0.name }
             #expect(Set(names).count == names.count)
         }
     }

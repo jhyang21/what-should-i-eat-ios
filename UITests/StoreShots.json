@@ -1,0 +1,15 @@
+{
+  "sets": [
+    { "name": "medium", "width": 1206, "height": 2622 },
+    { "name": "large", "width": 1320, "height": 2868 }
+  ],
+  "shots": [
+    { "state": "reveal-guided", "fixture": "reveal-guided", "caption": "One dish. Decided." },
+    { "state": "decide-questions-1", "fixture": "decide-questions-1", "caption": "A few quick questions" },
+    { "state": "reveal-instant", "fixture": "reveal-instant", "caption": "Or skip them" },
+    { "state": "reveal-restricted", "fixture": "reveal-restricted", "caption": "Set what you avoid" },
+    { "state": "nearby-apple-map", "fixture": "store-nearby-apple-map", "caption": "Places close by" },
+    { "state": "meals-apple", "fixture": "store-meals-apple", "caption": "Keep the good ones" },
+    { "state": "meals-history", "fixture": "meals-history", "caption": "Remember what you ate" }
+  ]
+}

@@ -105,8 +105,9 @@ targets:
         BUNDLE_LOADER: $(TEST_HOST)
         GENERATE_INFOPLIST_FILE: YES
 
-  # The launch test and the screenshot tour (UITests/ScreenshotTour.swift,
-  # run by .github/workflows/screenshots.yml).
+  # The launch test, the screenshot tour (UITests/ScreenshotTour.swift, run by
+  # .github/workflows/screenshots.yml) and the App Store shots
+  # (UITests/StoreShotCapture.swift, run by store-shots.yml).
   WhatShouldIEatUITests:
     type: bundle.ui-testing
     platform: iOS

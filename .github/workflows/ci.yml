@@ -421,34 +421,14 @@ jobs:
       - name: Placeholder secrets
         run: cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
 
-      # Newest iOS runtime first, and never below the iOS 26.0 deployment
-      # target.
+      # The newest iOS runtime that holds a phone it can use, never below the
+      # deployment target, and no phone that folds.
       - name: Discover an iPhone simulator
         id: sim
         run: |
           set -euo pipefail
-          DEVICE_INFO=$(xcrun simctl list devices available --json | jq -r '
-            [ .devices
-              | to_entries[]
-              | select(.key | test("SimRuntime\\.iOS-[0-9]"))
-              | (.key | capture("iOS-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)) as $ver
-              | select($ver[0] >= 26)
-              | .value[]
-              | select(.isAvailable == true and (.name | startswith("iPhone")))
-              | {ver: $ver, info: "\(.udid)|\(.name)|iOS \($ver | map(tostring) | join("."))"} ]
-            | sort_by(.ver)
-            | last
-            | .info // empty
-          ')
-          if [ -z "$DEVICE_INFO" ]; then
-            echo "No available iPhone simulator on iOS 26 or later." >&2
-            xcrun simctl list runtimes
-            exit 1
-          fi
-          IFS='|' read -r UDID NAME RUNTIME <<< "$DEVICE_INFO"
-          echo "Selected simulator: $NAME, $RUNTIME ($UDID)"
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          echo "Simulator: $NAME, $RUNTIME" >> "$GITHUB_STEP_SUMMARY"
+          python3 -I -B scripts/screenshots/pick_simulator.py newest | tee -a "$GITHUB_OUTPUT"
+          echo "Simulator: $(sed -n 's/^name=//p' "$GITHUB_OUTPUT"), $(sed -n 's/^runtime=//p' "$GITHUB_OUTPUT")" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build app and tests (unsigned)
         id: build

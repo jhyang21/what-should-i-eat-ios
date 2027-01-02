@@ -1,5 +1,5 @@
 """Stops the simulator services the tour never uses, before the tour (why:
-DesignDoc.md, section 9).
+DesignDoc.md, section 9), and before the store shots (run_store_shots.sh).
 
     python3 quiet_sim.py --udid <udid> --out build/logs/quiet-sim-large-light.txt
 
@@ -14,8 +14,8 @@ line, never a failure: the tour runs either way. A simulator that is not
 Booted is left alone; the tour's own booted check then records why and
 boots it again. A services file that breaks its own rules, or any error
 this script did not expect, marks the step failed, and the workflow lets
-the tour run after it (continue-on-error); the script tests refuse such a
-file first.
+the tour run after it (continue-on-error), as run_store_shots.sh lets the
+shots; the script tests refuse such a file first.
 """
 
 import argparse

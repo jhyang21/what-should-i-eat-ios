@@ -278,6 +278,8 @@ class RecordTests(unittest.TestCase):
 class RealRepoTests(unittest.TestCase):
     """The tour's key on this repo's files."""
 
+    STORE_SHOTS = {"scripts/screenshots/run_store_shots.sh", "scripts/screenshots/store_shots.py"}
+
     @classmethod
     def setUpClass(cls):
         cls.patterns = eo.parse_list((eo.REPO / eo.NOT_INPUT_FILE).read_text(encoding="utf-8"))
@@ -289,7 +291,10 @@ class RealRepoTests(unittest.TestCase):
 
     def test_the_key_is_the_apple_inputs_and_the_tours_own(self):
         added = {path for path in self.tracked if self.in_key(path) and not eo.is_input(path, self.patterns)}
-        scripts = {path for path in self.tracked if path.startswith("scripts/screenshots/")}
+        scripts = {path for path in self.tracked
+                   if path.startswith("scripts/screenshots/") and not eo.is_input(path, self.patterns)}
+        self.assertLessEqual(self.STORE_SHOTS, scripts)
+        scripts -= self.STORE_SHOTS
         self.assertEqual(added, scripts | {"scripts/ci_workflow.py", "scripts/strict_json.py"})
         self.assertTrue(all(self.in_key(path) for path in self.tracked if eo.is_input(path, self.patterns)))
 
@@ -331,6 +336,13 @@ class RealRepoTests(unittest.TestCase):
         for path in ("scripts/screenshots/watch_tour.py", "scripts/screenshots/tour_plan.py",
                      "scripts/ci_workflow.py", "scripts/ci/engine_only.py"):
             self.assertIn(path, reached)
+        self.assertFalse(self.STORE_SHOTS & reached)
+
+    def test_the_walk_sees_the_store_shots_scripts_where_they_are_used(self):
+        """So their absence from the tour's walk is a finding."""
+        self.assertIn("scripts/screenshots/run_store_shots.sh", self.reads(".github/workflows/store-shots.yml"))
+        self.assertIn("scripts/screenshots/store_shots.py", self.reads("scripts/screenshots/run_store_shots.sh"))
+        self.assertIn("scripts/screenshots/store_shots.py", self.reads("scripts/lint_design.py"))
 
 
 if __name__ == "__main__":

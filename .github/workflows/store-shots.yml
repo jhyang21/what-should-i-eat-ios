@@ -1,0 +1,148 @@
+name: Store shots
+
+# Takes the App Store screenshots: every row of UITests/StoreShots.json at
+# each size listed there. Manual only:
+#
+#   gh workflow run store-shots.yml --ref <branch>
+#
+# The two artifacts, store-shots-medium and store-shots-large, exist only
+# when scripts/screenshots/store_shots.py passed both sets. A person looks at
+# each picture before upload (docs/store/screenshot-plan.md, Before upload).
+#
+# macos-retry.yml does not rerun this workflow, so it has no runner-wait job:
+# when GitHub cancels the job in the queue, start it again by hand. Owner:
+# release engineer; add both after a run is lost that way twice.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  target:
+    uses: ./.github/workflows/macos-target.yml
+
+  shots:
+    needs: target
+    runs-on: ${{ needs.target.outputs.runner }}
+    concurrency:
+      group: macos-runner
+      queue: max
+    # The sum of: set-up and build 17, the tour's measured figure
+    # (screenshots.yml, build); two sizes at their limit of 31; four uploads
+    # at their limit of 4. The 31 is 11 to quiet the simulator, the tour's
+    # limit for it, and 20 to shoot. The 20 and the 4 are guesses, as no run
+    # has measured a size (about 6 minutes expected) or an upload. Owner:
+    # release engineer; set both limits and this sum again from the first run.
+    timeout-minutes: 95
+    env:
+      DERIVED_DATA: build/DerivedData
+      SHOTS_OUT: ${{ github.workspace }}/build/store-shots
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: bash scripts/ci/select-xcode.sh
+
+      - name: Install XcodeGen
+        run: bash scripts/ci/install-xcodegen.sh
+
+      - name: Install Pillow
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet "pillow==12.3.0"
+
+      - name: Yelp cache key
+        id: yelp
+        run: python3 -I -B scripts/fetch_yelp_assets.py --cache-key >> "$GITHUB_OUTPUT"
+
+      - name: Cache Yelp zips
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .yelp-cache
+          key: ${{ steps.yelp.outputs.key }}
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Placeholder secrets
+        run: cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+
+      - name: Build app and UI tests (unsigned)
+        id: build
+        run: |
+          set -euo pipefail
+          mkdir -p build/logs build/results
+          xcodebuild build-for-testing \
+            -project WhatShouldIEat.xcodeproj \
+            -scheme WhatShouldIEat \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath build/results/build.xcresult \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/logs/build.log
+
+      # The record of which status bar options this Xcode takes.
+      - name: Log simctl's status bar options
+        continue-on-error: true
+        run: xcrun simctl help status_bar | tee build/logs/status-bar-help.txt
+
+      - name: Shoot the medium set
+        timeout-minutes: 31
+        env:
+          SET: medium
+        run: bash scripts/screenshots/run_store_shots.sh
+
+      # Runs after a failed medium set too, so one run shows every fault.
+      - name: Shoot the large set
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 31
+        env:
+          SET: large
+        run: bash scripts/screenshots/run_store_shots.sh
+
+      - name: Flatten and check both sets
+        run: |
+          set -euo pipefail
+          .venv/bin/python -I -B scripts/screenshots/store_shots.py flatten "$SHOTS_OUT"
+          .venv/bin/python -I -B scripts/screenshots/store_shots.py check "$SHOTS_OUT" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the medium set
+        timeout-minutes: 4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-shots-medium
+          path: build/store-shots/medium
+          if-no-files-found: error
+
+      - name: Upload the large set
+        timeout-minutes: 4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-shots-large
+          path: build/store-shots/large
+          if-no-files-found: error
+
+      - name: Upload a failed run's pictures
+        if: ${{ failure() || cancelled() }}
+        timeout-minutes: 4
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diagnostics-store-shots-pictures
+          path: build/store-shots
+          if-no-files-found: warn
+
+      - name: Upload logs and result bundles
+        if: ${{ always() }}
+        timeout-minutes: 4
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diagnostics-store-shots
+          path: |
+            build/logs
+            build/results
+          if-no-files-found: warn

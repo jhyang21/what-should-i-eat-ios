@@ -110,20 +110,15 @@ has only `beta` (build and `upload_to_testflight`). The files in
 `fastlane/metadata/` follow `deliver`'s layout
 (https://docs.fastlane.tools/actions/deliver/), so a lane can come later.
 
-**M3. The screenshot tour does not produce the one required size.** Apple
-requires at least one "iPhone with Dynamic Island (medium display)" screenshot
-(1206 x 2622 or 1179 x 2556). `scripts/screenshots/pick_simulator.py` picks
-the largest and smallest iPhone, and the tour's pictures are 1320 x 2868 and
-1170 x 2532: neither is that size. Fix, planned for branch
-`release/store-shots`: a store run on an iPhone 17 or 17 Pro simulator. See
+**M3. The screenshot tour does not produce the required sizes.** Resolved on
+branch `release/store-shots`, unproven until the workflow's first run on a
+Mac: `store-shots.yml` takes both required sets, 1206 x 2622 and 1320 x 2868,
+and fails on a wrong one. The finding as written: Apple requires at least one
+"iPhone with Dynamic Island (medium display)" screenshot (1206 x 2622 or 1179
+x 2556). The tour's pictures are 1320 x 2868 and 1170 x 2532, and the second
+is not that size. A large set is required too, which the plan first called
+optional. Sizes, rules and the iPhone Duo sets due from April 2027 are in
 `docs/store/screenshot-plan.md`.
-
-iPhone Duo is next. Apple: "Starting in April 2027, screenshots will be
-required for any app using the iOS 27.1 SDK or later." The sizes are 1398 x
-2034 (outer display) and 2007 x 2853 (inner display), or either turned on its
-side. We build on Xcode 27.2 (`.github/macos.env`), whose SDK is later than
-27.1, so the rule covers us from April. Apple gives no day, and does not say
-whether both displays are needed.
 
 **M4. Mac and Apple Vision Pro availability is on by default.** Nobody has
 run the app there. Turn both off for 1.0: reasons and steps are in

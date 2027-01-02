@@ -97,8 +97,8 @@ enum NearbyFixtures {
         }),
         // Yelp off in the build, as in the first release: Apple is the one
         // source, so its answer is no fallback.
-        appleAnswer("nearby-apple", on: .plain),
-        appleAnswer("nearby-apple-map", on: .mapKit),
+        appleAnswer("nearby-apple", on: .plain, places: PlaceFixtures.apple),
+        appleAnswer("nearby-apple-map", on: .mapKit, places: PlaceFixtures.apple),
         nearby("nearby-apple-refined", wanted: "results from apple, no fallback, Undo", parts: {
             $0.asksYelp = false
         }, refine: .closer, reached: { isApplesOwnAnswer($0) && !$0.undoStack.isEmpty }),
@@ -111,13 +111,20 @@ enum NearbyFixtures {
         loading(),
     ]
 
-    /// Yelp off in the build and Apple's own answer, on `map`. Only
-    /// `nearby-apple-map` names `.mapKit` (`AuditPolicy.liveMap`); the
-    /// design lint holds the fixtures to it.
-    private static func appleAnswer(_ name: String, on map: MapSurface) -> FeatureFixture {
+    /// `FeatureFixtures.store`'s part: `nearby-apple-map` at invented places.
+    static let store: [FeatureFixture] = [
+        appleAnswer("store-nearby-apple-map", on: .mapKit, places: PlaceFixtures.storeApple),
+    ]
+
+    /// Yelp off in the build and Apple's own answer, `places`, on `map`.
+    /// Only `nearby-apple-map` (`AuditPolicy.liveMap`) and its store twin,
+    /// which the tour never audits, name `.mapKit`; the design lint holds
+    /// the fixtures to it.
+    private static func appleAnswer(_ name: String, on map: MapSurface, places: [Place]) -> FeatureFixture {
         nearby(name, wanted: "results from apple, no fallback", parts: {
             $0.asksYelp = false
             $0.map = map
+            $0.apple = .apple(.places(places, rung: 0))
         }, reached: { isApplesOwnAnswer($0) })
     }
 
@@ -178,7 +185,7 @@ enum NearbyFixtures {
         then: @escaping (NearbyModel) -> Void = { _ in },
         reached: @escaping (NearbyModel) -> Bool
     ) -> FeatureFixture {
-        FeatureFixture(name) {
+        FeatureFixture(name, shell: {
             var parts = FixtureParts()
             change(&parts)
             let shell = AppShell(fixture: try FeatureDependencies.fixture(parts))
@@ -192,8 +199,8 @@ enum NearbyFixtures {
             then(model)
             guard reached(model) else { throw FixtureMissedState(wanted: wanted, got: model.stateName) }
             shell.openNearby(route, fixture: NearbyCover(model: model, starts: false))
-            return AnyView(RootScene(shell: shell))
-        }
+            return shell
+        })
     }
 
     /// Five Yelp places with long names and addresses, for wrapping at

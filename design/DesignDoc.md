@@ -1122,7 +1122,8 @@ words under these rules and removes this sentence.
     another type. `nearby-apple` is its twin, the same card and pins on a
     flat colour (`MapSurface.plain`), and fails on every finding, as every
     other state does. The design lint (`check_live_map`) allows one such
-    state, and no other fixture on Apple's map. Evidence (probe,
+    state, and no other fixture on Apple's map but its `store-` twin, which
+    the tour never visits. Evidence (probe,
     screenshots run 52255801288, large-light, Xcode 27.2; two rounds, each
     three screens down the card and five passes at the bottom, the second
     with five more at the top):
