@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -118,7 +118,7 @@ class ASet(unittest.TestCase):
         self.write("medium", "01-reveal-guided.png", (1206, 2622), format="JPEG")
         self.assert_one("is not a PNG")
 
-    def test_a_png_cut_off_anywhere(self):
+    def test_a_png_that_lacks_pixels(self):
         path = self.folder / "medium" / "01-reveal-guided.png"
         Image.effect_noise((1206, 2622), 50).convert("RGB").save(path)
         whole = path.read_bytes()
@@ -127,6 +127,12 @@ class ASet(unittest.TestCase):
             with self.subTest(part=part):
                 self.assertEqual(store_shots.flatten(self.folder, PLAN), [])
                 self.assert_one("is not a PNG")
+
+    def test_a_damaged_png_is_named_and_stops_nothing(self):
+        """Pillow reports damage by more than one kind of error."""
+        for error in (SyntaxError("broken PNG file"), ValueError("Truncated IHDR chunk")):
+            with self.subTest(error=error), mock.patch.object(PngImagePlugin.PngImageFile, "load", side_effect=error):
+                self.assertEqual(len([p for p in self.check() if "is not a PNG" in p]), 4)
 
     def test_no_folder(self):
         for path in (self.folder / "large").iterdir():
@@ -165,6 +171,10 @@ class ASet(unittest.TestCase):
 
 
 class TheWorkflow(unittest.TestCase):
+    # The workflow's comment on the job limit gives both, and their owner.
+    SETUP_MINUTES = 17
+    SHOOT_MINUTES = 20
+
     @classmethod
     def setUpClass(cls):
         text = (ROOT / ".github/workflows/store-shots.yml").read_text(encoding="utf-8")
@@ -193,19 +203,22 @@ class TheWorkflow(unittest.TestCase):
 
     def test_the_job_limit_holds_its_steps(self):
         limits = sum(int(step.get("timeout-minutes", 0)) for step in self.steps)
-        self.assertGreaterEqual(int(self.workflow["jobs"]["shots"]["timeout-minutes"]), 17 + limits)
+        self.assertGreaterEqual(int(self.workflow["jobs"]["shots"]["timeout-minutes"]), self.SETUP_MINUTES + limits)
 
     def test_each_shoot_has_time_to_quiet_the_simulator(self):
         stop, _ = quiet_sim.read_services()
         for step in self.steps:
             if "run_store_shots.sh" in step.get("run", ""):
-                self.assertGreater(int(step["timeout-minutes"]) * 60, quiet_sim.worst(len(stop)) + 20 * 60)
+                self.assertGreater(int(step["timeout-minutes"]) * 60,
+                                   quiet_sim.worst(len(stop)) + self.SHOOT_MINUTES * 60)
 
-    def test_the_runner_shuts_down_what_it_boots_and_quiets_it_as_the_tour_does(self):
+    def test_the_runner_traps_boots_quiets_then_shoots(self):
         runner = (ROOT / "scripts/screenshots/run_store_shots.sh").read_text(encoding="utf-8")
         order = [runner.index(words) for words in (
             "trap 'xcrun simctl shutdown", "simctl bootstatus", "quiet_sim.py --udid", "xcodebuild test-without-building")]
         self.assertEqual(order, sorted(order))
+        self.assertRegex(runner, r"(?m)^python3 -I -B scripts/screenshots/quiet_sim\.py [^\n]*\\\n  \|\| echo ",
+                         "a fault in the quieting must not cost the shots")
 
     def test_the_test_it_runs_exists(self):
         runner = (ROOT / "scripts/screenshots/run_store_shots.sh").read_text(encoding="utf-8")

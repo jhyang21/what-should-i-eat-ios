@@ -28,7 +28,8 @@ included (`StoreShotTests` in `WSIEFeaturesTests/Shell`).
 - **No alcohol.** Guideline 2.3.8 holds screenshots to a 4+ audience whatever
   the app's rating, and ours is 13+. No dish in a shot, pick or alternative,
   may be `alcoholic` in the catalogue, or have a word for alcohol in its name
-  or blurb, so a vodka sauce is out too. `StoreShotTests` lists the words;
+  or blurb, so a vodka sauce is out too; nor may the diet notes on a reveal
+  name alcohol, as the vegetarian one can. `StoreShotTests` lists the words;
   mirin is not one, as it is a seasoning. A new dish or an engine change can
   move a pick, so the test reads the picks, not a list of dishes. It reads
   words only: alcohol in a picture, or under a word not listed, is for the
@@ -118,7 +119,9 @@ no alpha, every planned shot in both sets and no other file
 run's pictures are in `diagnostics-store-shots-pictures`. The simulator is
 chosen by its exact pixels (`pick_simulator.py --pixels`), so a new phone with
 the same screen needs no change, and a missing one fails the run. The run sets
-light mode, the default text size, US English and a 9:41 status bar.
+light mode, the default text size, US English and a 9:41 status bar. Before
+each size it stops the simulator services the tour stops (`quiet_sim.py`); if
+that fails, it warns and takes the shots.
 
 ## Before upload
 

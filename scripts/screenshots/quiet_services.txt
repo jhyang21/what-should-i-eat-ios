@@ -2,7 +2,8 @@
 # section 9). One entry per line: kind, launchd label, reason, split by
 # tabs or runs of spaces (the reason runs to the end of the line).
 #
-# stop: a service the app and the tour never use. Each label was running in
+# stop: a service that the app, the tour and the store shots
+#   (run_store_shots.sh) never use. Each label was running in
 #   the launchd job list of screenshots run 49232062527 (large-dark's
 #   pre-tour check), and each held memory or CPU there or in run
 #   49211540598's per-state host lines. Labels with an instance suffix

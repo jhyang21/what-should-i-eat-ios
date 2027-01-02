@@ -42,11 +42,20 @@ extension MainActorTests {
             return ids
         }
 
-        /// Words for alcohol in a dish's name or blurb. Mirin is left out: it
-        /// is a seasoning.
+        /// What a reveal says of its picks' diets: the vegetarian notice, for
+        /// one, can name wine, beer and sake.
+        private static func dietLines(_ shell: AppShell) -> [String] {
+            guard case let .revealed(reveal) = shell.decide.state else { return [] }
+            let picks = [reveal.recommendation.primary] + reveal.recommendation.alternatives
+                + [reveal.closest].compactMap(\.self)
+            return picks.flatMap(\.notices) + reveal.recommendation.disclosures
+        }
+
+        /// Words for alcohol in what a shot says. Mirin is left out: it is a
+        /// seasoning.
         private static let alcoholWords: Set<String> = [
-            "beer", "bourbon", "brandy", "drunken", "liqueur", "rum", "sake", "tequila", "vodka", "whiskey", "whisky",
-            "wine",
+            "alcohol", "beer", "bourbon", "brandy", "champagne", "cognac", "drunken", "gin", "liqueur", "marsala",
+            "prosecco", "rum", "sake", "sherry", "soju", "tequila", "vodka", "whiskey", "whisky", "wine",
         ]
 
         private static func namesAlcohol(_ text: String) -> Bool {
@@ -65,6 +74,7 @@ extension MainActorTests {
         /// App Review guideline 2.3.8 and the 13+ rating.
         @Test func noShotShowsAlcohol() async throws {
             var seen = 0
+            var linesRead = 0
             for (shot, shell) in try await Self.shells() {
                 let marked = shell.deps.catalogue.dishes.filter { $0.alcoholic == true }
                 #expect(!marked.isEmpty, "the catalogue marks no drink alcoholic, so this test proves nothing")
@@ -73,8 +83,12 @@ extension MainActorTests {
                 let shown = try Self.dishes(shell)
                 seen += shown.count
                 #expect(shown.isDisjoint(with: alcoholic), "\(shot) shows \(shown.intersection(alcoholic).sorted())")
+                let lines = Self.dietLines(shell)
+                linesRead += lines.count
+                #expect(!lines.contains(where: Self.namesAlcohol), "\(shot) says \(lines.filter(Self.namesAlcohol))")
             }
             #expect(seen > 0)
+            #expect(linesRead > 0)
         }
 
         /// So none from Yelp, which is off in the first release, and none of

@@ -11,8 +11,9 @@ docs/store/screenshot-plan.md gives the reasons. `pixels` prints a set's size
 as `pick_simulator.py --pixels` reads it. `flatten` rewrites each planned PNG
 that has an alpha channel without it, and refuses one with a pixel that is
 not opaque. `check` reads <folder>/<set>/ for every set and exits 1 unless
-each holds exactly the planned PNGs, each whole, of the set's exact size and
-with no alpha channel, as App Store Connect asks. Both need Pillow.
+each holds exactly the planned PNGs, each with every pixel readable, of the
+set's exact size and with no alpha channel, as App Store Connect asks. Both
+need Pillow.
 Tests: scripts/tests/test_store_shots.py.
 """
 
@@ -86,7 +87,7 @@ def file_names(plan):
 
 def png(path):
     """(size, has transparency) of a PNG, or None for a file that is not one
-    or is cut off: `load` reads every pixel. Pillow is imported here, not
+    or lacks a pixel: `load` reads them all. Pillow is imported here, not
     above, as the design lint reads the list without it."""
     from PIL import Image
     try:
@@ -95,7 +96,7 @@ def png(path):
                 return None
             image.load()
             return image.size, image.has_transparency_data
-    except OSError:
+    except (OSError, SyntaxError, ValueError):
         return None
 
 
