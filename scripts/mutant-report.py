@@ -43,6 +43,7 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mutant_shards  # noqa: E402
+import strict_json  # noqa: E402
 SPEC = os.path.join(HERE, "..", "Packages", "WSIEKit", "safety-mutants.json")
 RESULTS = ("caught", "MISSED", "crash", "does not compile", "test run failed without a named test")
 KEYS = {"id", "result", "failedTests", "crash", "seconds", "outputTail"}
@@ -212,8 +213,7 @@ def main(argv):
     if not SHA.fullmatch(args.sha) or not RUN_URL.fullmatch(args.run_url) or not os.path.isdir(args.results):
         print("usage: a 40-hex --sha, a GitHub Actions run --run-url and a results folder", file=sys.stderr)
         return BAD_USAGE
-    with open(SPEC, encoding="utf-8") as f:
-        spec = json.load(f)
+    spec = strict_json.read(SPEC)
     body, summary, ok, slow, name, warning = report(spec, args.results, args.sha, args.run_url)
     with open(args.body, "w", encoding="utf-8") as f:
         f.write(body)

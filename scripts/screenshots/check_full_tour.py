@@ -44,8 +44,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(SCRIPTS / "screenshots"), str(SCRIPTS / "ci")]
+sys.path[:0] = [str(SCRIPTS / "screenshots"), str(SCRIPTS), str(SCRIPTS / "ci")]
 
+import strict_json  # noqa: E402
 from engine_only import MAX_AGE, parse_time  # noqa: E402
 from tour_plan import MAY_STAMP, TOUR_WEIGHTS, estimated_states, tour_configs, tour_pending, tour_state_names  # noqa: E402
 
@@ -127,7 +128,7 @@ def main(argv=None):
     parser.add_argument("--pull-request", default="", help="this pull request's number")
     args = parser.parse_args(argv)
     names = tour_state_names()
-    weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
+    weights = strict_json.read(TOUR_WEIGHTS)
     configs = list(tour_configs())
     gated = args.event == GATED_EVENT
     vouched = json.loads(args.vouched) if args.vouched and args.tour_result == "skipped" else None

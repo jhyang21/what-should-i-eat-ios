@@ -14,3 +14,5 @@
 scripts/screenshots/**
 # tour_scope.py reads the workflow's trigger paths with it.
 scripts/ci_workflow.py
+# tour_plan.py and the scripts that import it read the committed JSON files with it.
+scripts/strict_json.py

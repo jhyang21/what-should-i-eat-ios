@@ -1,8 +1,10 @@
 # App Store submission audit
 
-State of `main` at 625cda7 (2026-12-23), plus the feature branches where
-noted. Each finding has a rank, the file and symbol, the rule, and what
-fixes it. "Fixed here" means this branch (`store-listing`) changed it.
+Written for `main` at 625cda7 (2026-12-23), plus the feature branches where
+noted. Read again on 2027-01-01 against `main` at a60a78f and Apple's pages:
+that changed M1 to M4, M8, M10, L1 and L4 to L7, and added H8 and M12. Each
+finding has a rank, the file and symbol, the rule, and what fixes it. "Fixed
+here" means this branch (`store-listing`) changed it.
 
 Rules quoted from:
 - Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
@@ -87,37 +89,45 @@ written:
 `docs/PROGRESS.md`, Phase 11: `shipped-migrations` must list v1. No
 upload, so no submission, until then.
 
+**H8. The app icon is a placeholder.** Open; owner: the repo owner
+(`docs/PROGRESS.md`, Waiting on the owner). `AppIcon.png` is one flat color,
+and Guideline 2.1(a) wants placeholder content gone before submission.
+`scripts/check_store_submission.py` fails until real art is in. CI and the
+TestFlight workflow only warn: a build for the internal group may carry a
+placeholder. `scripts/ci/check_app_icon.py` says what counts as one.
+
 ## MEDIUM
 
 **M1. Age rating is 13+ because of 12 cocktails.**
 `DishCatalogue/Resources/catalogue.json`. Infrequent alcohol references
 give 13+ (`docs/store/age-rating-answers.md`). Dropping the drinks and the
-two fining notices would allow 4+. Owner's call.
+two fining notices would allow 4+. Decided 2027-01-01: keep the drinks and
+13+.
 
-**M2. No fastlane lane uploads metadata.**
-`fastlane/Fastfile` has only `beta` (build and `upload_to_testflight`). The
-files in `fastlane/metadata/` follow `deliver`'s layout
-(https://docs.fastlane.tools/actions/deliver/), so a later `metadata` lane
-can call `deliver(skip_binary_upload: true, skip_screenshots: true,
-submit_for_review: false)` with the same API key setup as `beta`. Not
-added here: it cannot be tested before the App Store Connect record
-exists, and it must not run while the URL and copyright files hold
-placeholders. `release_notes.txt` must stay out of the first upload:
-"What's New" cannot be set on an app's first version.
+**M2. No fastlane lane uploads metadata.** Decided 2027-01-01: 1.0 is
+pasted by hand, as `docs/store/app-store-connect.md` says. `fastlane/Fastfile`
+has only `beta` (build and `upload_to_testflight`). The files in
+`fastlane/metadata/` follow `deliver`'s layout
+(https://docs.fastlane.tools/actions/deliver/), so a lane can come later.
 
-**M3. The screenshot tour may not produce the one required size.**
-Apple requires at least one "iPhone with Dynamic Island (medium display)"
-screenshot (1206 x 2622 or 1179 x 2556). `scripts/screenshots/pick_simulator.py`
-picks the largest and smallest iPhone. Fix: a store run on an iPhone 17 or
-17 Pro simulator. See `docs/store/screenshot-plan.md`.
+**M3. The screenshot tour does not produce the one required size.** Apple
+requires at least one "iPhone with Dynamic Island (medium display)" screenshot
+(1206 x 2622 or 1179 x 2556). `scripts/screenshots/pick_simulator.py` picks
+the largest and smallest iPhone, and the tour's pictures are 1320 x 2868 and
+1170 x 2532: neither is that size. Fix, planned for branch
+`release/store-shots`: a store run on an iPhone 17 or 17 Pro simulator. See
+`docs/store/screenshot-plan.md`.
 
-**M4. Mac and Apple Vision Pro availability is on by default.**
-iPhone apps are offered on Apple silicon Macs and Apple Vision Pro unless
-turned off in Pricing and Availability
-(https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon/,
-https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-apple-vision-pro/).
-The app, App Attest and location are untested there. Recommend turning
-both off for 1.0.
+iPhone Duo is next. Apple: "Starting in April 2027, screenshots will be
+required for any app using the iOS 27.1 SDK or later." The sizes are 1398 x
+2034 (outer display) and 2007 x 2853 (inner display), or either turned on its
+side. We build on Xcode 27.2 (`.github/macos.env`), whose SDK is later than
+27.1, so the rule covers us from April. Apple gives no day, and does not say
+whether both displays are needed.
+
+**M4. Mac and Apple Vision Pro availability is on by default.** Nobody has
+run the app there. Turn both off for 1.0: reasons and steps are in
+`docs/store/app-store-connect.md`.
 
 **M5. App Attest key rows are never deleted.** None are made while Yelp is
 off, as in the first release. The finding as written, for a release that turns it on:
@@ -145,7 +155,8 @@ belief, and we keep nothing.
 **M8. Linked or not linked.** The App Privacy answers mark Device ID and
 Product Interaction as linked, because Apple counts personal data under
 privacy laws as linked and the events are keyed by a pseudonymous install
-hash. Owner's call; change `App/PrivacyInfo.xcprivacy` in step.
+hash. Decided 2027-01-01: the answer stays "linked". To change it, change
+`App/PrivacyInfo.xcprivacy` in step.
 
 **M9. The app name is not checked for uniqueness.** Half resolved
 2026-12-30: another app holds the first name, so the owner chose the one in
@@ -154,11 +165,10 @@ characters, and only App Store Connect can say that this one is free, when
 the record is created. If it refuses, edit `Config/name.json` and run
 `python scripts/app_name.py`, which writes every place that carries the name.
 
-**M10. MARKETING_VERSION is 0.1.0.**
-`project.yml`, target `WhatShouldIEat`. The store shows this number.
-Recommend 1.0.0 in the submission build; `CLAUDE.md` already requires a
-bump before a TestFlight run that ships new work. Not changed here (an
-Apple build input, and the owner's number to pick).
+**M10. MARKETING_VERSION was below 1.0.** Resolved on branch
+`release/app-target`: `project.yml`, target `WhatShouldIEat`, has 1.0.0, the
+owner's number for the first release. The store shows it. `CLAUDE.md`
+requires a bump before a TestFlight run that ships new work.
 
 **M11. Yelp's name and marks in the listing.**
 Yelp API Terms 4 ("You may not use the API, Yelp Content, or Yelp Brand
@@ -168,6 +178,16 @@ listing text and keywords do not name Yelp, and the screenshot plan uses
 the Apple Maps state. Ask api@yelp.com before naming Yelp or showing its
 marks in the listing.
 
+**M12. Typed restrictions are in the phone's backup.** Open question; owner:
+the repo owner. Guideline 5.1.3(ii): apps "may not store personal health
+information in iCloud". Kept as it is for 1.0. A typed restriction can name an
+allergy, and the app's database, which holds it, is in the phone's iCloud or
+computer backup (`docs/PROGRESS.md`, decision of 2026-12-10; the privacy
+policy names both backups). The app itself writes nothing to iCloud. Whether a
+food restriction is health information, and whether a backup of the phone
+counts as storing it, Apple's text does not say. If the owner or Apple says it
+counts, leave the database out of the backup and change the policy in step.
+
 ## LOW
 
 **L1. Purpose strings match the APIs.** `App/Info.plist` has one:
@@ -176,9 +196,11 @@ for is `CLLocationManager.requestWhenInUseAuthorization()`
 (`WSIEServices/Location/CoreLocationService.swift`). MapKit search and
 geocoding, App Attest, the Keychain, `NWPathMonitor` and `URLSession` need
 no purpose string. No camera, photos, contacts, tracking or Always
-location. The string could also say that the location goes to Apple
-Maps to find places; optional (5.1.1(ii) asks the string to "clearly and
-completely describe" the use).
+location. The string says what the app does with the location and why: it
+sends it to Apple Maps to find places (5.1.1(ii) asks the string to
+"clearly and completely describe" the use). With Yelp on it must name Yelp
+too; `docs/store/yelp-on.patch` changes it, and
+`scripts/tests/test_yelp_switch.py` fails when it names the wrong service.
 
 **L2. Required-reason APIs: one, declared.** A search of `App/` and
 `Packages/WSIEKit/Sources` found no file-timestamp, boot-time, disk-space
@@ -200,26 +222,29 @@ documentation upload requirements". Apple also notes an app using exempt
 encryption "might" owe a year-end self-classification report; the owner
 should check that once.
 
-**L4. Icon is valid.** `App/Assets.xcassets/AppIcon.appiconset/AppIcon.png`
-is 1024 x 1024, 8-bit RGB (PNG colour type 2), no alpha and no `tRNS`
-chunk; one universal 1024 entry in `Contents.json`.
+**L4. The icon file has the right form.** The picture is a placeholder (H8).
+`App/Assets.xcassets/AppIcon.appiconset/AppIcon.png` is 1024 x 1024, 8-bit
+RGB, no alpha, one universal entry in `Contents.json`. The new picture must
+keep that form; `scripts/ci/check_app_icon.py` holds it.
 
-**L5. Launch screen, devices and orientation.** `UILaunchScreen` is an
-empty dictionary (the system draws a plain launch screen; no storyboard
-needed). `TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
+**L5. Launch screen, devices and orientation.** `UILaunchScreen` names one
+color, `LaunchBackground`, the app's own background in light and dark, made
+from the design tokens (no storyboard needed).
+`TARGETED_DEVICE_FAMILY = 1` (iPhone only), portrait only,
 `LSRequiresIPhoneOS = true`. No iPad screenshots are needed.
 
-**L6. Metadata lengths.** Checked with a script against Apple's limits:
-promotional text 95/170, description about 1,130/4,000, keywords 95/100
-bytes (no repeats, no other app or company names), review notes about
-1,900/4,000 bytes. `scripts/app_name.py --check` holds the name and subtitle
-to their limits, and the keywords to none of their words.
+**L6. Metadata lengths.** `scripts/check_store_submission.py` (`LIMITS`) holds
+the texts to Apple's limits, and CI's script tests run that part.
+`scripts/app_name.py --check` holds the name and subtitle to their limits, and
+the keywords to none of their words. By reading, not by a check: the keywords
+have no repeats and name no other app or company.
 
 **L7. Placeholders.** `fastlane/metadata/copyright.txt`,
-`en-US/support_url.txt`, `marketing_url.txt` and `privacy_url.txt`, and the
-contact lines in `docs/store/privacy-policy.md` and `support.md`, hold
-`PLACEHOLDER-OWNER` lines. Guideline 2.1(a) forbids placeholder text in a
-submission; fill them before any `deliver` run.
+`en-US/support_url.txt` and `privacy_url.txt`, the contact lines in
+`docs/store/privacy-policy.md` and `support.md`, and the owner's facts in
+`docs/store/app-store-connect.md` hold `PLACEHOLDER-OWNER` lines. Guideline
+2.1(a) forbids placeholder text in a submission.
+`scripts/check_store_submission.py` fails until all are filled.
 
 **L8. "What's shared" says "App and iOS versions".** Checked on
 `feature-settings`: kept, since the request does carry both. The finding

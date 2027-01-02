@@ -29,6 +29,19 @@ class AddressTests(unittest.TestCase):
                      "https://whatshouldieat.app/privacy PLACEHOLDER", "https://a.app\nhttps://b.app"]:
             self.assertIsNotNone(links.problem(text), text)
 
+    def test_unready_knows_each_mark_and_an_empty_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder, "page.md")
+            self.assertEqual(links.unready(page), "is missing")
+            for text, why in [
+                ("", "is empty"), ("\ufeff\n", "is empty"), ("# --- _ * \n", "is empty"),
+                *((f"Write to {mark}.\n", "still holds 1 placeholder(s)")
+                  for mark in ["PLACEHOLDER-OWNER", "Place Holder", "place\nholder", "TODO", "todo", "Tbd", "FIXME", "Lorem  ipsum"]),
+                *((text, None) for text in ["5", "\u00e9", "A to-do list.\n", "Todos and mastodon.\n", "A place holders like.\n"]),
+            ]:
+                page.write_text(text, encoding="utf-8")
+                self.assertEqual(links.unready(page), why, text)
+
     def test_every_file_and_page_is_checked(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -40,8 +53,9 @@ class AddressTests(unittest.TestCase):
                 (root / path).write_text(text, encoding="utf-8")
             self.assertEqual(links.check(root), [])
             for path, text in good.items():
-                (root / path).write_text("PLACEHOLDER-OWNER: to fill in.\n", encoding="utf-8")
-                self.assertEqual(len(links.check(root)), 1, path)
+                for bad in ["PLACEHOLDER-OWNER: to fill in.\n", "Placeholder: to fill in.\n", "\ufeff\n"]:
+                    (root / path).write_text(bad, encoding="utf-8")
+                    self.assertEqual(len(links.check(root)), 1, (path, bad))
                 (root / path).write_text(text, encoding="utf-8")
 
 

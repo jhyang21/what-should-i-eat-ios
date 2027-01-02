@@ -64,8 +64,7 @@ switch, or the patch no longer turns it.
   metric views in `supabase/migrations_reference/...wsie_init.sql`); App
   Functionality (rate limits; Apple's App Functionality definition
   includes "prevent fraud, implement security measures").
-- **Linked: Yes** (rule above). Answer **No** only if the owner decides the
-  HMAC breaks the link; see the audit, M8.
+- **Linked: Yes** (rule above; decided 2027-01-01, audit M8).
 - The hashed network address used for rate limits (`guard.ts`, `ipHash`;
   `wsie_rate`, 2 days) serves the same App Functionality purpose and is
   covered by this row. It is never used to find a location.

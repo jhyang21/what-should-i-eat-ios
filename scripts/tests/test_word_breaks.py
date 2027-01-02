@@ -12,7 +12,6 @@ nothing needs.
 Run from the repo root: python3 -m unittest discover -s scripts/tests
 """
 import functools
-import json
 import pathlib
 import re
 import sys
@@ -23,6 +22,7 @@ import font_metrics
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import lint_design  # noqa: E402
+import strict_json  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 KIT = REPO / "Packages/WSIEKit"
@@ -168,7 +168,7 @@ def literals():
 
 def shipped():
     """[(what, style, column at each size, texts)]."""
-    catalogue = json.loads(read(KIT / "Sources/DishCatalogue/Resources/catalogue.json"))
+    catalogue = strict_json.read(KIT / "Sources/DishCatalogue/Resources/catalogue.json")
     dishes, vocabulary = catalogue["dishes"], catalogue["vocabulary"]
     names = [d["name"] for d in dishes]
     searches = [d["search"] for d in dishes]

@@ -27,11 +27,16 @@ import argparse
 import json
 import math
 import statistics
+import sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import strict_json  # noqa: E402
+
 SLOW_RATIO = 2
-NIGHTS = Path(__file__).resolve().parent / "mutant-nights.json"
-SPEC = NIGHTS.parent.parent / "Packages" / "WSIEKit" / "safety-mutants.json"
+NIGHTS = HERE / "mutant-nights.json"
+SPEC = HERE.parent / "Packages" / "WSIEKit" / "safety-mutants.json"
 
 
 def fail_seconds(nightly):
@@ -103,18 +108,39 @@ def measure(shards, recorded_slow):
     }
 
 
+def measured_ids(nights):
+    return {i for shards in nights.values() for _, by_id in shards for i in by_id}
+
+
 def recorded(nights, known_slow):
     """The seconds to record: the largest that `measure` gives for any of the
-    nights. A mutant slow on one night, or in `known_slow`, is not an ordinary
-    one on any."""
+    nights. A mutant slow on one night, or in `known_slow` (the entry's
+    slowMutants), is not an ordinary one on any. A known one that no night
+    has run keeps its seconds."""
+    unmeasured = {i: s for i, s in known_slow.items() if i not in measured_ids(nights)}
     slow = set(known_slow)
     while True:
-        out = {"secondsPerMutant": 1, "startupSeconds": 0, "slowMutants": {}}
+        out = {"secondsPerMutant": 1, "startupSeconds": 0, "slowMutants": unmeasured}
         for shards in nights.values():
             out = larger(out, measure(shards, slow))
         if set(out["slowMutants"]) <= slow:
             return out
         slow |= set(out["slowMutants"])
+
+
+def unrecorded_slow(by_id, nightly, measured):
+    """The seconds to record for each mutant of one local run that no stored
+    night has run (`measured` holds those), that is not in slowMutants, and
+    that took SLOW_RATIO times the run's fastest ordinary mutant or more; None
+    when such a mutant has no other ordinary one to be compared with. The
+    nights judge the rest: they decide what the entry holds for them."""
+    ordinary = {i: s for i, s in by_id.items() if i not in nightly["slowMutants"]}
+    new = set(ordinary) - set(measured)
+    if new and len(ordinary) < 2:
+        return None
+    fastest = max(1, min(ordinary.values(), default=1))
+    return {i: math.ceil(s / fastest * nightly["secondsPerMutant"])
+            for i, s in ordinary.items() if i in new and s >= SLOW_RATIO * fastest}
 
 
 def margin_why(nights, nightly):
@@ -155,8 +181,8 @@ def main():
     ap = argparse.ArgumentParser(description="Print what the nightly entry must say of the stored nights.")
     ap.add_argument("--store", nargs=2, metavar=("RUN_ID", "RESULTS_DIR"), help="store this night first")
     args = ap.parse_args()
-    spec = json.loads(SPEC.read_text(encoding="utf-8"))
-    nights = json.loads(NIGHTS.read_text(encoding="utf-8"))
+    spec = strict_json.read(SPEC)
+    nights = strict_json.read(NIGHTS)
     if args.store:
         run, folder = args.store
         nights[run] = read_night(folder, [m["id"] for m in spec["mutants"]])

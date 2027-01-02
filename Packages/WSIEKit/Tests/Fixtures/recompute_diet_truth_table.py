@@ -28,8 +28,12 @@ Exit status 0 when every row agrees, 1 otherwise.
 """
 
 import json
+import os
 import sys
 import unicodedata
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "scripts"))
+import strict_json  # noqa: E402
 
 TABLE_SHAPE = {"rows": list, "texts": dict, "dishDefaults": dict, "sessionDefaults": dict,
                "synonymsFixture": dict, "wrappersFixture": dict, "separatorsFixture": list,
@@ -40,10 +44,9 @@ TABLE_SHAPE = {"rows": list, "texts": dict, "dishDefaults": dict, "sessionDefaul
 def load(path):
     """Return (data, error); never raises on a missing or broken file."""
     try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f), None
+        return strict_json.read(path), None
     except (OSError, ValueError) as e:
-        return None, f"cannot read {path}: {e}"
+        return None, f"cannot read {e}"
 
 
 # Unicode White_Space (PropList.txt). Python's str.split() also splits on

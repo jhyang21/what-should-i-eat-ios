@@ -134,14 +134,14 @@ Open (compiled, but a build cannot show it):
 
 Open (run-time only; CI cannot prove them):
 
-1. The app's Info.plist needs
-   `NSLocationWhenInUseUsageDescription` (not added; `project.yml` is out
-   of this branch's scope). Without it,
-   `Location/CoreLocationService.swift:32` `requestAuthorization()` waits
+1. The location prompt. `App/Info.plist` holds
+   `NSLocationWhenInUseUsageDescription`. Without it,
+   `Location/CoreLocationService.swift`, `requestAuthorization()`, waits
    for ever: the system shows no prompt and sends no callback. No timeout
    is added on purpose — a person may take any time on the prompt, so no
-   small value is safe. Owner: Phase 8 (app shell). Removed when the key is
-   in `project.yml` and the screenshot tour shows the prompt.
+   small value is safe. The tour uses a fake location, so it never shows
+   the prompt. Owner: app shell. Removed when a device pass shows the
+   prompt with that text.
 2. App Attest needs the
    `com.apple.developer.devicecheck.appattest-environment` entitlement,
    set to `production`: `wsie_nearby` accepts only production keys
@@ -794,6 +794,18 @@ Run time (open until the named check passes):
    `scripts/ci/check_archive_switch.py` — written from memory of fastlane
    (`sh` with separate arguments, `SharedValues::XCODEBUILD_ARCHIVE`).
    Removed once the first `beta` run passes it.
+6. `scripts/gen_tokens.py`, `generate_launch_color` — the dark entry of
+   `LaunchBackground.colorset`, `appearances` with `luminosity` and `dark`.
+   Apple's asset catalog reference, which the rest of the file follows,
+   does not show it. Removed once `AppTests/AppEnvironmentTests.swift`,
+   `theLaunchScreenHasTheAppsBackground`, passes in the `macos` job. That
+   test was written without a compiler; its
+   `UIColor(named:in:compatibleWith:)` matches Apple's page.
+7. `App/Info.plist`, `UILaunchScreen` with `UIColorName` — Apple documents
+   the key, but no test sees the launch screen itself, and iOS may keep an
+   old one after an update. Watch: on a device, delete the app, install it, and
+   launch it in light and in dark; the screen before the first frame has
+   the app's background. Removed once that pass shows both.
 
 ## 7. Decide (branch `feature-decide`)
 

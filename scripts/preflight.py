@@ -121,6 +121,7 @@ STEPS = (
         '.venv/bin/pip install --quiet "pillow==12.3.0"',
         ".venv/bin/python -m unittest discover -s scripts/tests -v",
     ), run=".venv/bin/python -m unittest discover -s scripts/tests -v", needs=("Pillow",)),
+    Step("app icon", ".", (".venv/bin/python -I -B scripts/ci/check_app_icon.py --known-gap",), needs=("Pillow",)),
     Step("mutant runner tests", ".", ("python3 -I -B scripts/test_safety_mutants.py",), env=CATALOGUE_ENV),
     Step("dish_check self-test", CATALOGUE, ("python3 -B -I tools/dish_check.py --self-test",), env=CATALOGUE_ENV),
     Step("panel self-test", CATALOGUE, (

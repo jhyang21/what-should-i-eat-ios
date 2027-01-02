@@ -111,7 +111,6 @@ is required and shows in review.
 Standard library only.
 """
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -121,6 +120,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "screenshots"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_dish_art  # noqa: E402
 import gen_tokens  # noqa: E402
+import strict_json  # noqa: E402
 from tour_plan import (  # noqa: E402
     AREA_FOLDERS, AUDIT_POLICY, ESTIMATE, FIXTURE_LINE, TOUR_AREAS, TOUR_MATRIX,
     TOUR_MARGIN_PERCENT, TOUR_OVERHEAD, TOUR_PENDING, TOUR_REGISTRY, TOUR_SHARD_LIMIT, TOUR_STEP_BUDGET,
@@ -1784,7 +1784,7 @@ def check_tour_pending(data=None, names=None):
     pending or registered, never both, so registering one means taking it
     off the list."""
     where = "TourPending.json"
-    data = json.loads(TOUR_PENDING.read_text(encoding="utf-8")) if data is None else data
+    data = strict_json.read(TOUR_PENDING) if data is None else data
     names = tour_state_names() if names is None else names
     if not isinstance(data, dict) or set(data) != {"states"} or not isinstance(data["states"], list):
         return [f"{where}: must be {{\"states\": [...]}}; with none pending, the list is empty"]
@@ -1820,7 +1820,7 @@ def check_tour_time(weights=None, order=None, names=None, configs=None, shards=N
     TOUR_OVERHEAD and the margin. Deterministic, so a slow runner cannot
     fail it; contact_sheet.py compares the weights with each run and warns."""
     if weights is None:
-        weights = json.loads(TOUR_WEIGHTS.read_text(encoding="utf-8"))
+        weights = strict_json.read(TOUR_WEIGHTS)
     order = tour_state_order() if order is None else order
     names = tour_state_names() if names is None else names
     configs = tour_configs() if configs is None else configs
@@ -1957,7 +1957,7 @@ def check_waivers(waivers=None, identifiers=None, configs=None, called=None, sta
     capped element that some view caps (only those can fail the tour), and
     lists only configurations that exist and run at default text sizes."""
     if waivers is None:
-        waivers = json.loads(AUDIT_WAIVERS.read_text(encoding="utf-8"))["waivers"]
+        waivers = strict_json.read(AUDIT_WAIVERS)["waivers"]
     if identifiers is None:
         identifiers = line_limit_ids()
     called = line_limit_callers() if called is None else called
@@ -2064,16 +2064,6 @@ ID_PREFIX = re.compile(r"\benum\s+(\w+)[^{]*\{\s*(?:public\s+)?static\s+let\s+pr
 PRIMARY_COPY = re.compile(r"\bstatic\s+let\s+primaryPrefix\s*=\s*\"([^\"]+)\"")
 
 
-def unique_keys(pairs):
-    """An object_pairs_hook that refuses a key written twice, since readers
-    differ on which one counts."""
-    keys = [key for key, _ in pairs]
-    repeated = sorted({key for key in keys if keys.count(key) > 1})
-    if repeated:
-        raise ValueError(f"key {', '.join(repeated)} is written twice in one object")
-    return dict(pairs)
-
-
 def field_problems(entry, fields):
     """Problems with one JSON object's shape: it holds exactly `fields`,
     each of its type and not empty."""
@@ -2117,7 +2107,7 @@ def component_shape_problems(rule):
 def accepted_components(text=None):
     """The rules of UITests/AuditComponents.json, malformed ones too."""
     text = AUDIT_COMPONENTS.read_text(encoding="utf-8") if text is None else text
-    data = json.loads(text, object_pairs_hook=unique_keys)
+    data = strict_json.loads(text)
     if not isinstance(data, dict) or set(data) - {"_rule"} != {"components"} or not isinstance(data["components"], list):
         raise ValueError("the file must hold a components list and, besides it, only _rule")
     return data["components"]
@@ -2336,10 +2326,10 @@ def check_accepted_components(rules=None, sources=None, appearances=None, ratche
     appearances = tour_appearances() if appearances is None else appearances
     if ratcheted is None:
         ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
-    tokens = json.loads(TOKENS.read_text(encoding="utf-8")) if tokens is None else tokens
+    tokens = strict_json.read(TOKENS) if tokens is None else tokens
     sizes = tour_configs() if sizes is None else sizes
     if baseline is None:
-        baseline = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
+        baseline = strict_json.read(AUDIT_BASELINE)["findings"]
     baseline = [entry for entry in baseline if set(BASELINE_FIELDS) <= set(entry) and isinstance(entry["configs"], list)
                 and all(isinstance(text, str) for text in (entry["identifier"], *entry["configs"]))]
     timeouts = audit_timeouts() if timeouts is None else timeouts
@@ -2391,7 +2381,7 @@ def check_baseline(entries=None, states=None, ratcheted=None, configs=None, comp
     and element, and is not a finding UITests/AuditComponents.json
     already accepts on every state."""
     if entries is None:
-        entries = json.loads(AUDIT_BASELINE.read_text(encoding="utf-8"))["findings"]
+        entries = strict_json.read(AUDIT_BASELINE)["findings"]
     states = tour_state_names() if states is None else states
     if ratcheted is None:
         ratcheted = {name for name, rule in policy_types().items() if rule != "failing"}
@@ -2721,7 +2711,7 @@ def check_color_pairs(tokens=None, files=None, design_dir=None):
       - every `views` entry is a view that still draws that pair."""
     design_dir = DESIGN_DIR if design_dir is None else design_dir
     if tokens is None:
-        tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
+        tokens = strict_json.read(TOKENS)
     if files is None:
         files = list(swift_files())
     roles = set(tokens["color"]["light"])
@@ -2848,7 +2838,7 @@ def check_color_pairs(tokens=None, files=None, design_dir=None):
 def main():
     # The checks below read the matrix's configurations, so a malformed
     # matrix stops here.
-    matrix_problems = check_tour_matrix(json.loads(TOUR_MATRIX.read_text(encoding="utf-8")))
+    matrix_problems = check_tour_matrix(strict_json.read(TOUR_MATRIX))
     if matrix_problems:
         print("\n".join(matrix_problems))
         print(f"design lint: {len(matrix_problems)} problem(s) in the tour matrix", file=sys.stderr)

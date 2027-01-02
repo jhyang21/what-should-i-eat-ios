@@ -1,5 +1,6 @@
 """Tests for scripts/screenshots/. Run: python -m unittest discover -s scripts/tests"""
 
+import copy
 import datetime
 import fnmatch
 import io
@@ -29,6 +30,7 @@ import quiet_sim  # noqa: E402
 import retry_macos  # noqa: E402
 import runner_wait  # noqa: E402
 import stall_capture  # noqa: E402
+import strict_json  # noqa: E402
 import tour_plan  # noqa: E402
 import tour_record  # noqa: E402
 import tour_scope  # noqa: E402
@@ -775,7 +777,7 @@ class ContactSheet(unittest.TestCase):
                                       return_value=[("gallery-index", "contrast", [])]):
                 contact_sheet.main()
             proposed = json.loads((out / "TourWeights.proposed.json").read_text(encoding="utf-8"))
-        committed = json.loads(contact_sheet.TOUR_WEIGHTS.read_text(encoding="utf-8"))
+        committed = strict_json.read(contact_sheet.TOUR_WEIGHTS)
         self.assertEqual(proposed["configs"]["large-light"]["seconds"]["gallery-index"],
                          committed["configs"]["large-light"]["seconds"]["gallery-index"])
         self.assertIn("large-light booted its simulator a second time", stdout.getvalue())
@@ -955,7 +957,7 @@ class ContactSheet(unittest.TestCase):
         # A draft run of one area measures one state per configuration; the
         # others keep their old run or "estimate", so the file never claims
         # this run measured them.
-        weights = json.loads(json.dumps(self.WEIGHTS))
+        weights = copy.deepcopy(self.WEIGHTS)
         weights["configs"]["large-light"]["runs"].update({"gallery-b": "estimate", "gallery-c": "estimate"})
         weights["configs"]["small-ax3"]["runs"]["gallery-c"] = "estimate"
         weights["estimates"] = {"owner": "app shell", "removal": "the first full tour"}
@@ -2397,7 +2399,7 @@ class TourScope(unittest.TestCase):
 
     def test_recorded_pull_requests_tour_their_areas_or_everything(self):
         order, rows = tour_plan.tour_state_order(), tour_plan.tour_matrix()
-        weights = json.loads(tour_plan.TOUR_WEIGHTS.read_text(encoding="utf-8"))
+        weights = strict_json.read(tour_plan.TOUR_WEIGHTS)
         for number, (branch, areas) in self.RECORDED.items():
             with self.subTest(number=number):
                 files = self.recorded(number)
@@ -2472,15 +2474,18 @@ class TourScope(unittest.TestCase):
             self.assertEqual(tour_scope.main(), 0)
         return dict(line.split("=", 1) for line in out.getvalue().splitlines())
 
+    def rows_of(self, lines):
+        return json.loads(lines["matrix"])["include"]
+
     def test_main_prints_the_outputs(self):
         lines = self.main_lines([])
         self.assertEqual(set(lines), {"only", "matrix", "scope"})
         self.assertTrue(lines["only"].startswith("gallery-index"))
-        rows = json.loads(lines["matrix"])["include"]
+        rows = self.rows_of(lines)
         self.assertEqual([row["config"] for row in rows], list(tour_plan.tour_configs()))
         self.assertFalse(any("shard" in row for row in rows))
         lines = self.main_lines(subprocess.CalledProcessError(128, ["git"]))
-        self.assertEqual((lines["only"], json.loads(lines["matrix"])["include"]), ("", tour_plan.tour_matrix()))
+        self.assertEqual((lines["only"], self.rows_of(lines)), ("", tour_plan.tour_matrix()))
         self.assertIn("could not be read", lines["scope"])
         env = {"EVENT": "workflow_dispatch", "BRANCH": "", "DRAFT": "", "ONLY": "gallery-nowhere"}
         with mock.patch.dict("os.environ", env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
@@ -2794,7 +2799,7 @@ class MacQueue(unittest.TestCase):
         note = " ".join(line.lstrip("# ") for line in text.splitlines())
         jobs, lost, asked = map(int, re.search(
             r"each of a full tour's (\d+) macOS jobs is lost at the rate above \((\d+) in (\d+)\)", note).groups())
-        rows = json.loads((SCRIPTS.parent / "UITests/TourMatrix.json").read_text(encoding="utf-8"))["include"]
+        rows = strict_json.read(SCRIPTS.parent / "UITests/TourMatrix.json")["include"]
         others = [name for file, name in self.mac_jobs() if file == "screenshots.yml" and name != "tour"]
         self.assertEqual(jobs, len(rows) + len(others))
 

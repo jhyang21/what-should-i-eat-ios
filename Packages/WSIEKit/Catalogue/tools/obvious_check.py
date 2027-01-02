@@ -16,7 +16,8 @@ singular ("sausages", "anchovies"); a word that starts with "cheese" counts as c
 ends in "fish" as fish ("catfish"). The lists hold the Spanish words the catalogue's names use (pollo, camarones, queso).
 
 The self-test also checks the fold against Tests/Fixtures/entry-fold-cases.json, the cases every implementation of
-the fold shares; that file is test data, and the only file outside the dishes this script reads.
+the fold shares; that file is test data, and the only file outside the dishes this script reads. It shares
+only the JSON reader (scripts/strict_json.py) with dish_check.py: that decides nothing about a dish.
 
 The word lists are this script's own on purpose (owner direction 2026-12-11: obvious facts held by lint); owner:
 catalogue. A word that is wrong for one dish goes in EXCEPTIONS with its reason; an exception no dish needs fails.
@@ -32,6 +33,9 @@ import tempfile
 import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "scripts"))
+import strict_json  # noqa: E402
+
 DISHES = os.path.join(HERE, "..", "dishes")
 FOLD_CASES = os.path.join(HERE, "..", "..", "Tests", "Fixtures", "entry-fold-cases.json")
 
@@ -117,8 +121,7 @@ def run(paths, emit=print, exceptions=None):
     exceptions = EXCEPTIONS if exceptions is None else exceptions
     errors, dishes, used = 0, 0, set()
     for path in dish_files(paths):
-        with open(path, encoding="utf-8") as f:
-            doc = json.load(f)
+        doc = strict_json.read(path)
         for d in doc.get("dishes", []):
             dishes += 1
             errs, dish_used = dish_errors(d, exceptions)
@@ -185,8 +188,7 @@ def self_test():
         if (lines[-1] != "obvious check: 2 dishes, 2 errors" or not any(": a: allergen-word:" in x for x in lines)
                 or not any(": t: exception:" in x for x in lines)):
             failures.append(f"run: got {lines}")
-    with open(FOLD_CASES, encoding="utf-8") as f:
-        folds = json.load(f)["cases"]
+    folds = strict_json.read(FOLD_CASES)["cases"]
     if len(folds) <= 20:  # the floor EntryFoldTests holds, so a cut file fails
         failures.append(f"entry-fold-cases.json: {len(folds)} cases, want more than 20")
     for c in folds:

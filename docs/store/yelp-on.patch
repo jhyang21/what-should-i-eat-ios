@@ -11,6 +11,19 @@ while Yelp is off, from a clean tree: git apply --3way, settle the texts,
 write `git diff HEAD` under these lines, then restore the shipped texts.
 Once Yelp is on for good, delete this file and the test method that applies it.
 
+diff --git a/App/Info.plist b/App/Info.plist
+index 72fed7f..fe5ba41 100644
+--- a/App/Info.plist
++++ b/App/Info.plist
+@@ -41,7 +41,7 @@
+ 	<key>ITSAppUsesNonExemptEncryption</key>
+ 	<false/>
+ 	<key>NSLocationWhenInUseUsageDescription</key>
+-	<string>The app sends your location to Apple Maps to find places to eat near you.</string>
++	<string>The app sends your location to Yelp, through our server, or to Apple Maps to find places to eat near you.</string>
+ 	<key>SupabaseURL</key>
+ 	<string>$(SUPABASE_URL)</string>
+ 	<key>SupabaseAnonKey</key>
 diff --git a/App/PrivacyInfo.xcprivacy b/App/PrivacyInfo.xcprivacy
 index 76afcae..6d2f1b9 100644
 --- a/App/PrivacyInfo.xcprivacy
@@ -91,7 +104,7 @@ index c88e8ef..d8dac7d 100644
          try deps.store.restrictions.save(stored)
          try deps.store.settings.setTelemetryEnabled(sharing)
 diff --git a/docs/store/app-privacy-answers.md b/docs/store/app-privacy-answers.md
-index 799f2ef..d6ea4f2 100644
+index f1654e7..9f293be 100644
 --- a/docs/store/app-privacy-answers.md
 +++ b/docs/store/app-privacy-answers.md
 @@ -21,20 +21,18 @@ https://developer.apple.com/app-store/app-privacy-details/
@@ -161,10 +174,10 @@ index 799f2ef..d6ea4f2 100644
 -  includes "prevent fraud, implement security measures").
 +  Functionality (rate limits and App Attest; Apple's App Functionality
 +  definition includes "prevent fraud, implement security measures").
- - **Linked: Yes** (rule above). Answer **No** only if the owner decides the
-   HMAC breaks the link; see the audit, M8.
+ - **Linked: Yes** (rule above; decided 2027-01-01, audit M8).
  - The hashed network address used for rate limits (`guard.ts`, `ipHash`;
-@@ -95,15 +100,46 @@ switch, or the patch no longer turns it.
+   `wsie_rate`, 2 days) serves the same App Functionality purpose and is
+@@ -94,15 +99,46 @@ switch, or the patch no longer turns it.
  - **Purposes:** Analytics only. No personalization: taste is learned on the
    phone from the local database, never from these events.
  
@@ -217,7 +230,7 @@ index 799f2ef..d6ea4f2 100644
  
  ## Hosting provider logs
 diff --git a/docs/store/privacy-policy.md b/docs/store/privacy-policy.md
-index 8a01570..02caf8d 100644
+index 06a7393..cf96534 100644
 --- a/docs/store/privacy-policy.md
 +++ b/docs/store/privacy-policy.md
 @@ -12,27 +12,28 @@ name, as on the App Store).
@@ -262,7 +275,7 @@ index 8a01570..02caf8d 100644
  - your taste: which dishes you picked and which you passed;
  - where you left off.
  
-@@ -48,22 +49,25 @@ The first time it opens, the app makes a random ID for this install. It
+@@ -49,22 +50,25 @@ The first time it opens, the app makes a random ID for this install. It
  is not your name, your Apple ID, your device's advertising ID or any
  other ID from Apple.
  
@@ -295,7 +308,7 @@ index 8a01570..02caf8d 100644
  
  To turn it on, open **Settings** and turn on **Share usage data**.
  **What's shared** in Settings lists every kind of record.
-@@ -83,35 +87,52 @@ to fix what does not work.
+@@ -84,35 +88,52 @@ to fix what does not work.
  To stop, turn off **Share usage data**. The app then deletes any records
  it has not sent yet, records no more and sends no more. Records already on
  our server stay there until they are deleted after 180 days (see "How long
@@ -361,7 +374,7 @@ index 8a01570..02caf8d 100644
  
  Our hosting provider also keeps its own log of each request. It may hold
  your network address, the country and city that address points to, and the
-@@ -119,8 +140,12 @@ app and iOS version. We cannot turn that log off.
+@@ -120,8 +141,12 @@ app and iOS version. We cannot turn that log off.
  
  ## Who else receives data
  
@@ -376,7 +389,7 @@ index 8a01570..02caf8d 100644
    https://www.apple.com/legal/privacy/
  - **Our hosting provider** (Supabase) runs our server and database for us
    and processes data only to run them.
-@@ -135,8 +160,9 @@ as this policy does.
+@@ -136,8 +161,9 @@ as this policy does.
  |---|---|
  | Usage records | 180 days from the time on your phone, then deleted |
  | Rate-limit counts (scrambled install ID or network address) | 2 days |
@@ -388,7 +401,7 @@ index 8a01570..02caf8d 100644
  
  ## Your choices
  
-@@ -147,6 +173,8 @@ as this policy does.
+@@ -148,6 +174,8 @@ as this policy does.
  - **Erase your data:** Settings > Delete everything erases everything on
    the phone and makes a new install ID. It keeps your choice about sharing
    usage data. Deleting the app also erases everything, that choice too.
@@ -398,7 +411,7 @@ index 8a01570..02caf8d 100644
    your records by name or email. After Delete everything, nothing new links
    to your old records, and they are deleted on the schedule above. If you
 diff --git a/docs/store/support.md b/docs/store/support.md
-index 399627d..3e390c1 100644
+index b9cfaa2..b4fe4d8 100644
 --- a/docs/store/support.md
 +++ b/docs/store/support.md
 @@ -22,8 +22,9 @@ no, type a city, ZIP code or address instead.

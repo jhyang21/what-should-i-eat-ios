@@ -25,6 +25,9 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "scripts"))
+import strict_json  # noqa: E402
+
 CATALOGUE = os.path.normpath(os.path.join(HERE, "..", "..", "Catalogue"))
 TABLE = os.path.join(HERE, "diet-truth-table.json")
 FOLD_CASES = os.path.join(HERE, "entry-fold-cases.json")
@@ -70,8 +73,7 @@ def two_notice_groups(r):
 
 
 def add_unused_fixture_ingredient(t):
-    with open(INGREDIENTS, encoding="utf-8") as f:
-        shipped = json.load(f)["ingredients"]
+    shipped = strict_json.read(INGREDIENTS)["ingredients"]
     rec = next(i for i in shipped if i["id"] not in t["ingredientsFixture"])
     t["ingredientsFixture"][rec["id"]] = {k: rec[k] for k in ("name", "classes", "mayContain", "base")
                                           if k in rec}
@@ -369,8 +371,7 @@ def imports_of(path):
 def fold_faults():
     """validate's and recompute's fold against the cases every implementation of the custom-entry fold shares."""
     sys.path.insert(0, HERE)  # -I leaves this folder off the path; the scripts are import-safe
-    with open(FOLD_CASES, encoding="utf-8") as f:
-        cases = json.load(f)["cases"]
+    cases = strict_json.read(FOLD_CASES)["cases"]
     out = [] if len(cases) > 20 else [f"entry-fold-cases.json: {len(cases)} cases, want more than 20 (as EntryFoldTests)"]
     for script in ("validate", "recompute"):
         fold = importlib.import_module(SCRIPTS[script][0][:-3]).fold
@@ -380,8 +381,7 @@ def fold_faults():
 
 
 def main():
-    with open(TABLE, encoding="utf-8") as f:
-        base = json.load(f)
+    base = strict_json.read(TABLE)
     folds = fold_faults()  # one case
     failures = ["; ".join(folds)] if folds else []
 
@@ -419,8 +419,7 @@ def main():
         files = file_cases(tmp)
         for name, script, table_path in files:
             check(name, script, table_path, 1)
-        with open(SYNONYMS, encoding="utf-8") as f:
-            shipped = json.load(f)
+        shipped = strict_json.read(SYNONYMS)
         synonyms_path = os.path.join(tmp, "synonyms.json")
         for name, script, table_change, synonyms_change, want, need, avoid in SYNONYM_CASES:
             t, s = copy.deepcopy(base), copy.deepcopy(shipped)
